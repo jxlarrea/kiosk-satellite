@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.11.38 - 2026-11-29
 
 ### Added
 - **All timers in the JS API.** A dashboard on the kiosk can now list, change and start the same timers the Timers view shows, including the ones other kiosks share with it (#1652, #1653). `getTimers()` lists every timer with the name of the kiosk it comes from, `controlTimer()` pauses, resumes, cancels, dismisses or sets the time left on any of them and `startTimer()` starts a new timer on the kiosk. `kiosksatellite:timers` fires after every change. `getVoiceTimers()` still lists only the kiosk's own timers. See [All timers on a dashboard](docs/js-api.md#all-timers-on-a-dashboard).
