@@ -15,5 +15,7 @@
   "settingScreensaverGlanceHapticsTitle": "Тактильний відгук",
   "settingScreensaverGlanceHapticsDescription": "Вібрувати під час дотику до сутності, яка має дію дотику. Потребує вібромотора.",
   "settingScreensaverGlanceFaceWhoDescription": "Якщо вибрано «Вибрані люди», дії дотику спрацьовують лише тоді, коли в кіоску впізнано одну з людей, вибраних нижче.",
-  "settingScreensaverGlanceFacePeopleDescription": "Виберіть, хто може використовувати дії дотику. Якщо нікого не вибрано, це може будь-хто впізнаний."
+  "settingScreensaverGlanceFacePeopleDescription": "Виберіть, хто може використовувати дії дотику. Якщо нікого не вибрано, це може будь-хто впізнаний.",
+  "settingScreensaverGlanceTapSoundDescription": "Відтворювати короткий звук під час дотику до сутності, яка має дію дотику.",
+  "settingScreensaverGlanceTapSoundVolumeDescription": "Гучність звуку дотику як частка гучності медіа."
 }

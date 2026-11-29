@@ -442,8 +442,8 @@ class _WeatherMoodInformationState extends State<WeatherMoodInformation> {
     final size = MediaQuery.sizeOf(context);
     final ringing = _ringing;
     // A ringing alarm's Snooze and Stop, or Skip before it, are the one
-    // thing here to touch, besides an At a Glance entity with a tap
-    // action, which takes its own touches (GlanceTap).
+    // thing here to touch, besides the At a Glance entities, which take
+    // their own touches (GlanceTap).
     final still = !ringing && _skip == null;
     return RepaintBoundary(
       child: ValueListenableBuilder<bool?>(

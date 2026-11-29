@@ -633,6 +633,18 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
 
   void markControlTouch() => _controlTouchAt = clock();
 
+  /// When a touch last landed on an At a Glance entity. It is a control
+  /// touch that also keeps the screensaver's dimming: someone tapping the
+  /// row in the middle of the night wants the screen to stay dim, so
+  /// Brighten for touch interactions leaves it alone.
+  DateTime? _glanceTouchAt;
+
+  void markGlanceTouch() {
+    final now = clock();
+    _controlTouchAt = now;
+    _glanceTouchAt = now;
+  }
+
   /// Set while the Celestial screensaver follows the device held up to the
   /// sky: someone moving the tablet around would otherwise read as motion,
   /// a face or something close, and close it. Cleared on stop.
@@ -1399,7 +1411,13 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     // A touch that left the screensaver up is someone using the panel. A
     // touch that woke it from black is not: it only brought the
     // screensaver back.
-    if (source == 'touch' && lit && _active && !_blanked) _liftForTouch();
+    if (source == 'touch' &&
+        lit &&
+        _active &&
+        !_blanked &&
+        !_within(_glanceTouchAt)) {
+      _liftForTouch();
+    }
   }
 
   /// Lifts the dimming the way a notification does, for Brighten for touch
@@ -2284,6 +2302,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
       _nowPlayingShared = false;
       _tapChainStart = null;
       _controlTouchAt = null;
+      _glanceTouchAt = null;
       _slideTouchAt = null;
       await _applyVisuals();
       return true;

@@ -15,5 +15,7 @@
   "settingScreensaverGlanceHapticsTitle": "Haptisches Feedback",
   "settingScreensaverGlanceHapticsDescription": "Vibriert beim Tippen auf eine Entität mit Tippaktion. Erfordert einen Vibrationsmotor.",
   "settingScreensaverGlanceFaceWhoDescription": "Mit Ausgewählte Personen laufen Tippaktionen nur, solange eine der unten ausgewählten Personen am Kiosk erkannt wird.",
-  "settingScreensaverGlanceFacePeopleDescription": "Wähle, wer Tippaktionen verwenden kann. Ist niemand ausgewählt, kann das jede erkannte Person."
+  "settingScreensaverGlanceFacePeopleDescription": "Wähle, wer Tippaktionen verwenden kann. Ist niemand ausgewählt, kann das jede erkannte Person.",
+  "settingScreensaverGlanceTapSoundDescription": "Spielt einen kurzen Ton ab, wenn du auf eine Entität mit Tippaktion tippst.",
+  "settingScreensaverGlanceTapSoundVolumeDescription": "Wie laut der Tippton abgespielt wird, als Anteil der Medienlautstärke."
 }

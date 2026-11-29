@@ -130,6 +130,26 @@ void main() {
     });
   });
 
+  test('a touch on an At a Glance entity keeps the dimming', () {
+    fakeAsync((async) {
+      build(async, dimmedClock);
+      saver.markGlanceTouch();
+      saver.notifyActivity('touch');
+      async.flushMicrotasks();
+      expect(levels, [0.05], reason: 'no lift for the row');
+      expect(saver.isActive, isTrue);
+      // Its echo as the finger lifts does not dismiss either.
+      saver.notifyActivity('tap');
+      async.flushMicrotasks();
+      expect(saver.isActive, isTrue);
+      // A later touch on another control still lifts it.
+      wait(async, 1);
+      controlTouch(async);
+      expect(levels, [0.05, 0.8]);
+      saver.dispose();
+    });
+  });
+
   test('0 turns it off', () {
     fakeAsync((async) {
       build(async, {

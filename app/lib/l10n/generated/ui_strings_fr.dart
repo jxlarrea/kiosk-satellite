@@ -13349,6 +13349,14 @@ class UiStringsFr extends UiStrings {
       'Vibrer lors d\'un appui sur une entité qui a une action d\'appui. Nécessite un moteur de vibration.';
 
   @override
+  String get settingScreensaverGlanceTapSoundDescription =>
+      'Joue un son bref lors d\'un appui sur une entité qui a une action d\'appui.';
+
+  @override
+  String get settingScreensaverGlanceTapSoundVolumeDescription =>
+      'Volume du son d\'appui, en part du volume multimédia.';
+
+  @override
   String get settingScreensaverGlanceFaceWhoDescription =>
       'Avec Personnes choisies, les actions d\'appui ne s\'exécutent que lorsqu\'une des personnes choisies ci-dessous est reconnue au kiosque.';
 

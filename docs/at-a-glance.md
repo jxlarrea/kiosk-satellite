@@ -11,7 +11,9 @@ Navigate to **Settings**, then **Screensaver**, and select **At a Glance**:
 | At a glance | Turns the status row on. |
 | Entities | Select up to four entities to display, in the order they appear. |
 | Show on Now Playing | Adds the status row to the full-screen Now Playing view. |
-| Haptic feedback | Vibrates when you tap an entity that has a [tap action](#tap-actions). Needs a vibration motor. |
+| Haptic feedback | On by default. Vibrates when you tap an entity that has a [tap action](#tap-actions). Needs a vibration motor. |
+| Play tap sounds | On by default. Plays a short knock when you tap an entity that has a tap action, for devices without a vibration motor or as well as the vibration. |
+| Tap sound volume | How loud the knock plays, as a share of the media volume. 50% by default. |
 
 Under the **Appearance** section:
 
@@ -78,7 +80,7 @@ Toggle does nothing while the entity is unavailable or its state is not known ye
 
 > Note: With Toggle on a lock, anyone who walks up to the kiosk can unlock the door with one tap. Use **Detect faces** in the [Ground Control Vision Match](#ground-control-vision-match) group to limit tap actions to the people you choose.
 
-A tap on an entity with a tap action runs the action and the screensaver stays up. A tap anywhere else still dismisses the screensaver, and so does a tap on an entity without an action.
+A tap on an entity with a tap action runs the action. A tap on an entity without one does nothing. Either way the screensaver stays up and keeps its dimming, so **Brighten for touch interactions** does not light the screen. A tap anywhere off the entities still dismisses the screensaver.
 
 Home Assistant actions, Toggle and plugin actions run without an on-screen message, since the entity's outline already confirms the tap. Turn on **Show confirmation** in the entity's editor to also show the short message gestures show. A failed action always shows a message that says why.
 

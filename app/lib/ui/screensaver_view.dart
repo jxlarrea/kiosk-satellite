@@ -398,10 +398,10 @@ class _ScreensaverOverlayState extends State<ScreensaverOverlay> {
                 // too, pinned to the bottom the way the Clock screensaver
                 // pins it. Black and Clock place their own row (centred,
                 // under the clock), and the calendar and the camera grid
-                // stay clear, the same line the corner widgets draw. Taps
-                // fall through to the mode underneath, dismissal for the
-                // native modes and the page for the web ones, except on
-                // an entity with a tap action.
+                // stay clear, the same line the corner widgets draw. The
+                // entities take their own taps (GlanceTap). Taps between
+                // them fall through to the mode underneath, dismissal for
+                // the native modes and the page for the web ones.
                 if (!blackBare &&
                     !weatherUnset &&
                     view != 'dim' &&
@@ -1618,10 +1618,10 @@ enum _CaptionHalf { left, right }
 }
 
 /// The At a Glance row over the photo and web modes: bottom-pinned at the
-/// Clock screensaver's inset and sized by its rule. Only an entity with a
-/// tap action takes a touch (GlanceTap), every other one lets it through
-/// to the mode underneath. Its own widget so the overlay's build stays a
-/// list of layers.
+/// Clock screensaver's inset and sized by its rule. The entities take
+/// their own touches (GlanceTap) and the room between them lets a touch
+/// through to the mode underneath. Its own widget so the overlay's build
+/// stays a list of layers.
 class _GlanceOverlay extends StatelessWidget {
   const _GlanceOverlay({
     required this.container,

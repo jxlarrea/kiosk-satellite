@@ -7,6 +7,7 @@ import '../app_container.dart';
 import '../l10n/messages.dart';
 import '../l10n/generated/ui_strings.dart';
 import '../managers/device/haptics.dart';
+import '../managers/device/tap_sound.dart';
 import '../managers/glance/glance_manager.dart';
 import '../managers/settings/definitions.dart' as defs;
 import 'clock_faces.dart';
@@ -348,19 +349,19 @@ class GlanceRow extends StatelessWidget {
   );
 }
 
-/// One entity on the row, and what a touch on it does. Without a tap
-/// action it takes no touches at all, so a tap falls through to whatever
-/// is under the row: the screensaver's dismissal, or the page of a web
-/// mode. With one, the entity takes its own taps and the screensaver
-/// stays up: the touch is marked as a control touch on its way down,
-/// ahead of the kiosk screen's own report of it, as the timer pills and
-/// the Now Playing controls do.
+/// One entity on the row, and what a touch on it does. Every entity takes
+/// its own taps and the screensaver stays up, its dimming included: the
+/// touch is marked on its way down, ahead of the kiosk screen's own report
+/// of it, as the timer pills and the Now Playing controls do. Without a tap
+/// action a tap does nothing at all. A tap anywhere off the row still
+/// dismisses the screensaver.
 ///
-/// The feedback: the entity sinks a little while pressed and springs back
-/// on release, a ripple spreads from the finger, and the outline lights
-/// once the action has run. A refused or failed action shakes the entity
-/// and lights its outline red instead. At night everything stays in the
-/// night color. Haptic feedback adds a buzz to the tap.
+/// The feedback, for an entity with a tap action: it sinks a little while
+/// pressed and springs back on release, a ripple spreads from the finger,
+/// and the outline lights once the action has run. A refused or failed
+/// action shakes the entity and lights its outline red instead. At night
+/// everything stays in the night color. Haptic feedback adds a buzz to the
+/// tap and Play tap sounds a short tock.
 class GlanceTap extends StatefulWidget {
   const GlanceTap({
     super.key,
@@ -437,6 +438,11 @@ class _GlanceTapState extends State<GlanceTap> with TickerProviderStateMixin {
     if (c.settings.get(defs.screensaverGlanceHaptics)) {
       Haptics.tap(strength: c.settings.get(defs.haHapticsStrength));
     }
+    if (c.settings.get(defs.screensaverGlanceTapSound)) {
+      TapSound.tock(
+        volume: c.settings.get(defs.screensaverGlanceTapSoundVolume) / 100,
+      );
+    }
     if (_busy) return;
     _busy = true;
     unawaited(_ripple.forward(from: 0));
@@ -451,12 +457,22 @@ class _GlanceTapState extends State<GlanceTap> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     if (widget.entity.action == null) {
-      return IgnorePointer(child: widget.child);
+      // Takes the tap so the screensaver stays up, and does nothing with
+      // it. The empty onTap wins the tap over the screensaver's own
+      // tap-to-wake underneath.
+      return Listener(
+        onPointerDown: (_) => widget.container.screensaver.markGlanceTouch(),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {},
+          child: widget.child,
+        ),
+      );
     }
     final color = widget.color ?? Colors.white;
     return Listener(
       onPointerDown: (event) {
-        widget.container.screensaver.markControlTouch();
+        widget.container.screensaver.markGlanceTouch();
         _origin = event.localPosition;
         _press.forward();
       },

@@ -78,7 +78,13 @@ void main() {
     ]) {
       expect(defs.allSettings, contains(def));
     }
-    expect(defs.screensaverGlanceHaptics.defaultValue, isFalse);
+    expect(defs.screensaverGlanceHaptics.defaultValue, isTrue);
+    expect(defs.screensaverGlanceTapSound.defaultValue, isTrue);
+    expect(defs.screensaverGlanceTapSoundVolume.defaultValue, 50);
+    expect(
+      defs.screensaverGlanceTapSoundVolume.dependsOn,
+      defs.screensaverGlanceTapSound.key,
+    );
     expect(
       defs.screensaverGlanceHaptics.dependsOn,
       defs.screensaverGlanceEnabled.key,
@@ -346,6 +352,7 @@ void main() {
     late AppContainer container;
     late List<Map<String, Object?>> ran;
     late List<Object?> buzzes;
+    late List<Object?> tocks;
     var behind = 0;
 
     Future<void> pump(
@@ -362,6 +369,14 @@ void main() {
         (call) async {
           if (call.method == 'hasVibrator') return true;
           buzzes.add(call.arguments);
+          return null;
+        },
+      );
+      tocks = [];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('kiosk_satellite/tap_sound'),
+        (call) async {
+          tocks.add(call.arguments);
           return null;
         },
       );
@@ -402,7 +417,9 @@ void main() {
       );
     }
 
-    testWidgets('an entity with an action takes its own tap', (tester) async {
+    testWidgets('every entity takes its own tap, only an action runs', (
+      tester,
+    ) async {
       await pump(tester);
       await tester.tap(find.text('Porch'));
       await tester.pumpAndSettle();
@@ -410,13 +427,51 @@ void main() {
         {...light, 'quiet': true},
       ]);
       expect(behind, 0, reason: 'the screensaver under it saw nothing');
-      expect(buzzes, isEmpty, reason: 'Haptic feedback is off by default');
+      expect(buzzes, hasLength(1), reason: 'Haptic feedback is on by default');
 
-      // An entity without one lets the tap through to dismiss.
+      // An entity without one takes the tap too and does nothing.
       await tester.tap(find.text('Temperature'));
       await tester.pumpAndSettle();
-      expect(behind, 1);
+      expect(behind, 0);
       expect(ran, hasLength(1));
+      expect(buzzes, hasLength(1), reason: 'nothing ran, nothing to feel');
+      // Off the row, the tap still reaches the screensaver.
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+      expect(behind, 1);
+    });
+
+    testWidgets('Play tap sounds plays the tock at its share of the media '
+        'volume', (tester) async {
+      await pump(
+        tester,
+        settings: {'ks.screensaver.glance_tap_sound_volume': 30},
+      );
+      await tester.tap(find.text('Porch'));
+      await tester.pumpAndSettle();
+      expect(tocks, [
+        {'kind': 'tock', 'volume': 0.3},
+      ]);
+      // An entity without an action stays silent.
+      await tester.tap(find.text('Temperature'));
+      await tester.pumpAndSettle();
+      expect(tocks, hasLength(1));
+    });
+
+    testWidgets('Play tap sounds turned off stays silent', (tester) async {
+      await pump(tester, settings: {'ks.screensaver.glance_tap_sound': false});
+      await tester.tap(find.text('Porch'));
+      await tester.pumpAndSettle();
+      expect(ran, hasLength(1));
+      expect(tocks, isEmpty);
+    });
+
+    testWidgets('Haptic feedback turned off stays still', (tester) async {
+      await pump(tester, settings: {'ks.screensaver.glance_haptics': false});
+      await tester.tap(find.text('Porch'));
+      await tester.pumpAndSettle();
+      expect(ran, hasLength(1));
+      expect(buzzes, isEmpty);
     });
 
     testWidgets('Haptic feedback buzzes on the tap', (tester) async {

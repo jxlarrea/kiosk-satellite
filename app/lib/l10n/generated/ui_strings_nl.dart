@@ -13266,6 +13266,14 @@ class UiStringsNl extends UiStrings {
       'Geef een trilsignaal bij het tikken op een entiteit met een tikactie. Hiervoor is een trilmechanisme vereist.';
 
   @override
+  String get settingScreensaverGlanceTapSoundDescription =>
+      'Speel een kort geluid af bij het tikken op een entiteit met een tikactie.';
+
+  @override
+  String get settingScreensaverGlanceTapSoundVolumeDescription =>
+      'Hoe luid het tikgeluid klinkt, als deel van het mediavolume.';
+
+  @override
   String get settingScreensaverGlanceFaceWhoDescription =>
       'Met Gekozen personen werken tikacties alleen terwijl een van de personen die hieronder zijn gekozen bij de kiosk wordt herkend.';
 

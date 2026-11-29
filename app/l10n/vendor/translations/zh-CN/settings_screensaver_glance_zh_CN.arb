@@ -15,5 +15,7 @@
   "settingScreensaverGlanceHapticsTitle": "触觉反馈",
   "settingScreensaverGlanceHapticsDescription": "点击设有点击操作的实体时振动。需要振动马达。",
   "settingScreensaverGlanceFaceWhoDescription": "选择“指定人员”时，只有在 Kiosk 前识别到下方选中的某个人时，点击操作才会运行。",
-  "settingScreensaverGlanceFacePeopleDescription": "选择谁可以使用点击操作。如果没有选择任何人，任何已识别的人都可以。"
+  "settingScreensaverGlanceFacePeopleDescription": "选择谁可以使用点击操作。如果没有选择任何人，任何已识别的人都可以。",
+  "settingScreensaverGlanceTapSoundDescription": "点击设有点击操作的实体时播放一个短音。",
+  "settingScreensaverGlanceTapSoundVolumeDescription": "点击音的音量，按媒体音量的比例计算。"
 }

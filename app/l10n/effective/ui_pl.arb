@@ -49349,6 +49349,32 @@
       ]
     }
   },
+  "settingScreensaverGlanceTapSoundDescription": "Odtwarzaj krótki dźwięk przy dotknięciu encji, która ma akcję dotknięcia.",
+  "@settingScreensaverGlanceTapSoundDescription": {
+    "context": "Settings > Screensaver > At a Glance",
+    "description": "Help below Play tap sounds: a short knock sound for a tap on an At a Glance entity that runs an action.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > At a Glance"
+      ],
+      "remoteAdmin": [
+        "Screensaver > At a Glance"
+      ]
+    }
+  },
+  "settingScreensaverGlanceTapSoundVolumeDescription": "Głośność dźwięku dotknięcia jako część głośności multimediów.",
+  "@settingScreensaverGlanceTapSoundVolumeDescription": {
+    "context": "Settings > Screensaver > At a Glance",
+    "description": "Help below Tap sound volume. The slider is a percentage of the device's media volume.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > At a Glance"
+      ],
+      "remoteAdmin": [
+        "Screensaver > At a Glance"
+      ]
+    }
+  },
   "settingScreensaverGlanceFaceWhoDescription": "Przy opcji Wybrane osoby akcje dotknięcia działają tylko wtedy, gdy przy kiosku rozpoznana jest jedna z osób wybranych poniżej.",
   "@settingScreensaverGlanceFaceWhoDescription": {
     "context": "Settings > Screensaver > At a Glance > Ground Control Vision Match",

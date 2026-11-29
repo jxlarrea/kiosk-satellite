@@ -49349,6 +49349,32 @@
       ]
     }
   },
+  "settingScreensaverGlanceTapSoundDescription": "Воспроизводить короткий звук при нажатии на сущность с действием по нажатию.",
+  "@settingScreensaverGlanceTapSoundDescription": {
+    "context": "Settings > Screensaver > At a Glance",
+    "description": "Help below Play tap sounds: a short knock sound for a tap on an At a Glance entity that runs an action.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > At a Glance"
+      ],
+      "remoteAdmin": [
+        "Screensaver > At a Glance"
+      ]
+    }
+  },
+  "settingScreensaverGlanceTapSoundVolumeDescription": "Громкость звука нажатия как доля громкости медиа.",
+  "@settingScreensaverGlanceTapSoundVolumeDescription": {
+    "context": "Settings > Screensaver > At a Glance",
+    "description": "Help below Tap sound volume. The slider is a percentage of the device's media volume.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > At a Glance"
+      ],
+      "remoteAdmin": [
+        "Screensaver > At a Glance"
+      ]
+    }
+  },
   "settingScreensaverGlanceFaceWhoDescription": "При варианте «Выбранные люди» действия по нажатию срабатывают, только пока у киоска распознан один из людей, выбранных ниже.",
   "@settingScreensaverGlanceFaceWhoDescription": {
     "context": "Settings > Screensaver > At a Glance > Ground Control Vision Match",

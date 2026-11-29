@@ -9,6 +9,15 @@ import android.os.Environment
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.io.FileOutputStream
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.Random
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.exp
+import kotlin.math.min
+import kotlin.math.sin
 import org.xmlpull.v1.XmlPullParser
 
 /**
@@ -44,6 +53,13 @@ import org.xmlpull.v1.XmlPullParser
  * full scale, so 1.0 here is far louder than the system's own clicks)
  * and a slider 'tick' at a fixed fraction of it, so a drag across steps
  * reads as a soft ratchet rather than a burst of full clicks.
+ *
+ * A third kind, 'tock', is the At a Glance row's tap sound: a short
+ * wooden knock synthesized here (see [writeTock]), so it sounds the same
+ * on every device and ships no file. It plays from its own pool on the
+ * media stream, so the volume passed per play is a share of the media
+ * volume, and it plays on devices with no vibration motor or no system
+ * click.
  */
 class TapSoundBridge(
     private val context: Context,
@@ -72,7 +88,34 @@ class TapSoundBridge(
         null
     }
 
+    /** The tock's pool, on the media stream. */
+    private val mediaPool: SoundPool? = try {
+        SoundPool.Builder()
+            .setMaxStreams(2)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build(),
+            )
+            .build()
+    } catch (_: Exception) {
+        null
+    }
+    private var tockId = 0
+    @Volatile private var tockLoaded = false
+
     init {
+        try {
+            val file = File(context.cacheDir, TOCK_FILE)
+            if (!file.exists()) writeTock(file)
+            mediaPool?.setOnLoadCompleteListener { _, id, status ->
+                if (status == 0 && id == tockId) tockLoaded = true
+            }
+            if (mediaPool != null) tockId = mediaPool.load(file.path, 1)
+        } catch (_: Exception) {
+            // No tock: the row's taps stay silent.
+        }
         try {
             val mapped = mappedClickFile()
             val frameworkFile = File(
@@ -111,6 +154,13 @@ class TapSoundBridge(
     private fun play(kind: String, base: Double) {
         val volume = (base.toFloat() * if (kind == "tick") TICK_VOLUME else 1f)
             .coerceIn(0f, 1f)
+        if (kind == "tock") {
+            try {
+                if (tockLoaded) mediaPool?.play(tockId, volume, volume, 1, 0, 1f)
+            } catch (_: Exception) {
+            }
+            return
+        }
         try {
             if (!useFramework && loaded && pool != null) {
                 pool.play(soundId, volume, volume, 1, 0, 1f)
@@ -193,8 +243,51 @@ class TapSoundBridge(
         null
     }
 
+    /**
+     * The tock as a 16-bit mono WAV: a sine whose pitch falls from 700 to
+     * 520 Hz within a few milliseconds, the knock of a wooden block,
+     * decaying over about 18 ms, a ring at 2.4 times the pitch that dies
+     * faster and a short filtered noise burst for the strike. 90 ms long,
+     * peaking at 45% of full scale. The user picked it by ear from three
+     * candidates; keep it unchanged unless they ask.
+     */
+    private fun writeTock(file: File) {
+        val rate = 48000
+        val n = rate * 90 / 1000
+        val samples = DoubleArray(n)
+        val random = Random(1)
+        var body = 0.0
+        var ring = 0.0
+        var noise = 0.0
+        for (i in 0 until n) {
+            val t = i.toDouble() / rate
+            val f = 520.0 + (700.0 - 520.0) * exp(-t / 0.012)
+            body += 2 * PI * f / rate
+            ring += 2 * PI * f * 2.4 / rate
+            noise += 0.35 * (random.nextDouble() * 2 - 1 - noise)
+            val attack = min(1.0, t / 0.0005)
+            samples[i] = attack * (
+                sin(body) * exp(-t / 0.018) +
+                    0.35 * sin(ring) * exp(-t / 0.008) +
+                    0.25 * noise * exp(-t / 0.0015)
+                )
+        }
+        val peak = samples.maxOf { abs(it) }.takeIf { it > 0 } ?: 1.0
+        val data = ByteBuffer.allocate(44 + n * 2).order(ByteOrder.LITTLE_ENDIAN)
+        data.put("RIFF".toByteArray()).putInt(36 + n * 2).put("WAVE".toByteArray())
+        data.put("fmt ".toByteArray()).putInt(16).putShort(1).putShort(1)
+            .putInt(rate).putInt(rate * 2).putShort(2).putShort(16)
+        data.put("data".toByteArray()).putInt(n * 2)
+        for (x in samples) data.putShort((32767 * 0.45 * x / peak).toInt().toShort())
+        FileOutputStream(file).use { it.write(data.array()) }
+    }
+
     fun dispose() {
         channel.setMethodCallHandler(null)
+        try {
+            mediaPool?.release()
+        } catch (_: Exception) {
+        }
         try {
             pool?.release()
         } catch (_: Exception) {
@@ -207,5 +300,8 @@ class TapSoundBridge(
         )
         private const val FALLBACK_SAMPLE = "Effect_Tick.ogg"
         private const val TICK_VOLUME = 0.3f
+
+        /** Versioned, so a changed tock is written fresh. */
+        private const val TOCK_FILE = "glance_tock_v1.wav"
     }
 }

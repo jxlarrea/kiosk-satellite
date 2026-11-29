@@ -13351,6 +13351,14 @@ class UiStringsEs extends UiStrings {
       'Vibra al tocar una entidad que tiene una acción al tocar. Requiere un motor de vibración.';
 
   @override
+  String get settingScreensaverGlanceTapSoundDescription =>
+      'Reproduce un sonido corto al tocar una entidad que tiene una acción al tocar.';
+
+  @override
+  String get settingScreensaverGlanceTapSoundVolumeDescription =>
+      'Qué tan fuerte suena el sonido al tocar, como porcentaje del volumen multimedia.';
+
+  @override
   String get settingScreensaverGlanceFaceWhoDescription =>
       'Con Personas elegidas, las acciones al tocar solo se ejecutan mientras se reconoce en el kiosko a una de las personas elegidas abajo.';
 

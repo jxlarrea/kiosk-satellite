@@ -26,6 +26,11 @@ class TapSound {
   /// The quieter click for a slider step.
   static void tick({double volume = 1}) => _play('tick', volume);
 
+  /// The At a Glance row's tock, a short wooden knock synthesized natively.
+  /// It plays on the media stream, so [volume] is a share of the media
+  /// volume.
+  static void tock({double volume = 1}) => _play('tock', volume);
+
   static void _play(String kind, double volume) {
     if (volume <= 0) return;
     _channel

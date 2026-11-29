@@ -15,5 +15,7 @@
   "settingScreensaverGlanceHapticsTitle": "Виброотклик",
   "settingScreensaverGlanceHapticsDescription": "Вибрировать при нажатии на сущность с действием по нажатию. Требуется мотор вибрации.",
   "settingScreensaverGlanceFaceWhoDescription": "При варианте «Выбранные люди» действия по нажатию срабатывают, только пока у киоска распознан один из людей, выбранных ниже.",
-  "settingScreensaverGlanceFacePeopleDescription": "Выберите, кто может использовать действия по нажатию. Если никто не выбран, это может любой распознанный человек."
+  "settingScreensaverGlanceFacePeopleDescription": "Выберите, кто может использовать действия по нажатию. Если никто не выбран, это может любой распознанный человек.",
+  "settingScreensaverGlanceTapSoundDescription": "Воспроизводить короткий звук при нажатии на сущность с действием по нажатию.",
+  "settingScreensaverGlanceTapSoundVolumeDescription": "Громкость звука нажатия как доля громкости медиа."
 }

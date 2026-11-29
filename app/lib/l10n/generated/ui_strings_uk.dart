@@ -13252,6 +13252,14 @@ class UiStringsUk extends UiStrings {
       'Вібрувати під час дотику до сутності, яка має дію дотику. Потребує вібромотора.';
 
   @override
+  String get settingScreensaverGlanceTapSoundDescription =>
+      'Відтворювати короткий звук під час дотику до сутності, яка має дію дотику.';
+
+  @override
+  String get settingScreensaverGlanceTapSoundVolumeDescription =>
+      'Гучність звуку дотику як частка гучності медіа.';
+
+  @override
   String get settingScreensaverGlanceFaceWhoDescription =>
       'Якщо вибрано «Вибрані люди», дії дотику спрацьовують лише тоді, коли в кіоску впізнано одну з людей, вибраних нижче.';
 

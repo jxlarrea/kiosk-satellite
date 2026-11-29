@@ -12507,6 +12507,14 @@ class UiStringsZh extends UiStrings {
       '点击设有点击操作的实体时振动。需要振动马达。';
 
   @override
+  String get settingScreensaverGlanceTapSoundDescription =>
+      '点击设有点击操作的实体时播放一个短音。';
+
+  @override
+  String get settingScreensaverGlanceTapSoundVolumeDescription =>
+      '点击音的音量，按媒体音量的比例计算。';
+
+  @override
   String get settingScreensaverGlanceFaceWhoDescription =>
       '选择“指定人员”时，只有在 Kiosk 前识别到下方选中的某个人时，点击操作才会运行。';
 
@@ -29396,6 +29404,14 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get settingScreensaverGlanceHapticsDescription =>
       '点击设有点击操作的实体时振动。需要振动马达。';
+
+  @override
+  String get settingScreensaverGlanceTapSoundDescription =>
+      '点击设有点击操作的实体时播放一个短音。';
+
+  @override
+  String get settingScreensaverGlanceTapSoundVolumeDescription =>
+      '点击音的音量，按媒体音量的比例计算。';
 
   @override
   String get settingScreensaverGlanceFaceWhoDescription =>

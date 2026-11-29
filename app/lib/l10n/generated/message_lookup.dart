@@ -4159,6 +4159,10 @@ final _messages = <String, String Function(UiStrings)>{
       s.settingScreensaverGlanceHapticsTitle,
   'settingScreensaverGlanceHapticsDescription': (s) =>
       s.settingScreensaverGlanceHapticsDescription,
+  'settingScreensaverGlanceTapSoundDescription': (s) =>
+      s.settingScreensaverGlanceTapSoundDescription,
+  'settingScreensaverGlanceTapSoundVolumeDescription': (s) =>
+      s.settingScreensaverGlanceTapSoundVolumeDescription,
   'settingScreensaverGlanceFaceWhoDescription': (s) =>
       s.settingScreensaverGlanceFaceWhoDescription,
   'settingScreensaverGlanceFacePeopleDescription': (s) =>

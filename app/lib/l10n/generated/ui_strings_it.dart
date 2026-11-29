@@ -13325,6 +13325,14 @@ class UiStringsIt extends UiStrings {
       'Vibra quando tocchi un\'entità che ha un\'azione al tocco. Richiede un motore di vibrazione.';
 
   @override
+  String get settingScreensaverGlanceTapSoundDescription =>
+      'Riproduci un breve suono quando tocchi un\'entità che ha un\'azione al tocco.';
+
+  @override
+  String get settingScreensaverGlanceTapSoundVolumeDescription =>
+      'Il volume del suono al tocco, come parte del volume multimediale.';
+
+  @override
   String get settingScreensaverGlanceFaceWhoDescription =>
       'Con Persone scelte, le azioni al tocco funzionano solo mentre una delle persone selezionate qui sotto viene riconosciuta al kiosk.';
 

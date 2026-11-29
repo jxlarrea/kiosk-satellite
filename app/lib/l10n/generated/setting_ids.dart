@@ -912,6 +912,14 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingScreensaverGlanceHapticsTitle",
     "description": "settingScreensaverGlanceHapticsDescription",
   },
+  "screensaver.glance_tap_sound": {
+    "title": "settingHaTapSoundTitle",
+    "description": "settingScreensaverGlanceTapSoundDescription",
+  },
+  "screensaver.glance_tap_sound_volume": {
+    "title": "settingHaTapSoundVolumeTitle",
+    "description": "settingScreensaverGlanceTapSoundVolumeDescription",
+  },
   "screensaver.glance_face_who": {
     "title": "settingScreensaverFaceWhoTitle",
     "description": "settingScreensaverGlanceFaceWhoDescription",

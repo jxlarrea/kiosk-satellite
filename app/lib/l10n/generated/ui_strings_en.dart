@@ -13111,6 +13111,14 @@ class UiStringsEn extends UiStrings {
       'Vibrate when you tap an entity that has a tap action. Requires a vibration motor.';
 
   @override
+  String get settingScreensaverGlanceTapSoundDescription =>
+      'Play a short sound when you tap an entity that has a tap action.';
+
+  @override
+  String get settingScreensaverGlanceTapSoundVolumeDescription =>
+      'How loud the tap sound plays, as a share of the media volume.';
+
+  @override
   String get settingScreensaverGlanceFaceWhoDescription =>
       'With Chosen people, tap actions run only while one of the people picked below is recognized at the kiosk.';
 

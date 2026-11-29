@@ -13218,6 +13218,14 @@ class UiStringsRu extends UiStrings {
       'Вибрировать при нажатии на сущность с действием по нажатию. Требуется мотор вибрации.';
 
   @override
+  String get settingScreensaverGlanceTapSoundDescription =>
+      'Воспроизводить короткий звук при нажатии на сущность с действием по нажатию.';
+
+  @override
+  String get settingScreensaverGlanceTapSoundVolumeDescription =>
+      'Громкость звука нажатия как доля громкости медиа.';
+
+  @override
   String get settingScreensaverGlanceFaceWhoDescription =>
       'При варианте «Выбранные люди» действия по нажатию срабатывают, только пока у киоска распознан один из людей, выбранных ниже.';
 

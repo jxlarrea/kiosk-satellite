@@ -32279,5 +32279,17 @@
     "translation": "340b4eacbce3af29b70018ba2433d44c011d4c4ab0a71f746d767031bea4e8eb",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "settingScreensaverGlanceTapSoundVolumeDescription": {
+    "source": "92ddc466380582eeba9c14842dd3be690115c7d019e08ad6327f1122b48b3786",
+    "translation": "6674923fb4d489a5da767466133721dc7e79592df195dbfecc361ecb642eb987",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingScreensaverGlanceTapSoundDescription": {
+    "source": "26e4fe30c6af8ad7e40aca9d7921df92f14a9d3b821cc9d71555c363061b7e6c",
+    "translation": "7bf3ea42602a58274c3d43617975b08e6ba5a52a42d322bacc13207a89934952",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

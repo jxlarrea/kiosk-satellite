@@ -13382,6 +13382,14 @@ class UiStringsDe extends UiStrings {
       'Vibriert beim Tippen auf eine Entität mit Tippaktion. Erfordert einen Vibrationsmotor.';
 
   @override
+  String get settingScreensaverGlanceTapSoundDescription =>
+      'Spielt einen kurzen Ton ab, wenn du auf eine Entität mit Tippaktion tippst.';
+
+  @override
+  String get settingScreensaverGlanceTapSoundVolumeDescription =>
+      'Wie laut der Tippton abgespielt wird, als Anteil der Medienlautstärke.';
+
+  @override
   String get settingScreensaverGlanceFaceWhoDescription =>
       'Mit Ausgewählte Personen laufen Tippaktionen nur, solange eine der unten ausgewählten Personen am Kiosk erkannt wird.';
 

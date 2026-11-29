@@ -6213,11 +6213,13 @@ const screensaverGlanceMax = 4;
 
 // A tap on a chip that has a tap action runs it, and the screensaver stays
 // up. This adds a buzz to that tap, at the strength the dashboard's
-// Haptics use. Off by default, since the row has never vibrated.
+// Haptics use. On by default: the tap runs something in the room, and the
+// buzz says it landed without anyone looking at the chip. A device
+// without a vibration motor ignores it.
 const screensaverGlanceHaptics = SettingDef<bool>(
   key: 'screensaver.glance_haptics',
   type: SettingType.boolean,
-  defaultValue: false,
+  defaultValue: true,
   title: 'Haptic feedback',
   description:
       'Vibrate when you tap an entity that has a tap action. Requires a '
@@ -6226,6 +6228,39 @@ const screensaverGlanceHaptics = SettingDef<bool>(
   section: 'At a Glance',
   subpage: 'At a Glance',
   dependsOn: 'screensaver.glance_enabled',
+);
+
+// The audible twin of Haptic feedback, for the devices without a
+// vibration motor: a short wooden tock when a tap runs an action. It plays
+// on the media stream, the volume slider being a share of the media
+// volume.
+const screensaverGlanceTapSound = SettingDef<bool>(
+  key: 'screensaver.glance_tap_sound',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Play tap sounds',
+  description:
+      'Play a short sound when you tap an entity that has a tap action.',
+  category: 'Screensaver',
+  section: 'At a Glance',
+  subpage: 'At a Glance',
+  dependsOn: 'screensaver.glance_enabled',
+);
+
+const screensaverGlanceTapSoundVolume = SettingDef<num>(
+  key: 'screensaver.glance_tap_sound_volume',
+  type: SettingType.number,
+  defaultValue: 50,
+  min: 5,
+  max: 100,
+  step: 5,
+  unit: '%',
+  title: 'Tap sound volume',
+  description: 'How loud the tap sound plays, as a share of the media volume.',
+  category: 'Screensaver',
+  section: 'At a Glance',
+  subpage: 'At a Glance',
+  dependsOn: 'screensaver.glance_tap_sound',
 );
 
 /// At a Glance > Ground Control Vision Match > Detect faces: who can run
@@ -16090,6 +16125,8 @@ const List<SettingDef<Object>> allSettings = [
   screensaverGlanceEnabled,
   screensaverGlanceNowPlaying,
   screensaverGlanceHaptics,
+  screensaverGlanceTapSound,
+  screensaverGlanceTapSoundVolume,
   screensaverGlanceFaceWho,
   screensaverGlanceFacePeople,
   screensaverGlanceEntities,

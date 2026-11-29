@@ -13258,6 +13258,14 @@ class UiStringsPl extends UiStrings {
       'Wibruj przy dotknięciu encji, która ma akcję dotknięcia. Wymaga silniczka wibracyjnego.';
 
   @override
+  String get settingScreensaverGlanceTapSoundDescription =>
+      'Odtwarzaj krótki dźwięk przy dotknięciu encji, która ma akcję dotknięcia.';
+
+  @override
+  String get settingScreensaverGlanceTapSoundVolumeDescription =>
+      'Głośność dźwięku dotknięcia jako część głośności multimediów.';
+
+  @override
   String get settingScreensaverGlanceFaceWhoDescription =>
       'Przy opcji Wybrane osoby akcje dotknięcia działają tylko wtedy, gdy przy kiosku rozpoznana jest jedna z osób wybranych poniżej.';
 

@@ -393,7 +393,7 @@ void main() {
     expect(
       [for (final d in glancePage) d.section],
       [
-        ...List.filled(3, 'At a Glance'),
+        ...List.filled(5, 'At a Glance'),
         ...List.filled(2, 'Ground Control Vision Match'),
         'Entities',
         ...List.filled(6, 'Appearance'),
@@ -401,7 +401,9 @@ void main() {
     );
     expect(glancePage[1], defs.screensaverGlanceNowPlaying);
     expect(glancePage[2], defs.screensaverGlanceHaptics);
-    expect(glancePage[5], defs.screensaverGlanceEntities);
+    expect(glancePage[3], defs.screensaverGlanceTapSound);
+    expect(glancePage[4], defs.screensaverGlanceTapSoundVolume);
+    expect(glancePage[7], defs.screensaverGlanceEntities);
     expect(glancePage.last.section, 'Appearance');
   });
 

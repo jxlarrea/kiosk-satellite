@@ -22947,6 +22947,18 @@ abstract class UiStrings {
   /// **'Vibrate when you tap an entity that has a tap action. Requires a vibration motor.'**
   String get settingScreensaverGlanceHapticsDescription;
 
+  /// Help below Play tap sounds: a short knock sound for a tap on an At a Glance entity that runs an action.
+  ///
+  /// In en, this message translates to:
+  /// **'Play a short sound when you tap an entity that has a tap action.'**
+  String get settingScreensaverGlanceTapSoundDescription;
+
+  /// Help below Tap sound volume. The slider is a percentage of the device's media volume.
+  ///
+  /// In en, this message translates to:
+  /// **'How loud the tap sound plays, as a share of the media volume.'**
+  String get settingScreensaverGlanceTapSoundVolumeDescription;
+
   /// Setting help. Chosen people is the option label. Keep Ground Control, Face Recognition, Vision Match, Voice Match, Kiosk Satellite and Home Assistant unchanged.
   ///
   /// In en, this message translates to:

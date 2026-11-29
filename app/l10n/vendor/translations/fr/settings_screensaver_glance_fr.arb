@@ -15,5 +15,7 @@
   "settingScreensaverGlanceHapticsTitle": "Retour haptique",
   "settingScreensaverGlanceHapticsDescription": "Vibrer lors d'un appui sur une entité qui a une action d'appui. Nécessite un moteur de vibration.",
   "settingScreensaverGlanceFaceWhoDescription": "Avec Personnes choisies, les actions d'appui ne s'exécutent que lorsqu'une des personnes choisies ci-dessous est reconnue au kiosque.",
-  "settingScreensaverGlanceFacePeopleDescription": "Choisissez qui peut utiliser les actions d'appui. Si personne n'est choisi, toute personne reconnue le peut."
+  "settingScreensaverGlanceFacePeopleDescription": "Choisissez qui peut utiliser les actions d'appui. Si personne n'est choisi, toute personne reconnue le peut.",
+  "settingScreensaverGlanceTapSoundDescription": "Joue un son bref lors d'un appui sur une entité qui a une action d'appui.",
+  "settingScreensaverGlanceTapSoundVolumeDescription": "Volume du son d'appui, en part du volume multimédia."
 }
