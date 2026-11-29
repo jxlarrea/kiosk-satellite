@@ -121,6 +121,9 @@ void main() {
         'ks.render.boot_pending_since': 1761400000000,
         'ks.render.webview_probe': 1,
         'ks.render.disable_impeller': false,
+        'ks.render.legacy_webview': true,
+        'ks.render.disabled_by': 'rom',
+        'ks.render.rom_legacy_applied': true,
         'ks.crash.was_foreground': true,
         'ks.home.attempts': 1,
       });

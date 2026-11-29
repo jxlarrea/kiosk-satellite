@@ -110,7 +110,9 @@ class KioskApplication : Application(), CameraXConfig.Provider {
         // crash under Impeller get Skia instead (issue #127, RendererGuard),
         // and old GPUs that cannot hand Flutter's overlay frames back draw
         // the dashboard through a texture (issue #302). Both settle before
-        // Dart reads the settings they write.
+        // Dart reads the settings they write. A ROM can ask for both up
+        // front (issue #1646, RomRenderer).
+        RomRenderer.apply(this)
         WebViewCompositingGuard.check(this)
 
         // CameraX before the plugins: the QR scanner (mobile_scanner)
