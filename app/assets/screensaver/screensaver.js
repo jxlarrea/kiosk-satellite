@@ -117,6 +117,10 @@ function showElement(el, opts) {
       ['20% 20%', '80% 80%', '80% 20%', '20% 80%'][kbAnchor++ % 4];
   }
   content.appendChild(el);
+  // Resolve the entry style now. A frame callback runs before that frame's
+  // style pass, so without this the element is first styled with 'in'
+  // already on and there is no start state to transition from (#1651).
+  void getComputedStyle(el).opacity;
   requestAnimationFrame(() => {
     el.classList.add('in');
     // Only the push moves the incumbents; under the others they simply
