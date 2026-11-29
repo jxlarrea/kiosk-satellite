@@ -9961,6 +9961,14 @@ class UiStringsPl extends UiStrings {
       'Ignoruj gesty ze strony „Gesty”, gdy tryb kiosku jest włączony.';
 
   @override
+  String get settingKioskDisableGlanceActionsTitle =>
+      'Wyłącz akcje dotknięcia „W skrócie”';
+
+  @override
+  String get settingKioskDisableGlanceActionsDescription =>
+      'Ignoruj akcje dotknięcia encji „W skrócie”, gdy tryb kiosku jest włączony.';
+
+  @override
   String get kioskGestureTaps5 => '5 szybkich dotknięć';
 
   @override
@@ -10357,6 +10365,14 @@ class UiStringsPl extends UiStrings {
   @override
   String get settingLockdownAllowScreensaverDescription =>
       'Wygaszacz ekranu może działać podczas blokady. Zamykanie wygaszacza po wykryciu ruchu pozostaje wyłączone do czasu zdjęcia blokady.';
+
+  @override
+  String get settingLockdownAllowGlanceTitle =>
+      'Zezwalaj na akcje dotknięcia „W skrócie”';
+
+  @override
+  String get settingLockdownAllowGlanceDescription =>
+      'Encje „W skrócie” mogą wykonywać swoje akcje dotknięcia na wygaszaczu ekranu podczas blokady. Reszta ekranu pozostaje zablokowana.';
 
   @override
   String get settingLockdownAllowVoiceTitle => 'Zezwalaj na Voice Satellite';

@@ -86,7 +86,7 @@ Home Assistant actions, Toggle and plugin actions run without an on-screen messa
 
 The entity sinks slightly under your finger and a ripple spreads from where you touched it. Its outline lights up once the action has run. If the action is not allowed or fails, the entity shakes and its outline turns red. In the Clock screensaver's Night mode the outline stays in the night color. Turn on **Haptic feedback** to also feel a vibration on the tap, at the **Vibration strength** set under **Settings > Home Assistant > User Interface**.
 
-Tap actions do not run while Lockdown Mode is on. With [Only chosen people dismiss it](screensavers.md#only-chosen-people-dismiss-it), the screensaver takes no touches at all, so the entities take none either.
+Tap actions do not run while Lockdown Mode is on, unless **Allow At a Glance tap actions** is on in [Lockdown Mode](kiosk.md). Turn on **Disable At a Glance tap actions** in [Kiosk Mode](kiosk.md) to ignore them while Kiosk Mode is on. With [Only chosen people dismiss it](screensavers.md#only-chosen-people-dismiss-it), the screensaver takes no touches at all, so the entities take none either.
 
 ### Ground Control Vision Match
 

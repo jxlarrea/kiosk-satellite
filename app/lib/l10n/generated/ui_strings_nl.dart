@@ -9966,6 +9966,14 @@ class UiStringsNl extends UiStrings {
       'Negeer de gebaren van de pagina Gebaren zolang de kioskmodus aanstaat.';
 
   @override
+  String get settingKioskDisableGlanceActionsTitle =>
+      'Tikacties van In één oogopslag uitschakelen';
+
+  @override
+  String get settingKioskDisableGlanceActionsDescription =>
+      'Negeer de tikacties van entiteiten in In één oogopslag zolang de kioskmodus aanstaat.';
+
+  @override
   String get kioskGestureTaps5 => '5 snelle tikken';
 
   @override
@@ -10360,6 +10368,14 @@ class UiStringsNl extends UiStrings {
   @override
   String get settingLockdownAllowScreensaverDescription =>
       'Laat de schermbeveiliging actief zijn terwijl het scherm is vergrendeld. Sluiten bij beweging blijft uitgeschakeld totdat de vergrendeling wordt opgeheven.';
+
+  @override
+  String get settingLockdownAllowGlanceTitle =>
+      'Tikacties van In één oogopslag toestaan';
+
+  @override
+  String get settingLockdownAllowGlanceDescription =>
+      'Laat de entiteiten van In één oogopslag hun tikacties uitvoeren op de schermbeveiliging terwijl het scherm is vergrendeld. De rest van het scherm blijft vergrendeld.';
 
   @override
   String get settingLockdownAllowVoiceTitle => 'Voice Satellite toestaan';

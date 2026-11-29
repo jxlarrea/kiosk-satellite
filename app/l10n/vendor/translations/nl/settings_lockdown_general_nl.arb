@@ -19,5 +19,7 @@
   "settingLockdownFaceDisableDescription": "Met Gekozen personen wordt de vergrendelingsmodus uitgeschakeld wanneer een van de hieronder gekozen personen bij de kiosk wordt herkend. Laat dit op Niemand staan als je het scherm vergrendelt om het schoon te maken.",
   "settingLockdownFacePeopleDescription": "Kies voor wie de vergrendelingsmodus wordt uitgeschakeld. Is er niemand gekozen, dan wordt hij uitgeschakeld voor iedereen die herkend wordt.",
   "settingLockdownFaceRelockTitle": "Vergrendelingsmodus weer inschakelen",
-  "settingLockdownFaceRelockDescription": "Schakelt de vergrendelingsmodus 10 seconden nadat geen van de gekozen personen meer in beeld is weer in."
+  "settingLockdownFaceRelockDescription": "Schakelt de vergrendelingsmodus 10 seconden nadat geen van de gekozen personen meer in beeld is weer in.",
+  "settingLockdownAllowGlanceTitle": "Tikacties van In één oogopslag toestaan",
+  "settingLockdownAllowGlanceDescription": "Laat de entiteiten van In één oogopslag hun tikacties uitvoeren op de schermbeveiliging terwijl het scherm is vergrendeld. De rest van het scherm blijft vergrendeld."
 }

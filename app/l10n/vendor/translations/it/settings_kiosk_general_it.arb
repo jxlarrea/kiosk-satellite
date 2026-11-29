@@ -33,5 +33,7 @@
   "kioskFaceSkipPinNobody": "Nessuno",
   "kioskFaceSkipPinPeople": "Persone scelte",
   "settingKioskFacePeopleTitle": "Persone",
-  "settingKioskFacePeopleDescription": "Scegli chi può saltare il PIN. Se non scegli nessuno, può farlo chiunque venga riconosciuto."
+  "settingKioskFacePeopleDescription": "Scegli chi può saltare il PIN. Se non scegli nessuno, può farlo chiunque venga riconosciuto.",
+  "settingKioskDisableGlanceActionsTitle": "Disabilita le azioni al tocco di A colpo d'occhio",
+  "settingKioskDisableGlanceActionsDescription": "Ignora le azioni al tocco delle entità di A colpo d'occhio mentre la modalità kiosk è attiva."
 }

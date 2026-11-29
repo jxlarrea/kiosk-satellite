@@ -37232,6 +37232,32 @@
       ]
     }
   },
+  "settingKioskDisableGlanceActionsTitle": "Desactivar acciones al tocar de De un vistazo",
+  "@settingKioskDisableGlanceActionsTitle": {
+    "context": "Settings > Kiosk Mode",
+    "description": "Setting label: the tap actions of the At a Glance entities on the screensaver are ignored while kiosk mode is on. Use the translated name of At a Glance.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode"
+      ]
+    }
+  },
+  "settingKioskDisableGlanceActionsDescription": "Ignora las acciones al tocar de las entidades de De un vistazo mientras el modo kiosko está activado.",
+  "@settingKioskDisableGlanceActionsDescription": {
+    "context": "Settings > Kiosk Mode",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode"
+      ]
+    }
+  },
   "kioskGestureTaps5": "5 toques rápidos",
   "@kioskGestureTaps5": {
     "context": "Settings > Kiosk Mode",
@@ -38725,6 +38751,26 @@
     "x-locations": {
       "remoteAdmin": [
         "Lockdown Mode > Allow screensaver"
+      ]
+    }
+  },
+  "settingLockdownAllowGlanceTitle": "Permitir acciones al tocar de De un vistazo",
+  "@settingLockdownAllowGlanceTitle": {
+    "context": "Lockdown Mode > Allow At a Glance tap actions",
+    "description": "Setting label: the At a Glance entities on the screensaver still run their tap actions while the screen is locked. Use the translated name of At a Glance.",
+    "x-locations": {
+      "remoteAdmin": [
+        "Lockdown Mode > Allow At a Glance tap actions"
+      ]
+    }
+  },
+  "settingLockdownAllowGlanceDescription": "Permite que las entidades de De un vistazo ejecuten sus acciones al tocar en el protector de pantalla mientras la pantalla está bloqueada. El resto de la pantalla sigue bloqueado.",
+  "@settingLockdownAllowGlanceDescription": {
+    "context": "Lockdown Mode > Allow At a Glance tap actions",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "remoteAdmin": [
+        "Lockdown Mode > Allow At a Glance tap actions"
       ]
     }
   },

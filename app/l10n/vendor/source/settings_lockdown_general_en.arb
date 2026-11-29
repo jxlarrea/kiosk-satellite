@@ -80,6 +80,26 @@
       ]
     }
   },
+  "settingLockdownAllowGlanceTitle": "Allow At a Glance tap actions",
+  "@settingLockdownAllowGlanceTitle": {
+    "context": "Lockdown Mode > Allow At a Glance tap actions",
+    "description": "Setting label: the At a Glance entities on the screensaver still run their tap actions while the screen is locked. Use the translated name of At a Glance.",
+    "x-locations": {
+      "remoteAdmin": [
+        "Lockdown Mode > Allow At a Glance tap actions"
+      ]
+    }
+  },
+  "settingLockdownAllowGlanceDescription": "Lets the At a Glance entities run their tap actions on the screensaver while locked. The rest of the screen stays locked.",
+  "@settingLockdownAllowGlanceDescription": {
+    "context": "Lockdown Mode > Allow At a Glance tap actions",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "remoteAdmin": [
+        "Lockdown Mode > Allow At a Glance tap actions"
+      ]
+    }
+  },
   "settingLockdownAllowVoiceTitle": "Allow Voice Satellite",
   "@settingLockdownAllowVoiceTitle": {
     "context": "Lockdown Mode > Allow Voice Satellite",

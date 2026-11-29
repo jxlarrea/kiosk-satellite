@@ -1120,6 +1120,19 @@ const kioskDisablePullRefresh = SettingDef<bool>(
   offNote: 'settingOffUnderCompass',
 );
 
+// At a Glance tap actions run whether kiosk mode is on or not, as gestures
+// do. This is the kiosk-time opt-out, the Disable Gestures twin.
+const kioskDisableGlanceActions = SettingDef<bool>(
+  key: 'kiosk.disable_glance_actions',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Disable At a Glance tap actions',
+  description:
+      'Ignore the tap actions of At a Glance entities while kiosk mode is on.',
+  category: 'Kiosk',
+  dependsOn: 'kiosk.enabled',
+);
+
 // Gestures themselves are not a kiosk feature: anything configured on the
 // Gestures page works whenever the app is running. This is the kiosk-time
 // opt-out for the locked-down tablet whose owner wants nothing hidden
@@ -1538,6 +1551,23 @@ const lockdownAllowScreensaver = SettingDef<bool>(
       'deactivated until the lock lifts.',
   category: 'Lockdown',
   dependsOn: 'lockdown.enabled',
+);
+
+/// The At a Glance entities run their tap actions on the screensaver while
+/// Lockdown Mode holds. The shield lets touches through while the
+/// screensaver shows and the in-app shield passes only the ones that land
+/// on an entity with a tap action; everything else stays locked. Off by
+/// default: a locked tablet answers no touch.
+const lockdownAllowGlance = SettingDef<bool>(
+  key: 'lockdown.allow_glance',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Allow At a Glance tap actions',
+  description:
+      'Lets the At a Glance entities run their tap actions on the '
+      'screensaver while locked. The rest of the screen stays locked.',
+  category: 'Lockdown',
+  dependsOn: 'lockdown.allow_screensaver',
 );
 
 /// Voice Satellite keeps listening while Lockdown Mode holds: the wake
@@ -15792,6 +15822,7 @@ const List<SettingDef<Object>> allSettings = [
   kioskDisableContextMenus,
   kioskDisablePullRefresh,
   kioskDisableGestures,
+  kioskDisableGlanceActions,
   gestureMappings,
   clapStrictness,
   handGestureHoldSeconds,
@@ -15822,6 +15853,7 @@ const List<SettingDef<Object>> allSettings = [
   lockdownAutoUnlockMinutes,
   lockdownBlackout,
   lockdownAllowScreensaver,
+  lockdownAllowGlance,
   lockdownAllowVoice,
   lockdownExitGesture,
   lockdownFaceDisable,

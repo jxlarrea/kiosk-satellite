@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../app_container.dart';
 import '../l10n/messages.dart';
@@ -470,6 +471,10 @@ class _GlanceTapState extends State<GlanceTap> with TickerProviderStateMixin {
       );
     }
     final color = widget.color ?? Colors.white;
+    return GlanceTapTarget(child: _actionTarget(color));
+  }
+
+  Widget _actionTarget(Color color) {
     return Listener(
       onPointerDown: (event) {
         widget.container.screensaver.markGlanceTouch();
@@ -509,6 +514,45 @@ class _GlanceTapState extends State<GlanceTap> with TickerProviderStateMixin {
         ),
       ),
     );
+  }
+}
+
+/// Marks an At a Glance entity that has a tap action, so Lockdown Mode's
+/// in-app shield can let a touch through to it and to nothing else (Allow
+/// At a Glance tap actions). Every marked entity on screen is in [boxes]
+/// while it is laid out.
+class GlanceTapTarget extends SingleChildRenderObjectWidget {
+  const GlanceTapTarget({super.key, super.child});
+
+  /// The marked entities on screen now.
+  static final boxes = <RenderBox>{};
+
+  /// Whether [global] lands on a marked entity.
+  static bool hits(Offset global) {
+    for (final box in boxes) {
+      if (!box.attached || !box.hasSize) continue;
+      if ((Offset.zero & box.size).contains(box.globalToLocal(global))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderTapTarget();
+}
+
+class _RenderTapTarget extends RenderProxyBox {
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    GlanceTapTarget.boxes.add(this);
+  }
+
+  @override
+  void detach() {
+    GlanceTapTarget.boxes.remove(this);
+    super.detach();
   }
 }
 

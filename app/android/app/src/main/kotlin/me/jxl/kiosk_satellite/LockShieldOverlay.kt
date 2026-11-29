@@ -66,6 +66,13 @@ object LockShieldOverlay {
     private var blackout = false
     private var passThrough = false
 
+    /**
+     * The pass-through Flutter asked for, kept while no window is up so a
+     * shield added later (lockdown turned on under Allow At a Glance tap
+     * actions with the screensaver already showing) starts with it.
+     */
+    private var requestedPassThrough = false
+
     /// The context the window was added with: the guard while it is
     /// connected, the application context otherwise.
     private var host: Context? = null
@@ -94,7 +101,7 @@ object LockShieldOverlay {
             if (onPortal) KioskAccessibilityService.instance else null
         val hostContext: Context = guard ?: context.applicationContext
         if (guard == null && !Settings.canDrawOverlays(context)) return
-        passThrough = false
+        passThrough = requestedPassThrough
         val dm = hostContext.resources.displayMetrics
         fun dp(v: Float) = TypedValue.applyDimension(
             TypedValue.COMPLEX_UNIT_DIP, v, dm)
@@ -145,6 +152,7 @@ object LockShieldOverlay {
 
     /** Let touches through (the PIN dialog) without dropping the cover. */
     fun setPassThrough(value: Boolean) {
+        requestedPassThrough = value
         val v = view ?: return
         val h = host ?: return
         if (passThrough == value) return

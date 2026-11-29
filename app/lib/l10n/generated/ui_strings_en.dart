@@ -9856,6 +9856,14 @@ class UiStringsEn extends UiStrings {
       'Ignore the gestures from the Gestures page while kiosk mode is on.';
 
   @override
+  String get settingKioskDisableGlanceActionsTitle =>
+      'Disable At a Glance tap actions';
+
+  @override
+  String get settingKioskDisableGlanceActionsDescription =>
+      'Ignore the tap actions of At a Glance entities while kiosk mode is on.';
+
+  @override
   String get kioskGestureTaps5 => '5 fast taps';
 
   @override
@@ -10248,6 +10256,13 @@ class UiStringsEn extends UiStrings {
   @override
   String get settingLockdownAllowScreensaverDescription =>
       'Lets the screensaver run while locked. Dismiss on motion stays deactivated until the lock lifts.';
+
+  @override
+  String get settingLockdownAllowGlanceTitle => 'Allow At a Glance tap actions';
+
+  @override
+  String get settingLockdownAllowGlanceDescription =>
+      'Lets the At a Glance entities run their tap actions on the screensaver while locked. The rest of the screen stays locked.';
 
   @override
   String get settingLockdownAllowVoiceTitle => 'Allow Voice Satellite';

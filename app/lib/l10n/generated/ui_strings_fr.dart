@@ -10021,6 +10021,14 @@ class UiStringsFr extends UiStrings {
       'Ignorer les gestes de la page Gestes tant que le mode kiosque est activé.';
 
   @override
+  String get settingKioskDisableGlanceActionsTitle =>
+      'Désactiver les actions d\'appui d\'En un coup d\'œil';
+
+  @override
+  String get settingKioskDisableGlanceActionsDescription =>
+      'Ignorer les actions d\'appui des entités d\'En un coup d\'œil tant que le mode kiosque est activé.';
+
+  @override
   String get kioskGestureTaps5 => '5 appuis rapides';
 
   @override
@@ -10422,6 +10430,14 @@ class UiStringsFr extends UiStrings {
   @override
   String get settingLockdownAllowScreensaverDescription =>
       'Permet à l\'économiseur d\'écran de fonctionner pendant le verrouillage. L\'option « Fermer sur mouvement » reste désactivée tant que le verrouillage n\'est pas levé.';
+
+  @override
+  String get settingLockdownAllowGlanceTitle =>
+      'Autoriser les actions d\'appui d\'En un coup d\'œil';
+
+  @override
+  String get settingLockdownAllowGlanceDescription =>
+      'Permet aux entités d\'En un coup d\'œil d\'exécuter leurs actions d\'appui sur l\'économiseur d\'écran pendant le verrouillage. Le reste de l\'écran reste verrouillé.';
 
   @override
   String get settingLockdownAllowVoiceTitle => 'Autoriser Voice Satellite';

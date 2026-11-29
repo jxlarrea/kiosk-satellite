@@ -32187,5 +32187,29 @@
     "translation": "077ccc6f7d5f4baa23f4ebe4efb6b3a400e8af1124bd330eac3c7e0f01326541",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "settingKioskDisableGlanceActionsTitle": {
+    "source": "8fe7db1574cdf3d337c8b054c32239e7792b4d04057612256bb343c6326183db",
+    "translation": "33f008ee8b6360777352baea24d480f158851104e6f3205c8acd30e190fc565a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingLockdownAllowGlanceTitle": {
+    "source": "432fd9dc1e4ab70963060f9512f92a8363ec33b5e79a1b43d55b6381bb8ea010",
+    "translation": "ea35bbf474c1a4a0e6045c82f188aa980387b207e654704770e9ec17b69b9b6c",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingLockdownAllowGlanceDescription": {
+    "source": "f52e3eacd0d247ac84cb5f9b9a7feb627d5f54af142db081b6734e7f3d511413",
+    "translation": "e61a082a3f204b58cae2faa5b07689ee3f924899c185c05d50e1651487755dae",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingKioskDisableGlanceActionsDescription": {
+    "source": "67b3a5217103396986d6844618b92dfe40e126e9d08765901af6e6cc3ba76f64",
+    "translation": "c13611580a4f8a046296e58fc2af399b651635a6f0d3b5d79c9436d9ced2760e",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

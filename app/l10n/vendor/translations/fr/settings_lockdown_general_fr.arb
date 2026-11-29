@@ -19,5 +19,7 @@
   "settingLockdownFaceDisableDescription": "Avec Personnes choisies, le mode verrouillage est désactivé quand une des personnes choisies ci-dessous est reconnue devant le kiosque. Laissez Personne si vous verrouillez l'écran pour le nettoyer.",
   "settingLockdownFacePeopleDescription": "Choisissez pour qui le mode verrouillage est désactivé. Si personne n'est choisi, il est désactivé pour toute personne reconnue.",
   "settingLockdownFaceRelockTitle": "Réactiver le mode verrouillage",
-  "settingLockdownFaceRelockDescription": "Réactive le mode verrouillage 10 secondes après qu'aucune des personnes choisies n'est plus visible."
+  "settingLockdownFaceRelockDescription": "Réactive le mode verrouillage 10 secondes après qu'aucune des personnes choisies n'est plus visible.",
+  "settingLockdownAllowGlanceTitle": "Autoriser les actions d'appui d'En un coup d'œil",
+  "settingLockdownAllowGlanceDescription": "Permet aux entités d'En un coup d'œil d'exécuter leurs actions d'appui sur l'économiseur d'écran pendant le verrouillage. Le reste de l'écran reste verrouillé."
 }

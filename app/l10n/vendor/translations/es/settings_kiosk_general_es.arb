@@ -33,5 +33,7 @@
   "kioskFaceSkipPinNobody": "Nadie",
   "kioskFaceSkipPinPeople": "Personas elegidas",
   "settingKioskFacePeopleTitle": "Personas",
-  "settingKioskFacePeopleDescription": "Elige quién puede omitir el PIN. Si no eliges a nadie, puede cualquier persona reconocida."
+  "settingKioskFacePeopleDescription": "Elige quién puede omitir el PIN. Si no eliges a nadie, puede cualquier persona reconocida.",
+  "settingKioskDisableGlanceActionsTitle": "Desactivar acciones al tocar de De un vistazo",
+  "settingKioskDisableGlanceActionsDescription": "Ignora las acciones al tocar de las entidades de De un vistazo mientras el modo kiosko está activado."
 }

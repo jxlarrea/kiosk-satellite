@@ -33,5 +33,7 @@
   "kioskFaceSkipPinNobody": "Nikt",
   "kioskFaceSkipPinPeople": "Wybrane osoby",
   "settingKioskFacePeopleTitle": "Osoby",
-  "settingKioskFacePeopleDescription": "Wybierz, kto może pomijać PIN. Jeśli nikt nie jest wybrany, może to zrobić każda rozpoznana osoba."
+  "settingKioskFacePeopleDescription": "Wybierz, kto może pomijać PIN. Jeśli nikt nie jest wybrany, może to zrobić każda rozpoznana osoba.",
+  "settingKioskDisableGlanceActionsTitle": "Wyłącz akcje dotknięcia „W skrócie”",
+  "settingKioskDisableGlanceActionsDescription": "Ignoruj akcje dotknięcia encji „W skrócie”, gdy tryb kiosku jest włączony."
 }

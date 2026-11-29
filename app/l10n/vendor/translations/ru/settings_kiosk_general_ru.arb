@@ -33,5 +33,7 @@
   "kioskFaceSkipPinNobody": "Никого",
   "kioskFaceSkipPinPeople": "Выбранные люди",
   "settingKioskFacePeopleTitle": "Люди",
-  "settingKioskFacePeopleDescription": "Выберите, кто может пропускать PIN. Если никто не выбран, это может любой распознанный человек."
+  "settingKioskFacePeopleDescription": "Выберите, кто может пропускать PIN. Если никто не выбран, это может любой распознанный человек.",
+  "settingKioskDisableGlanceActionsTitle": "Отключить действия по нажатию в «Сводке»",
+  "settingKioskDisableGlanceActionsDescription": "Игнорировать действия по нажатию сущностей «Сводки», пока режим киоска включён."
 }

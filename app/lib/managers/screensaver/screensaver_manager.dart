@@ -1406,6 +1406,13 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
       source == 'touch' || source == 'pane_touch';
 
   void notifyActivity(String source) {
+    // Under Lockdown Mode no touch reaches the screensaver, except an At a
+    // Glance entity's with Allow At a Glance tap actions, which runs its
+    // action and must not dismiss or brighten it either. The shields
+    // normally keep every touch away; this holds while they let some by.
+    if (_active && _settings.get(defs.lockdownEnabled) && _isTouch(source)) {
+      return;
+    }
     final lit = _active && !_blanked;
     _handleActivity(source);
     // A touch that left the screensaver up is someone using the panel. A

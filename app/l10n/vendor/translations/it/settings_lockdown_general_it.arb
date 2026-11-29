@@ -19,5 +19,7 @@
   "settingLockdownFaceDisableDescription": "Con Persone scelte, la modalità blocco viene disattivata quando una delle persone scelte qui sotto viene riconosciuta davanti al kiosk. Lascia su Nessuno se blocchi lo schermo per pulirlo.",
   "settingLockdownFacePeopleDescription": "Scegli per chi viene disattivata la modalità blocco. Se non scegli nessuno, viene disattivata per chiunque venga riconosciuto.",
   "settingLockdownFaceRelockTitle": "Riattiva la modalità blocco",
-  "settingLockdownFaceRelockDescription": "Riattiva la modalità blocco 10 secondi dopo che nessuna delle persone scelte è più inquadrata."
+  "settingLockdownFaceRelockDescription": "Riattiva la modalità blocco 10 secondi dopo che nessuna delle persone scelte è più inquadrata.",
+  "settingLockdownAllowGlanceTitle": "Consenti le azioni al tocco di A colpo d'occhio",
+  "settingLockdownAllowGlanceDescription": "Consente alle entità di A colpo d'occhio di eseguire le loro azioni al tocco sul salvaschermo durante il blocco. Il resto dello schermo resta bloccato."
 }

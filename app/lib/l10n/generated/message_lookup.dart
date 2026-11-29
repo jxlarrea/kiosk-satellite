@@ -2857,6 +2857,10 @@ final _messages = <String, String Function(UiStrings)>{
   'settingKioskDisableGesturesTitle': (s) => s.settingKioskDisableGesturesTitle,
   'settingKioskDisableGesturesDescription': (s) =>
       s.settingKioskDisableGesturesDescription,
+  'settingKioskDisableGlanceActionsTitle': (s) =>
+      s.settingKioskDisableGlanceActionsTitle,
+  'settingKioskDisableGlanceActionsDescription': (s) =>
+      s.settingKioskDisableGlanceActionsDescription,
   'kioskGestureTaps5': (s) => s.kioskGestureTaps5,
   'kioskGestureTaps7': (s) => s.kioskGestureTaps7,
   'kioskGestureTaps5Hold': (s) => s.kioskGestureTaps5Hold,
@@ -3022,6 +3026,9 @@ final _messages = <String, String Function(UiStrings)>{
       s.settingLockdownAllowScreensaverTitle,
   'settingLockdownAllowScreensaverDescription': (s) =>
       s.settingLockdownAllowScreensaverDescription,
+  'settingLockdownAllowGlanceTitle': (s) => s.settingLockdownAllowGlanceTitle,
+  'settingLockdownAllowGlanceDescription': (s) =>
+      s.settingLockdownAllowGlanceDescription,
   'settingLockdownAllowVoiceTitle': (s) => s.settingLockdownAllowVoiceTitle,
   'settingLockdownAllowVoiceDescription': (s) =>
       s.settingLockdownAllowVoiceDescription,

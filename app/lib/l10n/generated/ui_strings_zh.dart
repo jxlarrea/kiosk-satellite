@@ -9434,6 +9434,13 @@ class UiStringsZh extends UiStrings {
       'Kiosk 模式开启时忽略“手势”页面配置的手势。';
 
   @override
+  String get settingKioskDisableGlanceActionsTitle => '禁用速览点击操作';
+
+  @override
+  String get settingKioskDisableGlanceActionsDescription =>
+      'Kiosk 模式开启时忽略速览实体的点击操作。';
+
+  @override
   String get kioskGestureTaps5 => '快速点击 5 次';
 
   @override
@@ -9794,6 +9801,13 @@ class UiStringsZh extends UiStrings {
   @override
   String get settingLockdownAllowScreensaverDescription =>
       '锁定期间允许运行屏保。“检测到运动时关闭屏保”会停用，直到解除锁定。';
+
+  @override
+  String get settingLockdownAllowGlanceTitle => '允许速览点击操作';
+
+  @override
+  String get settingLockdownAllowGlanceDescription =>
+      '锁定期间，速览中的实体仍可在屏保上运行其点击操作。屏幕的其余部分保持锁定。';
 
   @override
   String get settingLockdownAllowVoiceTitle => '允许 Voice Satellite';
@@ -26333,6 +26347,13 @@ class UiStringsZhCn extends UiStringsZh {
       'Kiosk 模式开启时忽略“手势”页面配置的手势。';
 
   @override
+  String get settingKioskDisableGlanceActionsTitle => '禁用速览点击操作';
+
+  @override
+  String get settingKioskDisableGlanceActionsDescription =>
+      'Kiosk 模式开启时忽略速览实体的点击操作。';
+
+  @override
   String get kioskGestureTaps5 => '快速点击 5 次';
 
   @override
@@ -26693,6 +26714,13 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get settingLockdownAllowScreensaverDescription =>
       '锁定期间允许运行屏保。“检测到运动时关闭屏保”会停用，直到解除锁定。';
+
+  @override
+  String get settingLockdownAllowGlanceTitle => '允许速览点击操作';
+
+  @override
+  String get settingLockdownAllowGlanceDescription =>
+      '锁定期间，速览中的实体仍可在屏保上运行其点击操作。屏幕的其余部分保持锁定。';
 
   @override
   String get settingLockdownAllowVoiceTitle => '允许 Voice Satellite';

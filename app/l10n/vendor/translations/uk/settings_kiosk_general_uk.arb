@@ -33,5 +33,7 @@
   "kioskFaceSkipPinNobody": "Нікого",
   "kioskFaceSkipPinPeople": "Вибрані люди",
   "settingKioskFacePeopleTitle": "Люди",
-  "settingKioskFacePeopleDescription": "Виберіть, хто може пропускати PIN-код. Якщо нікого не вибрано, це може будь-хто впізнаний."
+  "settingKioskFacePeopleDescription": "Виберіть, хто може пропускати PIN-код. Якщо нікого не вибрано, це може будь-хто впізнаний.",
+  "settingKioskDisableGlanceActionsTitle": "Вимкнути дії дотику «Короткого огляду»",
+  "settingKioskDisableGlanceActionsDescription": "Ігнорувати дії дотику сутностей «Короткого огляду», коли режим кіоска активний."
 }

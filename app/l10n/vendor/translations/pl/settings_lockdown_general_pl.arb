@@ -19,5 +19,7 @@
   "settingLockdownFaceDisableDescription": "Przy opcji Wybrane osoby tryb blokady wyłącza się, gdy przed kioskiem zostanie rozpoznana jedna z osób wybranych poniżej. Zostaw Nikt, jeśli blokujesz ekran, aby go wyczyścić.",
   "settingLockdownFacePeopleDescription": "Wybierz, dla kogo tryb blokady jest wyłączany. Jeśli nikt nie jest wybrany, wyłącza się dla każdej rozpoznanej osoby.",
   "settingLockdownFaceRelockTitle": "Ponownie włączaj tryb blokady",
-  "settingLockdownFaceRelockDescription": "Ponownie włącza tryb blokady 10 sekund po tym, jak żadna z wybranych osób nie jest widoczna."
+  "settingLockdownFaceRelockDescription": "Ponownie włącza tryb blokady 10 sekund po tym, jak żadna z wybranych osób nie jest widoczna.",
+  "settingLockdownAllowGlanceTitle": "Zezwalaj na akcje dotknięcia „W skrócie”",
+  "settingLockdownAllowGlanceDescription": "Encje „W skrócie” mogą wykonywać swoje akcje dotknięcia na wygaszaczu ekranu podczas blokady. Reszta ekranu pozostaje zablokowana."
 }

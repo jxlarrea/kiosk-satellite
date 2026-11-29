@@ -33,5 +33,7 @@
   "kioskFaceSkipPinNobody": "Niemand",
   "kioskFaceSkipPinPeople": "Ausgewählte Personen",
   "settingKioskFacePeopleTitle": "Personen",
-  "settingKioskFacePeopleDescription": "Wähle, wer die PIN überspringen kann. Ist niemand ausgewählt, kann das jede erkannte Person."
+  "settingKioskFacePeopleDescription": "Wähle, wer die PIN überspringen kann. Ist niemand ausgewählt, kann das jede erkannte Person.",
+  "settingKioskDisableGlanceActionsTitle": "Tippaktionen von „Auf einen Blick“ deaktivieren",
+  "settingKioskDisableGlanceActionsDescription": "Ignoriert die Tippaktionen der Entitäten von „Auf einen Blick“, solange der Kioskmodus aktiv ist."
 }

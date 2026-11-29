@@ -9946,6 +9946,14 @@ class UiStringsUk extends UiStrings {
       'Ігнорувати жести зі сторінки «Жести», коли режим кіоска активний.';
 
   @override
+  String get settingKioskDisableGlanceActionsTitle =>
+      'Вимкнути дії дотику «Короткого огляду»';
+
+  @override
+  String get settingKioskDisableGlanceActionsDescription =>
+      'Ігнорувати дії дотику сутностей «Короткого огляду», коли режим кіоска активний.';
+
+  @override
   String get kioskGestureTaps5 => '5 швидких дотиків';
 
   @override
@@ -10342,6 +10350,14 @@ class UiStringsUk extends UiStrings {
   @override
   String get settingLockdownAllowScreensaverDescription =>
       'Дозволяє заставці працювати під час блокування. Вимкнення за рухом залишається деактивованим, доки діє блокування.';
+
+  @override
+  String get settingLockdownAllowGlanceTitle =>
+      'Дозволити дії дотику «Короткого огляду»';
+
+  @override
+  String get settingLockdownAllowGlanceDescription =>
+      'Дозволяє сутностям «Короткого огляду» виконувати свої дії дотику на заставці під час блокування. Решта екрана залишається заблокованою.';
 
   @override
   String get settingLockdownAllowVoiceTitle => 'Дозволити Voice Satellite';

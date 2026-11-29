@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "b4659fb27f547ddc5369d2b0d40fd782ff6b050b",
+  "revision": "ba34c8b0394c99ef1a5c600e0a2bdc525ced9c3a",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
@@ -127,10 +127,10 @@
     "settings_intercom_kiosks_en.arb": "135b6b4da593ab57a523e70d84494c604d036d6da47d869407d3c03a20ba072e",
     "settings_intercom_talk_en.arb": "8217c2816880d610609554ef8be56e8bbd4d34b3be65fb1ea5397c70d21ff582",
     "settings_kiosk_allowed_actions_en.arb": "5a6cc45d7cab99b61e7c59f475fadcc6b78fea740916d0f14c81e459116a35cc",
-    "settings_kiosk_general_en.arb": "f0f7998bc8d64a1b953df1eea29cd6a3d3d4f23fcbfbbd1a530a1dc2d7cdac9a",
+    "settings_kiosk_general_en.arb": "169984036601e7c5576a962c65b030f6e57e93cffb67032a9c2b9f040488d5bc",
     "settings_kiosk_permissions_en.arb": "686c9c49e03d50ec06070dbbf9717bccf2916fc68464d2ac12c4de3cd7f2e337",
     "settings_leds_en.arb": "8ca64848cb368aab1cf572fa117acb4286f8641aa18c09cf9eddd74293d1de16",
-    "settings_lockdown_general_en.arb": "9a4f727802b6abb4659a4812d373f3f09cf867927a9c98c29f140fd4a22111ed",
+    "settings_lockdown_general_en.arb": "330ffce3f132f5affe6455d82e0f184bf4563a33a4a4fc1c9bd02ad28c0ae6d2",
     "settings_lockdown_permissions_en.arb": "5e1c4165f637ce0c7d46c2f52587044bf47da538e3c17ca74a6e512a771547f1",
     "settings_media_player_airplay_en.arb": "a42e3091effd1fbbe7f2d278cfc36154523106b0624512780e371e07a2b6838c",
     "settings_media_player_cache_en.arb": "ce251f8e7c3307fc7863779680cc610a8d2bf50b41e9d904b3f84ad153564a8a",

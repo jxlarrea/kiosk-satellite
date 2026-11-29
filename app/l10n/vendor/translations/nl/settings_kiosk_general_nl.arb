@@ -33,5 +33,7 @@
   "kioskFaceSkipPinNobody": "Niemand",
   "kioskFaceSkipPinPeople": "Gekozen personen",
   "settingKioskFacePeopleTitle": "Personen",
-  "settingKioskFacePeopleDescription": "Kies wie de pincode mag overslaan. Is er niemand gekozen, dan mag iedereen die herkend wordt dat."
+  "settingKioskFacePeopleDescription": "Kies wie de pincode mag overslaan. Is er niemand gekozen, dan mag iedereen die herkend wordt dat.",
+  "settingKioskDisableGlanceActionsTitle": "Tikacties van In één oogopslag uitschakelen",
+  "settingKioskDisableGlanceActionsDescription": "Negeer de tikacties van entiteiten in In één oogopslag zolang de kioskmodus aanstaat."
 }

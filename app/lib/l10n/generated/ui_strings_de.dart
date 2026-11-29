@@ -10065,6 +10065,14 @@ class UiStringsDe extends UiStrings {
       'Ignoriert die Gesten aus der Seite „Gesten“, solange der Kioskmodus aktiv ist.';
 
   @override
+  String get settingKioskDisableGlanceActionsTitle =>
+      'Tippaktionen von „Auf einen Blick“ deaktivieren';
+
+  @override
+  String get settingKioskDisableGlanceActionsDescription =>
+      'Ignoriert die Tippaktionen der Entitäten von „Auf einen Blick“, solange der Kioskmodus aktiv ist.';
+
+  @override
   String get kioskGestureTaps5 => '5 schnelle Tipper';
 
   @override
@@ -10461,6 +10469,14 @@ class UiStringsDe extends UiStrings {
   @override
   String get settingLockdownAllowScreensaverDescription =>
       'Erlaubt die Nutzung des Bildschirmschoners bei gesperrtem Bildschirm. Das Beenden bei Bewegung bleibt deaktiviert, bis die Sperre aufgehoben wird.';
+
+  @override
+  String get settingLockdownAllowGlanceTitle =>
+      'Tippaktionen von „Auf einen Blick“ zulassen';
+
+  @override
+  String get settingLockdownAllowGlanceDescription =>
+      'Erlaubt den Entitäten von „Auf einen Blick“, ihre Tippaktionen auf dem Bildschirmschoner bei gesperrtem Bildschirm auszuführen. Der Rest des Bildschirms bleibt gesperrt.';
 
   @override
   String get settingLockdownAllowVoiceTitle => 'Voice Satellite zulassen';

@@ -10003,6 +10003,14 @@ class UiStringsIt extends UiStrings {
       'Ignora i gesti della pagina Gesti mentre la modalità kiosk è attiva.';
 
   @override
+  String get settingKioskDisableGlanceActionsTitle =>
+      'Disabilita le azioni al tocco di A colpo d\'occhio';
+
+  @override
+  String get settingKioskDisableGlanceActionsDescription =>
+      'Ignora le azioni al tocco delle entità di A colpo d\'occhio mentre la modalità kiosk è attiva.';
+
+  @override
   String get kioskGestureTaps5 => '5 tocchi rapidi';
 
   @override
@@ -10400,6 +10408,14 @@ class UiStringsIt extends UiStrings {
   @override
   String get settingLockdownAllowScreensaverDescription =>
       'Consente al salvaschermo di funzionare durante il blocco. L\'impostazione Chiudi al rilevamento del movimento resta disattivata finché il blocco non viene rimosso.';
+
+  @override
+  String get settingLockdownAllowGlanceTitle =>
+      'Consenti le azioni al tocco di A colpo d\'occhio';
+
+  @override
+  String get settingLockdownAllowGlanceDescription =>
+      'Consente alle entità di A colpo d\'occhio di eseguire le loro azioni al tocco sul salvaschermo durante il blocco. Il resto dello schermo resta bloccato.';
 
   @override
   String get settingLockdownAllowVoiceTitle => 'Consenti Voice Satellite';

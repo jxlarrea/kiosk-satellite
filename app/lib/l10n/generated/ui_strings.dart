@@ -17223,6 +17223,18 @@ abstract class UiStrings {
   /// **'Ignore the gestures from the Gestures page while kiosk mode is on.'**
   String get settingKioskDisableGesturesDescription;
 
+  /// Setting label: the tap actions of the At a Glance entities on the screensaver are ignored while kiosk mode is on. Use the translated name of At a Glance.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable At a Glance tap actions'**
+  String get settingKioskDisableGlanceActionsTitle;
+
+  /// Help below this setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignore the tap actions of At a Glance entities while kiosk mode is on.'**
+  String get settingKioskDisableGlanceActionsDescription;
+
   /// Exit gesture option. Keep the number of taps unchanged.
   ///
   /// In en, this message translates to:
@@ -17930,6 +17942,18 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Lets the screensaver run while locked. Dismiss on motion stays deactivated until the lock lifts.'**
   String get settingLockdownAllowScreensaverDescription;
+
+  /// Setting label: the At a Glance entities on the screensaver still run their tap actions while the screen is locked. Use the translated name of At a Glance.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow At a Glance tap actions'**
+  String get settingLockdownAllowGlanceTitle;
+
+  /// Help below this setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets the At a Glance entities run their tap actions on the screensaver while locked. The rest of the screen stays locked.'**
+  String get settingLockdownAllowGlanceDescription;
 
   /// Setting label: the wake word keeps working while the screen is locked. Voice Satellite is a name: keep it unchanged.
   ///

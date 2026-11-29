@@ -406,8 +406,9 @@ class GlanceManager extends Manager {
   }
 
   /// A tap on [entity]'s chip: runs its tap action when the kiosk allows
-  /// it. The chip calls this and shows the outcome. Lockdown Mode refuses,
-  /// as it refuses a plugin's actions, and Detect faces on Chosen people
+  /// it. The chip calls this and shows the outcome. Lockdown Mode refuses
+  /// unless Allow At a Glance tap actions is on, kiosk mode refuses with
+  /// Disable At a Glance tap actions, and Detect faces on Chosen people
   /// refuses unless one of them is recognized at the kiosk. Only chosen
   /// people dismiss it needs no check here: that screensaver takes no
   /// touches at all, the row's included.
@@ -415,8 +416,18 @@ class GlanceManager extends Manager {
     final action = entity.action;
     final run = runAction;
     if (action == null || run == null) return GlanceTapOutcome.refused;
-    if (_settings.get(defs.lockdownEnabled)) {
+    if (_settings.get(defs.lockdownEnabled) &&
+        !(_settings.visible(defs.lockdownAllowGlance) &&
+            _settings.get(defs.lockdownAllowGlance))) {
       log.info(name, '${entity.entityId} tap skipped: Lockdown Mode is on');
+      return GlanceTapOutcome.refused;
+    }
+    if (_settings.get(defs.kioskEnabled) &&
+        _settings.get(defs.kioskDisableGlanceActions)) {
+      log.info(
+        name,
+        '${entity.entityId} tap skipped: Disable At a Glance tap actions',
+      );
       return GlanceTapOutcome.refused;
     }
     if (!tapAllowed) {

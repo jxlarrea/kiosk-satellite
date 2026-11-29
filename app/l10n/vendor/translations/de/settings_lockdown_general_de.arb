@@ -19,5 +19,7 @@
   "settingLockdownFaceDisableDescription": "Mit Ausgewählte Personen wird der Sperrmodus ausgeschaltet, wenn eine der unten ausgewählten Personen am Kiosk erkannt wird. Lass das auf Niemand, wenn du den Bildschirm zum Reinigen sperrst.",
   "settingLockdownFacePeopleDescription": "Wähle, für wen der Sperrmodus ausgeschaltet wird. Ist niemand ausgewählt, wird er für jede erkannte Person ausgeschaltet.",
   "settingLockdownFaceRelockTitle": "Sperrmodus wieder einschalten",
-  "settingLockdownFaceRelockDescription": "Schaltet den Sperrmodus 10 Sekunden, nachdem keine der ausgewählten Personen mehr zu sehen ist, wieder ein."
+  "settingLockdownFaceRelockDescription": "Schaltet den Sperrmodus 10 Sekunden, nachdem keine der ausgewählten Personen mehr zu sehen ist, wieder ein.",
+  "settingLockdownAllowGlanceTitle": "Tippaktionen von „Auf einen Blick“ zulassen",
+  "settingLockdownAllowGlanceDescription": "Erlaubt den Entitäten von „Auf einen Blick“, ihre Tippaktionen auf dem Bildschirmschoner bei gesperrtem Bildschirm auszuführen. Der Rest des Bildschirms bleibt gesperrt."
 }

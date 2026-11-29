@@ -10027,6 +10027,14 @@ class UiStringsEs extends UiStrings {
       'Ignora los gestos de la página Gestos mientras el modo kiosko está activado.';
 
   @override
+  String get settingKioskDisableGlanceActionsTitle =>
+      'Desactivar acciones al tocar de De un vistazo';
+
+  @override
+  String get settingKioskDisableGlanceActionsDescription =>
+      'Ignora las acciones al tocar de las entidades de De un vistazo mientras el modo kiosko está activado.';
+
+  @override
   String get kioskGestureTaps5 => '5 toques rápidos';
 
   @override
@@ -10423,6 +10431,14 @@ class UiStringsEs extends UiStrings {
   @override
   String get settingLockdownAllowScreensaverDescription =>
       'Permite que el protector de pantalla funcione mientras la pantalla está bloqueada. La detección de movimiento no lo desactiva hasta que se quite el bloqueo.';
+
+  @override
+  String get settingLockdownAllowGlanceTitle =>
+      'Permitir acciones al tocar de De un vistazo';
+
+  @override
+  String get settingLockdownAllowGlanceDescription =>
+      'Permite que las entidades de De un vistazo ejecuten sus acciones al tocar en el protector de pantalla mientras la pantalla está bloqueada. El resto de la pantalla sigue bloqueado.';
 
   @override
   String get settingLockdownAllowVoiceTitle => 'Permitir Voice Satellite';

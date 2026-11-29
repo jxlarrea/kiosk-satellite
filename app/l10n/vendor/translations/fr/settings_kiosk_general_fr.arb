@@ -33,5 +33,7 @@
   "kioskFaceSkipPinNobody": "Personne",
   "kioskFaceSkipPinPeople": "Personnes choisies",
   "settingKioskFacePeopleTitle": "Personnes",
-  "settingKioskFacePeopleDescription": "Choisissez qui peut ignorer le code PIN. Si personne n'est choisi, toute personne reconnue le peut."
+  "settingKioskFacePeopleDescription": "Choisissez qui peut ignorer le code PIN. Si personne n'est choisi, toute personne reconnue le peut.",
+  "settingKioskDisableGlanceActionsTitle": "Désactiver les actions d'appui d'En un coup d'œil",
+  "settingKioskDisableGlanceActionsDescription": "Ignorer les actions d'appui des entités d'En un coup d'œil tant que le mode kiosque est activé."
 }

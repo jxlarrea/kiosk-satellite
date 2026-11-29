@@ -262,8 +262,41 @@ class KioskManager extends Manager with WidgetsBindingObserver {
 
   /// Let touches through the screen-level lockdown shield (or stop again):
   /// the exit gesture's PIN dialog is ordinary Flutter UI underneath it.
-  Future<void> setLockShieldPassThrough(bool value) =>
-      _invoke<void>('lockShieldPassThrough', {'value': value});
+  Future<void> setLockShieldPassThrough(bool value) {
+    _pinPassThrough = value;
+    return _pushPassThrough();
+  }
+
+  bool _pinPassThrough = false;
+  bool _screensaverUp = false;
+  StreamSubscription<ScreensaverStateChanged>? _screensaverSubscription;
+
+  /// Lockdown Mode > Allow At a Glance tap actions, while the screensaver
+  /// shows: the screen-level shield lets touches through and the in-app
+  /// shield (LockdownShield) passes only the ones on an At a Glance entity
+  /// with a tap action. Never under Blackout, which shows nothing to tap.
+  final glanceThroughShield = ValueNotifier<bool>(false);
+
+  bool get _glanceThrough =>
+      lockdownActive &&
+      _screensaverUp &&
+      _settings.visible(defs.lockdownAllowGlance) &&
+      _settings.get(defs.lockdownAllowGlance) &&
+      !_settings.get(defs.lockdownBlackout);
+
+  bool _glanceDisposed = false;
+
+  void _syncGlanceThrough() {
+    if (_glanceDisposed) return;
+    final through = _glanceThrough;
+    if (glanceThroughShield.value == through) return;
+    glanceThroughShield.value = through;
+    unawaited(_pushPassThrough());
+  }
+
+  Future<void> _pushPassThrough() => _invoke<void>('lockShieldPassThrough', {
+    'value': _pinPassThrough || glanceThroughShield.value,
+  });
 
   bool _navCapture = false;
 
@@ -825,7 +858,17 @@ class KioskManager extends Manager with WidgetsBindingObserver {
       };
       _followFaces();
     });
+    _screensaverSubscription = bus.on<ScreensaverStateChanged>().listen((e) {
+      _screensaverUp = e.active;
+      _syncGlanceThrough();
+    });
     _settingsSubscription = bus.on<SettingChanged>().listen((event) {
+      if (event.key == defs.lockdownEnabled.key ||
+          event.key == defs.lockdownAllowScreensaver.key ||
+          event.key == defs.lockdownAllowGlance.key ||
+          event.key == defs.lockdownBlackout.key) {
+        _syncGlanceThrough();
+      }
       if (event.key == defs.lockdownEnabled.key ||
           event.key.startsWith('lockdown.face_') ||
           event.key.startsWith('vision_match.') ||
@@ -1076,6 +1119,11 @@ class KioskManager extends Manager with WidgetsBindingObserver {
     _faceRelockTimer?.cancel();
     await _facesSubscription?.cancel();
     await _settingsSubscription?.cancel();
+    await _screensaverSubscription?.cancel();
+    if (!_glanceDisposed) {
+      _glanceDisposed = true;
+      glanceThroughShield.dispose();
+    }
     if (Platform.isAndroid) WidgetsBinding.instance.removeObserver(this);
     _reclaimTimer?.cancel();
     _reclaimTimer = null;

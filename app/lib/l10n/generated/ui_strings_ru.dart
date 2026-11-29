@@ -9924,6 +9924,14 @@ class UiStringsRu extends UiStrings {
       'Игнорировать жесты со страницы «Жесты», пока режим киоска включён.';
 
   @override
+  String get settingKioskDisableGlanceActionsTitle =>
+      'Отключить действия по нажатию в «Сводке»';
+
+  @override
+  String get settingKioskDisableGlanceActionsDescription =>
+      'Игнорировать действия по нажатию сущностей «Сводки», пока режим киоска включён.';
+
+  @override
   String get kioskGestureTaps5 => '5 быстрых нажатий';
 
   @override
@@ -10321,6 +10329,14 @@ class UiStringsRu extends UiStrings {
   @override
   String get settingLockdownAllowScreensaverDescription =>
       'Позволяет заставке работать во время блокировки. «Прятать при движении» остаётся выключенным до снятия блокировки.';
+
+  @override
+  String get settingLockdownAllowGlanceTitle =>
+      'Разрешить действия по нажатию в «Сводке»';
+
+  @override
+  String get settingLockdownAllowGlanceDescription =>
+      'Позволяет сущностям «Сводки» выполнять действия по нажатию на заставке во время блокировки. Остальной экран остаётся заблокированным.';
 
   @override
   String get settingLockdownAllowVoiceTitle => 'Разрешить Voice Satellite';

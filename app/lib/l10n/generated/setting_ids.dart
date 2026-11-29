@@ -1520,6 +1520,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingKioskDisableGesturesTitle",
     "description": "settingKioskDisableGesturesDescription",
   },
+  "kiosk.disable_glance_actions": {
+    "title": "settingKioskDisableGlanceActionsTitle",
+    "description": "settingKioskDisableGlanceActionsDescription",
+  },
   "kiosk.allow_drawer": {
     "title": "settingKioskAllowDrawerTitle",
     "description": "settingKioskAllowQuickControlsDescription",
@@ -1635,6 +1639,10 @@ const settingMessageIds = <String, Map<String, String>>{
   "lockdown.allow_screensaver": {
     "title": "settingLockdownAllowScreensaverTitle",
     "description": "settingLockdownAllowScreensaverDescription",
+  },
+  "lockdown.allow_glance": {
+    "title": "settingLockdownAllowGlanceTitle",
+    "description": "settingLockdownAllowGlanceDescription",
   },
   "lockdown.allow_voice": {
     "title": "settingLockdownAllowVoiceTitle",
