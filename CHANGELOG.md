@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Fixed
+- **Ground Control behind a reverse proxy could not be reached.** The **Address** under **Settings > Ground Control** replaced port 443 or 80 with 10900, so `https://gc.example.com:443` connected to `https://gc.example.com:10900` and the kiosk had to use plain HTTP on 10900 (#1645). A typed port is now always kept. A URL without a port now uses 443 for `https` and 80 for `http`, and an address without `http://` or `https://` still uses 10900. An address saved as `http://` with no port, such as `http://192.168.1.10`, now connects on port 80, so add `:10900` or remove `http://`. IPv6 addresses now work too, with or without brackets, such as `[fd00::5]:10900`. See [Setup](docs/ground-control.md#setup).
+
 ## v2026.11.37 - 2026-11-29
 
 ### Added

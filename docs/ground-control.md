@@ -11,7 +11,7 @@ Ground Control is off by default.
 ## Setup
 
 1. Install Kiosk Satellite Ground Control as a Home Assistant app, or run its Docker container.
-2. Turn on **Enable Ground Control**. Kiosks on the same network find it on their own. For Ground Control on another network, enter its address, such as `192.168.1.10:10900`.
+2. Turn on **Enable Ground Control**. Kiosks on the same network find it on their own. For Ground Control on another network, enter its address, such as `192.168.1.10:10900`. Without a port, the address uses 10900. For Ground Control behind a reverse proxy, enter its URL, such as `https://gc.example.com`. A URL without a port uses 443 for `https` and 80 for `http`.
 3. The kiosk signs in with the Home Assistant token it already has. The first time, the status row shows **Waiting for approval**: open the Ground Control app, go to the Kiosks page and approve the kiosk. The status row then shows **Connected** and the people enrolled.
 4. Tap **Open** on the **Ground Control app** row to add people and enroll them. As a Home Assistant app, it opens the app's page in Home Assistant. A Docker container opens its own web page.
 5. Turn on the features you want. **Enable Voice Match** is under **Settings > Ground Control > Voice Match** and **Enable Vision Match** is under **Settings > Ground Control > Vision Match**.

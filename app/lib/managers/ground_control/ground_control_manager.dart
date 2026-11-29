@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -527,7 +528,7 @@ class GroundControlManager extends Manager {
     final typed = _settings.get(defs.groundControlAddress).trim();
     if (typed.isNotEmpty) {
       await _stopDiscovery();
-      baseUrl = _normalize(typed);
+      baseUrl = normalizeAddress(typed);
       _connect(gen);
       return;
     }
@@ -540,14 +541,34 @@ class GroundControlManager extends Manager {
     }
   }
 
-  /// `host`, `host:port` or a URL, as an http(s) base URL. Port 10900 when
-  /// none is given.
-  static String _normalize(String typed) {
+  /// `host`, `host:port` or a URL, as an http(s) base URL. A URL without a
+  /// port uses its scheme's default, 443 for https and 80 for http, and a
+  /// bare host uses 10900. A typed port is kept even when it is the
+  /// scheme's default, which Uri drops from `hasPort`. An IPv6 address keeps its brackets, and one typed
+  /// without them and without a port gets them.
+  @visibleForTesting
+  static String normalizeAddress(String typed) {
     var t = typed.trim();
-    if (!t.contains('://')) t = 'http://$t';
+    final hasScheme = t.contains('://');
+    if (!hasScheme) {
+      // Two or more colons without brackets can only be a bare IPv6 address.
+      if (!t.contains('[') && ':'.allMatches(t).length > 1) {
+        final end = t.indexOf(RegExp(r'[/?#]'));
+        t = end < 0 ? '[$t]' : '[${t.substring(0, end)}]${t.substring(end)}';
+      }
+      t = 'http://$t';
+    }
     final uri = Uri.parse(t);
-    final port = uri.hasPort ? uri.port : 10900;
-    return '${uri.scheme}://${uri.host}:$port';
+    final rest = t.substring(t.indexOf('://') + 3);
+    final authority = rest.split(RegExp(r'[/?#]')).first;
+    final hostPort = authority.substring(authority.lastIndexOf('@') + 1);
+    final typedPort = RegExp(
+      hostPort.startsWith('[') ? r'\]:\d+$' : r':\d+$',
+    ).hasMatch(hostPort);
+    // A typed scheme brings its default port, 443 or 80, for a reverse proxy.
+    final port = typedPort || hasScheme ? uri.port : 10900;
+    final host = uri.host.contains(':') ? '[${uri.host}]' : uri.host;
+    return '${uri.scheme}://$host:$port';
   }
 
   Future<void> _startDiscovery() async {
