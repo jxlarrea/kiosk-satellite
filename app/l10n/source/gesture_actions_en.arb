@@ -195,6 +195,19 @@
       ]
     }
   },
+  "gestureToggleEntity": "Toggle",
+  "@gestureToggleEntity": {
+    "context": "Settings > Screensaver > At a Glance > Entities > Tap action",
+    "description": "Tap action that switches the tapped At a Glance entity on or off, or locks or unlocks it, from its current state. A verb, like a light switch's Toggle.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > At a Glance > Entities"
+      ],
+      "remoteAdmin": [
+        "Screensaver > At a Glance > Entities"
+      ]
+    }
+  },
   "gestureRefresh": "Refresh the dashboard",
   "@gestureRefresh": {
     "context": "Settings > Gestures > Add gesture > Choose an action",

@@ -11,5 +11,9 @@
   "screensaverOverlayGlancePage": "A colpo d'occhio",
   "screensaverOverlayGlanceHint": "Entità mostrate sopra il salvaschermo",
   "glanceUnavailable": "Non disponibile",
-  "glanceUnknown": "Sconosciuto"
+  "glanceUnknown": "Sconosciuto",
+  "settingScreensaverGlanceHapticsTitle": "Vibrazione al tocco",
+  "settingScreensaverGlanceHapticsDescription": "Vibra quando tocchi un'entità che ha un'azione al tocco. Richiede un motore di vibrazione.",
+  "settingScreensaverGlanceFaceWhoDescription": "Con Persone scelte, le azioni al tocco funzionano solo mentre una delle persone selezionate qui sotto viene riconosciuta al kiosk.",
+  "settingScreensaverGlanceFacePeopleDescription": "Scegli chi può usare le azioni al tocco. Se non scegli nessuno, può farlo chiunque venga riconosciuto."
 }

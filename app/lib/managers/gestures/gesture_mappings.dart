@@ -329,6 +329,9 @@ String describeGestureAction(Map<String, Object?> action) {
       return 'Start the screensaver';
     case 'screensaver_stop':
       return 'Stop the screensaver';
+    case 'toggle':
+      // At a Glance only: the chip's own entity, resolved when tapped.
+      return 'Toggle';
     case 'hold_mode':
       return 'Toggle hold mode';
     case 'ha_kiosk':

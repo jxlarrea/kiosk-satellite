@@ -387,19 +387,21 @@ void main() {
     final glancePage = defs.allSettings
         .where((d) => d.subpage == 'At a Glance')
         .toList();
-    // The switches lead under the subpage's own heading, the entities get
-    // a group of their own and the Appearance group closes the page.
+    // The switches lead under the subpage's own heading, then the Ground
+    // Control Vision Match group, the entities get a group of their own
+    // and the Appearance group closes the page.
     expect(
       [for (final d in glancePage) d.section],
       [
-        'At a Glance',
-        'At a Glance',
+        ...List.filled(3, 'At a Glance'),
+        ...List.filled(2, 'Ground Control Vision Match'),
         'Entities',
         ...List.filled(6, 'Appearance'),
       ],
     );
     expect(glancePage[1], defs.screensaverGlanceNowPlaying);
-    expect(glancePage[2], defs.screensaverGlanceEntities);
+    expect(glancePage[2], defs.screensaverGlanceHaptics);
+    expect(glancePage[5], defs.screensaverGlanceEntities);
     expect(glancePage.last.section, 'Appearance');
   });
 

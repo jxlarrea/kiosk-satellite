@@ -327,7 +327,7 @@ export function pickIcon({ title, value = '' }) {
 // An icon at rest in the field box: the glyph and its name.
 // An action setting's control: what the chosen action does, opening the
 // Gestures action chooser, with Clear when the action is optional.
-export function actionField({ value = {}, required = false, onPick }) {
+export function actionField({ value = {}, required = false, toggle = false, onPick }) {
   const wrap = el('div', 'plugin-dashboard-field');
   const box = el('button', 'dp-field');
   box.type = 'button';
@@ -348,7 +348,7 @@ export function actionField({ value = {}, required = false, onPick }) {
     clear.hidden = required || !actionChosen(current);
   };
   box.onclick = async () => {
-    const picked = await pickGestureAction(actionChosen(current) ? current : null);
+    const picked = await pickGestureAction(actionChosen(current) ? current : null, { toggle });
     if (!picked) return;
     current = picked;
     paint();

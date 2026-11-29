@@ -196,6 +196,19 @@ void main() {
     });
   });
 
+  test('a tap action Face Recognition allowed shows the action card', () {
+    fakeAsync((async) {
+      build(async, {'ks.vision_match.show_arrivals': false});
+      see(async, [ana]);
+      bus.publish(const FaceGlanceActionAllowed(id: 'ana', name: 'Ana'));
+      async.flushMicrotasks();
+      expect(cards.card.value?.action, FaceAction.glanceActionAllowed);
+      expect(cards.card.value?.name, 'Ana');
+      pass(async, RecognitionCards.actionSpan);
+      expect(cards.card.value, isNull);
+    });
+  });
+
   test('both cards can be turned off', () {
     fakeAsync((async) {
       build(async, {

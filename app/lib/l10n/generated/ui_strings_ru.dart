@@ -2155,6 +2155,9 @@ class UiStringsRu extends UiStrings {
   String get gestureHoldMode => 'Переключить режим удержания';
 
   @override
+  String get gestureToggleEntity => 'Переключить';
+
+  @override
   String get gestureRefresh => 'Обновить панель';
 
   @override
@@ -8849,6 +8852,10 @@ class UiStringsRu extends UiStrings {
   String get recognitionCardCalendarFocused => 'Календарь выделен';
 
   @override
+  String get recognitionCardGlanceActionAllowed =>
+      'Действие по нажатию разрешено';
+
+  @override
   String get settingVisionMatchPresenceSensorsTitle => 'Датчики присутствия';
 
   @override
@@ -8858,6 +8865,10 @@ class UiStringsRu extends UiStrings {
   @override
   String get settingVisionMatchLinkGestureWhoDescription =>
       'Жесты > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkGlanceWhoDescription =>
+      'Заставка > Сводка > Ground Control Vision Match';
 
   @override
   String get settingVisionMatchLinkCalendarFocusDescription =>
@@ -12741,6 +12752,16 @@ class UiStringsRu extends UiStrings {
   String get screensaverOverlayValue => 'Показываемое значение';
 
   @override
+  String get screensaverOverlayTapAction => 'Действие по нажатию';
+
+  @override
+  String get screensaverOverlayShowConfirmation => 'Показывать подтверждение';
+
+  @override
+  String get screensaverOverlayShowConfirmationHelp =>
+      'Показывать сообщение при выполнении действия. Ошибки показываются всегда.';
+
+  @override
   String get screensaverOverlayState => 'Состояние';
 
   @override
@@ -13188,6 +13209,21 @@ class UiStringsRu extends UiStrings {
   @override
   String get settingScreensaverGlanceNowPlayingDescription =>
       'Показывать ряд на полноэкранном виде «Сейчас играет». Скрывается, пока показан текст песни.';
+
+  @override
+  String get settingScreensaverGlanceHapticsTitle => 'Виброотклик';
+
+  @override
+  String get settingScreensaverGlanceHapticsDescription =>
+      'Вибрировать при нажатии на сущность с действием по нажатию. Требуется мотор вибрации.';
+
+  @override
+  String get settingScreensaverGlanceFaceWhoDescription =>
+      'При варианте «Выбранные люди» действия по нажатию срабатывают, только пока у киоска распознан один из людей, выбранных ниже.';
+
+  @override
+  String get settingScreensaverGlanceFacePeopleDescription =>
+      'Выберите, кто может использовать действия по нажатию. Если никто не выбран, это может любой распознанный человек.';
 
   @override
   String get screensaverOverlayShowing => 'Показываются';

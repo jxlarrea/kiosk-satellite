@@ -46,5 +46,6 @@
   "gestureVoiceMute": "Silenciar o reactivar Voice Satellite",
   "gestureOpenAlarmList": "Abrir la lista de alarmas",
   "gestureOpenNextAlarm": "Abrir la próxima alarma",
-  "gestureOpenTimers": "Abrir los temporizadores"
+  "gestureOpenTimers": "Abrir los temporizadores",
+  "gestureToggleEntity": "Alternar"
 }

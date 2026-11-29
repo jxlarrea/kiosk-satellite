@@ -2170,6 +2170,9 @@ class UiStringsDe extends UiStrings {
   String get gestureHoldMode => 'Pausenmodus ein- oder ausschalten';
 
   @override
+  String get gestureToggleEntity => 'Umschalten';
+
+  @override
   String get gestureRefresh => 'Dashboard aktualisieren';
 
   @override
@@ -8977,6 +8980,9 @@ class UiStringsDe extends UiStrings {
   String get recognitionCardCalendarFocused => 'Kalender hervorgehoben';
 
   @override
+  String get recognitionCardGlanceActionAllowed => 'Tippaktion erlaubt';
+
+  @override
   String get settingVisionMatchPresenceSensorsTitle => 'Anwesenheitssensoren';
 
   @override
@@ -8986,6 +8992,10 @@ class UiStringsDe extends UiStrings {
   @override
   String get settingVisionMatchLinkGestureWhoDescription =>
       'Gesten > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkGlanceWhoDescription =>
+      'Bildschirmschoner > Auf einen Blick > Ground Control Vision Match';
 
   @override
   String get settingVisionMatchLinkCalendarFocusDescription =>
@@ -12897,6 +12907,16 @@ class UiStringsDe extends UiStrings {
   String get screensaverOverlayValue => 'Angezeigter Wert';
 
   @override
+  String get screensaverOverlayTapAction => 'Tippaktion';
+
+  @override
+  String get screensaverOverlayShowConfirmation => 'Bestätigung anzeigen';
+
+  @override
+  String get screensaverOverlayShowConfirmationHelp =>
+      'Zeigt eine Meldung, wenn die Aktion ausgeführt wird. Fehler werden immer angezeigt.';
+
+  @override
   String get screensaverOverlayState => 'Status';
 
   @override
@@ -13353,6 +13373,21 @@ class UiStringsDe extends UiStrings {
   @override
   String get settingScreensaverGlanceNowPlayingDescription =>
       'Zeigt die Leiste in der Vollbildansicht „Jetzt läuft“ an. Sie wird ausgeblendet, während Songtexte angezeigt werden.';
+
+  @override
+  String get settingScreensaverGlanceHapticsTitle => 'Haptisches Feedback';
+
+  @override
+  String get settingScreensaverGlanceHapticsDescription =>
+      'Vibriert beim Tippen auf eine Entität mit Tippaktion. Erfordert einen Vibrationsmotor.';
+
+  @override
+  String get settingScreensaverGlanceFaceWhoDescription =>
+      'Mit Ausgewählte Personen laufen Tippaktionen nur, solange eine der unten ausgewählten Personen am Kiosk erkannt wird.';
+
+  @override
+  String get settingScreensaverGlanceFacePeopleDescription =>
+      'Wähle, wer Tippaktionen verwenden kann. Ist niemand ausgewählt, kann das jede erkannte Person.';
 
   @override
   String get screensaverOverlayShowing => 'Angezeigte Entitäten';

@@ -11,6 +11,7 @@ Navigate to **Settings**, then **Screensaver**, and select **At a Glance**:
 | At a glance | Turns the status row on. |
 | Entities | Select up to four entities to display, in the order they appear. |
 | Show on Now Playing | Adds the status row to the full-screen Now Playing view. |
+| Haptic feedback | Vibrates when you tap an entity that has a [tap action](#tap-actions). Needs a vibration motor. |
 
 Under the **Appearance** section:
 
@@ -23,7 +24,7 @@ Under the **Appearance** section:
 | Monochromatic icons | Keeps all icons a neutral grey instead of their state-based color. |
 | Floating text style | Uses floating text instead of chips (the row's original style). |
 
-When you select **Entities**, a picker opens where you can search your Home Assistant setup by name or entity ID—no need to type from memory. Your chosen entities will sit at the top and can be easily reordered. This exact same picker is also available in the remote admin's Screensaver tab.
+When you select **Entities**, a picker opens where you can search your Home Assistant setup by name or entity ID, so there is no need to type from memory. Your chosen entities will sit at the top and can be easily reordered. This exact same picker is also available in the remote admin's Screensaver tab. Tap a chosen entity to give it a custom name, pick the value it displays or choose a tap action.
 
 > Note: The row requires an active Home Assistant connection (Settings → Home Assistant Configuration).
 
@@ -60,6 +61,41 @@ Enabling **Floating text style** reverts the row to its original, minimalist loo
 States are displayed exactly as they appear in Home Assistant, capitalized (e.g., `Open`, `Locked`, `Closed`), with the appropriate unit appended for numeric sensors.
 
 An entity whose value is blank drops out of the row until it has a value again. A text sensor that clears when an alert ends takes its chip with it. Unknown and Unavailable still display.
+
+## Tap Actions
+
+An entity can run an action when you tap it on the screensaver. Tap the entity under **Entities** and choose an action under **Tap action**. The list is the one [gestures](gestures.md#the-actions) use: go to a dashboard view, show a camera view, open the timers, call a Home Assistant service, run a script and more. Use the X next to the field to remove the action.
+
+For an entity that can be switched, **Toggle** leads the list. It acts on the entity itself and goes by the state the entity shows when you tap it:
+
+| Entity | What Toggle does |
+| --- | --- |
+| Light, switch, fan, input boolean, cover, valve, humidifier, siren | Calls the domain's own `toggle` service. |
+| Lock | Unlocks a locked lock and locks it from any other state. |
+| Media player | Plays or pauses. |
+
+Toggle does nothing while the entity is unavailable or its state is not known yet. The entity shakes instead.
+
+> Note: With Toggle on a lock, anyone who walks up to the kiosk can unlock the door with one tap. Use **Detect faces** in the [Ground Control Vision Match](#ground-control-vision-match) group to limit tap actions to the people you choose.
+
+A tap on an entity with a tap action runs the action and the screensaver stays up. A tap anywhere else still dismisses the screensaver, and so does a tap on an entity without an action.
+
+Home Assistant actions, Toggle and plugin actions run without an on-screen message, since the entity's outline already confirms the tap. Turn on **Show confirmation** in the entity's editor to also show the short message gestures show. A failed action always shows a message that says why.
+
+The entity sinks slightly under your finger and a ripple spreads from where you touched it. Its outline lights up once the action has run. If the action is not allowed or fails, the entity shakes and its outline turns red. In the Clock screensaver's Night mode the outline stays in the night color. Turn on **Haptic feedback** to also feel a vibration on the tap, at the **Vibration strength** set under **Settings > Home Assistant > User Interface**.
+
+Tap actions do not run while Lockdown Mode is on. With [Only chosen people dismiss it](screensavers.md#only-chosen-people-dismiss-it), the screensaver takes no touches at all, so the entities take none either.
+
+### Ground Control Vision Match
+
+With [Face Recognition](vision-match.md#face-recognition) on Ground Control, the At a Glance page has a **Ground Control Vision Match** group:
+
+| Setting | Notes |
+| --- | --- |
+| Detect faces | **Anyone** runs the tap actions for every tap. With **Chosen people**, tap actions run only while one of the people picked under **People** is recognized at the kiosk. A tap from anyone else shakes the entity and runs nothing. The screensaver stays up either way. |
+| People | The people who can run the tap actions. If nobody is chosen, anyone recognized can. |
+
+When Detect faces lets a tap action run, the [recognition card](vision-match.md#recognition-cards) shows **Tap action allowed** with the person's picture. Turn off **Show face actions** on the Vision Match page to hide it.
 
 ## How It Stays Current
 

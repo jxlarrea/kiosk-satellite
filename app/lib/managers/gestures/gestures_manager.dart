@@ -714,6 +714,9 @@ class GesturesManager extends Manager {
   }
 
   CommandResult _reportHa(Map<String, Object?> action, CommandResult result) {
+    // An At a Glance tap action with Show confirmation off: the chip
+    // confirms it, so only a failure, which says why, goes out.
+    if (result.ok && action['quiet'] == true) return result;
     bus.publish(
       GestureActionCompleted(
         action: action,

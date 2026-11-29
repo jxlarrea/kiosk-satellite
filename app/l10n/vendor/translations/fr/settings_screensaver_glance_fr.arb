@@ -11,5 +11,9 @@
   "screensaverOverlayGlancePage": "En un coup d'œil",
   "screensaverOverlayGlanceHint": "Entités affichées par-dessus l'économiseur d'écran",
   "glanceUnavailable": "Indisponible",
-  "glanceUnknown": "Inconnu"
+  "glanceUnknown": "Inconnu",
+  "settingScreensaverGlanceHapticsTitle": "Retour haptique",
+  "settingScreensaverGlanceHapticsDescription": "Vibrer lors d'un appui sur une entité qui a une action d'appui. Nécessite un moteur de vibration.",
+  "settingScreensaverGlanceFaceWhoDescription": "Avec Personnes choisies, les actions d'appui ne s'exécutent que lorsqu'une des personnes choisies ci-dessous est reconnue au kiosque.",
+  "settingScreensaverGlanceFacePeopleDescription": "Choisissez qui peut utiliser les actions d'appui. Si personne n'est choisi, toute personne reconnue le peut."
 }

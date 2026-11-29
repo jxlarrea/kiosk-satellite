@@ -9,5 +9,8 @@
   "screensaverOverlayEntityRequired": "Scegli un'entità.",
   "screensaverOverlaySearching": "Ricerca in corso…",
   "screensaverOverlayUnreachable": "Impossibile raggiungere Home Assistant",
-  "screensaverOverlayNoAnswer": "Il dispositivo non ha risposto."
+  "screensaverOverlayNoAnswer": "Il dispositivo non ha risposto.",
+  "screensaverOverlayTapAction": "Azione al tocco",
+  "screensaverOverlayShowConfirmation": "Mostra conferma",
+  "screensaverOverlayShowConfirmationHelp": "Mostra un messaggio quando l'azione viene eseguita. Gli errori vengono sempre mostrati."
 }

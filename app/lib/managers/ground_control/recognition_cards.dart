@@ -8,7 +8,13 @@ import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
 
 /// What a recognized face made happen, for the action card.
-enum FaceAction { pinSkipped, lockdownOff, voiceConfirmed, calendarFocused }
+enum FaceAction {
+  pinSkipped,
+  lockdownOff,
+  voiceConfirmed,
+  calendarFocused,
+  glanceActionAllowed,
+}
 
 /// The card showing now: the person, and [action] when a face made
 /// something happen (null on an arrival). [arrival] is the large card, and
@@ -87,6 +93,11 @@ class RecognitionCards extends Manager {
       ..add(
         bus.on<FaceCalendarFocused>().listen(
           (e) => _act(e.id, e.name, FaceAction.calendarFocused),
+        ),
+      )
+      ..add(
+        bus.on<FaceGlanceActionAllowed>().listen(
+          (e) => _act(e.id, e.name, FaceAction.glanceActionAllowed),
         ),
       )
       ..add(

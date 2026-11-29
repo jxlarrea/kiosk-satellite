@@ -3853,6 +3853,12 @@ abstract class UiStrings {
   /// **'Toggle hold mode'**
   String get gestureHoldMode;
 
+  /// Tap action that switches the tapped At a Glance entity on or off, or locks or unlocks it, from its current state. A verb, like a light switch's Toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle'**
+  String get gestureToggleEntity;
+
   /// Label or guidance in this section.
   ///
   /// In en, this message translates to:
@@ -15381,6 +15387,12 @@ abstract class UiStrings {
   /// **'Calendar focused'**
   String get recognitionCardCalendarFocused;
 
+  /// Next to the person's picture on the small card on the kiosk screen: a tap on an At a Glance entity ran its action because this person's face was recognized (Settings > Screensaver > At a Glance > Detect faces). Keep it to two or three words.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap action allowed'**
+  String get recognitionCardGlanceActionAllowed;
+
   /// Setting label: binary sensors in Home Assistant for someone in front of the kiosk and someone looking at it. Keep Ground Control, Vision Match, Face Recognition, Kiosk Satellite and Home Assistant unchanged.
   ///
   /// In en, this message translates to:
@@ -15398,6 +15410,12 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Gestures > Ground Control Vision Match'**
   String get settingVisionMatchLinkGestureWhoDescription;
+
+  /// Where the setting is, as a path of page names. Use the translated names of the Screensaver and At a Glance pages. Ground Control and Vision Match are names: keep them unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Screensaver > At a Glance > Ground Control Vision Match'**
+  String get settingVisionMatchLinkGlanceWhoDescription;
 
   /// Where the setting is, as a path of page names. Use the translated name of the Calendar page. Ground Control and Vision Match are names: keep them unchanged.
   ///
@@ -22131,6 +22149,24 @@ abstract class UiStrings {
   /// **'Displayed value'**
   String get screensaverOverlayValue;
 
+  /// Field label in the entity editor: the action a tap on the entity runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap action'**
+  String get screensaverOverlayTapAction;
+
+  /// Switch label in the entity editor: show the short on-screen message that confirms a Home Assistant tap action ran.
+  ///
+  /// In en, this message translates to:
+  /// **'Show confirmation'**
+  String get screensaverOverlayShowConfirmation;
+
+  /// Help under Show confirmation. Errors are the messages saying an action failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a message when the action runs. Errors always show.'**
+  String get screensaverOverlayShowConfirmationHelp;
+
   /// Label or guidance in this editor.
   ///
   /// In en, this message translates to:
@@ -22898,6 +22934,30 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Show the row on the full-screen Now Playing view. It stays hidden while lyrics are showing.'**
   String get settingScreensaverGlanceNowPlayingDescription;
+
+  /// Setting label: vibrate when an entity with a tap action is tapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptic feedback'**
+  String get settingScreensaverGlanceHapticsTitle;
+
+  /// Help below this setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibrate when you tap an entity that has a tap action. Requires a vibration motor.'**
+  String get settingScreensaverGlanceHapticsDescription;
+
+  /// Setting help. Chosen people is the option label. Keep Ground Control, Face Recognition, Vision Match, Voice Match, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'With Chosen people, tap actions run only while one of the people picked below is recognized at the kiosk.'**
+  String get settingScreensaverGlanceFaceWhoDescription;
+
+  /// Setting help: the people who can run the entities' tap actions. Keep Ground Control, Face Recognition, Vision Match, Voice Match, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose who can run the tap actions. If nobody is chosen, anyone recognized can.'**
+  String get settingScreensaverGlanceFacePeopleDescription;
 
   /// Label or guidance in this editor.
   ///

@@ -9,5 +9,8 @@
   "screensaverOverlayEntityRequired": "Выберите сущность.",
   "screensaverOverlaySearching": "Поиск…",
   "screensaverOverlayUnreachable": "Home Assistant недоступен",
-  "screensaverOverlayNoAnswer": "Устройство не ответило."
+  "screensaverOverlayNoAnswer": "Устройство не ответило.",
+  "screensaverOverlayTapAction": "Действие по нажатию",
+  "screensaverOverlayShowConfirmation": "Показывать подтверждение",
+  "screensaverOverlayShowConfirmationHelp": "Показывать сообщение при выполнении действия. Ошибки показываются всегда."
 }

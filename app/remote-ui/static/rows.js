@@ -46,6 +46,7 @@ import {
 } from './pickers.js';
 import { loadSettings, refreshRealMacNote, syncSubpages, updateCelestialLocationRow, updateCelestialPermissionRows, updateWebGeolocationRows, updateClockNightAdminRows, updateOnvifEventsRows, updatePersonSensorRows, updateRtspRows } from './settings.js';
 import { dashboardField } from './dashboard_picker.js';
+import { describeGestureAction, loadPluginActionNames } from './gestures.js';
 import { drawerItemsText, openDrawerItemsPicker } from './drawer_items.js';
 import { compassLayoutRow, compassStyleRow } from './compass.js';
 import { KIOSK_ICON, openShareWithPicker, shareKiosksSpec, shareWithPicked, shareWithText } from './timers.js';
@@ -645,7 +646,7 @@ export function settingRow(s) {
   // People under Answer on Ground Control's Voice Match page, mirroring
   // the device's row: the chosen people by name in a dropdown-style box that
   // opens a checkbox dialog over everyone enrolled. A JSON list of {id, name}.
-  if (['voice_match.people', 'screensaver.face_people', 'kiosk.face_people', 'lockdown.face_people', 'gestures.face_people'].includes(s.key)) {
+  if (['voice_match.people', 'screensaver.face_people', 'kiosk.face_people', 'lockdown.face_people', 'gestures.face_people', 'screensaver.glance_face_people'].includes(s.key)) {
     const missing = document.createElement('div');
     missing.className = 'desc dp-missing';
     missing.hidden = true;
@@ -1902,7 +1903,9 @@ export function settingRow(s) {
         list.appendChild(pickListRow({
           value: entity.entity_id,
           name: entity.custom_name || entity.name || null,
-          detail: entity.attribute || null,
+          // The attribute it displays and the tap action, whichever are set.
+          detail: [entity.attribute, entity.action?.type ? describeGestureAction(entity.action) : '']
+            .filter(Boolean).join(' · ') || null,
           trailing: [up, down, remove],
           onClick: async () => { if (await glanceEntityEditor(entity)) persist(); },
         }));
@@ -1927,6 +1930,8 @@ export function settingRow(s) {
     };
     paint();
     loadEntityList();
+    // A plugin's tap action shows the plugin's current names once they load.
+    if (chosen.some((e) => e.action?.type === 'plugin_action')) loadPluginActionNames().then(paint);
     return list;
   }
 

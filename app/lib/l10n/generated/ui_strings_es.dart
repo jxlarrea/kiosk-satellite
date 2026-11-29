@@ -2164,6 +2164,9 @@ class UiStringsEs extends UiStrings {
   String get gestureHoldMode => 'Activar o desactivar el modo de pausa';
 
   @override
+  String get gestureToggleEntity => 'Alternar';
+
+  @override
   String get gestureRefresh => 'Actualizar el panel de control';
 
   @override
@@ -8937,6 +8940,9 @@ class UiStringsEs extends UiStrings {
   String get recognitionCardCalendarFocused => 'Calendario destacado';
 
   @override
+  String get recognitionCardGlanceActionAllowed => 'Acción al tocar permitida';
+
+  @override
   String get settingVisionMatchPresenceSensorsTitle => 'Sensores de presencia';
 
   @override
@@ -8946,6 +8952,10 @@ class UiStringsEs extends UiStrings {
   @override
   String get settingVisionMatchLinkGestureWhoDescription =>
       'Gestos > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkGlanceWhoDescription =>
+      'Protector de pantalla > De un vistazo > Ground Control Vision Match';
 
   @override
   String get settingVisionMatchLinkCalendarFocusDescription =>
@@ -12864,6 +12874,16 @@ class UiStringsEs extends UiStrings {
   String get screensaverOverlayValue => 'Valor mostrado';
 
   @override
+  String get screensaverOverlayTapAction => 'Acción al tocar';
+
+  @override
+  String get screensaverOverlayShowConfirmation => 'Mostrar confirmación';
+
+  @override
+  String get screensaverOverlayShowConfirmationHelp =>
+      'Muestra un mensaje cuando se ejecuta la acción. Los errores siempre se muestran.';
+
+  @override
   String get screensaverOverlayState => 'Estado';
 
   @override
@@ -13322,6 +13342,21 @@ class UiStringsEs extends UiStrings {
   @override
   String get settingScreensaverGlanceNowPlayingDescription =>
       'Muestra la fila en la vista Reproduciendo Ahora a pantalla completa. Se oculta mientras se muestra la letra.';
+
+  @override
+  String get settingScreensaverGlanceHapticsTitle => 'Vibración al tocar';
+
+  @override
+  String get settingScreensaverGlanceHapticsDescription =>
+      'Vibra al tocar una entidad que tiene una acción al tocar. Requiere un motor de vibración.';
+
+  @override
+  String get settingScreensaverGlanceFaceWhoDescription =>
+      'Con Personas elegidas, las acciones al tocar solo se ejecutan mientras se reconoce en el kiosko a una de las personas elegidas abajo.';
+
+  @override
+  String get settingScreensaverGlanceFacePeopleDescription =>
+      'Elige quién puede usar las acciones al tocar. Si no eliges a nadie, puede cualquier persona reconocida.';
 
   @override
   String get screensaverOverlayShowing => 'Entidades mostradas';

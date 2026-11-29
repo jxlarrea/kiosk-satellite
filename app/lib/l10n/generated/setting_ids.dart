@@ -908,6 +908,18 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingScreensaverGlanceNowPlayingTitle",
     "description": "settingScreensaverGlanceNowPlayingDescription",
   },
+  "screensaver.glance_haptics": {
+    "title": "settingScreensaverGlanceHapticsTitle",
+    "description": "settingScreensaverGlanceHapticsDescription",
+  },
+  "screensaver.glance_face_who": {
+    "title": "settingScreensaverFaceWhoTitle",
+    "description": "settingScreensaverGlanceFaceWhoDescription",
+  },
+  "screensaver.glance_face_people": {
+    "title": "settingScreensaverFacePeopleTitle",
+    "description": "settingScreensaverGlanceFacePeopleDescription",
+  },
   "screensaver.dismiss_on_motion": {
     "title": "settingScreensaverDismissOnMotionTitle",
     "description": "settingScreensaverDismissOnMotionDescription",
@@ -2979,6 +2991,10 @@ const settingMessageIds = <String, Map<String, String>>{
   "vision_match.link_gesture_who": {
     "title": "settingGesturesFaceWhoTitle",
     "description": "settingVisionMatchLinkGestureWhoDescription",
+  },
+  "vision_match.link_glance_who": {
+    "title": "settingScreensaverFaceWhoTitle",
+    "description": "settingVisionMatchLinkGlanceWhoDescription",
   },
   "gestures.face_who": {
     "title": "settingGesturesFaceWhoTitle",

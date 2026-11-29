@@ -644,6 +644,10 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   "gestures.face_who": {
     "anyone": "gesturesFaceWhoOptionAnyone",
     "people": "gesturesFaceWhoOptionPeople"
+  },
+  "screensaver.glance_face_who": {
+    "anyone": "screensaverFaceWhoOptionAnyone",
+    "people": "screensaverFaceWhoOptionPeople"
   }
 };
 const settingPlaceholderMessageIds = <String, String>{

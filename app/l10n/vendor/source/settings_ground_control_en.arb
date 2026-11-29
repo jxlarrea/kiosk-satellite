@@ -731,6 +731,16 @@
       ]
     }
   },
+  "recognitionCardGlanceActionAllowed": "Tap action allowed",
+  "@recognitionCardGlanceActionAllowed": {
+    "context": "Kiosk screen > recognition card",
+    "description": "Next to the person's picture on the small card on the kiosk screen: a tap on an At a Glance entity ran its action because this person's face was recognized (Settings > Screensaver > At a Glance > Detect faces). Keep it to two or three words.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > recognition card"
+      ]
+    }
+  },
   "settingVisionMatchPresenceSensorsTitle": "Presence sensors",
   "@settingVisionMatchPresenceSensorsTitle": {
     "context": "Settings > Ground Control > Vision Match",
@@ -761,6 +771,19 @@
   "@settingVisionMatchLinkGestureWhoDescription": {
     "context": "Settings > Ground Control > Vision Match > Used in other settings",
     "description": "Where the setting is, as a path of page names. Use the translated name of the Gestures page. Ground Control and Vision Match are names: keep them unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Vision Match > Used in other settings"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Vision Match > Used in other settings"
+      ]
+    }
+  },
+  "settingVisionMatchLinkGlanceWhoDescription": "Screensaver > At a Glance > Ground Control Vision Match",
+  "@settingVisionMatchLinkGlanceWhoDescription": {
+    "context": "Settings > Ground Control > Vision Match > Used in other settings",
+    "description": "Where the setting is, as a path of page names. Use the translated names of the Screensaver and At a Glance pages. Ground Control and Vision Match are names: keep them unchanged.",
     "x-locations": {
       "device": [
         "Settings > Ground Control > Vision Match > Used in other settings"

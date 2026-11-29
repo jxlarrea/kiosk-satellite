@@ -393,6 +393,7 @@ class PluginActionField extends StatelessWidget {
     required this.onPick,
     this.required = false,
     this.enabled = true,
+    this.toggle = false,
   });
 
   final AppContainer? container;
@@ -400,6 +401,9 @@ class PluginActionField extends StatelessWidget {
   final Object? value;
   final bool required;
   final bool enabled;
+
+  /// Offer Toggle in the chooser, for an At a Glance entity.
+  final bool toggle;
   final ValueChanged<Map<String, Object?>> onPick;
 
   @override
@@ -421,6 +425,7 @@ class PluginActionField extends StatelessWidget {
                     final picked = await GestureActionPicker(
                       context,
                       container,
+                      toggle: toggle,
                     ).pick(action.isEmpty ? null : action);
                     if (picked != null) onPick(picked);
                   },

@@ -2153,6 +2153,9 @@ class UiStringsUk extends UiStrings {
   String get gestureHoldMode => 'Перемкнути режим блокування';
 
   @override
+  String get gestureToggleEntity => 'Перемкнути';
+
+  @override
   String get gestureRefresh => 'Оновити панель керування';
 
   @override
@@ -8865,6 +8868,9 @@ class UiStringsUk extends UiStrings {
   String get recognitionCardCalendarFocused => 'Календар виділено';
 
   @override
+  String get recognitionCardGlanceActionAllowed => 'Дію дотику дозволено';
+
+  @override
   String get settingVisionMatchPresenceSensorsTitle => 'Датчики присутності';
 
   @override
@@ -8874,6 +8880,10 @@ class UiStringsUk extends UiStrings {
   @override
   String get settingVisionMatchLinkGestureWhoDescription =>
       'Жести > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkGlanceWhoDescription =>
+      'Заставка > Короткий огляд > Ground Control Vision Match';
 
   @override
   String get settingVisionMatchLinkCalendarFocusDescription =>
@@ -12773,6 +12783,16 @@ class UiStringsUk extends UiStrings {
   String get screensaverOverlayValue => 'Відображуване значення';
 
   @override
+  String get screensaverOverlayTapAction => 'Дія дотику';
+
+  @override
+  String get screensaverOverlayShowConfirmation => 'Показувати підтвердження';
+
+  @override
+  String get screensaverOverlayShowConfirmationHelp =>
+      'Показувати повідомлення, коли дія виконується. Помилки показуються завжди.';
+
+  @override
   String get screensaverOverlayState => 'Стан';
 
   @override
@@ -13223,6 +13243,21 @@ class UiStringsUk extends UiStrings {
   @override
   String get settingScreensaverGlanceNowPlayingDescription =>
       'Показувати рядок на повноекранному вигляді \"Зараз грає\". Він залишається прихованим під час показу тексту пісні.';
+
+  @override
+  String get settingScreensaverGlanceHapticsTitle => 'Тактильний відгук';
+
+  @override
+  String get settingScreensaverGlanceHapticsDescription =>
+      'Вібрувати під час дотику до сутності, яка має дію дотику. Потребує вібромотора.';
+
+  @override
+  String get settingScreensaverGlanceFaceWhoDescription =>
+      'Якщо вибрано «Вибрані люди», дії дотику спрацьовують лише тоді, коли в кіоску впізнано одну з людей, вибраних нижче.';
+
+  @override
+  String get settingScreensaverGlanceFacePeopleDescription =>
+      'Виберіть, хто може використовувати дії дотику. Якщо нікого не вибрано, це може будь-хто впізнаний.';
 
   @override
   String get screensaverOverlayShowing => 'Відображається';

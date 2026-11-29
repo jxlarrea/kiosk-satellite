@@ -9,5 +9,8 @@
   "screensaverOverlayEntityRequired": "Bitte eine Entität auswählen.",
   "screensaverOverlaySearching": "Suche läuft...",
   "screensaverOverlayUnreachable": "Verbindung zu Home Assistant nicht möglich",
-  "screensaverOverlayNoAnswer": "Das Gerät hat nicht geantwortet."
+  "screensaverOverlayNoAnswer": "Das Gerät hat nicht geantwortet.",
+  "screensaverOverlayTapAction": "Tippaktion",
+  "screensaverOverlayShowConfirmation": "Bestätigung anzeigen",
+  "screensaverOverlayShowConfirmationHelp": "Zeigt eine Meldung, wenn die Aktion ausgeführt wird. Fehler werden immer angezeigt."
 }

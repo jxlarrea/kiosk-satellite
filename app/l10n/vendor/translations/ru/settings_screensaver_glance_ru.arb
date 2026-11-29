@@ -11,5 +11,9 @@
   "screensaverOverlayGlancePage": "Сводка",
   "screensaverOverlayGlanceHint": "Сущности поверх заставки",
   "glanceUnavailable": "Недоступно",
-  "glanceUnknown": "Неизвестно"
+  "glanceUnknown": "Неизвестно",
+  "settingScreensaverGlanceHapticsTitle": "Виброотклик",
+  "settingScreensaverGlanceHapticsDescription": "Вибрировать при нажатии на сущность с действием по нажатию. Требуется мотор вибрации.",
+  "settingScreensaverGlanceFaceWhoDescription": "При варианте «Выбранные люди» действия по нажатию срабатывают, только пока у киоска распознан один из людей, выбранных ниже.",
+  "settingScreensaverGlanceFacePeopleDescription": "Выберите, кто может использовать действия по нажатию. Если никто не выбран, это может любой распознанный человек."
 }

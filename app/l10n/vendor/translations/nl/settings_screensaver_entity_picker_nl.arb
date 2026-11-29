@@ -9,5 +9,8 @@
   "screensaverOverlayEntityRequired": "Kies een entiteit.",
   "screensaverOverlaySearching": "Zoeken…",
   "screensaverOverlayUnreachable": "Kon Home Assistant niet bereiken",
-  "screensaverOverlayNoAnswer": "Het apparaat reageerde niet."
+  "screensaverOverlayNoAnswer": "Het apparaat reageerde niet.",
+  "screensaverOverlayTapAction": "Tikactie",
+  "screensaverOverlayShowConfirmation": "Bevestiging tonen",
+  "screensaverOverlayShowConfirmationHelp": "Toon een bericht wanneer de actie wordt uitgevoerd. Fouten worden altijd getoond."
 }

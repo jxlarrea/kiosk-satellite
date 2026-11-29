@@ -220,7 +220,9 @@ class AppContainer {
     systemUpdate = SystemUpdateManager(bus, commands, log);
     androidUpdates = AndroidUpdatePolicyManager(bus, commands, log, settings);
     // After homeAssistant: it reads states through it for the fallback.
-    glance = GlanceManager(bus, commands, log, settings, homeAssistant);
+    glance = GlanceManager(bus, commands, log, settings, homeAssistant)
+      // A chip's tap action goes through the same runner as a gesture's.
+      ..runAction = gestures.runGestureAction;
     shizuku = ShizukuManager(bus, commands, log);
     plugins = PluginManager(bus, commands, log)
       ..appVersion = (() => device.appVersion)

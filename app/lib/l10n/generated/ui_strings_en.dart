@@ -2148,6 +2148,9 @@ class UiStringsEn extends UiStrings {
   String get gestureHoldMode => 'Toggle hold mode';
 
   @override
+  String get gestureToggleEntity => 'Toggle';
+
+  @override
   String get gestureRefresh => 'Refresh the dashboard';
 
   @override
@@ -8793,6 +8796,9 @@ class UiStringsEn extends UiStrings {
   String get recognitionCardCalendarFocused => 'Calendar focused';
 
   @override
+  String get recognitionCardGlanceActionAllowed => 'Tap action allowed';
+
+  @override
   String get settingVisionMatchPresenceSensorsTitle => 'Presence sensors';
 
   @override
@@ -8802,6 +8808,10 @@ class UiStringsEn extends UiStrings {
   @override
   String get settingVisionMatchLinkGestureWhoDescription =>
       'Gestures > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkGlanceWhoDescription =>
+      'Screensaver > At a Glance > Ground Control Vision Match';
 
   @override
   String get settingVisionMatchLinkCalendarFocusDescription =>
@@ -12639,6 +12649,16 @@ class UiStringsEn extends UiStrings {
   String get screensaverOverlayValue => 'Displayed value';
 
   @override
+  String get screensaverOverlayTapAction => 'Tap action';
+
+  @override
+  String get screensaverOverlayShowConfirmation => 'Show confirmation';
+
+  @override
+  String get screensaverOverlayShowConfirmationHelp =>
+      'Show a message when the action runs. Errors always show.';
+
+  @override
   String get screensaverOverlayState => 'State';
 
   @override
@@ -13082,6 +13102,21 @@ class UiStringsEn extends UiStrings {
   @override
   String get settingScreensaverGlanceNowPlayingDescription =>
       'Show the row on the full-screen Now Playing view. It stays hidden while lyrics are showing.';
+
+  @override
+  String get settingScreensaverGlanceHapticsTitle => 'Haptic feedback';
+
+  @override
+  String get settingScreensaverGlanceHapticsDescription =>
+      'Vibrate when you tap an entity that has a tap action. Requires a vibration motor.';
+
+  @override
+  String get settingScreensaverGlanceFaceWhoDescription =>
+      'With Chosen people, tap actions run only while one of the people picked below is recognized at the kiosk.';
+
+  @override
+  String get settingScreensaverGlanceFacePeopleDescription =>
+      'Choose who can run the tap actions. If nobody is chosen, anyone recognized can.';
 
   @override
   String get screensaverOverlayShowing => 'Showing';

@@ -75,6 +75,45 @@
       ]
     }
   },
+  "screensaverOverlayTapAction": "Tap action",
+  "@screensaverOverlayTapAction": {
+    "context": "Settings > Screensaver > At a Glance > Entities",
+    "description": "Field label in the entity editor: the action a tap on the entity runs.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > At a Glance > Entities"
+      ],
+      "remoteAdmin": [
+        "Screensaver > At a Glance > Entities"
+      ]
+    }
+  },
+  "screensaverOverlayShowConfirmation": "Show confirmation",
+  "@screensaverOverlayShowConfirmation": {
+    "context": "Settings > Screensaver > At a Glance > Entities",
+    "description": "Switch label in the entity editor: show the short on-screen message that confirms a Home Assistant tap action ran.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > At a Glance > Entities"
+      ],
+      "remoteAdmin": [
+        "Screensaver > At a Glance > Entities"
+      ]
+    }
+  },
+  "screensaverOverlayShowConfirmationHelp": "Show a message when the action runs. Errors always show.",
+  "@screensaverOverlayShowConfirmationHelp": {
+    "context": "Settings > Screensaver > At a Glance > Entities",
+    "description": "Help under Show confirmation. Errors are the messages saying an action failed.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > At a Glance > Entities"
+      ],
+      "remoteAdmin": [
+        "Screensaver > At a Glance > Entities"
+      ]
+    }
+  },
   "screensaverOverlayState": "State",
   "@screensaverOverlayState": {
     "context": "Settings > Screensaver > Widgets > Entity widget or At a Glance > Entities",

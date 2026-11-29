@@ -441,63 +441,67 @@ class _WeatherMoodInformationState extends State<WeatherMoodInformation> {
     final c = widget.container;
     final size = MediaQuery.sizeOf(context);
     final ringing = _ringing;
-    return IgnorePointer(
-      // A ringing alarm's Snooze and Stop, or Skip before it, are the one
-      // thing here to touch.
-      ignoring: !ringing && _skip == null,
-      child: RepaintBoundary(
-        child: ValueListenableBuilder<bool?>(
-          valueListenable: c.screensaver.scheduleGlance,
-          builder: (context, scheduled, _) => ValueListenableBuilder(
-            valueListenable: c.glance.entities,
-            builder: (context, entities, _) {
-              final glance =
-                  !ringing &&
-                  (scheduled ??
-                      c.settings.get(defs.screensaverGlanceEnabled)) &&
-                  entities.isNotEmpty;
-              return Column(
-                children: [
-                  Expanded(child: _clock(size, glance)),
-                  if (glance)
-                    Padding(
-                      padding: EdgeInsets.only(
-                        bottom:
-                            !ringing &&
-                                c.settings.get(defs.screensaverWeatherBar) &&
-                                widget.readings.available
-                            ? 24
-                            : size.height * .06,
-                      ),
-                      // The pills wear the weather chips' glass at the same
-                      // Background opacity, so both rows match.
-                      child: GlanceRow(
-                        container: c,
-                        scale: math.min(1.0, size.height / 480).clamp(.75, 1.0),
-                        glass: weatherMoodGlass(c),
-                        // And the same Text drop shadow.
-                        shadows:
-                            c.settings.get(defs.screensaverWeatherBarShadow)
-                            ? _chipShadows(
-                                c.settings.get(defs.screensaverGlanceScale) /
-                                    100,
-                              )
-                            : const [],
-                      ),
+    // A ringing alarm's Snooze and Stop, or Skip before it, are the one
+    // thing here to touch, besides an At a Glance entity with a tap
+    // action, which takes its own touches (GlanceTap).
+    final still = !ringing && _skip == null;
+    return RepaintBoundary(
+      child: ValueListenableBuilder<bool?>(
+        valueListenable: c.screensaver.scheduleGlance,
+        builder: (context, scheduled, _) => ValueListenableBuilder(
+          valueListenable: c.glance.entities,
+          builder: (context, entities, _) {
+            final glance =
+                !ringing &&
+                (scheduled ?? c.settings.get(defs.screensaverGlanceEnabled)) &&
+                entities.isNotEmpty;
+            return Column(
+              children: [
+                Expanded(
+                  child: IgnorePointer(
+                    ignoring: still,
+                    child: _clock(size, glance),
+                  ),
+                ),
+                if (glance)
+                  Padding(
+                    padding: EdgeInsets.only(
+                      bottom:
+                          !ringing &&
+                              c.settings.get(defs.screensaverWeatherBar) &&
+                              widget.readings.available
+                          ? 24
+                          : size.height * .06,
                     ),
-                  if (!ringing &&
-                      c.settings.get(defs.screensaverWeatherBar) &&
-                      widget.readings.available)
-                    WeatherMoodBar(
+                    // The pills wear the weather chips' glass at the same
+                    // Background opacity, so both rows match.
+                    child: GlanceRow(
+                      container: c,
+                      scale: math.min(1.0, size.height / 480).clamp(.75, 1.0),
+                      glass: weatherMoodGlass(c),
+                      // And the same Text drop shadow.
+                      shadows: c.settings.get(defs.screensaverWeatherBarShadow)
+                          ? _chipShadows(
+                              c.settings.get(defs.screensaverGlanceScale) / 100,
+                            )
+                          : const [],
+                    ),
+                  ),
+                if (!ringing &&
+                    c.settings.get(defs.screensaverWeatherBar) &&
+                    widget.readings.available)
+                  IgnorePointer(
+                    ignoring: still,
+                    child: WeatherMoodBar(
                       container: c,
                       readings: widget.readings,
                       translations: widget.translations,
                       offset: _offset,
                     ),
-                ],
-              );
-            },
-          ),
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );

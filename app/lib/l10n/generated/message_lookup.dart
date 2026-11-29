@@ -578,6 +578,7 @@ final _messages = <String, String Function(UiStrings)>{
   'gestureScreensaver': (s) => s.gestureScreensaver,
   'gestureScreensaverStop': (s) => s.gestureScreensaverStop,
   'gestureHoldMode': (s) => s.gestureHoldMode,
+  'gestureToggleEntity': (s) => s.gestureToggleEntity,
   'gestureRefresh': (s) => s.gestureRefresh,
   'gestureMediaPlayPause': (s) => s.gestureMediaPlayPause,
   'gestureHaKiosk': (s) => s.gestureHaKiosk,
@@ -2488,12 +2489,16 @@ final _messages = <String, String Function(UiStrings)>{
   'recognitionCardLockdownOff': (s) => s.recognitionCardLockdownOff,
   'recognitionCardVoiceConfirmed': (s) => s.recognitionCardVoiceConfirmed,
   'recognitionCardCalendarFocused': (s) => s.recognitionCardCalendarFocused,
+  'recognitionCardGlanceActionAllowed': (s) =>
+      s.recognitionCardGlanceActionAllowed,
   'settingVisionMatchPresenceSensorsTitle': (s) =>
       s.settingVisionMatchPresenceSensorsTitle,
   'settingVisionMatchPresenceSensorsDescription': (s) =>
       s.settingVisionMatchPresenceSensorsDescription,
   'settingVisionMatchLinkGestureWhoDescription': (s) =>
       s.settingVisionMatchLinkGestureWhoDescription,
+  'settingVisionMatchLinkGlanceWhoDescription': (s) =>
+      s.settingVisionMatchLinkGlanceWhoDescription,
   'settingVisionMatchLinkCalendarFocusDescription': (s) =>
       s.settingVisionMatchLinkCalendarFocusDescription,
   'haCustomPages': (s) => s.haCustomPages,
@@ -3942,6 +3947,11 @@ final _messages = <String, String Function(UiStrings)>{
   'screensaverOverlayName': (s) => s.screensaverOverlayName,
   'screensaverOverlayNameHelp': (s) => s.screensaverOverlayNameHelp,
   'screensaverOverlayValue': (s) => s.screensaverOverlayValue,
+  'screensaverOverlayTapAction': (s) => s.screensaverOverlayTapAction,
+  'screensaverOverlayShowConfirmation': (s) =>
+      s.screensaverOverlayShowConfirmation,
+  'screensaverOverlayShowConfirmationHelp': (s) =>
+      s.screensaverOverlayShowConfirmationHelp,
   'screensaverOverlayState': (s) => s.screensaverOverlayState,
   'screensaverOverlayEntityRequired': (s) => s.screensaverOverlayEntityRequired,
   'screensaverOverlaySearching': (s) => s.screensaverOverlaySearching,
@@ -4145,6 +4155,14 @@ final _messages = <String, String Function(UiStrings)>{
       s.settingScreensaverGlanceNowPlayingTitle,
   'settingScreensaverGlanceNowPlayingDescription': (s) =>
       s.settingScreensaverGlanceNowPlayingDescription,
+  'settingScreensaverGlanceHapticsTitle': (s) =>
+      s.settingScreensaverGlanceHapticsTitle,
+  'settingScreensaverGlanceHapticsDescription': (s) =>
+      s.settingScreensaverGlanceHapticsDescription,
+  'settingScreensaverGlanceFaceWhoDescription': (s) =>
+      s.settingScreensaverGlanceFaceWhoDescription,
+  'settingScreensaverGlanceFacePeopleDescription': (s) =>
+      s.settingScreensaverGlanceFacePeopleDescription,
   'screensaverOverlayShowing': (s) => s.screensaverOverlayShowing,
   'screensaverOverlayNone': (s) => s.screensaverOverlayNone,
   'screensaverOverlayGlancePage': (s) => s.screensaverOverlayGlancePage,

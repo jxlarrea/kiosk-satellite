@@ -46,5 +46,6 @@
   "gestureVoiceMute": "Вимкнути або ввімкнути звук Voice Satellite",
   "gestureOpenAlarmList": "Відкрити список будильників",
   "gestureOpenNextAlarm": "Відкрити наступний будильник",
-  "gestureOpenTimers": "Відкрити таймери"
+  "gestureOpenTimers": "Відкрити таймери",
+  "gestureToggleEntity": "Перемкнути"
 }

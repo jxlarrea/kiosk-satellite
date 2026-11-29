@@ -136,6 +136,7 @@ const gestureTextMessageIds = <String, String>{
   "Start the screensaver": "gestureScreensaver",
   "Stop the screensaver": "gestureScreensaverStop",
   "Toggle hold mode": "gestureHoldMode",
+  "Toggle": "gestureToggleEntity",
   "Play or pause media": "gestureMediaPlayPause",
   "Toggle HA kiosk mode": "gestureHaKiosk",
   "Run a plugin action": "gesturePluginRun",

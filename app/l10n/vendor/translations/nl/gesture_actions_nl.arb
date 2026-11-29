@@ -46,5 +46,6 @@
   "gestureVoiceMute": "Voice Satellite dempen of het dempen opheffen",
   "gestureOpenAlarmList": "Alarmlijst openen",
   "gestureOpenNextAlarm": "Volgende alarm openen",
-  "gestureOpenTimers": "Timers openen"
+  "gestureOpenTimers": "Timers openen",
+  "gestureToggleEntity": "Schakelen"
 }

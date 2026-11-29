@@ -25,9 +25,23 @@ class GlanceEntity {
     this.unit,
     this.precision,
     this.labels,
+    this.action,
+    this.confirmation = false,
   });
 
+  /// Show confirmation: whether a tap action that confirms itself with a
+  /// message (see [glanceActionConfirms]) shows it when it succeeds. Off by
+  /// default, since the chip's own outline already confirms the tap, and a
+  /// failure still says why. Part of the configuration, not the live data.
+  final bool confirmation;
+
   final String entityId;
+
+  /// What a tap on the entity runs, the same action object a gesture
+  /// saves (GesturesManager.runGestureAction), or null for an entity that
+  /// only shows its state and lets a tap dismiss the screensaver. Part of
+  /// the configuration, not the live data.
+  final Map<String, Object?>? action;
 
   /// The attribute to display instead of the state (issue #132), or null for
   /// the state itself. Part of the configuration, not the live data: it is
@@ -87,6 +101,8 @@ class GlanceEntity {
     unit: unit ?? this.unit,
     precision: precision ?? this.precision,
     labels: labels ?? this.labels,
+    action: action,
+    confirmation: confirmation,
   );
 
   Map<String, Object?> toJson() => {
@@ -94,19 +110,84 @@ class GlanceEntity {
     'name': name,
     if (customName != null) 'custom_name': customName,
     if (attribute != null) 'attribute': attribute,
+    if (action != null) 'action': action,
+    if (confirmation) 'confirmation': true,
   };
 
   static GlanceEntity fromJson(Map<Object?, Object?> json) {
     final attribute = '${json['attribute'] ?? ''}';
     final customName = '${json['custom_name'] ?? ''}';
+    final action = json['action'];
     return GlanceEntity(
       entityId: '${json['entity_id'] ?? ''}',
       name: '${json['name'] ?? ''}',
       customName: customName.isEmpty ? null : customName,
       attribute: attribute.isEmpty ? null : attribute,
+      // An action without a type is the cleared field: nothing to run.
+      action: action is Map && '${action['type'] ?? ''}'.isNotEmpty
+          ? Map<String, Object?>.from(action)
+          : null,
+      confirmation: json['confirmation'] == true,
     );
   }
 }
+
+/// Whether a tap action of [type] confirms itself with a short message on
+/// screen: the Home Assistant actions, Toggle and plugin actions. Only
+/// these offer Show confirmation in the entity editor.
+bool glanceActionConfirms(String? type) => const {
+  'toggle',
+  'ha_service',
+  'ha_script',
+  'ha_automation',
+  'ha_event',
+  'plugin_action',
+}.contains(type);
+
+/// The domains a Toggle tap action works on, the ones Home Assistant can
+/// flip with one service: their own toggle, play/pause for a media
+/// player and lock or unlock for a lock, which has no toggle of its own.
+const glanceToggleDomains = {
+  'light',
+  'switch',
+  'fan',
+  'input_boolean',
+  'cover',
+  'valve',
+  'humidifier',
+  'siren',
+  'lock',
+  'media_player',
+};
+
+/// Whether [entityId]'s domain can take a Toggle tap action.
+bool glanceCanToggle(String entityId) =>
+    glanceToggleDomains.contains(entityId.split('.').first);
+
+/// The service a Toggle tap action calls for [entity] as it reads now, or
+/// null when it can't toggle: a domain without a toggle, or a state that
+/// says nothing about which way to go (not known yet, unavailable). A lock
+/// unlocks when locked or locking and locks from every other state, jammed
+/// and open included.
+({String domain, String service})? glanceToggleService(GlanceEntity entity) {
+  final domain = entity.entityId.split('.').first;
+  final state = entity.state;
+  if (!glanceToggleDomains.contains(domain)) return null;
+  if (state == null || state == 'unavailable') return null;
+  return switch (domain) {
+    'lock' => (
+      domain: domain,
+      service: state == 'locked' || state == 'locking' ? 'unlock' : 'lock',
+    ),
+    'media_player' => (domain: domain, service: 'media_play_pause'),
+    _ => (domain: domain, service: 'toggle'),
+  };
+}
+
+/// What came of a tap on an entity with a tap action, for the chip's
+/// feedback: the action ran, it was not allowed (Lockdown Mode, or Vision
+/// Match did not see one of the chosen people) or it ran and failed.
+enum GlanceTapOutcome { ran, refused, failed }
 
 /// An attribute value as display text. Attributes are free-form JSON: a
 /// whole number sheds the ".0" a double parse gives it, everything else
@@ -138,6 +219,11 @@ class GlanceManager extends Manager {
   final SettingsManager _settings;
   final HomeAssistantManager _ha;
 
+  /// Runs a tap action. Wired by the composition root to
+  /// GesturesManager.runGestureAction, the runner every chosen action
+  /// goes through. Null runs nothing.
+  Future<CommandResult> Function(Map<String, Object?> action)? runAction;
+
   @override
   String get name => 'glance';
 
@@ -149,6 +235,13 @@ class GlanceManager extends Manager {
   StreamSubscription<ScreensaverStateChanged>? _screensaverSub;
   StreamSubscription<NetworkStateChanged>? _networkSub;
   StreamSubscription<SendspinNowPlayingChanged>? _sendspinSub;
+  StreamSubscription<FaceInViewChanged>? _facesSub;
+
+  /// Everyone Face Recognition names in view, for Detect faces, with
+  /// their names and the person at the kiosk, for the action card.
+  Set<String> _inView = const {};
+  final _names = <String, String>{};
+  String? _atKiosk;
   GlanceSubscription? _live;
   Timer? _retry;
   bool _screensaverActive = false;
@@ -201,6 +294,15 @@ class GlanceManager extends Manager {
       unawaited(_open());
     });
 
+    _facesSub = bus.on<FaceInViewChanged>().listen((e) {
+      _inView = {for (final p in e.people) p.id, ?e.id};
+      for (final p in e.people) {
+        if (p.name.isNotEmpty) _names[p.id] = p.name;
+      }
+      if (e.id != null && e.name.isNotEmpty) _names[e.id!] = e.name;
+      _atKiosk = e.id;
+    });
+
     commands.register(
       Command(
         name: 'glanceStatus',
@@ -218,6 +320,7 @@ class GlanceManager extends Manager {
                   'attribute': entity.attribute,
                   'attribute_value': entity.attributeValue,
                 },
+                if (entity.action != null) 'action': entity.action,
               },
           ],
         }),
@@ -231,6 +334,7 @@ class GlanceManager extends Manager {
     await _screensaverSub?.cancel();
     await _networkSub?.cancel();
     await _sendspinSub?.cancel();
+    await _facesSub?.cancel();
     _retry?.cancel();
     _close();
     entities.dispose();
@@ -274,7 +378,23 @@ class GlanceManager extends Manager {
             kept != null &&
                     kept.attribute == entity.attribute &&
                     kept.customName == entity.customName
-                ? kept
+                // A new tap action needs no new state: the live values
+                // carry over under it.
+                ? GlanceEntity(
+                    entityId: kept.entityId,
+                    name: kept.name,
+                    customName: kept.customName,
+                    attribute: kept.attribute,
+                    state: kept.state,
+                    attributeValue: kept.attributeValue,
+                    icon: kept.icon,
+                    deviceClass: kept.deviceClass,
+                    unit: kept.unit,
+                    precision: kept.precision,
+                    labels: kept.labels,
+                    action: entity.action,
+                    confirmation: entity.confirmation,
+                  )
                 : entity,
           );
         }
@@ -283,6 +403,101 @@ class GlanceManager extends Manager {
       log.warn(name, 'invalid entity list: $error');
     }
     entities.value = next;
+  }
+
+  /// A tap on [entity]'s chip: runs its tap action when the kiosk allows
+  /// it. The chip calls this and shows the outcome. Lockdown Mode refuses,
+  /// as it refuses a plugin's actions, and Detect faces on Chosen people
+  /// refuses unless one of them is recognized at the kiosk. Only chosen
+  /// people dismiss it needs no check here: that screensaver takes no
+  /// touches at all, the row's included.
+  Future<GlanceTapOutcome> tap(GlanceEntity entity) async {
+    final action = entity.action;
+    final run = runAction;
+    if (action == null || run == null) return GlanceTapOutcome.refused;
+    if (_settings.get(defs.lockdownEnabled)) {
+      log.info(name, '${entity.entityId} tap skipped: Lockdown Mode is on');
+      return GlanceTapOutcome.refused;
+    }
+    if (!tapAllowed) {
+      log.info(
+        name,
+        '${entity.entityId} tap skipped: none of the people chosen under '
+        'Detect faces is recognized at the kiosk',
+      );
+      return GlanceTapOutcome.refused;
+    }
+    // Face Recognition let it through: the recognition card says so, for
+    // the person it let through.
+    final allowedFor = _allowedPerson;
+    if (allowedFor != null) {
+      bus.publish(
+        FaceGlanceActionAllowed(id: allowedFor, name: _names[allowedFor] ?? ''),
+      );
+    }
+    var runs = action;
+    if (action['type'] == 'toggle') {
+      // Toggle names no entity: it is the chip's own, and which service
+      // flips it depends on the state the chip shows right now.
+      final call = glanceToggleService(entity);
+      if (call == null) {
+        log.warn(
+          name,
+          '${entity.entityId} tap: cannot toggle from state ${entity.state}',
+        );
+        return GlanceTapOutcome.failed;
+      }
+      runs = {
+        'type': 'ha_service',
+        'domain': call.domain,
+        'service': call.service,
+        'entityId': entity.entityId,
+      };
+    }
+    // Show confirmation off: the runner skips the message on success.
+    if (!entity.confirmation) runs = {...runs, 'quiet': true};
+    log.info(name, '${entity.entityId} tapped: ${runs['type']}');
+    final result = await run(runs);
+    return result.ok ? GlanceTapOutcome.ran : GlanceTapOutcome.failed;
+  }
+
+  /// Ground Control Vision Match > Detect faces: on Chosen people, a tap
+  /// runs only while one of them is recognized at the kiosk.
+  @visibleForTesting
+  bool get tapAllowed {
+    if (!_settings.visible(defs.screensaverGlanceFaceWho) ||
+        _settings.get(defs.screensaverGlanceFaceWho) != 'people') {
+      return true;
+    }
+    return defs.chosenInView(
+      _inView,
+      _settings.get(defs.screensaverGlanceFacePeople),
+    );
+  }
+
+  /// The person Detect faces on Chosen people let a tap through for: the
+  /// person at the kiosk when they qualify, otherwise the first who does.
+  /// Null on Anyone, where Face Recognition decided nothing.
+  String? get _allowedPerson {
+    if (!_settings.visible(defs.screensaverGlanceFaceWho) ||
+        _settings.get(defs.screensaverGlanceFaceWho) != 'people') {
+      return null;
+    }
+    final chosen = {
+      for (final p in defs.decodeVoiceMatchPeople(
+        _settings.get(defs.screensaverGlanceFacePeople),
+      ))
+        p.id,
+    };
+    bool qualifies(String id) => chosen.isEmpty || chosen.contains(id);
+    final atKiosk = _atKiosk;
+    if (atKiosk != null && _inView.contains(atKiosk) && qualifies(atKiosk)) {
+      return atKiosk;
+    }
+    for (final id in _inView) {
+      if (qualifies(id)) return id;
+    }
+    return null;
   }
 
   /// Whether the configured screensaver mode draws the row: every mode but

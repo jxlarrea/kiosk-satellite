@@ -46,5 +46,6 @@
   "gestureVoiceMute": "Disattiva o riattiva il microfono di Voice Satellite",
   "gestureOpenAlarmList": "Apri l'elenco delle sveglie",
   "gestureOpenTimers": "Apri i timer",
-  "gestureOpenNextAlarm": "Apri la prossima sveglia"
+  "gestureOpenNextAlarm": "Apri la prossima sveglia",
+  "gestureToggleEntity": "Attiva/disattiva"
 }

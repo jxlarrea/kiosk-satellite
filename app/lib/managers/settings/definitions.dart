@@ -6211,6 +6211,64 @@ const screensaverGlanceNowPlaying = SettingDef<bool>(
 /// readable across a room, which is the whole point of the row.
 const screensaverGlanceMax = 4;
 
+// A tap on a chip that has a tap action runs it, and the screensaver stays
+// up. This adds a buzz to that tap, at the strength the dashboard's
+// Haptics use. Off by default, since the row has never vibrated.
+const screensaverGlanceHaptics = SettingDef<bool>(
+  key: 'screensaver.glance_haptics',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Haptic feedback',
+  description:
+      'Vibrate when you tap an entity that has a tap action. Requires a '
+      'vibration motor.',
+  category: 'Screensaver',
+  section: 'At a Glance',
+  subpage: 'At a Glance',
+  dependsOn: 'screensaver.glance_enabled',
+);
+
+/// At a Glance > Ground Control Vision Match > Detect faces: who can run
+/// the entities' tap actions, anyone or the chosen people recognized at
+/// the kiosk. A tap from anyone else does nothing and leaves the
+/// screensaver up.
+const screensaverGlanceFaceWho = SettingDef<String>(
+  key: 'screensaver.glance_face_who',
+  type: SettingType.select,
+  defaultValue: 'anyone',
+  title: 'Detect faces',
+  description:
+      'With Chosen people, tap actions run only while one of the people '
+      'picked below is recognized at the kiosk.',
+  category: 'Screensaver',
+  section: 'Ground Control Vision Match',
+  subpage: 'At a Glance',
+  options: ['anyone', 'people'],
+  optionLabels: {'anyone': 'Anyone', 'people': 'Chosen people'},
+  dependsOn: 'screensaver.glance_enabled',
+  alsoDependsOn: 'vision_match.face_recognition',
+  groundControl: 'vision',
+);
+
+/// Who can run the tap actions on Chosen people, stored like
+/// [voiceMatchPeople]. With nobody chosen, anyone recognized.
+const screensaverGlanceFacePeople = SettingDef<String>(
+  key: 'screensaver.glance_face_people',
+  type: SettingType.string,
+  defaultValue: '[]',
+  title: 'People',
+  description:
+      'Choose who can run the tap actions. If nobody is chosen, anyone '
+      'recognized can.',
+  category: 'Screensaver',
+  section: 'Ground Control Vision Match',
+  subpage: 'At a Glance',
+  dependsOn: 'screensaver.glance_face_who',
+  dependsOnValue: 'people',
+  normalizer: normalizeVoiceMatchPeople,
+  groundControl: 'vision',
+);
+
 // default because turning it on asks for the camera. When on, the camera runs
 // only while the screensaver is showing.
 const screensaverDismissOnMotion = SettingDef<bool>(
@@ -8855,6 +8913,19 @@ const visionMatchLinkGestureWho = SettingDef<String>(
   linksTo: 'gestures.face_who',
 );
 
+const visionMatchLinkGlanceWho = SettingDef<String>(
+  key: 'vision_match.link_glance_who',
+  type: SettingType.string,
+  defaultValue: '',
+  title: 'Detect faces',
+  description: 'Screensaver > At a Glance > Ground Control Vision Match',
+  category: 'Ground Control',
+  subpage: 'Vision Match',
+  section: 'Used in other settings',
+  dependsOn: 'vision_match.face_recognition',
+  linksTo: 'screensaver.glance_face_who',
+);
+
 const visionMatchLinkCalendarFocus = SettingDef<String>(
   key: 'vision_match.link_calendar_focus',
   type: SettingType.string,
@@ -8875,6 +8946,7 @@ const groundControlPeopleOf = {
   'kiosk.face_skip_pin': kioskFacePeople,
   'lockdown.face_disable': lockdownFacePeople,
   'gestures.face_who': gesturesFacePeople,
+  'screensaver.glance_face_who': screensaverGlanceFacePeople,
 };
 
 /// Show fingers gestures, on Ground Control.
@@ -16017,6 +16089,9 @@ const List<SettingDef<Object>> allSettings = [
   // heading at the end of the subpage.
   screensaverGlanceEnabled,
   screensaverGlanceNowPlaying,
+  screensaverGlanceHaptics,
+  screensaverGlanceFaceWho,
+  screensaverGlanceFacePeople,
   screensaverGlanceEntities,
   screensaverGlanceScale,
   screensaverGlanceFont,
@@ -16174,6 +16249,7 @@ const List<SettingDef<Object>> allSettings = [
   visionMatchLinkLockdownDisable,
   visionMatchLinkLockdownRelock,
   visionMatchLinkGestureWho,
+  visionMatchLinkGlanceWho,
   visionMatchLinkCalendarFocus,
   voiceWakeWordSensitivity,
   voiceWakeWordFineTune,

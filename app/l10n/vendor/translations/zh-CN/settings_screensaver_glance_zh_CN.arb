@@ -11,5 +11,9 @@
   "screensaverOverlayGlancePage": "速览",
   "screensaverOverlayGlanceHint": "显示在屏保上的实体",
   "glanceUnavailable": "不可用",
-  "glanceUnknown": "未知"
+  "glanceUnknown": "未知",
+  "settingScreensaverGlanceHapticsTitle": "触觉反馈",
+  "settingScreensaverGlanceHapticsDescription": "点击设有点击操作的实体时振动。需要振动马达。",
+  "settingScreensaverGlanceFaceWhoDescription": "选择“指定人员”时，只有在 Kiosk 前识别到下方选中的某个人时，点击操作才会运行。",
+  "settingScreensaverGlanceFacePeopleDescription": "选择谁可以使用点击操作。如果没有选择任何人，任何已识别的人都可以。"
 }

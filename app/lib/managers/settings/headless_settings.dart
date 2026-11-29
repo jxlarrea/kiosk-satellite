@@ -70,6 +70,7 @@ class HeadlessSettings {
     defs.visionMatchLinkLockdownDisable.key,
     defs.visionMatchLinkLockdownRelock.key,
     defs.visionMatchLinkGestureWho.key,
+    defs.visionMatchLinkGlanceWho.key,
     defs.visionMatchLinkCalendarFocus.key,
     defs.visionMatchHandGestures.key,
     // Voice: listening never leaves the foreground, there is none.

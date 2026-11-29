@@ -2162,6 +2162,9 @@ class UiStringsPl extends UiStrings {
   String get gestureHoldMode => 'Przełącz tryb wstrzymania';
 
   @override
+  String get gestureToggleEntity => 'Przełącz';
+
+  @override
   String get gestureRefresh => 'Odśwież pulpit';
 
   @override
@@ -8884,6 +8887,9 @@ class UiStringsPl extends UiStrings {
   String get recognitionCardCalendarFocused => 'Kalendarz wyróżniony';
 
   @override
+  String get recognitionCardGlanceActionAllowed => 'Akcja dotknięcia dozwolona';
+
+  @override
   String get settingVisionMatchPresenceSensorsTitle => 'Czujniki obecności';
 
   @override
@@ -8893,6 +8899,10 @@ class UiStringsPl extends UiStrings {
   @override
   String get settingVisionMatchLinkGestureWhoDescription =>
       'Gesty > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkGlanceWhoDescription =>
+      'Wygaszacz ekranu > W skrócie > Ground Control Vision Match';
 
   @override
   String get settingVisionMatchLinkCalendarFocusDescription =>
@@ -12780,6 +12790,16 @@ class UiStringsPl extends UiStrings {
   String get screensaverOverlayValue => 'Wyświetlana wartość';
 
   @override
+  String get screensaverOverlayTapAction => 'Akcja dotknięcia';
+
+  @override
+  String get screensaverOverlayShowConfirmation => 'Pokaż potwierdzenie';
+
+  @override
+  String get screensaverOverlayShowConfirmationHelp =>
+      'Pokazuj komunikat, gdy akcja zostanie wykonana. Błędy są zawsze pokazywane.';
+
+  @override
   String get screensaverOverlayState => 'Stan';
 
   @override
@@ -13229,6 +13249,21 @@ class UiStringsPl extends UiStrings {
   @override
   String get settingScreensaverGlanceNowPlayingDescription =>
       'Pokazuj wiersz w pełnoekranowym widoku „Teraz odtwarzane”. Jest ukryty, gdy wyświetlany jest tekst utworu.';
+
+  @override
+  String get settingScreensaverGlanceHapticsTitle => 'Haptyka';
+
+  @override
+  String get settingScreensaverGlanceHapticsDescription =>
+      'Wibruj przy dotknięciu encji, która ma akcję dotknięcia. Wymaga silniczka wibracyjnego.';
+
+  @override
+  String get settingScreensaverGlanceFaceWhoDescription =>
+      'Przy opcji Wybrane osoby akcje dotknięcia działają tylko wtedy, gdy przy kiosku rozpoznana jest jedna z osób wybranych poniżej.';
+
+  @override
+  String get settingScreensaverGlanceFacePeopleDescription =>
+      'Wybierz, kto może używać akcji dotknięcia. Jeśli nikt nie jest wybrany, może to zrobić każda rozpoznana osoba.';
 
   @override
   String get screensaverOverlayShowing => 'Wyświetlane';

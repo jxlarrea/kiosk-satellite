@@ -398,9 +398,10 @@ class _ScreensaverOverlayState extends State<ScreensaverOverlay> {
                 // too, pinned to the bottom the way the Clock screensaver
                 // pins it. Black and Clock place their own row (centred,
                 // under the clock), and the calendar and the camera grid
-                // stay clear, the same line the corner widgets draw. IgnorePointer keeps
-                // taps falling through to the mode underneath: dismissal
-                // for the native modes, the page for the web ones.
+                // stay clear, the same line the corner widgets draw. Taps
+                // fall through to the mode underneath, dismissal for the
+                // native modes and the page for the web ones, except on
+                // an entity with a tap action.
                 if (!blackBare &&
                     !weatherUnset &&
                     view != 'dim' &&
@@ -1617,8 +1618,10 @@ enum _CaptionHalf { left, right }
 }
 
 /// The At a Glance row over the photo and web modes: bottom-pinned at the
-/// Clock screensaver's inset, sized by its rule, and never in the way of a
-/// touch. Its own widget so the overlay's build stays a list of layers.
+/// Clock screensaver's inset and sized by its rule. Only an entity with a
+/// tap action takes a touch (GlanceTap), every other one lets it through
+/// to the mode underneath. Its own widget so the overlay's build stays a
+/// list of layers.
 class _GlanceOverlay extends StatelessWidget {
   const _GlanceOverlay({
     required this.container,
@@ -1647,44 +1650,41 @@ class _GlanceOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
     final scale = min(1.0, height / 480).clamp(0.75, 1.0);
-    return IgnorePointer(
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final (:bottom, :maxWidth, :narrow) = glancePlacement(
-            width: constraints.maxWidth,
-            inset: height * 0.06,
-            narrow: this.narrow,
-            corners: corners,
-            compactWidth: () =>
-                GlanceRow.compactWidth(context, container, scale),
-          );
-          return Align(
-            alignment: Alignment.bottomCenter,
-            child: ValueListenableBuilder<double>(
-              // A photo caption owns the bottom center (issue #1290): the
-              // row stacks on top of it rather than over it.
-              valueListenable: container.screensaver.captionFootprint,
-              builder: (context, caption, child) => Padding(
-                padding: EdgeInsets.only(
-                  bottom: caption > 0
-                      ? max(bottom, caption + 14 * scale)
-                      : bottom,
-                ),
-                child: child,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final (:bottom, :maxWidth, :narrow) = glancePlacement(
+          width: constraints.maxWidth,
+          inset: height * 0.06,
+          narrow: this.narrow,
+          corners: corners,
+          compactWidth: () => GlanceRow.compactWidth(context, container, scale),
+        );
+        return Align(
+          alignment: Alignment.bottomCenter,
+          child: ValueListenableBuilder<double>(
+            // A photo caption owns the bottom center (issue #1290): the
+            // row stacks on top of it rather than over it.
+            valueListenable: container.screensaver.captionFootprint,
+            builder: (context, caption, child) => Padding(
+              padding: EdgeInsets.only(
+                bottom: caption > 0
+                    ? max(bottom, caption + 14 * scale)
+                    : bottom,
               ),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: maxWidth),
-                child: GlanceRow(
-                  container: container,
-                  scale: scale,
-                  narrow: narrow,
-                  night: night,
-                ),
+              child: child,
+            ),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxWidth),
+              child: GlanceRow(
+                container: container,
+                scale: scale,
+                narrow: narrow,
+                night: night,
               ),
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }

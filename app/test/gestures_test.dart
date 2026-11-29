@@ -329,6 +329,30 @@ void main() {
       await Future<void>.delayed(Duration.zero);
     }
 
+    test('a quiet action reports only a failure', () async {
+      await build(
+        '[]',
+        haFailure: 'refused',
+        haRefuses: (p) => p['service'] == 'no',
+      );
+      Future<void> run(String service) async {
+        await gestures.runGestureAction({
+          'type': 'ha_service',
+          'domain': 'light',
+          'service': service,
+          'entityId': 'light.porch',
+          'quiet': true,
+        });
+        await Future<void>.delayed(Duration.zero);
+      }
+
+      await run('toggle');
+      expect(outcomes, isEmpty, reason: 'the success stays quiet');
+      await run('no');
+      expect(outcomes.single.ok, isFalse, reason: 'a failure still says why');
+      expect(executed.first.$2.containsKey('quiet'), isFalse);
+    });
+
     test('plugin gestures route stable IDs and report completion', () async {
       await build(
         '[{"id":"g1","trigger":{"type":"corner_taps","corner":"tl","taps":3},"action":{"type":"plugin_action","pluginId":"hello-world","command":"show","pluginName":"Hello World","title":"Show window"}}]',

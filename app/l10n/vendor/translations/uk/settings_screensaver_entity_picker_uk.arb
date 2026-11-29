@@ -9,5 +9,8 @@
   "screensaverOverlayEntityRequired": "Оберіть сутність.",
   "screensaverOverlaySearching": "Пошук…",
   "screensaverOverlayUnreachable": "Не вдалося зв'язатися з Home Assistant",
-  "screensaverOverlayNoAnswer": "Пристрій не відповідає."
+  "screensaverOverlayNoAnswer": "Пристрій не відповідає.",
+  "screensaverOverlayTapAction": "Дія дотику",
+  "screensaverOverlayShowConfirmation": "Показувати підтвердження",
+  "screensaverOverlayShowConfirmationHelp": "Показувати повідомлення, коли дія виконується. Помилки показуються завжди."
 }

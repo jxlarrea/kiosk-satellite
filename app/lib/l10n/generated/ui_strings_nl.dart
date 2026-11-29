@@ -2156,6 +2156,9 @@ class UiStringsNl extends UiStrings {
   String get gestureHoldMode => 'Wachtstand aan/uit';
 
   @override
+  String get gestureToggleEntity => 'Schakelen';
+
+  @override
   String get gestureRefresh => 'Dashboard vernieuwen';
 
   @override
@@ -8888,6 +8891,9 @@ class UiStringsNl extends UiStrings {
   String get recognitionCardCalendarFocused => 'Agenda uitgelicht';
 
   @override
+  String get recognitionCardGlanceActionAllowed => 'Tikactie toegestaan';
+
+  @override
   String get settingVisionMatchPresenceSensorsTitle => 'Aanwezigheidssensoren';
 
   @override
@@ -8897,6 +8903,10 @@ class UiStringsNl extends UiStrings {
   @override
   String get settingVisionMatchLinkGestureWhoDescription =>
       'Gebaren > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkGlanceWhoDescription =>
+      'Schermbeveiliging > In één oogopslag > Ground Control Vision Match';
 
   @override
   String get settingVisionMatchLinkCalendarFocusDescription =>
@@ -12785,6 +12795,16 @@ class UiStringsNl extends UiStrings {
   String get screensaverOverlayValue => 'Weergegeven waarde';
 
   @override
+  String get screensaverOverlayTapAction => 'Tikactie';
+
+  @override
+  String get screensaverOverlayShowConfirmation => 'Bevestiging tonen';
+
+  @override
+  String get screensaverOverlayShowConfirmationHelp =>
+      'Toon een bericht wanneer de actie wordt uitgevoerd. Fouten worden altijd getoond.';
+
+  @override
   String get screensaverOverlayState => 'Status';
 
   @override
@@ -13237,6 +13257,21 @@ class UiStringsNl extends UiStrings {
   @override
   String get settingScreensaverGlanceNowPlayingDescription =>
       'Toon de rij op de schermvullende weergave van Speelt nu. De rij blijft verborgen wanneer songteksten worden getoond.';
+
+  @override
+  String get settingScreensaverGlanceHapticsTitle => 'Haptische feedback';
+
+  @override
+  String get settingScreensaverGlanceHapticsDescription =>
+      'Geef een trilsignaal bij het tikken op een entiteit met een tikactie. Hiervoor is een trilmechanisme vereist.';
+
+  @override
+  String get settingScreensaverGlanceFaceWhoDescription =>
+      'Met Gekozen personen werken tikacties alleen terwijl een van de personen die hieronder zijn gekozen bij de kiosk wordt herkend.';
+
+  @override
+  String get settingScreensaverGlanceFacePeopleDescription =>
+      'Kies wie tikacties mag gebruiken. Is er niemand gekozen, dan mag iedereen die herkend wordt dat.';
 
   @override
   String get screensaverOverlayShowing => 'Wordt getoond';

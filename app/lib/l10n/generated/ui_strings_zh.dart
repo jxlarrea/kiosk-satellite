@@ -2088,6 +2088,9 @@ class UiStringsZh extends UiStrings {
   String get gestureHoldMode => '切换页面保持模式';
 
   @override
+  String get gestureToggleEntity => '切换';
+
+  @override
   String get gestureRefresh => '刷新仪表盘';
 
   @override
@@ -8433,6 +8436,9 @@ class UiStringsZh extends UiStrings {
   String get recognitionCardCalendarFocused => '日历已突出显示';
 
   @override
+  String get recognitionCardGlanceActionAllowed => '已允许点击操作';
+
+  @override
   String get settingVisionMatchPresenceSensorsTitle => '存在传感器';
 
   @override
@@ -8442,6 +8448,10 @@ class UiStringsZh extends UiStrings {
   @override
   String get settingVisionMatchLinkGestureWhoDescription =>
       '手势 > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkGlanceWhoDescription =>
+      '屏保 > 速览 > Ground Control Vision Match';
 
   @override
   String get settingVisionMatchLinkCalendarFocusDescription =>
@@ -12064,6 +12074,15 @@ class UiStringsZh extends UiStrings {
   String get screensaverOverlayValue => '显示值';
 
   @override
+  String get screensaverOverlayTapAction => '点击操作';
+
+  @override
+  String get screensaverOverlayShowConfirmation => '显示确认';
+
+  @override
+  String get screensaverOverlayShowConfirmationHelp => '操作运行时显示一条消息。错误始终会显示。';
+
+  @override
   String get screensaverOverlayState => '状态';
 
   @override
@@ -12479,6 +12498,21 @@ class UiStringsZh extends UiStrings {
   @override
   String get settingScreensaverGlanceNowPlayingDescription =>
       '在全屏“正在播放”页面中显示此行。显示歌词时隐藏。';
+
+  @override
+  String get settingScreensaverGlanceHapticsTitle => '触觉反馈';
+
+  @override
+  String get settingScreensaverGlanceHapticsDescription =>
+      '点击设有点击操作的实体时振动。需要振动马达。';
+
+  @override
+  String get settingScreensaverGlanceFaceWhoDescription =>
+      '选择“指定人员”时，只有在 Kiosk 前识别到下方选中的某个人时，点击操作才会运行。';
+
+  @override
+  String get settingScreensaverGlanceFacePeopleDescription =>
+      '选择谁可以使用点击操作。如果没有选择任何人，任何已识别的人都可以。';
 
   @override
   String get screensaverOverlayShowing => '显示内容';
@@ -18945,6 +18979,9 @@ class UiStringsZhCn extends UiStringsZh {
   String get gestureHoldMode => '切换页面保持模式';
 
   @override
+  String get gestureToggleEntity => '切换';
+
+  @override
   String get gestureRefresh => '刷新仪表盘';
 
   @override
@@ -25290,6 +25327,9 @@ class UiStringsZhCn extends UiStringsZh {
   String get recognitionCardCalendarFocused => '日历已突出显示';
 
   @override
+  String get recognitionCardGlanceActionAllowed => '已允许点击操作';
+
+  @override
   String get settingVisionMatchPresenceSensorsTitle => '存在传感器';
 
   @override
@@ -25299,6 +25339,10 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get settingVisionMatchLinkGestureWhoDescription =>
       '手势 > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkGlanceWhoDescription =>
+      '屏保 > 速览 > Ground Control Vision Match';
 
   @override
   String get settingVisionMatchLinkCalendarFocusDescription =>
@@ -28921,6 +28965,15 @@ class UiStringsZhCn extends UiStringsZh {
   String get screensaverOverlayValue => '显示值';
 
   @override
+  String get screensaverOverlayTapAction => '点击操作';
+
+  @override
+  String get screensaverOverlayShowConfirmation => '显示确认';
+
+  @override
+  String get screensaverOverlayShowConfirmationHelp => '操作运行时显示一条消息。错误始终会显示。';
+
+  @override
   String get screensaverOverlayState => '状态';
 
   @override
@@ -29336,6 +29389,21 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get settingScreensaverGlanceNowPlayingDescription =>
       '在全屏“正在播放”页面中显示此行。显示歌词时隐藏。';
+
+  @override
+  String get settingScreensaverGlanceHapticsTitle => '触觉反馈';
+
+  @override
+  String get settingScreensaverGlanceHapticsDescription =>
+      '点击设有点击操作的实体时振动。需要振动马达。';
+
+  @override
+  String get settingScreensaverGlanceFaceWhoDescription =>
+      '选择“指定人员”时，只有在 Kiosk 前识别到下方选中的某个人时，点击操作才会运行。';
+
+  @override
+  String get settingScreensaverGlanceFacePeopleDescription =>
+      '选择谁可以使用点击操作。如果没有选择任何人，任何已识别的人都可以。';
 
   @override
   String get screensaverOverlayShowing => '显示内容';

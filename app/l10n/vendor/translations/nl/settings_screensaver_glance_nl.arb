@@ -11,5 +11,9 @@
   "screensaverOverlayGlancePage": "In één oogopslag",
   "screensaverOverlayGlanceHint": "Entiteiten die over de schermbeveiliging worden getoond",
   "glanceUnavailable": "Niet beschikbaar",
-  "glanceUnknown": "Onbekend"
+  "glanceUnknown": "Onbekend",
+  "settingScreensaverGlanceHapticsTitle": "Haptische feedback",
+  "settingScreensaverGlanceHapticsDescription": "Geef een trilsignaal bij het tikken op een entiteit met een tikactie. Hiervoor is een trilmechanisme vereist.",
+  "settingScreensaverGlanceFaceWhoDescription": "Met Gekozen personen werken tikacties alleen terwijl een van de personen die hieronder zijn gekozen bij de kiosk wordt herkend.",
+  "settingScreensaverGlanceFacePeopleDescription": "Kies wie tikacties mag gebruiken. Is er niemand gekozen, dan mag iedereen die herkend wordt dat."
 }

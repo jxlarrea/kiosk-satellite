@@ -73,10 +73,14 @@ const _actionGroups = <(String, List<(String, String, IconData)>)>[
 /// setting: a list of action types, then the chosen type's own dialog. Both
 /// save the action object GesturesManager.runGestureAction runs.
 class GestureActionPicker {
-  GestureActionPicker(this.context, this.c);
+  GestureActionPicker(this.context, this.c, {this.toggle = false});
 
   final BuildContext context;
   final AppContainer c;
+
+  /// Offer Toggle first, for an At a Glance entity that can toggle: it
+  /// acts on that entity, so it has nothing to configure.
+  final bool toggle;
 
   /// The action chooser, then the chosen type's own configuration dialog.
   Future<Map<String, Object?>?> _configurePluginAction() async {
@@ -123,6 +127,17 @@ class GestureActionPicker {
       builder: (context) => SimpleDialog(
         title: Text(gestureText(context, 'Action')),
         children: [
+          if (toggle)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, 'toggle'),
+              child: Row(
+                children: [
+                  const Icon(Icons.toggle_on_outlined, size: 20),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(gestureText(context, 'Toggle'))),
+                ],
+              ),
+            ),
           for (final (group, actions) in _actionGroups) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 14, 24, 4),
@@ -154,6 +169,7 @@ class GestureActionPicker {
         : null;
     return switch (type) {
       'plugin_action' => _configurePluginAction(),
+      'toggle' => {'type': 'toggle'},
       // Actions with nothing to configure skip the second dialog.
       'android_settings' ||
       'refresh' ||

@@ -5,6 +5,7 @@ import { applyManagedBanners } from './fleetsync.js';
 import { settingRow } from './rows.js';
 import { copyBox, messageBox, localizedMessageBox, modalShell } from './widgets.js';
 import { cachedList, choiceBox, entitySpec, pickEntityValue, pickField, pickItem } from './entity_picker.js';
+import { actionField } from './plugin_lists.js';
 
 export function cameraField(label, value = '', type = 'text') {
   const wrap = document.createElement('label');
@@ -111,6 +112,7 @@ export const CAMERA_ICONS = {
   pauseCircle: '<circle cx="12" cy="12" r="9"/>'
     + '<path d="M10 9v6M14 9v6"/>',
   playPause: '<path d="m3 6 8 6-8 6z"/><path d="M15 6v12M20 6v12"/>',
+  toggle: '<rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="16" cy="12" r="2.5"/>',
   // A circular arrow: the refresh action.
   refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v5h-5"/>',
   // A handset laid on its side: the hang up action.
@@ -356,6 +358,15 @@ export const MIC_GROUP_NOTE =
    its current reading, so the choice is made by looking at real values
    (the entity widget's editor, same shape). Applies the edit to `entity`
    and resolves to true when saved. */
+// The domains a Toggle tap action works on. The device's glanceToggleDomains.
+const GLANCE_TOGGLE_DOMAINS = new Set(['light', 'switch', 'fan', 'input_boolean', 'cover',
+  'valve', 'humidifier', 'siren', 'lock', 'media_player']);
+
+// The tap actions that confirm themselves with a message, the only ones
+// offering Show confirmation. The device's glanceActionConfirms.
+const GLANCE_CONFIRMING_ACTIONS = new Set(['toggle', 'ha_service', 'ha_script', 'ha_automation',
+  'ha_event', 'plugin_action']);
+
 export async function glanceEntityEditor(entity) {
   const body = document.createElement('div');
   body.className = 'modal-form';
@@ -379,7 +390,26 @@ export async function glanceEntityEditor(entity) {
   valueTitle.className = 'desc';
   valueTitle.textContent = screensaverText('Displayed value');
   valueWrap.append(valueTitle, value.el);
-  body.append(field.wrap, note, valueWrap);
+  // What a tap on the entity runs, from the gestures' action chooser.
+  // Empty for none: the entity only shows its state.
+  let action = entity.action && entity.action.type ? entity.action : {};
+  const actionWrap = document.createElement('div');
+  actionWrap.className = 'form-field';
+  const actionTitle = document.createElement('span');
+  actionTitle.className = 'desc';
+  actionTitle.textContent = screensaverText('Tap action');
+  // Show confirmation, for the actions that confirm themselves. Off by
+  // default and stored only when on.
+  const confirmation = cameraToggle(screensaverText('Show confirmation'), entity.confirmation === true,
+    screensaverText('Show a message when the action runs. Errors always show.'));
+  const paintConfirmation = () => { confirmation.wrap.hidden = !GLANCE_CONFIRMING_ACTIONS.has(action?.type); };
+  actionWrap.append(actionTitle, actionField({
+    value: action,
+    toggle: GLANCE_TOGGLE_DOMAINS.has(entity.entity_id.split('.')[0]),
+    onPick: (picked) => { action = picked; paintConfirmation(); },
+  }).el);
+  paintConfirmation();
+  body.append(field.wrap, note, valueWrap, actionWrap, confirmation.wrap);
   const saved = await cameraEditor({
     title: entity.name || entity.entity_id, body, width: 460,
     save: async () => ({ ok: true }) });
@@ -389,6 +419,10 @@ export async function glanceEntityEditor(entity) {
   else delete entity.custom_name;
   if (attribute) entity.attribute = attribute;
   else delete entity.attribute;
+  if (action && action.type) entity.action = action;
+  else delete entity.action;
+  if (confirmation.input.checked && GLANCE_CONFIRMING_ACTIONS.has(action?.type)) entity.confirmation = true;
+  else delete entity.confirmation;
   return true;
 }
 

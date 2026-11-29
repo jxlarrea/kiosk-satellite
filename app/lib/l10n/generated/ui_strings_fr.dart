@@ -2163,6 +2163,9 @@ class UiStringsFr extends UiStrings {
   String get gestureHoldMode => 'Basculer le mode maintien';
 
   @override
+  String get gestureToggleEntity => 'Basculer';
+
+  @override
   String get gestureRefresh => 'Actualiser le tableau de bord';
 
   @override
@@ -8934,6 +8937,9 @@ class UiStringsFr extends UiStrings {
   String get recognitionCardCalendarFocused => 'Calendrier mis en avant';
 
   @override
+  String get recognitionCardGlanceActionAllowed => 'Action d\'appui autorisée';
+
+  @override
   String get settingVisionMatchPresenceSensorsTitle => 'Capteurs de présence';
 
   @override
@@ -8943,6 +8949,10 @@ class UiStringsFr extends UiStrings {
   @override
   String get settingVisionMatchLinkGestureWhoDescription =>
       'Gestes > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkGlanceWhoDescription =>
+      'Économiseur d\'écran > En un coup d\'œil > Ground Control Vision Match';
 
   @override
   String get settingVisionMatchLinkCalendarFocusDescription =>
@@ -12866,6 +12876,16 @@ class UiStringsFr extends UiStrings {
   String get screensaverOverlayValue => 'Valeur affichée';
 
   @override
+  String get screensaverOverlayTapAction => 'Action d\'appui';
+
+  @override
+  String get screensaverOverlayShowConfirmation => 'Afficher la confirmation';
+
+  @override
+  String get screensaverOverlayShowConfirmationHelp =>
+      'Affiche un message lorsque l\'action s\'exécute. Les erreurs s\'affichent toujours.';
+
+  @override
   String get screensaverOverlayState => 'État';
 
   @override
@@ -13320,6 +13340,21 @@ class UiStringsFr extends UiStrings {
   @override
   String get settingScreensaverGlanceNowPlayingDescription =>
       'Afficher la ligne sur la vue plein écran Lecture en cours. Elle reste masquée pendant l\'affichage des paroles.';
+
+  @override
+  String get settingScreensaverGlanceHapticsTitle => 'Retour haptique';
+
+  @override
+  String get settingScreensaverGlanceHapticsDescription =>
+      'Vibrer lors d\'un appui sur une entité qui a une action d\'appui. Nécessite un moteur de vibration.';
+
+  @override
+  String get settingScreensaverGlanceFaceWhoDescription =>
+      'Avec Personnes choisies, les actions d\'appui ne s\'exécutent que lorsqu\'une des personnes choisies ci-dessous est reconnue au kiosque.';
+
+  @override
+  String get settingScreensaverGlanceFacePeopleDescription =>
+      'Choisissez qui peut utiliser les actions d\'appui. Si personne n\'est choisi, toute personne reconnue le peut.';
 
   @override
   String get screensaverOverlayShowing => 'Affichées';

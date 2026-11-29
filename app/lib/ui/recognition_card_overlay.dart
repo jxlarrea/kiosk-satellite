@@ -21,6 +21,7 @@ String faceActionText(BuildContext context, FaceAction action) {
     FaceAction.lockdownOff => t.recognitionCardLockdownOff,
     FaceAction.voiceConfirmed => t.recognitionCardVoiceConfirmed,
     FaceAction.calendarFocused => t.recognitionCardCalendarFocused,
+    FaceAction.glanceActionAllowed => t.recognitionCardGlanceActionAllowed,
   };
 }
 

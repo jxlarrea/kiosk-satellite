@@ -11,5 +11,9 @@
   "screensaverOverlayGlancePage": "De un vistazo",
   "screensaverOverlayGlanceHint": "Entidades que se muestran sobre el protector de pantalla",
   "glanceUnavailable": "No disponible",
-  "glanceUnknown": "Desconocido"
+  "glanceUnknown": "Desconocido",
+  "settingScreensaverGlanceHapticsTitle": "Vibración al tocar",
+  "settingScreensaverGlanceHapticsDescription": "Vibra al tocar una entidad que tiene una acción al tocar. Requiere un motor de vibración.",
+  "settingScreensaverGlanceFaceWhoDescription": "Con Personas elegidas, las acciones al tocar solo se ejecutan mientras se reconoce en el kiosko a una de las personas elegidas abajo.",
+  "settingScreensaverGlanceFacePeopleDescription": "Elige quién puede usar las acciones al tocar. Si no eliges a nadie, puede cualquier persona reconocida."
 }

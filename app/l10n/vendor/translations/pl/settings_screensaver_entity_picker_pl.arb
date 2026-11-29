@@ -9,5 +9,8 @@
   "screensaverOverlayEntityRequired": "Wybierz encję.",
   "screensaverOverlaySearching": "Wyszukiwanie…",
   "screensaverOverlayUnreachable": "Nie udało się połączyć z Home Assistant",
-  "screensaverOverlayNoAnswer": "Urządzenie nie odpowiedziało."
+  "screensaverOverlayNoAnswer": "Urządzenie nie odpowiedziało.",
+  "screensaverOverlayTapAction": "Akcja dotknięcia",
+  "screensaverOverlayShowConfirmation": "Pokaż potwierdzenie",
+  "screensaverOverlayShowConfirmationHelp": "Pokazuj komunikat, gdy akcja zostanie wykonana. Błędy są zawsze pokazywane."
 }

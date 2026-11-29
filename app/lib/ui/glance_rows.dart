@@ -4,9 +4,13 @@ import 'package:flutter/material.dart';
 
 import '../app_container.dart';
 import '../l10n/messages.dart';
+import '../managers/glance/glance_manager.dart'
+    show glanceActionConfirms, glanceCanToggle;
 import '../managers/settings/definitions.dart';
+import '../l10n/gesture_messages.dart';
 import 'entity_picker.dart';
 import 'kit.dart';
+import 'plugin_list_setting.dart' show PluginActionField;
 
 /// At a Glance's entities, the card under their own Entities heading: the
 /// picks in order (icon, name, displayed value) with up, down and remove,
@@ -94,6 +98,12 @@ class _GlanceRowsState extends State<GlanceRows> {
       text: '${entity['custom_name'] ?? ''}',
     );
     var attribute = entity['attribute'] as String? ?? '';
+    // What a tap on the entity runs, from the gestures' action chooser.
+    // Empty for none: the entity only shows its state.
+    var action = entity['action'] is Map
+        ? Map<String, Object?>.from(entity['action'] as Map)
+        : <String, Object?>{};
+    var confirmation = entity['confirmation'] == true;
     final route = DialogRoute<bool>(
       context: context,
       builder: (context) => StatefulBuilder(
@@ -138,6 +148,31 @@ class _GlanceRowsState extends State<GlanceRows> {
                     },
                   ),
                 ),
+                LabeledField(
+                  label: screensaverText(context, 'Tap action'),
+                  child: PluginActionField(
+                    container: c,
+                    title: screensaverText(context, 'Tap action'),
+                    value: action,
+                    toggle: glanceCanToggle(id),
+                    onPick: (picked) => setDialogState(() => action = picked),
+                  ),
+                ),
+                if (glanceActionConfirms(action['type'] as String?))
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(screensaverText(context, 'Show confirmation')),
+                    subtitle: Text(
+                      screensaverText(
+                        context,
+                        'Show a message when the action runs. Errors always '
+                        'show.',
+                      ),
+                    ),
+                    value: confirmation,
+                    onChanged: (value) =>
+                        setDialogState(() => confirmation = value),
+                  ),
               ],
             ),
           ),
@@ -169,7 +204,32 @@ class _GlanceRowsState extends State<GlanceRows> {
     } else {
       entity['attribute'] = attribute;
     }
+    if (action.isEmpty) {
+      entity.remove('action');
+    } else {
+      entity['action'] = action;
+    }
+    // Stored only when on, and only for an action that confirms.
+    if (confirmation && glanceActionConfirms(action['type'] as String?)) {
+      entity['confirmation'] = true;
+    } else {
+      entity.remove('confirmation');
+    }
     await _save(picks);
+  }
+
+  /// The row's second line: the attribute it displays and the tap action,
+  /// whichever are set.
+  String? _detail(BuildContext context, Map<String, Object?> pick) {
+    final action = pick['action'];
+    final parts = [
+      if (pick['attribute'] case final String attribute
+          when attribute.isNotEmpty)
+        attribute,
+      if (action is Map && '${action['type'] ?? ''}'.isNotEmpty)
+        localizedGestureAction(context, Map<String, Object?>.from(action)),
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
   }
 
   @override
@@ -184,7 +244,7 @@ class _GlanceRowsState extends State<GlanceRows> {
             specKey: 'entities',
             value: '${p['entity_id']}',
             name: (p['custom_name'] ?? p['name']) as String?,
-            detail: p['attribute'] as String?,
+            detail: _detail(context, p),
             onTap: () => _edit(i),
             trailing: OrderActions(
               first: i == 0,

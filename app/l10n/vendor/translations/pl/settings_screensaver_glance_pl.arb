@@ -11,5 +11,9 @@
   "screensaverOverlayGlancePage": "W skrócie",
   "screensaverOverlayGlanceHint": "Encje wyświetlane na wygaszaczu ekranu",
   "glanceUnavailable": "Niedostępne",
-  "glanceUnknown": "Nieznane"
+  "glanceUnknown": "Nieznane",
+  "settingScreensaverGlanceHapticsTitle": "Haptyka",
+  "settingScreensaverGlanceHapticsDescription": "Wibruj przy dotknięciu encji, która ma akcję dotknięcia. Wymaga silniczka wibracyjnego.",
+  "settingScreensaverGlanceFaceWhoDescription": "Przy opcji Wybrane osoby akcje dotknięcia działają tylko wtedy, gdy przy kiosku rozpoznana jest jedna z osób wybranych poniżej.",
+  "settingScreensaverGlanceFacePeopleDescription": "Wybierz, kto może używać akcji dotknięcia. Jeśli nikt nie jest wybrany, może to zrobić każda rozpoznana osoba."
 }

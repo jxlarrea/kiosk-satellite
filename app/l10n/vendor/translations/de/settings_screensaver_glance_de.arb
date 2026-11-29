@@ -11,5 +11,9 @@
   "screensaverOverlayGlancePage": "Auf einen Blick",
   "screensaverOverlayGlanceHint": "Entitäten, die über dem Bildschirmschoner angezeigt werden",
   "glanceUnavailable": "Nicht verfügbar",
-  "glanceUnknown": "Unbekannt"
+  "glanceUnknown": "Unbekannt",
+  "settingScreensaverGlanceHapticsTitle": "Haptisches Feedback",
+  "settingScreensaverGlanceHapticsDescription": "Vibriert beim Tippen auf eine Entität mit Tippaktion. Erfordert einen Vibrationsmotor.",
+  "settingScreensaverGlanceFaceWhoDescription": "Mit Ausgewählte Personen laufen Tippaktionen nur, solange eine der unten ausgewählten Personen am Kiosk erkannt wird.",
+  "settingScreensaverGlanceFacePeopleDescription": "Wähle, wer Tippaktionen verwenden kann. Ist niemand ausgewählt, kann das jede erkannte Person."
 }

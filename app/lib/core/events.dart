@@ -902,6 +902,15 @@ class FaceCalendarFocused extends AppEvent {
   final String name;
 }
 
+/// At a Glance > Detect faces on Chosen people let a tap action run
+/// because this person is recognized at the kiosk. The recognition cards
+/// show it as an action.
+class FaceGlanceActionAllowed extends AppEvent {
+  const FaceGlanceActionAllowed({required this.id, required this.name});
+  final String id;
+  final String name;
+}
+
 /// Who Face Recognition sees at the kiosk changed, in the shape plugins
 /// with the face.recognition capability and Home Assistant and custom
 /// pages read it (GroundControlManager.faceRecognitionState). No

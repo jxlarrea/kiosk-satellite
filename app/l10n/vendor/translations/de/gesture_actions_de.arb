@@ -46,5 +46,6 @@
   "gestureVoiceMute": "Voice Satellite stummschalten oder Stummschaltung aufheben",
   "gestureOpenAlarmList": "Weckerliste öffnen",
   "gestureOpenNextAlarm": "Nächsten Wecker öffnen",
-  "gestureOpenTimers": "Timer öffnen"
+  "gestureOpenTimers": "Timer öffnen",
+  "gestureToggleEntity": "Umschalten"
 }

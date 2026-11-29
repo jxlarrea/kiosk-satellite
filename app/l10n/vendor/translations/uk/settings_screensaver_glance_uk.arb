@@ -11,5 +11,9 @@
   "screensaverOverlayGlancePage": "Короткий огляд",
   "screensaverOverlayGlanceHint": "Сутності, що показуються поверх заставки",
   "glanceUnavailable": "Недоступно",
-  "glanceUnknown": "Невідомо"
+  "glanceUnknown": "Невідомо",
+  "settingScreensaverGlanceHapticsTitle": "Тактильний відгук",
+  "settingScreensaverGlanceHapticsDescription": "Вібрувати під час дотику до сутності, яка має дію дотику. Потребує вібромотора.",
+  "settingScreensaverGlanceFaceWhoDescription": "Якщо вибрано «Вибрані люди», дії дотику спрацьовують лише тоді, коли в кіоску впізнано одну з людей, вибраних нижче.",
+  "settingScreensaverGlanceFacePeopleDescription": "Виберіть, хто може використовувати дії дотику. Якщо нікого не вибрано, це може будь-хто впізнаний."
 }

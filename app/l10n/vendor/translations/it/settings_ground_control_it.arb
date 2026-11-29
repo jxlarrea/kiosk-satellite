@@ -61,5 +61,7 @@
   "settingVisionMatchPresenceSensorsTitle": "Sensori di presenza",
   "settingVisionMatchPresenceSensorsDescription": "Aggiunge a Home Assistant i sensori Presence e Looking at the kiosk. La fotocamera resta accesa e i volti vengono cercati a ogni movimento, anche a schermo spento.",
   "settingVisionMatchLinkGestureWhoDescription": "Gesti > Ground Control Vision Match",
-  "settingVisionMatchLinkCalendarFocusDescription": "Calendario > Ground Control Vision Match"
+  "settingVisionMatchLinkCalendarFocusDescription": "Calendario > Ground Control Vision Match",
+  "settingVisionMatchLinkGlanceWhoDescription": "Salvaschermo > A colpo d'occhio > Ground Control Vision Match",
+  "recognitionCardGlanceActionAllowed": "Azione al tocco consentita"
 }

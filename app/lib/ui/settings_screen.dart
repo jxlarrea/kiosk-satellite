@@ -3191,6 +3191,7 @@ class _CategoryContentState extends State<_CategoryContent> {
       (category: 'Screensaver', def: screensaverFacePeople),
       (category: 'Kiosk', def: kioskFacePeople),
       (category: 'Lockdown', def: lockdownFacePeople),
+      (category: 'Screensaver', def: screensaverGlanceFacePeople),
     ])
       if (widget.category == people.category)
         people.def.key: SearchLandingTarget(

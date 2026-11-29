@@ -9,5 +9,8 @@
   "screensaverOverlayEntityRequired": "请选择实体。",
   "screensaverOverlaySearching": "正在搜索…",
   "screensaverOverlayUnreachable": "无法连接 Home Assistant",
-  "screensaverOverlayNoAnswer": "设备未响应。"
+  "screensaverOverlayNoAnswer": "设备未响应。",
+  "screensaverOverlayTapAction": "点击操作",
+  "screensaverOverlayShowConfirmation": "显示确认",
+  "screensaverOverlayShowConfirmationHelp": "操作运行时显示一条消息。错误始终会显示。"
 }
