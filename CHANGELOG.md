@@ -5,6 +5,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ## Unreleased
 
 ### Added
+- **All timers in the JS API.** A dashboard on the kiosk can now list, change and start the same timers the Timers view shows, including the ones other kiosks share with it (#1652, #1653). `getTimers()` lists every timer with the name of the kiosk it comes from, `controlTimer()` pauses, resumes, cancels, dismisses or sets the time left on any of them and `startTimer()` starts a new timer on the kiosk. `kiosksatellite:timers` fires after every change. `getVoiceTimers()` still lists only the kiosk's own timers. See [All timers on a dashboard](docs/js-api.md#all-timers-on-a-dashboard).
 - **Custom ROMs can turn on the legacy renderers.** A ROM that sets `ro.kiosk_satellite.legacy_renderer=1` gets **Legacy renderer** and **Legacy WebView renderer** under **Settings > Device** turned on from the first start, so onboarding also runs on Skia. This is for GPUs where Impeller runs slowly without crashing, such as the Adreno 506 in the Lenovo ThinkSmart View on Mesa freedreno (#1646). It applies once per install and either setting can still be turned off.
 
 ### Fixed

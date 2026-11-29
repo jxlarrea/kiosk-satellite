@@ -46,6 +46,8 @@ The remote admin does the same from its **Timers** page. See [Remote admin](#rem
 
 A timer another kiosk shares can be changed and cancelled the same way. The change is made on the kiosk that owns it.
 
+A dashboard on the kiosk can list, change and start timers through the JS API too. See [All timers on a dashboard](js-api.md#all-timers-on-a-dashboard).
+
 ## When a timer finishes
 
 The timer sound repeats until the timer is dismissed with **Dismiss** or the stop word. **Timer sound** picks the sound, built in or from the sounds folder. **Timer sound volume** sets its level under the assistant volume. **Mute timer alerts** shows the alert without the sound.

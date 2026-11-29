@@ -353,6 +353,10 @@ void main() {
       expect(row['name'], 'Bread');
       expect(row['canEdit'], isTrue);
       expect(row['remaining'], inInclusiveRange(599, 600));
+      expect(row['origin'], '');
+      final endsIn =
+          (row['endsAt'] as int) - DateTime.now().millisecondsSinceEpoch;
+      expect(endsIn, inInclusiveRange(599000, 600000));
       final r = await c.commands.execute('timerControl', {
         'id': 'one',
         'action': 'set',
@@ -369,6 +373,40 @@ void main() {
         })).ok,
         isFalse,
       );
+    },
+  );
+
+  test(
+    'timersStatus lists a shared timer with its kiosk and no end while paused',
+    () async {
+      c.voiceTimers.setShared(
+        'bedroom',
+        name: 'Bedroom',
+        timers: [
+          VoiceTimer.parse(timer('t1', 600, name: 'Laundry'))!,
+          VoiceTimer.parse(timer('t2', 300, name: 'Tea', active: false))!,
+        ],
+        alerts: const [],
+      );
+      final status =
+          (await c.commands.execute('timersStatus', const {})).data as Map;
+      final rows = {
+        for (final r in (status['timers'] as List).cast<Map>()) r['name']: r,
+      };
+      expect(rows['Laundry']!['origin'], 'Bedroom');
+      expect(rows['Laundry']!['id'], 'shared:bedroom/t1');
+      expect(rows['Laundry']!['endsAt'], isA<int>());
+      expect(rows['Tea']!['active'], isFalse);
+      expect(rows['Tea']!['endsAt'], isNull);
+      final r = await c.commands.execute('timerControl', {
+        'id': 'shared:bedroom/t1',
+        'action': 'cancel',
+      });
+      expect(r.ok, isTrue);
+      await Future<void>.delayed(Duration.zero);
+      expect(actions.single.entityId, 'shared:bedroom');
+      expect(actions.single.id, 't1');
+      expect(actions.single.action, 'cancel');
     },
   );
 

@@ -25,6 +25,12 @@ String buildKioskSatelliteScript({
     }
   }
 
+  function totalSeconds(opts) {
+    opts = opts || {};
+    return (Number(opts.hours) || 0) * 3600 +
+      (Number(opts.minutes) || 0) * 60 + (Number(opts.seconds) || 0);
+  }
+
   $browserMicrophoneScript
   $remoteSettingsScript
   $pageHaSocketScript
@@ -56,6 +62,29 @@ String buildKioskSatelliteScript({
         hours: Number(opts.hours) || 0,
         minutes: Number(opts.minutes) || 0,
         seconds: Number(opts.seconds) || 0
+      });
+    },
+
+    // Every timer the kiosk shows, its own and the ones other kiosks share,
+    // as the timers view lists them. getTimers resolves the timersStatus
+    // shape; 'kiosksatellite:timers' carries the same after every change.
+    // controlTimer changes one by its id: 'pause', 'resume', 'cancel',
+    // 'dismiss', or 'set' with {hours, minutes, seconds} for the time left.
+    // startTimer starts one on this kiosk with {hours, minutes, seconds,
+    // name}.
+    getTimers: function () { return call('getTimers'); },
+    controlTimer: function (id, action, opts) {
+      return call('controlTimer', {
+        id: id == null ? '' : String(id),
+        action: String(action),
+        seconds: totalSeconds(opts)
+      });
+    },
+    startTimer: function (opts) {
+      opts = opts || {};
+      return call('startTimer', {
+        seconds: totalSeconds(opts),
+        name: opts.name == null ? '' : String(opts.name)
       });
     },
 
