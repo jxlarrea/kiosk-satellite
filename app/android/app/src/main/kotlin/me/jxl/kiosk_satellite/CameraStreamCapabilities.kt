@@ -67,7 +67,7 @@ internal class CameraStreamCapabilities(
                 val rejected = mutableListOf<String>()
                 val candidates = sizes.filter { size ->
                     val output = if (rotate) Size(size.height, size.width) else size
-                    h264SurfaceEncoders(h264SurfaceFormat(output, fps, bitrate)).isNotEmpty().also {
+                    h264SurfaceEncoders(output, fps, bitrate).isNotEmpty().also {
                         if (!it) rejected.add(size.toString())
                     }
                 }

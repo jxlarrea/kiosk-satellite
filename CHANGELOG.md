@@ -15,6 +15,9 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 - **Now Playing no longer needs "Now Playing" instead of the screensaver.** The view now opens from the floating player, the kiosk menu, Compass, gestures, the ESPHome **Now Playing** switch and the Show Now Playing command whenever a player is set on the Media Player page. **"Now Playing" instead of the screensaver** now decides only whether Now Playing takes the screensaver's place while music plays, along with **Launch Now Playing when music starts playing**. Before, turning it off removed Now Playing everywhere and hid every other setting on the Now Playing page. Those settings now show with the switch off.
 - **Shuffle and repeat are easier to read on Now Playing.** Toggles that are off are now much dimmer, so shuffle and repeat clearly show whether they are on in every Now Playing layout (#1662). The volume, favorite, lyrics and queue buttons dim the same way.
 
+### Fixed
+- **The camera stream never started on some encoders.** RTSP and ONVIF gave `503 Service Unavailable` and the status said "No H.264 encoder could start" on devices whose encoder only takes sizes in multiples of 16, such as the Amlogic encoder in the DTEN ME (#1660). 1080 is not a multiple of 16, so 1920x1080 was rejected. The stream now uses the nearest size the encoder takes, such as 1920x1088, with a thin black edge around the picture. The resolution list under **Settings > Camera > RTSP & ONVIF Streaming** follows the same rule. Other devices stream at the same sizes as before.
+
 ## v2026.11.38 - 2026-11-29
 
 ### Added

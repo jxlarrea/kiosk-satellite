@@ -18,11 +18,37 @@ internal fun h264SurfaceFormat(size: Size, fps: Int, bitrate: Int): MediaFormat 
         setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
     }
 
-internal fun h264SurfaceEncoders(format: MediaFormat): List<MediaCodecInfo> =
+/** An H.264 encoder and the size it encodes a picture at. */
+internal class H264SurfaceEncoder(val info: MediaCodecInfo, val size: Size)
+
+/**
+ * The sizes to try for a [width] x [height] picture on an encoder that needs
+ * its sizes in multiples of [widthAlignment] x [heightAlignment]: the size
+ * itself when it is aligned, else rounded up, then rounded down. Some encoders
+ * need 16, so 1920x1080 becomes 1920x1088.
+ */
+internal fun alignedEncoderSizes(width: Int, height: Int, widthAlignment: Int, heightAlignment: Int): List<Pair<Int, Int>> {
+    fun up(value: Int, alignment: Int) = (value + alignment - 1) / alignment * alignment
+    fun down(value: Int, alignment: Int) = value / alignment * alignment
+    val wa = widthAlignment.coerceAtLeast(1)
+    val ha = heightAlignment.coerceAtLeast(1)
+    return listOf(up(width, wa) to up(height, ha), down(width, wa) to down(height, ha))
+        .filter { (w, h) -> w > 0 && h > 0 }.distinct()
+}
+
+/** Every H.264 encoder that takes surface input for [size], at the aligned size it needs. */
+internal fun h264SurfaceEncoders(size: Size, fps: Int, bitrate: Int): List<H264SurfaceEncoder> =
     MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.filter { info ->
-        info.isEncoder && info.supportedTypes.any { it.equals("video/avc", true) } &&
-            try { info.getCapabilitiesForType("video/avc").isFormatSupported(format) }
-            catch (_: Exception) { false }
+        info.isEncoder && info.supportedTypes.any { it.equals("video/avc", true) }
+    }.mapNotNull { info ->
+        try {
+            val capabilities = info.getCapabilitiesForType("video/avc")
+            val video = capabilities.videoCapabilities ?: return@mapNotNull null
+            alignedEncoderSizes(size.width, size.height, video.widthAlignment, video.heightAlignment)
+                .map { (width, height) -> Size(width, height) }
+                .firstOrNull { capabilities.isFormatSupported(h264SurfaceFormat(it, fps, bitrate)) }
+                ?.let { H264SurfaceEncoder(info, it) }
+        } catch (_: Exception) { null }
     }
 
 /** One surface encoder and graphics bridge shared by every RTSP viewer. */
@@ -54,26 +80,32 @@ class CameraRtspEncoder(
     /** What the encoder sends, once it has started. */
     var outputSize: Size? = null
         private set
+
+    /** The picture size before the encoder's alignment, once it has started. */
+    var pictureSize: Size? = null
+        private set
     var software = false
         private set
 
     internal fun surface(inputSize: Size, transform: RtspVideoTransform): Surface {
         check(codec == null)
         val (width, height) = transform.outputDimensions(inputSize.width, inputSize.height)
-        val size = Size(width, height)
-        fun format() = h264SurfaceFormat(size, fps, bitrate)
+        val picture = Size(width, height)
         fun hardware(info: MediaCodecInfo): Boolean =
             if (Build.VERSION.SDK_INT >= 29) info.isHardwareAccelerated
             else !info.name.startsWith("OMX.google.") && !info.name.startsWith("c2.android.")
-        val candidates = h264SurfaceEncoders(format()).sortedBy { if (hardware(it)) 0 else 1 }
+        val candidates = h264SurfaceEncoders(picture, fps, bitrate).sortedBy { if (hardware(it.info)) 0 else 1 }
         var lastFailure: Exception? = null
-        for (chosen in candidates) {
+        for (candidate in candidates) {
+            val chosen = candidate.info
+            val size = candidate.size
+            val aligned = if (size != picture) " (aligned from $picture)" else ""
             var attempt: MediaCodec? = null
             var attemptSurface: Surface? = null
             var attemptGraphics: CameraRtspGlBridge? = null
             try {
                 val encoder = MediaCodec.createByCodecName(chosen.name).also { attempt = it }
-                encoder.configure(format(), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+                encoder.configure(h264SurfaceFormat(size, fps, bitrate), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
                 val output = encoder.createInputSurface().also { attemptSurface = it }
                 encoder.start()
                 val bridge = CameraRtspGlBridge(output, inputSize, size, transform, fps, diagnosticSession, onError)
@@ -86,16 +118,17 @@ class CameraRtspEncoder(
                 codecName = chosen.name
                 actualSize = "${size.width}x${size.height}"
                 outputSize = size
+                pictureSize = picture
                 captureSize = inputSize
                 software = !hardware(chosen)
                 CameraDiagnostics.record(diagnosticSession, "encoder selected",
-                    "codec=$codecName, software=$software, resolution=$size, fps=$fps, bitrate=$bitrate, cameraInput=SurfaceTexture")
+                    "codec=$codecName, software=$software, resolution=$size$aligned, fps=$fps, bitrate=$bitrate, cameraInput=SurfaceTexture")
                 drain = thread(name = "camera-rtsp-encode") { drain(encoder) }
                 return cameraInput
             } catch (e: Exception) {
                 lastFailure = e
                 CameraDiagnostics.record(diagnosticSession, "encoder candidate failed",
-                    "codec=${chosen.name}, software=${!hardware(chosen)}, resolution=$size", true, e)
+                    "codec=${chosen.name}, software=${!hardware(chosen)}, resolution=$size$aligned", true, e)
                 try { attemptGraphics?.close() } catch (_: Exception) { }
                 try { attempt?.stop() } catch (_: Exception) { }
                 try { attempt?.release() } catch (_: Exception) { }
@@ -103,7 +136,7 @@ class CameraRtspEncoder(
             }
         }
         isClosed = true
-        throw IllegalStateException("No H.264 encoder could start at $size and $fps fps", lastFailure)
+        throw IllegalStateException("No H.264 encoder could start at $picture and $fps fps", lastFailure)
     }
 
     internal fun updateOverlay(enabled: Boolean, background: Boolean) {

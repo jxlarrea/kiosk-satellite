@@ -1311,7 +1311,7 @@ class CameraMotion(
                                     // session. RTSP viewers keep their stream.
                                     val (turnedWidth, turnedHeight) = transform.outputDimensions(
                                         request.resolution.width, request.resolution.height)
-                                    val size = existing.outputSize
+                                    val size = existing.pictureSize
                                     if (videoServer == null && size != null &&
                                         (size.width != turnedWidth || size.height != turnedHeight)) {
                                         restartIntercomVideo(mySession)
