@@ -236,7 +236,7 @@ window.__ksPhotoFill = (fill) => {
 // Video length changed while the screensaver is up: the next video follows
 // it, the one playing keeps its own.
 window.__ksVideoLength = (length) => {
-  if (!['full', 'interval'].includes(length)) return;
+  if (length !== 'full' && length !== 'interval' && !/^[1-9][0-9]*$/.test(String(length))) return;
   CFG.mediaVideoLength = length;
 };
 window.addEventListener('resize', refreshPhotoFill);
@@ -433,6 +433,15 @@ window.__ksPhotoActive = (active) => {
 };
 window.__ksPhotoActive(photosActive);
 
+// How long a video may play before the next item, or null to play it to its
+// end. Same as photos uses the photo interval and a number is a cap in
+// seconds. A shorter video still ends on its own first.
+function videoHoldMs(length, intervalMs) {
+  if (length === 'interval') return intervalMs;
+  if (!/^[1-9][0-9]*$/.test(String(length))) return null;
+  return Number(length) * 1000;
+}
+
 async function playItem(hass, id, playlist, advance, intervalMs) {
   if (cleanup) { cleanup(); cleanup = null; }
   clearPhotoHold();
@@ -472,11 +481,12 @@ async function playItem(hass, id, playlist, advance, intervalMs) {
     if (playlist.length > 1) v.addEventListener('ended', current);
     v.addEventListener('error', current);
     v.addEventListener('loadedmetadata', () => applyVideoFill(v));
-    // Video length on Same as photos: the photo hold runs too, and the
+    // Video length on Same as photos or a cap: a hold runs too, and the
     // first of it or the video's end moves on.
-    if (playlist.length > 1 && CFG.mediaVideoLength === 'interval') {
+    const holdMs = videoHoldMs(CFG.mediaVideoLength, intervalMs);
+    if (playlist.length > 1 && holdMs !== null) {
       v.addEventListener('playing', () => {
-        if (epoch === photoEpoch && holdCallback === null) startPhotoHold(advance, intervalMs);
+        if (epoch === photoEpoch && holdCallback === null) startPhotoHold(advance, holdMs);
       }, { once: true });
     }
     bridge('slide', null); // no photo details for a video

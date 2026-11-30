@@ -4199,9 +4199,17 @@ Widget _videoSlide(VideoPlayerController video, String fill, Size screen) {
   );
 }
 
-/// Whether a video slide stops once the seconds per photo run out instead
-/// of playing to its end (issue #1298).
-bool _videoFollowsInterval(String videoLength) => videoLength == 'interval';
+/// How long a video slide may play before the slideshow moves on, or null
+/// when it plays to its end. Same as photos uses the photo [interval] (issue
+/// #1298) and a number is a cap in seconds of its own (issue #1500). Either
+/// way a shorter video still ends on its own first.
+@visibleForTesting
+Duration? videoSlideHold(String videoLength, Duration interval) {
+  if (videoLength == 'interval') return interval;
+  final seconds = int.tryParse(videoLength);
+  if (seconds == null || seconds <= 0) return null;
+  return Duration(seconds: seconds);
+}
 
 /// Screen-off preserves the slide and its remaining hold. In-flight reads
 /// finish, but decoding and committing a new slide wait for the panel. The
@@ -4321,8 +4329,8 @@ mixin _PhotoScreenState<T extends StatefulWidget> on State<T> {
 
 /// The Local Media screensaver: photos and videos from a folder on this
 /// device, no Home Assistant involved. Photos hold for the configured
-/// interval; videos play to their end or for the same interval, as Video
-/// length says (muted — a screensaver that suddenly
+/// interval; videos play to their end, for the same interval or up to a
+/// cap, as Video length says (muted — a screensaver that suddenly
 /// has a voice at 2am is a defect, not a feature). The listing is read once
 /// per activation: a screensaver session is short, and re-listing between
 /// slides would hitch exactly when nothing should.
@@ -4564,7 +4572,7 @@ class _LocalMediaScreensaverState extends State<LocalMediaScreensaver>
         });
         _retirePhoto(oldPhoto);
         await video.play();
-        _holdVideoForInterval(video);
+        _startVideoHold(video);
       } catch (e) {
         // A codec the device lacks must not stall the slideshow. Skip past
         // `next` explicitly — _index never reached it, and retrying it
@@ -4631,19 +4639,20 @@ class _LocalMediaScreensaverState extends State<LocalMediaScreensaver>
         .clamp(2, 3600),
   );
 
-  /// With Video length on Same as photos, [video] gets the photo hold and
+  /// With Video length on Same as photos or a cap, [video] gets a hold and
   /// the slideshow moves on when it runs out or the video ends, whichever
   /// comes first. The hold pauses with the screen like a photo's.
-  void _holdVideoForInterval(VideoPlayerController video) {
+  void _startVideoHold(VideoPlayerController video) {
     final length = c.settings.get(
       _gallery
           ? defs.screensaverGalleryVideoLength
           : defs.screensaverLocalVideoLength,
     );
     if (!mounted || !identical(_video, video) || _files.length < 2) return;
-    if (!_videoFollowsInterval(length)) return;
+    final hold = videoSlideHold(length, _interval);
+    if (hold == null) return;
     _timer?.cancel();
-    _timer = PausableTimer(_interval, _advance, paused: !_awake);
+    _timer = PausableTimer(hold, _advance, paused: !_awake);
   }
 
   Future<void> _refreshPhoto() async {
@@ -5312,10 +5321,10 @@ class _ImageUrlScreensaverState extends State<ImageUrlScreensaver>
 
 /// The Immich Media screensaver: the playlist comes from the Immich server
 /// once per activation, images arrive as screen-sized previews (through the
-/// local cache when enabled), videos stream muted and play in full. The next
-/// image is prefetched while the current one holds and decoded before the
-/// crossfade begins, so a hand-off never waits on the network and never
-/// fades through black.
+/// local cache when enabled), videos stream muted and play as Video length
+/// says. The next image is prefetched while the current one holds and
+/// decoded before the crossfade begins, so a hand-off never waits on the
+/// network and never fades through black.
 class ImmichScreensaver extends StatefulWidget {
   const ImmichScreensaver({
     super.key,
@@ -5714,7 +5723,7 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
         // would share the heap (see ImmichManager.videoFits).
         _prepared.clear();
         await video.play();
-        _holdVideoForInterval(video);
+        _startVideoHold(video);
       } catch (e) {
         c.log.warn('screensaver', 'immich video failed (${asset.id}): $e');
         await opened?.dispose();
@@ -5789,7 +5798,7 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
   /// bar, or null when nothing counts down to a next slide: a playlist of
   /// one, a problem message or a slide still loading. A photo follows its
   /// timer. A video follows its own length, or the timer when Video length
-  /// holds it to Seconds per image and the timer runs out first.
+  /// limits it and the timer runs out first.
   _SlideProgress? _slideProgress() {
     if (_problem != null || _assets.length < 2) return null;
     final timer = _timer;
@@ -5820,13 +5829,14 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
     );
   }
 
-  /// See the Local Media state's [_holdVideoForInterval].
-  void _holdVideoForInterval(VideoPlayerController video) {
+  /// See the Local Media state's [_startVideoHold].
+  void _startVideoHold(VideoPlayerController video) {
     final length = c.settings.get(defs.screensaverImmichVideoLength);
     if (!mounted || !identical(_video, video) || _assets.length < 2) return;
-    if (!_videoFollowsInterval(length)) return;
+    final hold = videoSlideHold(length, _interval);
+    if (hold == null) return;
     _timer?.cancel();
-    _timer = PausableTimer(_interval, _advance, paused: !_awake);
+    _timer = PausableTimer(hold, _advance, paused: !_awake);
   }
 
   /// The photo that should share the screen with the one at [index], or

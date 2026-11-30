@@ -4442,6 +4442,11 @@ final _messages = <String, String Function(UiStrings)>{
   'screensaverMediaVideoLengthFull': (s) => s.screensaverMediaVideoLengthFull,
   'screensaverMediaVideoLengthInterval': (s) =>
       s.screensaverMediaVideoLengthInterval,
+  'screensaverMediaVideoLength15': (s) => s.screensaverMediaVideoLength15,
+  'screensaverMediaVideoLength30': (s) => s.screensaverMediaVideoLength30,
+  'screensaverMediaVideoLength60': (s) => s.screensaverMediaVideoLength60,
+  'screensaverMediaVideoLength120': (s) => s.screensaverMediaVideoLength120,
+  'screensaverMediaVideoLength300': (s) => s.screensaverMediaVideoLength300,
   'settingScreensaverImageIntervalDescription': (s) =>
       s.settingScreensaverImageIntervalDescription,
   'settingScreensaverPhotoIntervalDescription': (s) =>

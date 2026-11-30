@@ -13145,6 +13145,21 @@ class UiStringsZh extends UiStrings {
   String get screensaverMediaVideoLengthInterval => '与照片相同';
 
   @override
+  String get screensaverMediaVideoLength15 => '最长 15 秒';
+
+  @override
+  String get screensaverMediaVideoLength30 => '最长 30 秒';
+
+  @override
+  String get screensaverMediaVideoLength60 => '最长 1 分钟';
+
+  @override
+  String get screensaverMediaVideoLength120 => '最长 2 分钟';
+
+  @override
+  String get screensaverMediaVideoLength300 => '最长 5 分钟';
+
+  @override
   String get settingScreensaverImageIntervalDescription => '每张图片切换前显示的时长。';
 
   @override
@@ -30122,6 +30137,21 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get screensaverMediaVideoLengthInterval => '与照片相同';
+
+  @override
+  String get screensaverMediaVideoLength15 => '最长 15 秒';
+
+  @override
+  String get screensaverMediaVideoLength30 => '最长 30 秒';
+
+  @override
+  String get screensaverMediaVideoLength60 => '最长 1 分钟';
+
+  @override
+  String get screensaverMediaVideoLength120 => '最长 2 分钟';
+
+  @override
+  String get screensaverMediaVideoLength300 => '最长 5 分钟';
 
   @override
   String get settingScreensaverImageIntervalDescription => '每张图片切换前显示的时长。';

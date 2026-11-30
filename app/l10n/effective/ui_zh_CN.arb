@@ -52017,6 +52017,101 @@
       ]
     }
   },
+  "screensaverMediaVideoLength15": "最长 15 秒",
+  "@screensaverMediaVideoLength15": {
+    "context": "Settings:Screensaver:Media slideshows",
+    "description": "Option of Video length: a video stops after 15 seconds, or at its end if it is shorter.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Home Assistant Media screensaver",
+        "Settings > Screensaver > Local Media screensaver",
+        "Settings > Screensaver > Photo Gallery screensaver",
+        "Settings > Screensaver > Immich Media screensaver > Slideshow"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Home Assistant Media screensaver",
+        "Screensaver > Local Media screensaver",
+        "Screensaver > Photo Gallery screensaver",
+        "Screensaver > Immich Media screensaver > Slideshow"
+      ]
+    }
+  },
+  "screensaverMediaVideoLength30": "最长 30 秒",
+  "@screensaverMediaVideoLength30": {
+    "context": "Settings:Screensaver:Media slideshows",
+    "description": "Option of Video length: a video stops after 30 seconds, or at its end if it is shorter.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Home Assistant Media screensaver",
+        "Settings > Screensaver > Local Media screensaver",
+        "Settings > Screensaver > Photo Gallery screensaver",
+        "Settings > Screensaver > Immich Media screensaver > Slideshow"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Home Assistant Media screensaver",
+        "Screensaver > Local Media screensaver",
+        "Screensaver > Photo Gallery screensaver",
+        "Screensaver > Immich Media screensaver > Slideshow"
+      ]
+    }
+  },
+  "screensaverMediaVideoLength60": "最长 1 分钟",
+  "@screensaverMediaVideoLength60": {
+    "context": "Settings:Screensaver:Media slideshows",
+    "description": "Option of Video length: a video stops after 1 minute, or at its end if it is shorter.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Home Assistant Media screensaver",
+        "Settings > Screensaver > Local Media screensaver",
+        "Settings > Screensaver > Photo Gallery screensaver",
+        "Settings > Screensaver > Immich Media screensaver > Slideshow"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Home Assistant Media screensaver",
+        "Screensaver > Local Media screensaver",
+        "Screensaver > Photo Gallery screensaver",
+        "Screensaver > Immich Media screensaver > Slideshow"
+      ]
+    }
+  },
+  "screensaverMediaVideoLength120": "最长 2 分钟",
+  "@screensaverMediaVideoLength120": {
+    "context": "Settings:Screensaver:Media slideshows",
+    "description": "Option of Video length: a video stops after 2 minutes, or at its end if it is shorter.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Home Assistant Media screensaver",
+        "Settings > Screensaver > Local Media screensaver",
+        "Settings > Screensaver > Photo Gallery screensaver",
+        "Settings > Screensaver > Immich Media screensaver > Slideshow"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Home Assistant Media screensaver",
+        "Screensaver > Local Media screensaver",
+        "Screensaver > Photo Gallery screensaver",
+        "Screensaver > Immich Media screensaver > Slideshow"
+      ]
+    }
+  },
+  "screensaverMediaVideoLength300": "最长 5 分钟",
+  "@screensaverMediaVideoLength300": {
+    "context": "Settings:Screensaver:Media slideshows",
+    "description": "Option of Video length: a video stops after 5 minutes, or at its end if it is shorter.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Home Assistant Media screensaver",
+        "Settings > Screensaver > Local Media screensaver",
+        "Settings > Screensaver > Photo Gallery screensaver",
+        "Settings > Screensaver > Immich Media screensaver > Slideshow"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Home Assistant Media screensaver",
+        "Screensaver > Local Media screensaver",
+        "Screensaver > Photo Gallery screensaver",
+        "Screensaver > Immich Media screensaver > Slideshow"
+      ]
+    }
+  },
   "settingScreensaverImageIntervalDescription": "每张图片切换前显示的时长。",
   "@settingScreensaverImageIntervalDescription": {
     "context": "Settings:Screensaver:Media slideshows",

@@ -13,6 +13,11 @@
   "settingScreensaverVideoLengthDescription": "Per quanto tempo viene riprodotto ogni video prima del successivo.",
   "screensaverMediaVideoLengthFull": "Video intero",
   "screensaverMediaVideoLengthInterval": "Come le foto",
+  "screensaverMediaVideoLength15": "Fino a 15 secondi",
+  "screensaverMediaVideoLength30": "Fino a 30 secondi",
+  "screensaverMediaVideoLength60": "Fino a 1 minuto",
+  "screensaverMediaVideoLength120": "Fino a 2 minuti",
+  "screensaverMediaVideoLength300": "Fino a 5 minuti",
   "settingScreensaverImageIntervalDescription": "Per quanto tempo viene mostrata ogni immagine prima della successiva.",
   "settingScreensaverPhotoIntervalDescription": "Per quanto tempo viene mostrata ogni foto prima della successiva."
 }

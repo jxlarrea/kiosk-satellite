@@ -13,6 +13,11 @@
   "settingScreensaverVideoLengthDescription": "Скільки часу кожне відео відтворюється перед наступним.",
   "screensaverMediaVideoLengthFull": "Усе відео",
   "screensaverMediaVideoLengthInterval": "Як фото",
+  "screensaverMediaVideoLength15": "До 15 секунд",
+  "screensaverMediaVideoLength30": "До 30 секунд",
+  "screensaverMediaVideoLength60": "До 1 хвилини",
+  "screensaverMediaVideoLength120": "До 2 хвилин",
+  "screensaverMediaVideoLength300": "До 5 хвилин",
   "settingScreensaverImageIntervalDescription": "Скільки часу кожне зображення показується перед наступним.",
   "settingScreensaverPhotoIntervalDescription": "Скільки часу кожне фото показується перед наступним."
 }

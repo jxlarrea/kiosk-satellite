@@ -13,6 +13,11 @@
   "settingScreensaverVideoLengthDescription": "Как долго проигрывается каждое видео до следующего.",
   "screensaverMediaVideoLengthFull": "Видео целиком",
   "screensaverMediaVideoLengthInterval": "Как у фото",
+  "screensaverMediaVideoLength15": "До 15 секунд",
+  "screensaverMediaVideoLength30": "До 30 секунд",
+  "screensaverMediaVideoLength60": "До 1 минуты",
+  "screensaverMediaVideoLength120": "До 2 минут",
+  "screensaverMediaVideoLength300": "До 5 минут",
   "settingScreensaverImageIntervalDescription": "Как долго показывается каждое изображение до следующего.",
   "settingScreensaverPhotoIntervalDescription": "Как долго показывается каждое фото до следующего."
 }

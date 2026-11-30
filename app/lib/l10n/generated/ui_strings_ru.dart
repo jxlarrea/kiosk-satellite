@@ -13899,6 +13899,21 @@ class UiStringsRu extends UiStrings {
   String get screensaverMediaVideoLengthInterval => 'Как у фото';
 
   @override
+  String get screensaverMediaVideoLength15 => 'До 15 секунд';
+
+  @override
+  String get screensaverMediaVideoLength30 => 'До 30 секунд';
+
+  @override
+  String get screensaverMediaVideoLength60 => 'До 1 минуты';
+
+  @override
+  String get screensaverMediaVideoLength120 => 'До 2 минут';
+
+  @override
+  String get screensaverMediaVideoLength300 => 'До 5 минут';
+
+  @override
   String get settingScreensaverImageIntervalDescription =>
       'Как долго показывается каждое изображение до следующего.';
 

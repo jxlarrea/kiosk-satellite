@@ -13,6 +13,11 @@
   "settingScreensaverVideoLengthDescription": "Durée de lecture de chaque vidéo avant la suivante.",
   "screensaverMediaVideoLengthFull": "Vidéo entière",
   "screensaverMediaVideoLengthInterval": "Comme les photos",
+  "screensaverMediaVideoLength15": "Jusqu'à 15 secondes",
+  "screensaverMediaVideoLength30": "Jusqu'à 30 secondes",
+  "screensaverMediaVideoLength60": "Jusqu'à 1 minute",
+  "screensaverMediaVideoLength120": "Jusqu'à 2 minutes",
+  "screensaverMediaVideoLength300": "Jusqu'à 5 minutes",
   "settingScreensaverImageIntervalDescription": "Durée d'affichage de chaque image avant la suivante.",
   "settingScreensaverPhotoIntervalDescription": "Durée d'affichage de chaque photo avant la suivante."
 }

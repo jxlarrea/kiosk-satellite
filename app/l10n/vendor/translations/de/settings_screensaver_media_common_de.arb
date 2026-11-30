@@ -13,6 +13,11 @@
   "settingScreensaverVideoLengthDescription": "Wie lange jedes Video läuft, bevor zum nächsten gewechselt wird.",
   "screensaverMediaVideoLengthFull": "Ganzes Video",
   "screensaverMediaVideoLengthInterval": "Wie Fotos",
+  "screensaverMediaVideoLength15": "Bis zu 15 Sekunden",
+  "screensaverMediaVideoLength30": "Bis zu 30 Sekunden",
+  "screensaverMediaVideoLength60": "Bis zu 1 Minute",
+  "screensaverMediaVideoLength120": "Bis zu 2 Minuten",
+  "screensaverMediaVideoLength300": "Bis zu 5 Minuten",
   "settingScreensaverImageIntervalDescription": "Wie lange jedes Bild angezeigt wird, bevor zum nächsten gewechselt wird.",
   "settingScreensaverPhotoIntervalDescription": "Wie lange jedes Foto angezeigt wird, bevor zum nächsten gewechselt wird."
 }

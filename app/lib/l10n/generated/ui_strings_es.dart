@@ -14046,6 +14046,21 @@ class UiStringsEs extends UiStrings {
   String get screensaverMediaVideoLengthInterval => 'Igual que las fotos';
 
   @override
+  String get screensaverMediaVideoLength15 => 'Hasta 15 segundos';
+
+  @override
+  String get screensaverMediaVideoLength30 => 'Hasta 30 segundos';
+
+  @override
+  String get screensaverMediaVideoLength60 => 'Hasta 1 minuto';
+
+  @override
+  String get screensaverMediaVideoLength120 => 'Hasta 2 minutos';
+
+  @override
+  String get screensaverMediaVideoLength300 => 'Hasta 5 minutos';
+
+  @override
   String get settingScreensaverImageIntervalDescription =>
       'Tiempo que se muestra cada imagen antes de pasar a la siguiente.';
 

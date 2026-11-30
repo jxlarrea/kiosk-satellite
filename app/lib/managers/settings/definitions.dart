@@ -4343,11 +4343,27 @@ const screensaverMediaRecursive = SettingDef<bool>(
 // How long a video slide plays (issue #1298). Videos play to their end by
 // default, as they always have. 'interval' cuts one off once the slideshow's
 // seconds per photo run out, so a long clip does not hold the screen for
-// minutes. Each slideshow mode has its own row, like its interval.
-const _videoLengthOptions = ['full', 'interval'];
+// minutes. The numbers are a cap in seconds of their own (issue #1500): a
+// short clip still plays to its end and a long one stops at the cap, without
+// tying videos to how long photos show. Each slideshow mode has its own row,
+// like its interval.
+const _videoLengthOptions = [
+  'full',
+  'interval',
+  '15',
+  '30',
+  '60',
+  '120',
+  '300',
+];
 const _videoLengthLabels = {
   'full': 'Whole video',
   'interval': 'Same as photos',
+  '15': 'Up to 15 seconds',
+  '30': 'Up to 30 seconds',
+  '60': 'Up to 1 minute',
+  '120': 'Up to 2 minutes',
+  '300': 'Up to 5 minutes',
 };
 const _videoLengthDescription = 'How long each video plays before the next.';
 

@@ -13955,6 +13955,21 @@ class UiStringsNl extends UiStrings {
   String get screensaverMediaVideoLengthInterval => 'Zoals foto\'s';
 
   @override
+  String get screensaverMediaVideoLength15 => 'Tot 15 seconden';
+
+  @override
+  String get screensaverMediaVideoLength30 => 'Tot 30 seconden';
+
+  @override
+  String get screensaverMediaVideoLength60 => 'Tot 1 minuut';
+
+  @override
+  String get screensaverMediaVideoLength120 => 'Tot 2 minuten';
+
+  @override
+  String get screensaverMediaVideoLength300 => 'Tot 5 minuten';
+
+  @override
   String get settingScreensaverImageIntervalDescription =>
       'Hoelang elke afbeelding wordt getoond voordat de volgende verschijnt.';
 

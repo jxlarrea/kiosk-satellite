@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "0ac136127f234f30a7081301b7258c1cbc3ec891",
+  "revision": "83d706e28b40dcb33b2f47d82e35ab72fa656982",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
@@ -167,7 +167,7 @@
     "settings_screensaver_immich_slideshow_en.arb": "20a9c50735713e67d2d1cd13a48fe813d7b8e28ae64746523b7b220b72996e93",
     "settings_screensaver_immich_source_en.arb": "0069481839a9ca9426a51fe455d132813c05cf8387a59c1563c10fb5de15df3b",
     "settings_screensaver_media_camera_en.arb": "18f47f0beba32efcfef3cddb9fdf0a7ace9d2311131a54b6060e56d061fd58b1",
-    "settings_screensaver_media_common_en.arb": "7755afcc331136a05123d507732f4f6511138739f62ce112cecbb12da247fa51",
+    "settings_screensaver_media_common_en.arb": "3470ba4ec9e56d7465f48cc6b256906dad73ab87bb30b3acfd4088b08f7dd601",
     "settings_screensaver_media_gallery_en.arb": "e0199f46666078df1c88fc6b8a5edc5e8a5de5e99a2af20de6cda6251e13a325",
     "settings_screensaver_media_home_assistant_en.arb": "3c223c4d35f147a3f58314e73f15b65cb1928e95d9dcbb5b11b0a5becc6fc18a",
     "settings_screensaver_media_local_en.arb": "442fc95b3a469242a1bd09dda79a1ebdef9a89c43c556dca9f394e48bda4af42",

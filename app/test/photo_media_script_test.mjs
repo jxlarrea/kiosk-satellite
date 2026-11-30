@@ -177,6 +177,10 @@ test('Video length changes live and ignores unknown values', () => {
   assert.equal(c.CFG.mediaVideoLength, 'interval');
   c.window.__ksVideoLength('full');
   assert.equal(c.CFG.mediaVideoLength, 'full');
+  c.window.__ksVideoLength('60');
+  assert.equal(c.CFG.mediaVideoLength, '60');
+  c.window.__ksVideoLength('0');
+  assert.equal(c.CFG.mediaVideoLength, '60');
 });
 
 function videoHarness(cfg) {
@@ -234,6 +238,28 @@ test('Same as photos holds paused while the screen is dark', async () => {
   advance(5999);
   assert.equal(changes, 0);
   advance(1);
+  assert.equal(changes, 1);
+});
+
+test('a cap moves on from a long video at its own length, not the photo hold', async () => {
+  const { context: c, advance, videos, hass } = videoHarness({ mediaVideoLength: '15' });
+  let changes = 0;
+  await c.playItem(hass, 'v', ['v', 'w'], () => changes++, 10000);
+  videos[0].fire('playing');
+  advance(14999);
+  assert.equal(changes, 0);
+  advance(1);
+  assert.equal(changes, 1);
+});
+
+test('a cap lets a shorter video play to its end', async () => {
+  const { context: c, advance, videos, hass } = videoHarness({ mediaVideoLength: '60' });
+  let changes = 0;
+  await c.playItem(hass, 'v', ['v', 'w'], () => changes++, 10000);
+  videos[0].fire('playing');
+  advance(20000);
+  assert.equal(changes, 0);
+  videos[0].fire('ended');
   assert.equal(changes, 1);
 });
 

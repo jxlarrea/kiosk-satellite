@@ -24111,6 +24111,36 @@ abstract class UiStrings {
   /// **'Same as photos'**
   String get screensaverMediaVideoLengthInterval;
 
+  /// Option of Video length: a video stops after 15 seconds, or at its end if it is shorter.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 15 seconds'**
+  String get screensaverMediaVideoLength15;
+
+  /// Option of Video length: a video stops after 30 seconds, or at its end if it is shorter.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 30 seconds'**
+  String get screensaverMediaVideoLength30;
+
+  /// Option of Video length: a video stops after 1 minute, or at its end if it is shorter.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 1 minute'**
+  String get screensaverMediaVideoLength60;
+
+  /// Option of Video length: a video stops after 2 minutes, or at its end if it is shorter.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 2 minutes'**
+  String get screensaverMediaVideoLength120;
+
+  /// Option of Video length: a video stops after 5 minutes, or at its end if it is shorter.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 5 minutes'**
+  String get screensaverMediaVideoLength300;
+
   /// Help below the Seconds per image setting.
   ///
   /// In en, this message translates to:

@@ -19,7 +19,7 @@ The settings page is organized into five main sections: Server Connection, Media
 | Media | Cache media locally | on | Stores previews on the device for faster loading. |
 | Media | Cache size (items) | 500 | Automatically purges the oldest cached files when full. Current usage displays beneath this field. |
 | Slideshow | Seconds per image | 10 | Sets photo display duration. |
-| Slideshow | Video length | Whole video | Whole video plays each video to its end. Same as photos stops a video once Seconds per image runs out, or at its end if it is shorter. |
+| Slideshow | Video length | Whole video | Whole video plays each video to its end. Same as photos stops a video once Seconds per image runs out. Up to 15 seconds, 30 seconds, 1 minute, 2 minutes or 5 minutes stops it at that length. A shorter video always plays to its end. |
 | Slideshow | Shuffle | off | Displays media in random order instead of the server default (newest first). Each session picks up where the last one stopped, so every item shows once before any repeats. |
 | Slideshow | Transition | Crossfade | Options include none, crossfade, slide, zoom, Ken Burns, or random. |
 | Slideshow | Fill the screen | Smart | Controls how aggressively photos and videos are cropped to fit the screen. |
@@ -28,7 +28,7 @@ The settings page is organized into five main sections: Server Connection, Media
 | Slideshow | Pair portrait photos | on | Displays two portrait photos side by side in landscape mode. |
 | Slideshow | Pair landscape photos | on | Displays two landscape photos one above the other in portrait mode. |
 | Slideshow | Tap edges to change slides | on | A tap on the left or right fifth of the screen shows the previous or next photo instead of dismissing the screensaver. |
-| Slideshow | Show progress bar | off | Shows a thin bar along the edge of the screen that fills until the next slide. A video fills it over its own length, or over Seconds per image when Video length is Same as photos and the video is longer. The bar is hidden when the slideshow has only one item. |
+| Slideshow | Show progress bar | off | Shows a thin bar along the edge of the screen that fills until the next slide. A video fills it over its own length, or over the Video length limit when the video is longer. The bar is hidden when the slideshow has only one item. |
 | Slideshow | Progress bar position | Bottom | Runs the progress bar along the top or bottom edge of the screen. Shown when Show progress bar is on. |
 | Slideshow | Progress bar color | White | Sets the color of the progress bar. Shown when Show progress bar is on. |
 | Slideshow | Progress bar transparency | 20% | Sets how much of the photo shows through the progress bar, from 0 to 90 percent. Shown when Show progress bar is on. |

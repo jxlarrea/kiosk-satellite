@@ -13,6 +13,11 @@
   "settingScreensaverVideoLengthDescription": "Hoelang elke video speelt voordat de volgende verschijnt.",
   "screensaverMediaVideoLengthFull": "Hele video",
   "screensaverMediaVideoLengthInterval": "Zoals foto's",
+  "screensaverMediaVideoLength15": "Tot 15 seconden",
+  "screensaverMediaVideoLength30": "Tot 30 seconden",
+  "screensaverMediaVideoLength60": "Tot 1 minuut",
+  "screensaverMediaVideoLength120": "Tot 2 minuten",
+  "screensaverMediaVideoLength300": "Tot 5 minuten",
   "settingScreensaverImageIntervalDescription": "Hoelang elke afbeelding wordt getoond voordat de volgende verschijnt.",
   "settingScreensaverPhotoIntervalDescription": "Hoelang elke foto wordt getoond voordat de volgende verschijnt."
 }

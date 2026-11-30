@@ -13,6 +13,11 @@
   "settingScreensaverVideoLengthDescription": "每个视频切换前播放的时长。",
   "screensaverMediaVideoLengthFull": "完整视频",
   "screensaverMediaVideoLengthInterval": "与照片相同",
+  "screensaverMediaVideoLength15": "最长 15 秒",
+  "screensaverMediaVideoLength30": "最长 30 秒",
+  "screensaverMediaVideoLength60": "最长 1 分钟",
+  "screensaverMediaVideoLength120": "最长 2 分钟",
+  "screensaverMediaVideoLength300": "最长 5 分钟",
   "settingScreensaverImageIntervalDescription": "每张图片切换前显示的时长。",
   "settingScreensaverPhotoIntervalDescription": "每张照片切换前显示的时长。"
 }

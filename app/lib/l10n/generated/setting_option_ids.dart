@@ -92,7 +92,12 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   },
   "screensaver.media_video_length": {
     "full": "screensaverMediaVideoLengthFull",
-    "interval": "screensaverMediaVideoLengthInterval"
+    "interval": "screensaverMediaVideoLengthInterval",
+    "15": "screensaverMediaVideoLength15",
+    "30": "screensaverMediaVideoLength30",
+    "60": "screensaverMediaVideoLength60",
+    "120": "screensaverMediaVideoLength120",
+    "300": "screensaverMediaVideoLength300"
   },
   "screensaver.media_transition": {
     "none": "screensaverMediaTransitionNone",
@@ -109,7 +114,12 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   },
   "screensaver.gallery_video_length": {
     "full": "screensaverMediaVideoLengthFull",
-    "interval": "screensaverMediaVideoLengthInterval"
+    "interval": "screensaverMediaVideoLengthInterval",
+    "15": "screensaverMediaVideoLength15",
+    "30": "screensaverMediaVideoLength30",
+    "60": "screensaverMediaVideoLength60",
+    "120": "screensaverMediaVideoLength120",
+    "300": "screensaverMediaVideoLength300"
   },
   "screensaver.gallery_transition": {
     "none": "screensaverMediaTransitionNone",
@@ -126,7 +136,12 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   },
   "screensaver.local_video_length": {
     "full": "screensaverMediaVideoLengthFull",
-    "interval": "screensaverMediaVideoLengthInterval"
+    "interval": "screensaverMediaVideoLengthInterval",
+    "15": "screensaverMediaVideoLength15",
+    "30": "screensaverMediaVideoLength30",
+    "60": "screensaverMediaVideoLength60",
+    "120": "screensaverMediaVideoLength120",
+    "300": "screensaverMediaVideoLength300"
   },
   "screensaver.local_transition": {
     "none": "screensaverMediaTransitionNone",
@@ -143,7 +158,12 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   },
   "screensaver.immich_video_length": {
     "full": "screensaverMediaVideoLengthFull",
-    "interval": "screensaverMediaVideoLengthInterval"
+    "interval": "screensaverMediaVideoLengthInterval",
+    "15": "screensaverMediaVideoLength15",
+    "30": "screensaverMediaVideoLength30",
+    "60": "screensaverMediaVideoLength60",
+    "120": "screensaverMediaVideoLength120",
+    "300": "screensaverMediaVideoLength300"
   },
   "screensaver.immich_transition": {
     "none": "screensaverMediaTransitionNone",

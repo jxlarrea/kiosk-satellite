@@ -293,6 +293,31 @@ void main() {
     expect(def.dependsSatisfiedBy('off'), isFalse);
   });
 
+  test('Video length picks the hold for a video slide', () {
+    const photos = Duration(seconds: 8);
+    expect(videoSlideHold('full', photos), isNull);
+    expect(videoSlideHold('interval', photos), photos);
+    expect(videoSlideHold('15', photos), const Duration(seconds: 15));
+    expect(videoSlideHold('300', photos), const Duration(minutes: 5));
+    expect(videoSlideHold('bogus', photos), isNull);
+    expect(videoSlideHold('0', photos), isNull);
+  });
+
+  test('every Video length offers the caps from 15 seconds up', () {
+    for (final def in [
+      defs.screensaverImmichVideoLength,
+      defs.screensaverLocalVideoLength,
+      defs.screensaverGalleryVideoLength,
+      defs.screensaverMediaVideoLength,
+    ]) {
+      expect(def.defaultValue, 'full');
+      expect(def.options, ['full', 'interval', '15', '30', '60', '120', '300']);
+      for (final option in def.options!) {
+        expect(def.optionLabels![option], isNotNull, reason: option);
+      }
+    }
+  });
+
   testWidgets('Same as photos stops a Local Media video too', (tester) async {
     await tester.runAsync(() async {
       final dir = await Directory.systemTemp.createTemp('ks_video_length');
