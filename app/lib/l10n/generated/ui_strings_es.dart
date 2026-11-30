@@ -6135,6 +6135,14 @@ class UiStringsEs extends UiStrings {
       'Escribe una entidad que empiece por camera.';
 
   @override
+  String get cameraStreamsSnapshotSourceRequired =>
+      'Elige el origen de la captura.';
+
+  @override
+  String get cameraStreamsSnapshotEntityRequired =>
+      'Elige una cámara de Home Assistant para la captura.';
+
+  @override
   String get cameraStreamsWhepRequired => 'Escribe una URL WHEP válida.';
 
   @override
@@ -6235,6 +6243,14 @@ class UiStringsEs extends UiStrings {
   @override
   String get settingCameraPreferHlsDescription =>
       'Usa HLS primero para las cámaras de Home Assistant. Para dispositivos que no pueden reproducir WebRTC. Añade unos segundos de retraso.';
+
+  @override
+  String get settingCameraSnapshotWhileConnectingTitle =>
+      'Mostrar una captura al conectar';
+
+  @override
+  String get settingCameraSnapshotWhileConnectingDescription =>
+      'Muestra una imagen fija hasta que empiece la transmisión en vivo.';
 
   @override
   String get settingCameraSingleAudioTitle =>
@@ -6389,6 +6405,21 @@ class UiStringsEs extends UiStrings {
   @override
   String get cameraStreamsFullscreen =>
       'Transmisión a pantalla completa (opcional)';
+
+  @override
+  String get cameraStreamsSnapshot => 'Captura mientras conecta';
+
+  @override
+  String get cameraStreamsSnapshotOwn => 'De esta cámara';
+
+  @override
+  String get cameraStreamsSnapshotGo2Rtc => 'De Go2RTC';
+
+  @override
+  String get cameraStreamsSnapshotHaCamera => 'De una cámara de Home Assistant';
+
+  @override
+  String get cameraStreamsSnapshotCamera => 'Cámara de la captura';
 
   @override
   String get cameraStreamsWhep => 'URL WHEP';

@@ -6,6 +6,8 @@
   "settingCameraPreferMseDescription": "Diffuser d'abord les caméras Go2RTC via MSE. Pour les appareils incapables de lire le WebRTC ; ajoute une ou deux secondes de délai.",
   "settingCameraPreferHlsTitle": "Préférer HLS à WebRTC",
   "settingCameraPreferHlsDescription": "Diffuser d'abord les caméras Home Assistant via HLS. Pour les appareils incapables de lire le WebRTC ; ajoute quelques secondes de délai.",
+  "settingCameraSnapshotWhileConnectingTitle": "Afficher un instantané pendant la connexion",
+  "settingCameraSnapshotWhileConnectingDescription": "Afficher une image fixe jusqu'au démarrage du flux en direct.",
   "settingCameraSingleAudioTitle": "Jouer le son pour une seule caméra",
   "settingCameraSingleAudioDescription": "Jouer le son de la caméra quand une seule caméra est à l'écran. Les grilles avec plusieurs caméras restent silencieuses.",
   "settingCameraPinchZoomTitle": "Pincer pour zoomer sur une seule caméra",

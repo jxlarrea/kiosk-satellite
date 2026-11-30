@@ -5835,6 +5835,14 @@ class UiStringsZh extends UiStrings {
   String get cameraStreamsEntityRequired => '必须提供 camera.* entityId';
 
   @override
+  String get cameraStreamsSnapshotSourceRequired =>
+      'snapshotSource 必须为 auto、entity 或 off';
+
+  @override
+  String get cameraStreamsSnapshotEntityRequired =>
+      '必须提供 camera.* snapshotEntityId';
+
+  @override
   String get cameraStreamsWhepRequired => '必须提供有效的 WHEP 地址';
 
   @override
@@ -5926,6 +5934,13 @@ class UiStringsZh extends UiStrings {
   @override
   String get settingCameraPreferHlsDescription =>
       '优先通过 HLS 播放 Home Assistant 摄像头视频流，适用于无法播放 WebRTC 的设备，会增加数秒延迟。';
+
+  @override
+  String get settingCameraSnapshotWhileConnectingTitle => '连接时显示快照';
+
+  @override
+  String get settingCameraSnapshotWhileConnectingDescription =>
+      '在实时视频流开始前显示一张静态画面。';
 
   @override
   String get settingCameraSingleAudioTitle => '单个摄像头时播放声音';
@@ -6072,6 +6087,21 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get cameraStreamsFullscreen => '全屏视频流（可选）';
+
+  @override
+  String get cameraStreamsSnapshot => '连接时的快照';
+
+  @override
+  String get cameraStreamsSnapshotOwn => '来自此摄像头';
+
+  @override
+  String get cameraStreamsSnapshotGo2Rtc => '来自 Go2RTC';
+
+  @override
+  String get cameraStreamsSnapshotHaCamera => '来自 Home Assistant 摄像头';
+
+  @override
+  String get cameraStreamsSnapshotCamera => '快照摄像头';
 
   @override
   String get cameraStreamsWhep => 'WHEP 地址';
@@ -22784,6 +22814,14 @@ class UiStringsZhCn extends UiStringsZh {
   String get cameraStreamsEntityRequired => '必须提供 camera.* entityId';
 
   @override
+  String get cameraStreamsSnapshotSourceRequired =>
+      'snapshotSource 必须为 auto、entity 或 off';
+
+  @override
+  String get cameraStreamsSnapshotEntityRequired =>
+      '必须提供 camera.* snapshotEntityId';
+
+  @override
   String get cameraStreamsWhepRequired => '必须提供有效的 WHEP 地址';
 
   @override
@@ -22875,6 +22913,13 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get settingCameraPreferHlsDescription =>
       '优先通过 HLS 播放 Home Assistant 摄像头视频流，适用于无法播放 WebRTC 的设备，会增加数秒延迟。';
+
+  @override
+  String get settingCameraSnapshotWhileConnectingTitle => '连接时显示快照';
+
+  @override
+  String get settingCameraSnapshotWhileConnectingDescription =>
+      '在实时视频流开始前显示一张静态画面。';
 
   @override
   String get settingCameraSingleAudioTitle => '单个摄像头时播放声音';
@@ -23021,6 +23066,21 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get cameraStreamsFullscreen => '全屏视频流（可选）';
+
+  @override
+  String get cameraStreamsSnapshot => '连接时的快照';
+
+  @override
+  String get cameraStreamsSnapshotOwn => '来自此摄像头';
+
+  @override
+  String get cameraStreamsSnapshotGo2Rtc => '来自 Go2RTC';
+
+  @override
+  String get cameraStreamsSnapshotHaCamera => '来自 Home Assistant 摄像头';
+
+  @override
+  String get cameraStreamsSnapshotCamera => '快照摄像头';
 
   @override
   String get cameraStreamsWhep => 'WHEP 地址';

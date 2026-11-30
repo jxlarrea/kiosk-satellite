@@ -9,6 +9,8 @@
   "cameraStreamsServerRequired": "потрібно вказати дійсний serverId",
   "cameraStreamsStreamRequired": "потрібно вказати streamName",
   "cameraStreamsEntityRequired": "потрібно вказати entityId виду camera.*",
+  "cameraStreamsSnapshotSourceRequired": "snapshotSource має бути auto, entity або off",
+  "cameraStreamsSnapshotEntityRequired": "потрібно вказати snapshotEntityId виду camera.*",
   "cameraStreamsWhepRequired": "потрібно вказати дійсний URL WHEP",
   "cameraStreamsCameraNotFound": "камеру не знайдено",
   "cameraStreamsListRequired": "cameraIds має бути списком",

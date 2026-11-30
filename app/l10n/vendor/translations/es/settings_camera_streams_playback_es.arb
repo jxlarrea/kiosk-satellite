@@ -6,6 +6,8 @@
   "settingCameraPreferMseDescription": "Usa MSE primero para las cámaras Go2RTC. Para dispositivos que no pueden reproducir WebRTC. Añade uno o dos segundos de retraso.",
   "settingCameraPreferHlsTitle": "Preferir HLS en lugar de WebRTC",
   "settingCameraPreferHlsDescription": "Usa HLS primero para las cámaras de Home Assistant. Para dispositivos que no pueden reproducir WebRTC. Añade unos segundos de retraso.",
+  "settingCameraSnapshotWhileConnectingTitle": "Mostrar una captura al conectar",
+  "settingCameraSnapshotWhileConnectingDescription": "Muestra una imagen fija hasta que empiece la transmisión en vivo.",
   "settingCameraSingleAudioTitle": "Reproducir sonido con una sola cámara",
   "settingCameraSingleAudioDescription": "Reproduce el sonido de la cámara cuando solo hay una en pantalla. Las cuadrículas con varias cámaras permanecen en silencio.",
   "settingCameraPinchZoomTitle": "Pellizcar para ampliar una sola cámara",

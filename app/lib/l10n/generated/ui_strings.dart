@@ -10625,6 +10625,18 @@ abstract class UiStrings {
   /// Label or guidance in this section.
   ///
   /// In en, this message translates to:
+  /// **'snapshotSource must be auto, entity or off'**
+  String get cameraStreamsSnapshotSourceRequired;
+
+  /// Label or guidance in this section.
+  ///
+  /// In en, this message translates to:
+  /// **'a camera.* snapshotEntityId is required'**
+  String get cameraStreamsSnapshotEntityRequired;
+
+  /// Label or guidance in this section.
+  ///
+  /// In en, this message translates to:
   /// **'valid WHEP URL required'**
   String get cameraStreamsWhepRequired;
 
@@ -10783,6 +10795,18 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Stream Home Assistant cameras over HLS first. For devices that cannot play WebRTC; adds a few seconds of delay.'**
   String get settingCameraPreferHlsDescription;
+
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a snapshot while connecting'**
+  String get settingCameraSnapshotWhileConnectingTitle;
+
+  /// Help below this setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a still picture until the live stream starts.'**
+  String get settingCameraSnapshotWhileConnectingDescription;
 
   /// Setting label.
   ///
@@ -11059,6 +11083,36 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Fullscreen stream (optional)'**
   String get cameraStreamsFullscreen;
+
+  /// Label or guidance in this section.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapshot while connecting'**
+  String get cameraStreamsSnapshot;
+
+  /// Label or guidance in this section.
+  ///
+  /// In en, this message translates to:
+  /// **'From this camera'**
+  String get cameraStreamsSnapshotOwn;
+
+  /// Label or guidance in this section.
+  ///
+  /// In en, this message translates to:
+  /// **'From Go2RTC'**
+  String get cameraStreamsSnapshotGo2Rtc;
+
+  /// Label or guidance in this section.
+  ///
+  /// In en, this message translates to:
+  /// **'From a Home Assistant camera'**
+  String get cameraStreamsSnapshotHaCamera;
+
+  /// Label or guidance in this section.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapshot camera'**
+  String get cameraStreamsSnapshotCamera;
 
   /// Label or guidance in this section.
   ///

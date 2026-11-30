@@ -53,6 +53,9 @@ const MODE_STRIKE_LIMIT = 3;
 // keyframe, then reconnect.
 const MSE_STALL_POLL_MS = 5000;
 const MSE_STALL_MS = 12000;
+// A reconnect asks for a fresh snapshot, but a retry ladder walking its
+// first rungs a second or two apart would ask again for the same picture.
+const SNAPSHOT_REFRESH_MS = 10000;
 // Each camera carries its transports in preference order (built by the
 // app: Go2RTC does WebRTC/MSE with "Prefer MSE" deciding which leads,
 // issue #160; HA cameras do WebRTC signaling and/or HLS; WHEP is WebRTC).
@@ -246,9 +249,68 @@ function waitForIce(pc) {
   });
 }
 
+// ── Snapshot while connecting (issue #1663) ────────────────────────────
+// A live stream can take seconds to show its first frame. Until it does,
+// the tile shows a still picture from the camera's snapshot source (Home
+// Assistant's camera proxy or Go2RTC's frame.jpeg), fetched by the app's
+// relay. A reconnect shows a fresh one until the stream is back.
+function showSnapshot(cameraId, session) {
+  const camera = CFG.cameras.find((candidate) => candidate.id === cameraId);
+  if (!camera || camera.snapshot !== true || session.live) return;
+  const now = performance.now();
+  if (now - session.snapshotAsked < SNAPSHOT_REFRESH_MS) return;
+  session.snapshotAsked = now;
+  const fetchId = ++session.snapshotFetch;
+  const current = () => sessions.get(cameraId) === session && session.wanted
+    && !session.live && session.snapshotFetch === fetchId;
+  bridge('cameraSnapshot', { cameraId, fullscreen: session.fullscreen })
+    .then((info) => {
+      if (!current()) return;
+      if (!info || info.ok !== true) {
+        log(`${cameraId}: no snapshot: ${info && info.error}`);
+        return;
+      }
+      // Decoded off the page first, so a half-loaded picture never shows
+      // and a failed one leaves the tile as it was.
+      const img = new Image();
+      img.className = 'snapshot';
+      img.alt = '';
+      img.onload = () => {
+        img.onload = null;
+        img.onerror = null;
+        if (!current()) return;
+        const tile = document.querySelector(`.tile[data-id="${CSS.escape(cameraId)}"]`);
+        if (!tile) return;
+        hideSnapshot(session);
+        session.snapshot = img;
+        tile.insertBefore(img, tile.querySelector('.status'));
+        tile.classList.add('has-snapshot');
+        log(`${cameraId}: snapshot shown after ${Math.round(performance.now() - now)} ms`
+          + ` (${img.naturalWidth}x${img.naturalHeight})`);
+      };
+      img.onerror = () => {
+        img.onload = null;
+        img.onerror = null;
+        if (current()) log(`${cameraId}: snapshot failed to load`);
+      };
+      img.src = info.url;
+    })
+    .catch(() => {});
+}
+
+function hideSnapshot(session) {
+  const img = session.snapshot;
+  if (!img) return;
+  session.snapshot = null;
+  const tile = img.parentElement;
+  img.remove();
+  if (tile) tile.classList.remove('has-snapshot');
+}
+
 function stop(cameraId) {
   const session = sessions.get(cameraId);
   if (!session) return;
+  hideSnapshot(session);
   session.wanted = false;
   clearTimeout(session.retry);
   clearTimeout(session.grace);
@@ -349,8 +411,25 @@ async function start(cameraId, fullscreen) {
     grace: null, decode: null, stallWatch: null, startup: null, attempt: 0, modes,
     modeIndex: 0, modeFailures: 0, undecoded: null, fullscreen: !!fullscreen,
     audio: audioFor(cameraId),
+    // Whether the stream has shown a frame since it (re)connected, and the
+    // still picture standing in until it does (issue #1663).
+    live: false, snapshot: null, snapshotFetch: 0, snapshotAsked: -Infinity,
   };
   sessions.set(cameraId, session);
+  const startedAt = performance.now();
+  showSnapshot(cameraId, session);
+
+  // The stream is showing frames: the snapshot gives way.
+  const markLive = () => {
+    if (session.live || sessions.get(cameraId) !== session) return;
+    session.live = true;
+    session.snapshotFetch++;
+    if (session.snapshot) {
+      log(`${cameraId}: live after ${Math.round(performance.now() - startedAt)} ms,`
+        + ' snapshot hidden');
+    }
+    hideSnapshot(session);
+  };
 
   // Retire a peer connection without letting its own teardown come back as
   // another failure: closing fires connectionstatechange one last time, and
@@ -391,6 +470,16 @@ async function start(cameraId, fullscreen) {
       video.disableRemotePlayback = true;
       video.setAttribute('disableremoteplayback', '');
       video.disablePictureInPicture = true;
+      // The first frame on screen, whichever transport feeds the element:
+      // the earliest moment the snapshot can go without a black gap.
+      const shown = () => {
+        if (session.video === video && video.videoWidth > 0
+            && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+          markLive();
+        }
+      };
+      video.addEventListener('playing', shown);
+      video.addEventListener('resize', shown);
       tile.insertBefore(video, tile.firstChild);
     }
     session.video = video;
@@ -449,6 +538,7 @@ async function start(cameraId, fullscreen) {
   };
 
   const videoReady = (startup) => {
+    markLive();
     clearTimeout(startup.timer);
     startup.timer = null;
     session.undecoded = null;
@@ -539,6 +629,10 @@ async function start(cameraId, fullscreen) {
   const retry = (message, switchMode) => {
     releaseTransport();
     if (!session.wanted) return;
+    // Whatever froze on the tile is out of date: a fresh picture stands in
+    // until the stream is back.
+    session.live = false;
+    showSnapshot(cameraId, session);
     session.attempt++;
     session.modeFailures++;
     if (session.modes.length > 1 &&
@@ -623,6 +717,7 @@ async function start(cameraId, fullscreen) {
         return;
       }
       if (img.naturalWidth > 0) {
+        markLive();
         clearInterval(session.decode);
         session.decode = null;
         session.attempt = 0;
@@ -699,6 +794,7 @@ async function start(cameraId, fullscreen) {
           ? quality.totalVideoFrames > 0
           : video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA;
         if (decoding) {
+          markLive();
           clearInterval(session.decode);
           session.decode = null;
           session.undecoded = null;

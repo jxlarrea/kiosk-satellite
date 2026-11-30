@@ -6,6 +6,8 @@
   "settingCameraPreferMseDescription": "优先通过 MSE 播放 Go2RTC 摄像头视频流，适用于无法播放 WebRTC 的设备，会增加一至两秒延迟。",
   "settingCameraPreferHlsTitle": "优先使用 HLS 而非 WebRTC",
   "settingCameraPreferHlsDescription": "优先通过 HLS 播放 Home Assistant 摄像头视频流，适用于无法播放 WebRTC 的设备，会增加数秒延迟。",
+  "settingCameraSnapshotWhileConnectingTitle": "连接时显示快照",
+  "settingCameraSnapshotWhileConnectingDescription": "在实时视频流开始前显示一张静态画面。",
   "settingCameraSingleAudioTitle": "单个摄像头时播放声音",
   "settingCameraSingleAudioDescription": "只显示单个摄像头画面时播放声音，同时显示多个摄像头时保持静音。",
   "settingCameraPinchZoomTitle": "双指缩放单个摄像头画面",

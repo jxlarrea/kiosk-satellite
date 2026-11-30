@@ -1659,6 +1659,10 @@ final _messages = <String, String Function(UiStrings)>{
   'cameraStreamsServerRequired': (s) => s.cameraStreamsServerRequired,
   'cameraStreamsStreamRequired': (s) => s.cameraStreamsStreamRequired,
   'cameraStreamsEntityRequired': (s) => s.cameraStreamsEntityRequired,
+  'cameraStreamsSnapshotSourceRequired': (s) =>
+      s.cameraStreamsSnapshotSourceRequired,
+  'cameraStreamsSnapshotEntityRequired': (s) =>
+      s.cameraStreamsSnapshotEntityRequired,
   'cameraStreamsWhepRequired': (s) => s.cameraStreamsWhepRequired,
   'cameraStreamsCameraNotFound': (s) => s.cameraStreamsCameraNotFound,
   'cameraStreamsListRequired': (s) => s.cameraStreamsListRequired,
@@ -1685,6 +1689,10 @@ final _messages = <String, String Function(UiStrings)>{
   'settingCameraPreferHlsTitle': (s) => s.settingCameraPreferHlsTitle,
   'settingCameraPreferHlsDescription': (s) =>
       s.settingCameraPreferHlsDescription,
+  'settingCameraSnapshotWhileConnectingTitle': (s) =>
+      s.settingCameraSnapshotWhileConnectingTitle,
+  'settingCameraSnapshotWhileConnectingDescription': (s) =>
+      s.settingCameraSnapshotWhileConnectingDescription,
   'settingCameraSingleAudioTitle': (s) => s.settingCameraSingleAudioTitle,
   'settingCameraSingleAudioDescription': (s) =>
       s.settingCameraSingleAudioDescription,
@@ -1734,6 +1742,11 @@ final _messages = <String, String Function(UiStrings)>{
   'cameraStreamsStreamName': (s) => s.cameraStreamsStreamName,
   'cameraStreamsGo2RtcStreamName': (s) => s.cameraStreamsGo2RtcStreamName,
   'cameraStreamsFullscreen': (s) => s.cameraStreamsFullscreen,
+  'cameraStreamsSnapshot': (s) => s.cameraStreamsSnapshot,
+  'cameraStreamsSnapshotOwn': (s) => s.cameraStreamsSnapshotOwn,
+  'cameraStreamsSnapshotGo2Rtc': (s) => s.cameraStreamsSnapshotGo2Rtc,
+  'cameraStreamsSnapshotHaCamera': (s) => s.cameraStreamsSnapshotHaCamera,
+  'cameraStreamsSnapshotCamera': (s) => s.cameraStreamsSnapshotCamera,
   'cameraStreamsWhep': (s) => s.cameraStreamsWhep,
   'cameraStreamsSaveCameraFailed': (s) => s.cameraStreamsSaveCameraFailed,
   'cameraStreamsDeleteCameraHelp': (s) => s.cameraStreamsDeleteCameraHelp,

@@ -22778,6 +22778,32 @@
       ]
     }
   },
+  "cameraStreamsSnapshotSourceRequired": "snapshotSource deve essere auto, entity o off",
+  "@cameraStreamsSnapshotSourceRequired": {
+    "context": "Settings > Camera Streams > Server, camera and view editors",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera Streams > Server, camera and view editors"
+      ],
+      "remoteAdmin": [
+        "Camera Streams > Server, camera and view editors"
+      ]
+    }
+  },
+  "cameraStreamsSnapshotEntityRequired": "è obbligatorio uno snapshotEntityId camera.*",
+  "@cameraStreamsSnapshotEntityRequired": {
+    "context": "Settings > Camera Streams > Server, camera and view editors",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera Streams > Server, camera and view editors"
+      ],
+      "remoteAdmin": [
+        "Camera Streams > Server, camera and view editors"
+      ]
+    }
+  },
   "cameraStreamsWhepRequired": "URL WHEP valida obbligatoria",
   "@cameraStreamsWhepRequired": {
     "context": "Settings > Camera Streams > Server, camera and view editors",
@@ -23156,6 +23182,32 @@
   },
   "settingCameraPreferHlsDescription": "Usa prima HLS per le telecamere di Home Assistant. Per i dispositivi che non riproducono WebRTC; aggiunge qualche secondo di ritardo.",
   "@settingCameraPreferHlsDescription": {
+    "context": "Settings > Camera Streams > Playback",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera Streams > Playback"
+      ],
+      "remoteAdmin": [
+        "Camera Streams > Playback"
+      ]
+    }
+  },
+  "settingCameraSnapshotWhileConnectingTitle": "Mostra un'istantanea durante la connessione",
+  "@settingCameraSnapshotWhileConnectingTitle": {
+    "context": "Settings > Camera Streams > Playback",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera Streams > Playback"
+      ],
+      "remoteAdmin": [
+        "Camera Streams > Playback"
+      ]
+    }
+  },
+  "settingCameraSnapshotWhileConnectingDescription": "Mostra un'immagine fissa finché non parte il flusso dal vivo.",
+  "@settingCameraSnapshotWhileConnectingDescription": {
     "context": "Settings > Camera Streams > Playback",
     "description": "Help below this setting.",
     "x-locations": {
@@ -23764,6 +23816,71 @@
   },
   "cameraStreamsFullscreen": "Flusso a schermo intero (facoltativo)",
   "@cameraStreamsFullscreen": {
+    "context": "Settings > Camera Streams > Cameras",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera Streams > Cameras"
+      ],
+      "remoteAdmin": [
+        "Camera Streams > Cameras"
+      ]
+    }
+  },
+  "cameraStreamsSnapshot": "Istantanea durante la connessione",
+  "@cameraStreamsSnapshot": {
+    "context": "Settings > Camera Streams > Cameras",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera Streams > Cameras"
+      ],
+      "remoteAdmin": [
+        "Camera Streams > Cameras"
+      ]
+    }
+  },
+  "cameraStreamsSnapshotOwn": "Da questa telecamera",
+  "@cameraStreamsSnapshotOwn": {
+    "context": "Settings > Camera Streams > Cameras",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera Streams > Cameras"
+      ],
+      "remoteAdmin": [
+        "Camera Streams > Cameras"
+      ]
+    }
+  },
+  "cameraStreamsSnapshotGo2Rtc": "Da Go2RTC",
+  "@cameraStreamsSnapshotGo2Rtc": {
+    "context": "Settings > Camera Streams > Cameras",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera Streams > Cameras"
+      ],
+      "remoteAdmin": [
+        "Camera Streams > Cameras"
+      ]
+    }
+  },
+  "cameraStreamsSnapshotHaCamera": "Da una telecamera di Home Assistant",
+  "@cameraStreamsSnapshotHaCamera": {
+    "context": "Settings > Camera Streams > Cameras",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera Streams > Cameras"
+      ],
+      "remoteAdmin": [
+        "Camera Streams > Cameras"
+      ]
+    }
+  },
+  "cameraStreamsSnapshotCamera": "Telecamera per l'istantanea",
+  "@cameraStreamsSnapshotCamera": {
     "context": "Settings > Camera Streams > Cameras",
     "description": "Label or guidance in this section.",
     "x-locations": {

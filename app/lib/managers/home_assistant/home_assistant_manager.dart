@@ -3253,6 +3253,16 @@ class HomeAssistantManager extends Manager {
     return (uri: uri, token: _settings.get(defs.haToken));
   }
 
+  /// The authenticated still picture of [entityId]: Home Assistant's
+  /// camera proxy, the same picture the entity shows on a dashboard
+  /// (issue #1663). Null when Home Assistant is not configured.
+  ({Uri uri, String token})? cameraSnapshotTarget(String entityId) {
+    if (!configured) return null;
+    final uri = Uri.tryParse('$baseUrl/api/camera_proxy/$entityId');
+    if (uri == null) return null;
+    return (uri: uri, token: _settings.get(defs.haToken));
+  }
+
   /// The absolute URL of a fresh HLS playlist for [entityId]
   /// (`camera/stream`): how cameras with no WebRTC path stream at all.
   /// The URL is token-signed by HA, so fetching it (and the segments it

@@ -6121,6 +6121,14 @@ class UiStringsIt extends UiStrings {
       'è obbligatorio un entityId camera.*';
 
   @override
+  String get cameraStreamsSnapshotSourceRequired =>
+      'snapshotSource deve essere auto, entity o off';
+
+  @override
+  String get cameraStreamsSnapshotEntityRequired =>
+      'è obbligatorio uno snapshotEntityId camera.*';
+
+  @override
   String get cameraStreamsWhepRequired => 'URL WHEP valida obbligatoria';
 
   @override
@@ -6220,6 +6228,14 @@ class UiStringsIt extends UiStrings {
   @override
   String get settingCameraPreferHlsDescription =>
       'Usa prima HLS per le telecamere di Home Assistant. Per i dispositivi che non riproducono WebRTC; aggiunge qualche secondo di ritardo.';
+
+  @override
+  String get settingCameraSnapshotWhileConnectingTitle =>
+      'Mostra un\'istantanea durante la connessione';
+
+  @override
+  String get settingCameraSnapshotWhileConnectingDescription =>
+      'Mostra un\'immagine fissa finché non parte il flusso dal vivo.';
 
   @override
   String get settingCameraSingleAudioTitle =>
@@ -6373,6 +6389,22 @@ class UiStringsIt extends UiStrings {
 
   @override
   String get cameraStreamsFullscreen => 'Flusso a schermo intero (facoltativo)';
+
+  @override
+  String get cameraStreamsSnapshot => 'Istantanea durante la connessione';
+
+  @override
+  String get cameraStreamsSnapshotOwn => 'Da questa telecamera';
+
+  @override
+  String get cameraStreamsSnapshotGo2Rtc => 'Da Go2RTC';
+
+  @override
+  String get cameraStreamsSnapshotHaCamera =>
+      'Da una telecamera di Home Assistant';
+
+  @override
+  String get cameraStreamsSnapshotCamera => 'Telecamera per l\'istantanea';
 
   @override
   String get cameraStreamsWhep => 'URL WHEP';

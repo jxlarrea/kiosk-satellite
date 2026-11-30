@@ -94,7 +94,8 @@ function deferred() {
 }
 
 // Run the real session lifecycle with a fake clock and controllable peers.
-function playbackHarness({ transports = ['webrtc'], handler = () => undefined } = {}) {
+function playbackHarness({ transports = ['webrtc'], handler = () => undefined,
+  snapshot = false } = {}) {
   let now = 0, nextId = 0;
   const timers = new Map(), sessions = new Map(), statuses = new Map();
   const peers = [], logged = [], calls = [];
@@ -105,7 +106,27 @@ function playbackHarness({ transports = ['webrtc'], handler = () => undefined } 
     pause() { pendingPlay.reject(new Error('AbortError')); },
     removeAttribute() {}, load() {}, remove() {},
   };
-  const tile = { querySelector: (selector) => selector === 'video' ? video : null };
+  // The tile keeps what the page puts in it, and a picture decodes on the
+  // next turn like a real one.
+  const shown = [];
+  const classes = new Set();
+  const tile = {
+    querySelector: (selector) => selector === 'video' ? video : null,
+    insertBefore(child) { child.parentElement = tile; shown.push(child); },
+    classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name) },
+  };
+  class Picture {
+    set src(url) {
+      this.url = url;
+      Promise.resolve().then(() => {
+        this.naturalWidth = 640;
+        this.naturalHeight = 360;
+        this.onload?.();
+      });
+    }
+    get src() { return this.url; }
+    remove() { shown.splice(shown.indexOf(this), 1); this.parentElement = null; }
+  }
   class Peer {
     constructor() {
       this.connectionState = 'new';
@@ -130,7 +151,8 @@ function playbackHarness({ transports = ['webrtc'], handler = () => undefined } 
     return nextId;
   };
   const context = vm.createContext({
-    CFG: { cameras: [{ id: 'cam', transports }] }, sessions,
+    CFG: { cameras: [{ id: 'cam', transports, snapshot }] }, sessions,
+    Image: Picture, performance: { now: () => now },
     window: { RTCPeerConnection: Peer }, RTCPeerConnection: Peer,
     document: { readyState: 'complete', querySelector: () => tile },
     CSS: { escape: (value) => value },
@@ -140,7 +162,8 @@ function playbackHarness({ transports = ['webrtc'], handler = () => undefined } 
     bridge: (name, value) => {
       calls.push({ name, value });
       return handler(name, value) ?? Promise.resolve(
-        name === 'cameraOffer' ? { ok: true, answer: 'v=0\r\n' } : null);
+        name === 'cameraOffer' ? { ok: true, answer: 'v=0\r\n' }
+          : name === 'cameraSnapshot' ? { ok: true, url: `snap${calls.length}` } : null);
     },
     log: (message, level) => logged.push({ message, level }),
     setStatus: (id, message) => statuses.set(id, message),
@@ -149,8 +172,8 @@ function playbackHarness({ transports = ['webrtc'], handler = () => undefined } 
   const constants = source.slice(source.indexOf('const DISCONNECT_GRACE_MS'),
     source.indexOf('// Sound is opt-in'));
   vm.runInContext(constants + ['viewStatus', 'codecLabel', 'decodeHint',
-    'signalingFailure', 'sanitizeAnswer', 'waitForIce', 'waitForHlsLibrary', 'stop',
-    'start']
+    'signalingFailure', 'sanitizeAnswer', 'waitForIce', 'waitForHlsLibrary',
+    'showSnapshot', 'hideSnapshot', 'stop', 'start']
     .map(lift).join('\n'), context);
   const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
   async function advance(ms) {
@@ -171,7 +194,7 @@ function playbackHarness({ transports = ['webrtc'], handler = () => undefined } 
   }
   context.start('cam', false);
   return { context, peers, sessions, statuses, logged, calls, timers, flush, advance,
-    video, pendingPlay };
+    video, pendingPlay, shown, classes };
 }
 
 function videoStats(framesDecoded, packetsReceived = 10) {
@@ -362,4 +385,92 @@ test('waitForHlsLibrary waits for the load event while parsing is over but the l
   listeners[0].handler();
   await pending;
   assert.equal(settled, true);
+});
+
+// Snapshot while connecting (issue #1663).
+test('a camera without a snapshot source never asks for one', async () => {
+  const h = playbackHarness();
+  await h.flush();
+  assert.equal(h.calls.filter(({ name }) => name === 'cameraSnapshot').length, 0);
+  assert.equal(h.shown.length, 0);
+});
+
+test('the snapshot shows while connecting and goes at the first frame', async () => {
+  const h = playbackHarness({ snapshot: true });
+  await h.flush();
+  const asked = h.calls.find(({ name }) => name === 'cameraSnapshot').value;
+  assert.equal(asked.cameraId, 'cam');
+  assert.equal(asked.fullscreen, false);
+  assert.equal(h.shown.length, 1);
+  assert.equal(h.shown[0].className, 'snapshot');
+  assert.ok(h.classes.has('has-snapshot'));
+  const pc = h.peers[0];
+  pc.connect();
+  pc.stats = videoStats(1);
+  await h.advance(2500);
+  assert.equal(h.shown.length, 0);
+  assert.ok(!h.classes.has('has-snapshot'));
+  assert.ok(h.logged.some(({ message }) => /snapshot hidden/.test(message)));
+});
+
+test('a snapshot that arrives after the first frame is not shown', async () => {
+  let answer;
+  const h = playbackHarness({
+    snapshot: true,
+    handler: (name) => name === 'cameraSnapshot'
+      ? new Promise((resolve) => { answer = resolve; }) : undefined,
+  });
+  await h.flush();
+  const pc = h.peers[0];
+  pc.connect();
+  pc.stats = videoStats(1);
+  await h.advance(2500);
+  answer({ ok: true, url: 'late' });
+  await h.flush();
+  assert.equal(h.shown.length, 0);
+});
+
+test('a dropped stream shows a fresh snapshot until it is back', async () => {
+  const h = playbackHarness({ snapshot: true });
+  await h.flush();
+  const pc = h.peers[0];
+  pc.connect();
+  pc.stats = videoStats(1);
+  await h.advance(2500);
+  assert.equal(h.shown.length, 0);
+  // Past the refresh window, so the reconnect asks again.
+  await h.advance(20000);
+  pc.connectionState = 'failed';
+  pc.onconnectionstatechange();
+  await h.flush();
+  const asked = h.calls.filter(({ name }) => name === 'cameraSnapshot');
+  assert.equal(asked.length, 2);
+  assert.equal(h.shown.length, 1);
+  // The next attempt plays: the snapshot gives way again.
+  await h.advance(2000);
+  const next = h.peers.at(-1);
+  assert.notEqual(next, pc);
+  next.connect();
+  next.stats = videoStats(1);
+  await h.advance(2500);
+  assert.equal(h.shown.length, 0);
+});
+
+test('retries close together reuse the snapshot they already asked for', async () => {
+  const h = playbackHarness({ snapshot: true });
+  await h.flush();
+  h.peers[0].connectionState = 'failed';
+  h.peers[0].onconnectionstatechange();
+  await h.flush();
+  assert.equal(h.calls.filter(({ name }) => name === 'cameraSnapshot').length, 1);
+  assert.equal(h.shown.length, 1);
+});
+
+test('stopping a camera removes its snapshot', async () => {
+  const h = playbackHarness({ snapshot: true });
+  await h.flush();
+  assert.equal(h.shown.length, 1);
+  h.context.stop('cam');
+  assert.equal(h.shown.length, 0);
+  assert.ok(!h.classes.has('has-snapshot'));
 });

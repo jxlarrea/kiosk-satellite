@@ -89,6 +89,19 @@ If you have **Expose kiosk entities** enabled in [ESPHome](esphome.md), every ca
 
 You can use a standard `button.press` action in your Home Assistant automations to trigger a specific view. Since view buttons use stable internal IDs, renaming a view in the app will not break your existing Home Assistant entities or automations.
 
+## Snapshot While Connecting
+
+A live stream can take a few seconds to show its first frame, longer for a camera on Wi-Fi. With **Show a snapshot while connecting** on (**Settings** > **Camera Streams** > **Playback**, on by default), each tile shows a still picture from the camera until the live picture replaces it. A stream that drops shows a fresh picture until it is back.
+
+Each camera picks where the picture comes from with **Snapshot while connecting** in the **Add camera** and **Edit camera** dialogs:
+
+- **From this camera**: a Home Assistant camera's own picture, the same one its entity shows on a dashboard.
+- **From Go2RTC**: the current frame of a Go2RTC stream (`/api/frame.jpeg`). A camera in focus with a **Fullscreen stream** uses that stream's frame.
+- **From a Home Assistant camera**: the picture of the camera entity picked under **Snapshot camera**. Use it when the stream comes from Go2RTC or a WHEP URL and the same camera is also in Home Assistant, or when Go2RTC is slow to return a frame.
+- **Off**: no picture. The tile stays black until the stream starts.
+
+A WHEP camera has no picture of its own, so it shows one only with **From a Home Assistant camera**. Some cameras keep their Home Assistant picture from the last motion event, so the picture can be older than the stream. **Connecting...** stays on the tile until the live picture shows.
+
 ## Sound
 
 Camera playback is completely silent by default. If you navigate to **Settings**, then **Camera Streams**, and look under **Playback**, you can enable **Play sound for a single camera**. This allows audio to pass through only when a single camera is on screen. This applies to a view built with only one camera, or when you tap to focus a single camera from a larger grid. This is incredibly useful for baby monitor setups where hearing the room is just as important as seeing it.

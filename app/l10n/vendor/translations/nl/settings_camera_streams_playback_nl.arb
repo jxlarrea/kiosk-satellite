@@ -6,6 +6,8 @@
   "settingCameraPreferMseDescription": "Stream Go2RTC-camera's bij voorkeur via MSE. Bedoeld voor apparaten die WebRTC niet kunnen afspelen; dit voegt één of twee seconden vertraging toe.",
   "settingCameraPreferHlsTitle": "HLS verkiezen boven WebRTC",
   "settingCameraPreferHlsDescription": "Stream Home Assistant-camera's bij voorkeur via HLS. Bedoeld voor apparaten die WebRTC niet kunnen afspelen; dit voegt enkele seconden vertraging toe.",
+  "settingCameraSnapshotWhileConnectingTitle": "Momentopname tonen tijdens verbinden",
+  "settingCameraSnapshotWhileConnectingDescription": "Toon een stilstaand beeld tot de livestream start.",
   "settingCameraSingleAudioTitle": "Geluid afspelen voor een enkele camera",
   "settingCameraSingleAudioDescription": "Speel het geluid van de camera af als er maar één camera op het scherm staat. Rasters met meerdere camera's blijven stil.",
   "settingCameraPinchZoomTitle": "Knijpen om op één camera in te zoomen",

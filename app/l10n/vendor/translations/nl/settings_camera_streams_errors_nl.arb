@@ -9,6 +9,8 @@
   "cameraStreamsServerRequired": "geldig serverId vereist",
   "cameraStreamsStreamRequired": "streamName vereist",
   "cameraStreamsEntityRequired": "een camera.*-entiteits-ID is vereist",
+  "cameraStreamsSnapshotSourceRequired": "snapshotSource moet auto, entity of off zijn",
+  "cameraStreamsSnapshotEntityRequired": "een camera.*-snapshotEntityId is vereist",
   "cameraStreamsWhepRequired": "geldige WHEP URL vereist",
   "cameraStreamsCameraNotFound": "camera niet gevonden",
   "cameraStreamsListRequired": "cameraIds moet een lijst zijn",

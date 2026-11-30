@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' show Random;
+import 'dart:typed_data' show BytesBuilder;
 
 import 'package:flutter/foundation.dart';
 
@@ -212,6 +213,12 @@ class CameraManager extends Manager {
             'preferredProtocol': 'auto, webrtc, hls or mjpeg (kind ha)',
             'fullscreenStreamName':
                 'Optional higher-quality Go2RTC stream for focus mode',
+            'snapshotSource':
+                'auto, entity or off: the picture shown while the stream '
+                'connects (auto is the camera itself, Go2RTC frame.jpeg for '
+                'Go2RTC, nothing for WHEP)',
+            'snapshotEntityId':
+                'Home Assistant camera.* entity for snapshotSource entity',
           },
           handler: _putSourceCommand,
         ),
@@ -579,6 +586,21 @@ class CameraManager extends Manager {
         'preferredProtocol must be auto, webrtc, hls or mjpeg',
       );
     }
+    final snapshotSource =
+        '${params['snapshotSource'] ?? existing?.snapshotSource ?? 'auto'}';
+    if (!CameraSource.snapshotSources.contains(snapshotSource)) {
+      return const CommandResult.fail(
+        'snapshotSource must be auto, entity or off',
+      );
+    }
+    final snapshotEntityId =
+        '${params['snapshotEntityId'] ?? existing?.snapshotEntityId ?? ''}'
+            .trim();
+    if (snapshotSource == 'entity' && !snapshotEntityId.startsWith('camera.')) {
+      return const CommandResult.fail(
+        'a camera.* snapshotEntityId is required',
+      );
+    }
     if (kind == 'go2rtc') {
       if (!_config.servers.any((server) => server.id == serverId)) {
         return const CommandResult.fail('valid serverId required');
@@ -625,6 +647,8 @@ class CameraManager extends Manager {
       fullscreenStreamName:
           '${params['fullscreenStreamName'] ?? existing?.fullscreenStreamName ?? ''}'
               .trim(),
+      snapshotSource: snapshotSource,
+      snapshotEntityId: snapshotSource == 'entity' ? snapshotEntityId : null,
       imported: existing?.imported ?? false,
       missing: false,
     );
@@ -1148,9 +1172,73 @@ class CameraManager extends Manager {
     }
   }
 
+  /// A loopback URL serving one still picture of [cameraId], shown on its
+  /// tile until the live stream's first frame (issue #1663). It comes from
+  /// a Home Assistant camera's proxy (the camera itself, or the entity
+  /// picked as its snapshot source) or from Go2RTC's `frame.jpeg`. The
+  /// page's `<img>` cannot send credentials, so the relay fetches it.
+  Future<Map<String, Object?>> snapshotEndpoint({
+    required String cameraId,
+    bool fullscreen = false,
+  }) async {
+    final camera = _config.cameras
+        .where((item) => item.id == cameraId)
+        .firstOrNull;
+    if (camera == null) return {'ok': false, 'error': 'camera not found'};
+    final target = _snapshotTarget(camera, fullscreen: fullscreen);
+    if (target == null) {
+      return {'ok': false, 'error': 'no snapshot source'};
+    }
+    try {
+      final port = await _ensureRelay();
+      final token = _relayToken();
+      _snapshotPending[token] = target;
+      Timer(const Duration(seconds: 30), () => _snapshotPending.remove(token));
+      return {'ok': true, 'url': 'http://127.0.0.1:$port/snapshot/$token'};
+    } catch (e) {
+      return {'ok': false, 'error': 'snapshot relay failed: $e'};
+    }
+  }
+
+  _SnapshotTarget? _snapshotTarget(
+    CameraSource camera, {
+    required bool fullscreen,
+  }) {
+    if (!camera.hasSnapshot) return null;
+    final entity = camera.snapshotEntity;
+    if (entity != null) {
+      final target = _homeAssistant.cameraSnapshotTarget(entity);
+      if (target == null) return null;
+      return _SnapshotTarget(
+        target.uri,
+        authorization: 'Bearer ${target.token}',
+      );
+    }
+    final server = _config.servers
+        .where((item) => item.id == camera.serverId)
+        .firstOrNull;
+    final streamName = camera.streamName;
+    if (server == null || streamName == null || streamName.isEmpty) {
+      return null;
+    }
+    final fullscreenStream = camera.fullscreenStreamName;
+    final stream =
+        fullscreen && fullscreenStream != null && fullscreenStream.isNotEmpty
+        ? fullscreenStream
+        : streamName;
+    return _SnapshotTarget(
+      _serverUri(server, 'api/frame.jpeg', {'src': stream}),
+      authorization: server.username.isNotEmpty || server.password.isNotEmpty
+          ? 'Basic ${base64Encode(utf8.encode('${server.username}:${server.password}'))}'
+          : null,
+      allowInvalidCertificate: server.allowInvalidCertificate,
+    );
+  }
+
   HttpServer? _relayServer;
   final _msePending = <String, ({Uri uri, CameraServer server})>{};
   final _mjpegPending = <String, ({Uri uri, String token})>{};
+  final _snapshotPending = <String, _SnapshotTarget>{};
   final _mseSockets = <WebSocket>{};
 
   /// Live HLS proxy sessions by token; the value is the playlist URL HA
@@ -1184,6 +1272,10 @@ class CameraManager extends Manager {
     }
     if (segments.length == 2 && segments.first == 'mjpeg') {
       await _serveMjpeg(request, segments[1]);
+      return;
+    }
+    if (segments.length == 2 && segments.first == 'snapshot') {
+      await _serveSnapshot(request, segments[1]);
       return;
     }
     await _handleMseUpgrade(request);
@@ -1226,6 +1318,72 @@ class CameraManager extends Manager {
         response.statusCode = HttpStatus.badGateway;
         await response.close();
       } catch (_) {}
+    }
+  }
+
+  /// Serve one snapshot: a single-use token bought from [snapshotEndpoint],
+  /// fetched upstream with the credentials the page cannot send. Bounded,
+  /// since a camera that is down can leave Go2RTC waiting for a frame that
+  /// never comes, and the tile only wants the picture while it connects.
+  Future<void> _serveSnapshot(HttpRequest request, String token) async {
+    final response = request.response;
+    final target = _snapshotPending.remove(token);
+    if (target == null) {
+      response.statusCode = HttpStatus.notFound;
+      await response.close();
+      return;
+    }
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 10);
+    if (target.allowInvalidCertificate) {
+      client.badCertificateCallback = (certificate, host, port) =>
+          CertificateLog.dart(
+            'camera',
+            host,
+            certificate,
+            host == target.uri.host
+                ? 'the camera server allows invalid certificates'
+                : null,
+          );
+    }
+    try {
+      final bytes = await () async {
+        final upstreamRequest = await client.getUrl(target.uri);
+        final authorization = target.authorization;
+        if (authorization != null) {
+          upstreamRequest.headers.set(
+            HttpHeaders.authorizationHeader,
+            authorization,
+          );
+        }
+        final upstream = await upstreamRequest.close();
+        final contentType = upstream.headers.contentType;
+        if (upstream.statusCode != HttpStatus.ok ||
+            contentType?.primaryType != 'image') {
+          await upstream.drain<void>();
+          throw HttpException(
+            'HTTP ${upstream.statusCode} ${contentType?.mimeType ?? ''}'.trim(),
+          );
+        }
+        final builder = BytesBuilder(copy: false);
+        await for (final chunk in upstream) {
+          builder.add(chunk);
+        }
+        return (data: builder.takeBytes(), type: contentType!);
+      }().timeout(const Duration(seconds: 15));
+      response.statusCode = HttpStatus.ok;
+      response.headers.contentType = bytes.type;
+      response.headers.set(HttpHeaders.cacheControlHeader, 'no-store');
+      response.add(bytes.data);
+      await response.close();
+    } catch (e) {
+      log.debug(name, 'Snapshot fetch failed for ${target.uri.path}: $e');
+      try {
+        response.statusCode = HttpStatus.badGateway;
+        await response.close();
+      } catch (_) {}
+    } finally {
+      client.close(force: true);
     }
   }
 
@@ -1381,6 +1539,7 @@ class CameraManager extends Manager {
     _mseSockets.clear();
     _msePending.clear();
     _mjpegPending.clear();
+    _snapshotPending.clear();
     _hlsSessions.clear();
     _hlsByCamera.clear();
     // Aborts in-flight upstream fetches; recreated lazily on the next use.
@@ -1495,6 +1654,19 @@ class CameraSignalingException implements Exception {
   @override
   String toString() =>
       'WebRTC signaling returned HTTP $statusCode: $body, uri = $uri';
+}
+
+/// Where a snapshot comes from and how to ask for it.
+class _SnapshotTarget {
+  const _SnapshotTarget(
+    this.uri, {
+    this.authorization,
+    this.allowInvalidCertificate = false,
+  });
+
+  final Uri uri;
+  final String? authorization;
+  final bool allowInvalidCertificate;
 }
 
 class _HttpResult {

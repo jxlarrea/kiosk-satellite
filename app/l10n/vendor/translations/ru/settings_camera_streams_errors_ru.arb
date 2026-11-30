@@ -9,6 +9,8 @@
   "cameraStreamsServerRequired": "нужен корректный serverId",
   "cameraStreamsStreamRequired": "нужен streamName",
   "cameraStreamsEntityRequired": "нужен entityId вида camera.*",
+  "cameraStreamsSnapshotSourceRequired": "snapshotSource должен быть auto, entity или off",
+  "cameraStreamsSnapshotEntityRequired": "нужен snapshotEntityId вида camera.*",
   "cameraStreamsWhepRequired": "нужен корректный URL WHEP",
   "cameraStreamsCameraNotFound": "камера не найдена",
   "cameraStreamsListRequired": "cameraIds должен быть списком",

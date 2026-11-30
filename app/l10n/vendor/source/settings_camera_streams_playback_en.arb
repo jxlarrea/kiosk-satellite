@@ -78,6 +78,32 @@
       ]
     }
   },
+  "settingCameraSnapshotWhileConnectingTitle": "Show a snapshot while connecting",
+  "@settingCameraSnapshotWhileConnectingTitle": {
+    "context": "Settings > Camera Streams > Playback",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera Streams > Playback"
+      ],
+      "remoteAdmin": [
+        "Camera Streams > Playback"
+      ]
+    }
+  },
+  "settingCameraSnapshotWhileConnectingDescription": "Show a still picture until the live stream starts.",
+  "@settingCameraSnapshotWhileConnectingDescription": {
+    "context": "Settings > Camera Streams > Playback",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera Streams > Playback"
+      ],
+      "remoteAdmin": [
+        "Camera Streams > Playback"
+      ]
+    }
+  },
   "settingCameraSingleAudioTitle": "Play sound for a single camera",
   "@settingCameraSingleAudioTitle": {
     "context": "Settings > Camera Streams > Playback",

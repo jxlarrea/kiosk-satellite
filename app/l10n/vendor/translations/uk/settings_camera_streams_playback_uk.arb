@@ -6,6 +6,8 @@
   "settingCameraPreferMseDescription": "Транслювати камери Go2RTC спочатку через MSE. Для пристроїв, які не підтримують WebRTC; додає 1-2 секунди затримки.",
   "settingCameraPreferHlsTitle": "Надавати перевагу HLS над WebRTC",
   "settingCameraPreferHlsDescription": "Транслювати камери Home Assistant спочатку через HLS. Для пристроїв, які не підтримують WebRTC; додає кілька секунд затримки.",
+  "settingCameraSnapshotWhileConnectingTitle": "Показувати знімок під час з'єднання",
+  "settingCameraSnapshotWhileConnectingDescription": "Показувати нерухоме зображення, доки не почнеться пряма трансляція.",
   "settingCameraSingleAudioTitle": "Відтворювати звук для однієї камери",
   "settingCameraSingleAudioDescription": "Відтворювати звук камери, коли на екрані лише одна камера. Сітки з кількома камерами залишаються без звуку.",
   "settingCameraPinchZoomTitle": "Масштабування однієї камери щипком",

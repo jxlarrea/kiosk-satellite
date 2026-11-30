@@ -10896,6 +10896,20 @@ const cameraPreferHls = SettingDef<bool>(
   category: 'Cameras',
 );
 
+// A live stream can take seconds to show its first frame, longer over
+// Wi-Fi (issue #1663). A still picture from each camera's snapshot source
+// fills the tile until then, and again while a dropped stream reconnects.
+// On by default: the tile is otherwise black, and each camera can turn its
+// own snapshot off.
+const cameraSnapshotWhileConnecting = SettingDef<bool>(
+  key: 'camera.snapshot_while_connecting',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Show a snapshot while connecting',
+  description: 'Show a still picture until the live stream starts.',
+  category: 'Cameras',
+);
+
 // Sound only ever makes sense for one camera at a time: a grid playing four
 // microphones at once is noise, so the grid stays video-only and this toggle
 // applies where exactly one camera fills the view — a one-camera view, or a
@@ -16451,6 +16465,7 @@ const List<SettingDef<Object>> allSettings = [
   cameraAllowH265,
   cameraPreferMse,
   cameraPreferHls,
+  cameraSnapshotWhileConnecting,
   cameraSingleAudio,
   cameraPinchZoom,
   cameraAutoDismissSeconds,

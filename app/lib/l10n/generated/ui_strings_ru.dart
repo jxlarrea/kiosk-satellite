@@ -6082,6 +6082,14 @@ class UiStringsRu extends UiStrings {
   String get cameraStreamsEntityRequired => 'нужен entityId вида camera.*';
 
   @override
+  String get cameraStreamsSnapshotSourceRequired =>
+      'snapshotSource должен быть auto, entity или off';
+
+  @override
+  String get cameraStreamsSnapshotEntityRequired =>
+      'нужен snapshotEntityId вида camera.*';
+
+  @override
   String get cameraStreamsWhepRequired => 'нужен корректный URL WHEP';
 
   @override
@@ -6178,6 +6186,14 @@ class UiStringsRu extends UiStrings {
   @override
   String get settingCameraPreferHlsDescription =>
       'Стримить камеры Home Assistant сначала через HLS. Для устройств, не играющих WebRTC; добавляет несколько секунд задержки.';
+
+  @override
+  String get settingCameraSnapshotWhileConnectingTitle =>
+      'Показывать снимок при подключении';
+
+  @override
+  String get settingCameraSnapshotWhileConnectingDescription =>
+      'Показывать статичный кадр, пока не запустится видеопоток.';
 
   @override
   String get settingCameraSingleAudioTitle => 'Звук для одиночной камеры';
@@ -6329,6 +6345,21 @@ class UiStringsRu extends UiStrings {
 
   @override
   String get cameraStreamsFullscreen => 'Полноэкранный поток (необязательно)';
+
+  @override
+  String get cameraStreamsSnapshot => 'Снимок при подключении';
+
+  @override
+  String get cameraStreamsSnapshotOwn => 'С этой камеры';
+
+  @override
+  String get cameraStreamsSnapshotGo2Rtc => 'С Go2RTC';
+
+  @override
+  String get cameraStreamsSnapshotHaCamera => 'С камеры Home Assistant';
+
+  @override
+  String get cameraStreamsSnapshotCamera => 'Камера для снимка';
 
   @override
   String get cameraStreamsWhep => 'URL WHEP';

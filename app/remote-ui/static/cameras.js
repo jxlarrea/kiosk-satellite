@@ -519,6 +519,58 @@ export async function editCameraSource(config, camera) {
     { value: 'hls', label: 'HLS' },
     { value: 'mjpeg', label: 'MJPEG' },
   ], camera?.preferredProtocol || 'auto');
+  // The picture shown until the live stream starts (issue #1663). Its
+  // choices follow the type: a WHEP camera has no picture of its own, so
+  // Auto means none there. Mirrors the device editor (camera_settings.dart).
+  let snapshotValue = camera?.snapshotSource || 'auto';
+  const snapshot = cameraSelectField(cameraStreamsText('Snapshot while connecting'), [], '');
+  const snapshotEntity = (() => {
+    const spec = entitySpec({ domains: ['camera'] });
+    let value = camera?.snapshotEntityId || '';
+    const wrap = document.createElement('div');
+    wrap.className = 'form-field';
+    const title = document.createElement('span');
+    title.className = 'desc';
+    title.textContent = cameraStreamsText('Snapshot camera');
+    const field = pickField({
+      spec, value,
+      onClick: async () => {
+        const out = await pickItem({ title: cameraStreamsText('Snapshot camera'), spec,
+          selected: value || null });
+        if (!out?.id) return;
+        value = out.id;
+        field.setValue(value);
+      },
+    });
+    wrap.append(title, field.el);
+    return { wrap, input: { get value() { return value; } } };
+  })();
+  const shownSnapshot = () =>
+    kind.select.value === 'whep' && snapshotValue === 'auto' ? 'off' : snapshotValue;
+  const updateSnapshot = () => {
+    const type = kind.select.value;
+    const options = [
+      ...(type === 'whep' ? [] : [{
+        value: 'auto',
+        label: cameraStreamsText(type === 'ha' ? 'From this camera' : 'From Go2RTC'),
+      }]),
+      { value: 'entity', label: cameraStreamsText('From a Home Assistant camera') },
+      { value: 'off', label: cameraStreamsText('Off') },
+    ];
+    snapshot.select.innerHTML = '';
+    for (const item of options) {
+      const option = document.createElement('option');
+      option.value = item.value;
+      option.textContent = item.label;
+      option.selected = item.value === shownSnapshot();
+      snapshot.select.appendChild(option);
+    }
+    snapshotEntity.wrap.style.display = shownSnapshot() === 'entity' ? '' : 'none';
+  };
+  snapshot.select.addEventListener('change', () => {
+    snapshotValue = snapshot.select.value;
+    updateSnapshot();
+  });
   body.append(
     name.wrap,
     kind.wrap,
@@ -528,9 +580,12 @@ export async function editCameraSource(config, camera) {
     whep.wrap,
     entity.wrap,
     preferredProtocol.wrap,
+    snapshot.wrap,
+    snapshotEntity.wrap,
   );
   const updateKind = () => {
     const value = kind.select.value;
+    updateSnapshot();
     const go2rtc = value === 'go2rtc';
     server.wrap.style.display = go2rtc ? '' : 'none';
     stream.wrap.style.display = go2rtc ? '' : 'none';
@@ -556,6 +611,8 @@ export async function editCameraSource(config, camera) {
       entityId: entity.input.value,
       ...(kind.select.value === 'ha'
         ? { preferredProtocol: preferredProtocol.select.value } : {}),
+      snapshotSource: shownSnapshot(),
+      snapshotEntityId: snapshotEntity.input.value,
     }),
   });
 }
@@ -1112,8 +1169,8 @@ export async function loadCameras() {
 
   // Mirrors the device's Playback section (ui/camera_settings.dart).
   const playbackKeys = ['camera.allow_h265', 'camera.prefer_mse',
-    'camera.prefer_hls', 'camera.single_audio', 'camera.pinch_zoom',
-    'camera.auto_dismiss_seconds'];
+    'camera.prefer_hls', 'camera.snapshot_while_connecting',
+    'camera.single_audio', 'camera.pinch_zoom', 'camera.auto_dismiss_seconds'];
   const playback = playbackKeys
     .map((key) => settings.find((setting) => setting.key === key))
     .filter(Boolean);

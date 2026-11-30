@@ -6116,6 +6116,14 @@ class UiStringsNl extends UiStrings {
       'een camera.*-entiteits-ID is vereist';
 
   @override
+  String get cameraStreamsSnapshotSourceRequired =>
+      'snapshotSource moet auto, entity of off zijn';
+
+  @override
+  String get cameraStreamsSnapshotEntityRequired =>
+      'een camera.*-snapshotEntityId is vereist';
+
+  @override
   String get cameraStreamsWhepRequired => 'geldige WHEP URL vereist';
 
   @override
@@ -6213,6 +6221,14 @@ class UiStringsNl extends UiStrings {
   @override
   String get settingCameraPreferHlsDescription =>
       'Stream Home Assistant-camera\'s bij voorkeur via HLS. Bedoeld voor apparaten die WebRTC niet kunnen afspelen; dit voegt enkele seconden vertraging toe.';
+
+  @override
+  String get settingCameraSnapshotWhileConnectingTitle =>
+      'Momentopname tonen tijdens verbinden';
+
+  @override
+  String get settingCameraSnapshotWhileConnectingDescription =>
+      'Toon een stilstaand beeld tot de livestream start.';
 
   @override
   String get settingCameraSingleAudioTitle =>
@@ -6366,6 +6382,21 @@ class UiStringsNl extends UiStrings {
   @override
   String get cameraStreamsFullscreen =>
       'Stream voor volledig scherm (optioneel)';
+
+  @override
+  String get cameraStreamsSnapshot => 'Momentopname tijdens verbinden';
+
+  @override
+  String get cameraStreamsSnapshotOwn => 'Van deze camera';
+
+  @override
+  String get cameraStreamsSnapshotGo2Rtc => 'Van Go2RTC';
+
+  @override
+  String get cameraStreamsSnapshotHaCamera => 'Van een Home Assistant-camera';
+
+  @override
+  String get cameraStreamsSnapshotCamera => 'Camera voor momentopname';
 
   @override
   String get cameraStreamsWhep => 'WHEP-URL';

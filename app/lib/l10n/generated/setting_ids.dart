@@ -1128,6 +1128,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingCameraPreferHlsTitle",
     "description": "settingCameraPreferHlsDescription",
   },
+  "camera.snapshot_while_connecting": {
+    "title": "settingCameraSnapshotWhileConnectingTitle",
+    "description": "settingCameraSnapshotWhileConnectingDescription",
+  },
   "camera.single_audio": {
     "title": "settingCameraSingleAudioTitle",
     "description": "settingCameraSingleAudioDescription",

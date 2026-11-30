@@ -6,6 +6,8 @@
   "settingCameraPreferMseDescription": "Стримить камеры Go2RTC сначала через MSE. Для устройств, не играющих WebRTC; добавляет секунду-две задержки.",
   "settingCameraPreferHlsTitle": "Предпочитать HLS, а не WebRTC",
   "settingCameraPreferHlsDescription": "Стримить камеры Home Assistant сначала через HLS. Для устройств, не играющих WebRTC; добавляет несколько секунд задержки.",
+  "settingCameraSnapshotWhileConnectingTitle": "Показывать снимок при подключении",
+  "settingCameraSnapshotWhileConnectingDescription": "Показывать статичный кадр, пока не запустится видеопоток.",
   "settingCameraSingleAudioTitle": "Звук для одиночной камеры",
   "settingCameraSingleAudioDescription": "Проигрывать звук камеры, когда на экране одна камера. Сетки из нескольких камер беззвучны.",
   "settingCameraPinchZoomTitle": "Масштабирование щипком (одна камера)",

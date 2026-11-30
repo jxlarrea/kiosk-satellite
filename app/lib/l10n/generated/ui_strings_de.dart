@@ -6174,6 +6174,14 @@ class UiStringsDe extends UiStrings {
       'Eine Entitäts-ID im Format camera.* ist erforderlich.';
 
   @override
+  String get cameraStreamsSnapshotSourceRequired =>
+      'Bitte eine Quelle für das Standbild auswählen.';
+
+  @override
+  String get cameraStreamsSnapshotEntityRequired =>
+      'Bitte eine Home-Assistant-Kamera für das Standbild auswählen.';
+
+  @override
   String get cameraStreamsWhepRequired =>
       'Bitte eine gültige WHEP-URL eingeben.';
 
@@ -6275,6 +6283,14 @@ class UiStringsDe extends UiStrings {
   @override
   String get settingCameraPreferHlsDescription =>
       'Verwendet für Home-Assistant-Kameras bevorzugt HLS. Für Geräte, die WebRTC nicht wiedergeben können. Fügt einige Sekunden Verzögerung hinzu.';
+
+  @override
+  String get settingCameraSnapshotWhileConnectingTitle =>
+      'Standbild beim Verbinden anzeigen';
+
+  @override
+  String get settingCameraSnapshotWhileConnectingDescription =>
+      'Zeigt ein Standbild, bis der Livestream startet.';
 
   @override
   String get settingCameraSingleAudioTitle =>
@@ -6428,6 +6444,21 @@ class UiStringsDe extends UiStrings {
 
   @override
   String get cameraStreamsFullscreen => 'Vollbild-Stream (optional)';
+
+  @override
+  String get cameraStreamsSnapshot => 'Standbild beim Verbinden';
+
+  @override
+  String get cameraStreamsSnapshotOwn => 'Von dieser Kamera';
+
+  @override
+  String get cameraStreamsSnapshotGo2Rtc => 'Von Go2RTC';
+
+  @override
+  String get cameraStreamsSnapshotHaCamera => 'Von einer Home-Assistant-Kamera';
+
+  @override
+  String get cameraStreamsSnapshotCamera => 'Kamera für das Standbild';
 
   @override
   String get cameraStreamsWhep => 'WHEP-URL';

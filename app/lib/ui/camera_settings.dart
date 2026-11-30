@@ -299,6 +299,29 @@ class _CameraSettingsPanelState extends State<CameraSettingsPanel> {
               ),
             ),
             SearchLandingTarget(
+              id: defs.cameraSnapshotWhileConnecting.key,
+              child: SwitchListTile(
+                title: Text(
+                  defs.cameraSnapshotWhileConnecting.localizedTitle(context),
+                ),
+                subtitle: Text(
+                  defs.cameraSnapshotWhileConnecting.localizedDescription(
+                    context,
+                  ),
+                ),
+                value: widget.container.settings.get(
+                  defs.cameraSnapshotWhileConnecting,
+                ),
+                onChanged: (value) async {
+                  await widget.container.settings.setFromJson(
+                    defs.cameraSnapshotWhileConnecting.key,
+                    value,
+                  );
+                  if (mounted) setState(() {});
+                },
+              ),
+            ),
+            SearchLandingTarget(
               id: defs.cameraSingleAudio.key,
               child: SwitchListTile(
                 title: Text(defs.cameraSingleAudio.localizedTitle(context)),
@@ -659,6 +682,13 @@ class _CameraSettingsPanelState extends State<CameraSettingsPanel> {
     );
     var kind = camera?.kind ?? 'go2rtc';
     var preferredProtocol = camera?.preferredProtocol ?? 'auto';
+    var snapshotSource = camera?.snapshotSource ?? 'auto';
+    final snapshotEntity = TextEditingController(
+      text: camera?.snapshotEntityId ?? '',
+    );
+    // A WHEP camera has no picture of its own: Auto means none there.
+    String shownSnapshot() =>
+        kind == 'whep' && snapshotSource == 'auto' ? 'off' : snapshotSource;
     var serverId =
         camera?.serverId ??
         (config.servers.isEmpty ? '' : config.servers.first.id);
@@ -824,6 +854,80 @@ class _CameraSettingsPanelState extends State<CameraSettingsPanel> {
                           decoration: const InputDecoration(),
                         ),
                       ),
+                    // The picture shown until the live stream starts
+                    // (issue #1663). Its choices follow the type, so the
+                    // field is rebuilt when the type changes.
+                    LabeledField(
+                      label: cameraStreamsText(
+                        context,
+                        'Snapshot while connecting',
+                      ),
+                      child: DropdownButtonFormField<String>(
+                        key: ValueKey('snapshot-$kind'),
+                        initialValue: shownSnapshot(),
+                        // Translations run long: fit the field and
+                        // ellipsize rather than overflow the dialog.
+                        isExpanded: true,
+                        decoration: const InputDecoration(),
+                        items: [
+                          if (kind != 'whep')
+                            DropdownMenuItem(
+                              value: 'auto',
+                              child: Text(
+                                cameraStreamsText(
+                                  context,
+                                  kind == 'ha'
+                                      ? 'From this camera'
+                                      : 'From Go2RTC',
+                                ),
+                              ),
+                            ),
+                          DropdownMenuItem(
+                            value: 'entity',
+                            child: Text(
+                              cameraStreamsText(
+                                context,
+                                'From a Home Assistant camera',
+                              ),
+                            ),
+                          ),
+                          DropdownMenuItem(
+                            value: 'off',
+                            child: Text(cameraStreamsText(context, 'Off')),
+                          ),
+                        ],
+                        onChanged: (value) => setDialogState(
+                          () => snapshotSource = value ?? snapshotSource,
+                        ),
+                      ),
+                    ),
+                    if (shownSnapshot() == 'entity')
+                      LabeledField(
+                        label: cameraStreamsText(context, 'Snapshot camera'),
+                        child: PickFieldBox(
+                          spec: entitySpec(
+                            context,
+                            widget.container.commands,
+                            domains: const ['camera'],
+                          ),
+                          value: snapshotEntity.text,
+                          onTap: () async {
+                            final picked = await showEntityPicker(
+                              context,
+                              widget.container,
+                              title: cameraStreamsText(
+                                context,
+                                'Snapshot camera',
+                              ),
+                              selected: snapshotEntity.text,
+                              domains: const ['camera'],
+                            );
+                            final id = picked?.id;
+                            if (id == null) return;
+                            setDialogState(() => snapshotEntity.text = id);
+                          },
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -855,6 +959,8 @@ class _CameraSettingsPanelState extends State<CameraSettingsPanel> {
             'entityId': entity.text,
             if (kind == 'ha') 'preferredProtocol': preferredProtocol,
             'fullscreenStreamName': fullscreen.text,
+            'snapshotSource': shownSnapshot(),
+            'snapshotEntityId': snapshotEntity.text,
           });
       if (!mounted) return;
       if (!result.ok) {

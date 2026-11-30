@@ -9,6 +9,8 @@
   "cameraStreamsServerRequired": "wymagany prawidłowy serverId",
   "cameraStreamsStreamRequired": "wymagany streamName",
   "cameraStreamsEntityRequired": "wymagane entityId encji camera.*",
+  "cameraStreamsSnapshotSourceRequired": "snapshotSource musi mieć wartość auto, entity lub off",
+  "cameraStreamsSnapshotEntityRequired": "wymagane snapshotEntityId encji camera.*",
   "cameraStreamsWhepRequired": "wymagany prawidłowy adres URL WHEP",
   "cameraStreamsCameraNotFound": "nie znaleziono kamery",
   "cameraStreamsListRequired": "cameraIds musi być listą",

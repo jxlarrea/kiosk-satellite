@@ -66,6 +66,8 @@ class CameraSource {
     this.streamTypes,
     this.preferredProtocol = 'auto',
     this.fullscreenStreamName,
+    this.snapshotSource = 'auto',
+    this.snapshotEntityId,
     this.imported = false,
     this.missing = false,
   });
@@ -89,8 +91,33 @@ class CameraSource {
   final List<String>? streamTypes;
   final String preferredProtocol;
   final String? fullscreenStreamName;
+
+  /// Where the still picture shown while the live stream connects comes
+  /// from (issue #1663): `auto` (a Home Assistant camera's own picture, a
+  /// Go2RTC stream's `frame.jpeg`, nothing for WHEP), `entity` (the
+  /// Home Assistant camera in [snapshotEntityId]) or `off`.
+  final String snapshotSource;
+  final String? snapshotEntityId;
   final bool imported;
   final bool missing;
+
+  static const snapshotSources = {'auto', 'entity', 'off'};
+
+  /// The Home Assistant camera whose picture stands in while this camera
+  /// connects, or null when the picture comes from Go2RTC or there is none.
+  String? get snapshotEntity {
+    final entity = switch (snapshotSource) {
+      'entity' => snapshotEntityId,
+      'auto' when kind == 'ha' => entityId,
+      _ => null,
+    };
+    return entity != null && entity.startsWith('camera.') ? entity : null;
+  }
+
+  /// Whether this camera has a picture to show while it connects.
+  bool get hasSnapshot =>
+      snapshotEntity != null ||
+      (snapshotSource == 'auto' && kind == 'go2rtc' && !missing);
 
   static const preferredProtocols = {
     'auto': 'Auto',
@@ -134,6 +161,8 @@ class CameraSource {
     List<String>? streamTypes,
     String? preferredProtocol,
     String? fullscreenStreamName,
+    String? snapshotSource,
+    String? snapshotEntityId,
     bool? imported,
     bool? missing,
   }) => CameraSource(
@@ -147,6 +176,8 @@ class CameraSource {
     streamTypes: streamTypes ?? this.streamTypes,
     preferredProtocol: preferredProtocol ?? this.preferredProtocol,
     fullscreenStreamName: fullscreenStreamName ?? this.fullscreenStreamName,
+    snapshotSource: snapshotSource ?? this.snapshotSource,
+    snapshotEntityId: snapshotEntityId ?? this.snapshotEntityId,
     imported: imported ?? this.imported,
     missing: missing ?? this.missing,
   );
@@ -163,6 +194,9 @@ class CameraSource {
     if (kind == 'ha') 'preferredProtocol': preferredProtocol,
     if (fullscreenStreamName != null && fullscreenStreamName!.isNotEmpty)
       'fullscreenStreamName': fullscreenStreamName,
+    if (snapshotSource != 'auto') 'snapshotSource': snapshotSource,
+    if (snapshotSource == 'entity' && snapshotEntityId != null)
+      'snapshotEntityId': snapshotEntityId,
     if (imported) 'imported': imported,
     if (missing) 'missing': missing,
   };
@@ -187,6 +221,10 @@ class CameraSource {
           ]
         : null,
     fullscreenStreamName: json['fullscreenStreamName'] as String?,
+    snapshotSource: snapshotSources.contains(json['snapshotSource'])
+        ? json['snapshotSource'] as String
+        : 'auto',
+    snapshotEntityId: json['snapshotEntityId'] as String?,
     imported: json['imported'] == true,
     missing: json['missing'] == true,
   );

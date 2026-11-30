@@ -9,6 +9,8 @@
   "cameraStreamsServerRequired": "Bitte einen gültigen Server auswählen.",
   "cameraStreamsStreamRequired": "Bitte den Namen des Streams eingeben.",
   "cameraStreamsEntityRequired": "Eine Entitäts-ID im Format camera.* ist erforderlich.",
+  "cameraStreamsSnapshotSourceRequired": "Bitte eine Quelle für das Standbild auswählen.",
+  "cameraStreamsSnapshotEntityRequired": "Bitte eine Home-Assistant-Kamera für das Standbild auswählen.",
   "cameraStreamsWhepRequired": "Bitte eine gültige WHEP-URL eingeben.",
   "cameraStreamsCameraNotFound": "Kamera nicht gefunden.",
   "cameraStreamsListRequired": "Die Kameraauswahl muss eine Liste sein.",

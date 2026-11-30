@@ -9,6 +9,8 @@
   "cameraStreamsServerRequired": "必须提供有效的 serverId",
   "cameraStreamsStreamRequired": "必须提供 streamName",
   "cameraStreamsEntityRequired": "必须提供 camera.* entityId",
+  "cameraStreamsSnapshotSourceRequired": "snapshotSource 必须为 auto、entity 或 off",
+  "cameraStreamsSnapshotEntityRequired": "必须提供 camera.* snapshotEntityId",
   "cameraStreamsWhepRequired": "必须提供有效的 WHEP 地址",
   "cameraStreamsCameraNotFound": "未找到摄像头",
   "cameraStreamsListRequired": "cameraIds 必须是列表",

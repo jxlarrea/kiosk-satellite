@@ -411,6 +411,9 @@ class _CameraPlayerState extends State<CameraPlayer> {
       for (final camera in widget.container.camera.config.cameras)
         camera.id: camera,
     };
+    final snapshots = widget.container.settings.get(
+      defs.cameraSnapshotWhileConnecting,
+    );
     return jsonEncode({
       'messages': jsonDecode(_messagesJson),
       'language': _language,
@@ -444,6 +447,9 @@ class _CameraPlayerState extends State<CameraPlayer> {
                   camera.fullscreenStreamName!.isNotEmpty &&
                   camera.fullscreenStreamName != camera.streamName,
               'transports': _transportsFor(camera),
+              // A still picture fills the tile until the first frame
+              // (issue #1663).
+              'snapshot': snapshots && camera.hasSnapshot,
             },
       ],
     });
@@ -613,6 +619,20 @@ class _CameraPlayerState extends State<CameraPlayer> {
             final request = (args.first as Map).cast<String, Object?>();
             return await widget.container.camera.mjpegEndpoint(
               cameraId: '${request['cameraId'] ?? ''}',
+            );
+          } catch (error) {
+            return {'ok': false, 'error': '$error'};
+          }
+        },
+      );
+      controller.addJavaScriptHandler(
+        handlerName: 'cameraSnapshot',
+        callback: (args) async {
+          try {
+            final request = (args.first as Map).cast<String, Object?>();
+            return await widget.container.camera.snapshotEndpoint(
+              cameraId: '${request['cameraId'] ?? ''}',
+              fullscreen: request['fullscreen'] == true,
             );
           } catch (error) {
             return {'ok': false, 'error': '$error'};

@@ -9,6 +9,8 @@
   "cameraStreamsServerRequired": "Elige un servidor válido.",
   "cameraStreamsStreamRequired": "Escribe el nombre de la transmisión.",
   "cameraStreamsEntityRequired": "Escribe una entidad que empiece por camera.",
+  "cameraStreamsSnapshotSourceRequired": "Elige el origen de la captura.",
+  "cameraStreamsSnapshotEntityRequired": "Elige una cámara de Home Assistant para la captura.",
   "cameraStreamsWhepRequired": "Escribe una URL WHEP válida.",
   "cameraStreamsCameraNotFound": "No se encontró la cámara.",
   "cameraStreamsListRequired": "La selección de cámaras debe ser una lista.",

@@ -6,6 +6,8 @@
   "settingCameraPreferMseDescription": "Verwendet für Go2RTC-Kameras bevorzugt MSE. Für Geräte, die WebRTC nicht wiedergeben können. Fügt ein bis zwei Sekunden Verzögerung hinzu.",
   "settingCameraPreferHlsTitle": "HLS gegenüber WebRTC bevorzugen",
   "settingCameraPreferHlsDescription": "Verwendet für Home-Assistant-Kameras bevorzugt HLS. Für Geräte, die WebRTC nicht wiedergeben können. Fügt einige Sekunden Verzögerung hinzu.",
+  "settingCameraSnapshotWhileConnectingTitle": "Standbild beim Verbinden anzeigen",
+  "settingCameraSnapshotWhileConnectingDescription": "Zeigt ein Standbild, bis der Livestream startet.",
   "settingCameraSingleAudioTitle": "Ton nur bei einer einzelnen Kamera wiedergeben",
   "settingCameraSingleAudioDescription": "Gibt den Kameraton wieder, wenn nur eine Kamera angezeigt wird. Rasteransichten mit mehreren Kameras bleiben stumm.",
   "settingCameraPinchZoomTitle": "Zwei-Finger-Zoom für Einzelkamera",
