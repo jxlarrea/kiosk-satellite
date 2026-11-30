@@ -58,4 +58,16 @@ class CpuThermalZoneTest {
         assertEquals(52.0, pickCpuTemp(snapdragon))
         assertNull(pickCpuTemp(emptyList()))
     }
+
+    @Test
+    fun halReadingsPickTheHottestPlausibleCore() {
+        // The ThinkSmart View's thermal HAL, eight cores.
+        val tsv = floatArrayOf(40.5f, 40.2f, 40.2f, 42.2f, 40.9f, 41.2f, 41.2f, 41.8f)
+        assertEquals(42.2, pickHalCpuTemp(tsv)!!, 0.001)
+        // A core the HAL cannot read comes back as UNDEFINED_TEMPERATURE.
+        assertEquals(40.5, pickHalCpuTemp(floatArrayOf(-Float.MAX_VALUE, 40.5f))!!, 0.001)
+        assertNull(pickHalCpuTemp(floatArrayOf(-Float.MAX_VALUE)))
+        assertNull(pickHalCpuTemp(floatArrayOf()))
+        assertNull(pickHalCpuTemp(null))
+    }
 }

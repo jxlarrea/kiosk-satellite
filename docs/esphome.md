@@ -139,7 +139,7 @@ Every item in this list corresponds directly to a kiosk setting. They are fully 
 | **Charging** | binary sensor | Indicates if the device is currently receiving power. |
 | **CPU usage** | sensor | Reports how busy the CPU is as a percentage. Only available on devices that let an app measure CPU load. |
 | **CPU clock** | sensor | Reports the average clock speed of the active CPU cores in MHz. |
-| **CPU temperature** | sensor | Only available on devices that report thermal data. |
+| **CPU temperature** | sensor | Only available on devices that report thermal data. If a device blocks apps from its thermal files, Kiosk Satellite needs to be the device owner to read it. |
 | **Battery temperature** | sensor | Reports the battery temperature in °C from Android's battery report. Only devices with a battery that has a temperature sensor receive this entity. |
 | **RAM available**, **RAM total** | sensor | Reported in Megabytes (MB). |
 | **Internal storage free**, **Internal storage total** | sensor | Available space and capacity of Android's internal data partition in mebibytes (MiB). Refresh every minute. Free space includes a valid zero when the partition is full. |

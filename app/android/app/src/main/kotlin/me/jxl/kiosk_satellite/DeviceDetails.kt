@@ -121,6 +121,21 @@ internal fun pickCpuTemp(zones: List<ThermalZone>): Double? {
     return max
 }
 
+/**
+ * The hottest of the thermal HAL's CPU readings in °C, with the same
+ * plausibility window as [pickCpuTemp]. A sensor the HAL cannot read comes
+ * back as HardwarePropertiesManager.UNDEFINED_TEMPERATURE (-Float.MAX_VALUE),
+ * which the window drops.
+ */
+internal fun pickHalCpuTemp(values: FloatArray?): Double? {
+    var max: Double? = null
+    for (v in values ?: return null) {
+        val c = v.toDouble()
+        if (c in 20.0..<125.0 && (max == null || c > max)) max = c
+    }
+    return max
+}
+
 /** Netlink ABI numbers (linux/netlink.h, rtnetlink.h, if_addr.h). Kernel
  *  ABI, fixed forever; several are missing from OsConstants on the older
  *  API levels this app still runs on, so they are spelled out here. */
@@ -1083,14 +1098,16 @@ class DeviceDetails(
         return if (n == 0) null else sum / n / 1000.0
     }
 
-    /** The hottest CPU thermal zone in °C, see [pickCpuTemp]. */
+    /** The hottest CPU thermal zone in °C, see [pickCpuTemp]. When the
+     *  policy denies the thermal directory, the thermal HAL's CPU readings
+     *  instead, see [halCpuTemp]. */
     private fun cpuTemp(): Double? {
-        if (thermalBlocked) return null
+        if (thermalBlocked) return halCpuTemp()
         val zones = File("/sys/class/thermal")
             .listFiles { f -> f.name.startsWith("thermal_zone") }
         if (zones == null) {
             thermalBlocked = true
-            return null
+            return halCpuTemp()
         }
         return pickCpuTemp(
             zones.mapNotNull { z ->
@@ -1106,6 +1123,32 @@ class DeviceDetails(
      *  into logcat forever. Never unlatched: a policy does not change while
      *  the process lives. */
     private var thermalBlocked = false
+
+    /** The thermal HAL's CPU temperatures through HardwarePropertiesManager,
+     *  which answers a device owner only. It covers ROMs that deny the
+     *  thermal directory but keep a working HAL, such as the ThinkSmart View
+     *  LineageOS port. Latched off at the first SecurityException, the
+     *  same way [halSnapshot] is. */
+    private fun halCpuTemp(): Double? {
+        if (halTempBlocked || Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return null
+        val values = try {
+            context.getSystemService(HardwarePropertiesManager::class.java)
+                ?.getDeviceTemperatures(
+                    HardwarePropertiesManager.DEVICE_TEMPERATURE_CPU,
+                    HardwarePropertiesManager.TEMPERATURE_CURRENT,
+                )
+        } catch (e: SecurityException) {
+            // Anything but a device owner.
+            halTempBlocked = true
+            null
+        } catch (e: Exception) {
+            // A system server hiccup, not an answer: ask again next time.
+            return null
+        }
+        return pickHalCpuTemp(values)
+    }
+
+    private var halTempBlocked = false
 
     private fun readText(file: File): String? = try {
         if (file.canRead()) file.readText().trim() else null

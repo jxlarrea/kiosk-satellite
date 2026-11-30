@@ -16,6 +16,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 - **Shuffle and repeat are easier to read on Now Playing.** Toggles that are off are now much dimmer, so shuffle and repeat clearly show whether they are on in every Now Playing layout (#1662). The volume, favorite, lyrics and queue buttons dim the same way.
 
 ### Fixed
+- **CPU temperature on devices that block the thermal files.** Some ROMs, such as the LineageOS port for the Lenovo ThinkSmart View and some Lenovo tablets (#138), deny apps the thermal files, so **CPU temperature** stayed empty in the remote admin and in Home Assistant. When Kiosk Satellite is the device owner, the temperature now comes from Android's thermal service instead.
 - **The camera stream never started on some encoders.** RTSP and ONVIF gave `503 Service Unavailable` and the status said "No H.264 encoder could start" on devices whose encoder only takes sizes in multiples of 16, such as the Amlogic encoder in the DTEN ME (#1660). 1080 is not a multiple of 16, so 1920x1080 was rejected. The stream now uses the nearest size the encoder takes, such as 1920x1088, with a thin black edge around the picture. The resolution list under **Settings > Camera > RTSP & ONVIF Streaming** follows the same rule. Other devices stream at the same sizes as before.
 
 ## v2026.11.38 - 2026-11-29
