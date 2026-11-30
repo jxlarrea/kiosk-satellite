@@ -84,8 +84,9 @@ abstract class VoiceMatchTurnPort {
   /// A chunk of the turn's microphone audio.
   void feed(Uint8List pcm);
 
-  /// The turn is over.
-  void end();
+  /// The turn is over. [reason] says why the kiosk closed it, a lowercase
+  /// name like `silence`, for the session's page in Ground Control.
+  void end({String? reason});
 
   /// The service answered the start.
   bool get ready;
@@ -94,6 +95,11 @@ abstract class VoiceMatchTurnPort {
   /// `ask_question` or `start_conversation`. The two arrive the same and
   /// only what Home Assistant does with the reply tells them apart.
   void interaction(String kind);
+
+  /// Something that happened at the kiosk which the audio alone does not
+  /// say, such as the assistant's answer starting to play, for the
+  /// session's page in Ground Control. See [VoiceMatchTurn.signal].
+  void signal(String name, [Map<String, Object?> fields = const {}]);
 }
 
 /// The microphone: the wake word engine's capture, pre-roll first.
@@ -659,6 +665,9 @@ class VoiceSession {
         _heard = true;
         _cancelWatchdog();
         onTrace?.call('command heard', text: data['text'] ?? '');
+        if ((data['text'] ?? '').isNotEmpty) {
+          _match?.signal('transcript', {'text': data['text']});
+        }
         await _closeMic();
         if (gen != _gen) return;
         _phase = _Phase.thinking;
@@ -1135,12 +1144,12 @@ class VoiceSession {
     onError('connection-lost', 'Lost connection to Home Assistant.');
     _kept = false;
     final gen = ++_gen;
-    await _abandon();
+    await _abandon(reason: 'lost');
     await _finish(gen, sound: 'error');
   }
 
-  void _endMatch() {
-    _match?.end();
+  void _endMatch({String? reason}) {
+    _match?.end(reason: reason);
     _match = null;
     _following = false;
     _noSpeechTimer?.cancel();
@@ -1196,7 +1205,7 @@ class VoiceSession {
         onTrace?.call('voice match: not an enrolled voice');
         _kept = false;
         final g = ++_gen;
-        await _abandon();
+        await _abandon(reason: 'rejected');
         await _finish(g, sound: options().matchRejectChime ? 'error' : null);
     }
   }
@@ -1216,15 +1225,16 @@ class VoiceSession {
     onTrace?.call('turn cancelled');
     _kept = false;
     final gen = ++_gen;
-    await _abandon();
+    await _abandon(reason: 'stopped');
     await _finish(gen, sound: 'done');
   }
 
   /// Stops the pipeline, the sound and the microphone. The caller has
-  /// already advanced the generation.
-  Future<void> _abandon() async {
+  /// already advanced the generation. [reason] is for the session's page
+  /// in Ground Control.
+  Future<void> _abandon({String? reason}) async {
     final speaking = _phase == _Phase.speaking || _phase == _Phase.announcing;
-    _endMatch();
+    _endMatch(reason: reason);
     if (_runActive) {
       _runActive = false;
       unawaited(link.request(start: false));
@@ -1253,7 +1263,7 @@ class VoiceSession {
     if (gen != _gen) return;
     _cancelWatchdog();
     _runActive = false;
-    _endMatch();
+    _endMatch(reason: sound == 'error' ? 'error' : 'done');
     await _closeMic();
     if (gen != _gen) return;
     final opts = options();

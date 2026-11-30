@@ -4627,6 +4627,17 @@ class _VoiceMatch implements VoiceMatchPort {
           ? 'wake_word'
           : 'manual',
       language: s.get(defs.uiLanguage),
+      kiosk: {
+        // Which echo canceller runs over the microphone, with Automatic's
+        // verdict as the one it picked.
+        'echo_cancellation': !s.get(defs.micSoftwareEchoCancellation)
+            ? 'off'
+            : s.get(defs.micEchoCancellationMethod).replaceFirst('auto:', ''),
+        'noise_suppression': s.get(defs.micNoiseSuppression),
+        'gain_db': s.get(defs.micGainDb),
+        if (_voice._realtime.busy)
+          'talk_over': s.get(defs.voiceRealtimeTalkOver),
+      },
       onReady: (session) => _conversation = session,
       onAudio: onAudio,
       onLost: onLost,
@@ -4643,7 +4654,11 @@ class _Turn implements VoiceMatchTurnPort {
   void feed(Uint8List pcm) => _turn.feed(pcm);
 
   @override
-  void end() => _turn.end();
+  void end({String? reason}) => _turn.end(reason: reason);
+
+  @override
+  void signal(String name, [Map<String, Object?> fields = const {}]) =>
+      _turn.signal(name, fields);
 
   @override
   bool get ready => _turn.ready;

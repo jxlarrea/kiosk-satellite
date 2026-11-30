@@ -190,7 +190,18 @@ class _MatchTurn implements VoiceMatchTurnPort {
   void feed(Uint8List pcm) => fed++;
 
   @override
-  void end() => ended = true;
+  void end({String? reason}) {
+    ended = true;
+    this.reason = reason;
+  }
+
+  /// Why the kiosk closed it, and what it said happened on the way.
+  String? reason;
+  final signals = <(String, Map<String, Object?>)>[];
+
+  @override
+  void signal(String name, [Map<String, Object?> fields = const {}]) =>
+      signals.add((name, fields));
 
   /// The user's speech coming back, 80 ms at 16 kHz.
   void user({int value = 500}) => onAudio?.call(_pcm(List.filled(1280, value)));
@@ -2435,6 +2446,45 @@ void main() {
         });
       },
     );
+
+    test('Ground Control is told when the answer plays, what was said and '
+        'why the conversation closed', () {
+      fakeAsync((time) {
+        final h = _Harness(time, match: _Match());
+        final turn = connect(h);
+        h.backend.emit(const RealtimeUserText('What time is it?'));
+        h.answer('a1');
+        time.elapse(const Duration(milliseconds: 400));
+        expect(
+          [for (final s in turn.signals) s.$1],
+          ['transcript', 'response_start', 'answer_start'],
+        );
+        expect(turn.signals[0].$2, {'text': 'What time is it?'});
+        // The user talks over it: it stops, and how much of it played.
+        turn.onEvent({'type': 'turn_start', 't': 3.0});
+        time.flushMicrotasks();
+        time.elapse(const Duration(milliseconds: 200));
+        final cut = turn.signals.last;
+        expect(cut.$1, 'answer_end');
+        expect(cut.$2['reason'], 'interrupted');
+        expect(cut.$2['heard_ms'], isA<int>());
+        // An answer that plays to its end says so.
+        h.backend.emit(const RealtimeResponseDone());
+        h.answer('a2');
+        time.elapse(const Duration(milliseconds: 400));
+        expect(turn.signals.last.$1, 'answer_start');
+        // The player has played all of it.
+        h.player.frames = 24000;
+        time.elapse(const Duration(seconds: 2));
+        expect(turn.signals.last.$1, 'answer_end');
+        expect(turn.signals.last.$2, {'reason': 'finished'});
+        expect(turn.reason, isNull);
+        h.session.cancel();
+        time.flushMicrotasks();
+        expect(turn.ended, isTrue);
+        expect(turn.reason, 'stopped');
+      });
+    });
 
     test('the user talking over an answer stops it, the TV never does', () {
       fakeAsync((time) {

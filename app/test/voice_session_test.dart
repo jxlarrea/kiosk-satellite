@@ -128,7 +128,18 @@ class _MatchTurn implements VoiceMatchTurnPort {
   void feed(Uint8List pcm) => fed++;
 
   @override
-  void end() => ended = true;
+  void end({String? reason}) {
+    ended = true;
+    this.reason = reason;
+  }
+
+  /// Why the kiosk closed it, and what it said happened on the way.
+  String? reason;
+  final signals = <(String, Map<String, Object?>)>[];
+
+  @override
+  void signal(String name, [Map<String, Object?> fields = const {}]) =>
+      signals.add((name, fields));
 
   /// The service sending back the user's speech.
   void user(int value) =>

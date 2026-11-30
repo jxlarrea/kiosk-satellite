@@ -44,8 +44,12 @@ class VoiceMatchTurn {
   final void Function(String line)? _log;
   WebSocketChannel? _socket;
   StreamSubscription<Object?>? _sub;
-  final _queue = <Uint8List>[];
+
+  /// What waits for the service to answer the start, in the order it came:
+  /// audio (Uint8List) and signals (String).
+  final _queue = <Object>[];
   int _queued = 0;
+  int _queuedSignals = 0;
   bool _ready = false;
   bool _ended = false;
   bool _lostSaid = false;
@@ -55,6 +59,9 @@ class VoiceMatchTurn {
 
   /// At most this much audio waits for the socket (10 s at 16 kHz PCM16).
   static const _maxQueued = 320000;
+
+  /// And this many signals.
+  static const _maxQueuedSignals = 50;
 
   /// Opens a session. Never throws: on any failure the turn just has no
   /// Voice Match events.
@@ -81,6 +88,7 @@ class VoiceMatchTurn {
     String? assistant,
     String? language,
     String? interaction,
+    Map<String, Object?> kiosk = const {},
     void Function(String session)? onReady,
     void Function(Uint8List pcm)? onAudio,
     void Function()? onLost,
@@ -130,6 +138,11 @@ class VoiceMatchTurn {
         'interaction': ?interaction,
         // The wake word is said with the accent of the kiosk's language.
         if (language != null && language.isNotEmpty) 'language': language,
+        // What the kiosk says about itself, for the session's page in
+        // Ground Control: how its microphone is set up. Plain values under
+        // lowercase names. Ground Control keeps what it gets, so a fact
+        // can be added here alone.
+        if (kiosk.isNotEmpty) 'kiosk': kiosk,
       }),
     );
     return turn;
@@ -177,11 +190,12 @@ class VoiceMatchTurn {
       final session = e['session'];
       if (session is String) _onReady?.call(session);
       _sendInteraction();
-      for (final pcm in _queue) {
-        _socket?.sink.add(pcm);
+      for (final item in _queue) {
+        _socket?.sink.add(item);
       }
       _queue.clear();
       _queued = 0;
+      _queuedSignals = 0;
       return;
     }
     if (e['type'] == 'error') {
@@ -202,6 +216,36 @@ class VoiceMatchTurn {
     if (_queued + pcm.length > _maxQueued) return;
     _queue.add(Uint8List.fromList(pcm));
     _queued += pcm.length;
+  }
+
+  /// Something that happened at the kiosk which the audio alone does not
+  /// say, such as the assistant's answer starting to play. [name] is a
+  /// lowercase name like `answer_start` and [fields] are plain values
+  /// (true or false, numbers, short text) under lowercase names.
+  ///
+  /// Ground Control notes where in the audio it arrived, keeps it with the
+  /// session and shows it on its page. It goes out in order with the
+  /// audio, also while both wait for the service to answer the start. A
+  /// Ground Control from before signals ignores it.
+  void signal(String name, [Map<String, Object?> fields = const {}]) {
+    if (_ended) return;
+    final String message;
+    try {
+      message = jsonEncode({...fields, 'type': 'signal', 'name': name});
+    } on Object {
+      return;
+    }
+    if (_ready) {
+      try {
+        _socket?.sink.add(message);
+      } on Object {
+        // Already closed.
+      }
+      return;
+    }
+    if (_queuedSignals >= _maxQueuedSignals) return;
+    _queue.add(message);
+    _queuedSignals++;
   }
 
   String? _interaction;
@@ -230,15 +274,16 @@ class VoiceMatchTurn {
   }
 
   /// The turn is over. The service keeps the session (its audio, scores
-  /// and outcome) for the app's Sessions page.
-  void end() {
+  /// and outcome) for the app's Sessions page. [reason] says why the kiosk
+  /// closed it, a lowercase name like `silence`, for that page.
+  void end({String? reason}) {
     if (_ended) return;
     _ended = true;
     _queue.clear();
     final socket = _socket;
     if (socket == null) return;
     try {
-      socket.sink.add(jsonEncode({'type': 'end'}));
+      socket.sink.add(jsonEncode({'type': 'end', 'reason': ?reason}));
     } on Object {
       // Already closed.
     }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/managers/voice/voice_match_client.dart';
@@ -167,6 +168,104 @@ void main() {
     expect(await seen.moveNext(), isTrue);
     expect([for (final m in got) m['type']], ['start', 'interaction', 'end']);
     expect(got[1]['interaction'], 'ask_question');
+    await server.close(force: true);
+  });
+
+  test('what happened at the kiosk goes to the service in order with the '
+      'audio, with why the session closed', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    final got = <Object>[];
+    final ends = StreamController<void>();
+    server.listen((req) async {
+      final ws = await WebSocketTransformer.upgrade(req);
+      ws.listen((m) {
+        if (m is! String) {
+          got.add('audio');
+          return;
+        }
+        final msg = jsonDecode(m) as Map<String, Object?>;
+        got.add(msg);
+        if (msg['type'] == 'start') {
+          ws.add(jsonEncode({'type': 'ready', 'session': 's1'}));
+        }
+        if (msg['type'] == 'end') ends.add(null);
+      });
+    });
+    final turn = VoiceMatchTurn.open(
+      baseUrl: 'http://127.0.0.1:${server.port}',
+      token: 't',
+      deviceId: 'k1',
+      deviceName: 'Kitchen',
+      policy: 'anyone',
+      onEvent: (_) {},
+      follow: true,
+      kiosk: const {'echo_cancellation': 'gtcrn', 'gain_db': 6},
+    );
+    final pcm = Uint8List(2560);
+    // Before the service answered: kept in the order it happened.
+    turn
+      ..feed(pcm)
+      ..signal('response_start')
+      ..feed(pcm);
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    // And after, as it happens.
+    turn
+      ..signal('answer_end', {'reason': 'interrupted', 'heard_ms': 900})
+      ..feed(pcm)
+      ..end(reason: 'silence');
+    expect(await StreamIterator(ends.stream).moveNext(), isTrue);
+    String kind(Object m) => m is Map ? m['type']! as String : m as String;
+    expect(
+      [for (final m in got) kind(m)],
+      ['start', 'audio', 'signal', 'audio', 'signal', 'audio', 'end'],
+    );
+    final start = got[0] as Map;
+    expect(start['kiosk'], {'echo_cancellation': 'gtcrn', 'gain_db': 6});
+    expect((got[2] as Map)['name'], 'response_start');
+    expect(got[4], {
+      'type': 'signal',
+      'name': 'answer_end',
+      'reason': 'interrupted',
+      'heard_ms': 900,
+    });
+    expect((got[6] as Map)['reason'], 'silence');
+    // Nothing goes out once it is over.
+    turn.signal('answer_start');
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(got, hasLength(7));
+    await server.close(force: true);
+  });
+
+  test('a session with nothing to say about the kiosk or its end says '
+      'neither', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    final got = <Map<String, Object?>>[];
+    final ends = StreamController<void>();
+    server.listen((req) async {
+      final ws = await WebSocketTransformer.upgrade(req);
+      ws.listen((m) {
+        if (m is! String) return;
+        final msg = jsonDecode(m) as Map<String, Object?>;
+        got.add(msg);
+        if (msg['type'] == 'start') {
+          ws.add(jsonEncode({'type': 'ready', 'session': 's1'}));
+        }
+        if (msg['type'] == 'end') ends.add(null);
+      });
+    });
+    final turn = VoiceMatchTurn.open(
+      baseUrl: 'http://127.0.0.1:${server.port}',
+      token: 't',
+      deviceId: 'k1',
+      deviceName: 'Kitchen',
+      policy: 'anyone',
+      onEvent: (_) {},
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    turn.end();
+    expect(await StreamIterator(ends.stream).moveNext(), isTrue);
+    expect(got[0].containsKey('kiosk'), isFalse);
+    expect(got[1], {'type': 'end'});
     await server.close(force: true);
   });
 
