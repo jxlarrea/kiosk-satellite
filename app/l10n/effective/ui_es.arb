@@ -15058,6 +15058,97 @@
       ]
     }
   },
+  "pluginStorage": "Almacenamiento",
+  "@pluginStorage": {
+    "context": "Settings > Plugin Manager > a plugin",
+    "description": "Heading on a plugin's page above the files the plugin keeps on the kiosk, such as sounds it downloaded. Shown in capitals.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin"
+      ]
+    }
+  },
+  "pluginStorageFiles": "Archivos del plugin",
+  "@pluginStorageFiles": {
+    "context": "Settings > Plugin Manager > a plugin",
+    "description": "Row title on a plugin's page for the files the plugin downloaded or saved on the kiosk. Also the title of the toast when clearing them fails. The size of the files shows under it.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin"
+      ]
+    }
+  },
+  "pluginStorageClearTitle": "¿Borrar los archivos del plugin?",
+  "@pluginStorageClearTitle": {
+    "context": "Settings > Plugin Manager > a plugin",
+    "description": "Title of the dialog that asks before deleting the files a plugin downloaded or saved on the kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin"
+      ]
+    }
+  },
+  "pluginStorageClearMessage": "Esto elimina los archivos del plugin. Un plugin en ejecución se reinicia sin ellos.",
+  "@pluginStorageClearMessage": {
+    "context": "Settings > Plugin Manager > a plugin",
+    "description": "Message of the dialog that asks before deleting the files a plugin downloaded or saved on the kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin"
+      ]
+    }
+  },
+  "pluginStorageReadError": "No se pudo leer el almacenamiento.",
+  "@pluginStorageReadError": {
+    "context": "Settings > Plugin Manager > a plugin",
+    "description": "Shown under Plugin files when the kiosk could not measure the plugin's files.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin"
+      ]
+    }
+  },
+  "pluginStorageClearError": "No se pudieron borrar los archivos.",
+  "@pluginStorageClearError": {
+    "context": "Settings > Plugin Manager > a plugin",
+    "description": "Toast message when deleting the plugin's files failed.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin"
+      ]
+    }
+  },
+  "pluginStorageNote": "Archivos que el plugin descargó o guardó en este kiosko. Al desinstalar el plugin se eliminan.",
+  "@pluginStorageNote": {
+    "context": "Settings > Plugin Manager > a plugin",
+    "description": "Note under Plugin files on a plugin's page.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin"
+      ]
+    }
+  },
   "pluginAddPlugin": "Añadir plugin",
   "@pluginAddPlugin": {
     "context": "Settings > Plugin Manager > Add plugin or Install from ZIP",

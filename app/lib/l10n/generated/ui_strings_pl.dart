@@ -3997,6 +3997,29 @@ class UiStringsPl extends UiStrings {
   String get pluginRequired => 'Wymagane';
 
   @override
+  String get pluginStorage => 'Pamięć';
+
+  @override
+  String get pluginStorageFiles => 'Pliki wtyczki';
+
+  @override
+  String get pluginStorageClearTitle => 'Wyczyścić pliki wtyczki?';
+
+  @override
+  String get pluginStorageClearMessage =>
+      'Spowoduje to usunięcie plików wtyczki. Uruchomiona wtyczka uruchomi się ponownie bez nich.';
+
+  @override
+  String get pluginStorageReadError => 'Nie udało się odczytać pamięci.';
+
+  @override
+  String get pluginStorageClearError => 'Nie udało się wyczyścić plików.';
+
+  @override
+  String get pluginStorageNote =>
+      'Pliki, które wtyczka pobrała lub zapisała na tym kiosku. Odinstalowanie wtyczki je usuwa.';
+
+  @override
   String get pluginAddPlugin => 'Dodaj wtyczkę';
 
   @override

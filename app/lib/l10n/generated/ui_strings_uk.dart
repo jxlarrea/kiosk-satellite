@@ -3986,6 +3986,29 @@ class UiStringsUk extends UiStrings {
   String get pluginRequired => 'Обов\'язково';
 
   @override
+  String get pluginStorage => 'Сховище';
+
+  @override
+  String get pluginStorageFiles => 'Файли плагіна';
+
+  @override
+  String get pluginStorageClearTitle => 'Очистити файли плагіна?';
+
+  @override
+  String get pluginStorageClearMessage =>
+      'Це призведе до видалення файлів плагіна. Запущений плагін перезапуститься без них.';
+
+  @override
+  String get pluginStorageReadError => 'Не вдалося прочитати сховище.';
+
+  @override
+  String get pluginStorageClearError => 'Не вдалося очистити файли.';
+
+  @override
+  String get pluginStorageNote =>
+      'Файли, які плагін завантажив або зберіг на цьому кіоску. Під час видалення плагіна їх буде видалено.';
+
+  @override
   String get pluginAddPlugin => 'Додати плагін';
 
   @override

@@ -147,6 +147,13 @@ public interface PluginHost {
     default String assetPath(String name) { throw new UnsupportedOperationException("Plugin assets are unavailable"); }
     /** SDK 1. Open a verified file under the package's assets folder for reading. The caller closes the stream. */
     default java.io.InputStream openAsset(String name) throws java.io.IOException { throw new UnsupportedOperationException("Plugin assets are unavailable"); }
+    /**
+     * SDK 1. Absolute path to a directory of the plugin's own for files it downloads or creates, such as sound packs.
+     * It is created on the first call and survives restarts and updates. KS does not check or sync these files and
+     * settings exports leave them out. The user can clear them on the plugin subpage, which stops the plugin and
+     * starts it again without them. Uninstalling deletes them. Older Kiosk Satellite releases throw.
+     */
+    default String dataDirectory() { throw new UnsupportedOperationException("Plugin storage is unavailable"); }
     /** SDK 1. Display a runtime status in the plugin subpage. */
     default void status(String message, boolean error) { throw new UnsupportedOperationException("SDK 1 required"); }
     /** SDK 1. Persist settings changed by plugin actions or Home Assistant. */

@@ -54,6 +54,8 @@ update_available = False
 held = []
 delay_preview = False
 delay_zip = False
+# What the host reports for the plugin's storage. None until the plugin asks for it.
+storage = {'exists': False, 'bytes': 0, 'files': 0}
 preview = {
     'previewId': 'reviewed-token', 'repository': 'https://github.com/example/hello',
     'manifest': plugin, 'compatible': True,
@@ -89,6 +91,13 @@ def api(route):
         if delay_zip:
             held.append((route, result))
             return
+    elif name == 'getPluginStorage':
+        assert params == {'id': 'hello-world'}
+        result = storage
+    elif name == 'clearPluginStorage':
+        assert params == {'id': 'hello-world'}
+        storage.update(bytes=0, files=0)
+        result = storage
     elif name == 'getPluginCharts':
         result = charts
     elif name == 'getPluginStatusTiles':
@@ -265,6 +274,22 @@ try:
         # The open page checks in so the plugin knows, and leaving it says so.
         page_checks = lambda: [r[1] for r in requests if r[0] == 'setPluginPageOpen']
         assert page_checks() and page_checks()[-1]['id'] == 'hello-world' and 'open' not in page_checks()[-1], page_checks()
+        # Storage shows while the plugin keeps files, read while the page is open.
+        storage_card = root.locator('.subpage[data-subpage="hello-world"] .card:has([data-search-id="plugin:hello-world:storage"])')
+        expect(storage_card).to_be_hidden()
+        storage.update(exists=True, bytes=3 * 1024 * 1024, files=4)
+        expect(storage_card).to_contain_text('3.0 MB', timeout=10000)
+        expect(root.get_by_text('Files the plugin downloaded or saved on this kiosk.', exact=False)).to_be_visible()
+        clear = storage_card.get_by_role('button', name='Clear', exact=True)
+        clear.click()
+        page.locator('.modal-card').get_by_role('button', name='Cancel', exact=True).click()
+        assert not [r for r in requests if r[0] == 'clearPluginStorage']
+        clear.click()
+        expect(page.locator('.modal-card')).to_contain_text('Clear plugin files?')
+        page.locator('.modal-card').get_by_role('button', name='Clear', exact=True).click()
+        # With nothing left to clear the card goes away.
+        expect(storage_card).to_be_hidden()
+        assert [r for r in requests if r[0] == 'clearPluginStorage'] == [('clearPluginStorage', {'id': 'hello-world'})]
         page.locator('#pageTitle').get_by_role('button', name='Back').click()
         expect(row).to_be_visible()
         for _ in range(20):
@@ -393,7 +418,7 @@ try:
         assert not errors, errors
         page.screenshot(path='/tmp/kiosk-plugins-empty.png', full_page=True)
         browser.close()
-        print('PASS: repository review, cancel, compatibility, trust, sanitized README, entry controls, subpages and mobile layout.')
+        print('PASS: repository review, cancel, compatibility, trust, sanitized README, entry controls, subpages, storage and mobile layout.')
 finally:
     server.shutdown()
     server.server_close()

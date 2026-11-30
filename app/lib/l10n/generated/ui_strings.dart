@@ -7094,6 +7094,48 @@ abstract class UiStrings {
   /// **'Required'**
   String get pluginRequired;
 
+  /// Heading on a plugin's page above the files the plugin keeps on the kiosk, such as sounds it downloaded. Shown in capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get pluginStorage;
+
+  /// Row title on a plugin's page for the files the plugin downloaded or saved on the kiosk. Also the title of the toast when clearing them fails. The size of the files shows under it.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugin files'**
+  String get pluginStorageFiles;
+
+  /// Title of the dialog that asks before deleting the files a plugin downloaded or saved on the kiosk.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear plugin files?'**
+  String get pluginStorageClearTitle;
+
+  /// Message of the dialog that asks before deleting the files a plugin downloaded or saved on the kiosk.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes the plugin\'s files. A running plugin restarts without them.'**
+  String get pluginStorageClearMessage;
+
+  /// Shown under Plugin files when the kiosk could not measure the plugin's files.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read storage.'**
+  String get pluginStorageReadError;
+
+  /// Toast message when deleting the plugin's files failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not clear the files.'**
+  String get pluginStorageClearError;
+
+  /// Note under Plugin files on a plugin's page.
+  ///
+  /// In en, this message translates to:
+  /// **'Files the plugin downloaded or saved on this kiosk. Uninstalling the plugin deletes them.'**
+  String get pluginStorageNote;
+
   /// Visible label, help or status in this section.
   ///
   /// In en, this message translates to:

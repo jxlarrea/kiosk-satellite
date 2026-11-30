@@ -3988,6 +3988,29 @@ class UiStringsRu extends UiStrings {
   String get pluginRequired => 'Обязательно';
 
   @override
+  String get pluginStorage => 'Хранилище';
+
+  @override
+  String get pluginStorageFiles => 'Файлы плагина';
+
+  @override
+  String get pluginStorageClearTitle => 'Очистить файлы плагина?';
+
+  @override
+  String get pluginStorageClearMessage =>
+      'Файлы плагина будут удалены. Запущенный плагин перезапустится без них.';
+
+  @override
+  String get pluginStorageReadError => 'Не удалось прочитать хранилище.';
+
+  @override
+  String get pluginStorageClearError => 'Не удалось очистить файлы.';
+
+  @override
+  String get pluginStorageNote =>
+      'Файлы, которые плагин скачал или сохранил на этом киоске. При удалении плагина они удаляются.';
+
+  @override
   String get pluginAddPlugin => 'Добавить плагин';
 
   @override

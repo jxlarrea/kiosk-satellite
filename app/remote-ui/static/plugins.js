@@ -561,6 +561,67 @@ function info(title, description = '') {
   return node;
 }
 
+const formatBytes = (bytes) => bytes < 1024 ? `${bytes} B`
+  : bytes < 1048576 ? `${(bytes / 1024).toFixed(1)} KB`
+  : bytes < 1073741824 ? `${(bytes / 1048576).toFixed(1)} MB`
+  : `${(bytes / 1073741824).toFixed(2)} GB`;
+
+// The last storage each plugin reported, so a page drawn again shows it
+// before the next read.
+const storageShown = new Map();
+
+// The files a plugin keeps in its own storage with a button to clear
+// them, the device's PluginStorageCard. Hidden while the plugin keeps
+// none. read() runs while the page is open.
+function storageSection(plugin) {
+  const row = element('div', undefined, 'row');
+  row.dataset.searchId = `plugin:${plugin.id}:storage`;
+  const text = info(pluginText('Plugin files'), ' ');
+  const usage = text.querySelector('.desc');
+  const button = element('button', pluginText('Clear'), 'btn-ghost'); button.type = 'button';
+  row.append(text, button);
+  const card = element('div', undefined, 'card'); card.append(row);
+  const nodes = [heading(pluginText('Storage')), card,
+    element('div', pluginText('Files the plugin downloaded or saved on this kiosk. Uninstalling the plugin deletes them.'), 'group-note')];
+  for (const node of nodes) node.hidden = true;
+  let busy = false;
+  let files = 0;
+  // A read that started before a clear must not show the files again.
+  let revision = 0;
+  const show = (storage) => {
+    storageShown.set(plugin.id, storage);
+    files = storage.files || 0;
+    for (const node of nodes) node.hidden = !files;
+    usage.textContent = formatBytes(storage.bytes || 0);
+    button.disabled = busy;
+  };
+  const read = async () => {
+    if (busy) return;
+    const current = revision;
+    try {
+      const storage = await pluginCommand('getPluginStorage', { id: plugin.id });
+      if (!busy && current === revision) show(storage);
+    } catch (_) {
+      if (!busy && current === revision) usage.textContent = pluginText('Could not read storage.');
+    }
+  };
+  button.onclick = async () => {
+    const clear = pluginText('Clear');
+    if (await messageBox({ title: pluginText('Clear plugin files?'),
+      message: pluginText("This deletes the plugin's files. A running plugin restarts without them."),
+      buttons: [pluginText('Cancel'), clear] }) !== clear) return;
+    revision++;
+    busy = true;
+    button.disabled = true;
+    button.textContent = pluginText('Clearing...');
+    try { show(await pluginCommand('clearPluginStorage', { id: plugin.id })); }
+    catch (_) { showToast({ title: pluginText('Plugin files'), message: pluginText('Could not clear the files.'), kind: 'error' }); }
+    finally { busy = false; button.textContent = pluginText('Clear'); button.disabled = false; }
+  };
+  if (storageShown.has(plugin.id)) show(storageShown.get(plugin.id));
+  return { nodes, read };
+}
+
 function actionOptionsDialog(plugin, action, options) {
   return new Promise((resolve) => {
     const shell = modalShell({ title: action.title, onDismiss: () => { shell.close(); resolve(null); } });
@@ -1105,6 +1166,8 @@ function render(root, state) {
       }
       page.append(heading(pluginText('Actions')), actions);
     }
+    page.pluginStorage = storageSection(plugin);
+    page.append(...page.pluginStorage.nodes);
     root.append(page);
   }
   if (currentPath.split('/')[0] === 'plugins') {
@@ -1194,9 +1257,18 @@ function checkInPluginPage() {
   if (shownPluginPage && shownPluginPage !== shown) {
     cmd('setPluginPageOpen', { id: shownPluginPage, viewer: pageViewer, open: false }).catch(() => {});
   }
+  const opened = shown && shown !== shownPluginPage;
   shownPluginPage = shown;
-  if (shown) cmd('setPluginPageOpen', { id: shown, viewer: pageViewer }, { timeoutMs: 5000 }).catch(() => {});
+  if (!shown) return;
+  cmd('setPluginPageOpen', { id: shown, viewer: pageViewer }, { timeoutMs: 5000 }).catch(() => {});
+  // A plugin can be downloading while its page is open.
+  const now = Date.now();
+  if (opened || now - storageReadAt >= 5000) {
+    storageReadAt = now;
+    document.querySelector(`#tab-plugins > .subpage[data-subpage="${CSS.escape(shown)}"]`)?.pluginStorage?.read();
+  }
 }
+let storageReadAt = 0;
 setInterval(checkInPluginPage, 2000);
 document.addEventListener('ks-route', checkInPluginPage);
 document.addEventListener('visibilitychange', checkInPluginPage);

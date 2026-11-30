@@ -26,6 +26,7 @@ import 'theme.dart';
 import 'color_picker.dart';
 import 'toast.dart';
 import 'settings_search.dart';
+import 'settings_screen.dart' show formatBytes;
 
 const pluginIntro =
     'Plugins add additional community developed features to Kiosk Satellite.';
@@ -1057,10 +1058,136 @@ class _PluginDetailPanelState extends State<PluginDetailPanel> {
             busy: _busy,
             run: _run,
           ),
+          PluginStorageCard(
+            key: ValueKey('storage:${widget.id}'),
+            plugins: widget.plugins,
+            id: widget.id,
+          ),
         ],
       );
     },
   );
+}
+
+/// The files a plugin keeps in its own storage, with a button to clear
+/// them. Hidden while the plugin keeps none.
+class PluginStorageCard extends StatefulWidget {
+  const PluginStorageCard({super.key, required this.plugins, required this.id});
+
+  final PluginManager plugins;
+  final String id;
+
+  @override
+  State<PluginStorageCard> createState() => _PluginStorageCardState();
+}
+
+class _PluginStorageCardState extends State<PluginStorageCard> {
+  Map<String, Object?>? _storage;
+  bool _failed = false;
+  bool _busy = false;
+  Timer? _refresh;
+  // A read that started before a clear must not show the files again.
+  int _revision = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _read();
+    // A plugin can be downloading while its page is open.
+    _refresh = Timer.periodic(const Duration(seconds: 5), (_) => _read());
+  }
+
+  @override
+  void dispose() {
+    _refresh?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _read() async {
+    if (_busy) return;
+    final revision = _revision;
+    try {
+      final storage = await widget.plugins.storage(widget.id);
+      if (mounted && !_busy && revision == _revision) {
+        setState(() {
+          _storage = storage;
+          _failed = false;
+        });
+      }
+    } catch (_) {
+      if (mounted && revision == _revision) setState(() => _failed = true);
+    }
+  }
+
+  Future<void> _clear() async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: pluginText(context, 'Clear plugin files?'),
+      message: pluginText(
+        context,
+        "This deletes the plugin's files. A running plugin restarts without them.",
+      ),
+      confirmLabel: pluginText(context, 'Clear'),
+    );
+    if (!confirmed || !mounted) return;
+    _revision++;
+    setState(() => _busy = true);
+    try {
+      final storage = await widget.plugins.clearStorage(widget.id);
+      if (mounted) setState(() => _storage = storage);
+    } catch (_) {
+      if (mounted) {
+        showToast(
+          context,
+          title: pluginText(context, 'Plugin files'),
+          message: pluginText(context, 'Could not clear the files.'),
+          kind: ToastKind.error,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final storage = _storage;
+    final files = storage?['files'] as int? ?? 0;
+    // Nothing to clear, or no answer yet, keeps the card hidden.
+    if (storage == null || files == 0) return const SizedBox.shrink();
+    final usage = _failed
+        ? pluginText(context, 'Could not read storage.')
+        : formatBytes(storage['bytes'] as int? ?? 0);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeading(pluginText(context, 'Storage')),
+        SettingsCard(
+          children: [
+            SearchLandingTarget(
+              id: 'plugin:${widget.id}:storage',
+              child: SettingsRow(
+                title: Text(pluginText(context, 'Plugin files')),
+                subtitle: Text(usage),
+                trailing: OutlinedButton(
+                  onPressed: _busy ? null : _clear,
+                  child: Text(
+                    pluginText(context, _busy ? 'Clearing...' : 'Clear'),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        GroupNote(
+          pluginText(
+            context,
+            'Files the plugin downloaded or saved on this kiosk. Uninstalling the plugin deletes them.',
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _PluginSettings extends StatefulWidget {

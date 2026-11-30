@@ -33,5 +33,12 @@
   "pluginDragToReorder": "Zum Neuordnen ziehen",
   "pluginDone": "Fertig",
   "pluginDuplicate": "Duplizieren",
-  "pluginRequired": "Erforderlich"
+  "pluginRequired": "Erforderlich",
+  "pluginStorage": "Speicher",
+  "pluginStorageFiles": "Plugin-Dateien",
+  "pluginStorageClearTitle": "Plugin-Dateien löschen?",
+  "pluginStorageClearMessage": "Dadurch werden die Dateien des Plugins gelöscht. Ein laufendes Plugin startet ohne sie neu.",
+  "pluginStorageReadError": "Der Speicher konnte nicht gelesen werden.",
+  "pluginStorageClearError": "Die Dateien konnten nicht gelöscht werden.",
+  "pluginStorageNote": "Dateien, die das Plugin auf diesem Kiosk heruntergeladen oder gespeichert hat. Beim Deinstallieren des Plugins werden sie gelöscht."
 }

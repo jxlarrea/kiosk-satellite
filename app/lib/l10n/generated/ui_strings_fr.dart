@@ -4008,6 +4008,29 @@ class UiStringsFr extends UiStrings {
   String get pluginRequired => 'Obligatoire';
 
   @override
+  String get pluginStorage => 'Stockage';
+
+  @override
+  String get pluginStorageFiles => 'Fichiers du plugin';
+
+  @override
+  String get pluginStorageClearTitle => 'Effacer les fichiers du plugin ?';
+
+  @override
+  String get pluginStorageClearMessage =>
+      'Ceci supprime les fichiers du plugin. Un plugin en cours d\'exécution redémarre sans eux.';
+
+  @override
+  String get pluginStorageReadError => 'Impossible de lire le stockage.';
+
+  @override
+  String get pluginStorageClearError => 'Impossible d\'effacer les fichiers.';
+
+  @override
+  String get pluginStorageNote =>
+      'Fichiers que le plugin a téléchargés ou enregistrés sur ce kiosque. La désinstallation du plugin les supprime.';
+
+  @override
   String get pluginAddPlugin => 'Ajouter un plugin';
 
   @override

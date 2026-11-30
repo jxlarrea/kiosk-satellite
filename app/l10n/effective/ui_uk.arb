@@ -15058,6 +15058,97 @@
       ]
     }
   },
+  "pluginStorage": "Сховище",
+  "@pluginStorage": {
+    "context": "Settings > Plugin Manager > a plugin",
+    "description": "Heading on a plugin's page above the files the plugin keeps on the kiosk, such as sounds it downloaded. Shown in capitals.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin"
+      ]
+    }
+  },
+  "pluginStorageFiles": "Файли плагіна",
+  "@pluginStorageFiles": {
+    "context": "Settings > Plugin Manager > a plugin",
+    "description": "Row title on a plugin's page for the files the plugin downloaded or saved on the kiosk. Also the title of the toast when clearing them fails. The size of the files shows under it.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin"
+      ]
+    }
+  },
+  "pluginStorageClearTitle": "Очистити файли плагіна?",
+  "@pluginStorageClearTitle": {
+    "context": "Settings > Plugin Manager > a plugin",
+    "description": "Title of the dialog that asks before deleting the files a plugin downloaded or saved on the kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin"
+      ]
+    }
+  },
+  "pluginStorageClearMessage": "Це призведе до видалення файлів плагіна. Запущений плагін перезапуститься без них.",
+  "@pluginStorageClearMessage": {
+    "context": "Settings > Plugin Manager > a plugin",
+    "description": "Message of the dialog that asks before deleting the files a plugin downloaded or saved on the kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin"
+      ]
+    }
+  },
+  "pluginStorageReadError": "Не вдалося прочитати сховище.",
+  "@pluginStorageReadError": {
+    "context": "Settings > Plugin Manager > a plugin",
+    "description": "Shown under Plugin files when the kiosk could not measure the plugin's files.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin"
+      ]
+    }
+  },
+  "pluginStorageClearError": "Не вдалося очистити файли.",
+  "@pluginStorageClearError": {
+    "context": "Settings > Plugin Manager > a plugin",
+    "description": "Toast message when deleting the plugin's files failed.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin"
+      ]
+    }
+  },
+  "pluginStorageNote": "Файли, які плагін завантажив або зберіг на цьому кіоску. Під час видалення плагіна їх буде видалено.",
+  "@pluginStorageNote": {
+    "context": "Settings > Plugin Manager > a plugin",
+    "description": "Note under Plugin files on a plugin's page.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin"
+      ]
+    }
+  },
   "pluginAddPlugin": "Додати плагін",
   "@pluginAddPlugin": {
     "context": "Settings > Plugin Manager > Add plugin or Install from ZIP",

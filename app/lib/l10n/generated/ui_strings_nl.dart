@@ -3999,6 +3999,30 @@ class UiStringsNl extends UiStrings {
   String get pluginRequired => 'Verplicht';
 
   @override
+  String get pluginStorage => 'Opslag';
+
+  @override
+  String get pluginStorageFiles => 'Plug-inbestanden';
+
+  @override
+  String get pluginStorageClearTitle => 'Plug-inbestanden wissen?';
+
+  @override
+  String get pluginStorageClearMessage =>
+      'Hiermee worden de bestanden van de plug-in verwijderd. Een actieve plug-in start opnieuw zonder deze bestanden.';
+
+  @override
+  String get pluginStorageReadError => 'De opslag kon niet worden uitgelezen.';
+
+  @override
+  String get pluginStorageClearError =>
+      'De bestanden konden niet worden gewist.';
+
+  @override
+  String get pluginStorageNote =>
+      'Bestanden die de plug-in op deze kiosk heeft gedownload of opgeslagen. Ze worden verwijderd als je de plug-in verwijdert.';
+
+  @override
   String get pluginAddPlugin => 'Plug-in toevoegen';
 
   @override

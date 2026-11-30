@@ -1063,6 +1063,13 @@ final _messages = <String, String Function(UiStrings)>{
   'pluginDuplicate': (s) => s.pluginDuplicate,
   'pluginDone': (s) => s.pluginDone,
   'pluginRequired': (s) => s.pluginRequired,
+  'pluginStorage': (s) => s.pluginStorage,
+  'pluginStorageFiles': (s) => s.pluginStorageFiles,
+  'pluginStorageClearTitle': (s) => s.pluginStorageClearTitle,
+  'pluginStorageClearMessage': (s) => s.pluginStorageClearMessage,
+  'pluginStorageReadError': (s) => s.pluginStorageReadError,
+  'pluginStorageClearError': (s) => s.pluginStorageClearError,
+  'pluginStorageNote': (s) => s.pluginStorageNote,
   'pluginAddPlugin': (s) => s.pluginAddPlugin,
   'pluginInstallFromAGithubRepository': (s) =>
       s.pluginInstallFromAGithubRepository,

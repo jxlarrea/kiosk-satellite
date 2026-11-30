@@ -33,5 +33,12 @@
   "pluginDragToReorder": "Перетягніть для зміни порядку",
   "pluginDone": "Готово",
   "pluginDuplicate": "Дублювати",
-  "pluginRequired": "Обов'язково"
+  "pluginRequired": "Обов'язково",
+  "pluginStorage": "Сховище",
+  "pluginStorageFiles": "Файли плагіна",
+  "pluginStorageClearTitle": "Очистити файли плагіна?",
+  "pluginStorageClearMessage": "Це призведе до видалення файлів плагіна. Запущений плагін перезапуститься без них.",
+  "pluginStorageReadError": "Не вдалося прочитати сховище.",
+  "pluginStorageClearError": "Не вдалося очистити файли.",
+  "pluginStorageNote": "Файли, які плагін завантажив або зберіг на цьому кіоску. Під час видалення плагіна їх буде видалено."
 }

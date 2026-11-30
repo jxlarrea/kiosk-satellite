@@ -33,5 +33,12 @@
   "pluginDragToReorder": "Przeciągnij, aby zmienić kolejność",
   "pluginDuplicate": "Duplikuj",
   "pluginDone": "Gotowe",
-  "pluginRequired": "Wymagane"
+  "pluginRequired": "Wymagane",
+  "pluginStorage": "Pamięć",
+  "pluginStorageFiles": "Pliki wtyczki",
+  "pluginStorageClearTitle": "Wyczyścić pliki wtyczki?",
+  "pluginStorageClearMessage": "Spowoduje to usunięcie plików wtyczki. Uruchomiona wtyczka uruchomi się ponownie bez nich.",
+  "pluginStorageReadError": "Nie udało się odczytać pamięci.",
+  "pluginStorageClearError": "Nie udało się wyczyścić plików.",
+  "pluginStorageNote": "Pliki, które wtyczka pobrała lub zapisała na tym kiosku. Odinstalowanie wtyczki je usuwa."
 }

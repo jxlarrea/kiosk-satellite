@@ -33,5 +33,12 @@
   "pluginDragToReorder": "Glisser pour réorganiser",
   "pluginDone": "Terminé",
   "pluginDuplicate": "Dupliquer",
-  "pluginRequired": "Obligatoire"
+  "pluginRequired": "Obligatoire",
+  "pluginStorage": "Stockage",
+  "pluginStorageFiles": "Fichiers du plugin",
+  "pluginStorageClearTitle": "Effacer les fichiers du plugin ?",
+  "pluginStorageClearMessage": "Ceci supprime les fichiers du plugin. Un plugin en cours d'exécution redémarre sans eux.",
+  "pluginStorageReadError": "Impossible de lire le stockage.",
+  "pluginStorageClearError": "Impossible d'effacer les fichiers.",
+  "pluginStorageNote": "Fichiers que le plugin a téléchargés ou enregistrés sur ce kiosque. La désinstallation du plugin les supprime."
 }

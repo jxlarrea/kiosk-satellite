@@ -19,6 +19,12 @@ The review shows the release notes the author wrote for the new version above th
 
 Plugins listed in Community Plugins are checked against the list. Any other plugin installed from a repository costs one GitHub API request. Plugins installed from a ZIP and plugins a fleet leader keeps in step are not checked. A release that needs a newer Kiosk Satellite is not shown. Nothing is checked while **Enable Plugins** is off.
 
+## Plugin storage
+
+Some plugins download files they need, such as sound or picture packs, instead of shipping them in the plugin. A plugin page shows a **Storage** section while the plugin keeps files on the kiosk, with their size. **Clear** deletes them all. A running plugin restarts without them and can download them again. Uninstalling a plugin deletes its files too.
+
+These files stay on each kiosk. Fleet sync, settings exports and the plugin's package do not carry them.
+
 ## Browse plugins
 
 **Settings > Plugin Manager > Browse plugins**, also in the remote admin, lists Community Plugins: plugins their authors submitted to the [plugins repository](https://github.com/jxlarrea/kiosk-satellite-plugins#submit-your-plugin). The same list is on [kiosksatellite.com](https://kiosksatellite.com/plugins/). Each plugin shows its icon, author, latest version, stars and downloads. Search narrows the list by name, description or author. **Sort by** orders it by Most downloads, Most stars, Recently updated, Newest or Name. **Plugins per page** picks 5, 10, 20, 50 or 100 plugins a page, 10 unless you change it.

@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Added
+- **Plugin storage for downloaded files.** Plugins can now download optional files, such as sound or picture packs, into a directory of their own instead of fitting them in the 4 MB package (kiosk-satellite-plugins#80). `host.dataDirectory()` returns the directory, which survives restarts and plugin updates and is deleted with the plugin. While a plugin keeps files there, its page under **Settings > Plugin Manager** and in the remote admin shows a **Storage** section with their size. **Clear** deletes them and restarts a running plugin without them. The files are not part of fleet sync or settings exports. The remote API adds `getPluginStorage` and `clearPluginStorage`.
+
 ## v2026.11.38 - 2026-11-29
 
 ### Added

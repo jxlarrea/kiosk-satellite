@@ -3974,6 +3974,29 @@ class UiStringsEn extends UiStrings {
   String get pluginRequired => 'Required';
 
   @override
+  String get pluginStorage => 'Storage';
+
+  @override
+  String get pluginStorageFiles => 'Plugin files';
+
+  @override
+  String get pluginStorageClearTitle => 'Clear plugin files?';
+
+  @override
+  String get pluginStorageClearMessage =>
+      'This deletes the plugin\'s files. A running plugin restarts without them.';
+
+  @override
+  String get pluginStorageReadError => 'Could not read storage.';
+
+  @override
+  String get pluginStorageClearError => 'Could not clear the files.';
+
+  @override
+  String get pluginStorageNote =>
+      'Files the plugin downloaded or saved on this kiosk. Uninstalling the plugin deletes them.';
+
+  @override
   String get pluginAddPlugin => 'Add plugin';
 
   @override

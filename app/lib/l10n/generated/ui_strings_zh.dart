@@ -3878,6 +3878,28 @@ class UiStringsZh extends UiStrings {
   String get pluginRequired => '必填';
 
   @override
+  String get pluginStorage => '存储';
+
+  @override
+  String get pluginStorageFiles => '插件文件';
+
+  @override
+  String get pluginStorageClearTitle => '清除插件文件？';
+
+  @override
+  String get pluginStorageClearMessage =>
+      '此操作会删除插件的文件。正在运行的插件会在没有这些文件的情况下重新启动。';
+
+  @override
+  String get pluginStorageReadError => '无法读取存储。';
+
+  @override
+  String get pluginStorageClearError => '无法清除文件。';
+
+  @override
+  String get pluginStorageNote => '插件在此 Kiosk 设备上下载或保存的文件。卸载插件时会将其删除。';
+
+  @override
   String get pluginAddPlugin => '添加插件';
 
   @override
@@ -20789,6 +20811,28 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get pluginRequired => '必填';
+
+  @override
+  String get pluginStorage => '存储';
+
+  @override
+  String get pluginStorageFiles => '插件文件';
+
+  @override
+  String get pluginStorageClearTitle => '清除插件文件？';
+
+  @override
+  String get pluginStorageClearMessage =>
+      '此操作会删除插件的文件。正在运行的插件会在没有这些文件的情况下重新启动。';
+
+  @override
+  String get pluginStorageReadError => '无法读取存储。';
+
+  @override
+  String get pluginStorageClearError => '无法清除文件。';
+
+  @override
+  String get pluginStorageNote => '插件在此 Kiosk 设备上下载或保存的文件。卸载插件时会将其删除。';
 
   @override
   String get pluginAddPlugin => '添加插件';

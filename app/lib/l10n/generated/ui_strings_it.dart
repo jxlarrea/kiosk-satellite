@@ -3999,6 +3999,29 @@ class UiStringsIt extends UiStrings {
   String get pluginRequired => 'Obbligatorio';
 
   @override
+  String get pluginStorage => 'Archiviazione';
+
+  @override
+  String get pluginStorageFiles => 'File del plugin';
+
+  @override
+  String get pluginStorageClearTitle => 'Cancellare i file del plugin?';
+
+  @override
+  String get pluginStorageClearMessage =>
+      'Questa operazione elimina i file del plugin. Un plugin in esecuzione si riavvia senza di essi.';
+
+  @override
+  String get pluginStorageReadError => 'Impossibile leggere l\'archiviazione.';
+
+  @override
+  String get pluginStorageClearError => 'Impossibile cancellare i file.';
+
+  @override
+  String get pluginStorageNote =>
+      'File che il plugin ha scaricato o salvato su questo kiosk. Disinstallando il plugin vengono eliminati.';
+
+  @override
   String get pluginAddPlugin => 'Aggiungi plugin';
 
   @override

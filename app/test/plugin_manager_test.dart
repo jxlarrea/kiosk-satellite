@@ -80,6 +80,8 @@ void main() {
   late List<MethodCall> calls;
   late List<Map<String, Object?>> installed;
   late bool masterEnabled;
+  // What the host reports for a plugin's storage. Most tests have none.
+  late Map<String, Object?> storage;
 
   Future<void> native(String method, Object? args) async {
     await messenger.handlePlatformMessage(
@@ -742,6 +744,7 @@ void main() {
     plugins = PluginManager(bus, commands, log);
     calls = [];
     masterEnabled = true;
+    storage = {'exists': false, 'bytes': 0, 'files': 0};
     installed = [
       {
         'id': 'hello-world',
@@ -813,6 +816,10 @@ void main() {
         ];
       }
       if (call.method == 'remove') installed = [];
+      if (call.method == 'storage') return storage;
+      if (call.method == 'clearStorage') {
+        return storage = {'exists': true, 'bytes': 0, 'files': 0};
+      }
       if (call.method == 'setupRun') return {'run': 'run-${calls.length}'};
       if (call.method == 'setupCancel' || call.method == 'setupConfirm') {
         return null;
@@ -828,6 +835,38 @@ void main() {
     await bus.dispose();
     await log.dispose();
     messenger.setMockMethodCallHandler(PluginManager.channel, null);
+  });
+
+  test('remote admin reads and clears a plugin\'s storage', () async {
+    storage = {'exists': true, 'bytes': 2048, 'files': 3};
+    final read = await commands.execute('getPluginStorage', {
+      'id': 'hello-world',
+    });
+    expect(read.ok, isTrue);
+    expect(read.data, {'exists': true, 'bytes': 2048, 'files': 3});
+    expect(calls.last.method, 'storage');
+    expect(calls.last.arguments, {'id': 'hello-world'});
+    final cleared = await commands.execute('clearPluginStorage', {
+      'id': 'hello-world',
+    });
+    expect(cleared.ok, isTrue);
+    expect(cleared.data, {'exists': true, 'bytes': 0, 'files': 0});
+    expect(calls.last.method, 'clearStorage');
+    expect(calls.last.arguments, {'id': 'hello-world'});
+  });
+
+  test('a storage call the host refuses fails with its message', () async {
+    messenger.setMockMethodCallHandler(PluginManager.channel, (call) async {
+      throw PlatformException(
+        code: 'plugin_error',
+        message: 'Cannot delete every file. Try again.',
+      );
+    });
+    final result = await commands.execute('clearPluginStorage', {
+      'id': 'hello-world',
+    });
+    expect(result.ok, isFalse);
+    expect(result.error, contains('Cannot delete every file'));
   });
 
   test(
@@ -2798,6 +2837,53 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('the plugin page shows its storage and clears it after asking', (
+    tester,
+  ) async {
+    Future<void> pump() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: PluginDetailPanel(plugins: plugins, id: 'hello-world'),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    // A plugin that keeps no files shows no card.
+    storage = {'exists': true, 'bytes': 0, 'files': 0};
+    await pump();
+    expect(find.text('Plugin files'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+
+    storage = {'exists': true, 'bytes': 3 * 1024 * 1024, 'files': 4};
+    await pump();
+    expect(find.text('Storage'), findsOneWidget);
+    expect(find.text('Plugin files'), findsOneWidget);
+    expect(find.text('3.0 MB'), findsOneWidget);
+
+    // Cancel leaves the files.
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Clear'));
+    await tester.pumpAndSettle();
+    expect(find.text('Clear plugin files?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(calls.where((c) => c.method == 'clearStorage'), isEmpty);
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Clear'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Clear'));
+    await tester.pumpAndSettle();
+    expect(calls.last.method, 'clearStorage');
+    expect(calls.last.arguments, {'id': 'hello-world'});
+    // With nothing left to clear the card goes away.
+    expect(find.text('Plugin files'), findsNothing);
+    expect(find.text('Storage'), findsNothing);
+  });
 
   testWidgets(
     'entity settings use the shared picker and save selection or clear',

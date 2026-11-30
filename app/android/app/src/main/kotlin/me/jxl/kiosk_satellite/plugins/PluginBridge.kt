@@ -637,6 +637,13 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                 return PluginPackage.assetFile(packageDir, name).absolutePath
             }
             override fun openAsset(name: String): java.io.InputStream = File(assetPath(name)).inputStream()
+            // Unlike assets, KS never checks these files. They are the plugin's own.
+            override fun dataDirectory(): String {
+                check(alive.get()) { "Plugin session has ended" }
+                val dir = storageDir(id)
+                check(dir.isDirectory || dir.mkdirs()) { "Cannot create the plugin's storage" }
+                return dir.absolutePath
+            }
             override fun status(message: String, error: Boolean) {
                 require(message.length <= 1000)
                 worker.execute { if (alive.get()) {
@@ -927,6 +934,8 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                         "enable" -> { enable(id(args)); snapshot() }
                         "disable" -> { disable(id(args)); snapshot() }
                         "remove" -> { remove(id(args)); snapshot() }
+                        "storage" -> storage(id(args))
+                        "clearStorage" -> { clearStorage(id(args)); storage(id(args)) }
                         "configure" -> { configure(id(args), args); snapshot() }
                         "configureAction" -> { configureAction(id(args), args); snapshot() }
                         "fleetState" -> fleetState()
@@ -1213,7 +1222,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
             ?.forEach { it.deleteRecursively() }
         packages.listFiles()?.filter { it.name.removeSuffix(".zip") !in installedHashes }
             ?.forEach { it.delete() }
-        pluginData.listFiles()?.filter { !records.has(it.name) }?.forEach { it.deleteRecursively() }
+        pluginData.listFiles()?.filter { !records.has(it.name) }?.forEach { PluginPackage.deleteTree(it) }
         // Existing installations keep running. New installations start with plugins off.
         if (!prefs.contains("pluginsEnabled")) {
             check(prefs.edit().putBoolean("pluginsEnabled", pluginsEnabled).commit())
@@ -1518,7 +1527,32 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         save()
         File(packages, "${dir.name}.zip").delete()
         if (dir.name !in loadedHashes) dir.deleteRecursively()
-        File(pluginData, id).deleteRecursively()
+        // The plugin wrote some of it, so links go without what they point to.
+        PluginPackage.deleteTree(File(pluginData, id))
+    }
+
+    /** Where dataDirectory points. It goes with the rest of plugin-data on uninstall. */
+    private fun storageDir(id: String) = File(pluginData, "$id/files")
+
+    /** What the plugin keeps in its storage. exists is false until the plugin first asks for the directory. */
+    private fun storage(id: String): Map<String, Any> {
+        val dir = storageDir(id)
+        val (bytes, files) = PluginPackage.treeSize(dir)
+        return mapOf("exists" to dir.isDirectory, "bytes" to bytes, "files" to files)
+    }
+
+    /**
+     * Deletes what the plugin keeps in its storage. A running plugin stops first,
+     * so nothing writes while the files go, and then starts again without them.
+     */
+    private fun clearStorage(id: String) {
+        val running = sessions.containsKey(id)
+        if (running) try { stopSession(id) } catch (error: Throwable) { fail(id, error); throw error }
+        val dir = storageDir(id)
+        dir.listFiles()?.forEach { PluginPackage.deleteTree(it) }
+        check(dir.listFiles().isNullOrEmpty()) { "Cannot delete every file. Try again." }
+        if (running && records.getJSONObject(id).optBoolean("enabled")) enable(id)
+        emit("changed", snapshot())
     }
 
     private fun keepPackage(hash: String, bytes: ByteArray) {

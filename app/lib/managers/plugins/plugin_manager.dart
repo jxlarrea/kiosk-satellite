@@ -962,6 +962,18 @@ class PluginManager extends Manager implements FleetPluginHost {
       );
     }
     register(
+      'getPluginStorage',
+      'Read what a plugin keeps in its own storage: exists, bytes and files. exists is false until the plugin first asks for its storage directory.',
+      (p) => storage(p['id'] as String? ?? ''),
+      const {'id': 'Plugin ID'},
+    );
+    register(
+      'clearPluginStorage',
+      'Delete the files a plugin keeps in its own storage. A running plugin stops and starts again without them. Answers with the storage after.',
+      (p) => clearStorage(p['id'] as String? ?? ''),
+      const {'id': 'Plugin ID'},
+    );
+    register(
       'configurePlugin',
       'Save validated plugin settings.',
       (p) => update('configure', p),
@@ -1471,6 +1483,38 @@ class PluginManager extends Manager implements FleetPluginHost {
     report(
       listed == true ? 'plugin_installs_directory' : 'plugin_installs_github',
     );
+  }
+
+  /// What plugin [id] keeps in its own storage: `exists`, `bytes` and
+  /// `files`. `exists` stays false until the plugin first asks for its
+  /// storage directory.
+  Future<Map<String, Object?>> storage(String id) =>
+      _storageCall('storage', id, const Duration(seconds: 20));
+
+  /// Deletes what plugin [id] keeps in its own storage and answers with the
+  /// storage after. A running plugin stops first and starts again without
+  /// its files.
+  Future<Map<String, Object?>> clearStorage(String id) =>
+      _storageCall('clearStorage', id, const Duration(seconds: 60));
+
+  Future<Map<String, Object?>> _storageCall(
+    String method,
+    String id,
+    Duration timeout,
+  ) async {
+    try {
+      final result = await channel
+          .invokeMethod<Object?>(method, {'id': id})
+          .timeout(timeout);
+      final map = result is Map ? result : const {};
+      return {
+        'exists': map['exists'] == true,
+        'bytes': (map['bytes'] as num?)?.toInt() ?? 0,
+        'files': (map['files'] as num?)?.toInt() ?? 0,
+      };
+    } catch (error) {
+      throw StateError(_errorText(error));
+    }
   }
 
   /// Starts a settings button ([target] `button`) or a choices refresh

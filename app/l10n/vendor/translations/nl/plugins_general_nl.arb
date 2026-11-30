@@ -33,5 +33,12 @@
   "pluginDragToReorder": "Sleep om de volgorde te wijzigen",
   "pluginDone": "Klaar",
   "pluginDuplicate": "Dupliceren",
-  "pluginRequired": "Verplicht"
+  "pluginRequired": "Verplicht",
+  "pluginStorage": "Opslag",
+  "pluginStorageFiles": "Plug-inbestanden",
+  "pluginStorageClearTitle": "Plug-inbestanden wissen?",
+  "pluginStorageClearMessage": "Hiermee worden de bestanden van de plug-in verwijderd. Een actieve plug-in start opnieuw zonder deze bestanden.",
+  "pluginStorageReadError": "De opslag kon niet worden uitgelezen.",
+  "pluginStorageClearError": "De bestanden konden niet worden gewist.",
+  "pluginStorageNote": "Bestanden die de plug-in op deze kiosk heeft gedownload of opgeslagen. Ze worden verwijderd als je de plug-in verwijdert."
 }

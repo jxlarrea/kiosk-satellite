@@ -43,6 +43,31 @@ object PluginPackage {
         }.toList()
     }
 
+    /** True for a symbolic link, judged by where its parent really is. */
+    fun isLink(file: File): Boolean {
+        val parent = file.absoluteFile.parentFile?.canonicalFile ?: return false
+        return File(parent, file.name).canonicalFile != File(parent, file.name)
+    }
+
+    /** Deletes a tree a plugin wrote. A link goes, never what it points to. */
+    fun deleteTree(file: File) {
+        if (file.isDirectory && !isLink(file)) file.listFiles()?.forEach { deleteTree(it) }
+        file.delete()
+    }
+
+    /** Bytes and count of the files in a tree a plugin wrote, without following links. */
+    fun treeSize(dir: File): Pair<Long, Int> {
+        var bytes = 0L
+        var files = 0
+        fun walk(file: File) {
+            if (isLink(file)) return
+            if (file.isDirectory) file.listFiles()?.forEach { walk(it) }
+            else if (file.isFile) { bytes += file.length(); files++ }
+        }
+        if (dir.isDirectory) dir.listFiles()?.forEach { walk(it) }
+        return bytes to files
+    }
+
     fun verifyAssets(directory: File, digests: JSONObject) {
         val files = assetFiles(directory)
         require(files.size == digests.length()) { "Installed assets failed their integrity check" }

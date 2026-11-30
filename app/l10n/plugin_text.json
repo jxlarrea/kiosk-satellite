@@ -231,5 +231,14 @@
   "Not listed in Community Plugins": "pluginNotListedChip",
   "Release notes": "pluginReleaseNotes",
   "Dashboard link": "pluginDashboardLink",
-  "Point a dashboard button's tap action at this link.": "pluginDashboardLinkHint"
+  "Point a dashboard button's tap action at this link.": "pluginDashboardLinkHint",
+  "Storage": "pluginStorage",
+  "Plugin files": "pluginStorageFiles",
+  "Clear": "commonClear",
+  "Clearing...": "mediaCacheClearing",
+  "Clear plugin files?": "pluginStorageClearTitle",
+  "This deletes the plugin's files. A running plugin restarts without them.": "pluginStorageClearMessage",
+  "Could not read storage.": "pluginStorageReadError",
+  "Could not clear the files.": "pluginStorageClearError",
+  "Files the plugin downloaded or saved on this kiosk. Uninstalling the plugin deletes them.": "pluginStorageNote"
 }

@@ -31100,5 +31100,47 @@
     "translation": "e34203a86eae6ed5f71651d55fe84d3e2da424f21b59be73034c23f2abd621f2",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "pluginStorageNote": {
+    "source": "70a874cdf22121cc0a1724d34d49c8f5dfb847dd3b0ad001a4429615eb8d04f9",
+    "translation": "9fd3d6614a45dcd4a91ea1704b6388ea16422da23e1c51e258ac3c595714a248",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "pluginStorage": {
+    "source": "bd7266df9b4febe3df9ebc99c043423a428063cd3662ac504cb771e483510ab0",
+    "translation": "b8f8770f3799d273aadf0d06a4c47fe6f17be154fda1eee94edcd22f265e90b5",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "pluginStorageFiles": {
+    "source": "c15bc04b30aeb0414cd43712c34c0c34fea74bf26da43f1c93e857fd5078053a",
+    "translation": "2af9dfeb734f1992fc81ebce6fbf68e663b2ea847ee7653af262140048b25cb2",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "pluginStorageClearError": {
+    "source": "88b1d0a63abd470b25782b2e579198bb2f94eb8c715e1a720b92dd0d64e21053",
+    "translation": "443fcab23c090fb836d1419b3032ec8fe4403783f753ec7ffb6c887ee8f2b706",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "pluginStorageReadError": {
+    "source": "7f08f0966dcb0cd07ebd5be2ba94affa8a42a3b895a468d2d01619f0546cc47e",
+    "translation": "071a646c9f17eaec1390162a85db7acf3a77831ec9294e9b39ab47d88beeb7ce",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "pluginStorageClearMessage": {
+    "source": "331ede2684abc76aca0ff6eeed03896dd4d4c8c447b42dcd5084dace552f3436",
+    "translation": "1d781701e6a55da1a60e331b12340a79bb74edc9933e3290c1d0fdc692c82574",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "pluginStorageClearTitle": {
+    "source": "39f5c3a72fe3eed8a45798bd22a81816a8e1b134b6d19fcc72dab071f7a5dba2",
+    "translation": "8586f2ce49101a4b83273fa456ee0a4333f67c5ecdacec174decbc82567fb9d6",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

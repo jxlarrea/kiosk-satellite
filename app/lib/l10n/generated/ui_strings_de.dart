@@ -4027,6 +4027,31 @@ class UiStringsDe extends UiStrings {
   String get pluginRequired => 'Erforderlich';
 
   @override
+  String get pluginStorage => 'Speicher';
+
+  @override
+  String get pluginStorageFiles => 'Plugin-Dateien';
+
+  @override
+  String get pluginStorageClearTitle => 'Plugin-Dateien löschen?';
+
+  @override
+  String get pluginStorageClearMessage =>
+      'Dadurch werden die Dateien des Plugins gelöscht. Ein laufendes Plugin startet ohne sie neu.';
+
+  @override
+  String get pluginStorageReadError =>
+      'Der Speicher konnte nicht gelesen werden.';
+
+  @override
+  String get pluginStorageClearError =>
+      'Die Dateien konnten nicht gelöscht werden.';
+
+  @override
+  String get pluginStorageNote =>
+      'Dateien, die das Plugin auf diesem Kiosk heruntergeladen oder gespeichert hat. Beim Deinstallieren des Plugins werden sie gelöscht.';
+
+  @override
   String get pluginAddPlugin => 'Plugin hinzufügen';
 
   @override
