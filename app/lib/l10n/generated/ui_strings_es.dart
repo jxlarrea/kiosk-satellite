@@ -11004,6 +11004,21 @@ class UiStringsEs extends UiStrings {
   String get mediaFillAlways => 'Siempre';
 
   @override
+  String get settingSendspinFullscreenSplitHideArtTitle => 'Ocultar la portada';
+
+  @override
+  String get settingSendspinFullscreenSplitHideArtDescription =>
+      'Muestra solo los detalles de la pista y los controles mientras Reproduciendo Ahora se muestra junto a un protector de pantalla.';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsTitle =>
+      'Ocultar las letras';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsDescription =>
+      'Quita el botón de letras y las letras mientras Reproduciendo Ahora se muestra junto a un protector de pantalla.';
+
+  @override
   String get mediaPickPlayer => 'Elegir un reproductor';
 
   @override

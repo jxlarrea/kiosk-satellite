@@ -11046,6 +11046,21 @@ class UiStringsDe extends UiStrings {
   String get mediaFillAlways => 'Immer';
 
   @override
+  String get settingSendspinFullscreenSplitHideArtTitle => 'Cover ausblenden';
+
+  @override
+  String get settingSendspinFullscreenSplitHideArtDescription =>
+      'Zeigt nur die Titelinfos und die Steuerung, solange „Jetzt läuft“ neben einem Bildschirmschoner angezeigt wird.';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsTitle =>
+      'Songtexte ausblenden';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsDescription =>
+      'Entfernt die Songtext-Schaltfläche und die Songtexte, solange „Jetzt läuft“ neben einem Bildschirmschoner angezeigt wird.';
+
+  @override
   String get mediaPickPlayer => 'Player auswählen';
 
   @override

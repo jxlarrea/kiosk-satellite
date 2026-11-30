@@ -40816,6 +40816,58 @@
       ]
     }
   },
+  "settingSendspinFullscreenSplitHideArtTitle": "Ukryj okładkę albumu",
+  "@settingSendspinFullscreenSplitHideArtTitle": {
+    "context": "Settings > Media Player > Now Playing > Screensaver",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Now Playing > Screensaver"
+      ],
+      "remoteAdmin": [
+        "Media Player > Now Playing > Screensaver"
+      ]
+    }
+  },
+  "settingSendspinFullscreenSplitHideArtDescription": "Pokazuj tylko informacje o utworze i sterowanie, gdy ekran „Teraz odtwarzane” jest wyświetlany obok wygaszacza ekranu.",
+  "@settingSendspinFullscreenSplitHideArtDescription": {
+    "context": "Settings > Media Player > Now Playing > Screensaver",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Now Playing > Screensaver"
+      ],
+      "remoteAdmin": [
+        "Media Player > Now Playing > Screensaver"
+      ]
+    }
+  },
+  "settingSendspinFullscreenSplitHideLyricsTitle": "Ukryj tekst utworu",
+  "@settingSendspinFullscreenSplitHideLyricsTitle": {
+    "context": "Settings > Media Player > Now Playing > Screensaver",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Now Playing > Screensaver"
+      ],
+      "remoteAdmin": [
+        "Media Player > Now Playing > Screensaver"
+      ]
+    }
+  },
+  "settingSendspinFullscreenSplitHideLyricsDescription": "Usuwa przycisk tekstu utworu i sam tekst, gdy ekran „Teraz odtwarzane” jest wyświetlany obok wygaszacza ekranu.",
+  "@settingSendspinFullscreenSplitHideLyricsDescription": {
+    "context": "Settings > Media Player > Now Playing > Screensaver",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Now Playing > Screensaver"
+      ],
+      "remoteAdmin": [
+        "Media Player > Now Playing > Screensaver"
+      ]
+    }
+  },
   "mediaPickPlayer": "Wybierz odtwarzacz",
   "@mediaPickPlayer": {
     "context": "Settings > Media Player > Player",

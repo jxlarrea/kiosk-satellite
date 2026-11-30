@@ -12,5 +12,9 @@
   "mediaDefaultFill": "Predefinito",
   "mediaFillOff": "Disattivato",
   "mediaFillSmart": "Intelligente",
-  "mediaFillAlways": "Sempre"
+  "mediaFillAlways": "Sempre",
+  "settingSendspinFullscreenSplitHideArtTitle": "Nascondi la copertina",
+  "settingSendspinFullscreenSplitHideArtDescription": "Mostra solo i dettagli del brano e i controlli mentre In riproduzione è affiancata a un salvaschermo.",
+  "settingSendspinFullscreenSplitHideLyricsTitle": "Nascondi i testi",
+  "settingSendspinFullscreenSplitHideLyricsDescription": "Rimuove il pulsante dei testi e i testi mentre In riproduzione è affiancata a un salvaschermo."
 }

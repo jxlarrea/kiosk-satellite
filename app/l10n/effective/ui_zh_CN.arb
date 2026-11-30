@@ -40816,6 +40816,58 @@
       ]
     }
   },
+  "settingSendspinFullscreenSplitHideArtTitle": "隐藏专辑封面",
+  "@settingSendspinFullscreenSplitHideArtTitle": {
+    "context": "Settings > Media Player > Now Playing > Screensaver",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Now Playing > Screensaver"
+      ],
+      "remoteAdmin": [
+        "Media Player > Now Playing > Screensaver"
+      ]
+    }
+  },
+  "settingSendspinFullscreenSplitHideArtDescription": "与屏保并排显示“正在播放”时，仅显示曲目信息和控制按钮。",
+  "@settingSendspinFullscreenSplitHideArtDescription": {
+    "context": "Settings > Media Player > Now Playing > Screensaver",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Now Playing > Screensaver"
+      ],
+      "remoteAdmin": [
+        "Media Player > Now Playing > Screensaver"
+      ]
+    }
+  },
+  "settingSendspinFullscreenSplitHideLyricsTitle": "隐藏歌词",
+  "@settingSendspinFullscreenSplitHideLyricsTitle": {
+    "context": "Settings > Media Player > Now Playing > Screensaver",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Now Playing > Screensaver"
+      ],
+      "remoteAdmin": [
+        "Media Player > Now Playing > Screensaver"
+      ]
+    }
+  },
+  "settingSendspinFullscreenSplitHideLyricsDescription": "与屏保并排显示“正在播放”时，移除歌词按钮和歌词。",
+  "@settingSendspinFullscreenSplitHideLyricsDescription": {
+    "context": "Settings > Media Player > Now Playing > Screensaver",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Now Playing > Screensaver"
+      ],
+      "remoteAdmin": [
+        "Media Player > Now Playing > Screensaver"
+      ]
+    }
+  },
   "mediaPickPlayer": "选择播放器",
   "@mediaPickPlayer": {
     "context": "Settings > Media Player > Player",

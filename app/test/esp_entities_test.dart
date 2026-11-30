@@ -782,13 +782,17 @@ void main() {
     // Off at attach: no session, nothing to show.
     expect(pushed, contains(('now_playing', false)));
     pushed.clear();
-    // A session with a track to show is the view on screen; a session
-    // without one (the clock) is not.
-    bus.publish(const SendspinNowPlayingChanged(active: true, playing: true));
+    // The screensaver reports the view on screen, whether the takeover
+    // or someone opening it put it there. Other full screen views do not
+    // count.
     bus.publish(const ScreensaverStateChanged(active: true));
+    bus.publish(const FullscreenViewChanged(view: 'nowPlaying', shown: true));
     await Future<void>.delayed(const Duration(milliseconds: 20));
     expect(pushed.last, ('now_playing', true));
-    bus.publish(const SendspinNowPlayingChanged(active: false));
+    bus.publish(const FullscreenViewChanged(view: 'intercom', shown: false));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(pushed.last, ('now_playing', true));
+    bus.publish(const FullscreenViewChanged(view: 'nowPlaying', shown: false));
     await Future<void>.delayed(const Duration(milliseconds: 20));
     expect(pushed.last, ('now_playing', false));
     // Turning it on asks the Sendspin manager for the view; off while it
@@ -798,7 +802,7 @@ void main() {
     executed.clear();
     await surface.handleCommand('now_playing', false);
     expect(executed.map((e) => e.$1), isNot(contains('stopScreensaver')));
-    bus.publish(const SendspinNowPlayingChanged(active: true, playing: true));
+    bus.publish(const FullscreenViewChanged(view: 'nowPlaying', shown: true));
     await Future<void>.delayed(const Duration(milliseconds: 20));
     await surface.handleCommand('now_playing', false);
     expect(executed.map((e) => e.$1), contains('stopScreensaver'));
@@ -809,7 +813,7 @@ void main() {
     // switch must not start off asserting "off".
     for (final (name, result) in [
       ('isScreensaverActive', true),
-      ('sendspinStatus', {'fullscreenActive': true}),
+      ('isNowPlayingShown', true),
     ]) {
       commands.register(
         Command(
@@ -824,29 +828,19 @@ void main() {
     expect(pushed, contains(('now_playing', true)));
   });
 
-  test(
-    'Now Playing reflects a schedule hiding and restoring the view',
-    () async {
-      await settings.set(defs.screensaverScheduleEnabled, true);
-      await settings.set(
-        defs.screensaverSchedule,
-        '[{"at":"00:00","mode":"clock","now_playing":false}]',
-      );
-      await attach();
-      bus.publish(const SendspinNowPlayingChanged(active: true, playing: true));
-      bus.publish(const ScreensaverStateChanged(active: true));
-      await pumpEventQueue();
-      expect(pushed.last, ('now_playing', false));
-
-      await settings.set(
-        defs.screensaverSchedule,
-        '[{"at":"00:00","mode":"clock","now_playing":true}]',
-      );
-      bus.publish(const ScreensaverViewChanged(view: 'clock'));
-      await pumpEventQueue();
-      expect(pushed.last, ('now_playing', true));
-    },
-  );
+  test('Now Playing is listed with a player, takeover or not', () async {
+    // The view opens from the switch without "Now Playing" instead of the
+    // screensaver.
+    Future<List<String>> ids() async => [
+      for (final d in await surface.build()) '${d['objectId']}',
+    ];
+    await settings.set(defs.sendspinFullscreen, false);
+    await settings.set(defs.sendspinPlayerActive, true);
+    expect(await ids(), contains('now_playing'));
+    expect(await ids(), contains('now_playing_alongside_screensaver'));
+    await settings.set(defs.sendspinPlayerActive, false);
+    expect(await ids(), isNot(contains('now_playing')));
+  });
 
   group('the Voice Satellite sensor', () {
     test('is listed only while Voice Satellite runs natively', () async {

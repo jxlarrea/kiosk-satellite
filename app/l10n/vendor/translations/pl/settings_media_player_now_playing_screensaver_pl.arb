@@ -12,5 +12,9 @@
   "mediaDefaultFill": "Domyślne",
   "mediaFillOff": "Wyłączone",
   "mediaFillSmart": "Inteligentne",
-  "mediaFillAlways": "Zawsze"
+  "mediaFillAlways": "Zawsze",
+  "settingSendspinFullscreenSplitHideArtTitle": "Ukryj okładkę albumu",
+  "settingSendspinFullscreenSplitHideArtDescription": "Pokazuj tylko informacje o utworze i sterowanie, gdy ekran „Teraz odtwarzane” jest wyświetlany obok wygaszacza ekranu.",
+  "settingSendspinFullscreenSplitHideLyricsTitle": "Ukryj tekst utworu",
+  "settingSendspinFullscreenSplitHideLyricsDescription": "Usuwa przycisk tekstu utworu i sam tekst, gdy ekran „Teraz odtwarzane” jest wyświetlany obok wygaszacza ekranu."
 }

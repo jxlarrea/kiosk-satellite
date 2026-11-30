@@ -102,8 +102,7 @@ class KioskDrawer extends StatelessWidget {
             c.settings.get(defs.sendspinPlayerActive),
       'now_playing' =>
         allowed(defs.kioskAllowSendspinPlayer) &&
-            c.settings.get(defs.sendspinPlayerActive) &&
-            c.settings.get(defs.sendspinFullscreen),
+            c.settings.get(defs.sendspinPlayerActive),
       'screensaver' => allowed(defs.kioskAllowScreensaver),
       'lockdown' => allowed(defs.kioskAllowLockdown),
       'hold' => allowed(defs.kioskAllowHold),

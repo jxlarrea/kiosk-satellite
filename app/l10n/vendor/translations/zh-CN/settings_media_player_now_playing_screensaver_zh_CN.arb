@@ -12,5 +12,9 @@
   "mediaDefaultFill": "默认",
   "mediaFillOff": "关闭",
   "mediaFillSmart": "智能",
-  "mediaFillAlways": "始终"
+  "mediaFillAlways": "始终",
+  "settingSendspinFullscreenSplitHideArtTitle": "隐藏专辑封面",
+  "settingSendspinFullscreenSplitHideArtDescription": "与屏保并排显示“正在播放”时，仅显示曲目信息和控制按钮。",
+  "settingSendspinFullscreenSplitHideLyricsTitle": "隐藏歌词",
+  "settingSendspinFullscreenSplitHideLyricsDescription": "与屏保并排显示“正在播放”时，移除歌词按钮和歌词。"
 }

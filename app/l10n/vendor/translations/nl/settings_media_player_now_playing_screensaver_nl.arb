@@ -12,5 +12,9 @@
   "mediaDefaultFill": "Standaard",
   "mediaFillOff": "Uit",
   "mediaFillSmart": "Slim",
-  "mediaFillAlways": "Altijd"
+  "mediaFillAlways": "Altijd",
+  "settingSendspinFullscreenSplitHideArtTitle": "Albumhoes verbergen",
+  "settingSendspinFullscreenSplitHideArtDescription": "Toon alleen de nummergegevens en bediening wanneer Speelt nu naast een schermbeveiliging wordt getoond.",
+  "settingSendspinFullscreenSplitHideLyricsTitle": "Songteksten verbergen",
+  "settingSendspinFullscreenSplitHideLyricsDescription": "Verwijder de songtekstknop en de songteksten wanneer Speelt nu naast een schermbeveiliging wordt getoond."
 }

@@ -12,5 +12,9 @@
   "mediaDefaultFill": "Standard",
   "mediaFillOff": "Deaktiviert",
   "mediaFillSmart": "Intelligent",
-  "mediaFillAlways": "Immer"
+  "mediaFillAlways": "Immer",
+  "settingSendspinFullscreenSplitHideArtTitle": "Cover ausblenden",
+  "settingSendspinFullscreenSplitHideArtDescription": "Zeigt nur die Titelinfos und die Steuerung, solange „Jetzt läuft“ neben einem Bildschirmschoner angezeigt wird.",
+  "settingSendspinFullscreenSplitHideLyricsTitle": "Songtexte ausblenden",
+  "settingSendspinFullscreenSplitHideLyricsDescription": "Entfernt die Songtext-Schaltfläche und die Songtexte, solange „Jetzt läuft“ neben einem Bildschirmschoner angezeigt wird."
 }

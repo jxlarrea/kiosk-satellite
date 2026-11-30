@@ -112,9 +112,12 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text(sendspinFullscreenTextScale.title), findsNothing);
-    await writeRemote(sendspinFullscreen.key, true);
+    // Only the launch on play hangs off the screensaver takeover. The rest
+    // of the page shows with it off.
     expect(find.text(sendspinFullscreenTextScale.title), findsOneWidget);
+    expect(find.text(sendspinFullscreenOnPlay.title), findsNothing);
+    await writeRemote(sendspinFullscreen.key, true);
+    expect(find.text(sendspinFullscreenOnPlay.title), findsOneWidget);
     await writeRemote(sendspinFullscreenTextScale.key, 150);
     expect(find.text('150%'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());

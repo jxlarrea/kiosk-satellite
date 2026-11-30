@@ -211,12 +211,25 @@ void main() {
         defs.sendspinFullscreenSplit,
         defs.sendspinFullscreenPhotoFill,
         defs.sendspinFullscreenOverrideBrightness,
+        defs.sendspinFullscreenSplitHideArt,
+        defs.sendspinFullscreenSplitHideLyrics,
       ]);
       expect(defs.sendspinFullscreenSplit.defaultValue, isFalse);
+      // Issue #1662: both off by default, under Show alongside screensaver.
+      for (final def in [
+        defs.sendspinFullscreenSplitHideArt,
+        defs.sendspinFullscreenSplitHideLyrics,
+      ]) {
+        expect(def.defaultValue, isFalse);
+        expect(def.dependsOn, defs.sendspinFullscreenSplit.key);
+      }
       expect(defs.sendspinFullscreenLayout.defaultValue, 'vertical');
+      // The view opens from Compass, the drawer and the commands with only
+      // the player on, so its rows follow the player. Only the launch on
+      // play belongs to "Now Playing" instead of the screensaver.
       expect(
         defs.sendspinFullscreenSplit.dependsOn,
-        defs.sendspinFullscreen.key,
+        defs.sendspinPlayerActive.key,
       );
       expect(defs.sendspinFullscreenOverrideBrightness.defaultValue, isFalse);
       expect(
@@ -237,7 +250,7 @@ void main() {
       expect(defs.sendspinQueueArt.defaultValue, isTrue);
       expect(defs.sendspinQueueArt.subpage, 'Now Playing');
       expect(defs.sendspinSpeakerPill.subpage, 'Now Playing');
-      expect(defs.sendspinSpeakerPill.dependsOn, 'sendspin.fullscreen');
+      expect(defs.sendspinSpeakerPill.dependsOn, 'sendspin.player_active');
       for (final def in [
         defs.sendspinLyricsEnabled,
         defs.sendspinLyricsSource,
@@ -268,14 +281,28 @@ void main() {
       expect(defs.sendspinLyrics.hidden, isTrue);
       expect(defs.sendspinFullscreenQueue.defaultValue, isFalse);
       expect(defs.sendspinFullscreenShortcut.defaultValue, isFalse);
-      expect(defs.sendspinFullscreenShortcut.dependsOn, 'sendspin.fullscreen');
+      expect(
+        defs.sendspinFullscreenShortcut.dependsOn,
+        'sendspin.player_active',
+      );
     });
 
-    test('controls and launch on play default on, both behind the view', () {
+    test('controls and launch on play default on', () {
       expect(defs.sendspinFullscreenControls.defaultValue, isTrue);
       expect(defs.sendspinFullscreenOnPlay.defaultValue, isTrue);
-      expect(defs.sendspinFullscreenControls.dependsOn, 'sendspin.fullscreen');
+      expect(
+        defs.sendspinFullscreenControls.dependsOn,
+        'sendspin.player_active',
+      );
       expect(defs.sendspinFullscreenOnPlay.dependsOn, 'sendspin.fullscreen');
+    });
+
+    test('no Now Playing row hangs off the screensaver takeover but one', () {
+      final behind = [
+        for (final def in defs.allSettings)
+          if (def.dependsOn == defs.sendspinFullscreen.key) def.key,
+      ];
+      expect(behind, [defs.sendspinFullscreenOnPlay.key]);
     });
   });
 
@@ -305,6 +332,37 @@ void main() {
       await pumpEventQueue();
       expect(saver.isActive, isTrue);
     }
+
+    test(
+      'a session opened for Now Playing shows it with the takeover off',
+      () async {
+        // The view opens from Compass, the drawer and the commands without
+        // "Now Playing" instead of the screensaver, which only decides what
+        // an idle screensaver shows.
+        await build({'ks.sendspin.fullscreen': false});
+        final shown = <bool>[];
+        bus.on<FullscreenViewChanged>().listen((e) {
+          if (e.view == 'nowPlaying') shown.add(e.shown);
+        });
+        bus.publish(
+          const SendspinNowPlayingChanged(active: true, playing: true),
+        );
+        await pumpEventQueue();
+        await saver.start();
+        await pumpEventQueue();
+        expect(saver.isActive, isTrue);
+        expect(saver.nowPlayingShown, isFalse);
+        await saver.stop();
+        await pumpEventQueue();
+        await saver.start(forNowPlaying: true, byHand: true);
+        await pumpEventQueue();
+        expect(saver.nowPlayingShown, isTrue);
+        expect(shown, [true]);
+        await saver.stop();
+        await pumpEventQueue();
+        expect(shown, [true, false]);
+      },
+    );
 
     test('with controls up a touch does not dismiss', () async {
       await build({});
@@ -1672,9 +1730,11 @@ void main() {
       });
     });
 
-    /// The view on screen: a screensaver session up with a playing track.
+    /// The view on screen: a screensaver session up with a playing track,
+    /// reported by the screensaver as Now Playing on screen.
     Future<void> showView() async {
       bus.publish(const ScreensaverStateChanged(active: true));
+      bus.publish(const FullscreenViewChanged(view: 'nowPlaying', shown: true));
       await pumpEventQueue();
       fake!.onSnapshot({'title': 'Song', 'playing': true});
       expect(sendspin.fullscreenActive.value, isTrue);
@@ -1692,6 +1752,16 @@ void main() {
       fake!.onSnapshot(null);
       await pumpEventQueue();
       expect(sendspin.fullscreenActive.value, isFalse);
+    });
+
+    test('a pause holds a view opened with the takeover off', () async {
+      // Opened from Compass or the drawer: pausing on its own controls
+      // must not close it.
+      await build(extra: {'ks.sendspin.fullscreen': false});
+      await showView();
+      fake!.onSnapshot({'title': 'Song', 'playing': false});
+      await pumpEventQueue();
+      expect(sendspin.fullscreenActive.value, isTrue);
     });
 
     test(
@@ -1867,6 +1937,9 @@ void main() {
         build(extra: {'ks.sendspin.paused_hide_minutes': 1});
         async.flushMicrotasks();
         bus.publish(const ScreensaverStateChanged(active: true));
+        bus.publish(
+          const FullscreenViewChanged(view: 'nowPlaying', shown: true),
+        );
         async.flushMicrotasks();
         fake!.onSnapshot({'title': 'Song', 'playing': true});
         fake!.onSnapshot({'title': 'Song', 'playing': false});
@@ -2049,7 +2122,7 @@ void main() {
             ),
           )
           .color;
-      expect(shuffleColor(), Colors.white70);
+      expect(shuffleColor(), Colors.white38);
       await tester.tap(find.byIcon(Icons.shuffle_rounded));
       await tester.pump();
       expect(calls.last.arguments['command'], 'shuffle');
@@ -2777,7 +2850,7 @@ void main() {
             ),
           )
           .color;
-      expect(heartColor(Icons.favorite_border_rounded), Colors.white70);
+      expect(heartColor(Icons.favorite_border_rounded), Colors.white38);
       await tester.tap(find.byIcon(Icons.favorite_border_rounded));
       await settle(tester);
       expect(_FakeApi.calls, contains('music/favorites/add_item'));
@@ -2799,7 +2872,7 @@ void main() {
             ),
           )
           .color;
-      expect(repeatColor(Icons.repeat_rounded), Colors.white70);
+      expect(repeatColor(Icons.repeat_rounded), Colors.white38);
       await tester.tap(find.byIcon(Icons.repeat_rounded));
       await tester.pump();
       expect(repeatColor(Icons.repeat_rounded), Colors.white);
@@ -2808,7 +2881,7 @@ void main() {
       expect(find.byIcon(Icons.repeat_one_rounded), findsOneWidget);
       await tester.tap(find.byIcon(Icons.repeat_one_rounded));
       await tester.pump();
-      expect(repeatColor(Icons.repeat_rounded), Colors.white70);
+      expect(repeatColor(Icons.repeat_rounded), Colors.white38);
       await settle(tester);
     });
 

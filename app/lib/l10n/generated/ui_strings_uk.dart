@@ -10918,6 +10918,22 @@ class UiStringsUk extends UiStrings {
   String get mediaFillAlways => 'Завжди';
 
   @override
+  String get settingSendspinFullscreenSplitHideArtTitle =>
+      'Приховати обкладинку альбому';
+
+  @override
+  String get settingSendspinFullscreenSplitHideArtDescription =>
+      'Показувати лише відомості про трек і елементи керування, коли «Зараз грає» показується поруч із заставкою.';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsTitle =>
+      'Приховати тексти пісень';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsDescription =>
+      'Прибрати кнопку текстів пісень і самі тексти, коли «Зараз грає» показується поруч із заставкою.';
+
+  @override
   String get mediaPickPlayer => 'Виберіть плеєр';
 
   @override

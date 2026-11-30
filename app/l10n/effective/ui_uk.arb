@@ -40816,6 +40816,58 @@
       ]
     }
   },
+  "settingSendspinFullscreenSplitHideArtTitle": "Приховати обкладинку альбому",
+  "@settingSendspinFullscreenSplitHideArtTitle": {
+    "context": "Settings > Media Player > Now Playing > Screensaver",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Now Playing > Screensaver"
+      ],
+      "remoteAdmin": [
+        "Media Player > Now Playing > Screensaver"
+      ]
+    }
+  },
+  "settingSendspinFullscreenSplitHideArtDescription": "Показувати лише відомості про трек і елементи керування, коли «Зараз грає» показується поруч із заставкою.",
+  "@settingSendspinFullscreenSplitHideArtDescription": {
+    "context": "Settings > Media Player > Now Playing > Screensaver",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Now Playing > Screensaver"
+      ],
+      "remoteAdmin": [
+        "Media Player > Now Playing > Screensaver"
+      ]
+    }
+  },
+  "settingSendspinFullscreenSplitHideLyricsTitle": "Приховати тексти пісень",
+  "@settingSendspinFullscreenSplitHideLyricsTitle": {
+    "context": "Settings > Media Player > Now Playing > Screensaver",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Now Playing > Screensaver"
+      ],
+      "remoteAdmin": [
+        "Media Player > Now Playing > Screensaver"
+      ]
+    }
+  },
+  "settingSendspinFullscreenSplitHideLyricsDescription": "Прибрати кнопку текстів пісень і самі тексти, коли «Зараз грає» показується поруч із заставкою.",
+  "@settingSendspinFullscreenSplitHideLyricsDescription": {
+    "context": "Settings > Media Player > Now Playing > Screensaver",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Now Playing > Screensaver"
+      ],
+      "remoteAdmin": [
+        "Media Player > Now Playing > Screensaver"
+      ]
+    }
+  },
   "mediaPickPlayer": "Виберіть плеєр",
   "@mediaPickPlayer": {
     "context": "Settings > Media Player > Player",

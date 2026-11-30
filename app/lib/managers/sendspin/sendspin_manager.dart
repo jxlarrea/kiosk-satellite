@@ -91,7 +91,7 @@ class SendspinManager extends Manager {
   /// Whether the full-screen Now Playing view has something to show: the
   /// track is playing, or paused under the view's media controls and
   /// still inside the paused hold. The screensaver slot renders the view
-  /// on this (with sendspin.fullscreen), never on the raw playing flag.
+  /// on this, never on the raw playing flag.
   final fullscreenActive = ValueNotifier<bool>(false);
 
   /// The Now Playing view's queue panel: the items from the playing one
@@ -251,9 +251,10 @@ class SendspinManager extends Manager {
   /// every idle timeout.
   bool _pausedHold = false;
 
-  /// Whether a screensaver session is up, which is the only time the
-  /// full-screen view can be on screen.
-  bool _screensaverActive = false;
+  /// Whether the Now Playing view is on screen, as the screensaver reports
+  /// it. It can be up with "Now Playing" instead of the screensaver off
+  /// when someone opened it.
+  bool _viewOnScreen = false;
   Timer? _pausedHoldTimer;
 
   /// True while any non-media interaction (voice, announcement, timer) is
@@ -1043,8 +1044,7 @@ class SendspinManager extends Manager {
       _endPausedHold();
     } else if (wasPlaying &&
         wasShowing &&
-        _screensaverActive &&
-        _settings.get(defs.sendspinFullscreen) &&
+        _viewOnScreen &&
         _settings.get(defs.sendspinFullscreenControls)) {
       // A pause landing under the controls of a view that is on screen
       // (after the track-change grace has ruled out a song boundary):
@@ -1354,8 +1354,11 @@ class SendspinManager extends Manager {
     // The view leaving the screen ends a held pause: nobody is looking at
     // the paused track any more, and the regular screensaver should have
     // the slot back at the next idle timeout.
+    bus.on<FullscreenViewChanged>().listen((e) {
+      if (e.view == 'nowPlaying') _viewOnScreen = e.shown;
+    });
     bus.on<ScreensaverStateChanged>().listen((e) {
-      _screensaverActive = e.active;
+      if (!e.active) _viewOnScreen = false;
       if (!e.active && _pausedHold) {
         _endPausedHold();
         _publishShowing();
@@ -1528,6 +1531,8 @@ class SendspinManager extends Manager {
         'sendspin.fullscreen_split',
         'sendspin.fullscreen_photo_fill',
         'sendspin.fullscreen_override_brightness',
+        'sendspin.fullscreen_split_hide_art',
+        'sendspin.fullscreen_split_hide_lyrics',
         // Where the dashboard lands after Now Playing: read at the
         // screensaver's edges by the Home Assistant manager.
         'sendspin.fullscreen_return',
@@ -1763,10 +1768,9 @@ class SendspinManager extends Manager {
         description:
             'Bring the full-screen Now Playing view up now, paused with its '
             'play button when the music is. Nothing happens with no track '
-            'loaded or the view disabled.',
+            'loaded.',
         handler: (_) async {
-          if (nowPlaying.value == null ||
-              !_settings.get(defs.sendspinFullscreen)) {
+          if (nowPlaying.value == null) {
             return const CommandResult.fail('nothing to show');
           }
           await showFullscreen();
@@ -1782,9 +1786,7 @@ class SendspinManager extends Manager {
             'Dismiss the full-screen Now Playing view without stopping music '
             'or changing its saved settings.',
         handler: (_) async {
-          if (_screensaverActive &&
-              fullscreenActive.value &&
-              _settings.get(defs.sendspinFullscreen)) {
+          if (_viewOnScreen) {
             return commands.execute('stopScreensaver', const {});
           }
           return const CommandResult.ok();

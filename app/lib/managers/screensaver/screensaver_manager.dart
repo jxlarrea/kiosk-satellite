@@ -1277,6 +1277,14 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
       )
       ..register(
         Command(
+          name: 'isNowPlayingShown',
+          description: 'Whether the Now Playing view is on screen right now',
+          quiet: true,
+          handler: (_) async => CommandResult.ok(_nowPlayingShown),
+        ),
+      )
+      ..register(
+        Command(
           name: 'getScreensaverDue',
           description:
               'When the idle clock will start the screensaver, ISO 8601 UTC, '
@@ -1800,7 +1808,9 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     // The overlay listener calls this again once the overlay goes.
     if (_paused || _voiceTurn || _assistOverlay) return;
     final launchOnPlay =
-        _sendspinPlaying && _settings.get(defs.sendspinFullscreenOnPlay);
+        _sendspinPlaying &&
+        _settings.get(defs.sendspinFullscreen) &&
+        _settings.get(defs.sendspinFullscreenOnPlay);
     final launch = _restoreNowPlaying || launchOnPlay;
     final forNowPlaying = _restoreNowPlaying
         ? _restoreForNowPlaying
@@ -1808,7 +1818,10 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     _restoreNowPlaying = false;
     _restoreForNowPlaying = false;
     _launchOnPlayPending = false;
-    if (!launch || !_nowPlayingTakeover) return;
+    // The session that was up has ended, so ask about the one to come.
+    if (!launch || !_nowPlayingCanShow || !_wantsNowPlaying(forNowPlaying)) {
+      return;
+    }
     _cancelIdleTimer();
     await start(forNowPlaying: forNowPlaying);
     if (!_active) _resetIdleTimer();
@@ -1847,13 +1860,22 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
       _settings.get(defs.screensaverMode);
 
   /// Whether the Sendspin "Now Playing" view is what the screensaver slot
-  /// actually shows right now.
-  bool get _nowPlayingTakeover =>
-      !_blanked &&
-      _sendspinNowPlaying &&
-      _settings.get(defs.sendspinFullscreen) &&
-      allowsNowPlaying &&
-      !_alarmOnTop;
+  /// actually shows right now: a session opened for the view always shows
+  /// it, and any other session only with "Now Playing" instead of the
+  /// screensaver on.
+  bool get _nowPlayingTakeover => _nowPlayingCanShow && sessionWantsNowPlaying;
+
+  /// Whether this session shows Now Playing while there is a track. The
+  /// screensaver view reads it too.
+  bool get sessionWantsNowPlaying => _wantsNowPlaying(_startedForNowPlaying);
+
+  bool _wantsNowPlaying(bool forNowPlaying) =>
+      forNowPlaying || _settings.get(defs.sendspinFullscreen);
+
+  /// Whether Now Playing has a track to show and nothing keeps it off the
+  /// screen: a blanked panel, an Off schedule or an alarm.
+  bool get _nowPlayingCanShow =>
+      !_blanked && _sendspinNowPlaying && allowsNowPlaying && !_alarmOnTop;
 
   /// An alarm owns the screen: one shows on this screensaver, or the
   /// followed player is lent to an alarm's music or the music picker's

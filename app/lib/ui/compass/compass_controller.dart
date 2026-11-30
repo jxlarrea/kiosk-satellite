@@ -1129,15 +1129,13 @@ class CompassTile {
 
 /// Whether a kind of view is set up on this kiosk at all, so the layout
 /// can hold it: the Music Library needs a source to browse, Now Playing
-/// its view switched on, a camera a camera view, the App Launcher its
+/// the Sendspin player, a camera a camera view, the App Launcher its
 /// apps and the intercom the intercom.
 bool compassKindConfigurable(AppContainer c, String kind) => switch (kind) {
   'dashboard' || 'menu' || 'calendar' || 'alarms' => true,
   'timers' => c.settings.get(defs.timersEnabled),
   'music_library' => c.musicLibrary.available.isNotEmpty,
-  'now_playing' =>
-    c.settings.get(defs.sendspinPlayerActive) &&
-        c.settings.get(defs.sendspinFullscreen),
+  'now_playing' => c.settings.get(defs.sendspinPlayerActive),
   'camera' => compassCameraViews(c).isNotEmpty,
   'app_launcher' =>
     c.settings.get(defs.launcherEnabled) && c.launcher.apps.isNotEmpty,

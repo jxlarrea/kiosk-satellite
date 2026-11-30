@@ -3670,7 +3670,7 @@ class _MiniPlayerState extends State<_MiniPlayer> {
         starting != null || _wantPlaying != null || _skippedFrom != null;
     VoidCallback? jump(String? id) =>
         id == null ? null : () => _skip(() => c.sendspin.playQueueItem(id));
-    final canOpen = now != null && c.settings.get(defs.sendspinFullscreen);
+    final canOpen = now != null;
     final duration = (now?['durationMs'] as num?)?.toDouble() ?? 0;
     final position = now == null ? 0.0 : _position(now, duration);
     final supported =

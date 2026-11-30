@@ -10935,6 +10935,22 @@ class UiStringsPl extends UiStrings {
   String get mediaFillAlways => 'Zawsze';
 
   @override
+  String get settingSendspinFullscreenSplitHideArtTitle =>
+      'Ukryj okładkę albumu';
+
+  @override
+  String get settingSendspinFullscreenSplitHideArtDescription =>
+      'Pokazuj tylko informacje o utworze i sterowanie, gdy ekran „Teraz odtwarzane” jest wyświetlany obok wygaszacza ekranu.';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsTitle =>
+      'Ukryj tekst utworu';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsDescription =>
+      'Usuwa przycisk tekstu utworu i sam tekst, gdy ekran „Teraz odtwarzane” jest wyświetlany obok wygaszacza ekranu.';
+
+  @override
   String get mediaPickPlayer => 'Wybierz odtwarzacz';
 
   @override

@@ -223,7 +223,7 @@ class _ScreensaverOverlayState extends State<ScreensaverOverlay> {
             final scheduled = container.screensaver.scheduleNowPlaying.value;
             final playing =
                 nowPlaying &&
-                container.settings.get(defs.sendspinFullscreen) &&
+                container.screensaver.sessionWantsNowPlaying &&
                 scheduled != false &&
                 container.screensaver.alarmTakeover.value == null;
             return Positioned.fill(

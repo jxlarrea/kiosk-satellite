@@ -12,5 +12,9 @@
   "mediaDefaultFill": "По умолчанию",
   "mediaFillOff": "Выкл",
   "mediaFillSmart": "Умно",
-  "mediaFillAlways": "Всегда"
+  "mediaFillAlways": "Всегда",
+  "settingSendspinFullscreenSplitHideArtTitle": "Скрыть обложку альбома",
+  "settingSendspinFullscreenSplitHideArtDescription": "Показывать только сведения о треке и элементы управления, когда «Сейчас играет» показывается рядом с заставкой.",
+  "settingSendspinFullscreenSplitHideLyricsTitle": "Скрыть текст песни",
+  "settingSendspinFullscreenSplitHideLyricsDescription": "Убрать кнопку текста песни и сам текст, когда «Сейчас играет» показывается рядом с заставкой."
 }

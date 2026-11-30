@@ -10979,6 +10979,22 @@ class UiStringsIt extends UiStrings {
   String get mediaFillAlways => 'Sempre';
 
   @override
+  String get settingSendspinFullscreenSplitHideArtTitle =>
+      'Nascondi la copertina';
+
+  @override
+  String get settingSendspinFullscreenSplitHideArtDescription =>
+      'Mostra solo i dettagli del brano e i controlli mentre In riproduzione è affiancata a un salvaschermo.';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsTitle =>
+      'Nascondi i testi';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsDescription =>
+      'Rimuove il pulsante dei testi e i testi mentre In riproduzione è affiancata a un salvaschermo.';
+
+  @override
   String get mediaPickPlayer => 'Scegli un lettore';
 
   @override

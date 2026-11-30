@@ -234,7 +234,7 @@ class GlanceManager extends Manager {
   StreamSubscription<SettingChanged>? _settingsSub;
   StreamSubscription<ScreensaverStateChanged>? _screensaverSub;
   StreamSubscription<NetworkStateChanged>? _networkSub;
-  StreamSubscription<SendspinNowPlayingChanged>? _sendspinSub;
+  StreamSubscription<FullscreenViewChanged>? _sendspinSub;
   StreamSubscription<FaceInViewChanged>? _facesSub;
 
   /// Everyone Face Recognition names in view, for Detect faces, with
@@ -283,13 +283,14 @@ class GlanceManager extends Manager {
       if (_live == null || _live!.isClosed) unawaited(_open());
     });
     // The full-screen Now Playing view can carry the row too (issue #209),
-    // and it stands in for ANY screensaver mode while music plays. Playback
-    // starting or stopping mid-screensaver changes whether the row is on
-    // screen, so the subscription follows it — but only when the configured
-    // mode would not hold one open anyway.
-    _sendspinSub = bus.on<SendspinNowPlayingChanged>().listen((event) {
-      if (_nowPlayingActive == event.active) return;
-      _nowPlayingActive = event.active;
+    // and it stands in for ANY screensaver mode while music plays. The view
+    // coming or going mid-screensaver changes whether the row is on screen,
+    // so the subscription follows it, but only when the configured mode
+    // would not hold one open anyway.
+    _sendspinSub = bus.on<FullscreenViewChanged>().listen((event) {
+      if (event.view != 'nowPlaying') return;
+      if (_nowPlayingActive == event.shown) return;
+      _nowPlayingActive = event.shown;
       if (!_screensaverActive || _modeWantsRow) return;
       unawaited(_open());
     });
@@ -522,12 +523,10 @@ class GlanceManager extends Manager {
     return mode != 'black' || !_settings.get(defs.screensaverBlackHideExtras);
   }
 
-  /// Whether the full-screen Now Playing view is standing in for the
-  /// screensaver AND is configured to carry the row (issue #209).
+  /// Whether the full-screen Now Playing view is on screen AND is
+  /// configured to carry the row (issue #209).
   bool get _nowPlayingWantsRow =>
-      _nowPlayingActive &&
-      _settings.get(defs.sendspinFullscreen) &&
-      _settings.get(defs.screensaverGlanceNowPlaying);
+      _nowPlayingActive && _settings.get(defs.screensaverGlanceNowPlaying);
 
   Future<void> _open() async {
     _close();

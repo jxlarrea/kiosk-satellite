@@ -255,7 +255,9 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
           e.key == defs.sendspinFullscreenButtonScale.key ||
           e.key == defs.sendspinFullscreenLayout.key ||
           e.key == defs.sendspinFullscreenDoubleTap.key ||
-          e.key == defs.sendspinFullscreenCloseButton.key) {
+          e.key == defs.sendspinFullscreenCloseButton.key ||
+          e.key == defs.sendspinFullscreenSplitHideArt.key ||
+          e.key == defs.sendspinFullscreenSplitHideLyrics.key) {
         _onLayoutChanged();
       }
     });
@@ -381,7 +383,16 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
     // panel too small for either keeps the plain now-playing look rather
     // than squeezing two lines into a corner.
     final queue = controls && c.sendspin.queueOpen;
-    final lyricsOn = !queue && c.settings.get(defs.sendspinLyrics);
+    // Beside the screensaver the lyrics can be left out altogether (issue
+    // #1662), and the cover with them.
+    final hideLyrics =
+        widget.alongsideScreensaver &&
+        c.settings.get(defs.sendspinFullscreenSplitHideLyrics);
+    final hideCover =
+        widget.alongsideScreensaver &&
+        c.settings.get(defs.sendspinFullscreenSplitHideArt);
+    final lyricsOn =
+        !queue && !hideLyrics && c.settings.get(defs.sendspinLyrics);
     final haveLyrics =
         lyricsOn &&
         (c.sendspin.lyrics.value.isNotEmpty ||
@@ -794,6 +805,7 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
                     artistSize: artistSize * 0.85,
                     gap: gap * 0.5,
                     horizontalPadding: 8,
+                    showCover: !hideCover,
                   ),
                   width: artSize * 0.85 * 1.5 * max(1.0, textScale),
                 ),
@@ -829,6 +841,7 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
                       artistSize: artistSize * 0.9,
                       gap: gap * 0.6,
                       horizontalPadding: 12,
+                      showCover: !hideCover,
                     ),
                     width: screen.width - 40,
                   ),
@@ -856,6 +869,7 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
               artistSize: artistSize,
               gap: gap,
               horizontalPadding: 0,
+              showCover: !hideCover,
             ),
             width: portraitCover
                 ? coverWidth
@@ -908,6 +922,7 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
                   ),
                   scale: controlsScale,
                   maxHeight: screen.height * 0.5,
+                  hideLyrics: hideLyrics,
                 ),
               ),
             ),
@@ -1084,6 +1099,7 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
     required double artistSize,
     required double gap,
     required double horizontalPadding,
+    bool showCover = true,
   }) {
     return LayoutBuilder(
       builder: (context, box) {
@@ -1118,12 +1134,14 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
             ? 0.0
             : textHeight(artist, artistStyle);
         final spare = max(0.0, box.maxHeight - titleHeight - artistHeight);
-        final fittedGap = min(gap, spare * 0.15);
+        final fittedGap = showCover ? min(gap, spare * 0.15) : 0.0;
         final artistGap = artist.isEmpty ? 0.0 : min(12.0, spare * 0.1);
-        final coverHeight = min(
-          art == null ? artSize * 0.45 : artSize,
-          max(0.0, spare - fittedGap - artistGap),
-        );
+        final coverHeight = showCover
+            ? min(
+                art == null ? artSize * 0.45 : artSize,
+                max(0.0, spare - fittedGap - artistGap),
+              )
+            : 0.0;
         final cover = nowPlayingCoverSize(
           art == null ? 1 : _artAspect,
           box.maxWidth,
@@ -2752,9 +2770,13 @@ class _NowPlayingControls extends StatefulWidget {
     required this.scale,
     required this.maxHeight,
     this.shadows,
+    this.hideLyrics = false,
   });
 
   final AppContainer container;
+
+  /// Leave the lyrics button out (issue #1662).
+  final bool hideLyrics;
 
   /// The bar's width; the buttons center under it.
   final double width;
@@ -2981,10 +3003,11 @@ class _NowPlayingControlsState extends State<_NowPlayingControls> {
     // missing one leaves its width behind so the transport stays
     // centered under the cover either way.
     const toggleSize = 32.0;
-    // Off stays close to on so a toggle never fades into the artwork; the
-    // icon itself tells the two apart where the state matters.
-    const off = Colors.white70;
-    const unknown = Colors.white38;
+    // Off well below on, so shuffle and repeat, whose icons do not change,
+    // read as off at a glance (issue #1662). The heart still waiting on its
+    // lookup goes fainter still.
+    const off = Colors.white38;
+    const unknown = Colors.white24;
     final toggleBlank = SizedBox(width: (toggleSize + 16) * scale);
     // The heart: unknown (the lookup still out) draws faint and inert,
     // and without a Music Assistant library behind the source there is
@@ -3042,8 +3065,9 @@ class _NowPlayingControlsState extends State<_NowPlayingControls> {
     // they are actually the panel: the queue outranks them while it is
     // open.
     final queueOpen = c.sendspin.queueOpen;
-    final lyricsOn = c.settings.get(defs.sendspinLyrics) && !queueOpen;
-    final lyrics = c.sendspin.lyricsAvailable
+    final lyricsOn =
+        c.settings.get(defs.sendspinLyrics) && !queueOpen && !widget.hideLyrics;
+    final lyrics = c.sendspin.lyricsAvailable && !widget.hideLyrics
         ? btn(
             lyricsOn ? Icons.lyrics_rounded : Icons.lyrics_outlined,
             c.sendspin.toggleLyrics,
@@ -3832,9 +3856,6 @@ class _SendspinPlayerOverlayState extends State<SendspinPlayerOverlay> {
         .join(' — ')
         .replaceAll(' — ', ' · ');
     final playing = now['playing'] == true;
-    // With the Now Playing view enabled, the corner badge is the way to
-    // it; without, it stays the state glyph it always was.
-    final fullscreen = c.settings.get(defs.sendspinFullscreen);
 
     // The floating progress follows the same chapter as the full view.
     var duration = (now['durationMs'] as num?)?.toInt() ?? 0;
@@ -3971,29 +3992,10 @@ class _SendspinPlayerOverlayState extends State<SendspinPlayerOverlay> {
                                                 : theme.textTheme.titleSmall,
                                           ),
                                         ),
-                                        // A constant-size badge slot:
-                                        // the equalizer while playing,
-                                        // empty while paused, so the
-                                        // marquee width never changes
-                                        // with the state. With the Now
-                                        // Playing view on, the corner
-                                        // badge below takes its place
-                                        // and the slot only keeps the
-                                        // marquee clear of it.
+                                        // Keeps the marquee clear of
+                                        // the corner badge below.
                                         const SizedBox(width: 10),
-                                        SizedBox(
-                                          width: _corner,
-                                          child: fullscreen
-                                              ? null
-                                              : Icon(
-                                                  playing
-                                                      ? Icons.graphic_eq
-                                                      : Icons
-                                                            .pause_circle_outline,
-                                                  size: _badgeSize,
-                                                  color: scheme.primary,
-                                                ),
-                                        ),
+                                        SizedBox(width: _corner),
                                       ],
                                     ),
                                     if (artist.isNotEmpty)
@@ -4087,43 +4089,42 @@ class _SendspinPlayerOverlayState extends State<SendspinPlayerOverlay> {
                         // opposite: the glyph fills 14 of its 24 unit
                         // box, so the box is set 5/24 of its size
                         // closer to the corner.
-                        if (fullscreen)
-                          Positioned(
-                            top: 0,
-                            right: 0,
-                            child: Material(
-                              color: Colors.transparent,
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(16),
-                                // Out of the dpad's path: with the view
-                                // gone, focus would land here and paint
-                                // a ring on a card nobody is walking.
-                                canRequestFocus: false,
-                                onTap: () => c.sendspin.showFullscreen(),
-                                child: SizedBox(
-                                  width: 48,
-                                  height: 48,
-                                  child: Align(
-                                    alignment: Alignment.topRight,
-                                    child: Padding(
-                                      padding: EdgeInsets.only(
-                                        top: 12 - _badgeSize * 5 / 24,
-                                        right: 12 - _badgeSize * 5 / 24,
-                                      ),
-                                      child: Icon(
-                                        Icons.fullscreen_rounded,
-                                        semanticLabel: l10n(
-                                          context,
-                                        ).mediaShowNowPlaying,
-                                        size: _badgeSize,
-                                        color: scheme.primary,
-                                      ),
+                        Positioned(
+                          top: 0,
+                          right: 0,
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(16),
+                              // Out of the dpad's path: with the view
+                              // gone, focus would land here and paint
+                              // a ring on a card nobody is walking.
+                              canRequestFocus: false,
+                              onTap: () => c.sendspin.showFullscreen(),
+                              child: SizedBox(
+                                width: 48,
+                                height: 48,
+                                child: Align(
+                                  alignment: Alignment.topRight,
+                                  child: Padding(
+                                    padding: EdgeInsets.only(
+                                      top: 12 - _badgeSize * 5 / 24,
+                                      right: 12 - _badgeSize * 5 / 24,
+                                    ),
+                                    child: Icon(
+                                      Icons.fullscreen_rounded,
+                                      semanticLabel: l10n(
+                                        context,
+                                      ).mediaShowNowPlaying,
+                                      size: _badgeSize,
+                                      color: scheme.primary,
                                     ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
+                        ),
                       ],
                     ),
                   ),

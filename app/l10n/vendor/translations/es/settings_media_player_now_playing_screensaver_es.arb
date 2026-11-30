@@ -12,5 +12,9 @@
   "mediaDefaultFill": "Predeterminado",
   "mediaFillOff": "Desactivado",
   "mediaFillSmart": "Inteligente",
-  "mediaFillAlways": "Siempre"
+  "mediaFillAlways": "Siempre",
+  "settingSendspinFullscreenSplitHideArtTitle": "Ocultar la portada",
+  "settingSendspinFullscreenSplitHideArtDescription": "Muestra solo los detalles de la pista y los controles mientras Reproduciendo Ahora se muestra junto a un protector de pantalla.",
+  "settingSendspinFullscreenSplitHideLyricsTitle": "Ocultar las letras",
+  "settingSendspinFullscreenSplitHideLyricsDescription": "Quita el botón de letras y las letras mientras Reproduciendo Ahora se muestra junto a un protector de pantalla."
 }

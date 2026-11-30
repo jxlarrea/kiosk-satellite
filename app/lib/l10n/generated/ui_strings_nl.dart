@@ -10936,6 +10936,22 @@ class UiStringsNl extends UiStrings {
   String get mediaFillAlways => 'Altijd';
 
   @override
+  String get settingSendspinFullscreenSplitHideArtTitle =>
+      'Albumhoes verbergen';
+
+  @override
+  String get settingSendspinFullscreenSplitHideArtDescription =>
+      'Toon alleen de nummergegevens en bediening wanneer Speelt nu naast een schermbeveiliging wordt getoond.';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsTitle =>
+      'Songteksten verbergen';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsDescription =>
+      'Verwijder de songtekstknop en de songteksten wanneer Speelt nu naast een schermbeveiliging wordt getoond.';
+
+  @override
   String get mediaPickPlayer => 'Kies een speler';
 
   @override

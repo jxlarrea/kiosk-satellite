@@ -125,8 +125,10 @@ void main() {
   test(
     'hiding Now Playing dismisses its view without stopping playback or changing preferences',
     () async {
+      // The view can be up with "Now Playing" instead of the screensaver
+      // off when someone opened it, so only the view on screen counts.
       await build(null);
-      await settings.set(defs.sendspinFullscreen, true);
+      await settings.set(defs.sendspinFullscreen, false);
       var dismissed = 0;
       sendspin.commands.register(
         Command(
@@ -145,10 +147,17 @@ void main() {
       bus.publish(const ScreensaverStateChanged(active: true));
       await Future<void>.delayed(Duration.zero);
       expect((await sendspin.commands.execute('hideNowPlaying', {})).ok, true);
+      expect(dismissed, 0);
+      bus.publish(const FullscreenViewChanged(view: 'nowPlaying', shown: true));
+      await Future<void>.delayed(Duration.zero);
+      expect((await sendspin.commands.execute('hideNowPlaying', {})).ok, true);
       expect(dismissed, 1);
       expect(sendspin.nowPlaying.value?['playing'], true);
-      expect(settings.get(defs.sendspinFullscreen), true);
-      sendspin.fullscreenActive.value = false;
+      expect(settings.get(defs.sendspinFullscreen), false);
+      bus.publish(
+        const FullscreenViewChanged(view: 'nowPlaying', shown: false),
+      );
+      await Future<void>.delayed(Duration.zero);
       await sendspin.commands.execute('hideNowPlaying', {});
       expect(dismissed, 1);
     },

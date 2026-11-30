@@ -126,10 +126,12 @@ Configures direct integration with local Sonos hardware.
 
 | Setting | Default | Notes |
 | --- | --- | --- |
-| "Now Playing" instead of the screensaver | off | Enables the full screen media view as an idle screensaver replacement during active playback. |
+| "Now Playing" instead of the screensaver | off | Shows the full screen Now Playing view in place of the screensaver while music plays. Off, Now Playing still opens from the floating player, the kiosk menu, Compass, gestures and the Show Now Playing command. |
 | Show alongside screensaver | off | Keeps the screensaver on the left and Now Playing on the right. Portrait screens stack the two views. Small screens keep the full screen player. |
 | Fill the screen | Always | Overrides photo filling while sharing the display with Now Playing. Default follows each screensaver's setting. Off, Smart and Always use the same rules as the photo screensavers. |
 | Override screensaver brightness | off | Uses normal brightness while Now Playing is shown alongside a screensaver, overriding its brightness and any scheduled brightness. |
+| Hide album art | off | Shows only the track details and controls while Now Playing is shown alongside a screensaver. The blurred backdrop stays. |
+| Hide lyrics | off | Removes the lyrics button and the lyrics while Now Playing is shown alongside a screensaver. The full screen view keeps both. |
 
 ### Audio quality
 
@@ -243,7 +245,7 @@ In Kiosk Mode, visibility controls for the card follow the **Floating Player** s
 
 ## Full Screen Now Playing
 
-When enabled, the full screen "Now Playing" view activates during active playback as an idle screensaver replacement. It features blurred, full screen album artwork in the background, sharp centered artwork, and prominent title and artist typography. Track changes cross-fade smoothly.
+With **"Now Playing" instead of the screensaver** on, the full screen Now Playing view takes the screensaver's place while music plays. With it off, the regular screensaver runs and Now Playing opens only when you open it. The view features blurred, full screen album artwork in the background, sharp centered artwork, and prominent title and artist typography. Track changes cross-fade smoothly.
 
 **Show alongside screensaver**, under **Settings > Media Player > Now Playing > Screensaver**, lets you keep photos, clocks or other screensaver content visible while music plays. In landscape, the screensaver takes about two thirds of the display and Now Playing fills the right panel. In portrait, the screensaver fills the top half and the player fills the bottom half. Screens smaller than 700 logical pixels along the split direction keep the full screen player. The Home Assistant Dashboard and Dim screensavers keep the dashboard visible beside Now Playing and lay its cards out in the space the player leaves. Dim keeps its configured dim level.
 
@@ -255,9 +257,11 @@ When enabled, the full screen "Now Playing" view activates during active playbac
 
 Album covers are shown as squares in every layout. Artwork that is clearly wider or taller than square, such as a still from a TV episode or a movie poster from a player that follows Plex or an Apple TV, keeps its own shape so none of the picture is cropped. Artwork up to 1.3 times wider than tall, or the other way around, still gets the square crop.
 
+A narrow player panel has little room to spare. **Hide album art** in the same group leaves the cover out so the track details and controls get the space. **Hide lyrics** removes the lyrics button and the lyrics from the panel. Both apply only while Now Playing shares the display.
+
 **Fill the screen** in the same group defaults to **Always**, so photos fill the smaller panel. Choose **Default** to follow each photo screensaver's saved fill setting or select **Off** or **Smart** for a shared override. The override applies only while Now Playing shares the display and leaves each screensaver's saved setting unchanged.
 
-Each [scheduled screensaver](screensavers.md#schedule) also has a **Show Now Playing next to the screensaver** override. **Default** follows the global layout setting, **On** requests the shared layout when Now Playing is enabled and **Off** hides Now Playing during those hours. Use **Off** for a nighttime screensaver to keep its brightness and prevent automatic launches when music starts. Playback continues normally.
+Each [scheduled screensaver](screensavers.md#schedule) also has a **Show Now Playing next to the screensaver** override. **Default** follows the global layout setting, **On** requests the shared layout when Now Playing is shown and **Off** hides Now Playing during those hours. Use **Off** for a nighttime screensaver to keep its brightness and prevent automatic launches when music starts. Playback continues normally.
 
 **Text scale** and **Button scale** under **Now Playing > User Interface** adjust text and controls independently in 5% steps, from 50% to 200%. Both default to 100% and update the view immediately in every layout mode and alongside a screensaver. Text scale affects the title, artist, album, lyrics and queue text. Button scale affects playback buttons, the progress bar and its time labels. Shared screensaver layouts start with full-size controls at 100% Button scale. When space is tight, artwork and spacing shrink and controls fit the available panel.
 
@@ -275,7 +279,7 @@ As the center view of a [Compass](navigation.md) layout, Now Playing has no clos
 
 ### Media Controls
 
-When **Show media controls** is enabled, transport buttons, a progress bar, and secondary toggles appear over the artwork:
+When **Show media controls** is enabled, transport buttons, a progress bar, and secondary toggles appear over the artwork. A toggle that is on is white and one that is off is dimmed.
 
 * **Transport & Progress**: Displays previous, play/pause, and next buttons alongside elapsed and total track time. On supported players, dragging the progress bar thumb seeks within the track. A radio station shows the buttons alone, since a live stream has no track position.
 * **Left Toggles**: Volume, favorite and shuffle. Toggling volume replaces the progress bar with a volume slider and a mute button. With **Volume buttons control the player** on, the device's hardware volume buttons move the same slider. On Sonos devices, adjusting volume updates the entire group volume when group volume adjustment is enabled. The same goes for this device's own player in a Music Assistant group: with **Adjust the group volume** on, the slider and the mute button control the whole group while it is grouped, and the slider shows the group's level, which is the loudest member's. Ungrouped, they control this device again. The heart marks the playing track as a favorite, filled while it is one: in Music Assistant's library for this device's own player and a followed Music Assistant player, and in the household's My Sonos for a Sonos followed directly, where a station or a track is added the way the Sonos app's own heart adds it. A Home Assistant player shows no heart.

@@ -26,7 +26,7 @@ While a swipe is in motion, the view shrinks to show the views around it, and th
 | Calendar | Nothing. |
 | Alarms | Nothing. |
 | Timers | Nothing. It shows the [timers](timers.md#the-timers-view), or No timers while none runs. |
-| Now Playing | The Sendspin player and the Now Playing view on. A swipe skips it while nothing is loaded. |
+| Now Playing | The Sendspin player on. A swipe skips it while nothing is loaded. |
 | Camera View | A [camera view](cameras.md) with cameras in it. |
 | App Launcher | The App Launcher on with apps picked. |
 | Intercom | The [intercom](intercom.md) on. |

@@ -10897,6 +10897,22 @@ class UiStringsRu extends UiStrings {
   String get mediaFillAlways => 'Всегда';
 
   @override
+  String get settingSendspinFullscreenSplitHideArtTitle =>
+      'Скрыть обложку альбома';
+
+  @override
+  String get settingSendspinFullscreenSplitHideArtDescription =>
+      'Показывать только сведения о треке и элементы управления, когда «Сейчас играет» показывается рядом с заставкой.';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsTitle =>
+      'Скрыть текст песни';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsDescription =>
+      'Убрать кнопку текста песни и сам текст, когда «Сейчас играет» показывается рядом с заставкой.';
+
+  @override
   String get mediaPickPlayer => 'Выберите плеер';
 
   @override

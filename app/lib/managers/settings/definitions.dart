@@ -11687,9 +11687,11 @@ const sendspinPlayerShortcut = SettingDef<bool>(
 );
 
 // ── Now Playing (Sendspin section) ─────────────────────────────────────
-// The full-screen music display that stands in for the screensaver. Its
-// own page: the rows decide what the screen does while music plays, not
-// how the player plays it.
+// The full-screen music display. It opens from Compass, the drawer, the
+// floating player and the commands with the Sendspin player on, and
+// sendspin.fullscreen also lets it stand in for the screensaver. Its own
+// page: the rows decide what the screen does while music plays, not how
+// the player plays it.
 
 const sendspinFullscreen = SettingDef<bool>(
   key: 'sendspin.fullscreen',
@@ -11718,7 +11720,7 @@ const sendspinFullscreenSplit = SettingDef<bool>(
   category: 'Sendspin',
   subpage: 'Now Playing',
   section: 'Screensaver',
-  dependsOn: 'sendspin.fullscreen',
+  dependsOn: 'sendspin.player_active',
 );
 
 const sendspinFullscreenPhotoFill = SettingDef<String>(
@@ -11753,6 +11755,40 @@ const sendspinFullscreenOverrideBrightness = SettingDef<bool>(
   dependsOn: 'sendspin.fullscreen_split',
 );
 
+/// The cover out of the shared player (issue #1662): a narrow pane beside
+/// the screensaver has more use for the track details than a small cover.
+/// The blurred backdrop stays.
+const sendspinFullscreenSplitHideArt = SettingDef<bool>(
+  key: 'sendspin.fullscreen_split_hide_art',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Hide album art',
+  description:
+      'Show only the track details and controls while Now Playing is '
+      'shown alongside a screensaver.',
+  category: 'Sendspin',
+  subpage: 'Now Playing',
+  section: 'Screensaver',
+  dependsOn: 'sendspin.fullscreen_split',
+);
+
+/// The lyrics out of the shared player (issue #1662): the pane is too
+/// narrow to sing along with, so its button and the lyrics go. The full
+/// screen player keeps both.
+const sendspinFullscreenSplitHideLyrics = SettingDef<bool>(
+  key: 'sendspin.fullscreen_split_hide_lyrics',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Hide lyrics',
+  description:
+      'Remove the lyrics button and lyrics while Now Playing is shown '
+      'alongside a screensaver.',
+  category: 'Sendspin',
+  subpage: 'Now Playing',
+  section: 'Screensaver',
+  dependsOn: 'sendspin.fullscreen_split',
+);
+
 /// The transport on the full-screen view: the same previous, play/pause
 /// and next buttons the large floating card carries, plus a progress bar
 /// that seeks where the server allows it. With controls on screen a tap
@@ -11771,7 +11807,7 @@ const sendspinFullscreenControls = SettingDef<bool>(
   category: 'Sendspin',
   subpage: 'Now Playing',
   section: 'User Interface',
-  dependsOn: 'sendspin.fullscreen',
+  dependsOn: 'sendspin.player_active',
 );
 
 const sendspinFullscreenTextScale = SettingDef<num>(
@@ -11790,7 +11826,7 @@ const sendspinFullscreenTextScale = SettingDef<num>(
   max: 200,
   step: 5,
   unit: '%',
-  dependsOn: 'sendspin.fullscreen',
+  dependsOn: 'sendspin.player_active',
 );
 
 const sendspinFullscreenButtonScale = SettingDef<num>(
@@ -11840,7 +11876,7 @@ const sendspinFullscreenLayout = SettingDef<String>(
     'horizontal': 'Horizontal',
     'art_only': 'Album art only',
   },
-  dependsOn: 'sendspin.fullscreen',
+  dependsOn: 'sendspin.player_active',
 );
 
 /// The Horizontal mode switch [sendspinFullscreenLayout] replaced, as
@@ -11914,7 +11950,7 @@ const sendspinFullscreenMotion = SettingDef<bool>(
   category: 'Sendspin',
   subpage: 'Now Playing',
   section: 'User Interface',
-  dependsOn: 'sendspin.fullscreen',
+  dependsOn: 'sendspin.player_active',
 );
 
 /// Where the dashboard lands once Now Playing goes away (issue #899).
@@ -11938,7 +11974,7 @@ const sendspinFullscreenReturn = SettingDef<String>(
     'last': 'Last view',
     'custom': 'Chosen view',
   },
-  dependsOn: 'sendspin.fullscreen',
+  dependsOn: 'sendspin.player_active',
 );
 
 /// The view Chosen view goes to, picked from the instance's dashboards in
@@ -11967,7 +12003,7 @@ const sendspinFullscreenShortcut = SettingDef<bool>(
   category: 'Sendspin',
   subpage: 'Now Playing',
   section: 'User Interface',
-  dependsOn: 'sendspin.fullscreen',
+  dependsOn: 'sendspin.player_active',
   linksTo: 'ui.drawer_items',
 );
 
@@ -11983,7 +12019,7 @@ const sendspinSpeakerPill = SettingDef<bool>(
   category: 'Sendspin',
   subpage: 'Now Playing',
   section: 'User Interface',
-  dependsOn: 'sendspin.fullscreen',
+  dependsOn: 'sendspin.player_active',
 );
 
 /// The speakers the pill's group menu offers (issue #974), a JSON list of
@@ -12027,7 +12063,7 @@ const sendspinAudioQuality = SettingDef<bool>(
   category: 'Sendspin',
   subpage: 'Now Playing',
   section: 'User Interface',
-  dependsOn: 'sendspin.fullscreen',
+  dependsOn: 'sendspin.player_active',
 );
 
 /// Stores [sendspinSpeakerPillPlayers] as a clean list: strings only, each
@@ -12063,7 +12099,7 @@ const sendspinQueueArt = SettingDef<bool>(
   category: 'Sendspin',
   subpage: 'Now Playing',
   section: 'User Interface',
-  dependsOn: 'sendspin.fullscreen',
+  dependsOn: 'sendspin.player_active',
 );
 
 const sendspinLyrics = SettingDef<bool>(
@@ -16490,6 +16526,8 @@ const List<SettingDef<Object>> allSettings = [
   sendspinFullscreenSplit,
   sendspinFullscreenPhotoFill,
   sendspinFullscreenOverrideBrightness,
+  sendspinFullscreenSplitHideArt,
+  sendspinFullscreenSplitHideLyrics,
   sendspinLyricsEnabled,
   sendspinLyricsSource,
   sendspinLyricsFallback,

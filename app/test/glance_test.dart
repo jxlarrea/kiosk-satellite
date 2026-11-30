@@ -459,7 +459,14 @@ void main() {
         bus.publish(const ScreensaverStateChanged(active: true));
         await settle();
         expect(ha.attempts, isEmpty);
+        // A track alone is not the view: only the screensaver's report of
+        // Now Playing on screen is.
         bus.publish(const SendspinNowPlayingChanged(active: true));
+        await settle();
+        expect(ha.attempts, isEmpty);
+        bus.publish(
+          const FullscreenViewChanged(view: 'nowPlaying', shown: true),
+        );
         await settle();
         expect(ha.attempts.length, 1);
         expect(ha.attempts.single, ['sensor.t']);
@@ -472,7 +479,7 @@ void main() {
         'ks.sendspin.fullscreen': true,
       });
       bus.publish(const ScreensaverStateChanged(active: true));
-      bus.publish(const SendspinNowPlayingChanged(active: true));
+      bus.publish(const FullscreenViewChanged(view: 'nowPlaying', shown: true));
       await settle();
       expect(ha.attempts, isEmpty);
     });
@@ -513,7 +520,9 @@ void main() {
         bus.publish(const ScreensaverStateChanged(active: true));
         await settle();
         expect(ha.attempts.length, 1);
-        bus.publish(const SendspinNowPlayingChanged(active: true));
+        bus.publish(
+          const FullscreenViewChanged(view: 'nowPlaying', shown: true),
+        );
         await settle();
         expect(ha.attempts.length, 1);
       },

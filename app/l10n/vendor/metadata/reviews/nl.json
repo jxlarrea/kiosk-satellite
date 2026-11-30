@@ -32318,5 +32318,29 @@
     "translation": "ebf50324879021bb10daf1ba6bfd0bfbd5bd348fef34d712053b70c1c7f690e4",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "settingSendspinFullscreenSplitHideArtDescription": {
+    "source": "bc1a318fbafb8ead6d9be7ae0b6788f166b2dfccca3836959acae3df12d262f8",
+    "translation": "a94cd49943e28e5960d69b33f8c532fbaaa35e2cc3714df49323948e8d1ea2e9",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingSendspinFullscreenSplitHideLyricsTitle": {
+    "source": "2c2b034317cfa8c6a100ee3908f3692ded9cd3e9cafe4994f978ab22af34b540",
+    "translation": "6bf8f8ac895d421f19c01e8a3a319a6af1f0be3ec6041a05001dcfc8a332ed06",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingSendspinFullscreenSplitHideArtTitle": {
+    "source": "2d4e1ce3c6ef2ced285a2d3570f1204d26662221115a98c959fb26b86d1aeac1",
+    "translation": "d5a18562eb4b3fea74a57dcfa2e22c4b93fda873fa4ce2c58c99442ec1e5ad59",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingSendspinFullscreenSplitHideLyricsDescription": {
+    "source": "a53452c86fed4ec09dc5b43f2b24072be889b8f28b9aef06cde38b4be551b66f",
+    "translation": "f1f7558dbff5807c81bff8eb457aa88041f3a71cf75a2470d24577075492a104",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

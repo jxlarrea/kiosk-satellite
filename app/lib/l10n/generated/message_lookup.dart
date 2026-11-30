@@ -3243,6 +3243,14 @@ final _messages = <String, String Function(UiStrings)>{
   'mediaFillOff': (s) => s.mediaFillOff,
   'mediaFillSmart': (s) => s.mediaFillSmart,
   'mediaFillAlways': (s) => s.mediaFillAlways,
+  'settingSendspinFullscreenSplitHideArtTitle': (s) =>
+      s.settingSendspinFullscreenSplitHideArtTitle,
+  'settingSendspinFullscreenSplitHideArtDescription': (s) =>
+      s.settingSendspinFullscreenSplitHideArtDescription,
+  'settingSendspinFullscreenSplitHideLyricsTitle': (s) =>
+      s.settingSendspinFullscreenSplitHideLyricsTitle,
+  'settingSendspinFullscreenSplitHideLyricsDescription': (s) =>
+      s.settingSendspinFullscreenSplitHideLyricsDescription,
   'mediaPickPlayer': (s) => s.mediaPickPlayer,
   'mediaMaPlayer': (s) => s.mediaMaPlayer,
   'mediaHaPlayer': (s) => s.mediaHaPlayer,

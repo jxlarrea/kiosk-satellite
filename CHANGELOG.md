@@ -5,7 +5,12 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ## Unreleased
 
 ### Added
+- **Hide album art and lyrics beside the screensaver.** Two new switches under **Settings > Media Player > Now Playing > Screensaver**, both off by default and shown with **Show alongside screensaver** on (#1662). **Hide album art** leaves the cover out of the player panel so the track details and controls get the space. **Hide lyrics** removes the lyrics button and the lyrics from the panel. The full screen Now Playing view keeps both.
 - **Plugin storage for downloaded files.** Plugins can now download optional files, such as sound or picture packs, into a directory of their own instead of fitting them in the 4 MB package (kiosk-satellite-plugins#80). `host.dataDirectory()` returns the directory, which survives restarts and plugin updates and is deleted with the plugin. While a plugin keeps files there, its page under **Settings > Plugin Manager** and in the remote admin shows a **Storage** section with their size. **Clear** deletes them and restarts a running plugin without them. The files are not part of fleet sync or settings exports. The remote API adds `getPluginStorage` and `clearPluginStorage`.
+
+### Changed
+- **Now Playing no longer needs "Now Playing" instead of the screensaver.** The view now opens from the floating player, the kiosk menu, Compass, gestures, the ESPHome **Now Playing** switch and the Show Now Playing command whenever a player is set on the Media Player page. **"Now Playing" instead of the screensaver** now decides only whether Now Playing takes the screensaver's place while music plays, along with **Launch Now Playing when music starts playing**. Before, turning it off removed Now Playing everywhere and hid every other setting on the Now Playing page. Those settings now show with the switch off.
+- **Shuffle and repeat are easier to read on Now Playing.** Toggles that are off are now much dimmer, so shuffle and repeat clearly show whether they are on in every Now Playing layout (#1662). The volume, favorite, lyrics and queue buttons dim the same way.
 
 ## v2026.11.38 - 2026-11-29
 

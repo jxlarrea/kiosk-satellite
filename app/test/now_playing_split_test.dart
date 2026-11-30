@@ -666,6 +666,86 @@ void main() {
     await c.screensaver.dispose();
   });
 
+  testWidgets('Hide lyrics takes the lyrics and their button off the panel', (
+    tester,
+  ) async {
+    // Issue #1662: beside the screensaver the panel is too narrow for them.
+    await boot(tester);
+    c.sendspin.lyrics.value = const [
+      LyricLine(Duration.zero, 'The first line'),
+      LyricLine(Duration(seconds: 40), 'The next line'),
+    ];
+    await c.settings.set(defs.sendspinLyrics, true);
+    await tester.pump();
+    final button = find.byIcon(Icons.lyrics_rounded);
+    expect(find.byType(LyricsView), findsOneWidget);
+    expect(button, findsOneWidget);
+    await c.settings.set(defs.sendspinFullscreenSplitHideLyrics, true);
+    await tester.pump();
+    expect(find.byType(LyricsView), findsNothing);
+    expect(button, findsNothing);
+    expect(find.byIcon(Icons.lyrics_outlined), findsNothing);
+    expect(play, findsOneWidget);
+    // The choice to show lyrics stays for the full screen view.
+    expect(c.settings.get(defs.sendspinLyrics), isTrue);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await c.screensaver.dispose();
+  });
+
+  testWidgets('Hide album art leaves the cover out of the panel', (
+    tester,
+  ) async {
+    await boot(tester);
+    await tester.pump(const Duration(seconds: 1));
+    final cover = find.descendant(
+      of: find.descendant(of: player, matching: find.byType(ClipRRect)),
+      matching: find.byType(Image),
+    );
+    expect(cover, findsOneWidget);
+    await c.settings.set(defs.sendspinFullscreenSplitHideArt, true);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(cover, findsNothing);
+    expect(find.byIcon(Icons.music_note), findsNothing);
+    expect(
+      find.text('A long song title that needs to fit inside the player panel'),
+      findsOneWidget,
+    );
+    expect(play, findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await c.screensaver.dispose();
+  });
+
+  testWidgets('toggles that are off are dimmed well below the ones on', (
+    tester,
+  ) async {
+    // Issue #1662: shuffle and repeat keep their icons, so the color alone
+    // tells on from off.
+    await boot(tester);
+    Color? color(IconData icon) => tester
+        .widget<IconButton>(
+          find.ancestor(
+            of: find.byIcon(icon),
+            matching: find.byType(IconButton),
+          ),
+        )
+        .color;
+    expect(color(Icons.shuffle_rounded), Colors.white38);
+    expect(color(Icons.repeat_rounded), Colors.white38);
+    c.sendspin.nowPlaying.value = {
+      ...c.sendspin.nowPlaying.value!,
+      'shuffle': true,
+      'repeat': 'all',
+    };
+    await tester.pump();
+    expect(color(Icons.shuffle_rounded), Colors.white);
+    expect(color(Icons.repeat_rounded), Colors.white);
+    await tester.pumpWidget(const SizedBox());
+    await c.screensaver.dispose();
+  });
+
   testWidgets('lyrics remain available in a short player panel', (
     tester,
   ) async {

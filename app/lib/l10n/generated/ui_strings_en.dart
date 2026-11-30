@@ -10815,6 +10815,20 @@ class UiStringsEn extends UiStrings {
   String get mediaFillAlways => 'Always';
 
   @override
+  String get settingSendspinFullscreenSplitHideArtTitle => 'Hide album art';
+
+  @override
+  String get settingSendspinFullscreenSplitHideArtDescription =>
+      'Show only the track details and controls while Now Playing is shown alongside a screensaver.';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsTitle => 'Hide lyrics';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsDescription =>
+      'Remove the lyrics button and lyrics while Now Playing is shown alongside a screensaver.';
+
+  @override
   String get mediaPickPlayer => 'Pick a player';
 
   @override

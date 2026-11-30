@@ -11003,6 +11003,22 @@ class UiStringsFr extends UiStrings {
   String get mediaFillAlways => 'Toujours';
 
   @override
+  String get settingSendspinFullscreenSplitHideArtTitle =>
+      'Masquer la pochette';
+
+  @override
+  String get settingSendspinFullscreenSplitHideArtDescription =>
+      'Afficher uniquement les détails du morceau et les commandes lorsque Lecture en cours s\'affiche aux côtés d\'un économiseur d\'écran.';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsTitle =>
+      'Masquer les paroles';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsDescription =>
+      'Retirer le bouton des paroles et les paroles lorsque Lecture en cours s\'affiche aux côtés d\'un économiseur d\'écran.';
+
+  @override
   String get mediaPickPlayer => 'Choisir un lecteur';
 
   @override

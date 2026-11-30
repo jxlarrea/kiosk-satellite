@@ -12,5 +12,9 @@
   "mediaDefaultFill": "Par défaut",
   "mediaFillOff": "Désactivé",
   "mediaFillSmart": "Intelligent",
-  "mediaFillAlways": "Toujours"
+  "mediaFillAlways": "Toujours",
+  "settingSendspinFullscreenSplitHideArtTitle": "Masquer la pochette",
+  "settingSendspinFullscreenSplitHideArtDescription": "Afficher uniquement les détails du morceau et les commandes lorsque Lecture en cours s'affiche aux côtés d'un économiseur d'écran.",
+  "settingSendspinFullscreenSplitHideLyricsTitle": "Masquer les paroles",
+  "settingSendspinFullscreenSplitHideLyricsDescription": "Retirer le bouton des paroles et les paroles lorsque Lecture en cours s'affiche aux côtés d'un économiseur d'écran."
 }

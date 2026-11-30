@@ -24,7 +24,7 @@ A checked entry only shows when it has something to do on the device:
 | Intercom | The [intercom](intercom.md) on and the remote admin serving. |
 | Music Library | A [Music Library](music-library.md) source set up. |
 | Music Assistant | The Music Assistant server address under **Media Player > Music Assistant**. |
-| Floating Player and Now Playing | The Sendspin player on with something playing or queued. Now Playing also needs the Now Playing view on. |
+| Floating Player and Now Playing | The Sendspin player on with something playing or queued. |
 | Apps | The App Launcher on with apps picked. |
 | Restart Device | Device owner or a [Shizuku](shizuku.md) connection. |
 | Exit Application | Kiosk Satellite not set as the [Home Launcher](home-launcher.md), since the system would start it again right away. |

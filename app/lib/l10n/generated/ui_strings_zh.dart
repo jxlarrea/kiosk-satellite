@@ -10335,6 +10335,20 @@ class UiStringsZh extends UiStrings {
   String get mediaFillAlways => '始终';
 
   @override
+  String get settingSendspinFullscreenSplitHideArtTitle => '隐藏专辑封面';
+
+  @override
+  String get settingSendspinFullscreenSplitHideArtDescription =>
+      '与屏保并排显示“正在播放”时，仅显示曲目信息和控制按钮。';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsTitle => '隐藏歌词';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsDescription =>
+      '与屏保并排显示“正在播放”时，移除歌词按钮和歌词。';
+
+  @override
   String get mediaPickPlayer => '选择播放器';
 
   @override
@@ -27268,6 +27282,20 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get mediaFillAlways => '始终';
+
+  @override
+  String get settingSendspinFullscreenSplitHideArtTitle => '隐藏专辑封面';
+
+  @override
+  String get settingSendspinFullscreenSplitHideArtDescription =>
+      '与屏保并排显示“正在播放”时，仅显示曲目信息和控制按钮。';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsTitle => '隐藏歌词';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsDescription =>
+      '与屏保并排显示“正在播放”时，移除歌词按钮和歌词。';
 
   @override
   String get mediaPickPlayer => '选择播放器';

@@ -18891,6 +18891,30 @@ abstract class UiStrings {
   /// **'Always'**
   String get mediaFillAlways;
 
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide album art'**
+  String get settingSendspinFullscreenSplitHideArtTitle;
+
+  /// Help below this setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Show only the track details and controls while Now Playing is shown alongside a screensaver.'**
+  String get settingSendspinFullscreenSplitHideArtDescription;
+
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide lyrics'**
+  String get settingSendspinFullscreenSplitHideLyricsTitle;
+
+  /// Help below this setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the lyrics button and lyrics while Now Playing is shown alongside a screensaver.'**
+  String get settingSendspinFullscreenSplitHideLyricsDescription;
+
   /// Label or guidance in this section.
   ///
   /// In en, this message translates to:

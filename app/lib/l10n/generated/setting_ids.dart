@@ -1332,6 +1332,14 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingSendspinFullscreenOverrideBrightnessTitle",
     "description": "settingSendspinFullscreenOverrideBrightnessDescription",
   },
+  "sendspin.fullscreen_split_hide_art": {
+    "title": "settingSendspinFullscreenSplitHideArtTitle",
+    "description": "settingSendspinFullscreenSplitHideArtDescription",
+  },
+  "sendspin.fullscreen_split_hide_lyrics": {
+    "title": "settingSendspinFullscreenSplitHideLyricsTitle",
+    "description": "settingSendspinFullscreenSplitHideLyricsDescription",
+  },
   "sendspin.fullscreen_return": {
     "title": "settingSendspinFullscreenReturnTitle",
     "description": "settingSendspinFullscreenReturnDescription",

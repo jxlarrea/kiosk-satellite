@@ -12,5 +12,9 @@
   "mediaDefaultFill": "За замовчуванням",
   "mediaFillOff": "Вимкнено",
   "mediaFillSmart": "Розумно",
-  "mediaFillAlways": "Завжди"
+  "mediaFillAlways": "Завжди",
+  "settingSendspinFullscreenSplitHideArtTitle": "Приховати обкладинку альбому",
+  "settingSendspinFullscreenSplitHideArtDescription": "Показувати лише відомості про трек і елементи керування, коли «Зараз грає» показується поруч із заставкою.",
+  "settingSendspinFullscreenSplitHideLyricsTitle": "Приховати тексти пісень",
+  "settingSendspinFullscreenSplitHideLyricsDescription": "Прибрати кнопку текстів пісень і самі тексти, коли «Зараз грає» показується поруч із заставкою."
 }
