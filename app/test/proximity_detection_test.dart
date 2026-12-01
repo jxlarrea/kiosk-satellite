@@ -14,8 +14,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// proximity sensor. The native bridge answers `support` (has one, its
 /// name, or why not) and streams near/far transitions with the resting
 /// state flagged; the manager watches the sensor only while a leg wants
-/// it, keeps the switch off where there is no sensor, and the screensaver
-/// wakes or holds off on the event.
+/// it, reads the switch as off where there is no sensor (asking again for
+/// a while after a miss at boot) and the screensaver wakes or holds off on
+/// the event.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -67,7 +68,10 @@ void main() {
   late SettingsManager settings;
   late ProximityManager proximity;
 
-  Future<void> build(Map<String, Object> initial) async {
+  Future<void> build(
+    Map<String, Object> initial, {
+    List<Duration> recheckDelays = const [],
+  }) async {
     listens = 0;
     cancels = 0;
     sink = null;
@@ -83,6 +87,7 @@ void main() {
       log,
       settings,
       holdInterval: const Duration(milliseconds: 40),
+      recheckDelays: recheckDelays,
     );
     addTearDown(proximity.dispose);
     await proximity.init();
@@ -98,15 +103,26 @@ void main() {
     sink!.success({'near': near, 'initial': initial, 'distance': ?distance});
   }
 
-  test('no sensor: the switch is kept off and both surfaces get the '
+  test('no sensor: the switch reads off and both surfaces get the '
       'reason', () async {
     nativeAnswer = noSensor;
-    await build({'ks.screensaver.dismiss_on_proximity': true});
+    await build({'ks.screensaver.dismiss_on_proximity': false});
     await pump();
     expect(settings.get(defs.screensaverDismissOnProximity), isFalse);
     expect(proximity.proximityKnownUnsupported, isTrue);
     expect(proximity.proximityHint, noSensor['hint']);
     expect(proximity.sensorName, isNull);
+    final res = await commands.execute('getProximitySupport', const {});
+    expect(res.ok, isTrue);
+    expect(res.data, noSensor);
+    final on = await commands.execute('getProximityEnabled', const {});
+    expect(on.data, isFalse);
+
+    // A later write (the remote API, an import) is undone, and the
+    // screensaver never has the sensor watched.
+    await settings.set(defs.screensaverDismissOnProximity, true);
+    await pump();
+    expect(settings.get(defs.screensaverDismissOnProximity), isFalse);
     expect(
       log.recent
           .where((e) => e.level == LogLevel.warn && e.tag == 'proximity')
@@ -116,20 +132,77 @@ void main() {
         'has no proximity sensor.',
       ),
     );
-    final res = await commands.execute('getProximitySupport', const {});
-    expect(res.ok, isTrue);
-    expect(res.data, noSensor);
-    final on = await commands.execute('getProximityEnabled', const {});
-    expect(on.data, isFalse);
-
-    // A later write (the remote API, an import) is undone the same way,
-    // and the screensaver never has the sensor watched.
-    await settings.set(defs.screensaverDismissOnProximity, true);
-    await pump();
-    expect(settings.get(defs.screensaverDismissOnProximity), isFalse);
     bus.publish(const ScreensaverStateChanged(active: true));
     await pump();
     expect(listens, 0);
+  });
+
+  test('a miss at boot leaves the switch on and the sensor is asked about '
+      'again until it turns up (issue #1674)', () async {
+    nativeAnswer = noSensor;
+    await build(
+      {'ks.screensaver.dismiss_on_proximity': true},
+      recheckDelays: const [
+        Duration(milliseconds: 10),
+        Duration(milliseconds: 10),
+        Duration(milliseconds: 10),
+      ],
+    );
+    await pump();
+    expect(settings.get(defs.screensaverDismissOnProximity), isTrue);
+    expect(proximity.enabled, isFalse);
+    final appeared = <DeviceSensorAppeared>[];
+    bus.on<DeviceSensorAppeared>().listen(appeared.add);
+    bus.publish(const ScreensaverStateChanged(active: true));
+    await pump();
+    expect(listens, 0);
+
+    // The driver registers its sensor a few seconds into boot.
+    await Future<void>.delayed(const Duration(milliseconds: 15));
+    nativeAnswer = irSensor;
+    await Future<void>.delayed(const Duration(milliseconds: 30));
+    await pump();
+    expect(proximity.proximityKnownUnsupported, isFalse);
+    expect(proximity.enabled, isTrue);
+    expect(proximity.sensorName, 'STK3310 Proximity');
+    expect(appeared.map((e) => e.sensor), ['proximity']);
+    expect(listens, 1, reason: 'the screensaver is up, so it starts watching');
+    expect(settings.get(defs.screensaverDismissOnProximity), isTrue);
+  });
+
+  test('a miss at boot stops asking after the last wait', () async {
+    nativeAnswer = noSensor;
+    var asks = 0;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('kiosk_satellite/proximity_sensor'),
+          (call) async {
+            asks++;
+            return nativeAnswer;
+          },
+        );
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('kiosk_satellite/proximity_sensor'),
+            (call) async => switch (call.method) {
+              'support' => nativeAnswer,
+              _ => null,
+            },
+          ),
+    );
+    await build(
+      {'ks.screensaver.dismiss_on_proximity': true},
+      recheckDelays: const [
+        Duration(milliseconds: 5),
+        Duration(milliseconds: 5),
+      ],
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+    await pump();
+    expect(asks, 3, reason: 'once at boot and once after each wait');
+    expect(proximity.proximityKnownUnsupported, isTrue);
+    expect(settings.get(defs.screensaverDismissOnProximity), isTrue);
   });
 
   test('a sensor: its name is served, and the switch is left alone', () async {

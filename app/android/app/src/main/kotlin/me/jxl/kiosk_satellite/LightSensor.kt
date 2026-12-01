@@ -38,11 +38,16 @@ import io.flutter.plugin.common.MethodChannel
  * while getDynamicSensorList carries a working TYPE_LIGHT sensor. The
  * default sensor is preferred; a dynamic one is the fallback, and a
  * DynamicSensorCallback re-attaches the stream when a dynamic sensor comes
- * or goes while it is live.
+ * or goes while it is live. A process that started before the Smart
+ * Clock's sensor driver gets neither the callback nor a fresh list
+ * (issue #1674), so lookups go through [SensorLookup], and Dart asks
+ * hasSensor again for a while after a miss at boot.
  */
 class LightSensor(context: Context, messenger: BinaryMessenger) {
-    private val sensorManager =
-        context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+    private val lookup = SensorLookup(context, Sensor.TYPE_LIGHT)
+
+    /** The manager every listener and the dynamic callback sit on. */
+    private var sensorManager: SensorManager = lookup.manager
 
     private val methods = MethodChannel(messenger, "kiosk_satellite/light_sensor")
     private val events = EventChannel(messenger, "kiosk_satellite/light_sensor_stream")
@@ -66,10 +71,24 @@ class LightSensor(context: Context, messenger: BinaryMessenger) {
     /** Set by the first delivered sample; the register nudge stops on it. */
     @Volatile private var receivedAny = false
 
-    /** The default TYPE_LIGHT sensor, else the first dynamic one. */
-    private fun findSensor(): Sensor? =
-        sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT)
-            ?: sensorManager.getDynamicSensorList(Sensor.TYPE_LIGHT).firstOrNull()
+    /**
+     * The default TYPE_LIGHT sensor, else the first dynamic one. When the
+     * lookup had to use a fresh manager, everything moves over to it.
+     */
+    private fun findSensor(): Sensor? {
+        val s = lookup.find()
+        val current = lookup.manager
+        if (current !== sensorManager) {
+            listener?.let { sensorManager.unregisterListener(it) }
+            listener = null
+            sensor = null
+            sensorManager.unregisterDynamicSensorCallback(dynamicCallback)
+            sensorManager = current
+            current.registerDynamicSensorCallback(dynamicCallback, handler)
+            diagnostic("found on a fresh sensor list")
+        }
+        return s
+    }
 
     private fun diagnostic(message: String, warning: Boolean = false) {
         methods.invokeMethod("diagnostic", mapOf(

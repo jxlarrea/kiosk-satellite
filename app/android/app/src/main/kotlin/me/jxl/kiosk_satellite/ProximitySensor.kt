@@ -53,8 +53,7 @@ import java.util.Locale
  * TYPE_PROXIMITY needs no permission on any Android version.
  */
 class ProximitySensor(context: Context, messenger: BinaryMessenger) {
-    private val sensorManager =
-        context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+    private val lookup = SensorLookup(context, Sensor.TYPE_PROXIMITY)
 
     private val methods = MethodChannel(messenger, "kiosk_satellite/proximity_sensor")
     private val events = EventChannel(messenger, "kiosk_satellite/proximity_sensor_stream")
@@ -65,10 +64,8 @@ class ProximitySensor(context: Context, messenger: BinaryMessenger) {
     /** Probed once: the bound drivers cannot change while the app runs. */
     private val sensortek: SensortekDriver? by lazy { findSensortekDriver() }
 
-    /** The default TYPE_PROXIMITY sensor, else the first dynamic one. */
-    private fun findSensor(): Sensor? =
-        sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY)
-            ?: sensorManager.getDynamicSensorList(Sensor.TYPE_PROXIMITY).firstOrNull()
+    /** The default TYPE_PROXIMITY sensor, else the first dynamic one (see [SensorLookup]). */
+    private fun findSensor(): Sensor? = lookup.find()
 
     private fun support(): Map<String, Any?> {
         val s = findSensor()
@@ -118,6 +115,8 @@ class ProximitySensor(context: Context, messenger: BinaryMessenger) {
         private val sensor: Sensor,
         private val sink: EventChannel.EventSink,
     ) : SensorEventListener {
+        /** The manager that returned [sensor], which has to register it. */
+        private val sensorManager = lookup.manager
         private val driver = sensortek
         private val rawCountSensor = isRawCountSensor(sensor.name, sensor.vendor)
         private val classifier = ProximityClassifier(

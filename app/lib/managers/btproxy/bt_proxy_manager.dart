@@ -92,6 +92,7 @@ class BtProxyManager extends Manager {
   StreamSubscription<SettingChanged>? _settingsSub;
   StreamSubscription<ShizukuStateChanged>? _shizukuSub;
   StreamSubscription<DeviceOwnerChanged>? _ownerSub;
+  StreamSubscription<DeviceSensorAppeared>? _sensorSub;
   StreamSubscription<HaEventRequested>? _eventSub;
   Timer? _restartDebounce;
   Future<void> _transition = Future.value();
@@ -388,6 +389,16 @@ class BtProxyManager extends Manager {
       final mac = await adoptedWifiMac(_settings);
       if (_running && mac != null && mac != _liveMac) _scheduleRestart();
     });
+    // A light or proximity sensor found after the catalog was served
+    // (issue #1674) has an entity only after a restart.
+    _sensorSub = bus.on<DeviceSensorAppeared>().listen((e) {
+      if (!_running) return;
+      log.info(
+        name,
+        '${e.sensor} sensor found late, restarting for its entity',
+      );
+      _scheduleRestart();
+    });
     _shizukuSub = bus.on<ShizukuStateChanged>().listen((_) async {
       if (!_running) return;
       final support = await commands.execute(
@@ -674,6 +685,8 @@ class BtProxyManager extends Manager {
     _shizukuSub = null;
     await _ownerSub?.cancel();
     _ownerSub = null;
+    await _sensorSub?.cancel();
+    _sensorSub = null;
     await _eventSub?.cancel();
     _eventSub = null;
     await _stop();

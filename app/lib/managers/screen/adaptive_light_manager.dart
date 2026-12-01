@@ -140,6 +140,9 @@ class AdaptiveLightManager extends Manager {
 
     _subscriptions.add(
       bus.on<LightLevelChanged>().listen((e) {
+        // A reading proves a sensor, also one found after startup (issue
+        // #1674).
+        _sensorPresent = true;
         _sensorLux = e.lux;
         _sensorLive = true;
         if (source == 'sensor') _publish();

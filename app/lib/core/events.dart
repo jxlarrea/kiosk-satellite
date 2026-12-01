@@ -218,6 +218,16 @@ class LightLevelChanged extends AppEvent {
   final double lux;
 }
 
+/// A light or proximity sensor that was missing at startup turned up later
+/// (issue #1674: a dynamic sensor registered after the process started).
+/// Internal: ESPHome restarts its server so the entity list includes it.
+class DeviceSensorAppeared extends AppEvent {
+  const DeviceSensorAppeared(this.sensor);
+
+  /// `light` or `proximity`.
+  final String sensor;
+}
+
 /// The light level adaptive brightness follows moved, or its source did
 /// (issue #911): the device's own sensor, or a Home Assistant entity in
 /// its place. [lux] is null while the source has nothing to report yet,

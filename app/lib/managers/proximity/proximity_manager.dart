@@ -84,10 +84,13 @@ class ProximitySupport {
 /// that holds (someone standing there) republishes every few seconds so
 /// the postpone leg keeps holding the screensaver off.
 ///
-/// Where the device has no sensor, the switch is kept off in the setting
-/// itself (at boot and whenever something turns it on: the remote API, a
-/// settings import), so every reader of the switch agrees, and both
-/// settings pages render it disabled with the reason.
+/// Where the device has no sensor, [enabled] reads false and both settings
+/// pages render the switch disabled with the reason. Something that turns
+/// the switch on there (the remote API, a settings import) is undone in the
+/// setting itself. A miss at boot is not written into the setting: a
+/// dynamic sensor registered after this process started (the Lenovo Smart
+/// Clock's, issue #1674) turns up when it is asked about again a little
+/// later, and the switch is still as the person left it.
 class ProximityManager extends Manager {
   ProximityManager(
     super.bus,
@@ -95,12 +98,23 @@ class ProximityManager extends Manager {
     super.log,
     this._settings, {
     this.holdInterval = const Duration(seconds: 5),
+    this.recheckDelays = const [
+      Duration(seconds: 5),
+      Duration(seconds: 10),
+      Duration(seconds: 20),
+      Duration(seconds: 40),
+    ],
   });
 
   final SettingsManager _settings;
 
   /// How often a held near republishes. Injectable for tests only.
   final Duration holdInterval;
+
+  /// The waits between asks after a miss at boot, for a sensor that is
+  /// registered after this process started. Injectable for tests only.
+  final List<Duration> recheckDelays;
+  Timer? _recheck;
 
   static const _methods = MethodChannel('kiosk_satellite/proximity_sensor');
   static const _stream = EventChannel(
@@ -207,7 +221,8 @@ class ProximityManager extends Manager {
       ),
     );
 
-    await _guardSupport();
+    await proximitySupport();
+    if (proximityKnownUnsupported) _scheduleRecheck(0);
 
     // Seed the panel state from reality (a device that boots with its
     // screen already off must not watch for a screensaver to postpone)
@@ -218,14 +233,17 @@ class ProximityManager extends Manager {
     _sync();
   }
 
-  /// The native answer, asked once. A failed or missing ask is not cached,
-  /// so a bridge that was not ready gets asked again.
+  /// The native answer. A sensor is asked about once. A miss is asked
+  /// again each time, since the sensor may be registered later (issue
+  /// #1674), and a failed or missing ask keeps the last answer, so a bridge
+  /// that was not ready gets asked again.
   Future<ProximitySupport> proximitySupport() async {
-    if (_support case final known?) return known;
+    final known = _support;
+    if (known != null && known.supported) return known;
     try {
       final raw = await _methods.invokeMethod<Map<Object?, Object?>>('support');
-      if (raw == null) return ProximitySupport.unknown;
-      return _support = ProximitySupport(
+      if (raw == null) return known ?? ProximitySupport.unknown;
+      final answer = ProximitySupport(
         supported: raw['supported'] != false,
         name: raw['name'] as String?,
         vendor: raw['vendor'] as String?,
@@ -235,13 +253,34 @@ class ProximityManager extends Manager {
         rawFile: raw['rawFile'] as String?,
         hint: raw['hint'] as String?,
       );
+      _support = answer;
+      if (known != null && answer.supported) {
+        _recheck?.cancel();
+        _recheck = null;
+        log.info(name, 'proximity sensor found${_describeSensor()}');
+        bus.publish(const DeviceSensorAppeared('proximity'));
+        _sync();
+      }
+      return answer;
     } catch (_) {
-      return ProximitySupport.unknown;
+      return known ?? ProximitySupport.unknown;
     }
   }
 
-  /// Keeps the switch off where there is no sensor: at boot, and whenever
-  /// something turns it on.
+  /// Asks again after a miss at boot, a few times over the first minute or
+  /// so.
+  void _scheduleRecheck(int attempt) {
+    if (attempt >= recheckDelays.length) return;
+    _recheck = Timer(recheckDelays[attempt], () async {
+      _recheck = null;
+      if (!proximityKnownUnsupported) return;
+      await proximitySupport();
+      if (proximityKnownUnsupported) _scheduleRecheck(attempt + 1);
+    });
+  }
+
+  /// Keeps the switch off where there is still no sensor when something
+  /// turns it on.
   Future<void> _guardSupport() async {
     final support = await proximitySupport();
     if (support.supported ||
@@ -342,6 +381,8 @@ class ProximityManager extends Manager {
 
   @override
   Future<void> dispose() async {
+    _recheck?.cancel();
+    _recheck = null;
     _stop();
   }
 }

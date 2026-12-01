@@ -84,6 +84,16 @@ class DeviceManager extends Manager {
   /// Whether [lightLux] came from the sensor this session.
   bool lightLive = false;
   StreamSubscription<dynamic>? _lightSub;
+
+  /// Asks for the light sensor again after a miss at startup, for a
+  /// dynamic sensor registered after this process started (issue #1674).
+  Timer? _lightRecheck;
+  static const _lightRecheckDelays = [
+    Duration(seconds: 5),
+    Duration(seconds: 10),
+    Duration(seconds: 20),
+    Duration(seconds: 40),
+  ];
   static const _lightMethods = MethodChannel('kiosk_satellite/light_sensor');
 
   /// Where the last reading is kept across restarts. The ESPHome entity
@@ -782,8 +792,38 @@ class DeviceManager extends Manager {
           await _lightMethods.invokeMethod<bool>('hasSensor') ?? false;
       if (!hasLightSensor) {
         log.info(name, 'no ambient light sensor');
+        _scheduleLightRecheck(0);
         return;
       }
+      _startLightStream();
+    } catch (e) {
+      // A host without the channel (tests, older platform code): no sensor.
+      log.warn(name, 'light sensor unavailable: $e');
+    }
+  }
+
+  void _scheduleLightRecheck(int attempt) {
+    if (attempt >= _lightRecheckDelays.length) return;
+    _lightRecheck = Timer(_lightRecheckDelays[attempt], () async {
+      _lightRecheck = null;
+      try {
+        if (await _lightMethods.invokeMethod<bool>('hasSensor') != true) {
+          _scheduleLightRecheck(attempt + 1);
+          return;
+        }
+      } catch (_) {
+        return;
+      }
+      if (hasLightSensor) return;
+      hasLightSensor = true;
+      log.info(name, 'ambient light sensor found after startup');
+      _startLightStream();
+      bus.publish(const DeviceSensorAppeared('light'));
+    });
+  }
+
+  void _startLightStream() {
+    try {
       final remembered = num.tryParse(_settings.internal(_lastLuxKey));
       if (remembered != null) lightLux = remembered.toDouble();
       const stream = EventChannel('kiosk_satellite/light_sensor_stream');
@@ -813,7 +853,6 @@ class DeviceManager extends Manager {
                   'until the first reading)'}',
       );
     } catch (e) {
-      // A host without the channel (tests, older platform code): no sensor.
       log.warn(name, 'light sensor unavailable: $e');
     }
   }
@@ -864,6 +903,7 @@ class DeviceManager extends Manager {
   @override
   Future<void> dispose() async {
     _historyTimer?.cancel();
+    _lightRecheck?.cancel();
     DeviceDetails.listenPower(null);
     await _lightSub?.cancel();
     _lightMethods.setMethodCallHandler(null);
