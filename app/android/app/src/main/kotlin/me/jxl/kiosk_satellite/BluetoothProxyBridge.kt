@@ -156,6 +156,8 @@ class BluetoothProxyBridge(private val context: Context, messenger: BinaryMessen
                 "status" -> result.success(BluetoothProxyRuntime.status())
                 "voiceSubscribed" ->
                     result.success(BluetoothProxyRuntime.voiceSubscribed())
+                "voiceReconnect" ->
+                    result.success(BluetoothProxyRuntime.dropVoiceSession())
                 "voiceRequest" -> result.success(
                     BluetoothProxyRuntime.sendVoiceRequest(
                         call.argument<Boolean>("start") ?: false,

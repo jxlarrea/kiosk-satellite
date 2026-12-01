@@ -219,6 +219,17 @@ class BtProxyManager extends Manager {
     }
   }
 
+  /// Closes Home Assistant's session so it connects again at once and reads
+  /// the voice configuration anew. False when it had no session.
+  Future<bool> voiceReconnect() async {
+    if (!voiceServing) return false;
+    try {
+      return await _channel.invokeMethod<bool>('voiceReconnect') == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Whether a Home Assistant session is subscribed to the voice assistant.
   Future<bool> voiceSubscribed() async {
     if (!voiceServing) return false;

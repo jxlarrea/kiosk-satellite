@@ -135,6 +135,8 @@ The kiosk's timers reach Home Assistant three ways:
 - **Actions.** `vs_start_timer`, `vs_list_timers`, pause, resume, cancel and add or remove time, for automations and dashboard buttons. They are listed in the same section.
 - **Events.** Every timer fires an `esphome.kiosk_satellite_timer` event when it starts, changes, is cancelled, finishes or its alert is dismissed. See [Timer events](voice-satellite.md#timer-events).
 
+Home Assistant sends no timer changes while the kiosk is not connected to it. When the kiosk connects again, it checks its timers against the ones Home Assistant holds. A timer that finished in the meantime rings. A timer that was cancelled is removed. A paused or changed timer shows its new time. After an app restart, the timers Home Assistant still holds come back on screen. Home Assistant forgets its timers when it restarts, so the kiosk removes them as well, apart from any that would have finished by then, which ring.
+
 ## Fleets
 
 A [fleet](fleet.md) profile syncs the timer settings with its **Timers** category. **Share with** and the timer sound stay on each kiosk.

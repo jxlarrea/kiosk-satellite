@@ -1206,9 +1206,12 @@ class VoiceManager extends Manager implements CompanionVoice {
   ].join('|');
 
   /// Home Assistant reads the wake words for its selects only when it asks
-  /// the kiosk for its configuration, which it does as the ESPHome entry
-  /// sets up. When the list changed (a custom model, another engine), the
-  /// entry is reloaded so the selects offer what the kiosk has now.
+  /// the kiosk for its configuration, which it does each time it connects.
+  /// When the list changed (a custom model, another engine), its session is
+  /// closed so it connects again and the selects offer what the kiosk has
+  /// now. Reloading the ESPHome entry did the same until Home Assistant
+  /// 2026.12, which clears the device's timers on a reload but keeps them
+  /// across a reconnect.
   void _refreshSelects() {
     _wakeWordsChangedAt = DateTime.now();
     bus.publish(const RemoteStatusChanged('voice-selects'));
@@ -1219,12 +1222,19 @@ class VoiceManager extends Manager implements CompanionVoice {
       () => bus.publish(const RemoteStatusChanged('voice-selects')),
     );
     _selectsTimer?.cancel();
-    _selectsTimer = Timer(const Duration(seconds: 2), () {
-      final satellite = homeAssistant.value.satelliteEntity;
-      if (!enabled || satellite.isEmpty || _offeredSent.isEmpty) return;
-      if (_offeredSignature() == _offeredSent) return;
-      unawaited(_reloadEsphomeEntry(satellite));
-    });
+    _selectsTimer = Timer(const Duration(seconds: 2), _reconnectForSelects);
+  }
+
+  void _reconnectForSelects() {
+    if (!enabled || !homeAssistant.value.subscribed) return;
+    if (_offeredSent.isEmpty || _offeredSignature() == _offeredSent) return;
+    // Closing the session ends a turn or an announcement, so wait it out.
+    if (_session.busy) {
+      _selectsTimer = Timer(const Duration(seconds: 2), _reconnectForSelects);
+      return;
+    }
+    log.info(name, 'reconnecting Home Assistant for the new wake words');
+    unawaited(_esphome.voiceReconnect());
   }
 
   // ── Home Assistant's selects, mirrored ─────────────────────────────────
@@ -3404,7 +3414,10 @@ class VoiceManager extends Manager implements CompanionVoice {
               ? 'Home Assistant took the satellite'
               : 'Home Assistant dropped the satellite',
         );
-        if (on) unawaited(refreshHomeAssistant());
+        if (on) {
+          unawaited(refreshHomeAssistant());
+          unawaited(_resyncTimers());
+        }
         if (!on && _session.busy) unawaited(_session.cancel());
       case 'response':
         _note('response port=${fields['port']} error=${fields['error']}');
@@ -3605,13 +3618,25 @@ class VoiceManager extends Manager implements CompanionVoice {
 
   /// Runs a Home Assistant intent on this kiosk's device (the timers).
   /// Null on success, else why not.
-  Future<String?> _intent(String intent, Map<String, Object?> slots) async {
+  Future<String?> _intent(String intent, Map<String, Object?> slots) async =>
+      (await _intentResponse(intent, slots)).error;
+
+  /// Runs a Home Assistant intent on this kiosk's device and returns its
+  /// response, or why it failed.
+  Future<({Map<String, Object?>? body, String? error})> _intentResponse(
+    String intent,
+    Map<String, Object?> slots,
+  ) async {
+    ({Map<String, Object?>? body, String? error}) fail(String why) =>
+        (body: null, error: why);
     final base = _settings
         .get(defs.haUrl)
         .trim()
         .replaceFirst(RegExp(r'/+$'), '');
     final token = _settings.get(defs.haToken);
-    if (base.isEmpty || token.isEmpty) return 'Home Assistant not configured';
+    if (base.isEmpty || token.isEmpty) {
+      return fail('Home Assistant not configured');
+    }
     final device = await _deviceId();
     try {
       final response = await http
@@ -3628,17 +3653,22 @@ class VoiceManager extends Manager implements CompanionVoice {
             }),
           )
           .timeout(const Duration(seconds: 10));
-      if (response.statusCode != 200) return 'HTTP ${response.statusCode}';
-      final body = jsonDecode(response.body);
-      if (body is Map && body['response_type'] == 'error') {
-        final speech = body['speech'];
-        return speech is Map
-            ? '${speech['plain']?['speech'] ?? 'failed'}'
-            : 'failed';
+      if (response.statusCode != 200) {
+        return fail('HTTP ${response.statusCode}');
       }
-      return null;
+      final body = jsonDecode(response.body);
+      if (body is! Map) return fail('unexpected answer');
+      if (body['response_type'] == 'error') {
+        final speech = body['speech'];
+        return fail(
+          speech is Map
+              ? '${speech['plain']?['speech'] ?? 'failed'}'
+              : 'failed',
+        );
+      }
+      return (body: body.cast<String, Object?>(), error: null);
     } catch (e) {
-      return '$e';
+      return fail('$e');
     }
   }
 
@@ -3686,6 +3716,7 @@ class VoiceManager extends Manager implements CompanionVoice {
     if (!_settings.get(defs.timersEnabled)) return;
     final id = '${fields['id'] ?? ''}';
     if (id.isEmpty) return;
+    _timerEventCount++;
     final type = (fields['type'] as num?)?.toInt() ?? -1;
     final now = DateTime.now().millisecondsSinceEpoch;
     final timerName = '${fields['name'] ?? ''}';
@@ -3749,6 +3780,135 @@ class VoiceManager extends Manager implements CompanionVoice {
     }
     _pushTimers();
     _publishTimers();
+  }
+
+  /// Timer events taken so far, so a resync can tell that one came in while
+  /// it waited for Home Assistant's answer.
+  int _timerEventCount = 0;
+  int _timerResyncGen = 0;
+
+  /// Brings this kiosk's timers in line with Home Assistant's each time it
+  /// takes the satellite. Home Assistant sends no timer events while the
+  /// kiosk is not connected and does not send its timers again when it
+  /// connects, so a timer that finished, was cancelled or changed in the
+  /// meantime would be missed, and so would one that started while the
+  /// app was not running. HassTimerStatus lists the timers on every Home
+  /// Assistant version, from the intent integration or, from 2026.12, the
+  /// device's timer list.
+  Future<void> _resyncTimers() async {
+    final gen = ++_timerResyncGen;
+    if (!enabled || !_settings.get(defs.timersEnabled)) return;
+    final device = await _deviceId();
+    if (device == null || gen != _timerResyncGen) return;
+    final events = _timerEventCount;
+    final answer = await _intentResponse('HassTimerStatus', const {});
+    if (gen != _timerResyncGen || !_settings.get(defs.timersEnabled)) return;
+    // An event that came in meanwhile is newer than the answer.
+    if (events != _timerEventCount) {
+      log.debug(name, 'timer resync skipped: a timer event came in');
+      return;
+    }
+    final slots = answer.body?['speech_slots'];
+    final listed = slots is Map ? slots['timers'] : null;
+    if (listed is! List) {
+      log.debug(name, 'timer resync skipped: ${answer.error ?? 'no list'}');
+      return;
+    }
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final changes = timerResync(
+      device: device,
+      listed: listed,
+      known: [
+        for (final t in _timers.values)
+          (
+            id: t.id,
+            name: t.name,
+            totalSeconds: t.totalSeconds,
+            secondsLeft: t.active
+                ? t.secondsLeft - ((now - t.at) / 1000).floor()
+                : t.secondsLeft,
+            active: t.active,
+          ),
+      ],
+      ringing: _ringing,
+    );
+    if (changes.isEmpty) {
+      log.debug(name, 'timer resync: ${_timers.length} timers in step');
+      return;
+    }
+    final summary = [
+      for (final c in changes)
+        '${c['id']} ${switch (c['type']) {
+          2 => 'cancelled',
+          3 => 'finished',
+          _ => 'updated',
+        }}',
+    ];
+    log.info(name, 'timer resync: ${summary.join(', ')}');
+    changes.forEach(_onTimerEvent);
+  }
+
+  /// The timer events that bring the kiosk's timers ([known], their time
+  /// left counted down to now) in line with what HassTimerStatus [listed].
+  /// A listed timer of this [device] that the kiosk lacks or shows another
+  /// way comes as updated. A kiosk timer that Home Assistant no longer has
+  /// comes as finished when its countdown ran out, else as cancelled: Home
+  /// Assistant drops a timer once it ends either way, so the countdown is
+  /// what tells them apart.
+  @visibleForTesting
+  static List<Map<String, Object?>> timerResync({
+    required String device,
+    required List<Object?> listed,
+    required List<
+      ({String id, String name, int totalSeconds, int secondsLeft, bool active})
+    >
+    known,
+    required Set<String> ringing,
+  }) {
+    int number(Object? v) => (v as num?)?.toInt() ?? 0;
+    final byId = {for (final t in known) t.id: t};
+    final theirs = <String>{};
+    final changes = <Map<String, Object?>>[];
+    for (final raw in listed) {
+      if (raw is! Map || raw['device_id'] != device) continue;
+      final id = '${raw['id'] ?? ''}';
+      if (id.isEmpty || ringing.contains(id)) continue;
+      theirs.add(id);
+      final left = number(raw['total_seconds_left']);
+      final active = raw['is_active'] == true;
+      final mine = byId[id];
+      // A second or two apart is the time the answer took.
+      if (mine != null &&
+          mine.active == active &&
+          (mine.secondsLeft - left).abs() <= 2) {
+        continue;
+      }
+      final started =
+          number(raw['start_hours']) * 3600 +
+          number(raw['start_minutes']) * 60 +
+          number(raw['start_seconds']);
+      changes.add({
+        'type': 1,
+        'id': id,
+        'name': '${raw['name'] ?? ''}',
+        'totalSeconds': mine?.totalSeconds ?? started,
+        'secondsLeft': left,
+        'isActive': active,
+      });
+    }
+    for (final t in known) {
+      if (theirs.contains(t.id)) continue;
+      final due = t.active && t.secondsLeft <= 2;
+      changes.add({
+        'type': due ? 3 : 2,
+        'id': t.id,
+        'name': t.name,
+        'totalSeconds': t.totalSeconds,
+        'secondsLeft': 0,
+        'isActive': false,
+      });
+    }
+    return changes;
   }
 
   /// Puts a timer change on Home Assistant's bus as

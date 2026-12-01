@@ -225,6 +225,22 @@ internal class ApiServer(
     fun voiceSubscribed(): Boolean = voiceSession != null
 
     /**
+     * Closes Home Assistant's session, the one subscribed to the voice
+     * assistant, so it connects again and asks for the voice configuration
+     * (the wake words its selects offer). No DisconnectRequest goes first:
+     * Home Assistant waits 5 seconds after a disconnect it expected and
+     * reconnects at once after one it did not. Reloading the ESPHome entry
+     * would do the same but also clears the device's timers from Home
+     * Assistant 2026.12 on. False when no session is subscribed.
+     */
+    fun dropVoiceSession(): Boolean {
+        val session = voiceSession ?: return false
+        log("closing session #${session.id} so Home Assistant reads the voice configuration again")
+        session.close("voice configuration changed")
+        return true
+    }
+
+    /**
      * Ask Home Assistant to run a pipeline (start = true), or to stop the
      * running one (start = false). False when no Home Assistant session is
      * subscribed, so the caller can say so instead of waiting.
