@@ -297,7 +297,10 @@ internal fun findSensortekDriver(
 }
 
 /** The name and vendor of each sensor listed for [isRawCountSensor]. */
-private val RAW_COUNT_SENSORS = setOf("Ltr578 Ambient Light Sensor" to "Liteon")
+private val RAW_COUNT_SENSORS = setOf(
+    "Ltr578 Ambient Light Sensor" to "Liteon",
+    "VCNL 4200 Proximity Sensor" to "Google",
+)
 
 /**
  * Whether this proximity sensor is known to report raw counts that rise as
@@ -310,6 +313,13 @@ private val RAW_COUNT_SENSORS = setOf("Ltr578 Ambient Light Sensor" to "Liteon")
  * another HAL, and a sensor reporting real distances would read backwards
  * as counts. The HAL gives the proximity sensor the light sensor's name,
  * which is what makes this pair specific.
+ *
+ * The Lenovo Smart Display 7 (#1675) has the same arrangement around a
+ * Vishay VCNL4200: its Android Things driver publishes the chip's raw
+ * reading unconverted and declares no range or resolution. The ThinkSmart
+ * View's LineageOS port names the same chip "VCNL4200_Proximity" by Vishay
+ * and reports distances, so only the Android Things name and vendor are
+ * listed.
  */
 internal fun isRawCountSensor(name: String, vendor: String): Boolean =
     (name to vendor) in RAW_COUNT_SENSORS

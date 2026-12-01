@@ -185,6 +185,35 @@ class ProximitySensorTest {
     }
 
     @Test
+    fun theSmartDisplay7SensorIsMatchedByExactNameAndVendor() {
+        // Lenovo Smart Display 7 (#1675): the Android Things VCNL4200 driver.
+        assertTrue(isRawCountSensor("VCNL 4200 Proximity Sensor", "Google"))
+        // The same chip on the ThinkSmart View's LineageOS port reports distances.
+        assertFalse(isRawCountSensor("VCNL4200_Proximity", "Vishay"))
+        assertFalse(isRawCountSensor("VCNL 4200 Proximity Sensor", "Vishay"))
+    }
+
+    @Test
+    fun vcnl4200CountsReadAsNearWithNoUsableRange() {
+        // A VCNL4200 read raw on the ThinkSmart View's LineageOS port while
+        // a hand came close: PS_DATA as that port's mainline kernel driver
+        // sets the chip up. The Smart Display 7's Android Things driver
+        // (#1675) sets it up its own way, so its counts may differ. The
+        // zeros are real readings mid approach.
+        val counts = listOf(
+            1f, 3f, 3f, 3f, 5f, 415f, 832f, 1644f, 541f, 3223f, 295f, 849f,
+            0f, 2939f, 9f, 0f, 3291f, 821f, 0f, 534f, 32f, 8f, 5f, 4f,
+        )
+        assertEquals(
+            listOf(
+                false, false, false, false, false, true, true, true, true, true, true, true,
+                false, true, true, false, true, true, false, true, true, false, false, false,
+            ),
+            Feed(0f, 0f, risingCounts = true).readAll(counts),
+        )
+    }
+
+    @Test
     fun smartClockCountsReadAsNearWithNoUsableRange() {
         // Lenovo Smart Clock (#1315): readings from its sensor dump.
         val f = Feed(0f, 0f, risingCounts = true)
