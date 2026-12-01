@@ -3272,10 +3272,22 @@ class _OverlayWebViewState extends State<_OverlayWebView> {
     );
   }
 
+  /// Whether an element of this page is in fullscreen. The WebView draws it
+  /// in a view of its own above the FlutterView (issue #1461).
+  bool _fullscreen = false;
+
   @override
   void didUpdateWidget(_OverlayWebView old) {
     super.didUpdateWidget(old);
     if (widget.paused != old.paused) {
+      // A page that leaves the screen takes its fullscreen view with it.
+      // The rotation's page is kept offstage, so nothing disposes the
+      // WebView and the view would cover the kiosk (issue #1676).
+      if (widget.paused && _fullscreen) {
+        unawaited(
+          _controller?.evaluateJavascript(source: exitPageFullscreenJs),
+        );
+      }
       widget.paused ? _controller?.pause() : _controller?.resume();
     }
   }
@@ -3515,6 +3527,16 @@ class _OverlayWebViewState extends State<_OverlayWebView> {
             _webGeolocationResponse(widget.container, origin),
         onRenderProcessGone: (controller, detail) =>
             widget.onRenderGone?.call(),
+        onEnterFullscreen: (controller) {
+          _fullscreen = true;
+          // Went fullscreen while offstage: leave again right away.
+          if (widget.paused) {
+            unawaited(
+              controller.evaluateJavascript(source: exitPageFullscreenJs),
+            );
+          }
+        },
+        onExitFullscreen: (controller) => _fullscreen = false,
       ),
     );
   }

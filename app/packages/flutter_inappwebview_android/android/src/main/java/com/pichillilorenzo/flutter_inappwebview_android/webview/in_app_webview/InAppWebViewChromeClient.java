@@ -158,10 +158,9 @@ public class InAppWebViewChromeClient extends WebChromeClient implements PluginR
     if (decorView == null) {
       return;
     }
-    if (this.mCustomView != null) {
-      ((FrameLayout) decorView).removeView(this.mCustomView);
-    }
-    this.mCustomView = null;
+    // Removed from the parent it was added to: after an Activity swap the
+    // current Activity's content view is not the one holding it.
+    removeCustomView();
     decorView.setSystemUiVisibility(this.mOriginalSystemUiVisibility);
     activity.setRequestedOrientation(this.mOriginalOrientation);
     if (this.mCustomViewCallback != null) {
@@ -1361,7 +1360,34 @@ public class InAppWebViewChromeClient extends WebChromeClient implements PluginR
     return null;
   }
 
+  /** Takes the fullscreen view off the screen, whatever holds it now. */
+  private void removeCustomView() {
+    if (this.mCustomView != null && this.mCustomView.getParent() instanceof ViewGroup) {
+      ((ViewGroup) this.mCustomView.getParent()).removeView(this.mCustomView);
+    }
+    this.mCustomView = null;
+  }
+
   public void dispose() {
+    // A WebView disposed while an element of its page is in fullscreen.
+    // InAppWebView.dispose() swaps in a plain WebChromeClient before the
+    // WebView goes, so Chromium's own exit never reaches onHideCustomView
+    // and the fullscreen view would stay over the app until it restarts
+    // (kiosk-satellite#1676). Leave fullscreen here instead.
+    if (this.mCustomView != null) {
+      onHideCustomView();
+      if (this.mCustomView != null) {
+        // No Activity to restore the window on: still take the view down.
+        removeCustomView();
+        if (this.mCustomViewCallback != null) {
+          this.mCustomViewCallback.onCustomViewHidden();
+        }
+        this.mCustomViewCallback = null;
+        if (inAppWebView != null) {
+          inAppWebView.setInFullscreen(false);
+        }
+      }
+    }
     for (Map.Entry<DialogInterface, JsResult> dialog : dialogs.entrySet()) {
       dialog.getValue().cancel();
       dialog.getKey().dismiss();
