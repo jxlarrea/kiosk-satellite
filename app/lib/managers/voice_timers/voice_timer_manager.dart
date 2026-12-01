@@ -889,6 +889,19 @@ class VoiceTimerManager extends Manager {
   bool get _showOnStart =>
       settings == null || settings!.get(defs.timersShowOnStart);
 
+  /// A running timer has Show Timers view when near completion's time or
+  /// less left, so the full screen view is there for it. Compass keeps the
+  /// view on screen then (issue #1671).
+  bool get nearCompletion {
+    final settings = this.settings;
+    if (settings == null || !_fullScreen) return false;
+    final lead = settings.get(defs.timersShowBeforeEnd).toInt();
+    final now = _clock();
+    return timers.value.any(
+      (t) => t.active && !t.finished && t.remaining(now) <= lead,
+    );
+  }
+
   /// The screensaver stays away while the view shows a timer that asks for
   /// attention: one that finished, or one inside the near completion
   /// window that brought the view up. Closing the view lets it go, and so

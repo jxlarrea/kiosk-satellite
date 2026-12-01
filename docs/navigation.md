@@ -65,7 +65,7 @@ A swipe that starts on a plugin overlay, such as a navigation bar, stays with th
 
 ### The screensaver
 
-The screensaver starts over any view after the idle timeout, as it does over the dashboard, and the view is still there when it ends. The **Home Assistant Dashboard** screensaver shows the dashboard over any view. A camera view is the exception: live cameras hold the screensaver off, as they do everywhere else. If Return to center comes due while the screensaver runs, the kiosk lands on the center when it ends. Now Playing shown in the screensaver's place while music plays counts as the screensaver here: Return to center leaves it up. If you open Now Playing yourself, with a swipe, from the Menu or from the floating player, Return to center applies to it like any other view.
+The screensaver starts over any view after the idle timeout, as it does over the dashboard, and the view is still there when it ends. The **Home Assistant Dashboard** screensaver shows the dashboard over any view. A camera view is the exception: live cameras hold the screensaver off, as they do everywhere else. If Return to center comes due while the screensaver runs, the kiosk lands on the center when it ends, unless a timer ended the screensaver to show the Timers view. Now Playing shown in the screensaver's place while music plays counts as the screensaver here: Return to center leaves it up. If you open Now Playing yourself, with a swipe, from the Menu or from the floating player, Return to center applies to it like any other view.
 
 Views in the layout skip their own **Close when idle** and the camera view's **Auto-dismiss after**. **Return to center** decides when they go instead. Opened outside the layout, such as a camera view a doorbell opens, they keep their own setting.
 
@@ -86,7 +86,7 @@ While [Kiosk Mode](kiosk.md) is on, **Kiosk Mode > Allowed Actions** decides wha
 ### Options
 
 - **Show position while swiping** shows a small map of the layout in the corner with your place marked.
-- **Return to center** goes back to the center view after no touch for this long. Set it to 0 to stay on the view. It waits while Hold Mode is on.
+- **Return to center** goes back to the center view after no touch for this long. Set it to 0 to stay on the view. It waits while Hold Mode is on and while the Timers view shows a timer that has finished or reached the **Show Timers view when near completion** mark.
 - **Menu items** opens **Drawer menu items**. The Quick Controls view and the drawer menu share the same list.
 
 With Compass on, pull to refresh, the dashboard carousel and the edge swipe that opens the drawer menu are off. Settings > Navigation says so under the style cards. Their settings stay in place, greyed out with "Off while Compass navigation is on." under them, and come back as they were when you switch to Classic.

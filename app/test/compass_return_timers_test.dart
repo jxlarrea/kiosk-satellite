@@ -21,21 +21,26 @@ void main() {
 
   const right = CompassSlot(CompassArm.right);
 
-  VoiceTimer timer(String id, {bool finished = false}) => VoiceTimer(
-    id: id,
-    name: id,
-    totalSeconds: finished ? 0 : 600,
-    startedAt: 0,
-    active: !finished,
-    finished: finished,
-  );
+  VoiceTimer timer(String id, {bool finished = false, int seconds = 600}) =>
+      VoiceTimer(
+        id: id,
+        name: id,
+        totalSeconds: finished ? 0 : seconds,
+        startedAt: finished ? 0 : DateTime.now().millisecondsSinceEpoch,
+        active: !finished,
+        finished: finished,
+      );
 
   void withCompass(
     void Function(FakeAsync async, AppContainer c, CompassController compass)
     body,
   ) {
     fakeAsync((async) {
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({
+        'ks.ha.url': '',
+        'ks.ha.token': '',
+        'ks.screensaver.mode': 'clock',
+      });
       final c = AppContainer();
       c.device.appVersion = 'test';
       void stand(String name, ValueNotifier<bool> page, bool up) {
@@ -58,6 +63,7 @@ void main() {
       late CompassController compass;
       () async {
         await c.settings.init();
+        await c.screensaver.init();
         await c.settings.setFromJson(
           defs.navCompassLayout.key,
           jsonEncode({
@@ -82,6 +88,7 @@ void main() {
       body(async, c, compass);
 
       compass.dispose();
+      c.screensaver.dispose();
       c.settings.dispose();
       c.bus.dispose();
       c.log.dispose();
@@ -174,6 +181,70 @@ void main() {
       // Dismissed by voice or by Dismiss after: back a minute later.
       c.voiceTimers.alerts.value = const [];
       expectBackAfterAMinute(async, c, compass);
+    });
+  });
+
+  // Issue #1671: Show Timers view when near completion brought the view
+  // back and Return to center closed it a minute later, before the timer
+  // ended.
+  test('a timer near its end keeps the view', () {
+    withCompass((async, c, compass) {
+      timerOpensView(c, [timer('pasta', seconds: 50)]);
+      async.elapse(const Duration(seconds: 1));
+      expect(compass.current.value, right);
+      async.elapse(const Duration(minutes: 3));
+      expect(compass.current.value, right);
+      expect(c.voiceTimers.visible.value, isTrue);
+
+      // Cancelled: back a minute later.
+      c.voiceTimers.timers.value = const [];
+      expectBackAfterAMinute(async, c, compass);
+    });
+  });
+
+  test('a timer far from its end does not hold the view', () {
+    withCompass((async, c, compass) {
+      // Show Timers view when near completion is 60 seconds by default.
+      timerOpensView(c, [timer('pasta', seconds: 600)]);
+      async.elapse(const Duration(seconds: 1));
+      expectBackAfterAMinute(async, c, compass);
+    });
+  });
+
+  // Issue #1671: Return to center came due under the screensaver. The
+  // near completion mark ended the screensaver to show the view, and
+  // Compass went to the center the moment it ended.
+  test('a timer near its end that ends the screensaver keeps the view', () {
+    withCompass((async, c, compass) {
+      timerOpensView(c, [timer('pasta', seconds: 600)]);
+      async.elapse(const Duration(seconds: 1));
+      expect(compass.current.value, right);
+      c.screensaver.start();
+      async.elapse(const Duration(minutes: 2));
+      expect(c.screensaver.isActive, isTrue);
+      expect(compass.current.value, right);
+
+      // The timer has 50 seconds left now, and the view ends the
+      // screensaver for it.
+      c.voiceTimers.timers.value = [timer('pasta', seconds: 50)];
+      c.screensaver.stop();
+      async.elapse(const Duration(seconds: 2));
+      expect(c.screensaver.isActive, isFalse);
+      expect(compass.current.value, right);
+      expect(c.voiceTimers.visible.value, isTrue);
+    });
+  });
+
+  test('the return that came due under the screensaver still runs', () {
+    withCompass((async, c, compass) {
+      timerOpensView(c, [timer('pasta', seconds: 600)]);
+      async.elapse(const Duration(seconds: 1));
+      c.screensaver.start();
+      async.elapse(const Duration(minutes: 2));
+      c.screensaver.stop();
+      async.elapse(const Duration(seconds: 2));
+      expect(compass.current.value, CompassSlot.center);
+      expect(c.voiceTimers.visible.value, isFalse);
     });
   });
 
