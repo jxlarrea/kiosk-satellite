@@ -1573,11 +1573,13 @@ class WakeWordManager extends Manager
       '${available ? '' : ' (no native runner, reporting unavailable)'}',
     );
     await _sync();
-    // A fresh config owns no interruptible state yet, so it cannot want the
-    // stop word armed. Without this, a page reload would inherit the previous
-    // page's arming: it never disarms on the way out, and an unchanged config
-    // does not restart the engine.
-    await _engine.setStopWordActive(false);
+    // A page's arming does not outlive its config: a reloaded page would
+    // otherwise inherit the previous page's, which never disarms on the way
+    // out, and an unchanged config does not restart the engine. The native
+    // holders do outlive it. The native satellite pushes a config whenever
+    // its settings change (a custom model, the sensitivity), in the middle
+    // of an answer, an announcement or a ringing timer too.
+    await _engine.setStopWordActive(_stopWordHolders.isNotEmpty);
   }
 
   /// Stop detection and close the microphone until the next [configure]:
@@ -1759,6 +1761,11 @@ class WakeWordManager extends Manager
         );
         _runningEngine = _engine;
         _watchPlayback();
+        // A fresh engine starts disarmed, so the native holders arm it
+        // again (a config that restarted it, the mic coming back).
+        if (_stopWordHolders.isNotEmpty) {
+          await _engine.setStopWordActive(true);
+        }
         // A tester opened before this engine came up (or across an engine
         // switch) still gets its telemetry.
         if (_testers > 0) _applyTelemetry();
