@@ -124,7 +124,8 @@ class MusicLibraryScreen extends StatefulWidget {
   State<MusicLibraryScreen> createState() => _MusicLibraryScreenState();
 }
 
-class _MusicLibraryScreenState extends State<MusicLibraryScreen> {
+class _MusicLibraryScreenState extends State<MusicLibraryScreen>
+    with WidgetsBindingObserver {
   AppContainer get c => widget.container;
 
   LibrarySource? _source;
@@ -152,9 +153,14 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen> {
   /// admin while it is open.
   StreamSubscription<SettingChanged>? _looks;
 
+  /// The on-screen keyboard is up. While it is, the results get the room
+  /// the player bar and the tabs would take.
+  bool _keyboard = false;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     c.musicLibrary.visible.addListener(_closeRoutes);
     c.screensaver.activeView.addListener(_closeRoutes);
     c.musicLibrary.source.addListener(_sourceChanged);
@@ -205,7 +211,28 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _keyboard = _keyboardInset();
+  }
+
+  /// The kiosk's Scaffold already shrinks the library above the keyboard
+  /// and takes the keyboard out of the MediaQuery below it, so neither the
+  /// library's MediaQuery nor a rebuild says when the keyboard comes or
+  /// goes. The window's own inset does. It changes on every frame of the
+  /// keyboard's slide, so the library redraws only when it comes or goes.
+  @override
+  void didChangeMetrics() {
+    if (!mounted) return;
+    final up = _keyboardInset();
+    if (up != _keyboard) setState(() => _keyboard = up);
+  }
+
+  bool _keyboardInset() => View.of(context).viewInsets.bottom > 0;
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     c.musicLibrary.visible.removeListener(_closeRoutes);
     c.screensaver.activeView.removeListener(_closeRoutes);
     c.musicLibrary.source.removeListener(_sourceChanged);
@@ -746,11 +773,6 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen> {
 
   String get _tabNav => _place.nav == 'node' ? 'browse' : _place.nav;
 
-  /// While the keyboard is up the results get the room the player bar and
-  /// the tabs would take.
-  bool _keyboard(BuildContext context) =>
-      MediaQuery.viewInsetsOf(context).bottom > 0;
-
   /// The mark and the library's name, grown with the chrome and shrunk
   /// to fit where a long name meets a narrow sidebar.
   Widget _eyebrow(LibraryLayout layout) => FittedBox(
@@ -910,7 +932,7 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen> {
             ],
           ),
         ),
-        if (!_keyboard(context))
+        if (!_keyboard)
           _chrome(
             _MiniPlayer(
               container: c,
@@ -1172,63 +1194,68 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen> {
               children: [
                 SizedBox(
                   width: 88,
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 4),
-                      if (_switchesSource)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: Tooltip(
-                            message: s.librarySource,
-                            child: Material(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.surfaceContainerHighest,
-                              borderRadius: BorderRadius.circular(14),
-                              clipBehavior: Clip.antiAlias,
-                              child: InkWell(
-                                onTap: _pickSource,
-                                child: SizedBox(
-                                  width: 64,
-                                  height: 44,
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Semantics(
-                                        label: _sourceName(
-                                          s,
-                                          _source?.key ?? '',
+                  // Scrolls when the keyboard leaves less room than the
+                  // source picker and the tabs take.
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 4),
+                        if (_switchesSource)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: Tooltip(
+                              message: s.librarySource,
+                              child: Material(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.surfaceContainerHighest,
+                                borderRadius: BorderRadius.circular(14),
+                                clipBehavior: Clip.antiAlias,
+                                child: InkWell(
+                                  onTap: _pickSource,
+                                  child: SizedBox(
+                                    width: 64,
+                                    height: 44,
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Semantics(
+                                          label: _sourceName(
+                                            s,
+                                            _source?.key ?? '',
+                                          ),
+                                          child: _SourceMark(
+                                            source: _source?.key ?? '',
+                                            size: 22,
+                                            color: Theme.of(
+                                              context,
+                                            ).colorScheme.onSurface,
+                                          ),
                                         ),
-                                        child: _SourceMark(
-                                          source: _source?.key ?? '',
-                                          size: 22,
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.onSurface,
+                                        const Icon(
+                                          Icons.expand_more_rounded,
+                                          size: 16,
                                         ),
-                                      ),
-                                      const Icon(
-                                        Icons.expand_more_rounded,
-                                        size: 16,
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      if (tabs.length > 1)
-                        for (final (nav, icon, label) in tabs)
-                          _chrome(
-                            _TabItem(
-                              icon: icon,
-                              label: label,
-                              selected: _tabNav == nav,
-                              onTap: () => _go(_tabPlace(nav)),
+                        if (tabs.length > 1)
+                          for (final (nav, icon, label) in tabs)
+                            _chrome(
+                              _TabItem(
+                                icon: icon,
+                                label: label,
+                                selected: _tabNav == nav,
+                                onTap: () => _go(_tabPlace(nav)),
+                              ),
                             ),
-                          ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
                 Expanded(
@@ -1252,7 +1279,7 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen> {
               ],
             ),
           ),
-        if (!_keyboard(context))
+        if (!_keyboard)
           _chrome(
             _MiniPlayer(
               container: c,
@@ -1356,7 +1383,7 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen> {
             ),
           ),
         ],
-        if (!_keyboard(context))
+        if (!_keyboard)
           _chrome(
             _MiniPlayer(
               container: c,
@@ -1366,7 +1393,7 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen> {
               onSpeakers: _pickSpeaker,
             ),
           ),
-        if (tabs.length > 1 && !_keyboard(context) && !_queueOpen)
+        if (tabs.length > 1 && !_keyboard && !_queueOpen)
           SizedBox(
             // The tab label's line grows with the chrome's text.
             height: 52 + 16 * _chromeScale(),

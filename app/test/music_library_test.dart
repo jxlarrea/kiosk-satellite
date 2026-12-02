@@ -1048,6 +1048,42 @@ void main() {
 
     for (final (name, size) in [
       ('a tablet', const Size(1280, 800)),
+      ('an Echo Show 5', const Size(960, 480)),
+      ('a phone', const Size(390, 844)),
+    ]) {
+      testWidgets('the keyboard hides the player bar on $name', (tester) async {
+        final c = await container();
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+        c.musicLibrary.visible.value = true;
+        // Hosted in a Scaffold like the kiosk screen, which shrinks its
+        // body above the keyboard and takes the inset out of its
+        // MediaQuery.
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Stack(children: [MusicLibraryOverlay(container: c)]),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.byTooltip('Show queue'), findsOneWidget);
+        // The Echo Show 5's keyboard takes the bottom 62% of the screen.
+        tester.view.viewInsets = FakeViewPadding(bottom: size.height * 0.62);
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(tester.takeException(), isNull);
+        expect(find.byTooltip('Show queue'), findsNothing);
+        tester.view.resetViewInsets();
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.byTooltip('Show queue'), findsOneWidget);
+        c.musicLibrary.visible.value = false;
+        await tester.pump();
+      });
+    }
+
+    for (final (name, size) in [
+      ('a tablet', const Size(1280, 800)),
       ('a phone', const Size(390, 844)),
     ]) {
       testWidgets('a list sorts and keeps its order on $name', (tester) async {
