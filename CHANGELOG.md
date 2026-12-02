@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.1 - 2026-12-02
 
 ### Added
 - **Ground Control sessions show what happened at the kiosk.** With Voice Match on, each voice session in Ground Control now holds when the assistant's answer started and stopped playing, whether the answer was talked over or stopped, what the assistant heard and answered and why the kiosk closed the session: silence, the assistant ending the conversation, a close at the kiosk, the length limit or an error. The session also says how the microphone is set up: the echo canceller, noise suppression and gain. A realtime conversation sends all of it. An Assist pipeline turn sends what the assistant heard and why the turn ended. Ground Control shows it on the session's page and an older Ground Control ignores it. Nothing changes in how a turn is handled.
