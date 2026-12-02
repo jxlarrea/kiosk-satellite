@@ -1015,6 +1015,9 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
         expect(tester.takeException(), isNull);
         expect(find.text('Glass Harbor'), findsWidgets);
+        // The close button ends the header, on the Echo Show 5 too.
+        double closeEnd() => tester.getTopRight(find.byTooltip('Close')).dx;
+        expect(closeEnd(), greaterThan(size.width - 40));
         // A shelf that mixes kinds says what each entry is.
         expect(find.text('Track · Juniper Lane'), findsOneWidget);
         expect(find.text('Album · Juniper Lane'), findsOneWidget);
@@ -1032,6 +1035,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
         expect(tester.takeException(), isNull, reason: 'album on $name');
         expect(find.text('Track 1'), findsOneWidget);
+        expect(closeEnd(), greaterThan(size.width - 40), reason: 'album');
         // Back steps out of the album before it closes the library.
         expect(c.musicLibrary.backHandler?.call(), isTrue);
         await tester.pump(const Duration(milliseconds: 100));

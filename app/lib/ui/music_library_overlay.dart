@@ -1136,13 +1136,26 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen> {
             padding: const EdgeInsets.fromLTRB(18, 0, 8, 0),
             child: Row(
               children: [
-                Flexible(child: _eyebrow(LibraryLayout.short)),
-                const SizedBox(width: 12),
-                if (_stack.isNotEmpty) _backButton(),
-                if (searching)
-                  Expanded(child: _searchField(44))
-                else
-                  const Spacer(),
+                // The eyebrow gets up to half of the room before the pill
+                // and the close button, so those stay at the end and the
+                // search field takes the rest.
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, box) => Row(
+                      children: [
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: box.maxWidth / 2,
+                          ),
+                          child: _eyebrow(LibraryLayout.short),
+                        ),
+                        const SizedBox(width: 12),
+                        if (_stack.isNotEmpty) _backButton(),
+                        if (searching) Expanded(child: _searchField(44)),
+                      ],
+                    ),
+                  ),
+                ),
                 const SizedBox(width: 8),
                 if (_showsSpeakerPill) _speakerPill(height: 40, maxWidth: 260),
                 _closeButton(),
