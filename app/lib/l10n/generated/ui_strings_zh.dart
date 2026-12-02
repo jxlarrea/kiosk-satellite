@@ -752,6 +752,9 @@ class UiStringsZh extends UiStrings {
   String get cameraViewerMissing => 'Go2RTC 中缺少此视频流';
 
   @override
+  String get cameraViewerDoubleTapHint => '双击关闭';
+
+  @override
   String get commonImport => '导入';
 
   @override
@@ -17744,6 +17747,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get cameraViewerMissing => 'Go2RTC 中缺少此视频流';
+
+  @override
+  String get cameraViewerDoubleTapHint => '双击关闭';
 
   @override
   String get commonImport => '导入';

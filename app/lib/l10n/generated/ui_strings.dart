@@ -1422,6 +1422,12 @@ abstract class UiStrings {
   /// **'Stream missing from Go2RTC'**
   String get cameraViewerMissing;
 
+  /// Hint shown for 3 seconds after a single tap on a camera view that a double tap closes.
+  ///
+  /// In en, this message translates to:
+  /// **'Double tap to close'**
+  String get cameraViewerDoubleTapHint;
+
   /// Button to import a configuration file.
   ///
   /// In en, this message translates to:

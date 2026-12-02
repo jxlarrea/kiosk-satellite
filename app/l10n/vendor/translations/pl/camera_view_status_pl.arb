@@ -14,5 +14,6 @@
   "cameraViewerStartDelayedRetry": "Serwer kamer nie mógł uruchomić tego strumienia. Ponowna próba za {seconds} s",
   "cameraViewerMissingRetry": "Nie znaleziono strumienia na serwerze kamer. Ponowna próba za {seconds} s",
   "cameraViewerLoginRetry": "Serwer kamer odrzucił logowanie. Ponowna próba za {seconds} s",
-  "cameraViewerMissing": "Brak strumienia w Go2RTC"
+  "cameraViewerMissing": "Brak strumienia w Go2RTC",
+  "cameraViewerDoubleTapHint": "Dotknij dwukrotnie, aby zamknąć"
 }

@@ -183,6 +183,7 @@ final _messages = <String, String Function(UiStrings)>{
   'cameraViewerCannotDecodeStream': (s) => s.cameraViewerCannotDecodeStream,
   'cameraViewerStartRetry': (s) => s.cameraViewerStartRetry,
   'cameraViewerMissing': (s) => s.cameraViewerMissing,
+  'cameraViewerDoubleTapHint': (s) => s.cameraViewerDoubleTapHint,
   'commonImport': (s) => s.commonImport,
   'commonBack': (s) => s.commonBack,
   'commonNext': (s) => s.commonNext,

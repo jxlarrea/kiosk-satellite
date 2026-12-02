@@ -14,5 +14,6 @@
   "cameraViewerStartDelayedRetry": "Il server delle telecamere non è riuscito ad avviare questo flusso. Nuovo tentativo tra {seconds} s",
   "cameraViewerMissingRetry": "Flusso non trovato sul server delle telecamere. Nuovo tentativo tra {seconds} s",
   "cameraViewerLoginRetry": "Il server delle telecamere ha rifiutato l'accesso. Nuovo tentativo tra {seconds} s",
-  "cameraViewerMissing": "Flusso mancante in Go2RTC"
+  "cameraViewerMissing": "Flusso mancante in Go2RTC",
+  "cameraViewerDoubleTapHint": "Tocca due volte per chiudere"
 }

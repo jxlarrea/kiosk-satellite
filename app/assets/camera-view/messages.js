@@ -14,5 +14,6 @@ window.__ksCameraViewEnglish = {
   "cameraViewerStartDelayedRetry": "The camera server could not start this stream. Retrying in {seconds}s",
   "cameraViewerMissingRetry": "Stream not found on the camera server. Retrying in {seconds}s",
   "cameraViewerLoginRetry": "The camera server rejected the login. Retrying in {seconds}s",
-  "cameraViewerMissing": "Stream missing from Go2RTC"
+  "cameraViewerMissing": "Stream missing from Go2RTC",
+  "cameraViewerDoubleTapHint": "Double tap to close"
 };

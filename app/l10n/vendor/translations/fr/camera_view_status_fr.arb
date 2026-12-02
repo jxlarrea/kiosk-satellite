@@ -14,5 +14,6 @@
   "cameraViewerStartDelayedRetry": "Le serveur de caméra n'a pas pu démarrer ce flux. Nouvel essai dans {seconds} s",
   "cameraViewerMissingRetry": "Flux introuvable sur le serveur de caméra. Nouvel essai dans {seconds} s",
   "cameraViewerLoginRetry": "Le serveur de caméra a rejeté l'authentification. Nouvel essai dans {seconds} s",
-  "cameraViewerMissing": "Flux absent de Go2RTC"
+  "cameraViewerMissing": "Flux absent de Go2RTC",
+  "cameraViewerDoubleTapHint": "Touchez deux fois pour fermer"
 }

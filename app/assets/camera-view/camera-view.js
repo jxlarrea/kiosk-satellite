@@ -27,7 +27,13 @@ let lastTap = null;
 let tapTimer = null;
 let closing = false;
 let hiddenTimer = null;
+let hintTimer = null;
 const DOUBLE_TAP_MS = 350;
+// A lone tap on a view that a double tap closes says so, for as long as
+// it takes to read (issue #1686). A grid, where a tap expands a camera
+// instead, says it on its own for a moment whenever it shows.
+const HINT_MS = 3000;
+const GRID_HINT_MS = 2000;
 // A view left open when the panel times off keeps every decoder running for
 // nothing. Give the page a grace period first: a passing drawer or dialog
 // must not cost a full renegotiation round.
@@ -377,10 +383,33 @@ function clearPendingTap() {
   lastTap = null;
 }
 
+function showHint(ms = HINT_MS) {
+  const hint = document.getElementById('hint');
+  if (!hint) return;
+  hint.textContent = statusText(viewStatus('cameraViewerDoubleTapHint'));
+  hint.classList.add('shown');
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(hideHint, ms);
+}
+
+// Shown when the grid opens and when an expanded camera goes back to it.
+function gridHint() {
+  if (CFG.interactive === false || CFG.cameras.length < 2 || focusId) return;
+  showHint(GRID_HINT_MS);
+}
+
+function hideHint() {
+  clearTimeout(hintTimer);
+  hintTimer = null;
+  const hint = document.getElementById('hint');
+  if (hint) hint.classList.remove('shown');
+}
+
 function closeView() {
   if (closing) return;
   closing = true;
   clearPendingTap();
+  hideHint();
   shutdown();
   bridge('cameraClose');
 }
@@ -1232,11 +1261,19 @@ function syncPeers() {
 }
 
 function setFocus(cameraId, notify) {
+  const previous = focusId;
   focusId = cameraId || null;
   resetZoom();
   applyLayout();
   syncPeers();
   if (notify) bridge('cameraFocus', { cameraId: focusId || '' });
+  // The app echoes a focus change the page made, which changes nothing.
+  if (focusId === previous) return;
+  if (focusId) {
+    hideHint();
+  } else {
+    gridHint();
+  }
 }
 
 // Tiles go into the DOM in slot reading order (that is what auto-flow
@@ -1383,7 +1420,13 @@ grid.addEventListener('click', (event) => {
   tapTimer = setTimeout(() => {
     tapTimer = null;
     lastTap = null;
-    if (canFocus && !focusId) setFocus(cameraId, true);
+    if (canFocus && !focusId) {
+      setFocus(cameraId, true);
+    } else if (zoom.scale === 1) {
+      // A double tap closes the view, or takes an expanded camera back to
+      // the grid. On a zoomed picture it resets the zoom instead.
+      showHint();
+    }
   }, DOUBLE_TAP_MS);
 });
 document.addEventListener('pointerdown', (event) => {
@@ -1482,3 +1525,4 @@ document.addEventListener('visibilitychange', () => {
 });
 applyLayout();
 syncPeers();
+gridHint();

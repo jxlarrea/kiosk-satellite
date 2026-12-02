@@ -14,5 +14,6 @@
   "cameraViewerStartDelayedRetry": "Der Kameraserver konnte diesen Stream nicht starten. Neuer Versuch in {seconds} Sek.",
   "cameraViewerMissingRetry": "Der Stream wurde auf dem Kameraserver nicht gefunden. Neuer Versuch in {seconds} Sek.",
   "cameraViewerLoginRetry": "Der Kameraserver hat die Anmeldung abgelehnt. Neuer Versuch in {seconds} Sek.",
-  "cameraViewerMissing": "Stream in Go2RTC nicht verfügbar"
+  "cameraViewerMissing": "Stream in Go2RTC nicht verfügbar",
+  "cameraViewerDoubleTapHint": "Zum Schließen doppelt tippen"
 }

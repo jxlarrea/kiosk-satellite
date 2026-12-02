@@ -765,6 +765,9 @@ class UiStringsEn extends UiStrings {
   String get cameraViewerMissing => 'Stream missing from Go2RTC';
 
   @override
+  String get cameraViewerDoubleTapHint => 'Double tap to close';
+
+  @override
   String get commonImport => 'Import';
 
   @override

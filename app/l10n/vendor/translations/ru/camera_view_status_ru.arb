@@ -14,5 +14,6 @@
   "cameraViewerStartDelayedRetry": "Серверу камеры не удалось запустить этот поток. Повтор через {seconds} с",
   "cameraViewerMissingRetry": "Поток не найден на сервере камеры. Повтор через {seconds} с",
   "cameraViewerLoginRetry": "Сервер камеры отклонил вход. Повтор через {seconds} с",
-  "cameraViewerMissing": "Поток отсутствует в Go2RTC"
+  "cameraViewerMissing": "Поток отсутствует в Go2RTC",
+  "cameraViewerDoubleTapHint": "Коснитесь дважды, чтобы закрыть"
 }

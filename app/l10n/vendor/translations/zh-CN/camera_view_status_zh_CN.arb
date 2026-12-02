@@ -14,5 +14,6 @@
   "cameraViewerStartDelayedRetry": "摄像头服务器无法启动此视频流。将在 {seconds} 秒后重试",
   "cameraViewerMissingRetry": "摄像头服务器上未找到此视频流。将在 {seconds} 秒后重试",
   "cameraViewerLoginRetry": "摄像头服务器拒绝了登录请求。将在 {seconds} 秒后重试",
-  "cameraViewerMissing": "Go2RTC 中缺少此视频流"
+  "cameraViewerMissing": "Go2RTC 中缺少此视频流",
+  "cameraViewerDoubleTapHint": "双击关闭"
 }

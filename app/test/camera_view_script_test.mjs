@@ -474,3 +474,181 @@ test('stopping a camera removes its snapshot', async () => {
   assert.equal(h.shown.length, 0);
   assert.ok(!h.classes.has('has-snapshot'));
 });
+
+// The page's tap handling with a fake clock: a lone tap that does not
+// expand a camera says how to close the view, and a grid says it on its
+// own whenever it shows (issue #1686).
+function tapHarness({ cameras = 1, focused = null, scale = 1, interactive = true } = {}) {
+  const start = source.indexOf("grid.addEventListener('click',");
+  assert.notEqual(start, -1, 'the grid listens for clicks');
+  const listener = source.slice(start, source.indexOf('\n});\n', start) + 5);
+  let now = 0, nextId = 0;
+  const timers = new Map(), calls = [];
+  const hintClasses = new Set();
+  const hint = {
+    textContent: '',
+    classList: { add: (name) => hintClasses.add(name), remove: (name) => hintClasses.delete(name) },
+  };
+  let click = null;
+  const context = vm.createContext({
+    CFG: {
+      interactive,
+      cameras: Array.from({ length: cameras }, (_, i) => ({ id: `cam${i}` })),
+    },
+    grid: { addEventListener: (name, handler) => { if (name === 'click') click = handler; } },
+    document: { getElementById: (id) => id === 'hint' ? hint : null },
+    performance: { now: () => now },
+    setTimeout: (handler, ms) => { const id = ++nextId; timers.set(id, { at: now + ms, handler }); return id; },
+    clearTimeout: (id) => timers.delete(id),
+    bridge: (name, value) => calls.push(value ? `${name} ${value.cameraId}` : name),
+    shutdown: () => {},
+    applyLayout: () => {},
+    syncPeers: () => {},
+    statusText: (message) => `text ${message.id}`,
+    viewStatus: (id) => ({ id, values: {} }),
+  });
+  vm.runInContext(`
+    let focusId = ${JSON.stringify(focused)};
+    let lastTap = null, tapTimer = null, hintTimer = null, closing = false;
+    let gestureTravel = 0;
+    const zoom = { scale: ${scale} };
+    const DOUBLE_TAP_MS = 350, HINT_MS = 3000, GRID_HINT_MS = 2000, ZOOM_SLOP = 8;
+    function resetZoom() { zoom.scale = 1; }
+    ${lift('clearPendingTap')}${lift('showHint')}${lift('gridHint')}${lift('hideHint')}
+    ${lift('closeView')}${lift('setFocus')}
+    ${listener}`, context);
+  // Fire due timers in order at their own time, so a timer one sets is
+  // due from then rather than from the end of the step.
+  const advance = (ms) => {
+    const end = now + ms;
+    for (;;) {
+      const due = [...timers].filter(([, timer]) => timer.at <= end)
+        .sort((a, b) => a[1].at - b[1].at)[0];
+      if (!due) break;
+      timers.delete(due[0]);
+      now = due[1].at;
+      due[1].handler();
+    }
+    now = end;
+  };
+  const tap = (cameraId = 'cam0') =>
+    click({ target: { closest: () => ({ dataset: { id: cameraId } }) } });
+  const doubleTap = (cameraId = 'cam0') => { tap(cameraId); advance(100); tap(cameraId); };
+  return {
+    advance, tap, doubleTap, calls, hint, context,
+    open: () => vm.runInContext('gridHint()', context),
+    shown: () => hintClasses.has('shown'),
+  };
+}
+
+test('a lone tap on a one-camera view shows the hint for 3 seconds', () => {
+  const h = tapHarness();
+  h.open();
+  assert.ok(!h.shown(), 'a one-camera view opens without it');
+  h.tap();
+  assert.ok(!h.shown(), 'not before the double tap window has passed');
+  h.advance(350);
+  assert.ok(h.shown());
+  assert.equal(h.hint.textContent, 'text cameraViewerDoubleTapHint');
+  h.advance(2999);
+  assert.ok(h.shown());
+  h.advance(1);
+  assert.ok(!h.shown());
+  assert.deepEqual(h.calls, []);
+});
+
+test('another tap while the hint shows keeps it up for 3 more seconds', () => {
+  const h = tapHarness();
+  h.tap();
+  h.advance(2000);
+  h.tap();
+  h.advance(2500);
+  assert.ok(h.shown());
+  h.advance(1000);
+  assert.ok(!h.shown());
+});
+
+test('a double tap closes the view without a hint', () => {
+  const h = tapHarness();
+  h.doubleTap();
+  h.advance(5000);
+  assert.ok(!h.shown());
+  assert.deepEqual(h.calls, ['cameraClose']);
+});
+
+test('a double tap while the hint shows closes the view and hides it', () => {
+  const h = tapHarness();
+  h.tap();
+  h.advance(1000);
+  assert.ok(h.shown());
+  h.doubleTap();
+  assert.ok(!h.shown());
+  assert.deepEqual(h.calls, ['cameraClose']);
+});
+
+test('a grid shows the hint for 2 seconds when it opens', () => {
+  const h = tapHarness({ cameras: 2 });
+  h.open();
+  assert.ok(h.shown());
+  h.advance(1999);
+  assert.ok(h.shown());
+  h.advance(1);
+  assert.ok(!h.shown());
+});
+
+test('a view that opens on an expanded camera or as a screensaver shows no hint', () => {
+  for (const options of [{ cameras: 2, focused: 'cam1' }, { cameras: 2, interactive: false }]) {
+    const h = tapHarness(options);
+    h.open();
+    assert.ok(!h.shown());
+  }
+});
+
+test('a tap that expands a camera hides the grid hint', () => {
+  const h = tapHarness({ cameras: 2 });
+  h.open();
+  h.tap('cam1');
+  h.advance(350);
+  assert.ok(!h.shown());
+  assert.deepEqual(h.calls, ['cameraFocus cam1']);
+});
+
+test('a lone tap on an expanded camera shows the hint for 3 seconds', () => {
+  const h = tapHarness({ cameras: 2, focused: 'cam1' });
+  h.tap('cam1');
+  h.advance(350);
+  assert.ok(h.shown());
+  h.advance(3000);
+  assert.ok(!h.shown());
+  assert.deepEqual(h.calls, []);
+});
+
+test('going back to the grid shows the hint for 2 seconds', () => {
+  const h = tapHarness({ cameras: 2, focused: 'cam1' });
+  h.doubleTap('cam1');
+  assert.ok(h.shown());
+  assert.deepEqual(h.calls, ['cameraFocus ']);
+  h.advance(2000);
+  assert.ok(!h.shown());
+  // Back, the edge swipe and Home Assistant reach the page through the
+  // app, which also echoes the page's own changes back unchanged.
+  vm.runInContext("setFocus('cam0', false)", h.context);
+  vm.runInContext('setFocus(null, false)', h.context);
+  assert.ok(h.shown());
+  h.advance(2000);
+  vm.runInContext('setFocus(null, false)', h.context);
+  assert.ok(!h.shown(), 'an echo of the same focus shows nothing');
+});
+
+test('no hint on a zoomed picture, where a double tap resets the zoom', () => {
+  for (const options of [{ scale: 2 }, { cameras: 2, focused: 'cam1', scale: 2 }]) {
+    const h = tapHarness(options);
+    h.tap(options.focused || 'cam0');
+    h.advance(5000);
+    assert.ok(!h.shown());
+  }
+});
+
+test('the page shows the grid hint once it has laid out', () => {
+  assert.match(source, /\napplyLayout\(\);\nsyncPeers\(\);\ngridHint\(\);\n$/);
+});

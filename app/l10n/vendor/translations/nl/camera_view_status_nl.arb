@@ -14,5 +14,6 @@
   "cameraViewerStartDelayedRetry": "De cameraserver kon deze stream niet starten. Opnieuw proberen in {seconds}s",
   "cameraViewerMissingRetry": "Stream niet gevonden op de cameraserver. Opnieuw proberen in {seconds}s",
   "cameraViewerLoginRetry": "De cameraserver heeft de login geweigerd. Opnieuw proberen in {seconds}s",
-  "cameraViewerMissing": "Stream ontbreekt in Go2RTC"
+  "cameraViewerMissing": "Stream ontbreekt in Go2RTC",
+  "cameraViewerDoubleTapHint": "Tik twee keer om te sluiten"
 }

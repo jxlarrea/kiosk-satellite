@@ -770,6 +770,9 @@ class UiStringsPl extends UiStrings {
   String get cameraViewerMissing => 'Brak strumienia w Go2RTC';
 
   @override
+  String get cameraViewerDoubleTapHint => 'Dotknij dwukrotnie, aby zamknąć';
+
+  @override
   String get commonImport => 'Importuj';
 
   @override

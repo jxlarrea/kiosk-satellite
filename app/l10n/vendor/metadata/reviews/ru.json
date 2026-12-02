@@ -32841,5 +32841,11 @@
     "translation": "a917b77698b3ec90e69cecd60dc062d07535a6e94ffbe0886eca317b40c6292a",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "cameraViewerDoubleTapHint": {
+    "source": "e9b19851e5113dc13fe611694b29abd4a99b412e81481b72e695ac51a68b2131",
+    "translation": "ccda0e1fe035bbfc82cd04efa71e21e129e48ecdcd17da87e5730c53cfe65d92",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

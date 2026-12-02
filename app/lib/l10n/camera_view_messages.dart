@@ -21,4 +21,5 @@ Map<String, String> cameraViewMessages(UiStrings strings) => {
   'cameraViewerMissingRetry': strings.cameraViewerMissingRetry('{seconds}'),
   'cameraViewerLoginRetry': strings.cameraViewerLoginRetry('{seconds}'),
   'cameraViewerMissing': strings.cameraViewerMissing,
+  'cameraViewerDoubleTapHint': strings.cameraViewerDoubleTapHint,
 };

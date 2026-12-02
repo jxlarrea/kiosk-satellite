@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "83d706e28b40dcb33b2f47d82e35ab72fa656982",
+  "revision": "c3ff427defd741f4c48efeabb123d660e3ba1581",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
@@ -14,7 +14,7 @@
     "app_launcher_overlay_en.arb": "9598d5f3383b23bed8c34a54795da71f211533160a84417010def4dd54f9a173",
     "app_launcher_picker_en.arb": "b4d2e5968625cce3c96e15035139871ccad8ba401497f5831c42ed77b2332e25",
     "calendar_en.arb": "d956c74e9998aef8068d312e4ce3aedf4fd51b47005e04006c9e51fda7fdabf1",
-    "camera_view_status_en.arb": "5c2fdaeb44fc707fa15cfb92a186ff2616e4ea255cd5ea3ff3dac37c532fedbe",
+    "camera_view_status_en.arb": "f8dc2fcd00d66740e9500e9f870952836f9767d79bbf4d117a20b74b8256542f",
     "common_en.arb": "efa410cd7a1c83fc3e7c9642a7f6fb9b0a3d246d3eadea6811a16c28e0f6f444",
     "dashboard_picker_en.arb": "b4b2ca06d7ebc9015d070b9f388046281bd0820fe8e819eb009666323a7bdc14",
     "dlna_player_en.arb": "d87128704c558709c36c8276f406e20cf03246c7d6acd8b00182d6a11ea7064a",

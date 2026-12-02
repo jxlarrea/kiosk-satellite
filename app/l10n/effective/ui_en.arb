@@ -2827,6 +2827,19 @@
     },
     "x-notes": "Shown on the kiosk, including views opened by commands or gestures. Keep product, protocol and codec names unchanged."
   },
+  "cameraViewerDoubleTapHint": "Double tap to close",
+  "@cameraViewerDoubleTapHint": {
+    "context": "Live camera view",
+    "description": "Hint shown for 3 seconds after a single tap on a camera view that a double tap closes.",
+    "x-locations": {
+      "device": [
+        "Drawer > Camera view",
+        "Settings > Camera Streams > Views > Show view"
+      ],
+      "remoteAdmin": []
+    },
+    "x-notes": "Shown on the kiosk, including views opened by commands or gestures."
+  },
   "commonImport": "Import",
   "@commonImport": {
     "context": "Common:Actions",

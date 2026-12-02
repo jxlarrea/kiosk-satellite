@@ -61,6 +61,8 @@ If you are looking at a multi-camera grid, tap any camera to focus on it. To sav
 
 To close the grid entirely and return to your Home Assistant dashboard, simply press Back, use the back swipe gesture, or double tap any camera in the grid. 
 
+"Double tap to close" shows at the bottom of the screen for 2 seconds when a grid opens and when an expanded camera goes back to the grid. On a one-camera view or an expanded camera, a single tap shows it for 3 seconds. 
+
 If you trigger a voice interaction, the app will temporarily hide the camera view so you can see the Voice Satellite interface. This includes any follow up conversation turns. Once the voice interaction finishes, your camera view and any previously focused camera will automatically reappear. However, if you explicitly close or change the view during that time, it cancels the automatic return.
 
 ## The Default View

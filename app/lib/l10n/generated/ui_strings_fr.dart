@@ -771,6 +771,9 @@ class UiStringsFr extends UiStrings {
   String get cameraViewerMissing => 'Flux absent de Go2RTC';
 
   @override
+  String get cameraViewerDoubleTapHint => 'Touchez deux fois pour fermer';
+
+  @override
   String get commonImport => 'Importer';
 
   @override
