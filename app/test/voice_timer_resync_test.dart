@@ -126,6 +126,12 @@ void main() {
     expect(resync(const [], [known('t1', left: 2)]).single['type'], 3);
   });
 
+  test('a timer that ran out over 15 minutes ago comes as cancelled', () {
+    expect(resync(const [], [known('t1', left: -900)]).single['type'], 3);
+    expect(resync(const [], [known('t1', left: -901)]).single['type'], 2);
+    expect(resync(const [], [known('t1', left: -8 * 3600)]).single['type'], 2);
+  });
+
   test('a timer gone with time left comes as cancelled', () {
     expect(resync(const [], [known('t1', left: 200)]).single['type'], 2);
   });

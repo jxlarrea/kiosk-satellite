@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/core/event_bus.dart';
+import 'package:kiosk_satellite/core/events.dart';
 import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/btproxy/bt_proxy_manager.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
@@ -50,6 +51,7 @@ void main() {
     late VoiceManager voice;
     late SettingsManager settings;
     late CommandRegistry commands;
+    late EventBus bus;
     final requests = <Map<String, Object?>>[];
 
     /// What the fake Home Assistant answers an intent with: null for done,
@@ -83,7 +85,7 @@ void main() {
             (call) async => support.path,
           );
       SharedPreferences.setMockInitialValues({});
-      final bus = EventBus();
+      bus = EventBus();
       final log = Logger();
       commands = CommandRegistry(log);
       settings = SettingsManager(bus, commands, log);
@@ -229,6 +231,28 @@ void main() {
       expect(await voice.controlTimer('', 'cancel'), contains('timer_id'));
       expect(await voice.controlTimer('t1', 'cancel'), isNull);
       expect([for (final t in voice.timerList()) t['timer_id']], ['t2']);
+    });
+
+    test('a timer finished twice rings once', () async {
+      // Home Assistant resends a timer that ended while the kiosk was away,
+      // which the resync may have rung already.
+      final finished = <String>[];
+      final sub = bus.on<HaEventRequested>().listen((e) {
+        if (e.data['event_type'] == 'finished') {
+          finished.add('${e.data['timer_id']}');
+        }
+      });
+      start('t1', name: 'pasta');
+      finish('t1', name: 'pasta');
+      finish('t1', name: 'pasta');
+      await Future<void>.delayed(Duration.zero);
+      expect(finished, ['t1']);
+      expect(voice.timerList(), hasLength(1));
+      expect(await voice.controlTimer('t1', 'cancel'), isNull);
+      finish('t1', name: 'pasta');
+      await Future<void>.delayed(Duration.zero);
+      expect(finished, ['t1', 't1']);
+      await sub.cancel();
     });
 
     test('a ringing timer only takes a cancel', () async {

@@ -3718,6 +3718,13 @@ class VoiceManager extends Manager implements CompanionVoice {
     if (id.isEmpty) return;
     _timerEventCount++;
     final type = (fields['type'] as num?)?.toInt() ?? -1;
+    // A timer the resync already rang can come as finished again from Home
+    // Assistant, which resends the timers that ended while the kiosk was
+    // away. It rings once.
+    if (type == 3 && _ringing.contains(id)) {
+      log.debug(name, 'timer $id already ringing');
+      return;
+    }
     final now = DateTime.now().millisecondsSinceEpoch;
     final timerName = '${fields['name'] ?? ''}';
     final secondsLeft = (fields['secondsLeft'] as num?)?.toInt() ?? 0;
@@ -3848,13 +3855,18 @@ class VoiceManager extends Manager implements CompanionVoice {
     changes.forEach(_onTimerEvent);
   }
 
+  /// How long after a timer ran out it still rings late, as Home
+  /// Assistant's `LATE_FINISH` for a timer that ran out while the device
+  /// was away or Home Assistant was stopped.
+  static const lateFinish = Duration(minutes: 15);
+
   /// The timer events that bring the kiosk's timers ([known], their time
   /// left counted down to now) in line with what HassTimerStatus [listed].
   /// A listed timer of this [device] that the kiosk lacks or shows another
   /// way comes as updated. A kiosk timer that Home Assistant no longer has
-  /// comes as finished when its countdown ran out, else as cancelled: Home
-  /// Assistant drops a timer once it ends either way, so the countdown is
-  /// what tells them apart.
+  /// comes as finished when its countdown ran out at most [lateFinish] ago,
+  /// else as cancelled: Home Assistant drops a timer once it ends either
+  /// way, so the countdown is what tells them apart.
   @visibleForTesting
   static List<Map<String, Object?>> timerResync({
     required String device,
@@ -3898,7 +3910,12 @@ class VoiceManager extends Manager implements CompanionVoice {
     }
     for (final t in known) {
       if (theirs.contains(t.id)) continue;
-      final due = t.active && t.secondsLeft <= 2;
+      // Home Assistant rings a timer late only up to lateFinish after it
+      // ran out, and drops an older one without a ring.
+      final due =
+          t.active &&
+          t.secondsLeft <= 2 &&
+          t.secondsLeft >= -lateFinish.inSeconds;
       changes.add({
         'type': due ? 3 : 2,
         'id': t.id,
