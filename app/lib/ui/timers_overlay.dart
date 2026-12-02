@@ -218,6 +218,9 @@ class _TimersScreenState extends State<_TimersScreen> {
                               ? _Empty(
                                   text: s.voiceTimersEmpty,
                                   onNew: canStart ? _newTimer : null,
+                                  hint: canStart
+                                      ? null
+                                      : s.voiceTimerStartUnavailable,
                                 )
                               : _Body(
                                   container: c,
@@ -348,12 +351,15 @@ class _TimersScreenState extends State<_TimersScreen> {
 }
 
 class _Empty extends StatelessWidget {
-  const _Empty({required this.text, this.onNew});
+  const _Empty({required this.text, this.onNew, this.hint});
 
   final String text;
 
   /// Opens the wheels for a new timer. Null where none can be started.
   final VoidCallback? onNew;
+
+  /// Why no timer can be set here, in place of the button.
+  final String? hint;
 
   @override
   Widget build(BuildContext context) {
@@ -376,6 +382,17 @@ class _Empty extends StatelessWidget {
               icon: const Icon(Icons.add),
               label: Text(l10n(context).voiceTimerSetATimer),
               style: alarmButtonStyle(context),
+            ),
+          ] else if (hint != null) ...[
+            const SizedBox(height: 16),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Text(
+                hint!,
+                key: const ValueKey('timers-start-unavailable'),
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 14, color: scheme.outline),
+              ),
             ),
           ],
         ],

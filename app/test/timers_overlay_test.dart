@@ -300,6 +300,11 @@ void main() {
     await c.commands.execute('openTimers', const {});
     await tester.pump();
     expect(find.byKey(const ValueKey('timers-add')), findsNothing);
+    // The empty view says why instead.
+    expect(
+      find.text('Turn on Voice Satellite on this kiosk to set timers here.'),
+      findsOneWidget,
+    );
     await snapshot([timer('one', 600)]);
     await tester.pump();
     expect(find.byKey(const ValueKey('timers-add')), findsNothing);
