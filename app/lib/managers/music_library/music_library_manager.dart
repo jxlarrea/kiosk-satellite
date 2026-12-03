@@ -12,7 +12,7 @@ import '../../core/manager.dart';
 import '../analytics/usage_counters.dart';
 import '../sendspin/artwork_cache.dart';
 import '../sendspin/music_assistant_api.dart'
-    show musicAssistantLocale, musicAssistantWebUrl;
+    show MusicAssistantApi, musicAssistantLocale, musicAssistantWebUrl;
 import '../sendspin/plugin_ma_socket.dart';
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
@@ -434,7 +434,10 @@ class MusicLibraryManager extends Manager {
     await open();
   }
 
-  /// The queue of this device's own Sendspin player in Music Assistant.
+  /// The queue of this device's own Sendspin player in Music Assistant:
+  /// the one it plays from, a group's included. Music Assistant answers
+  /// none while the player is on another source, such as Spotify Connect,
+  /// so then it is the player's own queue, whose id is the player's.
   Future<String> _ownQueueId() async {
     final self = _settings.get(defs.sendspinClientId).trim();
     if (self.isEmpty || !_settings.get(defs.sendspinEnabled)) return '';
@@ -442,9 +445,19 @@ class MusicLibraryManager extends Manager {
       'player_id': self,
     });
     final queue = res['result'];
-    return res['ok'] == true && queue is Map
-        ? '${queue['queue_id'] ?? ''}'
-        : '';
+    if (res['ok'] != true) return '';
+    if (queue is Map) return '${queue['queue_id'] ?? ''}';
+    final listed = await _ma.call('library', 'players/all', const {});
+    final players = listed['result'];
+    if (listed['ok'] != true || players is! List) return '';
+    return MusicAssistantApi.ownPlayerId(
+      {
+        for (final p in players)
+          if (p is Map) '${p['player_id'] ?? ''}': p,
+      },
+      self,
+      ownName: _settings.get(defs.sendspinLocalPlayerName),
+    );
   }
 
   /// The speakers of [key]'s source, this device's own player first
