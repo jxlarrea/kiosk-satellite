@@ -81,8 +81,9 @@ class HaSocket {
               _events.remove(id);
               final error = msg['error'];
               done.completeError(
-                StateError(
+                HaError(
                   error is Map ? '${error['message'] ?? error}' : '$error',
+                  code: error is Map ? error['code']?.toString() : null,
                 ),
               );
             }
@@ -168,4 +169,13 @@ class HaSocket {
   }
 
   Future<void> close() async => _drop(StateError('closed'));
+}
+
+/// Home Assistant's answer to a command that it ran and refused, as opposed
+/// to a command that never reached it.
+class HaError extends StateError {
+  HaError(super.message, {this.code});
+
+  /// Home Assistant's error code, such as `service_validation_error`.
+  final String? code;
 }

@@ -32,7 +32,7 @@ Home Assistant has timers built in, so this works with the default **Home Assist
 
 The kiosk needs [Voice Satellite](voice-satellite.md) enabled. With the Voice Satellite integration running in the dashboard instead, its timers show in the same view. They can then be set by voice only.
 
-A named timer is easier to manage. Home Assistant finds a timer by its name. A timer without a name is found by the length it was started with. Two timers on one kiosk with the same name cannot be told apart.
+A named timer is easier to manage by voice. Home Assistant finds the timer you ask about by its name. A timer without a name is found by the length it was started with. Two timers on one kiosk with the same name cannot be told apart by voice.
 
 ## Setting and changing timers by hand
 
@@ -134,6 +134,8 @@ The kiosk's timers reach Home Assistant three ways:
 - **Entities.** **VS Timers** counts the timers that are running or paused. **VS Next timer** is a timestamp of when the soonest running timer ends. **VS Mute timers** is the **Mute timer alerts** switch. See [Home Assistant entities and actions](voice-satellite.md#home-assistant-entities-and-actions).
 - **Actions.** `vs_start_timer`, `vs_list_timers`, pause, resume, cancel and add or remove time, for automations and dashboard buttons. They are listed in the same section.
 - **Events.** Every timer fires an `esphome.kiosk_satellite_timer` event when it starts, changes, is cancelled, finishes or its alert is dismissed. See [Timer events](voice-satellite.md#timer-events).
+
+Home Assistant 2026.12 and later also add a **Timers** entity to the kiosk's device. Its `timer_list` actions start, pause, resume, cancel, finish and add or remove time from the kiosk's timers. The kiosk shows each change right away. Removing a finished timer there does not dismiss its alert on the kiosk. Changes from the kiosk go through this entity, so two timers with the same name or duration can each be changed on their own. Older versions change a timer by its name or starting duration.
 
 Home Assistant sends no timer changes while the kiosk is not connected to it. When the kiosk connects again, it checks its timers against the ones Home Assistant holds. A timer that finished in the meantime rings if it finished at most 15 minutes ago. An older one is removed without a ring. A timer that was cancelled is removed. A paused or changed timer shows its new time. After an app restart, the timers Home Assistant still holds come back on screen. Home Assistant forgets its timers when it restarts, so the kiosk removes them as well, apart from any that finished in the last 15 minutes, which ring.
 

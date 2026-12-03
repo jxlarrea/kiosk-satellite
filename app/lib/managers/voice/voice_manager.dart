@@ -3415,6 +3415,8 @@ class VoiceManager extends Manager implements CompanionVoice {
               : 'Home Assistant dropped the satellite',
         );
         if (on) {
+          // Home Assistant may have been updated or restarted meanwhile.
+          _timerList = null;
           unawaited(refreshHomeAssistant());
           unawaited(_resyncTimers());
         }
@@ -4346,6 +4348,14 @@ class VoiceManager extends Manager implements CompanionVoice {
     if ((action == 'add' || action == 'remove') && amount.isEmpty) {
       return 'the change needs a duration';
     }
+    // Home Assistant 2026.12 and later keep the kiosk's timers in a timer
+    // list, whose actions take the timer's id.
+    final byId = await _timerListControl(
+      id,
+      action,
+      seconds: hours * 3600 + minutes * 60 + seconds,
+    );
+    if (byId != null) return byId.error;
     // The timer intents take no id: they find a timer by its name, else by
     // the duration it was started with, split the way it was asked for,
     // and this kiosk's device narrows that down. The split is not known,
@@ -4367,6 +4377,81 @@ class VoiceManager extends Manager implements CompanionVoice {
         ? 'another timer on this kiosk has the same name or duration, so '
               'Home Assistant cannot tell them apart'
         : error;
+  }
+
+  /// Runs a timer change through the `timer_list` action that takes the
+  /// timer's [id]. Null when Home Assistant has no timer list for this
+  /// kiosk (before 2026.12, or the entity is disabled) or the call did not
+  /// reach it, so the intents take over. Else the call's outcome: a null
+  /// error when it worked.
+  Future<({String? error})?> _timerListControl(
+    String id,
+    String action, {
+    required int seconds,
+  }) async {
+    final service = switch (action) {
+      'pause' => 'pause_timer',
+      'resume' => 'unpause_timer',
+      'cancel' => 'cancel_timer',
+      'add' => 'add_time',
+      'remove' => 'subtract_time',
+      _ => null,
+    };
+    if (service == null) return null;
+    final entity = await (_timerList ??= _findTimerList());
+    if (entity == null) return null;
+    try {
+      await _ha.request({
+        'type': 'call_service',
+        'domain': 'timer_list',
+        'service': service,
+        'target': {'entity_id': entity},
+        'service_data': {
+          'timer_id': id,
+          if (action == 'add' || action == 'remove') 'duration': seconds,
+        },
+      });
+      return (error: null);
+    } on HaError catch (e) {
+      // Home Assistant ran the action and refused it.
+      log.warn(name, 'timer_list.$service on $id failed: ${e.message}');
+      return (error: e.message);
+    } catch (e) {
+      log.debug(name, 'timer_list.$service not sent, using the intent: $e');
+      return null;
+    }
+  }
+
+  /// The lookup of this kiosk's timer list entity, once per connection to
+  /// Home Assistant. Home Assistant may add the entity after it takes the
+  /// satellite, so it is looked up when a timer first changes.
+  Future<String?>? _timerList;
+
+  Future<String?> _findTimerList() async {
+    final mac = (await _esphome.identityMac()).toLowerCase();
+    if (mac.isEmpty) return null;
+    try {
+      final list = await _ha.request({'type': 'config/entity_registry/list'});
+      if (list is List) {
+        for (final raw in list) {
+          if (raw is! Map ||
+              raw['platform'] != 'esphome' ||
+              '${raw['unique_id'] ?? ''}'.toLowerCase() != '$mac-timer_list' ||
+              raw['disabled_by'] != null) {
+            continue;
+          }
+          final entity = '${raw['entity_id']}';
+          log.debug(name, 'timers change through $entity');
+          return entity;
+        }
+      }
+      return null;
+    } catch (e) {
+      // Not known: look again next time.
+      _timerList = null;
+      log.debug(name, 'timer list lookup failed: $e');
+      return null;
+    }
   }
 
   /// The slots a timer intent can find a timer by: its name, else each way
