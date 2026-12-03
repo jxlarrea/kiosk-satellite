@@ -10103,6 +10103,13 @@ class UiStringsPl extends UiStrings {
       'Pozwól aplikacji Kiosk Satellite sterować diodami.';
 
   @override
+  String get settingLedBrightnessTitle => 'Jasność';
+
+  @override
+  String get settingLedBrightnessDescription =>
+      'Ogólna jasność diod. Jasność każdej grupy poniżej jest procentem tej wartości.';
+
+  @override
   String get settingLedAnimationsTitle => 'Animuj efekty';
 
   @override

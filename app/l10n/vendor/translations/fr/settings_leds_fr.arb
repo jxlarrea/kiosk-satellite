@@ -2,6 +2,8 @@
   "@@locale": "fr",
   "settingLedEnabledTitle": "Activer le contrôle des LED",
   "settingLedEnabledDescription": "Laisse Kiosk Satellite contrôler les voyants.",
+  "settingLedBrightnessTitle": "Luminosité",
+  "settingLedBrightnessDescription": "La luminosité globale des voyants. La luminosité de chaque groupe ci-dessous est un pourcentage de celle-ci.",
   "settingLedAnimationsTitle": "Animer les effets",
   "settingLedAnimationsDescription": "Fait tourner les arcs et fondre les pulsations. Désactivez-le pour que tous les effets soient fixes.",
   "settingLedIdleEnabledTitle": "S'allumer au repos",

@@ -2,6 +2,8 @@
   "@@locale": "es",
   "settingLedEnabledTitle": "Activar el control de LED",
   "settingLedEnabledDescription": "Permite que Kiosk Satellite controle las luces.",
+  "settingLedBrightnessTitle": "Brillo",
+  "settingLedBrightnessDescription": "Cuánto brillan las luces en general. El brillo de cada grupo de abajo es un porcentaje de este.",
   "settingLedAnimationsTitle": "Animar los efectos",
   "settingLedAnimationsDescription": "Mueve los arcos y desvanece los pulsos. Desactívalo para que todos los efectos sean estáticos.",
   "settingLedIdleEnabledTitle": "Encender en reposo",

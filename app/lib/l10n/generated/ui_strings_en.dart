@@ -9996,6 +9996,13 @@ class UiStringsEn extends UiStrings {
       'Let Kiosk Satellite control the lights.';
 
   @override
+  String get settingLedBrightnessTitle => 'Brightness';
+
+  @override
+  String get settingLedBrightnessDescription =>
+      'How bright the lights shine overall. The brightness of each group below is a percentage of this.';
+
+  @override
   String get settingLedAnimationsTitle => 'Animate effects';
 
   @override

@@ -2,6 +2,8 @@
   "@@locale": "de",
   "settingLedEnabledTitle": "LED-Steuerung aktivieren",
   "settingLedEnabledDescription": "Lässt Kiosk Satellite die Leuchten steuern.",
+  "settingLedBrightnessTitle": "Helligkeit",
+  "settingLedBrightnessDescription": "Wie hell die Leuchten insgesamt leuchten. Die Helligkeit jeder Gruppe darunter ist ein Prozentsatz davon.",
   "settingLedAnimationsTitle": "Effekte animieren",
   "settingLedAnimationsDescription": "Bewegt die Bögen und lässt die Pulse ein- und ausblenden. Ausschalten, damit alle Effekte stattdessen statisch sind.",
   "settingLedIdleEnabledTitle": "Im Leerlauf leuchten",

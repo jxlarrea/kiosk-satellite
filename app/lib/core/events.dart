@@ -1520,9 +1520,19 @@ class NotificationsChanged extends AppEvent {
 // ── Settings ───────────────────────────────────────────────────────────
 
 class SettingChanged extends AppEvent {
-  const SettingChanged({required this.key, required this.value, this.previous});
+  const SettingChanged({
+    required this.key,
+    required this.value,
+    this.previous,
+    this.source,
+  });
   final String key;
   final Object? value;
+
+  /// Who asked for the write when it was not the device's own UI, as
+  /// SettingsManager.set takes it, such as `esphome` for Home Assistant or
+  /// `remote admin`. Null for the device's own UI.
+  final String? source;
 
   /// The value the setting held before this change (null when the publisher
   /// does not know it). Lets a listener react to what actually changed — the

@@ -2,6 +2,8 @@
   "@@locale": "pl",
   "settingLedEnabledTitle": "Włącz sterowanie LED",
   "settingLedEnabledDescription": "Pozwól aplikacji Kiosk Satellite sterować diodami.",
+  "settingLedBrightnessTitle": "Jasność",
+  "settingLedBrightnessDescription": "Ogólna jasność diod. Jasność każdej grupy poniżej jest procentem tej wartości.",
   "settingLedAnimationsTitle": "Animuj efekty",
   "settingLedAnimationsDescription": "Poruszaj łukami i płynnie przygaszaj pulsowanie. Wyłącz, aby każdy efekt był statyczny.",
   "settingLedIdleEnabledTitle": "Świeć w spoczynku",

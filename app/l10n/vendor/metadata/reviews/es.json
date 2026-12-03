@@ -26988,5 +26988,15 @@
     "source": "e9b19851e5113dc13fe611694b29abd4a99b412e81481b72e695ac51a68b2131",
     "translation": "94c4e6f3625048b0d2799080de74968ebbaa3d56704020ab447a122fb996c497",
     "author": "Xavier Larrea"
+  },
+  "settingLedBrightnessDescription": {
+    "source": "23ba9d609eb1d6b4f978a51c0654fabbd4642f9fc272ee535e8e1a284cc754de",
+    "translation": "71267d46600268735b864cd1a87dde5acfd7255e9def43c2133b1df08f6158b8",
+    "author": "Xavier Larrea"
+  },
+  "settingLedBrightnessTitle": {
+    "source": "4b58a651688afd4006b644c10ed4b4925175576fbcd4d8576f9c35307567623a",
+    "translation": "97eba63984eab3ff74f26f4b2736ac12996469ea04e7e35c163a1e6fcb3bd853",
+    "author": "Xavier Larrea"
   }
 }

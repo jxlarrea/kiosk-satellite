@@ -1577,7 +1577,7 @@ void main() {
     expect(settings.get(defs.cameraFlashlight), false);
   });
 
-  group('the LED Control Idle entities', () {
+  group('the LED Control entities', () {
     void lights() => commands.register(
       Command(
         name: 'ledStatus',
@@ -1586,15 +1586,22 @@ void main() {
       ),
     );
 
-    test('are listed only with lights and LED Control on', () async {
+    test('are listed only with lights, LED Control on or off', () async {
+      const all = ['led_control', 'led_idle', 'led_idle_effect'];
       var ids = [for (final d in await surface.build()) '${d['objectId']}'];
-      expect(ids, isNot(contains('led_idle')));
-      expect(ids, isNot(contains('led_idle_effect')));
+      for (final id in all) {
+        expect(ids, isNot(contains(id)));
+      }
 
       lights();
       final catalog = await surface.build();
       ids = [for (final d in catalog) '${d['objectId']}'];
-      expect(ids, containsAll(['led_idle', 'led_idle_effect']));
+      expect(ids, containsAll(all));
+      final master = catalog.firstWhere((d) => d['objectId'] == 'led_control');
+      expect(master['type'], 'light');
+      expect(master['name'], 'LED Control');
+      expect(master['colorCapable'], isNull);
+      expect(master['category'], isNull);
       final light = catalog.firstWhere((d) => d['objectId'] == 'led_idle');
       expect(light['type'], 'light');
       expect(light['name'], 'LED Control Idle');
@@ -1612,10 +1619,41 @@ void main() {
       expect(effect['name'], 'LED Control Idle Effect');
       expect(effect['options'], labels);
 
+      // The LED Control light turns LED Control back on, so nothing goes
+      // with it.
       await settings.set(defs.ledEnabled, false);
       ids = [for (final d in await surface.build()) '${d['objectId']}'];
-      expect(ids, isNot(contains('led_idle')));
-      expect(ids, isNot(contains('led_idle_effect')));
+      expect(ids, containsAll(all));
+    });
+
+    test('the LED Control light drives the master switch and brightness '
+        '(issue #1688)', () async {
+      lights();
+      await surface.build();
+      await attach();
+      Object? led() => pushed.lastWhere((p) => p.$1 == 'led_control').$2;
+      expect(led(), {'on': true, 'brightness': 1.0});
+
+      await surface.handleCommand('led_control', {'on': false});
+      expect(settings.get(defs.ledEnabled), isFalse);
+      expect(led(), {'on': false, 'brightness': 1.0});
+
+      await surface.handleCommand('led_control', {
+        'on': true,
+        'brightness': 0.33,
+      });
+      expect(settings.get(defs.ledEnabled), isTrue);
+      expect(settings.get(defs.ledBrightness), 35);
+      expect(led(), {'on': true, 'brightness': 0.35});
+
+      // Dimmed all the way down, the lights still show at the lowest step.
+      await surface.handleCommand('led_control', {'brightness': 0.0});
+      expect(settings.get(defs.ledBrightness), 5);
+
+      // A change on the LED Control page reaches the light too.
+      await settings.set(defs.ledBrightness, 60);
+      await Future<void>.delayed(Duration.zero);
+      expect(led(), {'on': true, 'brightness': 0.6});
     });
 
     test('the light drives the Idle group and reports it back', () async {

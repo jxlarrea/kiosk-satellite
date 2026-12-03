@@ -10067,6 +10067,13 @@ class UiStringsRu extends UiStrings {
       'Позволяет Kiosk Satellite управлять индикаторами.';
 
   @override
+  String get settingLedBrightnessTitle => 'Яркость';
+
+  @override
+  String get settingLedBrightnessDescription =>
+      'Общая яркость индикаторов. Яркость каждой группы ниже составляет процент от неё.';
+
+  @override
   String get settingLedAnimationsTitle => 'Анимировать эффекты';
 
   @override

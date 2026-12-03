@@ -10164,6 +10164,13 @@ class UiStringsFr extends UiStrings {
       'Laisse Kiosk Satellite contrôler les voyants.';
 
   @override
+  String get settingLedBrightnessTitle => 'Luminosité';
+
+  @override
+  String get settingLedBrightnessDescription =>
+      'La luminosité globale des voyants. La luminosité de chaque groupe ci-dessous est un pourcentage de celle-ci.';
+
+  @override
   String get settingLedAnimationsTitle => 'Animer les effets';
 
   @override

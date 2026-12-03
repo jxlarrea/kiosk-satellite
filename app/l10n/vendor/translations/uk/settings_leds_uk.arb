@@ -2,6 +2,8 @@
   "@@locale": "uk",
   "settingLedEnabledTitle": "Увімкнути керування LED",
   "settingLedEnabledDescription": "Дозволяє Kiosk Satellite керувати індикаторами.",
+  "settingLedBrightnessTitle": "Яскравість",
+  "settingLedBrightnessDescription": "Загальна яскравість індикаторів. Яскравість кожної групи нижче є відсотком від неї.",
   "settingLedAnimationsTitle": "Анімувати ефекти",
   "settingLedAnimationsDescription": "Рухає дуги й плавно змінює пульсації. Вимкніть, щоб усі ефекти були статичними.",
   "settingLedIdleEnabledTitle": "Світитися у спокої",

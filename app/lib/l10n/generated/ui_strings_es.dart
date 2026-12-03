@@ -10166,6 +10166,13 @@ class UiStringsEs extends UiStrings {
       'Permite que Kiosk Satellite controle las luces.';
 
   @override
+  String get settingLedBrightnessTitle => 'Brillo';
+
+  @override
+  String get settingLedBrightnessDescription =>
+      'Cuánto brillan las luces en general. El brillo de cada grupo de abajo es un porcentaje de este.';
+
+  @override
   String get settingLedAnimationsTitle => 'Animar los efectos';
 
   @override

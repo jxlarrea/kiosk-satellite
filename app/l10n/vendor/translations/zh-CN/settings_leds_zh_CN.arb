@@ -2,6 +2,8 @@
   "@@locale": "zh_CN",
   "settingLedEnabledTitle": "启用 LED 控制",
   "settingLedEnabledDescription": "让 Kiosk Satellite 控制灯光。",
+  "settingLedBrightnessTitle": "亮度",
+  "settingLedBrightnessDescription": "灯光的整体亮度。下方每组的亮度是此亮度的百分比。",
   "settingLedAnimationsTitle": "动画效果",
   "settingLedAnimationsDescription": "让光弧转动、脉冲渐变。关闭后所有效果均为静态。",
   "settingLedIdleEnabledTitle": "空闲时亮灯",

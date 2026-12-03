@@ -302,9 +302,10 @@ class LedManager extends Manager {
     }
     if (!e.key.startsWith('led.')) return;
     // A color, brightness or effect just picked shows for a moment, so it
-    // can be judged on the lights themselves.
+    // can be judged on the lights themselves. Not when Home Assistant sets
+    // it: an automation dimming the lights at night must not light them up.
     final group = e.key.split('.')[1];
-    final preview = _settings.get(defs.ledEnabled)
+    final preview = _settings.get(defs.ledEnabled) && e.source != 'esphome'
         ? _groupPreview(group)
         : null;
     _previewTimer?.cancel();
@@ -332,8 +333,10 @@ class LedManager extends Manager {
     });
   }
 
+  /// A group's brightness, as a share of the master Brightness.
   double _brightness(defs.SettingDef<num> def) =>
-      (_settings.get(def).toDouble() / 100).clamp(0.0, 1.0);
+      (_settings.get(def).toDouble() / 100).clamp(0.0, 1.0) *
+      (_settings.get(defs.ledBrightness).toDouble() / 100).clamp(0.0, 1.0);
 
   Rgb _color(defs.SettingDef<String> def) =>
       parseRgb(_settings.get(def), fallback: parseRgb(def.defaultValue));
@@ -461,18 +464,22 @@ class LedManager extends Manager {
         brightness: _brightness(defs.ledMediaBrightness),
       );
     }
-    if (s.get(defs.ledIdleEnabled)) {
-      final look =
-          ledIdleLooks[s.get(defs.ledIdleStyle)] ?? ledIdleLooks['solid']!;
-      return LedScene(
-        name: 'idle',
-        effect: look.effect,
-        color: _color(defs.ledIdleLightColor),
-        palette: look.palette,
-        brightness: _brightness(defs.ledIdleBrightness),
-      );
-    }
+    if (s.get(defs.ledIdleEnabled)) return _idle('idle');
     return null;
+  }
+
+  /// The Idle group's look.
+  LedScene _idle(String name) {
+    final look =
+        ledIdleLooks[_settings.get(defs.ledIdleStyle)] ??
+        ledIdleLooks['solid']!;
+    return LedScene(
+      name: name,
+      effect: look.effect,
+      color: _color(defs.ledIdleLightColor),
+      palette: look.palette,
+      brightness: _brightness(defs.ledIdleBrightness),
+    );
   }
 
   /// The group's main look, for the preview after one of its settings
@@ -496,6 +503,10 @@ class LedManager extends Manager {
       case 'idle':
         // The idle look is what the lights fall back to anyway.
         return null;
+      case 'brightness':
+        // Whatever the lights show takes the new level by itself. With
+        // them dark, the idle look shows it.
+        return _compute() == null ? _idle('preview_brightness') : null;
       case 'voice':
         if (!s.get(defs.ledVoiceEnabled)) return null;
         return scene(

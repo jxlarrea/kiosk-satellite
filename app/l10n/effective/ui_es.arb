@@ -37751,6 +37751,32 @@
       ]
     }
   },
+  "settingLedBrightnessTitle": "Brillo",
+  "@settingLedBrightnessTitle": {
+    "context": "Settings > LED Control",
+    "description": "Setting label: the master brightness of the LED Control page. Every group's own brightness is a percentage of it.",
+    "x-locations": {
+      "device": [
+        "Settings > LED Control > Brightness"
+      ],
+      "remoteAdmin": [
+        "LED Control > Brightness"
+      ]
+    }
+  },
+  "settingLedBrightnessDescription": "Cuánto brillan las luces en general. El brillo de cada grupo de abajo es un porcentaje de este.",
+  "@settingLedBrightnessDescription": {
+    "context": "Settings > LED Control",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > LED Control > Brightness"
+      ],
+      "remoteAdmin": [
+        "LED Control > Brightness"
+      ]
+    }
+  },
   "settingLedAnimationsTitle": "Animar los efectos",
   "@settingLedAnimationsTitle": {
     "context": "Settings > LED Control",

@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "c3ff427defd741f4c48efeabb123d660e3ba1581",
+  "revision": "5d4dcd2b7e5ffab10dd23fa74f21a09ea65c6bb8",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
@@ -129,7 +129,7 @@
     "settings_kiosk_allowed_actions_en.arb": "5a6cc45d7cab99b61e7c59f475fadcc6b78fea740916d0f14c81e459116a35cc",
     "settings_kiosk_general_en.arb": "169984036601e7c5576a962c65b030f6e57e93cffb67032a9c2b9f040488d5bc",
     "settings_kiosk_permissions_en.arb": "686c9c49e03d50ec06070dbbf9717bccf2916fc68464d2ac12c4de3cd7f2e337",
-    "settings_leds_en.arb": "8ca64848cb368aab1cf572fa117acb4286f8641aa18c09cf9eddd74293d1de16",
+    "settings_leds_en.arb": "a3b974aeb076d72e2f35e7e9840a26d9f1469520db6c54bb0879234ff8264be3",
     "settings_lockdown_general_en.arb": "330ffce3f132f5affe6455d82e0f184bf4563a33a4a4fc1c9bd02ad28c0ae6d2",
     "settings_lockdown_permissions_en.arb": "5e1c4165f637ce0c7d46c2f52587044bf47da538e3c17ca74a6e512a771547f1",
     "settings_media_player_airplay_en.arb": "a42e3091effd1fbbe7f2d278cfc36154523106b0624512780e371e07a2b6838c",

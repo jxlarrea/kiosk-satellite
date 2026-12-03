@@ -2,6 +2,8 @@
   "@@locale": "nl",
   "settingLedEnabledTitle": "LED-bediening inschakelen",
   "settingLedEnabledDescription": "Laat Kiosk Satellite de lampjes bedienen.",
+  "settingLedBrightnessTitle": "Helderheid",
+  "settingLedBrightnessDescription": "Hoe fel de lampjes in het algemeen branden. De helderheid van elke groep hieronder is een percentage hiervan.",
   "settingLedAnimationsTitle": "Effecten animeren",
   "settingLedAnimationsDescription": "Laat de bogen draaien en de pulsen vervagen. Zet dit uit om alle effecten stil te zetten.",
   "settingLedIdleEnabledTitle": "Branden bij inactiviteit",

@@ -156,9 +156,9 @@ class EspEntitySurface {
   bool get rebootButtonListed => _rebootListed;
   bool _rebootListed = false;
 
-  /// Whether the LED Control idle light and its effect are in this run's
-  /// catalog.
-  bool _ledIdleListed = false;
+  /// Whether the LED Control entities are in this run's catalog: the LED
+  /// Control light, the LED Control Idle light and its effect.
+  bool _ledsListed = false;
 
   /// Whether this device has a camera flashlight, so the Flashlight switch
   /// is in this run's catalog.
@@ -389,7 +389,7 @@ class EspEntitySurface {
           'mdi:phone-ring-outline',
           defs.intercomAnswerMode,
         ),
-        // Catalog-gated below with the LED Control Idle light.
+        // Catalog-gated below with the LED Control lights.
         'led_idle_effect': (
           'LED Control Idle Effect',
           'mdi:led-on',
@@ -654,11 +654,12 @@ class EspEntitySurface {
         flash.ok &&
         flash.data is Map &&
         (flash.data as Map)['supported'] == true;
-    // The LED Control idle entities exist where the LED Control page works:
-    // on a device with lights, which is the only place the LED manager
-    // registers ledStatus, and with Enable LED Control on.
+    // The LED Control entities exist where the LED Control page does: on a
+    // device with lights, which is the only place the LED manager registers
+    // ledStatus. They stay listed with Enable LED Control off, since the
+    // LED Control light is what turns it on and off (issue #1688).
     final leds = await commands.execute('ledStatus', const {});
-    _ledIdleListed = leds.ok && _settings.get(defs.ledEnabled);
+    _ledsListed = leds.ok;
     await _refreshCameraViews();
     await _refreshDashboardViews();
 
@@ -703,9 +704,18 @@ class EspEntitySurface {
         'name': 'Screen',
         'icon': 'mdi:tablet',
       },
+      // The LED Control page's master switch and brightness, for an
+      // automation that dims or darkens the lights (issue #1688).
+      if (_ledsListed)
+        {
+          'type': 'light',
+          'objectId': 'led_control',
+          'name': 'LED Control',
+          'icon': 'mdi:led-on',
+        },
       // The LED Control Idle group: its switch, brightness and color. A
       // configuration entity, beside the effect select.
-      if (_ledIdleListed)
+      if (_ledsListed)
         {
           'type': 'light',
           'objectId': 'led_idle',
@@ -1215,7 +1225,7 @@ class EspEntitySurface {
       for (final e in _settingSelects.entries)
         if ((e.key != 'camera_device' || (cameraPresent && bothFacings)) &&
             (e.key != 'intercom_answer_mode' || intercomOn) &&
-            (e.key != 'led_idle_effect' || _ledIdleListed) &&
+            (e.key != 'led_idle_effect' || _ledsListed) &&
             (!e.key.startsWith('vs_') || _voiceNative))
           {
             'type': 'select',
@@ -2457,6 +2467,22 @@ class EspEntitySurface {
             'level': brightness.clamp(0.0, 1.0),
           });
         }
+      case 'led_control':
+        final map = value is Map ? value : const {};
+        final on = map['on'];
+        if (on is bool) {
+          await _settings.set(defs.ledEnabled, on, source: 'esphome');
+        }
+        final brightness = map['brightness'];
+        if (brightness is num) {
+          await _settings.set(
+            defs.ledBrightness,
+            _ledPercent(defs.ledBrightness, brightness),
+            source: 'esphome',
+          );
+        }
+        // A command that changed nothing gets its answer too.
+        await _sendLedControl();
       case 'led_idle':
         final map = value is Map ? value : const {};
         final on = map['on'];
@@ -2465,16 +2491,9 @@ class EspEntitySurface {
         }
         final brightness = map['brightness'];
         if (brightness is num) {
-          // The setting moves in 5% steps from 5%, so a light dimmed all
-          // the way down still shows.
-          final def = defs.ledIdleBrightness;
-          final step = def.step ?? 1;
           await _settings.set(
-            def,
-            ((brightness * 100 / step).round() * step).clamp(
-              def.min ?? 0,
-              def.max ?? 100,
-            ),
+            defs.ledIdleBrightness,
+            _ledPercent(defs.ledIdleBrightness, brightness),
             source: 'esphome',
           );
         }
@@ -2778,6 +2797,10 @@ class EspEntitySurface {
       unawaited(_followCustomPages());
       return;
     }
+    if (e.key == defs.ledEnabled.key || e.key == defs.ledBrightness.key) {
+      unawaited(_sendLedControl());
+      return;
+    }
     if (e.key == defs.ledIdleEnabled.key ||
         e.key == defs.ledIdleBrightness.key ||
         e.key == defs.ledIdleLightColor.key) {
@@ -2877,6 +2900,7 @@ class EspEntitySurface {
           : null,
     );
     await _sendScreen();
+    await _sendLedControl();
     await _sendLedIdle();
     await _sendPanelBrightness();
     await _sendVolume();
@@ -3082,10 +3106,30 @@ class EspEntitySurface {
     });
   }
 
+  /// A light's 0..1 brightness as an LED Control brightness setting, which
+  /// moves in 5% steps from 5%, so a light dimmed all the way down still
+  /// shows.
+  static num _ledPercent(defs.SettingDef<num> def, num brightness) {
+    final step = def.step ?? 1;
+    return ((brightness * 100 / step).round() * step).clamp(
+      def.min ?? 0,
+      def.max ?? 100,
+    );
+  }
+
+  /// Enable LED Control and the master Brightness as the LED Control light.
+  Future<void> _sendLedControl() async {
+    if (!_ledsListed) return;
+    await _send('led_control', {
+      'on': _settings.get(defs.ledEnabled),
+      'brightness': (_settings.get(defs.ledBrightness) / 100).clamp(0.0, 1.0),
+    });
+  }
+
   /// The Idle group's switch, brightness and "r,g,b" color as the LED
   /// Control Idle light.
   Future<void> _sendLedIdle() async {
-    if (!_ledIdleListed) return;
+    if (!_ledsListed) return;
     final color = _settings.get(defs.ledIdleLightColor).split(',');
     final channels = [
       for (final c in color) (int.tryParse(c.trim()) ?? 255).clamp(0, 255),

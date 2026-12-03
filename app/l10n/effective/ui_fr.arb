@@ -37751,6 +37751,32 @@
       ]
     }
   },
+  "settingLedBrightnessTitle": "Luminosité",
+  "@settingLedBrightnessTitle": {
+    "context": "Settings > LED Control",
+    "description": "Setting label: the master brightness of the LED Control page. Every group's own brightness is a percentage of it.",
+    "x-locations": {
+      "device": [
+        "Settings > LED Control > Brightness"
+      ],
+      "remoteAdmin": [
+        "LED Control > Brightness"
+      ]
+    }
+  },
+  "settingLedBrightnessDescription": "La luminosité globale des voyants. La luminosité de chaque groupe ci-dessous est un pourcentage de celle-ci.",
+  "@settingLedBrightnessDescription": {
+    "context": "Settings > LED Control",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > LED Control > Brightness"
+      ],
+      "remoteAdmin": [
+        "LED Control > Brightness"
+      ]
+    }
+  },
   "settingLedAnimationsTitle": "Animer les effets",
   "@settingLedAnimationsTitle": {
     "context": "Settings > LED Control",

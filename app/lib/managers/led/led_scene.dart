@@ -476,7 +476,20 @@ List<Rgb> renderLedFrame(
       ];
   }
   if (scene.brightness >= 1) return frame;
-  return [for (final c in frame) _scale(c, scene.brightness)];
+  return [for (final c in frame) _dim(c, scene.brightness)];
+}
+
+/// [_scale] for the scene's brightness, which keeps a lit channel at 1 or
+/// more. A group's brightness times the master's can be as low as 0.25%,
+/// which would otherwise round a dim color to black.
+Rgb _dim(Rgb c, double f) {
+  final k = f.clamp(0.0, 1.0);
+  int ch(int shift) {
+    final v = (c >> shift) & 0xFF;
+    return v == 0 ? 0 : math.max(1, (v * k).round());
+  }
+
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
 }
 
 /// How an idle look moves and, for the looks with colors of their own, the

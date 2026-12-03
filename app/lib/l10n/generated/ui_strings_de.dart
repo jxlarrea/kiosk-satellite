@@ -10207,6 +10207,13 @@ class UiStringsDe extends UiStrings {
       'Lässt Kiosk Satellite die Leuchten steuern.';
 
   @override
+  String get settingLedBrightnessTitle => 'Helligkeit';
+
+  @override
+  String get settingLedBrightnessDescription =>
+      'Wie hell die Leuchten insgesamt leuchten. Die Helligkeit jeder Gruppe darunter ist ein Prozentsatz davon.';
+
+  @override
   String get settingLedAnimationsTitle => 'Effekte animieren';
 
   @override

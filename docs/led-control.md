@@ -27,6 +27,8 @@ With none of these happening and **Light up when idle** off, the lights are off.
 
 **Enable LED Control** at the top of the page switches all of it on or off. Off, the lights stay dark and the rest of the page is hidden.
 
+**Brightness**, under it, sets how bright the lights shine overall. The **Brightness** of each group below is a percentage of it: at 50%, a group set to 100% shines at half, and the Idle group at 10% shines at 5%. It starts at 100%. Changing it while the lights are dark shows the idle look for a few seconds.
+
 **Animate effects**, on by default, moves the arcs and fades the pulses. Off, each effect holds still: the listening arc stays in place, a pulse shows at full brightness and the thinking colors stand side by side, and the lights change only when what they show changes. Turn it off for lights that flicker while they move.
 
 Below it, the page has a group for the idle look and one for each feature: Idle, Voice Satellite, Timers, Alarms, Intercom, Notifications and Media Player. Each group has its own switch, a **Brightness** slider and its colors. Changing any of them shows that group's look on the lights for a few seconds, so a color can be judged on the device itself.
@@ -83,12 +85,24 @@ With **Animate effects** off, each one holds a single still frame.
 
 ## Home Assistant
 
-With [ESPHome](esphome.md) on, the Idle group shows up in Home Assistant as two entities while **Enable LED Control** is on:
+With [ESPHome](esphome.md) on, LED Control shows up in Home Assistant as three entities:
 
+- **LED Control** is a light. Turning it on or off switches **Enable LED Control**, and its brightness sets the page's **Brightness**. The brightness moves in 5% steps and never goes below 5%. Use it to turn the lights off at night, the muted light included, or to dim them.
 - **LED Control Idle** is a light. Turning it on or off switches **Light up when idle**, and its brightness and color set the group's **Brightness** and **Color**. The brightness moves in 5% steps and never goes below 5%. Its effect list has every [idle effect](#idle-effects), so an automation can set the color, brightness and effect in one `light.turn_on` action. The effect name is not case sensitive.
 - **LED Control Idle Effect** is a select with the same effects.
 
-Turning **Enable LED Control** on or off reconnects ESPHome so Home Assistant gets the updated entity list.
+All three stay listed while **Enable LED Control** is off. A change from Home Assistant does not show a preview on the lights, so an automation that dims them at night does not light them up first.
+
+```yaml
+# Turn the bedroom kiosk's lights off at night.
+triggers:
+  - trigger: time
+    at: "22:30:00"
+actions:
+  - action: light.turn_off
+    target:
+      entity_id: light.bedroom_kiosk_led_control
+```
 
 ## Supported Devices
 

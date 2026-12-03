@@ -865,7 +865,14 @@ class SettingsManager extends Manager {
       'set ${def.key}${def.secret ? '' : ' = $value'}'
       '${source == null ? '' : ' [$source]'}',
     );
-    bus.publish(SettingChanged(key: def.key, value: value, previous: previous));
+    bus.publish(
+      SettingChanged(
+        key: def.key,
+        value: value,
+        previous: previous,
+        source: source,
+      ),
+    );
   }
 
   /// Internal string value with no settings row (state, not preference).

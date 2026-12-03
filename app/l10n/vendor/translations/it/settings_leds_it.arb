@@ -2,6 +2,8 @@
   "@@locale": "it",
   "settingLedEnabledTitle": "Abilita il controllo LED",
   "settingLedEnabledDescription": "Consente a Kiosk Satellite di controllare le luci.",
+  "settingLedBrightnessTitle": "Luminosità",
+  "settingLedBrightnessDescription": "Quanto sono luminose le luci in generale. La luminosità di ogni gruppo qui sotto è una percentuale di questa.",
   "settingLedAnimationsTitle": "Anima gli effetti",
   "settingLedAnimationsDescription": "Fa muovere gli archi e sfumare gli impulsi. Disattivalo per rendere statici tutti gli effetti.",
   "settingLedIdleEnabledTitle": "Accendi a riposo",

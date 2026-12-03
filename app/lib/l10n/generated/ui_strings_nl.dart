@@ -10107,6 +10107,13 @@ class UiStringsNl extends UiStrings {
       'Laat Kiosk Satellite de lampjes bedienen.';
 
   @override
+  String get settingLedBrightnessTitle => 'Helderheid';
+
+  @override
+  String get settingLedBrightnessDescription =>
+      'Hoe fel de lampjes in het algemeen branden. De helderheid van elke groep hieronder is een percentage hiervan.';
+
+  @override
   String get settingLedAnimationsTitle => 'Effecten animeren';
 
   @override

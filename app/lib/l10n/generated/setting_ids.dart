@@ -2552,6 +2552,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingLedAnimationsTitle",
     "description": "settingLedAnimationsDescription",
   },
+  "led.brightness": {
+    "title": "settingLedBrightnessTitle",
+    "description": "settingLedBrightnessDescription",
+  },
   "led.enabled": {
     "title": "settingLedEnabledTitle",
     "description": "settingLedEnabledDescription",

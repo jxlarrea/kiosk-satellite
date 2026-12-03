@@ -32367,5 +32367,17 @@
     "translation": "ad0ef2783b41102e950aaafd8099441bd7181d7eda205ad588db504f11cfff6c",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "settingLedBrightnessTitle": {
+    "source": "4b58a651688afd4006b644c10ed4b4925175576fbcd4d8576f9c35307567623a",
+    "translation": "8e2f643ad160a9f5efc933d7da73c0fa81d6b2049a230912ff523b65c69aa0cd",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingLedBrightnessDescription": {
+    "source": "23ba9d609eb1d6b4f978a51c0654fabbd4642f9fc272ee535e8e1a284cc754de",
+    "translation": "fcb46d856612139560db74b01e3e2e4734d52cdf6335bb5c4ba37b37ca991d38",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

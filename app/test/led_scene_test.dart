@@ -28,6 +28,20 @@ void main() {
     expect(parseRgb('nope', fallback: 1), 1);
   });
 
+  test('a lit channel stays lit at the lowest brightness', () {
+    // 5% of LED Control's Brightness times a group's 5%.
+    final frame = renderLedFrame(
+      LedScene(
+        name: 'test',
+        effect: LedEffect.solid,
+        color: 0xFF8000,
+        brightness: 0.0025,
+      ),
+      pixels: 2,
+    );
+    expect(frame, [0x010100, 0x010100]);
+  });
+
   test('solid fills every light and brightness scales it', () {
     expect(
       renderLedFrame(scene(LedEffect.solid), pixels: 12),

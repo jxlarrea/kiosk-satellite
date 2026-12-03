@@ -348,9 +348,6 @@ class BtProxyManager extends Manager {
       'person.sensor',
       // The intercom entities exist only while the intercom is on.
       'intercom.enabled',
-      // The LED Control Idle light and effect exist only while LED Control
-      // is on.
-      'led.enabled',
       // The followed player's buttons and sensors, opt-in from the Media
       // Player page (issue #741).
       'sendspin.esphome_entities',

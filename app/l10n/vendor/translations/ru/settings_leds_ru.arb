@@ -2,6 +2,8 @@
   "@@locale": "ru",
   "settingLedEnabledTitle": "Включить управление LED",
   "settingLedEnabledDescription": "Позволяет Kiosk Satellite управлять индикаторами.",
+  "settingLedBrightnessTitle": "Яркость",
+  "settingLedBrightnessDescription": "Общая яркость индикаторов. Яркость каждой группы ниже составляет процент от неё.",
   "settingLedAnimationsTitle": "Анимировать эффекты",
   "settingLedAnimationsDescription": "Вращает дуги и плавно меняет пульсации. Выключите, чтобы все эффекты стали статичными.",
   "settingLedIdleEnabledTitle": "Светиться в покое",

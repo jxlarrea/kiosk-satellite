@@ -17469,6 +17469,18 @@ abstract class UiStrings {
   /// **'Let Kiosk Satellite control the lights.'**
   String get settingLedEnabledDescription;
 
+  /// Setting label: the master brightness of the LED Control page. Every group's own brightness is a percentage of it.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get settingLedBrightnessTitle;
+
+  /// Setting description.
+  ///
+  /// In en, this message translates to:
+  /// **'How bright the lights shine overall. The brightness of each group below is a percentage of this.'**
+  String get settingLedBrightnessDescription;
+
   /// Setting label.
   ///
   /// In en, this message translates to:
