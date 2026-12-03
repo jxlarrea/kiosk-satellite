@@ -118,6 +118,42 @@ void main() {
       });
       expect(odd.snapshotSource, 'auto');
     });
+
+    test('url takes an http(s) picture on any camera type (#1697)', () {
+      const whep = CameraSource(
+        id: 'c',
+        name: 'Street',
+        kind: 'whep',
+        whepUrl: 'https://example.net/whep',
+        snapshotSource: 'url',
+        snapshotUrl: 'http://frigate:5000/api/street/latest.webp?height=480',
+      );
+      expect(whep.hasSnapshot, isTrue);
+      expect(whep.snapshotEntity, isNull);
+      expect(whep.snapshotUri?.path, '/api/street/latest.webp');
+
+      final decoded = CameraSource.fromJson(
+        jsonDecode(jsonEncode(whep.toJson())) as Map,
+      );
+      expect(decoded.snapshotSource, 'url');
+      expect(decoded.snapshotUrl, whep.snapshotUrl);
+
+      // A URL left behind by another source is neither used nor saved.
+      final entity = whep.copyWith(
+        snapshotSource: 'entity',
+        snapshotEntityId: 'camera.street',
+      );
+      expect(entity.snapshotUri, isNull);
+      expect(entity.toJson().containsKey('snapshotUrl'), isFalse);
+
+      for (final bad in ['', 'frigate/latest.webp', 'ftp://frigate/a.jpg']) {
+        expect(
+          whep.copyWith(snapshotUrl: bad).hasSnapshot,
+          isFalse,
+          reason: bad,
+        );
+      }
+    });
   });
 
   test('cameraPutSource validates and keeps the snapshot source', () async {
@@ -189,6 +225,45 @@ void main() {
     expect(off.ok, isTrue, reason: off.error);
     expect(cameras.config.cameras.single.snapshotEntityId, isNull);
     expect(cameras.config.cameras.single.hasSnapshot, isFalse);
+
+    // A URL source needs an http(s) URL.
+    for (final bad in ['', 'frigate/latest.webp', 'ftp://frigate/a.jpg']) {
+      final result = await commands.execute('cameraPutSource', {
+        'id': id,
+        'name': 'Front door',
+        'snapshotSource': 'url',
+        'snapshotUrl': bad,
+      });
+      expect(result.ok, isFalse, reason: bad);
+      expect(result.error, 'valid snapshot URL required');
+    }
+    final url = await commands.execute('cameraPutSource', {
+      'id': id,
+      'name': 'Front door',
+      'snapshotSource': 'url',
+      'snapshotUrl': ' http://frigate:5000/api/door/latest.webp ',
+    });
+    expect(url.ok, isTrue, reason: url.error);
+    expect(
+      cameras.config.cameras.single.snapshotUrl,
+      'http://frigate:5000/api/door/latest.webp',
+    );
+    expect(cameras.config.cameras.single.hasSnapshot, isTrue);
+
+    // Leaving url drops the URL.
+    final auto = await commands.execute('cameraPutSource', {
+      'id': id,
+      'name': 'Front door',
+      'snapshotSource': 'auto',
+    });
+    expect(auto.ok, isTrue, reason: auto.error);
+    expect(cameras.config.cameras.single.snapshotUrl, isNull);
+
+    // The URL can carry a login, so the command log leaves it out.
+    final command = commands.all.singleWhere(
+      (c) => c.name == 'cameraPutSource',
+    );
+    expect(command.secretParams, contains('snapshotUrl'));
   });
 
   test('the relay fetches each source with its credentials, once', () async {
@@ -201,7 +276,7 @@ void main() {
     addTearDown(() => upstream.close(force: true));
     upstream.listen((request) async {
       final response = request.response;
-      final key = request.uri.path == '/api/frame.jpeg'
+      var key = request.uri.path == '/api/frame.jpeg'
           ? 'go2rtc:${request.uri.queryParameters['src']}'
           : request.uri.path;
       seen[key] = request.headers.value(HttpHeaders.authorizationHeader);
@@ -209,6 +284,11 @@ void main() {
           request.uri.path == '/api/camera_proxy/camera.doorbell') {
         response.headers.contentType = ContentType('image', 'jpeg');
         response.add(const [0xff, 0xd8, 1, 2, 3, 0xff, 0xd9]);
+      } else if (request.uri.path == '/api/street/latest.webp') {
+        key = 'url:${request.uri.query}';
+        seen[key] = request.headers.value(HttpHeaders.authorizationHeader);
+        response.headers.contentType = ContentType('image', 'webp');
+        response.add(const [0x52, 0x49, 0x46, 0x46]);
       } else if (request.uri.path == '/api/camera_proxy/camera.broken') {
         // A camera that answers with an error page, not a picture.
         response.headers.contentType = ContentType.html;
@@ -230,8 +310,8 @@ void main() {
           password: 'secret',
         ),
       ],
-      cameras: const [
-        CameraSource(
+      cameras: [
+        const CameraSource(
           id: 'yard',
           name: 'Yard',
           kind: 'go2rtc',
@@ -239,7 +319,7 @@ void main() {
           streamName: 'yard_sub',
           fullscreenStreamName: 'yard_main',
         ),
-        CameraSource(
+        const CameraSource(
           id: 'doorbell',
           name: 'Doorbell',
           kind: 'go2rtc',
@@ -248,17 +328,36 @@ void main() {
           snapshotSource: 'entity',
           snapshotEntityId: 'camera.doorbell',
         ),
-        CameraSource(
+        const CameraSource(
           id: 'broken',
           name: 'Broken',
           kind: 'ha',
           entityId: 'camera.broken',
         ),
-        CameraSource(
+        const CameraSource(
           id: 'street',
           name: 'Street',
           kind: 'whep',
           whepUrl: 'https://example.net/whep',
+        ),
+        // A custom picture URL (#1697), one with a login in it.
+        CameraSource(
+          id: 'street-url',
+          name: 'Street',
+          kind: 'whep',
+          whepUrl: 'https://example.net/whep',
+          snapshotSource: 'url',
+          snapshotUrl: '$base/api/street/latest.webp?height=480',
+        ),
+        CameraSource(
+          id: 'street-login',
+          name: 'Street',
+          kind: 'whep',
+          whepUrl: 'https://example.net/whep',
+          snapshotSource: 'url',
+          snapshotUrl:
+              'http://viewer:p%40ss@127.0.0.1:${upstream.port}'
+              '/api/street/latest.webp?login=1',
         ),
       ],
     );
@@ -337,6 +436,22 @@ void main() {
     // WHEP has no picture of its own.
     final street = await cameras.snapshotEndpoint(cameraId: 'street');
     expect(street['ok'], isFalse);
+
+    // A snapshot URL is fetched as given and a WebP passes through.
+    final custom = await fetch(
+      await cameras.snapshotEndpoint(cameraId: 'street-url'),
+    );
+    expect(custom.status, HttpStatus.ok);
+    expect(custom.type, 'image/webp');
+    expect(seen.containsKey('url:height=480'), isTrue);
+    expect(seen['url:height=480'], isNull);
+
+    // A login in the URL goes as Basic auth.
+    await fetch(await cameras.snapshotEndpoint(cameraId: 'street-login'));
+    expect(
+      seen['url:login=1'],
+      'Basic ${base64Encode(utf8.encode('viewer:p@ss'))}',
+    );
   });
 
   group('wiring', () {
@@ -407,6 +522,14 @@ void main() {
       expect(device, contains('defs.cameraSnapshotWhileConnecting'));
       final remote = File('remote-ui/static/cameras.js').readAsStringSync();
       expect(remote, contains('snapshotSource: shownSnapshot()'));
+      // From a URL with its Snapshot URL field (#1697).
+      expect(device, contains("value: 'url'"));
+      expect(device, contains("'snapshotUrl': snapshotUrl.text"));
+      expect(
+        remote,
+        contains("{ value: 'url', label: cameraStreamsText('From a URL') }"),
+      );
+      expect(remote, contains('snapshotUrl: snapshotUrl.input.value'));
       final keys = RegExp(
         r'const playbackKeys = \[(.*?)\];',
         dotAll: true,

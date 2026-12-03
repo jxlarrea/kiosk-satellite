@@ -117,8 +117,8 @@
       ]
     }
   },
-  "cameraStreamsSnapshotSourceRequired": "snapshotSource must be auto, entity or off",
-  "@cameraStreamsSnapshotSourceRequired": {
+  "cameraStreamsSnapshotSourceInvalid": "snapshotSource must be auto, entity, url or off",
+  "@cameraStreamsSnapshotSourceInvalid": {
     "context": "Settings > Camera Streams > Server, camera and view editors",
     "description": "Label or guidance in this section.",
     "x-locations": {
@@ -132,6 +132,19 @@
   },
   "cameraStreamsSnapshotEntityRequired": "a camera.* snapshotEntityId is required",
   "@cameraStreamsSnapshotEntityRequired": {
+    "context": "Settings > Camera Streams > Server, camera and view editors",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera Streams > Server, camera and view editors"
+      ],
+      "remoteAdmin": [
+        "Camera Streams > Server, camera and view editors"
+      ]
+    }
+  },
+  "cameraStreamsSnapshotUrlRequired": "valid snapshot URL required",
+  "@cameraStreamsSnapshotUrlRequired": {
     "context": "Settings > Camera Streams > Server, camera and view editors",
     "description": "Label or guidance in this section.",
     "x-locations": {

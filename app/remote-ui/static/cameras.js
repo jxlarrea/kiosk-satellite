@@ -545,6 +545,7 @@ export async function editCameraSource(config, camera) {
     wrap.append(title, field.el);
     return { wrap, input: { get value() { return value; } } };
   })();
+  const snapshotUrl = cameraField(cameraStreamsText('Snapshot URL'), camera?.snapshotUrl || '');
   const shownSnapshot = () =>
     kind.select.value === 'whep' && snapshotValue === 'auto' ? 'off' : snapshotValue;
   const updateSnapshot = () => {
@@ -555,6 +556,7 @@ export async function editCameraSource(config, camera) {
         label: cameraStreamsText(type === 'ha' ? 'From this camera' : 'From Go2RTC'),
       }]),
       { value: 'entity', label: cameraStreamsText('From a Home Assistant camera') },
+      { value: 'url', label: cameraStreamsText('From a URL') },
       { value: 'off', label: cameraStreamsText('Off') },
     ];
     snapshot.select.innerHTML = '';
@@ -566,6 +568,7 @@ export async function editCameraSource(config, camera) {
       snapshot.select.appendChild(option);
     }
     snapshotEntity.wrap.style.display = shownSnapshot() === 'entity' ? '' : 'none';
+    snapshotUrl.wrap.style.display = shownSnapshot() === 'url' ? '' : 'none';
   };
   snapshot.select.addEventListener('change', () => {
     snapshotValue = snapshot.select.value;
@@ -582,6 +585,7 @@ export async function editCameraSource(config, camera) {
     preferredProtocol.wrap,
     snapshot.wrap,
     snapshotEntity.wrap,
+    snapshotUrl.wrap,
   );
   const updateKind = () => {
     const value = kind.select.value;
@@ -613,6 +617,7 @@ export async function editCameraSource(config, camera) {
         ? { preferredProtocol: preferredProtocol.select.value } : {}),
       snapshotSource: shownSnapshot(),
       snapshotEntityId: snapshotEntity.input.value,
+      snapshotUrl: snapshotUrl.input.value,
     }),
   });
 }

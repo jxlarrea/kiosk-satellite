@@ -214,12 +214,17 @@ class CameraManager extends Manager {
             'fullscreenStreamName':
                 'Optional higher-quality Go2RTC stream for focus mode',
             'snapshotSource':
-                'auto, entity or off: the picture shown while the stream '
-                'connects (auto is the camera itself, Go2RTC frame.jpeg for '
-                'Go2RTC, nothing for WHEP)',
+                'auto, entity, url or off: the picture shown while the '
+                'stream connects (auto is the camera itself, Go2RTC '
+                'frame.jpeg for Go2RTC, nothing for WHEP)',
             'snapshotEntityId':
                 'Home Assistant camera.* entity for snapshotSource entity',
+            'snapshotUrl':
+                'http(s) URL of a JPEG, PNG or WebP picture for '
+                'snapshotSource url, such as Frigate latest.webp',
           },
+          // It can carry a login or a token.
+          secretParams: const {'snapshotUrl'},
           handler: _putSourceCommand,
         ),
       )
@@ -590,7 +595,7 @@ class CameraManager extends Manager {
         '${params['snapshotSource'] ?? existing?.snapshotSource ?? 'auto'}';
     if (!CameraSource.snapshotSources.contains(snapshotSource)) {
       return const CommandResult.fail(
-        'snapshotSource must be auto, entity or off',
+        'snapshotSource must be auto, entity, url or off',
       );
     }
     final snapshotEntityId =
@@ -600,6 +605,12 @@ class CameraManager extends Manager {
       return const CommandResult.fail(
         'a camera.* snapshotEntityId is required',
       );
+    }
+    final snapshotUrl =
+        '${params['snapshotUrl'] ?? existing?.snapshotUrl ?? ''}'.trim();
+    if (snapshotSource == 'url' &&
+        CameraSource.validSnapshotUrl(snapshotUrl) == null) {
+      return const CommandResult.fail('valid snapshot URL required');
     }
     if (kind == 'go2rtc') {
       if (!_config.servers.any((server) => server.id == serverId)) {
@@ -649,6 +660,7 @@ class CameraManager extends Manager {
               .trim(),
       snapshotSource: snapshotSource,
       snapshotEntityId: snapshotSource == 'entity' ? snapshotEntityId : null,
+      snapshotUrl: snapshotSource == 'url' ? snapshotUrl : null,
       imported: existing?.imported ?? false,
       missing: false,
     );
@@ -1175,8 +1187,9 @@ class CameraManager extends Manager {
   /// A loopback URL serving one still picture of [cameraId], shown on its
   /// tile until the live stream's first frame (issue #1663). It comes from
   /// a Home Assistant camera's proxy (the camera itself, or the entity
-  /// picked as its snapshot source) or from Go2RTC's `frame.jpeg`. The
-  /// page's `<img>` cannot send credentials, so the relay fetches it.
+  /// picked as its snapshot source), from Go2RTC's `frame.jpeg` or from
+  /// the camera's own snapshot URL. The page's `<img>` cannot send
+  /// credentials, so the relay fetches it.
   Future<Map<String, Object?>> snapshotEndpoint({
     required String cameraId,
     bool fullscreen = false,
@@ -1205,6 +1218,22 @@ class CameraManager extends Manager {
     required bool fullscreen,
   }) {
     if (!camera.hasSnapshot) return null;
+    final url = camera.snapshotUri;
+    if (url != null) {
+      // A login in the URL goes as Basic auth: HttpClient sends nothing
+      // for userinfo on its own.
+      final login = url.userInfo;
+      if (login.isEmpty) return _SnapshotTarget(url);
+      final colon = login.indexOf(':');
+      final user = colon < 0 ? login : login.substring(0, colon);
+      final password = colon < 0 ? '' : login.substring(colon + 1);
+      final credentials =
+          '${Uri.decodeComponent(user)}:${Uri.decodeComponent(password)}';
+      return _SnapshotTarget(
+        url.replace(userInfo: ''),
+        authorization: 'Basic ${base64Encode(utf8.encode(credentials))}',
+      );
+    }
     final entity = camera.snapshotEntity;
     if (entity != null) {
       final target = _homeAssistant.cameraSnapshotTarget(entity);

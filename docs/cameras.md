@@ -100,9 +100,10 @@ Each camera picks where the picture comes from with **Snapshot while connecting*
 - **From this camera**: a Home Assistant camera's own picture, the same one its entity shows on a dashboard.
 - **From Go2RTC**: the current frame of a Go2RTC stream (`/api/frame.jpeg`). A camera in focus with a **Fullscreen stream** uses that stream's frame.
 - **From a Home Assistant camera**: the picture of the camera entity picked under **Snapshot camera**. Use it when the stream comes from Go2RTC or a WHEP URL and the same camera is also in Home Assistant, or when Go2RTC is slow to return a frame.
+- **From a URL**: the JPEG, PNG or WebP picture at the **Snapshot URL**. Use it when another server already keeps a current frame of the camera, such as Frigate's `http://frigate:5000/api/front_door/latest.webp?height=480`. For a server that asks for a login, put it in the URL as `http://user:password@host/...` and it is sent as Basic auth.
 - **Off**: no picture. The tile stays black until the stream starts.
 
-A WHEP camera has no picture of its own, so it shows one only with **From a Home Assistant camera**. Some cameras keep their Home Assistant picture from the last motion event, so the picture can be older than the stream. **Connecting...** stays on the tile until the live picture shows.
+A WHEP camera has no picture of its own, so it shows one only with **From a Home Assistant camera** or **From a URL**. Some cameras keep their Home Assistant picture from the last motion event, so the picture can be older than the stream. **Connecting...** stays on the tile until the live picture shows.
 
 ## Sound
 

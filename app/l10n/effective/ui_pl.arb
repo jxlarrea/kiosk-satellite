@@ -22791,8 +22791,8 @@
       ]
     }
   },
-  "cameraStreamsSnapshotSourceRequired": "snapshotSource musi mieć wartość auto, entity lub off",
-  "@cameraStreamsSnapshotSourceRequired": {
+  "cameraStreamsSnapshotSourceInvalid": "snapshotSource musi mieć wartość auto, entity, url lub off",
+  "@cameraStreamsSnapshotSourceInvalid": {
     "context": "Settings > Camera Streams > Server, camera and view editors",
     "description": "Label or guidance in this section.",
     "x-locations": {
@@ -22806,6 +22806,19 @@
   },
   "cameraStreamsSnapshotEntityRequired": "wymagane snapshotEntityId encji camera.*",
   "@cameraStreamsSnapshotEntityRequired": {
+    "context": "Settings > Camera Streams > Server, camera and view editors",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera Streams > Server, camera and view editors"
+      ],
+      "remoteAdmin": [
+        "Camera Streams > Server, camera and view editors"
+      ]
+    }
+  },
+  "cameraStreamsSnapshotUrlRequired": "wymagany prawidłowy adres URL zdjęcia",
+  "@cameraStreamsSnapshotUrlRequired": {
     "context": "Settings > Camera Streams > Server, camera and view editors",
     "description": "Label or guidance in this section.",
     "x-locations": {
@@ -23892,8 +23905,34 @@
       ]
     }
   },
+  "cameraStreamsSnapshotUrlSource": "Z adresu URL",
+  "@cameraStreamsSnapshotUrlSource": {
+    "context": "Settings > Camera Streams > Cameras",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera Streams > Cameras"
+      ],
+      "remoteAdmin": [
+        "Camera Streams > Cameras"
+      ]
+    }
+  },
   "cameraStreamsSnapshotCamera": "Kamera dla zdjęcia",
   "@cameraStreamsSnapshotCamera": {
+    "context": "Settings > Camera Streams > Cameras",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera Streams > Cameras"
+      ],
+      "remoteAdmin": [
+        "Camera Streams > Cameras"
+      ]
+    }
+  },
+  "cameraStreamsSnapshotUrl": "Adres URL zdjęcia",
+  "@cameraStreamsSnapshotUrl": {
     "context": "Settings > Camera Streams > Cameras",
     "description": "Label or guidance in this section.",
     "x-locations": {

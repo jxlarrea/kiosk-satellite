@@ -1660,10 +1660,11 @@ final _messages = <String, String Function(UiStrings)>{
   'cameraStreamsServerRequired': (s) => s.cameraStreamsServerRequired,
   'cameraStreamsStreamRequired': (s) => s.cameraStreamsStreamRequired,
   'cameraStreamsEntityRequired': (s) => s.cameraStreamsEntityRequired,
-  'cameraStreamsSnapshotSourceRequired': (s) =>
-      s.cameraStreamsSnapshotSourceRequired,
+  'cameraStreamsSnapshotSourceInvalid': (s) =>
+      s.cameraStreamsSnapshotSourceInvalid,
   'cameraStreamsSnapshotEntityRequired': (s) =>
       s.cameraStreamsSnapshotEntityRequired,
+  'cameraStreamsSnapshotUrlRequired': (s) => s.cameraStreamsSnapshotUrlRequired,
   'cameraStreamsWhepRequired': (s) => s.cameraStreamsWhepRequired,
   'cameraStreamsCameraNotFound': (s) => s.cameraStreamsCameraNotFound,
   'cameraStreamsListRequired': (s) => s.cameraStreamsListRequired,
@@ -1747,7 +1748,9 @@ final _messages = <String, String Function(UiStrings)>{
   'cameraStreamsSnapshotOwn': (s) => s.cameraStreamsSnapshotOwn,
   'cameraStreamsSnapshotGo2Rtc': (s) => s.cameraStreamsSnapshotGo2Rtc,
   'cameraStreamsSnapshotHaCamera': (s) => s.cameraStreamsSnapshotHaCamera,
+  'cameraStreamsSnapshotUrlSource': (s) => s.cameraStreamsSnapshotUrlSource,
   'cameraStreamsSnapshotCamera': (s) => s.cameraStreamsSnapshotCamera,
+  'cameraStreamsSnapshotUrl': (s) => s.cameraStreamsSnapshotUrl,
   'cameraStreamsWhep': (s) => s.cameraStreamsWhep,
   'cameraStreamsSaveCameraFailed': (s) => s.cameraStreamsSaveCameraFailed,
   'cameraStreamsDeleteCameraHelp': (s) => s.cameraStreamsDeleteCameraHelp,

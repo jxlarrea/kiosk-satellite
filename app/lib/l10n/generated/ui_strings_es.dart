@@ -6138,12 +6138,16 @@ class UiStringsEs extends UiStrings {
       'Escribe una entidad que empiece por camera.';
 
   @override
-  String get cameraStreamsSnapshotSourceRequired =>
+  String get cameraStreamsSnapshotSourceInvalid =>
       'Elige el origen de la captura.';
 
   @override
   String get cameraStreamsSnapshotEntityRequired =>
       'Elige una cámara de Home Assistant para la captura.';
+
+  @override
+  String get cameraStreamsSnapshotUrlRequired =>
+      'Escribe una URL válida para la captura.';
 
   @override
   String get cameraStreamsWhepRequired => 'Escribe una URL WHEP válida.';
@@ -6422,7 +6426,13 @@ class UiStringsEs extends UiStrings {
   String get cameraStreamsSnapshotHaCamera => 'De una cámara de Home Assistant';
 
   @override
+  String get cameraStreamsSnapshotUrlSource => 'De una URL';
+
+  @override
   String get cameraStreamsSnapshotCamera => 'Cámara de la captura';
+
+  @override
+  String get cameraStreamsSnapshotUrl => 'URL de la captura';
 
   @override
   String get cameraStreamsWhep => 'URL WHEP';

@@ -32640,5 +32640,29 @@
     "translation": "8a84957555271b4829a15863e378435b481f7e529344238859ba9e133d46c01d",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "cameraStreamsSnapshotSourceInvalid": {
+    "source": "0c26aaf4751ac1b6e59303f0a01584e029696f178736c6e25e95a8672b6f2cac",
+    "translation": "36cec533ac5d997e83325d1626413894f18df5b7ac1e231f8689b8d0ed561901",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "cameraStreamsSnapshotUrlRequired": {
+    "source": "79ec40e6254f4ac5c0e5c730d859dee474f9c8475ab6bb3d78c0053eef295d74",
+    "translation": "9adaddf2735fbd81fdfd49777b2563a2453f963f28c205d94630ffd37b7e3bbb",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "cameraStreamsSnapshotUrlSource": {
+    "source": "d4d635131d6b8652ea997a0221d69cbfce726a2207b0b1b5ad12bb9c7149bc72",
+    "translation": "03784bc6334f30cc482e664d17ea0d16e64ea760e19d27bdbd9ad3e33485c571",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "cameraStreamsSnapshotUrl": {
+    "source": "c0f200d9d044a3969cc3d52b9ab3ad0abb44ae38e0632ca38f03ef20c5c09c4e",
+    "translation": "7854c1d9f7d4569d5d76558d4e635daae0054d2175b35bf2cd8b9a139f2e7e2c",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

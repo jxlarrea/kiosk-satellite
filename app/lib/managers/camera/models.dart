@@ -68,6 +68,7 @@ class CameraSource {
     this.fullscreenStreamName,
     this.snapshotSource = 'auto',
     this.snapshotEntityId,
+    this.snapshotUrl,
     this.imported = false,
     this.missing = false,
   });
@@ -95,13 +96,18 @@ class CameraSource {
   /// Where the still picture shown while the live stream connects comes
   /// from (issue #1663): `auto` (a Home Assistant camera's own picture, a
   /// Go2RTC stream's `frame.jpeg`, nothing for WHEP), `entity` (the
-  /// Home Assistant camera in [snapshotEntityId]) or `off`.
+  /// Home Assistant camera in [snapshotEntityId]), `url` (the picture at
+  /// [snapshotUrl], issue #1697) or `off`.
   final String snapshotSource;
   final String? snapshotEntityId;
+
+  /// An http(s) URL answering with a JPEG, PNG or WebP picture, such as
+  /// Frigate's `latest.webp`. A login in the URL is sent as Basic auth.
+  final String? snapshotUrl;
   final bool imported;
   final bool missing;
 
-  static const snapshotSources = {'auto', 'entity', 'off'};
+  static const snapshotSources = {'auto', 'entity', 'url', 'off'};
 
   /// The Home Assistant camera whose picture stands in while this camera
   /// connects, or null when the picture comes from Go2RTC or there is none.
@@ -114,9 +120,28 @@ class CameraSource {
     return entity != null && entity.startsWith('camera.') ? entity : null;
   }
 
+  /// The picture URL for snapshotSource `url`, or null when there is none
+  /// or it is not an http(s) URL.
+  Uri? get snapshotUri {
+    if (snapshotSource != 'url') return null;
+    return validSnapshotUrl(snapshotUrl ?? '');
+  }
+
+  static Uri? validSnapshotUrl(String value) {
+    final uri = Uri.tryParse(value.trim());
+    if (uri == null ||
+        !uri.hasAuthority ||
+        uri.host.isEmpty ||
+        (uri.scheme != 'http' && uri.scheme != 'https')) {
+      return null;
+    }
+    return uri;
+  }
+
   /// Whether this camera has a picture to show while it connects.
   bool get hasSnapshot =>
       snapshotEntity != null ||
+      snapshotUri != null ||
       (snapshotSource == 'auto' && kind == 'go2rtc' && !missing);
 
   static const preferredProtocols = {
@@ -163,6 +188,7 @@ class CameraSource {
     String? fullscreenStreamName,
     String? snapshotSource,
     String? snapshotEntityId,
+    String? snapshotUrl,
     bool? imported,
     bool? missing,
   }) => CameraSource(
@@ -178,6 +204,7 @@ class CameraSource {
     fullscreenStreamName: fullscreenStreamName ?? this.fullscreenStreamName,
     snapshotSource: snapshotSource ?? this.snapshotSource,
     snapshotEntityId: snapshotEntityId ?? this.snapshotEntityId,
+    snapshotUrl: snapshotUrl ?? this.snapshotUrl,
     imported: imported ?? this.imported,
     missing: missing ?? this.missing,
   );
@@ -197,6 +224,8 @@ class CameraSource {
     if (snapshotSource != 'auto') 'snapshotSource': snapshotSource,
     if (snapshotSource == 'entity' && snapshotEntityId != null)
       'snapshotEntityId': snapshotEntityId,
+    if (snapshotSource == 'url' && snapshotUrl != null)
+      'snapshotUrl': snapshotUrl,
     if (imported) 'imported': imported,
     if (missing) 'missing': missing,
   };
@@ -225,6 +254,7 @@ class CameraSource {
         ? json['snapshotSource'] as String
         : 'auto',
     snapshotEntityId: json['snapshotEntityId'] as String?,
+    snapshotUrl: json['snapshotUrl'] as String?,
     imported: json['imported'] == true,
     missing: json['missing'] == true,
   );

@@ -10631,14 +10631,20 @@ abstract class UiStrings {
   /// Label or guidance in this section.
   ///
   /// In en, this message translates to:
-  /// **'snapshotSource must be auto, entity or off'**
-  String get cameraStreamsSnapshotSourceRequired;
+  /// **'snapshotSource must be auto, entity, url or off'**
+  String get cameraStreamsSnapshotSourceInvalid;
 
   /// Label or guidance in this section.
   ///
   /// In en, this message translates to:
   /// **'a camera.* snapshotEntityId is required'**
   String get cameraStreamsSnapshotEntityRequired;
+
+  /// Label or guidance in this section.
+  ///
+  /// In en, this message translates to:
+  /// **'valid snapshot URL required'**
+  String get cameraStreamsSnapshotUrlRequired;
 
   /// Label or guidance in this section.
   ///
@@ -11117,8 +11123,20 @@ abstract class UiStrings {
   /// Label or guidance in this section.
   ///
   /// In en, this message translates to:
+  /// **'From a URL'**
+  String get cameraStreamsSnapshotUrlSource;
+
+  /// Label or guidance in this section.
+  ///
+  /// In en, this message translates to:
   /// **'Snapshot camera'**
   String get cameraStreamsSnapshotCamera;
+
+  /// Label or guidance in this section.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapshot URL'**
+  String get cameraStreamsSnapshotUrl;
 
   /// Label or guidance in this section.
   ///

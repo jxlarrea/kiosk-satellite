@@ -686,6 +686,7 @@ class _CameraSettingsPanelState extends State<CameraSettingsPanel> {
     final snapshotEntity = TextEditingController(
       text: camera?.snapshotEntityId ?? '',
     );
+    final snapshotUrl = TextEditingController(text: camera?.snapshotUrl ?? '');
     // A WHEP camera has no picture of its own: Auto means none there.
     String shownSnapshot() =>
         kind == 'whep' && snapshotSource == 'auto' ? 'off' : snapshotSource;
@@ -892,6 +893,12 @@ class _CameraSettingsPanelState extends State<CameraSettingsPanel> {
                             ),
                           ),
                           DropdownMenuItem(
+                            value: 'url',
+                            child: Text(
+                              cameraStreamsText(context, 'From a URL'),
+                            ),
+                          ),
+                          DropdownMenuItem(
                             value: 'off',
                             child: Text(cameraStreamsText(context, 'Off')),
                           ),
@@ -928,6 +935,15 @@ class _CameraSettingsPanelState extends State<CameraSettingsPanel> {
                           },
                         ),
                       ),
+                    if (shownSnapshot() == 'url')
+                      LabeledField(
+                        label: cameraStreamsText(context, 'Snapshot URL'),
+                        child: TextField(
+                          controller: snapshotUrl,
+                          keyboardType: TextInputType.url,
+                          decoration: const InputDecoration(),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -961,6 +977,7 @@ class _CameraSettingsPanelState extends State<CameraSettingsPanel> {
             'fullscreenStreamName': fullscreen.text,
             'snapshotSource': shownSnapshot(),
             'snapshotEntityId': snapshotEntity.text,
+            'snapshotUrl': snapshotUrl.text,
           });
       if (!mounted) return;
       if (!result.ok) {

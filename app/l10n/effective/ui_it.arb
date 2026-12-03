@@ -22791,8 +22791,8 @@
       ]
     }
   },
-  "cameraStreamsSnapshotSourceRequired": "snapshotSource deve essere auto, entity o off",
-  "@cameraStreamsSnapshotSourceRequired": {
+  "cameraStreamsSnapshotSourceInvalid": "snapshotSource deve essere auto, entity, url o off",
+  "@cameraStreamsSnapshotSourceInvalid": {
     "context": "Settings > Camera Streams > Server, camera and view editors",
     "description": "Label or guidance in this section.",
     "x-locations": {
@@ -22806,6 +22806,19 @@
   },
   "cameraStreamsSnapshotEntityRequired": "è obbligatorio uno snapshotEntityId camera.*",
   "@cameraStreamsSnapshotEntityRequired": {
+    "context": "Settings > Camera Streams > Server, camera and view editors",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera Streams > Server, camera and view editors"
+      ],
+      "remoteAdmin": [
+        "Camera Streams > Server, camera and view editors"
+      ]
+    }
+  },
+  "cameraStreamsSnapshotUrlRequired": "URL dell'istantanea valido obbligatorio",
+  "@cameraStreamsSnapshotUrlRequired": {
     "context": "Settings > Camera Streams > Server, camera and view editors",
     "description": "Label or guidance in this section.",
     "x-locations": {
@@ -23892,8 +23905,34 @@
       ]
     }
   },
+  "cameraStreamsSnapshotUrlSource": "Da un URL",
+  "@cameraStreamsSnapshotUrlSource": {
+    "context": "Settings > Camera Streams > Cameras",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera Streams > Cameras"
+      ],
+      "remoteAdmin": [
+        "Camera Streams > Cameras"
+      ]
+    }
+  },
   "cameraStreamsSnapshotCamera": "Telecamera per l'istantanea",
   "@cameraStreamsSnapshotCamera": {
+    "context": "Settings > Camera Streams > Cameras",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera Streams > Cameras"
+      ],
+      "remoteAdmin": [
+        "Camera Streams > Cameras"
+      ]
+    }
+  },
+  "cameraStreamsSnapshotUrl": "URL dell'istantanea",
+  "@cameraStreamsSnapshotUrl": {
     "context": "Settings > Camera Streams > Cameras",
     "description": "Label or guidance in this section.",
     "x-locations": {

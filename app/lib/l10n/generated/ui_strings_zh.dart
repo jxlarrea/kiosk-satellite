@@ -5838,12 +5838,15 @@ class UiStringsZh extends UiStrings {
   String get cameraStreamsEntityRequired => '必须提供 camera.* entityId';
 
   @override
-  String get cameraStreamsSnapshotSourceRequired =>
-      'snapshotSource 必须为 auto、entity 或 off';
+  String get cameraStreamsSnapshotSourceInvalid =>
+      'snapshotSource 必须为 auto、entity、url 或 off';
 
   @override
   String get cameraStreamsSnapshotEntityRequired =>
       '必须提供 camera.* snapshotEntityId';
+
+  @override
+  String get cameraStreamsSnapshotUrlRequired => '必须提供有效的快照地址';
 
   @override
   String get cameraStreamsWhepRequired => '必须提供有效的 WHEP 地址';
@@ -6104,7 +6107,13 @@ class UiStringsZh extends UiStrings {
   String get cameraStreamsSnapshotHaCamera => '来自 Home Assistant 摄像头';
 
   @override
+  String get cameraStreamsSnapshotUrlSource => '来自 URL';
+
+  @override
   String get cameraStreamsSnapshotCamera => '快照摄像头';
+
+  @override
+  String get cameraStreamsSnapshotUrl => '快照地址';
 
   @override
   String get cameraStreamsWhep => 'WHEP 地址';
@@ -22847,12 +22856,15 @@ class UiStringsZhCn extends UiStringsZh {
   String get cameraStreamsEntityRequired => '必须提供 camera.* entityId';
 
   @override
-  String get cameraStreamsSnapshotSourceRequired =>
-      'snapshotSource 必须为 auto、entity 或 off';
+  String get cameraStreamsSnapshotSourceInvalid =>
+      'snapshotSource 必须为 auto、entity、url 或 off';
 
   @override
   String get cameraStreamsSnapshotEntityRequired =>
       '必须提供 camera.* snapshotEntityId';
+
+  @override
+  String get cameraStreamsSnapshotUrlRequired => '必须提供有效的快照地址';
 
   @override
   String get cameraStreamsWhepRequired => '必须提供有效的 WHEP 地址';
@@ -23113,7 +23125,13 @@ class UiStringsZhCn extends UiStringsZh {
   String get cameraStreamsSnapshotHaCamera => '来自 Home Assistant 摄像头';
 
   @override
+  String get cameraStreamsSnapshotUrlSource => '来自 URL';
+
+  @override
   String get cameraStreamsSnapshotCamera => '快照摄像头';
+
+  @override
+  String get cameraStreamsSnapshotUrl => '快照地址';
 
   @override
   String get cameraStreamsWhep => 'WHEP 地址';

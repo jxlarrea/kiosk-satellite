@@ -6177,12 +6177,16 @@ class UiStringsDe extends UiStrings {
       'Eine Entitäts-ID im Format camera.* ist erforderlich.';
 
   @override
-  String get cameraStreamsSnapshotSourceRequired =>
+  String get cameraStreamsSnapshotSourceInvalid =>
       'Bitte eine Quelle für das Standbild auswählen.';
 
   @override
   String get cameraStreamsSnapshotEntityRequired =>
       'Bitte eine Home-Assistant-Kamera für das Standbild auswählen.';
+
+  @override
+  String get cameraStreamsSnapshotUrlRequired =>
+      'Bitte eine gültige URL für das Standbild eingeben.';
 
   @override
   String get cameraStreamsWhepRequired =>
@@ -6461,7 +6465,13 @@ class UiStringsDe extends UiStrings {
   String get cameraStreamsSnapshotHaCamera => 'Von einer Home-Assistant-Kamera';
 
   @override
+  String get cameraStreamsSnapshotUrlSource => 'Von einer URL';
+
+  @override
   String get cameraStreamsSnapshotCamera => 'Kamera für das Standbild';
+
+  @override
+  String get cameraStreamsSnapshotUrl => 'Standbild-URL';
 
   @override
   String get cameraStreamsWhep => 'WHEP-URL';

@@ -6094,12 +6094,16 @@ class UiStringsUk extends UiStrings {
       'потрібно вказати entityId виду camera.*';
 
   @override
-  String get cameraStreamsSnapshotSourceRequired =>
-      'snapshotSource має бути auto, entity або off';
+  String get cameraStreamsSnapshotSourceInvalid =>
+      'snapshotSource має бути auto, entity, url або off';
 
   @override
   String get cameraStreamsSnapshotEntityRequired =>
       'потрібно вказати snapshotEntityId виду camera.*';
+
+  @override
+  String get cameraStreamsSnapshotUrlRequired =>
+      'потрібно вказати дійсний URL знімка';
 
   @override
   String get cameraStreamsWhepRequired => 'потрібно вказати дійсний URL WHEP';
@@ -6371,7 +6375,13 @@ class UiStringsUk extends UiStrings {
   String get cameraStreamsSnapshotHaCamera => 'З камери Home Assistant';
 
   @override
+  String get cameraStreamsSnapshotUrlSource => 'За URL';
+
+  @override
   String get cameraStreamsSnapshotCamera => 'Камера для знімка';
+
+  @override
+  String get cameraStreamsSnapshotUrl => 'URL знімка';
 
   @override
   String get cameraStreamsWhep => 'URL WHEP';

@@ -6107,12 +6107,16 @@ class UiStringsPl extends UiStrings {
   String get cameraStreamsEntityRequired => 'wymagane entityId encji camera.*';
 
   @override
-  String get cameraStreamsSnapshotSourceRequired =>
-      'snapshotSource musi mieć wartość auto, entity lub off';
+  String get cameraStreamsSnapshotSourceInvalid =>
+      'snapshotSource musi mieć wartość auto, entity, url lub off';
 
   @override
   String get cameraStreamsSnapshotEntityRequired =>
       'wymagane snapshotEntityId encji camera.*';
+
+  @override
+  String get cameraStreamsSnapshotUrlRequired =>
+      'wymagany prawidłowy adres URL zdjęcia';
 
   @override
   String get cameraStreamsWhepRequired => 'wymagany prawidłowy adres URL WHEP';
@@ -6384,7 +6388,13 @@ class UiStringsPl extends UiStrings {
   String get cameraStreamsSnapshotHaCamera => 'Z kamery Home Assistant';
 
   @override
+  String get cameraStreamsSnapshotUrlSource => 'Z adresu URL';
+
+  @override
   String get cameraStreamsSnapshotCamera => 'Kamera dla zdjęcia';
+
+  @override
+  String get cameraStreamsSnapshotUrl => 'Adres URL zdjęcia';
 
   @override
   String get cameraStreamsWhep => 'URL WHEP';
