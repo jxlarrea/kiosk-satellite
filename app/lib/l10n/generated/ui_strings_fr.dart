@@ -13849,6 +13849,14 @@ class UiStringsFr extends UiStrings {
       'Un appui sur le cinquième gauche ou droit de l\'écran affiche la diapositive précédente ou suivante au lieu de fermer l\'économiseur d\'écran.';
 
   @override
+  String get settingScreensaverImmichDoubleTapTitle =>
+      'Double appui pour fermer';
+
+  @override
+  String get settingScreensaverImmichDoubleTapDescription =>
+      'Un appui simple ne fait rien et un double appui ferme l\'économiseur d\'écran.';
+
+  @override
   String get settingScreensaverImmichProgressBarTitle =>
       'Afficher la barre de progression';
 

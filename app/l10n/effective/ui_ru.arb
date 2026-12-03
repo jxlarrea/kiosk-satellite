@@ -51193,6 +51193,32 @@
       ]
     }
   },
+  "settingScreensaverImmichDoubleTapTitle": "Двойное касание для закрытия",
+  "@settingScreensaverImmichDoubleTapTitle": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Slideshow",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Slideshow"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Slideshow"
+      ]
+    }
+  },
+  "settingScreensaverImmichDoubleTapDescription": "Одиночное касание ничего не делает, а двойное закрывает заставку.",
+  "@settingScreensaverImmichDoubleTapDescription": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Slideshow",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Slideshow"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Slideshow"
+      ]
+    }
+  },
   "settingScreensaverImmichProgressBarTitle": "Показывать индикатор прогресса",
   "@settingScreensaverImmichProgressBarTitle": {
     "context": "Settings:Screensaver:Immich Media screensaver:Slideshow",

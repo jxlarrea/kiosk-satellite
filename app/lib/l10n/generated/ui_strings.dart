@@ -23790,6 +23790,18 @@ abstract class UiStrings {
   /// Setting label.
   ///
   /// In en, this message translates to:
+  /// **'Double tap to dismiss'**
+  String get settingScreensaverImmichDoubleTapTitle;
+
+  /// Help below the setting.
+  ///
+  /// In en, this message translates to:
+  /// **'A single tap does nothing and a double tap dismisses the screensaver.'**
+  String get settingScreensaverImmichDoubleTapDescription;
+
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
   /// **'Show progress bar'**
   String get settingScreensaverImmichProgressBarTitle;
 

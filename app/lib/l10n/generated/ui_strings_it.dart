@@ -13820,6 +13820,14 @@ class UiStringsIt extends UiStrings {
       'Un tocco sul quinto sinistro o destro dello schermo mostra l\'immagine precedente o successiva invece di chiudere il salvaschermo.';
 
   @override
+  String get settingScreensaverImmichDoubleTapTitle =>
+      'Doppio tocco per chiudere';
+
+  @override
+  String get settingScreensaverImmichDoubleTapDescription =>
+      'Un tocco singolo non fa nulla e un doppio tocco chiude il salvaschermo.';
+
+  @override
   String get settingScreensaverImmichProgressBarTitle =>
       'Mostra la barra di avanzamento';
 

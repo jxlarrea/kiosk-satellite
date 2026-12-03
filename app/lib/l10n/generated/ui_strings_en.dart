@@ -13597,6 +13597,13 @@ class UiStringsEn extends UiStrings {
       'A tap on the left or right fifth of the screen shows the previous or next slide instead of dismissing.';
 
   @override
+  String get settingScreensaverImmichDoubleTapTitle => 'Double tap to dismiss';
+
+  @override
+  String get settingScreensaverImmichDoubleTapDescription =>
+      'A single tap does nothing and a double tap dismisses the screensaver.';
+
+  @override
   String get settingScreensaverImmichProgressBarTitle => 'Show progress bar';
 
   @override

@@ -51193,6 +51193,32 @@
       ]
     }
   },
+  "settingScreensaverImmichDoubleTapTitle": "Zum Schließen doppeltippen",
+  "@settingScreensaverImmichDoubleTapTitle": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Slideshow",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Slideshow"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Slideshow"
+      ]
+    }
+  },
+  "settingScreensaverImmichDoubleTapDescription": "Ein einfacher Tipp bewirkt nichts, ein Doppeltipp schließt den Bildschirmschoner.",
+  "@settingScreensaverImmichDoubleTapDescription": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Slideshow",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Slideshow"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Slideshow"
+      ]
+    }
+  },
   "settingScreensaverImmichProgressBarTitle": "Fortschrittsbalken anzeigen",
   "@settingScreensaverImmichProgressBarTitle": {
     "context": "Settings:Screensaver:Immich Media screensaver:Slideshow",

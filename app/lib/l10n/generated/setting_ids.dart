@@ -736,6 +736,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingScreensaverImmichEdgeTapsTitle",
     "description": "settingScreensaverImmichEdgeTapsDescription",
   },
+  "screensaver.immich_double_tap": {
+    "title": "settingScreensaverImmichDoubleTapTitle",
+    "description": "settingScreensaverImmichDoubleTapDescription",
+  },
   "screensaver.immich_progress_bar": {
     "title": "settingScreensaverImmichProgressBarTitle",
     "description": "settingScreensaverImmichProgressBarDescription",

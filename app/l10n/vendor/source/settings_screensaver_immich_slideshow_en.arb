@@ -221,6 +221,32 @@
       ]
     }
   },
+  "settingScreensaverImmichDoubleTapTitle": "Double tap to dismiss",
+  "@settingScreensaverImmichDoubleTapTitle": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Slideshow",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Slideshow"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Slideshow"
+      ]
+    }
+  },
+  "settingScreensaverImmichDoubleTapDescription": "A single tap does nothing and a double tap dismisses the screensaver.",
+  "@settingScreensaverImmichDoubleTapDescription": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Slideshow",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Slideshow"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Slideshow"
+      ]
+    }
+  },
   "settingScreensaverImmichProgressBarTitle": "Show progress bar",
   "@settingScreensaverImmichProgressBarTitle": {
     "context": "Settings:Screensaver:Immich Media screensaver:Slideshow",

@@ -17,6 +17,8 @@
   "settingScreensaverImmichPairLandscapeDescription": "Afficher deux photos paysage l'une au-dessus de l'autre pour qu'elles remplissent un écran en portrait.",
   "settingScreensaverImmichEdgeTapsTitle": "Appuyer sur les bords pour changer de diapositive",
   "settingScreensaverImmichEdgeTapsDescription": "Un appui sur le cinquième gauche ou droit de l'écran affiche la diapositive précédente ou suivante au lieu de fermer l'économiseur d'écran.",
+  "settingScreensaverImmichDoubleTapTitle": "Double appui pour fermer",
+  "settingScreensaverImmichDoubleTapDescription": "Un appui simple ne fait rien et un double appui ferme l'économiseur d'écran.",
   "settingScreensaverImmichProgressBarTitle": "Afficher la barre de progression",
   "settingScreensaverImmichProgressBarDescription": "Une fine barre indique le temps restant avant la diapositive suivante.",
   "settingScreensaverImmichProgressBarPositionTitle": "Position de la barre de progression",

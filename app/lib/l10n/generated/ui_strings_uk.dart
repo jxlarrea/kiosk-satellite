@@ -13741,6 +13741,14 @@ class UiStringsUk extends UiStrings {
       'Торкання лівої або правої п\'ятої частини екрана показує попередній або наступний слайд замість закриття заставки.';
 
   @override
+  String get settingScreensaverImmichDoubleTapTitle =>
+      'Подвійний дотик для закриття';
+
+  @override
+  String get settingScreensaverImmichDoubleTapDescription =>
+      'Одинарний дотик нічого не робить, а подвійний закриває заставку.';
+
+  @override
   String get settingScreensaverImmichProgressBarTitle =>
       'Показувати індикатор прогресу';
 

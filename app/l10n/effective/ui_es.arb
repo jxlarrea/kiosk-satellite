@@ -51193,6 +51193,32 @@
       ]
     }
   },
+  "settingScreensaverImmichDoubleTapTitle": "Tocar dos veces para cerrar",
+  "@settingScreensaverImmichDoubleTapTitle": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Slideshow",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Slideshow"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Slideshow"
+      ]
+    }
+  },
+  "settingScreensaverImmichDoubleTapDescription": "Un solo toque no hace nada y dos toques cierran el protector de pantalla.",
+  "@settingScreensaverImmichDoubleTapDescription": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Slideshow",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Slideshow"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Slideshow"
+      ]
+    }
+  },
   "settingScreensaverImmichProgressBarTitle": "Mostrar barra de progreso",
   "@settingScreensaverImmichProgressBarTitle": {
     "context": "Settings:Screensaver:Immich Media screensaver:Slideshow",

@@ -13704,6 +13704,14 @@ class UiStringsRu extends UiStrings {
       'Касание левой или правой пятой части экрана показывает предыдущий или следующий слайд вместо закрытия.';
 
   @override
+  String get settingScreensaverImmichDoubleTapTitle =>
+      'Двойное касание для закрытия';
+
+  @override
+  String get settingScreensaverImmichDoubleTapDescription =>
+      'Одиночное касание ничего не делает, а двойное закрывает заставку.';
+
+  @override
   String get settingScreensaverImmichProgressBarTitle =>
       'Показывать индикатор прогресса';
 

@@ -51193,6 +51193,32 @@
       ]
     }
   },
+  "settingScreensaverImmichDoubleTapTitle": "Подвійний дотик для закриття",
+  "@settingScreensaverImmichDoubleTapTitle": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Slideshow",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Slideshow"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Slideshow"
+      ]
+    }
+  },
+  "settingScreensaverImmichDoubleTapDescription": "Одинарний дотик нічого не робить, а подвійний закриває заставку.",
+  "@settingScreensaverImmichDoubleTapDescription": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Slideshow",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Slideshow"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Slideshow"
+      ]
+    }
+  },
   "settingScreensaverImmichProgressBarTitle": "Показувати індикатор прогресу",
   "@settingScreensaverImmichProgressBarTitle": {
     "context": "Settings:Screensaver:Immich Media screensaver:Slideshow",

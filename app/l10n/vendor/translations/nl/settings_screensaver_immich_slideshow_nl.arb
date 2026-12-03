@@ -17,6 +17,8 @@
   "settingScreensaverImmichPairLandscapeDescription": "Toon twee landschapsfoto's boven elkaar zodat ze een portretscherm vullen.",
   "settingScreensaverImmichEdgeTapsTitle": "Tik op randen om dia's te wijzigen",
   "settingScreensaverImmichEdgeTapsDescription": "Een tik op het linker- of rechtervijfde deel van het scherm toont de vorige of volgende dia in plaats van de schermbeveiliging te sluiten.",
+  "settingScreensaverImmichDoubleTapTitle": "Dubbele tik om af te sluiten",
+  "settingScreensaverImmichDoubleTapDescription": "Een enkele tik doet niets en een dubbele tik sluit de schermbeveiliging af.",
   "settingScreensaverImmichProgressBarTitle": "Voortgangsbalk tonen",
   "settingScreensaverImmichProgressBarDescription": "Een dunne balk toont de resterende tijd tot de volgende dia.",
   "settingScreensaverImmichProgressBarPositionTitle": "Positie van de voortgangsbalk",

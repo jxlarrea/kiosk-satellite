@@ -17,6 +17,8 @@
   "settingScreensaverImmichPairLandscapeDescription": "Muestra dos fotos horizontales una sobre la otra para llenar una pantalla vertical.",
   "settingScreensaverImmichEdgeTapsTitle": "Tocar los bordes para cambiar de imagen",
   "settingScreensaverImmichEdgeTapsDescription": "Tocar el quinto izquierdo o derecho de la pantalla muestra la imagen anterior o siguiente en lugar de cerrar el protector de pantalla.",
+  "settingScreensaverImmichDoubleTapTitle": "Tocar dos veces para cerrar",
+  "settingScreensaverImmichDoubleTapDescription": "Un solo toque no hace nada y dos toques cierran el protector de pantalla.",
   "settingScreensaverImmichProgressBarTitle": "Mostrar barra de progreso",
   "settingScreensaverImmichProgressBarDescription": "Una barra delgada muestra el tiempo que falta para la siguiente imagen.",
   "settingScreensaverImmichProgressBarPositionTitle": "Posición de la barra de progreso",

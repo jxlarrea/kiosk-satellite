@@ -296,6 +296,73 @@ void main() {
       expect(saver.activeView.value, isNull);
     });
 
+    // The Immich toggle (issue #1692): a photo frame that should not close
+    // on a stray touch. The edge zones still step the slides.
+    Future<void> buildImmich(Map<String, Object> extra) async {
+      await build('immich', extra: extra);
+      now = DateTime(2026, 12, 3, 12);
+      saver.clock = () => now;
+      await saver.start();
+      await pumpEventQueue();
+      expect(saver.activeView.value, 'immich');
+    }
+
+    test('Immich takes two taps with its toggle on', () async {
+      await buildImmich({'ks.screensaver.immich_double_tap': true});
+      saver.notifyActivity('touch');
+      // The tap wrapper's echo of the same finger is not a second tap.
+      saver.notifyActivity('tap');
+      await pumpEventQueue();
+      expect(saver.activeView.value, 'immich');
+      now = now.add(const Duration(milliseconds: 300));
+      saver.notifyActivity('touch');
+      await pumpEventQueue();
+      expect(saver.activeView.value, isNull);
+    });
+
+    test('an Immich edge tap steps without opening a chain', () async {
+      await buildImmich({'ks.screensaver.immich_double_tap': true});
+      saver.markSlideTouch();
+      saver.notifyActivity('touch');
+      now = now.add(const Duration(milliseconds: 300));
+      saver.markSlideTouch();
+      saver.notifyActivity('touch');
+      await pumpEventQueue();
+      expect(saver.activeView.value, 'immich');
+    });
+
+    test('Immich keeps single-tap dismissal by default', () async {
+      await buildImmich({'ks.screensaver.website_double_tap': true});
+      saver.notifyActivity('touch');
+      await pumpEventQueue();
+      expect(saver.activeView.value, isNull);
+    });
+
+    test('Immich still closes on motion with its toggle on', () async {
+      await buildImmich({'ks.screensaver.immich_double_tap': true});
+      saver.notifyActivity('motion');
+      await pumpEventQueue();
+      expect(saver.activeView.value, isNull);
+    });
+
+    test('the Immich toggle sits beside the edge taps, off by default', () {
+      expect(defs.screensaverImmichDoubleTap.defaultValue, isFalse);
+      expect(defs.screensaverImmichDoubleTap.section, 'Slideshow');
+      expect(
+        defs.screensaverImmichDoubleTap.subpage,
+        defs.screensaverImmichEdgeTaps.subpage,
+      );
+      expect(
+        defs.screensaverImmichDoubleTap.dependsOn,
+        'screensaver.immich_validated',
+      );
+      final keys = defs.allSettings.map((d) => d.key).toList();
+      expect(
+        keys.indexOf(defs.screensaverImmichDoubleTap.key),
+        keys.indexOf(defs.screensaverImmichEdgeTaps.key) + 1,
+      );
+    });
+
     // A plugin renderer published with touch (issue #1282): single taps
     // reach its view and a double tap closes it. Without touch it keeps
     // the single-tap dismissal every other mode has.

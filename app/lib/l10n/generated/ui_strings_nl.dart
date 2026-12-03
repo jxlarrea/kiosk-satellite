@@ -13757,6 +13757,14 @@ class UiStringsNl extends UiStrings {
       'Een tik op het linker- of rechtervijfde deel van het scherm toont de vorige of volgende dia in plaats van de schermbeveiliging te sluiten.';
 
   @override
+  String get settingScreensaverImmichDoubleTapTitle =>
+      'Dubbele tik om af te sluiten';
+
+  @override
+  String get settingScreensaverImmichDoubleTapDescription =>
+      'Een enkele tik doet niets en een dubbele tik sluit de schermbeveiliging af.';
+
+  @override
   String get settingScreensaverImmichProgressBarTitle => 'Voortgangsbalk tonen';
 
   @override

@@ -17,6 +17,8 @@
   "settingScreensaverImmichPairLandscapeDescription": "将两张横向照片上下排列以填满竖屏。",
   "settingScreensaverImmichEdgeTapsTitle": "点击边缘切换幻灯片",
   "settingScreensaverImmichEdgeTapsDescription": "点击屏幕左侧或右侧五分之一区域，显示上一张或下一张幻灯片，而非关闭屏保。",
+  "settingScreensaverImmichDoubleTapTitle": "双击关闭",
+  "settingScreensaverImmichDoubleTapDescription": "单击无反应，双击关闭屏保。",
   "settingScreensaverImmichProgressBarTitle": "显示进度条",
   "settingScreensaverImmichProgressBarDescription": "细条显示距下一张幻灯片的剩余时间。",
   "settingScreensaverImmichProgressBarPositionTitle": "进度条位置",

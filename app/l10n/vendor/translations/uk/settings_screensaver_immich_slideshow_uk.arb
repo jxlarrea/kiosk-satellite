@@ -17,6 +17,8 @@
   "settingScreensaverImmichPairLandscapeDescription": "Показувати два альбомні фото одне над іншим, щоб заповнити вертикальний екран.",
   "settingScreensaverImmichEdgeTapsTitle": "Торкання країв для зміни слайдів",
   "settingScreensaverImmichEdgeTapsDescription": "Торкання лівої або правої п'ятої частини екрана показує попередній або наступний слайд замість закриття заставки.",
+  "settingScreensaverImmichDoubleTapTitle": "Подвійний дотик для закриття",
+  "settingScreensaverImmichDoubleTapDescription": "Одинарний дотик нічого не робить, а подвійний закриває заставку.",
   "settingScreensaverImmichProgressBarTitle": "Показувати індикатор прогресу",
   "settingScreensaverImmichProgressBarDescription": "Тонка смуга показує, скільки часу залишилося до наступного слайда.",
   "settingScreensaverImmichProgressBarPositionTitle": "Положення індикатора прогресу",

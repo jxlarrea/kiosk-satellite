@@ -13748,6 +13748,14 @@ class UiStringsPl extends UiStrings {
       'Dotknięcie lewej lub prawej połowy ekranu pokazuje poprzedni lub następny slajd zamiast zamykać wygaszacz.';
 
   @override
+  String get settingScreensaverImmichDoubleTapTitle =>
+      'Zamykanie dwukrotnym dotknięciem';
+
+  @override
+  String get settingScreensaverImmichDoubleTapDescription =>
+      'Pojedyncze dotknięcie nic nie robi, a dwukrotne zamyka wygaszacz.';
+
+  @override
   String get settingScreensaverImmichProgressBarTitle => 'Pokaż pasek postępu';
 
   @override

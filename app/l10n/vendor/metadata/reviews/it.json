@@ -31167,5 +31167,17 @@
     "translation": "a7a0e7e13ac7e830a8d579655752e992375c237689f31adc1a7f11e459014e5c",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "settingScreensaverImmichDoubleTapDescription": {
+    "source": "82b76291bbde46ec211d907a0cfed198ac2ff16e17c578cc721bb8c762df8798",
+    "translation": "6edce439ef5404ad55252b44ccd2a3ab7397aac790661b7ad5c2d602ac627203",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingScreensaverImmichDoubleTapTitle": {
+    "source": "4b313e7dc229141e4fe9e695c396eb1a79e246966aad10b68061bea3016caaf6",
+    "translation": "b0ea282aa8a78edf70847d1c68a821cd41b88bfebec293a4cda0da1f15fa4bdf",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

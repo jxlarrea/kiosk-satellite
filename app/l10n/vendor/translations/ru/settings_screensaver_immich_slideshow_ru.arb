@@ -17,6 +17,8 @@
   "settingScreensaverImmichPairLandscapeDescription": "Показывать два альбомных фото одно над другим, чтобы заполнить портретный экран.",
   "settingScreensaverImmichEdgeTapsTitle": "Касание краёв для смены слайдов",
   "settingScreensaverImmichEdgeTapsDescription": "Касание левой или правой пятой части экрана показывает предыдущий или следующий слайд вместо закрытия.",
+  "settingScreensaverImmichDoubleTapTitle": "Двойное касание для закрытия",
+  "settingScreensaverImmichDoubleTapDescription": "Одиночное касание ничего не делает, а двойное закрывает заставку.",
   "settingScreensaverImmichProgressBarTitle": "Показывать индикатор прогресса",
   "settingScreensaverImmichProgressBarDescription": "Тонкая полоса показывает, сколько времени осталось до следующего слайда.",
   "settingScreensaverImmichProgressBarPositionTitle": "Положение индикатора прогресса",

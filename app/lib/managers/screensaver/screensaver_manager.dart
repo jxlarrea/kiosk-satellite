@@ -605,9 +605,10 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
 
   /// Whether dismissal currently takes two taps: the website and Home
   /// Assistant Dashboard screensavers offer the option (their pages are
-  /// the only things a single tap could talk to, discussion #1069), a
-  /// plugin renderer published with touch always takes it (issue #1282),
-  /// and never while the Sendspin now-playing view has taken the whole
+  /// the only things a single tap could talk to, discussion #1069), Immich
+  /// offers it for a photo frame that should not close on a stray touch
+  /// (issue #1692), a plugin renderer published with touch always takes it
+  /// (issue #1282), and never while the Sendspin now-playing view has taken the whole
   /// slot over. That view is ours, not a page. Beside the screensaver it
   /// leaves the screensaver's pane its own taps (issue #1446).
   bool get _doubleTapToDismiss =>
@@ -615,6 +616,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
           switch (activeView.value) {
             'website' => _settings.get(defs.screensaverWebsiteDoubleTap),
             'dashboard' => _settings.get(defs.screensaverDashboardDoubleTap),
+            'immich' => _settings.get(defs.screensaverImmichDoubleTap),
             final mode? when defs.isPluginScreensaver(mode) => pluginTouch(
               mode,
             ),

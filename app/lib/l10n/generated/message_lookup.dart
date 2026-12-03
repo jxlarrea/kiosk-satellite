@@ -4367,6 +4367,10 @@ final _messages = <String, String Function(UiStrings)>{
       s.settingScreensaverImmichEdgeTapsTitle,
   'settingScreensaverImmichEdgeTapsDescription': (s) =>
       s.settingScreensaverImmichEdgeTapsDescription,
+  'settingScreensaverImmichDoubleTapTitle': (s) =>
+      s.settingScreensaverImmichDoubleTapTitle,
+  'settingScreensaverImmichDoubleTapDescription': (s) =>
+      s.settingScreensaverImmichDoubleTapDescription,
   'settingScreensaverImmichProgressBarTitle': (s) =>
       s.settingScreensaverImmichProgressBarTitle,
   'settingScreensaverImmichProgressBarDescription': (s) =>

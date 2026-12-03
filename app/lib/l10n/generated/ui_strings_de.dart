@@ -13879,6 +13879,14 @@ class UiStringsDe extends UiStrings {
       'Ein Tippen auf das linke oder rechte Fünftel des Bildschirms zeigt das vorherige bzw. nächste Bild an, anstatt den Bildschirmschoner zu schließen.';
 
   @override
+  String get settingScreensaverImmichDoubleTapTitle =>
+      'Zum Schließen doppeltippen';
+
+  @override
+  String get settingScreensaverImmichDoubleTapDescription =>
+      'Ein einfacher Tipp bewirkt nichts, ein Doppeltipp schließt den Bildschirmschoner.';
+
+  @override
   String get settingScreensaverImmichProgressBarTitle =>
       'Fortschrittsbalken anzeigen';
 

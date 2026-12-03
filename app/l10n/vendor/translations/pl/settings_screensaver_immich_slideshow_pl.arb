@@ -17,6 +17,8 @@
   "settingScreensaverImmichPairLandscapeDescription": "Pokazuje dwa zdjęcia poziome jedno nad drugim, aby wypełniły pionowy ekran.",
   "settingScreensaverImmichEdgeTapsTitle": "Zmieniaj slajdy dotknięciem krawędzi",
   "settingScreensaverImmichEdgeTapsDescription": "Dotknięcie lewej lub prawej połowy ekranu pokazuje poprzedni lub następny slajd zamiast zamykać wygaszacz.",
+  "settingScreensaverImmichDoubleTapTitle": "Zamykanie dwukrotnym dotknięciem",
+  "settingScreensaverImmichDoubleTapDescription": "Pojedyncze dotknięcie nic nie robi, a dwukrotne zamyka wygaszacz.",
   "settingScreensaverImmichProgressBarTitle": "Pokaż pasek postępu",
   "settingScreensaverImmichProgressBarDescription": "Cienki pasek pokazuje czas pozostały do następnego slajdu.",
   "settingScreensaverImmichProgressBarPositionTitle": "Położenie paska postępu",

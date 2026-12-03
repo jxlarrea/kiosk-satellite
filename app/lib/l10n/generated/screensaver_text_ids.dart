@@ -562,6 +562,7 @@ const screensaverTextMessageIds = <String, String>{
   "Dashboard view": "settingScreensaverDashboardViewTitle",
   "The Home Assistant dashboard view the screensaver shows.": "settingScreensaverDashboardViewDescription",
   "Single taps interact with the dashboard instead of dismissing.": "settingScreensaverDashboardDoubleTapDescription",
+  "A single tap does nothing and a double tap dismisses the screensaver.": "settingScreensaverImmichDoubleTapDescription",
   "Home Assistant Dashboard": "screensaverModeDashboard",
   "Home Assistant Dashboard screensaver": "screensaverDashboardSection",
   "Calendar screensaver": "screensaverCalendarSection",

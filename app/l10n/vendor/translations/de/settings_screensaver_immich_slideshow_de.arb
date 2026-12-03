@@ -17,6 +17,8 @@
   "settingScreensaverImmichPairLandscapeDescription": "Zeigt zwei Querformatfotos übereinander an, um einen Bildschirm im Hochformat besser auszufüllen.",
   "settingScreensaverImmichEdgeTapsTitle": "Zum Bildwechsel auf die Bildschirmränder tippen",
   "settingScreensaverImmichEdgeTapsDescription": "Ein Tippen auf das linke oder rechte Fünftel des Bildschirms zeigt das vorherige bzw. nächste Bild an, anstatt den Bildschirmschoner zu schließen.",
+  "settingScreensaverImmichDoubleTapTitle": "Zum Schließen doppeltippen",
+  "settingScreensaverImmichDoubleTapDescription": "Ein einfacher Tipp bewirkt nichts, ein Doppeltipp schließt den Bildschirmschoner.",
   "settingScreensaverImmichProgressBarTitle": "Fortschrittsbalken anzeigen",
   "settingScreensaverImmichProgressBarDescription": "Ein schmaler Balken zeigt die verbleibende Zeit bis zum nächsten Bild.",
   "settingScreensaverImmichProgressBarPositionTitle": "Position des Fortschrittsbalkens",

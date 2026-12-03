@@ -17,6 +17,8 @@
   "settingScreensaverImmichPairLandscapeDescription": "Mostra due foto orizzontali una sopra l'altra in modo che riempiano uno schermo verticale.",
   "settingScreensaverImmichEdgeTapsTitle": "Tocca i bordi per cambiare immagine",
   "settingScreensaverImmichEdgeTapsDescription": "Un tocco sul quinto sinistro o destro dello schermo mostra l'immagine precedente o successiva invece di chiudere il salvaschermo.",
+  "settingScreensaverImmichDoubleTapTitle": "Doppio tocco per chiudere",
+  "settingScreensaverImmichDoubleTapDescription": "Un tocco singolo non fa nulla e un doppio tocco chiude il salvaschermo.",
   "settingScreensaverImmichProgressBarTitle": "Mostra la barra di avanzamento",
   "settingScreensaverImmichProgressBarDescription": "Una barra sottile mostra il tempo che manca all'immagine successiva.",
   "settingScreensaverImmichProgressBarPositionTitle": "Posizione della barra di avanzamento",

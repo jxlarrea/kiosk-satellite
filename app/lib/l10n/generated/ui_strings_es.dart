@@ -13844,6 +13844,14 @@ class UiStringsEs extends UiStrings {
       'Tocar el quinto izquierdo o derecho de la pantalla muestra la imagen anterior o siguiente en lugar de cerrar el protector de pantalla.';
 
   @override
+  String get settingScreensaverImmichDoubleTapTitle =>
+      'Tocar dos veces para cerrar';
+
+  @override
+  String get settingScreensaverImmichDoubleTapDescription =>
+      'Un solo toque no hace nada y dos toques cierran el protector de pantalla.';
+
+  @override
   String get settingScreensaverImmichProgressBarTitle =>
       'Mostrar barra de progreso';
 

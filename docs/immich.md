@@ -28,6 +28,7 @@ The settings page is organized into five main sections: Server Connection, Media
 | Slideshow | Pair portrait photos | on | Displays two portrait photos side by side in landscape mode. |
 | Slideshow | Pair landscape photos | on | Displays two landscape photos one above the other in portrait mode. |
 | Slideshow | Tap edges to change slides | on | A tap on the left or right fifth of the screen shows the previous or next photo instead of dismissing the screensaver. |
+| Slideshow | Double tap to dismiss | off | A single tap does nothing and a double tap dismisses the screensaver, so a stray touch does not close a photo frame. Taps on the edges still change slides. Motion, detection, voice and Home Assistant still dismiss it as usual. |
 | Slideshow | Show progress bar | off | Shows a thin bar along the edge of the screen that fills until the next slide. A video fills it over its own length, or over the Video length limit when the video is longer. The bar is hidden when the slideshow has only one item. |
 | Slideshow | Progress bar position | Bottom | Runs the progress bar along the top or bottom edge of the screen. Shown when Show progress bar is on. |
 | Slideshow | Progress bar color | White | Sets the color of the progress bar. Shown when Show progress bar is on. |
