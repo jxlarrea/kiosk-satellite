@@ -370,7 +370,7 @@ function buildPicker({ title = null, selected = [], mode = 'select', showing = n
     } else {
       st.picked.push(path);
     }
-    render();
+    render({ keepScroll: true });
   }
 
   function openOn(list) {
@@ -462,7 +462,10 @@ function buildPicker({ title = null, selected = [], mode = 'select', showing = n
     return box;
   }
 
-  function render() {
+  // keepScroll holds the views where they are, for a pick in several
+  // mode. Anything else (another dashboard, a search) starts at the top.
+  // The dashboards column always holds its place.
+  function render({ keepScroll = false } = {}) {
     header();
     const list = st.list;
     let node;
@@ -523,10 +526,13 @@ function buildPicker({ title = null, selected = [], mode = 'select', showing = n
       })));
       node.append(left, viewsPane(d));
     }
-    const scrollers = [...content.querySelectorAll('.dp-dashes')].map((x) => x.scrollTop);
+    const kept = keepScroll ? ['.dp-dashes', '.dp-views', '.dp-list'] : ['.dp-dashes'];
+    const scrolled = kept.map((sel) => content.querySelector(sel)?.scrollTop);
     content.replaceChildren(node);
-    const left = content.querySelector('.dp-dashes');
-    if (left && scrollers.length) left.scrollTop = scrollers[0];
+    kept.forEach((sel, i) => {
+      const x = content.querySelector(sel);
+      if (x && scrolled[i] != null) x.scrollTop = scrolled[i];
+    });
     queueEdgeFades();
   }
 

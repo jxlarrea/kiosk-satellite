@@ -23,7 +23,7 @@ const _homeMore = HaDashboard(
 );
 const _map = HaDashboard(path: 'map', title: 'Map');
 
-Future<AppContainer> _container({bool fail = false}) async {
+Future<AppContainer> _container({bool fail = false, int extraViews = 0}) async {
   SharedPreferences.setMockInitialValues({});
   DashboardCatalog.reset();
   final c = AppContainer();
@@ -51,6 +51,8 @@ Future<AppContainer> _container({bool fail = false}) async {
                   {'title': 'Clock', 'route': 'clock', 'icon': 'mdi:clock'},
                   {'title': 'Weather', 'route': 'weather'},
                   {'title': 'Laundry', 'route': 'laundry', 'subview': true},
+                  for (var i = 0; i < extraViews; i++)
+                    {'title': 'Camera $i', 'route': 'camera-$i'},
                 ]
               : const [],
         ),
@@ -278,6 +280,51 @@ void main() {
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     expect(picked, ['map', 'wall/weather']);
+  });
+
+  // Issue #1694: ticking a view far down a long list must not scroll the
+  // list back to the top.
+  testWidgets('a pick keeps the views where they were scrolled', (
+    tester,
+  ) async {
+    final c = await _container(extraViews: 40);
+    await _pump(
+      tester,
+      const Size(1200, 800),
+      (context) => TextButton(
+        onPressed: () => showDashboardMultiPicker(
+          context,
+          container: c,
+          title: 'Views to rotate',
+          selected: const ['wall/clock'],
+        ),
+        child: const Text('open'),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    final grid = find.byType(CustomScrollView);
+    await tester.scrollUntilVisible(
+      find.text('Camera 30'),
+      300,
+      scrollable: find.descendant(of: grid, matching: find.byType(Scrollable)),
+    );
+    await tester.pumpAndSettle();
+    ScrollPosition position() => tester
+        .state<ScrollableState>(
+          find.descendant(of: grid, matching: find.byType(Scrollable)),
+        )
+        .position;
+    final before = position().pixels;
+    expect(before, greaterThan(0));
+    await tester.tap(find.text('Camera 30'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 selected'), findsOneWidget);
+    expect(position().pixels, before);
+    await tester.tap(find.text('Camera 30'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 selected'), findsOneWidget);
+    expect(position().pixels, before);
   });
 
   testWidgets('an unreachable Home Assistant says so and offers a retry', (

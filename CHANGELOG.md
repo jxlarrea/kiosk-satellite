@@ -11,6 +11,9 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ### Changed
 - **Camera views say how to close them.** Nothing on a camera view showed that a double tap closes it, so a camera that popped up for a doorbell or motion event left people stuck (#1686). A single tap on a one-camera view or an expanded camera now shows "Double tap to close" at the bottom of the screen for 3 seconds. A grid of cameras, where a tap expands a camera, shows it for 2 seconds when it opens and when an expanded camera goes back to the grid. A zoomed picture shows no hint since a double tap resets the zoom there.
 
+### Fixed
+- **Picking views no longer scrolls the list back to the top.** In the remote admin, ticking or unticking a view under **Views to rotate** jumped the list of views back to its start, so adding views from a long list meant scrolling down again after each one (#1694). The list now stays where it was. The search results and the list on a narrow window keep their place too.
+
 ## v2026.12.1 - 2026-12-02
 
 ### Added
