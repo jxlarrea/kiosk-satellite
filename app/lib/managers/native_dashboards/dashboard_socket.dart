@@ -20,6 +20,7 @@ class DashboardHaSocket {
     required this.log,
     required this.onEntities,
     this.onTranslations,
+    this.onTheme,
     this.language,
     WebSocketChannel Function(Uri uri)? channelFactory,
   }) : _channelFactory =
@@ -69,6 +70,11 @@ class DashboardHaSocket {
   /// (`component.light.entity_component._.state.on`).
   final void Function(Map<String, String> words)? onTranslations;
 
+  /// The themes Home Assistant has (`frontend/get_themes`) and the theme
+  /// the user's profile picked (`frontend/get_user_data`, null for none),
+  /// as the connection opens and each time either changes.
+  final void Function(Map themes, Map? user)? onTheme;
+
   /// The app's language, for the state words.
   final String Function()? language;
 
@@ -89,6 +95,10 @@ class DashboardHaSocket {
   Timer? _retry;
   int _retrySeconds = 1;
   String? _wordsLanguage;
+
+  /// The subscriptions that announce a change of themes or of the
+  /// profile's theme.
+  final _themeSubs = <int>{};
 
   /// Keeps the connection open and subscribed to [ids]. An empty set
   /// closes it.
@@ -218,6 +228,7 @@ class DashboardHaSocket {
         );
         _subscribe();
         unawaited(_fetchWords());
+        _watchTheme();
       case 'auth_invalid':
         log.warn(
           'dashboards',
@@ -231,6 +242,8 @@ class DashboardHaSocket {
       case 'event':
         if (frame['id'] == _entitySub && frame['event'] is Map) {
           onEntities(frame['event'] as Map);
+        } else if (_themeSubs.contains(frame['id'])) {
+          unawaited(_fetchTheme());
         }
     }
   }
@@ -259,6 +272,33 @@ class DashboardHaSocket {
         }),
       );
     }
+  }
+
+  /// Follows the theme: fetches it now, and again when Home Assistant
+  /// reloads its themes or the profile picks another.
+  void _watchTheme() {
+    final channel = _channel;
+    if (onTheme == null || channel == null) return;
+    _themeSubs.clear();
+    for (final message in [
+      {'type': 'subscribe_events', 'event_type': 'themes_updated'},
+      {'type': 'frontend/subscribe_user_data', 'key': 'theme'},
+    ]) {
+      final id = _nextId++;
+      _themeSubs.add(id);
+      channel.sink.add(jsonEncode({...message, 'id': id}));
+    }
+    unawaited(_fetchTheme());
+  }
+
+  Future<void> _fetchTheme() async {
+    final themes = await call({'type': 'frontend/get_themes'});
+    final user = await call({'type': 'frontend/get_user_data', 'key': 'theme'});
+    final all = themes?['result'];
+    if (all is! Map) return;
+    final picked = user?['result'];
+    final value = picked is Map ? picked['value'] : null;
+    onTheme?.call(all, value is Map ? value : null);
   }
 
   /// Fetches Home Assistant's words again when the app's language changed
@@ -313,6 +353,7 @@ class DashboardHaSocket {
     unawaited(_channel?.sink.close());
     _channel = null;
     _entitySub = null;
+    _themeSubs.clear();
     _subscribed = const {};
     connected.value = false;
     for (final p in _pending.values) {

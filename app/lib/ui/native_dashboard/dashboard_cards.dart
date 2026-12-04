@@ -229,6 +229,8 @@ class CardDisc extends StatelessWidget {
             ? (active ? ctl.onFill(color) : null)
             : active
             ? t.soft(color)
+            : t.inactive != null
+            ? t.soft(t.inactive!)
             : t.box,
         // Glass discs wear a white rim, brighter when lit, as the chips do.
         border: t.glass
@@ -247,7 +249,7 @@ class CardDisc extends StatelessWidget {
             ? t.text
             : active
             ? color
-            : t.muted,
+            : t.inactive ?? t.muted,
         fallback: Icons.circle_outlined,
       ),
     );

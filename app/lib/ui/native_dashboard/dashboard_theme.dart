@@ -7,6 +7,7 @@ import '../../managers/calendar/calendar_model.dart' show parseRgb;
 import '../../managers/settings/definitions.dart' show isClockBackgroundUrl;
 
 import '../../managers/native_dashboards/entity_store.dart';
+import '../../managers/native_dashboards/ha_theme.dart';
 
 /// The three screen classes layouts and conditions use, measured in logical
 /// pixels after Scale UI: a phone in portrait, a short panel like the Echo
@@ -155,11 +156,17 @@ class DashboardTheme {
     this.sketch = false,
     this.fontFamily,
     this.ownControls,
+    this.inactive,
+    this.haVars,
   });
 
   /// The theme [id] names, in the app's light or dark: `default` or
   /// `glass`. An unknown id is the Default theme.
-  factory DashboardTheme.of(BuildContext context, {String id = 'default'}) {
+  factory DashboardTheme.of(
+    BuildContext context, {
+    String id = 'default',
+    HaTheme? ha,
+  }) {
     final scheme = Theme.of(context).colorScheme;
     final dark = scheme.brightness == Brightness.dark;
     if (id == 'notebook') {
@@ -224,16 +231,56 @@ class DashboardTheme {
         tapSound: 'tock',
       );
     }
+    // The Home Assistant theme in use, light or dark with the app, over
+    // Home Assistant's own values for whatever it leaves out: the page,
+    // the cards with their border, the text, the primary color, the state
+    // colors, and controls on the disabled color at 20% as its tiles draw
+    // them.
+    final vars = {...haStockVars(dark: dark), ...?ha?.vars(dark: dark)};
+    Color pick(List<String> names, Color fallback) {
+      for (final n in names) {
+        final c = haVarColor(vars, n);
+        if (c != null) return c;
+      }
+      return fallback;
+    }
+
+    final card = pick([
+      'ha-card-background',
+      'card-background-color',
+    ], dark ? const Color(0xFF1C1C1C) : const Color(0xFFFFFFFF));
+    final page = pick([
+      'lovelace-background',
+      'primary-background-color',
+    ], dark ? const Color(0xFF111111) : const Color(0xFFFAFAFA));
+    final borderWidth = resolveCssVars(
+      vars['ha-card-border-width'] ?? '1px',
+      vars,
+    ).trim();
+    final disabled = pick(['disabled-color'], const Color(0xFFBDBDBD));
+    final primary = pick(['primary-color'], const Color(0xFF009AC7));
     return DashboardTheme._(
       dark: dark,
-      background: dark ? const Color(0xFF121214) : const Color(0xFFFDFDFC),
-      card: dark ? const Color(0xFF1E1F22) : const Color(0xFFF5F4F2),
-      cardBorder: dark ? const Color(0xFF26272B) : const Color(0xFFE6E3DD),
-      box: scheme.surfaceContainerHighest,
-      text: scheme.onSurface,
-      muted: scheme.onSurfaceVariant,
-      primary: dark ? const Color(0xFF8FBCBF) : const Color(0xFF3D6E70),
-      fill: const Color(0xFF488284),
+      background: page,
+      // A card over a see-through card color sits on the page.
+      card: Color.alphaBlend(card, page),
+      cardBorder: borderWidth == '0' || borderWidth == '0px'
+          ? const Color(0x00000000)
+          : pick([
+              'ha-card-border-color',
+              'divider-color',
+            ], const Color(0x1F000000)),
+      box: Color.lerp(
+        Color.alphaBlend(card, page),
+        disabled.withAlpha(255),
+        .2,
+      )!,
+      text: pick(['primary-text-color'], const Color(0xFF141414)),
+      muted: pick(['secondary-text-color'], const Color(0xFF5E5E5E)),
+      primary: primary,
+      fill: primary,
+      inactive: pick(['state-inactive-color'], const Color(0xFF9E9E9E)),
+      haVars: vars,
       tapSound: 'tock',
     );
   }
@@ -274,12 +321,38 @@ class DashboardTheme {
   /// The theme's own controls, or null for the ones its colors make.
   final DashboardControls? ownControls;
 
+  /// The color of an entity that is off, on its icon and disc, or null for
+  /// [muted] on [box]. Home Assistant's is its grey.
+  final Color? inactive;
+
+  /// The Home Assistant theme's variables over Home Assistant's own, when
+  /// the theme takes its colors (Default): states take its state colors,
+  /// controls fill solid in the color of what they drive and discs sit at
+  /// 20%, as Home Assistant draws them.
+  final Map<String, String>? haVars;
+
+  bool get haColors => haVars != null;
+
   /// How the buttons and sliders inside cards and the more info dialog
   /// look: their corners, fill, rim and icon at rest and when on, and a
   /// slider's track, fill and knob. A theme sets its own, so a plugin theme
   /// can restyle every control without touching the cards.
   DashboardControls get controls =>
       ownControls ??
+      (haColors
+          ? DashboardControls(
+              roundness: .32,
+              maxRadius: 32,
+              fill: box,
+              icon: text,
+              mutedIcon: muted,
+              onFill: (accent) => accent,
+              onIcon: (_) => const Color(0xFFFFFFFF),
+              track: box,
+              sliderFill: (accent) => accent,
+              knob: (_) => const Color(0xFFFFFFFF),
+            )
+          : null) ??
       DashboardControls(
         roundness: .32,
         maxRadius: 32,
@@ -331,6 +404,12 @@ class DashboardTheme {
   /// The color a domain lights up in, by the entity's state where it matters.
   Color domainColor(EntityState? s) {
     final domain = s?.domain ?? '';
+    final vars = haVars;
+    if (vars != null) {
+      return haStateColor(s, vars) ??
+          haVarColor(vars, 'state-icon-color') ??
+          primary;
+    }
     return switch (domain) {
       'light' => dark ? const Color(0xFFF2C14E) : const Color(0xFFB87D00),
       'climate' when s?.state == 'heat' =>
@@ -346,7 +425,7 @@ class DashboardTheme {
   /// [color] at a soft strength over the card, for icon discs and fills.
   /// On glass it is the color itself, see-through, as the chips' discs are.
   Color soft(Color color, [double? strength]) {
-    final k = strength ?? (dark ? .26 : .16);
+    final k = strength ?? (haColors ? .2 : (dark ? .26 : .16));
     if (glass) return color.withValues(alpha: (k * 1.7 + .08).clamp(0, .72));
     return Color.lerp(card, color, k)!;
   }
