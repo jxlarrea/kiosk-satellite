@@ -11751,6 +11751,9 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsCoverTilt => 'Suwak nachylenia';
 
   @override
+  String get nativeDashboardsShowCurrentWeather => 'Pokaż bieżącą pogodę';
+
+  @override
   String get nativeDashboardsCardSettings => 'Ustawienia karty';
 
   @override

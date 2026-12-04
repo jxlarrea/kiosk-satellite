@@ -27663,5 +27663,10 @@
     "source": "11721f17fa5913344259fed7c5309d4711b69a2567e04e3899c7106158027997",
     "translation": "8ce3eaf83c2a664b05a5cd1714569d144df5be6dee0207fd22c35228767d9179",
     "author": "Xavier Larrea"
+  },
+  "nativeDashboardsShowCurrentWeather": {
+    "source": "cf10d1f517d10250b95a27d8a76b4dbb1b9595f17a32a9ea83c87512e11529fe",
+    "translation": "4bd4483332673aff2b6757ba5cec79df6b6c241bc482c099389f9ba8e64cdbe1",
+    "author": "Xavier Larrea"
   }
 }

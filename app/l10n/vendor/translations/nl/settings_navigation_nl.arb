@@ -88,6 +88,7 @@
   "nativeDashboardsRedo": "Opnieuw",
   "nativeDashboardsAddCard": "Kaart toevoegen",
   "nativeDashboardsCardSettings": "Kaartinstellingen",
+  "nativeDashboardsShowCurrentWeather": "Huidig weer tonen",
   "nativeDashboardsCover": "Raambekleding",
   "nativeDashboardsCoverHint": "Raambekleding met knoppen en schuifregelaars",
   "nativeDashboardsControls": "Bediening",

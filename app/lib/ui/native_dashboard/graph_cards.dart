@@ -690,9 +690,24 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
               ),
         ].where((d) => d.day != null).take(rowsWanted).toList();
         final now = DateTime.now();
-        final time = MediaQuery.alwaysUse24HourFormatOf(context)
-            ? DateFormat('HH:mm').format(now)
-            : DateFormat('h:mm').format(now);
+        // clock-weather-card's time_format, else the device's own.
+        final config = widget.card.config;
+        final h24 = switch ('${config['time_format'] ?? ''}') {
+          '24' => true,
+          '12' => false,
+          _ => MediaQuery.alwaysUse24HourFormatOf(context),
+        };
+        final time = DateFormat(h24 ? 'HH:mm' : 'h:mm').format(now);
+        final amPm = h24 || config['hide_am_pm'] == true
+            ? null
+            : DateFormat('a').format(now);
+        // The weather now in Home Assistant's words, and the temperature.
+        final current = config['show_current'] == true && condition != null
+            ? [
+                scope.manager.stateWord('weather', condition),
+                if (nowTemp != null) '${nowTemp.round()}$unit',
+              ].join(' · ')
+            : null;
         // The week's scale for the bars, with today's temperature in it.
         final temps = [
           for (final d in days) ...[d.high, ?d.low],
@@ -733,15 +748,42 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
                         // Smaller rather than cut on a narrow card.
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(
-                            time,
-                            maxLines: 1,
-                            style: TextStyle(
-                              fontSize: z.timeFont,
-                              fontWeight: FontWeight.w300,
-                              color: t.text.withValues(alpha: .8),
-                              height: 1,
-                            ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text.rich(
+                                TextSpan(
+                                  text: time,
+                                  children: [
+                                    if (amPm != null)
+                                      TextSpan(
+                                        text: ' $amPm',
+                                        style: TextStyle(
+                                          fontSize: z.timeFont * .36,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                maxLines: 1,
+                                style: TextStyle(
+                                  fontSize: z.timeFont,
+                                  fontWeight: FontWeight.w300,
+                                  color: t.text.withValues(alpha: .8),
+                                  height: 1,
+                                ),
+                              ),
+                              if (current != null) ...[
+                                SizedBox(height: z.rowFont * .45),
+                                Text(
+                                  current,
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    fontSize: z.rowFont,
+                                    color: t.muted,
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
                         ),
                       ),

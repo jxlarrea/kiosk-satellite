@@ -11753,6 +11753,9 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsCoverTilt => 'Kantelschuif';
 
   @override
+  String get nativeDashboardsShowCurrentWeather => 'Huidig weer tonen';
+
+  @override
   String get nativeDashboardsCardSettings => 'Kaartinstellingen';
 
   @override

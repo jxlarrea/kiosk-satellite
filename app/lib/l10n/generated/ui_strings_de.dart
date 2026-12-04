@@ -11864,6 +11864,9 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsCoverTilt => 'Neigungsregler';
 
   @override
+  String get nativeDashboardsShowCurrentWeather => 'Aktuelles Wetter anzeigen';
+
+  @override
   String get nativeDashboardsCardSettings => 'Karteneinstellungen';
 
   @override

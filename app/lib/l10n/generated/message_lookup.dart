@@ -3515,6 +3515,8 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsCoverButtons': (s) => s.nativeDashboardsCoverButtons,
   'nativeDashboardsCoverPosition': (s) => s.nativeDashboardsCoverPosition,
   'nativeDashboardsCoverTilt': (s) => s.nativeDashboardsCoverTilt,
+  'nativeDashboardsShowCurrentWeather': (s) =>
+      s.nativeDashboardsShowCurrentWeather,
   'nativeDashboardsCardSettings': (s) => s.nativeDashboardsCardSettings,
   'nativeDashboardsAddSection': (s) => s.nativeDashboardsAddSection,
   'nativeDashboardsSectionSettings': (s) => s.nativeDashboardsSectionSettings,

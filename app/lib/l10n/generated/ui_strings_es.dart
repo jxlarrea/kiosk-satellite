@@ -11825,6 +11825,9 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsCoverTilt => 'Deslizador de inclinación';
 
   @override
+  String get nativeDashboardsShowCurrentWeather => 'Mostrar el clima actual';
+
+  @override
   String get nativeDashboardsCardSettings => 'Ajustes de la tarjeta';
 
   @override

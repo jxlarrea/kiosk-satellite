@@ -88,6 +88,7 @@
   "nativeDashboardsRedo": "Wiederholen",
   "nativeDashboardsAddCard": "Karte hinzufügen",
   "nativeDashboardsCardSettings": "Karteneinstellungen",
+  "nativeDashboardsShowCurrentWeather": "Aktuelles Wetter anzeigen",
   "nativeDashboardsCover": "Abdeckung",
   "nativeDashboardsCoverHint": "Eine Abdeckung mit ihren Tasten und Schiebereglern",
   "nativeDashboardsControls": "Steuerung",

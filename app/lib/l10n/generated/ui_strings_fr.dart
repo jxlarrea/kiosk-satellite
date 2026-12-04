@@ -11825,6 +11825,9 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsCoverTilt => 'Curseur d\'inclinaison';
 
   @override
+  String get nativeDashboardsShowCurrentWeather => 'Afficher la météo actuelle';
+
+  @override
   String get nativeDashboardsCardSettings => 'Réglages de la carte';
 
   @override

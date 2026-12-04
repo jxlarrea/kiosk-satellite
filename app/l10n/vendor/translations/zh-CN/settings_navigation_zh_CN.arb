@@ -88,6 +88,7 @@
   "nativeDashboardsRedo": "重做",
   "nativeDashboardsAddCard": "添加卡片",
   "nativeDashboardsCardSettings": "卡片设置",
+  "nativeDashboardsShowCurrentWeather": "显示当前天气",
   "nativeDashboardsCover": "窗帘",
   "nativeDashboardsCoverHint": "带按钮和滑块的窗帘",
   "nativeDashboardsControls": "控制",

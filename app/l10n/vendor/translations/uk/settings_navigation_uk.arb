@@ -88,6 +88,7 @@
   "nativeDashboardsRedo": "Повторити",
   "nativeDashboardsAddCard": "Додати картку",
   "nativeDashboardsCardSettings": "Налаштування картки",
+  "nativeDashboardsShowCurrentWeather": "Показувати поточну погоду",
   "nativeDashboardsCover": "Штора",
   "nativeDashboardsCoverHint": "Штора з кнопками й повзунками",
   "nativeDashboardsControls": "Керування",

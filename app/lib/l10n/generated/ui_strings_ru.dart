@@ -11716,6 +11716,9 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsCoverTilt => 'Ползунок наклона';
 
   @override
+  String get nativeDashboardsShowCurrentWeather => 'Показывать текущую погоду';
+
+  @override
   String get nativeDashboardsCardSettings => 'Настройки карточки';
 
   @override

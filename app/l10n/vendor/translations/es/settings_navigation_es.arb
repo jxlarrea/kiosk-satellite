@@ -88,6 +88,7 @@
   "nativeDashboardsRedo": "Rehacer",
   "nativeDashboardsAddCard": "Añadir tarjeta",
   "nativeDashboardsCardSettings": "Ajustes de la tarjeta",
+  "nativeDashboardsShowCurrentWeather": "Mostrar el clima actual",
   "nativeDashboardsCover": "Cortina",
   "nativeDashboardsCoverHint": "Una cortina o persiana con sus botones y deslizadores",
   "nativeDashboardsControls": "Controles",

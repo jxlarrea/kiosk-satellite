@@ -43993,6 +43993,17 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsShowCurrentWeather": "显示当前天气",
+  "@nativeDashboardsShowCurrentWeather": {
+    "context": "Native Dashboards:Editor",
+    "description": "Clock and weather switch: show the weather now and the temperature under the clock.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsCardSettings": "卡片设置",
   "@nativeDashboardsCardSettings": {
     "context": "Native Dashboards:Editor",

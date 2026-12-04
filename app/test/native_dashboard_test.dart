@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/core/event_bus.dart';
 import 'package:kiosk_satellite/core/logging.dart';
@@ -1459,6 +1460,47 @@ void main() {
       });
       await tester.pump();
       expect(find.text('31°C'), findsNWidgets(3));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a clock and weather card follows its clock options', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'weather.home': {
+            's': 'rainy',
+            'a': {'temperature': 26.6, 'temperature_unit': '°C'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'clock-weather',
+        'entity': 'weather.home',
+        'time_format': '24',
+        'show_current': true,
+      });
+      final now = DateTime.now();
+      final h24 = DateFormat('HH:mm').format(now);
+      expect(find.textContaining(h24), findsOneWidget);
+      // The weather now under the clock, in Home Assistant's words.
+      expect(find.text('Rainy · 27°C'), findsOneWidget);
+      await pumpCard(tester, {
+        'type': 'clock-weather',
+        'entity': 'weather.home',
+        'time_format': '12',
+      });
+      final h12 = DateFormat('h:mm a').format(DateTime.now());
+      expect(find.text(h12, findRichText: true), findsOneWidget);
+      expect(find.text('Rainy · 27°C'), findsNothing);
+      await pumpCard(tester, {
+        'type': 'clock-weather',
+        'entity': 'weather.home',
+        'time_format': '12',
+        'hide_am_pm': true,
+      });
+      final bare = DateFormat('h:mm').format(DateTime.now());
+      expect(find.text(bare, findRichText: true), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

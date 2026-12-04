@@ -1611,7 +1611,13 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
     // The groups this card has, each with the rows it builds when open.
     final groups = <(String, String, List<Widget> Function())>[
       ('general', l.voiceGeneral, () => _general(context)),
-      if (const {'tile', 'button', 'picture-entity', 'cover'}.contains(type))
+      if (const {
+        'tile',
+        'button',
+        'picture-entity',
+        'cover',
+        'clock-weather',
+      }.contains(type))
         ('appearance', l.esphomeAppearance, () => _appearance(context)),
       if (type == 'cover')
         ('controls', l.nativeDashboardsControls, () => _coverControls()),
@@ -1730,6 +1736,36 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
     final l = l10n(context);
     final type = _type;
     final card = _card;
+    if (type == 'clock-weather') {
+      // The clock's format as clock-weather-card's time_format, the
+      // device's until set, and the weather now under it.
+      final h24 = switch ('${card['time_format'] ?? ''}') {
+        '24' => true,
+        '12' => false,
+        _ => MediaQuery.alwaysUse24HourFormatOf(context),
+      };
+      return [
+        _SwitchRow(
+          title: l.settingScreensaverClock24hTitle,
+          value: h24,
+          onChanged: (v) =>
+              _set(withField(card, 'time_format', v ? '24' : '12')),
+        ),
+        if (!h24)
+          _SwitchRow(
+            title: l.settingScreensaverClockAmPmTitle,
+            value: card['hide_am_pm'] != true,
+            onChanged: (v) =>
+                _set(withField(card, 'hide_am_pm', v ? null : true)),
+          ),
+        _SwitchRow(
+          title: l.nativeDashboardsShowCurrentWeather,
+          value: card['show_current'] == true,
+          onChanged: (v) =>
+              _set(withField(card, 'show_current', v ? true : null)),
+        ),
+      ];
+    }
     if (type == 'picture-entity') {
       return [
         _SwitchRow(

@@ -11799,6 +11799,9 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsCoverTilt => 'Cursore dell\'inclinazione';
 
   @override
+  String get nativeDashboardsShowCurrentWeather => 'Mostra il meteo attuale';
+
+  @override
   String get nativeDashboardsCardSettings => 'Impostazioni della scheda';
 
   @override

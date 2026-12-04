@@ -20355,6 +20355,12 @@ abstract class UiStrings {
   /// **'Tilt slider'**
   String get nativeDashboardsCoverTilt;
 
+  /// Clock and weather switch: show the weather now and the temperature under the clock.
+  ///
+  /// In en, this message translates to:
+  /// **'Show current weather'**
+  String get nativeDashboardsShowCurrentWeather;
+
   /// Button on a picked card, and the title of its settings panel.
   ///
   /// In en, this message translates to:

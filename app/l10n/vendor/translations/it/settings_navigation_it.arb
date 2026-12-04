@@ -88,6 +88,7 @@
   "nativeDashboardsRedo": "Ripeti",
   "nativeDashboardsAddCard": "Aggiungi scheda",
   "nativeDashboardsCardSettings": "Impostazioni della scheda",
+  "nativeDashboardsShowCurrentWeather": "Mostra il meteo attuale",
   "nativeDashboardsCover": "Tapparella",
   "nativeDashboardsCoverHint": "Una tapparella con i suoi pulsanti e cursori",
   "nativeDashboardsControls": "Controlli",

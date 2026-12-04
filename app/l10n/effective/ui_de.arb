@@ -43993,6 +43993,17 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsShowCurrentWeather": "Aktuelles Wetter anzeigen",
+  "@nativeDashboardsShowCurrentWeather": {
+    "context": "Native Dashboards:Editor",
+    "description": "Clock and weather switch: show the weather now and the temperature under the clock.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsCardSettings": "Karteneinstellungen",
   "@nativeDashboardsCardSettings": {
     "context": "Native Dashboards:Editor",

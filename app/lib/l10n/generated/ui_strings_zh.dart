@@ -11108,6 +11108,9 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsCoverTilt => '倾斜滑块';
 
   @override
+  String get nativeDashboardsShowCurrentWeather => '显示当前天气';
+
+  @override
   String get nativeDashboardsCardSettings => '卡片设置';
 
   @override
@@ -28469,6 +28472,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsCoverTilt => '倾斜滑块';
+
+  @override
+  String get nativeDashboardsShowCurrentWeather => '显示当前天气';
 
   @override
   String get nativeDashboardsCardSettings => '卡片设置';
