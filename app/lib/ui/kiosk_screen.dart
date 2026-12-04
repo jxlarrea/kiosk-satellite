@@ -15,6 +15,7 @@ import 'alarm_ring_overlay.dart';
 import 'alarms_overlay.dart';
 import 'timers_overlay.dart';
 import 'calendar_overlay.dart';
+import 'native_dashboard/dashboard_preview.dart';
 import 'native_dashboard/native_dashboard_overlay.dart';
 import 'native_dashboard/more_info.dart';
 import 'music_library_overlay.dart';
@@ -2206,6 +2207,12 @@ class _KioskScreenState extends State<KioskScreen>
                             c.screensaver.activeView.value,
                           ),
                       child: NativeDashboardOverlay(container: c),
+                    ),
+                    // Draws native dashboard views offscreen for the remote
+                    // admin's editor. It shows nothing.
+                    DashboardPreviewHost(
+                      manager: c.nativeDashboards,
+                      commands: c.commands,
                     ),
                     // A native dashboard's more info dialog, over the opened
                     // dashboard or the start one.

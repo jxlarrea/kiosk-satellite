@@ -11942,6 +11942,16 @@ class UiStringsFr extends UiStrings {
       'Ses sections et ses cartes sont retirées avec elle. Annuler les rétablit jusqu\'à ce que vous touchiez Terminé.';
 
   @override
+  String get nativeDashboardsEditOnKiosk => 'Modifier sur le kiosque';
+
+  @override
+  String get nativeDashboardsHeight => 'Hauteur';
+
+  @override
+  String get nativeDashboardsPreviewFailed =>
+      'Le kiosque n\'a pas pu dessiner cette vue.';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Afficher la météo actuelle';
 
   @override

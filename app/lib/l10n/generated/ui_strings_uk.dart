@@ -11854,6 +11854,16 @@ class UiStringsUk extends UiStrings {
       'Його розділи й картки буде видалено разом із ним. Скасувати поверне їх, доки ви не торкнетеся Готово.';
 
   @override
+  String get nativeDashboardsEditOnKiosk => 'Редагувати на кіоску';
+
+  @override
+  String get nativeDashboardsHeight => 'Висота';
+
+  @override
+  String get nativeDashboardsPreviewFailed =>
+      'Кіоску не вдалося намалювати цей вигляд.';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Показувати поточну погоду';
 
   @override

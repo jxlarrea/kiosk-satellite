@@ -1,6 +1,7 @@
 import { haText, t } from './localization.js';
 import { cmd } from './core.js';
 import { messageBox, modalShell, showToast } from './widgets.js';
+import { openDashboardEditor } from './native_dashboard_editor.js';
 
 /* Settings > Native Dashboards, the device's NativeDashboardsPanel
    (dashboards_settings.dart) in the browser: the dashboards on this kiosk,
@@ -87,8 +88,12 @@ async function act(d, action, repaint) {
     case 'open':
       await cmd('openNativeDashboard', { path: d.path });
       break;
-    // Edit mode opens on the kiosk, where the cards are arranged.
+    // The editor here, over the page, with the kiosk drawing the view.
     case 'edit':
+      await openDashboardEditor(d);
+      break;
+    // Edit mode on the kiosk's own screen.
+    case 'editKiosk':
       await cmd('editNativeDashboard', { path: d.path });
       break;
     case 'link':
@@ -159,6 +164,7 @@ export function renderDashboardList(root) {
         showMenu(more, [
           [t('kioskOpen'), () => act(d, 'open', paint)],
           [t('commonEdit'), () => act(d, 'edit', paint)],
+          [t('nativeDashboardsEditOnKiosk'), () => act(d, 'editKiosk', paint)],
           [t('nativeDashboardsCopyLink'), () => act(d, 'link', paint)],
           [t('fleetDuplicate'), () => act(d, 'duplicate', paint)],
           [t('fleetRename'), () => act(d, 'rename', paint)],

@@ -20583,6 +20583,24 @@ abstract class UiStrings {
   /// **'Its sections and cards are removed with it. Undo brings them back until you tap Done.'**
   String get nativeDashboardsRemoveViewMessage;
 
+  /// Menu item that opens the dashboard in edit mode on the kiosk's own screen, next to Edit, which edits it in the browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit on the kiosk'**
+  String get nativeDashboardsEditOnKiosk;
+
+  /// Field in the custom size dialog of the remote dashboard editor: the screen height in logical pixels.
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get nativeDashboardsHeight;
+
+  /// Shown in the remote dashboard editor when the kiosk could not draw the view.
+  ///
+  /// In en, this message translates to:
+  /// **'The kiosk could not draw this view.'**
+  String get nativeDashboardsPreviewFailed;
+
   /// Clock and weather switch: show the weather now and the temperature under the clock.
   ///
   /// In en, this message translates to:

@@ -11917,6 +11917,16 @@ class UiStringsIt extends UiStrings {
       'Le sue sezioni e schede vengono rimosse con essa. Annulla le ripristina finché non tocchi Fine.';
 
   @override
+  String get nativeDashboardsEditOnKiosk => 'Modifica sul kiosk';
+
+  @override
+  String get nativeDashboardsHeight => 'Altezza';
+
+  @override
+  String get nativeDashboardsPreviewFailed =>
+      'Il kiosk non è riuscito a disegnare questa vista.';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Mostra il meteo attuale';
 
   @override

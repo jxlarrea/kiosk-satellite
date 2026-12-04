@@ -11870,6 +11870,16 @@ class UiStringsNl extends UiStrings {
       'De secties en kaarten worden mee verwijderd. Ongedaan maken brengt ze terug tot je op Klaar tikt.';
 
   @override
+  String get nativeDashboardsEditOnKiosk => 'Bewerken op de kiosk';
+
+  @override
+  String get nativeDashboardsHeight => 'Hoogte';
+
+  @override
+  String get nativeDashboardsPreviewFailed =>
+      'De kiosk kon deze weergave niet tekenen.';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Huidig weer tonen';
 
   @override

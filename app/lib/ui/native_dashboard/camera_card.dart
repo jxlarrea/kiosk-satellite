@@ -52,7 +52,8 @@ class _CameraCardState extends State<CameraCard> {
 
   String? get _entity => widget.card.entity;
   bool get _live => widget.card.config['camera_view'] == 'live';
-  bool get _editing => widget.scope.manager.editor.value != null;
+  bool get _editing =>
+      widget.scope.preview || widget.scope.manager.editor.value != null;
 
   @override
   void initState() {

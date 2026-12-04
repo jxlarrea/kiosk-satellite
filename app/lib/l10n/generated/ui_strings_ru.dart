@@ -11833,6 +11833,16 @@ class UiStringsRu extends UiStrings {
       'Его разделы и карточки удалятся вместе с ним. Кнопка «Отменить» вернёт их, пока вы не нажмёте «Готово».';
 
   @override
+  String get nativeDashboardsEditOnKiosk => 'Изменить на киоске';
+
+  @override
+  String get nativeDashboardsHeight => 'Высота';
+
+  @override
+  String get nativeDashboardsPreviewFailed =>
+      'Киоску не удалось нарисовать этот вид.';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Показывать текущую погоду';
 
   @override

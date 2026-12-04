@@ -16,10 +16,19 @@ import 'dial_cards.dart';
 
 /// What a card needs from around it.
 class CardScope {
-  const CardScope(this.manager, this.theme, this.metrics);
+  const CardScope(
+    this.manager,
+    this.theme,
+    this.metrics, {
+    this.preview = false,
+  });
   final NativeDashboardManager manager;
   final DashboardTheme theme;
   final DashboardMetrics metrics;
+
+  /// Drawn offscreen for the remote admin's editor: a still picture, no
+  /// video and nothing that runs.
+  final bool preview;
 
   /// The haptics and the theme's sound for a touch, as Settings > Native
   /// Dashboards asks.

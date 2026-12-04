@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -627,6 +628,13 @@ class NativeDashboardManager extends Manager {
     return _areas![area];
   }
 
+  /// A short fingerprint of [d]'s document, which a remote edit names so
+  /// a stale one is refused rather than merged.
+  static String dashboardRev(NativeDashboard d) => sha1
+      .convert(utf8.encode(jsonEncode(d.toJson())))
+      .toString()
+      .substring(0, 12);
+
   /// The paths the stored dashboards hold.
   Set<String> get _paths => {for (final d in dashboards.value.values) d.path};
 
@@ -802,6 +810,43 @@ class NativeDashboardManager extends Manager {
             try {
               final d = await put(doc.cast<String, Object?>());
               return CommandResult.ok({'id': d.id, 'path': d.path});
+            } on FormatException catch (e) {
+              return CommandResult.fail(e.message);
+            }
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'dashboardEdit',
+          description:
+              'Apply one edit to a native dashboard and save it, refused '
+              'when rev is not the stored one.',
+          params: const {
+            'id': 'the dashboard id',
+            'rev': 'the revision the edit was made on',
+            'op':
+                'card.set, card.add, card.move, section.add, view.set, doc ...',
+          },
+          handler: (p) async {
+            final d = dashboards.value['${p['id']}'];
+            if (d == null) return const CommandResult.fail('no such dashboard');
+            final rev = dashboardRev(d);
+            if (p['rev'] != null && p['rev'] != rev) {
+              return CommandResult.fail('stale rev, now $rev');
+            }
+            try {
+              final r = applyDashboardOp(d.toJson(), '${p['op']}', p);
+              // An edit never moves to another dashboard.
+              if (r.doc['id'] != null && r.doc['id'] != d.id) {
+                return const CommandResult.fail('the id stays');
+              }
+              final saved = await put(r.doc);
+              return CommandResult.ok({
+                'rev': dashboardRev(saved),
+                'doc': saved.toJson(),
+                ...r.landed,
+              });
             } on FormatException catch (e) {
               return CommandResult.fail(e.message);
             }

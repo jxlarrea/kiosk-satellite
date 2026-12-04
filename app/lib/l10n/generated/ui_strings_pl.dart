@@ -11868,6 +11868,16 @@ class UiStringsPl extends UiStrings {
       'Jego sekcje i karty zostaną usunięte razem z nim. Cofnij przywraca je, dopóki nie dotkniesz Gotowe.';
 
   @override
+  String get nativeDashboardsEditOnKiosk => 'Edytuj na kiosku';
+
+  @override
+  String get nativeDashboardsHeight => 'Wysokość';
+
+  @override
+  String get nativeDashboardsPreviewFailed =>
+      'Kiosk nie mógł narysować tego widoku.';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Pokaż bieżącą pogodę';
 
   @override

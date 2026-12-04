@@ -11224,6 +11224,15 @@ class UiStringsZh extends UiStrings {
       '其中的分区和卡片会一并移除。在点按完成之前，撤销可以恢复。';
 
   @override
+  String get nativeDashboardsEditOnKiosk => '在 Kiosk 设备上编辑';
+
+  @override
+  String get nativeDashboardsHeight => '高度';
+
+  @override
+  String get nativeDashboardsPreviewFailed => 'Kiosk 设备无法绘制此视图。';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => '显示当前天气';
 
   @override
@@ -28704,6 +28713,15 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get nativeDashboardsRemoveViewMessage =>
       '其中的分区和卡片会一并移除。在点按完成之前，撤销可以恢复。';
+
+  @override
+  String get nativeDashboardsEditOnKiosk => '在 Kiosk 设备上编辑';
+
+  @override
+  String get nativeDashboardsHeight => '高度';
+
+  @override
+  String get nativeDashboardsPreviewFailed => 'Kiosk 设备无法绘制此视图。';
 
   @override
   String get nativeDashboardsShowCurrentWeather => '显示当前天气';

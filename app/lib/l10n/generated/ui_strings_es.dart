@@ -11942,6 +11942,16 @@ class UiStringsEs extends UiStrings {
       'Sus secciones y tarjetas se quitan con ella. Deshacer las recupera hasta que toques Hecho.';
 
   @override
+  String get nativeDashboardsEditOnKiosk => 'Editar en el kiosko';
+
+  @override
+  String get nativeDashboardsHeight => 'Alto';
+
+  @override
+  String get nativeDashboardsPreviewFailed =>
+      'El kiosko no pudo dibujar esta vista.';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Mostrar el clima actual';
 
   @override

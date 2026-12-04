@@ -603,3 +603,130 @@ class DashboardEditor extends ChangeNotifier {
     notifyListeners();
   }
 }
+
+/// One edit the remote admin's editor asks for by name, [op] with its
+/// [args], applied to [doc] by the same functions the device's editor
+/// uses. Returns the new document and where the edit landed (`at` for a
+/// card, `section`, `path` for a view), or throws a [FormatException] for
+/// an edit that does not apply.
+({Map<String, Object?> doc, Map<String, Object?> landed}) applyDashboardOp(
+  Map<String, Object?> doc,
+  String op,
+  Map<String, Object?> args,
+) {
+  int number(String key) => switch (args[key]) {
+    final int n => n,
+    final num n => n.toInt(),
+    _ => throw FormatException('$key required'),
+  };
+  CardAt at() => switch (args['at']) {
+    final Map m => (
+      view: (m['view'] as num).toInt(),
+      section: (m['section'] as num).toInt(),
+      card: (m['card'] as num).toInt(),
+    ),
+    _ => throw const FormatException('at required'),
+  };
+  Map<String, Object?> cardOf(Map<String, Object?> at) => {
+    'view': at['view'],
+    'section': at['section'],
+    'card': at['card'],
+  };
+  Map<String, Object?> where(CardAt a) =>
+      cardOf({'view': a.view, 'section': a.section, 'card': a.card});
+  try {
+    switch (op) {
+      case 'doc':
+        final next = args['doc'];
+        if (next is! Map) throw const FormatException('doc required');
+        return (doc: copyDashboardDoc(next.cast()), landed: const {});
+      case 'card.set':
+        final card = args['card'];
+        if (card is! Map) throw const FormatException('card required');
+        final a = at();
+        return (
+          doc: replaceCard(doc, a, card.cast()),
+          landed: {'at': where(a)},
+        );
+      case 'card.remove':
+        return (doc: removeCard(doc, at()), landed: const {});
+      case 'card.duplicate':
+        final r = duplicateCard(doc, at());
+        return (doc: r.doc, landed: {'at': where(r.at)});
+      case 'card.move':
+        final r = moveCard(doc, at(), number('by'));
+        if (r == null) throw const FormatException('cannot move further');
+        return (doc: r.doc, landed: {'at': where(r.at)});
+      case 'card.add':
+        final type = '${args['type'] ?? ''}';
+        if (!editableCardTypes.contains(type)) {
+          throw FormatException('unknown card type $type');
+        }
+        final r = addCard(
+          doc,
+          number('view'),
+          (args['section'] as num?)?.toInt(),
+          newCard(type),
+        );
+        return (doc: r.doc, landed: {'at': where(r.at)});
+      case 'section.add':
+        final r = addSection(doc, number('view'));
+        return (doc: r.doc, landed: {'section': r.section});
+      case 'section.remove':
+        return (
+          doc: removeSection(doc, number('view'), number('section')),
+          landed: const {},
+        );
+      case 'section.duplicate':
+        final r = duplicateSection(doc, number('view'), number('section'));
+        return (doc: r.doc, landed: {'section': r.section});
+      case 'section.span':
+        return (
+          doc: withSectionSpan(
+            doc,
+            number('view'),
+            number('section'),
+            number('span'),
+          ),
+          landed: {'section': number('section')},
+        );
+      case 'section.set':
+        return (
+          doc: withSectionField(
+            doc,
+            number('view'),
+            number('section'),
+            '${args['key']}',
+            args['value'],
+          ),
+          landed: {'section': number('section')},
+        );
+      case 'view.set':
+        return (
+          doc: withViewField(
+            doc,
+            number('view'),
+            '${args['key']}',
+            args['value'],
+          ),
+          landed: const {},
+        );
+      case 'view.add':
+        final r = addView(doc, '${args['title'] ?? ''}'.trim());
+        return (doc: r.doc, landed: {'path': r.path});
+      case 'view.remove':
+        final next = removeView(doc, number('view'));
+        if (next == null) throw const FormatException('the last view stays');
+        return (doc: next, landed: const {});
+      case 'view.move':
+        final next = moveView(doc, number('view'), number('by'));
+        if (next == null) throw const FormatException('cannot move further');
+        return (doc: next, landed: const {});
+    }
+  } on RangeError {
+    throw const FormatException('no such part');
+  } on TypeError {
+    throw const FormatException('bad arguments');
+  }
+  throw FormatException('unknown edit $op');
+}

@@ -11731,6 +11731,16 @@ class UiStringsEn extends UiStrings {
       'Its sections and cards are removed with it. Undo brings them back until you tap Done.';
 
   @override
+  String get nativeDashboardsEditOnKiosk => 'Edit on the kiosk';
+
+  @override
+  String get nativeDashboardsHeight => 'Height';
+
+  @override
+  String get nativeDashboardsPreviewFailed =>
+      'The kiosk could not draw this view.';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Show current weather';
 
   @override

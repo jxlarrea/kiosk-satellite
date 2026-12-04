@@ -3558,6 +3558,9 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsRemoveViewTitle': (s) => s.nativeDashboardsRemoveViewTitle,
   'nativeDashboardsRemoveViewMessage': (s) =>
       s.nativeDashboardsRemoveViewMessage,
+  'nativeDashboardsEditOnKiosk': (s) => s.nativeDashboardsEditOnKiosk,
+  'nativeDashboardsHeight': (s) => s.nativeDashboardsHeight,
+  'nativeDashboardsPreviewFailed': (s) => s.nativeDashboardsPreviewFailed,
   'nativeDashboardsShowCurrentWeather': (s) =>
       s.nativeDashboardsShowCurrentWeather,
   'nativeDashboardsCardSettings': (s) => s.nativeDashboardsCardSettings,

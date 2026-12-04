@@ -11982,6 +11982,16 @@ class UiStringsDe extends UiStrings {
       'Ihre Abschnitte und Karten werden mit entfernt. Rückgängig holt sie zurück, bis du auf Fertig tippst.';
 
   @override
+  String get nativeDashboardsEditOnKiosk => 'Auf dem Kiosk bearbeiten';
+
+  @override
+  String get nativeDashboardsHeight => 'Höhe';
+
+  @override
+  String get nativeDashboardsPreviewFailed =>
+      'Der Kiosk konnte diese Ansicht nicht zeichnen.';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Aktuelles Wetter anzeigen';
 
   @override
