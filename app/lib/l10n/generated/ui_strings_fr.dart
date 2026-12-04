@@ -11840,6 +11840,88 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsMarginRight => 'Droite';
 
   @override
+  String get nativeDashboardsVisibilityHint =>
+      'Affiché lorsque toutes les conditions sont remplies.';
+
+  @override
+  String get nativeDashboardsAddCondition => 'Ajouter une condition';
+
+  @override
+  String get nativeDashboardsConditionState => 'État de l\'entité';
+
+  @override
+  String get nativeDashboardsConditionNumericState => 'État numérique';
+
+  @override
+  String get nativeDashboardsConditionScreen => 'Taille d\'écran';
+
+  @override
+  String get nativeDashboardsConditionPerson => 'Personne au kiosque';
+
+  @override
+  String get nativeDashboardsConditionNearby => 'Quelqu\'un à proximité';
+
+  @override
+  String get nativeDashboardsConditionKiosk => 'Kiosque';
+
+  @override
+  String get nativeDashboardsConditionKioskState => 'État du kiosque';
+
+  @override
+  String get nativeDashboardsConditionAnd => 'Toutes';
+
+  @override
+  String get nativeDashboardsConditionOr => 'Au moins une';
+
+  @override
+  String get nativeDashboardsStateIs => 'Est';
+
+  @override
+  String get nativeDashboardsStateIsNot => 'N\'est pas';
+
+  @override
+  String get nativeDashboardsAbove => 'Au-dessus de';
+
+  @override
+  String get nativeDashboardsBelow => 'En dessous de';
+
+  @override
+  String get nativeDashboardsScreenMobile => 'Mobile';
+
+  @override
+  String get nativeDashboardsScreenTablet => 'Tablette';
+
+  @override
+  String get nativeDashboardsScreenDesktop => 'Ordinateur';
+
+  @override
+  String get nativeDashboardsScreenWide => 'Large';
+
+  @override
+  String get nativeDashboardsAfter => 'Après';
+
+  @override
+  String get nativeDashboardsBefore => 'Avant';
+
+  @override
+  String get nativeDashboardsDays => 'Jours';
+
+  @override
+  String get nativeDashboardsWithin => 'Dans les dernières';
+
+  @override
+  String get nativeDashboardsTimerRunning => 'Minuteur en cours';
+
+  @override
+  String get nativeDashboardsAlarmRinging => 'Alarme qui sonne';
+
+  @override
+  String get nativeDashboardsHaUnreachable => 'Home Assistant injoignable';
+
+  @override
+  String get nativeDashboardsHiddenNow => 'Masqué maintenant';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Afficher la météo actuelle';
 
   @override

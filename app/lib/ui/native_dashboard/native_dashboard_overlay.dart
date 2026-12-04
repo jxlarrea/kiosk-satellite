@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app_container.dart';
+import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
@@ -184,95 +185,114 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                 final dashboard = editor?.dashboard ?? widget.dashboard;
                 final path = widget.viewPath.value;
                 final view = dashboard.view(path);
-                // A theme can keep the page's left edge clear (Notebook's
-                // margin), and the cards lay out in what is left.
-                // The dashboard's top is its own: a title is a Heading card.
-                // Only several views bring a row of tabs, and edit mode keeps
-                // its bar at the bottom.
-                final tabs = editor == null && dashboard.views.length > 1;
-                final column = Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (tabs)
-                      _TopBar(
-                        dashboard: dashboard,
-                        view: view,
-                        viewPath: widget.viewPath,
-                        onClose: widget.onClose,
-                        scope: scope,
-                      ),
-                    Expanded(
-                      child: editor != null
-                          ? DashboardEditCanvas(
-                              key: _canvas,
-                              editor: editor,
-                              manager: widget.manager,
-                              view: view,
-                              viewPath: widget.viewPath,
-                              scope: scope,
-                            )
-                          : LayoutBuilder(
-                              builder: (context, box) {
-                                final layout = layoutView(
-                                  view,
-                                  box.maxWidth,
-                                  m,
-                                );
-                                // No fade at the edges: the cards end
-                                // where the screen does.
-                                return SingleChildScrollView(
-                                  key: PageStorageKey(
-                                    'native-dashboard-${dashboard.id}-${view.path}',
-                                  ),
-                                  padding: EdgeInsets.only(
-                                    top: m.edge(view, 'top'),
-                                  ),
-                                  child: SizedBox(
-                                    height: layout.height,
-                                    child: Stack(
-                                      children: [
-                                        for (final p in layout.cards)
-                                          Positioned.fromRect(
-                                            rect: p.rect,
-                                            child: DashboardCardView(
-                                              key: ValueKey(p.card.id),
-                                              card: p.card,
-                                              scope: scope,
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                    ),
-                  ],
-                );
-                // One view opened over the kiosk: a small close button in
-                // the corner rather than a bar.
-                final page = editor == null && !tabs && widget.onClose != null
-                    ? Stack(
-                        children: [
-                          Positioned.fill(child: column),
-                          Positioned(
-                            top: 6,
-                            right: 8,
-                            child: _CloseButton(
-                              scope: scope,
-                              onClose: widget.onClose!,
-                            ),
+                // Visibility conditions re-check as what they read changes.
+                return ListenableBuilder(
+                  listenable: widget.manager.visibilityChanges(dashboard, view),
+                  builder: (context, _) {
+                    final inputs = widget.manager.visibilityInputs(size.width);
+                    bool shows(Object? visibility) =>
+                        visibilityMet(visibility, inputs);
+                    // A view hidden by its conditions leaves the tabs, though the
+                    // one on screen stays.
+                    final views = [
+                      for (final v in dashboard.views)
+                        if (v.path == view.path || shows(v.raw['visibility']))
+                          v,
+                    ];
+                    // A theme can keep the page's left edge clear (Notebook's
+                    // margin), and the cards lay out in what is left.
+                    // The dashboard's top is its own: a title is a Heading card.
+                    // Only several views bring a row of tabs, and edit mode keeps
+                    // its bar at the bottom.
+                    final tabs = editor == null && views.length > 1;
+                    final column = Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (tabs)
+                          _TopBar(
+                            views: views,
+                            view: view,
+                            viewPath: widget.viewPath,
+                            onClose: widget.onClose,
+                            scope: scope,
                           ),
-                        ],
-                      )
-                    : column;
-                final inset = theme.pageInset(size.width);
-                return inset == 0
-                    ? page
-                    : Padding(
-                        padding: EdgeInsets.only(left: inset),
-                        child: page,
-                      );
+                        Expanded(
+                          child: editor != null
+                              ? DashboardEditCanvas(
+                                  key: _canvas,
+                                  editor: editor,
+                                  manager: widget.manager,
+                                  view: view,
+                                  viewPath: widget.viewPath,
+                                  scope: scope,
+                                  shows: shows,
+                                )
+                              : LayoutBuilder(
+                                  builder: (context, box) {
+                                    final layout = layoutView(
+                                      view,
+                                      box.maxWidth,
+                                      m,
+                                      shows: shows,
+                                    );
+                                    // No fade at the edges: the cards end
+                                    // where the screen does.
+                                    return SingleChildScrollView(
+                                      key: PageStorageKey(
+                                        'native-dashboard-${dashboard.id}-${view.path}',
+                                      ),
+                                      padding: EdgeInsets.only(
+                                        top: m.edge(view, 'top'),
+                                      ),
+                                      child: SizedBox(
+                                        height: layout.height,
+                                        child: Stack(
+                                          children: [
+                                            for (final p in layout.cards)
+                                              Positioned.fromRect(
+                                                rect: p.rect,
+                                                child: DashboardCardView(
+                                                  key: ValueKey(p.card.id),
+                                                  card: p.card,
+                                                  scope: scope,
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                        ),
+                      ],
+                    );
+                    // One view opened over the kiosk: a small close button in
+                    // the corner rather than a bar.
+                    final page =
+                        editor == null && !tabs && widget.onClose != null
+                        ? Stack(
+                            children: [
+                              Positioned.fill(child: column),
+                              Positioned(
+                                top: 6,
+                                right: 8,
+                                child: _CloseButton(
+                                  scope: scope,
+                                  onClose: widget.onClose!,
+                                ),
+                              ),
+                            ],
+                          )
+                        : column;
+                    final inset = theme.pageInset(size.width);
+                    return inset == 0
+                        ? page
+                        : Padding(
+                            padding: EdgeInsets.only(left: inset),
+                            child: page,
+                          );
+                  },
+                );
               },
             ),
           ),
@@ -329,14 +349,15 @@ class _CloseButton extends StatelessWidget {
 /// The view tabs of a dashboard with several, and the close button.
 class _TopBar extends StatelessWidget {
   const _TopBar({
-    required this.dashboard,
+    required this.views,
     required this.view,
     required this.viewPath,
     required this.onClose,
     required this.scope,
   });
 
-  final NativeDashboard dashboard;
+  /// The views in the tabs: those their conditions show.
+  final List<DashboardView> views;
   final DashboardView view;
   final ValueNotifier<String?> viewPath;
   final VoidCallback? onClose;
@@ -359,7 +380,7 @@ class _TopBar extends StatelessWidget {
                   child: SegmentedButton<String>(
                     showSelectedIcon: false,
                     segments: [
-                      for (final v in dashboard.views)
+                      for (final v in views)
                         ButtonSegment(value: v.path, label: Text(v.title)),
                     ],
                     selected: {view.path},

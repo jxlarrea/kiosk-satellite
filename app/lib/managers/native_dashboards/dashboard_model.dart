@@ -8,6 +8,8 @@
 /// included, so an older app never drops what a newer one wrote.
 library;
 
+import 'dashboard_conditions.dart';
+
 /// The schema this app writes and reads. A newer schema is refused rather
 /// than half drawn.
 const nativeDashboardSchema = 1;
@@ -180,11 +182,23 @@ class DashboardView {
     return [for (final w in weights) w / sum];
   }
 
-  /// Every entity the view's cards read, for the state subscription.
+  /// Every entity the view's cards read, and those their visibility
+  /// conditions read, for the state subscription.
   Set<String> get entityIds => {
     for (final section in [?header, ...sections, ?footer])
       for (final card in section.cards) ...card.entityIds,
+    for (final list in visibilityLists) ...conditionEntities(list),
   };
+
+  /// The `visibility` lists of the view's sections and cards.
+  Iterable<Object?> get visibilityLists sync* {
+    for (final section in [?header, ...sections, ?footer]) {
+      yield section.raw['visibility'];
+      for (final card in section.cards) {
+        yield card.config['visibility'];
+      }
+    }
+  }
 }
 
 class DashboardSection {

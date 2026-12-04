@@ -458,6 +458,56 @@ class AppContainer {
 
   /// The background Settings > Native Dashboards > Theme picks over the
   /// theme's own: a color, an image, or null for the theme's.
+  /// What native dashboards' visibility conditions read from the kiosk:
+  /// who Face Recognition sees at it, motion near it, what it is doing,
+  /// and its fleet id, with the people and kiosks the editor offers.
+  void _followDashboardConditions() {
+    final d = nativeDashboards;
+    d.kioskId = settings.get(fleetId);
+    bus.on<SettingChanged>().listen((e) {
+      if (e.key == fleetId.key) d.kioskId = settings.get(fleetId);
+    });
+    // At the kiosk from arrival until a minute out of view, as the
+    // calendar's focus reads it.
+    bus.on<FaceArrived>().listen(
+      (e) => d.peopleAtKiosk.value = {...d.peopleAtKiosk.value, e.id},
+    );
+    bus.on<FaceLeft>().listen(
+      (e) => d.peopleAtKiosk.value = {...d.peopleAtKiosk.value}..remove(e.id),
+    );
+    bus.on<MotionDetected>().listen((_) => d.sensedNearby());
+    bus.on<ExternalMotionDetected>().listen((_) => d.sensedNearby());
+    bus.on<ProximityDetected>().listen((_) => d.sensedNearby());
+    bus.on<VisionPresenceChanged>().listen((e) {
+      if (e.present) d.sensedNearby();
+    });
+    void states() {
+      final next = {
+        if (voiceTimers.timers.value.any((t) => t.active && !t.finished))
+          'timer_running',
+        if (alarms.status.value.phase == AlarmPhase.ringing) 'alarm_ringing',
+      };
+      if (!setEquals(next, d.kioskStates.value)) d.kioskStates.value = next;
+    }
+
+    voiceTimers.timers.addListener(states);
+    alarms.status.addListener(states);
+    states();
+    d.people = () => [
+      for (final p in groundControl.people)
+        if (p['id'] case final String id) (id: id, name: '${p['name'] ?? id}'),
+    ];
+    // This kiosk first, named when the fleet knows it.
+    d.kiosks = () {
+      final known = [for (final k in fleet.devices) (id: k.id, name: k.name)];
+      return [
+        if (d.kioskId.isNotEmpty && !known.any((k) => k.id == d.kioskId))
+          (id: d.kioskId, name: ''),
+        ...known,
+      ];
+    };
+  }
+
   void _followDashboardBackground() {
     final image = settings.get(nativeDashboardsBackgroundImage).trim();
     final url = settings.get(nativeDashboardsBackgroundUrl).trim();
@@ -684,6 +734,7 @@ class AppContainer {
     nativeDashboards.setHomeLink(settings.get(startUrl));
     nativeDashboards.themeId.value = settings.get(nativeDashboardsTheme);
     _followDashboardBackground();
+    _followDashboardConditions();
     commands.register(
       Command(
         name: 'dashboardBackgroundUpload',

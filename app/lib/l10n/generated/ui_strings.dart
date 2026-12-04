@@ -20385,6 +20385,168 @@ abstract class UiStrings {
   /// **'Right'**
   String get nativeDashboardsMarginRight;
 
+  /// Note at the top of a Visibility group: the card, section or view shows only when all its conditions are met.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown when every condition is met.'**
+  String get nativeDashboardsVisibilityHint;
+
+  /// Button that adds a visibility condition.
+  ///
+  /// In en, this message translates to:
+  /// **'Add condition'**
+  String get nativeDashboardsAddCondition;
+
+  /// Visibility condition type: an entity is or is not in a state.
+  ///
+  /// In en, this message translates to:
+  /// **'Entity state'**
+  String get nativeDashboardsConditionState;
+
+  /// Visibility condition type: an entity's number is above or below a value.
+  ///
+  /// In en, this message translates to:
+  /// **'Numeric state'**
+  String get nativeDashboardsConditionNumericState;
+
+  /// Visibility condition type: the screen is one of the chosen sizes.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen size'**
+  String get nativeDashboardsConditionScreen;
+
+  /// Visibility condition type: Face Recognition sees one of the chosen people at the kiosk.
+  ///
+  /// In en, this message translates to:
+  /// **'Person at the kiosk'**
+  String get nativeDashboardsConditionPerson;
+
+  /// Visibility condition type: motion or a person was sensed near the kiosk lately.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone nearby'**
+  String get nativeDashboardsConditionNearby;
+
+  /// Visibility condition type: the dashboard is on one of the chosen kiosks of the fleet.
+  ///
+  /// In en, this message translates to:
+  /// **'Kiosk'**
+  String get nativeDashboardsConditionKiosk;
+
+  /// Visibility condition type: the kiosk is doing something, such as running a timer.
+  ///
+  /// In en, this message translates to:
+  /// **'Kiosk state'**
+  String get nativeDashboardsConditionKioskState;
+
+  /// Visibility condition type: a group met when all the conditions in it are met.
+  ///
+  /// In en, this message translates to:
+  /// **'All of'**
+  String get nativeDashboardsConditionAnd;
+
+  /// Visibility condition type: a group met when any condition in it is met.
+  ///
+  /// In en, this message translates to:
+  /// **'Any of'**
+  String get nativeDashboardsConditionOr;
+
+  /// Choice in an entity state condition: the state is the one typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Is'**
+  String get nativeDashboardsStateIs;
+
+  /// Choice in an entity state condition: the state is not the one typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Is not'**
+  String get nativeDashboardsStateIsNot;
+
+  /// Numeric state condition field: the number must be above this value.
+  ///
+  /// In en, this message translates to:
+  /// **'Above'**
+  String get nativeDashboardsAbove;
+
+  /// Numeric state condition field: the number must be below this value.
+  ///
+  /// In en, this message translates to:
+  /// **'Below'**
+  String get nativeDashboardsBelow;
+
+  /// Screen size choice: phone sized screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get nativeDashboardsScreenMobile;
+
+  /// Screen size choice: tablet sized screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Tablet'**
+  String get nativeDashboardsScreenTablet;
+
+  /// Screen size choice: desktop sized screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop'**
+  String get nativeDashboardsScreenDesktop;
+
+  /// Screen size choice: the widest screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Wide'**
+  String get nativeDashboardsScreenWide;
+
+  /// Time condition row: the time of day the condition starts.
+  ///
+  /// In en, this message translates to:
+  /// **'After'**
+  String get nativeDashboardsAfter;
+
+  /// Time condition row: the time of day the condition ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Before'**
+  String get nativeDashboardsBefore;
+
+  /// Time condition row: the days of the week it applies.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get nativeDashboardsDays;
+
+  /// Someone nearby condition row, followed by a number of minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Within the last'**
+  String get nativeDashboardsWithin;
+
+  /// Kiosk state choice: a timer is running on the kiosk.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer running'**
+  String get nativeDashboardsTimerRunning;
+
+  /// Kiosk state choice: an alarm is ringing on the kiosk.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm ringing'**
+  String get nativeDashboardsAlarmRinging;
+
+  /// Kiosk state choice: the kiosk cannot reach Home Assistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Home Assistant unreachable'**
+  String get nativeDashboardsHaUnreachable;
+
+  /// Chip on a card in edit mode that its visibility conditions hide now.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden now'**
+  String get nativeDashboardsHiddenNow;
+
   /// Clock and weather switch: show the weather now and the temperature under the clock.
   ///
   /// In en, this message translates to:

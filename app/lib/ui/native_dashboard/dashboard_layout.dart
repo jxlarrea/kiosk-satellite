@@ -92,7 +92,15 @@ ViewLayout layoutView(
   DashboardMetrics m, {
   bool keepColumns = false,
   double belowColumns = 0,
+  bool Function(Object? visibility)? shows,
 }) {
+  // Sections and cards whose visibility conditions are not met take no
+  // room, as in Home Assistant. Edit mode passes no [shows] and keeps them.
+  bool hidden(Object? visibility) => shows != null && !shows(visibility);
+  List<DashboardCard> shown(DashboardSection s) => [
+    for (final c in s.cards)
+      if (!hidden(c.config['visibility'])) c,
+  ];
   // The view's own margins, or the usual room at its edges.
   final left = m.edge(view, 'left');
   final inner = width - left - m.edge(view, 'right');
@@ -130,8 +138,10 @@ ViewLayout layoutView(
   // The header across the full width, the columns start under it.
   Rect? headerRect;
   final header = view.header;
-  if (header != null && header.cards.isNotEmpty) {
-    final packed = _packSection(header, inner, m);
+  if (header != null &&
+      !hidden(header.raw['visibility']) &&
+      shown(header).isNotEmpty) {
+    final packed = _packSection(shown(header), inner, m);
     for (final p in packed.cards) {
       cards.add(CardPlacement(p.card, p.rect.shift(Offset(left, 0))));
     }
@@ -141,7 +151,9 @@ ViewLayout layoutView(
   final heights = List<double>.filled(columns, top);
 
   for (final section in view.sections) {
-    if (section.cards.isEmpty) continue;
+    if (hidden(section.raw['visibility'])) continue;
+    final sectionCards = shown(section);
+    if (sectionCards.isEmpty) continue;
     final span = math.min(section.columnSpan, columns);
     int target;
     double best;
@@ -164,7 +176,7 @@ ViewLayout layoutView(
     final sectionWidth =
         lefts[target + span - 1] + widths[target + span - 1] - lefts[target];
     final origin = Offset(lefts[target], best + (best > 0 ? m.sectionGap : 0));
-    final packed = _packSection(section, sectionWidth, m);
+    final packed = _packSection(sectionCards, sectionWidth, m);
     for (final p in packed.cards) {
       cards.add(CardPlacement(p.card, p.rect.shift(origin)));
     }
@@ -181,9 +193,11 @@ ViewLayout layoutView(
   Rect? footerRect;
   final footer = view.footer;
   var bottom = heights.fold(0.0, math.max);
-  if (footer != null && footer.cards.isNotEmpty) {
+  if (footer != null &&
+      !hidden(footer.raw['visibility']) &&
+      shown(footer).isNotEmpty) {
     final y = bottom + belowColumns + (bottom > 0 ? m.sectionGap : 0);
-    final packed = _packSection(footer, inner, m);
+    final packed = _packSection(shown(footer), inner, m);
     for (final p in packed.cards) {
       cards.add(CardPlacement(p.card, p.rect.shift(Offset(left, y))));
     }
@@ -221,7 +235,7 @@ double cardAutoHeight(DashboardCard card, double width, DashboardMetrics m) =>
 /// The cards of [section] at [sectionWidth], from its top left corner, and
 /// the height they take.
 ({List<CardPlacement> cards, double height}) _packSection(
-  DashboardSection section,
+  List<DashboardCard> sectionCards,
   double sectionWidth,
   DashboardMetrics m,
 ) {
@@ -235,7 +249,7 @@ double cardAutoHeight(DashboardCard card, double width, DashboardMetrics m) =>
   final titles = <int>{};
   var row = 0, col = 0, lineRows = 0;
   final placed = <(DashboardCard, int, int, int, int)>[];
-  for (final card in section.cards) {
+  for (final card in sectionCards) {
     final heading = card.type == 'heading';
     final g = card.grid;
     final w = heading ? 12 : math.min(g.columns, 12);

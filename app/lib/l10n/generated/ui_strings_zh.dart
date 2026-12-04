@@ -11123,6 +11123,87 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsMarginRight => '右';
 
   @override
+  String get nativeDashboardsVisibilityHint => '满足所有条件时显示。';
+
+  @override
+  String get nativeDashboardsAddCondition => '添加条件';
+
+  @override
+  String get nativeDashboardsConditionState => '实体状态';
+
+  @override
+  String get nativeDashboardsConditionNumericState => '数值状态';
+
+  @override
+  String get nativeDashboardsConditionScreen => '屏幕尺寸';
+
+  @override
+  String get nativeDashboardsConditionPerson => 'Kiosk 设备前的人';
+
+  @override
+  String get nativeDashboardsConditionNearby => '附近有人';
+
+  @override
+  String get nativeDashboardsConditionKiosk => 'Kiosk 设备';
+
+  @override
+  String get nativeDashboardsConditionKioskState => 'Kiosk 设备状态';
+
+  @override
+  String get nativeDashboardsConditionAnd => '全部满足';
+
+  @override
+  String get nativeDashboardsConditionOr => '任一满足';
+
+  @override
+  String get nativeDashboardsStateIs => '是';
+
+  @override
+  String get nativeDashboardsStateIsNot => '不是';
+
+  @override
+  String get nativeDashboardsAbove => '高于';
+
+  @override
+  String get nativeDashboardsBelow => '低于';
+
+  @override
+  String get nativeDashboardsScreenMobile => '手机';
+
+  @override
+  String get nativeDashboardsScreenTablet => '平板';
+
+  @override
+  String get nativeDashboardsScreenDesktop => '桌面';
+
+  @override
+  String get nativeDashboardsScreenWide => '宽屏';
+
+  @override
+  String get nativeDashboardsAfter => '之后';
+
+  @override
+  String get nativeDashboardsBefore => '之前';
+
+  @override
+  String get nativeDashboardsDays => '星期';
+
+  @override
+  String get nativeDashboardsWithin => '最近';
+
+  @override
+  String get nativeDashboardsTimerRunning => '计时器运行中';
+
+  @override
+  String get nativeDashboardsAlarmRinging => '闹钟响铃中';
+
+  @override
+  String get nativeDashboardsHaUnreachable => '无法连接 Home Assistant';
+
+  @override
+  String get nativeDashboardsHiddenNow => '当前已隐藏';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => '显示当前天气';
 
   @override
@@ -28502,6 +28583,87 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsMarginRight => '右';
+
+  @override
+  String get nativeDashboardsVisibilityHint => '满足所有条件时显示。';
+
+  @override
+  String get nativeDashboardsAddCondition => '添加条件';
+
+  @override
+  String get nativeDashboardsConditionState => '实体状态';
+
+  @override
+  String get nativeDashboardsConditionNumericState => '数值状态';
+
+  @override
+  String get nativeDashboardsConditionScreen => '屏幕尺寸';
+
+  @override
+  String get nativeDashboardsConditionPerson => 'Kiosk 设备前的人';
+
+  @override
+  String get nativeDashboardsConditionNearby => '附近有人';
+
+  @override
+  String get nativeDashboardsConditionKiosk => 'Kiosk 设备';
+
+  @override
+  String get nativeDashboardsConditionKioskState => 'Kiosk 设备状态';
+
+  @override
+  String get nativeDashboardsConditionAnd => '全部满足';
+
+  @override
+  String get nativeDashboardsConditionOr => '任一满足';
+
+  @override
+  String get nativeDashboardsStateIs => '是';
+
+  @override
+  String get nativeDashboardsStateIsNot => '不是';
+
+  @override
+  String get nativeDashboardsAbove => '高于';
+
+  @override
+  String get nativeDashboardsBelow => '低于';
+
+  @override
+  String get nativeDashboardsScreenMobile => '手机';
+
+  @override
+  String get nativeDashboardsScreenTablet => '平板';
+
+  @override
+  String get nativeDashboardsScreenDesktop => '桌面';
+
+  @override
+  String get nativeDashboardsScreenWide => '宽屏';
+
+  @override
+  String get nativeDashboardsAfter => '之后';
+
+  @override
+  String get nativeDashboardsBefore => '之前';
+
+  @override
+  String get nativeDashboardsDays => '星期';
+
+  @override
+  String get nativeDashboardsWithin => '最近';
+
+  @override
+  String get nativeDashboardsTimerRunning => '计时器运行中';
+
+  @override
+  String get nativeDashboardsAlarmRinging => '闹钟响铃中';
+
+  @override
+  String get nativeDashboardsHaUnreachable => '无法连接 Home Assistant';
+
+  @override
+  String get nativeDashboardsHiddenNow => '当前已隐藏';
 
   @override
   String get nativeDashboardsShowCurrentWeather => '显示当前天气';

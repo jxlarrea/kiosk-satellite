@@ -11731,6 +11731,88 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsMarginRight => 'Справа';
 
   @override
+  String get nativeDashboardsVisibilityHint =>
+      'Показывается, когда выполнены все условия.';
+
+  @override
+  String get nativeDashboardsAddCondition => 'Добавить условие';
+
+  @override
+  String get nativeDashboardsConditionState => 'Состояние сущности';
+
+  @override
+  String get nativeDashboardsConditionNumericState => 'Числовое состояние';
+
+  @override
+  String get nativeDashboardsConditionScreen => 'Размер экрана';
+
+  @override
+  String get nativeDashboardsConditionPerson => 'Человек у киоска';
+
+  @override
+  String get nativeDashboardsConditionNearby => 'Кто-то рядом';
+
+  @override
+  String get nativeDashboardsConditionKiosk => 'Киоск';
+
+  @override
+  String get nativeDashboardsConditionKioskState => 'Состояние киоска';
+
+  @override
+  String get nativeDashboardsConditionAnd => 'Все из';
+
+  @override
+  String get nativeDashboardsConditionOr => 'Любое из';
+
+  @override
+  String get nativeDashboardsStateIs => 'Равно';
+
+  @override
+  String get nativeDashboardsStateIsNot => 'Не равно';
+
+  @override
+  String get nativeDashboardsAbove => 'Выше';
+
+  @override
+  String get nativeDashboardsBelow => 'Ниже';
+
+  @override
+  String get nativeDashboardsScreenMobile => 'Телефон';
+
+  @override
+  String get nativeDashboardsScreenTablet => 'Планшет';
+
+  @override
+  String get nativeDashboardsScreenDesktop => 'Компьютер';
+
+  @override
+  String get nativeDashboardsScreenWide => 'Широкий';
+
+  @override
+  String get nativeDashboardsAfter => 'После';
+
+  @override
+  String get nativeDashboardsBefore => 'До';
+
+  @override
+  String get nativeDashboardsDays => 'Дни';
+
+  @override
+  String get nativeDashboardsWithin => 'За последние';
+
+  @override
+  String get nativeDashboardsTimerRunning => 'Идёт таймер';
+
+  @override
+  String get nativeDashboardsAlarmRinging => 'Звонит будильник';
+
+  @override
+  String get nativeDashboardsHaUnreachable => 'Home Assistant недоступен';
+
+  @override
+  String get nativeDashboardsHiddenNow => 'Сейчас скрыто';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Показывать текущую погоду';
 
   @override

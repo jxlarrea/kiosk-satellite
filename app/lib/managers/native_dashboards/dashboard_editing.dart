@@ -329,6 +329,25 @@ Map<String, Object?> withSectionSpan(
   return next;
 }
 
+/// [doc] with [key] of the section at [section] of [view] set to [value],
+/// or removed when [value] is null.
+Map<String, Object?> withSectionField(
+  Map<String, Object?> doc,
+  int view,
+  int section,
+  String key,
+  Object? value,
+) {
+  final next = copyDashboardDoc(doc);
+  final sections = _sections(next, view);
+  sections[section] = withField(
+    (sections[section] as Map).cast<String, Object?>(),
+    key,
+    value,
+  );
+  return next;
+}
+
 /// [doc] with a new view after the others, named [title] and starting
 /// with its name as a Heading card, as a new dashboard does. And its path,
 /// made from the name and free among the dashboard's views.

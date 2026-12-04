@@ -44048,6 +44048,303 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsVisibilityHint": "Se muestra cuando se cumplen todas las condiciones.",
+  "@nativeDashboardsVisibilityHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Note at the top of a Visibility group: the card, section or view shows only when all its conditions are met.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAddCondition": "Añadir condición",
+  "@nativeDashboardsAddCondition": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button that adds a visibility condition.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsConditionState": "Estado de la entidad",
+  "@nativeDashboardsConditionState": {
+    "context": "Native Dashboards:Editor",
+    "description": "Visibility condition type: an entity is or is not in a state.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsConditionNumericState": "Estado numérico",
+  "@nativeDashboardsConditionNumericState": {
+    "context": "Native Dashboards:Editor",
+    "description": "Visibility condition type: an entity's number is above or below a value.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsConditionScreen": "Tamaño de pantalla",
+  "@nativeDashboardsConditionScreen": {
+    "context": "Native Dashboards:Editor",
+    "description": "Visibility condition type: the screen is one of the chosen sizes.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsConditionPerson": "Persona en el kiosko",
+  "@nativeDashboardsConditionPerson": {
+    "context": "Native Dashboards:Editor",
+    "description": "Visibility condition type: Face Recognition sees one of the chosen people at the kiosk.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsConditionNearby": "Alguien cerca",
+  "@nativeDashboardsConditionNearby": {
+    "context": "Native Dashboards:Editor",
+    "description": "Visibility condition type: motion or a person was sensed near the kiosk lately.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsConditionKiosk": "Kiosko",
+  "@nativeDashboardsConditionKiosk": {
+    "context": "Native Dashboards:Editor",
+    "description": "Visibility condition type: the dashboard is on one of the chosen kiosks of the fleet.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsConditionKioskState": "Estado del kiosko",
+  "@nativeDashboardsConditionKioskState": {
+    "context": "Native Dashboards:Editor",
+    "description": "Visibility condition type: the kiosk is doing something, such as running a timer.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsConditionAnd": "Todas estas",
+  "@nativeDashboardsConditionAnd": {
+    "context": "Native Dashboards:Editor",
+    "description": "Visibility condition type: a group met when all the conditions in it are met.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsConditionOr": "Alguna de estas",
+  "@nativeDashboardsConditionOr": {
+    "context": "Native Dashboards:Editor",
+    "description": "Visibility condition type: a group met when any condition in it is met.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStateIs": "Es",
+  "@nativeDashboardsStateIs": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice in an entity state condition: the state is the one typed.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStateIsNot": "No es",
+  "@nativeDashboardsStateIsNot": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice in an entity state condition: the state is not the one typed.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAbove": "Por encima de",
+  "@nativeDashboardsAbove": {
+    "context": "Native Dashboards:Editor",
+    "description": "Numeric state condition field: the number must be above this value.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsBelow": "Por debajo de",
+  "@nativeDashboardsBelow": {
+    "context": "Native Dashboards:Editor",
+    "description": "Numeric state condition field: the number must be below this value.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsScreenMobile": "Móvil",
+  "@nativeDashboardsScreenMobile": {
+    "context": "Native Dashboards:Editor",
+    "description": "Screen size choice: phone sized screens.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsScreenTablet": "Tableta",
+  "@nativeDashboardsScreenTablet": {
+    "context": "Native Dashboards:Editor",
+    "description": "Screen size choice: tablet sized screens.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsScreenDesktop": "Escritorio",
+  "@nativeDashboardsScreenDesktop": {
+    "context": "Native Dashboards:Editor",
+    "description": "Screen size choice: desktop sized screens.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsScreenWide": "Ancha",
+  "@nativeDashboardsScreenWide": {
+    "context": "Native Dashboards:Editor",
+    "description": "Screen size choice: the widest screens.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAfter": "Después de",
+  "@nativeDashboardsAfter": {
+    "context": "Native Dashboards:Editor",
+    "description": "Time condition row: the time of day the condition starts.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsBefore": "Antes de",
+  "@nativeDashboardsBefore": {
+    "context": "Native Dashboards:Editor",
+    "description": "Time condition row: the time of day the condition ends.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsDays": "Días",
+  "@nativeDashboardsDays": {
+    "context": "Native Dashboards:Editor",
+    "description": "Time condition row: the days of the week it applies.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsWithin": "En los últimos",
+  "@nativeDashboardsWithin": {
+    "context": "Native Dashboards:Editor",
+    "description": "Someone nearby condition row, followed by a number of minutes.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsTimerRunning": "Temporizador en marcha",
+  "@nativeDashboardsTimerRunning": {
+    "context": "Native Dashboards:Editor",
+    "description": "Kiosk state choice: a timer is running on the kiosk.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAlarmRinging": "Alarma sonando",
+  "@nativeDashboardsAlarmRinging": {
+    "context": "Native Dashboards:Editor",
+    "description": "Kiosk state choice: an alarm is ringing on the kiosk.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsHaUnreachable": "Home Assistant inaccesible",
+  "@nativeDashboardsHaUnreachable": {
+    "context": "Native Dashboards:Editor",
+    "description": "Kiosk state choice: the kiosk cannot reach Home Assistant.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsHiddenNow": "Oculto ahora",
+  "@nativeDashboardsHiddenNow": {
+    "context": "Native Dashboards:Editor",
+    "description": "Chip on a card in edit mode that its visibility conditions hide now.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsShowCurrentWeather": "Mostrar el clima actual",
   "@nativeDashboardsShowCurrentWeather": {
     "context": "Native Dashboards:Editor",

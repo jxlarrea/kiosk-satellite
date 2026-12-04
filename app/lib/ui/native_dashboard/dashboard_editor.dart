@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../l10n/messages.dart';
+import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
@@ -277,6 +279,7 @@ class DashboardEditCanvas extends StatefulWidget {
     required this.view,
     required this.viewPath,
     required this.scope,
+    this.shows,
   });
 
   final DashboardEditor editor;
@@ -285,11 +288,31 @@ class DashboardEditCanvas extends StatefulWidget {
   final ValueNotifier<String?> viewPath;
   final CardScope scope;
 
+  /// Whether a part with a `visibility` list shows now. Edit mode keeps
+  /// hidden parts in place, dimmed.
+  final bool Function(Object? visibility)? shows;
+
   @override
   State<DashboardEditCanvas> createState() => DashboardEditCanvasState();
 }
 
 class DashboardEditCanvasState extends State<DashboardEditCanvas> {
+  /// Whether [card] at [at] is hidden now by its own conditions or its
+  /// section's.
+  bool _hiddenNow(DashboardCard card, CardAt at) {
+    final shows = widget.shows;
+    if (shows == null) return false;
+    final view = widget.view;
+    final section = switch (at.section) {
+      headerSection => view.header,
+      footerSection => view.footer,
+      final i when i >= 0 && i < view.sections.length => view.sections[i],
+      _ => null,
+    };
+    return !shows(card.config['visibility']) ||
+        !shows(section?.raw['visibility']);
+  }
+
   /// Whether the settings panel of the picked card or section is open.
   bool _settings = false;
 
@@ -876,6 +899,10 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                                                   : null,
                                               card: p.card,
                                               at: cardAtOf[p.card]!,
+                                              hidden: _hiddenNow(
+                                                p.card,
+                                                cardAtOf[p.card]!,
+                                              ),
                                               selected:
                                                   cardAtOf[p.card] == selected,
                                               scope: scope,
@@ -1015,6 +1042,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                         onClose: () => setState(() => _viewSettings = false),
                         onMove: _moveView,
                         onRemove: _removeView,
+                        manager: widget.manager,
                       )
                     : pickedCard
                     ? CardSettingsPanel(
@@ -1030,6 +1058,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                         view: v,
                         section: pickedSection!,
                         onClose: () => setState(() => _settings = false),
+                        manager: widget.manager,
                       ),
               ),
           ],
@@ -1444,11 +1473,15 @@ class _EditableCard extends StatelessWidget {
     required this.selected,
     required this.scope,
     required this.onTap,
+    this.hidden = false,
   });
 
   final DashboardCard card;
   final CardAt at;
   final bool selected;
+
+  /// Hidden now by visibility conditions: dimmed, with a chip saying so.
+  final bool hidden;
   final CardScope scope;
   final ValueChanged<CardAt> onTap;
 
@@ -1463,10 +1496,45 @@ class _EditableCard extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onTap: () => onTap(at),
             child: IgnorePointer(
-              child: DashboardCardView(card: card, scope: scope),
+              child: Opacity(
+                opacity: hidden ? .35 : 1,
+                child: DashboardCardView(card: card, scope: scope),
+              ),
             ),
           ),
         ),
+        if (hidden)
+          Positioned(
+            top: 6,
+            left: 6,
+            child: IgnorePointer(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: scheme.inverseSurface.withValues(alpha: .85),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.visibility_off_outlined,
+                      size: 13,
+                      color: scheme.onInverseSurface,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      l10n(context).nativeDashboardsHiddenNow,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: scheme.onInverseSurface,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         if (selected)
           Positioned.fill(
             child: IgnorePointer(
@@ -1635,6 +1703,20 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
       if (_offered(_card).isNotEmpty)
         ('features', l.groundControlFeatures, () => _features(context)),
       if (hasActions) ('actions', l.pluginActions, () => _actions(context)),
+      (
+        'visibility',
+        l.screensaverOverlayVisibility,
+        () => [
+          VisibilityRows(
+            conditions: _card['visibility'],
+            manager: widget.scope.manager,
+            onChanged: (list, {merge}) => _set(
+              withField(_card, 'visibility', list.isEmpty ? null : list),
+              merge: merge == null ? null : 'visibility:$merge',
+            ),
+          ),
+        ],
+      ),
       ('size', l.nativeDashboardsSize, () => _size(context)),
     ];
     return _PanelShell(
@@ -2268,16 +2350,12 @@ class _Group extends StatelessWidget {
     required this.open,
     required this.onToggle,
     required this.rows,
-    this.collapsible = true,
   });
 
   final String title;
   final bool open;
   final VoidCallback onToggle;
   final List<Widget> Function() rows;
-
-  /// False for a panel's only group, which stays open.
-  final bool collapsible;
 
   @override
   Widget build(BuildContext context) {
@@ -2290,7 +2368,7 @@ class _Group extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           InkWell(
-            onTap: collapsible ? onToggle : null,
+            onTap: onToggle,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
               child: Row(
@@ -2304,20 +2382,19 @@ class _Group extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (collapsible)
-                    AnimatedRotation(
-                      turns: open ? .5 : 0,
-                      duration: const Duration(milliseconds: 180),
-                      child: Icon(
-                        Icons.expand_more,
-                        color: scheme.onSurfaceVariant,
-                      ),
+                  AnimatedRotation(
+                    turns: open ? .5 : 0,
+                    duration: const Duration(milliseconds: 180),
+                    child: Icon(
+                      Icons.expand_more,
+                      color: scheme.onSurfaceVariant,
                     ),
+                  ),
                 ],
               ),
             ),
           ),
-          if (open || !collapsible)
+          if (open)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: Column(
@@ -2483,19 +2560,34 @@ class _Choice<T> extends StatelessWidget {
 /// The settings of the section at [section] of [view]: how many of the
 /// view's columns it spans, and Duplicate and Remove. Each change goes to
 /// the working copy at once.
-class SectionSettingsPanel extends StatelessWidget {
+class SectionSettingsPanel extends StatefulWidget {
   const SectionSettingsPanel({
     super.key,
     required this.editor,
     required this.view,
     required this.section,
     required this.onClose,
+    required this.manager,
   });
 
   final DashboardEditor editor;
   final int view;
   final int section;
   final VoidCallback onClose;
+  final NativeDashboardManager manager;
+
+  @override
+  State<SectionSettingsPanel> createState() => _SectionSettingsPanelState();
+}
+
+class _SectionSettingsPanelState extends State<SectionSettingsPanel> {
+  /// The open group.
+  String _open = 'size';
+
+  DashboardEditor get editor => widget.editor;
+  int get view => widget.view;
+  int get section => widget.section;
+  VoidCallback get onClose => widget.onClose;
 
   @override
   Widget build(BuildContext context) {
@@ -2518,9 +2610,9 @@ class SectionSettingsPanel extends StatelessWidget {
             children: [
               _Group(
                 title: l.nativeDashboardsSize,
-                open: true,
-                collapsible: false,
-                onToggle: () {},
+                open: _open == 'size',
+                onToggle: () =>
+                    setState(() => _open = _open == 'size' ? '' : 'size'),
                 rows: () => [
                   _StepRow(
                     title: l.nativeDashboardsWidth,
@@ -2538,6 +2630,32 @@ class SectionSettingsPanel extends StatelessWidget {
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       fontSize: 12.5,
                       color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+              _Group(
+                title: l.screensaverOverlayVisibility,
+                open: _open == 'visibility',
+                onToggle: () => setState(
+                  () => _open = _open == 'visibility' ? '' : 'visibility',
+                ),
+                rows: () => [
+                  VisibilityRows(
+                    conditions: views[view].sections[section].raw['visibility'],
+                    manager: widget.manager,
+                    onChanged: (list, {merge}) => editor.apply(
+                      withSectionField(
+                        editor.doc,
+                        view,
+                        section,
+                        'visibility',
+                        list.isEmpty ? null : list,
+                      ),
+                      section: section,
+                      merge: merge == null
+                          ? null
+                          : 'section$view/$section:visibility:$merge',
                     ),
                   ),
                 ],
@@ -2588,6 +2706,7 @@ class ViewSettingsPanel extends StatefulWidget {
     required this.onClose,
     required this.onMove,
     required this.onRemove,
+    required this.manager,
   });
 
   final DashboardEditor editor;
@@ -2595,6 +2714,7 @@ class ViewSettingsPanel extends StatefulWidget {
   final VoidCallback onClose;
   final ValueChanged<int> onMove;
   final VoidCallback onRemove;
+  final NativeDashboardManager manager;
 
   @override
   State<ViewSettingsPanel> createState() => _ViewSettingsPanelState();
@@ -2730,6 +2850,21 @@ class _ViewSettingsPanelState extends State<ViewSettingsPanel> {
                 'margins',
                 l.nativeDashboardsMargins,
                 () => _marginRows(context, view),
+              ),
+              group(
+                'visibility',
+                l.screensaverOverlayVisibility,
+                () => [
+                  VisibilityRows(
+                    conditions: view.raw['visibility'],
+                    manager: widget.manager,
+                    onChanged: (list, {merge}) => _set(
+                      'visibility',
+                      list.isEmpty ? null : list,
+                      merge: merge == null ? null : 'visibility:$merge',
+                    ),
+                  ),
+                ],
               ),
               // Moving and removing a view only mean something beside
               // other views.
@@ -3052,6 +3187,490 @@ class _RowColor extends StatelessWidget {
                 )
               : null,
         ),
+      ),
+    );
+  }
+}
+
+/// The visibility conditions of a card, section or view, as Home
+/// Assistant's `visibility` list: it shows when every one is met. Each
+/// condition is a box with its settings, and Add condition offers the
+/// types. [depth] counts the All of and Any of groups it sits in.
+class VisibilityRows extends StatelessWidget {
+  const VisibilityRows({
+    super.key,
+    required this.conditions,
+    required this.onChanged,
+    required this.manager,
+    this.depth = 0,
+  });
+
+  final Object? conditions;
+
+  /// The new list, empty when the last condition went.
+  final void Function(List<Map<String, Object?>> list, {String? merge})
+  onChanged;
+  final NativeDashboardManager manager;
+  final int depth;
+
+  List<Map<String, Object?>> get _list => [
+    if (conditions case final List list)
+      for (final c in list)
+        if (c is Map) c.cast<String, Object?>(),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10n(context);
+    final scheme = Theme.of(context).colorScheme;
+    final list = _list;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (depth == 0)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              l.nativeDashboardsVisibilityHint,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontSize: 12.5,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        for (final (i, c) in list.indexed)
+          _ConditionBox(
+            // A new box when the type changes, so its fields start anew.
+            key: ValueKey((i, c['condition'])),
+            condition: c,
+            manager: manager,
+            depth: depth,
+            onChanged: (next, {merge}) => onChanged(
+              [...list]..[i] = next,
+              merge: merge == null ? null : '$i:$merge',
+            ),
+            onRemove: () => onChanged([...list]..removeAt(i)),
+          ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: PopupMenuButton<String>(
+            tooltip: l.nativeDashboardsAddCondition,
+            onSelected: (type) =>
+                onChanged([...list, newVisibilityCondition(type, manager)]),
+            itemBuilder: (context) => [
+              for (final type in visibilityConditionTypes)
+                // Groups nest two deep at most.
+                if (depth < 2 || (type != 'and' && type != 'or'))
+                  PopupMenuItem(
+                    value: type,
+                    child: Text(conditionTypeName(context, type)),
+                  ),
+            ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.add, size: 20, color: scheme.primary),
+                  const SizedBox(width: 8),
+                  Text(
+                    l.nativeDashboardsAddCondition,
+                    style: TextStyle(
+                      color: scheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A new condition of [type], as Home Assistant writes it, with the
+/// kiosk's own types set to something that works at once.
+Map<String, Object?> newVisibilityCondition(
+  String type,
+  NativeDashboardManager manager,
+) => switch (type) {
+  'screen' => {'condition': 'screen', 'media_query': ''},
+  'someone_nearby' => {'condition': 'someone_nearby', 'minutes': 5},
+  'this_kiosk' => {
+    'condition': 'this_kiosk',
+    'kiosks': [if (manager.kioskId.isNotEmpty) manager.kioskId],
+  },
+  'kiosk_state' => {
+    'condition': 'kiosk_state',
+    'state': ['timer_running'],
+  },
+  'and' || 'or' => {'condition': type, 'conditions': <Object?>[]},
+  _ => {'condition': type},
+};
+
+/// A condition type's name in the editor.
+String conditionTypeName(BuildContext context, String type) {
+  final l = l10n(context);
+  return switch (type) {
+    'state' => l.nativeDashboardsConditionState,
+    'numeric_state' => l.nativeDashboardsConditionNumericState,
+    'screen' => l.nativeDashboardsConditionScreen,
+    'time' => l.alarmsTime,
+    'person_at_kiosk' => l.nativeDashboardsConditionPerson,
+    'someone_nearby' => l.nativeDashboardsConditionNearby,
+    'this_kiosk' => l.nativeDashboardsConditionKiosk,
+    'kiosk_state' => l.nativeDashboardsConditionKioskState,
+    'and' => l.nativeDashboardsConditionAnd,
+    'or' => l.nativeDashboardsConditionOr,
+    _ => type,
+  };
+}
+
+/// One condition: its type and a remove button over its settings.
+class _ConditionBox extends StatefulWidget {
+  const _ConditionBox({
+    super.key,
+    required this.condition,
+    required this.manager,
+    required this.depth,
+    required this.onChanged,
+    required this.onRemove,
+  });
+
+  final Map<String, Object?> condition;
+  final NativeDashboardManager manager;
+  final int depth;
+  final void Function(Map<String, Object?> next, {String? merge}) onChanged;
+  final VoidCallback onRemove;
+
+  @override
+  State<_ConditionBox> createState() => _ConditionBoxState();
+}
+
+class _ConditionBoxState extends State<_ConditionBox> {
+  Map<String, Object?> get c => widget.condition;
+
+  late final _state = TextEditingController(
+    text: '${c['state'] ?? c['state_not'] ?? ''}',
+  );
+  late final _above = TextEditingController(text: '${c['above'] ?? ''}');
+  late final _below = TextEditingController(text: '${c['below'] ?? ''}');
+
+  @override
+  void dispose() {
+    _state.dispose();
+    _above.dispose();
+    _below.dispose();
+    super.dispose();
+  }
+
+  void _set(String key, Object? value, {String? merge}) =>
+      widget.onChanged(withField(c, key, value), merge: merge);
+
+  /// A number, an entity id to compare with, or nothing.
+  Object? _bound(String text) {
+    final t = text.trim();
+    if (t.isEmpty) return null;
+    return num.tryParse(t) ?? t;
+  }
+
+  Future<void> _pickEntity() async {
+    final l = l10n(context);
+    final picked = await showItemPicker(
+      context,
+      title: l.screensaverOverlayEntity,
+      spec: entitySpec(context, widget.manager.commands),
+      selected: c['entity'] as String?,
+    );
+    final id = picked?.id;
+    if (id != null && mounted) _set('entity', id);
+  }
+
+  Future<void> _pickTime(String key) async {
+    final now = TimeOfDay.now();
+    final parts = '${c[key] ?? ''}'.split(':');
+    final initial = parts.length >= 2
+        ? TimeOfDay(
+            hour: int.tryParse(parts[0]) ?? now.hour,
+            minute: int.tryParse(parts[1]) ?? 0,
+          )
+        : now;
+    final picked = await showTimePicker(context: context, initialTime: initial);
+    if (picked == null || !mounted) return;
+    String two(int n) => '$n'.padLeft(2, '0');
+    _set(key, '${two(picked.hour)}:${two(picked.minute)}:00');
+  }
+
+  /// Chips for a list of choices kept under [key], toggled one by one.
+  Widget _chips(
+    String key,
+    List<(String, String)> options, {
+    String? none,
+    void Function(List<String> picked)? write,
+    Iterable<String>? selected,
+  }) {
+    final picked = [
+      ...?selected,
+      if (selected == null) ...[
+        if (c[key] case final List list)
+          for (final x in list) '$x',
+        if (c[key] case final String one) one,
+      ],
+    ];
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final (value, label) in options)
+              FilterChip(
+                label: Text(label),
+                selected: picked.contains(value),
+                onSelected: (on) {
+                  final next = [
+                    for (final (v, _) in options)
+                      if (v == value ? on : picked.contains(v)) v,
+                  ];
+                  if (write != null) {
+                    write(next);
+                  } else {
+                    _set(key, next.isEmpty ? null : next);
+                  }
+                },
+              ),
+          ],
+        ),
+        if (none != null && picked.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              none,
+              style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _entityRow() {
+    final l = l10n(context);
+    return _Row(
+      title: l.screensaverOverlayEntity,
+      child: PickFieldBox(
+        spec: entitySpec(context, widget.manager.commands),
+        value: c['entity'] as String? ?? '',
+        placeholder: l.entityPickerChoose,
+        onTap: () => unawaited(_pickEntity()),
+      ),
+    );
+  }
+
+  List<Widget> _rows(BuildContext context) {
+    final l = l10n(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    switch (c['condition']) {
+      case 'state':
+        final not = c.containsKey('state_not');
+        final current = widget.manager.entities['${c['entity']}']?.state;
+        return [
+          _entityRow(),
+          _Row(
+            title: l.screensaverOverlayState,
+            child: _Choice<bool>(
+              value: not,
+              options: [
+                (false, l.nativeDashboardsStateIs),
+                (true, l.nativeDashboardsStateIsNot),
+              ],
+              onChanged: (v) {
+                final value = c[not ? 'state_not' : 'state'];
+                final next = {...c}
+                  ..remove('state')
+                  ..remove('state_not');
+                next[v ? 'state_not' : 'state'] = value ?? '';
+                widget.onChanged(next);
+              },
+            ),
+          ),
+          TextField(
+            controller: _state,
+            decoration: InputDecoration(hintText: current),
+            onChanged: (v) =>
+                _set(not ? 'state_not' : 'state', v.trim(), merge: 'state'),
+          ),
+          const SizedBox(height: 6),
+        ];
+      case 'numeric_state':
+        return [
+          _entityRow(),
+          _Row(
+            title: l.nativeDashboardsAbove,
+            child: TextField(
+              controller: _above,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+                signed: true,
+              ),
+              onChanged: (v) => _set('above', _bound(v), merge: 'above'),
+            ),
+          ),
+          _Row(
+            title: l.nativeDashboardsBelow,
+            child: TextField(
+              controller: _below,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+                signed: true,
+              ),
+              onChanged: (v) => _set('below', _bound(v), merge: 'below'),
+            ),
+          ),
+        ];
+      case 'screen':
+        final on = screenBreakpointsOf(c['media_query'] as String?);
+        return [
+          _chips(
+            'media_query',
+            [
+              ('mobile', l.nativeDashboardsScreenMobile),
+              ('tablet', l.nativeDashboardsScreenTablet),
+              ('desktop', l.nativeDashboardsScreenDesktop),
+              ('wide', l.nativeDashboardsScreenWide),
+            ],
+            selected: on,
+            write: (picked) =>
+                _set('media_query', mediaQueryOf(picked.toSet())),
+          ),
+        ];
+      case 'time':
+        String shown(String key) {
+          final parts = '${c[key] ?? ''}'.split(':');
+          return parts.length >= 2 ? '${parts[0]}:${parts[1]}' : '--:--';
+        }
+        Widget clock(String key, String title) => _Row(
+          title: title,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              OutlinedButton(
+                onPressed: () => unawaited(_pickTime(key)),
+                child: Text(shown(key)),
+              ),
+              if (c[key] != null)
+                IconButton(
+                  tooltip: l.commonRemove,
+                  onPressed: () => _set(key, null),
+                  icon: const Icon(Icons.close, size: 18),
+                ),
+            ],
+          ),
+        );
+        return [
+          clock('after', l.nativeDashboardsAfter),
+          clock('before', l.nativeDashboardsBefore),
+          _Row(
+            title: l.nativeDashboardsDays,
+            child: _chips('weekday', [
+              for (final (i, key) in weekdayKeys.indexed)
+                // 1 January 2024 was a Monday.
+                (key, DateFormat.E(locale).format(DateTime(2024, 1, 1 + i))),
+            ]),
+          ),
+        ];
+      case 'person_at_kiosk':
+        return [
+          _chips('people', [
+            for (final p in widget.manager.people()) (p.id, p.name),
+          ], none: l.screensaverFaceWhoOptionAnyone),
+        ];
+      case 'someone_nearby':
+        final minutes = (c['minutes'] as num?)?.round() ?? 5;
+        return [
+          _StepRow(
+            title: l.nativeDashboardsWithin,
+            value: minutes,
+            min: 1,
+            max: 120,
+            shown: l.alarmsDurationMinutes('$minutes'),
+            onChanged: (v) => _set('minutes', v),
+          ),
+        ];
+      case 'this_kiosk':
+        return [
+          _chips('kiosks', [
+            for (final k in widget.manager.kiosks())
+              (
+                k.id,
+                k.id == widget.manager.kioskId && k.name.isEmpty
+                    ? l.voiceThisKiosk
+                    : k.name,
+              ),
+          ]),
+        ];
+      case 'kiosk_state':
+        return [
+          _chips('state', [
+            ('timer_running', l.nativeDashboardsTimerRunning),
+            ('alarm_ringing', l.nativeDashboardsAlarmRinging),
+            ('ha_unreachable', l.nativeDashboardsHaUnreachable),
+          ]),
+        ];
+      case 'and' || 'or':
+        return [
+          VisibilityRows(
+            conditions: c['conditions'],
+            manager: widget.manager,
+            depth: widget.depth + 1,
+            onChanged: (list, {merge}) =>
+                _set('conditions', list, merge: merge),
+          ),
+        ];
+    }
+    return const [];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10n(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(12, 4, 4, 8),
+      decoration: BoxDecoration(
+        border: Border.all(color: scheme.outlineVariant),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  conditionTypeName(context, '${c['condition']}'),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+              IconButton(
+                tooltip: l.commonRemove,
+                onPressed: widget.onRemove,
+                icon: const Icon(Icons.delete_outline, size: 20),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: _rows(context),
+            ),
+          ),
+        ],
       ),
     );
   }

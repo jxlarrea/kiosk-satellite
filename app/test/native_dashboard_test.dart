@@ -1088,6 +1088,44 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('visibility conditions are set per card and dim it', (
+      tester,
+    ) async {
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      await tester.tapAt(tester.getCenter(find.text('Cove')));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Card settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Visibility'));
+      await tester.pumpAndSettle();
+      expect(find.text('Shown when every condition is met.'), findsOneWidget);
+      await tester.tap(find.text('Add condition'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kiosk state').last);
+      await tester.pumpAndSettle();
+      CardAt at() => manager.editor.value!.selected!;
+      Map<String, Object?> config() => manager.editor.value!.dashboard.views
+          .single
+          .sections[at().section]
+          .cards[at().card]
+          .config;
+      expect(config()['visibility'], [
+        {
+          'condition': 'kiosk_state',
+          'state': ['timer_running'],
+        },
+      ]);
+      // No timer runs: the card is hidden now, dimmed in edit mode.
+      expect(find.text('Hidden now'), findsOneWidget);
+      await tester.tap(find.byTooltip('Remove').last);
+      await tester.pumpAndSettle();
+      expect(config().containsKey('visibility'), isFalse);
+      expect(find.text('Hidden now'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a new card opens its settings, and Done saves it', (
       tester,
     ) async {

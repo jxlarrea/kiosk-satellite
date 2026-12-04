@@ -9,6 +9,7 @@ import '../../core/command_registry.dart';
 import '../../core/manager.dart';
 import '../kiosk/kiosk_link.dart';
 import 'dashboard_builder.dart';
+import 'dashboard_conditions.dart';
 import 'dashboard_editing.dart';
 import 'dashboard_model.dart';
 import 'dashboard_socket.dart';
@@ -96,6 +97,84 @@ class NativeDashboardManager extends Manager {
   /// container, for the Camera card.
   Future<String?> Function(String entityId)? cameraStream;
   ({Uri uri, String token})? Function(String entityId)? cameraSnapshot;
+
+  /// The Ground Control people at the kiosk now, by id, for visibility
+  /// conditions. Set by the container from Face Recognition's arrivals.
+  final peopleAtKiosk = ValueNotifier<Set<String>>(const {});
+
+  /// When someone was last seen or sensed near the kiosk. Set by the
+  /// container from motion, proximity and Vision Match presence.
+  final lastNearby = ValueNotifier<DateTime?>(null);
+
+  /// What the kiosk is doing, of [kioskStateKinds] but Home Assistant's
+  /// reach, which the dashboard's own socket tells. Set by the container.
+  final kioskStates = ValueNotifier<Set<String>>(const {});
+
+  /// This kiosk's fleet id, for `this_kiosk`. Set by the container.
+  String kioskId = '';
+
+  /// The people Ground Control knows and the kiosks of the fleet, this one
+  /// included, for the editor's visibility conditions. Set by the
+  /// container.
+  List<({String id, String name})> Function() people = () => const [];
+  List<({String id, String name})> Function() kiosks = () => const [];
+
+  /// Bumped each minute while a dashboard reads the clock, for `time` and
+  /// `someone_nearby`.
+  final _minute = ValueNotifier<int>(0);
+  Timer? _minuteTimer;
+
+  /// Marks someone near the kiosk now. Kept to one change every 20 s, as
+  /// the conditions read it in minutes.
+  void sensedNearby() {
+    final now = DateTime.now();
+    final last = lastNearby.value;
+    if (last == null || now.difference(last).inSeconds >= 20) {
+      lastNearby.value = now;
+    }
+  }
+
+  /// What the conditions of a dashboard drawn [width] wide read now.
+  VisibilityInputs visibilityInputs(double width) => VisibilityInputs(
+    state: (id) => entities[id],
+    width: width,
+    now: DateTime.now(),
+    peopleAtKiosk: peopleAtKiosk.value,
+    lastNearby: lastNearby.value,
+    kioskId: kioskId,
+    kioskStates: {
+      ...kioskStates.value,
+      if (!socket.connected.value) 'ha_unreachable',
+    },
+  );
+
+  /// What changes the visibility of [dashboard]'s parts on [view]: the
+  /// entities its conditions read and the kiosk inputs they use, nothing
+  /// when it has no conditions.
+  Listenable visibilityChanges(NativeDashboard dashboard, DashboardView view) {
+    final lists = [
+      for (final v in dashboard.views) v.raw['visibility'],
+      ...view.visibilityLists,
+    ];
+    final types = {for (final l in lists) ...conditionTypes(l)};
+    if (types.isEmpty) return _never;
+    final ids = {for (final l in lists) ...conditionEntities(l)};
+    if (types.contains('time') || types.contains('someone_nearby')) {
+      _minuteTimer ??= Timer.periodic(
+        const Duration(seconds: 30),
+        (_) => _minute.value = DateTime.now().minute,
+      );
+    }
+    return Listenable.merge([
+      for (final id in ids) entities.watch(id),
+      if (types.contains('person_at_kiosk')) peopleAtKiosk,
+      if (types.contains('someone_nearby')) lastNearby,
+      if (types.contains('kiosk_state')) ...[kioskStates, socket.connected],
+      if (types.contains('time') || types.contains('someone_nearby')) _minute,
+    ]);
+  }
+
+  static final _never = ValueNotifier<int>(0);
 
   /// What lies behind the cards when the person overrides the theme's own
   /// background: `color` with "r,g,b", or `image` with a path or URL. Null
@@ -818,6 +897,7 @@ class NativeDashboardManager extends Manager {
     socket.dispose();
     entities.dispose();
     dashboards.dispose();
+    _minuteTimer?.cancel();
     current.dispose();
     viewPath.dispose();
     home.dispose();
