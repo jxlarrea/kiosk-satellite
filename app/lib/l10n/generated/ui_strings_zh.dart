@@ -11146,6 +11146,12 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsEqualWidths => '等宽';
 
   @override
+  String get nativeDashboardsHeader => '页眉';
+
+  @override
+  String get nativeDashboardsFooter => '页脚';
+
+  @override
   String get nativeDashboardsCardTab => '卡片';
 
   @override
@@ -28390,6 +28396,12 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsEqualWidths => '等宽';
+
+  @override
+  String get nativeDashboardsHeader => '页眉';
+
+  @override
+  String get nativeDashboardsFooter => '页脚';
 
   @override
   String get nativeDashboardsCardTab => '卡片';

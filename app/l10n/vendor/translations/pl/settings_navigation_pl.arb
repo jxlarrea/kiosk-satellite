@@ -88,6 +88,8 @@
   "nativeDashboardsRedo": "Ponów",
   "nativeDashboardsAddCard": "Dodaj kartę",
   "nativeDashboardsCardSettings": "Ustawienia karty",
+  "nativeDashboardsHeader": "Nagłówek",
+  "nativeDashboardsFooter": "Stopka",
   "nativeDashboardsIconColor": "Kolor ikony",
   "nativeDashboardsColumnWidths": "Szerokości kolumn",
   "nativeDashboardsColumnNumber": "Kolumna {number}",

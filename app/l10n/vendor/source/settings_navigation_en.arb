@@ -1354,6 +1354,28 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsHeader": "Header",
+  "@nativeDashboardsHeader": {
+    "context": "Native Dashboards:Editor",
+    "description": "Name on the outline of a view's header in edit mode: the cards across the full width above the columns.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsFooter": "Footer",
+  "@nativeDashboardsFooter": {
+    "context": "Native Dashboards:Editor",
+    "description": "Name on the outline of a view's footer in edit mode: the cards across the full width below the columns.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsCardTab": "Card",
   "@nativeDashboardsCardTab": {
     "context": "Native Dashboards:Editor",

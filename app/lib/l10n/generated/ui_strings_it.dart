@@ -11838,6 +11838,12 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsEqualWidths => 'Larghezze uguali';
 
   @override
+  String get nativeDashboardsHeader => 'Intestazione';
+
+  @override
+  String get nativeDashboardsFooter => 'Piè di pagina';
+
+  @override
   String get nativeDashboardsCardTab => 'Scheda';
 
   @override

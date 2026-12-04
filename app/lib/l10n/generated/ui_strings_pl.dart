@@ -11791,6 +11791,12 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsEqualWidths => 'Równe szerokości';
 
   @override
+  String get nativeDashboardsHeader => 'Nagłówek';
+
+  @override
+  String get nativeDashboardsFooter => 'Stopka';
+
+  @override
   String get nativeDashboardsCardTab => 'Karta';
 
   @override

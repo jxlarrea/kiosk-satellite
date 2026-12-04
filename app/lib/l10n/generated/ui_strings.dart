@@ -20427,6 +20427,18 @@ abstract class UiStrings {
   /// **'Equal widths'**
   String get nativeDashboardsEqualWidths;
 
+  /// Name on the outline of a view's header in edit mode: the cards across the full width above the columns.
+  ///
+  /// In en, this message translates to:
+  /// **'Header'**
+  String get nativeDashboardsHeader;
+
+  /// Name on the outline of a view's footer in edit mode: the cards across the full width below the columns.
+  ///
+  /// In en, this message translates to:
+  /// **'Footer'**
+  String get nativeDashboardsFooter;
+
   /// Tab of the card settings with the card's own fields.
   ///
   /// In en, this message translates to:

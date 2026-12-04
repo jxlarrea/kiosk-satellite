@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/core/event_bus.dart';
 import 'package:kiosk_satellite/core/logging.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_editing.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/entity_store.dart';
@@ -314,6 +315,50 @@ void main() {
       // A section across both columns starts under the taller of them.
       final w = lay([section(1), section(4), section(1, span: 2)]).sections;
       expect(w[2].top, w[1].bottom + m.sectionGap);
+    });
+
+    test('a header and a footer take the full width', () {
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      Map<String, Object?> band(String type) => {
+        'cards': [
+          {'type': type, 'entity': 'light.a', 'heading': 'Home'},
+        ],
+      };
+      final layout = layoutView(
+        NativeDashboard.fromJson({
+          'schema': 1,
+          'id': 'grid',
+          'path': 'grid',
+          'title': 'Grid',
+          'views': [
+            {
+              'path': 'v',
+              'max_columns': 2,
+              'header': band('heading'),
+              'footer': band('tile'),
+              'sections': [
+                {
+                  'cards': [
+                    {'type': 'tile', 'entity': 'light.a'},
+                  ],
+                },
+                {
+                  'cards': [
+                    {'type': 'tile', 'entity': 'light.a'},
+                  ],
+                },
+              ],
+            },
+          ],
+        }).views.single,
+        1280,
+        m,
+      );
+      final header = layout.header!, footer = layout.footer!;
+      expect(header.width, 1280 - 2 * m.padding);
+      expect(footer.width, header.width);
+      expect(layout.sections.every((s) => s.top > header.bottom), isTrue);
+      expect(layout.sections.every((s) => s.bottom < footer.top), isTrue);
     });
 
     test("keeps a section in its column, at the view's own widths", () {
@@ -913,7 +958,8 @@ void main() {
       await tester.tapAt(tester.getCenter(find.text('Cove')));
       await tester.pump();
       await tester.tap(find.byTooltip('Duplicate'));
-      await tester.pump();
+      // The copy scrolls into view, clear of the edit bar.
+      await tester.pumpAndSettle();
       expect(
         cardOrder().where((c) => c == 'light.office_cove_lights').length,
         2,
@@ -1076,6 +1122,25 @@ void main() {
       final settings = tester.getRect(find.byTooltip('Card settings'));
       expect(settings.left, greaterThanOrEqualTo(0));
       expect(tester.getRect(find.byTooltip('Remove')).right, lessThan(1400));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('edit mode shows the header and footer to add cards to', (
+      tester,
+    ) async {
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      expect(find.text('Header'), findsOneWidget);
+      expect(find.text('Footer'), findsOneWidget);
+      // The first Add card slot is the header's.
+      await tester.tap(find.text('Add card').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Heading'));
+      await tester.pumpAndSettle();
+      final view = manager.editor.value!.dashboard.views.single;
+      expect(view.header!.cards.single.type, 'heading');
+      expect(manager.editor.value!.selected?.section, headerSection);
       expect(tester.takeException(), isNull);
     });
 

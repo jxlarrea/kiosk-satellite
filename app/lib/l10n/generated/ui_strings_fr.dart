@@ -11864,6 +11864,12 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsEqualWidths => 'Largeurs égales';
 
   @override
+  String get nativeDashboardsHeader => 'En-tête';
+
+  @override
+  String get nativeDashboardsFooter => 'Pied de page';
+
+  @override
   String get nativeDashboardsCardTab => 'Carte';
 
   @override

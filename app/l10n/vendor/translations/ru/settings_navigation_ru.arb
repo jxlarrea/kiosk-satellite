@@ -88,6 +88,8 @@
   "nativeDashboardsRedo": "Повторить",
   "nativeDashboardsAddCard": "Добавить карточку",
   "nativeDashboardsCardSettings": "Настройки карточки",
+  "nativeDashboardsHeader": "Заголовок",
+  "nativeDashboardsFooter": "Нижний колонтитул",
   "nativeDashboardsIconColor": "Цвет значка",
   "nativeDashboardsColumnWidths": "Ширина столбцов",
   "nativeDashboardsColumnNumber": "Столбец {number}",

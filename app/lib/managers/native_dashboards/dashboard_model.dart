@@ -89,7 +89,7 @@ class NativeDashboard {
 }
 
 class DashboardView {
-  DashboardView._(this.raw, this.path, this.sections);
+  DashboardView._(this.raw, this.path, this.sections, this.header, this.footer);
 
   factory DashboardView.fromJson(Map<String, Object?> json, int index) {
     final path = _string(json['path']) ?? '$index';
@@ -110,12 +110,30 @@ class DashboardView {
         );
       }
     }
-    return DashboardView._(json, path, List.unmodifiable(sections));
+    DashboardSection? band(String key) => json[key] is Map
+        ? DashboardSection.fromJson(
+            (json[key] as Map).cast<String, Object?>(),
+            '$path/$key',
+          )
+        : null;
+    return DashboardView._(
+      json,
+      path,
+      List.unmodifiable(sections),
+      band('header'),
+      band('footer'),
+    );
   }
 
   final Map<String, Object?> raw;
   final String path;
   final List<DashboardSection> sections;
+
+  /// The cards across the whole width above the columns and below them,
+  /// the view's `header` and `footer`, each holding `cards` as a section
+  /// does. Null when the view has none.
+  final DashboardSection? header;
+  final DashboardSection? footer;
 
   String get title => _string(raw['title']) ?? path;
   String? get icon => _string(raw['icon']);
@@ -149,7 +167,7 @@ class DashboardView {
 
   /// Every entity the view's cards read, for the state subscription.
   Set<String> get entityIds => {
-    for (final section in sections)
+    for (final section in [?header, ...sections, ?footer])
       for (final card in section.cards) ...card.entityIds,
   };
 }

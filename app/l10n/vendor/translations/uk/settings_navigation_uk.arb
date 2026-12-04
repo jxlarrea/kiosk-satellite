@@ -88,6 +88,8 @@
   "nativeDashboardsRedo": "Повторити",
   "nativeDashboardsAddCard": "Додати картку",
   "nativeDashboardsCardSettings": "Налаштування картки",
+  "nativeDashboardsHeader": "Заголовок",
+  "nativeDashboardsFooter": "Нижній колонтитул",
   "nativeDashboardsIconColor": "Колір значка",
   "nativeDashboardsColumnWidths": "Ширина стовпців",
   "nativeDashboardsColumnNumber": "Стовпець {number}",

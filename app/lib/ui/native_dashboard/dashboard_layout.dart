@@ -25,6 +25,8 @@ class ViewLayout {
     this.columnWidths = const [],
     this.columnBottoms = const [],
     this.ownColumns = false,
+    this.header,
+    this.footer,
   });
   final List<CardPlacement> cards;
   final List<Rect> sections;
@@ -38,6 +40,11 @@ class ViewLayout {
   /// Whether the view's own columns and widths fit, as opposed to equal
   /// columns as many as fit on a narrow screen.
   final bool ownColumns;
+
+  /// The header across the top and the footer across the bottom, when the
+  /// view has them with cards.
+  final Rect? header;
+  final Rect? footer;
 
   /// The column at [x], the nearest one when [x] falls in a gap or beyond.
   int columnAt(double x) {
@@ -80,6 +87,7 @@ ViewLayout layoutView(
   double width,
   DashboardMetrics m, {
   bool keepColumns = false,
+  double belowColumns = 0,
 }) {
   final inner = width - 2 * m.padding;
   final shares = view.columnWidths;
@@ -110,10 +118,21 @@ ViewLayout layoutView(
     lefts.add(x);
     x += w + m.columnGap;
   }
-  final heights = List<double>.filled(columns, 0);
   final cards = <CardPlacement>[];
   final sections = <Rect>[];
   final sectionColumns = <int>[];
+  // The header across the full width, the columns start under it.
+  Rect? headerRect;
+  final header = view.header;
+  if (header != null && header.cards.isNotEmpty) {
+    final packed = _packSection(header, inner, m);
+    for (final p in packed.cards) {
+      cards.add(CardPlacement(p.card, p.rect.shift(Offset(m.padding, 0))));
+    }
+    headerRect = Rect.fromLTWH(m.padding, 0, inner, packed.height);
+  }
+  final top = headerRect == null ? 0.0 : headerRect.bottom;
+  final heights = List<double>.filled(columns, top);
 
   for (final section in view.sections) {
     if (section.cards.isEmpty) continue;
@@ -151,16 +170,32 @@ ViewLayout layoutView(
       heights[c] = origin.dy + packed.height;
     }
   }
+  // The footer across the full width, under the tallest column and the
+  // room the caller keeps under the columns.
+  Rect? footerRect;
+  final footer = view.footer;
+  var bottom = heights.fold(0.0, math.max);
+  if (footer != null && footer.cards.isNotEmpty) {
+    final y = bottom + belowColumns + (bottom > 0 ? m.sectionGap : 0);
+    final packed = _packSection(footer, inner, m);
+    for (final p in packed.cards) {
+      cards.add(CardPlacement(p.card, p.rect.shift(Offset(m.padding, y))));
+    }
+    footerRect = Rect.fromLTWH(m.padding, y, inner, packed.height);
+    bottom = footerRect.bottom;
+  }
   return ViewLayout(
     cards,
     sections,
-    heights.fold(0.0, math.max) + m.padding,
+    bottom + m.padding,
     columns,
     sectionColumns: sectionColumns,
     columnLefts: lefts,
     columnWidths: widths,
     columnBottoms: heights,
     ownColumns: own,
+    header: headerRect,
+    footer: footerRect,
   );
 }
 

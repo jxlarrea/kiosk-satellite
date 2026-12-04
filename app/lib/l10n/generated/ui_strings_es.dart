@@ -11864,6 +11864,12 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsEqualWidths => 'Anchos iguales';
 
   @override
+  String get nativeDashboardsHeader => 'Encabezado';
+
+  @override
+  String get nativeDashboardsFooter => 'Pie';
+
+  @override
   String get nativeDashboardsCardTab => 'Tarjeta';
 
   @override

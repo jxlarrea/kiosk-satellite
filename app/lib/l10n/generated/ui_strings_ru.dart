@@ -11756,6 +11756,12 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsEqualWidths => 'Одинаковая ширина';
 
   @override
+  String get nativeDashboardsHeader => 'Заголовок';
+
+  @override
+  String get nativeDashboardsFooter => 'Нижний колонтитул';
+
+  @override
   String get nativeDashboardsCardTab => 'Карточка';
 
   @override

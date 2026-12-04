@@ -88,6 +88,8 @@
   "nativeDashboardsRedo": "Wiederholen",
   "nativeDashboardsAddCard": "Karte hinzufügen",
   "nativeDashboardsCardSettings": "Karteneinstellungen",
+  "nativeDashboardsHeader": "Kopfzeile",
+  "nativeDashboardsFooter": "Fußzeile",
   "nativeDashboardsIconColor": "Symbolfarbe",
   "nativeDashboardsColumnWidths": "Spaltenbreiten",
   "nativeDashboardsColumnNumber": "Spalte {number}",

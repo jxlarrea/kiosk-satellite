@@ -11792,6 +11792,12 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsEqualWidths => 'Gelijke breedtes';
 
   @override
+  String get nativeDashboardsHeader => 'Koptekst';
+
+  @override
+  String get nativeDashboardsFooter => 'Voettekst';
+
+  @override
   String get nativeDashboardsCardTab => 'Kaart';
 
   @override

@@ -88,6 +88,8 @@
   "nativeDashboardsRedo": "Rehacer",
   "nativeDashboardsAddCard": "Añadir tarjeta",
   "nativeDashboardsCardSettings": "Ajustes de la tarjeta",
+  "nativeDashboardsHeader": "Encabezado",
+  "nativeDashboardsFooter": "Pie",
   "nativeDashboardsIconColor": "Color del icono",
   "nativeDashboardsColumnWidths": "Anchos de columna",
   "nativeDashboardsColumnNumber": "Columna {number}",

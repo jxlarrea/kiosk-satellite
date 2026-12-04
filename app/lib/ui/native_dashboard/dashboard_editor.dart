@@ -465,8 +465,13 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
     final drawn = copyDashboardDoc(doc);
     final drawnView = ((drawn['views'] as List)[v] as Map);
     final sections = (drawnView['sections'] as List?) ?? const [];
-    for (final s in sections) {
-      ((s as Map)['cards'] as List).add({
+    // The header and footer show in edit mode even when empty, with their
+    // own slot, so cards can be added to them.
+    for (final key in const ['header', 'footer']) {
+      drawnView[key] ??= <String, Object?>{'cards': <Object?>[]};
+    }
+    for (final s in [drawnView['header'], ...sections, drawnView['footer']]) {
+      (((s as Map)['cards'] ??= <Object?>[]) as List).add({
         'type': '_add',
         'grid_options': {'columns': 12, 'rows': 1},
       });
@@ -612,7 +617,11 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
         : _drawnView(editor.doc, v);
     final cardAtOf = Map<DashboardCard, CardAt>.identity();
     final slotOf = Map<DashboardCard, int>.identity();
-    for (final (si, s) in view.sections.indexed) {
+    for (final (si, s) in [
+      (headerSection, view.header!),
+      ...view.sections.indexed,
+      (footerSection, view.footer!),
+    ]) {
       for (final (ci, c) in s.cards.indexed) {
         if (ci == s.cards.length - 1) {
           slotOf[c] = si;
@@ -621,11 +630,13 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
         }
       }
     }
-    // Widgets keep their section's own place, so they glide during a drag.
+    // A section's own place, which its widgets keep so they glide during a
+    // drag. The header and footer keep theirs.
+    int own(int si) => si < 0 ? si : order[si];
     Key cardKey(DashboardCard c) {
       final si = slotOf[c] ?? cardAtOf[c]!.section;
       final ci = slotOf.containsKey(c) ? 'add' : '${cardAtOf[c]!.card}';
-      return ValueKey('card-${order[si]}-$ci');
+      return ValueKey('card-${own(si)}-$ci');
     }
 
     final selected = editor.selected;
@@ -666,10 +677,24 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
         final canvasWidth = open && !narrow
             ? box.maxWidth - panelWidth
             : box.maxWidth;
-        final layout = layoutView(view, canvasWidth, em, keepColumns: true);
+        // The footer keeps clear of the columns' Add section slots.
+        final belowColumns = m.rowHeight + inset + m.sectionGap;
+        final layout = layoutView(
+          view,
+          canvasWidth,
+          em,
+          keepColumns: true,
+          belowColumns: belowColumns,
+        );
         _base = identical(view, baseView)
             ? layout
-            : layoutView(baseView, canvasWidth, em, keepColumns: true);
+            : layoutView(
+                baseView,
+                canvasWidth,
+                em,
+                keepColumns: true,
+                belowColumns: belowColumns,
+              );
         // Room under the cards to scroll them clear of the floating bar,
         // and above them for the first sections' tabs.
         const barRoom = 96.0;
@@ -699,6 +724,11 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
           slots.fold(0.0, (h, r) => math.max(h, r.bottom)) + m.padding,
         );
         final editView = editor.dashboard.views[v];
+        final header = layout.header, footer = layout.footer;
+        final gapTop = header == null ? 0.0 : outline(header).bottom + 4;
+        final gapBottom = footer == null
+            ? contentHeight
+            : outline(footer).top - 4;
         final usable = layout.columnWidths.fold(0.0, (a, b) => a + b);
         final outlines = [for (final r in layout.sections) outline(r)];
         // The outlines by each section's own place, for a drag's start.
@@ -746,6 +776,24 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                           child: Stack(
                             clipBehavior: Clip.none,
                             children: [
+                              // The header and footer: dashed bands across
+                              // the full width, each named on its outline.
+                              for (final (band, label) in [
+                                (layout.header, l.nativeDashboardsHeader),
+                                (layout.footer, l.nativeDashboardsFooter),
+                              ])
+                                if (band != null)
+                                  Positioned.fromRect(
+                                    key: ValueKey('band-$label'),
+                                    rect: outline(band),
+                                    child: _BandOutline(
+                                      label: label,
+                                      radius: outlineRadius,
+                                      color: scope.theme.muted.withValues(
+                                        alpha: .55,
+                                      ),
+                                    ),
+                                  ),
                               for (final (i, r) in outlines.indexed)
                                 AnimatedPositioned.fromRect(
                                   key: ValueKey('section-${order[i]}'),
@@ -779,9 +827,10 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                                   child: Opacity(
                                     opacity:
                                         from != null &&
-                                            order[slotOf[p.card] ??
-                                                    cardAtOf[p.card]!
-                                                        .section] ==
+                                            own(
+                                                  slotOf[p.card] ??
+                                                      cardAtOf[p.card]!.section,
+                                                ) ==
                                                 from
                                         ? .35
                                         : 1,
@@ -857,8 +906,10 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                                         em.columnGap / 2 -
                                         10,
                                     width: 20,
-                                    top: 0,
-                                    height: contentHeight,
+                                    // Between the header and the footer,
+                                    // which span the gap.
+                                    top: gapTop,
+                                    height: gapBottom - gapTop,
                                     child: _ColumnGap(
                                       active: _resizing == c,
                                       shares: (
@@ -1133,6 +1184,60 @@ class _SectionGhost extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The outline of a view's header or footer in edit mode: dashed, with its
+/// name on the top edge.
+class _BandOutline extends StatelessWidget {
+  const _BandOutline({
+    required this.label,
+    required this.radius,
+    required this.color,
+  });
+
+  final String label;
+  final double radius;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return IgnorePointer(
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _DashedOutlinePainter(
+                radius: radius,
+                color: color,
+                solid: false,
+              ),
+            ),
+          ),
+          Positioned(
+            left: radius,
+            top: -10,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// The slot at the bottom of each column in edit mode: a dashed outline
@@ -2147,8 +2252,9 @@ class IconField extends StatelessWidget {
 }
 
 /// An icon's color, as Home Assistant's tile `color` and Mushroom's
-/// `icon_color`: Default for the state's own color, one of Home
-/// Assistant's named colors, or a custom one written as `#rrggbb`.
+/// `icon_color`: one swatch that opens the app's color picker, and a clear
+/// button back to Default, the state's own color. A picked color is written
+/// as `#rrggbb`. A named color a card already has shows as it draws.
 class IconColorField extends StatelessWidget {
   const IconColorField({
     super.key,
@@ -2163,81 +2269,71 @@ class IconColorField extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = l10n(context);
     final scheme = Theme.of(context).colorScheme;
-    final custom = value != null && value!.startsWith('#');
-    Widget swatch(String? name, Color color, {Widget? child}) {
-      final picked = value == name || (name == '#' && custom);
-      return Semantics(
-        selected: picked,
-        label: name ?? l.fleetDefault,
-        button: true,
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: () async {
-            if (name != '#') return onChanged(name);
-            final c = Color(
-              0xFF000000 |
-                  (int.tryParse((value ?? '#808080').substring(1), radix: 16) ??
-                      0x808080),
-            );
-            final rgb = await pickColor(
-              context,
-              initial:
-                  '${(c.r * 255).round()},${(c.g * 255).round()},${(c.b * 255).round()}',
-              title: l.calendarColorCustom,
-            );
-            if (rgb == null) return;
-            final parts = rgb.split(',').map(int.parse).toList();
-            onChanged(
-              '#${parts.map((p) => p.toRadixString(16).padLeft(2, '0')).join()}',
-            );
-          },
-          child: Container(
-            width: 34,
-            height: 34,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: picked ? scheme.primary : scheme.outlineVariant,
-                width: picked ? 3 : 1,
-              ),
-            ),
-            child: child,
-          ),
-        ),
+    final set = value != null && value!.isNotEmpty && value != 'state';
+    final shown = !set
+        ? null
+        : value!.startsWith('#') && value!.length == 7
+        ? Color(
+            0xFF000000 | (int.tryParse(value!.substring(1), radix: 16) ?? 0),
+          )
+        : namedCardColors[value];
+    String rgb(Color c) =>
+        '${(c.r * 255).round()},${(c.g * 255).round()},${(c.b * 255).round()}';
+    Future<void> pick() async {
+      final picked = await pickColor(
+        context,
+        initial: rgb(shown ?? const Color(0xFF9E9E9E)),
+        title: l.nativeDashboardsIconColor,
+      );
+      if (picked == null) return;
+      final parts = picked.split(',').map(int.parse);
+      onChanged(
+        '#${parts.map((p) => p.toRadixString(16).padLeft(2, '0')).join()}',
       );
     }
 
     return LabeledField(
       label: l.nativeDashboardsIconColor,
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        crossAxisAlignment: WrapCrossAlignment.center,
+      child: Row(
         children: [
-          ChoiceChip(
-            label: Text(l.fleetDefault),
-            selected: value == null || value!.isEmpty || value == 'state',
-            onSelected: (_) => onChanged(null),
-          ),
-          for (final e in namedCardColors.entries) swatch(e.key, e.value),
-          swatch(
-            '#',
-            custom
-                ? Color(
-                    0xFF000000 |
-                        (int.tryParse(value!.substring(1), radix: 16) ?? 0),
-                  )
-                : scheme.surfaceContainerHighest,
-            child: custom
-                ? null
-                : Icon(
-                    Icons.palette_outlined,
-                    size: 18,
-                    color: scheme.onSurface,
+          InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () => unawaited(pick()),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: shown ?? scheme.surfaceContainerHighest,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: scheme.outlineVariant),
+                    ),
+                    child: shown == null
+                        ? Icon(
+                            Icons.palette_outlined,
+                            size: 18,
+                            color: scheme.onSurfaceVariant,
+                          )
+                        : null,
                   ),
+                  const SizedBox(width: 12),
+                  Text(set ? value! : l.fleetDefault),
+                ],
+              ),
+            ),
           ),
+          const Spacer(),
+          if (set)
+            IconButton(
+              tooltip: l.fleetDefault,
+              onPressed: () => onChanged(null),
+              icon: const Icon(Icons.close),
+            ),
         ],
       ),
     );

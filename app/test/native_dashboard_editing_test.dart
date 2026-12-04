@@ -187,6 +187,22 @@ void main() {
     expect(two.columnWidths.length, 3);
   });
 
+  test('cards go into the header and footer, and stay there', () {
+    final added = addCard(doc(), 0, headerSection, newCard('heading'));
+    expect(added.at, (view: 0, section: headerSection, card: 0));
+    final view = NativeDashboard.fromJson(added.doc).views.single;
+    expect(view.header!.cards.single.type, 'heading');
+    expect(view.footer, isNull);
+    // A header card does not move out of its band.
+    expect(moveCard(added.doc, added.at, -1), isNull);
+    expect(moveCard(added.doc, added.at, 1), isNull);
+    final footer = addCard(added.doc, 0, footerSection, newCard('button'));
+    final both = NativeDashboard.fromJson(footer.doc).views.single;
+    expect(both.footer!.cards.single.type, 'button');
+    final gone = removeCard(footer.doc, footer.at);
+    expect(NativeDashboard.fromJson(gone).views.single.footer!.cards, isEmpty);
+  });
+
   test('a card and a section are never picked together', () {
     final editor = DashboardEditor(doc());
     editor.select((view: 0, section: 0, card: 1));

@@ -11903,6 +11903,12 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsEqualWidths => 'Gleiche Breiten';
 
   @override
+  String get nativeDashboardsHeader => 'Kopfzeile';
+
+  @override
+  String get nativeDashboardsFooter => 'Fußzeile';
+
+  @override
   String get nativeDashboardsCardTab => 'Karte';
 
   @override

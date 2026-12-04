@@ -88,6 +88,8 @@
   "nativeDashboardsRedo": "Rétablir",
   "nativeDashboardsAddCard": "Ajouter une carte",
   "nativeDashboardsCardSettings": "Réglages de la carte",
+  "nativeDashboardsHeader": "En-tête",
+  "nativeDashboardsFooter": "Pied de page",
   "nativeDashboardsIconColor": "Couleur de l'icône",
   "nativeDashboardsColumnWidths": "Largeurs des colonnes",
   "nativeDashboardsColumnNumber": "Colonne {number}",

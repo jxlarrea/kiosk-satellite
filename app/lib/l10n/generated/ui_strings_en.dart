@@ -11652,6 +11652,12 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsEqualWidths => 'Equal widths';
 
   @override
+  String get nativeDashboardsHeader => 'Header';
+
+  @override
+  String get nativeDashboardsFooter => 'Footer';
+
+  @override
   String get nativeDashboardsCardTab => 'Card';
 
   @override

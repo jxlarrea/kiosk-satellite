@@ -9,7 +9,12 @@ import 'dashboard_model.dart';
 /// the dashboard is in edit mode. Nothing here draws.
 
 /// Where a card sits: its view, its section and its place in the section.
+/// Section [headerSection] is the view's header and [footerSection] its
+/// footer, the bands across its full width.
 typedef CardAt = ({int view, int section, int card});
+
+const headerSection = -1;
+const footerSection = -2;
 
 /// A deep copy of [doc], so an edit never touches the stored document.
 Map<String, Object?> copyDashboardDoc(Map<String, Object?> doc) =>
@@ -26,6 +31,12 @@ List<Object?> _sections(Map<String, Object?> doc, int view) {
 }
 
 List<Object?> _cards(Map<String, Object?> doc, int view, int section) {
+  if (section < 0) {
+    final v = _view(doc, view);
+    final key = section == headerSection ? 'header' : 'footer';
+    final band = (v[key] ??= <String, Object?>{'cards': <Object?>[]}) as Map;
+    return (band['cards'] ??= <Object?>[]) as List;
+  }
   final s = (_sections(doc, view)[section] as Map).cast<String, Object?>();
   return (s['cards'] ??= <Object?>[]) as List;
 }
@@ -87,6 +98,8 @@ Map<String, Object?> removeCard(Map<String, Object?> doc, CardAt at) {
     cards.insert(target, card);
     return (doc: next, at: (view: at.view, section: at.section, card: target));
   }
+  // A header or footer card stays in its band.
+  if (at.section < 0) return null;
   final section = at.section + by;
   if (section < 0 || section >= sections.length) return null;
   final card = cards.removeAt(at.card);
@@ -107,6 +120,13 @@ Map<String, Object?> removeCard(Map<String, Object?> doc, CardAt at) {
 ) {
   final next = copyDashboardDoc(doc);
   final sections = _sections(next, view);
+  if (section != null && section < 0) {
+    final cards = _cards(next, view, section)..add(copyDashboardDoc(card));
+    return (
+      doc: next,
+      at: (view: view, section: section, card: cards.length - 1),
+    );
+  }
   if (section == null || section >= sections.length) {
     sections.add({
       'cards': [copyDashboardDoc(card)],

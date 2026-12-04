@@ -88,6 +88,8 @@
   "nativeDashboardsRedo": "Opnieuw",
   "nativeDashboardsAddCard": "Kaart toevoegen",
   "nativeDashboardsCardSettings": "Kaartinstellingen",
+  "nativeDashboardsHeader": "Koptekst",
+  "nativeDashboardsFooter": "Voettekst",
   "nativeDashboardsIconColor": "Pictogramkleur",
   "nativeDashboardsColumnWidths": "Kolombreedtes",
   "nativeDashboardsColumnNumber": "Kolom {number}",
