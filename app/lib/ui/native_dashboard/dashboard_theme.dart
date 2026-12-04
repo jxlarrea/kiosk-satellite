@@ -34,6 +34,8 @@ class DashboardMetrics {
     required this.title,
     required this.name,
     required this.state,
+    required this.ring,
+    required this.big,
   });
 
   factory DashboardMetrics.of(ScreenClass c) => switch (c) {
@@ -51,6 +53,8 @@ class DashboardMetrics {
       title: 16.5,
       name: 13.5,
       state: 12,
+      ring: 11,
+      big: 32,
     ),
     _ => const DashboardMetrics._(
       rowHeight: 56,
@@ -66,6 +70,8 @@ class DashboardMetrics {
       title: 20,
       name: 14.5,
       state: 12.5,
+      ring: 14,
+      big: 40,
     ),
   };
 
@@ -82,6 +88,10 @@ class DashboardMetrics {
   final double title;
   final double name;
   final double state;
+
+  /// The stroke of a dial card's ring, and the size of the number in it.
+  final double ring;
+  final double big;
 
   /// A section is never narrower than this, so a view on a narrow screen
   /// takes fewer columns rather than squeezed ones.
@@ -184,4 +194,18 @@ String domainIcon(EntityState? s, {String? fallbackDomain}) {
     'button' || 'input_button' => 'mdi:gesture-tap-button',
     _ => 'mdi:eye',
   };
+}
+
+/// The color modes a light supports, from Home Assistant's
+/// `supported_color_modes`.
+List<String> lightColorModes(EntityState? s) {
+  final modes = s?.attributes['supported_color_modes'];
+  return modes is List ? modes.whereType<String>().toList() : const [];
+}
+
+/// Whether a light dims: any color mode but on and off, or a brightness.
+bool lightHasBrightness(EntityState? s) {
+  final modes = lightColorModes(s);
+  if (modes.isEmpty) return s?.attributes['brightness'] is num;
+  return modes.any((m) => m != 'onoff');
 }

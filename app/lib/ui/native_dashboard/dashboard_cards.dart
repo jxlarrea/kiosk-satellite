@@ -7,6 +7,7 @@ import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../mdi_icon.dart';
 import 'dashboard_theme.dart';
+import 'dial_cards.dart';
 
 /// What a card needs from around it.
 class CardScope {
@@ -33,7 +34,9 @@ class DashboardCardView extends StatelessWidget {
       'sensor' => _SensorCard(card, scope),
       'entities' => _EntitiesCard(card, scope),
       'tile' => _TileCard(card, scope),
-      _ => _Shell(
+      'light' => LightDialCard(card: card, scope: scope),
+      'thermostat' => ThermostatCard(card: card, scope: scope),
+      _ => CardShell(
         scope: scope,
         child: Center(
           child: Text(card.type, style: TextStyle(color: scope.theme.muted)),
@@ -44,8 +47,8 @@ class DashboardCardView extends StatelessWidget {
 }
 
 /// The card's box: the theme's surface, hairline and corners.
-class _Shell extends StatelessWidget {
-  const _Shell({required this.scope, required this.child});
+class CardShell extends StatelessWidget {
+  const CardShell({super.key, required this.scope, required this.child});
   final CardScope scope;
   final Widget child;
 
@@ -137,13 +140,18 @@ Map<String, Object?>? holdAction(DashboardCard card, String? entity) {
 }
 
 /// [action] as a gesture callback, or null when there is none to run.
-VoidCallback? _run(CardScope scope, Map<String, Object?>? action, String? id) {
+VoidCallback? runCardAction(
+  CardScope scope,
+  Map<String, Object?>? action,
+  String? id,
+) {
   if (action == null || action['action'] == 'none') return null;
   return () => unawaited(scope.manager.runAction(action, entity: id));
 }
 
-class _Disc extends StatelessWidget {
-  const _Disc({
+class CardDisc extends StatelessWidget {
+  const CardDisc({
+    super.key,
     required this.scope,
     required this.icon,
     required this.color,
@@ -181,93 +189,95 @@ class _TileCard extends StatelessWidget {
   final CardScope scope;
 
   @override
-  Widget build(BuildContext context) => _Watch(scope, card.entity, (
-    context,
-    s,
-  ) {
-    final m = scope.metrics, t = scope.theme;
-    final color = t.domainColor(s);
-    final active = entityIsActive(s);
-    final features = card.features.where(_drawn.contains).take(2).toList();
-    final top = Row(
-      children: [
-        _Disc(
+  Widget build(BuildContext context) =>
+      _Watch(scope, card.entity, (context, s) {
+        final m = scope.metrics, t = scope.theme;
+        final color = t.domainColor(s);
+        final active = entityIsActive(s);
+        final features = card.features.where(_drawn.contains).take(2).toList();
+        final top = Row(
+          children: [
+            CardDisc(
+              scope: scope,
+              icon:
+                  card.icon ??
+                  s?.icon ??
+                  domainIcon(s, fallbackDomain: card.entity?.split('.').first),
+              color: color,
+              active: active,
+            ),
+            SizedBox(width: m.inset - 2),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    card.name ?? s?.friendlyName ?? card.entity ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: m.name,
+                      fontWeight: FontWeight.w600,
+                      color: t.text,
+                    ),
+                  ),
+                  Text(
+                    stateText(scope, s),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: m.state, color: t.muted),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+        return CardShell(
           scope: scope,
-          icon:
-              card.icon ??
-              s?.icon ??
-              domainIcon(s, fallbackDomain: card.entity?.split('.').first),
-          color: color,
-          active: active,
-        ),
-        SizedBox(width: m.inset - 2),
-        Expanded(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                card.name ?? s?.friendlyName ?? card.entity ?? '',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: m.name,
-                  fontWeight: FontWeight.w600,
-                  color: t.text,
-                ),
+          child: Opacity(
+            opacity: s == null || s.unavailable ? .5 : 1,
+            child: Material(
+              type: MaterialType.transparency,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: InkWell(
+                      onTap: runCardAction(
+                        scope,
+                        tapAction(card, card.entity),
+                        card.entity,
+                      ),
+                      onLongPress: runCardAction(
+                        scope,
+                        holdAction(card, card.entity),
+                        card.entity,
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: m.inset),
+                        child: top,
+                      ),
+                    ),
+                  ),
+                  for (final f in features)
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        m.inset,
+                        0,
+                        m.inset,
+                        m.inset - 4,
+                      ),
+                      child: SizedBox(
+                        height: m.featureHeight,
+                        child: _feature(f, s, color),
+                      ),
+                    ),
+                ],
               ),
-              Text(
-                stateText(scope, s),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: m.state, color: t.muted),
-              ),
-            ],
+            ),
           ),
-        ),
-      ],
-    );
-    return _Shell(
-      scope: scope,
-      child: Opacity(
-        opacity: s == null || s.unavailable ? .5 : 1,
-        child: Material(
-          type: MaterialType.transparency,
-          child: Column(
-            children: [
-              Expanded(
-                child: InkWell(
-                  onTap: _run(scope, tapAction(card, card.entity), card.entity),
-                  onLongPress: _run(
-                    scope,
-                    holdAction(card, card.entity),
-                    card.entity,
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: m.inset),
-                    child: top,
-                  ),
-                ),
-              ),
-              for (final f in features)
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    m.inset,
-                    0,
-                    m.inset,
-                    m.inset - 4,
-                  ),
-                  child: SizedBox(
-                    height: m.featureHeight,
-                    child: _feature(f, s, color),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  });
+        );
+      });
 
   static const _drawn = {'light-brightness', 'cover-open-close'};
 
@@ -458,13 +468,21 @@ class _ButtonCard extends StatelessWidget {
   ) {
     final m = scope.metrics, t = scope.theme;
     final color = card.config['color'] is String ? t.primary : t.domainColor(s);
-    return _Shell(
+    return CardShell(
       scope: scope,
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
-          onTap: _run(scope, tapAction(card, card.entity), card.entity),
-          onLongPress: _run(scope, holdAction(card, card.entity), card.entity),
+          onTap: runCardAction(
+            scope,
+            tapAction(card, card.entity),
+            card.entity,
+          ),
+          onLongPress: runCardAction(
+            scope,
+            holdAction(card, card.entity),
+            card.entity,
+          ),
           child: Padding(
             padding: EdgeInsets.all(m.inset - 6),
             child: Column(
@@ -539,13 +557,21 @@ class _SensorCard extends StatelessWidget {
   ) {
     final m = scope.metrics, t = scope.theme;
     final unit = s?.attributes['unit_of_measurement'];
-    return _Shell(
+    return CardShell(
       scope: scope,
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
-          onTap: _run(scope, tapAction(card, card.entity), card.entity),
-          onLongPress: _run(scope, holdAction(card, card.entity), card.entity),
+          onTap: runCardAction(
+            scope,
+            tapAction(card, card.entity),
+            card.entity,
+          ),
+          onLongPress: runCardAction(
+            scope,
+            holdAction(card, card.entity),
+            card.entity,
+          ),
           child: Padding(
             padding: EdgeInsets.all(m.inset),
             child: Column(
@@ -597,7 +623,7 @@ class _EntitiesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = scope.metrics, t = scope.theme;
     final title = card.config['title'];
-    return _Shell(
+    return CardShell(
       scope: scope,
       child: Padding(
         padding: EdgeInsets.symmetric(
@@ -640,7 +666,7 @@ class _EntitiesCard extends StatelessWidget {
                           type: MaterialType.transparency,
                           child: InkWell(
                             borderRadius: BorderRadius.circular(12),
-                            onTap: _run(scope, const {
+                            onTap: runCardAction(scope, const {
                               'action': 'more-info',
                             }, id),
                             child: Row(
@@ -703,4 +729,12 @@ class _EntitiesCard extends StatelessWidget {
 }
 
 @visibleForTesting
-const drawnCardTypes = {'heading', 'button', 'sensor', 'entities', 'tile'};
+const drawnCardTypes = {
+  'heading',
+  'button',
+  'sensor',
+  'entities',
+  'tile',
+  'light',
+  'thermostat',
+};

@@ -12,6 +12,7 @@ import 'package:kiosk_satellite/managers/native_dashboards/entity_store.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_layout.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/dial_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/more_info.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/native_dashboard_overlay.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
@@ -63,6 +64,35 @@ Map<String, Object?> officeDoc() => {
                 {'type': 'cover-open-close'},
               ],
               'grid_options': {'columns': 12},
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+/// A view with the two dial cards.
+Map<String, Object?> dialsDoc() => {
+  'schema': 1,
+  'id': 'dials',
+  'path': 'dials',
+  'title': 'Dials',
+  'views': [
+    {
+      'path': 'main',
+      'title': 'Dials',
+      'max_columns': 1,
+      'sections': [
+        {
+          'cards': [
+            {'type': 'light', 'entity': 'light.office_cove_lights'},
+            {
+              'type': 'thermostat',
+              'entity': 'climate.office',
+              'features': [
+                {'type': 'climate-hvac-modes'},
+              ],
             },
           ],
         },
@@ -243,6 +273,28 @@ void main() {
       expect(rects[0].height, 40);
       expect(rects[1].height, 56 * 2 + 8);
     });
+  });
+
+  test('a dial reads a touch along its 270 degree ring', () {
+    const size = Size(200, 200);
+    // Bottom left starts the ring, the top is halfway and bottom right ends
+    // it. The open gap at the bottom picks the nearer end.
+    expect(dialFraction(const Offset(29, 171), size), closeTo(0, .01));
+    expect(dialFraction(const Offset(100, 0), size), closeTo(.5, .01));
+    expect(dialFraction(const Offset(171, 171), size), closeTo(1, .01));
+    expect(dialFraction(const Offset(90, 200), size), 0);
+    expect(dialFraction(const Offset(110, 200), size), 1);
+    // Only the ring band takes a drag: the middle is for taps.
+    expect(dialTouchOnRing(const Offset(100, 10), 200, 14), isTrue);
+    expect(dialTouchOnRing(const Offset(100, 100), 200, 14), isFalse);
+  });
+
+  test('the dial cards take the sizes Home Assistant gives them', () {
+    final cards = NativeDashboard.fromJson(
+      dialsDoc(),
+    ).view(null).sections.first.cards;
+    expect(cards[0].grid, (columns: 6, rows: 4));
+    expect(cards[1].grid, (columns: 12, rows: 5));
   });
 
   test('keeps only the service names the more info dialog shows', () {
@@ -530,6 +582,125 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull, reason: '$id at $size');
         }
+      });
+    }
+
+    void seedDials() => manager.entities.applyCompressed({
+      'a': {
+        'light.office_cove_lights': {
+          's': 'on',
+          'a': {
+            'friendly_name': 'Cove',
+            'brightness': 204,
+            'supported_color_modes': ['brightness'],
+          },
+        },
+        'climate.office': {
+          's': 'heat',
+          'a': {
+            'friendly_name': 'Office',
+            'temperature': 21.0,
+            'current_temperature': 19.5,
+            'target_temp_step': 0.5,
+            'min_temp': 7,
+            'max_temp': 35,
+            'hvac_action': 'heating',
+            'hvac_modes': ['off', 'heat'],
+          },
+        },
+      },
+    });
+
+    testWidgets(
+      'the light card dims along its ring and toggles in the middle',
+      (tester) async {
+        await tester.runAsync(() => manager.put(dialsDoc()));
+        manager.open('dials');
+        seedDials();
+        await pumpScreen(tester, const Size(1280, 1000));
+        expect(find.text('80%'), findsOneWidget);
+        final ring = find.descendant(
+          of: find.byType(LightDialCard),
+          matching: find.byWidgetPredicate(
+            (w) => w is CustomPaint && w.painter is DialPainter,
+          ),
+        );
+        final box = tester.getRect(ring);
+        final r = box.width / 2 - 14 / 2 - 4;
+        // The middle toggles.
+        await tester.tapAt(box.center.translate(0, 10));
+        // A drag from the start of the ring to its top sets half.
+        final start = box.center + Offset.fromDirection(135 * 3.14159 / 180, r);
+        final gesture = await tester.startGesture(start);
+        await tester.pump();
+        await gesture.moveTo(box.center + Offset(0, -r));
+        await tester.pump();
+        expect(find.text('50%'), findsOneWidget);
+        await gesture.up();
+        await tester.pump();
+        expect(socket.calls, [
+          'homeassistant.toggle light.office_cove_lights',
+          'light.turn_on light.office_cove_lights {brightness_pct: 50}',
+        ]);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('the thermostat card steps, shows what it does and sets modes', (
+      tester,
+    ) async {
+      await tester.runAsync(() => manager.put(dialsDoc()));
+      manager.open('dials');
+      seedDials();
+      manager.words.value = {
+        'component.climate.entity_component._.state_attributes.hvac_action.state.heating':
+            'Calentando',
+      };
+      await pumpScreen(tester, const Size(1280, 1000));
+      final card = find.byType(ThermostatCard);
+      expect(
+        find.descendant(of: card, matching: find.text('Calentando')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('21.0°')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('19.5°')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.descendant(of: card, matching: find.byIcon(Icons.add)),
+      );
+      await tester.pump();
+      expect(
+        find.descendant(of: card, matching: find.text('21.5°')),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(
+        find.descendant(of: card, matching: find.bySemanticsLabel('Off')),
+      );
+      expect(socket.calls, [
+        'climate.set_temperature climate.office {temperature: 21.5}',
+        'climate.set_hvac_mode climate.office {hvac_mode: off}',
+      ]);
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final size in const [
+      Size(787, 393),
+      Size(390, 844),
+      Size(1280, 800),
+    ]) {
+      testWidgets('the dial cards fit at $size', (tester) async {
+        await tester.runAsync(() => manager.put(dialsDoc()));
+        manager.open('dials');
+        seedDials();
+        await pumpScreen(tester, size);
+        expect(find.byType(LightDialCard), findsOneWidget);
+        expect(tester.takeException(), isNull);
       });
     }
 

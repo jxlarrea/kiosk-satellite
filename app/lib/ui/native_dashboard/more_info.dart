@@ -9,6 +9,7 @@ import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
+import 'dial_cards.dart';
 
 /// The more info dialog of the entity in
 /// [NativeDashboardManager.moreInfo], over the native dashboards. A hold on
@@ -643,20 +644,6 @@ const toggleDomains = {
   'lock',
 };
 
-/// The color modes a light supports, from Home Assistant's
-/// `supported_color_modes`.
-List<String> lightColorModes(EntityState? s) {
-  final modes = s?.attributes['supported_color_modes'];
-  return modes is List ? modes.whereType<String>().toList() : const [];
-}
-
-/// Whether a light dims: any color mode but on and off, or a brightness.
-bool lightHasBrightness(EntityState? s) {
-  final modes = lightColorModes(s);
-  if (modes.isEmpty) return s?.attributes['brightness'] is num;
-  return modes.any((m) => m != 'onoff');
-}
-
 /// Whether a cover takes a position: Home Assistant's SET_POSITION bit.
 bool coverHasPosition(EntityState? s) {
   final f = s?.attributes['supported_features'];
@@ -1073,65 +1060,35 @@ class _Thermostat extends StatefulWidget {
 }
 
 class _ThermostatState extends State<_Thermostat> {
-  double? _pending;
-  Timer? _send;
+  late final _draft = ClimateTargetDraft(
+    widget.manager,
+    () => mounted ? setState(() {}) : null,
+  );
 
   @override
   void dispose() {
-    _send?.cancel();
+    _draft.dispose();
     super.dispose();
   }
 
-  double? _num(String key) {
-    final v = widget.state?.attributes[key];
-    return v is num ? v.toDouble() : null;
-  }
+  String _shown(double v) => ClimateTargetDraft.shown(widget.state, v);
 
   void _step(double by) {
-    final target = _pending ?? _num('temperature');
-    if (target == null) return;
-    final next = (target + by).clamp(
-      _num('min_temp') ?? -100,
-      _num('max_temp') ?? 100,
-    );
-    setState(() => _pending = next.toDouble());
-    _send?.cancel();
-    _send = Timer(const Duration(milliseconds: 800), () {
-      final id = widget.state?.entityId;
-      final value = _pending;
-      if (id == null || value == null) return;
-      unawaited(
-        widget.manager.runAction({
-          'action': 'perform-action',
-          'perform_action': 'climate.set_temperature',
-          'target': {'entity_id': id},
-          'data': {'temperature': value},
-        }),
-      );
-    });
-  }
-
-  @override
-  void didUpdateWidget(_Thermostat old) {
-    super.didUpdateWidget(old);
-    if (_send?.isActive != true && _pending == _num('temperature')) {
-      _pending = null;
-    }
-  }
-
-  String _shown(double v) {
-    final step = _num('target_temp_step') ?? .5;
-    final text = step < 1 ? v.toStringAsFixed(1) : v.round().toString();
-    return '$text°';
+    final s = widget.state;
+    final target = _draft.target(s);
+    if (s != null && target != null) _draft.set(s, target + by);
   }
 
   @override
   Widget build(BuildContext context) {
     final t = widget.theme;
     final m = widget.manager;
-    final target = _pending ?? _num('temperature');
-    final current = _num('current_temperature');
-    final step = _num('target_temp_step') ?? .5;
+    final target = _draft.target(widget.state);
+    final current = ClimateTargetDraft.number(
+      widget.state,
+      'current_temperature',
+    );
+    final step = ClimateTargetDraft.step(widget.state);
     final off = widget.state == null || widget.state!.unavailable;
     final setName = m.serviceName(
       'climate',

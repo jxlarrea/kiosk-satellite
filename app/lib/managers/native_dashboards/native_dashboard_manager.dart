@@ -291,6 +291,16 @@ class NativeDashboardManager extends Manager {
           .value['component.$domain.entity_component._.state_attributes.$attribute.name'] ??
       fallback;
 
+  /// Home Assistant's word for an attribute's value in the app's language,
+  /// such as "Heating" for a thermostat's `hvac_action`, or [value] itself
+  /// tidied up.
+  String attributeWord(String domain, String attribute, String value) =>
+      words
+          .value['component.$domain.entity_component._.state_attributes.$attribute.state.$value'] ??
+      (value.isEmpty
+          ? value
+          : value[0].toUpperCase() + value.substring(1).replaceAll('_', ' '));
+
   /// Home Assistant's name for a service ("Turn off") or one of its fields
   /// ("Color temperature") in the app's language, or [fallback].
   String serviceName(

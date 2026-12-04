@@ -206,6 +206,10 @@ class DashboardCard {
     'button' => (3, 2),
     'sensor' => (6, 2),
     'entities' => (12, 1 + _entityRows.length),
+    // The dial cards: a light's ring, and a thermostat's ring with a row
+    // under it for each feature, such as its HVAC modes.
+    'light' => (6, 4),
+    'thermostat' => (12, 4 + features.length.clamp(0, 2)),
     // A tile is one row, plus one for each feature row it shows.
     _ => (6, 1 + features.length.clamp(0, 2)),
   };
