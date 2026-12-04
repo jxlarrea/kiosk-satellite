@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -120,9 +121,13 @@ class DashboardTheme {
     required this.primary,
     required this.fill,
     required this.tapSound,
+    this.id = 'default',
     this.glass = false,
     this.daylight = false,
     this.dialog,
+    this.sketch = false,
+    this.fontFamily,
+    this.ownControls,
   });
 
   /// The theme [id] names, in the app's light or dark: `default` or
@@ -130,9 +135,49 @@ class DashboardTheme {
   factory DashboardTheme.of(BuildContext context, {String id = 'default'}) {
     final scheme = Theme.of(context).colorScheme;
     final dark = scheme.brightness == Brightness.dark;
+    if (id == 'notebook') {
+      // Ink on a notebook page: cream paper and deep blue ink by day, a
+      // graphite page and pale ink at night.
+      final ink = dark ? const Color(0xFFD9E2F2) : const Color(0xFF23345F);
+      final paper = dark ? const Color(0xFF1F232A) : const Color(0xFFFBF7EC);
+      return DashboardTheme._(
+        id: 'notebook',
+        dark: dark,
+        sketch: true,
+        fontFamily: 'PatrickHand',
+        background: paper,
+        card: const Color(0x00000000),
+        cardBorder: ink.withValues(alpha: .85),
+        box: ink.withValues(alpha: .08),
+        text: ink,
+        muted: dark ? const Color(0xFF9AA6BC) : const Color(0xFF5D6B8A),
+        primary: ink,
+        fill: ink,
+        dialog: paper,
+        tapSound: 'tock',
+        // Ink-outlined buttons with small corners. What is on gets a
+        // highlighter stroke in its color, and sliders fill the same way.
+        ownControls: DashboardControls(
+          roundness: .14,
+          maxRadius: 10,
+          fill: const Color(0x00000000),
+          icon: ink,
+          mutedIcon: ink.withValues(alpha: .6),
+          rim: ink.withValues(alpha: .85),
+          rimWidth: 1.4,
+          onFill: (accent) => accent.withValues(alpha: dark ? .42 : .34),
+          onIcon: (_) => ink,
+          onRim: (_) => ink,
+          track: ink.withValues(alpha: .05),
+          sliderFill: (accent) => accent.withValues(alpha: dark ? .46 : .38),
+          knob: (_) => ink,
+        ),
+      );
+    }
     if (id == 'glass') {
       const white = Color(0xFFFFFFFF);
       return DashboardTheme._(
+        id: 'glass',
         // Glass is always light text on a deep gradient, so it reads as
         // dark whatever the app's theme.
         dark: true,
@@ -166,6 +211,9 @@ class DashboardTheme {
     );
   }
 
+  /// The theme's id: `default`, `glass` or `notebook`.
+  final String id;
+
   final bool dark;
   final Color background;
   final Color card;
@@ -186,6 +234,38 @@ class DashboardTheme {
   /// The more info dialog's surface, or null for the app's own.
   final Color? dialog;
 
+  /// Cards drawn as a hand-drawn ink outline instead of a box (Notebook).
+  final bool sketch;
+
+  /// The font every card and dialog writes in, or null for the app's.
+  final String? fontFamily;
+
+  /// Room a theme keeps clear at the page's left edge, on a page [width]
+  /// wide: Notebook writes after its margin rule, as on paper.
+  double pageInset(double width) => sketch ? notebookMargin(width) - 8 : 0;
+
+  /// The theme's own controls, or null for the ones its colors make.
+  final DashboardControls? ownControls;
+
+  /// How the buttons and sliders inside cards and the more info dialog
+  /// look: their corners, fill, rim and icon at rest and when on, and a
+  /// slider's track, fill and knob. A theme sets its own, so a plugin theme
+  /// can restyle every control without touching the cards.
+  DashboardControls get controls =>
+      ownControls ??
+      DashboardControls(
+        roundness: .32,
+        maxRadius: 32,
+        fill: box,
+        icon: text,
+        mutedIcon: muted,
+        onFill: (accent) => soft(accent, dark ? .45 : .3),
+        onIcon: (accent) => dark ? text : accent,
+        track: box,
+        sliderFill: (accent) => soft(accent, dark ? .55 : .42),
+        knob: (accent) => dark ? const Color(0xFFFFFFFF) : accent,
+      );
+
   /// The sound a touch plays, when Play tap sounds is on. The Default
   /// theme's is the At a Glance row's tock. A theme from a plugin can name
   /// its own.
@@ -201,19 +281,25 @@ class DashboardTheme {
 
   /// A card's box: the surface and its hairline, or on glass the tint with
   /// a soft sheen from the top and a white rim.
-  BoxDecoration cardDecoration(double radius) => BoxDecoration(
-    color: glass ? null : card,
-    gradient: glass
-        ? LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color.alphaBlend(const Color(0x29FFFFFF), card), card],
-            stops: const [0, .55],
-          )
-        : null,
-    borderRadius: BorderRadius.circular(radius),
-    border: Border.all(color: cardBorder),
-  );
+  BoxDecoration cardDecoration(double radius) => sketch
+      // Notebook cards are an ink outline drawn by [SketchBoxPainter].
+      ? const BoxDecoration()
+      : BoxDecoration(
+          color: glass ? null : card,
+          gradient: glass
+              ? LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color.alphaBlend(const Color(0x29FFFFFF), card),
+                    card,
+                  ],
+                  stops: const [0, .55],
+                )
+              : null,
+          borderRadius: BorderRadius.circular(radius),
+          border: Border.all(color: cardBorder),
+        );
 
   /// The color a domain lights up in, by the entity's state where it matters.
   Color domainColor(EntityState? s) {
@@ -239,6 +325,98 @@ class DashboardTheme {
   }
 }
 
+/// [base] with the dashboard theme's font and text shadow in every text
+/// style, for the subtree a native dashboard draws in. Each Material in it
+/// (a tile, a button, a dial card) resets its text to the theme's body
+/// style, so the theme's own look has to live there to reach every card.
+ThemeData dashboardMaterialTheme(ThemeData base, DashboardTheme t) {
+  if (t.fontFamily == null && t.textShadows == null) return base;
+  TextStyle? own(TextStyle? s) =>
+      s?.copyWith(fontFamily: t.fontFamily, shadows: t.textShadows);
+  final tt = base.textTheme;
+  return base.copyWith(
+    textTheme: tt.copyWith(
+      displayLarge: own(tt.displayLarge),
+      displayMedium: own(tt.displayMedium),
+      displaySmall: own(tt.displaySmall),
+      headlineLarge: own(tt.headlineLarge),
+      headlineMedium: own(tt.headlineMedium),
+      headlineSmall: own(tt.headlineSmall),
+      titleLarge: own(tt.titleLarge),
+      titleMedium: own(tt.titleMedium),
+      titleSmall: own(tt.titleSmall),
+      bodyLarge: own(tt.bodyLarge),
+      bodyMedium: own(tt.bodyMedium),
+      bodySmall: own(tt.bodySmall),
+      labelLarge: own(tt.labelLarge),
+      labelMedium: own(tt.labelMedium),
+      labelSmall: own(tt.labelSmall),
+    ),
+  );
+}
+
+/// How a theme draws the buttons and sliders inside cards and the more info
+/// dialog. Accent is the domain color of what the control drives.
+@immutable
+class DashboardControls {
+  const DashboardControls({
+    required this.roundness,
+    required this.maxRadius,
+    required this.fill,
+    required this.icon,
+    required this.mutedIcon,
+    required this.onFill,
+    required this.onIcon,
+    required this.track,
+    required this.sliderFill,
+    required this.knob,
+    this.rim,
+    this.onRim,
+    this.rimWidth = 1,
+  });
+
+  /// A control's corners as a share of its shorter side, up to [maxRadius]:
+  /// .5 is a pill.
+  final double roundness;
+  final double maxRadius;
+
+  /// A button at rest: its fill, its icon (and a quieter one for what is
+  /// off) and its rim, null for none.
+  final Color fill;
+  final Color icon;
+  final Color mutedIcon;
+  final Color? rim;
+  final double rimWidth;
+
+  /// A button that is on or picked, in the color of what it drives.
+  final Color Function(Color accent) onFill;
+  final Color Function(Color accent) onIcon;
+  final Color Function(Color accent)? onRim;
+
+  /// A slider: its track, the part filled to the value and the knob.
+  final Color track;
+  final Color Function(Color accent) sliderFill;
+  final Color Function(Color accent) knob;
+
+  /// The corners of a control of [size].
+  BorderRadius corners(Size size) => BorderRadius.circular(
+    (size.shortestSide * roundness).clamp(0, maxRadius).toDouble(),
+  );
+
+  /// A control's outline: its corners and its rim, on or at rest.
+  OutlinedBorder shape(Size size, {bool on = false, Color? accent}) {
+    final color = on && accent != null && onRim != null ? onRim!(accent) : rim;
+    return RoundedRectangleBorder(
+      borderRadius: corners(size),
+      side: color == null
+          ? BorderSide.none
+          : BorderSide(color: color, width: rimWidth),
+    );
+  }
+
+  Color fillFor(bool on, Color accent) => on ? onFill(accent) : fill;
+}
+
 /// What lies behind the cards: the person's own color or image when one
 /// is set (Settings > Native Dashboards > Theme > Background), else the
 /// theme's background. An image is decoded at the screen's size, and the
@@ -255,6 +433,8 @@ class DashboardBackdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     final fallback = theme.glass
         ? GlassBackground(daylight: theme.daylight)
+        : theme.sketch
+        ? NotebookBackground(paper: theme.background, dark: theme.dark)
         : ColoredBox(color: theme.background);
     final o = own;
     if (o == null) return fallback;
@@ -411,4 +591,113 @@ bool lightHasBrightness(EntityState? s) {
   final modes = lightColorModes(s);
   if (modes.isEmpty) return s?.attributes['brightness'] is num;
   return modes.any((m) => m != 'onoff');
+}
+
+/// Where the Notebook page's margin rule runs on a page [width] wide:
+/// nearer the edge on a narrow screen.
+double notebookMargin(double width) => width < 600 ? 36 : 64;
+
+/// The Notebook theme's page: paper with faint ruled lines, the red margin
+/// rule and three punch holes along it. Drawn once and kept.
+class NotebookBackground extends StatelessWidget {
+  const NotebookBackground({
+    super.key,
+    required this.paper,
+    required this.dark,
+  });
+
+  final Color paper;
+  final bool dark;
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: CustomPaint(painter: _NotebookPainter(paper, dark)),
+  );
+}
+
+class _NotebookPainter extends CustomPainter {
+  const _NotebookPainter(this.paper, this.dark);
+
+  final Color paper;
+  final bool dark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = paper);
+    final rule = Paint()
+      ..color = dark ? const Color(0xFF2E3645) : const Color(0xFFC7D7EC)
+      ..strokeWidth = 1;
+    // Ruled lines from under the top band, as a notebook page has.
+    const gap = 32.0;
+    for (var y = 88.0; y < size.height; y += gap) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), rule);
+    }
+    final margin = notebookMargin(size.width);
+    canvas.drawLine(
+      Offset(margin, 0),
+      Offset(margin, size.height),
+      Paint()
+        ..color = dark ? const Color(0xFF6B3F44) : const Color(0xFFE5A0A0)
+        ..strokeWidth = 1.5,
+    );
+    // Three punch holes in the margin.
+    final hole = Paint()
+      ..color = dark ? const Color(0xFF15181D) : const Color(0xFFE9E3D3);
+    for (final f in const [.18, .5, .82]) {
+      canvas.drawCircle(Offset(margin / 2, size.height * f), 7, hole);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_NotebookPainter old) =>
+      old.paper != paper || old.dark != dark;
+}
+
+/// A box drawn by hand in ink: each side a slightly bowed stroke, drawn
+/// twice and running a little past its corners, as a pen would. The wobble
+/// is seeded by the box's size, so a card keeps its outline frame to frame.
+class SketchBoxPainter extends CustomPainter {
+  const SketchBoxPainter({required this.color, this.width = 1.4});
+
+  final Color color;
+  final double width;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final random = math.Random((size.width * 31 + size.height * 17).round());
+    double jitter(double by) => (random.nextDouble() * 2 - 1) * by;
+    final pen = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..strokeCap = StrokeCap.round;
+    const inset = 2.0;
+    final corners = [
+      Offset(inset, inset),
+      Offset(size.width - inset, inset),
+      Offset(size.width - inset, size.height - inset),
+      Offset(inset, size.height - inset),
+    ];
+    for (var pass = 0; pass < 2; pass++) {
+      for (var i = 0; i < 4; i++) {
+        final a = corners[i], b = corners[(i + 1) % 4];
+        final along = (b - a) / (b - a).distance;
+        final normal = Offset(-along.dy, along.dx);
+        // Past the corner at both ends, by a little each time.
+        final start = a - along * (1.5 + jitter(1.5)) + normal * jitter(.8);
+        final end = b + along * (1.5 + jitter(1.5)) + normal * jitter(.8);
+        final bow = (a + b) / 2 + normal * jitter((b - a).distance * .006 + 1);
+        canvas.drawPath(
+          Path()
+            ..moveTo(start.dx, start.dy)
+            ..quadraticBezierTo(bow.dx, bow.dy, end.dx, end.dy),
+          pen..strokeWidth = pass == 0 ? width : width * .55,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(SketchBoxPainter old) =>
+      old.color != color || old.width != width;
 }

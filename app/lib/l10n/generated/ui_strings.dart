@@ -20295,6 +20295,12 @@ abstract class UiStrings {
   /// **'Links that open it stop working.'**
   String get nativeDashboardsDeleteText;
 
+  /// The name of the Notebook theme of native dashboards: cards drawn by hand in ink on a ruled notebook page. A theme name, so in the gender of the word for theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Notebook'**
+  String get nativeDashboardsThemeNotebook;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

@@ -11078,6 +11078,9 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsDeleteText => '打开它的链接将失效。';
 
   @override
+  String get nativeDashboardsThemeNotebook => '笔记本';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -28182,6 +28185,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsDeleteText => '打开它的链接将失效。';
+
+  @override
+  String get nativeDashboardsThemeNotebook => '笔记本';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

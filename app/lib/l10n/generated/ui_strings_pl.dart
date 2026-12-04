@@ -11721,6 +11721,9 @@ class UiStringsPl extends UiStrings {
       'Linki, które go otwierają, przestaną działać.';
 
   @override
+  String get nativeDashboardsThemeNotebook => 'Zeszyt';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override

@@ -83,5 +83,6 @@
   "nativeDashboardsCopyLink": "Link kopiëren",
   "nativeDashboardsLinkCopied": "Link gekopieerd",
   "nativeDashboardsDeleteTitle": "{name} verwijderen?",
-  "nativeDashboardsDeleteText": "Links die het openen werken dan niet meer."
+  "nativeDashboardsDeleteText": "Links die het openen werken dan niet meer.",
+  "nativeDashboardsThemeNotebook": "Notitieboek"
 }

@@ -83,5 +83,6 @@
   "nativeDashboardsCopyLink": "Копіювати посилання",
   "nativeDashboardsLinkCopied": "Посилання скопійовано",
   "nativeDashboardsDeleteTitle": "Видалити {name}?",
-  "nativeDashboardsDeleteText": "Посилання, що її відкривають, перестануть працювати."
+  "nativeDashboardsDeleteText": "Посилання, що її відкривають, перестануть працювати.",
+  "nativeDashboardsThemeNotebook": "Зошит"
 }

@@ -11707,6 +11707,9 @@ class UiStringsUk extends UiStrings {
       'Посилання, що її відкривають, перестануть працювати.';
 
   @override
+  String get nativeDashboardsThemeNotebook => 'Зошит';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

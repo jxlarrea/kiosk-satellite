@@ -97,13 +97,22 @@ class CardShell extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: scope.theme.cardDecoration(scope.metrics.radius),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(scope.metrics.radius),
-      child: child,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final box = DecoratedBox(
+      decoration: scope.theme.cardDecoration(scope.metrics.radius),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(scope.metrics.radius),
+        child: child,
+      ),
+    );
+    // Notebook cards are drawn by hand in ink over the page.
+    return scope.theme.sketch
+        ? CustomPaint(
+            foregroundPainter: SketchBoxPainter(color: scope.theme.cardBorder),
+            child: box,
+          )
+        : box;
+  }
 }
 
 /// Rebuilds [builder] when [entity] changes, and only then.
@@ -208,29 +217,37 @@ class CardDisc extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = scope.metrics.disc;
+    final t = scope.theme, ctl = t.controls;
     return Container(
       width: d,
       height: d,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: active ? scope.theme.soft(color) : scope.theme.box,
+        // Notebook discs are an ink circle, highlighted when lit.
+        color: t.sketch
+            ? (active ? ctl.onFill(color) : null)
+            : active
+            ? t.soft(color)
+            : t.box,
         // Glass discs wear a white rim, brighter when lit, as the chips do.
-        border: scope.theme.glass
+        border: t.glass
             ? Border.all(
                 color: Colors.white.withValues(alpha: active ? .40 : .26),
                 width: 1.2,
               )
+            : t.sketch
+            ? Border.all(color: ctl.rim ?? t.text, width: ctl.rimWidth)
             : null,
       ),
       child: MdiIcon(
         name: icon,
         size: d * .6,
-        color: scope.theme.glass
-            ? Colors.white
+        color: t.glass || t.sketch
+            ? t.text
             : active
             ? color
-            : scope.theme.muted,
+            : t.muted,
         fallback: Icons.circle_outlined,
       ),
     );
@@ -415,7 +432,7 @@ class _BrightnessFeatureState extends State<_BrightnessFeature> {
 
   @override
   Widget build(BuildContext context) {
-    final t = widget.scope.theme;
+    final t = widget.scope.theme, ctl = t.controls;
     final value = _dragging ?? _value;
     return LayoutBuilder(
       builder: (context, box) {
@@ -436,18 +453,16 @@ class _BrightnessFeatureState extends State<_BrightnessFeature> {
               _set(at(d.localPosition));
             },
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: ctl.corners(box.biggest),
               child: Stack(
                 children: [
-                  Positioned.fill(child: ColoredBox(color: t.box)),
+                  Positioned.fill(child: ColoredBox(color: ctl.track)),
                   Positioned(
                     left: 0,
                     top: 0,
                     bottom: 0,
                     width: box.maxWidth * value,
-                    child: ColoredBox(
-                      color: t.soft(widget.color, t.dark ? .55 : .42),
-                    ),
+                    child: ColoredBox(color: ctl.sliderFill(widget.color)),
                   ),
                   Positioned(
                     left: (box.maxWidth * value - 10).clamp(
@@ -459,11 +474,20 @@ class _BrightnessFeatureState extends State<_BrightnessFeature> {
                     width: 4,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: t.dark ? Colors.white : widget.color,
+                        color: ctl.knob(widget.color),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
                   ),
+                  // The rim on top, so the fill stays inside it.
+                  if (ctl.rim != null)
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: ShapeDecoration(
+                          shape: ctl.shape(box.biggest),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -489,15 +513,17 @@ class _CoverFeature extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = scope.theme;
+    final ctl = scope.theme.controls;
+    // As tall as the feature row: the corners follow its height.
+    final size = Size.square(scope.metrics.featureHeight);
     Widget button(String icon, String service, String label) => Expanded(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 3),
         child: Material(
-          color: t.box,
-          borderRadius: BorderRadius.circular(12),
+          color: ctl.fill,
+          shape: ctl.shape(size),
+          clipBehavior: Clip.antiAlias,
           child: InkWell(
-            borderRadius: BorderRadius.circular(12),
             onTap: entity == null
                 ? null
                 : scope.tapped(
@@ -516,7 +542,7 @@ class _CoverFeature extends StatelessWidget {
                 child: MdiIcon(
                   name: icon,
                   size: 22,
-                  color: t.text,
+                  color: ctl.icon,
                   fallback: Icons.circle_outlined,
                 ),
               ),

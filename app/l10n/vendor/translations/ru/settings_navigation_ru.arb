@@ -83,5 +83,6 @@
   "nativeDashboardsCopyLink": "Копировать ссылку",
   "nativeDashboardsLinkCopied": "Ссылка скопирована",
   "nativeDashboardsDeleteTitle": "Удалить {name}?",
-  "nativeDashboardsDeleteText": "Ссылки, которые её открывают, перестанут работать."
+  "nativeDashboardsDeleteText": "Ссылки, которые её открывают, перестанут работать.",
+  "nativeDashboardsThemeNotebook": "Тетрадь"
 }

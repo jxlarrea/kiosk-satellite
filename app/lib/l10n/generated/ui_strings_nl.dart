@@ -11722,6 +11722,9 @@ class UiStringsNl extends UiStrings {
       'Links die het openen werken dan niet meer.';
 
   @override
+  String get nativeDashboardsThemeNotebook => 'Notitieboek';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override

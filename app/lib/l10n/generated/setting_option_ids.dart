@@ -676,7 +676,8 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   },
   "dashboards.theme": {
     "default": "nativeDashboardsThemeDefault",
-    "glass": "nativeDashboardsThemeGlass"
+    "glass": "nativeDashboardsThemeGlass",
+    "notebook": "nativeDashboardsThemeNotebook"
   },
   "dashboards.background": {
     "theme": "settingHaThemeTitle",

@@ -3505,6 +3505,7 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsCopyLink': (s) => s.nativeDashboardsCopyLink,
   'nativeDashboardsLinkCopied': (s) => s.nativeDashboardsLinkCopied,
   'nativeDashboardsDeleteText': (s) => s.nativeDashboardsDeleteText,
+  'nativeDashboardsThemeNotebook': (s) => s.nativeDashboardsThemeNotebook,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

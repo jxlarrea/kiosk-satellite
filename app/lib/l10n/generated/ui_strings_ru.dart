@@ -11686,6 +11686,9 @@ class UiStringsRu extends UiStrings {
       'Ссылки, которые её открывают, перестанут работать.';
 
   @override
+  String get nativeDashboardsThemeNotebook => 'Тетрадь';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

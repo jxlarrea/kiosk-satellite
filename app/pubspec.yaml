@@ -206,3 +206,9 @@ flutter:
     - family: DSEG14
       fonts:
         - asset: assets/fonts/DSEG14.ttf
+    # The Notebook theme of native dashboards writes in it: a readable
+    # handwriting face (google/fonts ofl/patrickhand, SIL OFL, license
+    # beside the file). Single weight.
+    - family: PatrickHand
+      fonts:
+        - asset: assets/fonts/PatrickHand.ttf

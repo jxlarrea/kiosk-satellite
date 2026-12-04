@@ -83,5 +83,6 @@
   "nativeDashboardsCopyLink": "Copiar enlace",
   "nativeDashboardsLinkCopied": "Enlace copiado",
   "nativeDashboardsDeleteTitle": "¿Eliminar {name}?",
-  "nativeDashboardsDeleteText": "Los enlaces que lo abren dejarán de funcionar."
+  "nativeDashboardsDeleteText": "Los enlaces que lo abren dejarán de funcionar.",
+  "nativeDashboardsThemeNotebook": "Cuaderno"
 }

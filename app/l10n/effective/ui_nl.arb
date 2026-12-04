@@ -43887,6 +43887,19 @@
       ]
     }
   },
+  "nativeDashboardsThemeNotebook": "Notitieboek",
+  "@nativeDashboardsThemeNotebook": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "The name of the Notebook theme of native dashboards: cards drawn by hand in ink on a ruled notebook page. A theme name, so in the gender of the word for theme.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Adaptieve helderheid",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

@@ -551,8 +551,14 @@ class _ThermostatCardState extends State<ThermostatCard> {
             dimension: stepSize,
             child: IconButton.filled(
               style: IconButton.styleFrom(
-                backgroundColor: t.box,
-                foregroundColor: t.text,
+                backgroundColor: t.controls.fill,
+                foregroundColor: t.controls.icon,
+                side: t.controls.rim == null
+                    ? null
+                    : BorderSide(
+                        color: t.controls.rim!,
+                        width: t.controls.rimWidth,
+                      ),
               ),
               padding: EdgeInsets.zero,
               iconSize: stepSize * .5,
@@ -787,25 +793,23 @@ class _ModeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = scope.theme;
-    final radius = BorderRadius.circular(
-      scope.metrics.rowHeight == 48 ? 10 : 12,
-    );
+    final ctl = scope.theme.controls;
+    final size = Size.square(scope.metrics.featureHeight);
     return Semantics(
       button: true,
       selected: on,
       label: label,
       child: Material(
-        color: on ? t.soft(color, t.dark ? .4 : .26) : t.box,
-        borderRadius: radius,
+        color: ctl.fillFor(on, color),
+        shape: ctl.shape(size, on: on, accent: color),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
-          borderRadius: radius,
           onTap: onTap,
           child: Center(
             child: MdiIcon(
               name: icon,
               size: scope.metrics.rowHeight == 48 ? 20 : 22,
-              color: on ? (t.dark ? t.text : color) : t.muted,
+              color: on ? ctl.onIcon(color) : ctl.mutedIcon,
               fallback: Icons.circle_outlined,
             ),
           ),

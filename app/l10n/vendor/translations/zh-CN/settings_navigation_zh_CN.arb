@@ -83,5 +83,6 @@
   "nativeDashboardsCopyLink": "复制链接",
   "nativeDashboardsLinkCopied": "链接已复制",
   "nativeDashboardsDeleteTitle": "删除 {name}？",
-  "nativeDashboardsDeleteText": "打开它的链接将失效。"
+  "nativeDashboardsDeleteText": "打开它的链接将失效。",
+  "nativeDashboardsThemeNotebook": "笔记本"
 }

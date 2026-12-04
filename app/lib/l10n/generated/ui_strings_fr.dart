@@ -11794,6 +11794,9 @@ class UiStringsFr extends UiStrings {
       'Les liens qui l\'ouvrent ne fonctionneront plus.';
 
   @override
+  String get nativeDashboardsThemeNotebook => 'Cahier';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
 
   @override

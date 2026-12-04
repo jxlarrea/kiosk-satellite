@@ -11583,6 +11583,9 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsDeleteText => 'Links that open it stop working.';
 
   @override
+  String get nativeDashboardsThemeNotebook => 'Notebook';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
 
   @override

@@ -142,6 +142,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
           textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
             color: theme.text,
             shadows: theme.textShadows,
+            fontFamily: theme.fontFamily,
           ),
           child: SafeArea(
             // Home Assistant's words come after the states and change with the
@@ -154,7 +155,9 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
               builder: (context, _) {
                 final path = widget.viewPath.value;
                 final view = widget.dashboard.view(path);
-                return Column(
+                // A theme can keep the page's left edge clear (Notebook's
+                // margin), and the cards lay out in what is left.
+                final page = Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _TopBar(
@@ -197,6 +200,13 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                     ),
                   ],
                 );
+                final inset = theme.pageInset(size.width);
+                return inset == 0
+                    ? page
+                    : Padding(
+                        padding: EdgeInsets.only(left: inset),
+                        child: page,
+                      );
               },
             ),
           ),
@@ -213,9 +223,13 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
         );
         // Glass's view tabs and switches take their dark look so they read
         // on its background.
-        return theme.glass
-            ? Theme(data: buildTheme(Brightness.dark), child: layers)
-            : layers;
+        return Theme(
+          data: dashboardMaterialTheme(
+            theme.glass ? buildTheme(Brightness.dark) : Theme.of(context),
+            theme,
+          ),
+          child: layers,
+        );
       },
     );
   }

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
@@ -295,6 +296,29 @@ void main() {
     ).view(null).sections.first.cards;
     expect(cards[0].grid, (columns: 6, rows: 4));
     expect(cards[1].grid, (columns: 12, rows: 5));
+  });
+
+  testWidgets('the Default controls keep their corners', (tester) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    final c = DashboardTheme.of(context).controls;
+    // A feature row, a mode button on a short panel, a dialog button and a
+    // tall slider.
+    expect(c.corners(const Size.square(40)).topLeft.x, closeTo(12.8, .01));
+    expect(c.corners(const Size.square(34)).topLeft.x, closeTo(10.9, .1));
+    expect(c.corners(const Size.square(56)).topLeft.x, closeTo(17.9, .1));
+    expect(c.corners(const Size(120, 320)).topLeft.x, 32);
+    expect(c.rim, isNull);
   });
 
   test('keeps only the service names the more info dialog shows', () {
@@ -617,6 +641,41 @@ void main() {
       manager.showMoreInfo('cover.office_curtains');
       await tester.pumpAndSettle();
       expect(find.byType(BackdropFilter), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the Notebook theme writes by hand on a ruled page', (
+      tester,
+    ) async {
+      manager.open('office');
+      seedStates();
+      manager.themeId.value = 'notebook';
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(find.byType(NotebookBackground), findsOneWidget);
+      // The cards start after the margin rule, as writing does on paper.
+      expect(tester.getTopLeft(find.text('Lights')).dx, greaterThan(64));
+      // Every card is an ink outline drawn by hand.
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.foregroundPainter is SketchBoxPainter,
+        ),
+        findsWidgets,
+      );
+      // The handwriting face reaches the text inside a tile's own Material.
+      final name = tester.renderObject<RenderParagraph>(find.text('Curtains'));
+      expect(name.text.style?.fontFamily, 'PatrickHand');
+      // Its buttons are ink outlines with small corners.
+      final open = tester.widget<Material>(
+        find
+            .ancestor(
+              of: find.bySemanticsLabel('Open').first,
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      final shape = open.shape! as RoundedRectangleBorder;
+      expect(shape.side.width, 1.4);
+      expect(open.color, const Color(0x00000000));
       expect(tester.takeException(), isNull);
     });
 

@@ -99,9 +99,11 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
             final s = m.entities.watch(widget.entityId).value;
             final phone = screen == ScreenClass.phone;
             final content = _content(context, scope, s, size, screen);
+            // A notebook dialog is a sheet of paper, nearly square.
+            final round = t.sketch ? 6.0 : 28.0;
             final radius = phone
-                ? const BorderRadius.vertical(top: Radius.circular(28))
-                : BorderRadius.circular(28);
+                ? BorderRadius.vertical(top: Radius.circular(round))
+                : BorderRadius.circular(round);
             Widget panel = Material(
               color: panelColor,
               shape: RoundedRectangleBorder(
@@ -113,6 +115,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
               textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: t.text,
                 shadows: t.textShadows,
+                fontFamily: t.fontFamily,
               ),
               clipBehavior: Clip.antiAlias,
               // The close button keeps the dialog's top right corner on
@@ -162,6 +165,16 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                 ),
               );
             }
+            // Notebook draws its frame by hand, like its cards.
+            if (t.sketch) {
+              panel = CustomPaint(
+                foregroundPainter: SketchBoxPainter(
+                  color: t.cardBorder,
+                  width: 1.8,
+                ),
+                child: panel,
+              );
+            }
             if (phone) {
               return Align(alignment: Alignment.bottomCenter, child: panel);
             }
@@ -176,9 +189,13 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
       ],
     );
     // Glass is dark whatever the app's theme: its chips and buttons too.
-    return t.glass
-        ? Theme(data: buildTheme(Brightness.dark), child: dialog)
-        : dialog;
+    return Theme(
+      data: dashboardMaterialTheme(
+        t.glass ? buildTheme(Brightness.dark) : Theme.of(context),
+        t,
+      ),
+      child: dialog,
+    );
   }
 
   Widget _content(
@@ -469,7 +486,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                   on ? 'turn_off' : 'turn_on',
                   on ? 'Turn off' : 'Turn on',
                 ),
-                fill: on ? t.soft(color, t.dark ? .5 : .32) : null,
+                fill: on ? t.controls.onFill(color) : null,
                 onTap: off
                     ? null
                     : () => unawaited(
@@ -805,7 +822,7 @@ class _BigSliderState extends State<_BigSlider> {
 
   @override
   Widget build(BuildContext context) {
-    final t = widget.theme;
+    final t = widget.theme, ctl = t.controls;
     final value = _drag ?? _sent ?? widget.value;
     final across = widget.across;
     final text = widget.shown(value);
@@ -881,13 +898,13 @@ class _BigSliderState extends State<_BigSlider> {
                 onHorizontalDragEnd: on && across ? (_) => lifted() : null,
                 onTapUp: on ? (d) => tapped(at(d.localPosition)) : null,
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(across ? 24 : 32),
+                  borderRadius: ctl.corners(Size(w, h)),
                   child: SizedBox(
                     width: w,
                     height: h,
                     child: Stack(
                       children: [
-                        Positioned.fill(child: ColoredBox(color: t.box)),
+                        Positioned.fill(child: ColoredBox(color: ctl.track)),
                         across
                             ? Positioned(
                                 left: 0,
@@ -895,7 +912,7 @@ class _BigSliderState extends State<_BigSlider> {
                                 bottom: 0,
                                 width: w * value,
                                 child: ColoredBox(
-                                  color: t.soft(widget.color, t.dark ? .6 : .5),
+                                  color: ctl.sliderFill(widget.color),
                                 ),
                               )
                             : Positioned(
@@ -904,7 +921,7 @@ class _BigSliderState extends State<_BigSlider> {
                                 bottom: 0,
                                 height: h * value,
                                 child: ColoredBox(
-                                  color: t.soft(widget.color, t.dark ? .6 : .5),
+                                  color: ctl.sliderFill(widget.color),
                                 ),
                               ),
                         across
@@ -922,6 +939,15 @@ class _BigSliderState extends State<_BigSlider> {
                                 height: 4,
                                 child: _knob(t),
                               ),
+                        // The rim on top, so the fill stays inside it.
+                        if (ctl.rim != null)
+                          Positioned.fill(
+                            child: DecoratedBox(
+                              decoration: ShapeDecoration(
+                                shape: ctl.shape(Size(w, h)),
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -936,7 +962,7 @@ class _BigSliderState extends State<_BigSlider> {
 
   Widget _knob(DashboardTheme t) => DecoratedBox(
     decoration: BoxDecoration(
-      color: t.dark ? Colors.white : widget.color,
+      color: t.controls.knob(widget.color),
       borderRadius: BorderRadius.circular(2),
     ),
   );
@@ -978,7 +1004,7 @@ class _BigToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = theme;
+    final ctl = theme.controls;
     Widget half(bool forOn) {
       final lit = on == forOn;
       return Expanded(
@@ -988,7 +1014,7 @@ class _BigToggle extends StatelessWidget {
           label: forOn ? onLabel : offLabel,
           child: Material(
             color: lit
-                ? (forOn ? t.soft(color, t.dark ? .6 : .5) : t.box)
+                ? (forOn ? ctl.onFill(color) : ctl.fill)
                 : Colors.transparent,
             child: InkWell(
               onTap: enabled
@@ -1001,7 +1027,7 @@ class _BigToggle extends StatelessWidget {
                 child: MdiIcon(
                   name: forOn ? onIcon : offIcon,
                   size: 30,
-                  color: lit ? t.text : t.muted,
+                  color: lit ? ctl.icon : ctl.mutedIcon,
                   fallback: Icons.power_settings_new,
                 ),
               ),
@@ -1011,15 +1037,21 @@ class _BigToggle extends StatelessWidget {
       );
     }
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(across ? 24 : 32),
-      child: Container(
-        width: across ? double.infinity : 120,
-        height: across ? 72 : math.min(height, 260),
-        color: t.box.withValues(alpha: .5),
-        child: across
-            ? Row(children: [half(false), half(true)])
-            : Column(children: [half(true), half(false)]),
+    final size = across
+        ? const Size(400, 72)
+        : Size(120, math.min(height, 260));
+    return Container(
+      width: across ? double.infinity : 120,
+      height: size.height,
+      foregroundDecoration: ShapeDecoration(shape: ctl.shape(size)),
+      child: ClipRRect(
+        borderRadius: ctl.corners(size),
+        child: ColoredBox(
+          color: ctl.track,
+          child: across
+              ? Row(children: [half(false), half(true)])
+              : Column(children: [half(true), half(false)]),
+        ),
       ),
     );
   }
@@ -1050,7 +1082,8 @@ class _CtrlButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = theme;
-    final radius = BorderRadius.circular(18);
+    final ctl = t.controls;
+    const size = Size.square(56);
     return Semantics(
       button: true,
       selected: selected || fill != null,
@@ -1058,15 +1091,16 @@ class _CtrlButton extends StatelessWidget {
       child: Tooltip(
         message: label,
         child: Material(
-          color: fill ?? t.box,
-          shape: RoundedRectangleBorder(
-            borderRadius: radius,
-            side: selected
-                ? BorderSide(color: t.primary, width: 2)
-                : BorderSide.none,
-          ),
+          color: fill ?? ctl.fill,
+          // A picked tab wears the theme's primary rim.
+          shape: selected
+              ? RoundedRectangleBorder(
+                  borderRadius: ctl.corners(size),
+                  side: BorderSide(color: t.primary, width: 2),
+                )
+              : ctl.shape(size),
+          clipBehavior: Clip.antiAlias,
           child: InkWell(
-            borderRadius: radius,
             onTap: onTap == null
                 ? null
                 : () {
@@ -1080,7 +1114,7 @@ class _CtrlButton extends StatelessWidget {
                 child: MdiIcon(
                   name: icon,
                   size: 26,
-                  color: fill != null || selected ? t.text : t.muted,
+                  color: fill != null || selected ? ctl.icon : ctl.mutedIcon,
                   fallback: Icons.circle_outlined,
                 ),
               ),
@@ -1233,7 +1267,14 @@ class _ThermostatState extends State<_Thermostat> {
     Widget stepButton(IconData icon, double by) => Semantics(
       button: true,
       label: target == null ? setName : '$setName ${_shown(target + by)}',
-      child: IconButton.filledTonal(
+      child: IconButton.filled(
+        style: IconButton.styleFrom(
+          backgroundColor: t.controls.fill,
+          foregroundColor: t.controls.icon,
+          side: t.controls.rim == null
+              ? null
+              : BorderSide(color: t.controls.rim!, width: t.controls.rimWidth),
+        ),
         iconSize: 28,
         onPressed: off || target == null ? null : () => _step(by),
         icon: Icon(icon),

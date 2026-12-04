@@ -11794,6 +11794,9 @@ class UiStringsEs extends UiStrings {
       'Los enlaces que lo abren dejarán de funcionar.';
 
   @override
+  String get nativeDashboardsThemeNotebook => 'Cuaderno';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override
