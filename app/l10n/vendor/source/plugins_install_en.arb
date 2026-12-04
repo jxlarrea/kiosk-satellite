@@ -104,6 +104,19 @@
       ]
     }
   },
+  "pluginThisPluginCanChangeAndroidSettingsThroughDeviceOwner": "This plugin can change Android settings through Kiosk Satellite's device owner access.",
+  "@pluginThisPluginCanChangeAndroidSettingsThroughDeviceOwner": {
+    "context": "Settings > Plugin Manager > Add plugin",
+    "description": "Notice on the review of a plugin that declares device owner access. Device owner is Android's term for the app that manages the device.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > Add plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > Add plugin"
+      ]
+    }
+  },
   "pluginNewPluginsStartDisabledUpdatesPreserveTheEnabledState": "New plugins start disabled. Updates preserve the enabled state and automatically restart running plugins.",
   "@pluginNewPluginsStartDisabledUpdatesPreserveTheEnabledState": {
     "context": "Settings > Plugin Manager > Add plugin or Install from ZIP",

@@ -7190,6 +7190,12 @@ abstract class UiStrings {
   /// **'Plugins run code inside Kiosk Satellite and can access app data and granted Android permissions. A faulty or malicious plugin can expose private information or stop the app from working. Only install plugins from authors you trust.'**
   String get pluginPluginsRunCodeInsideKioskSatelliteAndCanAccess;
 
+  /// Notice on the review of a plugin that declares device owner access. Device owner is Android's term for the app that manages the device.
+  ///
+  /// In en, this message translates to:
+  /// **'This plugin can change Android settings through Kiosk Satellite\'s device owner access.'**
+  String get pluginThisPluginCanChangeAndroidSettingsThroughDeviceOwner;
+
   /// Visible label, help or status in this section.
   ///
   /// In en, this message translates to:

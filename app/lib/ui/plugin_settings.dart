@@ -40,6 +40,10 @@ const pluginTrustNotice =
     'app data and granted Android permissions. A faulty or malicious plugin can '
     'expose private information or stop the app from working. Only install plugins from authors you trust.';
 
+/// Shown on the review of a plugin that declares device.owner.
+const pluginDeviceOwnerNotice =
+    "This plugin can change Android settings through Kiosk Satellite's device owner access.";
+
 String _pluginEntryHint(Map<String, Object?> plugin) {
   final source = plugin['source'];
   final repository = source is Map ? '${source['repository'] ?? ''}' : '';
@@ -284,6 +288,18 @@ class _PluginReviewDialog extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                   ],
+                  if ((manifest['capabilities'] as List? ?? const []).contains(
+                    'device.owner',
+                  )) ...[
+                    _ReviewNotice(
+                      key: const ValueKey('plugin-device-owner-notice'),
+                      icon: Icons.admin_panel_settings_outlined,
+                      text: pluginText(context, pluginDeviceOwnerNotice),
+                      background: scheme.tertiaryContainer,
+                      foreground: scheme.onTertiaryContainer,
+                    ),
+                    const SizedBox(height: 10),
+                  ],
                   _ReviewNotice(
                     icon: Icons.warning_amber_rounded,
                     text: pluginText(context, pluginTrustNotice),
@@ -378,6 +394,7 @@ class _ReviewChip extends StatelessWidget {
 /// A notice on the review's footer band: a tinted panel, edge to edge.
 class _ReviewNotice extends StatelessWidget {
   const _ReviewNotice({
+    super.key,
     required this.icon,
     required this.text,
     required this.background,

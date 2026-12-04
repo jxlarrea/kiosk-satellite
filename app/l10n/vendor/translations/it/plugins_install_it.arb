@@ -8,6 +8,7 @@
   "pluginAuthor": "Autore",
   "pluginLicense": "Licenza",
   "pluginPluginsRunCodeInsideKioskSatelliteAndCanAccess": "I plugin eseguono codice all'interno di Kiosk Satellite e possono accedere ai dati dell'app e alle autorizzazioni Android concesse. Un plugin difettoso o dannoso può esporre informazioni private o impedire il funzionamento dell'app. Installa solo plugin di autori di cui ti fidi.",
+  "pluginThisPluginCanChangeAndroidSettingsThroughDeviceOwner": "Questo plugin può modificare le impostazioni di Android tramite l'accesso come proprietario del dispositivo di Kiosk Satellite.",
   "pluginNewPluginsStartDisabledUpdatesPreserveTheEnabledState": "I nuovi plugin partono disabilitati. Gli aggiornamenti mantengono lo stato di abilitazione e riavviano automaticamente i plugin in esecuzione.",
   "pluginTrustAndUpdate": "Fidati e aggiorna",
   "pluginTrustAndInstall": "Fidati e installa",

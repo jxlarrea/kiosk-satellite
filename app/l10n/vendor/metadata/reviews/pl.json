@@ -31304,5 +31304,11 @@
     "translation": "ecf65f5eed2e2b44d768af6268c66f3a18535283674121e9fa9b0fe99236e2a6",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "pluginThisPluginCanChangeAndroidSettingsThroughDeviceOwner": {
+    "source": "772fff3b0ddcbada958223ecc5a7ce46ef9e6b6b4d6c9cbbfc6871ca2b4396c3",
+    "translation": "fb928248633c5e0ce10e01b72e17e2db89cbdc845bae26e6f62b4a06a9155402",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

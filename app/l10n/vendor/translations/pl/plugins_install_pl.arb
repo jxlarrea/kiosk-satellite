@@ -8,6 +8,7 @@
   "pluginAuthor": "Autor",
   "pluginLicense": "Licencja",
   "pluginPluginsRunCodeInsideKioskSatelliteAndCanAccess": "Wtyczki uruchamiają kod wewnątrz Kiosk Satellite i mają dostęp do danych aplikacji oraz przyznanych uprawnień systemu Android. Wadliwa lub złośliwa wtyczka może ujawnić prywatne informacje lub sprawić, że aplikacja przestanie działać. Instaluj tylko wtyczki od autorów, którym ufasz.",
+  "pluginThisPluginCanChangeAndroidSettingsThroughDeviceOwner": "Ta wtyczka może zmieniać ustawienia Androida za pomocą uprawnień właściciela urządzenia Kiosk Satellite.",
   "pluginNewPluginsStartDisabledUpdatesPreserveTheEnabledState": "Nowe wtyczki są początkowo wyłączone. Aktualizacje zachowują stan włączenia i automatycznie uruchamiają ponownie działające wtyczki.",
   "pluginTrustAndUpdate": "Zaufaj i zaktualizuj",
   "pluginTrustAndInstall": "Zaufaj i zainstaluj",

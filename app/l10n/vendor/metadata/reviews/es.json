@@ -27028,5 +27028,10 @@
     "source": "d4d635131d6b8652ea997a0221d69cbfce726a2207b0b1b5ad12bb9c7149bc72",
     "translation": "dc6d54be5118df87fd8943b2333b85ecbc2d6a12470d8e890eb383c6d94ab3f0",
     "author": "Xavier Larrea"
+  },
+  "pluginThisPluginCanChangeAndroidSettingsThroughDeviceOwner": {
+    "source": "772fff3b0ddcbada958223ecc5a7ce46ef9e6b6b4d6c9cbbfc6871ca2b4396c3",
+    "translation": "cb079aa98b84780b3b8ac885e7179d2ca5bf07a10145fabb52654eef9c2da051",
+    "author": "Xavier Larrea"
   }
 }

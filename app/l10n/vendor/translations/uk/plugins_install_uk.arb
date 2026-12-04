@@ -8,6 +8,7 @@
   "pluginAuthor": "Автор",
   "pluginLicense": "Ліцензія",
   "pluginPluginsRunCodeInsideKioskSatelliteAndCanAccess": "Плагіни виконують код всередині Kiosk Satellite і можуть мати доступ до даних програми та наданих дозволів Android. Несправний або зловмисний плагін може розкрити конфіденційні дані або порушити роботу програми. Встановлюйте плагіни лише від перевірених авторів.",
+  "pluginThisPluginCanChangeAndroidSettingsThroughDeviceOwner": "Цей плагін може змінювати налаштування Android через доступ власника пристрою Kiosk Satellite.",
   "pluginNewPluginsStartDisabledUpdatesPreserveTheEnabledState": "Нові плагіни спочатку вимкнені. Оновлення зберігають стан увімкнення та автоматично перезапускають активні плагіни.",
   "pluginTrustAndUpdate": "Довіряти та оновити",
   "pluginTrustAndInstall": "Довіряти та встановити",

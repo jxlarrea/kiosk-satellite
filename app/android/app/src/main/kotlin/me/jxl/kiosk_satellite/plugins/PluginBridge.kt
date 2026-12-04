@@ -114,6 +114,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
     private val restartRequired = mutableSetOf<String>()
     private var initialized = false
     private val shizukuDevice = ShizukuDeviceBridge(context, messenger) { shizuku }
+    private val deviceOwner = PluginDeviceOwner(context)
     private val shizuku: PluginShizuku by lazy {
         PluginShizuku(context) { state ->
             emit("shizukuState", state)
@@ -366,6 +367,20 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                         }
                     }
                 }
+            }
+            override fun deviceOwnerState(): Map<String, Any> {
+                check(alive.get() && "device.owner" in manifest.capabilities) { "SDK 1 device.owner access is required" }
+                return mapOf("owner" to deviceOwner.owner())
+            }
+            override fun readDeviceSetting(namespace: String, key: String): String? {
+                check(alive.get() && "device.owner" in manifest.capabilities) { "SDK 1 device.owner access is required" }
+                return deviceOwner.read(namespace, key)
+            }
+            override fun writeDeviceSetting(namespace: String, key: String, value: String) {
+                check(alive.get() && "device.owner" in manifest.capabilities) { "SDK 1 device.owner access is required" }
+                deviceOwner.write(namespace, key, value)
+                // Every change shows in the plugin's log, so the user can see what it did with device owner access.
+                log("Changed the $namespace setting $key to ${value.take(200)} with device owner access")
             }
             override fun executeCommand(command: String, arguments: Map<String, Any>, callback: PluginHost.CommandCallback) {
                 check(alive.get() && manifest.capabilities.any { it == "host.read" || it == "host.control" || it == "screensaver.mode" || it == "screensaver" }) { "Host capability is required" }

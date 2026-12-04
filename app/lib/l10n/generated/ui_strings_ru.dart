@@ -4041,6 +4041,10 @@ class UiStringsRu extends UiStrings {
       'Плагины выполняют код внутри Kiosk Satellite и имеют доступ к данным приложения и выданным разрешениям Android. Неисправный или вредоносный плагин может раскрыть личную информацию или нарушить работу приложения. Устанавливайте плагины только от авторов, которым доверяете.';
 
   @override
+  String get pluginThisPluginCanChangeAndroidSettingsThroughDeviceOwner =>
+      'Этот плагин может изменять настройки Android через права владельца устройства Kiosk Satellite.';
+
+  @override
   String get pluginNewPluginsStartDisabledUpdatesPreserveTheEnabledState =>
       'Новые плагины изначально выключены. Обновления сохраняют состояние включения и автоматически перезапускают работающие плагины.';
 

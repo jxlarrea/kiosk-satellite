@@ -54,6 +54,8 @@ update_available = False
 held = []
 delay_preview = False
 delay_zip = False
+# The preview declares device.owner, so the review shows its notice.
+owner_preview = False
 # What the host reports for the plugin's storage. None until the plugin asks for it.
 storage = {'exists': False, 'bytes': 0, 'files': 0}
 preview = {
@@ -81,6 +83,8 @@ def api(route):
         result = {'enabled': plugins_enabled, 'plugins': installed}
     elif name == 'previewPluginRepository':
         result = {**preview, 'compatible': compatible, 'compatibilityError': 'Unsupported SDK' if not compatible else ''}
+        if owner_preview:
+            result['manifest'] = {**plugin, 'capabilities': [*plugin.get('capabilities', []), 'device.owner']}
         if delay_preview:
             held.append((route, result))
             return
@@ -353,6 +357,14 @@ try:
         expect(modal.get_by_role('link', name='Guide')).to_have_attribute('href', 'https://github.com/example/hello/blob/' + 'a' * 40 + '/docs/guide.md')
         modal.get_by_role('button', name='Cancel').click()
         assert not any(name == 'installPluginRepository' for name, _ in requests)
+        owner_notice = "This plugin can change Android settings through Kiosk Satellite's device owner access."
+        expect(modal.get_by_text(owner_notice, exact=True)).to_have_count(0)
+        owner_preview = True
+        open_preview()
+        expect(modal.get_by_text(owner_notice, exact=True)).to_be_visible()
+        expect(modal.locator('.plugin-review-notice.device-owner + .plugin-review-notice')).to_contain_text('expose private information')
+        modal.get_by_role('button', name='Cancel').click()
+        owner_preview = False
         compatible = False
         open_preview()
         expect(modal.get_by_role('button', name='Trust and install')).to_be_disabled()

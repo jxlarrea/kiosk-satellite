@@ -3928,6 +3928,10 @@ class UiStringsZh extends UiStrings {
       '插件在 Kiosk Satellite 内运行代码，可访问应用数据及已授予的 Android 权限。有缺陷或恶意的插件可能泄露隐私信息或导致应用无法正常工作。请只安装来自可信作者的插件。';
 
   @override
+  String get pluginThisPluginCanChangeAndroidSettingsThroughDeviceOwner =>
+      '此插件可以通过 Kiosk Satellite 的设备所有者权限更改 Android 设置。';
+
+  @override
   String get pluginNewPluginsStartDisabledUpdatesPreserveTheEnabledState =>
       '新插件默认禁用。更新会保留启用状态，并自动重启正在运行的插件。';
 
@@ -20944,6 +20948,10 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get pluginPluginsRunCodeInsideKioskSatelliteAndCanAccess =>
       '插件在 Kiosk Satellite 内运行代码，可访问应用数据及已授予的 Android 权限。有缺陷或恶意的插件可能泄露隐私信息或导致应用无法正常工作。请只安装来自可信作者的插件。';
+
+  @override
+  String get pluginThisPluginCanChangeAndroidSettingsThroughDeviceOwner =>
+      '此插件可以通过 Kiosk Satellite 的设备所有者权限更改 Android 设置。';
 
   @override
   String get pluginNewPluginsStartDisabledUpdatesPreserveTheEnabledState =>

@@ -4052,6 +4052,10 @@ class UiStringsIt extends UiStrings {
       'I plugin eseguono codice all\'interno di Kiosk Satellite e possono accedere ai dati dell\'app e alle autorizzazioni Android concesse. Un plugin difettoso o dannoso può esporre informazioni private o impedire il funzionamento dell\'app. Installa solo plugin di autori di cui ti fidi.';
 
   @override
+  String get pluginThisPluginCanChangeAndroidSettingsThroughDeviceOwner =>
+      'Questo plugin può modificare le impostazioni di Android tramite l\'accesso come proprietario del dispositivo di Kiosk Satellite.';
+
+  @override
   String get pluginNewPluginsStartDisabledUpdatesPreserveTheEnabledState =>
       'I nuovi plugin partono disabilitati. Gli aggiornamenti mantengono lo stato di abilitazione e riavviano automaticamente i plugin in esecuzione.';
 

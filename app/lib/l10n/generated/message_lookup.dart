@@ -1082,6 +1082,8 @@ final _messages = <String, String Function(UiStrings)>{
   'pluginLicense': (s) => s.pluginLicense,
   'pluginPluginsRunCodeInsideKioskSatelliteAndCanAccess': (s) =>
       s.pluginPluginsRunCodeInsideKioskSatelliteAndCanAccess,
+  'pluginThisPluginCanChangeAndroidSettingsThroughDeviceOwner': (s) =>
+      s.pluginThisPluginCanChangeAndroidSettingsThroughDeviceOwner,
   'pluginNewPluginsStartDisabledUpdatesPreserveTheEnabledState': (s) =>
       s.pluginNewPluginsStartDisabledUpdatesPreserveTheEnabledState,
   'pluginTrustAndUpdate': (s) => s.pluginTrustAndUpdate,

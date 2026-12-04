@@ -4053,6 +4053,10 @@ class UiStringsNl extends UiStrings {
       'Plug-ins voeren code uit binnen Kiosk Satellite en hebben toegang tot appgegevens en verleende Android-toestemmingen. Een defecte of schadelijke plug-in kan privégegevens openbaar maken of voorkomen dat de app werkt. Installeer alleen plug-ins van auteurs die je vertrouwt.';
 
   @override
+  String get pluginThisPluginCanChangeAndroidSettingsThroughDeviceOwner =>
+      'Deze plugin kan Android-instellingen wijzigen via de apparaateigenaar-toegang van Kiosk Satellite.';
+
+  @override
   String get pluginNewPluginsStartDisabledUpdatesPreserveTheEnabledState =>
       'Nieuwe plug-ins zijn aanvankelijk uitgeschakeld. Bij updates blijft de ingeschakelde status behouden en worden actieve plug-ins automatisch opnieuw gestart.';
 

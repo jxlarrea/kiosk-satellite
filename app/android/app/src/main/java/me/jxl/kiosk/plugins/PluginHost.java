@@ -79,6 +79,20 @@ public interface PluginHost {
     default Map<String, Object> shizukuState() { throw new UnsupportedOperationException("Shizuku is unavailable"); }
     /** SDK 1, shizuku. Run an absolute executable with separate arguments after the user grants KS access. */
     default void executeShizuku(String[] command, int timeoutMs, CommandCallback callback) { throw new UnsupportedOperationException("Shizuku is unavailable"); }
+    /** SDK 1, device.owner. Whether KS is the device owner, as {owner: boolean}. Older KS releases throw. */
+    default Map<String, Object> deviceOwnerState() { throw new UnsupportedOperationException("Device owner access is unavailable"); }
+    /**
+     * SDK 1, device.owner. An Android setting's current value, or null when it is unset. namespace is "global",
+     * "secure" or "system". Android may refuse to show some keys and throws SecurityException for them.
+     */
+    default String readDeviceSetting(String namespace, String key) { throw new UnsupportedOperationException("Device owner access is unavailable"); }
+    /**
+     * SDK 1, device.owner. Change an Android setting through KS's device owner admin, with DevicePolicyManager's
+     * setGlobalSetting, setSecureSetting or setSystemSetting (Android 9 and later). Android decides which keys a
+     * device owner may change and throws SecurityException for the rest. Throws IllegalStateException when KS is
+     * not the device owner. Each change is written to the plugin's log.
+     */
+    default void writeDeviceSetting(String namespace, String key, String value) { throw new UnsupportedOperationException("Device owner access is unavailable"); }
     /** SDK 1, screensaver. Register self-contained HTML as a stock screensaver mode. Does not activate it. */
     default void publishScreensaver(String key, String title, String html) { throw new UnsupportedOperationException("Screensavers are unavailable"); }
     /** SDK 1, screensaver. Register an HTML path relative to assets/ with scalar JSON data. Assets load on demand. */

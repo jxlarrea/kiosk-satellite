@@ -4050,6 +4050,10 @@ class UiStringsPl extends UiStrings {
       'Wtyczki uruchamiają kod wewnątrz Kiosk Satellite i mają dostęp do danych aplikacji oraz przyznanych uprawnień systemu Android. Wadliwa lub złośliwa wtyczka może ujawnić prywatne informacje lub sprawić, że aplikacja przestanie działać. Instaluj tylko wtyczki od autorów, którym ufasz.';
 
   @override
+  String get pluginThisPluginCanChangeAndroidSettingsThroughDeviceOwner =>
+      'Ta wtyczka może zmieniać ustawienia Androida za pomocą uprawnień właściciela urządzenia Kiosk Satellite.';
+
+  @override
   String get pluginNewPluginsStartDisabledUpdatesPreserveTheEnabledState =>
       'Nowe wtyczki są początkowo wyłączone. Aktualizacje zachowują stan włączenia i automatycznie uruchamiają ponownie działające wtyczki.';
 

@@ -274,6 +274,19 @@ class PluginPackageTest {
         }
     }
 
+    @Test fun deviceOwnerIsItsOwnCapability() {
+        val owner = PluginManifest(manifest().put("capabilities", org.json.JSONArray(listOf("device.owner"))))
+        assertTrue("device.owner" in owner.capabilities)
+        rejects { PluginManifest(manifest().put("capabilities", org.json.JSONArray(listOf("device.admin")))) }
+        PluginDeviceOwner.validate("global", "adb_enabled")
+        PluginDeviceOwner.validate("secure", "location_mode")
+        PluginDeviceOwner.validate("system", "screen_off_timeout")
+        rejects { PluginDeviceOwner.validate("config", "adb_enabled") }
+        rejects { PluginDeviceOwner.validate("global", "") }
+        rejects { PluginDeviceOwner.validate("global", "adb_enabled; reboot") }
+        rejects { PluginDeviceOwner.validate("global", "a".repeat(101)) }
+    }
+
     @Test fun noiseLevelIsAHostReadOptedIntoOnItsOwn() {
         val noise = PluginManifest(manifest().put("capabilities", org.json.JSONArray(listOf("host.read", "noise"))))
         assertTrue("noise" in noise.capabilities)
