@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import '../../managers/native_dashboards/dashboard_model.dart';
+import 'camera_card.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 import 'graph_cards.dart';
@@ -206,9 +207,10 @@ ViewLayout layoutView(
 /// asks at that width, and a Clock and weather card's time over its rows.
 double cardAutoHeight(DashboardCard card, double width, DashboardMetrics m) =>
     switch (card.type) {
-      'button' => buttonHeight(m),
+      'button' => buttonHeight(card, m),
       'mini-graph' => miniGraphHeight(card, width, m),
       'clock-weather' => clockWeatherHeight(card, m),
+      'picture-entity' => width / pictureAspectRatio(card),
       _ => m.rowHeight,
     };
 

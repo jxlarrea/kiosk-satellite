@@ -34,6 +34,7 @@ String cardTypeName(BuildContext context, String type) {
     'heading' => l.nativeDashboardsHeading,
     'mini-graph' => l.nativeDashboardsMiniGraph,
     'clock-weather' => l.nativeDashboardsClockWeather,
+    'picture-entity' => l.nativeDashboardsCamera,
     _ => type,
   };
 }
@@ -50,6 +51,7 @@ String _cardTypeHint(BuildContext context, String type) {
     'heading' => l.nativeDashboardsHeadingHint,
     'mini-graph' => l.nativeDashboardsMiniGraphHint,
     'clock-weather' => l.nativeDashboardsClockWeatherHint,
+    'picture-entity' => l.nativeDashboardsCameraHint,
     _ => '',
   };
 }
@@ -64,6 +66,7 @@ const _cardTypeIcons = {
   'heading': 'mdi:format-header-1',
   'mini-graph': 'mdi:chart-bell-curve-cumulative',
   'clock-weather': 'mdi:weather-partly-cloudy',
+  'picture-entity': 'mdi:cctv',
 };
 
 /// The Add card picker: the card types the editor offers. The type, or
@@ -1765,6 +1768,60 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
             onChanged: (v) => _set(withField(card, 'color', v)),
           ),
           gap(),
+          _LayoutChoice(
+            vertical: type == 'tile'
+                ? card['vertical'] == true
+                : card['layout'] != 'horizontal',
+            onChanged: (vertical) => _set(
+              type == 'tile'
+                  ? withField(card, 'vertical', vertical ? true : null)
+                  : withField(card, 'layout', vertical ? null : 'horizontal'),
+            ),
+          ),
+          gap(),
+        ],
+        if (type == 'tile') ...[
+          // What shows under the name, as the tile's hide_state and
+          // state_content.
+          LabeledField(
+            label: l.nativeDashboardsSecondaryInfo,
+            child: DropdownButtonFormField<String>(
+              initialValue: card['hide_state'] == true
+                  ? 'none'
+                  : card['state_content'] == 'last_changed'
+                  ? 'last_changed'
+                  : 'state',
+              items: [
+                DropdownMenuItem(
+                  value: 'state',
+                  child: Text(l.nativeDashboardsInfoState),
+                ),
+                DropdownMenuItem(
+                  value: 'last_changed',
+                  child: Text(l.nativeDashboardsInfoLastChanged),
+                ),
+                DropdownMenuItem(value: 'none', child: Text(l.fleetNone)),
+              ],
+              onChanged: (v) => _set(
+                withField(
+                  withField(card, 'hide_state', v == 'none' ? true : null),
+                  'state_content',
+                  v == 'last_changed' ? 'last_changed' : null,
+                ),
+              ),
+            ),
+          ),
+          gap(),
+        ],
+        if (type == 'button') ...[
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l.nativeDashboardsShowState),
+            value: card['show_state'] == true,
+            onChanged: (v) =>
+                _set(withField(card, 'show_state', v ? true : null)),
+          ),
+          gap(),
         ],
       ],
       if (type == 'entities' || type == 'mini-graph') ...[
@@ -1778,6 +1835,20 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   dense: true,
+                  // A graph's line color for each entity.
+                  leading: type == 'mini-graph'
+                      ? _RowColor(
+                          value: row is Map ? row['color'] as String? : null,
+                          onChanged: (color) {
+                            final rows = [...(card['entities'] as List)];
+                            final own = rows[i] is Map
+                                ? (rows[i] as Map).cast<String, Object?>()
+                                : <String, Object?>{'entity': rows[i]};
+                            rows[i] = withField(own, 'color', color);
+                            _set({...card, 'entities': rows});
+                          },
+                        )
+                      : null,
                   title: Text(row is Map ? '${row['entity']}' : '$row'),
                   trailing: IconButton(
                     tooltip: l.commonRemove,
@@ -1814,6 +1885,114 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
           onChanged: (v) =>
               _set(withField(card, 'hours_to_show', v == 24 ? null : v)),
         ),
+        _Stepper(
+          label: l.nativeDashboardsGraphHeight,
+          value: card['height'] is int ? card['height'] as int : 150,
+          shown: '${card['height'] is int ? card['height'] : 150}',
+          min: 30,
+          max: 300,
+          step: 10,
+          // mini-graph-card's default of 150 is left out.
+          onChanged: (v) =>
+              _set(withField(card, 'height', v == 150 ? null : v)),
+        ),
+        _Stepper(
+          label: l.nativeDashboardsLineWidth,
+          value: card['line_width'] is int ? card['line_width'] as int : 5,
+          shown: '${card['line_width'] is int ? card['line_width'] : 5}',
+          min: 1,
+          max: 10,
+          onChanged: (v) =>
+              _set(withField(card, 'line_width', v == 5 ? null : v)),
+        ),
+        _Stepper(
+          label: l.nativeDashboardsDecimals,
+          value: card['decimals'] is int ? card['decimals'] as int : -1,
+          shown: card['decimals'] is int
+              ? '${card['decimals']}'
+              : l.nativeDashboardsAuto,
+          min: -1,
+          max: 3,
+          onChanged: (v) => _set(withField(card, 'decimals', v < 0 ? null : v)),
+        ),
+        gap(),
+        LabeledField(
+          label: l.nativeDashboardsAlignment,
+          child: SegmentedButton<String>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                value: 'left',
+                label: Text(l.nativeDashboardsAlignLeft),
+              ),
+              ButtonSegment(
+                value: 'center',
+                label: Text(l.nativeDashboardsAlignCenter),
+              ),
+              ButtonSegment(
+                value: 'right',
+                label: Text(l.nativeDashboardsAlignRight),
+              ),
+            ],
+            selected: {
+              switch (card['align_state']) {
+                'center' => 'center',
+                'right' => 'right',
+                _ => 'left',
+              },
+            },
+            onSelectionChanged: (v) => _set(
+              withField(
+                card,
+                'align_state',
+                v.first == 'left' ? null : v.first,
+              ),
+            ),
+          ),
+        ),
+        gap(),
+        // mini-graph-card's `show` switches, and smoothing.
+        LabeledField(
+          label: l.nativeDashboardsShow,
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (key, label) in [
+                ('name', l.calendarEditName),
+                ('icon', l.intercomCallButtonIcon),
+                ('state', l.nativeDashboardsInfoState),
+                ('legend', l.nativeDashboardsLegend),
+                ('fill', l.nativeDashboardsFill),
+              ])
+                FilterChip(
+                  label: Text(label),
+                  selected:
+                      !(card['show'] is Map &&
+                          (card['show'] as Map)[key] == false),
+                  onSelected: (on) {
+                    final show = {
+                      ...((card['show'] as Map?) ?? const {})
+                          .cast<String, Object?>(),
+                    };
+                    if (on) {
+                      show.remove(key);
+                    } else {
+                      show[key] = false;
+                    }
+                    _set(withField(card, 'show', show.isEmpty ? null : show));
+                  },
+                ),
+            ],
+          ),
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l.nativeDashboardsSmoothing),
+          value: card['smoothing'] != false,
+          onChanged: (v) =>
+              _set(withField(card, 'smoothing', v ? null : false)),
+        ),
         gap(),
       ],
       if (type == 'clock-weather') ...[
@@ -1827,6 +2006,89 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
           max: 7,
           onChanged: (v) =>
               _set(withField(card, 'forecast_rows', v == 3 ? null : v)),
+        ),
+        gap(),
+        // The temperature now from a sensor rather than the forecast.
+        LabeledField(
+          label: l.nativeDashboardsTemperatureSensor,
+          child: PickFieldBox(
+            spec: entitySpec(
+              context,
+              widget.scope.manager.commands,
+              domains: const ['sensor'],
+            ),
+            value: card['temperature_sensor'] as String? ?? '',
+            placeholder: l.entityPickerChoose,
+            onTap: () async {
+              final picked = await showItemPicker(
+                context,
+                title: l.nativeDashboardsTemperatureSensor,
+                spec: entitySpec(
+                  context,
+                  widget.scope.manager.commands,
+                  domains: const ['sensor'],
+                ),
+                selected: card['temperature_sensor'] as String?,
+                allowClear: true,
+              );
+              if (picked == null || !mounted) return;
+              _set(withField(_card, 'temperature_sensor', picked.id));
+            },
+          ),
+        ),
+        gap(),
+      ],
+      if (type == 'picture-entity') ...[
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l.nativeDashboardsLiveVideo),
+          value: card['camera_view'] == 'live',
+          onChanged: (v) =>
+              _set(withField(card, 'camera_view', v ? 'live' : null)),
+        ),
+        LabeledField(
+          label: l.nativeDashboardsFit,
+          child: SegmentedButton<String>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                value: 'cover',
+                label: Text(l.nativeDashboardsFitCover),
+              ),
+              ButtonSegment(
+                value: 'contain',
+                label: Text(l.nativeDashboardsFitContain),
+              ),
+              ButtonSegment(
+                value: 'fill',
+                label: Text(l.nativeDashboardsFitFill),
+              ),
+            ],
+            selected: {
+              switch (card['fit_mode']) {
+                'contain' => 'contain',
+                'fill' => 'fill',
+                _ => 'cover',
+              },
+            },
+            onSelectionChanged: (v) => _set(
+              withField(card, 'fit_mode', v.first == 'cover' ? null : v.first),
+            ),
+          ),
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l.nativeDashboardsShowName),
+          value: card['show_name'] != false,
+          onChanged: (v) =>
+              _set(withField(card, 'show_name', v ? null : false)),
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l.nativeDashboardsShowState),
+          value: card['show_state'] != false,
+          onChanged: (v) =>
+              _set(withField(card, 'show_state', v ? null : false)),
         ),
         gap(),
       ],
@@ -2487,6 +2749,90 @@ class _ColumnWidths extends StatelessWidget {
   }
 }
 
+/// Vertical or Horizontal, for a card's layout.
+class _LayoutChoice extends StatelessWidget {
+  const _LayoutChoice({required this.vertical, required this.onChanged});
+
+  final bool vertical;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10n(context);
+    return LabeledField(
+      label: l.nativeDashboardsLayout,
+      child: SegmentedButton<bool>(
+        showSelectedIcon: false,
+        segments: [
+          ButtonSegment(value: true, label: Text(l.nativeDashboardsVertical)),
+          ButtonSegment(
+            value: false,
+            label: Text(l.nativeDashboardsHorizontal),
+          ),
+        ],
+        selected: {vertical},
+        onSelectionChanged: (v) => onChanged(v.first),
+      ),
+    );
+  }
+}
+
+/// A Mini graph entity's line color: a swatch that opens the color picker,
+/// a long press back to the graph's own.
+class _RowColor extends StatelessWidget {
+  const _RowColor({required this.value, required this.onChanged});
+
+  final String? value;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10n(context);
+    final scheme = Theme.of(context).colorScheme;
+    final shown = value != null && value!.startsWith('#') && value!.length == 7
+        ? Color(
+            0xFF000000 | (int.tryParse(value!.substring(1), radix: 16) ?? 0),
+          )
+        : namedCardColors[value];
+    return Tooltip(
+      message: l.calendarEditColor,
+      child: InkResponse(
+        radius: 20,
+        onLongPress: () => onChanged(null),
+        onTap: () async {
+          final c = shown ?? const Color(0xFF3498DB);
+          final picked = await pickColor(
+            context,
+            initial:
+                '${(c.r * 255).round()},${(c.g * 255).round()},${(c.b * 255).round()}',
+            title: l.calendarEditColor,
+          );
+          if (picked == null) return;
+          onChanged(
+            '#${picked.split(',').map((p) => int.parse(p).toRadixString(16).padLeft(2, '0')).join()}',
+          );
+        },
+        child: Container(
+          width: 26,
+          height: 26,
+          decoration: BoxDecoration(
+            color: shown ?? scheme.surfaceContainerHighest,
+            shape: BoxShape.circle,
+            border: Border.all(color: scheme.outlineVariant),
+          ),
+          child: shown == null
+              ? Icon(
+                  Icons.palette_outlined,
+                  size: 15,
+                  color: scheme.onSurfaceVariant,
+                )
+              : null,
+        ),
+      ),
+    );
+  }
+}
+
 /// A number with a step down and a step up.
 class _Stepper extends StatelessWidget {
   const _Stepper({
@@ -2496,6 +2842,7 @@ class _Stepper extends StatelessWidget {
     required this.min,
     required this.max,
     required this.onChanged,
+    this.step = 1,
   });
 
   final String label;
@@ -2505,12 +2852,17 @@ class _Stepper extends StatelessWidget {
   final int max;
   final ValueChanged<int> onChanged;
 
+  /// How far a press moves the value.
+  final int step;
+
   @override
   Widget build(BuildContext context) => Row(
     children: [
       Expanded(child: Text(label)),
       IconButton(
-        onPressed: value > min ? () => onChanged(value - 1) : null,
+        onPressed: value > min
+            ? () => onChanged(math.max(min, value - step))
+            : null,
         icon: const Icon(Icons.remove),
       ),
       SizedBox(
@@ -2522,7 +2874,9 @@ class _Stepper extends StatelessWidget {
         ),
       ),
       IconButton(
-        onPressed: value < max ? () => onChanged(value + 1) : null,
+        onPressed: value < max
+            ? () => onChanged(math.min(max, value + step))
+            : null,
         icon: const Icon(Icons.add),
       ),
     ],

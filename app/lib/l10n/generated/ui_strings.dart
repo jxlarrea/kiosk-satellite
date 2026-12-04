@@ -20481,6 +20481,150 @@ abstract class UiStrings {
   /// **'Forecast days'**
   String get nativeDashboardsForecastDays;
 
+  /// Label of a Tile or Button card's setting for its icon over or beside its name.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout'**
+  String get nativeDashboardsLayout;
+
+  /// Layout choice: the icon over the name.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical'**
+  String get nativeDashboardsVertical;
+
+  /// Layout choice: the icon beside the name.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal'**
+  String get nativeDashboardsHorizontal;
+
+  /// Tile setting for what shows under the card's name, as Mushroom cards name it.
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary info'**
+  String get nativeDashboardsSecondaryInfo;
+
+  /// Choice of Secondary info and of a Mini graph's Show: the entity's state.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get nativeDashboardsInfoState;
+
+  /// Choice of Secondary info: how long ago the entity's state changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last changed'**
+  String get nativeDashboardsInfoLastChanged;
+
+  /// Switch of a Button or Camera card: show the entity's state.
+  ///
+  /// In en, this message translates to:
+  /// **'Show state'**
+  String get nativeDashboardsShowState;
+
+  /// Switch of a Camera card: show the camera's name on the picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Show name'**
+  String get nativeDashboardsShowName;
+
+  /// Mini graph setting: the graph's height, as mini-graph-card's height.
+  ///
+  /// In en, this message translates to:
+  /// **'Graph height'**
+  String get nativeDashboardsGraphHeight;
+
+  /// Mini graph setting: how thick the graph's lines are.
+  ///
+  /// In en, this message translates to:
+  /// **'Line width'**
+  String get nativeDashboardsLineWidth;
+
+  /// Mini graph setting: how many decimals the values show.
+  ///
+  /// In en, this message translates to:
+  /// **'Decimals'**
+  String get nativeDashboardsDecimals;
+
+  /// Value of Decimals when the card shows the number as it comes.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get nativeDashboardsAuto;
+
+  /// Label of a Mini graph's choices of what it shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get nativeDashboardsShow;
+
+  /// Choice of a Mini graph's Show: the names of its lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Legend'**
+  String get nativeDashboardsLegend;
+
+  /// Choice of a Mini graph's Show: the shading under its lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill'**
+  String get nativeDashboardsFill;
+
+  /// Mini graph switch: draw its lines as curves.
+  ///
+  /// In en, this message translates to:
+  /// **'Smoothing'**
+  String get nativeDashboardsSmoothing;
+
+  /// Clock and weather setting: the sensor its temperature now comes from.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature sensor'**
+  String get nativeDashboardsTemperatureSensor;
+
+  /// Card type in the Add card picker: a camera, as Home Assistant's Picture entity card.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get nativeDashboardsCamera;
+
+  /// Line under Camera in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'A camera\'s picture or live video'**
+  String get nativeDashboardsCameraHint;
+
+  /// Camera card switch: play the camera's video rather than its picture refreshed every ten seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Live video'**
+  String get nativeDashboardsLiveVideo;
+
+  /// Camera card setting: how the picture fits the card, as Home Assistant's fit mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit'**
+  String get nativeDashboardsFit;
+
+  /// Fit choice: the picture fills the card, its edges cut.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get nativeDashboardsFitCover;
+
+  /// Fit choice: the whole picture shows, bars beside it.
+  ///
+  /// In en, this message translates to:
+  /// **'Contain'**
+  String get nativeDashboardsFitContain;
+
+  /// Fit choice: the picture stretches to the card.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill'**
+  String get nativeDashboardsFitFill;
+
   /// Tab of the card settings with the card's own fields.
   ///
   /// In en, this message translates to:

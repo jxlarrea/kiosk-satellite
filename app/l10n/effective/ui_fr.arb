@@ -44230,6 +44230,270 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsLayout": "Disposition",
+  "@nativeDashboardsLayout": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of a Tile or Button card's setting for its icon over or beside its name.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsVertical": "Verticale",
+  "@nativeDashboardsVertical": {
+    "context": "Native Dashboards:Editor",
+    "description": "Layout choice: the icon over the name.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsHorizontal": "Horizontale",
+  "@nativeDashboardsHorizontal": {
+    "context": "Native Dashboards:Editor",
+    "description": "Layout choice: the icon beside the name.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsSecondaryInfo": "Information secondaire",
+  "@nativeDashboardsSecondaryInfo": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile setting for what shows under the card's name, as Mushroom cards name it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsInfoState": "État",
+  "@nativeDashboardsInfoState": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Secondary info and of a Mini graph's Show: the entity's state.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsInfoLastChanged": "Dernier changement",
+  "@nativeDashboardsInfoLastChanged": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Secondary info: how long ago the entity's state changed.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsShowState": "Afficher l'état",
+  "@nativeDashboardsShowState": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch of a Button or Camera card: show the entity's state.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsShowName": "Afficher le nom",
+  "@nativeDashboardsShowName": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch of a Camera card: show the camera's name on the picture.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsGraphHeight": "Hauteur du graphique",
+  "@nativeDashboardsGraphHeight": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph setting: the graph's height, as mini-graph-card's height.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsLineWidth": "Épaisseur de ligne",
+  "@nativeDashboardsLineWidth": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph setting: how thick the graph's lines are.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsDecimals": "Décimales",
+  "@nativeDashboardsDecimals": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph setting: how many decimals the values show.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAuto": "Auto",
+  "@nativeDashboardsAuto": {
+    "context": "Native Dashboards:Editor",
+    "description": "Value of Decimals when the card shows the number as it comes.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsShow": "Afficher",
+  "@nativeDashboardsShow": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of a Mini graph's choices of what it shows.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsLegend": "Légende",
+  "@nativeDashboardsLegend": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of a Mini graph's Show: the names of its lines.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsFill": "Remplissage",
+  "@nativeDashboardsFill": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of a Mini graph's Show: the shading under its lines.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsSmoothing": "Lissage",
+  "@nativeDashboardsSmoothing": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph switch: draw its lines as curves.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsTemperatureSensor": "Capteur de température",
+  "@nativeDashboardsTemperatureSensor": {
+    "context": "Native Dashboards:Editor",
+    "description": "Clock and weather setting: the sensor its temperature now comes from.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCamera": "Caméra",
+  "@nativeDashboardsCamera": {
+    "context": "Native Dashboards:Editor",
+    "description": "Card type in the Add card picker: a camera, as Home Assistant's Picture entity card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCameraHint": "L'image ou la vidéo en direct d'une caméra",
+  "@nativeDashboardsCameraHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Line under Camera in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsLiveVideo": "Vidéo en direct",
+  "@nativeDashboardsLiveVideo": {
+    "context": "Native Dashboards:Editor",
+    "description": "Camera card switch: play the camera's video rather than its picture refreshed every ten seconds.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsFit": "Ajustement",
+  "@nativeDashboardsFit": {
+    "context": "Native Dashboards:Editor",
+    "description": "Camera card setting: how the picture fits the card, as Home Assistant's fit mode.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsFitCover": "Couvrir",
+  "@nativeDashboardsFitCover": {
+    "context": "Native Dashboards:Editor",
+    "description": "Fit choice: the picture fills the card, its edges cut.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsFitContain": "Contenir",
+  "@nativeDashboardsFitContain": {
+    "context": "Native Dashboards:Editor",
+    "description": "Fit choice: the whole picture shows, bars beside it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsFitFill": "Remplir",
+  "@nativeDashboardsFitFill": {
+    "context": "Native Dashboards:Editor",
+    "description": "Fit choice: the picture stretches to the card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsCardTab": "Carte",
   "@nativeDashboardsCardTab": {
     "context": "Native Dashboards:Editor",

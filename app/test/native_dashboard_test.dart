@@ -12,6 +12,7 @@ import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart'
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/entity_store.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/camera_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_editor.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_layout.dart';
@@ -469,6 +470,36 @@ void main() {
       expect(kept.ownColumns, isTrue);
       expect(kept.sectionColumns, [2]);
     });
+  });
+
+  test('card options size buttons, tiles and pictures', () {
+    final m = DashboardMetrics.of(ScreenClass.regular);
+    DashboardCard card(Map<String, Object?> c) =>
+        DashboardCard.fromJson(c, 'c');
+    expect(buttonHeight(card({'type': 'button'}), m), 84);
+    expect(
+      buttonHeight(card({'type': 'button', 'layout': 'horizontal'}), m),
+      m.rowHeight,
+    );
+    expect(
+      buttonHeight(card({'type': 'button', 'show_state': true}), m),
+      greaterThan(84),
+    );
+    expect(card({'type': 'tile', 'vertical': true}).grid.rows, 2);
+    expect(card({'type': 'picture-entity'}).autoHeight, isTrue);
+    expect(pictureAspectRatio(card({'type': 'picture-entity'})), 16 / 9);
+    expect(
+      pictureAspectRatio(
+        card({'type': 'picture-entity', 'aspect_ratio': '4:3'}),
+      ),
+      4 / 3,
+    );
+    expect(
+      pictureAspectRatio(
+        card({'type': 'picture-entity', 'aspect_ratio': '50%'}),
+      ),
+      2,
+    );
   });
 
   test('a dial reads a touch along its 270 degree ring', () {
@@ -1249,8 +1280,9 @@ void main() {
 
     Future<void> pumpCard(
       WidgetTester tester,
-      Map<String, Object?> config,
-    ) async {
+      Map<String, Object?> config, {
+      double width = 600,
+    }) async {
       final card = DashboardCard.fromJson(config, 'card');
       await tester.pumpWidget(
         MaterialApp(
@@ -1258,7 +1290,7 @@ void main() {
           home: Builder(
             builder: (context) => Center(
               child: SizedBox(
-                width: 600,
+                width: width,
                 height: 280,
                 child: DashboardCardView(
                   card: card,
@@ -1351,6 +1383,87 @@ void main() {
       expect(find.text('25°C'), findsNWidgets(3));
       final digits = '${now.minute}'.padLeft(2, '0');
       expect(find.textContaining(':$digits'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a narrow clock and weather card fits its rows', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'weather.home': {
+            's': 'sunny',
+            'a': {'temperature': 27, 'temperature_unit': '°C'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'clock-weather',
+        'entity': 'weather.home',
+      }, width: 220);
+      final now = DateTime.now();
+      socket.forecastEvents!({
+        'forecast': [
+          for (var i = 0; i < 3; i++)
+            {
+              'datetime': now.add(Duration(days: i)).toIso8601String(),
+              'condition': 'sunny',
+              'temperature': 31,
+              'templow': 25,
+            },
+        ],
+      });
+      await tester.pump();
+      expect(find.text('31°C'), findsNWidgets(3));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a camera card shows its picture and its name', (tester) async {
+      manager.cameraSnapshot = (id) =>
+          (uri: Uri.parse('http://ha.local/api/camera_proxy/$id'), token: 't');
+      manager.entities.applyCompressed({
+        'a': {
+          'camera.door': {
+            's': 'streaming',
+            'a': {'friendly_name': 'Door'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'picture-entity',
+        'entity': 'camera.door',
+        'show_state': false,
+      });
+      final image = tester.widget<Image>(find.byType(Image));
+      final provider = image.image as NetworkImage;
+      expect(
+        provider.url,
+        startsWith('http://ha.local/api/camera_proxy/camera.door'),
+      );
+      expect(provider.headers, {'Authorization': 'Bearer t'});
+      expect(find.text('Door'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a vertical tile stacks its icon over its name', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'light.desk': {'s': 'on', 'a': <String, Object?>{}},
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'tile',
+        'entity': 'light.desk',
+        'name': 'Desk',
+        'vertical': true,
+        'hide_state': true,
+      });
+      final name = tester.getRect(find.text('Desk'));
+      final disc = tester.getRect(find.byType(CardDisc));
+      expect(name.top, greaterThan(disc.bottom));
+      expect(find.text('On'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

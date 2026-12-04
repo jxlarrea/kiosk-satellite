@@ -730,7 +730,9 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
                         ),
                       ),
                       Expanded(
-                        child: Center(
+                        // Smaller rather than cut on a narrow card.
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
                           child: Text(
                             time,
                             maxLines: 1,
@@ -754,54 +756,74 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
                 for (final (i, d) in days.indexed)
                   SizedBox(
                     height: z.row,
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: z.rowFont * 2.6,
-                          child: Text(shortWeekdayName(d.day!), style: style),
-                        ),
-                        SizedBox(
-                          width: z.rowFont * 1.9,
-                          child: Center(
-                            child: MdiIcon(
-                              name: weatherConditionIcon(d.condition),
-                              size: z.rowFont * 1.35,
-                              color: weatherConditionColor(d.condition),
-                              fallback: Icons.cloud_outlined,
+                    // On a narrow card the icon goes and the columns
+                    // tighten, so the bar keeps room between the temperatures.
+                    child: LayoutBuilder(
+                      builder: (context, box) {
+                        final roomy = box.maxWidth >= z.rowFont * 19;
+                        final temp = z.rowFont * (roomy ? 3.6 : 2.9);
+                        final gap = z.rowFont * (roomy ? .9 : .5);
+                        return Row(
+                          children: [
+                            SizedBox(
+                              width: z.rowFont * 2.6,
+                              child: Text(
+                                shortWeekdayName(d.day!),
+                                maxLines: 1,
+                                overflow: TextOverflow.clip,
+                                style: style,
+                              ),
                             ),
-                          ),
-                        ),
-                        SizedBox(
-                          width: z.rowFont * 3.6,
-                          child: Text(
-                            deg(d.low),
-                            textAlign: TextAlign.end,
-                            style: style,
-                          ),
-                        ),
-                        SizedBox(width: z.rowFont * .9),
-                        Expanded(
-                          child: CustomPaint(
-                            painter: _TemperatureBar(
-                              lo: lo,
-                              hi: hi,
-                              low: d.low ?? d.high,
-                              high: d.high,
-                              now: i == 0 ? nowTemp : null,
-                              track: t.box,
-                              color: (v) => temperatureColor(celsius(v)),
-                              knob: t.card,
-                              knobRim: t.text,
+                            if (roomy)
+                              SizedBox(
+                                width: z.rowFont * 1.9,
+                                child: Center(
+                                  child: MdiIcon(
+                                    name: weatherConditionIcon(d.condition),
+                                    size: z.rowFont * 1.35,
+                                    color: weatherConditionColor(d.condition),
+                                    fallback: Icons.cloud_outlined,
+                                  ),
+                                ),
+                              ),
+                            SizedBox(
+                              width: temp,
+                              child: Text(
+                                deg(d.low),
+                                maxLines: 1,
+                                textAlign: TextAlign.end,
+                                style: style,
+                              ),
                             ),
-                            child: SizedBox(height: z.row),
-                          ),
-                        ),
-                        SizedBox(width: z.rowFont * .9),
-                        SizedBox(
-                          width: z.rowFont * 3.6,
-                          child: Text(deg(d.high), style: style),
-                        ),
-                      ],
+                            SizedBox(width: gap),
+                            Expanded(
+                              child: CustomPaint(
+                                painter: _TemperatureBar(
+                                  lo: lo,
+                                  hi: hi,
+                                  low: d.low ?? d.high,
+                                  high: d.high,
+                                  now: i == 0 ? nowTemp : null,
+                                  track: t.box,
+                                  color: (v) => temperatureColor(celsius(v)),
+                                  knob: t.card,
+                                  knobRim: t.text,
+                                ),
+                                child: SizedBox(height: z.row),
+                              ),
+                            ),
+                            SizedBox(width: gap),
+                            SizedBox(
+                              width: temp,
+                              child: Text(
+                                deg(d.high),
+                                maxLines: 1,
+                                style: style,
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ),
               ],

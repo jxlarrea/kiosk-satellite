@@ -11893,6 +11893,79 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsForecastDays => 'Jours de prévision';
 
   @override
+  String get nativeDashboardsLayout => 'Disposition';
+
+  @override
+  String get nativeDashboardsVertical => 'Verticale';
+
+  @override
+  String get nativeDashboardsHorizontal => 'Horizontale';
+
+  @override
+  String get nativeDashboardsSecondaryInfo => 'Information secondaire';
+
+  @override
+  String get nativeDashboardsInfoState => 'État';
+
+  @override
+  String get nativeDashboardsInfoLastChanged => 'Dernier changement';
+
+  @override
+  String get nativeDashboardsShowState => 'Afficher l\'état';
+
+  @override
+  String get nativeDashboardsShowName => 'Afficher le nom';
+
+  @override
+  String get nativeDashboardsGraphHeight => 'Hauteur du graphique';
+
+  @override
+  String get nativeDashboardsLineWidth => 'Épaisseur de ligne';
+
+  @override
+  String get nativeDashboardsDecimals => 'Décimales';
+
+  @override
+  String get nativeDashboardsAuto => 'Auto';
+
+  @override
+  String get nativeDashboardsShow => 'Afficher';
+
+  @override
+  String get nativeDashboardsLegend => 'Légende';
+
+  @override
+  String get nativeDashboardsFill => 'Remplissage';
+
+  @override
+  String get nativeDashboardsSmoothing => 'Lissage';
+
+  @override
+  String get nativeDashboardsTemperatureSensor => 'Capteur de température';
+
+  @override
+  String get nativeDashboardsCamera => 'Caméra';
+
+  @override
+  String get nativeDashboardsCameraHint =>
+      'L\'image ou la vidéo en direct d\'une caméra';
+
+  @override
+  String get nativeDashboardsLiveVideo => 'Vidéo en direct';
+
+  @override
+  String get nativeDashboardsFit => 'Ajustement';
+
+  @override
+  String get nativeDashboardsFitCover => 'Couvrir';
+
+  @override
+  String get nativeDashboardsFitContain => 'Contenir';
+
+  @override
+  String get nativeDashboardsFitFill => 'Remplir';
+
+  @override
   String get nativeDashboardsCardTab => 'Carte';
 
   @override

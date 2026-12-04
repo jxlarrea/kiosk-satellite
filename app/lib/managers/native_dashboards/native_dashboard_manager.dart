@@ -91,6 +91,12 @@ class NativeDashboardManager extends Manager {
   /// Theme: `default` or `glass`. Set by the container.
   final themeId = ValueNotifier<String>('default');
 
+  /// A Home Assistant camera's HLS playlist URL, signed by Home Assistant,
+  /// and its still picture's request with the token it carries. Set by the
+  /// container, for the Camera card.
+  Future<String?> Function(String entityId)? cameraStream;
+  ({Uri uri, String token})? Function(String entityId)? cameraSnapshot;
+
   /// What lies behind the cards when the person overrides the theme's own
   /// background: `color` with "r,g,b", or `image` with a path or URL. Null
   /// keeps the theme's. Set by the container.

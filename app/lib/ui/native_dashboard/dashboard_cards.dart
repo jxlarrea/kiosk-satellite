@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -6,8 +7,10 @@ import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../mdi_icon.dart';
+import 'camera_card.dart';
 import 'dashboard_theme.dart';
 import 'graph_cards.dart';
+import 'more_info.dart';
 import 'dial_cards.dart';
 
 /// What a card needs from around it.
@@ -83,6 +86,7 @@ class DashboardCardView extends StatelessWidget {
       'thermostat' => ThermostatCard(card: card, scope: scope),
       'mini-graph' => MiniGraphCard(card: card, scope: scope),
       'clock-weather' => ClockWeatherCard(card: card, scope: scope),
+      'picture-entity' => CameraCard(card: card, scope: scope),
       _ => CardShell(
         scope: scope,
         child: Center(
@@ -180,6 +184,8 @@ Map<String, Object?>? tapAction(DashboardCard card, String? entity) {
     'automation',
   };
   if (toggles.contains(domain)) return const {'action': 'toggle'};
+  // A camera picture has no more info of its own yet.
+  if (card.type == 'picture-entity') return null;
   return entity == null ? null : const {'action': 'more-info'};
 }
 
@@ -265,120 +271,142 @@ class _TileCard extends StatelessWidget {
   final CardScope scope;
 
   @override
-  Widget build(BuildContext context) =>
-      _Watch(scope, card.entity, (context, s) {
-        final m = scope.metrics, t = scope.theme;
-        final own = t.namedColor(card.config['color']);
-        final color = own ?? t.domainColor(s);
-        // A script, scene or button runs rather than stays on: with a color
-        // of its own its icon wears it, as a Mushroom template card's does,
-        // and it shows no state.
-        final runs = const {
-          'script',
-          'scene',
-          'button',
-          'input_button',
-        }.contains(card.entity?.split('.').first);
-        // A lock wears its state's color, locked or not: green locked, red
-        // unlocked, as Home Assistant's tile.
-        final locked = s?.domain == 'lock' && !(s?.unavailable ?? true);
-        final active = entityIsActive(s) || (runs && own != null) || locked;
-        final features = card.features.where(_drawn.contains).take(2).toList();
-        final top = Row(
-          children: [
-            CardDisc(
-              scope: scope,
-              icon:
-                  card.icon ??
-                  s?.icon ??
-                  domainIcon(s, fallbackDomain: card.entity?.split('.').first),
-              color: color,
-              active: active,
-            ),
-            SizedBox(width: m.inset - 2),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) => _Watch(scope, card.entity, (
+    context,
+    s,
+  ) {
+    final m = scope.metrics, t = scope.theme;
+    final own = t.namedColor(card.config['color']);
+    final color = own ?? t.domainColor(s);
+    // A script, scene or button runs rather than stays on: with a color
+    // of its own its icon wears it, as a Mushroom template card's does,
+    // and it shows no state.
+    final runs = const {
+      'script',
+      'scene',
+      'button',
+      'input_button',
+    }.contains(card.entity?.split('.').first);
+    // A lock wears its state's color, locked or not: green locked, red
+    // unlocked, as Home Assistant's tile.
+    final locked = s?.domain == 'lock' && !(s?.unavailable ?? true);
+    final active = entityIsActive(s) || (runs && own != null) || locked;
+    final features = card.features.where(_drawn.contains).take(2).toList();
+    // What shows under the name, as Home Assistant's tile `hide_state`
+    // and `state_content`: the state, when it last changed, or nothing.
+    final secondary = runs || card.config['hide_state'] == true
+        ? null
+        : card.config['state_content'] == 'last_changed'
+        ? (s?.lastChanged == null ? '' : changedAgo(context, s!.lastChanged!))
+        : stateText(scope, s);
+    final disc = CardDisc(
+      scope: scope,
+      icon:
+          card.icon ??
+          s?.icon ??
+          domainIcon(s, fallbackDomain: card.entity?.split('.').first),
+      color: color,
+      active: active,
+    );
+    final name = Text(
+      card.name ?? s?.friendlyName ?? card.entity ?? '',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: m.name,
+        fontWeight: FontWeight.w600,
+        color: t.text,
+      ),
+    );
+    final info = secondary == null
+        ? null
+        : Text(
+            secondary,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: m.state, color: t.muted),
+          );
+    // A vertical tile stacks its icon over its name, as Home
+    // Assistant's tile with `vertical`.
+    final Widget top = card.config['vertical'] == true
+        ? Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              disc,
+              SizedBox(height: m.gap),
+              DefaultTextStyle.merge(textAlign: TextAlign.center, child: name),
+              ?info,
+            ],
+          )
+        : Row(
+            children: [
+              disc,
+              SizedBox(width: m.inset - 2),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [name, ?info],
+                ),
+              ),
+            ],
+          );
+    return CardShell(
+      scope: scope,
+      child: Opacity(
+        opacity: s == null || s.unavailable ? .5 : 1,
+        child: Material(
+          type: MaterialType.transparency,
+          // The ink lies under the whole card, so a press lights the
+          // card behind its feature rows too. The rows sit above it and
+          // take their own taps, and the name lets taps through.
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: InkWell(
+                  onTap: runCardAction(
+                    scope,
+                    tapAction(card, card.entity),
+                    card.entity,
+                  ),
+                  onLongPress: runCardAction(
+                    scope,
+                    holdAction(card, card.entity),
+                    card.entity,
+                  ),
+                ),
+              ),
+              Column(
                 children: [
-                  Text(
-                    card.name ?? s?.friendlyName ?? card.entity ?? '',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: m.name,
-                      fontWeight: FontWeight.w600,
-                      color: t.text,
+                  Expanded(
+                    child: IgnorePointer(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: m.inset),
+                        child: top,
+                      ),
                     ),
                   ),
-                  if (!runs)
-                    Text(
-                      stateText(scope, s),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: m.state, color: t.muted),
+                  for (final f in features)
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        m.inset,
+                        0,
+                        m.inset,
+                        m.inset - 4,
+                      ),
+                      child: SizedBox(
+                        height: m.featureHeight,
+                        child: _feature(f, s, color),
+                      ),
                     ),
                 ],
               ),
-            ),
-          ],
-        );
-        return CardShell(
-          scope: scope,
-          child: Opacity(
-            opacity: s == null || s.unavailable ? .5 : 1,
-            child: Material(
-              type: MaterialType.transparency,
-              // The ink lies under the whole card, so a press lights the
-              // card behind its feature rows too. The rows sit above it and
-              // take their own taps, and the name lets taps through.
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: InkWell(
-                      onTap: runCardAction(
-                        scope,
-                        tapAction(card, card.entity),
-                        card.entity,
-                      ),
-                      onLongPress: runCardAction(
-                        scope,
-                        holdAction(card, card.entity),
-                        card.entity,
-                      ),
-                    ),
-                  ),
-                  Column(
-                    children: [
-                      Expanded(
-                        child: IgnorePointer(
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: m.inset),
-                            child: top,
-                          ),
-                        ),
-                      ),
-                      for (final f in features)
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            m.inset,
-                            0,
-                            m.inset,
-                            m.inset - 4,
-                          ),
-                          child: SizedBox(
-                            height: m.featureHeight,
-                            child: _feature(f, s, color),
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
+            ],
           ),
-        );
-      });
+        ),
+      ),
+    );
+  });
 
   static const _drawn = {'light-brightness', 'cover-open-close'};
 
@@ -582,7 +610,17 @@ class _CoverFeature extends StatelessWidget {
 
 /// The height of a Button card sized to its content: its icon over its
 /// name with room around them, as a Mushroom template card stands.
-double buttonHeight(DashboardMetrics m) => m.rowHeight < 56 ? 72 : 84;
+/// The height of a Button card sized to its content: its icon over its
+/// name with room around them, as a Mushroom template card stands, a line
+/// more with its state, or one row for the horizontal layout.
+double buttonHeight(DashboardCard card, DashboardMetrics m) {
+  if (card.config['layout'] == 'horizontal') return m.rowHeight;
+  final base = m.rowHeight < 56 ? 72.0 : 84.0;
+  final state = card.config['show_state'] == true ? m.state * 1.5 : 0;
+  final icon = card.config['show_icon'] == false ? m.disc * .7 + m.gap : 0;
+  final name = card.config['show_name'] == false ? m.name * 1.3 : 0;
+  return math.max(m.rowHeight, base + state - icon - name);
+}
 
 class _ButtonCard extends StatelessWidget {
   const _ButtonCard(this.card, this.scope);
@@ -590,61 +628,98 @@ class _ButtonCard extends StatelessWidget {
   final CardScope scope;
 
   @override
-  Widget build(BuildContext context) =>
-      _Watch(scope, card.entity, (context, s) {
-        final m = scope.metrics, t = scope.theme;
-        final color = t.namedColor(card.config['color']) ?? t.domainColor(s);
-        return CardShell(
-          scope: scope,
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: runCardAction(
-                scope,
-                tapAction(card, card.entity),
-                card.entity,
-              ),
-              onLongPress: runCardAction(
-                scope,
-                holdAction(card, card.entity),
-                card.entity,
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(m.inset - 6),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    MdiIcon(
-                      name:
-                          card.icon ??
-                          s?.icon ??
-                          domainIcon(
-                            s,
-                            fallbackDomain: card.entity?.split('.').first,
-                          ),
-                      size: m.disc * .7,
-                      color: color,
-                      fallback: Icons.touch_app_outlined,
-                    ),
-                    SizedBox(height: m.gap + 4),
-                    Text(
-                      card.name ?? s?.friendlyName ?? '',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: m.name,
-                        fontWeight: FontWeight.w500,
-                        color: t.text,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+  Widget build(BuildContext context) => _Watch(scope, card.entity, (
+    context,
+    s,
+  ) {
+    final m = scope.metrics, t = scope.theme;
+    final color = t.namedColor(card.config['color']) ?? t.domainColor(s);
+    // Home Assistant's button `show_icon`, `show_name` and
+    // `show_state`, and a Mushroom template card's `layout`.
+    final horizontal = card.config['layout'] == 'horizontal';
+    final iconWidget = card.config['show_icon'] == false
+        ? null
+        : MdiIcon(
+            name:
+                card.icon ??
+                s?.icon ??
+                domainIcon(s, fallbackDomain: card.entity?.split('.').first),
+            size: m.disc * .7,
+            color: color,
+            fallback: Icons.touch_app_outlined,
+          );
+    final nameWidget = card.config['show_name'] == false
+        ? null
+        : Text(
+            card.name ?? s?.friendlyName ?? '',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: horizontal ? TextAlign.start : TextAlign.center,
+            style: TextStyle(
+              fontSize: m.name,
+              fontWeight: FontWeight.w500,
+              color: t.text,
             ),
+          );
+    final stateWidget = card.config['show_state'] == true && s != null
+        ? Text(
+            stateText(scope, s),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: m.state, color: t.muted),
+          )
+        : null;
+    return CardShell(
+      scope: scope,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: runCardAction(
+            scope,
+            tapAction(card, card.entity),
+            card.entity,
           ),
-        );
-      });
+          onLongPress: runCardAction(
+            scope,
+            holdAction(card, card.entity),
+            card.entity,
+          ),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: m.inset,
+              vertical: m.inset - 6,
+            ),
+            child: horizontal
+                ? Row(
+                    children: [
+                      ?iconWidget,
+                      if (iconWidget != null &&
+                          (nameWidget != null || stateWidget != null))
+                        SizedBox(width: m.inset - 2),
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [?nameWidget, ?stateWidget],
+                        ),
+                      ),
+                    ],
+                  )
+                : Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      ?iconWidget,
+                      if (iconWidget != null && nameWidget != null)
+                        SizedBox(height: m.gap + 4),
+                      ?nameWidget,
+                      ?stateWidget,
+                    ],
+                  ),
+          ),
+        ),
+      ),
+    );
+  });
 }
 
 class _HeadingCard extends StatelessWidget {

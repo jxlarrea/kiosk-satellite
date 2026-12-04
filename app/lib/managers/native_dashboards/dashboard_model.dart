@@ -25,6 +25,7 @@ const nativeCardTypes = {
   'thermostat',
   'mini-graph',
   'clock-weather',
+  'picture-entity',
 };
 
 final dashboardPathPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
@@ -256,7 +257,12 @@ class DashboardCard {
     final rows = options is Map ? options['rows'] : null;
     if (rows == 'auto') return true;
     if (rows is int) return false;
-    return const {'button', 'mini-graph', 'clock-weather'}.contains(type);
+    return const {
+      'button',
+      'mini-graph',
+      'clock-weather',
+      'picture-entity',
+    }.contains(type);
   }
 
   ({int columns, int rows}) get grid {
@@ -285,8 +291,14 @@ class DashboardCard {
     // A graph under the states, and the time over the days ahead.
     'mini-graph' => (12, 3),
     'clock-weather' => (12, 4),
+    // A picture across the section, as Home Assistant's.
+    'picture-entity' => (12, 4),
     // A tile is one row, plus one for each feature row it shows.
-    _ => (6, 1 + features.length.clamp(0, 2)),
+    // A vertical tile takes a second row for its icon over its name.
+    _ => (
+      6,
+      (config['vertical'] == true ? 2 : 1) + features.length.clamp(0, 2),
+    ),
   };
 
   /// The rows of an Entities card: plain ids or `{entity: …}` objects.

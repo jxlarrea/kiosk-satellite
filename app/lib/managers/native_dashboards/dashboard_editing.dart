@@ -406,6 +406,7 @@ const editableCardTypes = [
   'sensor',
   'mini-graph',
   'clock-weather',
+  'picture-entity',
   'heading',
 ];
 
@@ -416,6 +417,7 @@ List<String> cardEntityDomains(String type) => switch (type) {
   'sensor' => const ['sensor', 'binary_sensor'],
   'mini-graph' => const ['sensor'],
   'clock-weather' => const ['weather'],
+  'picture-entity' => const ['camera'],
   _ => const [],
 };
 
@@ -426,6 +428,7 @@ bool cardNeedsEntity(String type) => const {
   'thermostat',
   'sensor',
   'clock-weather',
+  'picture-entity',
 }.contains(type);
 
 /// A new card of [type], before its entity is picked.

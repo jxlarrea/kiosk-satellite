@@ -11173,6 +11173,78 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsForecastDays => '预报天数';
 
   @override
+  String get nativeDashboardsLayout => '布局';
+
+  @override
+  String get nativeDashboardsVertical => '垂直';
+
+  @override
+  String get nativeDashboardsHorizontal => '水平';
+
+  @override
+  String get nativeDashboardsSecondaryInfo => '次要信息';
+
+  @override
+  String get nativeDashboardsInfoState => '状态';
+
+  @override
+  String get nativeDashboardsInfoLastChanged => '上次更改';
+
+  @override
+  String get nativeDashboardsShowState => '显示状态';
+
+  @override
+  String get nativeDashboardsShowName => '显示名称';
+
+  @override
+  String get nativeDashboardsGraphHeight => '图表高度';
+
+  @override
+  String get nativeDashboardsLineWidth => '线宽';
+
+  @override
+  String get nativeDashboardsDecimals => '小数位数';
+
+  @override
+  String get nativeDashboardsAuto => '自动';
+
+  @override
+  String get nativeDashboardsShow => '显示';
+
+  @override
+  String get nativeDashboardsLegend => '图例';
+
+  @override
+  String get nativeDashboardsFill => '填充';
+
+  @override
+  String get nativeDashboardsSmoothing => '平滑';
+
+  @override
+  String get nativeDashboardsTemperatureSensor => '温度传感器';
+
+  @override
+  String get nativeDashboardsCamera => '摄像头';
+
+  @override
+  String get nativeDashboardsCameraHint => '摄像头的画面或实时视频';
+
+  @override
+  String get nativeDashboardsLiveVideo => '实时视频';
+
+  @override
+  String get nativeDashboardsFit => '适应方式';
+
+  @override
+  String get nativeDashboardsFitCover => '覆盖';
+
+  @override
+  String get nativeDashboardsFitContain => '包含';
+
+  @override
+  String get nativeDashboardsFitFill => '拉伸';
+
+  @override
   String get nativeDashboardsCardTab => '卡片';
 
   @override
@@ -28444,6 +28516,78 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsForecastDays => '预报天数';
+
+  @override
+  String get nativeDashboardsLayout => '布局';
+
+  @override
+  String get nativeDashboardsVertical => '垂直';
+
+  @override
+  String get nativeDashboardsHorizontal => '水平';
+
+  @override
+  String get nativeDashboardsSecondaryInfo => '次要信息';
+
+  @override
+  String get nativeDashboardsInfoState => '状态';
+
+  @override
+  String get nativeDashboardsInfoLastChanged => '上次更改';
+
+  @override
+  String get nativeDashboardsShowState => '显示状态';
+
+  @override
+  String get nativeDashboardsShowName => '显示名称';
+
+  @override
+  String get nativeDashboardsGraphHeight => '图表高度';
+
+  @override
+  String get nativeDashboardsLineWidth => '线宽';
+
+  @override
+  String get nativeDashboardsDecimals => '小数位数';
+
+  @override
+  String get nativeDashboardsAuto => '自动';
+
+  @override
+  String get nativeDashboardsShow => '显示';
+
+  @override
+  String get nativeDashboardsLegend => '图例';
+
+  @override
+  String get nativeDashboardsFill => '填充';
+
+  @override
+  String get nativeDashboardsSmoothing => '平滑';
+
+  @override
+  String get nativeDashboardsTemperatureSensor => '温度传感器';
+
+  @override
+  String get nativeDashboardsCamera => '摄像头';
+
+  @override
+  String get nativeDashboardsCameraHint => '摄像头的画面或实时视频';
+
+  @override
+  String get nativeDashboardsLiveVideo => '实时视频';
+
+  @override
+  String get nativeDashboardsFit => '适应方式';
+
+  @override
+  String get nativeDashboardsFitCover => '覆盖';
+
+  @override
+  String get nativeDashboardsFitContain => '包含';
+
+  @override
+  String get nativeDashboardsFitFill => '拉伸';
 
   @override
   String get nativeDashboardsCardTab => '卡片';

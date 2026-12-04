@@ -311,7 +311,9 @@ class AppContainer {
             language: () => settings.get(uiLanguage),
           )
           ..runKioskAction = gestures.runGestureAction
-          ..onFeedback = _nativeDashboardFeedback;
+          ..onFeedback = _nativeDashboardFeedback
+          ..cameraStream = homeAssistant.cameraStreamUrl
+          ..cameraSnapshot = homeAssistant.cameraSnapshotTarget;
     musicLibrary = MusicLibraryManager(
       bus,
       commands,

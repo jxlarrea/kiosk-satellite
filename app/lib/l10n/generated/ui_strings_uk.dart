@@ -11806,6 +11806,78 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsForecastDays => 'Днів прогнозу';
 
   @override
+  String get nativeDashboardsLayout => 'Компонування';
+
+  @override
+  String get nativeDashboardsVertical => 'Вертикально';
+
+  @override
+  String get nativeDashboardsHorizontal => 'Горизонтально';
+
+  @override
+  String get nativeDashboardsSecondaryInfo => 'Додаткова інформація';
+
+  @override
+  String get nativeDashboardsInfoState => 'Стан';
+
+  @override
+  String get nativeDashboardsInfoLastChanged => 'Остання зміна';
+
+  @override
+  String get nativeDashboardsShowState => 'Показувати стан';
+
+  @override
+  String get nativeDashboardsShowName => 'Показувати назву';
+
+  @override
+  String get nativeDashboardsGraphHeight => 'Висота графіка';
+
+  @override
+  String get nativeDashboardsLineWidth => 'Товщина лінії';
+
+  @override
+  String get nativeDashboardsDecimals => 'Десяткові знаки';
+
+  @override
+  String get nativeDashboardsAuto => 'Авто';
+
+  @override
+  String get nativeDashboardsShow => 'Показувати';
+
+  @override
+  String get nativeDashboardsLegend => 'Легенда';
+
+  @override
+  String get nativeDashboardsFill => 'Заливка';
+
+  @override
+  String get nativeDashboardsSmoothing => 'Згладжування';
+
+  @override
+  String get nativeDashboardsTemperatureSensor => 'Датчик температури';
+
+  @override
+  String get nativeDashboardsCamera => 'Камера';
+
+  @override
+  String get nativeDashboardsCameraHint => 'Зображення або живе відео камери';
+
+  @override
+  String get nativeDashboardsLiveVideo => 'Живе відео';
+
+  @override
+  String get nativeDashboardsFit => 'Масштабування';
+
+  @override
+  String get nativeDashboardsFitCover => 'Заповнити';
+
+  @override
+  String get nativeDashboardsFitContain => 'Вмістити';
+
+  @override
+  String get nativeDashboardsFitFill => 'Розтягнути';
+
+  @override
   String get nativeDashboardsCardTab => 'Картка';
 
   @override
