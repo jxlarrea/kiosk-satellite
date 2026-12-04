@@ -753,6 +753,7 @@ async function renderSettings({ cached = false } = {}) {
     if (tabId === 'tab-browser') renderUrlFilterPage(panels.get('URL Filter'));
     if (tabId === 'tab-groundcontrol') renderGroundControl(document.getElementById(tabId));
     if (tabId === 'tab-screensaver') renderPluginScreensaverEntry(document.getElementById(tabId), byKey['screensaver.mode']?.value);
+    if (tabId === 'tab-navigation') renderStartDashboard(document.getElementById(tabId), byKey);
   }
 
   // ── Required system permissions (Kiosk and Lockdown tabs) ────────────
@@ -2069,6 +2070,8 @@ kioskText('Lockdown Mode makes the dashboard non-interactive, arms every ' +
       status = (await (await api('/api/commands/haStatus', { method: 'POST', body: '{}' })).json()).data || {};
     } catch (_) {}
     state.haConnected = !!status.connected;
+    // The Navigation tab's Default dashboard row waits on this.
+    document.dispatchEvent(new CustomEvent('ks-ha-connected', { detail: state.haConnected }));
     vbtn.addEventListener('click', async () => {
       // A plain-http URL means the browser withholds the microphone and the
       // rest of the https-only surface from the dashboard. Tell the user the
@@ -2108,37 +2111,8 @@ kioskText('Lockdown Mode makes the dashboard non-interactive, arms every ' +
       vdesc.textContent = haText('Connected.');
     } else {
       vdesc.textContent = haText('Connected.');
-      // Dashboard picker: what the kiosk shows. Radio rows; picking one sets
-      // the start URL and navigates the device right away. The kiosk lands on
-      // a single view, so the selected dashboard's row shows its chosen view
-      // (defaulting to the first) with a "Change view" button; listing every
-      // sub-view of every dashboard would be an unusable wall, so a
-      // dashboard's views are only fetched when it is picked or changed.
-      const h = document.createElement('h2');
-      h.className = 'card-title';
-      h.textContent = haText('Dashboard');
-      root.appendChild(h);
-      const dcard = document.createElement('div');
-      dcard.className = 'card';
-      root.appendChild(dcard);
-      // One Default dashboard row whose field opens the dashboard picker.
-      // The pick becomes the start URL and the kiosk goes there at once,
-      // since picking a view and not seeing it would read as a failed tap.
-      const rawBase = (byKey['ha.url']?.value || '').trim().replace(/\/$/, '');
-      const startPath = dashboardPathOfUrl(byKey['browser.start_url']?.value || '', rawBase) || '';
-      dcard.appendChild(dashboardViewRow({
-        name: haText('Default dashboard'),
-        desc: haText('The view the kiosk shows when it starts.'),
-        value: startPath,
-        onPick: async (path) => {
-          const url = viewPathUrl(rawBase, path);
-          await api('/api/settings', { method: 'PATCH',
-            body: JSON.stringify({ 'browser.start_url': url }) });
-          await api('/api/commands/loadUrl', { method: 'POST',
-            body: JSON.stringify({ url }) });
-          await loadSettings();
-        },
-      }));
+      // The default dashboard is on the Navigation tab, under the Classic
+      // style it belongs to (renderStartDashboard), as on the device.
       // The rest of the Home Assistant settings, through the same
       // section-aware renderer as every other tab. Almost all of them
       // declare a `subpage`, so what lands here is the row that opens each
@@ -2162,11 +2136,11 @@ kioskText('Lockdown Mode makes the dashboard non-interactive, arms every ' +
       // heading with it: the page title already carries the name.
       const panelFor = (sub) => haPanels.get(sub) || root;
 
-      // Custom Pages, which no setting draws: its entry row sits right
-      // under the Default dashboard card, as on the device.
+      // Custom Pages, which no setting draws: its entry row opens the page,
+      // first on the tab as on the device.
       {
         const entry = restRoot.querySelector('[data-subpage-entry="Custom Pages"]');
-        if (entry) dcard.after(entry.closest('.card'));
+        if (entry) restRoot.prepend(entry.closest('.card'));
         renderCustomPagesPage(haPanels.get('Custom Pages'));
       }
 
@@ -3472,4 +3446,60 @@ export function updateRtspRows() {
   };
   paint();
   watchUpdates(['rtsp'], paint, { owner: status });
+}
+
+// Settings > Navigation: the Default dashboard row under the style cards
+// while Classic is picked, as on the device (_StartDashboardRow). Its field
+// opens the dashboard picker, the pick becomes the start URL and the kiosk
+// goes there at once. Compass picks a view on each tile, so the row hides
+// for it, and it needs a working Home Assistant connection to list the
+// dashboards.
+function renderStartDashboard(root, byKey) {
+  const styleRow = root?.querySelector('[data-key="nav.style"]');
+  if (!styleRow || isHeadless()) return;
+  const holder = document.createElement('div');
+  holder.dataset.searchId = 'x:dashboard_picker';
+  styleRow.after(holder);
+  const value = (key) => (state.settings || []).find((o) => o.key === key)?.value ?? byKey[key]?.value;
+  const paint = () => {
+    holder.replaceChildren();
+    holder.hidden = value('nav.style') === 'compass' || !state.haConnected;
+    if (holder.hidden) return;
+    const rawBase = String(value('ha.url') || '').trim().replace(/\/$/, '');
+    const startPath = dashboardPathOfUrl(value('browser.start_url') || '', rawBase) || '';
+    holder.appendChild(dashboardViewRow({
+      name: haText('Default dashboard'),
+      desc: haText('The view the kiosk shows when it starts.'),
+      value: startPath,
+      onPick: async (path) => {
+        const url = viewPathUrl(rawBase, path);
+        await api('/api/settings', { method: 'PATCH',
+          body: JSON.stringify({ 'browser.start_url': url }) });
+        await api('/api/commands/loadUrl', { method: 'POST',
+          body: JSON.stringify({ url }) });
+        await loadSettings();
+      },
+    }));
+  };
+  const onSettings = (e) => {
+    if (!holder.isConnected) {
+      document.removeEventListener('ks-settings', onSettings);
+      return;
+    }
+    if ((e.detail || []).some((k) => ['nav.style', 'browser.start_url', 'ha.url'].includes(k))) paint();
+  };
+  document.addEventListener('ks-settings', onSettings);
+  // The connection is checked while the Home Assistant tab renders, after
+  // this one.
+  const onConnected = () => {
+    if (!holder.isConnected) {
+      document.removeEventListener('ks-ha-connected', onConnected);
+      return;
+    }
+    paint();
+  };
+  document.addEventListener('ks-ha-connected', onConnected);
+  // The style cards save without a settings round trip.
+  styleRow.addEventListener('click', () => setTimeout(paint, 0));
+  paint();
 }

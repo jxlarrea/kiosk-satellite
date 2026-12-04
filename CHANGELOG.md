@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Changed
+- **The default dashboard moved to Settings > Navigation.** **Default dashboard** now sits under **Navigation style** on the Navigation page, on the device and in the remote admin, and shows while **Classic** is picked. Compass picks a view on each tile of its layout, so the row hides for it. It is no longer under **Settings > Home Assistant**, and settings search finds it on the Navigation page.
+
 ## v2026.12.2 - 2026-12-03
 
 ### Added

@@ -127,8 +127,10 @@ export const SEARCH_EXTRAS = [
     desc: 'Check the URL and token against your Home Assistant.' },
   { tab: 'homeassistant', title: 'Secure context proxy',
     desc: 'Serve a plain-http Home Assistant through a secure proxy inside the app.' },
-  { tab: 'homeassistant', title: 'Dashboard',
-    desc: 'Pick the dashboard and view the kiosk shows.', heading: 'Dashboard' },
+  // On the Navigation tab, with its words from the Home Assistant catalog
+  // that the dashboard picker uses.
+  { tab: 'navigation', textTab: 'homeassistant', title: 'Default dashboard',
+    desc: 'The view the kiosk shows when it starts.', anchor: 'x:dashboard_picker' },
   { tab: 'voicesatellite', title: 'Assigned satellite', runtime: 'dashboard',
     desc: 'The assist_satellite entity this kiosk identifies as in Home Assistant.' },
   { tab: 'voicesatellite', title: 'Auto start', runtime: 'dashboard',
@@ -278,8 +280,8 @@ export function searchSettingsIndex(query) {
     const e = {...raw, desc: typeof raw.desc === 'string' ? raw.desc : ''};
     if (SEARCH_EXTRAS.includes(raw) || subs.includes(raw)) {
       e.englishAlias = `${e.englishAlias || ''} ${e.title} ${e.desc}`;
-      e.title = settingsPageText(e.tab, e.title);
-      e.desc = settingsPageText(e.tab, e.desc);
+      e.title = settingsPageText(e.textTab || e.tab, e.title);
+      e.desc = settingsPageText(e.textTab || e.tab, e.desc);
       if (e.tab === 'voicesatellite' && e.heading) e.heading = settingsPageText(e.tab, e.heading);
     }
     if (e.onlyWith && !shown(e.onlyWith)) return;

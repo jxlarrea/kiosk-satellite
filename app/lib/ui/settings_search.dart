@@ -25,6 +25,7 @@ class SettingsSearchEntry {
     this.subpage,
     this.englishAlias = '',
     this.voiceRuntime,
+    this.textCategory,
   });
 
   /// The definitions category ('Home Assistant'), which is also the pane the
@@ -51,6 +52,10 @@ class SettingsSearchEntry {
   /// integration's live rows, 'native' for the kiosk's own page. Only the
   /// runtime the kiosk is on finds them.
   final String? voiceRuntime;
+
+  /// The catalog the title and description are translated from, when it is
+  /// not [category]'s own: a row that moved to another page keeps its words.
+  final String? textCategory;
 
   /// The second-level page this row is on, for hand-built rows that moved
   /// onto one. Definition-backed entries take it from the definition
@@ -306,10 +311,13 @@ const List<SettingsSearchEntry> handBuiltSearchEntries = [
         'the app.',
     anchorId: 'x:secure_proxy',
   ),
+  // On Settings > Navigation, with its words from the Home Assistant
+  // catalog that the dashboard picker uses.
   SettingsSearchEntry(
-    category: 'Home Assistant',
-    title: 'Dashboard',
-    description: 'Pick the dashboard and view the kiosk shows.',
+    category: 'Navigation',
+    textCategory: 'Home Assistant',
+    title: 'Default dashboard',
+    description: 'The view the kiosk shows when it starts.',
     anchorId: 'x:dashboard_picker',
   ),
   SettingsSearchEntry(
@@ -812,43 +820,44 @@ List<SettingsSearchEntry> buildSettingsSearchIndex(
               deviceHiddenKeys.contains(personSensorEnabled.key)))
         entry,
   ].map((entry) {
-    final translate = entry.category == 'Device'
+    final textCategory = entry.textCategory ?? entry.category;
+    final translate = textCategory == 'Device'
         ? deviceTextFor
-        : entry.category == 'Home Assistant'
+        : textCategory == 'Home Assistant'
         ? haTextFor
-        : entry.category == 'Screen & Audio'
+        : textCategory == 'Screen & Audio'
         ? screenAudioTextFor
-        : entry.category == 'Screensaver'
+        : textCategory == 'Screensaver'
         ? screensaverTextFor
-        : entry.category == 'Voice Satellite'
+        : textCategory == 'Voice Satellite'
         ? voiceTextFor
-        : entry.category == 'ESPHome'
+        : textCategory == 'ESPHome'
         ? esphomeTextFor
-        : ['Kiosk', 'Home', 'Lockdown'].contains(entry.category)
+        : ['Kiosk', 'Home', 'Lockdown'].contains(textCategory)
         ? kioskTextFor
-        : entry.category == 'Launcher'
+        : textCategory == 'Launcher'
         ? launcherTextFor
-        : entry.category == 'Gestures'
+        : textCategory == 'Gestures'
         ? gestureTextFor
-        : entry.category == 'Fleet'
+        : textCategory == 'Fleet'
         ? fleetTextFor
-        : entry.category == 'Plugins'
+        : textCategory == 'Plugins'
         ? pluginTextFor
-        : entry.category == 'Intercom'
+        : textCategory == 'Intercom'
         ? intercomTextFor
-        : entry.category == 'Alarms'
+        : textCategory == 'Alarms'
         ? alarmsTextFor
-        : entry.category == 'Timers'
+        : textCategory == 'Timers'
         ? timersTextFor
-        : entry.category == 'Calendar'
+        : textCategory == 'Calendar'
         ? calendarTextFor
-        : entry.category == 'Sendspin'
+        : textCategory == 'Sendspin'
         ? mediaTextFor
-        : entry.category == 'Cameras'
+        : textCategory == 'Cameras'
         ? cameraStreamsTextFor
-        : entry.category == 'Camera'
+        : textCategory == 'Camera'
         ? cameraTextFor
-        : entry.category == 'Browser'
+        : textCategory == 'Browser'
         ? browserTextFor
         : null;
     if (translate == null) return entry;
@@ -862,6 +871,7 @@ List<SettingsSearchEntry> buildSettingsSearchIndex(
       anchorId: entry.anchorId,
       subpage: entry.subpage,
       voiceRuntime: entry.voiceRuntime,
+      textCategory: entry.textCategory,
     );
   }).toList();
 }

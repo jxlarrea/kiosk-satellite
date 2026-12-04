@@ -3101,17 +3101,13 @@ class _CategoryContentState extends State<_CategoryContent> {
     });
   }
 
-  /// Everything a proven connection unlocks: the dashboard picker, then the
-  /// regular Home Assistant settings — most of which now live one level down,
-  /// so what is left here is the row that opens each of those pages.
+  /// Everything a proven connection unlocks: the regular Home Assistant
+  /// settings, most of which live one level down, so what is left here is
+  /// the row that opens each of those pages. The default dashboard is on
+  /// Settings > Navigation, under the Classic style it belongs to.
   List<Widget> _haConfiguredCards(AppContainer container) {
     return [
-      SectionHeading(haText(context, 'Dashboard')),
-      SearchLandingTarget(
-        id: 'x:dashboard_picker',
-        child: _DashboardPickerCard(container: container),
-      ),
-      // The person's own pages, offered by the picker above beside the
+      // The person's own pages, offered by the dashboard picker beside the
       // dashboards. No setting draws the page, so its row is placed here.
       _subpageEntryCard(container, 'Home Assistant', 'Custom Pages'),
       ..._sectionedCards(container, [
@@ -3462,6 +3458,20 @@ class _CategoryContentState extends State<_CategoryContent> {
   /// Extra widgets rendered directly under a setting: notices, validate
   /// rows, live telemetry. Keyed and forwarded the same way.
   Map<String, Widget> _rowExtras(AppContainer container) => {
+    // Under the style cards while Classic is picked: the dashboard the kiosk
+    // starts on. It needs a working Home Assistant connection to list the
+    // dashboards. Compass picks a view on each tile of its layout.
+    if (widget.category == 'Navigation' &&
+        container.settings.get(navStyle) != 'compass')
+      navStyle.key: ValueListenableBuilder<bool>(
+        valueListenable: container.homeAssistant.connectionOk,
+        builder: (context, connected, _) => connected
+            ? SearchLandingTarget(
+                id: 'x:dashboard_picker',
+                child: _StartDashboardRow(container: container),
+              )
+            : const SizedBox.shrink(),
+      ),
     // Ground Control: whether the service was found, who is enrolled and
     // Open for its app, under the switch and the address it uses (the
     // address shows only with Ground Control on, and so do these).
@@ -9323,20 +9333,22 @@ class _OptimizationsCardState extends State<_OptimizationsCard> {
   );
 }
 
-/// The dashboard chooser: one Default dashboard row whose field opens the
-/// dashboard picker; the chosen view becomes the start URL. The kiosk
-/// navigates immediately, since picking a view and not seeing it would
-/// read as a failed tap.
-class _DashboardPickerCard extends StatefulWidget {
-  const _DashboardPickerCard({required this.container});
+/// The Default dashboard row on Settings > Navigation, under the Classic
+/// style: its field opens the dashboard picker and the chosen view becomes
+/// the start URL. Compass picks a view on each tile instead, so the row
+/// only shows for Classic. The kiosk navigates immediately, since picking a
+/// view and not seeing it would read as a failed tap. Mirrored on the
+/// remote (settings.js, renderStartDashboard).
+class _StartDashboardRow extends StatefulWidget {
+  const _StartDashboardRow({required this.container});
 
   final AppContainer container;
 
   @override
-  State<_DashboardPickerCard> createState() => _DashboardPickerCardState();
+  State<_StartDashboardRow> createState() => _StartDashboardRowState();
 }
 
-class _DashboardPickerCardState extends State<_DashboardPickerCard> {
+class _StartDashboardRowState extends State<_StartDashboardRow> {
   AppContainer get c => widget.container;
   String get _base => c.homeAssistant.baseUrl;
 
@@ -9356,19 +9368,12 @@ class _DashboardPickerCardState extends State<_DashboardPickerCard> {
           pages: c.homeAssistant.customPages,
         ) ??
         '';
-    return SettingsCard(
-      children: [
-        DashboardViewRow(
-          container: c,
-          title: haText(context, 'Default dashboard'),
-          description: haText(
-            context,
-            'The view the kiosk shows when it starts.',
-          ),
-          value: current,
-          onPick: _apply,
-        ),
-      ],
+    return DashboardViewRow(
+      container: c,
+      title: haText(context, 'Default dashboard'),
+      description: haText(context, 'The view the kiosk shows when it starts.'),
+      value: current,
+      onPick: _apply,
     );
   }
 }

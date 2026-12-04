@@ -15,7 +15,7 @@ Home Assistant's own pages, such as Energy, Activity, History, Media and To-do l
 
 Tap a page in the list to rename it or change its path. Its delete button removes it. Removing a page from the list does not touch the file.
 
-The page then appears under **Custom Pages** in the dashboard picker. Pick it as the **Default dashboard** to have the kiosk start on it.
+The page then appears under **Custom Pages** in the dashboard picker. Pick it as the **Default dashboard** under **Settings > Navigation** to have the kiosk start on it.
 
 ## Talk to Home Assistant
 

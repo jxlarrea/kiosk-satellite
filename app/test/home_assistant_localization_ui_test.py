@@ -36,6 +36,10 @@ setting('ha.theme_auto', False, subpage='Theme')
 setting('ha.rotation_enabled', True, subpage='Dashboard View Rotation', titleMessageId='settingHaRotationEnabledTitle')
 setting('ha.rotation_dashboards', '[]', 'string', hidden=True)
 setting('ha.rotation_urls', '[]', 'string', hidden=True)
+# The Default dashboard sits on the Navigation tab, under the Classic style.
+settings.append(dict(key='nav.style', value='classic', type='select', category='Navigation',
+                     section='Navigation style', title='Navigation style', description='',
+                     options=['classic', 'compass'], optionLabels={'classic': 'Classic', 'compass': 'Compass'}))
 requests = []
 
 def api(route):
@@ -83,10 +87,12 @@ try:
         page.evaluate("""async () => {
           (await import('/static/core.js')).showView('app');
           await (await import('/static/settings.js')).loadSettings();
-          (await import('/static/tabs.js')).showTab('homeassistant', {refresh:false});
+          (await import('/static/tabs.js')).showTab('navigation', {refresh:false});
         }""")
-        root = page.locator('#tab-homeassistant')
+        root = page.locator('#tab-navigation')
         expect(root.get_by_text('TEST default dashboard', exact=True)).to_be_visible()
+        # Settings search lands on the row, in the Home Assistant words.
+        assert page.evaluate("(async () => (await import('/static/search.js')).searchSettingsIndex('TEST default').some(row => row.tab === 'navigation' && row.anchor === 'x:dashboard_picker'))()")
         # Names from Home Assistant stay as they are, even "Default view".
         field = root.locator('.dp-field').first
         expect(field).to_contain_text('Device name')
@@ -99,6 +105,16 @@ try:
         expect(root.locator('.dp-field').first).to_contain_text('Light')
         assert ('settings', {'browser.start_url': 'http://ha.example/dashboard-one/raw-target'}) in requests
         assert ('loadUrl', {'url': 'http://ha.example/dashboard-one/raw-target'}) in requests
+        # Compass picks a view on each tile: the row leaves.
+        page.evaluate('''async () => {
+          const {state} = await import('/static/core.js');
+          const s = state.settings.find(x => x.key === 'nav.style');
+          (await import('/static/settings.js')).applySettingsUpdate({settings: [{...s, value: 'compass'}]});
+        }''')
+        expect(root.get_by_text('TEST default dashboard', exact=True)).to_be_hidden()
+        page.evaluate("(async () => (await import('/static/tabs.js')).showTab('homeassistant', {refresh:false}))()")
+        root = page.locator('#tab-homeassistant')
+        expect(root.get_by_text('TEST default dashboard', exact=True)).to_have_count(0)
         assert page.evaluate("(async () => (await import('/static/search.js')).searchSettingsIndex('TEST rotation').some(row => row.entry === 'Dashboard View Rotation'))()")
         root.locator('[data-subpage-entry="Theme"]').click()
         expect(page.locator('#pageTitle')).to_contain_text('TEST theme')
