@@ -11777,6 +11777,20 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsMoveRight => 'Przesuń w prawo';
 
   @override
+  String get nativeDashboardsIconColor => 'Kolor ikony';
+
+  @override
+  String get nativeDashboardsColumnWidths => 'Szerokości kolumn';
+
+  @override
+  String nativeDashboardsColumnNumber(String number) {
+    return 'Kolumna $number';
+  }
+
+  @override
+  String get nativeDashboardsEqualWidths => 'Równe szerokości';
+
+  @override
   String get nativeDashboardsCardTab => 'Karta';
 
   @override

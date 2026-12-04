@@ -11742,6 +11742,20 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsMoveRight => 'Переместить вправо';
 
   @override
+  String get nativeDashboardsIconColor => 'Цвет значка';
+
+  @override
+  String get nativeDashboardsColumnWidths => 'Ширина столбцов';
+
+  @override
+  String nativeDashboardsColumnNumber(String number) {
+    return 'Столбец $number';
+  }
+
+  @override
+  String get nativeDashboardsEqualWidths => 'Одинаковая ширина';
+
+  @override
   String get nativeDashboardsCardTab => 'Карточка';
 
   @override

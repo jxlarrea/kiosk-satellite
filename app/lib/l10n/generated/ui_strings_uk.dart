@@ -11763,6 +11763,20 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsMoveRight => 'Перемістити праворуч';
 
   @override
+  String get nativeDashboardsIconColor => 'Колір значка';
+
+  @override
+  String get nativeDashboardsColumnWidths => 'Ширина стовпців';
+
+  @override
+  String nativeDashboardsColumnNumber(String number) {
+    return 'Стовпець $number';
+  }
+
+  @override
+  String get nativeDashboardsEqualWidths => 'Однакова ширина';
+
+  @override
   String get nativeDashboardsCardTab => 'Картка';
 
   @override

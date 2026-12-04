@@ -20403,6 +20403,30 @@ abstract class UiStrings {
   /// **'Move right'**
   String get nativeDashboardsMoveRight;
 
+  /// Label of a card's setting for the color of its icon, as Home Assistant's tile color.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon color'**
+  String get nativeDashboardsIconColor;
+
+  /// View setting listing each column of the view with its width in percent.
+  ///
+  /// In en, this message translates to:
+  /// **'Column widths'**
+  String get nativeDashboardsColumnWidths;
+
+  /// One column in the Column widths view setting, by its place from the left.
+  ///
+  /// In en, this message translates to:
+  /// **'Column {number}'**
+  String nativeDashboardsColumnNumber(String number);
+
+  /// Button in View settings that gives every column the same width.
+  ///
+  /// In en, this message translates to:
+  /// **'Equal widths'**
+  String get nativeDashboardsEqualWidths;
+
   /// Tab of the card settings with the card's own fields.
   ///
   /// In en, this message translates to:

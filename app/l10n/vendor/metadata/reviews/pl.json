@@ -31802,5 +31802,29 @@
     "translation": "591096cc6857c76bc91ade91711ffe641d0125cf6f422310dff3f241194baffc",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "nativeDashboardsIconColor": {
+    "source": "28b3a0ffc6338d2c13ea70b2398400d5a0ca873c0d5287861cb105a3820e49b2",
+    "translation": "776624ea2756fffaf46fa5e2e996620f74ccc992fbb01cb8587de57d0284f9e9",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsColumnNumber": {
+    "source": "f8f0ffcf1de300d49e70fce79c75923725a76ea564d91a08234f9300169a454a",
+    "translation": "64ee10cf93f87019f8ee66a7e9385c0afec1e45678c2e4447e044e603acbc797",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsColumnWidths": {
+    "source": "c56a8758f0b82ad4a55e15f4da707ec0a57b0a1daa4d3a2b91636e8a63a86e9b",
+    "translation": "bba4aed331a09c18d3ef089ad70a5bf3bfede9bd6b77e3bb4a3f9ea04ede38da",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsEqualWidths": {
+    "source": "37eb8c7c17f28f7c788878d33277045db3e968e52738e66be1c7d983550f6116",
+    "translation": "1166f8cd4a70668c73b26a1e26ec384d022ce40b7f5f856ac2de707e9900a50e",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

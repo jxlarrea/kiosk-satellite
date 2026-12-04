@@ -44087,6 +44087,56 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsIconColor": "Колір значка",
+  "@nativeDashboardsIconColor": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of a card's setting for the color of its icon, as Home Assistant's tile color.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsColumnWidths": "Ширина стовпців",
+  "@nativeDashboardsColumnWidths": {
+    "context": "Native Dashboards:Editor",
+    "description": "View setting listing each column of the view with its width in percent.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsColumnNumber": "Стовпець {number}",
+  "@nativeDashboardsColumnNumber": {
+    "context": "Native Dashboards:Editor",
+    "description": "One column in the Column widths view setting, by its place from the left.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    },
+    "placeholders": {
+      "number": {
+        "type": "String",
+        "example": "2"
+      }
+    }
+  },
+  "nativeDashboardsEqualWidths": "Однакова ширина",
+  "@nativeDashboardsEqualWidths": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button in View settings that gives every column the same width.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsCardTab": "Картка",
   "@nativeDashboardsCardTab": {
     "context": "Native Dashboards:Editor",

@@ -11132,6 +11132,20 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsMoveRight => '右移';
 
   @override
+  String get nativeDashboardsIconColor => '图标颜色';
+
+  @override
+  String get nativeDashboardsColumnWidths => '列宽';
+
+  @override
+  String nativeDashboardsColumnNumber(String number) {
+    return '第 $number 列';
+  }
+
+  @override
+  String get nativeDashboardsEqualWidths => '等宽';
+
+  @override
   String get nativeDashboardsCardTab => '卡片';
 
   @override
@@ -28362,6 +28376,20 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsMoveRight => '右移';
+
+  @override
+  String get nativeDashboardsIconColor => '图标颜色';
+
+  @override
+  String get nativeDashboardsColumnWidths => '列宽';
+
+  @override
+  String nativeDashboardsColumnNumber(String number) {
+    return '第 $number 列';
+  }
+
+  @override
+  String get nativeDashboardsEqualWidths => '等宽';
 
   @override
   String get nativeDashboardsCardTab => '卡片';

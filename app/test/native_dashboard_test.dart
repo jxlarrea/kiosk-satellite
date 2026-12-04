@@ -418,6 +418,27 @@ void main() {
     expect(cards[1].grid, (columns: 12, rows: 5));
   });
 
+  testWidgets('cards name their colors as Home Assistant tiles do', (
+    tester,
+  ) async {
+    late DashboardTheme t;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            t = DashboardTheme.of(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    expect(t.namedColor('red'), isNotNull);
+    expect(t.namedColor('#112233'), const Color(0xFF112233));
+    expect(t.namedColor('state'), isNull);
+    expect(t.namedColor(null), isNull);
+    expect(t.namedColor('primary'), t.primary);
+  });
+
   testWidgets('the Default controls keep their corners', (tester) async {
     late BuildContext context;
     await tester.pumpWidget(
@@ -1043,6 +1064,51 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a picked card at the edge keeps its toolbar on screen', (
+      tester,
+    ) async {
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      // Bright is the first card of the left column.
+      await tester.tapAt(tester.getCenter(find.text('Bright')));
+      await tester.pump();
+      final settings = tester.getRect(find.byTooltip('Card settings'));
+      expect(settings.left, greaterThanOrEqualTo(0));
+      expect(tester.getRect(find.byTooltip('Remove')).right, lessThan(1400));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('View settings sets column widths in numbers', (tester) async {
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      await tester.tap(find.byTooltip('View'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('View settings'));
+      await tester.pumpAndSettle();
+      expect(find.text('50%'), findsNWidgets(2));
+      // Column 1 one step wider takes it from column 2.
+      Finder stepIn(String label, IconData icon) => find.descendant(
+        of: find
+            .ancestor(of: find.text(label), matching: find.byType(Row))
+            .first,
+        matching: find.byIcon(icon),
+      );
+      await tester.tap(stepIn('Column 1', Icons.add));
+      await tester.pump();
+      final widths = manager.editor.value!.dashboard.views.single.columnWidths;
+      expect((widths[0] * 100).round(), 51);
+      expect((widths[1] * 100).round(), 49);
+      await tester.tap(find.text('Equal widths'));
+      await tester.pump();
+      expect(
+        manager.editor.value!.dashboard.views.single.columnWidths.first,
+        .5,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('the view menu adds a view and opens its settings', (
       tester,
     ) async {
@@ -1062,7 +1128,17 @@ void main() {
       await tester.enterText(find.byType(TextField).first, 'Living');
       await tester.pump();
       expect(views().last.title, 'Living');
-      await tester.tap(find.byIcon(Icons.remove).last);
+      await tester.tap(
+        find.descendant(
+          of: find
+              .ancestor(
+                of: find.text('Max number of sections wide'),
+                matching: find.byType(Row),
+              )
+              .first,
+          matching: find.byIcon(Icons.remove),
+        ),
+      );
       await tester.pump();
       expect(views().last.maxColumns, 3);
       // Move left puts it first, Remove takes it away.

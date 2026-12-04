@@ -388,6 +388,32 @@ class DashboardTheme {
   /// muted one, as Home Assistant's heading styles.
   Color headingColor({required bool subtitle}) => subtitle ? muted : text;
 
+  /// The color a card's `color` names, as Home Assistant's tile `color`
+  /// does: one of its named colors, `primary` or `accent`, `disabled`, or
+  /// a `#rrggbb` hex. Null for none, `state` or anything else, which leave
+  /// the state's own color.
+  Color? namedColor(Object? name) {
+    if (name is! String || name.isEmpty || name == 'state') return null;
+    if (name.startsWith('#') && name.length == 7) {
+      final n = int.tryParse(name.substring(1), radix: 16);
+      return n == null ? null : Color(0xFF000000 | n);
+    }
+    final p = dark ? _googleHomeDark : _googleHomeLight;
+    return switch (name) {
+      'primary' || 'accent' => primary,
+      'disabled' => inactive ?? muted,
+      'amber' when haColors => p.amber,
+      'blue' || 'indigo' when haColors => p.blue,
+      'red' || 'deep-orange' when haColors => p.red,
+      'green' when haColors => p.green,
+      'orange' when haColors => p.orange,
+      'cyan' when haColors => p.cyan,
+      'light-blue' when haColors => p.lightBlue,
+      'teal' when haColors => p.teal,
+      _ => namedCardColors[name],
+    };
+  }
+
   /// The color a domain lights up in, by the entity's state where it matters.
   Color domainColor(EntityState? s) {
     final domain = s?.domain ?? '';
@@ -727,6 +753,34 @@ Color _googleHomeStateColor(EntityState? s, _Palette p) {
     _ => p.icon,
   };
 }
+
+/// Home Assistant's named colors, as a tile's `color` takes them, in the
+/// order its color picker lists them.
+const namedCardColors = <String, Color>{
+  'red': Color(0xFFF44336),
+  'pink': Color(0xFFE91E63),
+  'purple': Color(0xFF926BC7),
+  'deep-purple': Color(0xFF6E41AB),
+  'indigo': Color(0xFF3F51B5),
+  'blue': Color(0xFF2196F3),
+  'light-blue': Color(0xFF03A9F4),
+  'cyan': Color(0xFF00BCD4),
+  'teal': Color(0xFF009688),
+  'green': Color(0xFF4CAF50),
+  'light-green': Color(0xFF8BC34A),
+  'lime': Color(0xFFCDDC39),
+  'yellow': Color(0xFFFFEB3B),
+  'amber': Color(0xFFFFC107),
+  'orange': Color(0xFFFF9800),
+  'deep-orange': Color(0xFFFF6F22),
+  'brown': Color(0xFF795548),
+  'light-grey': Color(0xFFBDBDBD),
+  'grey': Color(0xFF9E9E9E),
+  'dark-grey': Color(0xFF606060),
+  'blue-grey': Color(0xFF607D8B),
+  'black': Color(0xFF000000),
+  'white': Color(0xFFFFFFFF),
+};
 
 /// Whether an entity counts as on: lit, open, running, unlocked.
 bool entityIsActive(EntityState? s) {

@@ -7,11 +7,14 @@ import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
+import '../color_picker.dart';
 import '../entity_picker.dart';
 import '../kit.dart';
 import '../mdi_icon.dart';
+import '../plugin_list_setting.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_layout.dart';
+import 'dashboard_theme.dart';
 
 /// The native dashboard editor, on the device: the edit bar, the dashboard
 /// with its cards picked by a tap and an Add card slot closing each
@@ -876,7 +879,16 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                                   ),
                               if (cardRect != null)
                                 Positioned(
-                                  right: canvasWidth - cardRect.right + 8,
+                                  // Over the card's top right corner, kept
+                                  // on screen for a card at an edge.
+                                  left: (cardRect.right - 8 - _toolbarWidth)
+                                      .clamp(
+                                        8.0,
+                                        math.max(
+                                          8.0,
+                                          canvasWidth - _toolbarWidth - 8,
+                                        ),
+                                      ),
                                   top: cardRect.top - 20,
                                   child: _Toolbar(
                                     tools: _cardTools(context, selected!),
@@ -1250,6 +1262,9 @@ class _ColumnGap extends StatelessWidget {
   }
 }
 
+/// The width of a picked card's toolbar: five compact buttons on a pill.
+const _toolbarWidth = 5 * 40.0 + 8;
+
 /// A row of small icon buttons on a raised pill, over a picked card.
 class _Toolbar extends StatelessWidget {
   const _Toolbar({required this.tools});
@@ -1269,7 +1284,10 @@ class _Toolbar extends StatelessWidget {
           for (final (icon, label, onTap) in tools)
             IconButton(
               tooltip: label,
-              visualDensity: VisualDensity.compact,
+              // A fixed size, so the toolbar's width is known to keep it
+              // on screen.
+              constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+              padding: EdgeInsets.zero,
               iconSize: 20,
               onPressed: onTap,
               icon: Icon(icon),
@@ -1392,7 +1410,6 @@ class CardSettingsPanel extends StatefulWidget {
 class _CardSettingsPanelState extends State<CardSettingsPanel> {
   String _tab = 'card';
   late final _name = TextEditingController(text: '${_card['name'] ?? ''}');
-  late final _icon = TextEditingController(text: '${_card['icon'] ?? ''}');
   late final _heading = TextEditingController(
     text: '${_card['heading'] ?? ''}',
   );
@@ -1404,7 +1421,6 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
   @override
   void dispose() {
     _name.dispose();
-    _icon.dispose();
     _heading.dispose();
     super.dispose();
   }
@@ -1625,17 +1641,15 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
         ),
         gap(),
         if (type == 'tile' || type == 'button') ...[
-          LabeledField(
-            label: l.intercomCallButtonIcon,
-            child: TextField(
-              controller: _icon,
-              decoration: InputDecoration(
-                hintText: l.nativeDashboardsFromEntity,
-                helperText: 'mdi:lightbulb',
-              ),
-              onChanged: (v) =>
-                  _set(withField(card, 'icon', v.trim()), merge: 'icon'),
-            ),
+          IconField(
+            value: card['icon'] as String?,
+            placeholder: l.nativeDashboardsFromEntity,
+            onChanged: (v) => _set(withField(card, 'icon', v)),
+          ),
+          gap(),
+          IconColorField(
+            value: card['color'] as String?,
+            onChanged: (v) => _set(withField(card, 'color', v)),
           ),
           gap(),
         ],
@@ -1950,12 +1964,10 @@ class _ViewSettingsPanelState extends State<ViewSettingsPanel> {
       ((editor.doc['views'] as List)[widget.view] as Map)
           .cast<String, Object?>();
   late final _title = TextEditingController(text: '${_raw['title'] ?? ''}');
-  late final _icon = TextEditingController(text: '${_raw['icon'] ?? ''}');
 
   @override
   void dispose() {
     _title.dispose();
-    _icon.dispose();
     super.dispose();
   }
 
@@ -2015,16 +2027,9 @@ class _ViewSettingsPanelState extends State<ViewSettingsPanel> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      LabeledField(
-                        label: l.intercomCallButtonIcon,
-                        child: TextField(
-                          controller: _icon,
-                          decoration: const InputDecoration(
-                            helperText: 'mdi:sofa',
-                          ),
-                          onChanged: (v) =>
-                              _set('icon', v.trim(), merge: 'icon'),
-                        ),
+                      IconField(
+                        value: view.icon,
+                        onChanged: (v) => _set('icon', v),
                       ),
                       const SizedBox(height: 16),
                       _Stepper(
@@ -2037,6 +2042,26 @@ class _ViewSettingsPanelState extends State<ViewSettingsPanel> {
                         onChanged: (n) =>
                             _set('max_columns', n == 4 ? null : n),
                       ),
+                      if (view.maxColumns > 1) ...[
+                        const SizedBox(height: 16),
+                        _ColumnWidths(
+                          shares: view.columnWidths,
+                          onChanged: (widths) => editor.apply(
+                            widths == null
+                                ? withViewField(
+                                    editor.doc,
+                                    widget.view,
+                                    'column_widths',
+                                    null,
+                                  )
+                                : withColumnWidths(
+                                    editor.doc,
+                                    widget.view,
+                                    widths,
+                                  ),
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 16),
                       const SizedBox(height: 24),
                       Wrap(
@@ -2075,6 +2100,194 @@ class _ViewSettingsPanelState extends State<ViewSettingsPanel> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// An icon setting: the icon picked from Material Design Icons, or
+/// [placeholder] when there is none, opening the app's icon picker. Clear
+/// in the picker gives null.
+class IconField extends StatelessWidget {
+  const IconField({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.placeholder,
+  });
+
+  final String? value;
+  final ValueChanged<String?> onChanged;
+  final String? placeholder;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10n(context);
+    return LabeledField(
+      label: l.intercomCallButtonIcon,
+      child: PickFieldBox(
+        spec: pluginIconSpec(context),
+        value: value ?? '',
+        placeholder: placeholder ?? l.entityPickerChoose,
+        onTap: () async {
+          final picked = await pickPluginIcon(
+            context,
+            title: l.intercomCallButtonIcon,
+            value: value ?? '',
+          );
+          if (picked == null) return;
+          onChanged(picked.isEmpty ? null : picked);
+        },
+      ),
+    );
+  }
+}
+
+/// An icon's color, as Home Assistant's tile `color` and Mushroom's
+/// `icon_color`: Default for the state's own color, one of Home
+/// Assistant's named colors, or a custom one written as `#rrggbb`.
+class IconColorField extends StatelessWidget {
+  const IconColorField({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String? value;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10n(context);
+    final scheme = Theme.of(context).colorScheme;
+    final custom = value != null && value!.startsWith('#');
+    Widget swatch(String? name, Color color, {Widget? child}) {
+      final picked = value == name || (name == '#' && custom);
+      return Semantics(
+        selected: picked,
+        label: name ?? l.fleetDefault,
+        button: true,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: () async {
+            if (name != '#') return onChanged(name);
+            final c = Color(
+              0xFF000000 |
+                  (int.tryParse((value ?? '#808080').substring(1), radix: 16) ??
+                      0x808080),
+            );
+            final rgb = await pickColor(
+              context,
+              initial:
+                  '${(c.r * 255).round()},${(c.g * 255).round()},${(c.b * 255).round()}',
+              title: l.calendarColorCustom,
+            );
+            if (rgb == null) return;
+            final parts = rgb.split(',').map(int.parse).toList();
+            onChanged(
+              '#${parts.map((p) => p.toRadixString(16).padLeft(2, '0')).join()}',
+            );
+          },
+          child: Container(
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: picked ? scheme.primary : scheme.outlineVariant,
+                width: picked ? 3 : 1,
+              ),
+            ),
+            child: child,
+          ),
+        ),
+      );
+    }
+
+    return LabeledField(
+      label: l.nativeDashboardsIconColor,
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          ChoiceChip(
+            label: Text(l.fleetDefault),
+            selected: value == null || value!.isEmpty || value == 'state',
+            onSelected: (_) => onChanged(null),
+          ),
+          for (final e in namedCardColors.entries) swatch(e.key, e.value),
+          swatch(
+            '#',
+            custom
+                ? Color(
+                    0xFF000000 |
+                        (int.tryParse(value!.substring(1), radix: 16) ?? 0),
+                  )
+                : scheme.surfaceContainerHighest,
+            child: custom
+                ? null
+                : Icon(
+                    Icons.palette_outlined,
+                    size: 18,
+                    color: scheme.onSurface,
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Each column's width in percent, with a step down and up that moves the
+/// column's gap with its right neighbor (the last column's with its left),
+/// and Equal widths, which gives null to clear them.
+class _ColumnWidths extends StatelessWidget {
+  const _ColumnWidths({required this.shares, required this.onChanged});
+
+  final List<double> shares;
+  final ValueChanged<List<int>?> onChanged;
+
+  /// The least a column takes, in percent.
+  static const least = 10;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10n(context);
+    // Whole percents adding up to 100.
+    final pct = [for (final s in shares) (s * 100).round()];
+    pct[pct.length - 1] += 100 - pct.fold(0, (a, b) => a + b);
+    void step(int i, int to) {
+      final j = i < pct.length - 1 ? i + 1 : i - 1;
+      final next = [...pct];
+      next[j] -= to - pct[i];
+      next[i] = to;
+      if (next[j] < least || next[i] < least) return;
+      onChanged(next);
+    }
+
+    final equal = shares.every((s) => (s - 1 / shares.length).abs() < .005);
+    return LabeledField(
+      label: l.nativeDashboardsColumnWidths,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < pct.length; i++)
+            _Stepper(
+              label: l.nativeDashboardsColumnNumber('${i + 1}'),
+              value: pct[i],
+              shown: '${pct[i]}%',
+              min: least,
+              max: 100 - least * (pct.length - 1),
+              onChanged: (v) => step(i, v),
+            ),
+          TextButton(
+            onPressed: equal ? null : () => onChanged(null),
+            child: Text(l.nativeDashboardsEqualWidths),
+          ),
+        ],
       ),
     );
   }

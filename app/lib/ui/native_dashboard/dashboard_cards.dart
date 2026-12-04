@@ -265,7 +265,7 @@ class _TileCard extends StatelessWidget {
   Widget build(BuildContext context) =>
       _Watch(scope, card.entity, (context, s) {
         final m = scope.metrics, t = scope.theme;
-        final color = t.domainColor(s);
+        final color = t.namedColor(card.config['color']) ?? t.domainColor(s);
         final active = entityIsActive(s);
         final features = card.features.where(_drawn.contains).take(2).toList();
         final top = Row(
@@ -569,63 +569,61 @@ class _ButtonCard extends StatelessWidget {
   final CardScope scope;
 
   @override
-  Widget build(BuildContext context) => _Watch(scope, card.entity, (
-    context,
-    s,
-  ) {
-    final m = scope.metrics, t = scope.theme;
-    final color = card.config['color'] is String ? t.primary : t.domainColor(s);
-    return CardShell(
-      scope: scope,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: runCardAction(
-            scope,
-            tapAction(card, card.entity),
-            card.entity,
-          ),
-          onLongPress: runCardAction(
-            scope,
-            holdAction(card, card.entity),
-            card.entity,
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(m.inset - 6),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                MdiIcon(
-                  name:
-                      card.icon ??
-                      s?.icon ??
-                      domainIcon(
-                        s,
-                        fallbackDomain: card.entity?.split('.').first,
+  Widget build(BuildContext context) =>
+      _Watch(scope, card.entity, (context, s) {
+        final m = scope.metrics, t = scope.theme;
+        final color = t.namedColor(card.config['color']) ?? t.domainColor(s);
+        return CardShell(
+          scope: scope,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: runCardAction(
+                scope,
+                tapAction(card, card.entity),
+                card.entity,
+              ),
+              onLongPress: runCardAction(
+                scope,
+                holdAction(card, card.entity),
+                card.entity,
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(m.inset - 6),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    MdiIcon(
+                      name:
+                          card.icon ??
+                          s?.icon ??
+                          domainIcon(
+                            s,
+                            fallbackDomain: card.entity?.split('.').first,
+                          ),
+                      size: m.disc * .95,
+                      color: color,
+                      fallback: Icons.touch_app_outlined,
+                    ),
+                    SizedBox(height: m.gap),
+                    Text(
+                      card.name ?? s?.friendlyName ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: m.name,
+                        fontWeight: FontWeight.w600,
+                        color: t.text,
                       ),
-                  size: m.disc * .95,
-                  color: color,
-                  fallback: Icons.touch_app_outlined,
+                    ),
+                  ],
                 ),
-                SizedBox(height: m.gap),
-                Text(
-                  card.name ?? s?.friendlyName ?? '',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: m.name,
-                    fontWeight: FontWeight.w600,
-                    color: t.text,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
-    );
-  });
+        );
+      });
 }
 
 class _HeadingCard extends StatelessWidget {

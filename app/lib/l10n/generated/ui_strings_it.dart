@@ -11824,6 +11824,20 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsMoveRight => 'Sposta a destra';
 
   @override
+  String get nativeDashboardsIconColor => 'Colore dell\'icona';
+
+  @override
+  String get nativeDashboardsColumnWidths => 'Larghezze delle colonne';
+
+  @override
+  String nativeDashboardsColumnNumber(String number) {
+    return 'Colonna $number';
+  }
+
+  @override
+  String get nativeDashboardsEqualWidths => 'Larghezze uguali';
+
+  @override
   String get nativeDashboardsCardTab => 'Scheda';
 
   @override

@@ -11778,6 +11778,20 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsMoveRight => 'Naar rechts';
 
   @override
+  String get nativeDashboardsIconColor => 'Pictogramkleur';
+
+  @override
+  String get nativeDashboardsColumnWidths => 'Kolombreedtes';
+
+  @override
+  String nativeDashboardsColumnNumber(String number) {
+    return 'Kolom $number';
+  }
+
+  @override
+  String get nativeDashboardsEqualWidths => 'Gelijke breedtes';
+
+  @override
   String get nativeDashboardsCardTab => 'Kaart';
 
   @override

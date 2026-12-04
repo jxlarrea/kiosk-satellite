@@ -11638,6 +11638,20 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsMoveRight => 'Move right';
 
   @override
+  String get nativeDashboardsIconColor => 'Icon color';
+
+  @override
+  String get nativeDashboardsColumnWidths => 'Column widths';
+
+  @override
+  String nativeDashboardsColumnNumber(String number) {
+    return 'Column $number';
+  }
+
+  @override
+  String get nativeDashboardsEqualWidths => 'Equal widths';
+
+  @override
   String get nativeDashboardsCardTab => 'Card';
 
   @override
