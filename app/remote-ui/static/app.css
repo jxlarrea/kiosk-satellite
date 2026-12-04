@@ -2235,6 +2235,9 @@
 button.nd-add { width: 100%; border: 0; background: transparent; color: var(--text);
   font: inherit; text-align: left; cursor: pointer; }
 button.nd-add .name { color: var(--text); }
+/* The last row of its card, which adds 7px of its own under it: as much
+   room under the words as the divider leaves above them. */
+button.nd-add { padding-bottom: 6px; }
 .nd-empty { padding: 18px 20px 6px; }
 .nd-empty-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
 .nd-note { color: var(--muted); font-size: 13px; line-height: 1.45; }
