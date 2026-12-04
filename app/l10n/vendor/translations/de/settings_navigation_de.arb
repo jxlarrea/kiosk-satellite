@@ -129,6 +129,8 @@
   "nativeDashboardsEditOnKiosk": "Auf dem Kiosk bearbeiten",
   "nativeDashboardsHeight": "Höhe",
   "nativeDashboardsPreviewFailed": "Der Kiosk konnte diese Ansicht nicht zeichnen.",
+  "nativeDashboardsInformation": "Informationen",
+  "nativeDashboardsSearchCards": "Karten suchen",
   "nativeDashboardsShowCurrentWeather": "Aktuelles Wetter anzeigen",
   "nativeDashboardsCover": "Abdeckung",
   "nativeDashboardsCoverHint": "Eine Abdeckung mit ihren Tasten und Schiebereglern",

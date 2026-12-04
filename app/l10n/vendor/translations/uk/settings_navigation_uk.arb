@@ -129,6 +129,8 @@
   "nativeDashboardsEditOnKiosk": "Редагувати на кіоску",
   "nativeDashboardsHeight": "Висота",
   "nativeDashboardsPreviewFailed": "Кіоску не вдалося намалювати цей вигляд.",
+  "nativeDashboardsInformation": "Інформація",
+  "nativeDashboardsSearchCards": "Шукати картки",
   "nativeDashboardsShowCurrentWeather": "Показувати поточну погоду",
   "nativeDashboardsCover": "Штора",
   "nativeDashboardsCoverHint": "Штора з кнопками й повзунками",

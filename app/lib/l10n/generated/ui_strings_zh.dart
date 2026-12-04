@@ -11233,6 +11233,12 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsPreviewFailed => 'Kiosk 设备无法绘制此视图。';
 
   @override
+  String get nativeDashboardsInformation => '信息';
+
+  @override
+  String get nativeDashboardsSearchCards => '搜索卡片';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => '显示当前天气';
 
   @override
@@ -28722,6 +28728,12 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsPreviewFailed => 'Kiosk 设备无法绘制此视图。';
+
+  @override
+  String get nativeDashboardsInformation => '信息';
+
+  @override
+  String get nativeDashboardsSearchCards => '搜索卡片';
 
   @override
   String get nativeDashboardsShowCurrentWeather => '显示当前天气';

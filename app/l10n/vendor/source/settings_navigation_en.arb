@@ -1658,6 +1658,32 @@
       ]
     }
   },
+  "nativeDashboardsInformation": "Information",
+  "@nativeDashboardsInformation": {
+    "context": "Native Dashboards:Editor",
+    "description": "Add card picker chip: cards that show information, such as Sensor, Entities, Mini graph, Clock and weather and Camera.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsSearchCards": "Search cards",
+  "@nativeDashboardsSearchCards": {
+    "context": "Native Dashboards:Editor",
+    "description": "Hint in the search field of the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "nativeDashboardsShowCurrentWeather": "Show current weather",
   "@nativeDashboardsShowCurrentWeather": {
     "context": "Native Dashboards:Editor",

@@ -11864,6 +11864,12 @@ class UiStringsUk extends UiStrings {
       'Кіоску не вдалося намалювати цей вигляд.';
 
   @override
+  String get nativeDashboardsInformation => 'Інформація';
+
+  @override
+  String get nativeDashboardsSearchCards => 'Шукати картки';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Показувати поточну погоду';
 
   @override

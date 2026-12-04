@@ -11878,6 +11878,12 @@ class UiStringsPl extends UiStrings {
       'Kiosk nie mógł narysować tego widoku.';
 
   @override
+  String get nativeDashboardsInformation => 'Informacje';
+
+  @override
+  String get nativeDashboardsSearchCards => 'Szukaj kart';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Pokaż bieżącą pogodę';
 
   @override

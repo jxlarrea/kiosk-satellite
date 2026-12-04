@@ -58,6 +58,34 @@ void main() {
     expect((r.doc['views'] as List).length, 1);
   });
 
+  test('sections are placed and columns sized as the editor drew them', () {
+    var r = applyDashboardOp(doc(), 'section.addTo', {
+      'view': 0,
+      'column': 1,
+      'columns': [0],
+      'count': 2,
+    });
+    expect(r.landed['section'], 1);
+    final sections =
+        ((r.doc['views'] as List).first as Map)['sections'] as List;
+    expect((sections[1] as Map)['column'], 1);
+    r = applyDashboardOp(r.doc, 'section.place', {
+      'view': 0,
+      'section': 0,
+      'column': 1,
+      'before': null,
+      'columns': [0, 1],
+      'count': 2,
+    });
+    final placed = ((r.doc['views'] as List).first as Map)['sections'] as List;
+    expect(placed.map((s) => (s as Map)['column']), [1, 1]);
+    r = applyDashboardOp(r.doc, 'view.columns', {
+      'view': 0,
+      'widths': [40, 60],
+    });
+    expect(((r.doc['views'] as List).first as Map)['column_widths'], [40, 60]);
+  });
+
   test('an edit that does not apply is refused', () {
     expect(
       () => applyDashboardOp(doc(), 'card.remove', {

@@ -2259,31 +2259,43 @@ body.nde-open { overflow: hidden; }
 .nde-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
 .nde-bar-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
 .nde-title { font-weight: 600; font-size: 16px; margin-right: 8px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nde-select { height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-high); color: var(--text); font: inherit; }
+select.field.nde-select { width: auto; height: 38px; margin: 0; font-size: 14px; }
 .nde-rule { width: 1px; height: 24px; background: var(--divider); margin: 0 4px; }
 .nde-icon-btn { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; }
 .nde-icon-btn svg { width: 22px; height: 22px; }
 .nde-icon-btn:disabled { opacity: .35; cursor: default; }
 .nde-text-btn { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px; }
 .nde-text-btn svg { width: 20px; height: 20px; }
+.nde-spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--primary); border-right-color: transparent; visibility: hidden; animation: nde-spin .8s linear infinite; }
+.nde.loading .nde-spinner { visibility: visible; }
+@keyframes nde-spin { to { transform: rotate(360deg); } }
 .nde-body { flex: 1; overflow: auto; padding: 24px; display: flex; flex-direction: column; align-items: center; }
-.nde-stage { position: relative; flex: none; border-radius: 12px; overflow: visible; box-shadow: 0 2px 14px var(--shadow); }
-.nde-stage.loading .nde-img { opacity: .6; transition: opacity .2s; }
+.nde-stage { position: relative; flex: none; border-radius: 12px; box-shadow: 0 2px 14px var(--shadow); }
 .nde-img { display: block; width: 100%; height: 100%; border-radius: 12px; user-select: none; -webkit-user-drag: none; }
 .nde-layer { position: absolute; inset: 0; }
-.nde-section { position: absolute; box-sizing: border-box; border: 2px dashed transparent; border-radius: 18px; cursor: pointer; }
-.nde-section:hover { border-color: var(--outline); }
-.nde-section.selected { border-color: var(--primary); }
 .nde-card { position: absolute; box-sizing: border-box; border-radius: 14px; cursor: pointer; }
 .nde-card:hover { outline: 2px solid var(--outline); outline-offset: 1px; }
 .nde-card.selected { outline: 3px solid var(--primary); outline-offset: 1px; }
-.nde-card.hidden { background: color-mix(in srgb, var(--bg) 62%, transparent); }
-.nde-chip { position: absolute; top: 6px; left: 6px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; font-size: 11px; background: rgba(40, 40, 40, .85); color: #fff; }
-.nde-chip svg { width: 13px; height: 13px; }
+.nde-slot { position: absolute; padding: 0; border: 0; border-radius: 14px; background: transparent; cursor: pointer; }
+.nde-slot:hover { background: color-mix(in srgb, var(--primary) 10%, transparent); }
+.nde-ring { position: absolute; box-sizing: border-box; border: 3px solid var(--primary); border-radius: 22px; pointer-events: none; }
+.nde-handle { position: absolute; cursor: grab; touch-action: none; }
+.nde-tab-edit { position: absolute; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.nde-handle:hover, .nde-tab-edit:hover { background: color-mix(in srgb, var(--primary) 14%, transparent); border-radius: 10px; }
+.nde-gap { position: absolute; cursor: col-resize; touch-action: none; }
+.nde-gap-line { position: absolute; width: 4px !important; margin-left: 8px; background: var(--primary); border-radius: 2px; pointer-events: none; }
+.nde-ghost { position: absolute; box-sizing: border-box; border: 2.5px solid var(--primary); border-radius: 22px; background: color-mix(in srgb, var(--primary) 14%, transparent); pointer-events: none; z-index: 3; }
+.nde-mark { position: absolute; background: var(--primary); border-radius: 2px; pointer-events: none; z-index: 3; }
 .nde-tools { position: absolute; z-index: 2; display: flex; padding: 4px; border-radius: 22px; background: var(--surface); box-shadow: 0 2px 10px var(--shadow); }
 .nde-status { margin-top: 16px; color: var(--muted); }
-.nde-type-list { display: flex; flex-direction: column; }
-.nde-type { text-align: left; height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--text); font: inherit; cursor: pointer; }
-.nde-type:hover { background: var(--primary-soft); }
-.nde-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; color: var(--muted); font-size: 13px; }
+.nde-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 4px; color: var(--muted); font-size: 13px; }
+/* The Add card picker: the dashboard picker's tiles in a grid. */
+.cp-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; padding: 2px 2px 8px; align-content: start; }
+.dp-tile.cp-tile { height: 140px; justify-content: flex-start; gap: 12px; }
+.cp-square { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--primary-container); color: var(--on-primary-container); display: grid; place-items: center; }
+.cp-square svg { width: 22px; height: 22px; }
+.cp-tile .dp-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cp-tile .dp-title { font-size: 15.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-hint { font-size: 12.5px; line-height: 1.3; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dp.cp { height: 520px; }
 

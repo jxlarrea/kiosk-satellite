@@ -11992,6 +11992,12 @@ class UiStringsDe extends UiStrings {
       'Der Kiosk konnte diese Ansicht nicht zeichnen.';
 
   @override
+  String get nativeDashboardsInformation => 'Informationen';
+
+  @override
+  String get nativeDashboardsSearchCards => 'Karten suchen';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Aktuelles Wetter anzeigen';
 
   @override

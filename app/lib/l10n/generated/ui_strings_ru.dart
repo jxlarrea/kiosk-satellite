@@ -11843,6 +11843,12 @@ class UiStringsRu extends UiStrings {
       'Киоску не удалось нарисовать этот вид.';
 
   @override
+  String get nativeDashboardsInformation => 'Информация';
+
+  @override
+  String get nativeDashboardsSearchCards => 'Поиск карточек';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Показывать текущую погоду';
 
   @override

@@ -11927,6 +11927,12 @@ class UiStringsIt extends UiStrings {
       'Il kiosk non è riuscito a disegnare questa vista.';
 
   @override
+  String get nativeDashboardsInformation => 'Informazioni';
+
+  @override
+  String get nativeDashboardsSearchCards => 'Cerca schede';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Mostra il meteo attuale';
 
   @override

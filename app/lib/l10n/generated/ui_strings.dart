@@ -20601,6 +20601,18 @@ abstract class UiStrings {
   /// **'The kiosk could not draw this view.'**
   String get nativeDashboardsPreviewFailed;
 
+  /// Add card picker chip: cards that show information, such as Sensor, Entities, Mini graph, Clock and weather and Camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Information'**
+  String get nativeDashboardsInformation;
+
+  /// Hint in the search field of the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Search cards'**
+  String get nativeDashboardsSearchCards;
+
   /// Clock and weather switch: show the weather now and the temperature under the clock.
   ///
   /// In en, this message translates to:

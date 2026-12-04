@@ -129,6 +129,8 @@
   "nativeDashboardsEditOnKiosk": "Modifier sur le kiosque",
   "nativeDashboardsHeight": "Hauteur",
   "nativeDashboardsPreviewFailed": "Le kiosque n'a pas pu dessiner cette vue.",
+  "nativeDashboardsInformation": "Informations",
+  "nativeDashboardsSearchCards": "Rechercher des cartes",
   "nativeDashboardsShowCurrentWeather": "Afficher la météo actuelle",
   "nativeDashboardsCover": "Volet",
   "nativeDashboardsCoverHint": "Un volet avec ses boutons et ses curseurs",

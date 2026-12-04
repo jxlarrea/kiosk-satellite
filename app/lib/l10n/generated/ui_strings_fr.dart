@@ -11952,6 +11952,12 @@ class UiStringsFr extends UiStrings {
       'Le kiosque n\'a pas pu dessiner cette vue.';
 
   @override
+  String get nativeDashboardsInformation => 'Informations';
+
+  @override
+  String get nativeDashboardsSearchCards => 'Rechercher des cartes';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Afficher la météo actuelle';
 
   @override

@@ -14,6 +14,7 @@ import '../entity_picker.dart';
 import '../ground_control_tag.dart';
 import '../kit.dart';
 import '../mdi_icon.dart';
+import '../picker_dialog.dart';
 import '../plugin_list_setting.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_layout.dart';
@@ -75,46 +76,274 @@ const _cardTypeIcons = {
   'cover': 'mdi:window-shutter',
 };
 
-/// The Add card picker: the card types the editor offers. The type, or
-/// null when dismissed.
-Future<String?> showCardPicker(BuildContext context) {
-  final l = l10n(context);
-  return showDialog<String>(
-    context: context,
-    builder: (context) {
-      final scheme = Theme.of(context).colorScheme;
-      return AlertDialog(
-        title: Text(l.nativeDashboardsAddCard),
-        contentPadding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-        content: SizedBox(
-          width: 460,
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              for (final type in editableCardTypes)
-                ListTile(
-                  leading: MdiIcon(
-                    name: _cardTypeIcons[type]!,
-                    size: 26,
-                    color: scheme.primary,
-                    fallback: Icons.dashboard_outlined,
-                  ),
-                  title: Text(cardTypeName(context, type)),
-                  subtitle: Text(_cardTypeHint(context, type)),
-                  onTap: () => Navigator.of(context).pop(type),
+/// The card types by kind, as the Add card picker groups them.
+const cardTypeGroups = {
+  'controls': ['tile', 'light', 'thermostat', 'cover', 'button'],
+  'information': [
+    'sensor',
+    'entities',
+    'mini-graph',
+    'clock-weather',
+    'picture-entity',
+  ],
+  'layout': ['heading'],
+};
+
+/// The Add card picker, in the frame and look of the entity and dashboard
+/// pickers: a search, chips for each kind of card, and a tile for each
+/// type with its icon, name and what it shows. The type, or null when
+/// dismissed.
+Future<String?> showCardPicker(BuildContext context) => showDialog<String>(
+  context: context,
+  barrierDismissible: false,
+  builder: (context) => PickerDialog<String>(
+    title: l10n(context).nativeDashboardsAddCard,
+    builder: (close) => _CardPicker(onPick: close),
+  ),
+);
+
+class _CardPicker extends StatefulWidget {
+  const _CardPicker({required this.onPick});
+
+  final void Function(String?) onPick;
+
+  @override
+  State<_CardPicker> createState() => _CardPickerState();
+}
+
+class _CardPickerState extends State<_CardPicker> {
+  final _search = TextEditingController();
+  String _query = '';
+  String? _group;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  String _groupName(BuildContext context, String key) {
+    final l = l10n(context);
+    return switch (key) {
+      'controls' => l.nativeDashboardsControls,
+      'information' => l.nativeDashboardsInformation,
+      _ => l.nativeDashboardsLayout,
+    };
+  }
+
+  Widget _searchBox(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final pill = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(999),
+      borderSide: BorderSide.none,
+    );
+    return SizedBox(
+      height: 44,
+      child: TextField(
+        controller: _search,
+        onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
+        textInputAction: TextInputAction.search,
+        style: const TextStyle(fontSize: 14.5),
+        decoration: InputDecoration(
+          hintText: l10n(context).nativeDashboardsSearchCards,
+          isDense: true,
+          filled: true,
+          fillColor: scheme.surfaceContainerHighest,
+          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          prefixIcon: Icon(
+            Icons.search,
+            size: 20,
+            color: scheme.onSurfaceVariant,
+          ),
+          suffixIcon: _query.isEmpty
+              ? null
+              : IconButton(
+                  icon: const Icon(Icons.close, size: 18),
+                  tooltip: MaterialLocalizations.of(
+                    context,
+                  ).deleteButtonTooltip,
+                  onPressed: () => setState(() {
+                    _search.clear();
+                    _query = '';
+                  }),
                 ),
+          border: pill,
+          enabledBorder: pill,
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(999),
+            borderSide: BorderSide(color: scheme.primary, width: 1.5),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10n(context);
+    final theme = Theme.of(context);
+    final shown = [
+      for (final MapEntry(key: group, value: types) in cardTypeGroups.entries)
+        if (_group == null || _group == group)
+          for (final type in types)
+            if (_query.isEmpty ||
+                cardTypeName(context, type).toLowerCase().contains(_query) ||
+                _cardTypeHint(context, type).toLowerCase().contains(_query))
+              type,
+    ];
+    return LayoutBuilder(
+      builder: (context, box) {
+        final wide = box.maxWidth >= 520;
+        final title = Text(
+          l.nativeDashboardsAddCard,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.titleLarge,
+        );
+        Widget chip(String label, String? value) => Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: ChoiceChip(
+            label: Text(label),
+            selected: _group == value,
+            showCheckmark: false,
+            onSelected: (_) => setState(() => _group = value),
+          ),
+        );
+        return Padding(
+          padding: wide ? EdgeInsets.zero : const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (wide)
+                Row(
+                  children: [
+                    Expanded(child: title),
+                    const SizedBox(width: 16),
+                    SizedBox(width: 300, child: _searchBox(context)),
+                  ],
+                )
+              else ...[
+                title,
+                const SizedBox(height: 10),
+                _searchBox(context),
+              ],
+              const SizedBox(height: 14),
+              SizedBox(
+                height: 40,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    chip(haText(context, 'All'), null),
+                    for (final group in cardTypeGroups.keys)
+                      chip(_groupName(context, group), group),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              Expanded(
+                child: GridView.builder(
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 240,
+                    mainAxisExtent: 140,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                  ),
+                  itemCount: shown.length,
+                  itemBuilder: (context, i) => _CardTypeTile(
+                    type: shown[i],
+                    onTap: () => widget.onPick(shown[i]),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(
+                  onPressed: () => widget.onPick(null),
+                  child: Text(l.commonCancel),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// One card type in the Add card picker, as the dashboard picker's view
+/// tiles: its icon in a rounded square, its name and what it shows.
+class _CardTypeTile extends StatelessWidget {
+  const _CardTypeTile({required this.type, required this.onTap});
+
+  final String type;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final radius = BorderRadius.circular(16);
+    return Material(
+      color: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      child: InkWell(
+        borderRadius: radius,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: scheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                alignment: Alignment.center,
+                child: MdiIcon(
+                  name: _cardTypeIcons[type]!,
+                  size: 22,
+                  color: scheme.onPrimaryContainer,
+                  fallback: Icons.dashboard_outlined,
+                ),
+              ),
+              // The name right under the icon, whatever the length of
+              // what follows.
+              const SizedBox(height: 12),
+              Text(
+                cardTypeName(context, type),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w500,
+                  color: scheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Flexible(
+                child: Text(
+                  _cardTypeHint(context, type),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    height: 1.3,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
             ],
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l.commonCancel),
-          ),
-        ],
-      );
-    },
-  );
+      ),
+    );
+  }
 }
 
 /// The bar that floats at the bottom of a dashboard in edit mode, so the
@@ -303,7 +532,13 @@ class DashboardEditCanvas extends StatefulWidget {
     required this.viewPath,
     required this.scope,
     this.shows,
+    this.onReport,
   });
+
+  /// Drawn offscreen for the remote admin's editor: no edit bar, panels or
+  /// scrolling, and where each part landed told to [onReport].
+  bool get remote => onReport != null;
+  final void Function(EditCanvasReport report)? onReport;
 
   final DashboardEditor editor;
   final NativeDashboardManager manager;
@@ -772,7 +1007,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
               );
         // Room under the cards to scroll them clear of the floating bar,
         // and above them for the first sections' tabs.
-        const barRoom = 96.0;
+        final barRoom = widget.remote ? 0.0 : 96.0;
         final lift = inset + tab;
         Rect down(Rect r) => r.shift(Offset(0, lift));
         Rect outline(Rect section) => down(section.inflate(inset));
@@ -811,6 +1046,80 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
         for (final (i, r) in outlines.indexed) {
           _outlines[order[i]] = r;
         }
+        final onReport = widget.onReport;
+        if (onReport != null) {
+          // Where each part is, from the picture's top left corner.
+          final top = m.edge(view, 'top');
+          Rect at(Rect r) => r.shift(Offset(0, top));
+          final gaps = <({Rect rect, int column})>[
+            if (layout.ownColumns)
+              for (var c = 0; c < layout.columns - 1; c++)
+                (
+                  rect: at(
+                    Rect.fromLTRB(
+                      layout.columnLefts[c] +
+                          layout.columnWidths[c] +
+                          em.columnGap / 2 -
+                          10,
+                      gapTop,
+                      layout.columnLefts[c] +
+                          layout.columnWidths[c] +
+                          em.columnGap / 2 +
+                          10,
+                      gapBottom,
+                    ),
+                  ),
+                  column: c,
+                ),
+          ];
+          onReport(
+            EditCanvasReport(
+              height: top + contentHeight,
+              cards: [
+                for (final p in layout.cards)
+                  if (cardAtOf[p.card] case final a?)
+                    (
+                      rect: at(down(p.rect)),
+                      at: a,
+                      type: p.card.type,
+                      hidden: _hiddenNow(p.card, a),
+                    ),
+              ],
+              addCard: [
+                for (final p in layout.cards)
+                  if (slotOf[p.card] case final si?)
+                    (rect: at(down(p.rect)), section: si),
+              ],
+              sections: [
+                for (final (i, r) in outlines.indexed)
+                  (
+                    outline: at(r),
+                    tab: at(
+                      Rect.fromLTWH(
+                        r.right - outlineRadius - _tabWidth,
+                        r.top - tab,
+                        _tabWidth,
+                        tab,
+                      ),
+                    ),
+                    section: order[i],
+                  ),
+              ],
+              addSection: [
+                for (final (c, r) in slots.indexed) (rect: at(r), column: c),
+              ],
+              gaps: gaps,
+              header: header == null ? null : at(outline(header)),
+              footer: footer == null ? null : at(outline(footer)),
+              sectionColumns: List<int?>.from(layout.sectionColumns),
+              columnCount: layout.ownColumns
+                  ? editView.maxColumns
+                  : layout.columns,
+              shares: editView.columnWidths,
+              usable: usable,
+            ),
+          );
+        }
         Rect? cardRect;
         if (pickedCard && from == null) {
           for (final p in layout.cards) {
@@ -835,7 +1144,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                 child: view.sections.isEmpty
                     ? Center(
                         child: Padding(
-                          padding: const EdgeInsets.only(bottom: barRoom / 2),
+                          padding: EdgeInsets.only(bottom: barRoom / 2),
                           child: Text(
                             l.nativeDashboardsEmptyView,
                             style: TextStyle(color: scope.theme.muted),
@@ -1041,7 +1350,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                       ),
               ),
             ),
-            if (!(open && narrow))
+            if (!(open && narrow) && !widget.remote)
               Positioned(
                 left: 0,
                 width: viewWidth,
@@ -1111,6 +1420,73 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
 /// The width of a section's tab in edit mode: the drag handle and the
 /// settings button.
 const _tabWidth = 92.0;
+
+/// Where the parts of a view in edit mode landed, for the remote admin's
+/// editor to lay its clicks and drags over the picture: the cards and
+/// their Add card slots, each section's outline and tab, the Add section
+/// slot of each column, the gaps that resize the columns, the header and
+/// footer bands, and what placing a section needs (the column each
+/// section stands in, how many columns there are, their shares and the
+/// width they share).
+class EditCanvasReport {
+  const EditCanvasReport({
+    required this.height,
+    required this.cards,
+    required this.addCard,
+    required this.sections,
+    required this.addSection,
+    required this.gaps,
+    required this.header,
+    required this.footer,
+    required this.sectionColumns,
+    required this.columnCount,
+    required this.shares,
+    required this.usable,
+  });
+
+  final double height;
+  final List<({Rect rect, CardAt at, String type, bool hidden})> cards;
+  final List<({Rect rect, int section})> addCard;
+  final List<({Rect outline, Rect tab, int section})> sections;
+  final List<({Rect rect, int column})> addSection;
+  final List<({Rect rect, int column})> gaps;
+  final Rect? header;
+  final Rect? footer;
+  final List<int?> sectionColumns;
+  final int columnCount;
+  final List<double> shares;
+  final double usable;
+
+  /// The same parts moved by [by], for a page margin a theme keeps.
+  EditCanvasReport shifted(Offset by) => EditCanvasReport(
+    height: height,
+    cards: [
+      for (final c in cards)
+        (rect: c.rect.shift(by), at: c.at, type: c.type, hidden: c.hidden),
+    ],
+    addCard: [
+      for (final a in addCard) (rect: a.rect.shift(by), section: a.section),
+    ],
+    sections: [
+      for (final s in sections)
+        (
+          outline: s.outline.shift(by),
+          tab: s.tab.shift(by),
+          section: s.section,
+        ),
+    ],
+    addSection: [
+      for (final a in addSection) (rect: a.rect.shift(by), column: a.column),
+    ],
+    gaps: [for (final g in gaps) (rect: g.rect.shift(by), column: g.column)],
+    header: header?.shift(by),
+    footer: footer?.shift(by),
+    sectionColumns: sectionColumns,
+    columnCount: columnCount,
+    shares: shares,
+    usable: usable,
+  );
+}
 
 /// A section's outline in edit mode: dashed, or solid when the section is
 /// picked, or is the section being dragged, where it would land.

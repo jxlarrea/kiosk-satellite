@@ -129,6 +129,8 @@
   "nativeDashboardsEditOnKiosk": "Modifica sul kiosk",
   "nativeDashboardsHeight": "Altezza",
   "nativeDashboardsPreviewFailed": "Il kiosk non è riuscito a disegnare questa vista.",
+  "nativeDashboardsInformation": "Informazioni",
+  "nativeDashboardsSearchCards": "Cerca schede",
   "nativeDashboardsShowCurrentWeather": "Mostra il meteo attuale",
   "nativeDashboardsCover": "Tapparella",
   "nativeDashboardsCoverHint": "Una tapparella con i suoi pulsanti e cursori",

@@ -129,6 +129,8 @@
   "nativeDashboardsEditOnKiosk": "Editar en el kiosko",
   "nativeDashboardsHeight": "Alto",
   "nativeDashboardsPreviewFailed": "El kiosko no pudo dibujar esta vista.",
+  "nativeDashboardsInformation": "Información",
+  "nativeDashboardsSearchCards": "Buscar tarjetas",
   "nativeDashboardsShowCurrentWeather": "Mostrar el clima actual",
   "nativeDashboardsCover": "Cortina",
   "nativeDashboardsCoverHint": "Una cortina o persiana con sus botones y deslizadores",

@@ -129,6 +129,8 @@
   "nativeDashboardsEditOnKiosk": "Bewerken op de kiosk",
   "nativeDashboardsHeight": "Hoogte",
   "nativeDashboardsPreviewFailed": "De kiosk kon deze weergave niet tekenen.",
+  "nativeDashboardsInformation": "Informatie",
+  "nativeDashboardsSearchCards": "Kaarten zoeken",
   "nativeDashboardsShowCurrentWeather": "Huidig weer tonen",
   "nativeDashboardsCover": "Raambekleding",
   "nativeDashboardsCoverHint": "Raambekleding met knoppen en schuifregelaars",

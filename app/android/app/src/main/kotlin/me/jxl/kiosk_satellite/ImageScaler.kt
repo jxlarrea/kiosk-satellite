@@ -82,6 +82,33 @@ class ImageScaler(context: Context, messenger: BinaryMessenger) {
                         main.post { result.success(value) }
                     }
                 }
+                // Raw premultiplied RGBA to JPEG, for the remote admin's
+                // dashboard editor: Android's encoder is far quicker than
+                // Flutter's PNG for a picture the size of a screen.
+                "encodeJpeg" -> {
+                    val bytes = call.argument<ByteArray>("rgba")
+                    val width = call.argument<Int>("width") ?: 0
+                    val height = call.argument<Int>("height") ?: 0
+                    val quality = (call.argument<Int>("quality") ?: 88).coerceIn(1, 100)
+                    if (bytes == null || width <= 0 || height <= 0 || bytes.size < width * height * 4) {
+                        result.success(null)
+                        return@setMethodCallHandler
+                    }
+                    pool.execute {
+                        val value = try {
+                            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                            bitmap.copyPixelsFromBuffer(java.nio.ByteBuffer.wrap(bytes, 0, width * height * 4))
+                            val out = java.io.ByteArrayOutputStream(width * height / 4)
+                            bitmap.compress(Bitmap.CompressFormat.JPEG, quality, out)
+                            bitmap.recycle()
+                            out.toByteArray()
+                        } catch (e: Throwable) {
+                            Log.w(TAG, "encodeJpeg failed: ${e.javaClass.simpleName}")
+                            null
+                        }
+                        main.post { result.success(value) }
+                    }
+                }
                 else -> result.notImplemented()
             }
         }

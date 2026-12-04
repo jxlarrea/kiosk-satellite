@@ -129,6 +129,8 @@
   "nativeDashboardsEditOnKiosk": "Edytuj na kiosku",
   "nativeDashboardsHeight": "Wysokość",
   "nativeDashboardsPreviewFailed": "Kiosk nie mógł narysować tego widoku.",
+  "nativeDashboardsInformation": "Informacje",
+  "nativeDashboardsSearchCards": "Szukaj kart",
   "nativeDashboardsShowCurrentWeather": "Pokaż bieżącą pogodę",
   "nativeDashboardsCover": "Roleta",
   "nativeDashboardsCoverHint": "Roleta z przyciskami i suwakami",

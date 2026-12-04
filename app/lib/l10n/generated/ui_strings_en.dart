@@ -11741,6 +11741,12 @@ class UiStringsEn extends UiStrings {
       'The kiosk could not draw this view.';
 
   @override
+  String get nativeDashboardsInformation => 'Information';
+
+  @override
+  String get nativeDashboardsSearchCards => 'Search cards';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Show current weather';
 
   @override

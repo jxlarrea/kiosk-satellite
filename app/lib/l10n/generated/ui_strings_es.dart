@@ -11952,6 +11952,12 @@ class UiStringsEs extends UiStrings {
       'El kiosko no pudo dibujar esta vista.';
 
   @override
+  String get nativeDashboardsInformation => 'Información';
+
+  @override
+  String get nativeDashboardsSearchCards => 'Buscar tarjetas';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Mostrar el clima actual';
 
   @override

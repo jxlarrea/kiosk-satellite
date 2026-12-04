@@ -1180,7 +1180,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Heading'));
+      // The Layout chip narrows the picker to the Heading card.
+      await tester.tap(find.text('Layout'));
+      await tester.pumpAndSettle();
       await tester.pumpAndSettle();
       await tester.tap(find.text('Heading'));
       await tester.pumpAndSettle();
@@ -1370,7 +1372,9 @@ void main() {
       // The first Add card slot is the header's.
       await tester.tap(find.text('Add card').first);
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Heading'));
+      // The Layout chip narrows the picker to the Heading card.
+      await tester.tap(find.text('Layout'));
+      await tester.pumpAndSettle();
       await tester.pumpAndSettle();
       await tester.tap(find.text('Heading'));
       await tester.pumpAndSettle();

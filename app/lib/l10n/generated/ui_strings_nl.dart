@@ -11880,6 +11880,12 @@ class UiStringsNl extends UiStrings {
       'De kiosk kon deze weergave niet tekenen.';
 
   @override
+  String get nativeDashboardsInformation => 'Informatie';
+
+  @override
+  String get nativeDashboardsSearchCards => 'Kaarten zoeken';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Huidig weer tonen';
 
   @override

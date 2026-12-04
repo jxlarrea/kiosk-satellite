@@ -627,6 +627,11 @@ class DashboardEditor extends ChangeNotifier {
     ),
     _ => throw const FormatException('at required'),
   };
+  // The column each section stands in on screen, as the editor drew it.
+  List<int?> pins() => [
+    if (args['columns'] case final List list)
+      for (final c in list) (c as num?)?.toInt(),
+  ];
   Map<String, Object?> cardOf(Map<String, Object?> at) => {
     'view': at['view'],
     'section': at['section'],
@@ -700,6 +705,37 @@ class DashboardEditor extends ChangeNotifier {
             args['value'],
           ),
           landed: {'section': number('section')},
+        );
+      case 'section.place':
+        final r = placeSection(
+          doc,
+          number('view'),
+          number('section'),
+          number('column'),
+          (args['before'] as num?)?.toInt(),
+          columns: pins(),
+          count: number('count'),
+        );
+        return (doc: r.doc, landed: {'section': r.section});
+      case 'section.addTo':
+        final r = addSectionTo(
+          doc,
+          number('view'),
+          number('column'),
+          columns: pins(),
+          count: number('count'),
+        );
+        return (doc: r.doc, landed: {'section': r.section});
+      case 'view.columns':
+        final widths = args['widths'];
+        if (widths is! List) throw const FormatException('widths required');
+        return (
+          doc: widths.isEmpty
+              ? withViewField(doc, number('view'), 'column_widths', null)
+              : withColumnWidths(doc, number('view'), [
+                  for (final w in widths) w as num,
+                ]),
+          landed: const {},
         );
       case 'view.set':
         return (

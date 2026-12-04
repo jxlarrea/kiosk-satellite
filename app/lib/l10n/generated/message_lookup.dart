@@ -3561,6 +3561,8 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsEditOnKiosk': (s) => s.nativeDashboardsEditOnKiosk,
   'nativeDashboardsHeight': (s) => s.nativeDashboardsHeight,
   'nativeDashboardsPreviewFailed': (s) => s.nativeDashboardsPreviewFailed,
+  'nativeDashboardsInformation': (s) => s.nativeDashboardsInformation,
+  'nativeDashboardsSearchCards': (s) => s.nativeDashboardsSearchCards,
   'nativeDashboardsShowCurrentWeather': (s) =>
       s.nativeDashboardsShowCurrentWeather,
   'nativeDashboardsCardSettings': (s) => s.nativeDashboardsCardSettings,

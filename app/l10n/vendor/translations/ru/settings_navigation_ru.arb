@@ -129,6 +129,8 @@
   "nativeDashboardsEditOnKiosk": "Изменить на киоске",
   "nativeDashboardsHeight": "Высота",
   "nativeDashboardsPreviewFailed": "Киоску не удалось нарисовать этот вид.",
+  "nativeDashboardsInformation": "Информация",
+  "nativeDashboardsSearchCards": "Поиск карточек",
   "nativeDashboardsShowCurrentWeather": "Показывать текущую погоду",
   "nativeDashboardsCover": "Шторы",
   "nativeDashboardsCoverHint": "Шторы с кнопками и ползунками",
