@@ -275,9 +275,9 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: switch (align) {
-                        MainAxisAlignment.center => Alignment.center,
-                        MainAxisAlignment.end => Alignment.centerRight,
-                        _ => Alignment.centerLeft,
+                        MainAxisAlignment.center => const Alignment(0, .9),
+                        MainAxisAlignment.end => const Alignment(1, .9),
+                        _ => const Alignment(-1, .9),
                       },
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -290,7 +290,17 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
                               value(states[i]),
                               style: TextStyle(
                                 fontSize: z.valueFont,
+
+                                // Inter, a thinner light than the app's Rubik, close to the
+
+                                // Roboto Light Home Assistant draws these in.
+                                fontFamily: t.fontFamily ?? 'Inter',
+
                                 fontWeight: FontWeight.w300,
+
+                                fontVariations: const [
+                                  FontVariation.weight(250),
+                                ],
                                 color: t.text.withValues(alpha: .78),
                                 height: 1.15,
                               ),
@@ -304,6 +314,7 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
                                 '${states[i]?.attributes['unit_of_measurement'] ?? ''}',
                                 style: TextStyle(
                                   fontSize: z.unitFont,
+                                  fontFamily: t.fontFamily ?? 'Inter',
                                   fontWeight: FontWeight.w300,
                                   color: t.muted,
                                 ),
