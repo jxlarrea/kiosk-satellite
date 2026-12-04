@@ -88,6 +88,10 @@ Map<String, String> haStockVars({required bool dark}) => {
   'divider-color': dark ? 'rgba(225, 225, 225, 0.12)' : 'rgba(0, 0, 0, 0.12)',
   'disabled-color': dark ? '#464646' : '#bdbdbd',
   'state-icon-color': '#44739e',
+  'ha-border-radius-md': '8px',
+  'ha-border-radius-lg': '12px',
+  'ha-border-radius-xl': '16px',
+  'ha-card-border-radius': 'var(--ha-border-radius-lg)',
   'red-color': '#f44336',
   'pink-color': '#e91e63',
   'purple-color': '#926bc7',
@@ -151,6 +155,16 @@ Color? haVarColor(Map<String, String> vars, String name) {
   final raw = vars[name];
   if (raw == null) return null;
   return parseCssColor(resolveCssVars(raw, vars));
+}
+
+/// The length of variable [name] in [vars] in logical pixels, following
+/// `var()` references: `18px` or a bare `18`. Null for other units.
+double? haVarLength(Map<String, String> vars, String name) {
+  final raw = vars[name];
+  if (raw == null) return null;
+  final v = resolveCssVars(raw, vars).trim().toLowerCase();
+  final m = RegExp(r'^(\d+(?:\.\d+)?)(px)?$').firstMatch(v);
+  return m == null ? null : double.tryParse(m.group(1)!);
 }
 
 /// [value] with each `var(--x)` and `var(--x, fallback)` replaced by what

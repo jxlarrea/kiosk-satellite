@@ -11738,6 +11738,18 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsHeadingStyleSubtitle => 'Підзаголовок';
 
   @override
+  String get nativeDashboardsAlignment => 'Вирівнювання';
+
+  @override
+  String get nativeDashboardsAlignLeft => 'Ліворуч';
+
+  @override
+  String get nativeDashboardsAlignCenter => 'По центру';
+
+  @override
+  String get nativeDashboardsAlignRight => 'Праворуч';
+
+  @override
   String get nativeDashboardsCardTab => 'Картка';
 
   @override

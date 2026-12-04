@@ -43999,6 +43999,50 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsAlignment": "Вирівнювання",
+  "@nativeDashboardsAlignment": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of a Heading card's setting for where the heading sits in its row.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAlignLeft": "Ліворуч",
+  "@nativeDashboardsAlignLeft": {
+    "context": "Native Dashboards:Editor",
+    "description": "Heading alignment choice: at the left of its row.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAlignCenter": "По центру",
+  "@nativeDashboardsAlignCenter": {
+    "context": "Native Dashboards:Editor",
+    "description": "Heading alignment choice: centered in its row.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAlignRight": "Праворуч",
+  "@nativeDashboardsAlignRight": {
+    "context": "Native Dashboards:Editor",
+    "description": "Heading alignment choice: at the right of its row.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsCardTab": "Картка",
   "@nativeDashboardsCardTab": {
     "context": "Native Dashboards:Editor",

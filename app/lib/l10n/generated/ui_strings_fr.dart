@@ -11825,6 +11825,18 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsHeadingStyleSubtitle => 'Sous-titre';
 
   @override
+  String get nativeDashboardsAlignment => 'Alignement';
+
+  @override
+  String get nativeDashboardsAlignLeft => 'Gauche';
+
+  @override
+  String get nativeDashboardsAlignCenter => 'Centre';
+
+  @override
+  String get nativeDashboardsAlignRight => 'Droite';
+
+  @override
   String get nativeDashboardsCardTab => 'Carte';
 
   @override

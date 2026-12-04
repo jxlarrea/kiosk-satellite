@@ -1224,6 +1224,39 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
           ),
         ),
         gap(),
+        // Where the heading sits in its row, written only when it is not
+        // the start.
+        LabeledField(
+          label: l.nativeDashboardsAlignment,
+          child: SegmentedButton<String>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                value: 'start',
+                label: Text(l.nativeDashboardsAlignLeft),
+              ),
+              ButtonSegment(
+                value: 'center',
+                label: Text(l.nativeDashboardsAlignCenter),
+              ),
+              ButtonSegment(
+                value: 'end',
+                label: Text(l.nativeDashboardsAlignRight),
+              ),
+            ],
+            selected: {
+              switch (card['alignment']) {
+                'center' => 'center',
+                'end' => 'end',
+                _ => 'start',
+              },
+            },
+            onSelectionChanged: (s) => _set(
+              withField(card, 'alignment', s.first == 'start' ? null : s.first),
+            ),
+          ),
+        ),
+        gap(),
       ],
       if (type != 'heading' && type != 'entities') ...[
         LabeledField(

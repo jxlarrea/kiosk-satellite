@@ -638,8 +638,13 @@ class _HeadingCard extends StatelessWidget {
     // Home Assistant's heading_style: a subtitle is smaller, medium weight
     // and in the secondary text color.
     final subtitle = card.config['heading_style'] == 'subtitle';
+    final align = card.config['alignment'];
     return Align(
-      alignment: Alignment.centerLeft,
+      alignment: align == 'center'
+          ? Alignment.center
+          : align == 'end'
+          ? Alignment.centerRight
+          : Alignment.centerLeft,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Text(

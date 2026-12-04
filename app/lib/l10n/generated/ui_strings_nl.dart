@@ -11753,6 +11753,18 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsHeadingStyleSubtitle => 'Ondertitel';
 
   @override
+  String get nativeDashboardsAlignment => 'Uitlijning';
+
+  @override
+  String get nativeDashboardsAlignLeft => 'Links';
+
+  @override
+  String get nativeDashboardsAlignCenter => 'Midden';
+
+  @override
+  String get nativeDashboardsAlignRight => 'Rechts';
+
+  @override
   String get nativeDashboardsCardTab => 'Kaart';
 
   @override

@@ -11752,6 +11752,18 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsHeadingStyleSubtitle => 'Podtytuł';
 
   @override
+  String get nativeDashboardsAlignment => 'Wyrównanie';
+
+  @override
+  String get nativeDashboardsAlignLeft => 'Do lewej';
+
+  @override
+  String get nativeDashboardsAlignCenter => 'Do środka';
+
+  @override
+  String get nativeDashboardsAlignRight => 'Do prawej';
+
+  @override
   String get nativeDashboardsCardTab => 'Karta';
 
   @override

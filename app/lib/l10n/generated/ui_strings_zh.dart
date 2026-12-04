@@ -11108,6 +11108,18 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsHeadingStyleSubtitle => '副标题';
 
   @override
+  String get nativeDashboardsAlignment => '对齐';
+
+  @override
+  String get nativeDashboardsAlignLeft => '左对齐';
+
+  @override
+  String get nativeDashboardsAlignCenter => '居中';
+
+  @override
+  String get nativeDashboardsAlignRight => '右对齐';
+
+  @override
   String get nativeDashboardsCardTab => '卡片';
 
   @override
@@ -28314,6 +28326,18 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsHeadingStyleSubtitle => '副标题';
+
+  @override
+  String get nativeDashboardsAlignment => '对齐';
+
+  @override
+  String get nativeDashboardsAlignLeft => '左对齐';
+
+  @override
+  String get nativeDashboardsAlignCenter => '居中';
+
+  @override
+  String get nativeDashboardsAlignRight => '右对齐';
 
   @override
   String get nativeDashboardsCardTab => '卡片';

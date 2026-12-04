@@ -155,7 +155,14 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
           id: widget.manager.themeId.value,
           ha: widget.manager.haThemeFor(shown.theme),
         );
-        final scope = CardScope(widget.manager, theme, m);
+        // A theme can round its cards its own way (Home Assistant's
+        // ha-card radius).
+        final cardRadius = theme.cardRadius;
+        final scope = CardScope(
+          widget.manager,
+          theme,
+          cardRadius == null ? m : m.withRadius(cardRadius),
+        );
         final page = Material(
           // The backdrop under it draws the background.
           color: Colors.transparent,

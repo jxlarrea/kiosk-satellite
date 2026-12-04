@@ -110,6 +110,25 @@ class DashboardMetrics {
   double get editInset => gap + 4;
   double get editTab => rowHeight < 56 ? 34 : 38;
 
+  /// These metrics with cards of corner [radius], as a theme sets it.
+  DashboardMetrics withRadius(double radius) => DashboardMetrics._(
+    rowHeight: rowHeight,
+    gap: gap,
+    padding: padding,
+    sectionGap: sectionGap,
+    columnGap: columnGap,
+    headingHeight: headingHeight,
+    radius: radius,
+    disc: disc,
+    featureHeight: featureHeight,
+    inset: inset,
+    title: title,
+    name: name,
+    state: state,
+    ring: ring,
+    big: big,
+  );
+
   /// The grid in edit mode, as Home Assistant spreads it: the outlines
   /// keep the usual gaps between them, and each section has room above it
   /// for its tab.
@@ -158,6 +177,7 @@ class DashboardTheme {
     this.ownControls,
     this.inactive,
     this.haVars,
+    this.cardRadius,
   });
 
   /// The theme [id] names, in the app's light or dark: `default` or
@@ -281,6 +301,8 @@ class DashboardTheme {
       fill: primary,
       inactive: pick(['state-inactive-color'], const Color(0xFF9E9E9E)),
       haVars: vars,
+      // Cards round their corners as the theme's ha-card does.
+      cardRadius: haVarLength(vars, 'ha-card-border-radius') ?? 12,
       tapSound: 'tock',
     );
   }
@@ -332,6 +354,9 @@ class DashboardTheme {
   final Map<String, String>? haVars;
 
   bool get haColors => haVars != null;
+
+  /// The corner radius of the theme's cards, or null for the metrics' own.
+  final double? cardRadius;
 
   /// How the buttons and sliders inside cards and the more info dialog
   /// look: their corners, fill, rim and icon at rest and when on, and a

@@ -90,6 +90,25 @@ void main() {
     );
   });
 
+  test("reads the card radius, Home Assistant's 12 by default", () {
+    final stock = haStockVars(dark: false);
+    expect(haVarLength(stock, 'ha-card-border-radius'), 12);
+    expect(
+      haVarLength({
+        ...stock,
+        'ha-card-border-radius': '18px',
+      }, 'ha-card-border-radius'),
+      18,
+    );
+    expect(
+      haVarLength({
+        ...stock,
+        'ha-card-border-radius': '1rem',
+      }, 'ha-card-border-radius'),
+      isNull,
+    );
+  });
+
   test('state colors look up the domain and state as Home Assistant does', () {
     final vars = {
       ...haStockVars(dark: false),

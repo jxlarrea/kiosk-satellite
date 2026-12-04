@@ -61,6 +61,7 @@ Map<String, Object?> officeDoc() => {
               'type': 'heading',
               'heading': 'Covers',
               'heading_style': 'subtitle',
+              'alignment': 'end',
             },
             {
               'type': 'tile',
@@ -471,6 +472,10 @@ void main() {
       final subtitle = tester.widget<Text>(find.text('Covers')).style!;
       expect(subtitle.fontSize, lessThan(title.fontSize!));
       expect(subtitle.color, isNot(title.color));
+      // An end aligned heading sits at the right of its section.
+      final covers = tester.getRect(find.text('Covers'));
+      final cards = tester.getRect(find.text('Closed'));
+      expect(covers.right, greaterThan(cards.right));
       await tester.tapAt(tester.getCenter(find.text('Cove')));
       await tester.tap(find.text('Bright'));
       await tester.tap(find.bySemanticsLabel('Close').first);

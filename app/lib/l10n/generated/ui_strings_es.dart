@@ -11825,6 +11825,18 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsHeadingStyleSubtitle => 'Subtítulo';
 
   @override
+  String get nativeDashboardsAlignment => 'Alineación';
+
+  @override
+  String get nativeDashboardsAlignLeft => 'Izquierda';
+
+  @override
+  String get nativeDashboardsAlignCenter => 'Centro';
+
+  @override
+  String get nativeDashboardsAlignRight => 'Derecha';
+
+  @override
   String get nativeDashboardsCardTab => 'Tarjeta';
 
   @override

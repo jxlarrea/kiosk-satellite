@@ -11717,6 +11717,18 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsHeadingStyleSubtitle => 'Подзаголовок';
 
   @override
+  String get nativeDashboardsAlignment => 'Выравнивание';
+
+  @override
+  String get nativeDashboardsAlignLeft => 'Слева';
+
+  @override
+  String get nativeDashboardsAlignCenter => 'По центру';
+
+  @override
+  String get nativeDashboardsAlignRight => 'Справа';
+
+  @override
   String get nativeDashboardsCardTab => 'Карточка';
 
   @override

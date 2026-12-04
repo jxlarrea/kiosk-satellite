@@ -20355,6 +20355,30 @@ abstract class UiStrings {
   /// **'Subtitle'**
   String get nativeDashboardsHeadingStyleSubtitle;
 
+  /// Label of a Heading card's setting for where the heading sits in its row.
+  ///
+  /// In en, this message translates to:
+  /// **'Alignment'**
+  String get nativeDashboardsAlignment;
+
+  /// Heading alignment choice: at the left of its row.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get nativeDashboardsAlignLeft;
+
+  /// Heading alignment choice: centered in its row.
+  ///
+  /// In en, this message translates to:
+  /// **'Center'**
+  String get nativeDashboardsAlignCenter;
+
+  /// Heading alignment choice: at the right of its row.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get nativeDashboardsAlignRight;
+
   /// Tab of the card settings with the card's own fields.
   ///
   /// In en, this message translates to:
