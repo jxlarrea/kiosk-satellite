@@ -11632,9 +11632,6 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsMaxSections => 'Max number of sections wide';
 
   @override
-  String get nativeDashboardsProfileTheme => 'Profile theme';
-
-  @override
   String get nativeDashboardsMoveLeft => 'Move left';
 
   @override

@@ -44065,17 +44065,6 @@
       "remoteAdmin": []
     }
   },
-  "nativeDashboardsProfileTheme": "Profildesign",
-  "@nativeDashboardsProfileTheme": {
-    "context": "Native Dashboards:Editor",
-    "description": "Choice of a view's Theme setting: the theme picked in the Home Assistant user's profile, else Home Assistant's default theme.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
   "nativeDashboardsMoveLeft": "Nach links",
   "@nativeDashboardsMoveLeft": {
     "context": "Native Dashboards:Editor",

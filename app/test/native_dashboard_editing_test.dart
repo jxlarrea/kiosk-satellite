@@ -135,10 +135,10 @@ void main() {
     final moved = moveView(added.doc, 1, -1)!;
     expect(NativeDashboard.fromJson(moved).views.first.path, 'living-room');
     expect(moveView(added.doc, 0, -1), isNull);
-    final themed = withViewField(added.doc, 1, 'theme', 'Google Home');
-    expect(NativeDashboard.fromJson(themed).views.last.theme, 'Google Home');
-    final plain = withViewField(themed, 1, 'theme', null);
-    expect(NativeDashboard.fromJson(plain).views.last.theme, isNull);
+    final named = withViewField(added.doc, 1, 'icon', 'mdi:sofa');
+    expect(NativeDashboard.fromJson(named).views.last.icon, 'mdi:sofa');
+    final plain = withViewField(named, 1, 'icon', null);
+    expect(NativeDashboard.fromJson(plain).views.last.icon, isNull);
     expect(NativeDashboard.fromJson(removeView(added.doc, 1)!).views.length, 1);
     expect(removeView(doc(), 0), isNull);
   });

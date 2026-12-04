@@ -958,16 +958,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(views().length, 2);
       expect(manager.viewPath.value, views().last.path);
-      // Its settings are open: a new name and a theme of its own.
+      // Its settings are open: a new name and a narrower grid.
       expect(find.text('View settings'), findsOneWidget);
       await tester.enterText(find.byType(TextField).first, 'Living');
       await tester.pump();
       expect(views().last.title, 'Living');
-      await tester.tap(find.text('Profile theme'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Default').last);
-      await tester.pumpAndSettle();
-      expect(views().last.theme, 'default');
       await tester.tap(find.byIcon(Icons.remove).last);
       await tester.pump();
       expect(views().last.maxColumns, 3);

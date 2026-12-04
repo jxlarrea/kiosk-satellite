@@ -11844,9 +11844,6 @@ class UiStringsEs extends UiStrings {
       'Número máximo de secciones de ancho';
 
   @override
-  String get nativeDashboardsProfileTheme => 'Tema del perfil';
-
-  @override
   String get nativeDashboardsMoveLeft => 'Mover a la izquierda';
 
   @override

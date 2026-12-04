@@ -3523,7 +3523,6 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsAlignRight': (s) => s.nativeDashboardsAlignRight,
   'nativeDashboardsViewSettings': (s) => s.nativeDashboardsViewSettings,
   'nativeDashboardsMaxSections': (s) => s.nativeDashboardsMaxSections,
-  'nativeDashboardsProfileTheme': (s) => s.nativeDashboardsProfileTheme,
   'nativeDashboardsMoveLeft': (s) => s.nativeDashboardsMoveLeft,
   'nativeDashboardsMoveRight': (s) => s.nativeDashboardsMoveRight,
   'nativeDashboardsCardTab': (s) => s.nativeDashboardsCardTab,

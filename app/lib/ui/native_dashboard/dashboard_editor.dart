@@ -786,12 +786,6 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                         key: ValueKey(('view', widget.view.path)),
                         editor: editor,
                         view: v,
-                        themes: [
-                          ...?(widget.manager.haThemes.value?.themes['themes']
-                                  as Map?)
-                              ?.keys
-                              .map((k) => '$k'),
-                        ]..sort(),
                         onClose: () => setState(() => _viewSettings = false),
                         onMove: _moveView,
                         onRemove: _removeView,
@@ -1668,16 +1662,14 @@ class SectionSettingsPanel extends StatelessWidget {
   }
 }
 
-/// The settings of the view at [view]: its name, icon, how many sections
-/// it lays side by side at most, and the Home Assistant theme it takes, as
-/// a view's `theme` does in Home Assistant. Move left, Move right and
-/// Remove at the end. Each change goes to the working copy at once.
+/// The settings of the view at [view]: its name, icon and how many
+/// sections it lays side by side at most. Move left, Move right and Remove
+/// at the end. Each change goes to the working copy at once.
 class ViewSettingsPanel extends StatefulWidget {
   const ViewSettingsPanel({
     super.key,
     required this.editor,
     required this.view,
-    required this.themes,
     required this.onClose,
     required this.onMove,
     required this.onRemove,
@@ -1685,9 +1677,6 @@ class ViewSettingsPanel extends StatefulWidget {
 
   final DashboardEditor editor;
   final int view;
-
-  /// The names of Home Assistant's themes.
-  final List<String> themes;
   final VoidCallback onClose;
   final ValueChanged<int> onMove;
   final VoidCallback onRemove;
@@ -1755,7 +1744,6 @@ class _ViewSettingsPanelState extends State<ViewSettingsPanel> {
                     return const SizedBox.shrink();
                   }
                   final view = views[widget.view];
-                  final theme = view.theme ?? '';
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                     children: [
@@ -1791,34 +1779,6 @@ class _ViewSettingsPanelState extends State<ViewSettingsPanel> {
                             _set('max_columns', n == 4 ? null : n),
                       ),
                       const SizedBox(height: 16),
-                      LabeledField(
-                        label: l.settingHaThemeTitle,
-                        child: DropdownButtonFormField<String>(
-                          // Undo and redo redraw it with the view's theme.
-                          key: ValueKey(theme),
-                          initialValue:
-                              theme.isEmpty ||
-                                  theme == 'default' ||
-                                  widget.themes.contains(theme)
-                              ? theme
-                              : '',
-                          isExpanded: true,
-                          items: [
-                            DropdownMenuItem(
-                              value: '',
-                              child: Text(l.nativeDashboardsProfileTheme),
-                            ),
-                            DropdownMenuItem(
-                              value: 'default',
-                              child: Text(l.nativeDashboardsThemeDefault),
-                            ),
-                            for (final name in widget.themes)
-                              DropdownMenuItem(value: name, child: Text(name)),
-                          ],
-                          onChanged: (v) =>
-                              _set('theme', v == null || v.isEmpty ? null : v),
-                        ),
-                      ),
                       const SizedBox(height: 24),
                       Wrap(
                         spacing: 12,

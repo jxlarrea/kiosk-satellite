@@ -11771,9 +11771,6 @@ class UiStringsPl extends UiStrings {
       'Maksymalna liczba sekcji obok siebie';
 
   @override
-  String get nativeDashboardsProfileTheme => 'Motyw profilu';
-
-  @override
   String get nativeDashboardsMoveLeft => 'Przesuń w lewo';
 
   @override

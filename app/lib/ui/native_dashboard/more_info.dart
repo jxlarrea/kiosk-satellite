@@ -68,11 +68,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
     final size = MediaQuery.sizeOf(context);
     final screen = screenClassOf(size);
     final metrics = DashboardMetrics.of(screen);
-    final t = DashboardTheme.of(
-      context,
-      id: m.themeId.value,
-      ha: m.haThemeFor(m.shownViewTheme),
-    );
+    final t = DashboardTheme.of(context, id: m.themeId.value);
     final scope = CardScope(m, t, metrics);
     final panelColor =
         t.dialog ?? Theme.of(context).colorScheme.surfaceContainerHigh;

@@ -11772,9 +11772,6 @@ class UiStringsNl extends UiStrings {
       'Maximaal aantal secties naast elkaar';
 
   @override
-  String get nativeDashboardsProfileTheme => 'Profielthema';
-
-  @override
   String get nativeDashboardsMoveLeft => 'Naar links';
 
   @override

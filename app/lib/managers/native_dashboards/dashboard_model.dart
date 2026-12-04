@@ -120,10 +120,6 @@ class DashboardView {
   String get title => _string(raw['title']) ?? path;
   String? get icon => _string(raw['icon']);
 
-  /// The Home Assistant theme the view picks, as a view's `theme` does in
-  /// Home Assistant, or null for the profile's.
-  String? get theme => _string(raw['theme']);
-
   /// Sections side by side at most. Home Assistant's default is 4.
   int get maxColumns => switch (raw['max_columns']) {
     final int n when n >= 1 && n <= 4 => n,

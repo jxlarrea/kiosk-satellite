@@ -11883,9 +11883,6 @@ class UiStringsDe extends UiStrings {
       'Maximale Anzahl von Abschnitten nebeneinander';
 
   @override
-  String get nativeDashboardsProfileTheme => 'Profildesign';
-
-  @override
   String get nativeDashboardsMoveLeft => 'Nach links';
 
   @override

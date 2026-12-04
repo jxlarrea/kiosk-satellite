@@ -12,7 +12,6 @@ import 'dashboard_builder.dart';
 import 'dashboard_editing.dart';
 import 'dashboard_model.dart';
 import 'dashboard_socket.dart';
-import 'ha_theme.dart';
 import 'entity_store.dart';
 
 /// What a touch on a native dashboard gave: a press or a hold that ran
@@ -46,7 +45,6 @@ class NativeDashboardManager extends Manager {
           language: language,
           onEntities: _onEntities,
           onTranslations: (words) => this.words.value = words,
-          onTheme: _onHaTheme,
         );
   }
 
@@ -92,30 +90,6 @@ class NativeDashboardManager extends Manager {
   /// The theme native dashboards wear, from Settings > Native Dashboards >
   /// Theme: `default` or `glass`. Set by the container.
   final themeId = ValueNotifier<String>('default');
-
-  /// Home Assistant's themes and the profile's pick, which the Default
-  /// theme takes its colors from (see [haThemeFor]). Kept in a file, so a
-  /// start dashboard shows them before the connection opens.
-  final haThemes = ValueNotifier<({Map themes, Map? user})?>(null);
-  final _haThemeFor = <String?, HaTheme?>{};
-
-  /// The Home Assistant theme for a view whose `theme` is [view], or null
-  /// for Home Assistant's own colors.
-  HaTheme? haThemeFor(String? view) {
-    final all = haThemes.value;
-    if (all == null) return null;
-    return _haThemeFor.putIfAbsent(
-      view,
-      () => pickHaTheme(all.themes, all.user, view: view),
-    );
-  }
-
-  /// The `theme` of the view on screen, for the more info dialog.
-  String? get shownViewTheme =>
-      (editor.value?.dashboard.view(viewPath.value) ??
-              current.value?.view(viewPath.value) ??
-              home.value?.view(homeViewPath.value))
-          ?.theme;
 
   /// What lies behind the cards when the person overrides the theme's own
   /// background: `color` with "r,g,b", or `image` with a path or URL. Null
@@ -188,16 +162,6 @@ class NativeDashboardManager extends Manager {
       await _dir!.create(recursive: true);
       await _load();
       _resolveHome();
-      final themeFile = File('${_dir!.path}/ha_themes.json');
-      if (await themeFile.exists()) {
-        final raw = jsonDecode(await themeFile.readAsString());
-        if (raw is Map && raw['themes'] is Map) {
-          haThemes.value = (
-            themes: raw['themes'] as Map,
-            user: raw['user'] is Map ? raw['user'] as Map : null,
-          );
-        }
-      }
       final cache = File('${_dir!.path}/state_cache.json');
       if (await cache.exists()) {
         final raw = jsonDecode(await cache.readAsString());
@@ -375,34 +339,6 @@ class NativeDashboardManager extends Manager {
     } catch (e) {
       log.warn(name, 'Could not save the dashboard state cache: $e');
     }
-  }
-
-  void _onHaTheme(Map themes, Map? user) {
-    final before = haThemes.value;
-    final text = jsonEncode({'themes': themes, 'user': user});
-    if (before != null &&
-        jsonEncode({'themes': before.themes, 'user': before.user}) == text) {
-      return;
-    }
-    _haThemeFor.clear();
-    haThemes.value = (themes: themes, user: user);
-    final picked = user?['theme'];
-    log.info(
-      name,
-      'Home Assistant themes: ${(themes['themes'] as Map?)?.length ?? 0}, '
-      'the profile picks ${picked is String && picked.isNotEmpty ? picked : 'none'}, '
-      'the default is ${themes['default_theme']}',
-    );
-    final dir = _dir;
-    if (dir == null) return;
-    final file = File('${dir.path}/ha_themes.json');
-    unawaited(() async {
-      try {
-        await file.writeAsString(text);
-      } catch (e) {
-        log.warn(name, 'Could not save the Home Assistant themes: $e');
-      }
-    }());
   }
 
   /// Home Assistant's name for an entity attribute in the app's language,
@@ -755,7 +691,6 @@ class NativeDashboardManager extends Manager {
     editor.value?.dispose();
     editor.dispose();
     themeId.dispose();
-    haThemes.dispose();
     background.dispose();
   }
 }

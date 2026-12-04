@@ -11736,9 +11736,6 @@ class UiStringsRu extends UiStrings {
       'Максимальное число разделов в ширину';
 
   @override
-  String get nativeDashboardsProfileTheme => 'Тема профиля';
-
-  @override
   String get nativeDashboardsMoveLeft => 'Переместить влево';
 
   @override

@@ -11126,9 +11126,6 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsMaxSections => '最大横向分区数';
 
   @override
-  String get nativeDashboardsProfileTheme => '个人资料主题';
-
-  @override
   String get nativeDashboardsMoveLeft => '左移';
 
   @override
@@ -28359,9 +28356,6 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsMaxSections => '最大横向分区数';
-
-  @override
-  String get nativeDashboardsProfileTheme => '个人资料主题';
 
   @override
   String get nativeDashboardsMoveLeft => '左移';

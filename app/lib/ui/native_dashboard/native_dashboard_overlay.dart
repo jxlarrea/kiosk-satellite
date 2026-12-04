@@ -139,21 +139,12 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
     return ListenableBuilder(
       listenable: Listenable.merge([
         widget.manager.themeId,
-        widget.manager.haThemes,
         widget.manager.background,
-        widget.viewPath,
-        ?widget.editor,
       ]),
       builder: (context, _) {
-        // A view can pick its own Home Assistant theme, as in Home
-        // Assistant.
-        final shown = (widget.editor?.dashboard ?? widget.dashboard).view(
-          widget.viewPath.value,
-        );
         final theme = DashboardTheme.of(
           context,
           id: widget.manager.themeId.value,
-          ha: widget.manager.haThemeFor(shown.theme),
         );
         // A theme can round its cards its own way (Home Assistant's
         // ha-card radius).

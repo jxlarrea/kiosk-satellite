@@ -11757,9 +11757,6 @@ class UiStringsUk extends UiStrings {
       'Максимальна кількість розділів у ширину';
 
   @override
-  String get nativeDashboardsProfileTheme => 'Тема профілю';
-
-  @override
   String get nativeDashboardsMoveLeft => 'Перемістити ліворуч';
 
   @override

@@ -7,7 +7,6 @@ import '../../managers/calendar/calendar_model.dart' show parseRgb;
 import '../../managers/settings/definitions.dart' show isClockBackgroundUrl;
 
 import '../../managers/native_dashboards/entity_store.dart';
-import '../../managers/native_dashboards/ha_theme.dart';
 
 /// The three screen classes layouts and conditions use, measured in logical
 /// pixels after Scale UI: a phone in portrait, a short panel like the Echo
@@ -176,17 +175,13 @@ class DashboardTheme {
     this.fontFamily,
     this.ownControls,
     this.inactive,
-    this.haVars,
+    this.haColors = false,
     this.cardRadius,
   });
 
   /// The theme [id] names, in the app's light or dark: `default` or
   /// `glass`. An unknown id is the Default theme.
-  factory DashboardTheme.of(
-    BuildContext context, {
-    String id = 'default',
-    HaTheme? ha,
-  }) {
+  factory DashboardTheme.of(BuildContext context, {String id = 'default'}) {
     final scheme = Theme.of(context).colorScheme;
     final dark = scheme.brightness == Brightness.dark;
     if (id == 'notebook') {
@@ -251,58 +246,24 @@ class DashboardTheme {
         tapSound: 'tock',
       );
     }
-    // The Home Assistant theme in use, light or dark with the app, over
-    // Home Assistant's own values for whatever it leaves out: the page,
-    // the cards with their border, the text, the primary color, the state
-    // colors, and controls on the disabled color at 20% as its tiles draw
-    // them.
-    final vars = {...haStockVars(dark: dark), ...?ha?.vars(dark: dark)};
-    Color pick(List<String> names, Color fallback) {
-      for (final n in names) {
-        final c = haVarColor(vars, n);
-        if (c != null) return c;
-      }
-      return fallback;
-    }
-
-    final card = pick([
-      'ha-card-background',
-      'card-background-color',
-    ], dark ? const Color(0xFF1C1C1C) : const Color(0xFFFFFFFF));
-    final page = pick([
-      'lovelace-background',
-      'primary-background-color',
-    ], dark ? const Color(0xFF111111) : const Color(0xFFFAFAFA));
-    final borderWidth = resolveCssVars(
-      vars['ha-card-border-width'] ?? '1px',
-      vars,
-    ).trim();
-    final disabled = pick(['disabled-color'], const Color(0xFFBDBDBD));
-    final primary = pick(['primary-color'], const Color(0xFF009AC7));
+    // The colors of the Google Home theme for Home Assistant, light and
+    // dark: a warm grey page, plain cards with a faint border and 18 px
+    // corners, Google's text greys and blue, and controls on Home
+    // Assistant's disabled color at 20%, as its tiles draw them.
+    final p = dark ? _googleHomeDark : _googleHomeLight;
     return DashboardTheme._(
       dark: dark,
-      background: page,
-      // A card over a see-through card color sits on the page.
-      card: Color.alphaBlend(card, page),
-      cardBorder: borderWidth == '0' || borderWidth == '0px'
-          ? const Color(0x00000000)
-          : pick([
-              'ha-card-border-color',
-              'divider-color',
-            ], const Color(0x1F000000)),
-      box: Color.lerp(
-        Color.alphaBlend(card, page),
-        disabled.withAlpha(255),
-        .2,
-      )!,
-      text: pick(['primary-text-color'], const Color(0xFF141414)),
-      muted: pick(['secondary-text-color'], const Color(0xFF5E5E5E)),
-      primary: primary,
-      fill: primary,
-      inactive: pick(['state-inactive-color'], const Color(0xFF9E9E9E)),
-      haVars: vars,
-      // Cards round their corners as the theme's ha-card does.
-      cardRadius: haVarLength(vars, 'ha-card-border-radius') ?? 12,
+      background: p.page,
+      card: p.card,
+      cardBorder: p.border,
+      box: Color.lerp(p.card, p.disabled, .2)!,
+      text: p.text,
+      muted: p.secondary,
+      primary: p.primary,
+      fill: p.primary,
+      inactive: p.inactive,
+      haColors: true,
+      cardRadius: 18,
       tapSound: 'tock',
     );
   }
@@ -347,13 +308,10 @@ class DashboardTheme {
   /// [muted] on [box]. Home Assistant's is its grey.
   final Color? inactive;
 
-  /// The Home Assistant theme's variables over Home Assistant's own, when
-  /// the theme takes its colors (Default): states take its state colors,
-  /// controls fill solid in the color of what they drive and discs sit at
-  /// 20%, as Home Assistant draws them.
-  final Map<String, String>? haVars;
-
-  bool get haColors => haVars != null;
+  /// Whether the theme draws as Home Assistant does (Default): states in
+  /// its state colors, controls filled solid in the color of what they
+  /// drive, discs at 20%.
+  final bool haColors;
 
   /// The corner radius of the theme's cards, or null for the metrics' own.
   final double? cardRadius;
@@ -427,28 +385,17 @@ class DashboardTheme {
         );
 
   /// A Heading card's text: the title in the text color, a subtitle in the
-  /// muted one, or the Home Assistant theme's own heading card colors.
-  Color headingColor({required bool subtitle}) {
-    final vars = haVars;
-    final own = vars == null
-        ? null
-        : haVarColor(
-            vars,
-            subtitle
-                ? 'ha-heading-card-subtitle-color'
-                : 'ha-heading-card-title-color',
-          );
-    return own ?? (subtitle ? muted : text);
-  }
+  /// muted one, as Home Assistant's heading styles.
+  Color headingColor({required bool subtitle}) => subtitle ? muted : text;
 
   /// The color a domain lights up in, by the entity's state where it matters.
   Color domainColor(EntityState? s) {
     final domain = s?.domain ?? '';
-    final vars = haVars;
-    if (vars != null) {
-      return haStateColor(s, vars) ??
-          haVarColor(vars, 'state-icon-color') ??
-          primary;
+    if (haColors) {
+      return _googleHomeStateColor(
+        s,
+        dark ? _googleHomeDark : _googleHomeLight,
+      );
     }
     return switch (domain) {
       'light' => dark ? const Color(0xFFF2C14E) : const Color(0xFFB87D00),
@@ -687,6 +634,98 @@ class _GlassPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GlassPainter old) => old.daylight != daylight;
+}
+
+/// The Google Home theme's colors in one mode.
+typedef _Palette = ({
+  Color page,
+  Color card,
+  Color border,
+  Color disabled,
+  Color text,
+  Color secondary,
+  Color primary,
+  Color icon,
+  Color inactive,
+  Color amber,
+  Color blue,
+  Color red,
+  Color green,
+  Color orange,
+  Color cyan,
+  Color lightBlue,
+  Color teal,
+});
+
+const _Palette _googleHomeLight = (
+  page: Color(0xFFF5F4F2),
+  card: Color(0xFFFFFFFF),
+  border: Color(0x0F000000),
+  disabled: Color(0xFFBDBDBD),
+  text: Color(0xFF202124),
+  secondary: Color(0xFF5F6368),
+  primary: Color(0xFF4285F4),
+  icon: Color(0xFF44739E),
+  inactive: Color(0xFF9AA0A6),
+  amber: Color(0xFFF9AB00),
+  blue: Color(0xFF4285F4),
+  red: Color(0xFFEA4335),
+  green: Color(0xFF34A853),
+  orange: Color(0xFFF4960B),
+  cyan: Color(0xFF00BCD4),
+  lightBlue: Color(0xFF4FC3F7),
+  teal: Color(0xFF009688),
+);
+
+const _Palette _googleHomeDark = (
+  page: Color(0xFF151517),
+  card: Color(0xFF202124),
+  border: Color(0x0FFFFFFF),
+  disabled: Color(0xFF464646),
+  text: Color(0xFFE8EAED),
+  secondary: Color(0xFF9AA0A6),
+  primary: Color(0xFF8AB4F8),
+  icon: Color(0xFF6FA3D4),
+  inactive: Color(0xFF9AA0A6),
+  amber: Color(0xFFFCC934),
+  blue: Color(0xFF8AB4F8),
+  red: Color(0xFFF28B82),
+  green: Color(0xFF81C995),
+  orange: Color(0xFFF7A940),
+  cyan: Color(0xFF80DEEA),
+  lightBlue: Color(0xFF81D4FA),
+  teal: Color(0xFF80CBC4),
+);
+
+/// The color [s]'s state takes in the Google Home theme, by Home
+/// Assistant's state color for its domain and state, or the state icon
+/// color for a domain without one.
+Color _googleHomeStateColor(EntityState? s, _Palette p) {
+  final state = s?.state ?? '';
+  return switch (s?.domain) {
+    'light' || 'switch' || 'input_boolean' || 'binary_sensor' => p.amber,
+    'climate' => switch (state) {
+      'cool' => p.blue,
+      'auto' => p.green,
+      'dry' => p.orange,
+      'fan_only' => p.cyan,
+      'heat_cool' => p.amber,
+      _ => p.red,
+    },
+    'cover' || 'valve' || 'humidifier' => p.blue,
+    'fan' => p.cyan,
+    'lock' => switch (state) {
+      'locked' => p.green,
+      'locking' || 'unlocking' || 'opening' => p.orange,
+      _ => p.red,
+    },
+    'media_player' => p.lightBlue,
+    'vacuum' || 'lawn_mower' => p.teal,
+    'person' || 'device_tracker' => state == 'home' ? p.green : p.blue,
+    'siren' => p.red,
+    'update' => p.orange,
+    _ => p.icon,
+  };
 }
 
 /// Whether an entity counts as on: lit, open, running, unlocked.
