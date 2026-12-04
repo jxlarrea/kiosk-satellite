@@ -4,6 +4,9 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 
 ## Unreleased
 
+### Added
+- **Native Dashboards, first step.** Kiosk Satellite can now draw a Home Assistant dashboard itself, with no WebView. A native dashboard opens over the kiosk with a `ks://dashboard/<path>` or `ks://dashboard/<path>/<view>` link, from a Home Assistant dashboard, a gesture or a plugin. It draws Tile cards with the Light brightness and Cover open and close features, Button, Heading, Sensor and Entities cards in Home Assistant's sections layout, which fits a phone, an Echo Show 5 and a tablet. States come live from Home Assistant in its own words, and the last states are kept so the cards show at once the next time. It stops drawing while a screensaver covers it. There is no editor yet: dashboards are added with the `dashboardPut` remote API command.
+
 ### Changed
 - **The default dashboard moved to Settings > Navigation.** **Default dashboard** now sits under **Navigation style** on the Navigation page, on the device and in the remote admin, and shows while **Classic** is picked. Compass picks a view on each tile of its layout, so the row hides for it. It is no longer under **Settings > Home Assistant**, and settings search finds it on the Navigation page.
 

@@ -627,6 +627,13 @@ class GesturesManager extends Manager {
         // Like the calendar, not behind the kiosk menu's switches. It
         // fails with nothing to browse: no source is set up.
         return _run('openMusicLibrary', const {});
+      case 'native_dashboard':
+        // A ks://dashboard link: a native dashboard over the kiosk, on the
+        // view the link names.
+        return _run('openNativeDashboard', {
+          'path': a['path'],
+          if (a['view'] is String) 'view': a['view'],
+        });
       case 'ha_script':
       case 'ha_automation':
         // Both take variables: script.turn_on as the script's, and

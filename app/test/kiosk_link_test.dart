@@ -133,6 +133,20 @@ void main() {
       expect(kioskLinkAction('ks://intercom/Kiosk-A')!['kioskId'], 'Kiosk-A');
     });
 
+    test('opens a native dashboard, on a view when the link names one', () {
+      expect(kioskLinkAction('ks://dashboard/home'), {
+        'type': 'native_dashboard',
+        'path': 'home',
+      });
+      expect(kioskLinkAction('ks://dashboard/Home/Cameras/'), {
+        'type': 'native_dashboard',
+        'path': 'home',
+        'view': 'cameras',
+      });
+      expect(kioskLinkAction('ks://dashboard'), isNull);
+      expect(kioskLinkAction('ks://dashboard/home/cameras/extra'), isNull);
+    });
+
     test('leaves other schemes alone', () {
       expect(kioskLinkAction('https://home.example/lovelace'), isNull);
       expect(kioskLinkAction('app://com.android.deskclock'), isNull);

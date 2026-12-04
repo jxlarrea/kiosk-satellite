@@ -1,0 +1,284 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:web_socket_channel/io.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
+
+import '../../core/logging.dart';
+
+/// The native dashboards' own Home Assistant connection. It subscribes to
+/// the entities of what is on screen, calls services for the cards and
+/// fetches Home Assistant's state words in the app's language.
+///
+/// Kept apart from the plugin socket: that one caps messages at 32 KB for
+/// plugins, and the registries a dashboard reads run past that.
+class DashboardHaSocket {
+  DashboardHaSocket({
+    required this.baseUrl,
+    required this.token,
+    required this.log,
+    required this.onEntities,
+    this.onTranslations,
+    this.language,
+    WebSocketChannel Function(Uri uri)? channelFactory,
+  }) : _channelFactory =
+           channelFactory ??
+           ((uri) => IOWebSocketChannel.connect(
+             uri,
+             pingInterval: const Duration(seconds: 20),
+             connectTimeout: const Duration(seconds: 10),
+           ));
+
+  final String Function() baseUrl;
+  final String Function() token;
+  final Logger log;
+
+  /// Each `subscribe_entities` event, compressed as Home Assistant sends it.
+  final void Function(Map event) onEntities;
+
+  /// Home Assistant's `entity_component` words, keyed as it keys them
+  /// (`component.light.entity_component._.state.on`).
+  final void Function(Map<String, String> words)? onTranslations;
+
+  /// The app's language, for the state words.
+  final String Function()? language;
+
+  final WebSocketChannel Function(Uri uri) _channelFactory;
+
+  /// True while authenticated.
+  final connected = ValueNotifier<bool>(false);
+
+  WebSocketChannel? _channel;
+  StreamSubscription<Object?>? _listener;
+  int _nextId = 1;
+  int _generation = 0;
+  final _pending = <int, Completer<Map>>{};
+  Set<String> _wanted = const {};
+  int? _entitySub;
+  Set<String> _subscribed = const {};
+  bool _running = false;
+  Timer? _retry;
+  int _retrySeconds = 1;
+  String? _wordsLanguage;
+
+  /// Keeps the connection open and subscribed to [ids]. An empty set
+  /// closes it.
+  void watch(Set<String> ids) {
+    _wanted = Set.unmodifiable(ids);
+    if (_wanted.isEmpty) {
+      stop();
+      return;
+    }
+    if (!_running) {
+      _running = true;
+      unawaited(_connect());
+    } else if (connected.value) {
+      _subscribe();
+    }
+  }
+
+  void stop() {
+    _running = false;
+    _retry?.cancel();
+    _drop();
+  }
+
+  /// Sends [message] and answers with its `result` frame, or null when the
+  /// connection is not open or the call times out.
+  Future<Map?> call(
+    Map<String, Object?> message, {
+    Duration timeout = const Duration(seconds: 15),
+  }) async {
+    final channel = _channel;
+    if (channel == null || !connected.value) return null;
+    final id = _nextId++;
+    final done = Completer<Map>();
+    _pending[id] = done;
+    channel.sink.add(jsonEncode({...message, 'id': id}));
+    try {
+      return await done.future.timeout(timeout);
+    } on TimeoutException {
+      _pending.remove(id);
+      return null;
+    }
+  }
+
+  /// Runs `domain.service` and answers whether Home Assistant accepted it.
+  Future<bool> callService(
+    String domain,
+    String service, {
+    Map<String, Object?> data = const {},
+    Map<String, Object?>? target,
+  }) async {
+    final result = await call({
+      'type': 'call_service',
+      'domain': domain,
+      'service': service,
+      'service_data': data,
+      'target': ?target,
+    });
+    final ok = result?['success'] == true;
+    if (!ok) {
+      log.warn(
+        'dashboards',
+        'Home Assistant refused $domain.$service: ${result?['error'] ?? 'no answer'}',
+      );
+    }
+    return ok;
+  }
+
+  Future<void> _connect() async {
+    final base = baseUrl().trim().replaceFirst(RegExp(r'/+$'), '');
+    final key = token().trim();
+    if (!_running) return;
+    if (base.isEmpty || key.isEmpty) {
+      log.warn(
+        'dashboards',
+        'No Home Assistant connection set up for native dashboards',
+      );
+      return;
+    }
+    final generation = ++_generation;
+    final ws = base
+        .replaceFirst(RegExp('^https://'), 'wss://')
+        .replaceFirst(RegExp('^http://'), 'ws://');
+    final WebSocketChannel channel;
+    try {
+      channel = _channelFactory(Uri.parse('$ws/api/websocket'));
+    } catch (_) {
+      _reconnectSoon();
+      return;
+    }
+    _channel = channel;
+    void lost() {
+      if (generation != _generation) return;
+      _drop();
+      _reconnectSoon();
+    }
+
+    _listener = channel.stream.listen(
+      (raw) {
+        if (generation != _generation || raw is! String) return;
+        Object? decoded;
+        try {
+          decoded = jsonDecode(raw);
+        } catch (_) {
+          return;
+        }
+        for (final frame in decoded is List ? decoded : [decoded]) {
+          if (frame is Map) _onFrame(channel, frame, key);
+        }
+      },
+      onError: (Object _) => lost(),
+      onDone: lost,
+      cancelOnError: true,
+    );
+    unawaited(channel.ready.then<void>((_) {}, onError: (Object _) => lost()));
+  }
+
+  void _onFrame(WebSocketChannel channel, Map frame, String key) {
+    switch (frame['type']) {
+      case 'auth_required':
+        channel.sink.add(jsonEncode({'type': 'auth', 'access_token': key}));
+      case 'auth_ok':
+        connected.value = true;
+        _retrySeconds = 1;
+        log.info(
+          'dashboards',
+          'Home Assistant connection for native dashboards open',
+        );
+        _subscribe();
+        unawaited(_fetchWords());
+      case 'auth_invalid':
+        log.warn(
+          'dashboards',
+          'Home Assistant refused the token for native dashboards',
+        );
+        _running = false;
+        _drop();
+      case 'result':
+        final id = frame['id'];
+        if (id is int) _pending.remove(id)?.complete(frame);
+      case 'event':
+        if (frame['id'] == _entitySub && frame['event'] is Map) {
+          onEntities(frame['event'] as Map);
+        }
+    }
+  }
+
+  void _subscribe() {
+    if (setEquals(_subscribed, _wanted) && _entitySub != null) return;
+    final old = _entitySub;
+    final channel = _channel;
+    if (channel == null) return;
+    final id = _nextId++;
+    _entitySub = id;
+    _subscribed = _wanted;
+    channel.sink.add(
+      jsonEncode({
+        'id': id,
+        'type': 'subscribe_entities',
+        'entity_ids': _wanted.toList()..sort(),
+      }),
+    );
+    if (old != null) {
+      channel.sink.add(
+        jsonEncode({
+          'id': _nextId++,
+          'type': 'unsubscribe_events',
+          'subscription': old,
+        }),
+      );
+    }
+  }
+
+  Future<void> _fetchWords() async {
+    final lang = language?.call() ?? 'en';
+    if (onTranslations == null || _wordsLanguage == lang) return;
+    final result = await call({
+      'type': 'frontend/get_translations',
+      'language': lang,
+      'category': 'entity_component',
+    });
+    final resources = result?['result'];
+    if (resources is Map && resources['resources'] is Map) {
+      _wordsLanguage = lang;
+      onTranslations!(
+        (resources['resources'] as Map).map((k, v) => MapEntry('$k', '$v')),
+      );
+    }
+  }
+
+  void _drop() {
+    _generation++;
+    unawaited(_listener?.cancel());
+    _listener = null;
+    unawaited(_channel?.sink.close());
+    _channel = null;
+    _entitySub = null;
+    _subscribed = const {};
+    connected.value = false;
+    for (final p in _pending.values) {
+      if (!p.isCompleted) {
+        p.complete(const {'success': false, 'error': 'disconnected'});
+      }
+    }
+    _pending.clear();
+  }
+
+  void _reconnectSoon() {
+    if (!_running) return;
+    _retry?.cancel();
+    _retry = Timer(
+      Duration(seconds: _retrySeconds),
+      () => unawaited(_connect()),
+    );
+    _retrySeconds = (_retrySeconds * 2).clamp(1, 30);
+  }
+
+  void dispose() {
+    stop();
+    connected.dispose();
+  }
+}

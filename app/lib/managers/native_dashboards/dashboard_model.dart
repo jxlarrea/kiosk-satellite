@@ -1,0 +1,232 @@
+/// Native Dashboards: the documents Kiosk Satellite stores and draws itself,
+/// with no WebView. A dashboard is one JSON document whose card and view
+/// fields follow Home Assistant's Lovelace config wherever Home Assistant
+/// has the concept, so a dashboard reads like the one it was imported from.
+///
+/// The raw map stays the source of truth: [NativeDashboard.toJson] hands
+/// back exactly what was stored, fields this version does not know
+/// included, so an older app never drops what a newer one wrote.
+library;
+
+/// The schema this app writes and reads. A newer schema is refused rather
+/// than half drawn.
+const nativeDashboardSchema = 1;
+
+/// A dashboard's or view's path: what its `ks://dashboard` link carries.
+final dashboardPathPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
+
+class NativeDashboard {
+  NativeDashboard._(this.raw, this.views);
+
+  /// Parses a stored or submitted dashboard. Throws [FormatException] with
+  /// a short reason when the document cannot be drawn.
+  factory NativeDashboard.fromJson(Map<String, Object?> json) {
+    final schema = json['schema'];
+    if (schema is! int || schema < 1) {
+      throw const FormatException('schema missing');
+    }
+    if (schema > nativeDashboardSchema) {
+      throw const FormatException('schema newer than this app');
+    }
+    final id = json['id'];
+    if (id is! String || id.isEmpty || id.length > 64) {
+      throw const FormatException('id missing');
+    }
+    final path = json['path'];
+    if (path is! String || !dashboardPathPattern.hasMatch(path)) {
+      throw const FormatException(
+        'path must be lowercase letters, digits and hyphens',
+      );
+    }
+    final rawViews = json['views'];
+    if (rawViews is! List || rawViews.isEmpty) {
+      throw const FormatException('views missing');
+    }
+    final views = <DashboardView>[];
+    for (final (i, v) in rawViews.indexed) {
+      if (v is! Map) throw FormatException('view $i is not an object');
+      views.add(DashboardView.fromJson(v.cast<String, Object?>(), i));
+    }
+    final paths = views.map((v) => v.path).toSet();
+    if (paths.length != views.length) {
+      throw const FormatException('view paths repeat');
+    }
+    return NativeDashboard._(Map.unmodifiable(json), List.unmodifiable(views));
+  }
+
+  final Map<String, Object?> raw;
+  final List<DashboardView> views;
+
+  String get id => raw['id'] as String;
+  String get path => raw['path'] as String;
+  String get title => _string(raw['title']) ?? path;
+  String? get icon => _string(raw['icon']);
+
+  /// `default` or `glass`, the theme its cards are drawn in.
+  String get theme => switch (raw['theme']) {
+    final Map t when t['id'] is String => t['id'] as String,
+    final String t => t,
+    _ => 'default',
+  };
+
+  /// The view with [path], or the first view.
+  DashboardView view(String? path) =>
+      views.firstWhere((v) => v.path == path, orElse: () => views.first);
+
+  Map<String, Object?> toJson() => raw;
+}
+
+class DashboardView {
+  DashboardView._(this.raw, this.path, this.sections);
+
+  factory DashboardView.fromJson(Map<String, Object?> json, int index) {
+    final path = _string(json['path']) ?? '$index';
+    if (!dashboardPathPattern.hasMatch(path)) {
+      throw FormatException(
+        'view path "$path" must be lowercase letters, digits and hyphens',
+      );
+    }
+    final sections = <DashboardSection>[];
+    final rawSections = json['sections'];
+    if (rawSections is List) {
+      for (final (i, s) in rawSections.indexed) {
+        if (s is! Map) {
+          throw FormatException('section $i of view $path is not an object');
+        }
+        sections.add(
+          DashboardSection.fromJson(s.cast<String, Object?>(), '$path/$i'),
+        );
+      }
+    }
+    return DashboardView._(json, path, List.unmodifiable(sections));
+  }
+
+  final Map<String, Object?> raw;
+  final String path;
+  final List<DashboardSection> sections;
+
+  String get title => _string(raw['title']) ?? path;
+  String? get icon => _string(raw['icon']);
+
+  /// Sections side by side at most. Home Assistant's default is 4.
+  int get maxColumns => switch (raw['max_columns']) {
+    final int n when n >= 1 && n <= 4 => n,
+    _ => 4,
+  };
+
+  /// Every entity the view's cards read, for the state subscription.
+  Set<String> get entityIds => {
+    for (final section in sections)
+      for (final card in section.cards) ...card.entityIds,
+  };
+}
+
+class DashboardSection {
+  DashboardSection._(this.raw, this.id, this.cards);
+
+  factory DashboardSection.fromJson(
+    Map<String, Object?> json,
+    String fallbackId,
+  ) {
+    final cards = <DashboardCard>[];
+    final rawCards = json['cards'];
+    if (rawCards is List) {
+      for (final (i, c) in rawCards.indexed) {
+        if (c is Map) {
+          cards.add(
+            DashboardCard.fromJson(c.cast<String, Object?>(), '$fallbackId/$i'),
+          );
+        }
+      }
+    }
+    return DashboardSection._(
+      json,
+      _string(json['id']) ?? fallbackId,
+      List.unmodifiable(cards),
+    );
+  }
+
+  final Map<String, Object?> raw;
+  final String id;
+  final List<DashboardCard> cards;
+
+  /// Columns of the view this section takes, 1 or 2.
+  int get columnSpan => switch (raw['column_span']) {
+    final int n when n >= 1 && n <= 2 => n,
+    _ => 1,
+  };
+}
+
+class DashboardCard {
+  DashboardCard._(this.config, this.id);
+
+  factory DashboardCard.fromJson(
+    Map<String, Object?> json,
+    String fallbackId,
+  ) => DashboardCard._(
+    Map.unmodifiable(json),
+    _string(json['id']) ?? fallbackId,
+  );
+
+  final Map<String, Object?> config;
+  final String id;
+
+  String get type => _string(config['type']) ?? 'tile';
+  String? get entity => _string(config['entity']);
+  String? get name => _string(config['name'])?.trim();
+  String? get icon => _string(config['icon']);
+
+  /// The card's features, as Home Assistant's `features` list of
+  /// `{type: …}` objects. Feature types this app does not draw are kept and
+  /// skipped.
+  List<String> get features => [
+    if (config['features'] case final List list)
+      for (final f in list)
+        if (f is Map && f['type'] is String) f['type'] as String,
+  ];
+
+  /// The card's size on its section's 12 column grid: `grid_options` when
+  /// set, else the size Home Assistant gives the type.
+  ({int columns, int rows}) get grid {
+    final (columns, rows) = _defaultGrid;
+    final options = config['grid_options'];
+    int pick(Object? v, int fallback, int max) =>
+        v is int && v >= 1 && v <= max ? v : fallback;
+    if (options is Map) {
+      return (
+        columns: pick(options['columns'], columns, 12),
+        rows: pick(options['rows'], rows, 12),
+      );
+    }
+    return (columns: columns, rows: rows);
+  }
+
+  (int, int) get _defaultGrid => switch (type) {
+    'heading' => (12, 1),
+    'button' => (3, 2),
+    'sensor' => (6, 2),
+    'entities' => (12, 1 + _entityRows.length),
+    // A tile is one row, plus one for each feature row it shows.
+    _ => (6, 1 + features.length.clamp(0, 2)),
+  };
+
+  /// The rows of an Entities card: plain ids or `{entity: …}` objects.
+  List<Map<String, Object?>> get entityRows => _entityRows;
+
+  late final List<Map<String, Object?>> _entityRows = [
+    if (config['entities'] case final List list)
+      for (final row in list)
+        if (row is String)
+          {'entity': row}
+        else if (row is Map && row['entity'] is String)
+          row.cast<String, Object?>(),
+  ];
+
+  /// Every entity the card reads.
+  Set<String> get entityIds => {
+    ?entity,
+    for (final row in _entityRows) row['entity'] as String,
+  };
+}
+
+String? _string(Object? v) => v is String && v.isNotEmpty ? v : null;

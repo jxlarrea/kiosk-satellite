@@ -15,6 +15,7 @@ import 'alarm_ring_overlay.dart';
 import 'alarms_overlay.dart';
 import 'timers_overlay.dart';
 import 'calendar_overlay.dart';
+import 'native_dashboard/native_dashboard_overlay.dart';
 import 'music_library_overlay.dart';
 import '../core/permissions.dart';
 
@@ -147,6 +148,7 @@ class _KioskScreenState extends State<KioskScreen>
     c.voice.covers,
     c.musicLibrary.visible,
     c.calendar.visible,
+    c.nativeDashboards.current,
     c.screensaver.nowPlayingCovers,
     c.sendspin.fullscreenActive,
     _compass.menuVisible,
@@ -174,6 +176,7 @@ class _KioskScreenState extends State<KioskScreen>
         c.voice.covers.value ||
         c.musicLibrary.visible.value ||
         c.calendar.visible.value ||
+        c.nativeDashboards.current.value != null ||
         _compass.menuVisible.value ||
         _nowPlayingCovers;
   }
@@ -184,6 +187,13 @@ class _KioskScreenState extends State<KioskScreen>
     c.screensaver.nowPlayingCovers,
     c.sendspin.fullscreenActive,
     c.screensaver.dashboardShowing,
+  ]);
+
+  /// What the native dashboard's [_HiddenUnder] reads: the pages' covers
+  /// and the screensaver's view.
+  late final Listenable _dashboardCover = Listenable.merge([
+    _pagesCover,
+    c.screensaver.activeView,
   ]);
 
   /// The calendar and the music library are drawn under a voice turn whose
@@ -312,6 +322,7 @@ class _KioskScreenState extends State<KioskScreen>
         !c.voiceTimers.visible.value &&
         !c.calendar.visible.value &&
         !c.musicLibrary.visible.value &&
+        c.nativeDashboards.current.value == null &&
         c.camera.activeViewId.value == null &&
         !c.kiosk.lockdownActive &&
         (c.plugins.windows.value.isNotEmpty || c.plugins.backOverlay != null)) {
@@ -337,7 +348,8 @@ class _KioskScreenState extends State<KioskScreen>
           c.alarms.visible.value ||
           c.voiceTimers.visible.value ||
           c.calendar.visible.value ||
-          c.musicLibrary.visible.value,
+          c.musicLibrary.visible.value ||
+          c.nativeDashboards.current.value != null,
       overlayUp: c.browser.overlayUrl.value != null,
       overlayOnTop: _compass.enabled,
       cameraViewUp: c.camera.activeViewId.value != null,
@@ -383,6 +395,7 @@ class _KioskScreenState extends State<KioskScreen>
         c.voiceTimers.visible.value = false;
         c.calendar.visible.value = false;
         c.musicLibrary.visible.value = false;
+        c.nativeDashboards.close();
       case BackAction.dismissOverlay:
         // A link or rotation page covers the dashboard: back uncovers it.
         c.browser.dismissOverlay();
@@ -2150,6 +2163,19 @@ class _KioskScreenState extends State<KioskScreen>
                       listenable: _pagesCover,
                       hidden: _pagesHidden,
                       child: MusicLibraryOverlay(container: c),
+                    ),
+                    // A native dashboard opened by a ks://dashboard link,
+                    // the same kind of page.
+                    // It also stops drawing under a screensaver that covers
+                    // it, so animated cards cost nothing there.
+                    _HiddenUnder(
+                      listenable: _dashboardCover,
+                      hidden: () =>
+                          _pagesHidden() ||
+                          screensaverHidesDashboard(
+                            c.screensaver.activeView.value,
+                          ),
+                      child: NativeDashboardOverlay(container: c),
                     ),
                     // Under Compass, a page opened by a link, open_url or
                     // Show Music Assistant belongs to no place of the

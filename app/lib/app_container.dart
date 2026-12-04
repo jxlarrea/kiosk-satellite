@@ -51,6 +51,7 @@ import 'managers/fleet/fleet_sync_manager.dart';
 import 'managers/intercom/intercom_manager.dart';
 import 'managers/alarms/alarm_manager.dart';
 import 'managers/calendar/calendar_manager.dart';
+import 'managers/native_dashboards/native_dashboard_manager.dart';
 import 'managers/music_library/music_library_manager.dart';
 import 'managers/analytics/analytics_manager.dart';
 import 'managers/analytics/usage_counters.dart';
@@ -295,6 +296,14 @@ class AppContainer {
     alarms = AlarmManager(bus, commands, log, settings)
       ..screensaverModeOverride = () => screensaver.modeOverride.value;
     calendar = CalendarManager(bus, commands, log, settings);
+    nativeDashboards = NativeDashboardManager(
+      bus,
+      commands,
+      log,
+      baseUrl: () => homeAssistant.baseUrl,
+      token: () => settings.get(haToken),
+      language: () => settings.get(uiLanguage),
+    )..runKioskAction = gestures.runGestureAction;
     musicLibrary = MusicLibraryManager(
       bus,
       commands,
@@ -435,6 +444,7 @@ class AppContainer {
   late final CompanionManager companion;
   late final AlarmManager alarms;
   late final CalendarManager calendar;
+  late final NativeDashboardManager nativeDashboards;
   late final MusicLibraryManager musicLibrary;
   late final VoiceRequestsManager voiceRequests;
   late final GroundControlManager groundControl;
@@ -546,6 +556,7 @@ class AppContainer {
     alarms,
     // Nothing reaches Home Assistant until a screen watches some days.
     calendar,
+    nativeDashboards,
     // Nothing connects until the library opens. Its plays go through the
     // Sendspin manager's commands.
     musicLibrary,

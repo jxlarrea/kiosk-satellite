@@ -73,6 +73,16 @@ Map<String, Object?>? kioskLinkAction(String url) {
       if (extra.isNotEmpty) 'args': extra,
     };
   }
+  // ks://dashboard/<path> and ks://dashboard/<path>/<view> open a native
+  // dashboard. Paths are lowercase, so both parts are lowercased.
+  if (name == 'dashboard') {
+    if (args.isEmpty || args.length > 2) return null;
+    return {
+      'type': 'native_dashboard',
+      'path': arg!.toLowerCase(),
+      if (args.length == 2) 'view': args[1]!.toLowerCase(),
+    };
+  }
   if (args.length > 1) return null;
 
   switch (name) {
