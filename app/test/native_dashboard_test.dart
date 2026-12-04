@@ -12,10 +12,12 @@ import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart'
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/entity_store.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/dashboard_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_editor.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_layout.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dial_cards.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/graph_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/more_info.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/native_dashboard_overlay.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
@@ -140,8 +142,36 @@ class _FakeSocket extends DashboardHaSocket {
         {'area_id': 'office', 'name': 'Study'},
       ],
     },
+    // Two readings an hour apart for each entity asked about.
+    'history/history_during_period' => {
+      'success': true,
+      'result': {
+        for (final id in message['entity_ids'] as List)
+          '$id': [
+            {
+              's': '20',
+              'lu': DateTime.now().millisecondsSinceEpoch / 1000 - 3600,
+            },
+            {'s': '22', 'lu': DateTime.now().millisecondsSinceEpoch / 1000},
+          ],
+      },
+    },
     _ => null,
   };
+
+  /// The forecast subscription's events go here.
+  void Function(Map event)? forecastEvents;
+
+  @override
+  int subscribe(Map<String, Object?> message, void Function(Map) onEvent) {
+    if (message['type'] == 'weather/subscribe_forecast') {
+      forecastEvents = onEvent;
+    }
+    return 1;
+  }
+
+  @override
+  void unsubscribe(int handle) {}
 
   @override
   Future<bool> callService(
@@ -1214,6 +1244,113 @@ void main() {
       await tester.pumpAndSettle();
       expect(views().length, 1);
       expect(manager.viewPath.value, views().single.path);
+      expect(tester.takeException(), isNull);
+    });
+
+    Future<void> pumpCard(
+      WidgetTester tester,
+      Map<String, Object?> config,
+    ) async {
+      final card = DashboardCard.fromJson(config, 'card');
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Builder(
+            builder: (context) => Center(
+              child: SizedBox(
+                width: 600,
+                height: 280,
+                child: DashboardCardView(
+                  card: card,
+                  scope: CardScope(
+                    manager,
+                    DashboardTheme.of(context),
+                    DashboardMetrics.of(ScreenClass.regular),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('a mini graph draws its states, legend and history', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'sensor.inside': {
+            's': '28.24',
+            'a': {'unit_of_measurement': '°C'},
+          },
+          'sensor.outside': {
+            's': '28.1',
+            'a': {'unit_of_measurement': '°C'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'mini-graph',
+        'name': 'Temperatura',
+        'decimals': 1,
+        'align_state': 'center',
+        'entities': [
+          {'entity': 'sensor.inside', 'name': 'Interior', 'color': '#3498db'},
+          {'entity': 'sensor.outside', 'name': 'Exterior', 'color': '#c44d56'},
+        ],
+      });
+      expect(find.text('Temperatura'), findsOneWidget);
+      expect(find.textContaining('28.2'), findsOneWidget);
+      expect(find.text('Interior'), findsOneWidget);
+      expect(find.text('Exterior'), findsOneWidget);
+      final graph = tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((w) => w.painter)
+          .whereType<GraphPainter>()
+          .single;
+      expect(graph.lines.length, 2);
+      expect(graph.lines.first.color, const Color(0xFF3498DB));
+      expect(graph.lines.first.points.length, greaterThanOrEqualTo(2));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a clock and weather card lists the days ahead', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'weather.home': {
+            's': 'rainy',
+            'a': {'temperature': 27, 'temperature_unit': '°C'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'clock-weather',
+        'entity': 'weather.home',
+      });
+      final now = DateTime.now();
+      socket.forecastEvents!({
+        'type': 'daily',
+        'forecast': [
+          for (var i = 0; i < 5; i++)
+            {
+              'datetime': now.add(Duration(days: i)).toIso8601String(),
+              'condition': 'sunny',
+              'temperature': 31,
+              'templow': 25,
+            },
+        ],
+      });
+      await tester.pump();
+      // Three days by default, each with its low and its high.
+      expect(find.text('31°C'), findsNWidgets(3));
+      expect(find.text('25°C'), findsNWidgets(3));
+      final digits = '${now.minute}'.padLeft(2, '0');
+      expect(find.textContaining(':$digits'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

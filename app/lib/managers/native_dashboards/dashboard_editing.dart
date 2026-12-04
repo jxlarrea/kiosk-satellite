@@ -404,6 +404,8 @@ const editableCardTypes = [
   'button',
   'entities',
   'sensor',
+  'mini-graph',
+  'clock-weather',
   'heading',
 ];
 
@@ -412,12 +414,19 @@ List<String> cardEntityDomains(String type) => switch (type) {
   'light' => const ['light'],
   'thermostat' => const ['climate'],
   'sensor' => const ['sensor', 'binary_sensor'],
+  'mini-graph' => const ['sensor'],
+  'clock-weather' => const ['weather'],
   _ => const [],
 };
 
 /// Whether a card type is about one entity, and so needs one picked.
-bool cardNeedsEntity(String type) =>
-    const {'tile', 'light', 'thermostat', 'sensor'}.contains(type);
+bool cardNeedsEntity(String type) => const {
+  'tile',
+  'light',
+  'thermostat',
+  'sensor',
+  'clock-weather',
+}.contains(type);
 
 /// A new card of [type], before its entity is picked.
 Map<String, Object?> newCard(String type) => switch (type) {
@@ -427,7 +436,7 @@ Map<String, Object?> newCard(String type) => switch (type) {
       {'type': 'climate-hvac-modes'},
     ],
   },
-  'entities' => {'type': 'entities', 'entities': <Object?>[]},
+  'entities' || 'mini-graph' => {'type': type, 'entities': <Object?>[]},
   'heading' => {'type': 'heading', 'heading': ''},
   _ => {'type': type},
 };

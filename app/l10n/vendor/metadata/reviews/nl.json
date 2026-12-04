@@ -33020,5 +33020,41 @@
     "translation": "690dbe9dc0993c4256683738fc3fd541cfa96f60d299be33343615dd58179d93",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "nativeDashboardsClockWeatherHint": {
+    "source": "2a3914ee02591faa500331cb8d1f97ff65f23c21fdac250335657cf79709be77",
+    "translation": "cb534bccc94df312ac59ab4cbff1c9ae8f03b139c4d27712bfcf289fc577cc9f",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsMiniGraph": {
+    "source": "ea605f4863d1b2afddfaeaa636ff9ebab8cd501290794629ebc0069f4d4aabe5",
+    "translation": "a93c47d38ebee0c757e3c9fa2b94be0dbeb1fa40b1c2c4f9cd44c07f52ec386c",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsForecastDays": {
+    "source": "d7fa37820d7c9ab418df4e97be8c9af63b4d2cc5e07c126785d9d58a69a2d49e",
+    "translation": "9b3f8bc2d122b8cc88dead34d03f02002d7e135d28bf0c1edcdc87002c914b92",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsMiniGraphHint": {
+    "source": "ae5c770ce9048100fa030200a72a2c5e247769c9d761d0950d5ede4f60cab4e9",
+    "translation": "11289d8d0b561e5376b8040b8e238d176d7337e03ed4acab7d81b74e3d89c71a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsHoursToShow": {
+    "source": "b6e54ebeaf8762e55831760ec21c614fcbaa981c26232f7f31b8298468e5bf25",
+    "translation": "971eb6ec55df352580b9b48a7799d7cf67e8098e5237a7be2cb0d9f88e9dbf40",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsClockWeather": {
+    "source": "a2e4b7177fb64b5445f39378adce300638fcb912b952674899344bd5d9b5b8f2",
+    "translation": "2d5e6ff85c11a11ccbd87cc618ce2e387292d0eb6d143c3574a2bac195d63424",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

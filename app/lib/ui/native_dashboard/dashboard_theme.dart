@@ -814,6 +814,27 @@ String domainIcon(EntityState? s, {String? fallbackDomain}) {
     'binary_sensor' =>
       active ? 'mdi:checkbox-marked-circle' : 'mdi:radiobox-blank',
     'button' || 'input_button' => 'mdi:gesture-tap-button',
+    'weather' => 'mdi:weather-partly-cloudy',
+    // A sensor by what it measures, as Home Assistant's device classes.
+    'sensor' => switch (s?.attributes['device_class']) {
+      'temperature' => 'mdi:thermometer',
+      'humidity' => 'mdi:water-percent',
+      'power' => 'mdi:flash',
+      'energy' => 'mdi:lightning-bolt',
+      'battery' => 'mdi:battery',
+      'illuminance' => 'mdi:brightness-5',
+      'pressure' || 'atmospheric_pressure' => 'mdi:gauge',
+      'voltage' => 'mdi:sine-wave',
+      'current' => 'mdi:current-ac',
+      'carbon_dioxide' => 'mdi:molecule-co2',
+      'pm25' || 'pm10' => 'mdi:blur',
+      'wind_speed' => 'mdi:weather-windy',
+      'precipitation' => 'mdi:weather-rainy',
+      'signal_strength' => 'mdi:wifi',
+      'duration' => 'mdi:progress-clock',
+      'timestamp' => 'mdi:clock-outline',
+      _ => 'mdi:eye',
+    },
     _ => 'mdi:eye',
   };
 }

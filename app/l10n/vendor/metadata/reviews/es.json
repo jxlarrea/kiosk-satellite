@@ -27478,5 +27478,35 @@
     "source": "5308067cd61f1b27ceb761bbe7d28052fc927e3c1bb1ad3c2071691e614783b3",
     "translation": "2a731b52293f60a4b9fe88b989b108ec099593e39cd4f32665cf3cfc493beaeb",
     "author": "Xavier Larrea"
+  },
+  "nativeDashboardsMiniGraph": {
+    "source": "ea605f4863d1b2afddfaeaa636ff9ebab8cd501290794629ebc0069f4d4aabe5",
+    "translation": "12d700550cbaecbf67c1a9c45d38de147b5ee5d5b31f61988b0ddd1f3287493a",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsForecastDays": {
+    "source": "d7fa37820d7c9ab418df4e97be8c9af63b4d2cc5e07c126785d9d58a69a2d49e",
+    "translation": "12fc2e804437973470dc70feaf582f6a4f2a27213a1002f35c8c00831db49f92",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsClockWeather": {
+    "source": "a2e4b7177fb64b5445f39378adce300638fcb912b952674899344bd5d9b5b8f2",
+    "translation": "747fc12f6de55731da4472f62bd7a0beeda448a9e073d873c73e6c6a6867619c",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsClockWeatherHint": {
+    "source": "2a3914ee02591faa500331cb8d1f97ff65f23c21fdac250335657cf79709be77",
+    "translation": "b350081beede65b91626cc0509a5051c69cc92b79a6abc69c5d1cddd3fc54cdc",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsMiniGraphHint": {
+    "source": "ae5c770ce9048100fa030200a72a2c5e247769c9d761d0950d5ede4f60cab4e9",
+    "translation": "a44154de6d1fea1c89322d708ad1e128017830eacd92d521d3b1470a0ad0a00c",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsHoursToShow": {
+    "source": "b6e54ebeaf8762e55831760ec21c614fcbaa981c26232f7f31b8298468e5bf25",
+    "translation": "cd7bf78b28b92468af7b5955bcd0b9cc19b8ddcc46c02677238807290eb479a0",
+    "author": "Xavier Larrea"
   }
 }

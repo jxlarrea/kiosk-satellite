@@ -11155,6 +11155,24 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsFooter => '页脚';
 
   @override
+  String get nativeDashboardsMiniGraph => '迷你图表';
+
+  @override
+  String get nativeDashboardsMiniGraphHint => '以折线显示传感器及其历史';
+
+  @override
+  String get nativeDashboardsClockWeather => '时钟与天气';
+
+  @override
+  String get nativeDashboardsClockWeatherHint => '时间、当前天气和未来几天';
+
+  @override
+  String get nativeDashboardsHoursToShow => '显示小时数';
+
+  @override
+  String get nativeDashboardsForecastDays => '预报天数';
+
+  @override
   String get nativeDashboardsCardTab => '卡片';
 
   @override
@@ -28408,6 +28426,24 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsFooter => '页脚';
+
+  @override
+  String get nativeDashboardsMiniGraph => '迷你图表';
+
+  @override
+  String get nativeDashboardsMiniGraphHint => '以折线显示传感器及其历史';
+
+  @override
+  String get nativeDashboardsClockWeather => '时钟与天气';
+
+  @override
+  String get nativeDashboardsClockWeatherHint => '时间、当前天气和未来几天';
+
+  @override
+  String get nativeDashboardsHoursToShow => '显示小时数';
+
+  @override
+  String get nativeDashboardsForecastDays => '预报天数';
 
   @override
   String get nativeDashboardsCardTab => '卡片';

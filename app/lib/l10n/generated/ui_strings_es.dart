@@ -11873,6 +11873,26 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsFooter => 'Pie';
 
   @override
+  String get nativeDashboardsMiniGraph => 'Minigráfico';
+
+  @override
+  String get nativeDashboardsMiniGraphHint =>
+      'Sensores y su historial en líneas';
+
+  @override
+  String get nativeDashboardsClockWeather => 'Reloj y clima';
+
+  @override
+  String get nativeDashboardsClockWeatherHint =>
+      'La hora, el clima actual y los próximos días';
+
+  @override
+  String get nativeDashboardsHoursToShow => 'Horas a mostrar';
+
+  @override
+  String get nativeDashboardsForecastDays => 'Días de pronóstico';
+
+  @override
   String get nativeDashboardsCardTab => 'Tarjeta';
 
   @override

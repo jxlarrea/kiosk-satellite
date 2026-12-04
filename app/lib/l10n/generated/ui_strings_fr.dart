@@ -11873,6 +11873,26 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsFooter => 'Pied de page';
 
   @override
+  String get nativeDashboardsMiniGraph => 'Mini graphique';
+
+  @override
+  String get nativeDashboardsMiniGraphHint =>
+      'Capteurs et leur historique en courbes';
+
+  @override
+  String get nativeDashboardsClockWeather => 'Horloge et météo';
+
+  @override
+  String get nativeDashboardsClockWeatherHint =>
+      'L\'heure, la météo actuelle et les jours suivants';
+
+  @override
+  String get nativeDashboardsHoursToShow => 'Heures à afficher';
+
+  @override
+  String get nativeDashboardsForecastDays => 'Jours de prévision';
+
+  @override
   String get nativeDashboardsCardTab => 'Carte';
 
   @override

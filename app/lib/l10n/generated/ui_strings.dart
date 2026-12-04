@@ -20445,6 +20445,42 @@ abstract class UiStrings {
   /// **'Footer'**
   String get nativeDashboardsFooter;
 
+  /// Card type in the Add card picker: sensors and their history drawn as lines, as the mini-graph-card for Home Assistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Mini graph'**
+  String get nativeDashboardsMiniGraph;
+
+  /// Line under Mini graph in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensors and their history as lines'**
+  String get nativeDashboardsMiniGraphHint;
+
+  /// Card type in the Add card picker: the time, the weather now and the days ahead, as the clock-weather-card for Home Assistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock and weather'**
+  String get nativeDashboardsClockWeather;
+
+  /// Line under Clock and weather in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'The time, the weather now and the days ahead'**
+  String get nativeDashboardsClockWeatherHint;
+
+  /// Mini graph setting: how many hours of history the graph draws.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours to show'**
+  String get nativeDashboardsHoursToShow;
+
+  /// Clock and weather setting: how many days ahead it lists.
+  ///
+  /// In en, this message translates to:
+  /// **'Forecast days'**
+  String get nativeDashboardsForecastDays;
+
   /// Tab of the card settings with the card's own fields.
   ///
   /// In en, this message translates to:

@@ -11801,6 +11801,26 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsFooter => 'Voettekst';
 
   @override
+  String get nativeDashboardsMiniGraph => 'Minigrafiek';
+
+  @override
+  String get nativeDashboardsMiniGraphHint =>
+      'Sensoren en hun geschiedenis als lijnen';
+
+  @override
+  String get nativeDashboardsClockWeather => 'Klok en weer';
+
+  @override
+  String get nativeDashboardsClockWeatherHint =>
+      'De tijd, het weer nu en de komende dagen';
+
+  @override
+  String get nativeDashboardsHoursToShow => 'Uren om te tonen';
+
+  @override
+  String get nativeDashboardsForecastDays => 'Voorspellingsdagen';
+
+  @override
   String get nativeDashboardsCardTab => 'Kaart';
 
   @override

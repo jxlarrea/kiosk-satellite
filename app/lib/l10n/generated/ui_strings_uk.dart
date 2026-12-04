@@ -11786,6 +11786,26 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsFooter => 'Нижній колонтитул';
 
   @override
+  String get nativeDashboardsMiniGraph => 'Мінідіаграма';
+
+  @override
+  String get nativeDashboardsMiniGraphHint =>
+      'Датчики та їхня історія у вигляді ліній';
+
+  @override
+  String get nativeDashboardsClockWeather => 'Годинник і погода';
+
+  @override
+  String get nativeDashboardsClockWeatherHint =>
+      'Час, поточна погода й наступні дні';
+
+  @override
+  String get nativeDashboardsHoursToShow => 'Годин для показу';
+
+  @override
+  String get nativeDashboardsForecastDays => 'Днів прогнозу';
+
+  @override
   String get nativeDashboardsCardTab => 'Картка';
 
   @override

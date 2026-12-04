@@ -90,6 +90,14 @@ class DashboardHaSocket {
   int _retrySeconds = 1;
   String? _wordsLanguage;
 
+  /// Subscriptions besides the entities', by handle: the message that
+  /// opens each and what its events go to. Sent again on every connect.
+  final _subs = <int, (Map<String, Object?>, void Function(Map event))>{};
+
+  /// The id each open subscription has on this connection, by handle.
+  final _subIds = <int, int>{};
+  int _nextHandle = 1;
+
   /// Keeps the connection open and subscribed to [ids]. An empty set
   /// closes it.
   void watch(Set<String> ids) {
@@ -218,6 +226,9 @@ class DashboardHaSocket {
         );
         _subscribe();
         unawaited(_fetchWords());
+        for (final handle in _subs.keys) {
+          _open(handle);
+        }
       case 'auth_invalid':
         log.warn(
           'dashboards',
@@ -231,6 +242,13 @@ class DashboardHaSocket {
       case 'event':
         if (frame['id'] == _entitySub && frame['event'] is Map) {
           onEntities(frame['event'] as Map);
+        } else if (frame['event'] is Map) {
+          for (final e in _subIds.entries) {
+            if (e.value == frame['id']) {
+              _subs[e.key]?.$2(frame['event'] as Map);
+              break;
+            }
+          }
         }
     }
   }
@@ -259,6 +277,44 @@ class DashboardHaSocket {
         }),
       );
     }
+  }
+
+  /// Opens a subscription with [message], such as
+  /// `weather/subscribe_forecast`, whose events go to [onEvent], now when
+  /// connected and again on every reconnect. Answers a handle for
+  /// [unsubscribe].
+  int subscribe(
+    Map<String, Object?> message,
+    void Function(Map event) onEvent,
+  ) {
+    final handle = _nextHandle++;
+    _subs[handle] = (message, onEvent);
+    if (connected.value) _open(handle);
+    return handle;
+  }
+
+  /// Closes the subscription [subscribe] answered [handle] for.
+  void unsubscribe(int handle) {
+    _subs.remove(handle);
+    final id = _subIds.remove(handle);
+    final channel = _channel;
+    if (id == null || channel == null || !connected.value) return;
+    channel.sink.add(
+      jsonEncode({
+        'id': _nextId++,
+        'type': 'unsubscribe_events',
+        'subscription': id,
+      }),
+    );
+  }
+
+  void _open(int handle) {
+    final sub = _subs[handle];
+    final channel = _channel;
+    if (sub == null || channel == null) return;
+    final id = _nextId++;
+    _subIds[handle] = id;
+    channel.sink.add(jsonEncode({...sub.$1, 'id': id}));
   }
 
   /// Fetches Home Assistant's words again when the app's language changed
@@ -313,6 +369,7 @@ class DashboardHaSocket {
     unawaited(_channel?.sink.close());
     _channel = null;
     _entitySub = null;
+    _subIds.clear();
     _subscribed = const {};
     connected.value = false;
     for (final p in _pending.values) {

@@ -11800,6 +11800,26 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsFooter => 'Stopka';
 
   @override
+  String get nativeDashboardsMiniGraph => 'Minidiagram';
+
+  @override
+  String get nativeDashboardsMiniGraphHint =>
+      'Czujniki i ich historia jako linie';
+
+  @override
+  String get nativeDashboardsClockWeather => 'Zegar i pogoda';
+
+  @override
+  String get nativeDashboardsClockWeatherHint =>
+      'Godzina, aktualna pogoda i kolejne dni';
+
+  @override
+  String get nativeDashboardsHoursToShow => 'Godziny do pokazania';
+
+  @override
+  String get nativeDashboardsForecastDays => 'Dni prognozy';
+
+  @override
   String get nativeDashboardsCardTab => 'Karta';
 
   @override

@@ -11765,6 +11765,26 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsFooter => 'Нижний колонтитул';
 
   @override
+  String get nativeDashboardsMiniGraph => 'Мини-график';
+
+  @override
+  String get nativeDashboardsMiniGraphHint =>
+      'Датчики и их история в виде линий';
+
+  @override
+  String get nativeDashboardsClockWeather => 'Часы и погода';
+
+  @override
+  String get nativeDashboardsClockWeatherHint =>
+      'Время, текущая погода и ближайшие дни';
+
+  @override
+  String get nativeDashboardsHoursToShow => 'Часов для показа';
+
+  @override
+  String get nativeDashboardsForecastDays => 'Дней прогноза';
+
+  @override
   String get nativeDashboardsCardTab => 'Карточка';
 
   @override

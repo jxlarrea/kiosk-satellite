@@ -11661,6 +11661,26 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsFooter => 'Footer';
 
   @override
+  String get nativeDashboardsMiniGraph => 'Mini graph';
+
+  @override
+  String get nativeDashboardsMiniGraphHint =>
+      'Sensors and their history as lines';
+
+  @override
+  String get nativeDashboardsClockWeather => 'Clock and weather';
+
+  @override
+  String get nativeDashboardsClockWeatherHint =>
+      'The time, the weather now and the days ahead';
+
+  @override
+  String get nativeDashboardsHoursToShow => 'Hours to show';
+
+  @override
+  String get nativeDashboardsForecastDays => 'Forecast days';
+
+  @override
   String get nativeDashboardsCardTab => 'Card';
 
   @override

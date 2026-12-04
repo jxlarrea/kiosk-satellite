@@ -341,6 +341,118 @@ class NativeDashboardManager extends Manager {
     }
   }
 
+  final _history =
+      <String, ({DateTime at, Future<Map<String, List<HistoryPoint>>> data})>{};
+
+  /// The readings of [ids] over the last [span], from Home Assistant's
+  /// history, oldest first, numbers only. Kept two minutes, so cards
+  /// drawing the same entities share one fetch. Empty for an entity with no
+  /// readings, and for all of them while there is no connection.
+  Future<Map<String, List<HistoryPoint>>> history(
+    List<String> ids,
+    Duration span,
+  ) {
+    final key = '${[...ids]..sort()}|${span.inMinutes}';
+    final kept = _history[key];
+    if (kept != null &&
+        DateTime.now().difference(kept.at) < const Duration(minutes: 2)) {
+      return kept.data;
+    }
+    final data = _fetchHistory(ids, span);
+    _history[key] = (at: DateTime.now(), data: data);
+    return data;
+  }
+
+  Future<Map<String, List<HistoryPoint>>> _fetchHistory(
+    List<String> ids,
+    Duration span,
+  ) async {
+    final end = DateTime.now().toUtc();
+    final reply = await socket.call({
+      'type': 'history/history_during_period',
+      'start_time': end.subtract(span).toIso8601String(),
+      'end_time': end.toIso8601String(),
+      'entity_ids': ids,
+      'minimal_response': true,
+      'no_attributes': true,
+      'significant_changes_only': false,
+    }, timeout: const Duration(seconds: 20));
+    final result = reply?['result'];
+    if (result is! Map) {
+      // Not kept, so the next ask fetches again.
+      _history.clear();
+      return const {};
+    }
+    return {
+      for (final id in ids)
+        id: [
+          for (final row in (result[id] as List?) ?? const [])
+            if (row is Map &&
+                double.tryParse('${row['s']}') != null &&
+                row['lu'] is num)
+              (
+                at: DateTime.fromMillisecondsSinceEpoch(
+                  ((row['lu'] as num) * 1000).round(),
+                ),
+                value: double.parse('${row['s']}'),
+              ),
+        ],
+    };
+  }
+
+  final _forecasts =
+      <String, ({ValueNotifier<List<Map>?> value, int handle, int refs})>{};
+
+  /// The daily forecast of weather entity [entity], as Home Assistant's
+  /// `weather/subscribe_forecast` sends it, kept current while watched.
+  /// Each watch is ended with [releaseForecast].
+  ValueListenable<List<Map>?> watchForecast(String entity) {
+    final kept = _forecasts[entity];
+    if (kept != null) {
+      _forecasts[entity] = (
+        value: kept.value,
+        handle: kept.handle,
+        refs: kept.refs + 1,
+      );
+      return kept.value;
+    }
+    final value = ValueNotifier<List<Map>?>(null);
+    final handle = socket.subscribe(
+      {
+        'type': 'weather/subscribe_forecast',
+        'entity_id': entity,
+        'forecast_type': 'daily',
+      },
+      (event) {
+        final list = event['forecast'];
+        if (list is List) {
+          value.value = [
+            for (final f in list)
+              if (f is Map) f,
+          ];
+        }
+      },
+    );
+    _forecasts[entity] = (value: value, handle: handle, refs: 1);
+    return value;
+  }
+
+  void releaseForecast(String entity) {
+    final kept = _forecasts[entity];
+    if (kept == null) return;
+    if (kept.refs > 1) {
+      _forecasts[entity] = (
+        value: kept.value,
+        handle: kept.handle,
+        refs: kept.refs - 1,
+      );
+      return;
+    }
+    _forecasts.remove(entity);
+    socket.unsubscribe(kept.handle);
+    kept.value.dispose();
+  }
+
   /// Home Assistant's name for an entity attribute in the app's language,
   /// such as "Current position", or [fallback].
   String attributeName(String domain, String attribute, String fallback) =>

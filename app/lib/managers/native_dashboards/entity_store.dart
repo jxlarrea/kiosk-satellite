@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
 
+/// One reading from an entity's history: when, and the number it read.
+typedef HistoryPoint = ({DateTime at, double value});
+
 /// One entity's state as a native dashboard card reads it.
 @immutable
 class EntityState {

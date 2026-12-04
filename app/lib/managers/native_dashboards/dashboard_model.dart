@@ -23,6 +23,8 @@ const nativeCardTypes = {
   'tile',
   'light',
   'thermostat',
+  'mini-graph',
+  'clock-weather',
 };
 
 final dashboardPathPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
@@ -269,6 +271,9 @@ class DashboardCard {
     // under it for each feature, such as its HVAC modes.
     'light' => (6, 4),
     'thermostat' => (12, 4 + features.length.clamp(0, 2)),
+    // A graph under the states, and the time over the days ahead.
+    'mini-graph' => (12, 3),
+    'clock-weather' => (12, 4),
     // A tile is one row, plus one for each feature row it shows.
     _ => (6, 1 + features.length.clamp(0, 2)),
   };

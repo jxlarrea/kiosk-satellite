@@ -32,6 +32,8 @@ String cardTypeName(BuildContext context, String type) {
     'entities' => l.settingScreensaverGlanceEntitiesTitle,
     'sensor' => l.esphomeTypeSensorGroup,
     'heading' => l.nativeDashboardsHeading,
+    'mini-graph' => l.nativeDashboardsMiniGraph,
+    'clock-weather' => l.nativeDashboardsClockWeather,
     _ => type,
   };
 }
@@ -46,6 +48,8 @@ String _cardTypeHint(BuildContext context, String type) {
     'entities' => l.nativeDashboardsEntitiesHint,
     'sensor' => l.nativeDashboardsSensorHint,
     'heading' => l.nativeDashboardsHeadingHint,
+    'mini-graph' => l.nativeDashboardsMiniGraphHint,
+    'clock-weather' => l.nativeDashboardsClockWeatherHint,
     _ => '',
   };
 }
@@ -58,6 +62,8 @@ const _cardTypeIcons = {
   'entities': 'mdi:format-list-bulleted',
   'sensor': 'mdi:eye',
   'heading': 'mdi:format-header-1',
+  'mini-graph': 'mdi:chart-bell-curve-cumulative',
+  'clock-weather': 'mdi:weather-partly-cloudy',
 };
 
 /// The Add card picker: the card types the editor offers. The type, or
@@ -1720,7 +1726,7 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
         ),
         gap(),
       ],
-      if (type != 'heading' && type != 'entities') ...[
+      if (!const {'heading', 'entities', 'mini-graph'}.contains(type)) ...[
         LabeledField(
           label: l.settingScreensaverCelestialEntityTitle,
           child: PickFieldBox(
@@ -1735,6 +1741,8 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
           ),
         ),
         gap(),
+      ],
+      if (!const {'heading', 'entities', 'clock-weather'}.contains(type)) ...[
         LabeledField(
           label: l.calendarEditName,
           child: TextField(
@@ -1759,7 +1767,7 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
           gap(),
         ],
       ],
-      if (type == 'entities') ...[
+      if (type == 'entities' || type == 'mini-graph') ...[
         LabeledField(
           label: l.settingScreensaverGlanceEntitiesTitle,
           child: Column(
@@ -1790,6 +1798,35 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
               ),
             ],
           ),
+        ),
+        gap(),
+      ],
+      if (type == 'mini-graph') ...[
+        _Stepper(
+          label: l.nativeDashboardsHoursToShow,
+          value: card['hours_to_show'] is int
+              ? card['hours_to_show'] as int
+              : 24,
+          shown: '${card['hours_to_show'] is int ? card['hours_to_show'] : 24}',
+          min: 1,
+          max: 168,
+          // mini-graph-card's default of 24 is left out.
+          onChanged: (v) =>
+              _set(withField(card, 'hours_to_show', v == 24 ? null : v)),
+        ),
+        gap(),
+      ],
+      if (type == 'clock-weather') ...[
+        _Stepper(
+          label: l.nativeDashboardsForecastDays,
+          value: card['forecast_rows'] is int
+              ? card['forecast_rows'] as int
+              : 3,
+          shown: '${card['forecast_rows'] is int ? card['forecast_rows'] : 3}',
+          min: 1,
+          max: 7,
+          onChanged: (v) =>
+              _set(withField(card, 'forecast_rows', v == 3 ? null : v)),
         ),
         gap(),
       ],

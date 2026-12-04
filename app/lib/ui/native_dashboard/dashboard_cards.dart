@@ -7,6 +7,7 @@ import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../mdi_icon.dart';
 import 'dashboard_theme.dart';
+import 'graph_cards.dart';
 import 'dial_cards.dart';
 
 /// What a card needs from around it.
@@ -80,6 +81,8 @@ class DashboardCardView extends StatelessWidget {
       'tile' => _TileCard(card, scope),
       'light' => LightDialCard(card: card, scope: scope),
       'thermostat' => ThermostatCard(card: card, scope: scope),
+      'mini-graph' => MiniGraphCard(card: card, scope: scope),
+      'clock-weather' => ClockWeatherCard(card: card, scope: scope),
       _ => CardShell(
         scope: scope,
         child: Center(
@@ -265,8 +268,18 @@ class _TileCard extends StatelessWidget {
   Widget build(BuildContext context) =>
       _Watch(scope, card.entity, (context, s) {
         final m = scope.metrics, t = scope.theme;
-        final color = t.namedColor(card.config['color']) ?? t.domainColor(s);
-        final active = entityIsActive(s);
+        final own = t.namedColor(card.config['color']);
+        final color = own ?? t.domainColor(s);
+        // A script, scene or button runs rather than stays on: with a color
+        // of its own its icon wears it, as a Mushroom template card's does,
+        // and it shows no state.
+        final runs = const {
+          'script',
+          'scene',
+          'button',
+          'input_button',
+        }.contains(card.entity?.split('.').first);
+        final active = entityIsActive(s) || (runs && own != null);
         final features = card.features.where(_drawn.contains).take(2).toList();
         final top = Row(
           children: [
@@ -295,12 +308,13 @@ class _TileCard extends StatelessWidget {
                       color: t.text,
                     ),
                   ),
-                  Text(
-                    stateText(scope, s),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: m.state, color: t.muted),
-                  ),
+                  if (!runs)
+                    Text(
+                      stateText(scope, s),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: m.state, color: t.muted),
+                    ),
                 ],
               ),
             ),
