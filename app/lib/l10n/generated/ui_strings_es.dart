@@ -11825,6 +11825,21 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsCoverTilt => 'Deslizador de inclinación';
 
   @override
+  String get nativeDashboardsMargins => 'Márgenes';
+
+  @override
+  String get nativeDashboardsMarginTop => 'Superior';
+
+  @override
+  String get nativeDashboardsMarginLeft => 'Izquierdo';
+
+  @override
+  String get nativeDashboardsMarginBottom => 'Inferior';
+
+  @override
+  String get nativeDashboardsMarginRight => 'Derecho';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Mostrar el clima actual';
 
   @override

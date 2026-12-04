@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../managers/calendar/calendar_model.dart' show parseRgb;
 import '../../managers/settings/definitions.dart' show isClockBackgroundUrl;
 
+import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 
 /// The three screen classes layouts and conditions use, measured in logical
@@ -42,6 +43,7 @@ class DashboardMetrics {
     required this.state,
     required this.ring,
     required this.big,
+    this.spread = 0,
   });
 
   factory DashboardMetrics.of(ScreenClass c) => switch (c) {
@@ -99,6 +101,17 @@ class DashboardMetrics {
   final double ring;
   final double big;
 
+  /// How much edit mode widens the room at the view's edges, so a view's
+  /// own margins keep their place inside the outlines.
+  final double spread;
+
+  /// The room [view] keeps from the screen's edge on [side], its own margin
+  /// or the usual room, with edit mode's spread.
+  double edge(DashboardView view, String side) => switch (view.margin(side)) {
+    final double v => v + spread,
+    null => side == 'top' ? gap : padding,
+  };
+
   /// A section is never narrower than this, so a view on a narrow screen
   /// takes fewer columns rather than squeezed ones.
   double get minSectionWidth => 300;
@@ -126,6 +139,7 @@ class DashboardMetrics {
     state: state,
     ring: ring,
     big: big,
+    spread: spread,
   );
 
   /// The grid in edit mode, as Home Assistant spreads it: the outlines
@@ -135,6 +149,7 @@ class DashboardMetrics {
     rowHeight: rowHeight,
     gap: gap,
     padding: padding + editInset / 2,
+    spread: spread + editInset / 2,
     sectionGap: sectionGap + 2 * editInset + editTab,
     columnGap: columnGap + 2 * editInset,
     headingHeight: headingHeight,

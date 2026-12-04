@@ -20355,6 +20355,36 @@ abstract class UiStrings {
   /// **'Tilt slider'**
   String get nativeDashboardsCoverTilt;
 
+  /// View settings group: the room the view keeps from each edge of the screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Margins'**
+  String get nativeDashboardsMargins;
+
+  /// View settings margins row: the room between the top of the screen and the cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get nativeDashboardsMarginTop;
+
+  /// View settings margins row: the room between the left edge of the screen and the cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get nativeDashboardsMarginLeft;
+
+  /// View settings margins row: the room under the last cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom'**
+  String get nativeDashboardsMarginBottom;
+
+  /// View settings margins row: the room between the right edge of the screen and the cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get nativeDashboardsMarginRight;
+
   /// Clock and weather switch: show the weather now and the temperature under the clock.
   ///
   /// In en, this message translates to:

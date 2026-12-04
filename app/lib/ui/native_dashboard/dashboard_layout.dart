@@ -93,7 +93,9 @@ ViewLayout layoutView(
   bool keepColumns = false,
   double belowColumns = 0,
 }) {
-  final inner = width - 2 * m.padding;
+  // The view's own margins, or the usual room at its edges.
+  final left = m.edge(view, 'left');
+  final inner = width - left - m.edge(view, 'right');
   final shares = view.columnWidths;
   final byHand =
       view.raw['column_widths'] is List ||
@@ -117,7 +119,7 @@ ViewLayout layoutView(
   }
   final columns = widths.length;
   final lefts = <double>[];
-  var x = m.padding;
+  var x = left;
   for (final w in widths) {
     lefts.add(x);
     x += w + m.columnGap;
@@ -131,9 +133,9 @@ ViewLayout layoutView(
   if (header != null && header.cards.isNotEmpty) {
     final packed = _packSection(header, inner, m);
     for (final p in packed.cards) {
-      cards.add(CardPlacement(p.card, p.rect.shift(Offset(m.padding, 0))));
+      cards.add(CardPlacement(p.card, p.rect.shift(Offset(left, 0))));
     }
-    headerRect = Rect.fromLTWH(m.padding, 0, inner, packed.height);
+    headerRect = Rect.fromLTWH(left, 0, inner, packed.height);
   }
   final top = headerRect == null ? 0.0 : headerRect.bottom;
   final heights = List<double>.filled(columns, top);
@@ -183,15 +185,15 @@ ViewLayout layoutView(
     final y = bottom + belowColumns + (bottom > 0 ? m.sectionGap : 0);
     final packed = _packSection(footer, inner, m);
     for (final p in packed.cards) {
-      cards.add(CardPlacement(p.card, p.rect.shift(Offset(m.padding, y))));
+      cards.add(CardPlacement(p.card, p.rect.shift(Offset(left, y))));
     }
-    footerRect = Rect.fromLTWH(m.padding, y, inner, packed.height);
+    footerRect = Rect.fromLTWH(left, y, inner, packed.height);
     bottom = footerRect.bottom;
   }
   return ViewLayout(
     cards,
     sections,
-    bottom + m.padding,
+    bottom + m.edge(view, 'bottom'),
     columns,
     sectionColumns: sectionColumns,
     columnLefts: lefts,

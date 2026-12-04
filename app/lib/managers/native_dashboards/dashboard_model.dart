@@ -142,6 +142,17 @@ class DashboardView {
   String get title => _string(raw['title']) ?? path;
   String? get icon => _string(raw['icon']);
 
+  /// The room the view keeps from the screen's edge on [side] (`top`,
+  /// `left`, `bottom` or `right`) in logical pixels, from its `margins`.
+  /// Null keeps the dashboard's usual room.
+  double? margin(String side) => switch (raw['margins']) {
+    final Map m => switch (m[side]) {
+      final num v when v >= 0 => v.toDouble(),
+      _ => null,
+    },
+    _ => null,
+  };
+
   /// Sections side by side at most. Home Assistant's default is 4.
   int get maxColumns => switch (raw['max_columns']) {
     final int n when n >= 1 && n <= 4 => n,

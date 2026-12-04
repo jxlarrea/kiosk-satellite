@@ -11716,6 +11716,21 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsCoverTilt => 'Ползунок наклона';
 
   @override
+  String get nativeDashboardsMargins => 'Отступы';
+
+  @override
+  String get nativeDashboardsMarginTop => 'Сверху';
+
+  @override
+  String get nativeDashboardsMarginLeft => 'Слева';
+
+  @override
+  String get nativeDashboardsMarginBottom => 'Снизу';
+
+  @override
+  String get nativeDashboardsMarginRight => 'Справа';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Показывать текущую погоду';
 
   @override

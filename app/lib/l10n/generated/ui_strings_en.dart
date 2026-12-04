@@ -11614,6 +11614,21 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsCoverTilt => 'Tilt slider';
 
   @override
+  String get nativeDashboardsMargins => 'Margins';
+
+  @override
+  String get nativeDashboardsMarginTop => 'Top';
+
+  @override
+  String get nativeDashboardsMarginLeft => 'Left';
+
+  @override
+  String get nativeDashboardsMarginBottom => 'Bottom';
+
+  @override
+  String get nativeDashboardsMarginRight => 'Right';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Show current weather';
 
   @override

@@ -224,7 +224,9 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                   key: PageStorageKey(
                                     'native-dashboard-${dashboard.id}-${view.path}',
                                   ),
-                                  padding: EdgeInsets.only(top: m.gap),
+                                  padding: EdgeInsets.only(
+                                    top: m.edge(view, 'top'),
+                                  ),
                                   child: SizedBox(
                                     height: layout.height,
                                     child: Stack(

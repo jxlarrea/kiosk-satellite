@@ -11825,6 +11825,21 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsCoverTilt => 'Curseur d\'inclinaison';
 
   @override
+  String get nativeDashboardsMargins => 'Marges';
+
+  @override
+  String get nativeDashboardsMarginTop => 'Haut';
+
+  @override
+  String get nativeDashboardsMarginLeft => 'Gauche';
+
+  @override
+  String get nativeDashboardsMarginBottom => 'Bas';
+
+  @override
+  String get nativeDashboardsMarginRight => 'Droite';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Afficher la météo actuelle';
 
   @override

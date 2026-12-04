@@ -11751,6 +11751,21 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsCoverTilt => 'Suwak nachylenia';
 
   @override
+  String get nativeDashboardsMargins => 'Marginesy';
+
+  @override
+  String get nativeDashboardsMarginTop => 'Górny';
+
+  @override
+  String get nativeDashboardsMarginLeft => 'Lewy';
+
+  @override
+  String get nativeDashboardsMarginBottom => 'Dolny';
+
+  @override
+  String get nativeDashboardsMarginRight => 'Prawy';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Pokaż bieżącą pogodę';
 
   @override

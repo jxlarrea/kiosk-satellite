@@ -43993,6 +43993,61 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsMargins": "边距",
+  "@nativeDashboardsMargins": {
+    "context": "Native Dashboards:Editor",
+    "description": "View settings group: the room the view keeps from each edge of the screen.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMarginTop": "上",
+  "@nativeDashboardsMarginTop": {
+    "context": "Native Dashboards:Editor",
+    "description": "View settings margins row: the room between the top of the screen and the cards.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMarginLeft": "左",
+  "@nativeDashboardsMarginLeft": {
+    "context": "Native Dashboards:Editor",
+    "description": "View settings margins row: the room between the left edge of the screen and the cards.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMarginBottom": "下",
+  "@nativeDashboardsMarginBottom": {
+    "context": "Native Dashboards:Editor",
+    "description": "View settings margins row: the room under the last cards.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMarginRight": "右",
+  "@nativeDashboardsMarginRight": {
+    "context": "Native Dashboards:Editor",
+    "description": "View settings margins row: the room between the right edge of the screen and the cards.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsShowCurrentWeather": "显示当前天气",
   "@nativeDashboardsShowCurrentWeather": {
     "context": "Native Dashboards:Editor",

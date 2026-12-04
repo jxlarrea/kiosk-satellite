@@ -11753,6 +11753,21 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsCoverTilt => 'Kantelschuif';
 
   @override
+  String get nativeDashboardsMargins => 'Marges';
+
+  @override
+  String get nativeDashboardsMarginTop => 'Boven';
+
+  @override
+  String get nativeDashboardsMarginLeft => 'Links';
+
+  @override
+  String get nativeDashboardsMarginBottom => 'Onder';
+
+  @override
+  String get nativeDashboardsMarginRight => 'Rechts';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Huidig weer tonen';
 
   @override

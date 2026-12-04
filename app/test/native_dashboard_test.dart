@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -314,6 +315,35 @@ void main() {
       expect(rects[0].height, 40);
       expect(rects[1].height, 56 * 2 + 8);
     });
+    test('keeps the view margins from the screen edges', () {
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      final doc = officeDoc();
+      final views = (doc['views'] as List).cast<Map<String, Object?>>();
+      views.first['margins'] = {'left': 40, 'right': 0, 'bottom': 24};
+      final own = NativeDashboard.fromJson(doc).view(null);
+      final usual = layoutView(view, 1280, m);
+      final layout = layoutView(own, 1280, m);
+      final lefts = layout.cards.map((p) => p.rect.left);
+      expect(lefts.reduce(math.min), 40);
+      final rights = layout.cards.map((p) => p.rect.right);
+      expect(rights.reduce(math.max), closeTo(1280, .01));
+      final bottom = layout.cards.map((p) => p.rect.bottom).reduce(math.max);
+      expect(layout.height, closeTo(bottom + 24, .01));
+      // Left out, a side keeps the usual room, and edit mode keeps the
+      // margin inside its spread.
+      expect(own.margin('top'), isNull);
+      expect(m.edge(own, 'top'), m.gap);
+      expect(usual.cards.map((p) => p.rect.left).reduce(math.min), m.padding);
+      expect(
+        layoutView(
+          own,
+          1280,
+          m.editing,
+        ).cards.map((p) => p.rect.left).reduce(math.min),
+        40 + m.editing.spread,
+      );
+    });
+
     test('flows each section to the top of the shortest column', () {
       final m = DashboardMetrics.of(ScreenClass.regular);
       Map<String, Object?> section(int rows, {int span = 1}) => {

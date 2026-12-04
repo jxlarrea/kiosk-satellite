@@ -789,7 +789,10 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                       )
                     : SingleChildScrollView(
                         controller: _scroll,
-                        padding: EdgeInsets.only(top: m.gap, bottom: barRoom),
+                        padding: EdgeInsets.only(
+                          top: m.edge(view, 'top'),
+                          bottom: barRoom,
+                        ),
                         child: SingleChildScrollView(
                           controller: _sideways,
                           scrollDirection: Axis.horizontal,
@@ -2615,6 +2618,39 @@ class _ViewSettingsPanelState extends State<ViewSettingsPanel> {
     merge: merge == null ? null : 'view${widget.view}:$merge',
   );
 
+  /// The room the view keeps from each edge of the screen, the usual room
+  /// shown until the person sets it.
+  List<Widget> _marginRows(BuildContext context, DashboardView view) {
+    final l = l10n(context);
+    final m = DashboardMetrics.of(screenClassOf(MediaQuery.sizeOf(context)));
+    Widget side(String key, String title) {
+      final value = m.edge(view, key).round();
+      return _StepRow(
+        title: title,
+        value: value,
+        min: 0,
+        max: 200,
+        step: 4,
+        shown: '$value px',
+        onChanged: (v) {
+          final margins = {
+            if (view.raw['margins'] case final Map old)
+              ...old.cast<String, Object?>(),
+            key: v,
+          };
+          _set('margins', margins, merge: 'margins');
+        },
+      );
+    }
+
+    return [
+      side('top', l.nativeDashboardsMarginTop),
+      side('left', l.nativeDashboardsMarginLeft),
+      side('bottom', l.nativeDashboardsMarginBottom),
+      side('right', l.nativeDashboardsMarginRight),
+    ];
+  }
+
   /// The open group.
   String _open = 'general';
 
@@ -2689,6 +2725,11 @@ class _ViewSettingsPanelState extends State<ViewSettingsPanel> {
                       ),
                     ),
                 ],
+              ),
+              group(
+                'margins',
+                l.nativeDashboardsMargins,
+                () => _marginRows(context, view),
               ),
               // Moving and removing a view only mean something beside
               // other views.

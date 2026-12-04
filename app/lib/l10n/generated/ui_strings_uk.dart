@@ -11737,6 +11737,21 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsCoverTilt => 'Повзунок нахилу';
 
   @override
+  String get nativeDashboardsMargins => 'Відступи';
+
+  @override
+  String get nativeDashboardsMarginTop => 'Зверху';
+
+  @override
+  String get nativeDashboardsMarginLeft => 'Зліва';
+
+  @override
+  String get nativeDashboardsMarginBottom => 'Знизу';
+
+  @override
+  String get nativeDashboardsMarginRight => 'Справа';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Показувати поточну погоду';
 
   @override
