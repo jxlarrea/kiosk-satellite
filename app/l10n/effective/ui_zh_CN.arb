@@ -43900,6 +43900,303 @@
       ]
     }
   },
+  "nativeDashboardsRedo": "重做",
+  "@nativeDashboardsRedo": {
+    "context": "Native Dashboards:Editor",
+    "description": "Edit bar button that does again what Undo took back.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAddCard": "添加卡片",
+  "@nativeDashboardsAddCard": {
+    "context": "Native Dashboards:Editor",
+    "description": "Edit bar button and section slot that add a card, and the title of the card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCardSettings": "卡片设置",
+  "@nativeDashboardsCardSettings": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button on a picked card, and the title of its settings panel.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCardTab": "卡片",
+  "@nativeDashboardsCardTab": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tab of the card settings with the card's own fields.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsFromEntity": "来自实体",
+  "@nativeDashboardsFromEntity": {
+    "context": "Native Dashboards:Editor",
+    "description": "Hint in the Name and Icon fields: left empty, the card uses the entity's own.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsHeading": "标题",
+  "@nativeDashboardsHeading": {
+    "context": "Native Dashboards:Editor",
+    "description": "The Heading card, and the field with its text.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAddEntity": "添加实体",
+  "@nativeDashboardsAddEntity": {
+    "context": "Native Dashboards:Editor",
+    "description": "Adds an entity row to an Entities card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsSize": "大小",
+  "@nativeDashboardsSize": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label over the card's width and rows.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsWidth": "宽度",
+  "@nativeDashboardsWidth": {
+    "context": "Native Dashboards:Editor",
+    "description": "A card's width, in columns of its section.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsRows": "行数",
+  "@nativeDashboardsRows": {
+    "context": "Native Dashboards:Editor",
+    "description": "A card's height, in rows.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsTap": "点按",
+  "@nativeDashboardsTap": {
+    "context": "Native Dashboards:Editor",
+    "description": "What a tap on the card does.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMoreInfo": "更多信息",
+  "@nativeDashboardsMoreInfo": {
+    "context": "Native Dashboards:Editor",
+    "description": "Action: open the entity's more info dialog, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCustomAction": "自定义动作",
+  "@nativeDashboardsCustomAction": {
+    "context": "Native Dashboards:Editor",
+    "description": "An action the card already has that the editor does not change, kept as it is.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsTile": "磁贴",
+  "@nativeDashboardsTile": {
+    "context": "Native Dashboards:Editor",
+    "description": "The Tile card, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsLightCard": "灯光",
+  "@nativeDashboardsLightCard": {
+    "context": "Native Dashboards:Editor",
+    "description": "The Light card, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsThermostat": "温控器",
+  "@nativeDashboardsThermostat": {
+    "context": "Native Dashboards:Editor",
+    "description": "The Thermostat card, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsTileHint": "任意实体，可带亮度或窗帘按钮等功能。",
+  "@nativeDashboardsTileHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under Tile in the card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsLightHint": "控制单个灯光的圆形亮度调节。",
+  "@nativeDashboardsLightHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under Light in the card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsThermostatHint": "空调实体的旋钮。",
+  "@nativeDashboardsThermostatHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under Thermostat in the card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsButtonHint": "点按一次即执行一个动作。",
+  "@nativeDashboardsButtonHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under Button in the card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsEntitiesHint": "实体列表，每行一个。",
+  "@nativeDashboardsEntitiesHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under Entities in the card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsSensorHint": "传感器的数值。",
+  "@nativeDashboardsSensorHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under Sensor in the card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsHeadingHint": "分区的标题。",
+  "@nativeDashboardsHeadingHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under Heading in the card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsLightBrightness": "灯光亮度",
+  "@nativeDashboardsLightBrightness": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: a brightness bar, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCoverOpenClose": "窗帘开关",
+  "@nativeDashboardsCoverOpenClose": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: open, stop and close buttons, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsHvacModes": "空调模式",
+  "@nativeDashboardsHvacModes": {
+    "context": "Native Dashboards:Editor",
+    "description": "Thermostat feature: a button per mode, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsEmptyView": "此视图还没有卡片。",
+  "@nativeDashboardsEmptyView": {
+    "context": "Native Dashboards:Editor",
+    "description": "Shown on an empty view in edit mode.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "settingAdaptiveBrightnessTitle": "自适应亮度",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

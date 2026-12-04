@@ -1,0 +1,117 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_editing.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
+
+/// Two sections: a heading and two tiles, then one tile.
+Map<String, Object?> doc() => {
+  'schema': 1,
+  'id': 'hall',
+  'path': 'hall',
+  'title': 'Hall',
+  'views': [
+    {
+      'path': 'main',
+      'title': 'Hall',
+      'sections': [
+        {
+          'cards': [
+            {'type': 'heading', 'heading': 'Lights'},
+            {'type': 'tile', 'entity': 'light.a'},
+            {'type': 'tile', 'entity': 'light.b'},
+          ],
+        },
+        {
+          'cards': [
+            {'type': 'tile', 'entity': 'cover.c'},
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+List<List<String>> layout(Map<String, Object?> d) => [
+  for (final s in NativeDashboard.fromJson(d).views.single.sections)
+    [for (final c in s.cards) c.entity ?? c.type],
+];
+
+void main() {
+  test('moves a card within its section and across into the next', () {
+    final up = moveCard(doc(), (view: 0, section: 0, card: 2), -1)!;
+    expect(layout(up.doc), [
+      ['heading', 'light.b', 'light.a'],
+      ['cover.c'],
+    ]);
+    expect(up.at, (view: 0, section: 0, card: 1));
+    // Past the end of a section it opens the next one.
+    final down = moveCard(doc(), (view: 0, section: 0, card: 2), 1)!;
+    expect(layout(down.doc), [
+      ['heading', 'light.a'],
+      ['light.b', 'cover.c'],
+    ]);
+    expect(down.at, (view: 0, section: 1, card: 0));
+    // A section a move empties goes, and the place follows.
+    final back = moveCard(doc(), (view: 0, section: 1, card: 0), -1)!;
+    expect(layout(back.doc), [
+      ['heading', 'light.a', 'light.b', 'cover.c'],
+    ]);
+    expect(back.at, (view: 0, section: 0, card: 3));
+    // Nothing before the first card of the first section.
+    expect(moveCard(doc(), (view: 0, section: 0, card: 0), -1), isNull);
+  });
+
+  test('removes and duplicates cards', () {
+    expect(layout(removeCard(doc(), (view: 0, section: 1, card: 0))), [
+      ['heading', 'light.a', 'light.b'],
+    ]);
+    final copy = duplicateCard(doc(), (view: 0, section: 0, card: 1));
+    expect(layout(copy.doc).first, [
+      'heading',
+      'light.a',
+      'light.a',
+      'light.b',
+    ]);
+    expect(copy.at.card, 2);
+  });
+
+  test('adds a card to a section or in a new one', () {
+    final into = addCard(doc(), 0, 1, newCard('tile'));
+    expect(layout(into.doc).last, ['cover.c', 'tile']);
+    expect(into.at, (view: 0, section: 1, card: 1));
+    final fresh = addCard(doc(), 0, null, newCard('thermostat'));
+    expect(layout(fresh.doc).length, 3);
+    expect(fresh.at, (view: 0, section: 2, card: 0));
+    // The new thermostat has its HVAC modes.
+    expect(cardAt(fresh.doc, fresh.at)['features'], [
+      {'type': 'climate-hvac-modes'},
+    ]);
+  });
+
+  test('sizes and fields write as Home Assistant keeps them', () {
+    final card = withGrid({'type': 'tile'}, 15, 0);
+    expect(card['grid_options'], {'columns': 12, 'rows': 1});
+    expect(withField(card, 'name', ''), isNot(contains('name')));
+    expect(withField(card, 'name', 'Hall')['name'], 'Hall');
+    expect(tileFeaturesFor('light.a'), ['light-brightness']);
+    expect(tileFeaturesFor('switch.a'), isEmpty);
+  });
+
+  test('the editor undoes and redoes, and never touches the original', () {
+    final original = doc();
+    final editor = DashboardEditor(original);
+    final moved = moveCard(editor.doc, (view: 0, section: 0, card: 2), -1)!;
+    editor.apply(moved.doc, select: moved.at);
+    expect(editor.selected, moved.at);
+    expect(editor.canUndo, isTrue);
+    expect(layout(original).first, ['heading', 'light.a', 'light.b']);
+    editor.undo();
+    expect(layout(editor.doc).first, ['heading', 'light.a', 'light.b']);
+    expect(editor.canRedo, isTrue);
+    editor.redo();
+    expect(layout(editor.doc).first, ['heading', 'light.b', 'light.a']);
+    expect(
+      editor.dashboard.views.single.sections.first.cards[1].entity,
+      'light.b',
+    );
+  });
+}

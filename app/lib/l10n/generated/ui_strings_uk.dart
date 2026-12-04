@@ -11710,6 +11710,91 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsThemeNotebook => 'Зошит';
 
   @override
+  String get nativeDashboardsRedo => 'Повторити';
+
+  @override
+  String get nativeDashboardsAddCard => 'Додати картку';
+
+  @override
+  String get nativeDashboardsCardSettings => 'Налаштування картки';
+
+  @override
+  String get nativeDashboardsCardTab => 'Картка';
+
+  @override
+  String get nativeDashboardsFromEntity => 'Із сутності';
+
+  @override
+  String get nativeDashboardsHeading => 'Заголовок';
+
+  @override
+  String get nativeDashboardsAddEntity => 'Додати сутність';
+
+  @override
+  String get nativeDashboardsSize => 'Розмір';
+
+  @override
+  String get nativeDashboardsWidth => 'Ширина';
+
+  @override
+  String get nativeDashboardsRows => 'Рядки';
+
+  @override
+  String get nativeDashboardsTap => 'Дотик';
+
+  @override
+  String get nativeDashboardsMoreInfo => 'Докладніше';
+
+  @override
+  String get nativeDashboardsCustomAction => 'Власна дія';
+
+  @override
+  String get nativeDashboardsTile => 'Плитка';
+
+  @override
+  String get nativeDashboardsLightCard => 'Світло';
+
+  @override
+  String get nativeDashboardsThermostat => 'Термостат';
+
+  @override
+  String get nativeDashboardsTileHint =>
+      'Будь-яка сутність із функціями, як-от яскравість або кнопки штор.';
+
+  @override
+  String get nativeDashboardsLightHint =>
+      'Кругле керування яскравістю для одного світла.';
+
+  @override
+  String get nativeDashboardsThermostatHint =>
+      'Регулятор для сутності клімату.';
+
+  @override
+  String get nativeDashboardsButtonHint => 'Виконує дію одним дотиком.';
+
+  @override
+  String get nativeDashboardsEntitiesHint =>
+      'Список сутностей, по одній у рядку.';
+
+  @override
+  String get nativeDashboardsSensorHint => 'Значення датчика.';
+
+  @override
+  String get nativeDashboardsHeadingHint => 'Заголовок для розділу.';
+
+  @override
+  String get nativeDashboardsLightBrightness => 'Яскравість світла';
+
+  @override
+  String get nativeDashboardsCoverOpenClose => 'Відкрити й закрити штору';
+
+  @override
+  String get nativeDashboardsHvacModes => 'Режими клімату';
+
+  @override
+  String get nativeDashboardsEmptyView => 'У цьому виді ще немає карток.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

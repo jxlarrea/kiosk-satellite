@@ -43900,6 +43900,303 @@
       ]
     }
   },
+  "nativeDashboardsRedo": "Повторити",
+  "@nativeDashboardsRedo": {
+    "context": "Native Dashboards:Editor",
+    "description": "Edit bar button that does again what Undo took back.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAddCard": "Додати картку",
+  "@nativeDashboardsAddCard": {
+    "context": "Native Dashboards:Editor",
+    "description": "Edit bar button and section slot that add a card, and the title of the card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCardSettings": "Налаштування картки",
+  "@nativeDashboardsCardSettings": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button on a picked card, and the title of its settings panel.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCardTab": "Картка",
+  "@nativeDashboardsCardTab": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tab of the card settings with the card's own fields.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsFromEntity": "Із сутності",
+  "@nativeDashboardsFromEntity": {
+    "context": "Native Dashboards:Editor",
+    "description": "Hint in the Name and Icon fields: left empty, the card uses the entity's own.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsHeading": "Заголовок",
+  "@nativeDashboardsHeading": {
+    "context": "Native Dashboards:Editor",
+    "description": "The Heading card, and the field with its text.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAddEntity": "Додати сутність",
+  "@nativeDashboardsAddEntity": {
+    "context": "Native Dashboards:Editor",
+    "description": "Adds an entity row to an Entities card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsSize": "Розмір",
+  "@nativeDashboardsSize": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label over the card's width and rows.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsWidth": "Ширина",
+  "@nativeDashboardsWidth": {
+    "context": "Native Dashboards:Editor",
+    "description": "A card's width, in columns of its section.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsRows": "Рядки",
+  "@nativeDashboardsRows": {
+    "context": "Native Dashboards:Editor",
+    "description": "A card's height, in rows.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsTap": "Дотик",
+  "@nativeDashboardsTap": {
+    "context": "Native Dashboards:Editor",
+    "description": "What a tap on the card does.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMoreInfo": "Докладніше",
+  "@nativeDashboardsMoreInfo": {
+    "context": "Native Dashboards:Editor",
+    "description": "Action: open the entity's more info dialog, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCustomAction": "Власна дія",
+  "@nativeDashboardsCustomAction": {
+    "context": "Native Dashboards:Editor",
+    "description": "An action the card already has that the editor does not change, kept as it is.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsTile": "Плитка",
+  "@nativeDashboardsTile": {
+    "context": "Native Dashboards:Editor",
+    "description": "The Tile card, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsLightCard": "Світло",
+  "@nativeDashboardsLightCard": {
+    "context": "Native Dashboards:Editor",
+    "description": "The Light card, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsThermostat": "Термостат",
+  "@nativeDashboardsThermostat": {
+    "context": "Native Dashboards:Editor",
+    "description": "The Thermostat card, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsTileHint": "Будь-яка сутність із функціями, як-от яскравість або кнопки штор.",
+  "@nativeDashboardsTileHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under Tile in the card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsLightHint": "Кругле керування яскравістю для одного світла.",
+  "@nativeDashboardsLightHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under Light in the card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsThermostatHint": "Регулятор для сутності клімату.",
+  "@nativeDashboardsThermostatHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under Thermostat in the card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsButtonHint": "Виконує дію одним дотиком.",
+  "@nativeDashboardsButtonHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under Button in the card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsEntitiesHint": "Список сутностей, по одній у рядку.",
+  "@nativeDashboardsEntitiesHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under Entities in the card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsSensorHint": "Значення датчика.",
+  "@nativeDashboardsSensorHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under Sensor in the card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsHeadingHint": "Заголовок для розділу.",
+  "@nativeDashboardsHeadingHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under Heading in the card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsLightBrightness": "Яскравість світла",
+  "@nativeDashboardsLightBrightness": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: a brightness bar, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCoverOpenClose": "Відкрити й закрити штору",
+  "@nativeDashboardsCoverOpenClose": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: open, stop and close buttons, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsHvacModes": "Режими клімату",
+  "@nativeDashboardsHvacModes": {
+    "context": "Native Dashboards:Editor",
+    "description": "Thermostat feature: a button per mode, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsEmptyView": "У цьому виді ще немає карток.",
+  "@nativeDashboardsEmptyView": {
+    "context": "Native Dashboards:Editor",
+    "description": "Shown on an empty view in edit mode.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Адаптивна яскравість",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

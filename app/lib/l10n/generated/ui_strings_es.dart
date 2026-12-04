@@ -11797,6 +11797,91 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsThemeNotebook => 'Cuaderno';
 
   @override
+  String get nativeDashboardsRedo => 'Rehacer';
+
+  @override
+  String get nativeDashboardsAddCard => 'Añadir tarjeta';
+
+  @override
+  String get nativeDashboardsCardSettings => 'Ajustes de la tarjeta';
+
+  @override
+  String get nativeDashboardsCardTab => 'Tarjeta';
+
+  @override
+  String get nativeDashboardsFromEntity => 'De la entidad';
+
+  @override
+  String get nativeDashboardsHeading => 'Encabezado';
+
+  @override
+  String get nativeDashboardsAddEntity => 'Añadir entidad';
+
+  @override
+  String get nativeDashboardsSize => 'Tamaño';
+
+  @override
+  String get nativeDashboardsWidth => 'Ancho';
+
+  @override
+  String get nativeDashboardsRows => 'Filas';
+
+  @override
+  String get nativeDashboardsTap => 'Toque';
+
+  @override
+  String get nativeDashboardsMoreInfo => 'Más información';
+
+  @override
+  String get nativeDashboardsCustomAction => 'Acción personalizada';
+
+  @override
+  String get nativeDashboardsTile => 'Mosaico';
+
+  @override
+  String get nativeDashboardsLightCard => 'Luz';
+
+  @override
+  String get nativeDashboardsThermostat => 'Termostato';
+
+  @override
+  String get nativeDashboardsTileHint =>
+      'Cualquier entidad, con funciones como el brillo o los botones de persiana.';
+
+  @override
+  String get nativeDashboardsLightHint =>
+      'Un control de brillo redondo para una luz.';
+
+  @override
+  String get nativeDashboardsThermostatHint =>
+      'Un dial para una entidad de climatización.';
+
+  @override
+  String get nativeDashboardsButtonHint => 'Ejecuta una acción con un toque.';
+
+  @override
+  String get nativeDashboardsEntitiesHint =>
+      'Una lista de entidades, una por fila.';
+
+  @override
+  String get nativeDashboardsSensorHint => 'El valor de un sensor.';
+
+  @override
+  String get nativeDashboardsHeadingHint => 'Un título para una sección.';
+
+  @override
+  String get nativeDashboardsLightBrightness => 'Brillo de la luz';
+
+  @override
+  String get nativeDashboardsCoverOpenClose => 'Abrir y cerrar persiana';
+
+  @override
+  String get nativeDashboardsHvacModes => 'Modos de climatización';
+
+  @override
+  String get nativeDashboardsEmptyView => 'Esta vista aún no tiene tarjetas.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override

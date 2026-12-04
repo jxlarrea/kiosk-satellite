@@ -102,6 +102,7 @@ class NativeDashboardsPanel extends StatelessWidget {
         onSelected: (action) => _act(context, d, action),
         itemBuilder: (context) => [
           PopupMenuItem(value: 'open', child: Text(l.kioskOpen)),
+          PopupMenuItem(value: 'edit', child: Text(l.commonEdit)),
           PopupMenuItem(value: 'link', child: Text(l.nativeDashboardsCopyLink)),
           PopupMenuItem(value: 'duplicate', child: Text(l.fleetDuplicate)),
           PopupMenuItem(value: 'rename', child: Text(l.fleetRename)),
@@ -141,6 +142,9 @@ class NativeDashboardsPanel extends StatelessWidget {
     switch (action) {
       case 'open':
         _open(context, d);
+      case 'edit':
+        Navigator.of(context).popUntil((route) => route.isFirst);
+        unawaited(c.commands.execute('editNativeDashboard', {'path': d.path}));
       case 'link':
         await Clipboard.setData(
           ClipboardData(text: 'ks://dashboard/${d.path}'),

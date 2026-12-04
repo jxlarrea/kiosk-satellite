@@ -9,6 +9,7 @@ import '../../core/command_registry.dart';
 import '../../core/manager.dart';
 import '../kiosk/kiosk_link.dart';
 import 'dashboard_builder.dart';
+import 'dashboard_editing.dart';
 import 'dashboard_model.dart';
 import 'dashboard_socket.dart';
 import 'entity_store.dart';
@@ -94,6 +95,36 @@ class NativeDashboardManager extends Manager {
   /// background: `color` with "r,g,b", or `image` with a path or URL. Null
   /// keeps the theme's. Set by the container.
   final background = ValueNotifier<({String kind, String value})?>(null);
+
+  /// The working copy of the dashboard on screen while it is in edit mode,
+  /// or null when none is being edited.
+  final editor = ValueNotifier<DashboardEditor?>(null);
+
+  /// Opens the dashboard at [path] in edit mode, on [view] or its first.
+  bool edit(String path, {String? view}) {
+    final d = byPath(path);
+    if (d == null) return false;
+    closeMoreInfo();
+    editor.value?.removeListener(_follow);
+    editor.value = DashboardEditor(d.toJson())..addListener(_follow);
+    open(path, view: view);
+    return true;
+  }
+
+  /// Leaves edit mode, saving the working copy when it changed. The
+  /// dashboard stays open.
+  Future<void> finishEditing() async {
+    final e = editor.value;
+    if (e == null) return;
+    e.removeListener(_follow);
+    editor.value = null;
+    if (e.changed) {
+      final saved = await put(e.doc);
+      if (current.value?.id == saved.id) current.value = saved;
+      if (home.value?.id == saved.id) home.value = saved;
+    }
+    _follow();
+  }
 
   /// The entity whose more info dialog is up, or null.
   final moreInfo = ValueNotifier<String?>(null);
@@ -211,6 +242,8 @@ class NativeDashboardManager extends Manager {
   }
 
   void close() {
+    // Closing in edit mode keeps the edits, as Done would.
+    if (editor.value != null) unawaited(finishEditing());
     current.value = null;
     moreInfo.value = null;
     openedAt = null;
@@ -265,6 +298,9 @@ class NativeDashboardManager extends Manager {
     if (home.value case final d?) ...d.view(homeViewPath.value).entityIds,
     // The more info dialog's entity, which need not be on the view.
     ?moreInfo.value,
+    // Cards added in edit mode, live before they are saved.
+    if (editor.value case final e?)
+      ...e.dashboard.view(viewPath.value).entityIds,
   };
 
   void _follow() {
@@ -578,6 +614,20 @@ class NativeDashboardManager extends Manager {
       )
       ..register(
         Command(
+          name: 'editNativeDashboard',
+          description: 'Open a native dashboard over the kiosk in edit mode.',
+          params: const {
+            'path': 'the dashboard path',
+            'view': 'optional: the view path',
+          },
+          handler: (p) async =>
+              edit('${p['path'] ?? ''}', view: p['view'] as String?)
+              ? const CommandResult.ok()
+              : const CommandResult.fail('no such dashboard'),
+        ),
+      )
+      ..register(
+        Command(
           name: 'dashboardDuplicate',
           description: 'Copy a native dashboard under a new name.',
           params: const {'id': 'the dashboard id', 'title': 'the copy name'},
@@ -638,6 +688,8 @@ class NativeDashboardManager extends Manager {
     homeViewPath.dispose();
     words.dispose();
     moreInfo.dispose();
+    editor.value?.dispose();
+    editor.dispose();
     themeId.dispose();
     background.dispose();
   }

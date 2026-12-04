@@ -11586,6 +11586,89 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsThemeNotebook => 'Notebook';
 
   @override
+  String get nativeDashboardsRedo => 'Redo';
+
+  @override
+  String get nativeDashboardsAddCard => 'Add card';
+
+  @override
+  String get nativeDashboardsCardSettings => 'Card settings';
+
+  @override
+  String get nativeDashboardsCardTab => 'Card';
+
+  @override
+  String get nativeDashboardsFromEntity => 'From the entity';
+
+  @override
+  String get nativeDashboardsHeading => 'Heading';
+
+  @override
+  String get nativeDashboardsAddEntity => 'Add entity';
+
+  @override
+  String get nativeDashboardsSize => 'Size';
+
+  @override
+  String get nativeDashboardsWidth => 'Width';
+
+  @override
+  String get nativeDashboardsRows => 'Rows';
+
+  @override
+  String get nativeDashboardsTap => 'Tap';
+
+  @override
+  String get nativeDashboardsMoreInfo => 'More info';
+
+  @override
+  String get nativeDashboardsCustomAction => 'Custom action';
+
+  @override
+  String get nativeDashboardsTile => 'Tile';
+
+  @override
+  String get nativeDashboardsLightCard => 'Light';
+
+  @override
+  String get nativeDashboardsThermostat => 'Thermostat';
+
+  @override
+  String get nativeDashboardsTileHint =>
+      'Any entity, with features such as brightness or cover buttons.';
+
+  @override
+  String get nativeDashboardsLightHint =>
+      'A round brightness control for one light.';
+
+  @override
+  String get nativeDashboardsThermostatHint => 'A dial for a climate entity.';
+
+  @override
+  String get nativeDashboardsButtonHint => 'Runs an action with one tap.';
+
+  @override
+  String get nativeDashboardsEntitiesHint => 'A list of entities, one per row.';
+
+  @override
+  String get nativeDashboardsSensorHint => 'The value of a sensor.';
+
+  @override
+  String get nativeDashboardsHeadingHint => 'A title for a section.';
+
+  @override
+  String get nativeDashboardsLightBrightness => 'Light brightness';
+
+  @override
+  String get nativeDashboardsCoverOpenClose => 'Cover open and close';
+
+  @override
+  String get nativeDashboardsHvacModes => 'HVAC modes';
+
+  @override
+  String get nativeDashboardsEmptyView => 'This view has no cards yet.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
 
   @override

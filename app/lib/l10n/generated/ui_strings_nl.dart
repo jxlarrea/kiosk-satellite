@@ -11725,6 +11725,93 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsThemeNotebook => 'Notitieboek';
 
   @override
+  String get nativeDashboardsRedo => 'Opnieuw';
+
+  @override
+  String get nativeDashboardsAddCard => 'Kaart toevoegen';
+
+  @override
+  String get nativeDashboardsCardSettings => 'Kaartinstellingen';
+
+  @override
+  String get nativeDashboardsCardTab => 'Kaart';
+
+  @override
+  String get nativeDashboardsFromEntity => 'Van de entiteit';
+
+  @override
+  String get nativeDashboardsHeading => 'Kop';
+
+  @override
+  String get nativeDashboardsAddEntity => 'Entiteit toevoegen';
+
+  @override
+  String get nativeDashboardsSize => 'Grootte';
+
+  @override
+  String get nativeDashboardsWidth => 'Breedte';
+
+  @override
+  String get nativeDashboardsRows => 'Rijen';
+
+  @override
+  String get nativeDashboardsTap => 'Tikken';
+
+  @override
+  String get nativeDashboardsMoreInfo => 'Meer info';
+
+  @override
+  String get nativeDashboardsCustomAction => 'Aangepaste actie';
+
+  @override
+  String get nativeDashboardsTile => 'Tegel';
+
+  @override
+  String get nativeDashboardsLightCard => 'Licht';
+
+  @override
+  String get nativeDashboardsThermostat => 'Thermostaat';
+
+  @override
+  String get nativeDashboardsTileHint =>
+      'Elke entiteit, met functies zoals helderheid of knoppen voor raambekleding.';
+
+  @override
+  String get nativeDashboardsLightHint =>
+      'Een ronde helderheidsregelaar voor één lamp.';
+
+  @override
+  String get nativeDashboardsThermostatHint =>
+      'Een draaiknop voor een klimaatentiteit.';
+
+  @override
+  String get nativeDashboardsButtonHint => 'Voert met één tik een actie uit.';
+
+  @override
+  String get nativeDashboardsEntitiesHint =>
+      'Een lijst met entiteiten, één per rij.';
+
+  @override
+  String get nativeDashboardsSensorHint => 'De waarde van een sensor.';
+
+  @override
+  String get nativeDashboardsHeadingHint => 'Een titel voor een sectie.';
+
+  @override
+  String get nativeDashboardsLightBrightness => 'Helderheid van het licht';
+
+  @override
+  String get nativeDashboardsCoverOpenClose =>
+      'Raambekleding openen en sluiten';
+
+  @override
+  String get nativeDashboardsHvacModes => 'HVAC-modi';
+
+  @override
+  String get nativeDashboardsEmptyView =>
+      'Deze weergave heeft nog geen kaarten.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override

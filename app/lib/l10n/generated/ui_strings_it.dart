@@ -11771,6 +11771,91 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsThemeNotebook => 'Quaderno';
 
   @override
+  String get nativeDashboardsRedo => 'Ripeti';
+
+  @override
+  String get nativeDashboardsAddCard => 'Aggiungi scheda';
+
+  @override
+  String get nativeDashboardsCardSettings => 'Impostazioni della scheda';
+
+  @override
+  String get nativeDashboardsCardTab => 'Scheda';
+
+  @override
+  String get nativeDashboardsFromEntity => 'Dall\'entità';
+
+  @override
+  String get nativeDashboardsHeading => 'Intestazione';
+
+  @override
+  String get nativeDashboardsAddEntity => 'Aggiungi entità';
+
+  @override
+  String get nativeDashboardsSize => 'Dimensione';
+
+  @override
+  String get nativeDashboardsWidth => 'Larghezza';
+
+  @override
+  String get nativeDashboardsRows => 'Righe';
+
+  @override
+  String get nativeDashboardsTap => 'Tocco';
+
+  @override
+  String get nativeDashboardsMoreInfo => 'Altre informazioni';
+
+  @override
+  String get nativeDashboardsCustomAction => 'Azione personalizzata';
+
+  @override
+  String get nativeDashboardsTile => 'Riquadro';
+
+  @override
+  String get nativeDashboardsLightCard => 'Luce';
+
+  @override
+  String get nativeDashboardsThermostat => 'Termostato';
+
+  @override
+  String get nativeDashboardsTileHint =>
+      'Qualsiasi entità, con funzioni come la luminosità o i pulsanti delle tapparelle.';
+
+  @override
+  String get nativeDashboardsLightHint =>
+      'Un controllo rotondo della luminosità per una luce.';
+
+  @override
+  String get nativeDashboardsThermostatHint =>
+      'Una manopola per un\'entità clima.';
+
+  @override
+  String get nativeDashboardsButtonHint => 'Esegue un\'azione con un tocco.';
+
+  @override
+  String get nativeDashboardsEntitiesHint =>
+      'Un elenco di entità, una per riga.';
+
+  @override
+  String get nativeDashboardsSensorHint => 'Il valore di un sensore.';
+
+  @override
+  String get nativeDashboardsHeadingHint => 'Un titolo per una sezione.';
+
+  @override
+  String get nativeDashboardsLightBrightness => 'Luminosità della luce';
+
+  @override
+  String get nativeDashboardsCoverOpenClose => 'Apri e chiudi tapparella';
+
+  @override
+  String get nativeDashboardsHvacModes => 'Modalità HVAC';
+
+  @override
+  String get nativeDashboardsEmptyView => 'Questa vista non ha ancora schede.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';
 
   @override

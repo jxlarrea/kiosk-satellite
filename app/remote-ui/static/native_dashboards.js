@@ -87,6 +87,10 @@ async function act(d, action, repaint) {
     case 'open':
       await cmd('openNativeDashboard', { path: d.path });
       break;
+    // Edit mode opens on the kiosk, where the cards are arranged.
+    case 'edit':
+      await cmd('editNativeDashboard', { path: d.path });
+      break;
     case 'link':
       try {
         await navigator.clipboard.writeText(link);
@@ -154,6 +158,7 @@ export function renderDashboardList(root) {
         e.stopPropagation();
         showMenu(more, [
           [t('kioskOpen'), () => act(d, 'open', paint)],
+          [t('commonEdit'), () => act(d, 'edit', paint)],
           [t('nativeDashboardsCopyLink'), () => act(d, 'link', paint)],
           [t('fleetDuplicate'), () => act(d, 'duplicate', paint)],
           [t('fleetRename'), () => act(d, 'rename', paint)],

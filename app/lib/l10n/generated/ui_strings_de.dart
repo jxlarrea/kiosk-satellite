@@ -11836,6 +11836,93 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsThemeNotebook => 'Notizbuch';
 
   @override
+  String get nativeDashboardsRedo => 'Wiederholen';
+
+  @override
+  String get nativeDashboardsAddCard => 'Karte hinzufügen';
+
+  @override
+  String get nativeDashboardsCardSettings => 'Karteneinstellungen';
+
+  @override
+  String get nativeDashboardsCardTab => 'Karte';
+
+  @override
+  String get nativeDashboardsFromEntity => 'Von der Entität';
+
+  @override
+  String get nativeDashboardsHeading => 'Überschrift';
+
+  @override
+  String get nativeDashboardsAddEntity => 'Entität hinzufügen';
+
+  @override
+  String get nativeDashboardsSize => 'Größe';
+
+  @override
+  String get nativeDashboardsWidth => 'Breite';
+
+  @override
+  String get nativeDashboardsRows => 'Zeilen';
+
+  @override
+  String get nativeDashboardsTap => 'Tippen';
+
+  @override
+  String get nativeDashboardsMoreInfo => 'Weitere Infos';
+
+  @override
+  String get nativeDashboardsCustomAction => 'Eigene Aktion';
+
+  @override
+  String get nativeDashboardsTile => 'Kachel';
+
+  @override
+  String get nativeDashboardsLightCard => 'Licht';
+
+  @override
+  String get nativeDashboardsThermostat => 'Thermostat';
+
+  @override
+  String get nativeDashboardsTileHint =>
+      'Jede Entität, mit Funktionen wie Helligkeit oder Rolladen-Tasten.';
+
+  @override
+  String get nativeDashboardsLightHint =>
+      'Eine runde Helligkeitssteuerung für ein Licht.';
+
+  @override
+  String get nativeDashboardsThermostatHint =>
+      'Ein Regler für eine Klima-Entität.';
+
+  @override
+  String get nativeDashboardsButtonHint =>
+      'Führt mit einem Tippen eine Aktion aus.';
+
+  @override
+  String get nativeDashboardsEntitiesHint =>
+      'Eine Liste von Entitäten, eine pro Zeile.';
+
+  @override
+  String get nativeDashboardsSensorHint => 'Der Wert eines Sensors.';
+
+  @override
+  String get nativeDashboardsHeadingHint => 'Ein Titel für einen Abschnitt.';
+
+  @override
+  String get nativeDashboardsLightBrightness => 'Lichthelligkeit';
+
+  @override
+  String get nativeDashboardsCoverOpenClose => 'Abdeckung öffnen und schließen';
+
+  @override
+  String get nativeDashboardsHvacModes => 'HVAC-Modi';
+
+  @override
+  String get nativeDashboardsEmptyView =>
+      'Diese Ansicht hat noch keine Karten.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';
 
   @override

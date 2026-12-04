@@ -1,0 +1,275 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+
+import 'dashboard_model.dart';
+
+/// Editing a native dashboard: pure operations over its document, and the
+/// editor that keeps the working copy, its history and the selection while
+/// the dashboard is in edit mode. Nothing here draws.
+
+/// Where a card sits: its view, its section and its place in the section.
+typedef CardAt = ({int view, int section, int card});
+
+/// A deep copy of [doc], so an edit never touches the stored document.
+Map<String, Object?> copyDashboardDoc(Map<String, Object?> doc) =>
+    (jsonDecode(jsonEncode(doc)) as Map).cast<String, Object?>();
+
+List<Object?> _views(Map<String, Object?> doc) => doc['views'] as List;
+
+Map<String, Object?> _view(Map<String, Object?> doc, int view) =>
+    (_views(doc)[view] as Map).cast<String, Object?>();
+
+List<Object?> _sections(Map<String, Object?> doc, int view) {
+  final v = _view(doc, view);
+  return (v['sections'] ??= <Object?>[]) as List;
+}
+
+List<Object?> _cards(Map<String, Object?> doc, int view, int section) {
+  final s = (_sections(doc, view)[section] as Map).cast<String, Object?>();
+  return (s['cards'] ??= <Object?>[]) as List;
+}
+
+/// The card at [at], as a plain map.
+Map<String, Object?> cardAt(Map<String, Object?> doc, CardAt at) =>
+    (_cards(doc, at.view, at.section)[at.card] as Map).cast<String, Object?>();
+
+/// [doc] with the card at [at] replaced by [card].
+Map<String, Object?> replaceCard(
+  Map<String, Object?> doc,
+  CardAt at,
+  Map<String, Object?> card,
+) {
+  final next = copyDashboardDoc(doc);
+  _cards(next, at.view, at.section)[at.card] = copyDashboardDoc(card);
+  return next;
+}
+
+/// [doc] without the card at [at]. A section left empty goes with it.
+Map<String, Object?> removeCard(Map<String, Object?> doc, CardAt at) {
+  final next = copyDashboardDoc(doc);
+  final cards = _cards(next, at.view, at.section)..removeAt(at.card);
+  if (cards.isEmpty) _sections(next, at.view).removeAt(at.section);
+  return next;
+}
+
+/// [doc] with a copy of the card at [at] right after it, and where the copy
+/// is.
+({Map<String, Object?> doc, CardAt at}) duplicateCard(
+  Map<String, Object?> doc,
+  CardAt at,
+) {
+  final next = copyDashboardDoc(doc);
+  final cards = _cards(next, at.view, at.section);
+  final copy = copyDashboardDoc((cards[at.card] as Map).cast<String, Object?>())
+    ..remove('id');
+  cards.insert(at.card + 1, copy);
+  return (
+    doc: next,
+    at: (view: at.view, section: at.section, card: at.card + 1),
+  );
+}
+
+/// [doc] with the card at [at] one place earlier ([by] -1) or later (1),
+/// and where it went. Past the start or end of its section it moves into
+/// the section before or after. Null when it cannot move further.
+({Map<String, Object?> doc, CardAt at})? moveCard(
+  Map<String, Object?> doc,
+  CardAt at,
+  int by,
+) {
+  final next = copyDashboardDoc(doc);
+  final sections = _sections(next, at.view);
+  final cards = _cards(next, at.view, at.section);
+  final target = at.card + by;
+  if (target >= 0 && target < cards.length) {
+    final card = cards.removeAt(at.card);
+    cards.insert(target, card);
+    return (doc: next, at: (view: at.view, section: at.section, card: target));
+  }
+  final section = at.section + by;
+  if (section < 0 || section >= sections.length) return null;
+  final card = cards.removeAt(at.card);
+  final into = _cards(next, at.view, section);
+  final place = by < 0 ? into.length : 0;
+  into.insert(place, card);
+  var landed = section;
+  if (cards.isEmpty) {
+    sections.removeAt(at.section);
+    if (at.section < section) landed--;
+  }
+  return (doc: next, at: (view: at.view, section: landed, card: place));
+}
+
+/// [doc] with [card] at the end of [section] of [view], or in a new
+/// section at the end of the view when [section] is null or the view has
+/// none. And where the card went.
+({Map<String, Object?> doc, CardAt at}) addCard(
+  Map<String, Object?> doc,
+  int view,
+  int? section,
+  Map<String, Object?> card,
+) {
+  final next = copyDashboardDoc(doc);
+  final sections = _sections(next, view);
+  if (section == null || section >= sections.length) {
+    sections.add({
+      'cards': [copyDashboardDoc(card)],
+    });
+    return (doc: next, at: (view: view, section: sections.length - 1, card: 0));
+  }
+  final cards = _cards(next, view, section)..add(copyDashboardDoc(card));
+  return (
+    doc: next,
+    at: (view: view, section: section, card: cards.length - 1),
+  );
+}
+
+/// The card types the editor offers, in the order of its Add card picker.
+const editableCardTypes = [
+  'tile',
+  'light',
+  'thermostat',
+  'button',
+  'entities',
+  'sensor',
+  'heading',
+];
+
+/// The entity domains a card type takes, empty for any.
+List<String> cardEntityDomains(String type) => switch (type) {
+  'light' => const ['light'],
+  'thermostat' => const ['climate'],
+  'sensor' => const ['sensor', 'binary_sensor'],
+  _ => const [],
+};
+
+/// Whether a card type is about one entity, and so needs one picked.
+bool cardNeedsEntity(String type) =>
+    const {'tile', 'light', 'thermostat', 'sensor'}.contains(type);
+
+/// A new card of [type], before its entity is picked.
+Map<String, Object?> newCard(String type) => switch (type) {
+  'thermostat' => {
+    'type': 'thermostat',
+    'features': [
+      {'type': 'climate-hvac-modes'},
+    ],
+  },
+  'entities' => {'type': 'entities', 'entities': <Object?>[]},
+  'heading' => {'type': 'heading', 'heading': ''},
+  _ => {'type': type},
+};
+
+/// The feature types a tile of [entity] offers in its settings.
+List<String> tileFeaturesFor(String? entity) =>
+    switch (entity?.split('.').first) {
+      'light' => const ['light-brightness'],
+      'cover' => const ['cover-open-close'],
+      _ => const [],
+    };
+
+/// [card] with its size on the section's 12 column grid.
+Map<String, Object?> withGrid(
+  Map<String, Object?> card,
+  int columns,
+  int rows,
+) => {
+  ...card,
+  'grid_options': {'columns': columns.clamp(1, 12), 'rows': rows.clamp(1, 12)},
+};
+
+/// [card] with [key] set to [value], or without it when [value] is null or
+/// empty.
+Map<String, Object?> withField(
+  Map<String, Object?> card,
+  String key,
+  Object? value,
+) {
+  final next = {...card};
+  if (value == null || value == '' || (value is List && value.isEmpty)) {
+    next.remove(key);
+  } else {
+    next[key] = value;
+  }
+  return next;
+}
+
+/// The working copy of a dashboard in edit mode: what is on screen, the
+/// steps to undo and redo, and the card picked. Saving is the manager's.
+class DashboardEditor extends ChangeNotifier {
+  DashboardEditor(Map<String, Object?> doc) : _doc = copyDashboardDoc(doc) {
+    _parse();
+  }
+
+  Map<String, Object?> _doc;
+  late NativeDashboard _dashboard;
+  final _undo = <Map<String, Object?>>[];
+  final _redo = <Map<String, Object?>>[];
+  CardAt? _selected;
+
+  /// What the last step changed, when it can take the next change into
+  /// itself: typing a name is one step to undo, not one per letter.
+  String? _merge;
+
+  /// The document as edited.
+  Map<String, Object?> get doc => _doc;
+
+  /// The document as a dashboard, for drawing.
+  NativeDashboard get dashboard => _dashboard;
+
+  CardAt? get selected => _selected;
+  bool get canUndo => _undo.isNotEmpty;
+  bool get canRedo => _redo.isNotEmpty;
+
+  /// Whether anything changed since edit mode began.
+  bool get changed => _undo.isNotEmpty;
+
+  void _parse() => _dashboard = NativeDashboard.fromJson(_doc);
+
+  /// Takes [next] as the document, one step the undo can go back on, with
+  /// [select] picked. Changes with the same [merge] key in a row are one
+  /// step.
+  void apply(Map<String, Object?> next, {CardAt? select, String? merge}) {
+    final before = _doc;
+    _doc = next;
+    try {
+      _parse();
+    } on FormatException {
+      _doc = before;
+      rethrow;
+    }
+    if (merge == null || merge != _merge || _undo.isEmpty) _undo.add(before);
+    _merge = merge;
+    _redo.clear();
+    _selected = select;
+    notifyListeners();
+  }
+
+  void select(CardAt? at) {
+    if (_selected == at) return;
+    _selected = at;
+    _merge = null;
+    notifyListeners();
+  }
+
+  void undo() {
+    if (_undo.isEmpty) return;
+    _merge = null;
+    _redo.add(_doc);
+    _doc = _undo.removeLast();
+    _parse();
+    _selected = null;
+    notifyListeners();
+  }
+
+  void redo() {
+    if (_redo.isEmpty) return;
+    _merge = null;
+    _undo.add(_doc);
+    _doc = _redo.removeLast();
+    _parse();
+    _selected = null;
+    notifyListeners();
+  }
+}

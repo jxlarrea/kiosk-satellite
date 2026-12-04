@@ -11081,6 +11081,87 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsThemeNotebook => '笔记本';
 
   @override
+  String get nativeDashboardsRedo => '重做';
+
+  @override
+  String get nativeDashboardsAddCard => '添加卡片';
+
+  @override
+  String get nativeDashboardsCardSettings => '卡片设置';
+
+  @override
+  String get nativeDashboardsCardTab => '卡片';
+
+  @override
+  String get nativeDashboardsFromEntity => '来自实体';
+
+  @override
+  String get nativeDashboardsHeading => '标题';
+
+  @override
+  String get nativeDashboardsAddEntity => '添加实体';
+
+  @override
+  String get nativeDashboardsSize => '大小';
+
+  @override
+  String get nativeDashboardsWidth => '宽度';
+
+  @override
+  String get nativeDashboardsRows => '行数';
+
+  @override
+  String get nativeDashboardsTap => '点按';
+
+  @override
+  String get nativeDashboardsMoreInfo => '更多信息';
+
+  @override
+  String get nativeDashboardsCustomAction => '自定义动作';
+
+  @override
+  String get nativeDashboardsTile => '磁贴';
+
+  @override
+  String get nativeDashboardsLightCard => '灯光';
+
+  @override
+  String get nativeDashboardsThermostat => '温控器';
+
+  @override
+  String get nativeDashboardsTileHint => '任意实体，可带亮度或窗帘按钮等功能。';
+
+  @override
+  String get nativeDashboardsLightHint => '控制单个灯光的圆形亮度调节。';
+
+  @override
+  String get nativeDashboardsThermostatHint => '空调实体的旋钮。';
+
+  @override
+  String get nativeDashboardsButtonHint => '点按一次即执行一个动作。';
+
+  @override
+  String get nativeDashboardsEntitiesHint => '实体列表，每行一个。';
+
+  @override
+  String get nativeDashboardsSensorHint => '传感器的数值。';
+
+  @override
+  String get nativeDashboardsHeadingHint => '分区的标题。';
+
+  @override
+  String get nativeDashboardsLightBrightness => '灯光亮度';
+
+  @override
+  String get nativeDashboardsCoverOpenClose => '窗帘开关';
+
+  @override
+  String get nativeDashboardsHvacModes => '空调模式';
+
+  @override
+  String get nativeDashboardsEmptyView => '此视图还没有卡片。';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -28188,6 +28269,87 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsThemeNotebook => '笔记本';
+
+  @override
+  String get nativeDashboardsRedo => '重做';
+
+  @override
+  String get nativeDashboardsAddCard => '添加卡片';
+
+  @override
+  String get nativeDashboardsCardSettings => '卡片设置';
+
+  @override
+  String get nativeDashboardsCardTab => '卡片';
+
+  @override
+  String get nativeDashboardsFromEntity => '来自实体';
+
+  @override
+  String get nativeDashboardsHeading => '标题';
+
+  @override
+  String get nativeDashboardsAddEntity => '添加实体';
+
+  @override
+  String get nativeDashboardsSize => '大小';
+
+  @override
+  String get nativeDashboardsWidth => '宽度';
+
+  @override
+  String get nativeDashboardsRows => '行数';
+
+  @override
+  String get nativeDashboardsTap => '点按';
+
+  @override
+  String get nativeDashboardsMoreInfo => '更多信息';
+
+  @override
+  String get nativeDashboardsCustomAction => '自定义动作';
+
+  @override
+  String get nativeDashboardsTile => '磁贴';
+
+  @override
+  String get nativeDashboardsLightCard => '灯光';
+
+  @override
+  String get nativeDashboardsThermostat => '温控器';
+
+  @override
+  String get nativeDashboardsTileHint => '任意实体，可带亮度或窗帘按钮等功能。';
+
+  @override
+  String get nativeDashboardsLightHint => '控制单个灯光的圆形亮度调节。';
+
+  @override
+  String get nativeDashboardsThermostatHint => '空调实体的旋钮。';
+
+  @override
+  String get nativeDashboardsButtonHint => '点按一次即执行一个动作。';
+
+  @override
+  String get nativeDashboardsEntitiesHint => '实体列表，每行一个。';
+
+  @override
+  String get nativeDashboardsSensorHint => '传感器的数值。';
+
+  @override
+  String get nativeDashboardsHeadingHint => '分区的标题。';
+
+  @override
+  String get nativeDashboardsLightBrightness => '灯光亮度';
+
+  @override
+  String get nativeDashboardsCoverOpenClose => '窗帘开关';
+
+  @override
+  String get nativeDashboardsHvacModes => '空调模式';
+
+  @override
+  String get nativeDashboardsEmptyView => '此视图还没有卡片。';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

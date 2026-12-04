@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../app_container.dart';
+import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../kit.dart';
 import '../theme.dart';
 import 'dashboard_cards.dart';
+import 'dashboard_editor.dart';
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
 
@@ -25,21 +29,25 @@ class NativeDashboardOverlay extends StatelessWidget {
   final AppContainer container;
 
   @override
-  Widget build(BuildContext context) =>
-      ValueListenableBuilder<NativeDashboard?>(
-        valueListenable: container.nativeDashboards.current,
-        builder: (context, dashboard, _) {
-          if (dashboard == null) return const SizedBox.shrink();
-          return Positioned.fill(
-            child: NativeDashboardScreen(
-              manager: container.nativeDashboards,
-              dashboard: dashboard,
-              viewPath: container.nativeDashboards.viewPath,
-              onClose: container.nativeDashboards.close,
-            ),
-          );
-        },
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([
+      container.nativeDashboards.current,
+      container.nativeDashboards.editor,
+    ]),
+    builder: (context, _) {
+      final dashboard = container.nativeDashboards.current.value;
+      if (dashboard == null) return const SizedBox.shrink();
+      return Positioned.fill(
+        child: NativeDashboardScreen(
+          manager: container.nativeDashboards,
+          dashboard: dashboard,
+          viewPath: container.nativeDashboards.viewPath,
+          onClose: container.nativeDashboards.close,
+          editor: container.nativeDashboards.editor.value,
+        ),
       );
+    },
+  );
 }
 
 /// The start dashboard, drawn where the page would be when the start URL is
@@ -87,10 +95,15 @@ class NativeDashboardScreen extends StatefulWidget {
     required this.dashboard,
     required this.viewPath,
     this.onClose,
+    this.editor,
   });
 
   final NativeDashboardManager manager;
   final NativeDashboard dashboard;
+
+  /// The working copy while the dashboard is in edit mode, which it then
+  /// draws with the edit bar and its cards picked by a tap.
+  final DashboardEditor? editor;
 
   /// The view on screen: the opened dashboard's or the start dashboard's.
   final ValueNotifier<String?> viewPath;
@@ -103,6 +116,8 @@ class NativeDashboardScreen extends StatefulWidget {
 }
 
 class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
+  final _canvas = GlobalKey<DashboardEditCanvasState>();
+
   @override
   void initState() {
     super.initState();
@@ -151,52 +166,76 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
               listenable: Listenable.merge([
                 widget.viewPath,
                 widget.manager.words,
+                ?widget.editor,
               ]),
               builder: (context, _) {
+                final editor = widget.editor;
+                final dashboard = editor?.dashboard ?? widget.dashboard;
                 final path = widget.viewPath.value;
-                final view = widget.dashboard.view(path);
+                final view = dashboard.view(path);
                 // A theme can keep the page's left edge clear (Notebook's
                 // margin), and the cards lay out in what is left.
                 final page = Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _TopBar(
-                      dashboard: widget.dashboard,
-                      view: view,
-                      viewPath: widget.viewPath,
-                      onClose: widget.onClose,
-                      scope: scope,
-                    ),
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, box) {
-                          final layout = layoutView(view, box.maxWidth, m);
-                          return EdgeFade(
-                            child: SingleChildScrollView(
-                              key: PageStorageKey(
-                                'native-dashboard-${widget.dashboard.id}-${view.path}',
-                              ),
-                              padding: EdgeInsets.only(top: m.gap),
-                              child: SizedBox(
-                                height: layout.height,
-                                child: Stack(
-                                  children: [
-                                    for (final p in layout.cards)
-                                      Positioned.fromRect(
-                                        rect: p.rect,
-                                        child: DashboardCardView(
-                                          key: ValueKey(p.card.id),
-                                          card: p.card,
-                                          scope: scope,
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        },
+                    if (editor != null)
+                      DashboardEditBar(
+                        editor: editor,
+                        manager: widget.manager,
+                        view: view,
+                        viewPath: widget.viewPath,
+                        scope: scope,
+                        onAdd: () => unawaited(_canvas.currentState?.add()),
+                      )
+                    else
+                      _TopBar(
+                        dashboard: dashboard,
+                        view: view,
+                        viewPath: widget.viewPath,
+                        onClose: widget.onClose,
+                        scope: scope,
                       ),
+                    Expanded(
+                      child: editor != null
+                          ? DashboardEditCanvas(
+                              key: _canvas,
+                              editor: editor,
+                              view: view,
+                              scope: scope,
+                            )
+                          : LayoutBuilder(
+                              builder: (context, box) {
+                                final layout = layoutView(
+                                  view,
+                                  box.maxWidth,
+                                  m,
+                                );
+                                return EdgeFade(
+                                  child: SingleChildScrollView(
+                                    key: PageStorageKey(
+                                      'native-dashboard-${dashboard.id}-${view.path}',
+                                    ),
+                                    padding: EdgeInsets.only(top: m.gap),
+                                    child: SizedBox(
+                                      height: layout.height,
+                                      child: Stack(
+                                        children: [
+                                          for (final p in layout.cards)
+                                            Positioned.fromRect(
+                                              rect: p.rect,
+                                              child: DashboardCardView(
+                                                key: ValueKey(p.card.id),
+                                                card: p.card,
+                                                scope: scope,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
                     ),
                   ],
                 );

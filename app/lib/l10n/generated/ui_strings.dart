@@ -20301,6 +20301,168 @@ abstract class UiStrings {
   /// **'Notebook'**
   String get nativeDashboardsThemeNotebook;
 
+  /// Edit bar button that does again what Undo took back.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get nativeDashboardsRedo;
+
+  /// Edit bar button and section slot that add a card, and the title of the card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Add card'**
+  String get nativeDashboardsAddCard;
+
+  /// Button on a picked card, and the title of its settings panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Card settings'**
+  String get nativeDashboardsCardSettings;
+
+  /// Tab of the card settings with the card's own fields.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get nativeDashboardsCardTab;
+
+  /// Hint in the Name and Icon fields: left empty, the card uses the entity's own.
+  ///
+  /// In en, this message translates to:
+  /// **'From the entity'**
+  String get nativeDashboardsFromEntity;
+
+  /// The Heading card, and the field with its text.
+  ///
+  /// In en, this message translates to:
+  /// **'Heading'**
+  String get nativeDashboardsHeading;
+
+  /// Adds an entity row to an Entities card.
+  ///
+  /// In en, this message translates to:
+  /// **'Add entity'**
+  String get nativeDashboardsAddEntity;
+
+  /// Label over the card's width and rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get nativeDashboardsSize;
+
+  /// A card's width, in columns of its section.
+  ///
+  /// In en, this message translates to:
+  /// **'Width'**
+  String get nativeDashboardsWidth;
+
+  /// A card's height, in rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows'**
+  String get nativeDashboardsRows;
+
+  /// What a tap on the card does.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap'**
+  String get nativeDashboardsTap;
+
+  /// Action: open the entity's more info dialog, as Home Assistant calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'More info'**
+  String get nativeDashboardsMoreInfo;
+
+  /// An action the card already has that the editor does not change, kept as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom action'**
+  String get nativeDashboardsCustomAction;
+
+  /// The Tile card, as Home Assistant calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'Tile'**
+  String get nativeDashboardsTile;
+
+  /// The Light card, as Home Assistant calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get nativeDashboardsLightCard;
+
+  /// The Thermostat card, as Home Assistant calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'Thermostat'**
+  String get nativeDashboardsThermostat;
+
+  /// Under Tile in the card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Any entity, with features such as brightness or cover buttons.'**
+  String get nativeDashboardsTileHint;
+
+  /// Under Light in the card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'A round brightness control for one light.'**
+  String get nativeDashboardsLightHint;
+
+  /// Under Thermostat in the card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'A dial for a climate entity.'**
+  String get nativeDashboardsThermostatHint;
+
+  /// Under Button in the card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs an action with one tap.'**
+  String get nativeDashboardsButtonHint;
+
+  /// Under Entities in the card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'A list of entities, one per row.'**
+  String get nativeDashboardsEntitiesHint;
+
+  /// Under Sensor in the card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'The value of a sensor.'**
+  String get nativeDashboardsSensorHint;
+
+  /// Under Heading in the card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'A title for a section.'**
+  String get nativeDashboardsHeadingHint;
+
+  /// Tile feature: a brightness bar, as Home Assistant calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'Light brightness'**
+  String get nativeDashboardsLightBrightness;
+
+  /// Tile feature: open, stop and close buttons, as Home Assistant calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover open and close'**
+  String get nativeDashboardsCoverOpenClose;
+
+  /// Thermostat feature: a button per mode, as Home Assistant calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'HVAC modes'**
+  String get nativeDashboardsHvacModes;
+
+  /// Shown on an empty view in edit mode.
+  ///
+  /// In en, this message translates to:
+  /// **'This view has no cards yet.'**
+  String get nativeDashboardsEmptyView;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

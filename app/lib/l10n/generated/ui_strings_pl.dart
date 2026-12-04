@@ -11724,6 +11724,91 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsThemeNotebook => 'Zeszyt';
 
   @override
+  String get nativeDashboardsRedo => 'Ponów';
+
+  @override
+  String get nativeDashboardsAddCard => 'Dodaj kartę';
+
+  @override
+  String get nativeDashboardsCardSettings => 'Ustawienia karty';
+
+  @override
+  String get nativeDashboardsCardTab => 'Karta';
+
+  @override
+  String get nativeDashboardsFromEntity => 'Z encji';
+
+  @override
+  String get nativeDashboardsHeading => 'Nagłówek';
+
+  @override
+  String get nativeDashboardsAddEntity => 'Dodaj encję';
+
+  @override
+  String get nativeDashboardsSize => 'Rozmiar';
+
+  @override
+  String get nativeDashboardsWidth => 'Szerokość';
+
+  @override
+  String get nativeDashboardsRows => 'Wiersze';
+
+  @override
+  String get nativeDashboardsTap => 'Dotknięcie';
+
+  @override
+  String get nativeDashboardsMoreInfo => 'Więcej informacji';
+
+  @override
+  String get nativeDashboardsCustomAction => 'Własna akcja';
+
+  @override
+  String get nativeDashboardsTile => 'Kafelek';
+
+  @override
+  String get nativeDashboardsLightCard => 'Światło';
+
+  @override
+  String get nativeDashboardsThermostat => 'Termostat';
+
+  @override
+  String get nativeDashboardsTileHint =>
+      'Dowolna encja, z funkcjami takimi jak jasność czy przyciski rolet.';
+
+  @override
+  String get nativeDashboardsLightHint =>
+      'Okrągła regulacja jasności jednego światła.';
+
+  @override
+  String get nativeDashboardsThermostatHint =>
+      'Pokrętło dla encji klimatyzacji.';
+
+  @override
+  String get nativeDashboardsButtonHint => 'Wykonuje akcję jednym dotknięciem.';
+
+  @override
+  String get nativeDashboardsEntitiesHint =>
+      'Lista encji, po jednej w wierszu.';
+
+  @override
+  String get nativeDashboardsSensorHint => 'Wartość czujnika.';
+
+  @override
+  String get nativeDashboardsHeadingHint => 'Tytuł sekcji.';
+
+  @override
+  String get nativeDashboardsLightBrightness => 'Jasność światła';
+
+  @override
+  String get nativeDashboardsCoverOpenClose => 'Otwieranie i zamykanie rolety';
+
+  @override
+  String get nativeDashboardsHvacModes => 'Tryby klimatyzacji';
+
+  @override
+  String get nativeDashboardsEmptyView => 'Ten widok nie ma jeszcze kart.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override

@@ -699,6 +699,129 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    Future<void> pumpEditor(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1400, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: ListenableBuilder(
+            listenable: manager.editor,
+            builder: (context, _) => Stack(
+              children: [
+                NativeDashboardScreen(
+                  manager: manager,
+                  dashboard: manager.current.value!,
+                  viewPath: manager.viewPath,
+                  onClose: manager.close,
+                  editor: manager.editor.value,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    List<String> cardOrder() => [
+      for (final s in manager.editor.value!.dashboard.views.single.sections)
+        for (final c in s.cards) c.entity ?? c.type,
+    ];
+
+    testWidgets('edit mode picks cards instead of running them', (
+      tester,
+    ) async {
+      expect(manager.edit('office'), isTrue);
+      seedStates();
+      await pumpEditor(tester);
+      expect(find.text('Done'), findsOneWidget);
+      expect(find.text('Add card'), findsWidgets);
+      // A tap picks the tile: no toggle reaches Home Assistant.
+      await tester.tapAt(tester.getCenter(find.text('Cove')));
+      await tester.pump();
+      expect(socket.calls, isEmpty);
+      expect(manager.editor.value!.selected, (view: 0, section: 0, card: 2));
+      // The toolbar moves it up, then Undo and Redo walk the step.
+      final before = cardOrder();
+      await tester.tap(find.byTooltip('Move up'));
+      await tester.pump();
+      expect(cardOrder().sublist(0, 3), [
+        'heading',
+        'light.office_cove_lights',
+        'button',
+      ]);
+      await tester.tap(find.byTooltip('Undo'));
+      await tester.pump();
+      expect(cardOrder(), before);
+      await tester.tap(find.byTooltip('Redo'));
+      await tester.pump();
+      expect(cardOrder(), isNot(before));
+      // Duplicate, then remove the copy.
+      await tester.tapAt(tester.getCenter(find.text('Cove')));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Duplicate'));
+      await tester.pump();
+      expect(
+        cardOrder().where((c) => c == 'light.office_cove_lights').length,
+        2,
+      );
+      await tester.tap(find.byTooltip('Remove'));
+      await tester.pump();
+      expect(
+        cardOrder().where((c) => c == 'light.office_cove_lights').length,
+        1,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a new card opens its settings, and Done saves it', (
+      tester,
+    ) async {
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Add card'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Heading'));
+      await tester.pumpAndSettle();
+      // Its settings are open beside the dashboard.
+      expect(find.text('Size'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).first, 'Desk');
+      await tester.pump();
+      expect(find.text('Desk'), findsWidgets);
+      // One undo step for the whole word.
+      expect(manager.editor.value!.canUndo, isTrue);
+      await tester.tap(find.text('Done'));
+      // Saving writes a file: real time for it, then a pump for what
+      // follows it.
+      for (
+        var i = 0;
+        i < 20 &&
+            manager
+                .byPath('office')!
+                .views
+                .single
+                .sections
+                .expand((s) => s.cards)
+                .every((c) => c.config['heading'] != 'Desk');
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump();
+      }
+      expect(manager.editor.value, isNull);
+      final saved = manager.byPath('office')!.views.single.sections;
+      expect(
+        saved.expand((s) => s.cards).any((c) => c.config['heading'] == 'Desk'),
+        isTrue,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a climate entity steps its target and sends it once', (
       tester,
     ) async {

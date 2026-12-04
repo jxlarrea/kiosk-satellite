@@ -11797,6 +11797,92 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsThemeNotebook => 'Cahier';
 
   @override
+  String get nativeDashboardsRedo => 'Rétablir';
+
+  @override
+  String get nativeDashboardsAddCard => 'Ajouter une carte';
+
+  @override
+  String get nativeDashboardsCardSettings => 'Réglages de la carte';
+
+  @override
+  String get nativeDashboardsCardTab => 'Carte';
+
+  @override
+  String get nativeDashboardsFromEntity => 'De l\'entité';
+
+  @override
+  String get nativeDashboardsHeading => 'Titre';
+
+  @override
+  String get nativeDashboardsAddEntity => 'Ajouter une entité';
+
+  @override
+  String get nativeDashboardsSize => 'Taille';
+
+  @override
+  String get nativeDashboardsWidth => 'Largeur';
+
+  @override
+  String get nativeDashboardsRows => 'Lignes';
+
+  @override
+  String get nativeDashboardsTap => 'Appui';
+
+  @override
+  String get nativeDashboardsMoreInfo => 'Plus d\'infos';
+
+  @override
+  String get nativeDashboardsCustomAction => 'Action personnalisée';
+
+  @override
+  String get nativeDashboardsTile => 'Tuile';
+
+  @override
+  String get nativeDashboardsLightCard => 'Lumière';
+
+  @override
+  String get nativeDashboardsThermostat => 'Thermostat';
+
+  @override
+  String get nativeDashboardsTileHint =>
+      'N\'importe quelle entité, avec des fonctionnalités comme la luminosité ou les boutons de volet.';
+
+  @override
+  String get nativeDashboardsLightHint =>
+      'Une commande de luminosité ronde pour une lumière.';
+
+  @override
+  String get nativeDashboardsThermostatHint =>
+      'Un cadran pour une entité de climatisation.';
+
+  @override
+  String get nativeDashboardsButtonHint => 'Lance une action d\'un seul appui.';
+
+  @override
+  String get nativeDashboardsEntitiesHint =>
+      'Une liste d\'entités, une par ligne.';
+
+  @override
+  String get nativeDashboardsSensorHint => 'La valeur d\'un capteur.';
+
+  @override
+  String get nativeDashboardsHeadingHint => 'Un titre pour une section.';
+
+  @override
+  String get nativeDashboardsLightBrightness => 'Luminosité';
+
+  @override
+  String get nativeDashboardsCoverOpenClose => 'Ouvrir et fermer le volet';
+
+  @override
+  String get nativeDashboardsHvacModes => 'Modes CVC';
+
+  @override
+  String get nativeDashboardsEmptyView =>
+      'Cette vue n\'a pas encore de cartes.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
 
   @override
