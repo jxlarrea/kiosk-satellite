@@ -11916,6 +11916,32 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsHiddenNow => 'Oculto ahora';
 
   @override
+  String get nativeDashboardsPreviewAs => 'Vista previa como';
+
+  @override
+  String get nativeDashboardsAsItIs => 'Como está';
+
+  @override
+  String get nativeDashboardsNobody => 'Nadie';
+
+  @override
+  String get nativeDashboardsDay => 'Día';
+
+  @override
+  String get nativeDashboardsRemoveSectionTitle => '¿Quitar esta sección?';
+
+  @override
+  String get nativeDashboardsRemoveSectionMessage =>
+      'Sus tarjetas se quitan con ella. Deshacer las recupera hasta que toques Hecho.';
+
+  @override
+  String get nativeDashboardsRemoveViewTitle => '¿Quitar esta vista?';
+
+  @override
+  String get nativeDashboardsRemoveViewMessage =>
+      'Sus secciones y tarjetas se quitan con ella. Deshacer las recupera hasta que toques Hecho.';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Mostrar el clima actual';
 
   @override

@@ -44323,6 +44323,94 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsPreviewAs": "Aperçu en tant que",
+  "@nativeDashboardsPreviewAs": {
+    "context": "Native Dashboards:Editor",
+    "description": "Edit bar button and dialog title: see what the visibility conditions show for another person, time, screen size, kiosk or kiosk state.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAsItIs": "Tel quel",
+  "@nativeDashboardsAsItIs": {
+    "context": "Native Dashboards:Editor",
+    "description": "Preview as choice: keep what the kiosk itself reads for this, such as the real time.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsNobody": "Personne",
+  "@nativeDashboardsNobody": {
+    "context": "Native Dashboards:Editor",
+    "description": "Preview as choice for Person at the kiosk: no one is at the kiosk.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsDay": "Jour",
+  "@nativeDashboardsDay": {
+    "context": "Native Dashboards:Editor",
+    "description": "Preview as row: the day of the week to preview.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsRemoveSectionTitle": "Retirer cette section ?",
+  "@nativeDashboardsRemoveSectionTitle": {
+    "context": "Native Dashboards:Editor",
+    "description": "Title of the dialog that confirms removing a section in edit mode.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsRemoveSectionMessage": "Ses cartes sont retirées avec elle. Annuler les rétablit jusqu'à ce que vous touchiez Terminé.",
+  "@nativeDashboardsRemoveSectionMessage": {
+    "context": "Native Dashboards:Editor",
+    "description": "Message of the dialog that confirms removing a section in edit mode.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsRemoveViewTitle": "Retirer cette vue ?",
+  "@nativeDashboardsRemoveViewTitle": {
+    "context": "Native Dashboards:Editor",
+    "description": "Title of the dialog that confirms removing a view in edit mode.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsRemoveViewMessage": "Ses sections et ses cartes sont retirées avec elle. Annuler les rétablit jusqu'à ce que vous touchiez Terminé.",
+  "@nativeDashboardsRemoveViewMessage": {
+    "context": "Native Dashboards:Editor",
+    "description": "Message of the dialog that confirms removing a view in edit mode.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsShowCurrentWeather": "Afficher la météo actuelle",
   "@nativeDashboardsShowCurrentWeather": {
     "context": "Native Dashboards:Editor",

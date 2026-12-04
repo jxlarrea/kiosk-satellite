@@ -119,8 +119,19 @@ class NativeDashboardManager extends Manager {
   final _minute = ValueNotifier<int>(0);
   Timer? _minuteTimer;
 
-  /// What the conditions of a dashboard drawn [width] wide read now.
-  VisibilityInputs visibilityInputs(double width) => VisibilityInputs(
+  /// While editing, what Preview as puts in place of the kiosk's own
+  /// inputs. Cleared when editing ends.
+  final preview = ValueNotifier<VisibilityPreview?>(null);
+
+  /// What the conditions of a dashboard drawn [width] wide read now, or
+  /// in edit mode what Preview as asks for.
+  VisibilityInputs visibilityInputs(double width) {
+    final own = _ownInputs(width);
+    final p = preview.value;
+    return editor.value != null && p != null ? p.apply(own) : own;
+  }
+
+  VisibilityInputs _ownInputs(double width) => VisibilityInputs(
     state: (id) => entities[id],
     width: width,
     now: DateTime.now(),
@@ -150,6 +161,7 @@ class NativeDashboardManager extends Manager {
       );
     }
     return Listenable.merge([
+      preview,
       for (final id in ids) entities.watch(id),
       if (types.contains('person_at_kiosk')) peopleAtKiosk,
       if (types.contains('kiosk_state')) ...[kioskStates, socket.connected],
@@ -192,6 +204,7 @@ class NativeDashboardManager extends Manager {
     if (e == null) return;
     e.removeListener(_follow);
     editor.value = null;
+    preview.value = null;
     if (e.changed) {
       final saved = await put(e.doc);
       if (current.value?.id == saved.id) current.value = saved;
@@ -881,6 +894,7 @@ class NativeDashboardManager extends Manager {
     entities.dispose();
     dashboards.dispose();
     _minuteTimer?.cancel();
+    preview.dispose();
     current.dispose();
     viewPath.dispose();
     home.dispose();

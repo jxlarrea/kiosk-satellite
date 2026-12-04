@@ -20535,6 +20535,54 @@ abstract class UiStrings {
   /// **'Hidden now'**
   String get nativeDashboardsHiddenNow;
 
+  /// Edit bar button and dialog title: see what the visibility conditions show for another person, time, screen size, kiosk or kiosk state.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview as'**
+  String get nativeDashboardsPreviewAs;
+
+  /// Preview as choice: keep what the kiosk itself reads for this, such as the real time.
+  ///
+  /// In en, this message translates to:
+  /// **'As it is'**
+  String get nativeDashboardsAsItIs;
+
+  /// Preview as choice for Person at the kiosk: no one is at the kiosk.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody'**
+  String get nativeDashboardsNobody;
+
+  /// Preview as row: the day of the week to preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get nativeDashboardsDay;
+
+  /// Title of the dialog that confirms removing a section in edit mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this section?'**
+  String get nativeDashboardsRemoveSectionTitle;
+
+  /// Message of the dialog that confirms removing a section in edit mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Its cards are removed with it. Undo brings them back until you tap Done.'**
+  String get nativeDashboardsRemoveSectionMessage;
+
+  /// Title of the dialog that confirms removing a view in edit mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this view?'**
+  String get nativeDashboardsRemoveViewTitle;
+
+  /// Message of the dialog that confirms removing a view in edit mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Its sections and cards are removed with it. Undo brings them back until you tap Done.'**
+  String get nativeDashboardsRemoveViewMessage;
+
   /// Clock and weather switch: show the weather now and the temperature under the clock.
   ///
   /// In en, this message translates to:

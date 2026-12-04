@@ -3547,6 +3547,17 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsAlarmRinging': (s) => s.nativeDashboardsAlarmRinging,
   'nativeDashboardsHaUnreachable': (s) => s.nativeDashboardsHaUnreachable,
   'nativeDashboardsHiddenNow': (s) => s.nativeDashboardsHiddenNow,
+  'nativeDashboardsPreviewAs': (s) => s.nativeDashboardsPreviewAs,
+  'nativeDashboardsAsItIs': (s) => s.nativeDashboardsAsItIs,
+  'nativeDashboardsNobody': (s) => s.nativeDashboardsNobody,
+  'nativeDashboardsDay': (s) => s.nativeDashboardsDay,
+  'nativeDashboardsRemoveSectionTitle': (s) =>
+      s.nativeDashboardsRemoveSectionTitle,
+  'nativeDashboardsRemoveSectionMessage': (s) =>
+      s.nativeDashboardsRemoveSectionMessage,
+  'nativeDashboardsRemoveViewTitle': (s) => s.nativeDashboardsRemoveViewTitle,
+  'nativeDashboardsRemoveViewMessage': (s) =>
+      s.nativeDashboardsRemoveViewMessage,
   'nativeDashboardsShowCurrentWeather': (s) =>
       s.nativeDashboardsShowCurrentWeather,
   'nativeDashboardsCardSettings': (s) => s.nativeDashboardsCardSettings,

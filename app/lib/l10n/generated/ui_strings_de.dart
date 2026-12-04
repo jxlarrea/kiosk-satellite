@@ -11955,6 +11955,33 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsHiddenNow => 'Gerade ausgeblendet';
 
   @override
+  String get nativeDashboardsPreviewAs => 'Vorschau als';
+
+  @override
+  String get nativeDashboardsAsItIs => 'Wie es ist';
+
+  @override
+  String get nativeDashboardsNobody => 'Niemand';
+
+  @override
+  String get nativeDashboardsDay => 'Tag';
+
+  @override
+  String get nativeDashboardsRemoveSectionTitle =>
+      'Diesen Abschnitt entfernen?';
+
+  @override
+  String get nativeDashboardsRemoveSectionMessage =>
+      'Seine Karten werden mit entfernt. Rückgängig holt sie zurück, bis du auf Fertig tippst.';
+
+  @override
+  String get nativeDashboardsRemoveViewTitle => 'Diese Ansicht entfernen?';
+
+  @override
+  String get nativeDashboardsRemoveViewMessage =>
+      'Ihre Abschnitte und Karten werden mit entfernt. Rückgängig holt sie zurück, bis du auf Fertig tippst.';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Aktuelles Wetter anzeigen';
 
   @override

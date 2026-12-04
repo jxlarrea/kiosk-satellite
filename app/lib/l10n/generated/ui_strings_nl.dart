@@ -11844,6 +11844,32 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsHiddenNow => 'Nu verborgen';
 
   @override
+  String get nativeDashboardsPreviewAs => 'Voorbeeld als';
+
+  @override
+  String get nativeDashboardsAsItIs => 'Zoals het is';
+
+  @override
+  String get nativeDashboardsNobody => 'Niemand';
+
+  @override
+  String get nativeDashboardsDay => 'Dag';
+
+  @override
+  String get nativeDashboardsRemoveSectionTitle => 'Deze sectie verwijderen?';
+
+  @override
+  String get nativeDashboardsRemoveSectionMessage =>
+      'De kaarten worden mee verwijderd. Ongedaan maken brengt ze terug tot je op Klaar tikt.';
+
+  @override
+  String get nativeDashboardsRemoveViewTitle => 'Deze weergave verwijderen?';
+
+  @override
+  String get nativeDashboardsRemoveViewMessage =>
+      'De secties en kaarten worden mee verwijderd. Ongedaan maken brengt ze terug tot je op Klaar tikt.';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Huidig weer tonen';
 
   @override

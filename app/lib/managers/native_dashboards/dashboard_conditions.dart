@@ -29,6 +29,51 @@ class VisibilityInputs {
   final Set<String> kioskStates;
 }
 
+/// What Preview as in the edit bar puts in place of the kiosk's own
+/// inputs, to see what the conditions show for someone else, another time
+/// or another kiosk. A null field keeps the kiosk's own.
+class VisibilityPreview {
+  const VisibilityPreview({
+    this.people,
+    this.time,
+    this.screen,
+    this.kiosk,
+    this.states,
+  });
+
+  final Set<String>? people;
+  final DateTime? time;
+
+  /// One of [screenBreakpoints]' keys.
+  final String? screen;
+  final String? kiosk;
+  final Set<String>? states;
+
+  bool get isEmpty =>
+      people == null &&
+      time == null &&
+      screen == null &&
+      kiosk == null &&
+      states == null;
+
+  /// A width inside each of Home Assistant's screen sizes.
+  static const screenWidths = {
+    'mobile': 400.0,
+    'tablet': 900.0,
+    'desktop': 1100.0,
+    'wide': 1400.0,
+  };
+
+  VisibilityInputs apply(VisibilityInputs i) => VisibilityInputs(
+    state: i.state,
+    width: screenWidths[screen] ?? i.width,
+    now: time ?? i.now,
+    peopleAtKiosk: people ?? i.peopleAtKiosk,
+    kioskId: kiosk ?? i.kioskId,
+    kioskStates: states ?? i.kioskStates,
+  );
+}
+
 /// The condition types, Home Assistant's first and then the kiosk's own.
 const visibilityConditionTypes = [
   'state',

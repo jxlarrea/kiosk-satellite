@@ -11842,6 +11842,32 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsHiddenNow => 'Teraz ukryte';
 
   @override
+  String get nativeDashboardsPreviewAs => 'Podgląd jako';
+
+  @override
+  String get nativeDashboardsAsItIs => 'Bez zmian';
+
+  @override
+  String get nativeDashboardsNobody => 'Nikt';
+
+  @override
+  String get nativeDashboardsDay => 'Dzień';
+
+  @override
+  String get nativeDashboardsRemoveSectionTitle => 'Usunąć tę sekcję?';
+
+  @override
+  String get nativeDashboardsRemoveSectionMessage =>
+      'Jej karty zostaną usunięte razem z nią. Cofnij przywraca je, dopóki nie dotkniesz Gotowe.';
+
+  @override
+  String get nativeDashboardsRemoveViewTitle => 'Usunąć ten widok?';
+
+  @override
+  String get nativeDashboardsRemoveViewMessage =>
+      'Jego sekcje i karty zostaną usunięte razem z nim. Cofnij przywraca je, dopóki nie dotkniesz Gotowe.';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Pokaż bieżącą pogodę';
 
   @override

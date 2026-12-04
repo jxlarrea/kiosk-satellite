@@ -11807,6 +11807,32 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsHiddenNow => 'Сейчас скрыто';
 
   @override
+  String get nativeDashboardsPreviewAs => 'Просмотр как';
+
+  @override
+  String get nativeDashboardsAsItIs => 'Как есть';
+
+  @override
+  String get nativeDashboardsNobody => 'Никто';
+
+  @override
+  String get nativeDashboardsDay => 'День';
+
+  @override
+  String get nativeDashboardsRemoveSectionTitle => 'Удалить этот раздел?';
+
+  @override
+  String get nativeDashboardsRemoveSectionMessage =>
+      'Его карточки удалятся вместе с ним. Кнопка «Отменить» вернёт их, пока вы не нажмёте «Готово».';
+
+  @override
+  String get nativeDashboardsRemoveViewTitle => 'Удалить этот вид?';
+
+  @override
+  String get nativeDashboardsRemoveViewMessage =>
+      'Его разделы и карточки удалятся вместе с ним. Кнопка «Отменить» вернёт их, пока вы не нажмёте «Готово».';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Показывать текущую погоду';
 
   @override

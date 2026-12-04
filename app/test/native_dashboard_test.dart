@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -1106,7 +1107,11 @@ void main() {
       await tester.tap(find.text('Kiosk state').last);
       await tester.pumpAndSettle();
       CardAt at() => manager.editor.value!.selected!;
-      Map<String, Object?> config() => manager.editor.value!.dashboard.views
+      Map<String, Object?> config() => manager
+          .editor
+          .value!
+          .dashboard
+          .views
           .single
           .sections[at().section]
           .cards[at().card]
@@ -1123,6 +1128,42 @@ void main() {
       await tester.pumpAndSettle();
       expect(config().containsKey('visibility'), isFalse);
       expect(find.text('Hidden now'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Preview as shows what the conditions show for others', (
+      tester,
+    ) async {
+      manager.edit('office');
+      seedStates();
+      manager.people = () => [(id: 'ana', name: 'Ana')];
+      final doc = manager.editor.value!.doc;
+      final cards =
+          (((doc['views'] as List).single as Map)['sections'] as List).first
+              as Map;
+      ((cards['cards'] as List)[1] as Map)['visibility'] = [
+        {
+          'condition': 'person_at_kiosk',
+          'people': ['ana'],
+        },
+      ];
+      manager.editor.value!.apply(doc);
+      await pumpEditor(tester);
+      expect(find.text('Hidden now'), findsOneWidget);
+      await tester.tap(find.byTooltip('Preview as'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('As it is').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ana').last);
+      await tester.pumpAndSettle();
+      expect(manager.preview.value?.people, {'ana'});
+      await tester.tap(find.text('Done').last);
+      await tester.pumpAndSettle();
+      // As Ana, the card shows.
+      expect(find.text('Hidden now'), findsNothing);
+      // Leaving edit mode lets the preview go at once.
+      unawaited(manager.finishEditing());
+      expect(manager.preview.value, isNull);
       expect(tester.takeException(), isNull);
     });
 
@@ -1212,8 +1253,12 @@ void main() {
         manager.editor.value!.dashboard.views.single.sections.last.columnSpan,
         2,
       );
-      // Remove takes it away, and Undo brings it back.
+      // Remove asks first, takes it away, and Undo brings it back.
       await tester.tap(find.text('Remove'));
+      await tester.pumpAndSettle();
+      expect(find.text('Remove this section?'), findsOneWidget);
+      expect(sections(), before + 1);
+      await tester.tap(find.text('Remove').last);
       await tester.pumpAndSettle();
       expect(sections(), before);
       await tester.tap(find.byTooltip('Undo'));
@@ -1407,6 +1452,9 @@ void main() {
       await tester.pump();
       expect(views().first.title, 'Living');
       await tester.tap(find.text('Remove'));
+      await tester.pumpAndSettle();
+      expect(find.text('Remove this view?'), findsOneWidget);
+      await tester.tap(find.text('Remove').last);
       await tester.pumpAndSettle();
       expect(views().length, 1);
       expect(manager.viewPath.value, views().single.path);

@@ -11891,6 +11891,32 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsHiddenNow => 'Nascosto ora';
 
   @override
+  String get nativeDashboardsPreviewAs => 'Anteprima come';
+
+  @override
+  String get nativeDashboardsAsItIs => 'Così com\'è';
+
+  @override
+  String get nativeDashboardsNobody => 'Nessuno';
+
+  @override
+  String get nativeDashboardsDay => 'Giorno';
+
+  @override
+  String get nativeDashboardsRemoveSectionTitle => 'Rimuovere questa sezione?';
+
+  @override
+  String get nativeDashboardsRemoveSectionMessage =>
+      'Le sue schede vengono rimosse con essa. Annulla le ripristina finché non tocchi Fine.';
+
+  @override
+  String get nativeDashboardsRemoveViewTitle => 'Rimuovere questa vista?';
+
+  @override
+  String get nativeDashboardsRemoveViewMessage =>
+      'Le sue sezioni e schede vengono rimosse con essa. Annulla le ripristina finché non tocchi Fine.';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Mostra il meteo attuale';
 
   @override

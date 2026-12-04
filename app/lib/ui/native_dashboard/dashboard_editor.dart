@@ -236,6 +236,28 @@ class DashboardEditBar extends StatelessWidget {
               ),
               rule(),
             ],
+            // What the visibility conditions show for someone else,
+            // another time or another kiosk. Lit while it is in use.
+            ValueListenableBuilder<VisibilityPreview?>(
+              valueListenable: manager.preview,
+              builder: (context, preview, _) {
+                final on = preview != null && !preview.isEmpty;
+                return IconButton(
+                  tooltip: l.nativeDashboardsPreviewAs,
+                  isSelected: on,
+                  style: on
+                      ? IconButton.styleFrom(
+                          backgroundColor: scheme.secondaryContainer,
+                          foregroundColor: scheme.onSecondaryContainer,
+                        )
+                      : null,
+                  onPressed: () =>
+                      unawaited(showPreviewAsDialog(context, manager)),
+                  icon: const Icon(Icons.visibility_outlined),
+                );
+              },
+            ),
+            rule(),
             IconButton(
               tooltip: l.gestureUndo,
               onPressed: editor.canUndo ? editor.undo : null,
@@ -400,7 +422,16 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
     openViewSettings();
   }
 
-  void _removeView() {
+  Future<void> _removeView() async {
+    final l = l10n(context);
+    final sure = await showConfirmDialog(
+      context,
+      title: l.nativeDashboardsRemoveViewTitle,
+      message: l.nativeDashboardsRemoveViewMessage,
+      confirmLabel: l.commonRemove,
+      destructive: true,
+    );
+    if (!sure || !mounted) return;
     final v = _viewIndex;
     final next = removeView(editor.doc, v);
     if (next == null) return;
@@ -1016,16 +1047,24 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                 width: viewWidth,
                 bottom: 16,
                 child: Center(
-                  child: DashboardEditBar(
-                    editor: editor,
-                    manager: widget.manager,
-                    view: widget.view,
-                    viewPath: widget.viewPath,
-                    compact: viewWidth < 600,
-                    onAddCard: () => unawaited(add()),
-                    onAddSection: addEmptySection,
-                    onViewSettings: openViewSettings,
-                    onAddView: addNewView,
+                  // Icons alone where the labels do not fit, and smaller
+                  // rather than cut on the narrowest screens.
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: DashboardEditBar(
+                        editor: editor,
+                        manager: widget.manager,
+                        view: widget.view,
+                        viewPath: widget.viewPath,
+                        compact: viewWidth < 840,
+                        onAddCard: () => unawaited(add()),
+                        onAddSection: addEmptySection,
+                        onViewSettings: openViewSettings,
+                        onAddView: addNewView,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -1042,7 +1081,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                         view: v,
                         onClose: () => setState(() => _viewSettings = false),
                         onMove: _moveView,
-                        onRemove: _removeView,
+                        onRemove: () => unawaited(_removeView()),
                         manager: widget.manager,
                       )
                     : pickedCard
@@ -2678,7 +2717,15 @@ class _SectionSettingsPanelState extends State<SectionSettingsPanel> {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: scheme.error,
                     ),
-                    onPressed: () {
+                    onPressed: () async {
+                      final sure = await showConfirmDialog(
+                        context,
+                        title: l.nativeDashboardsRemoveSectionTitle,
+                        message: l.nativeDashboardsRemoveSectionMessage,
+                        confirmLabel: l.commonRemove,
+                        destructive: true,
+                      );
+                      if (!sure) return;
                       onClose();
                       editor.apply(removeSection(editor.doc, view, section));
                     },
@@ -3684,3 +3731,267 @@ class _ConditionBoxState extends State<_ConditionBox> {
     );
   }
 }
+
+/// Preview as: what the visibility conditions show for a chosen person,
+/// time, screen size, kiosk or kiosk state, instead of the kiosk's own.
+/// Each choice applies at once, and As it is keeps the kiosk's own.
+Future<void> showPreviewAsDialog(
+  BuildContext context,
+  NativeDashboardManager manager,
+) => showDialog<void>(
+  context: context,
+  builder: (context) => _PreviewAsDialog(manager: manager),
+);
+
+class _PreviewAsDialog extends StatelessWidget {
+  const _PreviewAsDialog({required this.manager});
+
+  final NativeDashboardManager manager;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10n(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    return ValueListenableBuilder<VisibilityPreview?>(
+      valueListenable: manager.preview,
+      builder: (context, preview, _) {
+        final p = preview ?? const VisibilityPreview();
+        void set({
+          Object? people = _keep,
+          Object? time = _keep,
+          Object? screen = _keep,
+          Object? kiosk = _keep,
+          Object? states = _keep,
+        }) {
+          final next = VisibilityPreview(
+            people: people == _keep ? p.people : people as Set<String>?,
+            time: time == _keep ? p.time : time as DateTime?,
+            screen: screen == _keep ? p.screen : screen as String?,
+            kiosk: kiosk == _keep ? p.kiosk : kiosk as String?,
+            states: states == _keep ? p.states : states as Set<String>?,
+          );
+          manager.preview.value = next.isEmpty ? null : next;
+        }
+
+        DropdownMenuItem<String> asItIs() =>
+            DropdownMenuItem(value: '', child: Text(l.nativeDashboardsAsItIs));
+        final now = DateTime.now();
+        final time = p.time;
+        // The kiosk's own states until a chip is touched.
+        final states = p.states ?? manager.visibilityInputs(1280).kioskStates;
+        return AlertDialog(
+          title: Text(l.nativeDashboardsPreviewAs),
+          content: SizedBox(
+            width: 420,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Row(
+                    title: l.nativeDashboardsConditionPerson,
+                    trailing: const GroundControlTag(feature: 'vision'),
+                    child: KsDropdown<String>(
+                      value: switch (p.people) {
+                        null => '',
+                        final Set<String> s when s.isEmpty => '\u0000nobody',
+                        final s => s.first,
+                      },
+                      items: [
+                        asItIs(),
+                        DropdownMenuItem(
+                          value: '\u0000nobody',
+                          child: Text(l.nativeDashboardsNobody),
+                        ),
+                        for (final person in manager.people())
+                          DropdownMenuItem(
+                            value: person.id,
+                            child: Text(person.name),
+                          ),
+                      ],
+                      onChanged: (v) => set(
+                        people: switch (v) {
+                          null || '' => null,
+                          '\u0000nobody' => <String>{},
+                          final id => {id},
+                        },
+                      ),
+                    ),
+                  ),
+                  _Row(
+                    title: l.alarmsTime,
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        OutlinedButton(
+                          onPressed: () async {
+                            final picked = await showTimePicker(
+                              context: context,
+                              initialTime: TimeOfDay.fromDateTime(time ?? now),
+                            );
+                            if (picked == null) return;
+                            final day = time ?? now;
+                            set(
+                              time: DateTime(
+                                day.year,
+                                day.month,
+                                day.day,
+                                picked.hour,
+                                picked.minute,
+                              ),
+                            );
+                          },
+                          child: Text(
+                            time == null
+                                ? l.nativeDashboardsAsItIs
+                                : MaterialLocalizations.of(
+                                    context,
+                                  ).formatTimeOfDay(
+                                    TimeOfDay.fromDateTime(time),
+                                  ),
+                          ),
+                        ),
+                        if (time != null)
+                          IconButton(
+                            tooltip: l.commonClear,
+                            onPressed: () => set(time: null),
+                            icon: const Icon(Icons.close, size: 18),
+                          ),
+                      ],
+                    ),
+                  ),
+                  _Row(
+                    title: l.nativeDashboardsDay,
+                    child: KsDropdown<int>(
+                      value: time?.weekday ?? 0,
+                      items: [
+                        DropdownMenuItem(
+                          value: 0,
+                          child: Text(l.nativeDashboardsAsItIs),
+                        ),
+                        for (var d = 1; d <= 7; d++)
+                          DropdownMenuItem(
+                            value: d,
+                            // 1 January 2024 was a Monday.
+                            child: Text(
+                              DateFormat.EEEE(
+                                locale,
+                              ).format(DateTime(2024, 1, d)),
+                            ),
+                          ),
+                      ],
+                      onChanged: (d) {
+                        final base = time ?? now;
+                        if (d == null || d == 0) {
+                          // The day as it is, at the time picked.
+                          set(
+                            time: time == null
+                                ? null
+                                : DateTime(
+                                    now.year,
+                                    now.month,
+                                    now.day,
+                                    base.hour,
+                                    base.minute,
+                                  ),
+                          );
+                          return;
+                        }
+                        final shift = (d - now.weekday) % 7;
+                        final day = now.add(Duration(days: shift));
+                        set(
+                          time: DateTime(
+                            day.year,
+                            day.month,
+                            day.day,
+                            base.hour,
+                            base.minute,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  _Row(
+                    title: l.nativeDashboardsConditionScreen,
+                    child: KsDropdown<String>(
+                      value: p.screen ?? '',
+                      items: [
+                        asItIs(),
+                        for (final (key, label) in [
+                          ('mobile', l.nativeDashboardsScreenMobile),
+                          ('tablet', l.nativeDashboardsScreenTablet),
+                          ('desktop', l.nativeDashboardsScreenDesktop),
+                          ('wide', l.nativeDashboardsScreenWide),
+                        ])
+                          DropdownMenuItem(value: key, child: Text(label)),
+                      ],
+                      onChanged: (v) =>
+                          set(screen: v == null || v.isEmpty ? null : v),
+                    ),
+                  ),
+                  if (manager.kiosks().length > 1)
+                    _Row(
+                      title: l.nativeDashboardsConditionKiosk,
+                      child: KsDropdown<String>(
+                        value: p.kiosk ?? '',
+                        items: [
+                          asItIs(),
+                          for (final k in manager.kiosks())
+                            DropdownMenuItem(
+                              value: k.id,
+                              child: Text(
+                                k.name.isEmpty ? l.voiceThisKiosk : k.name,
+                              ),
+                            ),
+                        ],
+                        onChanged: (v) =>
+                            set(kiosk: v == null || v.isEmpty ? null : v),
+                      ),
+                    ),
+                  _Row(
+                    title: l.nativeDashboardsConditionKioskState,
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final (key, label) in [
+                          ('timer_running', l.nativeDashboardsTimerRunning),
+                          ('alarm_ringing', l.nativeDashboardsAlarmRinging),
+                          ('ha_unreachable', l.nativeDashboardsHaUnreachable),
+                        ])
+                          FilterChip(
+                            label: Text(label),
+                            selected: states.contains(key),
+                            onSelected: (on) => set(
+                              states: on
+                                  ? {...states, key}
+                                  : ({...states}..remove(key)),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: preview == null
+                  ? null
+                  : () => manager.preview.value = null,
+              child: Text(l.commonClear),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l.dashboardPickerDone),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Marks a Preview as field left as it is.
+const _keep = Object();

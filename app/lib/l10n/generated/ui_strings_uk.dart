@@ -11828,6 +11828,32 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsHiddenNow => 'Зараз приховано';
 
   @override
+  String get nativeDashboardsPreviewAs => 'Попередній перегляд як';
+
+  @override
+  String get nativeDashboardsAsItIs => 'Як є';
+
+  @override
+  String get nativeDashboardsNobody => 'Ніхто';
+
+  @override
+  String get nativeDashboardsDay => 'День';
+
+  @override
+  String get nativeDashboardsRemoveSectionTitle => 'Видалити цей розділ?';
+
+  @override
+  String get nativeDashboardsRemoveSectionMessage =>
+      'Його картки буде видалено разом із ним. Скасувати поверне їх, доки ви не торкнетеся Готово.';
+
+  @override
+  String get nativeDashboardsRemoveViewTitle => 'Видалити цей вигляд?';
+
+  @override
+  String get nativeDashboardsRemoveViewMessage =>
+      'Його розділи й картки буде видалено разом із ним. Скасувати поверне їх, доки ви не торкнетеся Готово.';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => 'Показувати поточну погоду';
 
   @override

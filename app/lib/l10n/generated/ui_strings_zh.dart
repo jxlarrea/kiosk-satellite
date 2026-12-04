@@ -11198,6 +11198,32 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsHiddenNow => '当前已隐藏';
 
   @override
+  String get nativeDashboardsPreviewAs => '预览身份';
+
+  @override
+  String get nativeDashboardsAsItIs => '保持现状';
+
+  @override
+  String get nativeDashboardsNobody => '无人';
+
+  @override
+  String get nativeDashboardsDay => '日期';
+
+  @override
+  String get nativeDashboardsRemoveSectionTitle => '移除此分区？';
+
+  @override
+  String get nativeDashboardsRemoveSectionMessage =>
+      '其中的卡片会一并移除。在点按完成之前，撤销可以恢复。';
+
+  @override
+  String get nativeDashboardsRemoveViewTitle => '移除此视图？';
+
+  @override
+  String get nativeDashboardsRemoveViewMessage =>
+      '其中的分区和卡片会一并移除。在点按完成之前，撤销可以恢复。';
+
+  @override
   String get nativeDashboardsShowCurrentWeather => '显示当前天气';
 
   @override
@@ -28652,6 +28678,32 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsHiddenNow => '当前已隐藏';
+
+  @override
+  String get nativeDashboardsPreviewAs => '预览身份';
+
+  @override
+  String get nativeDashboardsAsItIs => '保持现状';
+
+  @override
+  String get nativeDashboardsNobody => '无人';
+
+  @override
+  String get nativeDashboardsDay => '日期';
+
+  @override
+  String get nativeDashboardsRemoveSectionTitle => '移除此分区？';
+
+  @override
+  String get nativeDashboardsRemoveSectionMessage =>
+      '其中的卡片会一并移除。在点按完成之前，撤销可以恢复。';
+
+  @override
+  String get nativeDashboardsRemoveViewTitle => '移除此视图？';
+
+  @override
+  String get nativeDashboardsRemoveViewMessage =>
+      '其中的分区和卡片会一并移除。在点按完成之前，撤销可以恢复。';
 
   @override
   String get nativeDashboardsShowCurrentWeather => '显示当前天气';
