@@ -380,45 +380,6 @@ class NativeDashboardManager extends Manager {
     return _areas![area];
   }
 
-  /// Home Assistant's areas, in its order, with the entities generating a
-  /// dashboard from them would place: each entity's own area or its
-  /// device's, leaving out hidden ones and configuration and diagnostic
-  /// entities. Null when the registries cannot be read.
-  Future<({List<({String id, String name})> areas, List<AreaEntity> entities})?>
-  _areaEntities() async {
-    final areas = await socket.call({'type': 'config/area_registry/list'});
-    final devices = await socket.call({'type': 'config/device_registry/list'});
-    final shown = await socket.call({
-      'type': 'config/entity_registry/list_for_display',
-    });
-    final areaList = areas?['result'], deviceList = devices?['result'];
-    final entityList = (shown?['result'] as Map?)?['entities'];
-    if (areaList is! List || deviceList is! List || entityList is! List) {
-      return null;
-    }
-    final deviceArea = {
-      for (final d in deviceList)
-        if (d is Map && d['id'] is String)
-          d['id'] as String: d['area_id'] as String?,
-    };
-    return (
-      areas: [
-        for (final a in areaList)
-          if (a is Map && a['area_id'] is String)
-            (id: a['area_id'] as String, name: '${a['name'] ?? a['area_id']}'),
-      ],
-      entities: [
-        for (final e in entityList)
-          if (e is Map && e['ei'] is String && e['ec'] == null)
-            (
-              entityId: e['ei'] as String,
-              areaId: e['ai'] as String? ?? deviceArea[e['di']],
-              hidden: e['hb'] != null && e['hb'] != false,
-            ),
-      ],
-    );
-  }
-
   /// The paths the stored dashboards hold.
   Set<String> get _paths => {for (final d in dashboards.value.values) d.path};
 
@@ -602,107 +563,16 @@ class NativeDashboardManager extends Manager {
       )
       ..register(
         Command(
-          name: 'dashboardAreas',
-          description:
-              "Home Assistant's areas with how many entities generating a "
-              'dashboard from each would place.',
-          handler: (_) async {
-            final found = await _areaEntities();
-            if (found == null) {
-              return const CommandResult.fail('could not read the areas');
-            }
-            final counts = areaEntityCounts(found.entities);
-            return CommandResult.ok({
-              'areas': [
-                for (final a in found.areas)
-                  if ((counts[a.id] ?? 0) > 0)
-                    {'id': a.id, 'name': a.name, 'count': counts[a.id]},
-              ],
-            });
-          },
-        ),
-      )
-      ..register(
-        Command(
           name: 'dashboardCreate',
-          description:
-              'Create a native dashboard, blank or generated from areas.',
-          params: const {
-            'title': 'its name',
-            'from': "'blank' or 'areas'",
-            'areas': 'for areas: the area ids, in order',
-            'sensors_title': "for areas: the Sensors section's heading",
-          },
+          description: 'Create a native dashboard with one empty view.',
+          params: const {'title': 'its name'},
           handler: (p) async {
             final title = '${p['title'] ?? ''}'.trim();
             if (title.isEmpty) return const CommandResult.fail('name required');
-            final path = _newPath(title);
-            Map<String, Object?> doc;
-            if (p['from'] == 'areas') {
-              final found = await _areaEntities();
-              if (found == null) {
-                return const CommandResult.fail('could not read the areas');
-              }
-              final picked = [
-                for (final id in (p['areas'] as List? ?? const []))
-                  ...found.areas.where((a) => a.id == id),
-              ];
-              doc = areasDashboard(
-                title: title,
-                path: path,
-                areas: picked,
-                entities: found.entities,
-                sensorsTitle: '${p['sensors_title'] ?? 'Sensors'}',
-              );
-            } else {
-              doc = blankDashboard(title: title, path: path);
-            }
-            final d = await put(doc);
+            final d = await put(
+              blankDashboard(title: title, path: _newPath(title)),
+            );
             return CommandResult.ok({'id': d.id, 'path': d.path});
-          },
-        ),
-      )
-      ..register(
-        Command(
-          name: 'dashboardImport',
-          description:
-              'Copy a Home Assistant dashboard into a native one, listing '
-              'the card types it has that native dashboards do not draw.',
-          params: const {
-            'url_path': "the Home Assistant dashboard's url_path",
-            'title': 'the name of the copy',
-          },
-          handler: (p) async {
-            final urlPath = '${p['url_path'] ?? ''}'.trim();
-            final title = '${p['title'] ?? ''}'.trim();
-            if (title.isEmpty) return const CommandResult.fail('name required');
-            final r = await socket.call({
-              'type': 'lovelace/config',
-              // The default dashboard answers to no url_path.
-              'url_path': urlPath.isEmpty || urlPath == 'lovelace'
-                  ? null
-                  : urlPath,
-            });
-            final config = r?['result'];
-            if (r?['success'] != true || config is! Map) {
-              return const CommandResult.fail('could not read the dashboard');
-            }
-            try {
-              final made = importDashboard(
-                config.cast<String, Object?>(),
-                title: title,
-                path: _newPath(title),
-                drawn: nativeCardTypes,
-              );
-              final d = await put(made.doc);
-              return CommandResult.ok({
-                'id': d.id,
-                'path': d.path,
-                'unsupported': made.unsupported,
-              });
-            } on FormatException catch (e) {
-              return CommandResult.fail(e.message);
-            }
           },
         ),
       )

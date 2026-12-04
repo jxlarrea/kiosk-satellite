@@ -43791,32 +43791,6 @@
       ]
     }
   },
-  "nativeDashboardsImport": "Importer depuis Home Assistant",
-  "@nativeDashboardsImport": {
-    "context": "Settings:Native Dashboards",
-    "description": "Button that copies a Home Assistant dashboard into a native one, and the title of its dialog.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsStart": "Tableau de bord de démarrage",
-  "@nativeDashboardsStart": {
-    "context": "Settings:Native Dashboards",
-    "description": "Tag on the dashboard the kiosk starts on, and the menu item that makes a dashboard the one the kiosk starts on.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
   "nativeDashboardsEmptyTitle": "Aucun tableau de bord natif pour l'instant",
   "@nativeDashboardsEmptyTitle": {
     "context": "Settings:Native Dashboards",
@@ -43834,110 +43808,6 @@
   "@nativeDashboardsEmptyText": {
     "context": "Settings:Native Dashboards",
     "description": "Under No native dashboards yet.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsStartFrom": "Commencer avec",
-  "@nativeDashboardsStartFrom": {
-    "context": "Settings:Native Dashboards",
-    "description": "Label of the choice of how a new dashboard begins.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsBlank": "Vide",
-  "@nativeDashboardsBlank": {
-    "context": "Settings:Native Dashboards",
-    "description": "Choice: a new dashboard that starts empty.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsBlankHint": "Une vue vide",
-  "@nativeDashboardsBlankHint": {
-    "context": "Settings:Native Dashboards",
-    "description": "Under Blank.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsAreas": "Pièces",
-  "@nativeDashboardsAreas": {
-    "context": "Settings:Native Dashboards",
-    "description": "Choice: a new dashboard generated from Home Assistant's areas. Use Home Assistant's word for area.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsAreasHint": "Une section par pièce",
-  "@nativeDashboardsAreasHint": {
-    "context": "Settings:Native Dashboards",
-    "description": "Under Areas.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsAreasHelp": "Chaque pièce devient une section avec ses lumières, interrupteurs, climatisations, volets, serrures et ventilateurs. Ses capteurs vont dans une section Capteurs.",
-  "@nativeDashboardsAreasHelp": {
-    "context": "Settings:Native Dashboards",
-    "description": "Under the list of areas to generate a dashboard from.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsSensors": "Capteurs",
-  "@nativeDashboardsSensors": {
-    "context": "Settings:Native Dashboards",
-    "description": "Heading of the section that holds the sensors of the areas a dashboard is generated from.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsNoAreas": "Aucune pièce n'a encore de lumières, d'interrupteurs, de climatisation, de volets, de serrures ni de ventilateurs.",
-  "@nativeDashboardsNoAreas": {
-    "context": "Settings:Native Dashboards",
-    "description": "Shown instead of the list of areas when none has anything to place.",
     "x-locations": {
       "device": [
         "Settings > Native Dashboards"
@@ -44008,50 +43878,6 @@
   "@nativeDashboardsDeleteText": {
     "context": "Settings:Native Dashboards",
     "description": "Body of the confirmation before deleting a dashboard.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsUnsupported": "Ces cartes n'ont pas encore de version native et affichent leur type : {types}",
-  "@nativeDashboardsUnsupported": {
-    "context": "Settings:Native Dashboards",
-    "description": "After importing a dashboard. {types} lists card types, separated by commas.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    },
-    "placeholders": {
-      "types": {
-        "type": "String"
-      }
-    }
-  },
-  "nativeDashboardsOwnViews": "Ce tableau de bord génère ses propres vues, il ne peut donc pas être copié.",
-  "@nativeDashboardsOwnViews": {
-    "context": "Settings:Native Dashboards",
-    "description": "When importing a Home Assistant dashboard that generates its views.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsPickDashboard": "Tableau de bord Home Assistant",
-  "@nativeDashboardsPickDashboard": {
-    "context": "Settings:Native Dashboards",
-    "description": "Label of the list of Home Assistant dashboards to import.",
     "x-locations": {
       "device": [
         "Settings > Native Dashboards"

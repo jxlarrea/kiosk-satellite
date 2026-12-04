@@ -11661,43 +11661,11 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsNew => 'Новая панель';
 
   @override
-  String get nativeDashboardsImport => 'Импорт из Home Assistant';
-
-  @override
-  String get nativeDashboardsStart => 'Стартовая панель';
-
-  @override
   String get nativeDashboardsEmptyTitle => 'Нативных панелей пока нет';
 
   @override
   String get nativeDashboardsEmptyText =>
       'Нативные панели рисуются без браузера, поэтому открываются быстрее и используют меньше памяти, чем панель Home Assistant.';
-
-  @override
-  String get nativeDashboardsStartFrom => 'Начать с';
-
-  @override
-  String get nativeDashboardsBlank => 'Пустая';
-
-  @override
-  String get nativeDashboardsBlankHint => 'Один пустой вид';
-
-  @override
-  String get nativeDashboardsAreas => 'Пространства';
-
-  @override
-  String get nativeDashboardsAreasHint => 'Раздел для каждого пространства';
-
-  @override
-  String get nativeDashboardsAreasHelp =>
-      'Каждое пространство становится разделом с его светом, выключателями, климатом, шторами, замками и вентиляторами. Его датчики попадают в раздел «Датчики».';
-
-  @override
-  String get nativeDashboardsSensors => 'Датчики';
-
-  @override
-  String get nativeDashboardsNoAreas =>
-      'Ни в одном пространстве пока нет света, выключателей, климата, штор, замков или вентиляторов.';
 
   @override
   String get nativeDashboardsCreate => 'Создать';
@@ -11716,18 +11684,6 @@ class UiStringsRu extends UiStrings {
   @override
   String get nativeDashboardsDeleteText =>
       'Ссылки, которые её открывают, перестанут работать.';
-
-  @override
-  String nativeDashboardsUnsupported(String types) {
-    return 'У этих карточек пока нет нативной версии, они показывают свой тип: $types';
-  }
-
-  @override
-  String get nativeDashboardsOwnViews =>
-      'Эта панель сама создаёт свои виды, поэтому её нельзя скопировать.';
-
-  @override
-  String get nativeDashboardsPickDashboard => 'Панель Home Assistant';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';

@@ -11743,43 +11743,11 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsNew => 'Nuova plancia';
 
   @override
-  String get nativeDashboardsImport => 'Importa da Home Assistant';
-
-  @override
-  String get nativeDashboardsStart => 'Plancia iniziale';
-
-  @override
   String get nativeDashboardsEmptyTitle => 'Ancora nessuna plancia nativa';
 
   @override
   String get nativeDashboardsEmptyText =>
       'Le plance native sono disegnate senza browser, quindi si aprono più velocemente e usano meno memoria di una plancia di Home Assistant.';
-
-  @override
-  String get nativeDashboardsStartFrom => 'Inizia da';
-
-  @override
-  String get nativeDashboardsBlank => 'Vuota';
-
-  @override
-  String get nativeDashboardsBlankHint => 'Una vista vuota';
-
-  @override
-  String get nativeDashboardsAreas => 'Aree';
-
-  @override
-  String get nativeDashboardsAreasHint => 'Una sezione per ogni area';
-
-  @override
-  String get nativeDashboardsAreasHelp =>
-      'Ogni area diventa una sezione con le sue luci, interruttori, climatizzatori, tapparelle, serrature e ventilatori. I suoi sensori vanno in una sezione Sensori.';
-
-  @override
-  String get nativeDashboardsSensors => 'Sensori';
-
-  @override
-  String get nativeDashboardsNoAreas =>
-      'Nessuna area ha ancora luci, interruttori, climatizzatori, tapparelle, serrature o ventilatori.';
 
   @override
   String get nativeDashboardsCreate => 'Crea';
@@ -11798,18 +11766,6 @@ class UiStringsIt extends UiStrings {
   @override
   String get nativeDashboardsDeleteText =>
       'I link che la aprono smetteranno di funzionare.';
-
-  @override
-  String nativeDashboardsUnsupported(String types) {
-    return 'Queste schede non hanno ancora una versione nativa e mostrano il loro tipo: $types';
-  }
-
-  @override
-  String get nativeDashboardsOwnViews =>
-      'Questa plancia genera le proprie viste, quindi non può essere copiata.';
-
-  @override
-  String get nativeDashboardsPickDashboard => 'Plancia di Home Assistant';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';

@@ -43791,32 +43791,6 @@
       ]
     }
   },
-  "nativeDashboardsImport": "Aus Home Assistant importieren",
-  "@nativeDashboardsImport": {
-    "context": "Settings:Native Dashboards",
-    "description": "Button that copies a Home Assistant dashboard into a native one, and the title of its dialog.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsStart": "Start-Dashboard",
-  "@nativeDashboardsStart": {
-    "context": "Settings:Native Dashboards",
-    "description": "Tag on the dashboard the kiosk starts on, and the menu item that makes a dashboard the one the kiosk starts on.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
   "nativeDashboardsEmptyTitle": "Noch keine nativen Dashboards",
   "@nativeDashboardsEmptyTitle": {
     "context": "Settings:Native Dashboards",
@@ -43834,110 +43808,6 @@
   "@nativeDashboardsEmptyText": {
     "context": "Settings:Native Dashboards",
     "description": "Under No native dashboards yet.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsStartFrom": "Beginnen mit",
-  "@nativeDashboardsStartFrom": {
-    "context": "Settings:Native Dashboards",
-    "description": "Label of the choice of how a new dashboard begins.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsBlank": "Leer",
-  "@nativeDashboardsBlank": {
-    "context": "Settings:Native Dashboards",
-    "description": "Choice: a new dashboard that starts empty.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsBlankHint": "Eine leere Ansicht",
-  "@nativeDashboardsBlankHint": {
-    "context": "Settings:Native Dashboards",
-    "description": "Under Blank.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsAreas": "Bereiche",
-  "@nativeDashboardsAreas": {
-    "context": "Settings:Native Dashboards",
-    "description": "Choice: a new dashboard generated from Home Assistant's areas. Use Home Assistant's word for area.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsAreasHint": "Ein Abschnitt pro Bereich",
-  "@nativeDashboardsAreasHint": {
-    "context": "Settings:Native Dashboards",
-    "description": "Under Areas.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsAreasHelp": "Jeder Bereich wird zu einem Abschnitt mit seinen Lichtern, Schaltern, Klimageräten, Abdeckungen, Schlössern und Ventilatoren. Seine Sensoren kommen in einen Abschnitt Sensoren.",
-  "@nativeDashboardsAreasHelp": {
-    "context": "Settings:Native Dashboards",
-    "description": "Under the list of areas to generate a dashboard from.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsSensors": "Sensoren",
-  "@nativeDashboardsSensors": {
-    "context": "Settings:Native Dashboards",
-    "description": "Heading of the section that holds the sensors of the areas a dashboard is generated from.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsNoAreas": "Noch hat kein Bereich Lichter, Schalter, Klimageräte, Abdeckungen, Schlösser oder Ventilatoren.",
-  "@nativeDashboardsNoAreas": {
-    "context": "Settings:Native Dashboards",
-    "description": "Shown instead of the list of areas when none has anything to place.",
     "x-locations": {
       "device": [
         "Settings > Native Dashboards"
@@ -44008,50 +43878,6 @@
   "@nativeDashboardsDeleteText": {
     "context": "Settings:Native Dashboards",
     "description": "Body of the confirmation before deleting a dashboard.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsUnsupported": "Diese Karten haben noch keine native Version und zeigen ihren Typ: {types}",
-  "@nativeDashboardsUnsupported": {
-    "context": "Settings:Native Dashboards",
-    "description": "After importing a dashboard. {types} lists card types, separated by commas.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    },
-    "placeholders": {
-      "types": {
-        "type": "String"
-      }
-    }
-  },
-  "nativeDashboardsOwnViews": "Dieses Dashboard erzeugt seine Ansichten selbst und kann daher nicht kopiert werden.",
-  "@nativeDashboardsOwnViews": {
-    "context": "Settings:Native Dashboards",
-    "description": "When importing a Home Assistant dashboard that generates its views.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsPickDashboard": "Home Assistant-Dashboard",
-  "@nativeDashboardsPickDashboard": {
-    "context": "Settings:Native Dashboards",
-    "description": "Label of the list of Home Assistant dashboards to import.",
     "x-locations": {
       "device": [
         "Settings > Native Dashboards"

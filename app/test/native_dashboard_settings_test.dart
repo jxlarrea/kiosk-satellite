@@ -39,7 +39,7 @@ void main() {
     // make one.
     expect(find.text('No native dashboards yet'), findsOneWidget);
     expect(find.text('New dashboard'), findsOneWidget);
-    expect(find.text('Import from Home Assistant'), findsOneWidget);
+    expect(find.text('Import from Home Assistant'), findsNothing);
     // Below the list, the Theme entry, with its own hint rather than the
     // Home Assistant Theme page's.
     expect(find.text('Look, haptics and tap sounds'), findsOneWidget);
@@ -80,7 +80,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('each dashboard shows its link, its views and the start tag', (
+  testWidgets('each dashboard shows its link and views, then a New row', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({
@@ -109,13 +109,16 @@ void main() {
     }
     expect(find.text('ks://dashboard/hall · 1 view'), findsOneWidget);
     expect(find.text('ks://dashboard/office · 1 view'), findsOneWidget);
-    // Only the dashboard the kiosk starts on wears the tag.
-    expect(find.text('Start dashboard'), findsOneWidget);
-    // New dashboard asks for a name and how to begin.
+    // The start dashboard is Classic navigation's: no tag here.
+    expect(find.text('Start dashboard'), findsNothing);
+    // The last row of the list makes a new one, after a name.
+    final office = tester.getTopLeft(find.text('Office'));
+    final add = tester.getTopLeft(find.text('New dashboard'));
+    expect(add.dy, greaterThan(office.dy));
     await tester.tap(find.text('New dashboard'));
     await tester.pumpAndSettle();
-    expect(find.text('Blank'), findsOneWidget);
-    expect(find.text('A section for each area'), findsOneWidget);
+    expect(find.text('Create'), findsOneWidget);
+    expect(find.text('Blank'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

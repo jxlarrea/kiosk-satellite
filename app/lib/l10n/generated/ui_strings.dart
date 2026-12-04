@@ -20253,18 +20253,6 @@ abstract class UiStrings {
   /// **'New dashboard'**
   String get nativeDashboardsNew;
 
-  /// Button that copies a Home Assistant dashboard into a native one, and the title of its dialog.
-  ///
-  /// In en, this message translates to:
-  /// **'Import from Home Assistant'**
-  String get nativeDashboardsImport;
-
-  /// Tag on the dashboard the kiosk starts on, and the menu item that makes a dashboard the one the kiosk starts on.
-  ///
-  /// In en, this message translates to:
-  /// **'Start dashboard'**
-  String get nativeDashboardsStart;
-
   /// Shown on the Native Dashboards page before any exists.
   ///
   /// In en, this message translates to:
@@ -20276,54 +20264,6 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Native dashboards are drawn without a browser, so they open faster and use less memory than a Home Assistant dashboard.'**
   String get nativeDashboardsEmptyText;
-
-  /// Label of the choice of how a new dashboard begins.
-  ///
-  /// In en, this message translates to:
-  /// **'Start from'**
-  String get nativeDashboardsStartFrom;
-
-  /// Choice: a new dashboard that starts empty.
-  ///
-  /// In en, this message translates to:
-  /// **'Blank'**
-  String get nativeDashboardsBlank;
-
-  /// Under Blank.
-  ///
-  /// In en, this message translates to:
-  /// **'One empty view'**
-  String get nativeDashboardsBlankHint;
-
-  /// Choice: a new dashboard generated from Home Assistant's areas. Use Home Assistant's word for area.
-  ///
-  /// In en, this message translates to:
-  /// **'Areas'**
-  String get nativeDashboardsAreas;
-
-  /// Under Areas.
-  ///
-  /// In en, this message translates to:
-  /// **'A section for each area'**
-  String get nativeDashboardsAreasHint;
-
-  /// Under the list of areas to generate a dashboard from.
-  ///
-  /// In en, this message translates to:
-  /// **'Each area becomes a section with its lights, switches, climate, covers, locks and fans. Their sensors go in a Sensors section.'**
-  String get nativeDashboardsAreasHelp;
-
-  /// Heading of the section that holds the sensors of the areas a dashboard is generated from.
-  ///
-  /// In en, this message translates to:
-  /// **'Sensors'**
-  String get nativeDashboardsSensors;
-
-  /// Shown instead of the list of areas when none has anything to place.
-  ///
-  /// In en, this message translates to:
-  /// **'No area has lights, switches, climate, covers, locks or fans yet.'**
-  String get nativeDashboardsNoAreas;
 
   /// Button that makes the new dashboard.
   ///
@@ -20354,24 +20294,6 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Links that open it stop working.'**
   String get nativeDashboardsDeleteText;
-
-  /// After importing a dashboard. {types} lists card types, separated by commas.
-  ///
-  /// In en, this message translates to:
-  /// **'These cards have no native version yet and show their type: {types}'**
-  String nativeDashboardsUnsupported(String types);
-
-  /// When importing a Home Assistant dashboard that generates its views.
-  ///
-  /// In en, this message translates to:
-  /// **'This dashboard builds its own views, so it cannot be copied.'**
-  String get nativeDashboardsOwnViews;
-
-  /// Label of the list of Home Assistant dashboards to import.
-  ///
-  /// In en, this message translates to:
-  /// **'Home Assistant dashboard'**
-  String get nativeDashboardsPickDashboard;
 
   /// Setting label.
   ///

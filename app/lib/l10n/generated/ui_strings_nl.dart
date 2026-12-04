@@ -11697,43 +11697,11 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsNew => 'Nieuw dashboard';
 
   @override
-  String get nativeDashboardsImport => 'Importeren uit Home Assistant';
-
-  @override
-  String get nativeDashboardsStart => 'Startdashboard';
-
-  @override
   String get nativeDashboardsEmptyTitle => 'Nog geen native dashboards';
 
   @override
   String get nativeDashboardsEmptyText =>
       'Native dashboards worden zonder browser getekend, daardoor openen ze sneller en gebruiken ze minder geheugen dan een Home Assistant-dashboard.';
-
-  @override
-  String get nativeDashboardsStartFrom => 'Beginnen met';
-
-  @override
-  String get nativeDashboardsBlank => 'Leeg';
-
-  @override
-  String get nativeDashboardsBlankHint => 'Eén lege weergave';
-
-  @override
-  String get nativeDashboardsAreas => 'Ruimtes';
-
-  @override
-  String get nativeDashboardsAreasHint => 'Een sectie per ruimte';
-
-  @override
-  String get nativeDashboardsAreasHelp =>
-      'Elke ruimte wordt een sectie met zijn lampen, schakelaars, klimaat, raambekleding, sloten en ventilatoren. De sensoren komen in een sectie Sensoren.';
-
-  @override
-  String get nativeDashboardsSensors => 'Sensoren';
-
-  @override
-  String get nativeDashboardsNoAreas =>
-      'Nog geen ruimte heeft lampen, schakelaars, klimaat, raambekleding, sloten of ventilatoren.';
 
   @override
   String get nativeDashboardsCreate => 'Maken';
@@ -11752,18 +11720,6 @@ class UiStringsNl extends UiStrings {
   @override
   String get nativeDashboardsDeleteText =>
       'Links die het openen werken dan niet meer.';
-
-  @override
-  String nativeDashboardsUnsupported(String types) {
-    return 'Deze kaarten hebben nog geen native versie en tonen hun type: $types';
-  }
-
-  @override
-  String get nativeDashboardsOwnViews =>
-      'Dit dashboard maakt zijn eigen weergaven en kan dus niet worden gekopieerd.';
-
-  @override
-  String get nativeDashboardsPickDashboard => 'Home Assistant-dashboard';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';

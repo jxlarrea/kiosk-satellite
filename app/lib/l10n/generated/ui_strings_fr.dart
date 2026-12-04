@@ -11768,44 +11768,12 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsNew => 'Nouveau tableau de bord';
 
   @override
-  String get nativeDashboardsImport => 'Importer depuis Home Assistant';
-
-  @override
-  String get nativeDashboardsStart => 'Tableau de bord de démarrage';
-
-  @override
   String get nativeDashboardsEmptyTitle =>
       'Aucun tableau de bord natif pour l\'instant';
 
   @override
   String get nativeDashboardsEmptyText =>
       'Les tableaux de bord natifs sont dessinés sans navigateur : ils s\'ouvrent plus vite et utilisent moins de mémoire qu\'un tableau de bord Home Assistant.';
-
-  @override
-  String get nativeDashboardsStartFrom => 'Commencer avec';
-
-  @override
-  String get nativeDashboardsBlank => 'Vide';
-
-  @override
-  String get nativeDashboardsBlankHint => 'Une vue vide';
-
-  @override
-  String get nativeDashboardsAreas => 'Pièces';
-
-  @override
-  String get nativeDashboardsAreasHint => 'Une section par pièce';
-
-  @override
-  String get nativeDashboardsAreasHelp =>
-      'Chaque pièce devient une section avec ses lumières, interrupteurs, climatisations, volets, serrures et ventilateurs. Ses capteurs vont dans une section Capteurs.';
-
-  @override
-  String get nativeDashboardsSensors => 'Capteurs';
-
-  @override
-  String get nativeDashboardsNoAreas =>
-      'Aucune pièce n\'a encore de lumières, d\'interrupteurs, de climatisation, de volets, de serrures ni de ventilateurs.';
 
   @override
   String get nativeDashboardsCreate => 'Créer';
@@ -11824,18 +11792,6 @@ class UiStringsFr extends UiStrings {
   @override
   String get nativeDashboardsDeleteText =>
       'Les liens qui l\'ouvrent ne fonctionneront plus.';
-
-  @override
-  String nativeDashboardsUnsupported(String types) {
-    return 'Ces cartes n\'ont pas encore de version native et affichent leur type : $types';
-  }
-
-  @override
-  String get nativeDashboardsOwnViews =>
-      'Ce tableau de bord génère ses propres vues, il ne peut donc pas être copié.';
-
-  @override
-  String get nativeDashboardsPickDashboard => 'Tableau de bord Home Assistant';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';

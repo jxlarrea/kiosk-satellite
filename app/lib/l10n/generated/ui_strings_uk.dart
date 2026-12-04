@@ -11681,44 +11681,12 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsNew => 'Нова панель керування';
 
   @override
-  String get nativeDashboardsImport => 'Імпортувати з Home Assistant';
-
-  @override
-  String get nativeDashboardsStart => 'Стартова панель керування';
-
-  @override
   String get nativeDashboardsEmptyTitle =>
       'Нативних панелей керування ще немає';
 
   @override
   String get nativeDashboardsEmptyText =>
       'Нативні панелі керування малюються без браузера, тому відкриваються швидше й використовують менше пам\'яті, ніж панель Home Assistant.';
-
-  @override
-  String get nativeDashboardsStartFrom => 'Почати з';
-
-  @override
-  String get nativeDashboardsBlank => 'Порожня';
-
-  @override
-  String get nativeDashboardsBlankHint => 'Один порожній вид';
-
-  @override
-  String get nativeDashboardsAreas => 'Простори';
-
-  @override
-  String get nativeDashboardsAreasHint => 'Розділ для кожного простору';
-
-  @override
-  String get nativeDashboardsAreasHelp =>
-      'Кожен простір стає розділом з його світлом, вимикачами, кліматом, шторами, замками та вентиляторами. Його датчики потрапляють у розділ «Датчики».';
-
-  @override
-  String get nativeDashboardsSensors => 'Датчики';
-
-  @override
-  String get nativeDashboardsNoAreas =>
-      'Жоден простір ще не має світла, вимикачів, клімату, штор, замків чи вентиляторів.';
 
   @override
   String get nativeDashboardsCreate => 'Створити';
@@ -11737,18 +11705,6 @@ class UiStringsUk extends UiStrings {
   @override
   String get nativeDashboardsDeleteText =>
       'Посилання, що її відкривають, перестануть працювати.';
-
-  @override
-  String nativeDashboardsUnsupported(String types) {
-    return 'Ці картки ще не мають нативної версії й показують свій тип: $types';
-  }
-
-  @override
-  String get nativeDashboardsOwnViews =>
-      'Ця панель керування сама створює свої види, тому її не можна скопіювати.';
-
-  @override
-  String get nativeDashboardsPickDashboard => 'Панель керування Home Assistant';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
