@@ -3316,6 +3316,102 @@
       ]
     }
   },
+  "dashboardPickerNativeGroup": "Нативні панелі керування",
+  "@dashboardPickerNativeGroup": {
+    "context": "Dashboard picker",
+    "description": "Heading over the native dashboards in the dashboard list: dashboards Kiosk Satellite draws itself, with no web page. They show first.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation > Default dashboard",
+        "Settings > Home Assistant > Dashboard View Rotation",
+        "Settings > Screensaver > Home Assistant Dashboard",
+        "Settings > Sendspin > Now Playing",
+        "Settings > Gestures",
+        "Setup > Dashboard"
+      ],
+      "remoteAdmin": [
+        "Navigation > Default dashboard",
+        "Home Assistant > Dashboard View Rotation",
+        "Screensaver > Home Assistant Dashboard",
+        "Sendspin > Now Playing",
+        "Gestures",
+        "Overview > Go to view",
+        "Setup > Dashboard"
+      ]
+    }
+  },
+  "dashboardPickerHaGroup": "Панелі керування HA",
+  "@dashboardPickerHaGroup": {
+    "context": "Dashboard picker",
+    "description": "Heading over the Home Assistant dashboards in the dashboard list, after the native dashboards. HA is short for Home Assistant.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation > Default dashboard",
+        "Settings > Home Assistant > Dashboard View Rotation",
+        "Settings > Screensaver > Home Assistant Dashboard",
+        "Settings > Sendspin > Now Playing",
+        "Settings > Gestures",
+        "Setup > Dashboard"
+      ],
+      "remoteAdmin": [
+        "Navigation > Default dashboard",
+        "Home Assistant > Dashboard View Rotation",
+        "Screensaver > Home Assistant Dashboard",
+        "Sendspin > Now Playing",
+        "Gestures",
+        "Overview > Go to view",
+        "Setup > Dashboard"
+      ]
+    }
+  },
+  "dashboardPickerIngressGroup": "Сторінки Ingress",
+  "@dashboardPickerIngressGroup": {
+    "context": "Dashboard picker",
+    "description": "Heading over the app pages in the dashboard list, such as Music Assistant, which Home Assistant shows through ingress.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation > Default dashboard",
+        "Settings > Home Assistant > Dashboard View Rotation",
+        "Settings > Screensaver > Home Assistant Dashboard",
+        "Settings > Sendspin > Now Playing",
+        "Settings > Gestures",
+        "Setup > Dashboard"
+      ],
+      "remoteAdmin": [
+        "Navigation > Default dashboard",
+        "Home Assistant > Dashboard View Rotation",
+        "Screensaver > Home Assistant Dashboard",
+        "Sendspin > Now Playing",
+        "Gestures",
+        "Overview > Go to view",
+        "Setup > Dashboard"
+      ]
+    }
+  },
+  "dashboardPickerBuiltInGroup": "Сторінки HA",
+  "@dashboardPickerBuiltInGroup": {
+    "context": "Dashboard picker",
+    "description": "Heading over Home Assistant's own pages in the dashboard list, such as Energy, History or Media, and the pages integrations add. HA is short for Home Assistant.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation > Default dashboard",
+        "Settings > Home Assistant > Dashboard View Rotation",
+        "Settings > Screensaver > Home Assistant Dashboard",
+        "Settings > Sendspin > Now Playing",
+        "Settings > Gestures",
+        "Setup > Dashboard"
+      ],
+      "remoteAdmin": [
+        "Navigation > Default dashboard",
+        "Home Assistant > Dashboard View Rotation",
+        "Screensaver > Home Assistant Dashboard",
+        "Sendspin > Now Playing",
+        "Gestures",
+        "Overview > Go to view",
+        "Setup > Dashboard"
+      ]
+    }
+  },
   "dashboardPickerWholeHelp": "Ця панель створює власні види, тому кіоск відкриває її повністю.",
   "@dashboardPickerWholeHelp": {
     "context": "Dashboard picker",

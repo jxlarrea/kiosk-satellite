@@ -920,6 +920,18 @@ class UiStringsZh extends UiStrings {
   String get dashboardPickerBuiltInPage => 'Home Assistant 页面';
 
   @override
+  String get dashboardPickerNativeGroup => '原生仪表盘';
+
+  @override
+  String get dashboardPickerHaGroup => 'HA 仪表盘';
+
+  @override
+  String get dashboardPickerIngressGroup => 'Ingress 页面';
+
+  @override
+  String get dashboardPickerBuiltInGroup => 'HA 页面';
+
+  @override
   String get dashboardPickerWholeHelp => '此仪表盘会自动生成页面，因此 Kiosk 会打开整个仪表盘。';
 
   @override
@@ -17940,6 +17952,18 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get dashboardPickerBuiltInPage => 'Home Assistant 页面';
+
+  @override
+  String get dashboardPickerNativeGroup => '原生仪表盘';
+
+  @override
+  String get dashboardPickerHaGroup => 'HA 仪表盘';
+
+  @override
+  String get dashboardPickerIngressGroup => 'Ingress 页面';
+
+  @override
+  String get dashboardPickerBuiltInGroup => 'HA 页面';
 
   @override
   String get dashboardPickerWholeHelp => '此仪表盘会自动生成页面，因此 Kiosk 会打开整个仪表盘。';

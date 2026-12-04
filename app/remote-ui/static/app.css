@@ -1713,6 +1713,7 @@
 .dp-tag.dp-showing { background: var(--primary-soft); color: var(--primary); }
 .dp-subhead { padding: 18px 12px 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .dp-views .dp-subhead { padding-left: 0; }
+.dp-dashes .dp-group-head:first-child { padding-top: 4px; }
 .dp-group { display: flex; align-items: center; gap: 8px; padding: 12px 12px 6px;
   font-size: 14px; font-weight: 600; color: var(--primary); }
 .dp-mark { background: var(--primary-soft); color: inherit; border-radius: 4px; }

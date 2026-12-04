@@ -32421,5 +32421,29 @@
     "translation": "39f23808bf12667758f33bf483c4fca183184365a6942e2f59153aed32ab15ef",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "dashboardPickerNativeGroup": {
+    "source": "463f2a2b40eff80108929d87a7de99bc2efc5ac1c64ef80783b0f404f59fb77b",
+    "translation": "be4035cf57f8db378905e544c717f743a75af8ece3f8397becec3b18086b1772",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "dashboardPickerIngressGroup": {
+    "source": "b30e2ceb74bb3765da063883b519cb69d07779d0116d322015d0b544c40f296d",
+    "translation": "3fac603542a7c5109eb1bf07427b8147209fdbcb88b5dbc3ce90b1941b5e35d3",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "dashboardPickerBuiltInGroup": {
+    "source": "4e611e6edb8d6679c0b7b8218dfca28bb707f876d94075fd2d72a5597727140e",
+    "translation": "8205a490f91ee98b7119bb1702696c33b340121a3b5341754cb931555eaedd0a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "dashboardPickerHaGroup": {
+    "source": "54c119d880ee81a5dd485d548eda9ad14cc04bc129423122c36aa0e481f41fe7",
+    "translation": "7936e57702560dc62c757bd8e220ff28b333cad74648de14edc83a3dccf1fca7",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

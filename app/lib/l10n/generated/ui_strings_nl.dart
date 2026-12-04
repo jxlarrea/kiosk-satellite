@@ -935,6 +935,18 @@ class UiStringsNl extends UiStrings {
   String get dashboardPickerBuiltInPage => 'Home Assistant-pagina';
 
   @override
+  String get dashboardPickerNativeGroup => 'Native dashboards';
+
+  @override
+  String get dashboardPickerHaGroup => 'HA-dashboards';
+
+  @override
+  String get dashboardPickerIngressGroup => 'Ingress-pagina\'s';
+
+  @override
+  String get dashboardPickerBuiltInGroup => 'HA-pagina\'s';
+
+  @override
   String get dashboardPickerWholeHelp =>
       'Dit dashboard maakt zijn eigen weergaven, dus de kiosk opent het in zijn geheel.';
 

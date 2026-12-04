@@ -939,6 +939,18 @@ class UiStringsRu extends UiStrings {
   String get dashboardPickerBuiltInPage => 'Страница Home Assistant';
 
   @override
+  String get dashboardPickerNativeGroup => 'Нативные панели';
+
+  @override
+  String get dashboardPickerHaGroup => 'Панели HA';
+
+  @override
+  String get dashboardPickerIngressGroup => 'Страницы Ingress';
+
+  @override
+  String get dashboardPickerBuiltInGroup => 'Страницы HA';
+
+  @override
   String get dashboardPickerWholeHelp =>
       'Эта панель создаёт виды сама, поэтому киоск открывает её целиком.';
 

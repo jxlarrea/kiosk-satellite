@@ -941,6 +941,18 @@ class UiStringsFr extends UiStrings {
   String get dashboardPickerBuiltInPage => 'Page Home Assistant';
 
   @override
+  String get dashboardPickerNativeGroup => 'Tableaux de bord natifs';
+
+  @override
+  String get dashboardPickerHaGroup => 'Tableaux de bord HA';
+
+  @override
+  String get dashboardPickerIngressGroup => 'Pages Ingress';
+
+  @override
+  String get dashboardPickerBuiltInGroup => 'Pages HA';
+
+  @override
   String get dashboardPickerWholeHelp =>
       'Ce tableau de bord génère ses propres vues, le kiosque l\'ouvre donc en entier.';
 

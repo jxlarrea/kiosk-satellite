@@ -1758,6 +1758,30 @@ abstract class UiStrings {
   /// **'Home Assistant page'**
   String get dashboardPickerBuiltInPage;
 
+  /// Heading over the native dashboards in the dashboard list: dashboards Kiosk Satellite draws itself, with no web page. They show first.
+  ///
+  /// In en, this message translates to:
+  /// **'Native dashboards'**
+  String get dashboardPickerNativeGroup;
+
+  /// Heading over the Home Assistant dashboards in the dashboard list, after the native dashboards. HA is short for Home Assistant.
+  ///
+  /// In en, this message translates to:
+  /// **'HA dashboards'**
+  String get dashboardPickerHaGroup;
+
+  /// Heading over the app pages in the dashboard list, such as Music Assistant, which Home Assistant shows through ingress.
+  ///
+  /// In en, this message translates to:
+  /// **'Ingress pages'**
+  String get dashboardPickerIngressGroup;
+
+  /// Heading over Home Assistant's own pages in the dashboard list, such as Energy, History or Media, and the pages integrations add. HA is short for Home Assistant.
+  ///
+  /// In en, this message translates to:
+  /// **'HA Pages'**
+  String get dashboardPickerBuiltInGroup;
+
   /// Note under the Whole dashboard choice.
   ///
   /// In en, this message translates to:

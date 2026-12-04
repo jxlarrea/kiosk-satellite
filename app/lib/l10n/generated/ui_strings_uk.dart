@@ -936,6 +936,18 @@ class UiStringsUk extends UiStrings {
   String get dashboardPickerBuiltInPage => 'Сторінка Home Assistant';
 
   @override
+  String get dashboardPickerNativeGroup => 'Нативні панелі керування';
+
+  @override
+  String get dashboardPickerHaGroup => 'Панелі керування HA';
+
+  @override
+  String get dashboardPickerIngressGroup => 'Сторінки Ingress';
+
+  @override
+  String get dashboardPickerBuiltInGroup => 'Сторінки HA';
+
+  @override
   String get dashboardPickerWholeHelp =>
       'Ця панель створює власні види, тому кіоск відкриває її повністю.';
 

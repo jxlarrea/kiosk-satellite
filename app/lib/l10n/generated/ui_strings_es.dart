@@ -940,6 +940,18 @@ class UiStringsEs extends UiStrings {
   String get dashboardPickerBuiltInPage => 'Página de Home Assistant';
 
   @override
+  String get dashboardPickerNativeGroup => 'Paneles nativos';
+
+  @override
+  String get dashboardPickerHaGroup => 'Paneles de HA';
+
+  @override
+  String get dashboardPickerIngressGroup => 'Páginas de ingress';
+
+  @override
+  String get dashboardPickerBuiltInGroup => 'Páginas de HA';
+
+  @override
   String get dashboardPickerWholeHelp =>
       'Este panel genera sus propias vistas, así que el kiosko lo abre completo.';
 

@@ -156,6 +156,7 @@ function externalPagePath(url) {
 // URL.
 function shownPath(path) {
   path = String(path || '');
+  if (path.startsWith('ks:')) return path;
   if (/^local\/https?:\/\//.test(path)) return path.slice('local/'.length);
   return /^https?:\/\//.test(path) ? path : '/' + path;
 }
@@ -167,6 +168,31 @@ function el(tag, cls, text) {
   if (cls) e.className = cls;
   if (text != null) e.textContent = text;
   return e;
+}
+
+// The Kiosk Satellite mark in one color on Material Design Icons' 24 grid,
+// the house with its four bars cut out: a native dashboard's icon when it
+// has none of its own. The device draws the same path (ksNativeIconPath).
+const KS_NATIVE_ICON = 'M10.81 3.11Q12 2.2 13.19 3.11L20.31 8.59Q21.5 9.5 21.5 11V19.8Q21.5 21.8 19.5 21.8H4.5Q2.5 21.8 2.5 19.8V11Q2.5 9.5 3.69 8.59ZM6.5 12.5V16.5A1 1 0 0 0 8.5 16.5V12.5A1 1 0 0 0 6.5 12.5ZM9.5 13.5V15.5A1 1 0 0 0 11.5 15.5V13.5A1 1 0 0 0 9.5 13.5ZM12.5 11V18A1 1 0 0 0 14.5 18V11A1 1 0 0 0 12.5 11ZM15.5 13.2V15.8A1 1 0 0 0 17.5 15.8V13.2A1 1 0 0 0 15.5 13.2Z';
+
+// The icon of a dashboard itself.
+const dashIcon = (d) => d.iconPath || (d.native ? KS_NATIVE_ICON : DASHBOARD_ICON);
+
+// The headings of the dashboard list, in the order they show.
+const GROUPS = [
+  ['native', 'Native dashboards'],
+  ['dashboards', 'HA dashboards'],
+  ['ingress', 'Ingress pages'],
+  ['builtIn', 'HA Pages'],
+  ['custom', 'Custom Pages'],
+];
+const groupOf = (d) => (d.native ? 'native' : d.custom ? 'custom' : d.app ? 'ingress'
+  : d.builtIn ? 'builtIn' : 'dashboards');
+
+// [list] grouped under its headings, natives first: [[title, dashboards]].
+export function groupDashboards(list) {
+  return GROUPS.map(([key, title]) => [haText(title), list.filter((d) => groupOf(d) === key)])
+    .filter(([, ds]) => ds.length);
 }
 
 function svgPath(d, size) {
@@ -192,7 +218,9 @@ function glyph(iconPath, title, size) {
 }
 
 const viewTitle = (d, v) => (v ? v.title : d.app || d.builtIn ? d.title : haText('Whole dashboard'));
-const viewIcon = (d, v) => (v ? v.iconPath : (d.iconPath || DASHBOARD_ICON));
+// A native view without an icon takes its dashboard's, while a Home
+// Assistant view falls back to its first letter, as in its view tabs.
+const viewIcon = (d, v) => (v ? (v.iconPath || (d.native ? dashIcon(d) : null)) : dashIcon(d));
 
 function square(d, v) {
   const s = el('span', 'dp-square');
@@ -227,7 +255,7 @@ function dashboardRow(d, { active = false, holds = false, chevron = false, onCli
   const b = el('button', 'dp-dash' + (active ? ' active' : ''));
   b.type = 'button';
   const disc = el('span', 'dp-disc');
-  disc.appendChild(svgPath(d.iconPath || DASHBOARD_ICON, 20));
+  disc.appendChild(glyph(dashIcon(d), d.title, 20));
   const text = el('span', 'dp-text');
   text.append(el('span', 'dp-title', d.title), el('span', 'dp-sub', countLabel(d)));
   b.append(disc, text);
@@ -402,7 +430,7 @@ function buildPicker({ title = null, selected = [], mode = 'select', showing = n
     head.hidden = !name && !(st.list && st.list.length);
     bar.hidden = !name;
     titleEl.textContent = name || '';
-    pathEl.textContent = drilled ? '/' + drilled.path : '';
+    pathEl.textContent = drilled ? shownPath(drilled.path) : '';
     pathEl.hidden = !drilled;
     back.hidden = st.wide || !(drilled || onClose);
     search.hidden = !(st.list && st.list.length) || (!!drilled);
@@ -414,7 +442,7 @@ function buildPicker({ title = null, selected = [], mode = 'select', showing = n
   function viewsPane(d) {
     const pane = el('div', 'dp-views edge-fade');
     const ph = el('div', 'dp-pane-head');
-    ph.append(el('span', 'dp-pane-title', d.title), mono('/' + d.path));
+    ph.append(el('span', 'dp-pane-title', d.title), mono(shownPath(d.path)));
     pane.appendChild(ph);
     const grid = (views) => {
       const g = el('div', 'dp-grid');
@@ -461,7 +489,7 @@ function buildPicker({ title = null, selected = [], mode = 'select', showing = n
       if (!views.length) continue;
       any = true;
       const gh = el('div', 'dp-group');
-      gh.appendChild(svgPath(d.iconPath || DASHBOARD_ICON, 18));
+      gh.appendChild(glyph(dashIcon(d), d.title, 18));
       gh.appendChild(highlighted(d.title, st.query));
       box.appendChild(gh);
       views.forEach((v) => box.appendChild(viewRow(d, v, rowOpts(d, v, { query: st.query }))));
@@ -517,21 +545,26 @@ function buildPicker({ title = null, selected = [], mode = 'select', showing = n
           node.appendChild(el('div', 'dp-subhead', haText('Current')));
           node.appendChild(viewRow(current.dashboard, current.view,
             rowOpts(current.dashboard, current.view, { withDashboard: true })));
-          node.appendChild(el('div', 'dp-subhead', haText('Dashboards')));
         }
-        list.forEach((x) => node.appendChild(dashboardRow(x, {
-          holds: mode !== 'go' && holds(x), chevron: true,
-          onClick: () => { st.drill = x.path; render(); },
-        })));
+        for (const [heading, group] of groupDashboards(list)) {
+          node.appendChild(el('div', 'dp-subhead', heading));
+          group.forEach((x) => node.appendChild(dashboardRow(x, {
+            holds: mode !== 'go' && holds(x), chevron: true,
+            onClick: () => { st.drill = x.path; render(); },
+          })));
+        }
       }
     } else {
       const d = list.find((x) => x.path === st.browsing) || list[0];
       node = el('div', 'dp-columns');
       const left = el('div', 'dp-dashes edge-fade');
-      list.forEach((x) => left.appendChild(dashboardRow(x, {
-        active: x === d, holds: mode !== 'go' && holds(x),
-        onClick: () => { st.browsing = x.path; st.browsed = true; render(); },
-      })));
+      for (const [heading, group] of groupDashboards(list)) {
+        left.appendChild(el('div', 'dp-subhead dp-group-head', heading));
+        group.forEach((x) => left.appendChild(dashboardRow(x, {
+          active: x === d, holds: mode !== 'go' && holds(x),
+          onClick: () => { st.browsing = x.path; st.browsed = true; render(); },
+        })));
+      }
       node.append(left, viewsPane(d));
     }
     const kept = keepScroll ? ['.dp-dashes', '.dp-views', '.dp-list'] : ['.dp-dashes'];

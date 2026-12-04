@@ -939,6 +939,18 @@ class UiStringsPl extends UiStrings {
   String get dashboardPickerBuiltInPage => 'Strona Home Assistant';
 
   @override
+  String get dashboardPickerNativeGroup => 'Natywne pulpity';
+
+  @override
+  String get dashboardPickerHaGroup => 'Pulpity HA';
+
+  @override
+  String get dashboardPickerIngressGroup => 'Strony ingress';
+
+  @override
+  String get dashboardPickerBuiltInGroup => 'Strony HA';
+
+  @override
   String get dashboardPickerWholeHelp =>
       'Ten pulpit tworzy własne widoki, więc kiosk otwiera go w całości.';
 

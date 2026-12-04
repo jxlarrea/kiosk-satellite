@@ -938,6 +938,18 @@ class UiStringsIt extends UiStrings {
   String get dashboardPickerBuiltInPage => 'Pagina di Home Assistant';
 
   @override
+  String get dashboardPickerNativeGroup => 'Plance native';
+
+  @override
+  String get dashboardPickerHaGroup => 'Plance HA';
+
+  @override
+  String get dashboardPickerIngressGroup => 'Pagine ingress';
+
+  @override
+  String get dashboardPickerBuiltInGroup => 'Pagine di HA';
+
+  @override
   String get dashboardPickerWholeHelp =>
       'Questa plancia crea le proprie viste, quindi il kiosk la apre per intero.';
 
