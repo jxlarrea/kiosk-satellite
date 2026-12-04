@@ -459,7 +459,7 @@ class AppContainer {
   /// The background Settings > Native Dashboards > Theme picks over the
   /// theme's own: a color, an image, or null for the theme's.
   /// What native dashboards' visibility conditions read from the kiosk:
-  /// who Face Recognition sees at it, motion near it, what it is doing,
+  /// who Face Recognition sees at it, what it is doing,
   /// and its fleet id, with the people and kiosks the editor offers.
   void _followDashboardConditions() {
     final d = nativeDashboards;
@@ -475,12 +475,6 @@ class AppContainer {
     bus.on<FaceLeft>().listen(
       (e) => d.peopleAtKiosk.value = {...d.peopleAtKiosk.value}..remove(e.id),
     );
-    bus.on<MotionDetected>().listen((_) => d.sensedNearby());
-    bus.on<ExternalMotionDetected>().listen((_) => d.sensedNearby());
-    bus.on<ProximityDetected>().listen((_) => d.sensedNearby());
-    bus.on<VisionPresenceChanged>().listen((e) {
-      if (e.present) d.sensedNearby();
-    });
     void states() {
       final next = {
         if (voiceTimers.timers.value.any((t) => t.active && !t.finished))

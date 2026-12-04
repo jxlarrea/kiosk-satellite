@@ -11771,9 +11771,6 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsConditionPerson => 'Людина біля кіоску';
 
   @override
-  String get nativeDashboardsConditionNearby => 'Хтось поруч';
-
-  @override
   String get nativeDashboardsConditionKiosk => 'Кіоск';
 
   @override
@@ -11817,9 +11814,6 @@ class UiStringsUk extends UiStrings {
 
   @override
   String get nativeDashboardsDays => 'Дні';
-
-  @override
-  String get nativeDashboardsWithin => 'Протягом останніх';
 
   @override
   String get nativeDashboardsTimerRunning => 'Таймер працює';

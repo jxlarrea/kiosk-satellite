@@ -1326,17 +1326,6 @@
       "remoteAdmin": []
     }
   },
-  "nativeDashboardsConditionNearby": "Someone nearby",
-  "@nativeDashboardsConditionNearby": {
-    "context": "Native Dashboards:Editor",
-    "description": "Visibility condition type: motion or a person was sensed near the kiosk lately.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
   "nativeDashboardsConditionKiosk": "Kiosk",
   "@nativeDashboardsConditionKiosk": {
     "context": "Native Dashboards:Editor",
@@ -1495,17 +1484,6 @@
   "@nativeDashboardsDays": {
     "context": "Native Dashboards:Editor",
     "description": "Time condition row: the days of the week it applies.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsWithin": "Within the last",
-  "@nativeDashboardsWithin": {
-    "context": "Native Dashboards:Editor",
-    "description": "Someone nearby condition row, followed by a number of minutes.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"

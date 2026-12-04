@@ -20421,12 +20421,6 @@ abstract class UiStrings {
   /// **'Person at the kiosk'**
   String get nativeDashboardsConditionPerson;
 
-  /// Visibility condition type: motion or a person was sensed near the kiosk lately.
-  ///
-  /// In en, this message translates to:
-  /// **'Someone nearby'**
-  String get nativeDashboardsConditionNearby;
-
   /// Visibility condition type: the dashboard is on one of the chosen kiosks of the fleet.
   ///
   /// In en, this message translates to:
@@ -20516,12 +20510,6 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Days'**
   String get nativeDashboardsDays;
-
-  /// Someone nearby condition row, followed by a number of minutes.
-  ///
-  /// In en, this message translates to:
-  /// **'Within the last'**
-  String get nativeDashboardsWithin;
 
   /// Kiosk state choice: a timer is running on the kiosk.
   ///

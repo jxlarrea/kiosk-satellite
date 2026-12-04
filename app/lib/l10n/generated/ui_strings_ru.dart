@@ -11750,9 +11750,6 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsConditionPerson => 'Человек у киоска';
 
   @override
-  String get nativeDashboardsConditionNearby => 'Кто-то рядом';
-
-  @override
   String get nativeDashboardsConditionKiosk => 'Киоск';
 
   @override
@@ -11796,9 +11793,6 @@ class UiStringsRu extends UiStrings {
 
   @override
   String get nativeDashboardsDays => 'Дни';
-
-  @override
-  String get nativeDashboardsWithin => 'За последние';
 
   @override
   String get nativeDashboardsTimerRunning => 'Идёт таймер';

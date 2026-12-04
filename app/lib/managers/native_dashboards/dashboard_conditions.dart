@@ -8,7 +8,6 @@ class VisibilityInputs {
     required this.width,
     required this.now,
     this.peopleAtKiosk = const {},
-    this.lastNearby,
     this.kioskId = '',
     this.kioskStates = const {},
   });
@@ -22,9 +21,6 @@ class VisibilityInputs {
 
   /// The Ground Control people at the kiosk now, by id.
   final Set<String> peopleAtKiosk;
-
-  /// When someone was last seen or sensed near the kiosk.
-  final DateTime? lastNearby;
 
   /// This kiosk's fleet id.
   final String kioskId;
@@ -40,7 +36,6 @@ const visibilityConditionTypes = [
   'screen',
   'time',
   'person_at_kiosk',
-  'someone_nearby',
   'this_kiosk',
   'kiosk_state',
   'and',
@@ -111,12 +106,6 @@ bool conditionMet(Map<String, Object?> c, VisibilityInputs inputs) {
       return people.isEmpty
           ? inputs.peopleAtKiosk.isNotEmpty
           : people.any(inputs.peopleAtKiosk.contains);
-    case 'someone_nearby':
-      final last = inputs.lastNearby;
-      if (last == null) return false;
-      final minutes = c['minutes'] is num ? (c['minutes'] as num) : 5;
-      return inputs.now.difference(last) <=
-          Duration(seconds: (minutes * 60).round());
     case 'this_kiosk':
       return _strings(c['kiosks']).contains(inputs.kioskId);
     case 'kiosk_state':

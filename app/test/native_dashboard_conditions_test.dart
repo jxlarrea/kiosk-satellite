@@ -19,7 +19,6 @@ void main() {
     double width = 1280,
     DateTime? now,
     Set<String> people = const {},
-    DateTime? lastNearby,
     Set<String> states = const {},
   }) => VisibilityInputs(
     state: (id) => store[id],
@@ -27,7 +26,6 @@ void main() {
     // A Wednesday at 07:30.
     now: now ?? DateTime(2026, 12, 2, 7, 30),
     peopleAtKiosk: people,
-    lastNearby: lastNearby,
     kioskId: 'hall',
     kioskStates: states,
   );
@@ -130,17 +128,6 @@ void main() {
     expect(
       met({'condition': 'person_at_kiosk'}, inputs(people: {'ben'})),
       isTrue,
-    );
-    final nearby = {'condition': 'someone_nearby', 'minutes': 5};
-    final now = DateTime(2026, 12, 2, 7, 30);
-    expect(met(nearby), isFalse);
-    expect(
-      met(nearby, inputs(lastNearby: now.subtract(const Duration(minutes: 3)))),
-      isTrue,
-    );
-    expect(
-      met(nearby, inputs(lastNearby: now.subtract(const Duration(minutes: 6)))),
-      isFalse,
     );
     expect(
       met({

@@ -44114,17 +44114,6 @@
       "remoteAdmin": []
     }
   },
-  "nativeDashboardsConditionNearby": "Jemand in der Nähe",
-  "@nativeDashboardsConditionNearby": {
-    "context": "Native Dashboards:Editor",
-    "description": "Visibility condition type: motion or a person was sensed near the kiosk lately.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
   "nativeDashboardsConditionKiosk": "Kiosk",
   "@nativeDashboardsConditionKiosk": {
     "context": "Native Dashboards:Editor",
@@ -44283,17 +44272,6 @@
   "@nativeDashboardsDays": {
     "context": "Native Dashboards:Editor",
     "description": "Time condition row: the days of the week it applies.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsWithin": "In den letzten",
-  "@nativeDashboardsWithin": {
-    "context": "Native Dashboards:Editor",
-    "description": "Someone nearby condition row, followed by a number of minutes.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"

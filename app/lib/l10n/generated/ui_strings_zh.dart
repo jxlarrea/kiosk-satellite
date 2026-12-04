@@ -11141,9 +11141,6 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsConditionPerson => 'Kiosk 设备前的人';
 
   @override
-  String get nativeDashboardsConditionNearby => '附近有人';
-
-  @override
   String get nativeDashboardsConditionKiosk => 'Kiosk 设备';
 
   @override
@@ -11187,9 +11184,6 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get nativeDashboardsDays => '星期';
-
-  @override
-  String get nativeDashboardsWithin => '最近';
 
   @override
   String get nativeDashboardsTimerRunning => '计时器运行中';
@@ -28603,9 +28597,6 @@ class UiStringsZhCn extends UiStringsZh {
   String get nativeDashboardsConditionPerson => 'Kiosk 设备前的人';
 
   @override
-  String get nativeDashboardsConditionNearby => '附近有人';
-
-  @override
   String get nativeDashboardsConditionKiosk => 'Kiosk 设备';
 
   @override
@@ -28649,9 +28640,6 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsDays => '星期';
-
-  @override
-  String get nativeDashboardsWithin => '最近';
 
   @override
   String get nativeDashboardsTimerRunning => '计时器运行中';

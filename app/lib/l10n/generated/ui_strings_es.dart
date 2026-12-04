@@ -11859,9 +11859,6 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsConditionPerson => 'Persona en el kiosko';
 
   @override
-  String get nativeDashboardsConditionNearby => 'Alguien cerca';
-
-  @override
   String get nativeDashboardsConditionKiosk => 'Kiosko';
 
   @override
@@ -11905,9 +11902,6 @@ class UiStringsEs extends UiStrings {
 
   @override
   String get nativeDashboardsDays => 'Días';
-
-  @override
-  String get nativeDashboardsWithin => 'En los últimos';
 
   @override
   String get nativeDashboardsTimerRunning => 'Temporizador en marcha';

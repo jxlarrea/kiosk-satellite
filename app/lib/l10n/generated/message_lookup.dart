@@ -3527,7 +3527,6 @@ final _messages = <String, String Function(UiStrings)>{
       s.nativeDashboardsConditionNumericState,
   'nativeDashboardsConditionScreen': (s) => s.nativeDashboardsConditionScreen,
   'nativeDashboardsConditionPerson': (s) => s.nativeDashboardsConditionPerson,
-  'nativeDashboardsConditionNearby': (s) => s.nativeDashboardsConditionNearby,
   'nativeDashboardsConditionKiosk': (s) => s.nativeDashboardsConditionKiosk,
   'nativeDashboardsConditionKioskState': (s) =>
       s.nativeDashboardsConditionKioskState,
@@ -3544,7 +3543,6 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsAfter': (s) => s.nativeDashboardsAfter,
   'nativeDashboardsBefore': (s) => s.nativeDashboardsBefore,
   'nativeDashboardsDays': (s) => s.nativeDashboardsDays,
-  'nativeDashboardsWithin': (s) => s.nativeDashboardsWithin,
   'nativeDashboardsTimerRunning': (s) => s.nativeDashboardsTimerRunning,
   'nativeDashboardsAlarmRinging': (s) => s.nativeDashboardsAlarmRinging,
   'nativeDashboardsHaUnreachable': (s) => s.nativeDashboardsHaUnreachable,

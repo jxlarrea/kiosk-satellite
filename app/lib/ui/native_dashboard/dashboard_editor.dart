@@ -3310,7 +3310,6 @@ Map<String, Object?> newVisibilityCondition(
   NativeDashboardManager manager,
 ) => switch (type) {
   'screen' => {'condition': 'screen', 'media_query': ''},
-  'someone_nearby' => {'condition': 'someone_nearby', 'minutes': 5},
   'this_kiosk' => {
     'condition': 'this_kiosk',
     'kiosks': [if (manager.kioskId.isNotEmpty) manager.kioskId],
@@ -3332,7 +3331,6 @@ String conditionTypeName(BuildContext context, String type) {
     'screen' => l.nativeDashboardsConditionScreen,
     'time' => l.alarmsTime,
     'person_at_kiosk' => l.nativeDashboardsConditionPerson,
-    'someone_nearby' => l.nativeDashboardsConditionNearby,
     'this_kiosk' => l.nativeDashboardsConditionKiosk,
     'kiosk_state' => l.nativeDashboardsConditionKioskState,
     'and' => l.nativeDashboardsConditionAnd,
@@ -3600,18 +3598,6 @@ class _ConditionBoxState extends State<_ConditionBox> {
           _chips('people', [
             for (final p in widget.manager.people()) (p.id, p.name),
           ], none: l.screensaverFaceWhoOptionAnyone),
-        ];
-      case 'someone_nearby':
-        final minutes = (c['minutes'] as num?)?.round() ?? 5;
-        return [
-          _StepRow(
-            title: l.nativeDashboardsWithin,
-            value: minutes,
-            min: 1,
-            max: 120,
-            shown: l.alarmsDurationMinutes('$minutes'),
-            onChanged: (v) => _set('minutes', v),
-          ),
         ];
       case 'this_kiosk':
         return [

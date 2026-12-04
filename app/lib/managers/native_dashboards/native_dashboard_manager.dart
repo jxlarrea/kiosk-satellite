@@ -102,10 +102,6 @@ class NativeDashboardManager extends Manager {
   /// conditions. Set by the container from Face Recognition's arrivals.
   final peopleAtKiosk = ValueNotifier<Set<String>>(const {});
 
-  /// When someone was last seen or sensed near the kiosk. Set by the
-  /// container from motion, proximity and Vision Match presence.
-  final lastNearby = ValueNotifier<DateTime?>(null);
-
   /// What the kiosk is doing, of [kioskStateKinds] but Home Assistant's
   /// reach, which the dashboard's own socket tells. Set by the container.
   final kioskStates = ValueNotifier<Set<String>>(const {});
@@ -119,20 +115,9 @@ class NativeDashboardManager extends Manager {
   List<({String id, String name})> Function() people = () => const [];
   List<({String id, String name})> Function() kiosks = () => const [];
 
-  /// Bumped each minute while a dashboard reads the clock, for `time` and
-  /// `someone_nearby`.
+  /// Bumped each minute while a dashboard reads the clock, for `time`.
   final _minute = ValueNotifier<int>(0);
   Timer? _minuteTimer;
-
-  /// Marks someone near the kiosk now. Kept to one change every 20 s, as
-  /// the conditions read it in minutes.
-  void sensedNearby() {
-    final now = DateTime.now();
-    final last = lastNearby.value;
-    if (last == null || now.difference(last).inSeconds >= 20) {
-      lastNearby.value = now;
-    }
-  }
 
   /// What the conditions of a dashboard drawn [width] wide read now.
   VisibilityInputs visibilityInputs(double width) => VisibilityInputs(
@@ -140,7 +125,6 @@ class NativeDashboardManager extends Manager {
     width: width,
     now: DateTime.now(),
     peopleAtKiosk: peopleAtKiosk.value,
-    lastNearby: lastNearby.value,
     kioskId: kioskId,
     kioskStates: {
       ...kioskStates.value,
@@ -159,7 +143,7 @@ class NativeDashboardManager extends Manager {
     final types = {for (final l in lists) ...conditionTypes(l)};
     if (types.isEmpty) return _never;
     final ids = {for (final l in lists) ...conditionEntities(l)};
-    if (types.contains('time') || types.contains('someone_nearby')) {
+    if (types.contains('time')) {
       _minuteTimer ??= Timer.periodic(
         const Duration(seconds: 30),
         (_) => _minute.value = DateTime.now().minute,
@@ -168,9 +152,8 @@ class NativeDashboardManager extends Manager {
     return Listenable.merge([
       for (final id in ids) entities.watch(id),
       if (types.contains('person_at_kiosk')) peopleAtKiosk,
-      if (types.contains('someone_nearby')) lastNearby,
       if (types.contains('kiosk_state')) ...[kioskStates, socket.connected],
-      if (types.contains('time') || types.contains('someone_nearby')) _minute,
+      if (types.contains('time')) _minute,
     ]);
   }
 
