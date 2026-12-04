@@ -11743,6 +11743,15 @@ class UiStringsPl extends UiStrings {
       'Ile kolumn widoku zajmuje sekcja, gdy na ekranie jest na nie miejsce.';
 
   @override
+  String get nativeDashboardsHeadingStyle => 'Styl';
+
+  @override
+  String get nativeDashboardsHeadingStyleTitle => 'Tytuł';
+
+  @override
+  String get nativeDashboardsHeadingStyleSubtitle => 'Podtytuł';
+
+  @override
   String get nativeDashboardsCardTab => 'Karta';
 
   @override

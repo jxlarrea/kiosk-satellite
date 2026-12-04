@@ -11855,6 +11855,15 @@ class UiStringsDe extends UiStrings {
       'Wie viele Spalten der Ansicht der Abschnitt einnimmt, wenn der Bildschirm Platz dafür hat.';
 
   @override
+  String get nativeDashboardsHeadingStyle => 'Stil';
+
+  @override
+  String get nativeDashboardsHeadingStyleTitle => 'Titel';
+
+  @override
+  String get nativeDashboardsHeadingStyleSubtitle => 'Untertitel';
+
+  @override
   String get nativeDashboardsCardTab => 'Karte';
 
   @override

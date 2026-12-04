@@ -3512,6 +3512,11 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsAddSection': (s) => s.nativeDashboardsAddSection,
   'nativeDashboardsSectionSettings': (s) => s.nativeDashboardsSectionSettings,
   'nativeDashboardsSectionWidthHint': (s) => s.nativeDashboardsSectionWidthHint,
+  'nativeDashboardsHeadingStyle': (s) => s.nativeDashboardsHeadingStyle,
+  'nativeDashboardsHeadingStyleTitle': (s) =>
+      s.nativeDashboardsHeadingStyleTitle,
+  'nativeDashboardsHeadingStyleSubtitle': (s) =>
+      s.nativeDashboardsHeadingStyleSubtitle,
   'nativeDashboardsCardTab': (s) => s.nativeDashboardsCardTab,
   'nativeDashboardsFromEntity': (s) => s.nativeDashboardsFromEntity,
   'nativeDashboardsHeading': (s) => s.nativeDashboardsHeading,

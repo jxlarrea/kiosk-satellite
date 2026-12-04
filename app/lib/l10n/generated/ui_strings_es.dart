@@ -11816,6 +11816,15 @@ class UiStringsEs extends UiStrings {
       'Cuántas columnas de la vista ocupa la sección cuando la pantalla tiene espacio para ellas.';
 
   @override
+  String get nativeDashboardsHeadingStyle => 'Estilo';
+
+  @override
+  String get nativeDashboardsHeadingStyleTitle => 'Título';
+
+  @override
+  String get nativeDashboardsHeadingStyleSubtitle => 'Subtítulo';
+
+  @override
   String get nativeDashboardsCardTab => 'Tarjeta';
 
   @override

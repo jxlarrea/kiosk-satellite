@@ -43966,6 +43966,39 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsHeadingStyle": "Стиль",
+  "@nativeDashboardsHeadingStyle": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of a Heading card's setting that picks Title or Subtitle, as Home Assistant's heading style.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsHeadingStyleTitle": "Заголовок",
+  "@nativeDashboardsHeadingStyleTitle": {
+    "context": "Native Dashboards:Editor",
+    "description": "Heading style choice: the larger heading in the main text color, as Home Assistant names it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsHeadingStyleSubtitle": "Подзаголовок",
+  "@nativeDashboardsHeadingStyleSubtitle": {
+    "context": "Native Dashboards:Editor",
+    "description": "Heading style choice: a smaller heading in the secondary text color, as Home Assistant names it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsCardTab": "Карточка",
   "@nativeDashboardsCardTab": {
     "context": "Native Dashboards:Editor",

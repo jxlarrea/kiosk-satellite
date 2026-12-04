@@ -11816,6 +11816,15 @@ class UiStringsFr extends UiStrings {
       'Nombre de colonnes de la vue occupées par la section quand l\'écran a la place.';
 
   @override
+  String get nativeDashboardsHeadingStyle => 'Style';
+
+  @override
+  String get nativeDashboardsHeadingStyleTitle => 'Titre';
+
+  @override
+  String get nativeDashboardsHeadingStyleSubtitle => 'Sous-titre';
+
+  @override
   String get nativeDashboardsCardTab => 'Carte';
 
   @override

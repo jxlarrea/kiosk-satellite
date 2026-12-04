@@ -634,22 +634,27 @@ class _HeadingCard extends StatelessWidget {
   final CardScope scope;
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.centerLeft,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Text(
-        '${card.config['heading'] ?? ''}',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          fontSize: scope.metrics.title,
-          fontWeight: FontWeight.w600,
-          color: scope.theme.text,
+  Widget build(BuildContext context) {
+    // Home Assistant's heading_style: a subtitle is smaller, medium weight
+    // and in the secondary text color.
+    final subtitle = card.config['heading_style'] == 'subtitle';
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Text(
+          '${card.config['heading'] ?? ''}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: scope.metrics.title * (subtitle ? .8 : 1),
+            fontWeight: subtitle ? FontWeight.w500 : FontWeight.w600,
+            color: scope.theme.headingColor(subtitle: subtitle),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _SensorCard extends StatelessWidget {

@@ -57,7 +57,11 @@ Map<String, Object?> officeDoc() => {
         },
         {
           'cards': [
-            {'type': 'heading', 'heading': 'Covers'},
+            {
+              'type': 'heading',
+              'heading': 'Covers',
+              'heading_style': 'subtitle',
+            },
             {
               'type': 'tile',
               'entity': 'cover.office_curtains',
@@ -462,6 +466,11 @@ void main() {
       expect(find.text('Cove'), findsOneWidget);
       expect(find.text('80%'), findsOneWidget);
       expect(find.text('Closed'), findsOneWidget);
+      // A subtitle heading is smaller and in the secondary text color.
+      final title = tester.widget<Text>(find.text('Lights')).style!;
+      final subtitle = tester.widget<Text>(find.text('Covers')).style!;
+      expect(subtitle.fontSize, lessThan(title.fontSize!));
+      expect(subtitle.color, isNot(title.color));
       await tester.tapAt(tester.getCenter(find.text('Cove')));
       await tester.tap(find.text('Bright'));
       await tester.tap(find.bySemanticsLabel('Close').first);

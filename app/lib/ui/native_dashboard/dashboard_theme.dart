@@ -401,6 +401,21 @@ class DashboardTheme {
           border: Border.all(color: cardBorder),
         );
 
+  /// A Heading card's text: the title in the text color, a subtitle in the
+  /// muted one, or the Home Assistant theme's own heading card colors.
+  Color headingColor({required bool subtitle}) {
+    final vars = haVars;
+    final own = vars == null
+        ? null
+        : haVarColor(
+            vars,
+            subtitle
+                ? 'ha-heading-card-subtitle-color'
+                : 'ha-heading-card-title-color',
+          );
+    return own ?? (subtitle ? muted : text);
+  }
+
   /// The color a domain lights up in, by the entity's state where it matters.
   Color domainColor(EntityState? s) {
     final domain = s?.domain ?? '';

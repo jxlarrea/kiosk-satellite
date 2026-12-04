@@ -11099,6 +11099,15 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsSectionWidthHint => '屏幕空间足够时，该分区占用的视图列数。';
 
   @override
+  String get nativeDashboardsHeadingStyle => '样式';
+
+  @override
+  String get nativeDashboardsHeadingStyleTitle => '标题';
+
+  @override
+  String get nativeDashboardsHeadingStyleSubtitle => '副标题';
+
+  @override
   String get nativeDashboardsCardTab => '卡片';
 
   @override
@@ -28296,6 +28305,15 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsSectionWidthHint => '屏幕空间足够时，该分区占用的视图列数。';
+
+  @override
+  String get nativeDashboardsHeadingStyle => '样式';
+
+  @override
+  String get nativeDashboardsHeadingStyleTitle => '标题';
+
+  @override
+  String get nativeDashboardsHeadingStyleSubtitle => '副标题';
 
   @override
   String get nativeDashboardsCardTab => '卡片';

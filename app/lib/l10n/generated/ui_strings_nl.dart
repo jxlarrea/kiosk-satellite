@@ -11744,6 +11744,15 @@ class UiStringsNl extends UiStrings {
       'Hoeveel kolommen van de weergave de sectie inneemt als het scherm er ruimte voor heeft.';
 
   @override
+  String get nativeDashboardsHeadingStyle => 'Stijl';
+
+  @override
+  String get nativeDashboardsHeadingStyleTitle => 'Titel';
+
+  @override
+  String get nativeDashboardsHeadingStyleSubtitle => 'Ondertitel';
+
+  @override
   String get nativeDashboardsCardTab => 'Kaart';
 
   @override

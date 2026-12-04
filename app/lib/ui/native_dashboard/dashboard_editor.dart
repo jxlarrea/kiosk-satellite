@@ -1195,6 +1195,35 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
           ),
         ),
         gap(),
+        // Home Assistant's heading_style: a title, or a smaller subtitle
+        // in the secondary text color.
+        LabeledField(
+          label: l.nativeDashboardsHeadingStyle,
+          child: SegmentedButton<String>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                value: 'title',
+                label: Text(l.nativeDashboardsHeadingStyleTitle),
+              ),
+              ButtonSegment(
+                value: 'subtitle',
+                label: Text(l.nativeDashboardsHeadingStyleSubtitle),
+              ),
+            ],
+            selected: {
+              card['heading_style'] == 'subtitle' ? 'subtitle' : 'title',
+            },
+            onSelectionChanged: (s) => _set(
+              withField(
+                card,
+                'heading_style',
+                s.first == 'subtitle' ? 'subtitle' : null,
+              ),
+            ),
+          ),
+        ),
+        gap(),
       ],
       if (type != 'heading' && type != 'entities') ...[
         LabeledField(

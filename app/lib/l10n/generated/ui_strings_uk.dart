@@ -11729,6 +11729,15 @@ class UiStringsUk extends UiStrings {
       'Скільки стовпців подання займає розділ, коли на екрані для них є місце.';
 
   @override
+  String get nativeDashboardsHeadingStyle => 'Стиль';
+
+  @override
+  String get nativeDashboardsHeadingStyleTitle => 'Заголовок';
+
+  @override
+  String get nativeDashboardsHeadingStyleSubtitle => 'Підзаголовок';
+
+  @override
   String get nativeDashboardsCardTab => 'Картка';
 
   @override

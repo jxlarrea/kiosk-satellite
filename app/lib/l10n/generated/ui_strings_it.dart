@@ -11790,6 +11790,15 @@ class UiStringsIt extends UiStrings {
       'Quante colonne della vista occupa la sezione quando lo schermo ha spazio.';
 
   @override
+  String get nativeDashboardsHeadingStyle => 'Stile';
+
+  @override
+  String get nativeDashboardsHeadingStyleTitle => 'Titolo';
+
+  @override
+  String get nativeDashboardsHeadingStyleSubtitle => 'Sottotitolo';
+
+  @override
   String get nativeDashboardsCardTab => 'Scheda';
 
   @override

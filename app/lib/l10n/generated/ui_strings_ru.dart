@@ -11708,6 +11708,15 @@ class UiStringsRu extends UiStrings {
       'Сколько столбцов вида занимает раздел, когда на экране для них есть место.';
 
   @override
+  String get nativeDashboardsHeadingStyle => 'Стиль';
+
+  @override
+  String get nativeDashboardsHeadingStyleTitle => 'Заголовок';
+
+  @override
+  String get nativeDashboardsHeadingStyleSubtitle => 'Подзаголовок';
+
+  @override
   String get nativeDashboardsCardTab => 'Карточка';
 
   @override

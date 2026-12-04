@@ -11605,6 +11605,15 @@ class UiStringsEn extends UiStrings {
       'How many of the view\'s columns the section takes when the screen has room for them.';
 
   @override
+  String get nativeDashboardsHeadingStyle => 'Style';
+
+  @override
+  String get nativeDashboardsHeadingStyleTitle => 'Title';
+
+  @override
+  String get nativeDashboardsHeadingStyleSubtitle => 'Subtitle';
+
+  @override
   String get nativeDashboardsCardTab => 'Card';
 
   @override

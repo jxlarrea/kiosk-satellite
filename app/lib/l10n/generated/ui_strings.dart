@@ -20337,6 +20337,24 @@ abstract class UiStrings {
   /// **'How many of the view\'s columns the section takes when the screen has room for them.'**
   String get nativeDashboardsSectionWidthHint;
 
+  /// Label of a Heading card's setting that picks Title or Subtitle, as Home Assistant's heading style.
+  ///
+  /// In en, this message translates to:
+  /// **'Style'**
+  String get nativeDashboardsHeadingStyle;
+
+  /// Heading style choice: the larger heading in the main text color, as Home Assistant names it.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get nativeDashboardsHeadingStyleTitle;
+
+  /// Heading style choice: a smaller heading in the secondary text color, as Home Assistant names it.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle'**
+  String get nativeDashboardsHeadingStyleSubtitle;
+
   /// Tab of the card settings with the card's own fields.
   ///
   /// In en, this message translates to:
