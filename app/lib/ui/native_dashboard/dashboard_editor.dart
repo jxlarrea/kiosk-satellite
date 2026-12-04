@@ -1936,8 +1936,9 @@ class SectionSettingsPanel extends StatelessWidget {
 }
 
 /// The settings of the view at [view]: its name, icon and how many
-/// sections it lays side by side at most. Move left, Move right and Remove
-/// at the end. Each change goes to the working copy at once.
+/// sections it lays side by side at most, and its column widths. Move
+/// left and Move right, which change its place among the view tabs, and
+/// Remove at the end when there are other views. Each change goes to the working copy at once.
 class ViewSettingsPanel extends StatefulWidget {
   const ViewSettingsPanel({
     super.key,
@@ -2062,27 +2063,28 @@ class _ViewSettingsPanelState extends State<ViewSettingsPanel> {
                           ),
                         ),
                       ],
-                      const SizedBox(height: 16),
-                      const SizedBox(height: 24),
-                      Wrap(
-                        spacing: 12,
-                        runSpacing: 12,
-                        children: [
-                          OutlinedButton.icon(
-                            onPressed: widget.view > 0
-                                ? () => widget.onMove(-1)
-                                : null,
-                            icon: const Icon(Icons.arrow_back),
-                            label: Text(l.nativeDashboardsMoveLeft),
-                          ),
-                          OutlinedButton.icon(
-                            onPressed: widget.view < views.length - 1
-                                ? () => widget.onMove(1)
-                                : null,
-                            icon: const Icon(Icons.arrow_forward),
-                            label: Text(l.nativeDashboardsMoveRight),
-                          ),
-                          if (views.length > 1)
+                      // Moving and removing a view only mean something
+                      // beside other views.
+                      if (views.length > 1) ...[
+                        const SizedBox(height: 24),
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 12,
+                          children: [
+                            OutlinedButton.icon(
+                              onPressed: widget.view > 0
+                                  ? () => widget.onMove(-1)
+                                  : null,
+                              icon: const Icon(Icons.arrow_back),
+                              label: Text(l.nativeDashboardsMoveLeft),
+                            ),
+                            OutlinedButton.icon(
+                              onPressed: widget.view < views.length - 1
+                                  ? () => widget.onMove(1)
+                                  : null,
+                              icon: const Icon(Icons.arrow_forward),
+                              label: Text(l.nativeDashboardsMoveRight),
+                            ),
                             OutlinedButton.icon(
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: scheme.error,
@@ -2091,8 +2093,9 @@ class _ViewSettingsPanelState extends State<ViewSettingsPanel> {
                               icon: const Icon(Icons.delete_outline),
                               label: Text(l.commonRemove),
                             ),
-                        ],
-                      ),
+                          ],
+                        ),
+                      ],
                     ],
                   );
                 },
@@ -2128,7 +2131,7 @@ class IconField extends StatelessWidget {
       child: PickFieldBox(
         spec: pluginIconSpec(context),
         value: value ?? '',
-        placeholder: placeholder ?? l.entityPickerChoose,
+        placeholder: placeholder ?? l.pluginChooseIcon,
         onTap: () async {
           final picked = await pickPluginIcon(
             context,
@@ -2283,7 +2286,12 @@ class _ColumnWidths extends StatelessWidget {
               max: 100 - least * (pct.length - 1),
               onChanged: (v) => step(i, v),
             ),
+          // Flush with the labels above it.
           TextButton(
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: const Size(0, 40),
+            ),
             onPressed: equal ? null : () => onChanged(null),
             child: Text(l.nativeDashboardsEqualWidths),
           ),
