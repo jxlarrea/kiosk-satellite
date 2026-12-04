@@ -11,6 +11,7 @@ import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../color_picker.dart';
 import '../entity_picker.dart';
+import '../ground_control_tag.dart';
 import '../kit.dart';
 import '../mdi_icon.dart';
 import '../plugin_list_setting.dart';
@@ -3263,7 +3264,19 @@ class VisibilityRows extends StatelessWidget {
                 if (depth < 2 || (type != 'and' && type != 'or'))
                   PopupMenuItem(
                     value: type,
-                    child: Text(conditionTypeName(context, type)),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(conditionTypeName(context, type)),
+                        // Face Recognition comes from Ground Control.
+                        if (type == 'person_at_kiosk') ...[
+                          const SizedBox(width: 8),
+                          const IgnorePointer(
+                            child: GroundControlTag(feature: 'vision'),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
             ],
             child: Padding(
@@ -3651,9 +3664,19 @@ class _ConditionBoxState extends State<_ConditionBox> {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  conditionTypeName(context, '${c['condition']}'),
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        conditionTypeName(context, '${c['condition']}'),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    if (c['condition'] == 'person_at_kiosk') ...[
+                      const SizedBox(width: 8),
+                      const GroundControlTag(feature: 'vision'),
+                    ],
+                  ],
                 ),
               ),
               IconButton(
