@@ -126,6 +126,10 @@ class DashboardView {
     _ => 4,
   };
 
+  /// Whether a later, smaller section fills a gap an earlier, wider one
+  /// left in a row, as Home Assistant's dense section placement does.
+  bool get denseSections => raw['dense_section_placement'] == true;
+
   /// Every entity the view's cards read, for the state subscription.
   Set<String> get entityIds => {
     for (final section in sections)
@@ -166,6 +170,13 @@ class DashboardSection {
   /// Assistant. The layout caps it at the columns that fit.
   int get columnSpan => switch (raw['column_span']) {
     final int n when n >= 1 && n <= 4 => n,
+    _ => 1,
+  };
+
+  /// Rows of the view's grid this section takes, as Home Assistant's
+  /// row_span: a tall section beside several short ones.
+  int get rowSpan => switch (raw['row_span']) {
+    final int n when n >= 1 && n <= 12 => n,
     _ => 1,
   };
 }

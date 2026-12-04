@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -11,6 +12,7 @@ import '../kit.dart';
 import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_layout.dart';
+import 'dashboard_theme.dart';
 
 /// The native dashboard editor, on the device: the edit bar, the dashboard
 /// with its cards picked by a tap and an Add card slot closing each
@@ -249,9 +251,22 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
   bool _reveal = false;
   final _picked = GlobalKey();
 
-  /// The section being dragged by its handle, and the one it is over.
+  /// The section being dragged by its handle, by its place in the view,
+  /// and the place it would land on now.
   int? _dragging;
-  int? _hover;
+  int? _dropAt;
+
+  /// Where the finger holds the dragged section's outline, from its top
+  /// left corner, and where it last touched a handle.
+  Offset _grab = Offset.zero;
+  Offset _downAt = Offset.zero;
+
+  /// What the last layout used, so a drag lays out the places it tries:
+  /// the canvas width, the edit mode grid, and a section's outline from
+  /// its rectangle. And the outlines by each section's place.
+  ({double width, DashboardMetrics metrics, Rect Function(Rect) place})? _grid;
+  List<Rect> _outlines = const [];
+  final _content = GlobalKey();
   final _scroll = ScrollController();
   final _viewport = GlobalKey();
 
@@ -314,26 +329,105 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
     setState(() => _settings = true);
   }
 
-  /// Drops the dragged section at the place of the section at [to].
-  void _dropSection(int from, int to) {
-    final moved = moveSectionTo(editor.doc, _viewIndex, from, to);
-    if (moved != null) editor.apply(moved.doc, section: moved.section);
+  /// The view [doc] draws in edit mode: each section closes with an Add
+  /// card slot, a card of its own the layout places like any other. So no
+  /// section is empty, and the layout's sections line up with the view's.
+  DashboardView _drawnView(Map<String, Object?> doc, int v) {
+    final drawn = copyDashboardDoc(doc);
+    final drawnView = ((drawn['views'] as List)[v] as Map);
+    final sections = (drawnView['sections'] as List?) ?? const [];
+    for (final s in sections) {
+      ((s as Map)['cards'] as List).add({
+        'type': '_add',
+        'grid_options': {'columns': 12, 'rows': 1},
+      });
+    }
+    return NativeDashboard.fromJson(drawn).views[v];
   }
 
-  /// Scrolls while a dragged section nears the top or the bottom of the
-  /// canvas, so it reaches sections out of sight.
-  void _dragScroll(Offset global) {
-    final box = _viewport.currentContext?.findRenderObject() as RenderBox?;
-    if (box == null || !_scroll.hasClients) return;
-    final y = box.globalToLocal(global).dy;
-    final p = _scroll.position;
-    final step = y < 64
-        ? -14.0
-        : y > box.size.height - 120
-        ? 14.0
-        : 0.0;
-    if (step == 0) return;
-    _scroll.jumpTo((p.pixels + step).clamp(0.0, p.maxScrollExtent));
+  /// Starts dragging the section at [section], grabbed at [global].
+  void _dragStart(int section, Offset global) {
+    final box = _content.currentContext?.findRenderObject() as RenderBox?;
+    final at = _outlines.elementAtOrNull(section);
+    setState(() {
+      editor.select(null);
+      _settings = false;
+      _dragging = section;
+      _dropAt = section;
+      _grab = box == null || at == null
+          ? Offset.zero
+          : box.globalToLocal(global) - at.topLeft;
+    });
+  }
+
+  /// Follows a dragged section: scrolls near the canvas's top and bottom
+  /// edges, and finds the place in the view where the section, as laid
+  /// out there, sits under the ghost. The sections reflow to show it, as
+  /// Home Assistant's do.
+  void _dragUpdate(Offset global) {
+    final from = _dragging;
+    if (from == null) return;
+    final viewport = _viewport.currentContext?.findRenderObject() as RenderBox?;
+    if (viewport != null && _scroll.hasClients) {
+      final y = viewport.globalToLocal(global).dy;
+      final p = _scroll.position;
+      final step = y < 64
+          ? -14.0
+          : y > viewport.size.height - 120
+          ? 14.0
+          : 0.0;
+      if (step != 0) {
+        _scroll.jumpTo((p.pixels + step).clamp(0.0, p.maxScrollExtent));
+      }
+    }
+    final box = _content.currentContext?.findRenderObject() as RenderBox?;
+    final grid = _grid;
+    if (box == null || grid == null) return;
+    final size = _outlines.elementAtOrNull(_dropAt ?? from)?.size;
+    if (size == null) return;
+    // The point that decides: across the ghost's middle, near its top.
+    final ghost = box.globalToLocal(global) - _grab;
+    final probe = ghost + Offset(size.width / 2, math.min(size.height / 2, 60));
+    final v = _viewIndex;
+    final count = editor.dashboard.views[v].sections.length;
+    Rect landing(int k) {
+      final doc = moveSectionTo(editor.doc, v, from, k)?.doc ?? editor.doc;
+      final layout = layoutView(_drawnView(doc, v), grid.width, grid.metrics);
+      return grid.place(layout.sections[k]);
+    }
+
+    // Stay put while the probe is still over the place on show.
+    final current = _dropAt ?? from;
+    if (landing(current).contains(probe)) return;
+    var best = current;
+    var bestDistance = double.infinity;
+    for (var k = 0; k < count; k++) {
+      final r = landing(k);
+      if (r.contains(probe)) {
+        best = k;
+        break;
+      }
+      final dx = math.max(0.0, math.max(r.left - probe.dx, probe.dx - r.right));
+      final dy = math.max(0.0, math.max(r.top - probe.dy, probe.dy - r.bottom));
+      final d = dx * dx + dy * dy;
+      if (d < bestDistance) {
+        bestDistance = d;
+        best = k;
+      }
+    }
+    if (best != _dropAt) setState(() => _dropAt = best);
+  }
+
+  /// Drops the dragged section where the sections show it.
+  void _dragEnd() {
+    final from = _dragging, to = _dropAt;
+    setState(() {
+      _dragging = null;
+      _dropAt = null;
+    });
+    if (from == null || to == null || from == to) return;
+    final moved = moveSectionTo(editor.doc, _viewIndex, from, to);
+    if (moved != null) editor.apply(moved.doc, section: moved.section);
   }
 
   List<(IconData, String, VoidCallback)> _cardTools(
@@ -370,19 +464,17 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
     final scope = widget.scope, m = scope.metrics;
     final scheme = Theme.of(context).colorScheme;
     final v = _viewIndex;
-    // The view as drawn in edit mode: each section closes with an Add card
-    // slot, a card of its own the layout places like any other. So no
-    // section is empty, and the layout's sections line up with the view's.
-    final drawn = copyDashboardDoc(editor.doc);
-    final drawnView = ((drawn['views'] as List)[v] as Map);
-    final sections = (drawnView['sections'] as List?) ?? const [];
-    for (final s in sections) {
-      ((s as Map)['cards'] as List).add({
-        'type': '_add',
-        'grid_options': {'columns': 12, 'rows': 1},
-      });
+    // While a section is dragged the view shows it where it would land,
+    // and each section keeps its own place in [order] for its widgets.
+    final from = _dragging, to = _dropAt;
+    final count = editor.dashboard.views[v].sections.length;
+    final order = List<int>.generate(count, (i) => i);
+    var doc = editor.doc;
+    if (from != null && to != null && from != to) {
+      order.insert(to, order.removeAt(from));
+      doc = moveSectionTo(doc, v, from, to)?.doc ?? doc;
     }
-    final view = NativeDashboard.fromJson(drawn).views[v];
+    final view = _drawnView(doc, v);
     final cardAtOf = Map<DashboardCard, CardAt>.identity();
     final slotOf = Map<DashboardCard, int>.identity();
     for (final (si, s) in view.sections.indexed) {
@@ -394,6 +486,13 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
         }
       }
     }
+    // Widgets keep their section's own place, so they glide during a drag.
+    Key cardKey(DashboardCard c) {
+      final si = slotOf[c] ?? cardAtOf[c]!.section;
+      final ci = slotOf.containsKey(c) ? 'add' : '${cardAtOf[c]!.card}';
+      return ValueKey('card-${order[si]}-$ci');
+    }
+
     final selected = editor.selected;
     final pickedCard = selected != null && selected.view == v;
     final pickedSection = editor.selectedSection;
@@ -418,6 +517,10 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
     final em = m.editing;
     final inset = em.editInset, tab = em.editTab;
     final outlineRadius = m.radius + inset;
+    // Only a drag animates: other changes land at once.
+    final glide = from != null
+        ? const Duration(milliseconds: 180)
+        : Duration.zero;
     return LayoutBuilder(
       builder: (context, box) {
         final narrow = box.maxWidth < 640;
@@ -431,16 +534,20 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
         const barRoom = 96.0;
         final lift = inset + tab;
         Rect down(Rect r) => r.shift(Offset(0, lift));
-        final outlines = [
-          for (final r in layout.sections) down(r.inflate(inset)),
-        ];
+        Rect outline(Rect section) => down(section.inflate(inset));
+        _grid = (width: canvasWidth, metrics: em, place: outline);
+        final outlines = [for (final r in layout.sections) outline(r)];
+        // The outlines by each section's own place, for a drag's start.
+        _outlines = List.filled(outlines.length, Rect.zero);
+        for (final (i, r) in outlines.indexed) {
+          _outlines[order[i]] = r;
+        }
         Rect? cardRect;
-        if (pickedCard) {
+        if (pickedCard && from == null) {
           for (final p in layout.cards) {
             if (cardAtOf[p.card] == selected) cardRect = down(p.rect);
           }
         }
-        final dragging = _dragging;
         return Stack(
           children: [
             Positioned(
@@ -470,35 +577,48 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                         controller: _scroll,
                         padding: EdgeInsets.only(top: m.gap, bottom: barRoom),
                         child: SizedBox(
+                          key: _content,
                           height: layout.height + lift,
                           child: Stack(
                             clipBehavior: Clip.none,
                             children: [
                               for (final (i, r) in outlines.indexed)
-                                Positioned.fromRect(
-                                  key: i == pickedSection ? _picked : null,
+                                AnimatedPositioned.fromRect(
+                                  key: ValueKey('section-${order[i]}'),
+                                  duration: glide,
+                                  curve: Curves.easeOut,
                                   rect: r,
-                                  child: _SectionOutline(
-                                    key: ValueKey('section-$i'),
-                                    radius: outlineRadius,
-                                    color: i == pickedSection || i == _hover
-                                        ? scheme.primary
-                                        : scope.theme.muted.withValues(
-                                            alpha: .55,
-                                          ),
-                                    solid: i == pickedSection || i == _hover,
+                                  child: KeyedSubtree(
+                                    key: i == pickedSection ? _picked : null,
+                                    child: _SectionOutline(
+                                      radius: outlineRadius,
+                                      // Where the dragged section lands
+                                      // shows solid.
+                                      color:
+                                          i == pickedSection || order[i] == from
+                                          ? scheme.primary
+                                          : scope.theme.muted.withValues(
+                                              alpha: .55,
+                                            ),
+                                      solid:
+                                          i == pickedSection ||
+                                          order[i] == from,
+                                    ),
                                   ),
                                 ),
                               for (final p in layout.cards)
-                                Positioned.fromRect(
+                                AnimatedPositioned.fromRect(
+                                  key: cardKey(p.card),
+                                  duration: glide,
+                                  curve: Curves.easeOut,
                                   rect: down(p.rect),
                                   child: Opacity(
                                     opacity:
-                                        dragging != null &&
-                                            (slotOf[p.card] ??
+                                        from != null &&
+                                            order[slotOf[p.card] ??
                                                     cardAtOf[p.card]!
-                                                        .section) ==
-                                                dragging
+                                                        .section] ==
+                                                from
                                         ? .35
                                         : 1,
                                     child: slotOf.containsKey(p.card)
@@ -525,7 +645,10 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                               // right corner: the handle that drags the
                               // section and the button for its settings.
                               for (final (i, r) in outlines.indexed)
-                                Positioned(
+                                AnimatedPositioned(
+                                  key: ValueKey('tab-${order[i]}'),
+                                  duration: glide,
+                                  curve: Curves.easeOut,
                                   right: canvasWidth - r.right + outlineRadius,
                                   top: r.top - tab,
                                   height: tab,
@@ -542,16 +665,10 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                                       tab,
                                     ),
                                     section: i,
-                                    onDragStart: () => setState(() {
-                                      editor.select(null);
-                                      _settings = false;
-                                      _dragging = i;
-                                    }),
-                                    onDragUpdate: _dragScroll,
-                                    onDragEnd: () => setState(() {
-                                      _dragging = null;
-                                      _hover = null;
-                                    }),
+                                    onPointerDown: (p) => _downAt = p,
+                                    onDragStart: () => _dragStart(i, _downAt),
+                                    onDragUpdate: _dragUpdate,
+                                    onDragEnd: _dragEnd,
                                   ),
                                 ),
                               if (cardRect != null)
@@ -562,31 +679,6 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                                     tools: _cardTools(context, selected!),
                                   ),
                                 ),
-                              // While a section is dragged, every other
-                              // section takes the drop, over its cards.
-                              if (dragging != null)
-                                for (final (i, r) in outlines.indexed)
-                                  if (i != dragging)
-                                    Positioned.fromRect(
-                                      rect: r,
-                                      child: DragTarget<int>(
-                                        onWillAcceptWithDetails: (d) {
-                                          if (_hover != i) {
-                                            setState(() => _hover = i);
-                                          }
-                                          return d.data != i;
-                                        },
-                                        onLeave: (_) {
-                                          if (_hover == i) {
-                                            setState(() => _hover = null);
-                                          }
-                                        },
-                                        onAcceptWithDetails: (d) =>
-                                            _dropSection(d.data, i),
-                                        builder: (context, _, _) =>
-                                            const SizedBox.expand(),
-                                      ),
-                                    ),
                             ],
                           ),
                         ),
@@ -644,10 +736,9 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
 const _tabWidth = 92.0;
 
 /// A section's outline in edit mode: dashed, or solid when the section is
-/// picked or a dragged section is over it.
+/// picked, or is the section being dragged, where it would land.
 class _SectionOutline extends StatelessWidget {
   const _SectionOutline({
-    super.key,
     required this.radius,
     required this.color,
     required this.solid,
@@ -719,6 +810,7 @@ class _SectionTab extends StatelessWidget {
     required this.onEdit,
     required this.feedback,
     required this.feedbackOffset,
+    required this.onPointerDown,
     required this.onDragStart,
     required this.onDragUpdate,
     required this.onDragEnd,
@@ -732,6 +824,7 @@ class _SectionTab extends StatelessWidget {
   /// Where [feedback] sits from the handle, so the ghost covers the
   /// section's outline as the drag starts.
   final Offset feedbackOffset;
+  final ValueChanged<Offset> onPointerDown;
   final VoidCallback onDragStart;
   final ValueChanged<Offset> onDragUpdate;
   final VoidCallback onDragEnd;
@@ -760,14 +853,17 @@ class _SectionTab extends StatelessWidget {
               onDragStarted: onDragStart,
               onDragUpdate: (d) => onDragUpdate(d.globalPosition),
               onDragEnd: (_) => onDragEnd(),
-              child: MouseRegion(
-                cursor: SystemMouseCursors.grab,
-                child: Tooltip(
-                  message: l.pluginDragToReorder,
-                  child: SizedBox(
-                    width: 40,
-                    height: 40,
-                    child: Icon(Icons.drag_indicator, color: fg, size: 22),
+              child: Listener(
+                onPointerDown: (e) => onPointerDown(e.position),
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.grab,
+                  child: Tooltip(
+                    message: l.pluginDragToReorder,
+                    child: SizedBox(
+                      width: 40,
+                      height: 40,
+                      child: Icon(Icons.drag_indicator, color: fg, size: 22),
+                    ),
                   ),
                 ),
               ),

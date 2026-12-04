@@ -275,6 +275,78 @@ void main() {
       expect(rects[0].height, 40);
       expect(rects[1].height, 56 * 2 + 8);
     });
+    test('places sections row by row as Home Assistant does', () {
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      Map<String, Object?> section(int rows, {int span = 1, int rowSpan = 1}) =>
+          {
+            if (span > 1) 'column_span': span,
+            if (rowSpan > 1) 'row_span': rowSpan,
+            'cards': [
+              {
+                'type': 'tile',
+                'entity': 'light.a',
+                'grid_options': {'columns': 12, 'rows': rows},
+              },
+            ],
+          };
+      ViewLayout lay(
+        List<Map<String, Object?>> sections, {
+        bool dense = false,
+      }) => layoutView(
+        NativeDashboard.fromJson({
+          'schema': 1,
+          'id': 'grid',
+          'path': 'grid',
+          'title': 'Grid',
+          'views': [
+            {
+              'path': 'v',
+              'max_columns': 3,
+              'dense_section_placement': ?(dense ? true : null),
+              'sections': sections,
+            },
+          ],
+        }).views.single,
+        1280,
+        m,
+      );
+      // A tall first section makes its row tall: the fourth starts under
+      // it, at the next row's top, on the left.
+      final rows = lay([section(4), section(1), section(1), section(1)]);
+      final s = rows.sections;
+      expect(rows.columns, 3);
+      expect([s[0].top, s[1].top, s[2].top], [0, 0, 0]);
+      expect(s[3].left, s[0].left);
+      expect(s[3].top, s[0].bottom + m.sectionGap);
+      // A two column section that does not fit the rest of a row starts
+      // the next one, and dense placement fills the gap it left.
+      final wide = lay([
+        section(1),
+        section(1),
+        section(1, span: 2),
+        section(1),
+      ]);
+      expect(wide.sections[2].left, wide.sections[0].left);
+      expect(wide.sections[3].top, wide.sections[2].top);
+      expect(wide.sections[3].top, greaterThan(wide.sections[0].top));
+      final dense = lay([
+        section(1),
+        section(1),
+        section(1, span: 2),
+        section(1),
+      ], dense: true);
+      expect(dense.sections[3].top, dense.sections[0].top);
+      // A section spanning two rows sits beside both.
+      final tall = lay([
+        section(4, rowSpan: 2),
+        section(1),
+        section(1),
+        section(1),
+        section(1),
+      ]);
+      expect(tall.sections[3].left, tall.sections[1].left);
+      expect(tall.sections[3].top, greaterThan(tall.sections[1].top));
+    });
   });
 
   test('a dial reads a touch along its 270 degree ring', () {
