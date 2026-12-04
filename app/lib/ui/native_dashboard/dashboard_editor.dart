@@ -2292,52 +2292,105 @@ class IconColorField extends StatelessWidget {
       );
     }
 
+    Widget circle({
+      required bool picked,
+      required String tooltip,
+      required VoidCallback onTap,
+      Color? fill,
+      CustomPainter? painter,
+      Widget? child,
+    }) => Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        selected: picked,
+        label: tooltip,
+        child: InkResponse(
+          onTap: onTap,
+          radius: 24,
+          child: Container(
+            width: 38,
+            height: 38,
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: picked ? scheme.primary : Colors.transparent,
+                width: 2.5,
+              ),
+            ),
+            child: CustomPaint(
+              foregroundPainter: painter,
+              child: Container(
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: fill,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: scheme.outlineVariant),
+                ),
+                child: child,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
     return LabeledField(
       label: l.nativeDashboardsIconColor,
       child: Row(
         children: [
-          InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: () => unawaited(pick()),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: shown ?? scheme.surfaceContainerHighest,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: scheme.outlineVariant),
-                    ),
-                    child: shown == null
-                        ? Icon(
-                            Icons.palette_outlined,
-                            size: 18,
-                            color: scheme.onSurfaceVariant,
-                          )
-                        : null,
-                  ),
-                  const SizedBox(width: 12),
-                  Text(set ? value! : l.fleetDefault),
-                ],
-              ),
-            ),
+          // No color of its own: the state's color.
+          circle(
+            picked: !set,
+            tooltip: l.fleetDefault,
+            onTap: () => onChanged(null),
+            painter: const _SlashPainter(Color(0xFFE53935)),
           ),
-          const Spacer(),
-          if (set)
-            IconButton(
-              tooltip: l.fleetDefault,
-              onPressed: () => onChanged(null),
-              icon: const Icon(Icons.close),
-            ),
+          const SizedBox(width: 8),
+          circle(
+            picked: set,
+            tooltip: l.nativeDashboardsIconColor,
+            onTap: () => unawaited(pick()),
+            fill: shown ?? scheme.surfaceContainerHighest,
+            child: shown == null
+                ? Icon(
+                    Icons.palette_outlined,
+                    size: 18,
+                    color: scheme.onSurfaceVariant,
+                  )
+                : null,
+          ),
         ],
       ),
     );
   }
+}
+
+/// A red line across a circle, from its top right to its bottom left: no
+/// color.
+class _SlashPainter extends CustomPainter {
+  const _SlashPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = size.shortestSide / 2;
+    final c = size.center(Offset.zero);
+    final d = r * .7071;
+    canvas.drawLine(
+      c + Offset(d, -d),
+      c + Offset(-d, d),
+      Paint()
+        ..color = color
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SlashPainter old) => old.color != color;
 }
 
 /// Each column's width in percent, with a step down and up that moves the
