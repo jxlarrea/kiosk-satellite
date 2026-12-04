@@ -11668,6 +11668,28 @@ class UiStringsNl extends UiStrings {
       'Uiterlijk, haptische feedback en tikgeluiden';
 
   @override
+  String get nativeDashboardsThemeGlass => 'Glas';
+
+  @override
+  String get settingNativeDashboardsBackgroundDescription =>
+      'Wat achter de kaarten ligt: de achtergrond van het thema, een kleur of een afbeelding.';
+
+  @override
+  String get settingNativeDashboardsBackgroundColorDescription =>
+      'De kleur achter de kaarten.';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageTitle =>
+      'Achtergrondafbeelding';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageDescription =>
+      'Pad naar een afbeelding op het apparaat, of een afbeeldings-URL die het apparaat ophaalt.';
+
+  @override
+  String get nativeDashboardsBackgroundImage => 'Afbeelding';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override

@@ -43687,6 +43687,84 @@
       ]
     }
   },
+  "nativeDashboardsThemeGlass": "Glas",
+  "@nativeDashboardsThemeGlass": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "The name of the Glass theme of native dashboards: translucent cards with a white rim over a color gradient. A theme name, so in the gender of the word for theme.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
+  "settingNativeDashboardsBackgroundDescription": "Was hinter den Karten liegt: der Hintergrund des Designs, eine Farbe oder ein Bild.",
+  "@settingNativeDashboardsBackgroundDescription": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "Help below the Background setting of native dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
+  "settingNativeDashboardsBackgroundColorDescription": "Die Farbe hinter den Karten.",
+  "@settingNativeDashboardsBackgroundColorDescription": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "Help below the Background color setting of native dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
+  "settingNativeDashboardsBackgroundImageTitle": "Hintergrundbild",
+  "@settingNativeDashboardsBackgroundImageTitle": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "Setting label: an image shown behind the cards of native dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
+  "settingNativeDashboardsBackgroundImageDescription": "Pfad zu einem Bild auf dem Gerät oder eine Bild-URL, die das Gerät abruft.",
+  "@settingNativeDashboardsBackgroundImageDescription": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "Help below the Background image setting of native dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
+  "nativeDashboardsBackgroundImage": "Bild",
+  "@nativeDashboardsBackgroundImage": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "Choice of the Background setting of native dashboards: an image behind the cards.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Adaptive Helligkeit",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

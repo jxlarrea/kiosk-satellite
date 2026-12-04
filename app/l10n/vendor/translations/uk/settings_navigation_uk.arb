@@ -68,5 +68,11 @@
   "settingNativeDashboardsTapSoundDescription": "Відтворювати звук дотику теми при використанні кнопок, повзунків та регуляторів на нативних панелях керування.",
   "settingNativeDashboardsThemeDescription": "Як виглядають і звучать нативні панелі керування.",
   "nativeDashboardsThemeDefault": "Стандартна",
-  "nativeDashboardsThemeHint": "Вигляд, тактильний відгук і звуки дотику"
+  "nativeDashboardsThemeHint": "Вигляд, тактильний відгук і звуки дотику",
+  "nativeDashboardsThemeGlass": "Скло",
+  "settingNativeDashboardsBackgroundDescription": "Що під картками: фон теми, колір або зображення.",
+  "settingNativeDashboardsBackgroundColorDescription": "Колір під картками.",
+  "settingNativeDashboardsBackgroundImageTitle": "Фонове зображення",
+  "settingNativeDashboardsBackgroundImageDescription": "Шлях до зображення на пристрої або URL зображення, яке завантажує пристрій.",
+  "nativeDashboardsBackgroundImage": "Зображення"
 }

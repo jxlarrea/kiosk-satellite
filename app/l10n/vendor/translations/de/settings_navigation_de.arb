@@ -68,5 +68,11 @@
   "settingNativeDashboardsTapSoundDescription": "Spielt den Tastenton des Designs bei der Verwendung von Schaltflächen, Schiebereglern und Reglern in nativen Dashboards ab.",
   "settingNativeDashboardsThemeDescription": "Wie native Dashboards aussehen und klingen.",
   "nativeDashboardsThemeDefault": "Standard",
-  "nativeDashboardsThemeHint": "Aussehen, Vibration und Tastentöne"
+  "nativeDashboardsThemeHint": "Aussehen, Vibration und Tastentöne",
+  "nativeDashboardsThemeGlass": "Glas",
+  "settingNativeDashboardsBackgroundDescription": "Was hinter den Karten liegt: der Hintergrund des Designs, eine Farbe oder ein Bild.",
+  "settingNativeDashboardsBackgroundColorDescription": "Die Farbe hinter den Karten.",
+  "settingNativeDashboardsBackgroundImageTitle": "Hintergrundbild",
+  "settingNativeDashboardsBackgroundImageDescription": "Pfad zu einem Bild auf dem Gerät oder eine Bild-URL, die das Gerät abruft.",
+  "nativeDashboardsBackgroundImage": "Bild"
 }

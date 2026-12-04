@@ -68,5 +68,11 @@
   "settingNativeDashboardsTapSoundDescription": "Проигрывать звук касания темы при использовании кнопок, ползунков и регуляторов на нативных панелях.",
   "settingNativeDashboardsThemeDescription": "Как выглядят и звучат нативные панели.",
   "nativeDashboardsThemeDefault": "Стандартная",
-  "nativeDashboardsThemeHint": "Внешний вид, виброотклик и звук касаний"
+  "nativeDashboardsThemeHint": "Внешний вид, виброотклик и звук касаний",
+  "nativeDashboardsThemeGlass": "Стекло",
+  "settingNativeDashboardsBackgroundDescription": "Что находится под карточками: фон темы, цвет или изображение.",
+  "settingNativeDashboardsBackgroundColorDescription": "Цвет под карточками.",
+  "settingNativeDashboardsBackgroundImageTitle": "Фоновое изображение",
+  "settingNativeDashboardsBackgroundImageDescription": "Путь к изображению на устройстве или URL изображения, которое загружает устройство.",
+  "nativeDashboardsBackgroundImage": "Изображение"
 }

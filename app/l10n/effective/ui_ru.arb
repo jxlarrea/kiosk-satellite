@@ -43687,6 +43687,84 @@
       ]
     }
   },
+  "nativeDashboardsThemeGlass": "Стекло",
+  "@nativeDashboardsThemeGlass": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "The name of the Glass theme of native dashboards: translucent cards with a white rim over a color gradient. A theme name, so in the gender of the word for theme.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
+  "settingNativeDashboardsBackgroundDescription": "Что находится под карточками: фон темы, цвет или изображение.",
+  "@settingNativeDashboardsBackgroundDescription": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "Help below the Background setting of native dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
+  "settingNativeDashboardsBackgroundColorDescription": "Цвет под карточками.",
+  "@settingNativeDashboardsBackgroundColorDescription": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "Help below the Background color setting of native dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
+  "settingNativeDashboardsBackgroundImageTitle": "Фоновое изображение",
+  "@settingNativeDashboardsBackgroundImageTitle": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "Setting label: an image shown behind the cards of native dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
+  "settingNativeDashboardsBackgroundImageDescription": "Путь к изображению на устройстве или URL изображения, которое загружает устройство.",
+  "@settingNativeDashboardsBackgroundImageDescription": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "Help below the Background image setting of native dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
+  "nativeDashboardsBackgroundImage": "Изображение",
+  "@nativeDashboardsBackgroundImage": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "Choice of the Background setting of native dashboards: an image behind the cards.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Адаптивная яркость",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

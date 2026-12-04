@@ -1,4 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+
+import '../../managers/calendar/calendar_model.dart' show parseRgb;
+import '../../managers/settings/definitions.dart' show isClockBackgroundUrl;
 
 import '../../managers/native_dashboards/entity_store.dart';
 
@@ -98,8 +103,10 @@ class DashboardMetrics {
   double get minSectionWidth => 300;
 }
 
-/// The Default theme: the Kiosk Satellite look. Cards never pick their own
-/// colors, they ask the theme for each part.
+/// A native dashboard's look. Cards never pick their own colors, they ask
+/// the theme for each part. Default is the Kiosk Satellite look. Glass
+/// gives the cards the tinted, rimmed look of the Weather Mood
+/// screensaver's glass chips over a gradient of its own.
 @immutable
 class DashboardTheme {
   const DashboardTheme._({
@@ -113,11 +120,35 @@ class DashboardTheme {
     required this.primary,
     required this.fill,
     required this.tapSound,
+    this.glass = false,
+    this.dialog,
   });
 
-  factory DashboardTheme.of(BuildContext context) {
+  /// The theme [id] names, in the app's light or dark: `default` or
+  /// `glass`. An unknown id is the Default theme.
+  factory DashboardTheme.of(BuildContext context, {String id = 'default'}) {
     final scheme = Theme.of(context).colorScheme;
     final dark = scheme.brightness == Brightness.dark;
+    if (id == 'glass') {
+      const white = Color(0xFFFFFFFF);
+      return DashboardTheme._(
+        // Glass is always light text on a deep gradient, so it reads as
+        // dark whatever the app's theme.
+        dark: true,
+        glass: true,
+        background: const Color(0xFF14204A),
+        // The chips' tint, a little stronger when the app is dark.
+        card: Color.fromRGBO(28, 28, 30, dark ? .42 : .32),
+        cardBorder: white.withValues(alpha: .26),
+        box: white.withValues(alpha: .14),
+        text: white,
+        muted: white.withValues(alpha: .80),
+        primary: white,
+        fill: white.withValues(alpha: .92),
+        dialog: const Color.fromRGBO(24, 26, 32, .62),
+        tapSound: 'tock',
+      );
+    }
     return DashboardTheme._(
       dark: dark,
       background: dark ? const Color(0xFF121214) : const Color(0xFFFDFDFC),
@@ -142,10 +173,40 @@ class DashboardTheme {
   final Color primary;
   final Color fill;
 
+  /// The Glass theme: translucent cards over [GlassBackground].
+  final bool glass;
+
+  /// The more info dialog's surface, or null for the app's own.
+  final Color? dialog;
+
   /// The sound a touch plays, when Play tap sounds is on. The Default
   /// theme's is the At a Glance row's tock. A theme from a plugin can name
   /// its own.
   final String tapSound;
+
+  /// The shadow under text on glass, so it reads on every part of the
+  /// gradient. None on the Default theme.
+  List<Shadow>? get textShadows => glass
+      ? const [
+          Shadow(color: Color(0x59000000), offset: Offset(0, 1), blurRadius: 3),
+        ]
+      : null;
+
+  /// A card's box: the surface and its hairline, or on glass the tint with
+  /// a soft sheen from the top and a white rim.
+  BoxDecoration cardDecoration(double radius) => BoxDecoration(
+    color: glass ? null : card,
+    gradient: glass
+        ? LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color.alphaBlend(const Color(0x29FFFFFF), card), card],
+            stops: const [0, .55],
+          )
+        : null,
+    borderRadius: BorderRadius.circular(radius),
+    border: Border.all(color: cardBorder),
+  );
 
   /// The color a domain lights up in, by the entity's state where it matters.
   Color domainColor(EntityState? s) {
@@ -163,8 +224,116 @@ class DashboardTheme {
   }
 
   /// [color] at a soft strength over the card, for icon discs and fills.
-  Color soft(Color color, [double? strength]) =>
-      Color.lerp(card, color, strength ?? (dark ? .26 : .16))!;
+  /// On glass it is the color itself, see-through, as the chips' discs are.
+  Color soft(Color color, [double? strength]) {
+    final k = strength ?? (dark ? .26 : .16);
+    if (glass) return color.withValues(alpha: (k * 1.7 + .08).clamp(0, .72));
+    return Color.lerp(card, color, k)!;
+  }
+}
+
+/// What lies behind the cards: the person's own color or image when one
+/// is set (Settings > Native Dashboards > Theme > Background), else the
+/// theme's background. An image is decoded at the screen's size, and the
+/// theme's background shows until it loads or when it cannot be read.
+class DashboardBackdrop extends StatelessWidget {
+  const DashboardBackdrop({super.key, required this.theme, this.own});
+
+  final DashboardTheme theme;
+
+  /// The person's background, or null for the theme's.
+  final ({String kind, String value})? own;
+
+  @override
+  Widget build(BuildContext context) {
+    final fallback = theme.glass
+        ? const GlassBackground()
+        : ColoredBox(color: theme.background);
+    final o = own;
+    if (o == null) return fallback;
+    if (o.kind == 'color') {
+      final rgb = parseRgb(o.value);
+      return rgb == null
+          ? fallback
+          : ColoredBox(color: Color.fromARGB(255, rgb.$1, rgb.$2, rgb.$3));
+    }
+    final size = MediaQuery.sizeOf(context);
+    final px = (size.longestSide * MediaQuery.devicePixelRatioOf(context))
+        .round();
+    final ImageProvider source = isClockBackgroundUrl(o.value)
+        ? NetworkImage(o.value)
+        : FileImage(File(o.value));
+    return RepaintBoundary(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          fallback,
+          Image(
+            image: ResizeImage(source, width: px),
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The Glass theme's own background: a deep blue to teal gradient with
+/// soft violet, cyan and pink glows, so the glass has color to sit on. It
+/// is drawn once and kept, so it costs nothing while the cards change.
+class GlassBackground extends StatelessWidget {
+  const GlassBackground({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      const RepaintBoundary(child: CustomPaint(painter: _GlassPainter()));
+}
+
+class _GlassPainter extends CustomPainter {
+  const _GlassPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF141E4A),
+            Color(0xFF1E3A8A),
+            Color(0xFF0F6A82),
+            Color(0xFF0B4A57),
+          ],
+          stops: [0, .4, .75, 1],
+        ).createShader(rect),
+    );
+    // The glows, each a radial fade to nothing.
+    void glow(Alignment at, double radius, Color color) {
+      final r = size.longestSide * radius;
+      final c = at.alongSize(size);
+      canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [color, color.withValues(alpha: 0)],
+          ).createShader(Rect.fromCircle(center: c, radius: r)),
+      );
+    }
+
+    glow(const Alignment(.85, -.8), .55, const Color(0x8C8B5CF6));
+    glow(const Alignment(-.9, .9), .6, const Color(0x7314B8A6));
+    glow(const Alignment(.25, .35), .35, const Color(0x38EC4899));
+    glow(const Alignment(-.6, -.9), .4, const Color(0x403B82F6));
+  }
+
+  @override
+  bool shouldRepaint(_GlassPainter old) => false;
 }
 
 /// Whether an entity counts as on: lit, open, running, unlocked.

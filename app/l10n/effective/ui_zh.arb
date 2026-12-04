@@ -43687,6 +43687,84 @@
       ]
     }
   },
+  "nativeDashboardsThemeGlass": "玻璃",
+  "@nativeDashboardsThemeGlass": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "The name of the Glass theme of native dashboards: translucent cards with a white rim over a color gradient. A theme name, so in the gender of the word for theme.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
+  "settingNativeDashboardsBackgroundDescription": "卡片后面显示的内容：主题自带的背景、颜色或图片。",
+  "@settingNativeDashboardsBackgroundDescription": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "Help below the Background setting of native dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
+  "settingNativeDashboardsBackgroundColorDescription": "卡片后面的颜色。",
+  "@settingNativeDashboardsBackgroundColorDescription": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "Help below the Background color setting of native dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
+  "settingNativeDashboardsBackgroundImageTitle": "背景图片",
+  "@settingNativeDashboardsBackgroundImageTitle": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "Setting label: an image shown behind the cards of native dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
+  "settingNativeDashboardsBackgroundImageDescription": "设备上图片的路径，或由设备获取的图片 URL。",
+  "@settingNativeDashboardsBackgroundImageDescription": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "Help below the Background image setting of native dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
+  "nativeDashboardsBackgroundImage": "图片",
+  "@nativeDashboardsBackgroundImage": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "Choice of the Background setting of native dashboards: an image behind the cards.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "自适应亮度",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

@@ -11668,6 +11668,27 @@ class UiStringsPl extends UiStrings {
       'Wygląd, haptyka i dźwięki dotknięcia';
 
   @override
+  String get nativeDashboardsThemeGlass => 'Szkło';
+
+  @override
+  String get settingNativeDashboardsBackgroundDescription =>
+      'Co znajduje się pod kartami: tło motywu, kolor lub obraz.';
+
+  @override
+  String get settingNativeDashboardsBackgroundColorDescription =>
+      'Kolor pod kartami.';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageTitle => 'Obraz tła';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageDescription =>
+      'Ścieżka do obrazu na urządzeniu lub adres URL obrazu, który pobiera urządzenie.';
+
+  @override
+  String get nativeDashboardsBackgroundImage => 'Obraz';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override

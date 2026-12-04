@@ -11741,6 +11741,27 @@ class UiStringsEs extends UiStrings {
       'Aspecto, vibración y sonidos al tocar';
 
   @override
+  String get nativeDashboardsThemeGlass => 'Cristal';
+
+  @override
+  String get settingNativeDashboardsBackgroundDescription =>
+      'Lo que hay detrás de las tarjetas: el fondo del tema, un color o una imagen.';
+
+  @override
+  String get settingNativeDashboardsBackgroundColorDescription =>
+      'El color detrás de las tarjetas.';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageTitle => 'Imagen de fondo';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageDescription =>
+      'Ruta de una imagen en el dispositivo o URL de una imagen que el dispositivo descarga.';
+
+  @override
+  String get nativeDashboardsBackgroundImage => 'Imagen';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override

@@ -15893,8 +15893,9 @@ const ledSettings = <SettingDef<Object>>[
 ];
 
 /// Settings > Native Dashboards > Theme: how native dashboards look and
-/// sound. Default is the Kiosk Satellite look. The Glass theme and the
-/// themes plugins bring join the list later.
+/// sound. Default is the Kiosk Satellite look. Glass gives the cards the
+/// look of the Weather Mood screensaver's glass chips over a gradient of
+/// its own. Themes plugins bring join the list later.
 const nativeDashboardsTheme = SettingDef<String>(
   key: 'dashboards.theme',
   type: SettingType.select,
@@ -15903,8 +15904,57 @@ const nativeDashboardsTheme = SettingDef<String>(
   description: 'How native dashboards look and sound.',
   category: 'Native Dashboards',
   subpage: 'Theme',
-  options: ['default'],
-  optionLabels: {'default': 'Default'},
+  options: ['default', 'glass'],
+  optionLabels: {'default': 'Default', 'glass': 'Glass'},
+);
+
+/// What lies behind the cards: the theme's own background, or one the
+/// person picks that overrides it, a solid color or an image.
+const nativeDashboardsBackground = SettingDef<String>(
+  key: 'dashboards.background',
+  type: SettingType.select,
+  defaultValue: 'theme',
+  title: 'Background',
+  description:
+      "What lies behind the cards: the theme's own, a color or an image.",
+  category: 'Native Dashboards',
+  subpage: 'Theme',
+  options: ['theme', 'color', 'image'],
+  optionLabels: {'theme': 'Theme', 'color': 'Color', 'image': 'Image'},
+);
+
+/// Stored as "r,g,b" like every color setting, so both UIs draw their
+/// color picker for it.
+const nativeDashboardsBackgroundColor = SettingDef<String>(
+  key: 'dashboards.background_color',
+  type: SettingType.string,
+  defaultValue: '30,58,138',
+  title: 'Background color',
+  description: 'The color behind the cards.',
+  category: 'Native Dashboards',
+  subpage: 'Theme',
+  dependsOn: 'dashboards.background',
+  dependsOnValue: 'color',
+);
+
+/// An image on the device or an image URL, as the Clock screensaver's
+/// background photo takes. On the device a picked photo is copied into
+/// app documents (the picker's own copy may be purged). An image that
+/// cannot be read shows the theme's own background instead.
+const nativeDashboardsBackgroundImage = SettingDef<String>(
+  key: 'dashboards.background_image',
+  type: SettingType.string,
+  defaultValue: '',
+  title: 'Background image',
+  description:
+      'A path to an image on the device, or an image URL the device '
+      'fetches.',
+  category: 'Native Dashboards',
+  subpage: 'Theme',
+  dependsOn: 'dashboards.background',
+  dependsOnValue: 'image',
+  placeholder: 'Path to an image on the device, or an image URL',
+  validator: validateClockBackground,
 );
 
 /// Settings > Native Dashboards > Theme: the feedback a press, a hold or a drag
@@ -15975,6 +16025,9 @@ const nativeDashboardsTapSoundVolume = SettingDef<num>(
 
 const List<SettingDef<Object>> allSettings = [
   nativeDashboardsTheme,
+  nativeDashboardsBackground,
+  nativeDashboardsBackgroundColor,
+  nativeDashboardsBackgroundImage,
   nativeDashboardsHaptics,
   nativeDashboardsHapticsStrength,
   nativeDashboardsTapSound,

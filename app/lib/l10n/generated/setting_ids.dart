@@ -4,6 +4,18 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingHaThemeTitle",
     "description": "settingNativeDashboardsThemeDescription",
   },
+  "dashboards.background": {
+    "title": "voiceBackground",
+    "description": "settingNativeDashboardsBackgroundDescription",
+  },
+  "dashboards.background_color": {
+    "title": "settingScreensaverClockBgColorTitle",
+    "description": "settingNativeDashboardsBackgroundColorDescription",
+  },
+  "dashboards.background_image": {
+    "title": "settingNativeDashboardsBackgroundImageTitle",
+    "description": "settingNativeDashboardsBackgroundImageDescription",
+  },
   "ha.url": {
     "title": "settingHaUrlTitle",
     "description": "settingHaUrlDescription",

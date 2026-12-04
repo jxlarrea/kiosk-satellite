@@ -52,6 +52,16 @@ void main() {
     final haptics = tester.getTopLeft(find.text('Haptics'));
     expect(theme.dy, lessThan(haptics.dy));
     expect(find.text('Default'), findsOneWidget);
+    // A background of the person's own sits with the theme, its color and
+    // image rows only once they are chosen.
+    final background = tester.getTopLeft(
+      find.text(
+        "What lies behind the cards: the theme's own, a color or an image.",
+      ),
+    );
+    expect(background.dy, lessThan(haptics.dy));
+    expect(find.text('Background color'), findsNothing);
+    expect(find.text('Background image'), findsNothing);
     for (final title in [
       'Enable haptics',
       'Vibration strength',

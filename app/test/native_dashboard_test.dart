@@ -599,6 +599,43 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('the Glass theme draws its gradient and white text', (
+      tester,
+    ) async {
+      manager.open('office');
+      seedStates();
+      manager.themeId.value = 'glass';
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(find.byType(GlassBackground), findsOneWidget);
+      final name = tester.widget<Text>(find.text('Curtains'));
+      expect(name.style?.color, Colors.white);
+      // The dialog frosts what lies under it.
+      manager.showMoreInfo('cover.office_curtains');
+      await tester.pumpAndSettle();
+      expect(find.byType(BackdropFilter), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a background of its own overrides the theme', (tester) async {
+      manager.open('office');
+      seedStates();
+      manager.themeId.value = 'glass';
+      manager.background.value = (kind: 'color', value: '10,20,30');
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(find.byType(GlassBackground), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is ColoredBox && w.color == const Color(0xFF0A141E),
+        ),
+        findsOneWidget,
+      );
+      // An image that cannot be read leaves the theme's background.
+      manager.background.value = (kind: 'image', value: '/nowhere/missing.jpg');
+      await tester.pump();
+      expect(find.byType(GlassBackground), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a climate entity steps its target and sends it once', (
       tester,
     ) async {

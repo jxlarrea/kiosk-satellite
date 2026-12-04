@@ -11653,6 +11653,27 @@ class UiStringsUk extends UiStrings {
       'Вигляд, тактильний відгук і звуки дотику';
 
   @override
+  String get nativeDashboardsThemeGlass => 'Скло';
+
+  @override
+  String get settingNativeDashboardsBackgroundDescription =>
+      'Що під картками: фон теми, колір або зображення.';
+
+  @override
+  String get settingNativeDashboardsBackgroundColorDescription =>
+      'Колір під картками.';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageTitle => 'Фонове зображення';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageDescription =>
+      'Шлях до зображення на пристрої або URL зображення, яке завантажує пристрій.';
+
+  @override
+  String get nativeDashboardsBackgroundImage => 'Зображення';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

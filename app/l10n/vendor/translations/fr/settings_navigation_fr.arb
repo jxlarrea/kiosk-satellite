@@ -68,5 +68,11 @@
   "settingNativeDashboardsTapSoundDescription": "Émettre le son d'appui du thème lors de l'utilisation des boutons, curseurs et cadrans des tableaux de bord natifs.",
   "settingNativeDashboardsThemeDescription": "L'apparence et les sons des tableaux de bord natifs.",
   "nativeDashboardsThemeDefault": "Par défaut",
-  "nativeDashboardsThemeHint": "Apparence, vibrations et sons d'appui"
+  "nativeDashboardsThemeHint": "Apparence, vibrations et sons d'appui",
+  "nativeDashboardsThemeGlass": "Verre",
+  "settingNativeDashboardsBackgroundDescription": "Ce qui se trouve derrière les cartes : le fond du thème, une couleur ou une image.",
+  "settingNativeDashboardsBackgroundColorDescription": "La couleur derrière les cartes.",
+  "settingNativeDashboardsBackgroundImageTitle": "Image de fond",
+  "settingNativeDashboardsBackgroundImageDescription": "Chemin d'une image sur l'appareil, ou URL d'une image que l'appareil télécharge.",
+  "nativeDashboardsBackgroundImage": "Image"
 }

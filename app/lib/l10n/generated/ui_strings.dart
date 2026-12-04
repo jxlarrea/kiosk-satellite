@@ -20205,6 +20205,42 @@ abstract class UiStrings {
   /// **'Look, haptics and tap sounds'**
   String get nativeDashboardsThemeHint;
 
+  /// The name of the Glass theme of native dashboards: translucent cards with a white rim over a color gradient. A theme name, so in the gender of the word for theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Glass'**
+  String get nativeDashboardsThemeGlass;
+
+  /// Help below the Background setting of native dashboards.
+  ///
+  /// In en, this message translates to:
+  /// **'What lies behind the cards: the theme\'s own, a color or an image.'**
+  String get settingNativeDashboardsBackgroundDescription;
+
+  /// Help below the Background color setting of native dashboards.
+  ///
+  /// In en, this message translates to:
+  /// **'The color behind the cards.'**
+  String get settingNativeDashboardsBackgroundColorDescription;
+
+  /// Setting label: an image shown behind the cards of native dashboards.
+  ///
+  /// In en, this message translates to:
+  /// **'Background image'**
+  String get settingNativeDashboardsBackgroundImageTitle;
+
+  /// Help below the Background image setting of native dashboards.
+  ///
+  /// In en, this message translates to:
+  /// **'A path to an image on the device, or an image URL the device fetches.'**
+  String get settingNativeDashboardsBackgroundImageDescription;
+
+  /// Choice of the Background setting of native dashboards: an image behind the cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get nativeDashboardsBackgroundImage;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

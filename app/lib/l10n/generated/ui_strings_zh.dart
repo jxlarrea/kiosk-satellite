@@ -11029,6 +11029,26 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsThemeHint => '外观、触觉反馈和点击音效';
 
   @override
+  String get nativeDashboardsThemeGlass => '玻璃';
+
+  @override
+  String get settingNativeDashboardsBackgroundDescription =>
+      '卡片后面显示的内容：主题自带的背景、颜色或图片。';
+
+  @override
+  String get settingNativeDashboardsBackgroundColorDescription => '卡片后面的颜色。';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageTitle => '背景图片';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageDescription =>
+      '设备上图片的路径，或由设备获取的图片 URL。';
+
+  @override
+  String get nativeDashboardsBackgroundImage => '图片';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -28084,6 +28104,26 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsThemeHint => '外观、触觉反馈和点击音效';
+
+  @override
+  String get nativeDashboardsThemeGlass => '玻璃';
+
+  @override
+  String get settingNativeDashboardsBackgroundDescription =>
+      '卡片后面显示的内容：主题自带的背景、颜色或图片。';
+
+  @override
+  String get settingNativeDashboardsBackgroundColorDescription => '卡片后面的颜色。';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageTitle => '背景图片';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageDescription =>
+      '设备上图片的路径，或由设备获取的图片 URL。';
+
+  @override
+  String get nativeDashboardsBackgroundImage => '图片';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

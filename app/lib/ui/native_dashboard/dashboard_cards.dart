@@ -98,11 +98,7 @@ class CardShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: scope.theme.card,
-      borderRadius: BorderRadius.circular(scope.metrics.radius),
-      border: Border.all(color: scope.theme.cardBorder),
-    ),
+    decoration: scope.theme.cardDecoration(scope.metrics.radius),
     child: ClipRRect(
       borderRadius: BorderRadius.circular(scope.metrics.radius),
       child: child,
@@ -219,11 +215,22 @@ class CardDisc extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: active ? scope.theme.soft(color) : scope.theme.box,
+        // Glass discs wear a white rim, brighter when lit, as the chips do.
+        border: scope.theme.glass
+            ? Border.all(
+                color: Colors.white.withValues(alpha: active ? .40 : .26),
+                width: 1.2,
+              )
+            : null,
       ),
       child: MdiIcon(
         name: icon,
         size: d * .6,
-        color: active ? color : scope.theme.muted,
+        color: scope.theme.glass
+            ? Colors.white
+            : active
+            ? color
+            : scope.theme.muted,
         fallback: Icons.circle_outlined,
       ),
     );

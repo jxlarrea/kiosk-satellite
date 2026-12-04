@@ -27088,5 +27088,35 @@
     "source": "77dc95d7e02b86fba7222f5c76092660ef05928d17f6f7324bdef9c8ecf9b380",
     "translation": "3272566369dfeeb5514af7141bea8899e51cedf623f25f740e7af59ba31d9509",
     "author": "Xavier Larrea"
+  },
+  "nativeDashboardsThemeGlass": {
+    "source": "8d7cd23125f35131e2205514a8b61913c64d2a2ff61c283bc1e6a9c047b94c4c",
+    "translation": "b521401a1109fd0effaad85c9734b5a9bd3cbff2ae55c3ad7783e27541de98b5",
+    "author": "Xavier Larrea"
+  },
+  "settingNativeDashboardsBackgroundDescription": {
+    "source": "f0ce2fdf03287f084d2e8439939689d6179eba2e6e6b1e2258b66aa41f5e4de2",
+    "translation": "f9f97fa918fc493ba8b9cd1de241f1b6f4679a652886bc382e82ae9bcc894287",
+    "author": "Xavier Larrea"
+  },
+  "settingNativeDashboardsBackgroundImageTitle": {
+    "source": "bd497150527bdc76c3310234f2cda2ac75da9042d2da61d4d73641da0531f000",
+    "translation": "b957984572c6d31eb1375f30b1d569fb84ffd9f2df56dea41bcef5f8006a780e",
+    "author": "Xavier Larrea"
+  },
+  "settingNativeDashboardsBackgroundColorDescription": {
+    "source": "5ce47faefc3af524df41d45cc27eece39a025ee7f6adc5174508e542b59fb7b4",
+    "translation": "ccb427852522e323e5afb716b7d060825cd093447264a7bcd9ead5c9a6674175",
+    "author": "Xavier Larrea"
+  },
+  "settingNativeDashboardsBackgroundImageDescription": {
+    "source": "0d31ec8240bca29da823593c500ab32c3a42f7ddcfbd4846ceecadb80340db06",
+    "translation": "a6ab18b4a5d6178cb58ba2b377a786eadea063c89c9b716badb7b27ae122e38b",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsBackgroundImage": {
+    "source": "fa80a23707f1a0d695cf9f0007b62f8b85a74452d5535eba975b543b2c799777",
+    "translation": "58d6f29b0633706939d813a49923fd61c5767cbe0516c948d5d86e810a6d6097",
+    "author": "Xavier Larrea"
   }
 }

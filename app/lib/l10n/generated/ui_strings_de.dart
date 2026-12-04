@@ -11780,6 +11780,27 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsThemeHint => 'Aussehen, Vibration und Tastentöne';
 
   @override
+  String get nativeDashboardsThemeGlass => 'Glas';
+
+  @override
+  String get settingNativeDashboardsBackgroundDescription =>
+      'Was hinter den Karten liegt: der Hintergrund des Designs, eine Farbe oder ein Bild.';
+
+  @override
+  String get settingNativeDashboardsBackgroundColorDescription =>
+      'Die Farbe hinter den Karten.';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageTitle => 'Hintergrundbild';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageDescription =>
+      'Pfad zu einem Bild auf dem Gerät oder eine Bild-URL, die das Gerät abruft.';
+
+  @override
+  String get nativeDashboardsBackgroundImage => 'Bild';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';
 
   @override

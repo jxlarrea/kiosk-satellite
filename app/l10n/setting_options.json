@@ -674,6 +674,12 @@
     "strong": "haVibrationStrong"
   },
   "dashboards.theme": {
-    "default": "nativeDashboardsThemeDefault"
+    "default": "nativeDashboardsThemeDefault",
+    "glass": "nativeDashboardsThemeGlass"
+  },
+  "dashboards.background": {
+    "theme": "settingHaThemeTitle",
+    "color": "calendarEditColor",
+    "image": "nativeDashboardsBackgroundImage"
   }
 }

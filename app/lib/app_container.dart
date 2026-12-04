@@ -451,6 +451,22 @@ class AppContainer {
   late final CalendarManager calendar;
   late final NativeDashboardManager nativeDashboards;
 
+  /// The background Settings > Native Dashboards > Theme picks over the
+  /// theme's own: a color, an image, or null for the theme's.
+  void _followDashboardBackground() {
+    final image = settings.get(nativeDashboardsBackgroundImage).trim();
+    nativeDashboards.background.value = switch (settings.get(
+      nativeDashboardsBackground,
+    )) {
+      'color' => (
+        kind: 'color',
+        value: settings.get(nativeDashboardsBackgroundColor),
+      ),
+      'image' when image.isNotEmpty => (kind: 'image', value: image),
+      _ => null,
+    };
+  }
+
   /// A touch on a native dashboard, as Settings > Native Dashboards asks:
   /// a buzz at the chosen strength and the theme's sound at the chosen
   /// share of the media volume. A drag's steps buzz one level softer and
@@ -603,6 +619,8 @@ class AppContainer {
     // The dashboard page exists only while something uses it.
     followDashboardPage(settings, bus, browser.pageNeeded);
     nativeDashboards.setHomeLink(settings.get(startUrl));
+    nativeDashboards.themeId.value = settings.get(nativeDashboardsTheme);
+    _followDashboardBackground();
     commands.register(
       Command(
         name: 'compassCloseOverlays',
@@ -659,6 +677,12 @@ class AppContainer {
       }
       if (e.key == startUrl.key) {
         nativeDashboards.setHomeLink('${e.value ?? ''}');
+      }
+      if (e.key == nativeDashboardsTheme.key) {
+        nativeDashboards.themeId.value = settings.get(nativeDashboardsTheme);
+      }
+      if (e.key.startsWith('dashboards.background')) {
+        _followDashboardBackground();
       }
       // Home Assistant's words on the native dashboards follow the app's
       // language.

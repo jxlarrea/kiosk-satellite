@@ -11531,6 +11531,27 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsThemeHint => 'Look, haptics and tap sounds';
 
   @override
+  String get nativeDashboardsThemeGlass => 'Glass';
+
+  @override
+  String get settingNativeDashboardsBackgroundDescription =>
+      'What lies behind the cards: the theme\'s own, a color or an image.';
+
+  @override
+  String get settingNativeDashboardsBackgroundColorDescription =>
+      'The color behind the cards.';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageTitle => 'Background image';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageDescription =>
+      'A path to an image on the device, or an image URL the device fetches.';
+
+  @override
+  String get nativeDashboardsBackgroundImage => 'Image';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
 
   @override

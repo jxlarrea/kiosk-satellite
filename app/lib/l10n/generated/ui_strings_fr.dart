@@ -11740,6 +11740,27 @@ class UiStringsFr extends UiStrings {
       'Apparence, vibrations et sons d\'appui';
 
   @override
+  String get nativeDashboardsThemeGlass => 'Verre';
+
+  @override
+  String get settingNativeDashboardsBackgroundDescription =>
+      'Ce qui se trouve derrière les cartes : le fond du thème, une couleur ou une image.';
+
+  @override
+  String get settingNativeDashboardsBackgroundColorDescription =>
+      'La couleur derrière les cartes.';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageTitle => 'Image de fond';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageDescription =>
+      'Chemin d\'une image sur l\'appareil, ou URL d\'une image que l\'appareil télécharge.';
+
+  @override
+  String get nativeDashboardsBackgroundImage => 'Image';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
 
   @override

@@ -12092,8 +12092,10 @@ class SettingTile extends StatelessWidget {
         // system photo picker, copied into app documents the same way the
         // gallery set is, or an image URL typed in (issue #464), the same
         // text editor the remote admin's row is. Clear returns to the
-        // solid color and removes the copy when the value is one.
-        if (def.key == screensaverClockBackground.key) {
+        // solid color and removes the copy when the value is one. The
+        // native dashboards' background image is picked the same way.
+        if (def.key == screensaverClockBackground.key ||
+            def.key == nativeDashboardsBackgroundImage.key) {
           final path = value as String;
           final isUrl = isClockBackgroundUrl(path);
           return SettingsRow(
@@ -12116,7 +12118,7 @@ class SettingTile extends StatelessWidget {
                   TextButton(
                     onPressed: () async {
                       await c.settings.setFromJson(def.key, '');
-                      await _deleteClockBackgroundCopy(path);
+                      await _deletePhotoCopy(path);
                       onChanged();
                     },
                     child: Text(screensaverText(context, 'Clear')),
@@ -12131,7 +12133,7 @@ class SettingTile extends StatelessWidget {
                       source: ImageSource.gallery,
                     );
                     if (picked == null) return;
-                    final dir = await _clockBackgroundCopies();
+                    final dir = await _photoCopies();
                     if (await dir.exists()) await dir.delete(recursive: true);
                     await dir.create(recursive: true);
                     final dest =
@@ -12768,18 +12770,23 @@ class SettingTile extends StatelessWidget {
     onChanged();
   }
 
-  /// Where Browse keeps its copy of the picked clock background.
-  Future<Directory> _clockBackgroundCopies() async {
+  /// Where Browse keeps its copy of the picked photo: the clock's
+  /// background or the native dashboards', each in a folder of its own.
+  Future<Directory> _photoCopies() async {
     final docs = await getApplicationDocumentsDirectory();
-    return Directory('${docs.path}/clock_bg');
+    return Directory(
+      def.key == nativeDashboardsBackgroundImage.key
+          ? '${docs.path}/dashboard_bg'
+          : '${docs.path}/clock_bg',
+    );
   }
 
-  /// Remove Browse's copy behind a cleared clock background, and only
-  /// that: a raw device path or a URL written from the remote admin or
-  /// Home Assistant is not the app's to delete.
-  Future<void> _deleteClockBackgroundCopy(String path) async {
+  /// Remove Browse's copy behind a cleared photo, and only that: a raw
+  /// device path or a URL written from the remote admin or Home Assistant
+  /// is not the app's to delete.
+  Future<void> _deletePhotoCopy(String path) async {
     try {
-      final copies = await _clockBackgroundCopies();
+      final copies = await _photoCopies();
       if (path.startsWith('${copies.path}/')) {
         await copies.delete(recursive: true);
       }

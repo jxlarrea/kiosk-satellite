@@ -4,6 +4,7 @@ import '../../app_container.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../kit.dart';
+import '../theme.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
@@ -122,64 +123,100 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
     final size = MediaQuery.sizeOf(context);
     final screen = screenClassOf(size);
     final m = DashboardMetrics.of(screen);
-    final theme = DashboardTheme.of(context);
-    final scope = CardScope(widget.manager, theme, m);
-    return Material(
-      color: theme.background,
-      child: SafeArea(
-        // Home Assistant's words come after the states and change with the
-        // app's language: every card reads them.
-        child: ListenableBuilder(
-          listenable: Listenable.merge([widget.viewPath, widget.manager.words]),
-          builder: (context, _) {
-            final path = widget.viewPath.value;
-            final view = widget.dashboard.view(path);
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _TopBar(
-                  dashboard: widget.dashboard,
-                  view: view,
-                  viewPath: widget.viewPath,
-                  onClose: widget.onClose,
-                  scope: scope,
-                ),
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, box) {
-                      final layout = layoutView(view, box.maxWidth, m);
-                      return EdgeFade(
-                        child: SingleChildScrollView(
-                          key: PageStorageKey(
-                            'native-dashboard-${widget.dashboard.id}-${view.path}',
-                          ),
-                          padding: EdgeInsets.only(top: m.gap),
-                          child: SizedBox(
-                            height: layout.height,
-                            child: Stack(
-                              children: [
-                                for (final p in layout.cards)
-                                  Positioned.fromRect(
-                                    rect: p.rect,
-                                    child: DashboardCardView(
-                                      key: ValueKey(p.card.id),
-                                      card: p.card,
-                                      scope: scope,
-                                    ),
-                                  ),
-                              ],
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        widget.manager.themeId,
+        widget.manager.background,
+      ]),
+      builder: (context, _) {
+        final theme = DashboardTheme.of(
+          context,
+          id: widget.manager.themeId.value,
+        );
+        final scope = CardScope(widget.manager, theme, m);
+        final page = Material(
+          // The backdrop under it draws the background.
+          color: Colors.transparent,
+          // On glass every text carries a faint shadow, so it reads on every
+          // part of the gradient.
+          textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: theme.text,
+            shadows: theme.textShadows,
+          ),
+          child: SafeArea(
+            // Home Assistant's words come after the states and change with the
+            // app's language: every card reads them.
+            child: ListenableBuilder(
+              listenable: Listenable.merge([
+                widget.viewPath,
+                widget.manager.words,
+              ]),
+              builder: (context, _) {
+                final path = widget.viewPath.value;
+                final view = widget.dashboard.view(path);
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _TopBar(
+                      dashboard: widget.dashboard,
+                      view: view,
+                      viewPath: widget.viewPath,
+                      onClose: widget.onClose,
+                      scope: scope,
+                    ),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, box) {
+                          final layout = layoutView(view, box.maxWidth, m);
+                          return EdgeFade(
+                            child: SingleChildScrollView(
+                              key: PageStorageKey(
+                                'native-dashboard-${widget.dashboard.id}-${view.path}',
+                              ),
+                              padding: EdgeInsets.only(top: m.gap),
+                              child: SizedBox(
+                                height: layout.height,
+                                child: Stack(
+                                  children: [
+                                    for (final p in layout.cards)
+                                      Positioned.fromRect(
+                                        rect: p.rect,
+                                        child: DashboardCardView(
+                                          key: ValueKey(p.card.id),
+                                          card: p.card,
+                                          scope: scope,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        );
+        final layers = Stack(
+          fit: StackFit.expand,
+          children: [
+            DashboardBackdrop(
+              theme: theme,
+              own: widget.manager.background.value,
+            ),
+            page,
+          ],
+        );
+        // Glass's view tabs and switches take their dark look so they read
+        // on its background.
+        return theme.glass
+            ? Theme(data: buildTheme(Brightness.dark), child: layers)
+            : layers;
+      },
     );
   }
 }

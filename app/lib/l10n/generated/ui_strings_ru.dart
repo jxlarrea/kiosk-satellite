@@ -11632,6 +11632,28 @@ class UiStringsRu extends UiStrings {
       'Внешний вид, виброотклик и звук касаний';
 
   @override
+  String get nativeDashboardsThemeGlass => 'Стекло';
+
+  @override
+  String get settingNativeDashboardsBackgroundDescription =>
+      'Что находится под карточками: фон темы, цвет или изображение.';
+
+  @override
+  String get settingNativeDashboardsBackgroundColorDescription =>
+      'Цвет под карточками.';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageTitle =>
+      'Фоновое изображение';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageDescription =>
+      'Путь к изображению на устройстве или URL изображения, которое загружает устройство.';
+
+  @override
+  String get nativeDashboardsBackgroundImage => 'Изображение';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

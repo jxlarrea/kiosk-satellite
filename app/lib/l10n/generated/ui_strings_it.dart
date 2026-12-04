@@ -11714,6 +11714,28 @@ class UiStringsIt extends UiStrings {
       'Aspetto, vibrazione e suoni al tocco';
 
   @override
+  String get nativeDashboardsThemeGlass => 'Vetro';
+
+  @override
+  String get settingNativeDashboardsBackgroundDescription =>
+      'Cosa c\'è dietro le schede: lo sfondo del tema, un colore o un\'immagine.';
+
+  @override
+  String get settingNativeDashboardsBackgroundColorDescription =>
+      'Il colore dietro le schede.';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageTitle =>
+      'Immagine di sfondo';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageDescription =>
+      'Percorso di un\'immagine sul dispositivo o URL di un\'immagine che il dispositivo scarica.';
+
+  @override
+  String get nativeDashboardsBackgroundImage => 'Immagine';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';
 
   @override

@@ -85,6 +85,15 @@ class NativeDashboardManager extends Manager {
   /// state and attribute names and its `services` names.
   final words = ValueNotifier<Map<String, String>>(const {});
 
+  /// The theme native dashboards wear, from Settings > Native Dashboards >
+  /// Theme: `default` or `glass`. Set by the container.
+  final themeId = ValueNotifier<String>('default');
+
+  /// What lies behind the cards when the person overrides the theme's own
+  /// background: `color` with "r,g,b", or `image` with a path or URL. Null
+  /// keeps the theme's. Set by the container.
+  final background = ValueNotifier<({String kind, String value})?>(null);
+
   /// The entity whose more info dialog is up, or null.
   final moreInfo = ValueNotifier<String?>(null);
 
@@ -566,5 +575,7 @@ class NativeDashboardManager extends Manager {
     homeViewPath.dispose();
     words.dispose();
     moreInfo.dispose();
+    themeId.dispose();
+    background.dispose();
   }
 }

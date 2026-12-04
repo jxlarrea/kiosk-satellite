@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -7,6 +8,7 @@ import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../mdi_icon.dart';
+import '../theme.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 import 'dial_cards.dart';
@@ -66,10 +68,11 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
     final size = MediaQuery.sizeOf(context);
     final screen = screenClassOf(size);
     final metrics = DashboardMetrics.of(screen);
-    final t = DashboardTheme.of(context);
+    final t = DashboardTheme.of(context, id: m.themeId.value);
     final scope = CardScope(m, t, metrics);
-    final panelColor = Theme.of(context).colorScheme.surfaceContainerHigh;
-    return Stack(
+    final panelColor =
+        t.dialog ?? Theme.of(context).colorScheme.surfaceContainerHigh;
+    final dialog = Stack(
       children: [
         Positioned.fill(
           child: Semantics(
@@ -78,7 +81,12 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: m.closeMoreInfo,
-              child: const ColoredBox(color: Color(0x8A000000)),
+              // A lighter scrim on glass, so its colors still show.
+              child: ColoredBox(
+                color: t.glass
+                    ? const Color(0x4D000000)
+                    : const Color(0x8A000000),
+              ),
             ),
           ),
         ),
@@ -91,11 +99,21 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
             final s = m.entities.watch(widget.entityId).value;
             final phone = screen == ScreenClass.phone;
             final content = _content(context, scope, s, size, screen);
-            final panel = Material(
+            final radius = phone
+                ? const BorderRadius.vertical(top: Radius.circular(28))
+                : BorderRadius.circular(28);
+            Widget panel = Material(
               color: panelColor,
-              borderRadius: phone
-                  ? const BorderRadius.vertical(top: Radius.circular(28))
-                  : BorderRadius.circular(28),
+              shape: RoundedRectangleBorder(
+                borderRadius: radius,
+                side: t.glass
+                    ? BorderSide(color: Colors.white.withValues(alpha: .22))
+                    : BorderSide.none,
+              ),
+              textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: t.text,
+                shadows: t.textShadows,
+              ),
               clipBehavior: Clip.antiAlias,
               // The close button keeps the dialog's top right corner on
               // every layout. The header leaves room for it.
@@ -133,6 +151,17 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                 ],
               ),
             );
+            // Glass frosts what lies under the dialog: the dashboard, held
+            // still while the dialog is up.
+            if (t.glass) {
+              panel = ClipRRect(
+                borderRadius: radius,
+                child: BackdropFilter(
+                  filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                  child: panel,
+                ),
+              );
+            }
             if (phone) {
               return Align(alignment: Alignment.bottomCenter, child: panel);
             }
@@ -146,6 +175,10 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
         ),
       ],
     );
+    // Glass is dark whatever the app's theme: its chips and buttons too.
+    return t.glass
+        ? Theme(data: buildTheme(Brightness.dark), child: dialog)
+        : dialog;
   }
 
   Widget _content(

@@ -3486,6 +3486,16 @@ final _messages = <String, String Function(UiStrings)>{
       s.settingNativeDashboardsThemeDescription,
   'nativeDashboardsThemeDefault': (s) => s.nativeDashboardsThemeDefault,
   'nativeDashboardsThemeHint': (s) => s.nativeDashboardsThemeHint,
+  'nativeDashboardsThemeGlass': (s) => s.nativeDashboardsThemeGlass,
+  'settingNativeDashboardsBackgroundDescription': (s) =>
+      s.settingNativeDashboardsBackgroundDescription,
+  'settingNativeDashboardsBackgroundColorDescription': (s) =>
+      s.settingNativeDashboardsBackgroundColorDescription,
+  'settingNativeDashboardsBackgroundImageTitle': (s) =>
+      s.settingNativeDashboardsBackgroundImageTitle,
+  'settingNativeDashboardsBackgroundImageDescription': (s) =>
+      s.settingNativeDashboardsBackgroundImageDescription,
+  'nativeDashboardsBackgroundImage': (s) => s.nativeDashboardsBackgroundImage,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,
