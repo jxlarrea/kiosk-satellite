@@ -580,6 +580,7 @@ class AppContainer {
     });
     // The dashboard page exists only while something uses it.
     followDashboardPage(settings, bus, browser.pageNeeded);
+    nativeDashboards.setHomeLink(settings.get(startUrl));
     commands.register(
       Command(
         name: 'compassCloseOverlays',
@@ -633,6 +634,9 @@ class AppContainer {
       }
       if (e.key == haUrl.key || e.key == haToken.key) {
         plugins.haSocket?.restart();
+      }
+      if (e.key == startUrl.key) {
+        nativeDashboards.setHomeLink('${e.value ?? ''}');
       }
       if (e.key == sendspinMaUrl.key || e.key == sendspinMaToken.key) {
         plugins.maSocket?.restart();

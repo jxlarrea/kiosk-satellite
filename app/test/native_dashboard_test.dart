@@ -292,6 +292,8 @@ void main() {
               NativeDashboardScreen(
                 manager: manager,
                 dashboard: manager.current.value!,
+                viewPath: manager.viewPath,
+                onClose: manager.close,
               ),
             ],
           ),
@@ -313,6 +315,22 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    test('a ks://dashboard start URL makes it the start dashboard', () {
+      manager.setHomeLink('ks://dashboard/office/main');
+      expect(manager.home.value?.id, 'office');
+      expect(manager.homeViewPath.value, 'main');
+      expect(socket.watched, {
+        'light.office_cove_lights',
+        'cover.office_curtains',
+      });
+      manager.setHomeLink('ks://dashboard/missing');
+      expect(manager.home.value, isNull);
+      expect(manager.homeLinked, isTrue);
+      manager.setHomeLink('https://ha.example/lovelace/0');
+      expect(manager.homeLinked, isFalse);
+      expect(socket.watched, isEmpty);
+    });
+
     testWidgets('fits an Echo Show 5 and a phone', (tester) async {
       manager.open('office');
       for (final size in const [Size(787, 393), Size(390, 844)]) {
@@ -326,6 +344,8 @@ void main() {
                 NativeDashboardScreen(
                   manager: manager,
                   dashboard: manager.current.value!,
+                  viewPath: manager.viewPath,
+                  onClose: manager.close,
                 ),
               ],
             ),

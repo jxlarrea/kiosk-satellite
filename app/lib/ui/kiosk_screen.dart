@@ -1922,6 +1922,23 @@ class _KioskScreenState extends State<KioskScreen>
             builder: (context, reserve, child) =>
                 Padding(padding: reserve, child: child),
           ),
+        // A native start dashboard (a ks://dashboard start URL) takes the
+        // page's place, so no WebView is made for it. It stops drawing
+        // under a screensaver that covers it.
+        if (!c.browser.pageNeeded.value)
+          Positioned.fill(
+            child: ValueListenableBuilder<String?>(
+              valueListenable: c.screensaver.activeView,
+              child: NativeDashboardHome(manager: c.nativeDashboards),
+              builder: (context, view, home) {
+                final off = screensaverHidesDashboard(view);
+                return Offstage(
+                  offstage: off,
+                  child: TickerMode(enabled: !off, child: home!),
+                );
+              },
+            ),
+          ),
         // Directly over the dashboard: it hides Chromium's error page, and
         // everything below in this list (an overlay page, the player) is
         // content that belongs on top of the dashboard, error or not.

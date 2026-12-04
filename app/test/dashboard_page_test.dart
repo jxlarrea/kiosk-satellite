@@ -45,6 +45,28 @@ void main() {
     ],
   });
 
+  test('Classic drops the page for a native start dashboard', () async {
+    await set(defs.startUrl.key, 'ks://dashboard/office');
+    expect(dashboardPageNeeded(c.settings), isFalse);
+    expect(c.browser.pageNeeded.value, isFalse);
+
+    // View rotation moves through Home Assistant views.
+    await c.settings.setFromJson(defs.haRotationEnabled.key, true);
+    await Future<void>.delayed(Duration.zero);
+    expect(c.browser.pageNeeded.value, isTrue);
+    await c.settings.setFromJson(defs.haRotationEnabled.key, false);
+    await Future<void>.delayed(Duration.zero);
+    expect(c.browser.pageNeeded.value, isFalse);
+
+    // So does the Home Assistant Dashboard screensaver.
+    await set(defs.screensaverMode.key, 'dashboard');
+    expect(c.browser.pageNeeded.value, isTrue);
+    await set(defs.screensaverMode.key, 'clock');
+
+    await set(defs.startUrl.key, 'https://ha.example/lovelace/0');
+    expect(c.browser.pageNeeded.value, isTrue);
+  });
+
   test('only Compass without a dashboard view drops the page', () async {
     // Classic shows the page, whatever the layout says.
     await set(defs.navCompassLayout.key, noDashboard);

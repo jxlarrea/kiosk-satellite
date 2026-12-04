@@ -33,7 +33,47 @@ class NativeDashboardOverlay extends StatelessWidget {
             child: NativeDashboardScreen(
               manager: container.nativeDashboards,
               dashboard: dashboard,
+              viewPath: container.nativeDashboards.viewPath,
+              onClose: container.nativeDashboards.close,
             ),
+          );
+        },
+      );
+}
+
+/// The start dashboard, drawn where the page would be when the start URL is
+/// a `ks://dashboard` link, so the kiosk makes no WebView for it. It has no
+/// close button: it is the kiosk's home.
+class NativeDashboardHome extends StatelessWidget {
+  const NativeDashboardHome({super.key, required this.manager});
+
+  final NativeDashboardManager manager;
+
+  @override
+  Widget build(BuildContext context) =>
+      ValueListenableBuilder<NativeDashboard?>(
+        valueListenable: manager.home,
+        builder: (context, dashboard, _) {
+          if (dashboard == null) {
+            if (!manager.homeLinked) return const SizedBox.shrink();
+            // The link names no stored dashboard: say so rather than show
+            // a blank screen.
+            final scheme = Theme.of(context).colorScheme;
+            return ColoredBox(
+              color: scheme.surface,
+              child: Center(
+                child: Icon(
+                  Icons.dashboard_outlined,
+                  size: 48,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            );
+          }
+          return NativeDashboardScreen(
+            manager: manager,
+            dashboard: dashboard,
+            viewPath: manager.homeViewPath,
           );
         },
       );
@@ -44,10 +84,18 @@ class NativeDashboardScreen extends StatefulWidget {
     super.key,
     required this.manager,
     required this.dashboard,
+    required this.viewPath,
+    this.onClose,
   });
 
   final NativeDashboardManager manager;
   final NativeDashboard dashboard;
+
+  /// The view on screen: the opened dashboard's or the start dashboard's.
+  final ValueNotifier<String?> viewPath;
+
+  /// Closes it. Null for the start dashboard, which has no close button.
+  final VoidCallback? onClose;
 
   @override
   State<NativeDashboardScreen> createState() => _NativeDashboardScreenState();
@@ -80,7 +128,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
       color: theme.background,
       child: SafeArea(
         child: ValueListenableBuilder<String?>(
-          valueListenable: widget.manager.viewPath,
+          valueListenable: widget.viewPath,
           builder: (context, path, _) {
             final view = widget.dashboard.view(path);
             return Column(
@@ -89,7 +137,8 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                 _TopBar(
                   dashboard: widget.dashboard,
                   view: view,
-                  manager: widget.manager,
+                  viewPath: widget.viewPath,
+                  onClose: widget.onClose,
                   scope: scope,
                 ),
                 Expanded(
@@ -138,13 +187,15 @@ class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.dashboard,
     required this.view,
-    required this.manager,
+    required this.viewPath,
+    required this.onClose,
     required this.scope,
   });
 
   final NativeDashboard dashboard;
   final DashboardView view;
-  final NativeDashboardManager manager;
+  final ValueNotifier<String?> viewPath;
+  final VoidCallback? onClose;
   final CardScope scope;
 
   @override
@@ -172,8 +223,7 @@ class _TopBar extends StatelessWidget {
                               ),
                           ],
                           selected: {view.path},
-                          onSelectionChanged: (s) =>
-                              manager.viewPath.value = s.first,
+                          onSelectionChanged: (s) => viewPath.value = s.first,
                         ),
                       ),
                     )
@@ -188,13 +238,14 @@ class _TopBar extends StatelessWidget {
                       ),
                     ),
             ),
-            IconButton(
-              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-              iconSize: 28,
-              color: t.muted,
-              onPressed: manager.close,
-              icon: const Icon(Icons.close),
-            ),
+            if (onClose != null)
+              IconButton(
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                iconSize: 28,
+                color: t.muted,
+                onPressed: onClose,
+                icon: const Icon(Icons.close),
+              ),
           ],
         ),
       ),

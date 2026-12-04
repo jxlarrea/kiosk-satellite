@@ -60,6 +60,21 @@ class NativeDashboardManager extends Manager {
   /// The path of the view on screen.
   final viewPath = ValueNotifier<String?>(null);
 
+  /// The start dashboard: a native dashboard the start URL links to, drawn
+  /// in the page's place so no WebView is made for it. Null when the start
+  /// URL is a web page or names no stored dashboard.
+  final home = ValueNotifier<NativeDashboard?>(null);
+
+  /// The path of the start dashboard's view on screen.
+  final homeViewPath = ValueNotifier<String?>(null);
+
+  /// The start URL as last set, a `ks://dashboard` link or anything else.
+  String _homeLink = '';
+
+  /// Whether the start URL is a `ks://dashboard` link, found or not.
+  bool get homeLinked =>
+      kioskLinkAction(_homeLink)?['type'] == 'native_dashboard';
+
   final entities = EntityStore();
 
   /// Home Assistant's state words in the app's language.
@@ -84,6 +99,7 @@ class NativeDashboardManager extends Manager {
       _dir = await _directory();
       await _dir!.create(recursive: true);
       await _load();
+      _resolveHome();
       final cache = File('${_dir!.path}/state_cache.json');
       if (await cache.exists()) {
         final raw = jsonDecode(await cache.readAsString());
@@ -94,6 +110,9 @@ class NativeDashboardManager extends Manager {
     }
     current.addListener(_follow);
     viewPath.addListener(_follow);
+    home.addListener(_follow);
+    homeViewPath.addListener(_follow);
+    _follow();
   }
 
   Future<void> _load() async {
@@ -118,6 +137,34 @@ class NativeDashboardManager extends Manager {
       if (d.path == path) return d;
     }
     return null;
+  }
+
+  /// Takes the start URL: a `ks://dashboard` link makes that dashboard the
+  /// start dashboard. The first call times the start dashboard's first
+  /// frame from here.
+  void setHomeLink(String url) {
+    if (url == _homeLink) return;
+    final first = _homeLink.isEmpty;
+    _homeLink = url;
+    if (first && homeLinked) {
+      openedAt = Stopwatch()..start();
+      _firstStateLogged = false;
+    }
+    _resolveHome();
+  }
+
+  void _resolveHome() {
+    final link = kioskLinkAction(_homeLink);
+    if (link?['type'] != 'native_dashboard') {
+      home.value = null;
+      return;
+    }
+    final d = byPath('${link!['path']}');
+    if (d != null) {
+      final keep = home.value?.id == d.id ? homeViewPath.value : null;
+      homeViewPath.value = d.view(keep ?? link['view'] as String?).path;
+    }
+    home.value = d;
   }
 
   /// Shows [path] over the kiosk, on [view] or its first view.
@@ -149,6 +196,7 @@ class NativeDashboardManager extends Manager {
     await temp.writeAsString(jsonEncode(d.toJson()));
     await temp.rename(file.path);
     dashboards.value = Map.unmodifiable({...dashboards.value, d.id: d});
+    _resolveHome();
     if (current.value?.id == d.id) {
       current.value = d;
       if (!d.views.any((v) => v.path == viewPath.value)) {
@@ -165,21 +213,22 @@ class NativeDashboardManager extends Manager {
     if (await file.exists()) await file.delete();
     dashboards.value = Map.unmodifiable({...dashboards.value}..remove(id));
     if (current.value?.id == id) close();
+    _resolveHome();
     return true;
   }
 
   static String _fileName(String id) =>
       '${id.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')}.dashboard.json';
 
-  /// The entities of the view on screen, painted from the cache first, then
-  /// subscribed live.
+  /// The entities on screen, the start dashboard's and any dashboard
+  /// opened over it, painted from the cache first, then subscribed live.
+  Set<String> get _visibleIds => {
+    if (current.value case final d?) ...d.view(viewPath.value).entityIds,
+    if (home.value case final d?) ...d.view(homeViewPath.value).entityIds,
+  };
+
   void _follow() {
-    final d = current.value;
-    if (d == null) {
-      socket.watch(const {});
-      return;
-    }
-    final ids = d.view(viewPath.value).entityIds;
+    final ids = _visibleIds;
     entities.seed({
       for (final id in ids)
         if (_stateCache[id] != null) id: _stateCache[id],
@@ -194,7 +243,7 @@ class NativeDashboardManager extends Manager {
       _firstStateLogged = true;
       log.info(
         name,
-        'Live states for ${current.value?.title} arrived ${opened.elapsedMilliseconds} ms after it opened',
+        'Live states for ${(current.value ?? home.value)?.title} arrived ${opened.elapsedMilliseconds} ms after it opened',
       );
     }
     _cacheWrite ??= Timer(const Duration(seconds: 5), _writeCache);
@@ -203,12 +252,9 @@ class NativeDashboardManager extends Manager {
   Future<void> _writeCache() async {
     _cacheWrite = null;
     final dir = _dir;
-    final d = current.value;
-    if (dir == null || d == null) return;
-    _stateCache = {
-      ..._stateCache,
-      ...entities.snapshot(d.view(viewPath.value).entityIds),
-    };
+    final ids = _visibleIds;
+    if (dir == null || ids.isEmpty) return;
+    _stateCache = {..._stateCache, ...entities.snapshot(ids)};
     try {
       final file = File('${dir.path}/state_cache.json');
       final temp = File('${file.path}.tmp');
@@ -273,9 +319,13 @@ class NativeDashboardManager extends Manager {
           open('${link['path']}', view: link['view'] as String?);
         } else if (link != null) {
           await runKioskAction?.call(link);
-        } else if (current.value != null && path.isNotEmpty) {
-          // A bare view path of this dashboard.
-          viewPath.value = current.value!.view(path).path;
+        } else if (path.isNotEmpty) {
+          // A bare view path of the dashboard on screen.
+          if (current.value case final d?) {
+            viewPath.value = d.view(path).path;
+          } else if (home.value case final d?) {
+            homeViewPath.value = d.view(path).path;
+          }
         }
       default:
         return;
@@ -377,6 +427,8 @@ class NativeDashboardManager extends Manager {
     dashboards.dispose();
     current.dispose();
     viewPath.dispose();
+    home.dispose();
+    homeViewPath.dispose();
     words.dispose();
   }
 }
