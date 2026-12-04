@@ -279,7 +279,10 @@ class _TileCard extends StatelessWidget {
           'button',
           'input_button',
         }.contains(card.entity?.split('.').first);
-        final active = entityIsActive(s) || (runs && own != null);
+        // A lock wears its state's color, locked or not: green locked, red
+        // unlocked, as Home Assistant's tile.
+        final locked = s?.domain == 'lock' && !(s?.unavailable ?? true);
+        final active = entityIsActive(s) || (runs && own != null) || locked;
         final features = card.features.where(_drawn.contains).take(2).toList();
         final top = Row(
           children: [
@@ -577,6 +580,10 @@ class _CoverFeature extends StatelessWidget {
   }
 }
 
+/// The height of a Button card sized to its content: its icon over its
+/// name with room around them, as a Mushroom template card stands.
+double buttonHeight(DashboardMetrics m) => m.rowHeight < 56 ? 76 : 92;
+
 class _ButtonCard extends StatelessWidget {
   const _ButtonCard(this.card, this.scope);
   final DashboardCard card;
@@ -615,11 +622,11 @@ class _ButtonCard extends StatelessWidget {
                             s,
                             fallbackDomain: card.entity?.split('.').first,
                           ),
-                      size: m.disc * .95,
+                      size: m.disc * .7,
                       color: color,
                       fallback: Icons.touch_app_outlined,
                     ),
-                    SizedBox(height: m.gap),
+                    SizedBox(height: m.gap + 4),
                     Text(
                       card.name ?? s?.friendlyName ?? '',
                       maxLines: 1,
@@ -627,7 +634,7 @@ class _ButtonCard extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: m.name,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                         color: t.text,
                       ),
                     ),

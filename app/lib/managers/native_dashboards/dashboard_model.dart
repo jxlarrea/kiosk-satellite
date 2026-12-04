@@ -248,6 +248,17 @@ class DashboardCard {
 
   /// The card's size on its section's 12 column grid: `grid_options` when
   /// set, else the size Home Assistant gives the type.
+  /// Whether the card's height comes from its content, as Home Assistant's
+  /// `grid_options` `rows: auto`: the default for a Button, a Mini graph
+  /// and a Clock and weather card, unless the card sets its rows.
+  bool get autoHeight {
+    final options = config['grid_options'];
+    final rows = options is Map ? options['rows'] : null;
+    if (rows == 'auto') return true;
+    if (rows is int) return false;
+    return const {'button', 'mini-graph', 'clock-weather'}.contains(type);
+  }
+
   ({int columns, int rows}) get grid {
     final (columns, rows) = _defaultGrid;
     final options = config['grid_options'];

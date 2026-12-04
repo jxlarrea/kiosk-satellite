@@ -2,7 +2,9 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import '../../managers/native_dashboards/dashboard_model.dart';
+import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
+import 'graph_cards.dart';
 
 /// Where one card sits, in its view's coordinates.
 class CardPlacement {
@@ -199,6 +201,17 @@ ViewLayout layoutView(
   );
 }
 
+/// The height of a card sized to its content at [width]: a Button's icon
+/// and name, a Mini graph's states over a graph as tall as its `height`
+/// asks at that width, and a Clock and weather card's time over its rows.
+double cardAutoHeight(DashboardCard card, double width, DashboardMetrics m) =>
+    switch (card.type) {
+      'button' => buttonHeight(m),
+      'mini-graph' => miniGraphHeight(card, width, m),
+      'clock-weather' => clockWeatherHeight(card, m),
+      _ => m.rowHeight,
+    };
+
 /// The cards of [section] at [sectionWidth], from its top left corner, and
 /// the height they take.
 ({List<CardPlacement> cards, double height}) _packSection(
@@ -207,15 +220,20 @@ ViewLayout layoutView(
   DashboardMetrics m,
 ) {
   final cell = (sectionWidth - 11 * m.gap) / 12;
-  // Rows: each track's height, heading rows shorter.
+  // Rows: each track's height, heading rows shorter, and a row of cards
+  // sized to their content as tall as the tallest of them.
   final tracks = <double>[];
+  final autoTall = <int, double>{};
+  final fixed = <int>{};
+  final headings = <int>{};
   var row = 0, col = 0, lineRows = 0;
   final placed = <(DashboardCard, int, int, int, int)>[];
   for (final card in section.cards) {
     final heading = card.type == 'heading';
     final g = card.grid;
     final w = heading ? 12 : math.min(g.columns, 12);
-    final h = heading ? 1 : g.rows;
+    final auto = !heading && card.autoHeight;
+    final h = heading || auto ? 1 : g.rows;
     if (col + w > 12) {
       row += lineRows;
       col = 0;
@@ -226,7 +244,17 @@ ViewLayout layoutView(
       while (tracks.length <= r) {
         tracks.add(m.rowHeight);
       }
-      if (heading) tracks[r] = m.headingHeight;
+      if (heading) {
+        headings.add(r);
+      } else if (auto) {
+        final width = w * cell + (w - 1) * m.gap;
+        autoTall[r] = math.max(
+          autoTall[r] ?? 0,
+          cardAutoHeight(card, width, m),
+        );
+      } else {
+        fixed.add(r);
+      }
     }
     col += w;
     lineRows = math.max(lineRows, h);
@@ -234,6 +262,14 @@ ViewLayout layoutView(
       row += lineRows;
       col = 0;
       lineRows = 0;
+    }
+  }
+  for (var r = 0; r < tracks.length; r++) {
+    final auto = autoTall[r];
+    if (auto != null) {
+      tracks[r] = fixed.contains(r) ? math.max(auto, m.rowHeight) : auto;
+    } else if (headings.contains(r) && !fixed.contains(r)) {
+      tracks[r] = m.headingHeight;
     }
   }
   final trackTop = <double>[];

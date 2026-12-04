@@ -203,11 +203,6 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
               : v.toStringAsFixed(decimals);
         }
 
-        final scale =
-            (_config['font_size'] is num
-                    ? (_config['font_size'] as num) / 100
-                    : 1.0)
-                .clamp(.5, 2.0);
         final name = _config['name'] as String? ?? first?.friendlyName ?? '';
         final icon = _config['icon'] as String? ?? domainIcon(first);
         final align = switch (_config['align_state']) {
@@ -229,110 +224,129 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
               ),
             ),
         ];
+        final z = MiniGraphSizes(widget.card, m);
+        final legend = _ids.length > 1 && shows('legend');
         return CardShell(
           scope: scope,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(m.inset + 2, m.inset, m.inset, 0),
-                child: Row(
-                  children: [
-                    if (shows('name'))
-                      Expanded(
-                        child: Text(
-                          name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: m.name,
-                            fontWeight: FontWeight.w500,
-                            color: t.muted,
+              SizedBox(height: z.top),
+              // The name in the secondary color, the icon at the right.
+              SizedBox(
+                height: z.titleRow,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: z.side),
+                  child: Row(
+                    children: [
+                      if (shows('name'))
+                        Expanded(
+                          child: Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: z.titleFont,
+                              fontWeight: FontWeight.w500,
+                              color: t.muted,
+                            ),
                           ),
+                        )
+                      else
+                        const Spacer(),
+                      if (shows('icon'))
+                        MdiIcon(
+                          name: icon,
+                          size: z.iconSize,
+                          color: t.haColors ? t.domainColor(first) : t.muted,
+                          fallback: Icons.show_chart,
                         ),
-                      )
-                    else
-                      const Spacer(),
-                    if (shows('icon'))
-                      MdiIcon(
-                        name: icon,
-                        size: m.disc * .6,
-                        color: t.muted,
-                        fallback: Icons.show_chart,
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               if (shows('state'))
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: m.inset + 2),
-                  child: Row(
-                    mainAxisAlignment: align,
-                    children: [
-                      for (final (n, i) in shown.indexed) ...[
-                        if (n > 0) SizedBox(width: m.inset * 2.5),
-                        Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: value(states[i]),
-                                style: TextStyle(
-                                  fontSize: m.title * 1.45 * scale,
-                                  fontWeight: FontWeight.w300,
-                                  color: t.text,
-                                  height: 1.15,
-                                ),
+                SizedBox(
+                  height: z.stateRow,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: z.side),
+                    // Smaller rather than cut when the values outgrow the
+                    // card.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: switch (align) {
+                        MainAxisAlignment.center => Alignment.topCenter,
+                        MainAxisAlignment.end => Alignment.topRight,
+                        _ => Alignment.topLeft,
+                      },
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (final (n, i) in shown.indexed) ...[
+                            if (n > 0) SizedBox(width: z.valueFont * 1.1),
+                            // The value, its unit smaller beside its top.
+                            Text(
+                              value(states[i]),
+                              style: TextStyle(
+                                fontSize: z.valueFont,
+                                fontWeight: FontWeight.w300,
+                                color: t.text,
+                                height: 1.15,
                               ),
-                              TextSpan(
-                                text:
-                                    ' ${states[i]?.attributes['unit_of_measurement'] ?? ''}',
+                            ),
+                            Padding(
+                              padding: EdgeInsets.only(
+                                left: 3,
+                                top: z.valueFont * .2,
+                              ),
+                              child: Text(
+                                '${states[i]?.attributes['unit_of_measurement'] ?? ''}',
                                 style: TextStyle(
-                                  fontSize: m.name * scale,
+                                  fontSize: z.unitFont,
+                                  fontWeight: FontWeight.w300,
                                   color: t.muted,
                                 ),
                               ),
-                            ],
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              // A legend names the lines when there are several.
+              if (legend)
+                SizedBox(
+                  height: z.legendRow,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var i = 0; i < _ids.length; i++) ...[
+                        if (i > 0) SizedBox(width: z.valueFont * 1.1),
+                        Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            color: lines[i].color,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 7),
+                        Text(
+                          _rows[i]['name'] as String? ??
+                              states[i]?.friendlyName ??
+                              _ids[i],
+                          style: TextStyle(
+                            fontSize: z.legendFont,
+                            color: t.text.withValues(alpha: .8),
                           ),
                         ),
                       ],
                     ],
                   ),
                 ),
-              // A legend names the lines when there are several.
-              if (_ids.length > 1 && shows('legend'))
-                Padding(
-                  padding: EdgeInsets.only(top: m.gap / 2),
-                  child: Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: m.inset * 1.5,
-                    children: [
-                      for (var i = 0; i < _ids.length; i++)
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 9,
-                              height: 9,
-                              decoration: BoxDecoration(
-                                color: lines[i].color,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              _rows[i]['name'] as String? ??
-                                  states[i]?.friendlyName ??
-                                  _ids[i],
-                              style: TextStyle(
-                                fontSize: m.state,
-                                color: t.muted,
-                              ),
-                            ),
-                          ],
-                        ),
-                    ],
-                  ),
-                ),
+              SizedBox(height: z.beforeGraph),
               if (show['graph'] != false)
                 Expanded(
                   child: ClipRRect(
@@ -345,8 +359,9 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
                         width:
                             (_config['line_width'] is num
                                     ? (_config['line_width'] as num).toDouble()
-                                    : 4.0)
-                                .clamp(1.0, 10.0),
+                                    : 5.0)
+                                .clamp(1.0, 10.0) *
+                            .6,
                         smooth: _config['smoothing'] != false,
                         fill: shows('fill'),
                       ),
@@ -360,6 +375,63 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
       },
     );
   }
+}
+
+/// A Mini graph's measures, which its card draws by and the layout sizes
+/// it with: the name row, the states, the legend for several entities and
+/// the graph under them, whose height is mini-graph-card's `height` (150
+/// by default) at the card's width, as its 500 wide drawing scales.
+class MiniGraphSizes {
+  MiniGraphSizes(DashboardCard card, this.m)
+    : scale =
+          (card.config['font_size'] is num
+                  ? (card.config['font_size'] as num) / 100
+                  : 1.0)
+              .clamp(.5, 2.0)
+              .toDouble(),
+      entities = card.entityRows.length,
+      legendShown =
+          card.entityRows.length > 1 &&
+          !(card.config['show'] is Map &&
+              (card.config['show'] as Map)['legend'] == false),
+      stateShown =
+          !(card.config['show'] is Map &&
+              (card.config['show'] as Map)['state'] == false),
+      graphHeight = card.config['height'] is num
+          ? (card.config['height'] as num).toDouble()
+          : 150;
+
+  final DashboardMetrics m;
+  final double scale;
+  final int entities;
+  final bool legendShown;
+  final bool stateShown;
+  final double graphHeight;
+
+  double get side => m.inset + 2;
+  double get top => m.inset;
+  double get titleFont => m.name + 1;
+  double get iconSize => m.disc * .66;
+  double get titleRow => iconSize + 12;
+  double get valueFont => m.title * 1.7 * scale;
+  double get unitFont => valueFont * .48;
+  double get stateRow => stateShown ? valueFont * 1.6 : 0;
+  double get legendFont => m.name + 1;
+  double get legendRow => legendShown ? legendFont * 2.6 : 0;
+  double get beforeGraph => m.gap * 1.5;
+
+  /// The height above the graph.
+  double get head => top + titleRow + stateRow + legendRow + beforeGraph;
+
+  /// The graph's height at [width].
+  double graph(double width) =>
+      (graphHeight * width / 500).clamp(24, 400).toDouble();
+}
+
+/// The height a Mini graph takes at [width] sized to its content.
+double miniGraphHeight(DashboardCard card, double width, DashboardMetrics m) {
+  final z = MiniGraphSizes(card, m);
+  return z.head + z.graph(width);
 }
 
 /// Lines of readings over time across the whole box, sharing one value
@@ -621,34 +693,39 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
             ? (double f) => (f - 32) * 5 / 9
             : (double c) => c;
         String deg(double? v) => v == null ? '' : '${v.round()}$unit';
+        final z = ClockWeatherSizes(widget.card, m);
+        final style = TextStyle(fontSize: z.rowFont, color: t.text);
         return CardShell(
           scope: scope,
           child: Padding(
-            padding: EdgeInsets.all(m.inset + 2),
+            padding: EdgeInsets.symmetric(horizontal: z.side, vertical: z.pad),
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Expanded(
-                  flex: 5,
+                // The weather now beside the time.
+                SizedBox(
+                  height: z.header,
                   child: Row(
                     children: [
-                      Expanded(
-                        child: FittedBox(
+                      SizedBox(
+                        width: z.iconSize * 1.15,
+                        child: Center(
                           child: MdiIcon(
                             name: weatherConditionIcon(condition),
-                            size: 96,
+                            size: z.iconSize,
                             color: weatherConditionColor(condition),
                             fallback: Icons.cloud_outlined,
                           ),
                         ),
                       ),
                       Expanded(
-                        flex: 2,
-                        child: FittedBox(
+                        child: Center(
                           child: Text(
                             time,
+                            maxLines: 1,
                             style: TextStyle(
-                              fontSize: 64,
-                              fontWeight: FontWeight.w300,
+                              fontSize: z.timeFont,
+                              fontWeight: FontWeight.w400,
                               color: t.text,
                               height: 1,
                             ),
@@ -658,34 +735,40 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
                     ],
                   ),
                 ),
-                SizedBox(height: m.gap),
+                if (days.isNotEmpty) ...[
+                  SizedBox(height: z.ruleGap),
+                  Container(height: 1, color: t.cardBorder),
+                  SizedBox(height: z.ruleGap),
+                ],
                 for (final (i, d) in days.indexed)
-                  Expanded(
-                    flex: 2,
+                  SizedBox(
+                    height: z.row,
                     child: Row(
                       children: [
                         SizedBox(
-                          width: m.name * 3.2,
-                          child: Text(
-                            shortWeekdayName(d.day!),
-                            style: TextStyle(fontSize: m.name, color: t.text),
-                          ),
-                        ),
-                        MdiIcon(
-                          name: weatherConditionIcon(d.condition),
-                          size: m.name * 1.5,
-                          color: weatherConditionColor(d.condition),
-                          fallback: Icons.cloud_outlined,
+                          width: z.rowFont * 2.6,
+                          child: Text(shortWeekdayName(d.day!), style: style),
                         ),
                         SizedBox(
-                          width: m.name * 3.8,
+                          width: z.rowFont * 1.9,
+                          child: Center(
+                            child: MdiIcon(
+                              name: weatherConditionIcon(d.condition),
+                              size: z.rowFont * 1.35,
+                              color: weatherConditionColor(d.condition),
+                              fallback: Icons.cloud_outlined,
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          width: z.rowFont * 3.6,
                           child: Text(
                             deg(d.low),
                             textAlign: TextAlign.end,
-                            style: TextStyle(fontSize: m.name, color: t.text),
+                            style: style,
                           ),
                         ),
-                        SizedBox(width: m.gap),
+                        SizedBox(width: z.rowFont * .9),
                         Expanded(
                           child: CustomPaint(
                             painter: _TemperatureBar(
@@ -699,16 +782,13 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
                               knob: t.card,
                               knobRim: t.text,
                             ),
-                            child: const SizedBox(height: 12),
+                            child: SizedBox(height: z.row),
                           ),
                         ),
-                        SizedBox(width: m.gap),
+                        SizedBox(width: z.rowFont * .9),
                         SizedBox(
-                          width: m.name * 3.8,
-                          child: Text(
-                            deg(d.high),
-                            style: TextStyle(fontSize: m.name, color: t.text),
-                          ),
+                          width: z.rowFont * 3.6,
+                          child: Text(deg(d.high), style: style),
                         ),
                       ],
                     ),
@@ -721,6 +801,34 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
     );
   }
 }
+
+/// A Clock and weather card's measures, which it draws by and the layout
+/// sizes it with: the time and the weather now, a rule, and a row for each
+/// day it lists (`forecast_rows`, 3 by default).
+class ClockWeatherSizes {
+  ClockWeatherSizes(DashboardCard card, this.m)
+    : rows = card.config['forecast_rows'] is int
+          ? (card.config['forecast_rows'] as int).clamp(1, 7)
+          : 3;
+
+  final DashboardMetrics m;
+  final int rows;
+
+  double get pad => m.inset;
+  double get side => m.inset + 4;
+  double get timeFont => m.title * 2.5;
+  double get header => m.title * 5.2;
+  double get iconSize => header * .92;
+  double get ruleGap => m.gap;
+  double get rowFont => m.name + .5;
+  double get row => rowFont * 2.05;
+
+  double get height => 2 * pad + header + 2 * ruleGap + 1 + rows * row;
+}
+
+/// The height a Clock and weather card takes sized to its content.
+double clockWeatherHeight(DashboardCard card, DashboardMetrics m) =>
+    ClockWeatherSizes(card, m).height;
 
 /// A forecast row's bar: a track across the week's range, the day's span
 /// from its low to its high in the colors of those temperatures, and for
@@ -745,7 +853,8 @@ class _TemperatureBar extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final h = size.height * .75;
+    // A bar about as thick as clock-weather-card's, today's ring wider.
+    final h = math.min(size.height * .5, 14.0);
     final y = size.height / 2;
     final r = Radius.circular(h / 2);
     canvas.drawRRect(
@@ -766,10 +875,10 @@ class _TemperatureBar extends CustomPainter {
     final n = now;
     if (n != null) {
       final c = Offset(x(n).clamp(h / 2, size.width - h / 2), y);
-      canvas.drawCircle(c, h * .75, Paint()..color = knob);
+      canvas.drawCircle(c, h * .7, Paint()..color = knob);
       canvas.drawCircle(
         c,
-        h * .75,
+        h * .7,
         Paint()
           ..color = knobRim
           ..style = PaintingStyle.stroke
