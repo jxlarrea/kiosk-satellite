@@ -711,6 +711,28 @@ void main() {
       expect(socket.watched, isEmpty);
     });
 
+    testWidgets('the start dashboard opens and edits where it is', (
+      tester,
+    ) async {
+      manager.setHomeLink('ks://dashboard/office/main');
+      // Opening it shows the start dashboard, not a second copy over it.
+      expect(manager.open('office'), isTrue);
+      expect(manager.current.value, isNull);
+      expect(manager.edit('office'), isTrue);
+      expect(manager.current.value, isNull);
+      expect(manager.editingHome, isTrue);
+      await tester.pumpWidget(
+        MaterialApp(home: NativeDashboardHome(manager: manager)),
+      );
+      expect(find.text('Done'), findsOneWidget);
+      await manager.finishEditing();
+      await tester.pump();
+      expect(find.text('Done'), findsNothing);
+      expect(manager.current.value, isNull);
+      expect(find.byType(NativeDashboardScreen), findsOneWidget);
+      manager.setHomeLink('');
+    });
+
     Future<void> pumpScreen(WidgetTester tester, Size size) async {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;

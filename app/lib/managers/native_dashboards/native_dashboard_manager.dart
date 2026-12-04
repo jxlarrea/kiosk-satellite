@@ -107,6 +107,8 @@ class NativeDashboardManager extends Manager {
   final editor = ValueNotifier<DashboardEditor?>(null);
 
   /// Opens the dashboard at [path] in edit mode, on [view] or its first.
+  /// The start dashboard goes into edit mode where it is, so it is never
+  /// drawn twice.
   bool edit(String path, {String? view}) {
     final d = byPath(path);
     if (d == null) return false;
@@ -116,6 +118,10 @@ class NativeDashboardManager extends Manager {
     open(path, view: view);
     return true;
   }
+
+  /// Whether the dashboard in edit mode is the start dashboard, edited
+  /// where it is rather than over the kiosk.
+  bool get editingHome => editor.value != null && current.value == null;
 
   /// Leaves edit mode, saving the working copy when it changed. The
   /// dashboard stays open.
@@ -236,10 +242,20 @@ class NativeDashboardManager extends Manager {
     home.value = d;
   }
 
-  /// Shows [path] over the kiosk, on [view] or its first view.
+  /// Shows [path] over the kiosk, on [view] or its first view. The start
+  /// dashboard is already on screen under everything: it moves to [view]
+  /// and any dashboard over it closes, rather than a second copy opening.
   bool open(String path, {String? view}) {
     final d = byPath(path);
     if (d == null) return false;
+    if (home.value?.id == d.id) {
+      if (current.value != null) {
+        current.value = null;
+        openedAt = null;
+      }
+      if (view != null) homeViewPath.value = d.view(view).path;
+      return true;
+    }
     openedAt = Stopwatch()..start();
     _firstStateLogged = false;
     viewPath.value = d.view(view).path;
@@ -306,7 +322,9 @@ class NativeDashboardManager extends Manager {
     ?moreInfo.value,
     // Cards added in edit mode, live before they are saved.
     if (editor.value case final e?)
-      ...e.dashboard.view(viewPath.value).entityIds,
+      ...e.dashboard
+          .view((editingHome ? homeViewPath : viewPath).value)
+          .entityIds,
   };
 
   void _follow() {

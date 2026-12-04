@@ -56,33 +56,40 @@ class NativeDashboardHome extends StatelessWidget {
   final NativeDashboardManager manager;
 
   @override
-  Widget build(BuildContext context) =>
-      ValueListenableBuilder<NativeDashboard?>(
-        valueListenable: manager.home,
-        builder: (context, dashboard, _) {
-          if (dashboard == null) {
-            if (!manager.homeLinked) return const SizedBox.shrink();
-            // The link names no stored dashboard: say so rather than show
-            // a blank screen.
-            final scheme = Theme.of(context).colorScheme;
-            return ColoredBox(
-              color: scheme.surface,
-              child: Center(
-                child: Icon(
-                  Icons.dashboard_outlined,
-                  size: 48,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            );
-          }
-          return NativeDashboardScreen(
-            manager: manager,
-            dashboard: dashboard,
-            viewPath: manager.homeViewPath,
-          );
-        },
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([
+      manager.home,
+      manager.current,
+      manager.editor,
+    ]),
+    builder: (context, _) {
+      final dashboard = manager.home.value;
+      if (dashboard == null) {
+        if (!manager.homeLinked) return const SizedBox.shrink();
+        // The link names no stored dashboard: say so rather than show
+        // a blank screen.
+        final scheme = Theme.of(context).colorScheme;
+        return ColoredBox(
+          color: scheme.surface,
+          child: Center(
+            child: Icon(
+              Icons.dashboard_outlined,
+              size: 48,
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        );
+      }
+      // Edit mode on the start dashboard draws here, where it is.
+      final editor = manager.editingHome ? manager.editor.value : null;
+      return NativeDashboardScreen(
+        manager: manager,
+        dashboard: dashboard,
+        viewPath: manager.homeViewPath,
+        editor: editor?.dashboard.id == dashboard.id ? editor : null,
       );
+    },
+  );
 }
 
 class NativeDashboardScreen extends StatefulWidget {

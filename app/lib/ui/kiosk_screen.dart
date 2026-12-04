@@ -1931,14 +1931,20 @@ class _KioskScreenState extends State<KioskScreen>
           ),
         // A native start dashboard (a ks://dashboard start URL) takes the
         // page's place, so no WebView is made for it. It stops drawing
-        // under a screensaver that covers it.
+        // under a screensaver that covers it, and under another native
+        // dashboard opened over it.
         if (!c.browser.pageNeeded.value)
           Positioned.fill(
-            child: ValueListenableBuilder<String?>(
-              valueListenable: c.screensaver.activeView,
+            child: ListenableBuilder(
+              listenable: Listenable.merge([
+                c.screensaver.activeView,
+                c.nativeDashboards.current,
+              ]),
               child: NativeDashboardHome(manager: c.nativeDashboards),
-              builder: (context, view, home) {
-                final off = screensaverHidesDashboard(view);
+              builder: (context, home) {
+                final off =
+                    screensaverHidesDashboard(c.screensaver.activeView.value) ||
+                    c.nativeDashboards.current.value != null;
                 return Offstage(
                   offstage: off,
                   child: TickerMode(enabled: !off, child: home!),
