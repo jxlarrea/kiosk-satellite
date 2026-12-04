@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.2 - 2026-12-03
 
 ### Added
 - **A snapshot URL for each camera.** **Snapshot while connecting** in the camera editor has a new **From a URL** choice with a **Snapshot URL** field, for any JPEG, PNG or WebP picture over HTTP or HTTPS (#1697). Use it with a server that already keeps a current frame, such as Frigate's `/api/<camera>/latest.webp?height=480`, which answers faster than Go2RTC's `frame.jpeg`. It works on every camera type, WHEP included. A login in the URL is sent as Basic auth and the URL is left out of the app log.
