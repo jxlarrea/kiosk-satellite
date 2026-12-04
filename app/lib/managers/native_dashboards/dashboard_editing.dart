@@ -196,6 +196,100 @@ Map<String, Object?> removeSection(
   return (doc: next, section: to);
 }
 
+/// [doc] with the section at [from] standing in [column], right above the
+/// section at [before] or at the bottom of the column when [before] is
+/// null, its new place, and every section's old place in the new order.
+/// [columns] holds the column each section stands in on screen (null for
+/// one not shown) and [count] how many there are: they are written into
+/// the view first, so the other sections stay where they are.
+({Map<String, Object?> doc, int section, List<int> order}) placeSection(
+  Map<String, Object?> doc,
+  int view,
+  int from,
+  int column,
+  int? before, {
+  required List<int?> columns,
+  required int count,
+}) {
+  final next = _pinColumns(copyDashboardDoc(doc), view, columns, count);
+  final sections = _sections(next, view);
+  final order = List<int>.generate(sections.length, (i) => i);
+  final moved = (sections.removeAt(from) as Map).cast<String, Object?>()
+    ..['column'] = column;
+  order.removeAt(from);
+  var at = sections.length;
+  if (before != null && before != from) {
+    at = before > from ? before - 1 : before;
+  } else {
+    // At the bottom of the column: after its last section.
+    for (var i = sections.length - 1; i >= 0; i--) {
+      if ((sections[i] as Map)['column'] == column) {
+        at = i + 1;
+        break;
+      }
+    }
+  }
+  sections.insert(at, moved);
+  order.insert(at, from);
+  return (doc: next, section: at, order: order);
+}
+
+/// [doc] with an empty section at the bottom of [column] of [view], and
+/// its place. [columns] and [count] pin the other sections, as for
+/// [placeSection].
+({Map<String, Object?> doc, int section}) addSectionTo(
+  Map<String, Object?> doc,
+  int view,
+  int column, {
+  required List<int?> columns,
+  required int count,
+}) {
+  final next = _pinColumns(copyDashboardDoc(doc), view, columns, count);
+  final sections = _sections(next, view)
+    ..add({'column': column, 'cards': <Object?>[]});
+  return (doc: next, section: sections.length - 1);
+}
+
+/// [doc] with [view] split into columns of [widths] (percentages, any
+/// positive numbers kept as weights).
+Map<String, Object?> withColumnWidths(
+  Map<String, Object?> doc,
+  int view,
+  List<num> widths,
+) {
+  final next = copyDashboardDoc(doc);
+  _view(next, view)['column_widths'] = [
+    for (final w in widths) w == w.roundToDouble() ? w.round() : w,
+  ];
+  return next;
+}
+
+/// [doc] (already a copy) with each section of [view] standing in the
+/// column [columns] gives it and the view set to [count] columns, so a
+/// view laid out by the shortest column keeps its look once sections are
+/// placed by hand.
+Map<String, Object?> _pinColumns(
+  Map<String, Object?> doc,
+  int view,
+  List<int?> columns,
+  int count,
+) {
+  final v = _view(doc, view);
+  if (v['max_columns'] != count) {
+    if (count == 4) {
+      v.remove('max_columns');
+    } else {
+      v['max_columns'] = count;
+    }
+  }
+  final sections = _sections(doc, view);
+  for (var i = 0; i < sections.length && i < columns.length; i++) {
+    final c = columns[i];
+    if (c != null) (sections[i] as Map)['column'] = c;
+  }
+  return doc;
+}
+
 /// [doc] with the section at [section] spanning [span] of the view's
 /// columns (1 to 4), or one when [span] is 1, as Home Assistant leaves it
 /// out then.

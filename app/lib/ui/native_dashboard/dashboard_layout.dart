@@ -11,50 +11,134 @@ class CardPlacement {
   final Rect rect;
 }
 
-/// A laid out view: every card's rectangle and the height they need.
+/// A laid out view: every card's rectangle and the height they need, and
+/// for each section shown its rectangle and the column it stands in, and
+/// each column's left edge, width and bottom.
 class ViewLayout {
-  const ViewLayout(this.cards, this.sections, this.height, this.columns);
+  const ViewLayout(
+    this.cards,
+    this.sections,
+    this.height,
+    this.columns, {
+    this.sectionColumns = const [],
+    this.columnLefts = const [],
+    this.columnWidths = const [],
+    this.columnBottoms = const [],
+    this.ownColumns = false,
+  });
   final List<CardPlacement> cards;
   final List<Rect> sections;
   final double height;
   final int columns;
+  final List<int> sectionColumns;
+  final List<double> columnLefts;
+  final List<double> columnWidths;
+  final List<double> columnBottoms;
+
+  /// Whether the view's own columns and widths fit, as opposed to equal
+  /// columns as many as fit on a narrow screen.
+  final bool ownColumns;
+
+  /// The column at [x], the nearest one when [x] falls in a gap or beyond.
+  int columnAt(double x) {
+    var best = 0;
+    var bestDistance = double.infinity;
+    for (var c = 0; c < columnLefts.length; c++) {
+      final left = columnLefts[c], right = left + columnWidths[c];
+      final d = x < left ? left - x : (x > right ? x - right : 0.0);
+      if (d < bestDistance) {
+        bestDistance = d;
+        best = c;
+      }
+    }
+    return best;
+  }
 }
 
-/// Lays out [view] at [width]: as many section columns as fit, up to the
-/// view's maximum, and each section in order going to the top of the
-/// shortest column (the leftmost of equals), so a short section flows
-/// right under another rather than under the tallest of a row. A section
-/// spanning columns goes where the shortest run of them is. Each section's
-/// cards pack left to right on a 12 column grid, a new line when one does
-/// not fit. Heading rows are shorter than card rows.
-ViewLayout layoutView(DashboardView view, double width, DashboardMetrics m) {
+/// The narrowest a column of widths the view sets may be. Narrower, the
+/// view falls back to equal columns, as many as fit. Equal columns keep
+/// [DashboardMetrics.minSectionWidth].
+const minOwnColumnWidth = 240.0;
+
+/// Lays out [view] at [width] in its columns: [DashboardView.maxColumns]
+/// of them in the shares [DashboardView.columnWidths] gives, when each is
+/// wide enough. A section with a `column` stands in
+/// it, and one without goes to the shortest column (the leftmost of
+/// equals). In each column the sections stand in the view's order, each at
+/// the bottom of what is above it, a section spanning columns under the
+/// tallest of them. On a screen too narrow for the view's columns, equal
+/// columns, as many as fit, take the sections in order, each into the
+/// shortest. Each section's cards pack left to right on a 12 column grid,
+/// a new line when one does not fit. Heading rows are shorter than card
+/// rows.
+///
+/// With [keepColumns], as the editor asks, a view whose columns are set by
+/// hand (widths, or sections placed in columns) keeps them however narrow,
+/// so a settings panel beside it does not shuffle its sections.
+ViewLayout layoutView(
+  DashboardView view,
+  double width,
+  DashboardMetrics m, {
+  bool keepColumns = false,
+}) {
   final inner = width - 2 * m.padding;
-  final fit = ((inner + m.columnGap) / (m.minSectionWidth + m.columnGap))
-      .floor();
-  final columns = math.max(1, math.min(fit, view.maxColumns));
-  final colWidth = (inner - (columns - 1) * m.columnGap) / columns;
+  final shares = view.columnWidths;
+  final byHand =
+      view.raw['column_widths'] is List ||
+      view.sections.any((s) => s.column != null);
+  final usable = inner - (shares.length - 1) * m.columnGap;
+  final narrowest = view.raw['column_widths'] is List
+      ? minOwnColumnWidth
+      : m.minSectionWidth;
+  final own =
+      shares.length > 1 &&
+      ((keepColumns && byHand) ||
+          shares.every((share) => share * usable >= narrowest - .5));
+  final List<double> widths;
+  if (own) {
+    widths = [for (final share in shares) share * usable];
+  } else {
+    final fit = ((inner + m.columnGap) / (m.minSectionWidth + m.columnGap))
+        .floor();
+    final n = math.max(1, math.min(fit, view.maxColumns));
+    widths = List.filled(n, (inner - (n - 1) * m.columnGap) / n);
+  }
+  final columns = widths.length;
+  final lefts = <double>[];
+  var x = m.padding;
+  for (final w in widths) {
+    lefts.add(x);
+    x += w + m.columnGap;
+  }
   final heights = List<double>.filled(columns, 0);
   final cards = <CardPlacement>[];
   final sections = <Rect>[];
+  final sectionColumns = <int>[];
 
   for (final section in view.sections) {
     if (section.cards.isEmpty) continue;
     final span = math.min(section.columnSpan, columns);
-    // The shortest column, or for a wide section the shortest run.
-    var target = 0;
-    var best = double.infinity;
-    for (var c = 0; c + span <= columns; c++) {
-      final top = heights.sublist(c, c + span).reduce(math.max);
-      if (top < best - 0.5) {
-        best = top;
-        target = c;
+    int target;
+    double best;
+    final pinned = own ? section.column : null;
+    if (pinned != null) {
+      target = math.min(pinned, columns - span);
+      best = heights.sublist(target, target + span).reduce(math.max);
+    } else {
+      // The shortest column, or for a wide section the shortest run.
+      target = 0;
+      best = double.infinity;
+      for (var c = 0; c + span <= columns; c++) {
+        final top = heights.sublist(c, c + span).reduce(math.max);
+        if (top < best - 0.5) {
+          best = top;
+          target = c;
+        }
       }
     }
-    final sectionWidth = span * colWidth + (span - 1) * m.columnGap;
-    final origin = Offset(
-      m.padding + target * (colWidth + m.columnGap),
-      best + (best > 0 ? m.sectionGap : 0),
-    );
+    final sectionWidth =
+        lefts[target + span - 1] + widths[target + span - 1] - lefts[target];
+    final origin = Offset(lefts[target], best + (best > 0 ? m.sectionGap : 0));
     final packed = _packSection(section, sectionWidth, m);
     for (final p in packed.cards) {
       cards.add(CardPlacement(p.card, p.rect.shift(origin)));
@@ -62,6 +146,7 @@ ViewLayout layoutView(DashboardView view, double width, DashboardMetrics m) {
     sections.add(
       Rect.fromLTWH(origin.dx, origin.dy, sectionWidth, packed.height),
     );
+    sectionColumns.add(target);
     for (var c = target; c < target + span; c++) {
       heights[c] = origin.dy + packed.height;
     }
@@ -71,6 +156,11 @@ ViewLayout layoutView(DashboardView view, double width, DashboardMetrics m) {
     sections,
     heights.fold(0.0, math.max) + m.padding,
     columns,
+    sectionColumns: sectionColumns,
+    columnLefts: lefts,
+    columnWidths: widths,
+    columnBottoms: heights,
+    ownColumns: own,
   );
 }
 

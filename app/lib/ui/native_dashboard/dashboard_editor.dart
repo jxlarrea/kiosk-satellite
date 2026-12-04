@@ -12,7 +12,6 @@ import '../kit.dart';
 import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_layout.dart';
-import 'dashboard_theme.dart';
 
 /// The native dashboard editor, on the device: the edit bar, the dashboard
 /// with its cards picked by a tap and an Add card slot closing each
@@ -288,19 +287,28 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
   final _picked = GlobalKey();
 
   /// The section being dragged by its handle, by its place in the view,
-  /// and the place it would land on now.
+  /// and where it would land now: a column, above a section or at the
+  /// column's bottom.
   int? _dragging;
-  int? _dropAt;
+  ({int column, int? before})? _drop;
+
+  /// The column gap being dragged to resize the columns beside it, the
+  /// widths when it began and the share it has moved since.
+  int? _resizing;
+  List<double> _resizeFrom = const [];
+  double _resized = 0;
+  int _resizeId = 0;
 
   /// Where the finger holds the dragged section's outline, from its top
   /// left corner, and where it last touched a handle.
   Offset _grab = Offset.zero;
   Offset _downAt = Offset.zero;
 
-  /// What the last layout used, so a drag lays out the places it tries:
-  /// the canvas width, the edit mode grid, and a section's outline from
-  /// its rectangle. And the outlines by each section's place.
-  ({double width, DashboardMetrics metrics, Rect Function(Rect) place})? _grid;
+  /// The view as laid out without a drag's preview, which a drag measures
+  /// its columns and sections against, the room above it, and the
+  /// outlines by each section's place.
+  ViewLayout? _base;
+  double _lift = 0;
   List<Rect> _outlines = const [];
   final _content = GlobalKey();
   final _scroll = ScrollController();
@@ -365,6 +373,56 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
     if (next != null) editor.apply(next);
   }
 
+  /// The column each section stands in on screen and how many columns
+  /// there are, to pin them when a section is placed by hand.
+  ({List<int?> columns, int count}) _pins() {
+    final base = _base;
+    final view = editor.dashboard.views[_viewIndex];
+    if (base == null) return (columns: const [], count: view.maxColumns);
+    return (
+      columns: List<int?>.from(base.sectionColumns),
+      count: base.ownColumns ? view.maxColumns : base.columns,
+    );
+  }
+
+  /// Adds an empty section at the bottom of [column] and picks it.
+  void _addSectionTo(int column) {
+    final pins = _pins();
+    final made = addSectionTo(
+      editor.doc,
+      _viewIndex,
+      column,
+      columns: pins.columns,
+      count: pins.count,
+    );
+    editor.apply(made.doc, section: made.section);
+    setState(() {
+      _settings = false;
+      _reveal = true;
+    });
+  }
+
+  /// Moves the gap after [column] by [dx], widening one neighbor and
+  /// narrowing the other, never below [minOwnColumnWidth].
+  void _resize(int column, double dx, double usable) {
+    _resized += dx / usable;
+    final from = _resizeFrom;
+    if (column + 1 >= from.length) return;
+    final least = (minOwnColumnWidth + 12) / usable;
+    final pair = from[column] + from[column + 1];
+    if (pair < 2 * least) return;
+    final left = (from[column] + _resized).clamp(least, pair - least);
+    final shares = [...from];
+    shares[column] = left;
+    shares[column + 1] = pair - left;
+    editor.apply(
+      withColumnWidths(editor.doc, _viewIndex, [
+        for (final w in shares) (w * 100).round(),
+      ]),
+      merge: 'widths:$_resizeId',
+    );
+  }
+
   void addEmptySection() {
     final made = addSection(editor.doc, _viewIndex);
     editor.apply(made.doc, section: made.section);
@@ -421,7 +479,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
       editor.select(null);
       _settings = false;
       _dragging = section;
-      _dropAt = section;
+      _drop = null;
       _grab = box == null || at == null
           ? Offset.zero
           : box.globalToLocal(global) - at.topLeft;
@@ -429,9 +487,9 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
   }
 
   /// Follows a dragged section: scrolls near the canvas's top and bottom
-  /// edges, and finds the place in the view where the section, as laid
-  /// out there, sits under the ghost. The sections reflow to show it, as
-  /// Home Assistant's do.
+  /// edges, and finds where it lands: the column under the ghost, above
+  /// the first of its sections lower than the ghost or at its bottom. The
+  /// sections reflow to show it.
   void _dragUpdate(Offset global) {
     final from = _dragging;
     if (from == null) return;
@@ -449,53 +507,46 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
       }
     }
     final box = _content.currentContext?.findRenderObject() as RenderBox?;
-    final grid = _grid;
-    if (box == null || grid == null) return;
-    final size = _outlines.elementAtOrNull(_dropAt ?? from)?.size;
-    if (size == null) return;
-    // The point that decides: across the ghost's middle, near its top.
+    final base = _base;
+    final size = _outlines.elementAtOrNull(from)?.size;
+    if (box == null || base == null || size == null) return;
+    // The point that decides: across the ghost's middle, near its top, in
+    // the layout's own coordinates.
     final ghost = box.globalToLocal(global) - _grab;
-    final probe = ghost + Offset(size.width / 2, math.min(size.height / 2, 60));
-    final v = _viewIndex;
-    final count = editor.dashboard.views[v].sections.length;
-    Rect landing(int k) {
-      final doc = moveSectionTo(editor.doc, v, from, k)?.doc ?? editor.doc;
-      final layout = layoutView(_drawnView(doc, v), grid.width, grid.metrics);
-      return grid.place(layout.sections[k]);
-    }
-
-    // Stay put while the probe is still over the place on show.
-    final current = _dropAt ?? from;
-    if (landing(current).contains(probe)) return;
-    var best = current;
-    var bestDistance = double.infinity;
-    for (var k = 0; k < count; k++) {
-      final r = landing(k);
-      if (r.contains(probe)) {
-        best = k;
+    final probe =
+        ghost + Offset(size.width / 2, math.min(size.height / 2, 60) - _lift);
+    final column = base.columnAt(probe.dx);
+    int? before;
+    for (var i = 0; i < base.sections.length; i++) {
+      if (i == from || base.sectionColumns[i] != column) continue;
+      if (base.sections[i].center.dy > probe.dy) {
+        before = i;
         break;
       }
-      final dx = math.max(0.0, math.max(r.left - probe.dx, probe.dx - r.right));
-      final dy = math.max(0.0, math.max(r.top - probe.dy, probe.dy - r.bottom));
-      final d = dx * dx + dy * dy;
-      if (d < bestDistance) {
-        bestDistance = d;
-        best = k;
-      }
     }
-    if (best != _dropAt) setState(() => _dropAt = best);
+    final next = (column: column, before: before);
+    if (next != _drop) setState(() => _drop = next);
   }
 
   /// Drops the dragged section where the sections show it.
   void _dragEnd() {
-    final from = _dragging, to = _dropAt;
+    final from = _dragging, drop = _drop;
     setState(() {
       _dragging = null;
-      _dropAt = null;
+      _drop = null;
     });
-    if (from == null || to == null || from == to) return;
-    final moved = moveSectionTo(editor.doc, _viewIndex, from, to);
-    if (moved != null) editor.apply(moved.doc, section: moved.section);
+    if (from == null || drop == null) return;
+    final pins = _pins();
+    final placed = placeSection(
+      editor.doc,
+      _viewIndex,
+      from,
+      drop.column,
+      drop.before,
+      columns: pins.columns,
+      count: pins.count,
+    );
+    editor.apply(placed.doc, section: placed.section);
   }
 
   List<(IconData, String, VoidCallback)> _cardTools(
@@ -534,15 +585,28 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
     final v = _viewIndex;
     // While a section is dragged the view shows it where it would land,
     // and each section keeps its own place in [order] for its widgets.
-    final from = _dragging, to = _dropAt;
+    final from = _dragging, drop = _drop;
     final count = editor.dashboard.views[v].sections.length;
-    final order = List<int>.generate(count, (i) => i);
+    var order = List<int>.generate(count, (i) => i);
     var doc = editor.doc;
-    if (from != null && to != null && from != to) {
-      order.insert(to, order.removeAt(from));
-      doc = moveSectionTo(doc, v, from, to)?.doc ?? doc;
+    if (from != null && drop != null) {
+      final pins = _pins();
+      final placed = placeSection(
+        doc,
+        v,
+        from,
+        drop.column,
+        drop.before,
+        columns: pins.columns,
+        count: pins.count,
+      );
+      doc = placed.doc;
+      order = placed.order;
     }
     final view = _drawnView(doc, v);
+    final baseView = identical(doc, editor.doc)
+        ? view
+        : _drawnView(editor.doc, v);
     final cardAtOf = Map<DashboardCard, CardAt>.identity();
     final slotOf = Map<DashboardCard, int>.identity();
     for (final (si, s) in view.sections.indexed) {
@@ -599,14 +663,40 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
         final canvasWidth = open && !narrow
             ? box.maxWidth - panelWidth
             : box.maxWidth;
-        final layout = layoutView(view, canvasWidth, em);
+        final layout = layoutView(view, canvasWidth, em, keepColumns: true);
+        _base = identical(view, baseView)
+            ? layout
+            : layoutView(baseView, canvasWidth, em, keepColumns: true);
         // Room under the cards to scroll them clear of the floating bar,
         // and above them for the first sections' tabs.
         const barRoom = 96.0;
         final lift = inset + tab;
         Rect down(Rect r) => r.shift(Offset(0, lift));
         Rect outline(Rect section) => down(section.inflate(inset));
-        _grid = (width: canvasWidth, metrics: em, place: outline);
+        _lift = lift;
+        // Each column ends with an Add section slot, so an empty column
+        // shows where a section can go.
+        final slotHeight = m.rowHeight;
+        final slots = [
+          for (var c = 0; c < layout.columns; c++)
+            // As wide as the outlines, a usual gap under the last one.
+            down(
+              Rect.fromLTWH(
+                layout.columnLefts[c] - inset,
+                layout.columnBottoms[c] > 0
+                    ? layout.columnBottoms[c] + inset + m.sectionGap
+                    : -inset,
+                layout.columnWidths[c] + 2 * inset,
+                slotHeight,
+              ),
+            ),
+        ];
+        final contentHeight = math.max(
+          layout.height + lift,
+          slots.fold(0.0, (h, r) => math.max(h, r.bottom)) + m.padding,
+        );
+        final editView = editor.dashboard.views[v];
+        final usable = layout.columnWidths.fold(0.0, (a, b) => a + b);
         final outlines = [for (final r in layout.sections) outline(r)];
         // The outlines by each section's own place, for a drag's start.
         _outlines = List.filled(outlines.length, Rect.zero);
@@ -649,7 +739,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                         padding: EdgeInsets.only(top: m.gap, bottom: barRoom),
                         child: SizedBox(
                           key: _content,
-                          height: layout.height + lift,
+                          height: contentHeight,
                           child: Stack(
                             clipBehavior: Clip.none,
                             children: [
@@ -742,6 +832,48 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                                     onDragEnd: _dragEnd,
                                   ),
                                 ),
+                              for (final (c, r) in slots.indexed)
+                                Positioned.fromRect(
+                                  key: ValueKey('column-slot-$c'),
+                                  rect: r,
+                                  child: _AddSectionSlot(
+                                    scope: scope,
+                                    radius: outlineRadius,
+                                    onTap: () => _addSectionTo(c),
+                                  ),
+                                ),
+                              // The gaps between the view's own columns
+                              // drag to resize the columns beside them.
+                              if (layout.ownColumns && from == null)
+                                for (var c = 0; c < layout.columns - 1; c++)
+                                  Positioned(
+                                    key: ValueKey('column-gap-$c'),
+                                    left:
+                                        layout.columnLefts[c] +
+                                        layout.columnWidths[c] +
+                                        em.columnGap / 2 -
+                                        10,
+                                    width: 20,
+                                    top: 0,
+                                    height: contentHeight,
+                                    child: _ColumnGap(
+                                      active: _resizing == c,
+                                      shares: (
+                                        editView.columnWidths[c],
+                                        editView.columnWidths[c + 1],
+                                      ),
+                                      onStart: () => setState(() {
+                                        editor.select(null);
+                                        _resizing = c;
+                                        _resizeFrom = editView.columnWidths;
+                                        _resized = 0;
+                                        _resizeId++;
+                                      }),
+                                      onMove: (dx) => _resize(c, dx, usable),
+                                      onEnd: () =>
+                                          setState(() => _resizing = null),
+                                    ),
+                                  ),
                               if (cardRect != null)
                                 Positioned(
                                   right: canvasWidth - cardRect.right + 8,
@@ -989,6 +1121,133 @@ class _SectionGhost extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The slot at the bottom of each column in edit mode: a dashed outline
+/// with Add section in it.
+class _AddSectionSlot extends StatelessWidget {
+  const _AddSectionSlot({
+    required this.scope,
+    required this.radius,
+    required this.onTap,
+  });
+
+  final CardScope scope;
+  final double radius;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = scope.theme;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(radius),
+        onTap: onTap,
+        child: CustomPaint(
+          painter: _DashedOutlinePainter(
+            radius: radius,
+            color: t.muted.withValues(alpha: .45),
+            solid: false,
+          ),
+          child: Center(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.add, color: t.muted),
+                const SizedBox(width: 8),
+                Text(
+                  l10n(context).nativeDashboardsAddSection,
+                  style: TextStyle(color: t.muted, fontWeight: FontWeight.w500),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The gap between two of a view's columns in edit mode: a grip at its
+/// top, dragged sideways to move the gap, showing the two columns' shares
+/// while it moves.
+class _ColumnGap extends StatelessWidget {
+  const _ColumnGap({
+    required this.active,
+    required this.shares,
+    required this.onStart,
+    required this.onMove,
+    required this.onEnd,
+  });
+
+  final bool active;
+  final (double, double) shares;
+  final VoidCallback onStart;
+  final ValueChanged<double> onMove;
+  final VoidCallback onEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return MouseRegion(
+      cursor: SystemMouseCursors.resizeColumn,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onHorizontalDragStart: (_) => onStart(),
+        onHorizontalDragUpdate: (d) => onMove(d.delta.dx),
+        onHorizontalDragEnd: (_) => onEnd(),
+        onHorizontalDragCancel: onEnd,
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.topCenter,
+          children: [
+            if (active)
+              Positioned.fill(
+                child: Center(
+                  child: Container(width: 2, color: scheme.primary),
+                ),
+              ),
+            Positioned(
+              top: 8,
+              child: Container(
+                width: 8,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: active ? scheme.primary : scheme.outline,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+            ),
+            if (active)
+              Positioned(
+                top: 50,
+                child: OverflowBox(
+                  maxWidth: 160,
+                  child: Material(
+                    color: scheme.inverseSurface,
+                    borderRadius: BorderRadius.circular(8),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      child: Text(
+                        '${(shares.$1 * 100).round()}%  |  ${(shares.$2 * 100).round()}%',
+                        style: TextStyle(
+                          color: scheme.onInverseSurface,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// A row of small icon buttons on a raised pill, over a picked card.

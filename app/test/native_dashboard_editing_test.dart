@@ -143,6 +143,50 @@ void main() {
     expect(removeView(doc(), 0), isNull);
   });
 
+  test('places a section in a column, above another or at its bottom', () {
+    // Two sections, both flowing on screen into column 0 and 1.
+    final placed = placeSection(
+      doc(),
+      0,
+      0,
+      1,
+      null,
+      columns: [0, 1],
+      count: 2,
+    );
+    final sections = NativeDashboard.fromJson(placed.doc).views.single.sections;
+    expect(sections.map((s) => s.column), [1, 1]);
+    expect(sections.last.cards.first.config['heading'], 'Lights');
+    expect(placed.section, 1);
+    expect(placed.order, [1, 0]);
+    // Above a section of the column.
+    final above = placeSection(doc(), 0, 1, 0, 0, columns: [0, 1], count: 2);
+    expect(above.order, [1, 0]);
+    expect(above.section, 0);
+    // A view laid out by the shortest column keeps its column count.
+    final view = NativeDashboard.fromJson(placed.doc).views.single;
+    expect(view.maxColumns, 2);
+    final added = addSectionTo(doc(), 0, 1, columns: [0, 0], count: 3);
+    final after = NativeDashboard.fromJson(added.doc).views.single;
+    expect(after.maxColumns, 3);
+    expect(after.sections.map((s) => s.column), [0, 0, 1]);
+  });
+
+  test('column widths are shares of the view', () {
+    final wide = withColumnWidths(
+      withViewField(doc(), 0, 'max_columns', 3),
+      0,
+      [28, 44, 28],
+    );
+    final view = NativeDashboard.fromJson(wide).views.single;
+    expect(view.columnWidths.map((w) => (w * 100).round()), [28, 44, 28]);
+    // A shorter list is padded with its average.
+    final two = NativeDashboard.fromJson(
+      withColumnWidths(withViewField(doc(), 0, 'max_columns', 3), 0, [50, 50]),
+    ).views.single;
+    expect(two.columnWidths.length, 3);
+  });
+
   test('a card and a section are never picked together', () {
     final editor = DashboardEditor(doc());
     editor.select((view: 0, section: 0, card: 1));

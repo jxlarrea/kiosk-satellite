@@ -126,6 +126,27 @@ class DashboardView {
     _ => 4,
   };
 
+  /// Each column's share of the view's width, [maxColumns] of them adding
+  /// up to 1: the view's `column_widths` (any positive numbers, as weights),
+  /// equal shares when it has none. A list of another length is padded with
+  /// its average or cut.
+  List<double> get columnWidths {
+    final n = maxColumns;
+    final raw = this.raw['column_widths'];
+    final given = [
+      if (raw is List)
+        for (final w in raw)
+          if (w is num && w > 0) w.toDouble(),
+    ];
+    if (given.isEmpty) return List.filled(n, 1 / n);
+    final mean = given.reduce((a, b) => a + b) / given.length;
+    final weights = [
+      for (var i = 0; i < n; i++) i < given.length ? given[i] : mean,
+    ];
+    final sum = weights.reduce((a, b) => a + b);
+    return [for (final w in weights) w / sum];
+  }
+
   /// Every entity the view's cards read, for the state subscription.
   Set<String> get entityIds => {
     for (final section in sections)
@@ -164,6 +185,13 @@ class DashboardSection {
 
   /// Columns of the view this section takes, 1 to 4 as in Home
   /// Assistant. The layout caps it at the columns that fit.
+  /// The column the section stands in, from 0, or null to flow into the
+  /// shortest one.
+  int? get column => switch (raw['column']) {
+    final int n when n >= 0 => n,
+    _ => null,
+  };
+
   int get columnSpan => switch (raw['column_span']) {
     final int n when n >= 1 && n <= 4 => n,
     _ => 1,

@@ -315,6 +315,85 @@ void main() {
       final w = lay([section(1), section(4), section(1, span: 2)]).sections;
       expect(w[2].top, w[1].bottom + m.sectionGap);
     });
+
+    test("keeps a section in its column, at the view's own widths", () {
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      Map<String, Object?> section(int? column) => {
+        'column': ?column,
+        'cards': [
+          {'type': 'tile', 'entity': 'light.a'},
+        ],
+      };
+      final layout = layoutView(
+        NativeDashboard.fromJson({
+          'schema': 1,
+          'id': 'grid',
+          'path': 'grid',
+          'title': 'Grid',
+          'views': [
+            {
+              'path': 'v',
+              'max_columns': 3,
+              'column_widths': [28, 44, 28],
+              'sections': [section(2), section(2), section(null)],
+            },
+          ],
+        }).views.single,
+        1280,
+        m,
+      );
+      expect(layout.ownColumns, isTrue);
+      final w = layout.columnWidths;
+      expect(w[1] / w[0], closeTo(44 / 28, .01));
+      // Both pinned sections stand in the last column, one under the
+      // other, and the unpinned one flows to the shortest, the first.
+      expect(layout.sectionColumns, [2, 2, 0]);
+      expect(layout.sections[1].top, greaterThan(layout.sections[0].top));
+      expect(layout.sections[2].left, layout.columnLefts[0]);
+      // Too narrow for its widths, the view takes equal columns.
+      final narrow = layoutView(
+        NativeDashboard.fromJson({
+          'schema': 1,
+          'id': 'grid',
+          'path': 'grid',
+          'title': 'Grid',
+          'views': [
+            {
+              'path': 'v',
+              'max_columns': 3,
+              'column_widths': [28, 44, 28],
+              'sections': [section(2)],
+            },
+          ],
+        }).views.single,
+        700,
+        m,
+      );
+      expect(narrow.ownColumns, isFalse);
+      // The editor keeps them, narrower, so a panel beside it does not
+      // shuffle the sections.
+      final kept = layoutView(
+        NativeDashboard.fromJson({
+          'schema': 1,
+          'id': 'grid',
+          'path': 'grid',
+          'title': 'Grid',
+          'views': [
+            {
+              'path': 'v',
+              'max_columns': 3,
+              'column_widths': [28, 44, 28],
+              'sections': [section(2)],
+            },
+          ],
+        }).views.single,
+        700,
+        m,
+        keepColumns: true,
+      );
+      expect(kept.ownColumns, isTrue);
+      expect(kept.sectionColumns, [2]);
+    });
   });
 
   test('a dial reads a touch along its 270 degree ring', () {
@@ -891,7 +970,12 @@ void main() {
           manager.editor.value!.dashboard.views.single.sections.length;
       final before = sections();
       // Add section makes an empty one and picks it.
-      await tester.tap(find.text('Add section'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(DashboardEditBar),
+          matching: find.text('Add section'),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(sections(), before + 1);
       expect(manager.editor.value!.selectedSection, before);
@@ -913,21 +997,13 @@ void main() {
       await tester.tap(find.byTooltip('Undo'));
       await tester.pump();
       expect(sections(), before + 1);
-      // Dragging the first section by its handle onto the second puts it
-      // in the second's place.
-      String? heading(int i) =>
-          manager
-                  .editor
-                  .value!
-                  .dashboard
-                  .views
-                  .single
-                  .sections[i]
-                  .cards
-                  .firstOrNull
-                  ?.config['heading']
-              as String?;
-      final first = heading(0), second = heading(1);
+      // Undo the added section, then drag the first section by its handle
+      // to the bottom of the other column: it stands there, last.
+      await tester.tap(find.byTooltip('Undo'));
+      await tester.pump();
+      List<DashboardSection> shown() =>
+          manager.editor.value!.dashboard.views.single.sections;
+      final count = shown().length;
       final gesture = await tester.startGesture(
         tester.getCenter(find.byTooltip('Drag to reorder').first),
       );
@@ -935,12 +1011,35 @@ void main() {
       await gesture.moveBy(const Offset(0, 30));
       await tester.pump();
       await gesture.moveTo(
-        tester.getCenter(find.byKey(const ValueKey('section-1'))),
+        tester.getCenter(find.byKey(const ValueKey('column-slot-1'))),
       );
       await tester.pump();
       await gesture.up();
       await tester.pumpAndSettle();
-      expect((heading(0), heading(1)), (second, first));
+      expect(shown().length, count);
+      expect(shown().last.cards.first.config['heading'], 'Lights');
+      expect(shown().last.column, 1);
+      // Every section now stands in its own column.
+      expect(shown().every((s) => s.column != null), isTrue);
+      // A section drag leaves the column widths alone.
+      expect(
+        ((manager.editor.value!.doc['views'] as List).single
+            as Map)['column_widths'],
+        isNull,
+      );
+      // A column's slot adds a section at its bottom.
+      await tester.tap(find.byKey(const ValueKey('column-slot-0')));
+      await tester.pump();
+      expect(shown().length, count + 1);
+      expect(shown().last.column, 0);
+      // The gap between the columns drags to resize them.
+      await tester.drag(
+        find.byKey(const ValueKey('column-gap-0')),
+        const Offset(120, 0),
+      );
+      await tester.pump();
+      final widths = manager.editor.value!.dashboard.views.single.columnWidths;
+      expect(widths.first, greaterThan(.55));
       expect(tester.takeException(), isNull);
     });
 
