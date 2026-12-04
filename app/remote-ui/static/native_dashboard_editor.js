@@ -1,6 +1,7 @@
 import { haText, t } from './localization.js';
 import { cmd } from './core.js';
 import { messageBox, modalShell, showToast } from './widgets.js';
+import { settingsPanel } from './native_dashboard_settings.js';
 
 /* The native dashboard editor in the browser. The kiosk draws the view in
    edit mode offscreen (dashboardPreview), the same canvas its own editor
@@ -22,8 +23,9 @@ const ICONS = {
   remove: 'M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z',
   addCard: 'M17,13H13V17H11V13H7V11H11V7H13V11H17M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3Z',
   addSection: 'M3,3H11V11H3V3M13,3H21V11H13V3M3,13H11V21H3V13M18,13H16V16H13V18H16V21H18V18H21V16H18V13Z',
-  wider: 'M9,11H15V8L19,12L15,16V13H9V16L5,12L9,8V11M2,20V4H4V20H2M20,20V4H22V20H20Z',
-  narrower: 'M5,11H9V8L13,12L9,16V13H5V11M19,13H15V16L11,12L15,8V11H19V13M2,20V4H4V20H2M20,20V4H22V20H20Z',
+  edit: 'M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z',
+  tune: 'M3,17V19H9V17H3M3,5V7H13V5H3M13,21V19H21V17H13V15H11V21H13M7,9V11H3V13H7V15H9V9H7M21,13V11H11V13H21M15,9H17V7H21V5H17V3H15V9Z',
+  plus: 'M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z',
 };
 
 // The card types by kind, as the kiosk's Add card picker groups them, with
@@ -238,6 +240,9 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     busy: false,
     reveal: false,
     asked: 0,
+    panel: null,
+    drawTimer: null,
+    lastSetting: null,
   };
 
   const root = el('div', 'nde');
@@ -253,7 +258,10 @@ export async function openDashboardEditor(d, { onClose } = {}) {
   stage.append(img, layer);
   const status = el('div', 'nde-status');
   body.append(stage, status);
-  root.append(bar, body);
+  const main = el('div', 'nde-main');
+  const side = el('div', 'nde-side');
+  main.append(body, side);
+  root.append(bar, main);
   document.body.appendChild(root);
   document.body.classList.add('nde-open');
 
@@ -292,6 +300,8 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     const title = el('div', 'nde-title', d.title);
     const viewSel = select(views, s.view || '', (v) => { s.view = v; s.selected = null; render(); }, t('libraryView'));
     if (views.length < 2) viewSel.disabled = true;
+    const viewSettings = iconButton(ICONS.tune, t('nativeDashboardsViewSettings'), () => openPanel({ kind: 'view' }));
+    const addView = iconButton(ICONS.plus, t('compassAddView'), newView);
     const sizeSel = select(SIZES.map(([k, label]) => [k, label()]), s.size, async (v) => {
       if (v === 'custom') {
         const picked = await askSize(...s.custom);
@@ -316,7 +326,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     done.type = 'button';
     done.addEventListener('click', close);
     const left = el('div', 'nde-bar-group');
-    left.append(closeBtn, title, viewSel, sizeSel, themeSel, el('span', 'nde-spinner'));
+    left.append(closeBtn, title, viewSel, viewSettings, addView, sizeSel, themeSel, el('span', 'nde-spinner'));
     const right = el('div', 'nde-bar-group');
     right.append(undoBtn, redoBtn, el('span', 'nde-rule'), addCardBtn, addSectionBtn, el('span', 'nde-rule'), done);
     bar.replaceChildren(left, right);
@@ -387,10 +397,10 @@ export async function openDashboardEditor(d, { onClose } = {}) {
       pick.addEventListener('click', (e) => {
         e.stopPropagation();
         s.selected = { kind: 'section', view: v, section: sec.section };
+        openPanel({ kind: 'section', view: v, section: sec.section });
         paintLayer();
       });
       parts.push(handle, pick);
-      if (picked) parts.push(sectionTools(sec, k));
     }
     for (const c of p.cards || []) {
       const box = el('div', 'nde-card');
@@ -401,7 +411,13 @@ export async function openDashboardEditor(d, { onClose } = {}) {
       box.addEventListener('click', (e) => {
         e.stopPropagation();
         s.selected = { kind: 'card', at };
+        // An open card panel follows the pick.
+        if (s.panel?.kind === 'card') openPanel({ kind: 'card', at });
         paintLayer();
+      });
+      box.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        openPanel({ kind: 'card', at });
       });
       parts.push(box);
       if (picked) parts.push(cardTools(c, k));
@@ -515,29 +531,10 @@ export async function openDashboardEditor(d, { onClose } = {}) {
   function cardTools(c, k) {
     const at = { view: c.view, section: c.section, card: c.card };
     return toolbar(c, k, [
+      iconButton(ICONS.edit, t('nativeDashboardsCardSettings'), () => openPanel({ kind: 'card', at })),
       iconButton(ICONS.up, t('commonMoveUp'), () => edit('card.move', { at, by: -1 })),
       iconButton(ICONS.down, t('commonMoveDown'), () => edit('card.move', { at, by: 1 })),
       iconButton(ICONS.copy, t('fleetDuplicate'), () => edit('card.duplicate', { at })),
-      iconButton(ICONS.remove, t('commonRemove'), removeSelected),
-    ]);
-  }
-
-  function sectionTools(sec, k) {
-    const view = viewIndex();
-    const raw = s.doc.views[view].sections?.[sec.section] || {};
-    const span = Number(raw.column_span) || 1;
-    const max = Math.min(Number(s.doc.views[view].max_columns) || 4, 4);
-    const narrower = iconButton(ICONS.narrower, `${t('nativeDashboardsWidth')} −`,
-      () => edit('section.span', { view, section: sec.section, span: span - 1 }));
-    narrower.disabled = span <= 1;
-    const wider = iconButton(ICONS.wider, `${t('nativeDashboardsWidth')} +`,
-      () => edit('section.span', { view, section: sec.section, span: span + 1 }));
-    wider.disabled = span >= max;
-    // Beside the section's tab, which it would cover above the outline.
-    return toolbar({ x: sec.tab.x - 8, y: sec.tab.y + 22, w: 0, h: 0 }, k, [
-      narrower,
-      wider,
-      iconButton(ICONS.copy, t('fleetDuplicate'), () => edit('section.duplicate', { view, section: sec.section })),
       iconButton(ICONS.remove, t('commonRemove'), removeSelected),
     ]);
   }
@@ -595,6 +592,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
       else if (r.data.section != null) s.selected = { kind: 'section', view: viewIndex(), section: r.data.section };
       else s.selected = null;
       await render();
+      afterEdit();
       return r.data;
     } finally {
       s.busy = false;
@@ -613,12 +611,130 @@ export async function openDashboardEditor(d, { onClose } = {}) {
       s.rev = r.data.rev;
       s.selected = null;
       await render();
+      afterEdit();
     } finally {
       s.busy = false;
     }
   }
   const undo = () => swap(s.undo, s.redo);
   const redo = () => swap(s.redo, s.undo);
+
+  // The part a panel is about, as the kiosk's commands name it.
+  function target(p) {
+    if (p.kind === 'card') return { target: 'card', at: p.at };
+    if (p.kind === 'section') return { target: 'section', view: p.view, section: p.section };
+    const size = sizeAsked();
+    return { target: 'view', view: viewIndex(), ...(size ? { width: size[0], height: size[1] } : {}) };
+  }
+
+  // Opens the settings of a card, a section or the view on screen beside
+  // the picture, in place of any other.
+  function openPanel(p) {
+    s.panel?.root.remove();
+    const panel = settingsPanel({
+      load: async () => {
+        const r = await cmd('dashboardSettings', { id: s.id, ...target(p) });
+        return r?.ok ? r.data : null;
+      },
+      change: (row, value) => setting(p, row, value),
+      onClose: closePanel,
+      actions: panelActions(p),
+    });
+    s.panel = { ...p, root: panel.root, refresh: panel.refresh };
+    side.replaceChildren(panel.root);
+    root.classList.add('with-panel');
+  }
+
+  function closePanel() {
+    s.panel = null;
+    side.replaceChildren();
+    root.classList.remove('with-panel');
+  }
+
+  // After an edit elsewhere, the panel reads its part again, or closes
+  // when the part is gone.
+  function afterEdit() {
+    const p = s.panel;
+    if (!p) return;
+    const view = s.doc?.views?.[p.kind === 'view' ? viewIndex() : p.view ?? p.at?.view];
+    const gone = !view
+      || (p.kind === 'section' && !view.sections?.[p.section])
+      || (p.kind === 'card' && !(p.at.section < 0
+        ? view[p.at.section === -1 ? 'header' : 'footer']?.cards?.[p.at.card]
+        : view.sections?.[p.at.section]?.cards?.[p.at.card]));
+    if (gone) closePanel(); else p.refresh();
+  }
+
+  // The buttons under a panel's groups: a section's Duplicate and Remove,
+  // a view's Move left, Move right and Remove beside other views.
+  function panelActions(p) {
+    const button = (label, onClick, danger = false) => () => {
+      const b = el('button', 'btn-ghost' + (danger ? ' danger' : ''), label);
+      b.type = 'button';
+      b.addEventListener('click', onClick);
+      return b;
+    };
+    if (p.kind === 'section') {
+      return [
+        button(t('fleetDuplicate'), () => edit('section.duplicate', { view: p.view, section: p.section })),
+        button(t('commonRemove'), () => removeSelected(), true),
+      ];
+    }
+    if (p.kind === 'view' && (s.doc?.views?.length || 0) > 1) {
+      const v = viewIndex();
+      return [
+        button(t('nativeDashboardsMoveLeft'), () => edit('view.move', { view: v, by: -1 })),
+        button(t('nativeDashboardsMoveRight'), () => edit('view.move', { view: v, by: 1 })),
+        button(t('commonRemove'), async () => {
+          const yes = await messageBox({
+            title: t('nativeDashboardsRemoveViewTitle'),
+            message: t('nativeDashboardsRemoveViewMessage'),
+            buttons: [t('commonCancel'), t('commonRemove')],
+            buttonText: (x) => x,
+          });
+          if (yes !== t('commonRemove')) return;
+          const views = s.doc.views;
+          s.view = (views[v + 1] || views[v - 1])?.path ?? null;
+          closePanel();
+          await edit('view.remove', { view: v });
+        }, true),
+      ];
+    }
+    return [];
+  }
+
+  // A view after the others, shown with its settings open, as on the
+  // kiosk.
+  async function newView() {
+    const count = s.doc?.views?.length || 0;
+    const made = await edit('view.add', { title: `${t('libraryView')} ${count + 1}` });
+    if (!made?.path) return;
+    s.view = made.path;
+    await render();
+    openPanel({ kind: 'view' });
+  }
+
+  // One setting changed in a panel: saved on the kiosk, one undo step (a
+  // name typed is one step), the picture drawn again shortly after.
+  async function setting(p, row, value) {
+    const before = s.doc;
+    const r = await cmd('dashboardSetting', { id: s.id, rev: s.rev, ...target(p), row: row.id, value });
+    if (!r?.ok) {
+      if (String(r?.error || '').startsWith('stale rev')) { await load(); return null; }
+      showToast({ title: r?.error || 'error', kind: 'error' });
+      return null;
+    }
+    const now = Date.now();
+    const folds = row.merge && s.lastSetting && s.lastSetting.row === row.id && now - s.lastSetting.at < 3000;
+    if (!folds) { s.undo.push(before); s.redo = []; }
+    s.lastSetting = { row: row.id, at: now };
+    s.doc = r.data.doc;
+    s.rev = r.data.rev;
+    clearTimeout(s.drawTimer);
+    s.drawTimer = setTimeout(() => render(), 120);
+    paintBar();
+    return r.data.groups ? { groups: r.data.groups } : null;
+  }
 
   // Asks the kiosk for the picture, sharp for this screen. Only the newest
   // of overlapping asks is drawn.

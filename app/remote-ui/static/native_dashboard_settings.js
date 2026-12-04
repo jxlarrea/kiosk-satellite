@@ -1,0 +1,503 @@
+import { t } from './localization.js';
+import { entitySpec, pickEntity, pickField } from './entity_picker.js';
+import { groundControlTag } from './ground_control.js';
+import { pickIcon } from './plugin_lists.js';
+import { pickColor, timeBox } from './widgets.js';
+
+/* The settings panels of the remote dashboard editor. The kiosk describes
+   a card's, section's or view's settings (dashboardSettings): groups of
+   rows, each with its kind, title, value and choices. This draws them as
+   the kiosk's panels do and hands each change back by the row's id, and
+   the kiosk applies it with the same code its own panels use. */
+
+const SVG = 'http://www.w3.org/2000/svg';
+const CLOSE = 'M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z';
+const CHEVRON = 'M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z';
+const PLUS = 'M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z';
+const MINUS = 'M19,13H5V11H19V13Z';
+const DELETE = 'M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z';
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function icon(path, size = 20) {
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', String(size));
+  svg.setAttribute('height', String(size));
+  svg.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS(SVG, 'path');
+  p.setAttribute('fill', 'currentColor');
+  p.setAttribute('d', path);
+  svg.appendChild(p);
+  return svg;
+}
+
+function iconButton(path, label, onClick) {
+  const b = el('button', 'icon-btn nds-icon-btn');
+  b.type = 'button';
+  b.title = label;
+  b.setAttribute('aria-label', label);
+  b.appendChild(icon(path));
+  b.addEventListener('click', (e) => { e.stopPropagation(); onClick(); });
+  return b;
+}
+
+// One setting: its title, a small control beside it or a wide one under it.
+function rowShell(title, { child = null, trailing = null, leading = null, tag = null } = {}) {
+  const row = el('div', 'nds-row');
+  const head = el('div', 'nds-row-head');
+  if (leading) head.appendChild(leading);
+  const name = el('span', 'nds-row-title', title);
+  head.appendChild(name);
+  if (tag) head.appendChild(groundControlTag(tag));
+  if (trailing) head.appendChild(trailing);
+  row.appendChild(head);
+  if (child) row.appendChild(child);
+  return row;
+}
+
+function segments(options, value, onPick) {
+  const seg = el('div', 'seg nds-seg');
+  options.forEach(([v, label]) => {
+    const b = el('button', v === value ? 'active' : '', label);
+    b.type = 'button';
+    b.addEventListener('click', () => { if (v !== value) onPick(v); });
+    seg.appendChild(b);
+  });
+  return seg;
+}
+
+function toggle(on, onChange) {
+  const lbl = el('label', 'switch');
+  const cb = el('input');
+  cb.type = 'checkbox';
+  cb.checked = !!on;
+  cb.addEventListener('change', () => onChange(cb.checked));
+  lbl.append(cb, el('span', 'slider'));
+  return lbl;
+}
+
+function stepper(value, { min, max, step = 1, shown = null }, onChange) {
+  const box = el('div', 'nds-step');
+  const down = iconButton(MINUS, '−', () => onChange(Math.max(min, value - step)));
+  down.disabled = value <= min;
+  const up = iconButton(PLUS, '+', () => onChange(Math.min(max, value + step)));
+  up.disabled = value >= max;
+  box.append(down, el('span', 'nds-step-value', shown ?? String(value)), up);
+  return box;
+}
+
+function chips(options, on, onChange) {
+  const wrap = el('div', 'nds-chips');
+  options.forEach(([key, label]) => {
+    const c = el('button', 'ep-chip' + (on.has(key) ? ' active' : ''), label);
+    c.type = 'button';
+    c.addEventListener('click', () => {
+      const next = options.map(([k]) => k).filter((k) => (k === key ? !on.has(k) : on.has(k)));
+      onChange(next);
+    });
+    wrap.appendChild(c);
+  });
+  return wrap;
+}
+
+function entityField({ value, placeholder, domains, title, allowClear, onPick }) {
+  return pickField({
+    spec: entitySpec({ domains: domains || [] }),
+    value: value || '',
+    placeholder,
+    onClick: async () => {
+      const picked = await pickEntity({ title, selected: value || null, domains: domains || [], allowClear });
+      if (picked) onPick(picked.id || null);
+    },
+  }).el;
+}
+
+const hex = (rgb) => '#' + rgb.split(',').map((n) => Number(n).toString(16).padStart(2, '0')).join('');
+const rgbOf = (value) => (/^#[0-9a-f]{6}$/i.test(value || '')
+  ? [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16)).join(',') : null);
+
+// Default (a slashed circle) or a color: a circle that opens the color picker.
+function colorField(row, onChange) {
+  const wrap = el('div', 'nds-colors');
+  const set = !!row.value && row.value !== 'state';
+  const none = el('button', 'nds-color nds-default' + (set ? '' : ' picked'));
+  none.type = 'button';
+  none.title = t('fleetDefault');
+  none.addEventListener('click', () => onChange(null));
+  const mine = el('button', 'nds-color' + (set ? ' picked' : ''));
+  mine.type = 'button';
+  mine.title = t('nativeDashboardsIconColor');
+  const rgb = row.rgb || rgbOf(row.value);
+  const dot = el('span', 'nds-dot');
+  if (rgb) dot.style.background = `rgb(${rgb})`;
+  else dot.classList.add('empty');
+  mine.appendChild(dot);
+  mine.addEventListener('click', async () => {
+    const picked = await pickColor({ title: t('nativeDashboardsIconColor'), rgb: rgb || '158,158,158' });
+    if (picked) onChange(hex(picked));
+  });
+  wrap.append(none, mine);
+  return wrap;
+}
+
+/* ------------------------------------------------------------ visibility */
+
+// Home Assistant's screen sizes, as its visibility editor writes them.
+const BREAKPOINTS = [
+  ['mobile', '(max-width: 767px)', 'nativeDashboardsScreenMobile'],
+  ['tablet', '(min-width: 768px) and (max-width: 1023px)', 'nativeDashboardsScreenTablet'],
+  ['desktop', '(min-width: 1024px) and (max-width: 1279px)', 'nativeDashboardsScreenDesktop'],
+  ['wide', '(min-width: 1280px)', 'nativeDashboardsScreenWide'],
+];
+const CONDITIONS = [
+  ['state', 'nativeDashboardsConditionState'],
+  ['numeric_state', 'nativeDashboardsConditionNumericState'],
+  ['screen', 'nativeDashboardsConditionScreen'],
+  ['time', 'alarmsTime'],
+  ['person_at_kiosk', 'nativeDashboardsConditionPerson'],
+  ['this_kiosk', 'nativeDashboardsConditionKiosk'],
+  ['kiosk_state', 'nativeDashboardsConditionKioskState'],
+  ['and', 'nativeDashboardsConditionAnd'],
+  ['or', 'nativeDashboardsConditionOr'],
+];
+const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+
+function conditionName(type) {
+  const found = CONDITIONS.find(([k]) => k === type);
+  return found ? t(found[1]) : type;
+}
+
+function newCondition(type, extras) {
+  switch (type) {
+    case 'screen': return { condition: 'screen', media_query: '' };
+    case 'this_kiosk': return { condition: 'this_kiosk', kiosks: extras.kioskId ? [extras.kioskId] : [] };
+    case 'kiosk_state': return { condition: 'kiosk_state', state: ['timer_running'] };
+    case 'and': case 'or': return { condition: type, conditions: [] };
+    default: return { condition: type };
+  }
+}
+
+const withKey = (c, key, value) => {
+  const next = { ...c };
+  if (value == null || value === '' || (Array.isArray(value) && !value.length)) delete next[key];
+  else next[key] = value;
+  return next;
+};
+
+// The visibility conditions of a part: a box per condition, Add condition
+// below. [depth] counts the All of and Any of groups it sits in.
+function conditionsEditor(list, extras, onChange, depth = 0) {
+  const wrap = el('div', 'nds-conditions');
+  if (depth === 0) wrap.appendChild(el('div', 'nds-note', t('nativeDashboardsVisibilityHint')));
+  list.forEach((c, i) => {
+    const set = (next) => onChange(list.map((x, j) => (j === i ? next : x)));
+    const box = el('div', 'nds-condition');
+    const head = el('div', 'nds-row-head');
+    head.appendChild(el('span', 'nds-condition-title', conditionName(c.condition)));
+    if (c.condition === 'person_at_kiosk') head.appendChild(groundControlTag('vision'));
+    head.appendChild(iconButton(DELETE, t('commonRemove'), () => onChange(list.filter((_, j) => j !== i))));
+    box.appendChild(head);
+    box.append(...conditionRows(c, set, extras, depth));
+    wrap.appendChild(box);
+  });
+  // Add condition: a menu of the types, groups two deep at most.
+  const add = el('div', 'nds-add');
+  const button = el('button', 'btn-text nds-add-btn');
+  button.type = 'button';
+  button.append(icon(PLUS), el('span', null, t('nativeDashboardsAddCondition')));
+  const menu = el('div', 'nd-menu nds-menu');
+  menu.hidden = true;
+  CONDITIONS.filter(([k]) => depth < 2 || (k !== 'and' && k !== 'or')).forEach(([k]) => {
+    const item = el('button', 'nd-menu-item', conditionName(k));
+    item.type = 'button';
+    item.addEventListener('click', () => { menu.hidden = true; onChange([...list, newCondition(k, extras)]); });
+    menu.appendChild(item);
+  });
+  button.addEventListener('click', (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; });
+  add.append(button, menu);
+  wrap.appendChild(add);
+  return wrap;
+}
+
+function conditionRows(c, set, extras, depth) {
+  const rows = [];
+  const text = (title, key, { numeric = false } = {}) => {
+    const input = el('input', 'field');
+    input.type = 'text';
+    if (numeric) input.inputMode = 'decimal';
+    input.value = c[key] ?? '';
+    input.addEventListener('change', () => {
+      const raw = input.value.trim();
+      const num = numeric && raw !== '' && !Number.isNaN(Number(raw)) ? Number(raw) : raw;
+      set(withKey(c, key, num));
+    });
+    return rowShell(title, { child: input });
+  };
+  const entity = () => rowShell(t('screensaverOverlayEntity'), {
+    child: entityField({ value: c.entity, title: t('screensaverOverlayEntity'), onPick: (id) => set(withKey(c, 'entity', id)) }),
+  });
+  switch (c.condition) {
+    case 'state': {
+      const not = 'state_not' in c;
+      rows.push(entity(), rowShell(t('screensaverOverlayState'), {
+        child: segments([['is', t('nativeDashboardsStateIs')], ['not', t('nativeDashboardsStateIsNot')]], not ? 'not' : 'is', (v) => {
+          const value = c[not ? 'state_not' : 'state'] ?? '';
+          const next = { ...c };
+          delete next.state; delete next.state_not;
+          next[v === 'not' ? 'state_not' : 'state'] = value;
+          set(next);
+        }),
+      }));
+      const input = el('input', 'field');
+      input.type = 'text';
+      input.value = c[not ? 'state_not' : 'state'] ?? '';
+      input.addEventListener('change', () => set({ ...c, [not ? 'state_not' : 'state']: input.value.trim() }));
+      rows.push(input);
+      break;
+    }
+    case 'numeric_state':
+      rows.push(entity(), text(t('nativeDashboardsAbove'), 'above', { numeric: true }), text(t('nativeDashboardsBelow'), 'below', { numeric: true }));
+      break;
+    case 'screen': {
+      const on = new Set(String(c.media_query || '').split(',').map((p) => p.trim())
+        .map((q) => BREAKPOINTS.find(([, query]) => query === q)?.[0]).filter(Boolean));
+      rows.push(chips(BREAKPOINTS.map(([k, , id]) => [k, t(id)]), on, (picked) =>
+        set({ ...c, media_query: BREAKPOINTS.filter(([k]) => picked.includes(k)).map(([, q]) => q).join(', ') })));
+      break;
+    }
+    case 'time': {
+      const clock = (key, title) => {
+        const shown = String(c[key] || '').split(':').slice(0, 2).join(':');
+        const box = timeBox({ title, value: shown, onPick: (v) => set({ ...c, [key]: `${v}:00` }) });
+        const trailing = el('div', 'nds-inline');
+        trailing.appendChild(box.el);
+        if (c[key]) trailing.appendChild(iconButton(CLOSE, t('commonRemove'), () => set(withKey(c, key, null))));
+        return rowShell(title, { trailing });
+      };
+      const lang = document.documentElement.lang || undefined;
+      const fmt = new Intl.DateTimeFormat(lang, { weekday: 'short' });
+      // 1 January 2024 was a Monday.
+      const days = WEEKDAYS.map((k, i) => [k, fmt.format(new Date(2024, 0, 1 + i))]);
+      rows.push(clock('after', t('nativeDashboardsAfter')), clock('before', t('nativeDashboardsBefore')),
+        rowShell(t('nativeDashboardsDays'), { child: chips(days, new Set(c.weekday || []), (picked) => set(withKey(c, 'weekday', picked))) }));
+      break;
+    }
+    case 'person_at_kiosk': {
+      const people = (extras.people || []).map((p) => [p.id, p.name]);
+      const on = new Set(c.people || []);
+      rows.push(chips(people, on, (picked) => set(withKey(c, 'people', picked))));
+      if (!on.size) rows.push(el('div', 'nds-note', t('screensaverFaceWhoOptionAnyone')));
+      break;
+    }
+    case 'this_kiosk':
+      rows.push(chips((extras.kiosks || []).map((k) => [k.id, k.name || t('voiceThisKiosk')]), new Set(c.kiosks || []),
+        (picked) => set(withKey(c, 'kiosks', picked))));
+      break;
+    case 'kiosk_state':
+      rows.push(chips([
+        ['timer_running', t('nativeDashboardsTimerRunning')],
+        ['alarm_ringing', t('nativeDashboardsAlarmRinging')],
+        ['ha_unreachable', t('nativeDashboardsHaUnreachable')],
+      ], new Set(c.state || []), (picked) => set(withKey(c, 'state', picked))));
+      break;
+    case 'and': case 'or':
+      rows.push(conditionsEditor(c.conditions || [], extras, (list) => set({ ...c, conditions: list }), depth + 1));
+      break;
+  }
+  return rows;
+}
+
+/* ------------------------------------------------------------ the panel */
+
+/// A panel of settings over the right side of the editor. [load] asks the
+/// kiosk for the description, [change](row, value) applies one change and
+/// resolves to the new description (or null). [actions] are buttons under
+/// the groups, such as a section's Duplicate and Remove.
+export function settingsPanel({ load, change, onClose, actions = [] }) {
+  const root = el('aside', 'nds');
+  const head = el('div', 'nds-head');
+  const title = el('div', 'nds-title');
+  head.append(title, iconButton(CLOSE, t('commonClose'), () => onClose()));
+  const body = el('div', 'nds-body');
+  root.append(head, body);
+  const st = { data: null, open: null };
+
+  function paint() {
+    const data = st.data;
+    if (!data) return;
+    title.textContent = data.title;
+    const groups = data.groups || [];
+    if (st.open == null) st.open = groups[0]?.key ?? '';
+    // Keeps the field being typed in across a repaint.
+    const focused = body.querySelector('input:focus');
+    const focusRow = focused?.closest('[data-row]')?.dataset.row;
+    const caret = focused?.selectionStart;
+    const top = body.scrollTop;
+    const parts = groups.map((g) => {
+      const card = el('div', 'nds-group' + (st.open === g.key ? ' open' : ''));
+      const header = el('button', 'nds-group-head');
+      header.type = 'button';
+      header.append(el('span', null, g.title), icon(CHEVRON));
+      header.addEventListener('click', () => { st.open = st.open === g.key ? '' : g.key; paint(); });
+      card.appendChild(header);
+      if (st.open === g.key) {
+        const rows = el('div', 'nds-rows');
+        g.rows.forEach((row) => {
+          const node = rowFor(row, data);
+          node.dataset.row = row.id;
+          rows.appendChild(node);
+        });
+        card.appendChild(rows);
+      }
+      return card;
+    });
+    body.replaceChildren(...parts);
+    if (actions.length) {
+      const bar = el('div', 'nds-actions');
+      bar.append(...actions.map((a) => a()));
+      body.appendChild(bar);
+    }
+    body.scrollTop = top;
+    if (focusRow) {
+      const again = body.querySelector(`[data-row="${CSS.escape(focusRow)}"] input`);
+      if (again) { again.focus(); if (caret != null) again.setSelectionRange(caret, caret); }
+    }
+  }
+
+  async function set(row, value) {
+    const next = await change(row, value);
+    if (next) { st.data = { ...st.data, ...next }; paint(); }
+  }
+
+  function rowFor(row, data) {
+    const send = (v) => set(row, v);
+    switch (row.kind) {
+      case 'text': {
+        const input = el('input', 'field');
+        input.type = 'text';
+        input.value = row.value ?? '';
+        if (row.placeholder) input.placeholder = row.placeholder;
+        let timer = null;
+        input.addEventListener('input', () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => send(input.value), 400);
+        });
+        return rowShell(row.title, { child: input });
+      }
+      case 'entity':
+        return rowShell(row.title, {
+          child: entityField({ value: row.value, placeholder: row.placeholder, domains: row.domains, title: row.title, allowClear: row.allowClear, onPick: send }),
+        });
+      case 'choice':
+        return rowShell(row.title, { child: segments(row.options, row.value, send) });
+      case 'select': {
+        const s = el('select', 'field');
+        row.options.forEach(([v, label]) => { const o = el('option', null, label); o.value = v; s.appendChild(o); });
+        s.value = row.value;
+        s.addEventListener('change', () => send(s.value));
+        return rowShell(row.title, { child: s });
+      }
+      case 'switch':
+        return rowShell(row.title, { trailing: toggle(row.value, send) });
+      case 'step':
+        return rowShell(row.title, { trailing: stepper(row.value, row, send) });
+      case 'icon': {
+        const b = el('button', 'field nds-icon-field', row.value || row.placeholder || t('nativeDashboardsFromEntity'));
+        b.type = 'button';
+        if (!row.value) b.classList.add('placeholder');
+        b.addEventListener('click', async () => {
+          const picked = await pickIcon({ title: row.title, value: row.value || '' });
+          if (picked != null) send(picked || null);
+        });
+        return rowShell(row.title, { child: b });
+      }
+      case 'color':
+        return rowShell(row.title, { trailing: colorField(row, send) });
+      case 'chips':
+        return rowShell(row.title, { child: chips(row.options, new Set(row.value || []), send) });
+      case 'entities': {
+        const list = row.value || [];
+        const wrap = el('div', 'nds-entities');
+        list.forEach((e, i) => {
+          const leading = row.colors ? colorDot(e.color, (color) =>
+            send(list.map((x, j) => (j === i ? withKey(x, 'color', color) : x)))) : null;
+          wrap.appendChild(rowShell(e.entity, {
+            leading,
+            trailing: iconButton(CLOSE, t('commonRemove'), () => send(list.filter((_, j) => j !== i))),
+          }));
+        });
+        const add = el('button', 'btn-text nds-add-btn');
+        add.type = 'button';
+        add.append(icon(PLUS), el('span', null, t('nativeDashboardsAddEntity')));
+        add.addEventListener('click', async () => {
+          const picked = await pickEntity({ title: row.title });
+          if (picked?.id) send([...list, { entity: picked.id }]);
+        });
+        wrap.appendChild(add);
+        return wrap;
+      }
+      case 'visibility':
+        return conditionsEditor(row.value || [], data, send);
+      case 'columns':
+        return columnsEditor(row.value, send);
+      case 'note':
+        return el('div', 'nds-note', row.title);
+    }
+    return el('div');
+  }
+
+  load().then((data) => { if (data) { st.data = data; paint(); } });
+  return {
+    root,
+    refresh: async () => { const data = await load(); if (data) { st.data = data; paint(); } },
+  };
+}
+
+// A Mini graph line's color: a swatch that opens the color picker.
+function colorDot(value, onChange) {
+  const b = el('button', 'nds-color');
+  b.type = 'button';
+  b.title = t('nativeDashboardsIconColor');
+  const dot = el('span', 'nds-dot');
+  const rgb = rgbOf(value);
+  if (rgb) dot.style.background = `rgb(${rgb})`; else dot.classList.add('empty');
+  b.appendChild(dot);
+  b.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const picked = await pickColor({ title: t('nativeDashboardsIconColor'), rgb: rgb || '158,158,158' });
+    if (picked) onChange(hex(picked));
+  });
+  return b;
+}
+
+// Each column's share in whole percents adding up to 100, no column under
+// 10, and Equal widths, as on the kiosk.
+function columnsEditor(pct, onChange) {
+  const least = 10;
+  const wrap = el('div', 'nds-columns');
+  const step = (i, to) => {
+    const j = i < pct.length - 1 ? i + 1 : i - 1;
+    const next = [...pct];
+    next[j] -= to - pct[i];
+    next[i] = to;
+    if (next[j] < least || next[i] < least) return;
+    onChange(next);
+  };
+  pct.forEach((v, i) => wrap.appendChild(rowShell(t('nativeDashboardsColumnNumber', { number: String(i + 1) }), {
+    trailing: stepper(v, { min: least, max: 100 - least * (pct.length - 1), shown: `${v}%` }, (to) => step(i, to)),
+  })));
+  const equal = pct.every((v) => Math.abs(v - 100 / pct.length) < 1);
+  const b = el('button', 'btn-text', t('nativeDashboardsEqualWidths'));
+  b.type = 'button';
+  b.disabled = equal;
+  b.addEventListener('click', () => onChange([]));
+  wrap.appendChild(b);
+  return wrap;
+}
+

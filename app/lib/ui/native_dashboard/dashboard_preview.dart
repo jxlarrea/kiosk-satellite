@@ -11,10 +11,13 @@ import '../../core/command_registry.dart';
 import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
+import '../../l10n/messages.dart';
+import '../../managers/native_dashboards/dashboard_model.dart';
 import '../theme.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_editor.dart';
 import 'dashboard_theme.dart';
+import 'settings_schema.dart';
 
 /// The tallest picture drawn, in logical pixels, so a long view cannot ask
 /// for an image without end.
@@ -56,6 +59,7 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
     _host = this;
     if (!_registered) {
       _registered = true;
+      _registerSettings();
       widget.commands.register(
         Command(
           name: 'dashboardPreview',
@@ -100,6 +104,193 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
         ),
       );
     }
+  }
+
+  /// The settings description of the part [p] names (`target` card,
+  /// section or view of the dashboard `id`), as the panels group it,
+  /// with the document it was read from.
+  ({List<SettingGroup> groups, Map<String, Object?> part, String title})?
+  _describe(Map<String, Object?> p, NativeDashboard d) {
+    final doc = d.toJson();
+    int at(String key) => (p[key] as num?)?.toInt() ?? 0;
+    final l = l10n(context);
+    try {
+      switch (p['target']) {
+        case 'card':
+          final a = p['at'] as Map;
+          final card = cardAt(doc, (
+            view: (a['view'] as num).toInt(),
+            section: (a['section'] as num).toInt(),
+            card: (a['card'] as num).toInt(),
+          ));
+          return (
+            groups: cardSettings(
+              context,
+              card,
+              h24: MediaQuery.alwaysUse24HourFormatOf(context),
+            ),
+            part: card,
+            title: cardTypeName(context, '${card['type'] ?? 'tile'}'),
+          );
+        case 'section':
+          final view = d.views[at('view')];
+          final raw = view.sections[at('section')].raw;
+          return (
+            groups: sectionSettings(context, view, raw),
+            part: raw,
+            title: l.nativeDashboardsSectionSettings,
+          );
+        case 'view':
+          final view = d.views[at('view')];
+          final size = Size(
+            (p['width'] as num?)?.toDouble() ??
+                MediaQuery.sizeOf(context).width,
+            (p['height'] as num?)?.toDouble() ??
+                MediaQuery.sizeOf(context).height,
+          );
+          final m = DashboardMetrics.of(screenClassOf(size));
+          return (
+            groups: viewSettings(
+              context,
+              view,
+              edges: (side) => m.edge(view, side).round(),
+            ),
+            part: view.raw,
+            title: l.nativeDashboardsViewSettings,
+          );
+      }
+    } on RangeError {
+      return null;
+    } on TypeError {
+      return null;
+    }
+    return null;
+  }
+
+  /// What the browser's panels need besides the rows: the people and
+  /// kiosks visibility conditions offer.
+  Map<String, Object?> _extras() {
+    final manager = widget.manager;
+    return {
+      'people': [
+        for (final x in manager.people()) {'id': x.id, 'name': x.name},
+      ],
+      'kiosks': [
+        for (final x in manager.kiosks()) {'id': x.id, 'name': x.name},
+      ],
+      'kioskId': manager.kioskId,
+    };
+  }
+
+  Future<CommandResult> _dashboardSettings(Map<String, Object?> p) async {
+    final d = widget.manager.dashboards.value['${p['id']}'];
+    if (d == null || !mounted) {
+      return const CommandResult.fail('no such dashboard');
+    }
+    final found = _describe(p, d);
+    if (found == null) return const CommandResult.fail('no such part');
+    return CommandResult.ok({
+      'title': found.title,
+      'rev': NativeDashboardManager.dashboardRev(d),
+      'groups': [for (final g in found.groups) g.toJson()],
+      ..._extras(),
+    });
+  }
+
+  Future<CommandResult> _dashboardSetting(Map<String, Object?> p) async {
+    final manager = widget.manager;
+    final d = manager.dashboards.value['${p['id']}'];
+    if (d == null || !mounted) {
+      return const CommandResult.fail('no such dashboard');
+    }
+    final rev = NativeDashboardManager.dashboardRev(d);
+    if (p['rev'] != null && p['rev'] != rev) {
+      return CommandResult.fail('stale rev, now $rev');
+    }
+    final found = _describe(p, d);
+    if (found == null) return const CommandResult.fail('no such part');
+    final row = [
+      for (final g in found.groups) ...g.rows,
+    ].where((r) => r.id == p['row']).firstOrNull;
+    if (row?.apply == null) {
+      return const CommandResult.fail('no such setting');
+    }
+    final part = row!.apply!(p['value']);
+    final doc = d.toJson();
+    int at(String key) => (p[key] as num?)?.toInt() ?? 0;
+    final next = switch (p['target']) {
+      'card' => () {
+        final a = p['at'] as Map;
+        return replaceCard(doc, (
+          view: (a['view'] as num).toInt(),
+          section: (a['section'] as num).toInt(),
+          card: (a['card'] as num).toInt(),
+        ), part);
+      }(),
+      'section' => replaceSection(doc, at('view'), at('section'), part),
+      _ => replaceView(doc, at('view'), part),
+    };
+    try {
+      final saved = await manager.put(next);
+      final again = mounted ? _describe(p, saved) : null;
+      return CommandResult.ok({
+        'rev': NativeDashboardManager.dashboardRev(saved),
+        'doc': saved.toJson(),
+        if (again != null) 'groups': [for (final g in again.groups) g.toJson()],
+      });
+    } on FormatException catch (e) {
+      return CommandResult.fail(e.message);
+    }
+  }
+
+  void _registerSettings() {
+    widget.commands
+      ..register(
+        Command(
+          name: 'dashboardSettings',
+          description:
+              'The settings of a native dashboard card, section or view as '
+              'the panels group them, for the remote editor.',
+          params: const {
+            'id': 'the dashboard id',
+            'target': 'card, section or view',
+            'at': 'a card: {view, section, card}',
+            'view': 'a section or view: the view index',
+            'section': 'a section: its index',
+          },
+          quiet: true,
+          handler: (p) async {
+            final host = _host;
+            if (host == null || !host.mounted) {
+              return const CommandResult.fail('the kiosk screen is not up');
+            }
+            return host._dashboardSettings(p);
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'dashboardSetting',
+          description:
+              'Set one setting of a native dashboard card, section or view, '
+              'by its row id, and save it.',
+          params: const {
+            'id': 'the dashboard id',
+            'rev': 'the revision the change was made on',
+            'target': 'card, section or view',
+            'row': 'the setting row id',
+            'value': 'its new value',
+          },
+          quiet: true,
+          handler: (p) async {
+            final host = _host;
+            if (host == null || !host.mounted) {
+              return const CommandResult.fail('the kiosk screen is not up');
+            }
+            return host._dashboardSetting(p);
+          },
+        ),
+      );
   }
 
   @override

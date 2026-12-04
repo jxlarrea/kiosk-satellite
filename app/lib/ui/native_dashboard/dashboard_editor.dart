@@ -19,6 +19,7 @@ import '../plugin_list_setting.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
+import 'settings_schema.dart';
 
 /// The native dashboard editor, on the device: the edit bar, the dashboard
 /// with its cards picked by a tap and an Add card slot closing each
@@ -2032,21 +2033,10 @@ class CardSettingsPanel extends StatefulWidget {
 class _CardSettingsPanelState extends State<CardSettingsPanel> {
   /// The open group.
   String _open = 'general';
-  late final _name = TextEditingController(text: '${_card['name'] ?? ''}');
-  late final _heading = TextEditingController(
-    text: '${_card['heading'] ?? ''}',
-  );
 
   DashboardEditor get editor => widget.editor;
   Map<String, Object?> get _card => cardAt(editor.doc, widget.at);
   String get _type => '${_card['type'] ?? 'tile'}';
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _heading.dispose();
-    super.dispose();
-  }
 
   void _set(Map<String, Object?> next, {String? merge}) => editor.apply(
     replaceCard(editor.doc, widget.at, next),
@@ -2054,656 +2044,293 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
     merge: merge == null ? null : '${widget.at}:$merge',
   );
 
-  Future<void> _pickEntity({required bool append}) async {
-    final l = l10n(context);
-    final c = widget.scope.manager;
+  @override
+  Widget build(BuildContext context) => _PanelShell(
+    title: cardTypeName(context, _type),
+    onClose: widget.onClose,
+    child: ListenableBuilder(
+      listenable: editor,
+      builder: (context, _) => _SchemaGroups(
+        groups: cardSettings(
+          context,
+          _card,
+          h24: MediaQuery.alwaysUse24HourFormatOf(context),
+        ),
+        open: _open,
+        onToggle: (key) => setState(() => _open = _open == key ? '' : key),
+        manager: widget.scope.manager,
+        onChanged: (row, value, merge) =>
+            _set(row.apply!(value), merge: merge ? row.id : null),
+      ),
+    ),
+  );
+}
+
+/// The groups of a settings description, one open at a time, each row
+/// drawn with the panel's own controls.
+class _SchemaGroups extends StatelessWidget {
+  const _SchemaGroups({
+    required this.groups,
+    required this.open,
+    required this.onToggle,
+    required this.manager,
+    required this.onChanged,
+    this.trailing = const [],
+  });
+
+  final List<SettingGroup> groups;
+  final String open;
+  final ValueChanged<String> onToggle;
+  final NativeDashboardManager manager;
+  final void Function(SettingRow row, Object? value, bool merge) onChanged;
+
+  /// What follows the groups, such as a section's Duplicate and Remove.
+  final List<Widget> trailing;
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+    children: [
+      for (final g in groups)
+        _Group(
+          title: g.title,
+          open: open == g.key,
+          onToggle: () => onToggle(g.key),
+          rows: () => [
+            for (final row in g.rows)
+              _SchemaRow(
+                key: ValueKey(row.id),
+                row: row,
+                manager: manager,
+                onChanged: (value, {merge = false}) =>
+                    onChanged(row, value, merge),
+              ),
+          ],
+        ),
+      ...trailing,
+    ],
+  );
+}
+
+/// One row of a settings description, as the kiosk's panels draw it.
+class _SchemaRow extends StatefulWidget {
+  const _SchemaRow({
+    super.key,
+    required this.row,
+    required this.manager,
+    required this.onChanged,
+  });
+
+  final SettingRow row;
+  final NativeDashboardManager manager;
+  final void Function(Object? value, {bool merge}) onChanged;
+
+  @override
+  State<_SchemaRow> createState() => _SchemaRowState();
+}
+
+class _SchemaRowState extends State<_SchemaRow> {
+  // A text row keeps its field while typing.
+  late final _text = TextEditingController(text: '${widget.row.value ?? ''}');
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  Future<String?> _pick({String? selected, bool allowClear = false}) async {
+    final row = widget.row;
     final picked = await showItemPicker(
       context,
-      title: l.settingScreensaverCelestialEntityTitle,
-      spec: entitySpec(context, c.commands, domains: cardEntityDomains(_type)),
-      selected: append ? null : _card['entity'] as String?,
+      title: row.title,
+      spec: entitySpec(
+        context,
+        widget.manager.commands,
+        domains: row.domains ?? const [],
+      ),
+      selected: selected,
+      allowClear: allowClear,
     );
-    final id = picked?.id;
-    if (id == null || !mounted) return;
-    if (append) {
-      final rows = [...(_card['entities'] as List? ?? const []), id];
-      _set({..._card, 'entities': rows});
-    } else {
-      // A tile keeps only the features its new entity offers.
-      var next = {..._card, 'entity': id};
-      if (_type == 'tile') {
-        final offered = tileFeaturesFor(id);
-        final kept = [
-          for (final f in (_card['features'] as List? ?? const []))
-            if (f is Map && offered.contains(f['type'])) f,
-        ];
-        next = withField(next, 'features', kept);
-      }
-      _set(next);
-    }
+    if (picked == null || !mounted) return null;
+    return picked.id ?? '';
   }
 
   @override
   Widget build(BuildContext context) {
     final l = l10n(context);
-    final type = _type;
-    final hasActions = const {
-      'tile',
-      'button',
-      'light',
-      'sensor',
-      'thermostat',
-      'picture-entity',
-    }.contains(type);
-    // The groups this card has, each with the rows it builds when open.
-    final groups = <(String, String, List<Widget> Function())>[
-      ('general', l.voiceGeneral, () => _general(context)),
-      if (const {
-        'tile',
-        'button',
-        'picture-entity',
-        'cover',
-        'clock-weather',
-      }.contains(type))
-        ('appearance', l.esphomeAppearance, () => _appearance(context)),
-      if (type == 'cover')
-        ('controls', l.nativeDashboardsControls, () => _coverControls()),
-      if (type == 'entities')
-        ('entities', l.settingScreensaverGlanceEntitiesTitle, () => _rows()),
-      if (type == 'mini-graph') ...[
-        ('entities', l.settingScreensaverGlanceEntitiesTitle, () => _rows()),
-        ('graph', l.nativeDashboardsGraph, () => _graph(context)),
-      ],
-      if (type == 'clock-weather')
-        ('forecast', l.screensaverOverlayForecast, () => _forecast(context)),
-      if (_offered(_card).isNotEmpty)
-        ('features', l.groundControlFeatures, () => _features(context)),
-      if (hasActions) ('actions', l.pluginActions, () => _actions(context)),
-      (
-        'visibility',
-        l.screensaverOverlayVisibility,
-        () => [
-          VisibilityRows(
-            conditions: _card['visibility'],
-            manager: widget.scope.manager,
-            onChanged: (list, {merge}) => _set(
-              withField(_card, 'visibility', list.isEmpty ? null : list),
-              merge: merge == null ? null : 'visibility:$merge',
-            ),
-          ),
-        ],
-      ),
-      ('size', l.nativeDashboardsSize, () => _size(context)),
-    ];
-    return _PanelShell(
-      title: cardTypeName(context, type),
-      onClose: widget.onClose,
-      child: ListenableBuilder(
-        listenable: editor,
-        builder: (context, _) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-          children: [
-            for (final (key, title, rows) in groups)
-              _Group(
-                title: title,
-                open: _open == key,
-                onToggle: () => setState(() => _open = _open == key ? '' : key),
-                rows: rows,
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// What the card shows: its entity and name, or a heading's text.
-  List<Widget> _general(BuildContext context) {
-    final l = l10n(context);
-    final type = _type;
-    final card = _card;
-    final entity = card['entity'] as String?;
-    return [
-      if (type == 'heading') ...[
-        _Row(
-          title: l.nativeDashboardsHeading,
+    final row = widget.row;
+    void changed(Object? v) => widget.onChanged(v);
+    final options = row.options;
+    switch (row.kind) {
+      case 'text':
+        return _Row(
+          title: row.title,
           child: TextField(
-            controller: _heading,
-            onChanged: (v) =>
-                _set(withField(card, 'heading', v), merge: 'heading'),
+            controller: _text,
+            decoration: InputDecoration(hintText: row.placeholder),
+            onChanged: (v) => widget.onChanged(v, merge: row.merge),
           ),
-        ),
-        // Home Assistant's heading_style: a title, or a smaller subtitle
-        // in the secondary text color.
-        _Row(
-          title: l.nativeDashboardsHeadingStyle,
-          child: _Choice<String>(
-            value: card['heading_style'] == 'subtitle' ? 'subtitle' : 'title',
-            options: [
-              ('title', l.nativeDashboardsHeadingStyleTitle),
-              ('subtitle', l.nativeDashboardsHeadingStyleSubtitle),
-            ],
-            onChanged: (v) => _set(
-              withField(card, 'heading_style', v == 'subtitle' ? v : null),
-            ),
-          ),
-        ),
-        _Row(
-          title: l.nativeDashboardsAlignment,
-          child: _Choice<String>(
-            value: switch (card['alignment']) {
-              'center' => 'center',
-              'end' => 'end',
-              _ => 'start',
-            },
-            options: [
-              ('start', l.nativeDashboardsAlignLeft),
-              ('center', l.nativeDashboardsAlignCenter),
-              ('end', l.nativeDashboardsAlignRight),
-            ],
-            onChanged: (v) =>
-                _set(withField(card, 'alignment', v == 'start' ? null : v)),
-          ),
-        ),
-      ],
-      if (!const {'heading', 'entities', 'mini-graph'}.contains(type))
-        _Row(
-          title: l.settingScreensaverCelestialEntityTitle,
+        );
+      case 'entity':
+        return _Row(
+          title: row.title,
           child: PickFieldBox(
             spec: entitySpec(
               context,
-              widget.scope.manager.commands,
-              domains: cardEntityDomains(type),
+              widget.manager.commands,
+              domains: row.domains ?? const [],
             ),
-            value: entity ?? '',
-            placeholder: l.entityPickerChoose,
-            onTap: () => unawaited(_pickEntity(append: false)),
+            value: row.value as String? ?? '',
+            placeholder: row.placeholder ?? l.entityPickerChoose,
+            onTap: () async {
+              final id = await _pick(
+                selected: row.value as String?,
+                allowClear: row.allowClear,
+              );
+              if (id != null) changed(id.isEmpty ? null : id);
+            },
           ),
-        ),
-      if (!const {'heading', 'entities', 'clock-weather'}.contains(type))
-        _Row(
-          title: l.calendarEditName,
-          child: TextField(
-            controller: _name,
-            decoration: InputDecoration(hintText: l.nativeDashboardsFromEntity),
-            onChanged: (v) =>
-                _set(withField(card, 'name', v.trim()), merge: 'name'),
-          ),
-        ),
-    ];
-  }
-
-  /// How the card looks: its icon and color, its layout, what shows.
-  List<Widget> _appearance(BuildContext context) {
-    final l = l10n(context);
-    final type = _type;
-    final card = _card;
-    if (type == 'clock-weather') {
-      // The clock's format as clock-weather-card's time_format, the
-      // device's until set, and the weather now under it.
-      final h24 = switch ('${card['time_format'] ?? ''}') {
-        '24' => true,
-        '12' => false,
-        _ => MediaQuery.alwaysUse24HourFormatOf(context),
-      };
-      return [
-        _SwitchRow(
-          title: l.settingScreensaverClock24hTitle,
-          value: h24,
-          onChanged: (v) =>
-              _set(withField(card, 'time_format', v ? '24' : '12')),
-        ),
-        if (!h24)
-          _SwitchRow(
-            title: l.settingScreensaverClockAmPmTitle,
-            value: card['hide_am_pm'] != true,
-            onChanged: (v) =>
-                _set(withField(card, 'hide_am_pm', v ? null : true)),
-          ),
-        _SwitchRow(
-          title: l.nativeDashboardsShowCurrentWeather,
-          value: card['show_current'] == true,
-          onChanged: (v) =>
-              _set(withField(card, 'show_current', v ? true : null)),
-        ),
-      ];
-    }
-    if (type == 'picture-entity') {
-      return [
-        _SwitchRow(
-          title: l.nativeDashboardsLiveVideo,
-          value: card['camera_view'] == 'live',
-          onChanged: (v) =>
-              _set(withField(card, 'camera_view', v ? 'live' : null)),
-        ),
-        _Row(
-          title: l.nativeDashboardsFit,
+        );
+      case 'choice':
+        return _Row(
+          title: row.title,
           child: _Choice<String>(
-            value: switch (card['fit_mode']) {
-              'contain' => 'contain',
-              'fill' => 'fill',
-              _ => 'cover',
-            },
-            options: [
-              ('cover', l.nativeDashboardsFitCover),
-              ('contain', l.nativeDashboardsFitContain),
-              ('fill', l.nativeDashboardsFitFill),
-            ],
-            onChanged: (v) =>
-                _set(withField(card, 'fit_mode', v == 'cover' ? null : v)),
+            value: '${row.value}',
+            options: options,
+            onChanged: changed,
           ),
-        ),
-        _SwitchRow(
-          title: l.nativeDashboardsShowName,
-          value: card['show_name'] != false,
-          onChanged: (v) =>
-              _set(withField(card, 'show_name', v ? null : false)),
-        ),
-        _SwitchRow(
-          title: l.nativeDashboardsShowState,
-          value: card['show_state'] != false,
-          onChanged: (v) =>
-              _set(withField(card, 'show_state', v ? null : false)),
-        ),
-      ];
-    }
-    return [
-      IconField(
-        value: card['icon'] as String?,
-        placeholder: l.nativeDashboardsFromEntity,
-        onChanged: (v) => _set(withField(card, 'icon', v)),
-      ),
-      IconColorField(
-        value: card['color'] as String?,
-        onChanged: (v) => _set(withField(card, 'color', v)),
-      ),
-      _Row(
-        title: l.nativeDashboardsLayout,
-        child: _Choice<bool>(
-          value: switch (type) {
-            'tile' => card['vertical'] == true,
-            // A Mushroom cover card is horizontal unless it says vertical.
-            'cover' => card['layout'] == 'vertical',
-            _ => card['layout'] != 'horizontal',
-          },
-          options: [
-            (true, l.nativeDashboardsVertical),
-            (false, l.nativeDashboardsHorizontal),
-          ],
-          onChanged: (vertical) => _set(switch (type) {
-            'tile' => withField(card, 'vertical', vertical ? true : null),
-            'cover' => withField(card, 'layout', vertical ? 'vertical' : null),
-            _ => withField(card, 'layout', vertical ? null : 'horizontal'),
-          }),
-        ),
-      ),
-      if (type == 'tile')
-        // What shows under the name, as the tile's hide_state and
-        // state_content.
-        _Row(
-          title: l.nativeDashboardsSecondaryInfo,
+        );
+      case 'select':
+        return _Row(
+          title: row.title,
           child: KsDropdown<String>(
             expand: true,
-            value: card['hide_state'] == true
-                ? 'none'
-                : card['state_content'] == 'last_changed'
-                ? 'last_changed'
-                : 'state',
+            value: '${row.value}',
             items: [
-              DropdownMenuItem(
-                value: 'state',
-                child: Text(l.nativeDashboardsInfoState),
-              ),
-              DropdownMenuItem(
-                value: 'last_changed',
-                child: Text(l.nativeDashboardsInfoLastChanged),
-              ),
-              DropdownMenuItem(value: 'none', child: Text(l.fleetNone)),
+              for (final (v, label) in options)
+                DropdownMenuItem(value: v, child: Text(label)),
             ],
-            onChanged: (v) => _set(
-              withField(
-                withField(card, 'hide_state', v == 'none' ? true : null),
-                'state_content',
-                v == 'last_changed' ? 'last_changed' : null,
-              ),
-            ),
+            onChanged: changed,
           ),
-        ),
-      if (type == 'cover')
-        // mushroom-cover-card's secondary_info.
-        _Row(
-          title: l.nativeDashboardsSecondaryInfo,
-          child: KsDropdown<String>(
-            expand: true,
-            value: switch (card['secondary_info']) {
-              'none' => 'none',
-              'last-changed' => 'last-changed',
-              _ => 'state',
-            },
-            items: [
-              DropdownMenuItem(
-                value: 'state',
-                child: Text(l.nativeDashboardsInfoState),
-              ),
-              DropdownMenuItem(
-                value: 'last-changed',
-                child: Text(l.nativeDashboardsInfoLastChanged),
-              ),
-              DropdownMenuItem(value: 'none', child: Text(l.fleetNone)),
+        );
+      case 'switch':
+        return _SwitchRow(
+          title: row.title,
+          value: row.value == true,
+          onChanged: changed,
+        );
+      case 'step':
+        return _StepRow(
+          title: row.title,
+          value: row.value as int,
+          shown: row.shown,
+          min: row.min ?? 0,
+          max: row.max ?? 100,
+          step: row.step,
+          onChanged: changed,
+        );
+      case 'icon':
+        return IconField(
+          value: row.value as String?,
+          placeholder: row.placeholder,
+          onChanged: changed,
+        );
+      case 'color':
+        return IconColorField(value: row.value as String?, onChanged: changed);
+      case 'chips':
+        final on = {...(row.value as List? ?? const []).map((e) => '$e')};
+        return _Row(
+          title: row.title,
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (key, label) in options)
+                FilterChip(
+                  label: Text(label),
+                  selected: on.contains(key),
+                  onSelected: (yes) => changed([
+                    for (final (k, _) in options)
+                      if (k == key ? yes : on.contains(k)) k,
+                  ]),
+                ),
             ],
-            onChanged: (v) => _set(
-              withField(card, 'secondary_info', v == 'state' ? null : v),
-            ),
           ),
-        ),
-      if (type == 'button')
-        _SwitchRow(
-          title: l.nativeDashboardsShowState,
-          value: card['show_state'] == true,
-          onChanged: (v) =>
-              _set(withField(card, 'show_state', v ? true : null)),
-        ),
-    ];
-  }
-
-  /// An Entities card's rows or a Mini graph's lines, each with a remove
-  /// button, a graph's with its color, and Add entity.
-  List<Widget> _rows() {
-    final l = l10n(context);
-    final card = _card;
-    final graph = _type == 'mini-graph';
-    return [
-      for (final (i, row) in (card['entities'] as List? ?? const []).indexed)
-        _Row(
-          title: row is Map ? '${row['entity']}' : '$row',
-          leading: graph
-              ? _RowColor(
-                  value: row is Map ? row['color'] as String? : null,
-                  onChanged: (color) {
-                    final rows = [...(card['entities'] as List)];
-                    final own = rows[i] is Map
-                        ? (rows[i] as Map).cast<String, Object?>()
-                        : <String, Object?>{'entity': rows[i]};
-                    rows[i] = withField(own, 'color', color);
-                    _set({...card, 'entities': rows});
-                  },
-                )
-              : null,
-          trailing: IconButton(
-            tooltip: l.commonRemove,
-            icon: const Icon(Icons.close),
-            onPressed: () {
-              final rows = [...(card['entities'] as List)]..removeAt(i);
-              _set({...card, 'entities': rows});
-            },
-          ),
-        ),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: TextButton.icon(
-          onPressed: () => unawaited(_pickEntity(append: true)),
-          icon: const Icon(Icons.add),
-          label: Text(l.nativeDashboardsAddEntity),
-        ),
-      ),
-    ];
-  }
-
-  /// A Cover card's controls, as mushroom-cover-card's show switches.
-  List<Widget> _coverControls() {
-    final l = l10n(context);
-    final card = _card;
-    Widget control(String key, String title) => _SwitchRow(
-      title: title,
-      value: card[key] == true,
-      onChanged: (v) => _set(withField(card, key, v ? true : null)),
-    );
-    return [
-      control('show_buttons_control', l.nativeDashboardsCoverButtons),
-      control('show_position_control', l.nativeDashboardsCoverPosition),
-      control('show_tilt_position_control', l.nativeDashboardsCoverTilt),
-    ];
-  }
-
-  /// A Mini graph's span, size, lines and what it shows.
-  List<Widget> _graph(BuildContext context) {
-    final l = l10n(context);
-    final card = _card;
-    int number(String key, int fallback) =>
-        card[key] is int ? card[key] as int : fallback;
-    final show = (card['show'] as Map?)?.cast<String, Object?>() ?? const {};
-    return [
-      _StepRow(
-        title: l.nativeDashboardsHoursToShow,
-        value: number('hours_to_show', 24),
-        min: 1,
-        max: 168,
-        // mini-graph-card's defaults are left out.
-        onChanged: (v) =>
-            _set(withField(card, 'hours_to_show', v == 24 ? null : v)),
-      ),
-      _StepRow(
-        title: l.nativeDashboardsGraphHeight,
-        value: number('height', 150),
-        min: 30,
-        max: 300,
-        step: 10,
-        onChanged: (v) => _set(withField(card, 'height', v == 150 ? null : v)),
-      ),
-      _StepRow(
-        title: l.nativeDashboardsLineWidth,
-        value: number('line_width', 5),
-        min: 1,
-        max: 10,
-        onChanged: (v) =>
-            _set(withField(card, 'line_width', v == 5 ? null : v)),
-      ),
-      _StepRow(
-        title: l.nativeDashboardsDecimals,
-        value: number('decimals', -1),
-        shown: card['decimals'] is int ? null : l.nativeDashboardsAuto,
-        min: -1,
-        max: 3,
-        onChanged: (v) => _set(withField(card, 'decimals', v < 0 ? null : v)),
-      ),
-      _Row(
-        title: l.nativeDashboardsAlignment,
-        child: _Choice<String>(
-          value: switch (card['align_state']) {
-            'center' => 'center',
-            'right' => 'right',
-            _ => 'left',
-          },
-          options: [
-            ('left', l.nativeDashboardsAlignLeft),
-            ('center', l.nativeDashboardsAlignCenter),
-            ('right', l.nativeDashboardsAlignRight),
-          ],
-          onChanged: (v) =>
-              _set(withField(card, 'align_state', v == 'left' ? null : v)),
-        ),
-      ),
-      // mini-graph-card's `show` switches.
-      _Row(
-        title: l.nativeDashboardsShow,
-        child: Wrap(
-          spacing: 8,
-          runSpacing: 8,
+        );
+      case 'entities':
+        // An Entities card's rows or a Mini graph's lines, each with a
+        // remove button, a graph's with its color, and Add entity.
+        final list = [
+          for (final e in row.value as List? ?? const [])
+            (e as Map).cast<String, Object?>(),
+        ];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final (key, label) in [
-              ('name', l.calendarEditName),
-              ('icon', l.intercomCallButtonIcon),
-              ('state', l.nativeDashboardsInfoState),
-              ('legend', l.nativeDashboardsLegend),
-              ('fill', l.nativeDashboardsFill),
-            ])
-              FilterChip(
-                label: Text(label),
-                selected: show[key] != false,
-                onSelected: (on) {
-                  final next = {...show};
-                  if (on) {
-                    next.remove(key);
-                  } else {
-                    next[key] = false;
+            for (final (i, e) in list.indexed)
+              _Row(
+                title: '${e['entity']}',
+                leading: row.colors
+                    ? _RowColor(
+                        value: e['color'] as String?,
+                        onChanged: (color) => changed([
+                          for (final (j, x) in list.indexed)
+                            j == i ? withField(x, 'color', color) : x,
+                        ]),
+                      )
+                    : null,
+                trailing: IconButton(
+                  tooltip: l.commonRemove,
+                  icon: const Icon(Icons.close),
+                  onPressed: () => changed([...list]..removeAt(i)),
+                ),
+              ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () async {
+                  final id = await _pick();
+                  if (id != null && id.isNotEmpty) {
+                    changed([
+                      ...list,
+                      {'entity': id},
+                    ]);
                   }
-                  _set(withField(card, 'show', next.isEmpty ? null : next));
                 },
+                icon: const Icon(Icons.add),
+                label: Text(l.nativeDashboardsAddEntity),
               ),
-          ],
-        ),
-      ),
-      _SwitchRow(
-        title: l.nativeDashboardsSmoothing,
-        value: card['smoothing'] != false,
-        onChanged: (v) => _set(withField(card, 'smoothing', v ? null : false)),
-      ),
-    ];
-  }
-
-  /// A Clock and weather card's days ahead and the sensor of its
-  /// temperature now.
-  List<Widget> _forecast(BuildContext context) {
-    final l = l10n(context);
-    final card = _card;
-    final sensors = entitySpec(
-      context,
-      widget.scope.manager.commands,
-      domains: const ['sensor'],
-    );
-    return [
-      _StepRow(
-        title: l.nativeDashboardsForecastDays,
-        value: card['forecast_rows'] is int ? card['forecast_rows'] as int : 3,
-        min: 1,
-        max: 7,
-        onChanged: (v) =>
-            _set(withField(card, 'forecast_rows', v == 3 ? null : v)),
-      ),
-      _Row(
-        title: l.nativeDashboardsTemperatureSensor,
-        child: PickFieldBox(
-          spec: sensors,
-          value: card['temperature_sensor'] as String? ?? '',
-          placeholder: l.entityPickerChoose,
-          onTap: () async {
-            final picked = await showItemPicker(
-              context,
-              title: l.nativeDashboardsTemperatureSensor,
-              spec: sensors,
-              selected: card['temperature_sensor'] as String?,
-              allowClear: true,
-            );
-            if (picked == null || !mounted) return;
-            _set(withField(_card, 'temperature_sensor', picked.id));
-          },
-        ),
-      ),
-    ];
-  }
-
-  /// The features a card's entity offers.
-  List<String> _offered(Map<String, Object?> card) => switch (card['type']) {
-    'tile' => tileFeaturesFor(card['entity'] as String?),
-    'thermostat' => const ['climate-hvac-modes'],
-    _ => const <String>[],
-  };
-
-  List<Widget> _features(BuildContext context) {
-    final l = l10n(context);
-    final card = _card;
-    final on = {
-      for (final f in (card['features'] as List? ?? const []))
-        if (f is Map) f['type'],
-    };
-    String name(String f) => switch (f) {
-      'light-brightness' => l.nativeDashboardsLightBrightness,
-      'cover-open-close' => l.nativeDashboardsCoverOpenClose,
-      _ => l.nativeDashboardsHvacModes,
-    };
-    return [
-      for (final f in _offered(card))
-        _SwitchRow(
-          title: name(f),
-          value: on.contains(f),
-          onChanged: (yes) {
-            final kept = [
-              for (final x in (card['features'] as List? ?? const []))
-                if (!(x is Map && x['type'] == f)) x,
-              if (yes) {'type': f},
-            ];
-            _set(withField(card, 'features', kept));
-          },
-        ),
-    ];
-  }
-
-  List<Widget> _actions(BuildContext context) {
-    final l = l10n(context);
-    final card = _card;
-    Widget action(String key, String label) {
-      final own = card[key];
-      final current = own is Map ? '${own['action']}' : 'default';
-      const plain = {'default', 'toggle', 'more-info', 'none'};
-      final custom = !plain.contains(current);
-      return _Row(
-        title: label,
-        child: KsDropdown<String>(
-          expand: true,
-          value: custom ? 'custom' : current,
-          items: [
-            DropdownMenuItem(value: 'default', child: Text(l.fleetDefault)),
-            DropdownMenuItem(
-              value: 'toggle',
-              child: Text(l.gestureToggleEntity),
             ),
-            DropdownMenuItem(
-              value: 'more-info',
-              child: Text(l.nativeDashboardsMoreInfo),
-            ),
-            DropdownMenuItem(value: 'none', child: Text(l.fleetNothing)),
-            // An action the editor does not build stays as it was.
-            if (custom)
-              DropdownMenuItem(
-                value: 'custom',
-                child: Text(l.nativeDashboardsCustomAction),
-              ),
           ],
-          onChanged: (v) {
-            if (v == null || v == 'custom') return;
-            _set(withField(card, key, v == 'default' ? null : {'action': v}));
-          },
-        ),
-      );
+        );
+      case 'visibility':
+        return VisibilityRows(
+          conditions: row.value,
+          manager: widget.manager,
+          onChanged: (list, {merge}) =>
+              widget.onChanged(list, merge: merge != null),
+        );
+      case 'columns':
+        final pct = [for (final v in row.value as List) (v as num).toInt()];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: _columnWidthRows(
+            context,
+            shares: [for (final v in pct) v / 100],
+            onChanged: (widths) => changed(widths ?? const <int>[]),
+          ),
+        );
+      case 'note':
+        return Text(
+          row.title,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            fontSize: 12.5,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        );
     }
-
-    return [
-      action('tap_action', l.nativeDashboardsTap),
-      action('hold_action', l.gestureHoldPress),
-    ];
-  }
-
-  /// The card's width and rows on its section's grid.
-  List<Widget> _size(BuildContext context) {
-    final l = l10n(context);
-    final card = _card;
-    final grid = DashboardCard.fromJson(card, '').grid;
-    return [
-      _StepRow(
-        title: l.nativeDashboardsWidth,
-        value: grid.columns,
-        shown: '${grid.columns} / 12',
-        min: 1,
-        max: 12,
-        onChanged: (v) => _set(withGrid(card, v, grid.rows)),
-      ),
-      _StepRow(
-        title: l.nativeDashboardsRows,
-        value: grid.rows,
-        min: 1,
-        max: 12,
-        onChanged: (v) => _set(withGrid(card, grid.columns, v)),
-      ),
-    ];
+    return const SizedBox.shrink();
   }
 }
 
@@ -3019,63 +2646,18 @@ class _SectionSettingsPanelState extends State<SectionSettingsPanel> {
           if (view >= views.length || section >= views[view].sections.length) {
             return const SizedBox.shrink();
           }
-          final max = views[view].maxColumns;
-          final span = views[view].sections[section].columnSpan.clamp(1, max);
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-            children: [
-              _Group(
-                title: l.nativeDashboardsSize,
-                open: _open == 'size',
-                onToggle: () =>
-                    setState(() => _open = _open == 'size' ? '' : 'size'),
-                rows: () => [
-                  _StepRow(
-                    title: l.nativeDashboardsWidth,
-                    value: span,
-                    shown: '$span / $max',
-                    min: 1,
-                    max: max,
-                    onChanged: (v) => editor.apply(
-                      withSectionSpan(editor.doc, view, section, v),
-                      section: section,
-                    ),
-                  ),
-                  Text(
-                    l.nativeDashboardsSectionWidthHint,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontSize: 12.5,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-              _Group(
-                title: l.screensaverOverlayVisibility,
-                open: _open == 'visibility',
-                onToggle: () => setState(
-                  () => _open = _open == 'visibility' ? '' : 'visibility',
-                ),
-                rows: () => [
-                  VisibilityRows(
-                    conditions: views[view].sections[section].raw['visibility'],
-                    manager: widget.manager,
-                    onChanged: (list, {merge}) => editor.apply(
-                      withSectionField(
-                        editor.doc,
-                        view,
-                        section,
-                        'visibility',
-                        list.isEmpty ? null : list,
-                      ),
-                      section: section,
-                      merge: merge == null
-                          ? null
-                          : 'section$view/$section:visibility:$merge',
-                    ),
-                  ),
-                ],
-              ),
+          final raw = views[view].sections[section].raw;
+          return _SchemaGroups(
+            groups: sectionSettings(context, views[view], raw),
+            open: _open,
+            onToggle: (key) => setState(() => _open = _open == key ? '' : key),
+            manager: widget.manager,
+            onChanged: (row, value, merge) => editor.apply(
+              replaceSection(editor.doc, view, section, row.apply!(value)),
+              section: section,
+              merge: merge ? 'section$view/$section:${row.id}' : null,
+            ),
+            trailing: [
               const SizedBox(height: 8),
               Wrap(
                 spacing: 12,
@@ -3146,54 +2728,6 @@ class ViewSettingsPanel extends StatefulWidget {
 
 class _ViewSettingsPanelState extends State<ViewSettingsPanel> {
   DashboardEditor get editor => widget.editor;
-  Map<String, Object?> get _raw =>
-      ((editor.doc['views'] as List)[widget.view] as Map)
-          .cast<String, Object?>();
-  late final _title = TextEditingController(text: '${_raw['title'] ?? ''}');
-
-  @override
-  void dispose() {
-    _title.dispose();
-    super.dispose();
-  }
-
-  void _set(String key, Object? value, {String? merge}) => editor.apply(
-    withViewField(editor.doc, widget.view, key, value),
-    merge: merge == null ? null : 'view${widget.view}:$merge',
-  );
-
-  /// The room the view keeps from each edge of the screen, the usual room
-  /// shown until the person sets it.
-  List<Widget> _marginRows(BuildContext context, DashboardView view) {
-    final l = l10n(context);
-    final m = DashboardMetrics.of(screenClassOf(MediaQuery.sizeOf(context)));
-    Widget side(String key, String title) {
-      final value = m.edge(view, key).round();
-      return _StepRow(
-        title: title,
-        value: value,
-        min: 0,
-        max: 200,
-        step: 4,
-        shown: '$value px',
-        onChanged: (v) {
-          final margins = {
-            if (view.raw['margins'] case final Map old)
-              ...old.cast<String, Object?>(),
-            key: v,
-          };
-          _set('margins', margins, merge: 'margins');
-        },
-      );
-    }
-
-    return [
-      side('top', l.nativeDashboardsMarginTop),
-      side('left', l.nativeDashboardsMarginLeft),
-      side('bottom', l.nativeDashboardsMarginBottom),
-      side('right', l.nativeDashboardsMarginRight),
-    ];
-  }
 
   /// The open group.
   String _open = 'general';
@@ -3202,6 +2736,7 @@ class _ViewSettingsPanelState extends State<ViewSettingsPanel> {
   Widget build(BuildContext context) {
     final l = l10n(context);
     final scheme = Theme.of(context).colorScheme;
+    final m = DashboardMetrics.of(screenClassOf(MediaQuery.sizeOf(context)));
     return _PanelShell(
       title: l.nativeDashboardsViewSettings,
       onClose: widget.onClose,
@@ -3211,85 +2746,20 @@ class _ViewSettingsPanelState extends State<ViewSettingsPanel> {
           final views = editor.dashboard.views;
           if (widget.view >= views.length) return const SizedBox.shrink();
           final view = views[widget.view];
-          Widget group(
-            String key,
-            String title,
-            List<Widget> Function() rows,
-          ) => _Group(
-            title: title,
-            open: _open == key,
-            onToggle: () => setState(() => _open = _open == key ? '' : key),
-            rows: rows,
-          );
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-            children: [
-              group(
-                'general',
-                l.voiceGeneral,
-                () => [
-                  _Row(
-                    title: l.calendarEditName,
-                    child: TextField(
-                      controller: _title,
-                      onChanged: (v) => _set('title', v.trim(), merge: 'title'),
-                    ),
-                  ),
-                  IconField(
-                    value: view.icon,
-                    onChanged: (v) => _set('icon', v),
-                  ),
-                ],
-              ),
-              group(
-                'layout',
-                l.nativeDashboardsLayout,
-                () => [
-                  _StepRow(
-                    title: l.nativeDashboardsMaxSections,
-                    value: view.maxColumns,
-                    min: 1,
-                    max: 4,
-                    // Four is Home Assistant's default, left out.
-                    onChanged: (n) => _set('max_columns', n == 4 ? null : n),
-                  ),
-                  if (view.maxColumns > 1)
-                    ..._columnWidthRows(
-                      context,
-                      shares: view.columnWidths,
-                      onChanged: (widths) => editor.apply(
-                        widths == null
-                            ? withViewField(
-                                editor.doc,
-                                widget.view,
-                                'column_widths',
-                                null,
-                              )
-                            : withColumnWidths(editor.doc, widget.view, widths),
-                      ),
-                    ),
-                ],
-              ),
-              group(
-                'margins',
-                l.nativeDashboardsMargins,
-                () => _marginRows(context, view),
-              ),
-              group(
-                'visibility',
-                l.screensaverOverlayVisibility,
-                () => [
-                  VisibilityRows(
-                    conditions: view.raw['visibility'],
-                    manager: widget.manager,
-                    onChanged: (list, {merge}) => _set(
-                      'visibility',
-                      list.isEmpty ? null : list,
-                      merge: merge == null ? null : 'visibility:$merge',
-                    ),
-                  ),
-                ],
-              ),
+          return _SchemaGroups(
+            groups: viewSettings(
+              context,
+              view,
+              edges: (side) => m.edge(view, side).round(),
+            ),
+            open: _open,
+            onToggle: (key) => setState(() => _open = _open == key ? '' : key),
+            manager: widget.manager,
+            onChanged: (row, value, merge) => editor.apply(
+              replaceView(editor.doc, widget.view, row.apply!(value)),
+              merge: merge ? 'view${widget.view}:${row.id}' : null,
+            ),
+            trailing: [
               // Moving and removing a view only mean something beside
               // other views.
               if (views.length > 1) ...[
@@ -3331,9 +2801,6 @@ class _ViewSettingsPanelState extends State<ViewSettingsPanel> {
   }
 }
 
-/// An icon setting: the icon picked from Material Design Icons, or
-/// [placeholder] when there is none, opening the app's icon picker. Clear
-/// in the picker gives null.
 class IconField extends StatelessWidget {
   const IconField({
     super.key,

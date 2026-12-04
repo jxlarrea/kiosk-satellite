@@ -1,0 +1,89 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
+
+void main() {
+  Future<BuildContext> contextOf(WidgetTester tester) async {
+    late BuildContext captured;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            captured = context;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    return captured;
+  }
+
+  SettingRow row(List<SettingGroup> groups, String id) =>
+      groups.expand((g) => g.rows).firstWhere((r) => r.id == id);
+
+  testWidgets('a tile describes its settings and applies them', (tester) async {
+    final context = await contextOf(tester);
+    final card = {'type': 'tile', 'entity': 'light.desk', 'name': 'Desk'};
+    final groups = cardSettings(context, card, h24: false);
+    expect(groups.map((g) => g.key), [
+      'general',
+      'appearance',
+      'features',
+      'actions',
+      'visibility',
+      'size',
+    ]);
+    // The tile's hide_state and state_content behind one dropdown.
+    final none = row(groups, 'secondary_info').apply!('none');
+    expect(none['hide_state'], true);
+    final changed = row(groups, 'secondary_info').apply!('last_changed');
+    expect(changed['state_content'], 'last_changed');
+    expect(changed.containsKey('hide_state'), isFalse);
+    // A new entity drops the features it does not offer.
+    final withFeature = {
+      ...card,
+      'features': [
+        {'type': 'light-brightness'},
+      ],
+    };
+    final cover = row(
+      cardSettings(context, withFeature, h24: false),
+      'entity',
+    ).apply!('cover.blind');
+    expect(cover['features'], isNull);
+    // The size as grid_options.
+    final wide = row(groups, 'columns').apply!(12);
+    expect((wide['grid_options'] as Map)['columns'], 12);
+    expect(groups.first.toJson()['rows'], isA<List<Object?>>());
+  });
+
+  testWidgets('a clock follows its format and a view its margins', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    var groups = cardSettings(context, {'type': 'clock-weather'}, h24: false);
+    expect(row(groups, 'hide_am_pm').value, true);
+    final on24 = row(groups, 'time_format').apply!(true);
+    expect(on24['time_format'], '24');
+    groups = cardSettings(context, on24, h24: false);
+    expect(
+      groups.expand((g) => g.rows).any((r) => r.id == 'hide_am_pm'),
+      isFalse,
+    );
+    final view = DashboardView.fromJson({
+      'path': 'home',
+      'max_columns': 2,
+      'sections': <Object?>[],
+    }, 0);
+    final viewGroups = viewSettings(context, view, edges: (_) => 16);
+    final margin = row(viewGroups, 'margin:left').apply!(40);
+    expect(margin['margins'], {'left': 40});
+    final widths = row(viewGroups, 'column_widths').apply!([30, 70]);
+    expect(widths['column_widths'], [30, 70]);
+    expect(
+      row(viewGroups, 'column_widths').apply!(<int>[])['column_widths'],
+      isNull,
+    );
+  });
+}

@@ -348,6 +348,29 @@ Map<String, Object?> withSectionField(
   return next;
 }
 
+/// [doc] with the section at [section] of [view] replaced by [map].
+Map<String, Object?> replaceSection(
+  Map<String, Object?> doc,
+  int view,
+  int section,
+  Map<String, Object?> map,
+) {
+  final next = copyDashboardDoc(doc);
+  _sections(next, view)[section] = copyDashboardDoc(map);
+  return next;
+}
+
+/// [doc] with the view at [view] replaced by [map].
+Map<String, Object?> replaceView(
+  Map<String, Object?> doc,
+  int view,
+  Map<String, Object?> map,
+) {
+  final next = copyDashboardDoc(doc);
+  _views(next)[view] = copyDashboardDoc(map);
+  return next;
+}
+
 /// [doc] with a new view after the others, named [title] and starting
 /// with its name as a Heading card, as a new dashboard does. And its path,
 /// made from the name and free among the dashboard's views.
