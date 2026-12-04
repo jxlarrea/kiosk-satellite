@@ -5,6 +5,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
+import '../video_surface.dart';
 import 'dashboard_cards.dart';
 
 /// The width over the height a Picture entity card keeps, from Home
@@ -117,18 +118,22 @@ class _CameraCardState extends State<CameraCard> {
         return;
       }
       if (!mounted) return;
-      final video = VideoPlayerController.networkUrl(
-        Uri.parse(url),
-        formatHint: VideoFormat.hls,
-        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-        // A native SurfaceView rather than a Flutter texture: the texture's
-        // ImageReader holds back more buffers than some hardware decoders
-        // take (the Echo Show 8's MediaTek AVC decoder refuses 11 and up),
-        // and the decoder then fails to start.
-        viewType: VideoViewType.platformView,
+      // The app's way of opening video: Flutter's texture, or the native
+      // surface where a decoder refuses the texture (the Echo Show 8's
+      // MediaTek AVC decoder, issue #374) or a device draws it badly.
+      final video = await openVideo(
+        (viewType) => VideoPlayerController.networkUrl(
+          Uri.parse(url),
+          formatHint: VideoFormat.hls,
+          videoPlayerOptions: mutedVideoOptions,
+          viewType: viewType,
+        ),
+        onFallback: (e) => widget.scope.manager.log.warn(
+          'dashboards',
+          'Camera card decoder refused the video surface, retrying on a '
+              'platform view: $e',
+        ),
       );
-      // A stream that never starts gives up, and the picture stays.
-      await video.initialize().timeout(const Duration(seconds: 20));
       if (!mounted || !(_live && _shown && !_editing)) {
         await video.dispose();
         return;
