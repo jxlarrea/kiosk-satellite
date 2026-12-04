@@ -121,6 +121,11 @@ class _CameraCardState extends State<CameraCard> {
         Uri.parse(url),
         formatHint: VideoFormat.hls,
         videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+        // A native SurfaceView rather than a Flutter texture: the texture's
+        // ImageReader holds back more buffers than some hardware decoders
+        // take (the Echo Show 8's MediaTek AVC decoder refuses 11 and up),
+        // and the decoder then fails to start.
+        viewType: VideoViewType.platformView,
       );
       // A stream that never starts gives up, and the picture stays.
       await video.initialize().timeout(const Duration(seconds: 20));
