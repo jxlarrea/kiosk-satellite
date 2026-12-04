@@ -13,6 +13,18 @@ library;
 const nativeDashboardSchema = 1;
 
 /// A dashboard's or view's path: what its `ks://dashboard` link carries.
+/// The card types native dashboards draw. Others show their type name, and
+/// importing from Home Assistant lists them.
+const nativeCardTypes = {
+  'heading',
+  'button',
+  'sensor',
+  'entities',
+  'tile',
+  'light',
+  'thermostat',
+};
+
 final dashboardPathPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
 
 class NativeDashboard {

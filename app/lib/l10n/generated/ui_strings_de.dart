@@ -11805,6 +11805,78 @@ class UiStringsDe extends UiStrings {
       'Die Adresse eines Bildes, das das Gerät abruft.';
 
   @override
+  String get nativeDashboardsNew => 'Neues Dashboard';
+
+  @override
+  String get nativeDashboardsImport => 'Aus Home Assistant importieren';
+
+  @override
+  String get nativeDashboardsStart => 'Start-Dashboard';
+
+  @override
+  String get nativeDashboardsEmptyTitle => 'Noch keine nativen Dashboards';
+
+  @override
+  String get nativeDashboardsEmptyText =>
+      'Native Dashboards werden ohne Browser gezeichnet, daher öffnen sie schneller und brauchen weniger Speicher als ein Home Assistant-Dashboard.';
+
+  @override
+  String get nativeDashboardsStartFrom => 'Beginnen mit';
+
+  @override
+  String get nativeDashboardsBlank => 'Leer';
+
+  @override
+  String get nativeDashboardsBlankHint => 'Eine leere Ansicht';
+
+  @override
+  String get nativeDashboardsAreas => 'Bereiche';
+
+  @override
+  String get nativeDashboardsAreasHint => 'Ein Abschnitt pro Bereich';
+
+  @override
+  String get nativeDashboardsAreasHelp =>
+      'Jeder Bereich wird zu einem Abschnitt mit seinen Lichtern, Schaltern, Klimageräten, Abdeckungen, Schlössern und Ventilatoren. Seine Sensoren kommen in einen Abschnitt Sensoren.';
+
+  @override
+  String get nativeDashboardsSensors => 'Sensoren';
+
+  @override
+  String get nativeDashboardsNoAreas =>
+      'Noch hat kein Bereich Lichter, Schalter, Klimageräte, Abdeckungen, Schlösser oder Ventilatoren.';
+
+  @override
+  String get nativeDashboardsCreate => 'Erstellen';
+
+  @override
+  String get nativeDashboardsCopyLink => 'Link kopieren';
+
+  @override
+  String get nativeDashboardsLinkCopied => 'Link kopiert';
+
+  @override
+  String nativeDashboardsDeleteTitle(String name) {
+    return '$name löschen?';
+  }
+
+  @override
+  String get nativeDashboardsDeleteText =>
+      'Links, die es öffnen, funktionieren dann nicht mehr.';
+
+  @override
+  String nativeDashboardsUnsupported(String types) {
+    return 'Diese Karten haben noch keine native Version und zeigen ihren Typ: $types';
+  }
+
+  @override
+  String get nativeDashboardsOwnViews =>
+      'Dieses Dashboard erzeugt seine Ansichten selbst und kann daher nicht kopiert werden.';
+
+  @override
+  String get nativeDashboardsPickDashboard => 'Home Assistant-Dashboard';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';
 
   @override

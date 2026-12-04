@@ -811,12 +811,4 @@ class _EntitiesCard extends StatelessWidget {
 }
 
 @visibleForTesting
-const drawnCardTypes = {
-  'heading',
-  'button',
-  'sensor',
-  'entities',
-  'tile',
-  'light',
-  'thermostat',
-};
+const drawnCardTypes = nativeCardTypes;

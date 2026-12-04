@@ -90,6 +90,7 @@ import 'wake_word_tester.dart';
 import 'wake_activations.dart';
 import 'compass/compass_settings.dart';
 import 'update_helper_settings.dart';
+import 'native_dashboard/dashboards_settings.dart';
 import 'plugin_directory.dart';
 import 'plugin_settings.dart';
 import 'package:kiosk_satellite/core/lifecycle.dart';
@@ -2512,7 +2513,22 @@ class _CategoryContentState extends State<_CategoryContent> {
               after: _rowExtras(container),
             ),
           )
-        else if (widget.category == 'Calendar') ...[
+        else if (widget.category == 'Native Dashboards') ...[
+          // The dashboards themselves and the ways to make one, then the
+          // Theme entry from the definitions. Mirrored on the remote's page
+          // (native_dashboards.js).
+          SearchLandingTarget(
+            id: 'x:native_dashboards',
+            child: NativeDashboardsPanel(container: container),
+          ),
+          ..._sectionedCards(
+            container,
+            _inlineDefsFor('Native Dashboards'),
+            () => setState(() {}),
+            replace: _rowReplacements(container),
+            after: _rowExtras(container),
+          ),
+        ] else if (widget.category == 'Calendar') ...[
           // Open calendar, then the calendars themselves (hand-built, the
           // Alarms list's twin), then Display and Kiosk from the
           // definitions, then Voice Calendar. Mirrored on the remote's

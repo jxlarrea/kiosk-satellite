@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/app_container.dart';
 import 'package:kiosk_satellite/l10n/generated/ui_strings.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_builder.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/ui/settings_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -33,7 +35,12 @@ void main() {
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
-    // The page holds one entry: Theme, with its own hint rather than the
+    // With no dashboards yet the list says so and offers the two ways to
+    // make one.
+    expect(find.text('No native dashboards yet'), findsOneWidget);
+    expect(find.text('New dashboard'), findsOneWidget);
+    expect(find.text('Import from Home Assistant'), findsOneWidget);
+    // Below the list, the Theme entry, with its own hint rather than the
     // Home Assistant Theme page's.
     expect(find.text('Look, haptics and tap sounds'), findsOneWidget);
     expect(
@@ -70,6 +77,45 @@ void main() {
     ]) {
       expect(find.text(title), findsOneWidget, reason: title);
     }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('each dashboard shows its link, its views and the start tag', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'ks.browser.start_url': 'ks://dashboard/hall',
+    });
+    final container = AppContainer();
+    await container.settings.init();
+    container.nativeDashboards.dashboards.value = {
+      'hall': NativeDashboard.fromJson(
+        blankDashboard(title: 'Hall', path: 'hall'),
+      ),
+      'office': NativeDashboard.fromJson(
+        blankDashboard(title: 'Office', path: 'office'),
+      ),
+    };
+    tester.view.physicalSize = const Size(1280, 3000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(home: SettingsScreen(container: container)),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Native Dashboards').first);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    expect(find.text('ks://dashboard/hall · 1 view'), findsOneWidget);
+    expect(find.text('ks://dashboard/office · 1 view'), findsOneWidget);
+    // Only the dashboard the kiosk starts on wears the tag.
+    expect(find.text('Start dashboard'), findsOneWidget);
+    // New dashboard asks for a name and how to begin.
+    await tester.tap(find.text('New dashboard'));
+    await tester.pumpAndSettle();
+    expect(find.text('Blank'), findsOneWidget);
+    expect(find.text('A section for each area'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

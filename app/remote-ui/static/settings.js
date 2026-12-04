@@ -1,5 +1,6 @@
 import { isHeadless } from './headless.js';
 import { renderTlsSettings } from './tls.js';
+import { renderDashboardList } from './native_dashboards.js';
 import { localizeSetting, voiceText, esphomeError, esphomeDeviceIdentity, esphomeText, launcherText, kioskText, intercomText, intercomError, cameraText, cameraError, cameraResolutionNotice, screensaverText, deviceText, haText, screenAudioText, haConnectionError, settingsPageText, setupImportError, t } from './localization.js';
 import { preserveDraft } from './drafts.js';
 import { beginLiveRender, endLiveRender, watchUpdates } from './live.js';
@@ -754,7 +755,10 @@ async function renderSettings({ cached = false } = {}) {
     if (tabId === 'tab-groundcontrol') renderGroundControl(document.getElementById(tabId));
     if (tabId === 'tab-screensaver') renderPluginScreensaverEntry(document.getElementById(tabId), byKey['screensaver.mode']?.value);
     if (tabId === 'tab-navigation') renderStartDashboard(document.getElementById(tabId), byKey);
-    if (tabId === 'tab-nativedashboards') renderDashboardBackground(document.getElementById(tabId), byKey);
+    if (tabId === 'tab-nativedashboards') {
+      renderDashboardList(document.getElementById(tabId));
+      renderDashboardBackground(document.getElementById(tabId), byKey);
+    }
   }
 
   // ── Required system permissions (Kiosk and Lockdown tabs) ────────────

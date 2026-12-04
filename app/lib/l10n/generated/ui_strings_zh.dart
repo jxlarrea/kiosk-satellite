@@ -11051,6 +11051,75 @@ class UiStringsZh extends UiStrings {
   String get settingNativeDashboardsBackgroundUrlDescription => '设备获取的图片地址。';
 
   @override
+  String get nativeDashboardsNew => '新建仪表盘';
+
+  @override
+  String get nativeDashboardsImport => '从 Home Assistant 导入';
+
+  @override
+  String get nativeDashboardsStart => '启动仪表盘';
+
+  @override
+  String get nativeDashboardsEmptyTitle => '还没有原生仪表盘';
+
+  @override
+  String get nativeDashboardsEmptyText =>
+      '原生仪表盘无需浏览器即可绘制，因此比 Home Assistant 仪表盘打开更快、占用内存更少。';
+
+  @override
+  String get nativeDashboardsStartFrom => '起点';
+
+  @override
+  String get nativeDashboardsBlank => '空白';
+
+  @override
+  String get nativeDashboardsBlankHint => '一个空视图';
+
+  @override
+  String get nativeDashboardsAreas => '区域';
+
+  @override
+  String get nativeDashboardsAreasHint => '每个区域一个分区';
+
+  @override
+  String get nativeDashboardsAreasHelp =>
+      '每个区域会成为一个分区，包含其灯光、开关、空调、窗帘、门锁和风扇。传感器放在“传感器”分区。';
+
+  @override
+  String get nativeDashboardsSensors => '传感器';
+
+  @override
+  String get nativeDashboardsNoAreas => '还没有区域包含灯光、开关、空调、窗帘、门锁或风扇。';
+
+  @override
+  String get nativeDashboardsCreate => '创建';
+
+  @override
+  String get nativeDashboardsCopyLink => '复制链接';
+
+  @override
+  String get nativeDashboardsLinkCopied => '链接已复制';
+
+  @override
+  String nativeDashboardsDeleteTitle(String name) {
+    return '删除 $name？';
+  }
+
+  @override
+  String get nativeDashboardsDeleteText => '打开它的链接将失效。';
+
+  @override
+  String nativeDashboardsUnsupported(String types) {
+    return '这些卡片还没有原生版本，会显示其类型：$types';
+  }
+
+  @override
+  String get nativeDashboardsOwnViews => '此仪表盘自行生成视图，因此无法复制。';
+
+  @override
+  String get nativeDashboardsPickDashboard => 'Home Assistant 仪表盘';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -28128,6 +28197,75 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get settingNativeDashboardsBackgroundUrlDescription => '设备获取的图片地址。';
+
+  @override
+  String get nativeDashboardsNew => '新建仪表盘';
+
+  @override
+  String get nativeDashboardsImport => '从 Home Assistant 导入';
+
+  @override
+  String get nativeDashboardsStart => '启动仪表盘';
+
+  @override
+  String get nativeDashboardsEmptyTitle => '还没有原生仪表盘';
+
+  @override
+  String get nativeDashboardsEmptyText =>
+      '原生仪表盘无需浏览器即可绘制，因此比 Home Assistant 仪表盘打开更快、占用内存更少。';
+
+  @override
+  String get nativeDashboardsStartFrom => '起点';
+
+  @override
+  String get nativeDashboardsBlank => '空白';
+
+  @override
+  String get nativeDashboardsBlankHint => '一个空视图';
+
+  @override
+  String get nativeDashboardsAreas => '区域';
+
+  @override
+  String get nativeDashboardsAreasHint => '每个区域一个分区';
+
+  @override
+  String get nativeDashboardsAreasHelp =>
+      '每个区域会成为一个分区，包含其灯光、开关、空调、窗帘、门锁和风扇。传感器放在“传感器”分区。';
+
+  @override
+  String get nativeDashboardsSensors => '传感器';
+
+  @override
+  String get nativeDashboardsNoAreas => '还没有区域包含灯光、开关、空调、窗帘、门锁或风扇。';
+
+  @override
+  String get nativeDashboardsCreate => '创建';
+
+  @override
+  String get nativeDashboardsCopyLink => '复制链接';
+
+  @override
+  String get nativeDashboardsLinkCopied => '链接已复制';
+
+  @override
+  String nativeDashboardsDeleteTitle(String name) {
+    return '删除 $name？';
+  }
+
+  @override
+  String get nativeDashboardsDeleteText => '打开它的链接将失效。';
+
+  @override
+  String nativeDashboardsUnsupported(String types) {
+    return '这些卡片还没有原生版本，会显示其类型：$types';
+  }
+
+  @override
+  String get nativeDashboardsOwnViews => '此仪表盘自行生成视图，因此无法复制。';
+
+  @override
+  String get nativeDashboardsPickDashboard => 'Home Assistant 仪表盘';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

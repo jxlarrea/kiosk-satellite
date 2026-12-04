@@ -11693,6 +11693,78 @@ class UiStringsPl extends UiStrings {
       'Adres obrazu, który pobiera urządzenie.';
 
   @override
+  String get nativeDashboardsNew => 'Nowy pulpit';
+
+  @override
+  String get nativeDashboardsImport => 'Importuj z Home Assistant';
+
+  @override
+  String get nativeDashboardsStart => 'Pulpit startowy';
+
+  @override
+  String get nativeDashboardsEmptyTitle => 'Nie ma jeszcze natywnych pulpitów';
+
+  @override
+  String get nativeDashboardsEmptyText =>
+      'Natywne pulpity są rysowane bez przeglądarki, więc otwierają się szybciej i zużywają mniej pamięci niż pulpit Home Assistant.';
+
+  @override
+  String get nativeDashboardsStartFrom => 'Zacznij od';
+
+  @override
+  String get nativeDashboardsBlank => 'Pusty';
+
+  @override
+  String get nativeDashboardsBlankHint => 'Jeden pusty widok';
+
+  @override
+  String get nativeDashboardsAreas => 'Obszary';
+
+  @override
+  String get nativeDashboardsAreasHint => 'Sekcja dla każdego obszaru';
+
+  @override
+  String get nativeDashboardsAreasHelp =>
+      'Każdy obszar staje się sekcją z jego światłami, przełącznikami, klimatyzacją, roletami, zamkami i wentylatorami. Jego czujniki trafiają do sekcji Czujniki.';
+
+  @override
+  String get nativeDashboardsSensors => 'Czujniki';
+
+  @override
+  String get nativeDashboardsNoAreas =>
+      'Żaden obszar nie ma jeszcze świateł, przełączników, klimatyzacji, rolet, zamków ani wentylatorów.';
+
+  @override
+  String get nativeDashboardsCreate => 'Utwórz';
+
+  @override
+  String get nativeDashboardsCopyLink => 'Kopiuj link';
+
+  @override
+  String get nativeDashboardsLinkCopied => 'Skopiowano link';
+
+  @override
+  String nativeDashboardsDeleteTitle(String name) {
+    return 'Usunąć $name?';
+  }
+
+  @override
+  String get nativeDashboardsDeleteText =>
+      'Linki, które go otwierają, przestaną działać.';
+
+  @override
+  String nativeDashboardsUnsupported(String types) {
+    return 'Te karty nie mają jeszcze wersji natywnej i pokazują swój typ: $types';
+  }
+
+  @override
+  String get nativeDashboardsOwnViews =>
+      'Ten pulpit sam tworzy swoje widoki, więc nie można go skopiować.';
+
+  @override
+  String get nativeDashboardsPickDashboard => 'Pulpit Home Assistant';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override

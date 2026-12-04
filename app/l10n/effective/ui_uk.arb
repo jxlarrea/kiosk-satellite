@@ -43778,6 +43778,289 @@
       ]
     }
   },
+  "nativeDashboardsNew": "Нова панель керування",
+  "@nativeDashboardsNew": {
+    "context": "Settings:Native Dashboards",
+    "description": "Button that makes a new native dashboard, and the title of its dialog.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsImport": "Імпортувати з Home Assistant",
+  "@nativeDashboardsImport": {
+    "context": "Settings:Native Dashboards",
+    "description": "Button that copies a Home Assistant dashboard into a native one, and the title of its dialog.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsStart": "Стартова панель керування",
+  "@nativeDashboardsStart": {
+    "context": "Settings:Native Dashboards",
+    "description": "Tag on the dashboard the kiosk starts on, and the menu item that makes a dashboard the one the kiosk starts on.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsEmptyTitle": "Нативних панелей керування ще немає",
+  "@nativeDashboardsEmptyTitle": {
+    "context": "Settings:Native Dashboards",
+    "description": "Shown on the Native Dashboards page before any exists.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsEmptyText": "Нативні панелі керування малюються без браузера, тому відкриваються швидше й використовують менше пам'яті, ніж панель Home Assistant.",
+  "@nativeDashboardsEmptyText": {
+    "context": "Settings:Native Dashboards",
+    "description": "Under No native dashboards yet.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsStartFrom": "Почати з",
+  "@nativeDashboardsStartFrom": {
+    "context": "Settings:Native Dashboards",
+    "description": "Label of the choice of how a new dashboard begins.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsBlank": "Порожня",
+  "@nativeDashboardsBlank": {
+    "context": "Settings:Native Dashboards",
+    "description": "Choice: a new dashboard that starts empty.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsBlankHint": "Один порожній вид",
+  "@nativeDashboardsBlankHint": {
+    "context": "Settings:Native Dashboards",
+    "description": "Under Blank.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsAreas": "Простори",
+  "@nativeDashboardsAreas": {
+    "context": "Settings:Native Dashboards",
+    "description": "Choice: a new dashboard generated from Home Assistant's areas. Use Home Assistant's word for area.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsAreasHint": "Розділ для кожного простору",
+  "@nativeDashboardsAreasHint": {
+    "context": "Settings:Native Dashboards",
+    "description": "Under Areas.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsAreasHelp": "Кожен простір стає розділом з його світлом, вимикачами, кліматом, шторами, замками та вентиляторами. Його датчики потрапляють у розділ «Датчики».",
+  "@nativeDashboardsAreasHelp": {
+    "context": "Settings:Native Dashboards",
+    "description": "Under the list of areas to generate a dashboard from.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsSensors": "Датчики",
+  "@nativeDashboardsSensors": {
+    "context": "Settings:Native Dashboards",
+    "description": "Heading of the section that holds the sensors of the areas a dashboard is generated from.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsNoAreas": "Жоден простір ще не має світла, вимикачів, клімату, штор, замків чи вентиляторів.",
+  "@nativeDashboardsNoAreas": {
+    "context": "Settings:Native Dashboards",
+    "description": "Shown instead of the list of areas when none has anything to place.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsCreate": "Створити",
+  "@nativeDashboardsCreate": {
+    "context": "Settings:Native Dashboards",
+    "description": "Button that makes the new dashboard.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsCopyLink": "Копіювати посилання",
+  "@nativeDashboardsCopyLink": {
+    "context": "Settings:Native Dashboards",
+    "description": "Menu item that copies the dashboard's ks://dashboard link.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsLinkCopied": "Посилання скопійовано",
+  "@nativeDashboardsLinkCopied": {
+    "context": "Settings:Native Dashboards",
+    "description": "Confirms the link was copied.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsDeleteTitle": "Видалити {name}?",
+  "@nativeDashboardsDeleteTitle": {
+    "context": "Settings:Native Dashboards",
+    "description": "Title of the confirmation before deleting a dashboard. {name} is its name.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsDeleteText": "Посилання, що її відкривають, перестануть працювати.",
+  "@nativeDashboardsDeleteText": {
+    "context": "Settings:Native Dashboards",
+    "description": "Body of the confirmation before deleting a dashboard.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsUnsupported": "Ці картки ще не мають нативної версії й показують свій тип: {types}",
+  "@nativeDashboardsUnsupported": {
+    "context": "Settings:Native Dashboards",
+    "description": "After importing a dashboard. {types} lists card types, separated by commas.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    },
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsOwnViews": "Ця панель керування сама створює свої види, тому її не можна скопіювати.",
+  "@nativeDashboardsOwnViews": {
+    "context": "Settings:Native Dashboards",
+    "description": "When importing a Home Assistant dashboard that generates its views.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsPickDashboard": "Панель керування Home Assistant",
+  "@nativeDashboardsPickDashboard": {
+    "context": "Settings:Native Dashboards",
+    "description": "Label of the list of Home Assistant dashboards to import.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Адаптивна яскравість",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

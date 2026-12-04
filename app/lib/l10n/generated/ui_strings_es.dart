@@ -11766,6 +11766,78 @@ class UiStringsEs extends UiStrings {
       'La dirección de una imagen que el dispositivo descarga.';
 
   @override
+  String get nativeDashboardsNew => 'Nuevo panel';
+
+  @override
+  String get nativeDashboardsImport => 'Importar de Home Assistant';
+
+  @override
+  String get nativeDashboardsStart => 'Panel de inicio';
+
+  @override
+  String get nativeDashboardsEmptyTitle => 'Aún no hay paneles nativos';
+
+  @override
+  String get nativeDashboardsEmptyText =>
+      'Los paneles nativos se dibujan sin navegador, por lo que abren más rápido y usan menos memoria que un panel de Home Assistant.';
+
+  @override
+  String get nativeDashboardsStartFrom => 'Empezar con';
+
+  @override
+  String get nativeDashboardsBlank => 'En blanco';
+
+  @override
+  String get nativeDashboardsBlankHint => 'Una vista vacía';
+
+  @override
+  String get nativeDashboardsAreas => 'Áreas';
+
+  @override
+  String get nativeDashboardsAreasHint => 'Una sección por área';
+
+  @override
+  String get nativeDashboardsAreasHelp =>
+      'Cada área se convierte en una sección con sus luces, interruptores, climatización, persianas, cerraduras y ventiladores. Sus sensores van en una sección de Sensores.';
+
+  @override
+  String get nativeDashboardsSensors => 'Sensores';
+
+  @override
+  String get nativeDashboardsNoAreas =>
+      'Ningún área tiene todavía luces, interruptores, climatización, persianas, cerraduras ni ventiladores.';
+
+  @override
+  String get nativeDashboardsCreate => 'Crear';
+
+  @override
+  String get nativeDashboardsCopyLink => 'Copiar enlace';
+
+  @override
+  String get nativeDashboardsLinkCopied => 'Enlace copiado';
+
+  @override
+  String nativeDashboardsDeleteTitle(String name) {
+    return '¿Eliminar $name?';
+  }
+
+  @override
+  String get nativeDashboardsDeleteText =>
+      'Los enlaces que lo abren dejarán de funcionar.';
+
+  @override
+  String nativeDashboardsUnsupported(String types) {
+    return 'Estas tarjetas aún no tienen versión nativa y muestran su tipo: $types';
+  }
+
+  @override
+  String get nativeDashboardsOwnViews =>
+      'Este panel genera sus propias vistas, así que no se puede copiar.';
+
+  @override
+  String get nativeDashboardsPickDashboard => 'Panel de Home Assistant';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override

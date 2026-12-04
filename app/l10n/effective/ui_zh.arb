@@ -43778,6 +43778,289 @@
       ]
     }
   },
+  "nativeDashboardsNew": "新建仪表盘",
+  "@nativeDashboardsNew": {
+    "context": "Settings:Native Dashboards",
+    "description": "Button that makes a new native dashboard, and the title of its dialog.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsImport": "从 Home Assistant 导入",
+  "@nativeDashboardsImport": {
+    "context": "Settings:Native Dashboards",
+    "description": "Button that copies a Home Assistant dashboard into a native one, and the title of its dialog.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsStart": "启动仪表盘",
+  "@nativeDashboardsStart": {
+    "context": "Settings:Native Dashboards",
+    "description": "Tag on the dashboard the kiosk starts on, and the menu item that makes a dashboard the one the kiosk starts on.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsEmptyTitle": "还没有原生仪表盘",
+  "@nativeDashboardsEmptyTitle": {
+    "context": "Settings:Native Dashboards",
+    "description": "Shown on the Native Dashboards page before any exists.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsEmptyText": "原生仪表盘无需浏览器即可绘制，因此比 Home Assistant 仪表盘打开更快、占用内存更少。",
+  "@nativeDashboardsEmptyText": {
+    "context": "Settings:Native Dashboards",
+    "description": "Under No native dashboards yet.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsStartFrom": "起点",
+  "@nativeDashboardsStartFrom": {
+    "context": "Settings:Native Dashboards",
+    "description": "Label of the choice of how a new dashboard begins.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsBlank": "空白",
+  "@nativeDashboardsBlank": {
+    "context": "Settings:Native Dashboards",
+    "description": "Choice: a new dashboard that starts empty.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsBlankHint": "一个空视图",
+  "@nativeDashboardsBlankHint": {
+    "context": "Settings:Native Dashboards",
+    "description": "Under Blank.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsAreas": "区域",
+  "@nativeDashboardsAreas": {
+    "context": "Settings:Native Dashboards",
+    "description": "Choice: a new dashboard generated from Home Assistant's areas. Use Home Assistant's word for area.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsAreasHint": "每个区域一个分区",
+  "@nativeDashboardsAreasHint": {
+    "context": "Settings:Native Dashboards",
+    "description": "Under Areas.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsAreasHelp": "每个区域会成为一个分区，包含其灯光、开关、空调、窗帘、门锁和风扇。传感器放在“传感器”分区。",
+  "@nativeDashboardsAreasHelp": {
+    "context": "Settings:Native Dashboards",
+    "description": "Under the list of areas to generate a dashboard from.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsSensors": "传感器",
+  "@nativeDashboardsSensors": {
+    "context": "Settings:Native Dashboards",
+    "description": "Heading of the section that holds the sensors of the areas a dashboard is generated from.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsNoAreas": "还没有区域包含灯光、开关、空调、窗帘、门锁或风扇。",
+  "@nativeDashboardsNoAreas": {
+    "context": "Settings:Native Dashboards",
+    "description": "Shown instead of the list of areas when none has anything to place.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsCreate": "创建",
+  "@nativeDashboardsCreate": {
+    "context": "Settings:Native Dashboards",
+    "description": "Button that makes the new dashboard.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsCopyLink": "复制链接",
+  "@nativeDashboardsCopyLink": {
+    "context": "Settings:Native Dashboards",
+    "description": "Menu item that copies the dashboard's ks://dashboard link.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsLinkCopied": "链接已复制",
+  "@nativeDashboardsLinkCopied": {
+    "context": "Settings:Native Dashboards",
+    "description": "Confirms the link was copied.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsDeleteTitle": "删除 {name}？",
+  "@nativeDashboardsDeleteTitle": {
+    "context": "Settings:Native Dashboards",
+    "description": "Title of the confirmation before deleting a dashboard. {name} is its name.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsDeleteText": "打开它的链接将失效。",
+  "@nativeDashboardsDeleteText": {
+    "context": "Settings:Native Dashboards",
+    "description": "Body of the confirmation before deleting a dashboard.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsUnsupported": "这些卡片还没有原生版本，会显示其类型：{types}",
+  "@nativeDashboardsUnsupported": {
+    "context": "Settings:Native Dashboards",
+    "description": "After importing a dashboard. {types} lists card types, separated by commas.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    },
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsOwnViews": "此仪表盘自行生成视图，因此无法复制。",
+  "@nativeDashboardsOwnViews": {
+    "context": "Settings:Native Dashboards",
+    "description": "When importing a Home Assistant dashboard that generates its views.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsPickDashboard": "Home Assistant 仪表盘",
+  "@nativeDashboardsPickDashboard": {
+    "context": "Settings:Native Dashboards",
+    "description": "Label of the list of Home Assistant dashboards to import.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "自适应亮度",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

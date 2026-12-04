@@ -11556,6 +11556,77 @@ class UiStringsEn extends UiStrings {
       'The address of an image the device fetches.';
 
   @override
+  String get nativeDashboardsNew => 'New dashboard';
+
+  @override
+  String get nativeDashboardsImport => 'Import from Home Assistant';
+
+  @override
+  String get nativeDashboardsStart => 'Start dashboard';
+
+  @override
+  String get nativeDashboardsEmptyTitle => 'No native dashboards yet';
+
+  @override
+  String get nativeDashboardsEmptyText =>
+      'Native dashboards are drawn without a browser, so they open faster and use less memory than a Home Assistant dashboard.';
+
+  @override
+  String get nativeDashboardsStartFrom => 'Start from';
+
+  @override
+  String get nativeDashboardsBlank => 'Blank';
+
+  @override
+  String get nativeDashboardsBlankHint => 'One empty view';
+
+  @override
+  String get nativeDashboardsAreas => 'Areas';
+
+  @override
+  String get nativeDashboardsAreasHint => 'A section for each area';
+
+  @override
+  String get nativeDashboardsAreasHelp =>
+      'Each area becomes a section with its lights, switches, climate, covers, locks and fans. Their sensors go in a Sensors section.';
+
+  @override
+  String get nativeDashboardsSensors => 'Sensors';
+
+  @override
+  String get nativeDashboardsNoAreas =>
+      'No area has lights, switches, climate, covers, locks or fans yet.';
+
+  @override
+  String get nativeDashboardsCreate => 'Create';
+
+  @override
+  String get nativeDashboardsCopyLink => 'Copy link';
+
+  @override
+  String get nativeDashboardsLinkCopied => 'Link copied';
+
+  @override
+  String nativeDashboardsDeleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get nativeDashboardsDeleteText => 'Links that open it stop working.';
+
+  @override
+  String nativeDashboardsUnsupported(String types) {
+    return 'These cards have no native version yet and show their type: $types';
+  }
+
+  @override
+  String get nativeDashboardsOwnViews =>
+      'This dashboard builds its own views, so it cannot be copied.';
+
+  @override
+  String get nativeDashboardsPickDashboard => 'Home Assistant dashboard';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
 
   @override

@@ -43778,6 +43778,289 @@
       ]
     }
   },
+  "nativeDashboardsNew": "Nowy pulpit",
+  "@nativeDashboardsNew": {
+    "context": "Settings:Native Dashboards",
+    "description": "Button that makes a new native dashboard, and the title of its dialog.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsImport": "Importuj z Home Assistant",
+  "@nativeDashboardsImport": {
+    "context": "Settings:Native Dashboards",
+    "description": "Button that copies a Home Assistant dashboard into a native one, and the title of its dialog.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsStart": "Pulpit startowy",
+  "@nativeDashboardsStart": {
+    "context": "Settings:Native Dashboards",
+    "description": "Tag on the dashboard the kiosk starts on, and the menu item that makes a dashboard the one the kiosk starts on.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsEmptyTitle": "Nie ma jeszcze natywnych pulpitów",
+  "@nativeDashboardsEmptyTitle": {
+    "context": "Settings:Native Dashboards",
+    "description": "Shown on the Native Dashboards page before any exists.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsEmptyText": "Natywne pulpity są rysowane bez przeglądarki, więc otwierają się szybciej i zużywają mniej pamięci niż pulpit Home Assistant.",
+  "@nativeDashboardsEmptyText": {
+    "context": "Settings:Native Dashboards",
+    "description": "Under No native dashboards yet.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsStartFrom": "Zacznij od",
+  "@nativeDashboardsStartFrom": {
+    "context": "Settings:Native Dashboards",
+    "description": "Label of the choice of how a new dashboard begins.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsBlank": "Pusty",
+  "@nativeDashboardsBlank": {
+    "context": "Settings:Native Dashboards",
+    "description": "Choice: a new dashboard that starts empty.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsBlankHint": "Jeden pusty widok",
+  "@nativeDashboardsBlankHint": {
+    "context": "Settings:Native Dashboards",
+    "description": "Under Blank.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsAreas": "Obszary",
+  "@nativeDashboardsAreas": {
+    "context": "Settings:Native Dashboards",
+    "description": "Choice: a new dashboard generated from Home Assistant's areas. Use Home Assistant's word for area.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsAreasHint": "Sekcja dla każdego obszaru",
+  "@nativeDashboardsAreasHint": {
+    "context": "Settings:Native Dashboards",
+    "description": "Under Areas.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsAreasHelp": "Każdy obszar staje się sekcją z jego światłami, przełącznikami, klimatyzacją, roletami, zamkami i wentylatorami. Jego czujniki trafiają do sekcji Czujniki.",
+  "@nativeDashboardsAreasHelp": {
+    "context": "Settings:Native Dashboards",
+    "description": "Under the list of areas to generate a dashboard from.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsSensors": "Czujniki",
+  "@nativeDashboardsSensors": {
+    "context": "Settings:Native Dashboards",
+    "description": "Heading of the section that holds the sensors of the areas a dashboard is generated from.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsNoAreas": "Żaden obszar nie ma jeszcze świateł, przełączników, klimatyzacji, rolet, zamków ani wentylatorów.",
+  "@nativeDashboardsNoAreas": {
+    "context": "Settings:Native Dashboards",
+    "description": "Shown instead of the list of areas when none has anything to place.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsCreate": "Utwórz",
+  "@nativeDashboardsCreate": {
+    "context": "Settings:Native Dashboards",
+    "description": "Button that makes the new dashboard.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsCopyLink": "Kopiuj link",
+  "@nativeDashboardsCopyLink": {
+    "context": "Settings:Native Dashboards",
+    "description": "Menu item that copies the dashboard's ks://dashboard link.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsLinkCopied": "Skopiowano link",
+  "@nativeDashboardsLinkCopied": {
+    "context": "Settings:Native Dashboards",
+    "description": "Confirms the link was copied.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsDeleteTitle": "Usunąć {name}?",
+  "@nativeDashboardsDeleteTitle": {
+    "context": "Settings:Native Dashboards",
+    "description": "Title of the confirmation before deleting a dashboard. {name} is its name.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsDeleteText": "Linki, które go otwierają, przestaną działać.",
+  "@nativeDashboardsDeleteText": {
+    "context": "Settings:Native Dashboards",
+    "description": "Body of the confirmation before deleting a dashboard.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsUnsupported": "Te karty nie mają jeszcze wersji natywnej i pokazują swój typ: {types}",
+  "@nativeDashboardsUnsupported": {
+    "context": "Settings:Native Dashboards",
+    "description": "After importing a dashboard. {types} lists card types, separated by commas.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    },
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsOwnViews": "Ten pulpit sam tworzy swoje widoki, więc nie można go skopiować.",
+  "@nativeDashboardsOwnViews": {
+    "context": "Settings:Native Dashboards",
+    "description": "When importing a Home Assistant dashboard that generates its views.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsPickDashboard": "Pulpit Home Assistant",
+  "@nativeDashboardsPickDashboard": {
+    "context": "Settings:Native Dashboards",
+    "description": "Label of the list of Home Assistant dashboards to import.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Jasność adaptacyjna",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",
