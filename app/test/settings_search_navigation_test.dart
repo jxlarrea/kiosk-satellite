@@ -133,10 +133,13 @@ void main() {
           'x:plugins:master',
         );
         expect(container.plugins.enabled.value, false);
-        // settingsPage only tells the plugin its page opened and closed.
+        // settingsPage only tells the plugin its page opened and closed, and
+        // storage only reads the size of the plugin's storage for its page.
+        // Nothing that runs an action, such as clearStorage, may show up.
         expect(
           calls.every(
-            (call) => ['list', 'state', 'settingsPage'].contains(call),
+            (call) =>
+                ['list', 'state', 'settingsPage', 'storage'].contains(call),
           ),
           true,
           reason: calls.toString(),
