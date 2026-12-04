@@ -28,7 +28,8 @@ String uniqueDashboardPath(String wanted, Set<String> taken) {
   }
 }
 
-/// A dashboard with one empty view.
+/// A dashboard with one view, whose only card is a Heading with its name:
+/// the title is a card like any other, to keep, change or remove.
 Map<String, Object?> blankDashboard({
   required String title,
   required String path,
@@ -38,7 +39,17 @@ Map<String, Object?> blankDashboard({
   'path': path,
   'title': title,
   'views': [
-    {'path': 'main', 'title': title, 'sections': <Object?>[]},
+    {
+      'path': 'main',
+      'title': title,
+      'sections': [
+        {
+          'cards': [
+            {'type': 'heading', 'heading': title},
+          ],
+        },
+      ],
+    },
   ],
 };
 

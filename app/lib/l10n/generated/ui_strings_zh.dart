@@ -11090,6 +11090,15 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsCardSettings => '卡片设置';
 
   @override
+  String get nativeDashboardsAddSection => '添加分区';
+
+  @override
+  String get nativeDashboardsSectionSettings => '分区设置';
+
+  @override
+  String get nativeDashboardsSectionWidthHint => '屏幕空间足够时，该分区占用的视图列数。';
+
+  @override
   String get nativeDashboardsCardTab => '卡片';
 
   @override
@@ -28278,6 +28287,15 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsCardSettings => '卡片设置';
+
+  @override
+  String get nativeDashboardsAddSection => '添加分区';
+
+  @override
+  String get nativeDashboardsSectionSettings => '分区设置';
+
+  @override
+  String get nativeDashboardsSectionWidthHint => '屏幕空间足够时，该分区占用的视图列数。';
 
   @override
   String get nativeDashboardsCardTab => '卡片';

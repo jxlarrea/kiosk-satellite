@@ -11595,6 +11595,16 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsCardSettings => 'Card settings';
 
   @override
+  String get nativeDashboardsAddSection => 'Add section';
+
+  @override
+  String get nativeDashboardsSectionSettings => 'Section settings';
+
+  @override
+  String get nativeDashboardsSectionWidthHint =>
+      'How many of the view\'s columns the section takes when the screen has room for them.';
+
+  @override
   String get nativeDashboardsCardTab => 'Card';
 
   @override

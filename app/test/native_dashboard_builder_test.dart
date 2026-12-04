@@ -13,11 +13,12 @@ void main() {
     expect(uniqueDashboardPath('Not ok', {}), 'dashboard');
   });
 
-  test('a blank dashboard is one empty view the model reads', () {
+  test('a new dashboard starts with its name as a Heading card', () {
     final d = NativeDashboard.fromJson(
       blankDashboard(title: 'Hall', path: 'hall'),
     );
-    expect(d.views.single.sections, isEmpty);
+    final card = d.views.single.sections.single.cards.single;
+    expect((card.type, card.config['heading']), ('heading', 'Hall'));
     expect(d.title, 'Hall');
   });
 

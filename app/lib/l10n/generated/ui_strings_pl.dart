@@ -11733,6 +11733,16 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsCardSettings => 'Ustawienia karty';
 
   @override
+  String get nativeDashboardsAddSection => 'Dodaj sekcję';
+
+  @override
+  String get nativeDashboardsSectionSettings => 'Ustawienia sekcji';
+
+  @override
+  String get nativeDashboardsSectionWidthHint =>
+      'Ile kolumn widoku zajmuje sekcja, gdy na ekranie jest na nie miejsce.';
+
+  @override
   String get nativeDashboardsCardTab => 'Karta';
 
   @override

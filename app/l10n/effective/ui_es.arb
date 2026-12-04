@@ -43933,6 +43933,39 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsAddSection": "Añadir sección",
+  "@nativeDashboardsAddSection": {
+    "context": "Native Dashboards:Editor",
+    "description": "Edit bar button that adds an empty section at the end of the view.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsSectionSettings": "Ajustes de la sección",
+  "@nativeDashboardsSectionSettings": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button on a picked section and at the end of each section in edit mode, and the title of the section settings panel.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsSectionWidthHint": "Cuántas columnas de la vista ocupa la sección cuando la pantalla tiene espacio para ellas.",
+  "@nativeDashboardsSectionWidthHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Help under the Width setting of a section.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsCardTab": "Tarjeta",
   "@nativeDashboardsCardTab": {
     "context": "Native Dashboards:Editor",

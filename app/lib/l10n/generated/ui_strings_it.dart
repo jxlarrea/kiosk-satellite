@@ -11780,6 +11780,16 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsCardSettings => 'Impostazioni della scheda';
 
   @override
+  String get nativeDashboardsAddSection => 'Aggiungi sezione';
+
+  @override
+  String get nativeDashboardsSectionSettings => 'Impostazioni della sezione';
+
+  @override
+  String get nativeDashboardsSectionWidthHint =>
+      'Quante colonne della vista occupa la sezione quando lo schermo ha spazio.';
+
+  @override
   String get nativeDashboardsCardTab => 'Scheda';
 
   @override

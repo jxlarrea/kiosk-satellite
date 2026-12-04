@@ -45,11 +45,11 @@ Map<String, Object?> replaceCard(
   return next;
 }
 
-/// [doc] without the card at [at]. A section left empty goes with it.
+/// [doc] without the card at [at]. Its section stays, empty, as in Home
+/// Assistant: sections come and go on their own.
 Map<String, Object?> removeCard(Map<String, Object?> doc, CardAt at) {
   final next = copyDashboardDoc(doc);
-  final cards = _cards(next, at.view, at.section)..removeAt(at.card);
-  if (cards.isEmpty) _sections(next, at.view).removeAt(at.section);
+  _cards(next, at.view, at.section).removeAt(at.card);
   return next;
 }
 
@@ -93,12 +93,7 @@ Map<String, Object?> removeCard(Map<String, Object?> doc, CardAt at) {
   final into = _cards(next, at.view, section);
   final place = by < 0 ? into.length : 0;
   into.insert(place, card);
-  var landed = section;
-  if (cards.isEmpty) {
-    sections.removeAt(at.section);
-    if (at.section < section) landed--;
-  }
-  return (doc: next, at: (view: at.view, section: landed, card: place));
+  return (doc: next, at: (view: at.view, section: section, card: place));
 }
 
 /// [doc] with [card] at the end of [section] of [view], or in a new
@@ -123,6 +118,78 @@ Map<String, Object?> removeCard(Map<String, Object?> doc, CardAt at) {
     doc: next,
     at: (view: view, section: section, card: cards.length - 1),
   );
+}
+
+/// [doc] with an empty section at the end of [view], and its place.
+({Map<String, Object?> doc, int section}) addSection(
+  Map<String, Object?> doc,
+  int view,
+) {
+  final next = copyDashboardDoc(doc);
+  final sections = _sections(next, view)..add({'cards': <Object?>[]});
+  return (doc: next, section: sections.length - 1);
+}
+
+/// [doc] without the section at [section] of [view], cards and all.
+Map<String, Object?> removeSection(
+  Map<String, Object?> doc,
+  int view,
+  int section,
+) {
+  final next = copyDashboardDoc(doc);
+  _sections(next, view).removeAt(section);
+  return next;
+}
+
+/// [doc] with a copy of the section at [section] right after it, and the
+/// copy's place.
+({Map<String, Object?> doc, int section}) duplicateSection(
+  Map<String, Object?> doc,
+  int view,
+  int section,
+) {
+  final next = copyDashboardDoc(doc);
+  final sections = _sections(next, view);
+  final copy = copyDashboardDoc(
+    (sections[section] as Map).cast<String, Object?>(),
+  )..remove('id');
+  sections.insert(section + 1, copy);
+  return (doc: next, section: section + 1);
+}
+
+/// [doc] with the section at [section] one place earlier ([by] -1) or
+/// later (1), and its new place. Null at the start or end of the view.
+({Map<String, Object?> doc, int section})? moveSection(
+  Map<String, Object?> doc,
+  int view,
+  int section,
+  int by,
+) {
+  final next = copyDashboardDoc(doc);
+  final sections = _sections(next, view);
+  final target = section + by;
+  if (target < 0 || target >= sections.length) return null;
+  sections.insert(target, sections.removeAt(section));
+  return (doc: next, section: target);
+}
+
+/// [doc] with the section at [section] spanning [span] of the view's
+/// columns (1 to 4), or one when [span] is 1, as Home Assistant leaves it
+/// out then.
+Map<String, Object?> withSectionSpan(
+  Map<String, Object?> doc,
+  int view,
+  int section,
+  int span,
+) {
+  final next = copyDashboardDoc(doc);
+  final s = (_sections(next, view)[section] as Map).cast<String, Object?>();
+  if (span <= 1) {
+    s.remove('column_span');
+  } else {
+    s['column_span'] = span.clamp(1, 4);
+  }
+  return next;
 }
 
 /// The card types the editor offers, in the order of its Add card picker.
@@ -219,6 +286,11 @@ class DashboardEditor extends ChangeNotifier {
   NativeDashboard get dashboard => _dashboard;
 
   CardAt? get selected => _selected;
+
+  /// The section picked, by its place in the view on screen, or null. A
+  /// card and a section are never picked together.
+  int? get selectedSection => _section;
+  int? _section;
   bool get canUndo => _undo.isNotEmpty;
   bool get canRedo => _redo.isNotEmpty;
 
@@ -230,7 +302,12 @@ class DashboardEditor extends ChangeNotifier {
   /// Takes [next] as the document, one step the undo can go back on, with
   /// [select] picked. Changes with the same [merge] key in a row are one
   /// step.
-  void apply(Map<String, Object?> next, {CardAt? select, String? merge}) {
+  void apply(
+    Map<String, Object?> next, {
+    CardAt? select,
+    int? section,
+    String? merge,
+  }) {
     final before = _doc;
     _doc = next;
     try {
@@ -243,12 +320,23 @@ class DashboardEditor extends ChangeNotifier {
     _merge = merge;
     _redo.clear();
     _selected = select;
+    _section = select == null ? section : null;
     notifyListeners();
   }
 
   void select(CardAt? at) {
-    if (_selected == at) return;
+    if (_selected == at && _section == null) return;
     _selected = at;
+    _section = null;
+    _merge = null;
+    notifyListeners();
+  }
+
+  /// Picks the section at [section] of the view on screen, or none.
+  void selectSection(int? section) {
+    if (_section == section && _selected == null) return;
+    _section = section;
+    _selected = null;
     _merge = null;
     notifyListeners();
   }
@@ -260,6 +348,7 @@ class DashboardEditor extends ChangeNotifier {
     _doc = _undo.removeLast();
     _parse();
     _selected = null;
+    _section = null;
     notifyListeners();
   }
 
@@ -270,6 +359,7 @@ class DashboardEditor extends ChangeNotifier {
     _doc = _redo.removeLast();
     _parse();
     _selected = null;
+    _section = null;
     notifyListeners();
   }
 }

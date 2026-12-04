@@ -50,10 +50,11 @@ void main() {
       ['light.b', 'cover.c'],
     ]);
     expect(down.at, (view: 0, section: 1, card: 0));
-    // A section a move empties goes, and the place follows.
+    // A section a move empties stays, as in Home Assistant.
     final back = moveCard(doc(), (view: 0, section: 1, card: 0), -1)!;
     expect(layout(back.doc), [
       ['heading', 'light.a', 'light.b', 'cover.c'],
+      <String>[],
     ]);
     expect(back.at, (view: 0, section: 0, card: 3));
     // Nothing before the first card of the first section.
@@ -63,6 +64,7 @@ void main() {
   test('removes and duplicates cards', () {
     expect(layout(removeCard(doc(), (view: 0, section: 1, card: 0))), [
       ['heading', 'light.a', 'light.b'],
+      <String>[],
     ]);
     final copy = duplicateCard(doc(), (view: 0, section: 0, card: 1));
     expect(layout(copy.doc).first, [
@@ -85,6 +87,42 @@ void main() {
     expect(cardAt(fresh.doc, fresh.at)['features'], [
       {'type': 'climate-hvac-modes'},
     ]);
+  });
+
+  test('adds, moves, copies, widens and removes sections', () {
+    final added = addSection(doc(), 0);
+    expect(added.section, 2);
+    expect(layout(added.doc).last, isEmpty);
+    final up = moveSection(doc(), 0, 1, -1)!;
+    expect(layout(up.doc).first, ['cover.c']);
+    expect(up.section, 0);
+    expect(moveSection(doc(), 0, 0, -1), isNull);
+    final copy = duplicateSection(doc(), 0, 0);
+    expect(layout(copy.doc).length, 3);
+    expect(layout(copy.doc)[1], layout(doc())[0]);
+    expect(layout(removeSection(doc(), 0, 0)), [
+      ['cover.c'],
+    ]);
+    final wide = withSectionSpan(doc(), 0, 0, 2);
+    expect(
+      NativeDashboard.fromJson(wide).views.single.sections.first.columnSpan,
+      2,
+    );
+    final narrow = withSectionSpan(wide, 0, 0, 1);
+    expect(
+      ((narrow['views'] as List).first as Map)['sections'].first,
+      isNot(contains('column_span')),
+    );
+  });
+
+  test('a card and a section are never picked together', () {
+    final editor = DashboardEditor(doc());
+    editor.select((view: 0, section: 0, card: 1));
+    editor.selectSection(1);
+    expect(editor.selected, isNull);
+    expect(editor.selectedSection, 1);
+    editor.select((view: 0, section: 0, card: 1));
+    expect(editor.selectedSection, isNull);
   });
 
   test('sizes and fields write as Home Assistant keeps them', () {

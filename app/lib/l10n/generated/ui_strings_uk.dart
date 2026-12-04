@@ -11719,6 +11719,16 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsCardSettings => 'Налаштування картки';
 
   @override
+  String get nativeDashboardsAddSection => 'Додати розділ';
+
+  @override
+  String get nativeDashboardsSectionSettings => 'Налаштування розділу';
+
+  @override
+  String get nativeDashboardsSectionWidthHint =>
+      'Скільки стовпців подання займає розділ, коли на екрані для них є місце.';
+
+  @override
   String get nativeDashboardsCardTab => 'Картка';
 
   @override

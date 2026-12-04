@@ -11734,6 +11734,16 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsCardSettings => 'Kaartinstellingen';
 
   @override
+  String get nativeDashboardsAddSection => 'Sectie toevoegen';
+
+  @override
+  String get nativeDashboardsSectionSettings => 'Sectie-instellingen';
+
+  @override
+  String get nativeDashboardsSectionWidthHint =>
+      'Hoeveel kolommen van de weergave de sectie inneemt als het scherm er ruimte voor heeft.';
+
+  @override
   String get nativeDashboardsCardTab => 'Kaart';
 
   @override

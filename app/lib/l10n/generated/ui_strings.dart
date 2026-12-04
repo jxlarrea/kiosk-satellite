@@ -20319,6 +20319,24 @@ abstract class UiStrings {
   /// **'Card settings'**
   String get nativeDashboardsCardSettings;
 
+  /// Edit bar button that adds an empty section at the end of the view.
+  ///
+  /// In en, this message translates to:
+  /// **'Add section'**
+  String get nativeDashboardsAddSection;
+
+  /// Button on a picked section and at the end of each section in edit mode, and the title of the section settings panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Section settings'**
+  String get nativeDashboardsSectionSettings;
+
+  /// Help under the Width setting of a section.
+  ///
+  /// In en, this message translates to:
+  /// **'How many of the view\'s columns the section takes when the screen has room for them.'**
+  String get nativeDashboardsSectionWidthHint;
+
   /// Tab of the card settings with the card's own fields.
   ///
   /// In en, this message translates to:

@@ -11806,6 +11806,16 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsCardSettings => 'Réglages de la carte';
 
   @override
+  String get nativeDashboardsAddSection => 'Ajouter une section';
+
+  @override
+  String get nativeDashboardsSectionSettings => 'Réglages de la section';
+
+  @override
+  String get nativeDashboardsSectionWidthHint =>
+      'Nombre de colonnes de la vue occupées par la section quand l\'écran a la place.';
+
+  @override
   String get nativeDashboardsCardTab => 'Carte';
 
   @override

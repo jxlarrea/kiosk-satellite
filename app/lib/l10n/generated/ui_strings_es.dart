@@ -11806,6 +11806,16 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsCardSettings => 'Ajustes de la tarjeta';
 
   @override
+  String get nativeDashboardsAddSection => 'Añadir sección';
+
+  @override
+  String get nativeDashboardsSectionSettings => 'Ajustes de la sección';
+
+  @override
+  String get nativeDashboardsSectionWidthHint =>
+      'Cuántas columnas de la vista ocupa la sección cuando la pantalla tiene espacio para ellas.';
+
+  @override
   String get nativeDashboardsCardTab => 'Tarjeta';
 
   @override

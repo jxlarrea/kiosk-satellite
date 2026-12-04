@@ -11,6 +11,7 @@ import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart'
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/entity_store.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/dashboard_editor.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_layout.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dial_cards.dart';
@@ -421,7 +422,8 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('Office'), findsOneWidget);
+      // The dashboard's top is its own: no title bar, only a close button.
+      expect(find.text('Office'), findsNothing);
       expect(find.text('Cove'), findsOneWidget);
       expect(find.text('80%'), findsOneWidget);
       expect(find.text('Closed'), findsOneWidget);
@@ -782,7 +784,12 @@ void main() {
       manager.edit('office');
       seedStates();
       await pumpEditor(tester);
-      await tester.tap(find.widgetWithText(FilledButton, 'Add card'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(DashboardEditBar),
+          matching: find.text('Add card'),
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Heading'));
       await tester.pumpAndSettle();
@@ -818,6 +825,74 @@ void main() {
       expect(
         saved.expand((s) => s.cards).any((c) => c.config['heading'] == 'Desk'),
         isTrue,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the edit bar floats at the bottom and edits sections', (
+      tester,
+    ) async {
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      // The bar sits at the bottom of the screen, clear of the top.
+      final bar = tester.getRect(find.byType(DashboardEditBar));
+      expect(bar.bottom, greaterThan(900));
+      int sections() =>
+          manager.editor.value!.dashboard.views.single.sections.length;
+      final before = sections();
+      // Add section makes an empty one and picks it.
+      await tester.tap(find.text('Add section'));
+      await tester.pumpAndSettle();
+      expect(sections(), before + 1);
+      expect(manager.editor.value!.selectedSection, before);
+      // Its toolbar opens its settings, where Width widens it.
+      await tester.tap(find.byTooltip('Section settings').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Width'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.add).last);
+      await tester.pump();
+      expect(
+        manager.editor.value!.dashboard.views.single.sections.last.columnSpan,
+        2,
+      );
+      // Remove takes it away, and Undo brings it back.
+      await tester.tap(find.byTooltip('Close').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Remove'));
+      await tester.pump();
+      expect(sections(), before);
+      await tester.tap(find.byTooltip('Undo'));
+      await tester.pump();
+      expect(sections(), before + 1);
+      // Moving the first section down swaps the first two.
+      manager.editor.value!.selectSection(0);
+      await tester.pump();
+      final first = manager
+          .editor
+          .value!
+          .dashboard
+          .views
+          .single
+          .sections
+          .first
+          .cards
+          .first
+          .config['heading'];
+      await tester.tap(find.byTooltip('Move down'));
+      await tester.pump();
+      expect(
+        manager
+            .editor
+            .value!
+            .dashboard
+            .views
+            .single
+            .sections[1]
+            .cards
+            .first
+            .config['heading'],
+        first,
       );
       expect(tester.takeException(), isNull);
     });

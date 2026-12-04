@@ -11845,6 +11845,16 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsCardSettings => 'Karteneinstellungen';
 
   @override
+  String get nativeDashboardsAddSection => 'Abschnitt hinzufügen';
+
+  @override
+  String get nativeDashboardsSectionSettings => 'Abschnittseinstellungen';
+
+  @override
+  String get nativeDashboardsSectionWidthHint =>
+      'Wie viele Spalten der Ansicht der Abschnitt einnimmt, wenn der Bildschirm Platz dafür hat.';
+
+  @override
   String get nativeDashboardsCardTab => 'Karte';
 
   @override

@@ -162,9 +162,10 @@ class DashboardSection {
   final String id;
   final List<DashboardCard> cards;
 
-  /// Columns of the view this section takes, 1 or 2.
+  /// Columns of the view this section takes, 1 to 4 as in Home
+  /// Assistant. The layout caps it at the columns that fit.
   int get columnSpan => switch (raw['column_span']) {
-    final int n when n >= 1 && n <= 2 => n,
+    final int n when n >= 1 && n <= 4 => n,
     _ => 1,
   };
 }

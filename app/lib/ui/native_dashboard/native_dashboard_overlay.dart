@@ -1,4 +1,3 @@
-import 'dart:async';
 
 import 'package:flutter/material.dart';
 
@@ -175,19 +174,14 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                 final view = dashboard.view(path);
                 // A theme can keep the page's left edge clear (Notebook's
                 // margin), and the cards lay out in what is left.
-                final page = Column(
+                // The dashboard's top is its own: a title is a Heading card.
+                // Only several views bring a row of tabs, and edit mode keeps
+                // its bar at the bottom.
+                final tabs = editor == null && dashboard.views.length > 1;
+                final column = Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (editor != null)
-                      DashboardEditBar(
-                        editor: editor,
-                        manager: widget.manager,
-                        view: view,
-                        viewPath: widget.viewPath,
-                        scope: scope,
-                        onAdd: () => unawaited(_canvas.currentState?.add()),
-                      )
-                    else
+                    if (tabs)
                       _TopBar(
                         dashboard: dashboard,
                         view: view,
@@ -200,7 +194,9 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                           ? DashboardEditCanvas(
                               key: _canvas,
                               editor: editor,
+                              manager: widget.manager,
                               view: view,
+                              viewPath: widget.viewPath,
                               scope: scope,
                             )
                           : LayoutBuilder(
@@ -239,6 +235,23 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                     ),
                   ],
                 );
+                // One view opened over the kiosk: a small close button in
+                // the corner rather than a bar.
+                final page = editor == null && !tabs && widget.onClose != null
+                    ? Stack(
+                        children: [
+                          Positioned.fill(child: column),
+                          Positioned(
+                            top: 6,
+                            right: 8,
+                            child: _CloseButton(
+                              scope: scope,
+                              onClose: widget.onClose!,
+                            ),
+                          ),
+                        ],
+                      )
+                    : column;
                 final inset = theme.pageInset(size.width);
                 return inset == 0
                     ? page
@@ -274,8 +287,32 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
   }
 }
 
-/// The view tabs, or the dashboard's title when it has one view, and the
-/// close button.
+/// The close button of a one view dashboard opened over the kiosk, on a
+/// disc of the theme's card color so it reads over whatever is under it.
+class _CloseButton extends StatelessWidget {
+  const _CloseButton({required this.scope, required this.onClose});
+
+  final CardScope scope;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = scope.theme;
+    return Material(
+      color: t.card.withValues(alpha: .85),
+      shape: const CircleBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: IconButton(
+        tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+        color: t.muted,
+        onPressed: onClose,
+        icon: const Icon(Icons.close),
+      ),
+    );
+  }
+}
+
+/// The view tabs of a dashboard with several, and the close button.
 class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.dashboard,
@@ -301,35 +338,21 @@ class _TopBar extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: dashboard.views.length > 1
-                  ? Align(
-                      alignment: Alignment.centerLeft,
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: SegmentedButton<String>(
-                          showSelectedIcon: false,
-                          segments: [
-                            for (final v in dashboard.views)
-                              ButtonSegment(
-                                value: v.path,
-                                label: Text(v.title),
-                              ),
-                          ],
-                          selected: {view.path},
-                          onSelectionChanged: (s) => viewPath.value = s.first,
-                        ),
-                      ),
-                    )
-                  : Text(
-                      dashboard.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: m.title + 2,
-                        fontWeight: FontWeight.w600,
-                        color: t.text,
-                      ),
-                    ),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: SegmentedButton<String>(
+                    showSelectedIcon: false,
+                    segments: [
+                      for (final v in dashboard.views)
+                        ButtonSegment(value: v.path, label: Text(v.title)),
+                    ],
+                    selected: {view.path},
+                    onSelectionChanged: (s) => viewPath.value = s.first,
+                  ),
+                ),
+              ),
             ),
             if (onClose != null)
               IconButton(

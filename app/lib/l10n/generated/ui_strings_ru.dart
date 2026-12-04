@@ -11698,6 +11698,16 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsCardSettings => 'Настройки карточки';
 
   @override
+  String get nativeDashboardsAddSection => 'Добавить раздел';
+
+  @override
+  String get nativeDashboardsSectionSettings => 'Настройки раздела';
+
+  @override
+  String get nativeDashboardsSectionWidthHint =>
+      'Сколько столбцов вида занимает раздел, когда на экране для них есть место.';
+
+  @override
   String get nativeDashboardsCardTab => 'Карточка';
 
   @override
