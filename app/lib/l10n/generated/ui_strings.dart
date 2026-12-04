@@ -20625,11 +20625,11 @@ abstract class UiStrings {
   /// **'Fill'**
   String get nativeDashboardsFitFill;
 
-  /// Tab of the card settings with the card's own fields.
+  /// Group of a Mini graph card's settings for its graph: hours, height, lines and what it shows.
   ///
   /// In en, this message translates to:
-  /// **'Card'**
-  String get nativeDashboardsCardTab;
+  /// **'Graph'**
+  String get nativeDashboardsGraph;
 
   /// Hint in the Name and Icon fields: left empty, the card uses the entity's own.
   ///

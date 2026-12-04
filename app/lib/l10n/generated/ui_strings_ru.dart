@@ -11857,7 +11857,7 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsFitFill => 'Растянуть';
 
   @override
-  String get nativeDashboardsCardTab => 'Карточка';
+  String get nativeDashboardsGraph => 'График';
 
   @override
   String get nativeDashboardsFromEntity => 'Из сущности';

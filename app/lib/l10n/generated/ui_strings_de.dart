@@ -12005,7 +12005,7 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsFitFill => 'Füllen';
 
   @override
-  String get nativeDashboardsCardTab => 'Karte';
+  String get nativeDashboardsGraph => 'Diagramm';
 
   @override
   String get nativeDashboardsFromEntity => 'Von der Entität';

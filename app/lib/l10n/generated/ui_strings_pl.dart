@@ -11892,7 +11892,7 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsFitFill => 'Rozciągnij';
 
   @override
-  String get nativeDashboardsCardTab => 'Karta';
+  String get nativeDashboardsGraph => 'Wykres';
 
   @override
   String get nativeDashboardsFromEntity => 'Z encji';

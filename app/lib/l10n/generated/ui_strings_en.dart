@@ -11753,7 +11753,7 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsFitFill => 'Fill';
 
   @override
-  String get nativeDashboardsCardTab => 'Card';
+  String get nativeDashboardsGraph => 'Graph';
 
   @override
   String get nativeDashboardsFromEntity => 'From the entity';

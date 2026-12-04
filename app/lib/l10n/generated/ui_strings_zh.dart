@@ -11245,7 +11245,7 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsFitFill => '拉伸';
 
   @override
-  String get nativeDashboardsCardTab => '卡片';
+  String get nativeDashboardsGraph => '图表';
 
   @override
   String get nativeDashboardsFromEntity => '来自实体';
@@ -28590,7 +28590,7 @@ class UiStringsZhCn extends UiStringsZh {
   String get nativeDashboardsFitFill => '拉伸';
 
   @override
-  String get nativeDashboardsCardTab => '卡片';
+  String get nativeDashboardsGraph => '图表';
 
   @override
   String get nativeDashboardsFromEntity => '来自实体';

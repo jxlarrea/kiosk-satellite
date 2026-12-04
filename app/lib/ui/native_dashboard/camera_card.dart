@@ -107,13 +107,23 @@ class _CameraCardState extends State<CameraCard> {
     _starting = true;
     try {
       final url = await stream(entity);
-      if (url == null || !mounted) return;
+      if (url == null) {
+        widget.scope.manager.log.warn(
+          'dashboards',
+          'Camera card got no stream for $entity from Home Assistant',
+        );
+        _retry?.cancel();
+        _retry = Timer(const Duration(seconds: 30), _follow);
+        return;
+      }
+      if (!mounted) return;
       final video = VideoPlayerController.networkUrl(
         Uri.parse(url),
         formatHint: VideoFormat.hls,
         videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
       );
-      await video.initialize();
+      // A stream that never starts gives up, and the picture stays.
+      await video.initialize().timeout(const Duration(seconds: 20));
       if (!mounted || !(_live && _shown && !_editing)) {
         await video.dispose();
         return;
@@ -121,6 +131,10 @@ class _CameraCardState extends State<CameraCard> {
       await video.setVolume(0);
       await video.play();
       video.addListener(_onVideo);
+      widget.scope.manager.log.info(
+        'dashboards',
+        'Camera card playing $entity, ${video.value.size.width.round()}x${video.value.size.height.round()}',
+      );
       setState(() => _video = video);
     } catch (e) {
       widget.scope.manager.log.warn(

@@ -33204,5 +33204,11 @@
     "translation": "4e06de5d7213005db9f60377ae237c80c453f0e64f9e19c9984cacd631d9d5c4",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "nativeDashboardsGraph": {
+    "source": "8a0d13c1cbf7790116c5e7358084d6fe9184b93f18e284150a57959c6d913ef4",
+    "translation": "ef006991fd7c0d950860962c2e5fd5477b527a37b7564e635cbfe34c1c02fdbc",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

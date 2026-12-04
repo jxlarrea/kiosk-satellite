@@ -1706,10 +1706,10 @@
       "remoteAdmin": []
     }
   },
-  "nativeDashboardsCardTab": "Card",
-  "@nativeDashboardsCardTab": {
+  "nativeDashboardsGraph": "Graph",
+  "@nativeDashboardsGraph": {
     "context": "Native Dashboards:Editor",
-    "description": "Tab of the card settings with the card's own fields.",
+    "description": "Group of a Mini graph card's settings for its graph: hours, height, lines and what it shows.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"

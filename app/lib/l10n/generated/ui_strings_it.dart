@@ -11940,7 +11940,7 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsFitFill => 'Riempi';
 
   @override
-  String get nativeDashboardsCardTab => 'Scheda';
+  String get nativeDashboardsGraph => 'Grafico';
 
   @override
   String get nativeDashboardsFromEntity => 'Dall\'entità';

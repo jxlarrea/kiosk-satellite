@@ -1213,6 +1213,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('View settings'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Layout'));
+      await tester.pumpAndSettle();
       expect(find.text('50%'), findsNWidgets(2));
       // Column 1 one step wider takes it from column 2.
       Finder stepIn(String label, IconData icon) => find.descendant(
@@ -1254,6 +1256,9 @@ void main() {
       await tester.enterText(find.byType(TextField).first, 'Living');
       await tester.pump();
       expect(views().last.title, 'Living');
+      // The column settings are in the Layout group.
+      await tester.tap(find.text('Layout'));
+      await tester.pumpAndSettle();
       await tester.tap(
         find.descendant(
           of: find

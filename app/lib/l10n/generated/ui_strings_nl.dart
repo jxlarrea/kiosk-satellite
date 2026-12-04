@@ -11894,7 +11894,7 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsFitFill => 'Vullen';
 
   @override
-  String get nativeDashboardsCardTab => 'Kaart';
+  String get nativeDashboardsGraph => 'Grafiek';
 
   @override
   String get nativeDashboardsFromEntity => 'Van de entiteit';

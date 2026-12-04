@@ -11966,7 +11966,7 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsFitFill => 'Rellenar';
 
   @override
-  String get nativeDashboardsCardTab => 'Tarjeta';
+  String get nativeDashboardsGraph => 'Gráfico';
 
   @override
   String get nativeDashboardsFromEntity => 'De la entidad';
