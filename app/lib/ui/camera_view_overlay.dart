@@ -15,6 +15,7 @@ import '../managers/camera/models.dart';
 import '../managers/settings/definitions.dart' as defs;
 import 'ui_scale.dart' show UiScaleExempt;
 import 'compass/compass_center.dart';
+import '../managers/device/webview_freeze.dart';
 
 class CameraViewOverlay extends StatelessWidget {
   const CameraViewOverlay({super.key, required this.container});
@@ -464,7 +465,7 @@ class _CameraPlayerState extends State<CameraPlayer> {
         // Exempt from the Scale UI factor like every WebView: the camera
         // grid renders at its own scale, and a scaled platform view would
         // resample the streams.
-        UiScaleExempt(child: _buildWebView()),
+        UiScaleExempt(child: _guardedWebView()),
         // Android composites a fresh WebView surface before the page's
         // first frame exists, and what it composites is white — a visible
         // flash as the view slides up. Cover the WebView in black until
@@ -476,6 +477,12 @@ class _CameraPlayerState extends State<CameraPlayer> {
       ],
     ),
   );
+
+  /// The WebView, after the HLS playlist deadline is installed.
+  Widget _guardedWebView() {
+    WebViewFreeze.ensureHlsGuard();
+    return _buildWebView();
+  }
 
   Widget _buildWebView() => InAppWebView(
     key: ValueKey(_epoch),

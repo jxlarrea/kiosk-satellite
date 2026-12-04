@@ -392,12 +392,18 @@ class HomeAssistantManager extends Manager {
                 "the remote admin's dashboard picker",
           },
           handler: (p) async {
-            final dashboards = await listDashboards(
-              pageOnly: p['source'] == 'page',
-            );
-            if (dashboards == null) {
+            final pageOnly = p['source'] == 'page';
+            final ha = await listDashboards(pageOnly: pageOnly);
+            // The kiosk's native dashboards go first, marked native, with a
+            // ks://dashboard url_path. Listed even when Home Assistant is
+            // out of reach, since they live on the kiosk.
+            final natives = pageOnly
+                ? const <Map<String, Object?>>[]
+                : await _nativeDashboards();
+            if (ha == null && natives.isEmpty) {
               return const CommandResult.fail('could not list dashboards');
             }
+            final dashboards = [...natives, ...?ha];
             return CommandResult.ok(
               p['icons'] == true ? await withIconPaths(dashboards) : dashboards,
             );
@@ -413,7 +419,17 @@ class HomeAssistantManager extends Manager {
             'icons': 'true to add icon_path, as haListDashboards does',
           },
           handler: (p) async {
-            final views = await listDashboardViews('${p['url_path'] ?? ''}');
+            final path = '${p['url_path'] ?? ''}';
+            if (path.startsWith(nativeDashboardPrefix)) {
+              final views = await _nativeDashboardViews(path);
+              if (views == null) {
+                return const CommandResult.fail('could not read the dashboard');
+              }
+              return CommandResult.ok(
+                p['icons'] == true ? await withIconPaths(views) : views,
+              );
+            }
+            final views = await listDashboardViews(path);
             if (views == null) {
               return const CommandResult.fail('could not read the dashboard');
             }
@@ -2879,6 +2895,46 @@ class HomeAssistantManager extends Manager {
       'browser': browser,
       'browserState': browserState,
     };
+  }
+
+  /// The url_path a native dashboard has in the dashboard lists.
+  static const nativeDashboardPrefix = 'ks://dashboard/';
+
+  /// The kiosk's native dashboards as dashboard list entries.
+  Future<List<Map<String, Object?>>> _nativeDashboards() async {
+    final r = await commands.execute('dashboardList', const {});
+    if (!r.ok || r.data is! List) return const [];
+    return [
+      for (final d in r.data as List)
+        if (d is Map && d['path'] is String)
+          {
+            'url_path': '$nativeDashboardPrefix${d['path']}',
+            'title': d['title'] ?? d['path'],
+            if (d['icon'] is String) 'icon': d['icon'],
+            'native': true,
+          },
+    ];
+  }
+
+  /// The views of the native dashboard at [urlPath], as dashboard view
+  /// list entries whose route is the view's path.
+  Future<List<Map<String, Object?>>?> _nativeDashboardViews(
+    String urlPath,
+  ) async {
+    final r = await commands.execute('dashboardGet', {
+      'path': urlPath.substring(nativeDashboardPrefix.length),
+    });
+    final views = r.ok && r.data is Map ? (r.data as Map)['views'] : null;
+    if (views is! List) return null;
+    return [
+      for (final (i, v) in views.indexed)
+        if (v is Map)
+          {
+            'title': v['title'] ?? v['path'] ?? '$i',
+            'route': v['path'] ?? '$i',
+            if (v['icon'] is String) 'icon': v['icon'],
+          },
+    ];
   }
 
   /// Dashboards via the websocket API (`lovelace/dashboards/list`), plus

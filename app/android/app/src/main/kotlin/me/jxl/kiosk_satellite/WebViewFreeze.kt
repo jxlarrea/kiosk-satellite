@@ -80,6 +80,12 @@ class WebViewFreeze(
                         result.success(forEachWebView(prefix) { view -> view.clearCache(false) })
                     }
                 }
+                // Before the first WebView of the process: Home Assistant's
+                // HLS playlists get their deadline (see HlsPlaylistGuard).
+                "installHlsGuard" -> {
+                    HlsPlaylistGuard.install()
+                    result.success(true)
+                }
                 else -> result.notImplemented()
             }
         }

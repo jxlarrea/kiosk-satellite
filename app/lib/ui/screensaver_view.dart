@@ -72,6 +72,7 @@ import 'sendspin_player_overlay.dart' show SendspinFullscreenView;
 import 'ui_scale.dart' show UiScaleExempt;
 import 'video_surface.dart';
 import 'webview_server_trust.dart';
+import '../managers/device/webview_freeze.dart';
 
 export 'photo_frames.dart' show photoCovers;
 
@@ -4001,6 +4002,7 @@ setInterval(function () {
   }
 
   Widget _webViewWidget(String website, bool topLevel) {
+    WebViewFreeze.ensureHlsGuard();
     return InAppWebView(
       key: ValueKey(_epoch),
       initialUrlRequest: topLevel ? URLRequest(url: WebUri(website)) : null,

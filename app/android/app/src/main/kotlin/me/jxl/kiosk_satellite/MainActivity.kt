@@ -281,7 +281,9 @@ class MainActivity : FlutterActivity() {
         kioskLock = KioskLock(this, messenger)
         webViewFreeze = WebViewFreeze(this, messenger)
         // Home Assistant's HLS playlists get a deadline (see the class).
-        HlsPlaylistGuard.install()
+        // Installed when the first WebView is about to be made, not here:
+        // its ServiceWorkerController starts Chromium and a renderer, which
+        // a kiosk with only native dashboards never needs.
         webViewRecovery = WebViewRecovery(flutterEngine)
         webViewBackdrop = WebViewBackdrop(this)
         provisionChannel = MethodChannel(messenger, "kiosk_satellite/provision")

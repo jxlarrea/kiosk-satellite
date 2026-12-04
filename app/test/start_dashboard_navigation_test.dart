@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/app_container.dart';
+import 'package:kiosk_satellite/managers/home_assistant/custom_pages.dart';
+import 'package:kiosk_satellite/ui/dashboard_view_picker.dart';
 import 'package:kiosk_satellite/ui/settings_screen.dart';
 import 'package:kiosk_satellite/ui/settings_search.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -74,6 +76,21 @@ void main() {
     await tab(tester, 'Home Assistant');
     expect(find.text('Default dashboard'), findsNothing);
     expect(find.text('Custom Pages'), findsWidgets);
+  });
+
+  test('a native dashboard link is its own navigation path', () {
+    expect(
+      dashboardPathOfUrl('ks://dashboard/office/main/', 'http://ha.local:8123'),
+      'ks://dashboard/office/main',
+    );
+    expect(
+      viewPathUrl('http://ha.local:8123', 'ks://dashboard/office/main'),
+      'ks://dashboard/office/main',
+    );
+    expect(
+      viewPathUrl('http://ha.local:8123', 'lovelace/0'),
+      'http://ha.local:8123/lovelace/0',
+    );
   });
 
   test('search finds the Default dashboard on Navigation', () {

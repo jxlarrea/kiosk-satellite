@@ -54,6 +54,9 @@ export function loadDashboards() {
         // One of Home Assistant's own pages (Energy, History) or a page an
         // integration adds: like an app, one page with no views.
         builtIn: d.builtIn === true,
+        // A native dashboard on the kiosk: its path is its ks://dashboard
+        // link. Only the pickers that take one list it.
+        native: d.native === true,
         title: d.custom === true ? haText('Custom Pages') : (d.title || d.url_path),
         iconPath: d.icon_path || null,
         views: views[i].filter((v) => v.route !== undefined && v.route !== '')
@@ -109,6 +112,8 @@ function customPagePaths() {
 // The URL a navigation path loads: a custom page on another server is its
 // own URL ("local/https://..."), anything else lives on [base].
 export function viewPathUrl(base, path) {
+  // A native dashboard's path is its own ks://dashboard link.
+  if (path.startsWith('ks:')) return path;
   if (/^local\/https?:\/\//.test(path)) return path.slice('local/'.length);
   return `${(base || '').replace(/\/$/, '')}/${path}`;
 }
@@ -116,6 +121,7 @@ export function viewPathUrl(base, path) {
 // The navigation path inside a start URL on [base], without a query. A URL
 // elsewhere is one of the custom pages on another server, or null.
 export function dashboardPathOfUrl(url, base) {
+  if (url && url.startsWith('ks://dashboard/')) return url.replace(/\/+$/, '');
   base = (base || '').replace(/\/$/, '');
   if (url && /^https?:\/\//.test(url) && !(base && url.startsWith(base + '/'))) {
     return externalPagePath(url);
@@ -314,9 +320,11 @@ function skeleton(wide) {
 // moves the Showing mark), onPick(path), onDone(paths), onClose(). Returns
 // { root, head, destroy }.
 function buildPicker({ title = null, selected = [], mode = 'select', showing = null,
-  showingUpdate = null, refresh = true, onPick, onDone, onClose }) {
+  showingUpdate = null, refresh = true, native = false, onPick, onDone, onClose }) {
+  // Without native dashboards, unless this picker takes them.
+  const shown = (list) => (native || !list ? list : list.filter((d) => !d.native));
   const st = {
-    list: catalog, loading: false, failed: false, browsing: null, drill: null,
+    list: shown(catalog), loading: false, failed: false, browsing: null, drill: null,
     query: '', picked: [...selected], wide: true, opened: false, browsed: false,
   };
   let showingPath = showing || null;
@@ -542,7 +550,7 @@ function buildPicker({ title = null, selected = [], mode = 'select', showing = n
     if (!st.list) render();
     const list = await loadDashboards();
     st.loading = false;
-    if (list) { st.list = list; openOn(list); } else if (!st.list) st.failed = true;
+    if (list) { st.list = shown(list); openOn(st.list); } else if (!st.list) st.failed = true;
     render();
   }
 
@@ -589,7 +597,7 @@ function buildPicker({ title = null, selected = [], mode = 'select', showing = n
 let pickerOpen = false;
 
 export function pickDashboard({ title, selected = null, mode = 'select', showing = null,
-  showingUpdate = null }) {
+  showingUpdate = null, native = false }) {
   if (pickerOpen) return Promise.resolve(null);
   pickerOpen = true;
   return new Promise((resolve) => {
@@ -615,6 +623,7 @@ export function pickDashboard({ title, selected = null, mode = 'select', showing
       mode,
       showing,
       showingUpdate,
+      native,
       onPick: (path) => finish(path),
       onDone: (paths) => finish(paths),
       onClose: () => finish(null),
@@ -653,7 +662,8 @@ export function dashboardPicker({ value, onPick }) {
 // a stored one: [showing] reads it fresh on every open, a page that is not
 // one of the dashboards reads Choose a view rather than missing, and the
 // picker opens in go mode with that view marked Showing.
-export function dashboardField({ value = '', title, onPick, mode = 'select', showing = null }) {
+export function dashboardField({ value = '', title, onPick, mode = 'select', showing = null,
+  native = false }) {
   const box = el('button', 'dp-field');
   box.type = 'button';
   let current = value;
@@ -701,7 +711,7 @@ export function dashboardField({ value = '', title, onPick, mode = 'select', sho
       : null;
     const picked = mode === 'go'
       ? await pickDashboard({ title, mode: 'go', showing: current || null, showingUpdate: fresh })
-      : await pickDashboard({ title, selected: current });
+      : await pickDashboard({ title, selected: current, native });
     if (picked == null || picked === current) return;
     current = picked;
     paint();
@@ -715,7 +725,7 @@ export function dashboardField({ value = '', title, onPick, mode = 'select', sho
 
 // A settings row whose value is a dashboard view: the name, the field and
 // the description, with a line in error color when the stored view is gone.
-export function dashboardViewRow({ name, desc, value, title = name, onPick }) {
+export function dashboardViewRow({ name, desc, value, title = name, onPick, native = false }) {
   const row = el('div', 'row dp-field-row');
   const info = el('div', 'info');
   const nameEl = el('div', 'name', name);
@@ -724,7 +734,7 @@ export function dashboardViewRow({ name, desc, value, title = name, onPick }) {
   missingEl.hidden = true;
   info.append(nameEl, missingEl);
   if (desc) info.appendChild(el('div', 'desc', desc));
-  const field = dashboardField({ value, title, onPick });
+  const field = dashboardField({ value, title, onPick, native });
   field.el.addEventListener('dp-painted', (e) => { missingEl.hidden = !e.detail.missing; });
   missingEl.hidden = !(value && catalog && !matchDashboard(catalog, value));
   row.append(info, field.el);

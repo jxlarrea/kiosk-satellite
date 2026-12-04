@@ -44,7 +44,9 @@ import java.util.concurrent.TimeoutException
  * wait.
  *
  * Process-wide: service workers belong to the app's WebView profile, not to
- * one view. Installed once by MainActivity.
+ * one view. Installed once, before the first WebView that can load Home
+ * Assistant is made (WebViewFreeze.installHlsGuard from Dart), so a kiosk
+ * that shows no web page never starts Chromium for it.
  */
 object HlsPlaylistGuard {
     private const val TAG = "HlsPlaylistGuard"

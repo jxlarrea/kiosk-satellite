@@ -9355,7 +9355,10 @@ class _StartDashboardRowState extends State<_StartDashboardRow> {
   Future<void> _apply(String path) async {
     final url = viewPathUrl(_base, path);
     await c.settings.set(startUrl, url);
-    await c.commands.execute('loadUrl', {'url': url});
+    // A native dashboard needs no page: the start URL alone switches it.
+    if (!url.startsWith('ks:')) {
+      await c.commands.execute('loadUrl', {'url': url});
+    }
     if (mounted) setState(() {});
   }
 
@@ -9374,6 +9377,7 @@ class _StartDashboardRowState extends State<_StartDashboardRow> {
       description: haText(context, 'The view the kiosk shows when it starts.'),
       value: current,
       onPick: _apply,
+      native: true,
     );
   }
 }

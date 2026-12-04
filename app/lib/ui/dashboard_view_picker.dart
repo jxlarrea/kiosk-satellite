@@ -40,6 +40,7 @@ class HaDashboard {
     this.custom = false,
     this.app = false,
     this.builtIn = false,
+    this.native = false,
   });
 
   /// The dashboard's url_path.
@@ -58,6 +59,10 @@ class HaDashboard {
   /// One of Home Assistant's own pages, such as Energy or History, or a
   /// page an integration adds. Like an app, it is one page with no views.
   final bool builtIn;
+
+  /// A native dashboard on the kiosk: its path is its ks://dashboard link.
+  /// Only the pickers that take one list it.
+  final bool native;
 
   /// An app or a built-in page: the pickers show it by its own name.
   bool get page => app || builtIn;
@@ -131,6 +136,7 @@ abstract final class DashboardCatalog {
             custom: d['custom'] == true,
             app: d['app'] == true,
             builtIn: d['builtIn'] == true,
+            native: d['native'] == true,
             views: [
               // A dashboard whose views cannot be read opens whole, the
               // same as one that builds its own.
@@ -176,6 +182,10 @@ String? dashboardPathOfUrl(
   String base, {
   List<CustomPage> pages = const [],
 }) {
+  // A native dashboard's link is its own path.
+  if (url.startsWith('ks://dashboard/')) {
+    return url.replaceFirst(RegExp(r'/+$'), '');
+  }
   if (base.isEmpty || !url.startsWith('$base/')) {
     return externalPageNavPath(url, pages);
   }
@@ -199,6 +209,7 @@ Future<String?> showDashboardPicker(
   required AppContainer container,
   required String title,
   String? selected,
+  bool native = false,
 }) => showDialog<String>(
   context: context,
   // The dialog closes on an outside tap itself, see PickerDialog.
@@ -211,6 +222,7 @@ Future<String?> showDashboardPicker(
       selected: {if (selected != null && selected.isNotEmpty) selected},
       onPick: close,
       onClose: () => close(null),
+      native: native,
     ),
   ),
 );
@@ -255,9 +267,13 @@ class DashboardPicker extends StatefulWidget {
     this.onPick,
     this.onDone,
     this.onClose,
+    this.native = false,
   });
 
   final AppContainer container;
+
+  /// Lists native dashboards too, for a setting that takes one.
+  final bool native;
 
   /// The heading. Null inline, where the page names the step.
   final String? title;
@@ -274,7 +290,16 @@ class DashboardPicker extends StatefulWidget {
 }
 
 class _DashboardPickerState extends State<DashboardPicker> {
-  List<HaDashboard>? _list = DashboardCatalog.current.value;
+  late List<HaDashboard>? _list = _shown(DashboardCatalog.current.value);
+
+  /// [list] without native dashboards, unless this picker takes them.
+  List<HaDashboard>? _shown(List<HaDashboard>? list) =>
+      widget.native || list == null
+      ? list
+      : [
+          for (final d in list)
+            if (!d.native) d,
+        ];
   bool _loading = false;
   bool _failed = false;
 
@@ -322,7 +347,7 @@ class _DashboardPickerState extends State<DashboardPicker> {
         _failed = _list == null;
         return;
       }
-      _list = list;
+      _list = _shown(list);
       _openOn(list);
     });
   }
@@ -1728,6 +1753,7 @@ class DashboardViewRow extends StatelessWidget {
     required this.value,
     required this.onPick,
     this.description,
+    this.native = false,
   });
 
   final AppContainer container;
@@ -1736,12 +1762,16 @@ class DashboardViewRow extends StatelessWidget {
   final String value;
   final ValueChanged<String> onPick;
 
+  /// Offers native dashboards too.
+  final bool native;
+
   Future<void> _open(BuildContext context) async {
     final picked = await showDashboardPicker(
       context,
       container: container,
       title: title,
       selected: value,
+      native: native,
     );
     if (picked != null && picked != value) onPick(picked);
   }

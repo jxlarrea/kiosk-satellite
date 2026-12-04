@@ -9,6 +9,24 @@ import 'package:flutter/services.dart';
 class WebViewFreeze {
   static const _channel = MethodChannel('kiosk_satellite/webview_freeze');
 
+  static bool _hlsGuard = false;
+
+  /// Call before building a WebView that can load Home Assistant: the
+  /// dashboard, a camera view, the website screensaver. Installs the HLS
+  /// playlist deadline once per process (see HlsPlaylistGuard.kt). It is
+  /// not installed at start because it starts Chromium and a renderer, which
+  /// a kiosk with only native dashboards never needs. Sent ahead of the
+  /// WebView's own creation on the same thread, so it lands first.
+  static void ensureHlsGuard() {
+    if (_hlsGuard) return;
+    _hlsGuard = true;
+    _channel.invokeMethod<bool>('installHlsGuard').catchError((Object _) {
+      // No Activity yet: the next WebView asks again.
+      _hlsGuard = false;
+      return false;
+    });
+  }
+
   /// Returns how many WebViews were switched. 0 means the dashboard view was
   /// not found (no Activity, mid-rebuild, or the page not loaded yet) — the
   /// caller decides whether to retry.

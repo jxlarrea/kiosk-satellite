@@ -143,8 +143,10 @@ bool isExternalCustomPagePath(String navPath) =>
 
 /// The URL a navigation path loads: a page on another server is its own
 /// URL, anything else lives on the Home Assistant [base].
-String viewPathUrl(String base, String navPath) =>
-    isExternalCustomPagePath(navPath)
+String viewPathUrl(String base, String navPath) => navPath.startsWith('ks:')
+    // A native dashboard's path is its own ks://dashboard link.
+    ? navPath
+    : isExternalCustomPagePath(navPath)
     ? navPath.substring('$customPagesDashboardPath/'.length)
     : '$base/$navPath';
 

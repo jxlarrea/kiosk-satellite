@@ -3471,12 +3471,16 @@ function renderStartDashboard(root, byKey) {
       name: haText('Default dashboard'),
       desc: haText('The view the kiosk shows when it starts.'),
       value: startPath,
+      native: true,
       onPick: async (path) => {
         const url = viewPathUrl(rawBase, path);
         await api('/api/settings', { method: 'PATCH',
           body: JSON.stringify({ 'browser.start_url': url }) });
-        await api('/api/commands/loadUrl', { method: 'POST',
-          body: JSON.stringify({ url }) });
+        // A native dashboard needs no page: the start URL alone switches it.
+        if (!url.startsWith('ks:')) {
+          await api('/api/commands/loadUrl', { method: 'POST',
+            body: JSON.stringify({ url }) });
+        }
         await loadSettings();
       },
     }));

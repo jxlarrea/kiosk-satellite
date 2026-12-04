@@ -370,6 +370,7 @@ class NativeDashboardManager extends Manager {
                 'id': d.id,
                 'path': d.path,
                 'title': d.title,
+                'icon': ?d.icon,
                 'theme': d.theme,
                 'views': d.views.length,
               },

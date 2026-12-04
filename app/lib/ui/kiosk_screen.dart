@@ -87,6 +87,7 @@ import 'compass/compass_controller.dart';
 import '../managers/navigation/compass_layout.dart';
 import 'compass/compass_stage.dart';
 import '../managers/browser/compass_page_script.dart';
+import '../managers/device/webview_freeze.dart';
 
 /// Watches the navigator for the kiosk screen (issue #377): a dialog
 /// pushed over it — the exit confirm, the PIN prompt, a picker — must flip
@@ -2410,6 +2411,7 @@ class _KioskScreenState extends State<KioskScreen>
   }
 
   Widget _webView() {
+    WebViewFreeze.ensureHlsGuard();
     // unmap-then-map settles the URL on whichever origin the CURRENT
     // proxy state calls for: a rebuild triggered by the proxy toggle
     // moves a proxied currentUrl back to the real origin (or vice
