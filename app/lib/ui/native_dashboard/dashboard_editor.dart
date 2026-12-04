@@ -35,6 +35,7 @@ String cardTypeName(BuildContext context, String type) {
     'mini-graph' => l.nativeDashboardsMiniGraph,
     'clock-weather' => l.nativeDashboardsClockWeather,
     'picture-entity' => l.nativeDashboardsCamera,
+    'cover' => l.nativeDashboardsCover,
     _ => type,
   };
 }
@@ -52,6 +53,7 @@ String _cardTypeHint(BuildContext context, String type) {
     'mini-graph' => l.nativeDashboardsMiniGraphHint,
     'clock-weather' => l.nativeDashboardsClockWeatherHint,
     'picture-entity' => l.nativeDashboardsCameraHint,
+    'cover' => l.nativeDashboardsCoverHint,
     _ => '',
   };
 }
@@ -67,6 +69,7 @@ const _cardTypeIcons = {
   'mini-graph': 'mdi:chart-bell-curve-cumulative',
   'clock-weather': 'mdi:weather-partly-cloudy',
   'picture-entity': 'mdi:cctv',
+  'cover': 'mdi:window-shutter',
 };
 
 /// The Add card picker: the card types the editor offers. The type, or
@@ -324,6 +327,9 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
   List<Rect> _outlines = const [];
   final _content = GlobalKey();
   final _scroll = ScrollController();
+
+  /// Sideways, to the part of the dashboard under a settings panel.
+  final _sideways = ScrollController();
   final _viewport = GlobalKey();
 
   DashboardEditor get editor => widget.editor;
@@ -447,7 +453,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
   void _act(CardAt at, String action) {
     switch (action) {
       case 'settings':
-        setState(() => _settings = true);
+        setState(() => _settings = _reveal = true);
       case 'up' || 'down':
         final moved = moveCard(editor.doc, at, action == 'up' ? -1 : 1);
         if (moved != null) editor.apply(moved.doc, select: moved.at);
@@ -464,7 +470,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
   /// Opens the settings of the section at [section].
   void _editSection(int section) {
     editor.selectSection(section);
-    setState(() => _settings = true);
+    setState(() => _settings = _reveal = true);
   }
 
   /// The view [doc] draws in edit mode: each section closes with an Add
@@ -591,6 +597,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
   @override
   void dispose() {
     _scroll.dispose();
+    _sideways.dispose();
     super.dispose();
   }
 
@@ -683,7 +690,11 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
       builder: (context, box) {
         final narrow = box.maxWidth < 640;
         final panelWidth = narrow ? box.maxWidth : 420.0;
-        final canvasWidth = open && !narrow
+        // The dashboard keeps its full width under a settings panel, so it
+        // looks as it will. The panel lies over its right side, and the
+        // dashboard scrolls sideways to what is under it.
+        final canvasWidth = box.maxWidth;
+        final viewWidth = open && !narrow
             ? box.maxWidth - panelWidth
             : box.maxWidth;
         // The footer keeps clear of the columns' Add section slots.
@@ -758,7 +769,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
               left: 0,
               top: 0,
               bottom: 0,
-              width: canvasWidth,
+              width: viewWidth,
               child: GestureDetector(
                 // A tap on the page away from the cards lets go of the pick.
                 behavior: HitTestBehavior.translucent,
@@ -779,182 +790,190 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                     : SingleChildScrollView(
                         controller: _scroll,
                         padding: EdgeInsets.only(top: m.gap, bottom: barRoom),
-                        child: SizedBox(
-                          key: _content,
-                          height: contentHeight,
-                          child: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              // The header and footer: dashed bands across
-                              // the full width, each named on its outline.
-                              for (final (band, label) in [
-                                (layout.header, l.nativeDashboardsHeader),
-                                (layout.footer, l.nativeDashboardsFooter),
-                              ])
-                                if (band != null)
-                                  Positioned.fromRect(
-                                    key: ValueKey('band-$label'),
-                                    rect: outline(band),
-                                    child: _BandOutline(
-                                      label: label,
-                                      radius: outlineRadius,
-                                      color: scope.theme.muted.withValues(
-                                        alpha: .55,
-                                      ),
-                                    ),
-                                  ),
-                              for (final (i, r) in outlines.indexed)
-                                AnimatedPositioned.fromRect(
-                                  key: ValueKey('section-${order[i]}'),
-                                  duration: glide,
-                                  curve: Curves.easeOut,
-                                  rect: r,
-                                  child: KeyedSubtree(
-                                    key: i == pickedSection ? _picked : null,
-                                    child: _SectionOutline(
-                                      radius: outlineRadius,
-                                      // Where the dragged section lands
-                                      // shows solid.
-                                      color:
-                                          i == pickedSection || order[i] == from
-                                          ? scheme.primary
-                                          : scope.theme.muted.withValues(
-                                              alpha: .55,
-                                            ),
-                                      solid:
-                                          i == pickedSection ||
-                                          order[i] == from,
-                                    ),
-                                  ),
-                                ),
-                              for (final p in layout.cards)
-                                AnimatedPositioned.fromRect(
-                                  key: cardKey(p.card),
-                                  duration: glide,
-                                  curve: Curves.easeOut,
-                                  rect: down(p.rect),
-                                  child: Opacity(
-                                    opacity:
-                                        from != null &&
-                                            own(
-                                                  slotOf[p.card] ??
-                                                      cardAtOf[p.card]!.section,
-                                                ) ==
-                                                from
-                                        ? .35
-                                        : 1,
-                                    child: slotOf.containsKey(p.card)
-                                        ? _AddSlot(
-                                            scope: scope,
-                                            onTap: () => unawaited(
-                                              add(section: slotOf[p.card]),
-                                            ),
-                                          )
-                                        : _EditableCard(
-                                            key: cardAtOf[p.card] == selected
-                                                ? _picked
-                                                : null,
-                                            card: p.card,
-                                            at: cardAtOf[p.card]!,
-                                            selected:
-                                                cardAtOf[p.card] == selected,
-                                            scope: scope,
-                                            onTap: editor.select,
-                                          ),
-                                  ),
-                                ),
-                              // Each section's tab, on its outline's top
-                              // right corner: the handle that drags the
-                              // section and the button for its settings.
-                              for (final (i, r) in outlines.indexed)
-                                AnimatedPositioned(
-                                  key: ValueKey('tab-${order[i]}'),
-                                  duration: glide,
-                                  curve: Curves.easeOut,
-                                  right: canvasWidth - r.right + outlineRadius,
-                                  top: r.top - tab,
-                                  height: tab,
-                                  child: _SectionTab(
-                                    picked: i == pickedSection,
-                                    onEdit: () => _editSection(i),
-                                    feedback: _SectionGhost(
-                                      size: r.size,
-                                      radius: outlineRadius,
-                                      color: scheme.primary,
-                                    ),
-                                    feedbackOffset: Offset(
-                                      -(r.width - outlineRadius - _tabWidth),
-                                      tab,
-                                    ),
-                                    section: i,
-                                    onPointerDown: (p) => _downAt = p,
-                                    onDragStart: () => _dragStart(i, _downAt),
-                                    onDragUpdate: _dragUpdate,
-                                    onDragEnd: _dragEnd,
-                                  ),
-                                ),
-                              for (final (c, r) in slots.indexed)
-                                Positioned.fromRect(
-                                  key: ValueKey('column-slot-$c'),
-                                  rect: r,
-                                  child: _AddSectionSlot(
-                                    scope: scope,
-                                    radius: outlineRadius,
-                                    onTap: () => _addSectionTo(c),
-                                  ),
-                                ),
-                              // The gaps between the view's own columns
-                              // drag to resize the columns beside them.
-                              if (layout.ownColumns && from == null)
-                                for (var c = 0; c < layout.columns - 1; c++)
-                                  Positioned(
-                                    key: ValueKey('column-gap-$c'),
-                                    left:
-                                        layout.columnLefts[c] +
-                                        layout.columnWidths[c] +
-                                        em.columnGap / 2 -
-                                        10,
-                                    width: 20,
-                                    // Between the header and the footer,
-                                    // which span the gap.
-                                    top: gapTop,
-                                    height: gapBottom - gapTop,
-                                    child: _ColumnGap(
-                                      active: _resizing == c,
-                                      shares: (
-                                        editView.columnWidths[c],
-                                        editView.columnWidths[c + 1],
-                                      ),
-                                      onStart: () => setState(() {
-                                        editor.select(null);
-                                        _resizing = c;
-                                        _resizeFrom = editView.columnWidths;
-                                        _resized = 0;
-                                        _resizeId++;
-                                      }),
-                                      onMove: (dx) => _resize(c, dx, usable),
-                                      onEnd: () =>
-                                          setState(() => _resizing = null),
-                                    ),
-                                  ),
-                              if (cardRect != null)
-                                Positioned(
-                                  // Over the card's top right corner, kept
-                                  // on screen for a card at an edge.
-                                  left: (cardRect.right - 8 - _toolbarWidth)
-                                      .clamp(
-                                        8.0,
-                                        math.max(
-                                          8.0,
-                                          canvasWidth - _toolbarWidth - 8,
+                        child: SingleChildScrollView(
+                          controller: _sideways,
+                          scrollDirection: Axis.horizontal,
+                          child: SizedBox(
+                            key: _content,
+                            width: canvasWidth,
+                            height: contentHeight,
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                // The header and footer: dashed bands across
+                                // the full width, each named on its outline.
+                                for (final (band, label) in [
+                                  (layout.header, l.nativeDashboardsHeader),
+                                  (layout.footer, l.nativeDashboardsFooter),
+                                ])
+                                  if (band != null)
+                                    Positioned.fromRect(
+                                      key: ValueKey('band-$label'),
+                                      rect: outline(band),
+                                      child: _BandOutline(
+                                        label: label,
+                                        radius: outlineRadius,
+                                        color: scope.theme.muted.withValues(
+                                          alpha: .55,
                                         ),
                                       ),
-                                  top: cardRect.top - 20,
-                                  child: _Toolbar(
-                                    tools: _cardTools(context, selected!),
+                                    ),
+                                for (final (i, r) in outlines.indexed)
+                                  AnimatedPositioned.fromRect(
+                                    key: ValueKey('section-${order[i]}'),
+                                    duration: glide,
+                                    curve: Curves.easeOut,
+                                    rect: r,
+                                    child: KeyedSubtree(
+                                      key: i == pickedSection ? _picked : null,
+                                      child: _SectionOutline(
+                                        radius: outlineRadius,
+                                        // Where the dragged section lands
+                                        // shows solid.
+                                        color:
+                                            i == pickedSection ||
+                                                order[i] == from
+                                            ? scheme.primary
+                                            : scope.theme.muted.withValues(
+                                                alpha: .55,
+                                              ),
+                                        solid:
+                                            i == pickedSection ||
+                                            order[i] == from,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                            ],
+                                for (final p in layout.cards)
+                                  AnimatedPositioned.fromRect(
+                                    key: cardKey(p.card),
+                                    duration: glide,
+                                    curve: Curves.easeOut,
+                                    rect: down(p.rect),
+                                    child: Opacity(
+                                      opacity:
+                                          from != null &&
+                                              own(
+                                                    slotOf[p.card] ??
+                                                        cardAtOf[p.card]!
+                                                            .section,
+                                                  ) ==
+                                                  from
+                                          ? .35
+                                          : 1,
+                                      child: slotOf.containsKey(p.card)
+                                          ? _AddSlot(
+                                              scope: scope,
+                                              onTap: () => unawaited(
+                                                add(section: slotOf[p.card]),
+                                              ),
+                                            )
+                                          : _EditableCard(
+                                              key: cardAtOf[p.card] == selected
+                                                  ? _picked
+                                                  : null,
+                                              card: p.card,
+                                              at: cardAtOf[p.card]!,
+                                              selected:
+                                                  cardAtOf[p.card] == selected,
+                                              scope: scope,
+                                              onTap: editor.select,
+                                            ),
+                                    ),
+                                  ),
+                                // Each section's tab, on its outline's top
+                                // right corner: the handle that drags the
+                                // section and the button for its settings.
+                                for (final (i, r) in outlines.indexed)
+                                  AnimatedPositioned(
+                                    key: ValueKey('tab-${order[i]}'),
+                                    duration: glide,
+                                    curve: Curves.easeOut,
+                                    right:
+                                        canvasWidth - r.right + outlineRadius,
+                                    top: r.top - tab,
+                                    height: tab,
+                                    child: _SectionTab(
+                                      picked: i == pickedSection,
+                                      onEdit: () => _editSection(i),
+                                      feedback: _SectionGhost(
+                                        size: r.size,
+                                        radius: outlineRadius,
+                                        color: scheme.primary,
+                                      ),
+                                      feedbackOffset: Offset(
+                                        -(r.width - outlineRadius - _tabWidth),
+                                        tab,
+                                      ),
+                                      section: i,
+                                      onPointerDown: (p) => _downAt = p,
+                                      onDragStart: () => _dragStart(i, _downAt),
+                                      onDragUpdate: _dragUpdate,
+                                      onDragEnd: _dragEnd,
+                                    ),
+                                  ),
+                                for (final (c, r) in slots.indexed)
+                                  Positioned.fromRect(
+                                    key: ValueKey('column-slot-$c'),
+                                    rect: r,
+                                    child: _AddSectionSlot(
+                                      scope: scope,
+                                      radius: outlineRadius,
+                                      onTap: () => _addSectionTo(c),
+                                    ),
+                                  ),
+                                // The gaps between the view's own columns
+                                // drag to resize the columns beside them.
+                                if (layout.ownColumns && from == null)
+                                  for (var c = 0; c < layout.columns - 1; c++)
+                                    Positioned(
+                                      key: ValueKey('column-gap-$c'),
+                                      left:
+                                          layout.columnLefts[c] +
+                                          layout.columnWidths[c] +
+                                          em.columnGap / 2 -
+                                          10,
+                                      width: 20,
+                                      // Between the header and the footer,
+                                      // which span the gap.
+                                      top: gapTop,
+                                      height: gapBottom - gapTop,
+                                      child: _ColumnGap(
+                                        active: _resizing == c,
+                                        shares: (
+                                          editView.columnWidths[c],
+                                          editView.columnWidths[c + 1],
+                                        ),
+                                        onStart: () => setState(() {
+                                          editor.select(null);
+                                          _resizing = c;
+                                          _resizeFrom = editView.columnWidths;
+                                          _resized = 0;
+                                          _resizeId++;
+                                        }),
+                                        onMove: (dx) => _resize(c, dx, usable),
+                                        onEnd: () =>
+                                            setState(() => _resizing = null),
+                                      ),
+                                    ),
+                                if (cardRect != null)
+                                  Positioned(
+                                    // Over the card's top right corner, kept
+                                    // on screen for a card at an edge.
+                                    left: (cardRect.right - 8 - _toolbarWidth)
+                                        .clamp(
+                                          8.0,
+                                          math.max(
+                                            8.0,
+                                            canvasWidth - _toolbarWidth - 8,
+                                          ),
+                                        ),
+                                    top: cardRect.top - 20,
+                                    child: _Toolbar(
+                                      tools: _cardTools(context, selected!),
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -963,7 +982,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
             if (!(open && narrow))
               Positioned(
                 left: 0,
-                width: canvasWidth,
+                width: viewWidth,
                 bottom: 16,
                 child: Center(
                   child: DashboardEditBar(
@@ -971,7 +990,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                     manager: widget.manager,
                     view: widget.view,
                     viewPath: widget.viewPath,
-                    compact: canvasWidth < 600,
+                    compact: viewWidth < 600,
                     onAddCard: () => unawaited(add()),
                     onAddSection: addEmptySection,
                     onViewSettings: openViewSettings,
@@ -1592,8 +1611,10 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
     // The groups this card has, each with the rows it builds when open.
     final groups = <(String, String, List<Widget> Function())>[
       ('general', l.voiceGeneral, () => _general(context)),
-      if (const {'tile', 'button', 'picture-entity'}.contains(type))
+      if (const {'tile', 'button', 'picture-entity', 'cover'}.contains(type))
         ('appearance', l.esphomeAppearance, () => _appearance(context)),
+      if (type == 'cover')
+        ('controls', l.nativeDashboardsControls, () => _coverControls()),
       if (type == 'entities')
         ('entities', l.settingScreensaverGlanceEntitiesTitle, () => _rows()),
       if (type == 'mini-graph') ...[
@@ -1761,18 +1782,21 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
       _Row(
         title: l.nativeDashboardsLayout,
         child: _Choice<bool>(
-          value: type == 'tile'
-              ? card['vertical'] == true
-              : card['layout'] != 'horizontal',
+          value: switch (type) {
+            'tile' => card['vertical'] == true,
+            // A Mushroom cover card is horizontal unless it says vertical.
+            'cover' => card['layout'] == 'vertical',
+            _ => card['layout'] != 'horizontal',
+          },
           options: [
             (true, l.nativeDashboardsVertical),
             (false, l.nativeDashboardsHorizontal),
           ],
-          onChanged: (vertical) => _set(
-            type == 'tile'
-                ? withField(card, 'vertical', vertical ? true : null)
-                : withField(card, 'layout', vertical ? null : 'horizontal'),
-          ),
+          onChanged: (vertical) => _set(switch (type) {
+            'tile' => withField(card, 'vertical', vertical ? true : null),
+            'cover' => withField(card, 'layout', vertical ? 'vertical' : null),
+            _ => withField(card, 'layout', vertical ? null : 'horizontal'),
+          }),
         ),
       ),
       if (type == 'tile')
@@ -1804,6 +1828,33 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
                 'state_content',
                 v == 'last_changed' ? 'last_changed' : null,
               ),
+            ),
+          ),
+        ),
+      if (type == 'cover')
+        // mushroom-cover-card's secondary_info.
+        _Row(
+          title: l.nativeDashboardsSecondaryInfo,
+          child: KsDropdown<String>(
+            expand: true,
+            value: switch (card['secondary_info']) {
+              'none' => 'none',
+              'last-changed' => 'last-changed',
+              _ => 'state',
+            },
+            items: [
+              DropdownMenuItem(
+                value: 'state',
+                child: Text(l.nativeDashboardsInfoState),
+              ),
+              DropdownMenuItem(
+                value: 'last-changed',
+                child: Text(l.nativeDashboardsInfoLastChanged),
+              ),
+              DropdownMenuItem(value: 'none', child: Text(l.fleetNone)),
+            ],
+            onChanged: (v) => _set(
+              withField(card, 'secondary_info', v == 'state' ? null : v),
             ),
           ),
         ),
@@ -1857,6 +1908,22 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
           label: Text(l.nativeDashboardsAddEntity),
         ),
       ),
+    ];
+  }
+
+  /// A Cover card's controls, as mushroom-cover-card's show switches.
+  List<Widget> _coverControls() {
+    final l = l10n(context);
+    final card = _card;
+    Widget control(String key, String title) => _SwitchRow(
+      title: title,
+      value: card[key] == true,
+      onChanged: (v) => _set(withField(card, key, v ? true : null)),
+    );
+    return [
+      control('show_buttons_control', l.nativeDashboardsCoverButtons),
+      control('show_position_control', l.nativeDashboardsCoverPosition),
+      control('show_tilt_position_control', l.nativeDashboardsCoverTilt),
     ];
   }
 

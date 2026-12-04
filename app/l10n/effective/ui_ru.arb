@@ -43927,6 +43927,72 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsCover": "Шторы",
+  "@nativeDashboardsCover": {
+    "context": "Native Dashboards:Editor",
+    "description": "Card type in the Add card picker: a cover with its controls, as the mushroom-cover-card for Home Assistant.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCoverHint": "Шторы с кнопками и ползунками",
+  "@nativeDashboardsCoverHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Line under Cover in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsControls": "Управление",
+  "@nativeDashboardsControls": {
+    "context": "Native Dashboards:Editor",
+    "description": "Group of a Cover card's settings for the controls it shows.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCoverButtons": "Кнопки",
+  "@nativeDashboardsCoverButtons": {
+    "context": "Native Dashboards:Editor",
+    "description": "Cover card switch: show its open, stop and close buttons.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCoverPosition": "Ползунок положения",
+  "@nativeDashboardsCoverPosition": {
+    "context": "Native Dashboards:Editor",
+    "description": "Cover card switch: show a slider that sets how far open it is.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCoverTilt": "Ползунок наклона",
+  "@nativeDashboardsCoverTilt": {
+    "context": "Native Dashboards:Editor",
+    "description": "Cover card switch: show a slider that sets its tilt.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsCardSettings": "Настройки карточки",
   "@nativeDashboardsCardSettings": {
     "context": "Native Dashboards:Editor",

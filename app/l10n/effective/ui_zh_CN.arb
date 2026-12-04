@@ -43927,6 +43927,72 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsCover": "窗帘",
+  "@nativeDashboardsCover": {
+    "context": "Native Dashboards:Editor",
+    "description": "Card type in the Add card picker: a cover with its controls, as the mushroom-cover-card for Home Assistant.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCoverHint": "带按钮和滑块的窗帘",
+  "@nativeDashboardsCoverHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Line under Cover in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsControls": "控制",
+  "@nativeDashboardsControls": {
+    "context": "Native Dashboards:Editor",
+    "description": "Group of a Cover card's settings for the controls it shows.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCoverButtons": "按钮",
+  "@nativeDashboardsCoverButtons": {
+    "context": "Native Dashboards:Editor",
+    "description": "Cover card switch: show its open, stop and close buttons.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCoverPosition": "位置滑块",
+  "@nativeDashboardsCoverPosition": {
+    "context": "Native Dashboards:Editor",
+    "description": "Cover card switch: show a slider that sets how far open it is.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCoverTilt": "倾斜滑块",
+  "@nativeDashboardsCoverTilt": {
+    "context": "Native Dashboards:Editor",
+    "description": "Cover card switch: show a slider that sets its tilt.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsCardSettings": "卡片设置",
   "@nativeDashboardsCardSettings": {
     "context": "Native Dashboards:Editor",

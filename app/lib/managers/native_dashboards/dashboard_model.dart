@@ -26,6 +26,7 @@ const nativeCardTypes = {
   'mini-graph',
   'clock-weather',
   'picture-entity',
+  'cover',
 };
 
 final dashboardPathPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
@@ -262,6 +263,7 @@ class DashboardCard {
       'mini-graph',
       'clock-weather',
       'picture-entity',
+      'cover',
     }.contains(type);
   }
 
@@ -293,6 +295,7 @@ class DashboardCard {
     'clock-weather' => (12, 4),
     // A picture across the section, as Home Assistant's.
     'picture-entity' => (12, 4),
+    'cover' => (6, 2),
     // A tile is one row, plus one for each feature row it shows.
     // A vertical tile takes a second row for its icon over its name.
     _ => (

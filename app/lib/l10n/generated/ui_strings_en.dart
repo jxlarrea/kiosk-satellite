@@ -11595,6 +11595,25 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsAddCard => 'Add card';
 
   @override
+  String get nativeDashboardsCover => 'Cover';
+
+  @override
+  String get nativeDashboardsCoverHint =>
+      'A cover with its buttons and sliders';
+
+  @override
+  String get nativeDashboardsControls => 'Controls';
+
+  @override
+  String get nativeDashboardsCoverButtons => 'Buttons';
+
+  @override
+  String get nativeDashboardsCoverPosition => 'Position slider';
+
+  @override
+  String get nativeDashboardsCoverTilt => 'Tilt slider';
+
+  @override
   String get nativeDashboardsCardSettings => 'Card settings';
 
   @override

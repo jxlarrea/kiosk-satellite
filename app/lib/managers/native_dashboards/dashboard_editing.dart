@@ -399,6 +399,7 @@ Map<String, Object?> withViewField(
 /// The card types the editor offers, in the order of its Add card picker.
 const editableCardTypes = [
   'tile',
+  'cover',
   'light',
   'thermostat',
   'button',
@@ -418,6 +419,7 @@ List<String> cardEntityDomains(String type) => switch (type) {
   'mini-graph' => const ['sensor'],
   'clock-weather' => const ['weather'],
   'picture-entity' => const ['camera'],
+  'cover' => const ['cover'],
   _ => const [],
 };
 
@@ -429,6 +431,7 @@ bool cardNeedsEntity(String type) => const {
   'sensor',
   'clock-weather',
   'picture-entity',
+  'cover',
 }.contains(type);
 
 /// A new card of [type], before its entity is picked.
@@ -440,6 +443,8 @@ Map<String, Object?> newCard(String type) => switch (type) {
     ],
   },
   'entities' || 'mini-graph' => {'type': type, 'entities': <Object?>[]},
+  // A cover card shows its buttons to begin with.
+  'cover' => {'type': 'cover', 'show_buttons_control': true},
   'heading' => {'type': 'heading', 'heading': ''},
   _ => {'type': type},
 };

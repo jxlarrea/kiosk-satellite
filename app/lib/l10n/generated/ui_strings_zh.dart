@@ -11090,6 +11090,24 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsAddCard => '添加卡片';
 
   @override
+  String get nativeDashboardsCover => '窗帘';
+
+  @override
+  String get nativeDashboardsCoverHint => '带按钮和滑块的窗帘';
+
+  @override
+  String get nativeDashboardsControls => '控制';
+
+  @override
+  String get nativeDashboardsCoverButtons => '按钮';
+
+  @override
+  String get nativeDashboardsCoverPosition => '位置滑块';
+
+  @override
+  String get nativeDashboardsCoverTilt => '倾斜滑块';
+
+  @override
   String get nativeDashboardsCardSettings => '卡片设置';
 
   @override
@@ -28433,6 +28451,24 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsAddCard => '添加卡片';
+
+  @override
+  String get nativeDashboardsCover => '窗帘';
+
+  @override
+  String get nativeDashboardsCoverHint => '带按钮和滑块的窗帘';
+
+  @override
+  String get nativeDashboardsControls => '控制';
+
+  @override
+  String get nativeDashboardsCoverButtons => '按钮';
+
+  @override
+  String get nativeDashboardsCoverPosition => '位置滑块';
+
+  @override
+  String get nativeDashboardsCoverTilt => '倾斜滑块';
 
   @override
   String get nativeDashboardsCardSettings => '卡片设置';

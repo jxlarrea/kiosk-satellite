@@ -11719,6 +11719,24 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsAddCard => 'Додати картку';
 
   @override
+  String get nativeDashboardsCover => 'Штора';
+
+  @override
+  String get nativeDashboardsCoverHint => 'Штора з кнопками й повзунками';
+
+  @override
+  String get nativeDashboardsControls => 'Керування';
+
+  @override
+  String get nativeDashboardsCoverButtons => 'Кнопки';
+
+  @override
+  String get nativeDashboardsCoverPosition => 'Повзунок положення';
+
+  @override
+  String get nativeDashboardsCoverTilt => 'Повзунок нахилу';
+
+  @override
   String get nativeDashboardsCardSettings => 'Налаштування картки';
 
   @override

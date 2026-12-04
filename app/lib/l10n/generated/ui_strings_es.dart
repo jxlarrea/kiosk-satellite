@@ -11806,6 +11806,25 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsAddCard => 'Añadir tarjeta';
 
   @override
+  String get nativeDashboardsCover => 'Cortina';
+
+  @override
+  String get nativeDashboardsCoverHint =>
+      'Una cortina o persiana con sus botones y deslizadores';
+
+  @override
+  String get nativeDashboardsControls => 'Controles';
+
+  @override
+  String get nativeDashboardsCoverButtons => 'Botones';
+
+  @override
+  String get nativeDashboardsCoverPosition => 'Deslizador de posición';
+
+  @override
+  String get nativeDashboardsCoverTilt => 'Deslizador de inclinación';
+
+  @override
   String get nativeDashboardsCardSettings => 'Ajustes de la tarjeta';
 
   @override

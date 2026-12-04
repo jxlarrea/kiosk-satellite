@@ -11698,6 +11698,24 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsAddCard => 'Добавить карточку';
 
   @override
+  String get nativeDashboardsCover => 'Шторы';
+
+  @override
+  String get nativeDashboardsCoverHint => 'Шторы с кнопками и ползунками';
+
+  @override
+  String get nativeDashboardsControls => 'Управление';
+
+  @override
+  String get nativeDashboardsCoverButtons => 'Кнопки';
+
+  @override
+  String get nativeDashboardsCoverPosition => 'Ползунок положения';
+
+  @override
+  String get nativeDashboardsCoverTilt => 'Ползунок наклона';
+
+  @override
   String get nativeDashboardsCardSettings => 'Настройки карточки';
 
   @override

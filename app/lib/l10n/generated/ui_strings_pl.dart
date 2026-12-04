@@ -11733,6 +11733,24 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsAddCard => 'Dodaj kartę';
 
   @override
+  String get nativeDashboardsCover => 'Roleta';
+
+  @override
+  String get nativeDashboardsCoverHint => 'Roleta z przyciskami i suwakami';
+
+  @override
+  String get nativeDashboardsControls => 'Sterowanie';
+
+  @override
+  String get nativeDashboardsCoverButtons => 'Przyciski';
+
+  @override
+  String get nativeDashboardsCoverPosition => 'Suwak położenia';
+
+  @override
+  String get nativeDashboardsCoverTilt => 'Suwak nachylenia';
+
+  @override
   String get nativeDashboardsCardSettings => 'Ustawienia karty';
 
   @override

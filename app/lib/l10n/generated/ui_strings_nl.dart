@@ -11734,6 +11734,25 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsAddCard => 'Kaart toevoegen';
 
   @override
+  String get nativeDashboardsCover => 'Raambekleding';
+
+  @override
+  String get nativeDashboardsCoverHint =>
+      'Raambekleding met knoppen en schuifregelaars';
+
+  @override
+  String get nativeDashboardsControls => 'Bediening';
+
+  @override
+  String get nativeDashboardsCoverButtons => 'Knoppen';
+
+  @override
+  String get nativeDashboardsCoverPosition => 'Positieschuif';
+
+  @override
+  String get nativeDashboardsCoverTilt => 'Kantelschuif';
+
+  @override
   String get nativeDashboardsCardSettings => 'Kaartinstellingen';
 
   @override

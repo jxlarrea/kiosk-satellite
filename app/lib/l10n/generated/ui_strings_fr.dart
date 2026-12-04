@@ -11806,6 +11806,25 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsAddCard => 'Ajouter une carte';
 
   @override
+  String get nativeDashboardsCover => 'Volet';
+
+  @override
+  String get nativeDashboardsCoverHint =>
+      'Un volet avec ses boutons et ses curseurs';
+
+  @override
+  String get nativeDashboardsControls => 'Commandes';
+
+  @override
+  String get nativeDashboardsCoverButtons => 'Boutons';
+
+  @override
+  String get nativeDashboardsCoverPosition => 'Curseur de position';
+
+  @override
+  String get nativeDashboardsCoverTilt => 'Curseur d\'inclinaison';
+
+  @override
   String get nativeDashboardsCardSettings => 'Réglages de la carte';
 
   @override

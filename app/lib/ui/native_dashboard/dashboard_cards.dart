@@ -8,6 +8,7 @@ import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../mdi_icon.dart';
 import 'camera_card.dart';
+import 'cover_card.dart';
 import 'dashboard_theme.dart';
 import 'graph_cards.dart';
 import 'more_info.dart';
@@ -87,6 +88,7 @@ class DashboardCardView extends StatelessWidget {
       'mini-graph' => MiniGraphCard(card: card, scope: scope),
       'clock-weather' => ClockWeatherCard(card: card, scope: scope),
       'picture-entity' => CameraCard(card: card, scope: scope),
+      'cover' => CoverCard(card: card, scope: scope),
       _ => CardShell(
         scope: scope,
         child: Center(
@@ -426,9 +428,9 @@ class _TileCard extends StatelessWidget {
   };
 }
 
-/// Light brightness: drag or tap along the bar. The bar follows the finger
-/// and the light gets one call when the finger lifts.
-class _BrightnessFeature extends StatefulWidget {
+/// Light brightness: drag or tap along the bar, the light getting one call
+/// when the finger lifts.
+class _BrightnessFeature extends StatelessWidget {
   const _BrightnessFeature({
     required this.scope,
     required this.entity,
@@ -440,11 +442,58 @@ class _BrightnessFeature extends StatefulWidget {
   final EntityState? state;
   final Color color;
 
+  double get _value {
+    final s = state;
+    if (s == null || s.state != 'on') return 0;
+    final b = s.attributes['brightness'];
+    return b is num ? (b / 255).clamp(0, 1).toDouble() : 1;
+  }
+
   @override
-  State<_BrightnessFeature> createState() => _BrightnessFeatureState();
+  Widget build(BuildContext context) => FeatureSlider(
+    scope: scope,
+    value: _value,
+    color: color,
+    onSet: (fraction) {
+      final id = entity;
+      if (id == null) return;
+      final pct = (fraction * 100).round().clamp(0, 100);
+      unawaited(
+        scope.manager.runAction({
+          'action': 'perform-action',
+          'perform_action': pct == 0 ? 'light.turn_off' : 'light.turn_on',
+          'target': {'entity_id': id},
+          if (pct > 0) 'data': {'brightness_pct': pct},
+        }),
+      );
+    },
+  );
 }
 
-class _BrightnessFeatureState extends State<_BrightnessFeature> {
+/// A bar a card's control sets by a drag or a tap, in the theme's control
+/// look: a track, a fill in the color of what it drives and a knob. The
+/// bar follows the finger, with a tick each tenth, and [onSet] gets the
+/// fraction once when the finger lifts.
+class FeatureSlider extends StatefulWidget {
+  const FeatureSlider({
+    super.key,
+    required this.scope,
+    required this.value,
+    required this.color,
+    required this.onSet,
+  });
+  final CardScope scope;
+
+  /// From 0 to 1.
+  final double value;
+  final Color color;
+  final ValueChanged<double> onSet;
+
+  @override
+  State<FeatureSlider> createState() => _FeatureSliderState();
+}
+
+class _FeatureSliderState extends State<FeatureSlider> {
   double? _dragging;
   late final _ticks = StepTicks(
     () => widget.scope.feedback(TouchFeedback.tick),
@@ -455,32 +504,15 @@ class _BrightnessFeatureState extends State<_BrightnessFeature> {
     setState(() => _dragging = v);
   }
 
-  double get _value {
-    final s = widget.state;
-    if (s == null || s.state != 'on') return 0;
-    final b = s.attributes['brightness'];
-    return b is num ? (b / 255).clamp(0, 1).toDouble() : 1;
-  }
-
   void _set(double fraction) {
-    final id = widget.entity;
     setState(() => _dragging = null);
-    if (id == null) return;
-    final pct = (fraction * 100).round().clamp(0, 100);
-    unawaited(
-      widget.scope.manager.runAction({
-        'action': 'perform-action',
-        'perform_action': pct == 0 ? 'light.turn_off' : 'light.turn_on',
-        'target': {'entity_id': id},
-        if (pct > 0) 'data': {'brightness_pct': pct},
-      }),
-    );
+    widget.onSet(fraction);
   }
 
   @override
   Widget build(BuildContext context) {
     final t = widget.scope.theme, ctl = t.controls;
-    final value = _dragging ?? _value;
+    final value = _dragging ?? widget.value;
     return LayoutBuilder(
       builder: (context, box) {
         double at(Offset p) => (p.dx / box.maxWidth).clamp(0, 1).toDouble();
@@ -608,8 +640,6 @@ class _CoverFeature extends StatelessWidget {
   }
 }
 
-/// The height of a Button card sized to its content: its icon over its
-/// name with room around them, as a Mushroom template card stands.
 /// The height of a Button card sized to its content: its icon over its
 /// name with room around them, as a Mushroom template card stands, a line
 /// more with its state, or one row for the horizontal layout.

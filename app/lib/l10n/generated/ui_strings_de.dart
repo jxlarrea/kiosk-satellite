@@ -11845,6 +11845,25 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsAddCard => 'Karte hinzufügen';
 
   @override
+  String get nativeDashboardsCover => 'Abdeckung';
+
+  @override
+  String get nativeDashboardsCoverHint =>
+      'Eine Abdeckung mit ihren Tasten und Schiebereglern';
+
+  @override
+  String get nativeDashboardsControls => 'Steuerung';
+
+  @override
+  String get nativeDashboardsCoverButtons => 'Tasten';
+
+  @override
+  String get nativeDashboardsCoverPosition => 'Positionsregler';
+
+  @override
+  String get nativeDashboardsCoverTilt => 'Neigungsregler';
+
+  @override
   String get nativeDashboardsCardSettings => 'Karteneinstellungen';
 
   @override

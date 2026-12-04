@@ -19,6 +19,7 @@ import 'package:kiosk_satellite/ui/native_dashboard/dashboard_layout.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dial_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/graph_cards.dart';
+import 'package:kiosk_satellite/ui/mdi_icon.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/more_info.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/native_dashboard_overlay.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
@@ -1047,6 +1048,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Heading'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Heading'));
       await tester.pumpAndSettle();
       // Its settings are open beside the dashboard.
@@ -1171,6 +1174,40 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a settings panel lies over the dashboard, not beside it', (
+      tester,
+    ) async {
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      final before = tester.getSize(find.text('Cove').first);
+      final lights = tester.getRect(
+        find
+            .ancestor(of: find.text('Bright'), matching: find.byType(CardShell))
+            .first,
+      );
+      await tester.tapAt(tester.getCenter(find.text('Cove')));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Card settings'));
+      await tester.pumpAndSettle();
+      // The cards keep their size with the panel open.
+      expect(
+        tester
+            .getRect(
+              find
+                  .ancestor(
+                    of: find.text('Bright'),
+                    matching: find.byType(CardShell),
+                  )
+                  .first,
+            )
+            .width,
+        lights.width,
+      );
+      expect(tester.getSize(find.text('Cove').first), before);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a picked card at the edge keeps its toolbar on screen', (
       tester,
     ) async {
@@ -1196,6 +1233,8 @@ void main() {
       expect(find.text('Footer'), findsOneWidget);
       // The first Add card slot is the header's.
       await tester.tap(find.text('Add card').first);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Heading'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Heading'));
       await tester.pumpAndSettle();
@@ -1420,6 +1459,63 @@ void main() {
       });
       await tester.pump();
       expect(find.text('31°C'), findsNWidgets(3));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a cover card shows the buttons the cover supports', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          // A curtain that opens and closes (1 + 2) and sets its position
+          // (4), fully open.
+          'cover.curtain': {
+            's': 'open',
+            'a': {
+              'friendly_name': 'Curtain',
+              'device_class': 'curtain',
+              'supported_features': 7,
+              'current_position': 100,
+            },
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'cover',
+        'entity': 'cover.curtain',
+        'show_buttons_control': true,
+        'show_position_control': true,
+      });
+      expect(find.text('Curtain'), findsOneWidget);
+      // No stop: the cover does not support it. Open does nothing on a
+      // fully open curtain, close closes it.
+      final icons = tester
+          .widgetList<MdiIcon>(find.byType(MdiIcon))
+          .map((i) => i.name)
+          .toList();
+      expect(icons, contains('mdi:arrow-expand-horizontal'));
+      expect(icons, contains('mdi:arrow-collapse-horizontal'));
+      expect(icons, isNot(contains('mdi:stop')));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is MdiIcon && w.name == 'mdi:arrow-expand-horizontal',
+        ),
+      );
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is MdiIcon && w.name == 'mdi:arrow-collapse-horizontal',
+        ),
+      );
+      await tester.pump();
+      expect(socket.calls, ['cover.close_cover cover.curtain']);
+      // The mode button passes to the position slider.
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is MdiIcon && w.name == 'mdi:arrow-up-down',
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(FeatureSlider), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

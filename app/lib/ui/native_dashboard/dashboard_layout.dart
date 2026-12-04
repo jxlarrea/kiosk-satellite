@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import '../../managers/native_dashboards/dashboard_model.dart';
 import 'camera_card.dart';
+import 'cover_card.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 import 'graph_cards.dart';
@@ -211,6 +212,7 @@ double cardAutoHeight(DashboardCard card, double width, DashboardMetrics m) =>
       'mini-graph' => miniGraphHeight(card, width, m),
       'clock-weather' => clockWeatherHeight(card, m),
       'picture-entity' => width / pictureAspectRatio(card),
+      'cover' => coverHeight(card, m),
       _ => m.rowHeight,
     };
 

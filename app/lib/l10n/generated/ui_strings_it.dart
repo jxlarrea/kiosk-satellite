@@ -11780,6 +11780,25 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsAddCard => 'Aggiungi scheda';
 
   @override
+  String get nativeDashboardsCover => 'Tapparella';
+
+  @override
+  String get nativeDashboardsCoverHint =>
+      'Una tapparella con i suoi pulsanti e cursori';
+
+  @override
+  String get nativeDashboardsControls => 'Controlli';
+
+  @override
+  String get nativeDashboardsCoverButtons => 'Pulsanti';
+
+  @override
+  String get nativeDashboardsCoverPosition => 'Cursore della posizione';
+
+  @override
+  String get nativeDashboardsCoverTilt => 'Cursore dell\'inclinazione';
+
+  @override
   String get nativeDashboardsCardSettings => 'Impostazioni della scheda';
 
   @override

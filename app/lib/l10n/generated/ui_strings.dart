@@ -20319,6 +20319,42 @@ abstract class UiStrings {
   /// **'Add card'**
   String get nativeDashboardsAddCard;
 
+  /// Card type in the Add card picker: a cover with its controls, as the mushroom-cover-card for Home Assistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get nativeDashboardsCover;
+
+  /// Line under Cover in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'A cover with its buttons and sliders'**
+  String get nativeDashboardsCoverHint;
+
+  /// Group of a Cover card's settings for the controls it shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Controls'**
+  String get nativeDashboardsControls;
+
+  /// Cover card switch: show its open, stop and close buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Buttons'**
+  String get nativeDashboardsCoverButtons;
+
+  /// Cover card switch: show a slider that sets how far open it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Position slider'**
+  String get nativeDashboardsCoverPosition;
+
+  /// Cover card switch: show a slider that sets its tilt.
+  ///
+  /// In en, this message translates to:
+  /// **'Tilt slider'**
+  String get nativeDashboardsCoverTilt;
+
   /// Button on a picked card, and the title of its settings panel.
   ///
   /// In en, this message translates to:

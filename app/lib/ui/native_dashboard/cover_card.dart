@@ -1,0 +1,373 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../managers/native_dashboards/dashboard_model.dart';
+import '../../managers/native_dashboards/entity_store.dart';
+import '../mdi_icon.dart';
+import 'dashboard_cards.dart';
+import 'dashboard_theme.dart';
+import 'more_info.dart';
+
+/// Home Assistant's cover features, by their `supported_features` bits.
+const _open = 1, _close = 2, _setPosition = 4, _stop = 8;
+const _setTilt = 128;
+
+/// The controls a Cover card shows, as mushroom-cover-card's
+/// `show_buttons_control`, `show_position_control` and
+/// `show_tilt_position_control`, kept to what the cover supports.
+List<String> coverControls(DashboardCard card, EntityState? s) {
+  final features = (s?.attributes['supported_features'] as num?)?.toInt();
+  bool has(int bit) => features == null || features & bit != 0;
+  return [
+    if (card.config['show_buttons_control'] == true &&
+        (has(_open) || has(_close) || has(_stop)))
+      'buttons',
+    if (card.config['show_position_control'] == true && has(_setPosition))
+      'position',
+    if (card.config['show_tilt_position_control'] == true && has(_setTilt))
+      'tilt',
+  ];
+}
+
+/// The height of a Cover card sized to its content: its icon, name and
+/// state, and a row of controls when it shows any, as mushroom-cover-card
+/// stands.
+double coverHeight(DashboardCard card, DashboardMetrics m) {
+  final vertical = card.config['layout'] == 'vertical';
+  final info = card.config['secondary_info'] != 'none';
+  final head = vertical
+      ? m.disc + m.gap + m.name * 1.35 + (info ? m.state * 1.4 : 0)
+      : m.disc;
+  final controls =
+      card.config['show_buttons_control'] == true ||
+      card.config['show_position_control'] == true ||
+      card.config['show_tilt_position_control'] == true;
+  return 2 * m.inset + head + (controls ? m.gap + m.featureHeight : 0);
+}
+
+/// The icon Home Assistant gives a cover's Open button, by its device
+/// class: sideways for those that slide apart.
+String coverOpenIcon(EntityState? s) => switch (s?.attributes['device_class']) {
+  'awning' || 'curtain' || 'door' || 'gate' => 'mdi:arrow-expand-horizontal',
+  _ => 'mdi:arrow-up',
+};
+
+/// The icon of a cover's Close button, by its device class.
+String coverCloseIcon(EntityState? s) =>
+    switch (s?.attributes['device_class']) {
+      'awning' ||
+      'curtain' ||
+      'door' ||
+      'gate' => 'mdi:arrow-collapse-horizontal',
+      _ => 'mdi:arrow-down',
+    };
+
+/// A Cover card, as mushroom-cover-card: the cover's icon in a disc tinted
+/// by its state, its name and its state or when it last changed (or
+/// nothing), and its controls: open, stop and close buttons as the cover
+/// supports them, each off while it cannot act, a position slider and a
+/// tilt slider, one at a time with a button to pass to the next. `layout`
+/// vertical stacks the icon over the name.
+class CoverCard extends StatefulWidget {
+  const CoverCard({super.key, required this.card, required this.scope});
+
+  final DashboardCard card;
+  final CardScope scope;
+
+  @override
+  State<CoverCard> createState() => _CoverCardState();
+}
+
+class _CoverCardState extends State<CoverCard> {
+  /// The control on show, when the card shows several.
+  int _mode = 0;
+
+  DashboardCard get card => widget.card;
+  CardScope get scope => widget.scope;
+
+  void _call(String service, [Map<String, Object?>? data]) {
+    final id = card.entity;
+    if (id == null) return;
+    unawaited(
+      scope.manager.runAction({
+        'action': 'perform-action',
+        'perform_action': 'cover.$service',
+        'target': {'entity_id': id},
+        'data': ?data,
+      }),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final id = card.entity;
+    final store = scope.manager.entities;
+    return ValueListenableBuilder<EntityState?>(
+      valueListenable: id == null
+          ? ValueNotifier<EntityState?>(null)
+          : store.watch(id),
+      builder: (context, s, _) => _build(context, s),
+    );
+  }
+
+  Widget _build(BuildContext context, EntityState? s) {
+    final m = scope.metrics, t = scope.theme;
+    final id = card.entity;
+    final color = t.namedColor(card.config['color']) ?? t.domainColor(s);
+    final active = entityIsActive(s);
+    final vertical = card.config['layout'] == 'vertical';
+    final controls = coverControls(card, s);
+    final mode = controls.isEmpty ? null : controls[_mode % controls.length];
+    final secondary = switch (card.config['secondary_info']) {
+      'none' => null,
+      'last-changed' =>
+        s?.lastChanged == null ? '' : changedAgo(context, s!.lastChanged!),
+      _ => stateText(scope, s),
+    };
+    final disc = CardDisc(
+      scope: scope,
+      icon: card.icon ?? s?.icon ?? domainIcon(s, fallbackDomain: 'cover'),
+      color: color,
+      active: active,
+    );
+    final name = Text(
+      card.name ?? s?.friendlyName ?? id ?? '',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: vertical ? TextAlign.center : TextAlign.start,
+      style: TextStyle(
+        fontSize: m.name,
+        fontWeight: FontWeight.w600,
+        color: t.text,
+      ),
+    );
+    final info = secondary == null
+        ? null
+        : Text(
+            secondary,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: vertical ? TextAlign.center : TextAlign.start,
+            style: TextStyle(fontSize: m.state, color: t.muted),
+          );
+    final head = vertical
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              disc,
+              SizedBox(height: m.gap),
+              name,
+              ?info,
+            ],
+          )
+        : Row(
+            children: [
+              disc,
+              SizedBox(width: m.inset - 2),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [name, ?info],
+                ),
+              ),
+            ],
+          );
+    return CardShell(
+      scope: scope,
+      child: Opacity(
+        opacity: s == null || s.unavailable ? .5 : 1,
+        child: Material(
+          type: MaterialType.transparency,
+          child: Stack(
+            children: [
+              // The ink under the whole card, as a tile's: the controls sit
+              // above it and take their own taps.
+              Positioned.fill(
+                child: InkWell(
+                  onTap: runCardAction(scope, tapAction(card, id), id),
+                  onLongPress: runCardAction(scope, holdAction(card, id), id),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.all(m.inset),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IgnorePointer(child: head),
+                    if (mode != null) ...[
+                      SizedBox(height: m.gap),
+                      SizedBox(
+                        height: m.featureHeight,
+                        child: Row(
+                          children: [
+                            Expanded(child: _control(mode, s, color)),
+                            // Several controls take turns, as in Mushroom.
+                            if (controls.length > 1) ...[
+                              SizedBox(width: m.gap),
+                              _ModeButton(
+                                scope: scope,
+                                icon: switch (controls[(_mode + 1) %
+                                    controls.length]) {
+                                  'position' => 'mdi:arrow-up-down',
+                                  'tilt' => 'mdi:rotate-right',
+                                  _ => 'mdi:gesture-tap-button',
+                                },
+                                onTap: () => setState(() => _mode++),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _control(String mode, EntityState? s, Color color) {
+    final position = (s?.attributes['current_position'] as num?)?.toDouble();
+    final tilt = (s?.attributes['current_tilt_position'] as num?)?.toDouble();
+    switch (mode) {
+      case 'position':
+        return FeatureSlider(
+          scope: scope,
+          value: ((position ?? (s?.state == 'open' ? 100 : 0)) / 100).clamp(
+            0,
+            1,
+          ),
+          color: color,
+          onSet: (v) =>
+              _call('set_cover_position', {'position': (v * 100).round()}),
+        );
+      case 'tilt':
+        return FeatureSlider(
+          scope: scope,
+          value: ((tilt ?? 0) / 100).clamp(0, 1),
+          color: color,
+          onSet: (v) => _call('set_cover_tilt_position', {
+            'tilt_position': (v * 100).round(),
+          }),
+        );
+    }
+    final features = (s?.attributes['supported_features'] as num?)?.toInt();
+    bool has(int bit) => features == null || features & bit != 0;
+    final state = s?.state;
+    // A button does nothing while its work is done or under way.
+    final fullyOpen = position != null ? position >= 100 : state == 'open';
+    final fullyClosed = position != null ? position <= 0 : state == 'closed';
+    return Row(
+      children: [
+        if (has(_open))
+          _CoverButton(
+            scope: scope,
+            icon: coverOpenIcon(s),
+            onTap: fullyOpen || state == 'opening'
+                ? null
+                : () => _call('open_cover'),
+          ),
+        if (has(_stop))
+          _CoverButton(
+            scope: scope,
+            icon: 'mdi:stop',
+            onTap: () => _call('stop_cover'),
+          ),
+        if (has(_close))
+          _CoverButton(
+            scope: scope,
+            icon: coverCloseIcon(s),
+            onTap: fullyClosed || state == 'closing'
+                ? null
+                : () => _call('close_cover'),
+          ),
+      ],
+    );
+  }
+}
+
+/// One of a Cover card's buttons, in the theme's control look, faded while
+/// it cannot act.
+class _CoverButton extends StatelessWidget {
+  const _CoverButton({
+    required this.scope,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final CardScope scope;
+  final String icon;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ctl = scope.theme.controls;
+    final size = Size.square(scope.metrics.featureHeight);
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 3),
+        child: Material(
+          color: ctl.fill,
+          shape: ctl.shape(size),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: scope.tapped(onTap),
+            child: Center(
+              child: MdiIcon(
+                name: icon,
+                size: 22,
+                color: onTap == null
+                    ? ctl.mutedIcon.withValues(alpha: .45)
+                    : ctl.icon,
+                fallback: Icons.circle_outlined,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The button that passes a Cover card to its next control.
+class _ModeButton extends StatelessWidget {
+  const _ModeButton({
+    required this.scope,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final CardScope scope;
+  final String icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ctl = scope.theme.controls;
+    final size = Size.square(scope.metrics.featureHeight);
+    return SizedBox.fromSize(
+      size: size,
+      child: Material(
+        color: ctl.fill,
+        shape: ctl.shape(size),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: scope.tapped(onTap),
+          child: Center(
+            child: MdiIcon(
+              name: icon,
+              size: 20,
+              color: ctl.icon,
+              fallback: Icons.tune,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
