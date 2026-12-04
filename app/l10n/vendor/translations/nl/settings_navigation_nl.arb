@@ -73,6 +73,7 @@
   "settingNativeDashboardsBackgroundDescription": "Wat achter de kaarten ligt: de achtergrond van het thema, een kleur of een afbeelding.",
   "settingNativeDashboardsBackgroundColorDescription": "De kleur achter de kaarten.",
   "settingNativeDashboardsBackgroundImageTitle": "Achtergrondafbeelding",
-  "settingNativeDashboardsBackgroundImageDescription": "Pad naar een afbeelding op het apparaat, of een afbeeldings-URL die het apparaat ophaalt.",
-  "nativeDashboardsBackgroundImage": "Afbeelding"
+  "settingNativeDashboardsBackgroundImageDescription": "Een foto uit de galerij van het apparaat.",
+  "nativeDashboardsBackgroundImage": "Afbeelding",
+  "settingNativeDashboardsBackgroundUrlDescription": "Het adres van een afbeelding die het apparaat ophaalt."
 }

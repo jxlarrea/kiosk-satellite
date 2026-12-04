@@ -827,6 +827,14 @@ class RemoteManager extends Manager {
           'length': request.contentLength,
         });
         return _json(r.ok ? 200 : 400, r.toJson());
+      // An image for the native dashboards' background, the raw body.
+      case ('POST', 'api/dashboards/background'):
+        final r = await commands.execute('dashboardBackgroundUpload', {
+          'name': request.url.queryParameters['name'] ?? '',
+          'stream': request.read(),
+          'length': request.contentLength,
+        });
+        return _json(r.ok ? 200 : 400, r.toJson());
       // A custom wake word file, the raw body, into the staging folder.
       // commitCustomWakeModels then checks the upload's files together.
       case ('POST', 'api/voice/wake-models/upload'):

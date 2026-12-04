@@ -681,7 +681,8 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   "dashboards.background": {
     "theme": "settingHaThemeTitle",
     "color": "calendarEditColor",
-    "image": "nativeDashboardsBackgroundImage"
+    "image": "nativeDashboardsBackgroundImage",
+    "image_url": "screensaverModeUrl"
   }
 };
 const settingPlaceholderMessageIds = <String, String>{
@@ -707,6 +708,5 @@ const settingPlaceholderMessageIds = <String, String>{
   "voice.realtime_vercel_endpoint": "voiceRealtimeProviderDefault",
   "timers.tts_engine": "esphomeTtsFirst",
   "timers.tts_language": "esphomeTtsDefault",
-  "timers.tts_voice": "esphomeTtsDefault",
-  "dashboards.background_image": "screensaverBackgroundHint"
+  "timers.tts_voice": "esphomeTtsDefault"
 };

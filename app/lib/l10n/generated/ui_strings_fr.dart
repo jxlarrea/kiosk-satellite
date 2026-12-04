@@ -11755,10 +11755,14 @@ class UiStringsFr extends UiStrings {
 
   @override
   String get settingNativeDashboardsBackgroundImageDescription =>
-      'Chemin d\'une image sur l\'appareil, ou URL d\'une image que l\'appareil télécharge.';
+      'Une photo de la galerie de l\'appareil.';
 
   @override
   String get nativeDashboardsBackgroundImage => 'Image';
+
+  @override
+  String get settingNativeDashboardsBackgroundUrlDescription =>
+      'L\'adresse d\'une image que l\'appareil télécharge.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';

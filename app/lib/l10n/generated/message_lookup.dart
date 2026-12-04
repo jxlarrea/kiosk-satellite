@@ -3496,6 +3496,8 @@ final _messages = <String, String Function(UiStrings)>{
   'settingNativeDashboardsBackgroundImageDescription': (s) =>
       s.settingNativeDashboardsBackgroundImageDescription,
   'nativeDashboardsBackgroundImage': (s) => s.nativeDashboardsBackgroundImage,
+  'settingNativeDashboardsBackgroundUrlDescription': (s) =>
+      s.settingNativeDashboardsBackgroundUrlDescription,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

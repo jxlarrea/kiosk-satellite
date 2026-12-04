@@ -73,6 +73,7 @@
   "settingNativeDashboardsBackgroundDescription": "Was hinter den Karten liegt: der Hintergrund des Designs, eine Farbe oder ein Bild.",
   "settingNativeDashboardsBackgroundColorDescription": "Die Farbe hinter den Karten.",
   "settingNativeDashboardsBackgroundImageTitle": "Hintergrundbild",
-  "settingNativeDashboardsBackgroundImageDescription": "Pfad zu einem Bild auf dem Gerät oder eine Bild-URL, die das Gerät abruft.",
-  "nativeDashboardsBackgroundImage": "Bild"
+  "settingNativeDashboardsBackgroundImageDescription": "Ein Foto aus der Galerie des Geräts.",
+  "nativeDashboardsBackgroundImage": "Bild",
+  "settingNativeDashboardsBackgroundUrlDescription": "Die Adresse eines Bildes, das das Gerät abruft."
 }

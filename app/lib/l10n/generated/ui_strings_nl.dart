@@ -11684,10 +11684,14 @@ class UiStringsNl extends UiStrings {
 
   @override
   String get settingNativeDashboardsBackgroundImageDescription =>
-      'Pad naar een afbeelding op het apparaat, of een afbeeldings-URL die het apparaat ophaalt.';
+      'Een foto uit de galerij van het apparaat.';
 
   @override
   String get nativeDashboardsBackgroundImage => 'Afbeelding';
+
+  @override
+  String get settingNativeDashboardsBackgroundUrlDescription =>
+      'Het adres van een afbeelding die het apparaat ophaalt.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';

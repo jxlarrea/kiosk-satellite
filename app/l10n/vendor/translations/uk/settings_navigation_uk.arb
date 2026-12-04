@@ -73,6 +73,7 @@
   "settingNativeDashboardsBackgroundDescription": "Що під картками: фон теми, колір або зображення.",
   "settingNativeDashboardsBackgroundColorDescription": "Колір під картками.",
   "settingNativeDashboardsBackgroundImageTitle": "Фонове зображення",
-  "settingNativeDashboardsBackgroundImageDescription": "Шлях до зображення на пристрої або URL зображення, яке завантажує пристрій.",
-  "nativeDashboardsBackgroundImage": "Зображення"
+  "settingNativeDashboardsBackgroundImageDescription": "Фото з галереї пристрою.",
+  "nativeDashboardsBackgroundImage": "Зображення",
+  "settingNativeDashboardsBackgroundUrlDescription": "Адреса зображення, яке завантажує пристрій."
 }

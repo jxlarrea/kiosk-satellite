@@ -11730,10 +11730,14 @@ class UiStringsIt extends UiStrings {
 
   @override
   String get settingNativeDashboardsBackgroundImageDescription =>
-      'Percorso di un\'immagine sul dispositivo o URL di un\'immagine che il dispositivo scarica.';
+      'Una foto dalla galleria del dispositivo.';
 
   @override
   String get nativeDashboardsBackgroundImage => 'Immagine';
+
+  @override
+  String get settingNativeDashboardsBackgroundUrlDescription =>
+      'L\'indirizzo di un\'immagine che il dispositivo scarica.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';

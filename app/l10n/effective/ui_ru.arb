@@ -43739,10 +43739,10 @@
       ]
     }
   },
-  "settingNativeDashboardsBackgroundImageDescription": "Путь к изображению на устройстве или URL изображения, которое загружает устройство.",
+  "settingNativeDashboardsBackgroundImageDescription": "Фото из галереи устройства.",
   "@settingNativeDashboardsBackgroundImageDescription": {
     "context": "Settings:Native Dashboards:Theme",
-    "description": "Help below the Background image setting of native dashboards.",
+    "description": "Help below the Background image setting of native dashboards: a photo picked from the gallery.",
     "x-locations": {
       "device": [
         "Settings > Native Dashboards > Theme"
@@ -43756,6 +43756,19 @@
   "@nativeDashboardsBackgroundImage": {
     "context": "Settings:Native Dashboards:Theme",
     "description": "Choice of the Background setting of native dashboards: an image behind the cards.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
+  "settingNativeDashboardsBackgroundUrlDescription": "Адрес изображения, которое загружает устройство.",
+  "@settingNativeDashboardsBackgroundUrlDescription": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "Help below the Image URL setting of native dashboards.",
     "x-locations": {
       "device": [
         "Settings > Native Dashboards > Theme"

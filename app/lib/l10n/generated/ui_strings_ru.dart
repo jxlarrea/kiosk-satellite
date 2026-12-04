@@ -11648,10 +11648,14 @@ class UiStringsRu extends UiStrings {
 
   @override
   String get settingNativeDashboardsBackgroundImageDescription =>
-      'Путь к изображению на устройстве или URL изображения, которое загружает устройство.';
+      'Фото из галереи устройства.';
 
   @override
   String get nativeDashboardsBackgroundImage => 'Изображение';
+
+  @override
+  String get settingNativeDashboardsBackgroundUrlDescription =>
+      'Адрес изображения, которое загружает устройство.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';

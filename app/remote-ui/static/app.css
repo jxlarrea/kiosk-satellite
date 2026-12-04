@@ -2216,3 +2216,10 @@
 /* Hidden while the kiosk is a companion screen, in place so the switch
    never re-renders the Voice Satellite page. */
 .companion-hidden { display: none !important; }
+
+/* Settings > Native Dashboards > Theme: the background image row, its
+   file name and the Clear and Browse buttons. */
+.dp-bg-image { display: flex; align-items: center; gap: 4px; flex: none;
+  max-width: 60%; }
+.dp-bg-name { min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; color: var(--muted); font-size: 14px; margin-right: 4px; }

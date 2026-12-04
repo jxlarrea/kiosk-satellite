@@ -121,6 +121,7 @@ class DashboardTheme {
     required this.fill,
     required this.tapSound,
     this.glass = false,
+    this.daylight = false,
     this.dialog,
   });
 
@@ -136,6 +137,8 @@ class DashboardTheme {
         // dark whatever the app's theme.
         dark: true,
         glass: true,
+        // The app's light or dark picks the gradient behind the glass.
+        daylight: !dark,
         background: const Color(0xFF14204A),
         // The chips' tint, a little stronger when the app is dark.
         card: Color.fromRGBO(28, 28, 30, dark ? .42 : .32),
@@ -175,6 +178,10 @@ class DashboardTheme {
 
   /// The Glass theme: translucent cards over [GlassBackground].
   final bool glass;
+
+  /// Glass under the app's light theme: its background is the daytime
+  /// gradient rather than the night one.
+  final bool daylight;
 
   /// The more info dialog's surface, or null for the app's own.
   final Color? dialog;
@@ -247,7 +254,7 @@ class DashboardBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fallback = theme.glass
-        ? const GlassBackground()
+        ? GlassBackground(daylight: theme.daylight)
         : ColoredBox(color: theme.background);
     final o = own;
     if (o == null) return fallback;
@@ -280,19 +287,25 @@ class DashboardBackdrop extends StatelessWidget {
   }
 }
 
-/// The Glass theme's own background: a deep blue to teal gradient with
-/// soft violet, cyan and pink glows, so the glass has color to sit on. It
+/// The Glass theme's own background, so the glass has color to sit on.
+/// At night, under the app's dark theme, a deep blue to teal gradient with
+/// soft violet, cyan and pink glows. By day a brighter sky blue to aqua
+/// with lilac, coral and pale sky glows, still deep enough for white text. It
 /// is drawn once and kept, so it costs nothing while the cards change.
 class GlassBackground extends StatelessWidget {
-  const GlassBackground({super.key});
+  const GlassBackground({super.key, this.daylight = false});
+
+  final bool daylight;
 
   @override
   Widget build(BuildContext context) =>
-      const RepaintBoundary(child: CustomPaint(painter: _GlassPainter()));
+      RepaintBoundary(child: CustomPaint(painter: _GlassPainter(daylight)));
 }
 
 class _GlassPainter extends CustomPainter {
-  const _GlassPainter();
+  const _GlassPainter(this.daylight);
+
+  final bool daylight;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -300,16 +313,23 @@ class _GlassPainter extends CustomPainter {
     canvas.drawRect(
       rect,
       Paint()
-        ..shader = const LinearGradient(
+        ..shader = LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF141E4A),
-            Color(0xFF1E3A8A),
-            Color(0xFF0F6A82),
-            Color(0xFF0B4A57),
-          ],
-          stops: [0, .4, .75, 1],
+          colors: daylight
+              ? const [
+                  Color(0xFF2F5FA8),
+                  Color(0xFF3A82C9),
+                  Color(0xFF2E9FB4),
+                  Color(0xFF2D8A8C),
+                ]
+              : const [
+                  Color(0xFF141E4A),
+                  Color(0xFF1E3A8A),
+                  Color(0xFF0F6A82),
+                  Color(0xFF0B4A57),
+                ],
+          stops: const [0, .4, .75, 1],
         ).createShader(rect),
     );
     // The glows, each a radial fade to nothing.
@@ -326,14 +346,21 @@ class _GlassPainter extends CustomPainter {
       );
     }
 
-    glow(const Alignment(.85, -.8), .55, const Color(0x8C8B5CF6));
-    glow(const Alignment(-.9, .9), .6, const Color(0x7314B8A6));
-    glow(const Alignment(.25, .35), .35, const Color(0x38EC4899));
-    glow(const Alignment(-.6, -.9), .4, const Color(0x403B82F6));
+    if (daylight) {
+      glow(const Alignment(.85, -.8), .55, const Color(0x80A78BFA));
+      glow(const Alignment(-.9, .9), .6, const Color(0x6622D3EE));
+      glow(const Alignment(.3, .4), .35, const Color(0x4DFB7185));
+      glow(const Alignment(-.55, -.85), .45, const Color(0x59BAE6FD));
+    } else {
+      glow(const Alignment(.85, -.8), .55, const Color(0x8C8B5CF6));
+      glow(const Alignment(-.9, .9), .6, const Color(0x7314B8A6));
+      glow(const Alignment(.25, .35), .35, const Color(0x38EC4899));
+      glow(const Alignment(-.6, -.9), .4, const Color(0x403B82F6));
+    }
   }
 
   @override
-  bool shouldRepaint(_GlassPainter old) => false;
+  bool shouldRepaint(_GlassPainter old) => old.daylight != daylight;
 }
 
 /// Whether an entity counts as on: lit, open, running, unlocked.

@@ -178,5 +178,6 @@ export const haTextMessageIds = {
   "Enter a path under /local/ or an http or https URL.": "haCustomPageLocationInvalid",
   "The server has no page at this URL.": "haCustomPageUrlNotFound",
   "Could not reach the server.": "haCustomPageUrlUnreachable",
-  "Look, haptics and tap sounds": "nativeDashboardsThemeHint"
+  "Look, haptics and tap sounds": "nativeDashboardsThemeHint",
+  "Enter a full image URL": "screensaverImageUrlError"
 };

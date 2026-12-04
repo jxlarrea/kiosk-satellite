@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:path_provider/path_provider.dart';
 import 'package:flutter/foundation.dart';
 
 import 'core/command_registry.dart';
@@ -455,6 +457,7 @@ class AppContainer {
   /// theme's own: a color, an image, or null for the theme's.
   void _followDashboardBackground() {
     final image = settings.get(nativeDashboardsBackgroundImage).trim();
+    final url = settings.get(nativeDashboardsBackgroundUrl).trim();
     nativeDashboards.background.value = switch (settings.get(
       nativeDashboardsBackground,
     )) {
@@ -463,8 +466,65 @@ class AppContainer {
         value: settings.get(nativeDashboardsBackgroundColor),
       ),
       'image' when image.isNotEmpty => (kind: 'image', value: image),
+      'image_url' when url.isNotEmpty => (kind: 'image', value: url),
       _ => null,
     };
+  }
+
+  /// The image types a background upload may be, the ones every Android
+  /// the app runs on decodes.
+  static const _backgroundImageTypes = {
+    'jpg',
+    'jpeg',
+    'png',
+    'webp',
+    'gif',
+    'bmp',
+  };
+
+  /// An image uploaded from the remote admin, kept where the device's own
+  /// gallery pick goes (app documents, dashboard_bg) in place of the one
+  /// before, and made the background. At most 25 MB.
+  Future<CommandResult> _receiveDashboardBackground(
+    Map<String, Object?> p,
+  ) async {
+    final body = p['stream'];
+    if (body is! Stream<List<int>>) return const CommandResult.fail('no body');
+    final name = '${p['name'] ?? ''}'.split('/').last.replaceAll('\\', '_');
+    final dot = name.lastIndexOf('.');
+    final ext = dot < 0 ? '' : name.substring(dot + 1).toLowerCase();
+    if (name.isEmpty || !_backgroundImageTypes.contains(ext)) {
+      await body.drain<void>();
+      return const CommandResult.fail('not an image');
+    }
+    const limit = 25 * 1024 * 1024;
+    final length = (p['length'] as num?)?.toInt() ?? -1;
+    if (length > limit) {
+      await body.drain<void>();
+      return const CommandResult.fail('too large');
+    }
+    final docs = await getApplicationDocumentsDirectory();
+    final dir = Directory('${docs.path}/dashboard_bg');
+    if (await dir.exists()) await dir.delete(recursive: true);
+    await dir.create(recursive: true);
+    final file = File('${dir.path}/$name');
+    final sink = file.openWrite();
+    var written = 0;
+    try {
+      await for (final chunk in body) {
+        written += chunk.length;
+        if (written > limit) throw const FileSystemException('too large');
+        sink.add(chunk);
+      }
+      await sink.close();
+    } catch (e) {
+      await sink.close();
+      if (await dir.exists()) await dir.delete(recursive: true);
+      return CommandResult.fail(e is FileSystemException ? 'too large' : '$e');
+    }
+    await settings.setFromJson(nativeDashboardsBackgroundImage.key, file.path);
+    await settings.setFromJson(nativeDashboardsBackground.key, 'image');
+    return CommandResult.ok({'name': name});
   }
 
   /// A touch on a native dashboard, as Settings > Native Dashboards asks:
@@ -621,6 +681,17 @@ class AppContainer {
     nativeDashboards.setHomeLink(settings.get(startUrl));
     nativeDashboards.themeId.value = settings.get(nativeDashboardsTheme);
     _followDashboardBackground();
+    commands.register(
+      Command(
+        name: 'dashboardBackgroundUpload',
+        description:
+            'Keep an uploaded image, the raw body, as the native '
+            "dashboards' background image.",
+        params: const {'name': 'the file name', 'stream': 'the body'},
+        quiet: true,
+        handler: _receiveDashboardBackground,
+      ),
+    );
     commands.register(
       Command(
         name: 'compassCloseOverlays',

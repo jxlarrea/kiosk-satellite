@@ -11683,10 +11683,14 @@ class UiStringsPl extends UiStrings {
 
   @override
   String get settingNativeDashboardsBackgroundImageDescription =>
-      'Ścieżka do obrazu na urządzeniu lub adres URL obrazu, który pobiera urządzenie.';
+      'Zdjęcie z galerii urządzenia.';
 
   @override
   String get nativeDashboardsBackgroundImage => 'Obraz';
+
+  @override
+  String get settingNativeDashboardsBackgroundUrlDescription =>
+      'Adres obrazu, który pobiera urządzenie.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';

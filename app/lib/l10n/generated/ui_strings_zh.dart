@@ -11042,11 +11042,13 @@ class UiStringsZh extends UiStrings {
   String get settingNativeDashboardsBackgroundImageTitle => '背景图片';
 
   @override
-  String get settingNativeDashboardsBackgroundImageDescription =>
-      '设备上图片的路径，或由设备获取的图片 URL。';
+  String get settingNativeDashboardsBackgroundImageDescription => '设备图库中的照片。';
 
   @override
   String get nativeDashboardsBackgroundImage => '图片';
+
+  @override
+  String get settingNativeDashboardsBackgroundUrlDescription => '设备获取的图片地址。';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
@@ -28119,11 +28121,13 @@ class UiStringsZhCn extends UiStringsZh {
   String get settingNativeDashboardsBackgroundImageTitle => '背景图片';
 
   @override
-  String get settingNativeDashboardsBackgroundImageDescription =>
-      '设备上图片的路径，或由设备获取的图片 URL。';
+  String get settingNativeDashboardsBackgroundImageDescription => '设备图库中的照片。';
 
   @override
   String get nativeDashboardsBackgroundImage => '图片';
+
+  @override
+  String get settingNativeDashboardsBackgroundUrlDescription => '设备获取的图片地址。';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

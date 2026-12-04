@@ -11668,10 +11668,14 @@ class UiStringsUk extends UiStrings {
 
   @override
   String get settingNativeDashboardsBackgroundImageDescription =>
-      'Шлях до зображення на пристрої або URL зображення, яке завантажує пристрій.';
+      'Фото з галереї пристрою.';
 
   @override
   String get nativeDashboardsBackgroundImage => 'Зображення';
+
+  @override
+  String get settingNativeDashboardsBackgroundUrlDescription =>
+      'Адреса зображення, яке завантажує пристрій.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';

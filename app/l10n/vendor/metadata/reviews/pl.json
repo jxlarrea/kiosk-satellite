@@ -31408,8 +31408,14 @@
     "ownerAuthored": true
   },
   "settingNativeDashboardsBackgroundImageDescription": {
-    "source": "0d31ec8240bca29da823593c500ab32c3a42f7ddcfbd4846ceecadb80340db06",
-    "translation": "ab828cd593cd49838d3a46ef3e48eaf5438a3b040bfe53ab4daa8b0115ce06c6",
+    "source": "c7e8d57a221a5e7e37f334690c4e3eebed5ebc517d82f4c96ea2de5128c10f0a",
+    "translation": "9340c3068c574dfc4e12e4119cb3285f9de86a5b9eaa0d2e68324b7ab3afc471",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingNativeDashboardsBackgroundUrlDescription": {
+    "source": "fc645aca32c770020110accf826b73f860b5116d8ce02844c1f9797c658a4cc1",
+    "translation": "14a384eb1b7d4f51c0b15d0e2f37ba436a6234c08ecab4c32bdf46325d3b6808",
     "author": "Xavier Larrea",
     "ownerAuthored": true
   }

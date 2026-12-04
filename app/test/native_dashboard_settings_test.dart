@@ -84,6 +84,19 @@ void main() {
     );
   });
 
+  test('an Image URL takes only a full web address', () {
+    expect(defs.validateImageUrl(''), isNull);
+    expect(defs.validateImageUrl('https://example.com/sky.jpg'), isNull);
+    expect(defs.validateImageUrl('/sdcard/sky.jpg'), 'Enter a full image URL');
+    expect(defs.validateImageUrl('https://'), 'Enter a full image URL');
+    expect(defs.nativeDashboardsBackground.options, [
+      'theme',
+      'color',
+      'image',
+      'image_url',
+    ]);
+  });
+
   test('the feedback is on by default, at medium and half volume', () {
     expect(defs.nativeDashboardsHaptics.defaultValue, isTrue);
     expect(defs.nativeDashboardsHapticsStrength.defaultValue, 'medium');

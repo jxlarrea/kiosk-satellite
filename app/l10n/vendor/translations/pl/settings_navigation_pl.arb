@@ -73,6 +73,7 @@
   "settingNativeDashboardsBackgroundDescription": "Co znajduje się pod kartami: tło motywu, kolor lub obraz.",
   "settingNativeDashboardsBackgroundColorDescription": "Kolor pod kartami.",
   "settingNativeDashboardsBackgroundImageTitle": "Obraz tła",
-  "settingNativeDashboardsBackgroundImageDescription": "Ścieżka do obrazu na urządzeniu lub adres URL obrazu, który pobiera urządzenie.",
-  "nativeDashboardsBackgroundImage": "Obraz"
+  "settingNativeDashboardsBackgroundImageDescription": "Zdjęcie z galerii urządzenia.",
+  "nativeDashboardsBackgroundImage": "Obraz",
+  "settingNativeDashboardsBackgroundUrlDescription": "Adres obrazu, który pobiera urządzenie."
 }

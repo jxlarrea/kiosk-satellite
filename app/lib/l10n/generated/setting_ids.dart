@@ -16,6 +16,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingNativeDashboardsBackgroundImageTitle",
     "description": "settingNativeDashboardsBackgroundImageDescription",
   },
+  "dashboards.background_url": {
+    "title": "screensaverModeUrl",
+    "description": "settingNativeDashboardsBackgroundUrlDescription",
+  },
   "ha.url": {
     "title": "settingHaUrlTitle",
     "description": "settingHaUrlDescription",

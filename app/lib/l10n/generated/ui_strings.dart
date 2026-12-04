@@ -20229,10 +20229,10 @@ abstract class UiStrings {
   /// **'Background image'**
   String get settingNativeDashboardsBackgroundImageTitle;
 
-  /// Help below the Background image setting of native dashboards.
+  /// Help below the Background image setting of native dashboards: a photo picked from the gallery.
   ///
   /// In en, this message translates to:
-  /// **'A path to an image on the device, or an image URL the device fetches.'**
+  /// **'A photo from the device\'s gallery.'**
   String get settingNativeDashboardsBackgroundImageDescription;
 
   /// Choice of the Background setting of native dashboards: an image behind the cards.
@@ -20240,6 +20240,12 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Image'**
   String get nativeDashboardsBackgroundImage;
+
+  /// Help below the Image URL setting of native dashboards.
+  ///
+  /// In en, this message translates to:
+  /// **'The address of an image the device fetches.'**
+  String get settingNativeDashboardsBackgroundUrlDescription;
 
   /// Setting label.
   ///

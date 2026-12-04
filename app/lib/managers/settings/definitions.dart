@@ -15909,7 +15909,8 @@ const nativeDashboardsTheme = SettingDef<String>(
 );
 
 /// What lies behind the cards: the theme's own background, or one the
-/// person picks that overrides it, a solid color or an image.
+/// person picks that overrides it, a solid color, a photo from the gallery
+/// or an image from the web.
 const nativeDashboardsBackground = SettingDef<String>(
   key: 'dashboards.background',
   type: SettingType.select,
@@ -15919,8 +15920,13 @@ const nativeDashboardsBackground = SettingDef<String>(
       "What lies behind the cards: the theme's own, a color or an image.",
   category: 'Native Dashboards',
   subpage: 'Theme',
-  options: ['theme', 'color', 'image'],
-  optionLabels: {'theme': 'Theme', 'color': 'Color', 'image': 'Image'},
+  options: ['theme', 'color', 'image', 'image_url'],
+  optionLabels: {
+    'theme': 'Theme',
+    'color': 'Color',
+    'image': 'Image',
+    'image_url': 'Image URL',
+  },
 );
 
 /// Stored as "r,g,b" like every color setting, so both UIs draw their
@@ -15937,25 +15943,48 @@ const nativeDashboardsBackgroundColor = SettingDef<String>(
   dependsOnValue: 'color',
 );
 
-/// An image on the device or an image URL, as the Clock screensaver's
-/// background photo takes. On the device a picked photo is copied into
-/// app documents (the picker's own copy may be purged). An image that
-/// cannot be read shows the theme's own background instead.
+/// A photo picked from the gallery, never typed: the path of the app's
+/// copy of it in app documents (dashboard_bg), since the picker's own copy
+/// may be purged. The remote admin uploads one from the computer instead
+/// (dashboardBackgroundUpload). An image that cannot be read shows the
+/// theme's own background.
 const nativeDashboardsBackgroundImage = SettingDef<String>(
   key: 'dashboards.background_image',
   type: SettingType.string,
   defaultValue: '',
   title: 'Background image',
-  description:
-      'A path to an image on the device, or an image URL the device '
-      'fetches.',
+  description: "A photo from the device's gallery.",
   category: 'Native Dashboards',
   subpage: 'Theme',
   dependsOn: 'dashboards.background',
   dependsOnValue: 'image',
-  placeholder: 'Path to an image on the device, or an image URL',
   validator: validateClockBackground,
 );
+
+/// An image the device fetches from the web.
+const nativeDashboardsBackgroundUrl = SettingDef<String>(
+  key: 'dashboards.background_url',
+  type: SettingType.string,
+  defaultValue: '',
+  title: 'Image URL',
+  description: 'The address of an image the device fetches.',
+  category: 'Native Dashboards',
+  subpage: 'Theme',
+  dependsOn: 'dashboards.background',
+  dependsOnValue: 'image_url',
+  validator: validateImageUrl,
+);
+
+/// An http or https address with a host, or nothing.
+String? validateImageUrl(Object? value) {
+  final text = '${value ?? ''}'.trim();
+  if (text.isEmpty) return null;
+  final uri = Uri.tryParse(text);
+  if (!isClockBackgroundUrl(text) || uri == null || uri.host.isEmpty) {
+    return 'Enter a full image URL';
+  }
+  return null;
+}
 
 /// Settings > Native Dashboards > Theme: the feedback a press, a hold or a drag
 /// on a native dashboard gives. A buzz from the vibration motor and the
@@ -16028,6 +16057,7 @@ const List<SettingDef<Object>> allSettings = [
   nativeDashboardsBackground,
   nativeDashboardsBackgroundColor,
   nativeDashboardsBackgroundImage,
+  nativeDashboardsBackgroundUrl,
   nativeDashboardsHaptics,
   nativeDashboardsHapticsStrength,
   nativeDashboardsTapSound,

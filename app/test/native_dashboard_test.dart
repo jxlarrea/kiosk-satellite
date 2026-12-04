@@ -606,7 +606,11 @@ void main() {
       seedStates();
       manager.themeId.value = 'glass';
       await pumpScreen(tester, const Size(1280, 800));
-      expect(find.byType(GlassBackground), findsOneWidget);
+      // The app here is light: the daytime gradient.
+      expect(
+        tester.widget<GlassBackground>(find.byType(GlassBackground)).daylight,
+        isTrue,
+      );
       final name = tester.widget<Text>(find.text('Curtains'));
       expect(name.style?.color, Colors.white);
       // The dialog frosts what lies under it.

@@ -754,6 +754,7 @@ async function renderSettings({ cached = false } = {}) {
     if (tabId === 'tab-groundcontrol') renderGroundControl(document.getElementById(tabId));
     if (tabId === 'tab-screensaver') renderPluginScreensaverEntry(document.getElementById(tabId), byKey['screensaver.mode']?.value);
     if (tabId === 'tab-navigation') renderStartDashboard(document.getElementById(tabId), byKey);
+    if (tabId === 'tab-nativedashboards') renderDashboardBackground(document.getElementById(tabId), byKey);
   }
 
   // ── Required system permissions (Kiosk and Lockdown tabs) ────────────
@@ -3446,6 +3447,65 @@ export function updateRtspRows() {
   };
   paint();
   watchUpdates(['rtsp'], paint, { owner: status });
+}
+
+// Settings > Native Dashboards > Theme: the background image is never
+// typed. The row names the file, Browse uploads an image from this computer
+// to the kiosk, which keeps it and makes it the background, and Clear lets
+// it go. On the device the same row picks from the gallery.
+function renderDashboardBackground(root, byKey) {
+  const row = root?.querySelector('[data-key="dashboards.background_image"]');
+  if (!row) return;
+  row.querySelectorAll('input, textarea').forEach((e) => e.remove());
+  row.querySelector('.dp-bg-image')?.remove();
+  const value = String(byKey['dashboards.background_image']?.value || '');
+  const box = document.createElement('div');
+  box.className = 'dp-bg-image';
+  const name = document.createElement('span');
+  name.className = 'dp-bg-name';
+  name.textContent = value ? value.split('/').pop() : t('screensaverNoPhoto');
+  const picker = document.createElement('input');
+  picker.type = 'file';
+  picker.accept = 'image/*';
+  picker.hidden = true;
+  const browse = document.createElement('button');
+  browse.type = 'button';
+  browse.className = 'btn-text';
+  browse.textContent = t('commonBrowse');
+  browse.addEventListener('click', () => picker.click());
+  picker.addEventListener('change', async () => {
+    const file = picker.files?.[0];
+    picker.value = '';
+    if (!file) return;
+    browse.disabled = true;
+    browse.textContent = t('filesUploading');
+    try {
+      const res = await api(`/api/dashboards/background?name=${encodeURIComponent(file.name)}`,
+        { method: 'POST', body: file });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.error || `HTTP ${res.status}`);
+      await loadSettings();
+    } catch (e) {
+      alert(`${t('filesUploadFailed')}: ${e.message || e}`);
+      browse.disabled = false;
+      browse.textContent = t('commonBrowse');
+    }
+  });
+  box.append(name);
+  if (value) {
+    const clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'btn-text';
+    clear.textContent = t('commonClear');
+    clear.addEventListener('click', async () => {
+      await api('/api/settings', { method: 'PATCH',
+        body: JSON.stringify({ 'dashboards.background_image': '' }) });
+      await loadSettings();
+    });
+    box.append(clear);
+  }
+  box.append(browse, picker);
+  row.appendChild(box);
 }
 
 // Settings > Navigation: the Default dashboard row under the style cards

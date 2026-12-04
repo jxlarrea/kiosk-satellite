@@ -73,6 +73,7 @@
   "settingNativeDashboardsBackgroundDescription": "Cosa c'è dietro le schede: lo sfondo del tema, un colore o un'immagine.",
   "settingNativeDashboardsBackgroundColorDescription": "Il colore dietro le schede.",
   "settingNativeDashboardsBackgroundImageTitle": "Immagine di sfondo",
-  "settingNativeDashboardsBackgroundImageDescription": "Percorso di un'immagine sul dispositivo o URL di un'immagine che il dispositivo scarica.",
-  "nativeDashboardsBackgroundImage": "Immagine"
+  "settingNativeDashboardsBackgroundImageDescription": "Una foto dalla galleria del dispositivo.",
+  "nativeDashboardsBackgroundImage": "Immagine",
+  "settingNativeDashboardsBackgroundUrlDescription": "L'indirizzo di un'immagine che il dispositivo scarica."
 }

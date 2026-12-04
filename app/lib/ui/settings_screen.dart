@@ -12098,6 +12098,23 @@ class SettingTile extends StatelessWidget {
             def.key == nativeDashboardsBackgroundImage.key) {
           final path = value as String;
           final isUrl = isClockBackgroundUrl(path);
+          // The dashboards' image is only ever picked from the gallery: it
+          // has its own Image URL setting, and a typed path asks too much.
+          final picksOnly = def.key == nativeDashboardsBackgroundImage.key;
+          Future<void> browse() async {
+            final picked = await ImagePicker().pickImage(
+              source: ImageSource.gallery,
+            );
+            if (picked == null) return;
+            final dir = await _photoCopies();
+            if (await dir.exists()) await dir.delete(recursive: true);
+            await dir.create(recursive: true);
+            final dest = '${dir.path}/${picked.name.replaceAll('/', '_')}';
+            await File(picked.path).copy(dest);
+            await c.settings.setFromJson(def.key, dest);
+            onChanged();
+          }
+
           return SettingsRow(
             stack: true,
             title: settingTitle(context, def),
@@ -12110,7 +12127,7 @@ class SettingTile extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            onTap: () => _editText(context),
+            onTap: picksOnly ? browse : () => _editText(context),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -12123,25 +12140,13 @@ class SettingTile extends StatelessWidget {
                     },
                     child: Text(screensaverText(context, 'Clear')),
                   ),
+                if (!picksOnly)
+                  TextButton(
+                    onPressed: () => _editText(context),
+                    child: Text('URL'),
+                  ),
                 TextButton(
-                  onPressed: () => _editText(context),
-                  child: Text('URL'),
-                ),
-                TextButton(
-                  onPressed: () async {
-                    final picked = await ImagePicker().pickImage(
-                      source: ImageSource.gallery,
-                    );
-                    if (picked == null) return;
-                    final dir = await _photoCopies();
-                    if (await dir.exists()) await dir.delete(recursive: true);
-                    await dir.create(recursive: true);
-                    final dest =
-                        '${dir.path}/${picked.name.replaceAll('/', '_')}';
-                    await File(picked.path).copy(dest);
-                    await c.settings.setFromJson(def.key, dest);
-                    onChanged();
-                  },
+                  onPressed: browse,
                   child: Text(screensaverText(context, 'Browse')),
                 ),
               ],

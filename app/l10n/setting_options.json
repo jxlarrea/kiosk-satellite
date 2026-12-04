@@ -680,6 +680,7 @@
   "dashboards.background": {
     "theme": "settingHaThemeTitle",
     "color": "calendarEditColor",
-    "image": "nativeDashboardsBackgroundImage"
+    "image": "nativeDashboardsBackgroundImage",
+    "image_url": "screensaverModeUrl"
   }
 }

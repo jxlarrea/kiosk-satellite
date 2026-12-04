@@ -73,6 +73,7 @@
   "settingNativeDashboardsBackgroundDescription": "卡片后面显示的内容：主题自带的背景、颜色或图片。",
   "settingNativeDashboardsBackgroundColorDescription": "卡片后面的颜色。",
   "settingNativeDashboardsBackgroundImageTitle": "背景图片",
-  "settingNativeDashboardsBackgroundImageDescription": "设备上图片的路径，或由设备获取的图片 URL。",
-  "nativeDashboardsBackgroundImage": "图片"
+  "settingNativeDashboardsBackgroundImageDescription": "设备图库中的照片。",
+  "nativeDashboardsBackgroundImage": "图片",
+  "settingNativeDashboardsBackgroundUrlDescription": "设备获取的图片地址。"
 }
