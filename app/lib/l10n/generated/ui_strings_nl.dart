@@ -11642,6 +11642,32 @@ class UiStringsNl extends UiStrings {
   String get settingsMenuGroundControlFeatures => 'Voice Match en Vision Match';
 
   @override
+  String get settingsMenuNativeDashboards => 'Native dashboards';
+
+  @override
+  String get settingsMenuNativeDashboardsSummary =>
+      'Thema, haptische feedback en tikgeluiden';
+
+  @override
+  String get settingNativeDashboardsHapticsDescription =>
+      'Geef een trilsignaal bij het gebruik van knoppen, schuifregelaars en draaiknoppen op native dashboards. Hiervoor is een trilmechanisme vereist.';
+
+  @override
+  String get settingNativeDashboardsTapSoundDescription =>
+      'Speel het tikgeluid van het thema af bij het gebruik van knoppen, schuifregelaars en draaiknoppen op native dashboards.';
+
+  @override
+  String get settingNativeDashboardsThemeDescription =>
+      'Hoe native dashboards eruitzien en klinken.';
+
+  @override
+  String get nativeDashboardsThemeDefault => 'Standaard';
+
+  @override
+  String get nativeDashboardsThemeHint =>
+      'Uiterlijk, haptische feedback en tikgeluiden';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override

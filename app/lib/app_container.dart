@@ -20,6 +20,8 @@ import 'managers/audio/noise_level_manager.dart';
 import 'managers/browser/browser_manager.dart';
 import 'managers/camera/camera_manager.dart';
 import 'managers/device/device_manager.dart';
+import 'managers/device/haptics.dart';
+import 'managers/device/tap_sound.dart';
 import 'managers/device_camera/device_camera_manager.dart';
 import 'managers/btproxy/bt_proxy_manager.dart';
 import 'managers/airplay/airplay_manager.dart';
@@ -296,14 +298,17 @@ class AppContainer {
     alarms = AlarmManager(bus, commands, log, settings)
       ..screensaverModeOverride = () => screensaver.modeOverride.value;
     calendar = CalendarManager(bus, commands, log, settings);
-    nativeDashboards = NativeDashboardManager(
-      bus,
-      commands,
-      log,
-      baseUrl: () => homeAssistant.baseUrl,
-      token: () => settings.get(haToken),
-      language: () => settings.get(uiLanguage),
-    )..runKioskAction = gestures.runGestureAction;
+    nativeDashboards =
+        NativeDashboardManager(
+            bus,
+            commands,
+            log,
+            baseUrl: () => homeAssistant.baseUrl,
+            token: () => settings.get(haToken),
+            language: () => settings.get(uiLanguage),
+          )
+          ..runKioskAction = gestures.runGestureAction
+          ..onFeedback = _nativeDashboardFeedback;
     musicLibrary = MusicLibraryManager(
       bus,
       commands,
@@ -445,6 +450,23 @@ class AppContainer {
   late final AlarmManager alarms;
   late final CalendarManager calendar;
   late final NativeDashboardManager nativeDashboards;
+
+  /// A touch on a native dashboard, as Settings > Native Dashboards asks:
+  /// a buzz at the chosen strength and the theme's sound at the chosen
+  /// share of the media volume. A drag's steps buzz one level softer and
+  /// play quieter. The only sound a theme names today is the tock.
+  void _nativeDashboardFeedback(TouchFeedback kind, String sound) {
+    final tick = kind == TouchFeedback.tick;
+    if (settings.get(nativeDashboardsHaptics)) {
+      final strength = settings.get(nativeDashboardsHapticsStrength);
+      tick ? Haptics.tick(strength: strength) : Haptics.tap(strength: strength);
+    }
+    if (settings.get(nativeDashboardsTapSound)) {
+      final volume = settings.get(nativeDashboardsTapSoundVolume) / 100;
+      TapSound.tock(volume: tick ? volume * .4 : volume.toDouble());
+    }
+  }
+
   late final MusicLibraryManager musicLibrary;
   late final VoiceRequestsManager voiceRequests;
   late final GroundControlManager groundControl;

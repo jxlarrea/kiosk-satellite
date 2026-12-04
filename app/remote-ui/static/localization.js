@@ -103,6 +103,8 @@ export function settingsPageText(category, english) {
     : ['ESPHome', 'esphome'].includes(category) ? esphomeText(english)
     : category === 'Device' || category === 'device' ? deviceText(english)
     : category === 'Home Assistant' || category === 'homeassistant' ? haText(english)
+    // Its Haptics group is named as the Home Assistant dashboard's is.
+    : ['Native Dashboards', 'nativedashboards'].includes(category) ? haText(english)
     : category === 'Screen & Audio' || category === 'screenaudio' ? screenAudioText(english)
     : category === 'Screensaver' || category === 'screensaver' ? screensaverText(english)
     : category === 'Camera' || category === 'camera' ? cameraText(english)

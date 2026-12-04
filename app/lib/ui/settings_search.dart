@@ -787,7 +787,7 @@ List<SettingsSearchEntry> buildSettingsSearchIndex(
       SettingsSearchEntry(
         category: subpage.$1,
         title: subpage.$2,
-        description: subpageHints[subpage.$2] ?? '',
+        description: subpageHintFor(subpage.$1, subpage.$2) ?? '',
         anchorId: 'sub:${subpage.$2}',
         isPage: true,
       ),

@@ -11688,6 +11688,32 @@ class UiStringsIt extends UiStrings {
   String get settingsMenuGroundControlFeatures => 'Voice Match e Vision Match';
 
   @override
+  String get settingsMenuNativeDashboards => 'Plance native';
+
+  @override
+  String get settingsMenuNativeDashboardsSummary =>
+      'Tema, vibrazione e suoni al tocco';
+
+  @override
+  String get settingNativeDashboardsHapticsDescription =>
+      'Vibra quando si usano pulsanti, cursori e manopole nelle plance native. Richiede un motore di vibrazione.';
+
+  @override
+  String get settingNativeDashboardsTapSoundDescription =>
+      'Riproduce il suono di tocco del tema quando si usano pulsanti, cursori e manopole nelle plance native.';
+
+  @override
+  String get settingNativeDashboardsThemeDescription =>
+      'Come appaiono e suonano le plance native.';
+
+  @override
+  String get nativeDashboardsThemeDefault => 'Predefinito';
+
+  @override
+  String get nativeDashboardsThemeHint =>
+      'Aspetto, vibrazione e suoni al tocco';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';
 
   @override

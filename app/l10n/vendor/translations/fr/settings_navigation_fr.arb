@@ -61,5 +61,12 @@
   "compassHoldMode": "Mode maintien",
   "settingOffUnderCompass": "Désactivé tant que la navigation Compass est active.",
   "settingsMenuGroundControl": "Ground Control",
-  "settingsMenuGroundControlFeatures": "Voice Match et Vision Match"
+  "settingsMenuGroundControlFeatures": "Voice Match et Vision Match",
+  "settingsMenuNativeDashboards": "Tableaux de bord natifs",
+  "settingsMenuNativeDashboardsSummary": "Thème, vibrations et sons d'appui",
+  "settingNativeDashboardsHapticsDescription": "Vibrer lors de l'utilisation des boutons, curseurs et cadrans des tableaux de bord natifs. Nécessite un moteur de vibration.",
+  "settingNativeDashboardsTapSoundDescription": "Émettre le son d'appui du thème lors de l'utilisation des boutons, curseurs et cadrans des tableaux de bord natifs.",
+  "settingNativeDashboardsThemeDescription": "L'apparence et les sons des tableaux de bord natifs.",
+  "nativeDashboardsThemeDefault": "Par défaut",
+  "nativeDashboardsThemeHint": "Apparence, vibrations et sons d'appui"
 }

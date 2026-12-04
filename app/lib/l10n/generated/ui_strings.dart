@@ -20163,6 +20163,48 @@ abstract class UiStrings {
   /// **'Voice Match and Vision Match'**
   String get settingsMenuGroundControlFeatures;
 
+  /// Settings list entry for the Native Dashboards page, the first in the Kiosk Satellite group.
+  ///
+  /// In en, this message translates to:
+  /// **'Native Dashboards'**
+  String get settingsMenuNativeDashboards;
+
+  /// Second line of the Native Dashboards entry in the settings list.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme, haptics and tap sounds'**
+  String get settingsMenuNativeDashboardsSummary;
+
+  /// Help below the Enable haptics setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibrate when buttons, sliders and dials on native dashboards are used. Requires a vibration motor.'**
+  String get settingNativeDashboardsHapticsDescription;
+
+  /// Help below the Play tap sounds setting. The sound comes from the dashboard theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the theme\'s tap sound when buttons, sliders and dials on native dashboards are used.'**
+  String get settingNativeDashboardsTapSoundDescription;
+
+  /// Help below the Theme setting of native dashboards.
+  ///
+  /// In en, this message translates to:
+  /// **'How native dashboards look and sound.'**
+  String get settingNativeDashboardsThemeDescription;
+
+  /// The name of the Default theme of native dashboards, the Kiosk Satellite look. A theme name, so in the gender of the word for theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get nativeDashboardsThemeDefault;
+
+  /// Second line of the Theme entry on the Native Dashboards page.
+  ///
+  /// In en, this message translates to:
+  /// **'Look, haptics and tap sounds'**
+  String get nativeDashboardsThemeHint;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

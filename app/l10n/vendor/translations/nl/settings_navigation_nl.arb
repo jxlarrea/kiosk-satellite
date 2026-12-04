@@ -61,5 +61,12 @@
   "compassHoldMode": "Wachtstand",
   "settingOffUnderCompass": "Uit zolang Compass-navigatie aan staat.",
   "settingsMenuGroundControl": "Ground Control",
-  "settingsMenuGroundControlFeatures": "Voice Match en Vision Match"
+  "settingsMenuGroundControlFeatures": "Voice Match en Vision Match",
+  "settingsMenuNativeDashboards": "Native dashboards",
+  "settingsMenuNativeDashboardsSummary": "Thema, haptische feedback en tikgeluiden",
+  "settingNativeDashboardsHapticsDescription": "Geef een trilsignaal bij het gebruik van knoppen, schuifregelaars en draaiknoppen op native dashboards. Hiervoor is een trilmechanisme vereist.",
+  "settingNativeDashboardsTapSoundDescription": "Speel het tikgeluid van het thema af bij het gebruik van knoppen, schuifregelaars en draaiknoppen op native dashboards.",
+  "settingNativeDashboardsThemeDescription": "Hoe native dashboards eruitzien en klinken.",
+  "nativeDashboardsThemeDefault": "Standaard",
+  "nativeDashboardsThemeHint": "Uiterlijk, haptische feedback en tikgeluiden"
 }

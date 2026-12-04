@@ -1,4 +1,8 @@
 {
+  "dashboards.theme": {
+    "title": "settingHaThemeTitle",
+    "description": "settingNativeDashboardsThemeDescription"
+  },
   "ha.url": {
     "title": "settingHaUrlTitle",
     "description": "settingHaUrlDescription"
@@ -3050,5 +3054,21 @@
   "voice.companion_mode": {
     "title": "settingVoiceCompanionModeTitle",
     "description": "settingVoiceCompanionModeDescription"
+  },
+  "dashboards.haptics": {
+    "title": "settingHaHapticsTitle",
+    "description": "settingNativeDashboardsHapticsDescription"
+  },
+  "dashboards.haptics_strength": {
+    "title": "settingHaHapticsStrengthTitle",
+    "description": "settingHaHapticsStrengthDescription"
+  },
+  "dashboards.tap_sound": {
+    "title": "settingHaTapSoundTitle",
+    "description": "settingNativeDashboardsTapSoundDescription"
+  },
+  "dashboards.tap_sound_volume": {
+    "title": "settingHaTapSoundVolumeTitle",
+    "description": "settingScreensaverGlanceTapSoundVolumeDescription"
   }
 }

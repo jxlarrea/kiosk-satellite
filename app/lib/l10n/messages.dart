@@ -445,6 +445,8 @@ String settingsPageText(
   'ESPHome' => esphomeText(context, english),
   'Device' => deviceText(context, english),
   'Home Assistant' => haText(context, english),
+  // Its Haptics group is named as the Home Assistant dashboard's is.
+  'Native Dashboards' => haText(context, english),
   'Screen & Audio' => screenAudioText(context, english),
   'Screensaver' => screensaverText(context, english),
   'Camera' => cameraText(context, english),

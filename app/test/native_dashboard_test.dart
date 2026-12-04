@@ -401,7 +401,7 @@ void main() {
       expect(find.text('Cove'), findsOneWidget);
       expect(find.text('80%'), findsOneWidget);
       expect(find.text('Closed'), findsOneWidget);
-      await tester.tap(find.text('Cove'));
+      await tester.tapAt(tester.getCenter(find.text('Cove')));
       await tester.tap(find.text('Bright'));
       await tester.tap(find.bySemanticsLabel('Close').first);
       expect(socket.calls, [
@@ -488,7 +488,7 @@ void main() {
             'Temperatura de color',
       };
       await pumpScreen(tester, const Size(1280, 800));
-      await tester.longPress(find.text('Cove'));
+      await tester.longPressAt(tester.getCenter(find.text('Cove')));
       await tester.pumpAndSettle();
       expect(manager.moreInfo.value, 'light.office_cove_lights');
       expect(find.text('Cove lights'), findsOneWidget);
@@ -523,6 +523,80 @@ void main() {
       };
       await tester.pump();
       expect(find.text('Abierta, 40%'), findsOneWidget);
+    });
+
+    testWidgets('a press lights the whole tile, feature rows included', (
+      tester,
+    ) async {
+      manager.open('office');
+      seedStates();
+      await pumpScreen(tester, const Size(1280, 800));
+      final open = tester.getRect(find.bySemanticsLabel('Open').first);
+      final ink = find.byWidgetPredicate(
+        (w) => w is InkWell && w.onLongPress != null,
+      );
+      final rects = [
+        for (final e in ink.evaluate()) tester.getRect(find.byWidget(e.widget)),
+      ];
+      expect(rects.any((r) => r.contains(open.center)), isTrue);
+    });
+
+    testWidgets('on a short screen the brightness slider lies across', (
+      tester,
+    ) async {
+      manager.open('office');
+      seedStates();
+      await pumpScreen(tester, const Size(960, 600));
+      manager.showMoreInfo('light.office_cove_lights');
+      await tester.pumpAndSettle();
+      final slider = find.bySemanticsLabel('Brightness');
+      final box = tester.getRect(slider);
+      expect(box.width, greaterThan(box.height * 3));
+      await tester.dragFrom(
+        box.centerLeft + const Offset(20, 0),
+        const Offset(150, 0),
+      );
+      await tester.pump();
+      expect(
+        socket.calls.single,
+        startsWith('light.turn_on light.office_cove_lights {brightness_pct:'),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('taps, holds and drags give feedback with the theme sound', (
+      tester,
+    ) async {
+      final felt = <String>[];
+      manager.onFeedback = (kind, sound) => felt.add('${kind.name} $sound');
+      manager.open('office');
+      seedStates();
+      await pumpScreen(tester, const Size(1280, 800));
+      // A tap on a tile runs its toggle with a tap's feedback.
+      await tester.tapAt(tester.getCenter(find.text('Cove')));
+      expect(felt, ['tap tock']);
+      // A drag along its brightness ticks once per tenth crossed.
+      felt.clear();
+      final slider = find.byWidgetPredicate(
+        (w) => w is Semantics && w.properties.slider == true,
+      );
+      final box = tester.getRect(slider.first);
+      // A finger moves in small steps.
+      await tester.timedDragFrom(
+        box.centerLeft + const Offset(4, 0),
+        Offset(box.width * .5, 0),
+        const Duration(milliseconds: 400),
+      );
+      await tester.pump();
+      expect(
+        felt.where((f) => f == 'tick tock').length,
+        greaterThanOrEqualTo(3),
+      );
+      // The cover's buttons tap.
+      felt.clear();
+      await tester.tap(find.bySemanticsLabel('Open').first);
+      expect(felt, ['tap tock']);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('a climate entity steps its target and sends it once', (

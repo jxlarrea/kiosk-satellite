@@ -61,5 +61,12 @@
   "compassStateOff": "Wyłączone",
   "compassHoldMode": "Tryb wstrzymania",
   "settingsMenuGroundControl": "Ground Control",
-  "settingsMenuGroundControlFeatures": "Voice Match i Vision Match"
+  "settingsMenuGroundControlFeatures": "Voice Match i Vision Match",
+  "settingsMenuNativeDashboards": "Natywne pulpity",
+  "settingsMenuNativeDashboardsSummary": "Motyw, haptyka i dźwięki dotknięcia",
+  "settingNativeDashboardsHapticsDescription": "Wibruj przy używaniu przycisków, suwaków i pokręteł na natywnych pulpitach. Wymaga silniczka wibracyjnego.",
+  "settingNativeDashboardsTapSoundDescription": "Odtwarzaj dźwięk dotknięcia motywu przy używaniu przycisków, suwaków i pokręteł na natywnych pulpitach.",
+  "settingNativeDashboardsThemeDescription": "Jak wyglądają i brzmią natywne pulpity.",
+  "nativeDashboardsThemeDefault": "Domyślny",
+  "nativeDashboardsThemeHint": "Wygląd, haptyka i dźwięki dotknięcia"
 }

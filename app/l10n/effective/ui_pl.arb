@@ -43596,6 +43596,97 @@
       ]
     }
   },
+  "settingsMenuNativeDashboards": "Natywne pulpity",
+  "@settingsMenuNativeDashboards": {
+    "context": "Settings:Native Dashboards",
+    "description": "Settings list entry for the Native Dashboards page, the first in the Kiosk Satellite group.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "settingsMenuNativeDashboardsSummary": "Motyw, haptyka i dźwięki dotknięcia",
+  "@settingsMenuNativeDashboardsSummary": {
+    "context": "Settings:Native Dashboards",
+    "description": "Second line of the Native Dashboards entry in the settings list.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "settingNativeDashboardsHapticsDescription": "Wibruj przy używaniu przycisków, suwaków i pokręteł na natywnych pulpitach. Wymaga silniczka wibracyjnego.",
+  "@settingNativeDashboardsHapticsDescription": {
+    "context": "Settings:Native Dashboards",
+    "description": "Help below the Enable haptics setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "settingNativeDashboardsTapSoundDescription": "Odtwarzaj dźwięk dotknięcia motywu przy używaniu przycisków, suwaków i pokręteł na natywnych pulpitach.",
+  "@settingNativeDashboardsTapSoundDescription": {
+    "context": "Settings:Native Dashboards",
+    "description": "Help below the Play tap sounds setting. The sound comes from the dashboard theme.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "settingNativeDashboardsThemeDescription": "Jak wyglądają i brzmią natywne pulpity.",
+  "@settingNativeDashboardsThemeDescription": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "Help below the Theme setting of native dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
+  "nativeDashboardsThemeDefault": "Domyślny",
+  "@nativeDashboardsThemeDefault": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "The name of the Default theme of native dashboards, the Kiosk Satellite look. A theme name, so in the gender of the word for theme.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
+  "nativeDashboardsThemeHint": "Wygląd, haptyka i dźwięki dotknięcia",
+  "@nativeDashboardsThemeHint": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "Second line of the Theme entry on the Native Dashboards page.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Jasność adaptacyjna",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

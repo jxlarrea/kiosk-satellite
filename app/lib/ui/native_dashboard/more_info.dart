@@ -49,6 +49,10 @@ class MoreInfoDialog extends StatefulWidget {
   State<MoreInfoDialog> createState() => _MoreInfoDialogState();
 }
 
+/// The room above the dialog's first row and under its last, and on
+/// either side of the line over the state.
+const _footGap = 16.0;
+
 class _MoreInfoDialogState extends State<MoreInfoDialog> {
   late final Future<String?> _area = widget.manager.areaName(widget.entityId);
 
@@ -86,7 +90,6 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
           builder: (context, _) {
             final s = m.entities.watch(widget.entityId).value;
             final phone = screen == ScreenClass.phone;
-            final wide = moreInfoSideBySide(size);
             final content = _content(context, scope, s, size, screen);
             final panel = Material(
               color: panelColor,
@@ -94,18 +97,40 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                   ? const BorderRadius.vertical(top: Radius.circular(28))
                   : BorderRadius.circular(28),
               clipBehavior: Clip.antiAlias,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: size.height - (phone ? 48 : 32),
-                ),
-                child: SingleChildScrollView(
-                  padding: phone
-                      ? const EdgeInsets.fromLTRB(24, 12, 24, 28)
-                      : wide
-                      ? const EdgeInsets.symmetric(horizontal: 28, vertical: 20)
-                      : const EdgeInsets.all(28),
-                  child: content,
-                ),
+              // The close button keeps the dialog's top right corner on
+              // every layout. The header leaves room for it.
+              child: Stack(
+                children: [
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: size.height - (phone ? 48 : 32),
+                    ),
+                    child: SingleChildScrollView(
+                      padding: phone
+                          ? const EdgeInsets.fromLTRB(24, 12, 24, _footGap)
+                          : const EdgeInsets.fromLTRB(
+                              28,
+                              _footGap,
+                              28,
+                              _footGap,
+                            ),
+                      child: content,
+                    ),
+                  ),
+                  Positioned(
+                    // In line with the area and the name.
+                    top: phone ? 12 : _footGap - 8,
+                    right: phone ? 8 : 12,
+                    child: IconButton(
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).closeButtonTooltip,
+                      color: t.muted,
+                      onPressed: m.closeMoreInfo,
+                      icon: const Icon(Icons.close),
+                    ),
+                  ),
+                ],
               ),
             );
             if (phone) {
@@ -113,7 +138,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
             }
             return Center(
               child: SizedBox(
-                width: math.min(wide ? 640.0 : 460.0, size.width - 32),
+                width: math.min(460.0, size.width - 32),
                 child: panel,
               ),
             );
@@ -132,38 +157,40 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
   ) {
     final t = scope.theme;
     final phone = screen == ScreenClass.phone;
-    final wide = moreInfoSideBySide(size);
+    final short = moreInfoShort(size);
     final domain = s?.domain ?? widget.entityId.split('.').first;
     final color = t.domainColor(s);
-    final active = entityIsActive(s);
     // The tall control: brightness, position, a toggle or a temperature.
-    final sliderHeight = wide
-        ? math.min(330.0, size.height - 150)
-        : math.min(phone ? 280.0 : 320.0, size.height - 420);
-    final big = _big(context, scope, s, domain, color, sliderHeight);
+    final sliderHeight = math.min(phone ? 280.0 : 320.0, size.height - 420);
+    final big = _big(context, scope, s, domain, color, sliderHeight, short);
     final controls = _controls(context, scope, s, domain, color);
+    // The area above the name, as Home Assistant's dialog shows it.
     final header = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 44,
-          height: 44,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: active ? t.soft(color) : t.box,
-          ),
-          child: MdiIcon(
-            name: s?.icon ?? domainIcon(s, fallbackDomain: domain),
-            size: 24,
-            color: active ? color : t.muted,
-            fallback: Icons.circle_outlined,
-          ),
-        ),
-        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              FutureBuilder<String?>(
+                future: _area,
+                builder: (context, snap) {
+                  final name = snap.data;
+                  if (name == null || name.isEmpty) {
+                    return const SizedBox.shrink();
+                  }
+                  return Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w500,
+                      color: t.muted,
+                    ),
+                  );
+                },
+              ),
               Text(
                 s?.friendlyName ?? widget.entityId,
                 maxLines: 2,
@@ -174,78 +201,37 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                   color: t.text,
                 ),
               ),
-              Text(
-                _stateLine(context, scope, s),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 13.5, color: t.muted),
-              ),
             ],
           ),
         ),
+        // The close button sits over this corner of the dialog.
+        const SizedBox(width: 40),
       ],
     );
-    final area = FutureBuilder<String?>(
-      future: _area,
-      builder: (context, snap) {
-        final name = snap.data;
-        if (name == null || name.isEmpty) return const SizedBox.shrink();
-        return Container(
-          padding: const EdgeInsets.only(top: 12),
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: t.cardBorder)),
-          ),
-          child: Row(
-            children: [
-              MdiIcon(
-                name: 'mdi:texture-box',
-                size: 18,
-                color: t.muted,
-                fallback: Icons.crop_square,
+    // The state and how long it has held, under a line, with as much room
+    // above the line as under the words.
+    final line = _stateLine(context, scope, s);
+    final footer = line.isEmpty
+        ? const SizedBox(height: 8)
+        : Container(
+            margin: const EdgeInsets.only(top: _footGap),
+            padding: const EdgeInsets.only(top: _footGap),
+            decoration: BoxDecoration(
+              // The text color, faint, as Home Assistant draws its
+              // dividers: it reads as a line on either theme.
+              border: Border(
+                top: BorderSide(color: t.text.withValues(alpha: .1)),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w500,
-                    color: t.text,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-    // Side by side on a short panel: the tall control left, the rest
-    // right.
-    if (wide && big != null) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          big,
-          const SizedBox(width: 32),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                header,
-                for (final c in controls) ...[const SizedBox(height: 20), c],
-                const SizedBox(height: 20),
-                area,
-              ],
             ),
-          ),
-        ],
-      );
-    }
+            child: Text(
+              line,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 13.5, color: t.muted),
+            ),
+          );
     // Stacked, in Home Assistant's order: the header, the tall control,
-    // the buttons, then the area.
+    // the buttons, then the state.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -263,10 +249,12 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
             ),
           ),
         header,
-        if (big != null) ...[const SizedBox(height: 20), Center(child: big)],
+        if (big != null) ...[
+          const SizedBox(height: 20),
+          short ? big : Center(child: big),
+        ],
         for (final c in controls) ...[const SizedBox(height: 20), c],
-        const SizedBox(height: 20),
-        area,
+        footer,
       ],
     );
   }
@@ -294,6 +282,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
     String domain,
     Color color,
     double height,
+    bool across,
   ) {
     final t = scope.theme;
     final id = widget.entityId;
@@ -303,10 +292,12 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
         if (!lightHasBrightness(s)) break;
         final on = s?.state == 'on';
         final b = s?.attributes['brightness'];
-        return _VerticalSlider(
+        return _BigSlider(
+          feel: scope.feedback,
           theme: t,
           color: color,
           height: height,
+          across: across,
           value: on ? (b is num ? (b / 255).clamp(0, 1).toDouble() : 1) : 0,
           label: m.serviceName(
             'light',
@@ -333,10 +324,12 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
       case 'cover':
         if (!coverHasPosition(s)) return null;
         final p = s?.attributes['current_position'];
-        return _VerticalSlider(
+        return _BigSlider(
+          feel: scope.feedback,
           theme: t,
           color: color,
           height: height,
+          across: across,
           value: p is num ? (p / 100).clamp(0, 1).toDouble() : 0,
           label: m.attributeName('cover', 'current_position', 'Position'),
           enabled: !off,
@@ -357,9 +350,11 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
     }
     if (toggleDomains.contains(domain) || domain == 'light') {
       return _BigToggle(
+        feel: scope.feedback,
         theme: t,
         color: color,
         height: height,
+        across: across,
         on: entityIsActive(s),
         enabled: !off,
         onIcon: domain == 'lock'
@@ -430,8 +425,10 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
         final tab = !temps ? 'color' : (!colors ? 'temp' : _lightTab);
         return [
           Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _CtrlButton(
+                feel: scope.feedback,
                 theme: t,
                 icon: 'mdi:power',
                 label: m.serviceName(
@@ -451,6 +448,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
               if (temps) ...[
                 const SizedBox(width: 12),
                 _CtrlButton(
+                  feel: scope.feedback,
                   theme: t,
                   icon: 'mdi:thermometer',
                   label: _tempLabel,
@@ -461,6 +459,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
               if (colors) ...[
                 const SizedBox(width: 12),
                 _CtrlButton(
+                  feel: scope.feedback,
                   theme: t,
                   icon: 'mdi:palette',
                   label: _colorLabel,
@@ -472,6 +471,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
           ),
           if (temps && tab == 'temp')
             _Swatches(
+              feel: scope.feedback,
               theme: t,
               title: _tempLabel,
               swatches: [
@@ -495,6 +495,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
             ),
           if (colors && tab == 'color')
             _Swatches(
+              feel: scope.feedback,
               theme: t,
               title: _colorLabel,
               swatches: [
@@ -524,6 +525,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
       case 'cover':
         Widget button(String icon, String service, String fallback) =>
             _CtrlButton(
+              feel: scope.feedback,
               theme: t,
               icon: icon,
               label: m.serviceName('cover', service, fallback),
@@ -533,6 +535,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
             );
         return [
           Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               button('mdi:arrow-up', 'open_cover', 'Open'),
               const SizedBox(width: 12),
@@ -547,6 +550,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
         if (modes is! List || modes.isEmpty) return const [];
         return [
           Wrap(
+            alignment: WrapAlignment.center,
             spacing: 8,
             runSpacing: 8,
             children: [
@@ -556,11 +560,16 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                   selected: s?.state == mode,
                   onSelected: off
                       ? null
-                      : (_) => unawaited(
-                          m.runAction(
-                            call('climate.set_hvac_mode', {'hvac_mode': mode}),
-                          ),
-                        ),
+                      : (_) {
+                          scope.feedback(TouchFeedback.tap);
+                          unawaited(
+                            m.runAction(
+                              call('climate.set_hvac_mode', {
+                                'hvac_mode': mode,
+                              }),
+                            ),
+                          );
+                        },
                 ),
             ],
           ),
@@ -574,7 +583,9 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
           FilledButton.icon(
             onPressed: off && domain != 'scene' && domain != 'script'
                 ? null
-                : () => unawaited(m.runAction(call('$domain.$service'))),
+                : scope.tapped(
+                    () => unawaited(m.runAction(call('$domain.$service'))),
+                  ),
             icon: const Icon(Icons.play_arrow),
             label: Text(m.serviceName(domain, service, fallback)),
           ),
@@ -626,10 +637,9 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
   }
 }
 
-/// Whether the dialog lays its tall control beside the rest: on a short
-/// panel, such as an Echo Show in landscape, where stacked it would leave
-/// the slider no height.
-bool moreInfoSideBySide(Size size) =>
+/// Whether the screen is too short for the dialog's tall sliders and
+/// toggles, such as an Echo Show in landscape: they lie across instead.
+bool moreInfoShort(Size size) =>
     screenClassOf(size) == ScreenClass.compact ||
     (size.width > size.height && size.height < 720);
 
@@ -704,8 +714,10 @@ String changedAgo(BuildContext context, DateTime since) {
 
 /// A tall slider: brightness or position. It follows the finger and
 /// [onDone] runs once when the finger lifts.
-class _VerticalSlider extends StatefulWidget {
-  const _VerticalSlider({
+class _BigSlider extends StatefulWidget {
+  const _BigSlider({
+    required this.feel,
+    required this.across,
     required this.theme,
     required this.color,
     required this.height,
@@ -716,6 +728,9 @@ class _VerticalSlider extends StatefulWidget {
     required this.shown,
   });
 
+  /// Plays the haptics and the theme's sound for a touch.
+  final ValueChanged<TouchFeedback> feel;
+
   final DashboardTheme theme;
   final Color color;
   final double height;
@@ -725,19 +740,23 @@ class _VerticalSlider extends StatefulWidget {
   final ValueChanged<double> onDone;
   final String Function(double value) shown;
 
+  /// Lies across, full width, on a short screen.
+  final bool across;
+
   @override
-  State<_VerticalSlider> createState() => _VerticalSliderState();
+  State<_BigSlider> createState() => _BigSliderState();
 }
 
-class _VerticalSliderState extends State<_VerticalSlider> {
+class _BigSliderState extends State<_BigSlider> {
   double? _drag;
+  late final _ticks = StepTicks(() => widget.feel(TouchFeedback.tick));
 
   /// Where the last pick went, shown until Home Assistant's state reaches
   /// it so the bar does not jump back while the light changes.
   double? _sent;
 
   @override
-  void didUpdateWidget(_VerticalSlider old) {
+  void didUpdateWidget(_BigSlider old) {
     super.didUpdateWidget(old);
     if (_sent != null && (widget.value - _sent!).abs() < .02) _sent = null;
     if (old.value != widget.value && _drag == null) _sent = null;
@@ -755,9 +774,7 @@ class _VerticalSliderState extends State<_VerticalSlider> {
   Widget build(BuildContext context) {
     final t = widget.theme;
     final value = _drag ?? _sent ?? widget.value;
-    final h = widget.height;
-    double at(Offset p) => (1 - p.dy / h).clamp(0, 1).toDouble();
-    const width = 120.0;
+    final across = widget.across;
     final text = widget.shown(value);
     final number = text.endsWith('%')
         ? text.substring(0, text.length - 1)
@@ -779,74 +796,126 @@ class _VerticalSliderState extends State<_VerticalSlider> {
           style: TextStyle(fontSize: 40, height: 1, color: t.text),
         ),
         const SizedBox(height: 12),
-        Semantics(
-          slider: true,
-          label: widget.label,
-          value: text,
-          increasedValue: widget.shown((value + .1).clamp(0, 1)),
-          decreasedValue: widget.shown((value - .1).clamp(0, 1)),
-          onIncrease: widget.enabled
-              ? () => _done((value + .1).clamp(0, 1))
-              : null,
-          onDecrease: widget.enabled
-              ? () => _done((value - .1).clamp(0, 1))
-              : null,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onVerticalDragStart: widget.enabled
-                ? (d) => setState(() => _drag = at(d.localPosition))
-                : null,
-            onVerticalDragUpdate: widget.enabled
-                ? (d) => setState(() => _drag = at(d.localPosition))
-                : null,
-            onVerticalDragEnd: widget.enabled
-                ? (_) => _done(_drag ?? value)
-                : null,
-            onTapUp: widget.enabled ? (d) => _done(at(d.localPosition)) : null,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(32),
-              child: SizedBox(
-                width: width,
-                height: h,
-                child: Stack(
-                  children: [
-                    Positioned.fill(child: ColoredBox(color: t.box)),
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      height: h * value,
-                      child: ColoredBox(
-                        color: t.soft(widget.color, t.dark ? .6 : .5),
-                      ),
+        LayoutBuilder(
+          builder: (context, box) {
+            // Upright: 120 wide and as tall as the dialog allows. Across:
+            // the dialog's width and 72 high.
+            final w = across ? box.maxWidth : 120.0;
+            final h = across ? 72.0 : widget.height;
+            double at(Offset p) => across
+                ? (p.dx / w).clamp(0, 1).toDouble()
+                : (1 - p.dy / h).clamp(0, 1).toDouble();
+            void move(Offset p) {
+              final v = at(p);
+              _ticks.move(v);
+              setState(() => _drag = v);
+            }
+
+            void lifted() {
+              if (!_ticks.end()) widget.feel(TouchFeedback.tap);
+              _done(_drag ?? value);
+            }
+
+            void tapped(double v) {
+              widget.feel(TouchFeedback.tap);
+              _done(v);
+            }
+
+            final on = widget.enabled;
+            return Semantics(
+              slider: true,
+              label: widget.label,
+              value: text,
+              increasedValue: widget.shown((value + .1).clamp(0, 1)),
+              decreasedValue: widget.shown((value - .1).clamp(0, 1)),
+              onIncrease: on ? () => tapped((value + .1).clamp(0, 1)) : null,
+              onDecrease: on ? () => tapped((value - .1).clamp(0, 1)) : null,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onVerticalDragStart: on && !across
+                    ? (d) => move(d.localPosition)
+                    : null,
+                onVerticalDragUpdate: on && !across
+                    ? (d) => move(d.localPosition)
+                    : null,
+                onVerticalDragEnd: on && !across ? (_) => lifted() : null,
+                onHorizontalDragStart: on && across
+                    ? (d) => move(d.localPosition)
+                    : null,
+                onHorizontalDragUpdate: on && across
+                    ? (d) => move(d.localPosition)
+                    : null,
+                onHorizontalDragEnd: on && across ? (_) => lifted() : null,
+                onTapUp: on ? (d) => tapped(at(d.localPosition)) : null,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(across ? 24 : 32),
+                  child: SizedBox(
+                    width: w,
+                    height: h,
+                    child: Stack(
+                      children: [
+                        Positioned.fill(child: ColoredBox(color: t.box)),
+                        across
+                            ? Positioned(
+                                left: 0,
+                                top: 0,
+                                bottom: 0,
+                                width: w * value,
+                                child: ColoredBox(
+                                  color: t.soft(widget.color, t.dark ? .6 : .5),
+                                ),
+                              )
+                            : Positioned(
+                                left: 0,
+                                right: 0,
+                                bottom: 0,
+                                height: h * value,
+                                child: ColoredBox(
+                                  color: t.soft(widget.color, t.dark ? .6 : .5),
+                                ),
+                              ),
+                        across
+                            ? Positioned(
+                                top: 22,
+                                bottom: 22,
+                                left: (w * value - 12).clamp(8, w - 12),
+                                width: 4,
+                                child: _knob(t),
+                              )
+                            : Positioned(
+                                left: 36,
+                                right: 36,
+                                bottom: (h * value - 12).clamp(8, h - 12),
+                                height: 4,
+                                child: _knob(t),
+                              ),
+                      ],
                     ),
-                    Positioned(
-                      left: 36,
-                      right: 36,
-                      bottom: (h * value - 12).clamp(8, h - 12),
-                      height: 4,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: t.dark ? Colors.white : widget.color,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ],
     );
   }
+
+  Widget _knob(DashboardTheme t) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: t.dark ? Colors.white : widget.color,
+      borderRadius: BorderRadius.circular(2),
+    ),
+  );
 }
 
-/// A tall two-part toggle: the upper half turns it on, the lower half off,
-/// and the lit half shows which it is.
+/// A two-part toggle: the upper half turns it on and the lower half off,
+/// or across on a short screen, off left and on right. The lit half shows
+/// which it is.
 class _BigToggle extends StatelessWidget {
   const _BigToggle({
+    required this.feel,
+    required this.across,
     required this.theme,
     required this.color,
     required this.height,
@@ -859,6 +928,9 @@ class _BigToggle extends StatelessWidget {
     required this.onSet,
   });
 
+  /// Plays the haptics and the theme's sound for a touch.
+  final ValueChanged<TouchFeedback> feel;
+
   final DashboardTheme theme;
   final Color color;
   final double height;
@@ -869,6 +941,7 @@ class _BigToggle extends StatelessWidget {
   final String onLabel;
   final String offLabel;
   final ValueChanged<bool> onSet;
+  final bool across;
 
   @override
   Widget build(BuildContext context) {
@@ -885,7 +958,12 @@ class _BigToggle extends StatelessWidget {
                 ? (forOn ? t.soft(color, t.dark ? .6 : .5) : t.box)
                 : Colors.transparent,
             child: InkWell(
-              onTap: enabled ? () => onSet(forOn) : null,
+              onTap: enabled
+                  ? () {
+                      feel(TouchFeedback.tap);
+                      onSet(forOn);
+                    }
+                  : null,
               child: Center(
                 child: MdiIcon(
                   name: forOn ? onIcon : offIcon,
@@ -901,12 +979,14 @@ class _BigToggle extends StatelessWidget {
     }
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(32),
+      borderRadius: BorderRadius.circular(across ? 24 : 32),
       child: Container(
-        width: 120,
-        height: math.min(height, 260),
+        width: across ? double.infinity : 120,
+        height: across ? 72 : math.min(height, 260),
         color: t.box.withValues(alpha: .5),
-        child: Column(children: [half(true), half(false)]),
+        child: across
+            ? Row(children: [half(false), half(true)])
+            : Column(children: [half(true), half(false)]),
       ),
     );
   }
@@ -915,6 +995,7 @@ class _BigToggle extends StatelessWidget {
 /// A rounded square control: power, open, a light's control tabs.
 class _CtrlButton extends StatelessWidget {
   const _CtrlButton({
+    required this.feel,
     required this.theme,
     required this.icon,
     required this.label,
@@ -922,6 +1003,9 @@ class _CtrlButton extends StatelessWidget {
     this.fill,
     this.selected = false,
   });
+
+  /// Plays the haptics and the theme's sound for a touch.
+  final ValueChanged<TouchFeedback> feel;
 
   final DashboardTheme theme;
   final String icon;
@@ -950,7 +1034,12 @@ class _CtrlButton extends StatelessWidget {
           ),
           child: InkWell(
             borderRadius: radius,
-            onTap: onTap,
+            onTap: onTap == null
+                ? null
+                : () {
+                    feel(TouchFeedback.tap);
+                    onTap!();
+                  },
             child: SizedBox(
               width: 56,
               height: 56,
@@ -979,10 +1068,14 @@ typedef _Swatch = ({
 
 class _Swatches extends StatelessWidget {
   const _Swatches({
+    required this.feel,
     required this.theme,
     required this.title,
     required this.swatches,
   });
+
+  /// Plays the haptics and the theme's sound for a touch.
+  final ValueChanged<TouchFeedback> feel;
 
   final DashboardTheme theme;
   final String title;
@@ -992,7 +1085,7 @@ class _Swatches extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = theme;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Text(
           title,
@@ -1004,6 +1097,7 @@ class _Swatches extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Wrap(
+          alignment: WrapAlignment.center,
           spacing: 12,
           runSpacing: 12,
           children: [
@@ -1013,7 +1107,12 @@ class _Swatches extends StatelessWidget {
                 selected: s.picked,
                 label: s.label,
                 child: GestureDetector(
-                  onTap: s.onTap,
+                  onTap: s.onTap == null
+                      ? null
+                      : () {
+                          feel(TouchFeedback.tap);
+                          s.onTap!();
+                        },
                   child: Container(
                     width: 40,
                     height: 40,
@@ -1076,7 +1175,9 @@ class _ThermostatState extends State<_Thermostat> {
   void _step(double by) {
     final s = widget.state;
     final target = _draft.target(s);
-    if (s != null && target != null) _draft.set(s, target + by);
+    if (s == null || target == null) return;
+    widget.manager.feedback(TouchFeedback.tap, sound: widget.theme.tapSound);
+    _draft.set(s, target + by);
   }
 
   @override

@@ -11506,6 +11506,31 @@ class UiStringsEn extends UiStrings {
       'Voice Match and Vision Match';
 
   @override
+  String get settingsMenuNativeDashboards => 'Native Dashboards';
+
+  @override
+  String get settingsMenuNativeDashboardsSummary =>
+      'Theme, haptics and tap sounds';
+
+  @override
+  String get settingNativeDashboardsHapticsDescription =>
+      'Vibrate when buttons, sliders and dials on native dashboards are used. Requires a vibration motor.';
+
+  @override
+  String get settingNativeDashboardsTapSoundDescription =>
+      'Play the theme\'s tap sound when buttons, sliders and dials on native dashboards are used.';
+
+  @override
+  String get settingNativeDashboardsThemeDescription =>
+      'How native dashboards look and sound.';
+
+  @override
+  String get nativeDashboardsThemeDefault => 'Default';
+
+  @override
+  String get nativeDashboardsThemeHint => 'Look, haptics and tap sounds';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
 
   @override

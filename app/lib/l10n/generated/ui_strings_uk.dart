@@ -11627,6 +11627,32 @@ class UiStringsUk extends UiStrings {
   String get settingsMenuGroundControlFeatures => 'Voice Match і Vision Match';
 
   @override
+  String get settingsMenuNativeDashboards => 'Нативні панелі керування';
+
+  @override
+  String get settingsMenuNativeDashboardsSummary =>
+      'Тема, тактильний відгук і звуки дотику';
+
+  @override
+  String get settingNativeDashboardsHapticsDescription =>
+      'Вібрувати при використанні кнопок, повзунків та регуляторів на нативних панелях керування. Потребує вібромотора.';
+
+  @override
+  String get settingNativeDashboardsTapSoundDescription =>
+      'Відтворювати звук дотику теми при використанні кнопок, повзунків та регуляторів на нативних панелях керування.';
+
+  @override
+  String get settingNativeDashboardsThemeDescription =>
+      'Як виглядають і звучать нативні панелі керування.';
+
+  @override
+  String get nativeDashboardsThemeDefault => 'Стандартна';
+
+  @override
+  String get nativeDashboardsThemeHint =>
+      'Вигляд, тактильний відгук і звуки дотику';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

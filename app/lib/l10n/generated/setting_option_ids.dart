@@ -668,6 +668,14 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   "screensaver.glance_face_who": {
     "anyone": "screensaverFaceWhoOptionAnyone",
     "people": "screensaverFaceWhoOptionPeople"
+  },
+  "dashboards.haptics_strength": {
+    "light": "haVibrationLight",
+    "medium": "haVibrationMedium",
+    "strong": "haVibrationStrong"
+  },
+  "dashboards.theme": {
+    "default": "nativeDashboardsThemeDefault"
   }
 };
 const settingPlaceholderMessageIds = <String, String>{

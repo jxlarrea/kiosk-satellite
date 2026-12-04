@@ -264,10 +264,17 @@ final Map<String, Set<String>> deviceHiddenOptions = {};
 /// after every push and look changed here, so the leader would push again.
 final Set<String> devicePinnedKeys = {};
 
+/// The hint for [subpage] on [category]'s page: the category's own when
+/// two pages share a name, such as Theme.
+String? subpageHintFor(String category, String subpage) =>
+    subpageHints['$category/$subpage'] ?? subpageHints[subpage];
+
 const Map<String, String> subpageHints = {
   'Localization Credits': 'Contributors by language',
   'User Interface': 'Kiosk mode, dashboard carousel, haptics, tap sounds',
   'Theme': 'Match the app, or switch dark and light on a schedule',
+  // A subpage name two categories share takes its category first.
+  'Native Dashboards/Theme': 'Look, haptics and tap sounds',
   'Custom Pages': 'Your custom HTML pages served as a dashboard',
   // Web Browsing.
   'URL Filter': 'Block or allow pages by address pattern or regular expression',
@@ -15885,7 +15892,93 @@ const ledSettings = <SettingDef<Object>>[
   ledMediaStyle,
 ];
 
+/// Settings > Native Dashboards > Theme: how native dashboards look and
+/// sound. Default is the Kiosk Satellite look. The Glass theme and the
+/// themes plugins bring join the list later.
+const nativeDashboardsTheme = SettingDef<String>(
+  key: 'dashboards.theme',
+  type: SettingType.select,
+  defaultValue: 'default',
+  title: 'Theme',
+  description: 'How native dashboards look and sound.',
+  category: 'Native Dashboards',
+  subpage: 'Theme',
+  options: ['default'],
+  optionLabels: {'default': 'Default'},
+);
+
+/// Settings > Native Dashboards > Theme: the feedback a press, a hold or a drag
+/// on a native dashboard gives. A buzz from the vibration motor and the
+/// theme's tap sound, both on by default, as on the Home Assistant
+/// dashboard. The sound itself comes from the dashboard's theme: the
+/// Default theme plays the At a Glance row's tock, and a theme from a
+/// plugin can bring its own.
+const nativeDashboardsHaptics = SettingDef<bool>(
+  key: 'dashboards.haptics',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Enable haptics',
+  description:
+      'Vibrate when buttons, sliders and dials on native dashboards are '
+      'used. Requires a vibration motor.',
+  category: 'Native Dashboards',
+  section: 'Haptics',
+  subpage: 'Theme',
+);
+
+/// The buzz's strength. A drag's steps sit one level softer, as on the
+/// Home Assistant dashboard.
+const nativeDashboardsHapticsStrength = SettingDef<String>(
+  key: 'dashboards.haptics_strength',
+  type: SettingType.select,
+  defaultValue: 'medium',
+  title: 'Vibration strength',
+  description: 'How strong the vibration feels.',
+  category: 'Native Dashboards',
+  section: 'Haptics',
+  subpage: 'Theme',
+  options: ['light', 'medium', 'strong'],
+  optionLabels: {'light': 'Light', 'medium': 'Medium', 'strong': 'Strong'},
+  dependsOn: 'dashboards.haptics',
+);
+
+const nativeDashboardsTapSound = SettingDef<bool>(
+  key: 'dashboards.tap_sound',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Play tap sounds',
+  description:
+      "Play the theme's tap sound when buttons, sliders and dials on "
+      'native dashboards are used.',
+  category: 'Native Dashboards',
+  section: 'Haptics',
+  subpage: 'Theme',
+);
+
+/// The tock plays on the media stream, as on the At a Glance row, so the
+/// volume is a share of the media volume. A drag's steps play quieter.
+const nativeDashboardsTapSoundVolume = SettingDef<num>(
+  key: 'dashboards.tap_sound_volume',
+  type: SettingType.number,
+  defaultValue: 50,
+  min: 5,
+  max: 100,
+  step: 5,
+  unit: '%',
+  title: 'Tap sound volume',
+  description: 'How loud the tap sound plays, as a share of the media volume.',
+  category: 'Native Dashboards',
+  section: 'Haptics',
+  subpage: 'Theme',
+  dependsOn: 'dashboards.tap_sound',
+);
+
 const List<SettingDef<Object>> allSettings = [
+  nativeDashboardsTheme,
+  nativeDashboardsHaptics,
+  nativeDashboardsHapticsStrength,
+  nativeDashboardsTapSound,
+  nativeDashboardsTapSoundVolume,
   navStyle,
   navCompassLayout,
   navCompassAnimation,

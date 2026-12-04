@@ -79,5 +79,7 @@ const navigationMessageIds = <String, String>{
   "Full screen view, pills, shared timers": "settingsMenuTimersSummary",
   "Ground Control": "settingsMenuGroundControl",
   "Voice Match and Vision Match": "settingsMenuGroundControlFeatures",
-  "Flashlight": "cameraFlashlightHeading"
+  "Flashlight": "cameraFlashlightHeading",
+  "Native Dashboards": "settingsMenuNativeDashboards",
+  "Theme, haptics and tap sounds": "settingsMenuNativeDashboardsSummary"
 };

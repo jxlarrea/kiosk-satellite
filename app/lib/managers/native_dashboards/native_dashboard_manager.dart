@@ -12,6 +12,10 @@ import 'dashboard_model.dart';
 import 'dashboard_socket.dart';
 import 'entity_store.dart';
 
+/// What a touch on a native dashboard gave: a press or a hold that ran
+/// something, or a drag crossing a step.
+enum TouchFeedback { tap, tick }
+
 /// Native Dashboards: Home Assistant dashboards Kiosk Satellite draws itself,
 /// with no WebView. This manager keeps the stored dashboards, the one that is
 /// open, the entity states its cards read and the Home Assistant connection
@@ -93,6 +97,13 @@ class NativeDashboardManager extends Manager {
   /// Runs a `ks://` link's action the way a dashboard link does: set by
   /// the container to GesturesManager.runGestureAction.
   Future<CommandResult> Function(Map<String, Object?> action)? runKioskAction;
+
+  /// Plays the feedback for a touch with the theme's [sound]: set by the
+  /// container to follow Settings > Native Dashboards.
+  void Function(TouchFeedback kind, String sound)? onFeedback;
+
+  void feedback(TouchFeedback kind, {String sound = 'tock'}) =>
+      onFeedback?.call(kind, sound);
 
   /// When the open command ran, for the first-frame and first-state timings.
   Stopwatch? openedAt;

@@ -170,10 +170,23 @@ function el(tag, cls, text) {
   return e;
 }
 
-// The Kiosk Satellite mark in one color on Material Design Icons' 24 grid,
-// the house with its four bars cut out: a native dashboard's icon when it
-// has none of its own. The device draws the same path (ksNativeIconPath).
-const KS_NATIVE_ICON = 'M10.81 3.11Q12 2.2 13.19 3.11L20.31 8.59Q21.5 9.5 21.5 11V19.8Q21.5 21.8 19.5 21.8H4.5Q2.5 21.8 2.5 19.8V11Q2.5 9.5 3.69 8.59ZM6.5 12.5V16.5A1 1 0 0 0 8.5 16.5V12.5A1 1 0 0 0 6.5 12.5ZM9.5 13.5V15.5A1 1 0 0 0 11.5 15.5V13.5A1 1 0 0 0 9.5 13.5ZM12.5 11V18A1 1 0 0 0 14.5 18V11A1 1 0 0 0 12.5 11ZM15.5 13.2V15.8A1 1 0 0 0 17.5 15.8V13.2A1 1 0 0 0 15.5 13.2Z';
+// The one-color Kiosk Satellite mark, as Ground Control wears it in the
+// sidebar (assets/svg/kiosk-satellite.svg): a native dashboard's icon when
+// it has none of its own.
+const KS_NATIVE_ICON = 'M42.4 3.1 A12.4 12.4 0 0 1 57.6 3.1 L90.6 26.8 A12.4 12.4 0 0 1 96 37 V83.8 A12.4 12.4 0 0 1 83.6 96.2 H16.4 A12.4 12.4 0 0 1 4 83.8 V37 A12.4 12.4 0 0 1 9.4 26.8 Z M26.8 51.7 A4.3 4.3 0 0 1 35.4 51.7 V69.7 A4.3 4.3 0 0 1 26.8 69.7 Z M39.4 54 A4.3 4.3 0 0 1 48 54 V67.4 A4.3 4.3 0 0 1 39.4 67.4 Z M52 43.7 A4.3 4.3 0 0 1 60.6 43.7 V77.7 A4.3 4.3 0 0 1 52 77.7 Z M64.6 53.7 A4.3 4.3 0 0 1 73.2 53.7 V67.7 A4.3 4.3 0 0 1 64.6 67.7 Z';
+function ksMark(size) {
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('viewBox', '-6 -6 112 112');
+  svg.setAttribute('width', size);
+  svg.setAttribute('height', size);
+  svg.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS(SVG, 'path');
+  p.setAttribute('fill', 'currentColor');
+  p.setAttribute('fill-rule', 'evenodd');
+  p.setAttribute('d', KS_NATIVE_ICON);
+  svg.appendChild(p);
+  return svg;
+}
 
 // The icon of a dashboard itself.
 const dashIcon = (d) => d.iconPath || (d.native ? KS_NATIVE_ICON : DASHBOARD_ICON);
@@ -211,6 +224,7 @@ function svgPath(d, size) {
 // A view's glyph: its icon, or the first letter of its title when it has
 // none, the way Home Assistant's view tabs fall back to the title.
 function glyph(iconPath, title, size) {
+  if (iconPath === KS_NATIVE_ICON) return ksMark(size);
   if (iconPath) return svgPath(iconPath, size);
   const s = el('span', 'dp-letter', (title || '?').trim().charAt(0).toUpperCase() || '?');
   s.style.fontSize = `${Math.round(size * 0.82)}px`;

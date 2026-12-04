@@ -98,14 +98,9 @@ class HaDashboard {
       icon ?? (native ? ksNativeIcon : 'mdi:view-dashboard');
 }
 
-/// Names the Kiosk Satellite glyph where a picker takes an icon name.
+/// Names the Kiosk Satellite mark where a picker takes an icon name: the
+/// one-color mark Ground Control wears (assets/svg/kiosk-satellite.svg).
 const ksNativeIcon = 'ks:native-dashboard';
-
-/// The Kiosk Satellite mark drawn in one color on Material Design Icons'
-/// 24 grid, so it sits among them: the house with its four bars cut out.
-/// The remote admin draws the same path (dashboard_picker.js).
-const ksNativeIconPath =
-    'M10.81 3.11Q12 2.2 13.19 3.11L20.31 8.59Q21.5 9.5 21.5 11V19.8Q21.5 21.8 19.5 21.8H4.5Q2.5 21.8 2.5 19.8V11Q2.5 9.5 3.69 8.59ZM6.5 12.5V16.5A1 1 0 0 0 8.5 16.5V12.5A1 1 0 0 0 6.5 12.5ZM9.5 13.5V15.5A1 1 0 0 0 11.5 15.5V13.5A1 1 0 0 0 9.5 13.5ZM12.5 11V18A1 1 0 0 0 14.5 18V11A1 1 0 0 0 12.5 11ZM15.5 13.2V15.8A1 1 0 0 0 17.5 15.8V13.2A1 1 0 0 0 15.5 13.2Z';
 
 /// The headings of the dashboard list, in the order they show.
 enum DashboardGroup { native, dashboards, ingress, builtIn, custom }
@@ -991,12 +986,18 @@ class _Glyph extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = icon;
     if (name == ksNativeIcon) {
-      return SvgPicture.string(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
-        '<path d="$ksNativeIconPath"/></svg>',
-        width: size,
-        height: size,
-        colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+      // The mark is drawn edge to edge, where Material Design Icons keep a
+      // margin: a little smaller sits it among them.
+      return SizedBox.square(
+        dimension: size,
+        child: Center(
+          child: SvgPicture.asset(
+            'assets/svg/kiosk-satellite.svg',
+            width: size * .84,
+            height: size * .84,
+            colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+          ),
+        ),
       );
     }
     if (name != null && MdiIcons.looksLikeIcon(name)) {

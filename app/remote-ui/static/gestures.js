@@ -946,6 +946,7 @@ export async function loadGestures() {
 // Satellite shares the Home Assistant tab, as it shares that pane on the
 // device.
 export const CATEGORY_TABS = [
+  ['tab-nativedashboards', ['Native Dashboards']],
   ['tab-navigation', ['Navigation']],
   ['tab-groundcontrol', ['Ground Control']],
   // The URL Filter page, which no setting draws (url_filter.js).

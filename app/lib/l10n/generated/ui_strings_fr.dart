@@ -11714,6 +11714,32 @@ class UiStringsFr extends UiStrings {
   String get settingsMenuGroundControlFeatures => 'Voice Match et Vision Match';
 
   @override
+  String get settingsMenuNativeDashboards => 'Tableaux de bord natifs';
+
+  @override
+  String get settingsMenuNativeDashboardsSummary =>
+      'Thème, vibrations et sons d\'appui';
+
+  @override
+  String get settingNativeDashboardsHapticsDescription =>
+      'Vibrer lors de l\'utilisation des boutons, curseurs et cadrans des tableaux de bord natifs. Nécessite un moteur de vibration.';
+
+  @override
+  String get settingNativeDashboardsTapSoundDescription =>
+      'Émettre le son d\'appui du thème lors de l\'utilisation des boutons, curseurs et cadrans des tableaux de bord natifs.';
+
+  @override
+  String get settingNativeDashboardsThemeDescription =>
+      'L\'apparence et les sons des tableaux de bord natifs.';
+
+  @override
+  String get nativeDashboardsThemeDefault => 'Par défaut';
+
+  @override
+  String get nativeDashboardsThemeHint =>
+      'Apparence, vibrations et sons d\'appui';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
 
   @override

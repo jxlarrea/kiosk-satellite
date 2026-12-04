@@ -11755,6 +11755,31 @@ class UiStringsDe extends UiStrings {
       'Voice Match und Vision Match';
 
   @override
+  String get settingsMenuNativeDashboards => 'Native Dashboards';
+
+  @override
+  String get settingsMenuNativeDashboardsSummary =>
+      'Design, Vibration und Tastentöne';
+
+  @override
+  String get settingNativeDashboardsHapticsDescription =>
+      'Vibriert bei der Verwendung von Schaltflächen, Schiebereglern und Reglern in nativen Dashboards. Erfordert einen Vibrationsmotor.';
+
+  @override
+  String get settingNativeDashboardsTapSoundDescription =>
+      'Spielt den Tastenton des Designs bei der Verwendung von Schaltflächen, Schiebereglern und Reglern in nativen Dashboards ab.';
+
+  @override
+  String get settingNativeDashboardsThemeDescription =>
+      'Wie native Dashboards aussehen und klingen.';
+
+  @override
+  String get nativeDashboardsThemeDefault => 'Standard';
+
+  @override
+  String get nativeDashboardsThemeHint => 'Aussehen, Vibration und Tastentöne';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';
 
   @override

@@ -11006,6 +11006,29 @@ class UiStringsZh extends UiStrings {
   String get settingsMenuGroundControlFeatures => 'Voice Match 和 Vision Match';
 
   @override
+  String get settingsMenuNativeDashboards => '原生仪表盘';
+
+  @override
+  String get settingsMenuNativeDashboardsSummary => '主题、触觉反馈和点击音效';
+
+  @override
+  String get settingNativeDashboardsHapticsDescription =>
+      '操作原生仪表盘上的按钮、滑块和旋钮时振动。需要振动马达。';
+
+  @override
+  String get settingNativeDashboardsTapSoundDescription =>
+      '操作原生仪表盘上的按钮、滑块和旋钮时播放主题的点击音效。';
+
+  @override
+  String get settingNativeDashboardsThemeDescription => '原生仪表盘的外观和声音。';
+
+  @override
+  String get nativeDashboardsThemeDefault => '默认';
+
+  @override
+  String get nativeDashboardsThemeHint => '外观、触觉反馈和点击音效';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -28038,6 +28061,29 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get settingsMenuGroundControlFeatures => 'Voice Match 和 Vision Match';
+
+  @override
+  String get settingsMenuNativeDashboards => '原生仪表盘';
+
+  @override
+  String get settingsMenuNativeDashboardsSummary => '主题、触觉反馈和点击音效';
+
+  @override
+  String get settingNativeDashboardsHapticsDescription =>
+      '操作原生仪表盘上的按钮、滑块和旋钮时振动。需要振动马达。';
+
+  @override
+  String get settingNativeDashboardsTapSoundDescription =>
+      '操作原生仪表盘上的按钮、滑块和旋钮时播放主题的点击音效。';
+
+  @override
+  String get settingNativeDashboardsThemeDescription => '原生仪表盘的外观和声音。';
+
+  @override
+  String get nativeDashboardsThemeDefault => '默认';
+
+  @override
+  String get nativeDashboardsThemeHint => '外观、触觉反馈和点击音效';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

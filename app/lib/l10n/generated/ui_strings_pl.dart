@@ -11642,6 +11642,32 @@ class UiStringsPl extends UiStrings {
   String get settingsMenuGroundControlFeatures => 'Voice Match i Vision Match';
 
   @override
+  String get settingsMenuNativeDashboards => 'Natywne pulpity';
+
+  @override
+  String get settingsMenuNativeDashboardsSummary =>
+      'Motyw, haptyka i dźwięki dotknięcia';
+
+  @override
+  String get settingNativeDashboardsHapticsDescription =>
+      'Wibruj przy używaniu przycisków, suwaków i pokręteł na natywnych pulpitach. Wymaga silniczka wibracyjnego.';
+
+  @override
+  String get settingNativeDashboardsTapSoundDescription =>
+      'Odtwarzaj dźwięk dotknięcia motywu przy używaniu przycisków, suwaków i pokręteł na natywnych pulpitach.';
+
+  @override
+  String get settingNativeDashboardsThemeDescription =>
+      'Jak wyglądają i brzmią natywne pulpity.';
+
+  @override
+  String get nativeDashboardsThemeDefault => 'Domyślny';
+
+  @override
+  String get nativeDashboardsThemeHint =>
+      'Wygląd, haptyka i dźwięki dotknięcia';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override

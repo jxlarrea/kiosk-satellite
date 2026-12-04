@@ -112,6 +112,7 @@ class DashboardTheme {
     required this.muted,
     required this.primary,
     required this.fill,
+    required this.tapSound,
   });
 
   factory DashboardTheme.of(BuildContext context) {
@@ -127,6 +128,7 @@ class DashboardTheme {
       muted: scheme.onSurfaceVariant,
       primary: dark ? const Color(0xFF8FBCBF) : const Color(0xFF3D6E70),
       fill: const Color(0xFF488284),
+      tapSound: 'tock',
     );
   }
 
@@ -139,6 +141,11 @@ class DashboardTheme {
   final Color muted;
   final Color primary;
   final Color fill;
+
+  /// The sound a touch plays, when Play tap sounds is on. The Default
+  /// theme's is the At a Glance row's tock. A theme from a plugin can name
+  /// its own.
+  final String tapSound;
 
   /// The color a domain lights up in, by the entity's state where it matters.
   Color domainColor(EntityState? s) {

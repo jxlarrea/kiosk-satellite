@@ -218,11 +218,15 @@ class LightDialCard extends StatefulWidget {
 
 class _LightDialCardState extends State<LightDialCard> {
   double? _drag;
+  late final _ticks = StepTicks(
+    () => widget.scope.feedback(TouchFeedback.tick),
+  );
 
   /// Where the last drag ended, shown until the light's state reaches it.
   double? _sent;
 
   void _done() {
+    if (!_ticks.end()) widget.scope.feedback(TouchFeedback.tap);
     final v = _drag;
     final id = widget.card.entity;
     setState(() {
@@ -284,7 +288,10 @@ class _LightDialCardState extends State<LightDialCard> {
                         size: d,
                         stroke: m.ring,
                         enabled: !off && lightHasBrightness(s),
-                        onChanged: (v) => setState(() => _drag = v),
+                        onChanged: (v) {
+                          _ticks.move(v);
+                          setState(() => _drag = v);
+                        },
                         onDone: _done,
                         onTap: runCardAction(scope, tapAction(card, id), id),
                         onHold: runCardAction(scope, holdAction(card, id), id),
@@ -467,10 +474,25 @@ class _ThermostatCardState extends State<ThermostatCard> {
     () => mounted ? setState(() {}) : null,
   );
 
+  /// The target the last tick was for, while a drag moves it.
+  double? _tickedAt;
+  bool _ticked = false;
+
   @override
   void dispose() {
     _draft.dispose();
     super.dispose();
+  }
+
+  /// A tick each time a drag moves the target a step.
+  void _dragTo(EntityState s, double v) {
+    _draft.set(s, v, delay: const Duration(seconds: 30));
+    final target = _draft.target(s);
+    if (_tickedAt != null && target != _tickedAt) {
+      _ticked = true;
+      widget.scope.feedback(TouchFeedback.tick);
+    }
+    _tickedAt = target;
   }
 
   /// The modes the card's HVAC modes feature shows: its own list, else
@@ -536,7 +558,7 @@ class _ThermostatCardState extends State<ThermostatCard> {
               iconSize: stepSize * .5,
               onPressed: off || target == null
                   ? null
-                  : () => _draft.set(s, target + by),
+                  : scope.tapped(() => _draft.set(s, target + by)),
               icon: Icon(icon),
             ),
           ),
@@ -588,15 +610,14 @@ class _ThermostatCardState extends State<ThermostatCard> {
                               stroke: m.ring,
                               enabled: !off && target != null,
                               onChanged: (v) {
-                                if (s != null) {
-                                  _draft.set(
-                                    s,
-                                    lo + (hi - lo) * v,
-                                    delay: const Duration(seconds: 30),
-                                  );
-                                }
+                                if (s != null) _dragTo(s, lo + (hi - lo) * v);
                               },
                               onDone: () {
+                                if (!_ticked) {
+                                  scope.feedback(TouchFeedback.tap);
+                                }
+                                _tickedAt = null;
+                                _ticked = false;
                                 final v = _draft.target(s);
                                 if (s != null && v != null) {
                                   _draft.set(s, v, delay: Duration.zero);
@@ -720,14 +741,16 @@ class _ThermostatCardState extends State<ThermostatCard> {
                                     : t.domainColor(s),
                                 onTap: off
                                     ? null
-                                    : () => unawaited(
-                                        mgr.runAction({
-                                          'action': 'perform-action',
-                                          'perform_action':
-                                              'climate.set_hvac_mode',
-                                          'target': {'entity_id': id},
-                                          'data': {'hvac_mode': mode},
-                                        }),
+                                    : scope.tapped(
+                                        () => unawaited(
+                                          mgr.runAction({
+                                            'action': 'perform-action',
+                                            'perform_action':
+                                                'climate.set_hvac_mode',
+                                            'target': {'entity_id': id},
+                                            'data': {'hvac_mode': mode},
+                                          }),
+                                        ),
                                       ),
                               ),
                             ),

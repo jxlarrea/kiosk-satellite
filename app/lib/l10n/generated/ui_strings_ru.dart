@@ -11606,6 +11606,32 @@ class UiStringsRu extends UiStrings {
   String get settingsMenuGroundControlFeatures => 'Voice Match и Vision Match';
 
   @override
+  String get settingsMenuNativeDashboards => 'Нативные панели';
+
+  @override
+  String get settingsMenuNativeDashboardsSummary =>
+      'Тема, виброотклик и звук касаний';
+
+  @override
+  String get settingNativeDashboardsHapticsDescription =>
+      'Вибрировать при использовании кнопок, ползунков и регуляторов на нативных панелях. Требуется мотор вибрации.';
+
+  @override
+  String get settingNativeDashboardsTapSoundDescription =>
+      'Проигрывать звук касания темы при использовании кнопок, ползунков и регуляторов на нативных панелях.';
+
+  @override
+  String get settingNativeDashboardsThemeDescription =>
+      'Как выглядят и звучат нативные панели.';
+
+  @override
+  String get nativeDashboardsThemeDefault => 'Стандартная';
+
+  @override
+  String get nativeDashboardsThemeHint =>
+      'Внешний вид, виброотклик и звук касаний';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

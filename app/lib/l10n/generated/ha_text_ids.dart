@@ -177,5 +177,6 @@ const haTextMessageIds = <String, String>{
   "A file in the Home Assistant www folder, such as /local/dashboard.html, or the URL of a page on another server.": "haCustomPageLocationHint",
   "Enter a path under /local/ or an http or https URL.": "haCustomPageLocationInvalid",
   "The server has no page at this URL.": "haCustomPageUrlNotFound",
-  "Could not reach the server.": "haCustomPageUrlUnreachable"
+  "Could not reach the server.": "haCustomPageUrlUnreachable",
+  "Look, haptics and tap sounds": "nativeDashboardsThemeHint"
 };

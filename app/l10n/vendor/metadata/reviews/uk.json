@@ -32549,5 +32549,47 @@
     "translation": "a6197513e017ccef0e0ca6b204b4e3eba3e41008e3e5aa42b462e684d6da2021",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "settingNativeDashboardsTapSoundDescription": {
+    "source": "6268814d8110eb2ec51053fdfedc5d5b9a30ac5c459abbc045fe2d93436f5540",
+    "translation": "c319d20d4e769e149cd380277abf6bedd0c702900933f033f3f3bfd124938d34",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingsMenuNativeDashboards": {
+    "source": "93c8f4506e3e6970ad580a036e378ece8c24eff202c2924b3e35b5f148d9f353",
+    "translation": "c76bac235ae61f94d13093e4b2d90a125e49ab947d8f3e0bf97e1d32c2f12bfa",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingNativeDashboardsHapticsDescription": {
+    "source": "1c007a17c7149db93fb68137a57883a3bbd25b42b00b9212444549c696e4cfb4",
+    "translation": "5106d4a9ed5b4d34047d06832135277846a73a9f0d2b2346977b7d5761594055",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingsMenuNativeDashboardsSummary": {
+    "source": "d1edaaa941fa568462220f47d163e0f0503d410bef35e3eb5c505dc7eaf1e98c",
+    "translation": "351b272aae810cdd74bab46d7849c771016f9abc6efa83ac44aaebb6517db0dd",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsThemeHint": {
+    "source": "77dc95d7e02b86fba7222f5c76092660ef05928d17f6f7324bdef9c8ecf9b380",
+    "translation": "53d1a98b16db9c56d96e8c4126bc0188fe95a71d426ec1228f41a720f74b120a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsThemeDefault": {
+    "source": "ba9e24924488a82b196cf07155fabd0101ea5be9f44b674eeb798ec695d2c371",
+    "translation": "fa8b938af89c85b5877c0415284fb5471878b3294dbadb9a8672020705098bcb",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingNativeDashboardsThemeDescription": {
+    "source": "898bd95f8dfdef71919bbf36349c16f89acf903b7f1d8e012b1ac732438f145f",
+    "translation": "ab0f60448c5d31919e9662c7f863dfe1f8346048bd30c7ba2279997079085370",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

@@ -15,6 +15,50 @@ class CardScope {
   final NativeDashboardManager manager;
   final DashboardTheme theme;
   final DashboardMetrics metrics;
+
+  /// The haptics and the theme's sound for a touch, as Settings > Native
+  /// Dashboards asks.
+  void feedback(TouchFeedback kind) =>
+      manager.feedback(kind, sound: theme.tapSound);
+
+  /// [action] with a tap's feedback first, or null for none.
+  VoidCallback? tapped(VoidCallback? action) => action == null
+      ? null
+      : () {
+          feedback(TouchFeedback.tap);
+          action();
+        };
+}
+
+/// Gives a tick each time a dragged value crosses a tenth, as a dimmer's
+/// detents would.
+class StepTicks {
+  StepTicks(this.onTick, {this.steps = 10});
+
+  final VoidCallback onTick;
+  final int steps;
+  int? _last;
+  bool _ticked = false;
+
+  /// [value] from 0 to 1 as the finger moves.
+  void move(double value) {
+    final step = (value * steps).floor();
+    if (_last != null && step != _last) {
+      _ticked = true;
+      onTick();
+    }
+    _last = step;
+  }
+
+  /// The finger lifted: the next drag starts fresh. True when this one
+  /// crossed a step, false for a touch that stayed put, which then deserves
+  /// a tap's feedback instead.
+  bool end() {
+    final ticked = _ticked;
+    _last = null;
+    _ticked = false;
+    return ticked;
+  }
 }
 
 /// One card of a native dashboard, by its type. Types this app does not
@@ -146,7 +190,10 @@ VoidCallback? runCardAction(
   String? id,
 ) {
   if (action == null || action['action'] == 'none') return null;
-  return () => unawaited(scope.manager.runAction(action, entity: id));
+  return () {
+    scope.feedback(TouchFeedback.tap);
+    unawaited(scope.manager.runAction(action, entity: id));
+  };
 }
 
 class CardDisc extends StatelessWidget {
@@ -239,9 +286,12 @@ class _TileCard extends StatelessWidget {
             opacity: s == null || s.unavailable ? .5 : 1,
             child: Material(
               type: MaterialType.transparency,
-              child: Column(
+              // The ink lies under the whole card, so a press lights the
+              // card behind its feature rows too. The rows sit above it and
+              // take their own taps, and the name lets taps through.
+              child: Stack(
                 children: [
-                  Expanded(
+                  Positioned.fill(
                     child: InkWell(
                       onTap: runCardAction(
                         scope,
@@ -253,25 +303,33 @@ class _TileCard extends StatelessWidget {
                         holdAction(card, card.entity),
                         card.entity,
                       ),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: m.inset),
-                        child: top,
-                      ),
                     ),
                   ),
-                  for (final f in features)
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        m.inset,
-                        0,
-                        m.inset,
-                        m.inset - 4,
+                  Column(
+                    children: [
+                      Expanded(
+                        child: IgnorePointer(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(horizontal: m.inset),
+                            child: top,
+                          ),
+                        ),
                       ),
-                      child: SizedBox(
-                        height: m.featureHeight,
-                        child: _feature(f, s, color),
-                      ),
-                    ),
+                      for (final f in features)
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            m.inset,
+                            0,
+                            m.inset,
+                            m.inset - 4,
+                          ),
+                          child: SizedBox(
+                            height: m.featureHeight,
+                            child: _feature(f, s, color),
+                          ),
+                        ),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -317,6 +375,14 @@ class _BrightnessFeature extends StatefulWidget {
 
 class _BrightnessFeatureState extends State<_BrightnessFeature> {
   double? _dragging;
+  late final _ticks = StepTicks(
+    () => widget.scope.feedback(TouchFeedback.tick),
+  );
+
+  void _drag(double v) {
+    _ticks.move(v);
+    setState(() => _dragging = v);
+  }
 
   double get _value {
     final s = widget.state;
@@ -352,12 +418,16 @@ class _BrightnessFeatureState extends State<_BrightnessFeature> {
           value: '${(value * 100).round()}%',
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onHorizontalDragStart: (d) =>
-                setState(() => _dragging = at(d.localPosition)),
-            onHorizontalDragUpdate: (d) =>
-                setState(() => _dragging = at(d.localPosition)),
-            onHorizontalDragEnd: (_) => _set(_dragging ?? value),
-            onTapUp: (d) => _set(at(d.localPosition)),
+            onHorizontalDragStart: (d) => _drag(at(d.localPosition)),
+            onHorizontalDragUpdate: (d) => _drag(at(d.localPosition)),
+            onHorizontalDragEnd: (_) {
+              _ticks.end();
+              _set(_dragging ?? value);
+            },
+            onTapUp: (d) {
+              widget.scope.feedback(TouchFeedback.tap);
+              _set(at(d.localPosition));
+            },
             child: ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: Stack(
@@ -423,12 +493,14 @@ class _CoverFeature extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             onTap: entity == null
                 ? null
-                : () => unawaited(
-                    scope.manager.runAction({
-                      'action': 'perform-action',
-                      'perform_action': 'cover.$service',
-                      'target': {'entity_id': entity},
-                    }),
+                : scope.tapped(
+                    () => unawaited(
+                      scope.manager.runAction({
+                        'action': 'perform-action',
+                        'perform_action': 'cover.$service',
+                        'target': {'entity_id': entity},
+                      }),
+                    ),
                   ),
             child: Semantics(
               button: true,
@@ -706,11 +778,14 @@ class _EntitiesCard extends StatelessWidget {
                           value: entityIsActive(s),
                           onChanged: s == null || s.unavailable
                               ? null
-                              : (_) => unawaited(
-                                  scope.manager.runAction(const {
-                                    'action': 'toggle',
-                                  }, entity: s.entityId),
-                                ),
+                              : (_) {
+                                  scope.feedback(TouchFeedback.tap);
+                                  unawaited(
+                                    scope.manager.runAction(const {
+                                      'action': 'toggle',
+                                    }, entity: s.entityId),
+                                  );
+                                },
                         )
                       else
                         Text(

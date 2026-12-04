@@ -247,6 +247,14 @@ const _updateDocsUrl =
 // The icon is a Material [IconData], or the path of an SVG asset for a
 // category named after a product with a mark of its own.
 const _categories = <(String, String, Object, String)>[
+  // Dashboards the kiosk draws itself: for now, how their buttons and
+  // sliders answer a touch.
+  (
+    'Native Dashboards',
+    'Native Dashboards',
+    Icons.space_dashboard_outlined,
+    'Theme, haptics and tap sounds',
+  ),
   // How the kiosk is moved around: the drawer menu or Compass.
   ('Navigation', 'Navigation', Icons.explore_outlined, 'Classic or Compass'),
   // Kiosk Satellite Ground Control and its features. It
@@ -381,7 +389,7 @@ const _categories = <(String, String, Object, String)>[
 /// then choose among a few pages, instead of reading the whole list. The
 /// icon colors keep cycling across groups, so neighbors never share one.
 const _railGroups = <String, String>{
-  'Navigation': 'Kiosk Satellite',
+  'Native Dashboards': 'Kiosk Satellite',
   'Home Assistant': 'Home Assistant',
   'Screen & Audio': 'Display',
   'Sendspin': 'Media & Cameras',
@@ -1539,7 +1547,7 @@ class _SubpageEntryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hint = subpageHints[subpage];
+    final hint = subpageHintFor(category, subpage);
     final nav = _SubpageNav.maybeOf(context);
     return SearchLandingTarget(
       id: 'sub:$subpage',

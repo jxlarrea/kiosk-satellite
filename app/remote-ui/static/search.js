@@ -11,7 +11,15 @@ import { REALTIME_PROVIDERS, providerKeys } from './vs_native.js';
 // over the definitions (state.settings, the same declarative list), the
 // pages themselves, and a short list of hand-built rows the definitions do
 // not cover. Keep SEARCH_EXTRAS in step with handBuiltSearchEntries there.
+// The hint for a subpage's entry row: its category's own when two pages
+// share a name, such as Theme (subpageHintFor in definitions.dart).
+export function subpageHint(category, sub) {
+  const hints = state.subpageHints || {};
+  return (category && hints[`${category}/${sub}`]) || hints[sub] || '';
+}
+
 export const SEARCH_CATEGORY_TABS = {
+  'Native Dashboards': 'nativedashboards',
   'Navigation': 'navigation', 'Ground Control': 'groundcontrol',
   'Browser': 'browser', 'Kiosk': 'kiosk', 'Lockdown': 'lockdown',
   'Launcher': 'launcher', 'Home': 'home', 'Screen & Audio': 'screenaudio',
@@ -258,14 +266,14 @@ export function searchSettingsIndex(query) {
   // The second-level pages, findable like the tabs are; a hit lands on the
   // entry row that opens them. Mirrors buildSettingsSearchIndex on the device.
   const subs = [];
-  const addSub = (tab, name) => {
+  const addSub = (tab, name, category) => {
     if (!tab || subs.some((o) => o.tab === tab && o.title === name)) return;
-    subs.push({ tab, title: name, desc: (state.subpageHints || {})[name] || '',
+    subs.push({ tab, title: name, desc: subpageHint(category, name),
       entry: name, isPage: true });
   };
   (state.settings || []).forEach((s) => {
     if (s.hidden || !s.subpage) return;
-    addSub(SEARCH_CATEGORY_TABS[s.category], s.subpage);
+    addSub(SEARCH_CATEGORY_TABS[s.category], s.subpage, s.category);
   });
   // Pages no setting declares, because their rows are live entity controls.
   DEFLESS_SUBPAGES.forEach(([tab, name]) => addSub(tab, name));

@@ -19,14 +19,16 @@ import {
   updateAmbientDisplayNotice,
   updateBrightnessGrantNotices,
 } from './panels.js';
-import { clearSearchReturnTab, searchReturnTab } from './search.js';
+import {
+  SEARCH_CATEGORY_TABS, clearSearchReturnTab, searchReturnTab, subpageHint,
+} from './search.js';
 
 /* ---- Tabs ---- */
 // Addressable, because this is a page in a browser and behaves like one: the
 // tab lives in the URL, so a reload keeps you where you were, Back goes back,
 // and #settings can be bookmarked or handed to someone. Everything is served
 // from one root, so without this a reload always dumped you on the dashboard.
-export const TABS = ['dashboard', 'navigation', 'groundcontrol', 'homeassistant', 'esphome', 'voicesatellite', 'browser', 'kiosk', 'lockdown', 'home', 'launcher', 'screenaudio', 'screensaver',
+export const TABS = ['dashboard', 'nativedashboards', 'navigation', 'groundcontrol', 'homeassistant', 'esphome', 'voicesatellite', 'browser', 'kiosk', 'lockdown', 'home', 'launcher', 'screenaudio', 'screensaver',
   'camera', 'sendspin', 'cameras', 'dlna', 'intercom', 'alarms', 'calendar', 'timers', 'files', 'gestures', 'leds', 'device', 'fleet', 'plugins', 'about', 'logs'];
 // A page's title, by what is left on it on a device without a screen.
 export function tabTitle(tab) {
@@ -36,7 +38,7 @@ export function tabTitle(tab) {
 // somewhere sensible.
 export const LEGACY_TABS = { screen: 'screenaudio', audio: 'screenaudio', remote: 'device', console: 'logs', btproxy: 'esphome', mqtt: 'esphome' };
 export const TAB_TITLES = {
-  dashboard: 'Overview', navigation: 'Navigation', groundcontrol: 'Ground Control', browser: 'Web Browsing',
+  dashboard: 'Overview', nativedashboards: 'Native Dashboards', navigation: 'Navigation', groundcontrol: 'Ground Control', browser: 'Web Browsing',
   kiosk: 'Kiosk Mode', lockdown: 'Lockdown Mode', launcher: 'App Launcher', home: 'Home Launcher', screenaudio: 'Screen & Audio', screensaver: 'Screensaver',
   camera: 'Camera',
   homeassistant: 'Home Assistant',
@@ -67,7 +69,9 @@ export function subpageEntry(tab, sub, { iconName = sub } = {}) {
   name.textContent = settingsPageText(tab, sub);
   const desc = document.createElement('div');
   desc.className = 'desc';
-  desc.textContent = settingsPageText(tab, (state.subpageHints || {})[sub] || '');
+  const category = Object.keys(SEARCH_CATEGORY_TABS)
+    .find((c) => SEARCH_CATEGORY_TABS[c] === tab);
+  desc.textContent = settingsPageText(tab, subpageHint(category, sub));
   info.append(name, desc);
   const chev = document.createElement('span');
   chev.className = 'chev';

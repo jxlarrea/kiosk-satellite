@@ -3475,6 +3475,17 @@ final _messages = <String, String Function(UiStrings)>{
   'settingsMenuGroundControl': (s) => s.settingsMenuGroundControl,
   'settingsMenuGroundControlFeatures': (s) =>
       s.settingsMenuGroundControlFeatures,
+  'settingsMenuNativeDashboards': (s) => s.settingsMenuNativeDashboards,
+  'settingsMenuNativeDashboardsSummary': (s) =>
+      s.settingsMenuNativeDashboardsSummary,
+  'settingNativeDashboardsHapticsDescription': (s) =>
+      s.settingNativeDashboardsHapticsDescription,
+  'settingNativeDashboardsTapSoundDescription': (s) =>
+      s.settingNativeDashboardsTapSoundDescription,
+  'settingNativeDashboardsThemeDescription': (s) =>
+      s.settingNativeDashboardsThemeDescription,
+  'nativeDashboardsThemeDefault': (s) => s.nativeDashboardsThemeDefault,
+  'nativeDashboardsThemeHint': (s) => s.nativeDashboardsThemeHint,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

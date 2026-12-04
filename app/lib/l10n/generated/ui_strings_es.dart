@@ -11715,6 +11715,32 @@ class UiStringsEs extends UiStrings {
   String get settingsMenuGroundControlFeatures => 'Voice Match y Vision Match';
 
   @override
+  String get settingsMenuNativeDashboards => 'Paneles nativos';
+
+  @override
+  String get settingsMenuNativeDashboardsSummary =>
+      'Tema, vibración y sonidos al tocar';
+
+  @override
+  String get settingNativeDashboardsHapticsDescription =>
+      'Vibra al usar botones, controles deslizantes y diales en los paneles nativos. Requiere un motor de vibración.';
+
+  @override
+  String get settingNativeDashboardsTapSoundDescription =>
+      'Reproduce el sonido de toque del tema al usar botones, controles deslizantes y diales en los paneles nativos.';
+
+  @override
+  String get settingNativeDashboardsThemeDescription =>
+      'Cómo se ven y suenan los paneles nativos.';
+
+  @override
+  String get nativeDashboardsThemeDefault => 'Predeterminado';
+
+  @override
+  String get nativeDashboardsThemeHint =>
+      'Aspecto, vibración y sonidos al tocar';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override

@@ -300,8 +300,9 @@ void main() {
         find.byWidgetPredicate(
           (w) =>
               w is SvgPicture &&
-              w.bytesLoader is SvgStringLoader &&
-              (w.bytesLoader as SvgStringLoader).toString().isNotEmpty &&
+              w.bytesLoader is SvgAssetLoader &&
+              (w.bytesLoader as SvgAssetLoader).assetName ==
+                  'assets/svg/kiosk-satellite.svg' &&
               w.colorFilter != null,
         ),
         findsWidgets,
