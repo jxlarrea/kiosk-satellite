@@ -11765,6 +11765,22 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsAlignRight => 'Rechts';
 
   @override
+  String get nativeDashboardsViewSettings => 'Weergave-instellingen';
+
+  @override
+  String get nativeDashboardsMaxSections =>
+      'Maximaal aantal secties naast elkaar';
+
+  @override
+  String get nativeDashboardsProfileTheme => 'Profielthema';
+
+  @override
+  String get nativeDashboardsMoveLeft => 'Naar links';
+
+  @override
+  String get nativeDashboardsMoveRight => 'Naar rechts';
+
+  @override
   String get nativeDashboardsCardTab => 'Kaart';
 
   @override

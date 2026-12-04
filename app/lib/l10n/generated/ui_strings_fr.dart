@@ -11837,6 +11837,22 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsAlignRight => 'Droite';
 
   @override
+  String get nativeDashboardsViewSettings => 'Réglages de la vue';
+
+  @override
+  String get nativeDashboardsMaxSections =>
+      'Nombre maximal de sections en largeur';
+
+  @override
+  String get nativeDashboardsProfileTheme => 'Thème du profil';
+
+  @override
+  String get nativeDashboardsMoveLeft => 'Déplacer à gauche';
+
+  @override
+  String get nativeDashboardsMoveRight => 'Déplacer à droite';
+
+  @override
   String get nativeDashboardsCardTab => 'Carte';
 
   @override

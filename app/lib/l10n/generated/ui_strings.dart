@@ -20379,6 +20379,36 @@ abstract class UiStrings {
   /// **'Right'**
   String get nativeDashboardsAlignRight;
 
+  /// Item in the edit bar view menu, and the title of the panel with the settings of the view on screen.
+  ///
+  /// In en, this message translates to:
+  /// **'View settings'**
+  String get nativeDashboardsViewSettings;
+
+  /// View setting for how many sections sit side by side at most, as Home Assistant's view editor names it.
+  ///
+  /// In en, this message translates to:
+  /// **'Max number of sections wide'**
+  String get nativeDashboardsMaxSections;
+
+  /// Choice of a view's Theme setting: the theme picked in the Home Assistant user's profile, else Home Assistant's default theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile theme'**
+  String get nativeDashboardsProfileTheme;
+
+  /// Button in View settings that moves the view one place earlier among the view tabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Move left'**
+  String get nativeDashboardsMoveLeft;
+
+  /// Button in View settings that moves the view one place later among the view tabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Move right'**
+  String get nativeDashboardsMoveRight;
+
   /// Tab of the card settings with the card's own fields.
   ///
   /// In en, this message translates to:

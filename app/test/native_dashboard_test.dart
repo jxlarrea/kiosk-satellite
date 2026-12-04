@@ -944,6 +944,44 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('the view menu adds a view and opens its settings', (
+      tester,
+    ) async {
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      List<DashboardView> views() => manager.editor.value!.dashboard.views;
+      // The view menu sits in the edit bar even with one view.
+      await tester.tap(find.byTooltip('View'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add view'));
+      await tester.pumpAndSettle();
+      expect(views().length, 2);
+      expect(manager.viewPath.value, views().last.path);
+      // Its settings are open: a new name and a theme of its own.
+      expect(find.text('View settings'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).first, 'Living');
+      await tester.pump();
+      expect(views().last.title, 'Living');
+      await tester.tap(find.text('Profile theme'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Default').last);
+      await tester.pumpAndSettle();
+      expect(views().last.theme, 'default');
+      await tester.tap(find.byIcon(Icons.remove).last);
+      await tester.pump();
+      expect(views().last.maxColumns, 3);
+      // Move left puts it first, Remove takes it away.
+      await tester.tap(find.text('Move left'));
+      await tester.pump();
+      expect(views().first.title, 'Living');
+      await tester.tap(find.text('Remove'));
+      await tester.pumpAndSettle();
+      expect(views().length, 1);
+      expect(manager.viewPath.value, views().single.path);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a climate entity steps its target and sends it once', (
       tester,
     ) async {

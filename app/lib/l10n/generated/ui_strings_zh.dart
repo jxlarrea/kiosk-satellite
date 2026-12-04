@@ -11120,6 +11120,21 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsAlignRight => '右对齐';
 
   @override
+  String get nativeDashboardsViewSettings => '视图设置';
+
+  @override
+  String get nativeDashboardsMaxSections => '最大横向分区数';
+
+  @override
+  String get nativeDashboardsProfileTheme => '个人资料主题';
+
+  @override
+  String get nativeDashboardsMoveLeft => '左移';
+
+  @override
+  String get nativeDashboardsMoveRight => '右移';
+
+  @override
   String get nativeDashboardsCardTab => '卡片';
 
   @override
@@ -28338,6 +28353,21 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsAlignRight => '右对齐';
+
+  @override
+  String get nativeDashboardsViewSettings => '视图设置';
+
+  @override
+  String get nativeDashboardsMaxSections => '最大横向分区数';
+
+  @override
+  String get nativeDashboardsProfileTheme => '个人资料主题';
+
+  @override
+  String get nativeDashboardsMoveLeft => '左移';
+
+  @override
+  String get nativeDashboardsMoveRight => '右移';
 
   @override
   String get nativeDashboardsCardTab => '卡片';

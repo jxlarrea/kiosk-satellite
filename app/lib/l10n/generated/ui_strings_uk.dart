@@ -11750,6 +11750,22 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsAlignRight => 'Праворуч';
 
   @override
+  String get nativeDashboardsViewSettings => 'Налаштування подання';
+
+  @override
+  String get nativeDashboardsMaxSections =>
+      'Максимальна кількість розділів у ширину';
+
+  @override
+  String get nativeDashboardsProfileTheme => 'Тема профілю';
+
+  @override
+  String get nativeDashboardsMoveLeft => 'Перемістити ліворуч';
+
+  @override
+  String get nativeDashboardsMoveRight => 'Перемістити праворуч';
+
+  @override
   String get nativeDashboardsCardTab => 'Картка';
 
   @override

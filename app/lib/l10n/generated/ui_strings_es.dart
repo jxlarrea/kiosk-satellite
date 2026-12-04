@@ -11837,6 +11837,22 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsAlignRight => 'Derecha';
 
   @override
+  String get nativeDashboardsViewSettings => 'Ajustes de la vista';
+
+  @override
+  String get nativeDashboardsMaxSections =>
+      'Número máximo de secciones de ancho';
+
+  @override
+  String get nativeDashboardsProfileTheme => 'Tema del perfil';
+
+  @override
+  String get nativeDashboardsMoveLeft => 'Mover a la izquierda';
+
+  @override
+  String get nativeDashboardsMoveRight => 'Mover a la derecha';
+
+  @override
   String get nativeDashboardsCardTab => 'Tarjeta';
 
   @override

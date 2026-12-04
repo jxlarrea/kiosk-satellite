@@ -11729,6 +11729,22 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsAlignRight => 'Справа';
 
   @override
+  String get nativeDashboardsViewSettings => 'Настройки вида';
+
+  @override
+  String get nativeDashboardsMaxSections =>
+      'Максимальное число разделов в ширину';
+
+  @override
+  String get nativeDashboardsProfileTheme => 'Тема профиля';
+
+  @override
+  String get nativeDashboardsMoveLeft => 'Переместить влево';
+
+  @override
+  String get nativeDashboardsMoveRight => 'Переместить вправо';
+
+  @override
   String get nativeDashboardsCardTab => 'Карточка';
 
   @override

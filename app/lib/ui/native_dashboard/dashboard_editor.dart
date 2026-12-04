@@ -114,6 +114,8 @@ class DashboardEditBar extends StatelessWidget {
     required this.compact,
     required this.onAddCard,
     required this.onAddSection,
+    required this.onViewSettings,
+    required this.onAddView,
   });
 
   final DashboardEditor editor;
@@ -123,6 +125,8 @@ class DashboardEditBar extends StatelessWidget {
   final bool compact;
   final VoidCallback onAddCard;
   final VoidCallback onAddSection;
+  final VoidCallback onViewSettings;
+  final VoidCallback onAddView;
 
   @override
   Widget build(BuildContext context) {
@@ -151,17 +155,46 @@ class DashboardEditBar extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (views.length > 1) ...[
+            // The view on screen: the other views to switch to, its
+            // settings and Add view.
+            ...[
               PopupMenuButton<String>(
                 tooltip: l.libraryView,
-                initialValue: view.path,
-                onSelected: (path) {
-                  editor.select(null);
-                  viewPath.value = path;
+                onSelected: (value) {
+                  switch (value) {
+                    case '\u0000settings':
+                      onViewSettings();
+                    case '\u0000add':
+                      onAddView();
+                    default:
+                      editor.select(null);
+                      viewPath.value = value;
+                  }
                 },
                 itemBuilder: (context) => [
                   for (final v in views)
-                    PopupMenuItem(value: v.path, child: Text(v.title)),
+                    CheckedPopupMenuItem(
+                      value: v.path,
+                      checked: v.path == view.path,
+                      child: Text(v.title),
+                    ),
+                  const PopupMenuDivider(),
+                  PopupMenuItem(
+                    value: '\u0000settings',
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.tune),
+                      title: Text(l.nativeDashboardsViewSettings),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: '\u0000add',
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.add),
+                      title: Text(l.compassAddView),
+                    ),
+                  ),
                 ],
                 child: Padding(
                   padding: const EdgeInsets.only(left: 10, right: 2),
@@ -246,6 +279,9 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
   /// Whether the settings panel of the picked card or section is open.
   bool _settings = false;
 
+  /// Whether the settings panel of the view on screen is open.
+  bool _viewSettings = false;
+
   /// Whether the next frame scrolls the picked card or section into view,
   /// after an add or a copy that may land out of sight.
   bool _reveal = false;
@@ -297,6 +333,38 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
   }
 
   /// Adds an empty section at the end of the view and picks it.
+  /// Opens the settings of the view on screen.
+  void openViewSettings() {
+    editor.select(null);
+    setState(() => _viewSettings = true);
+  }
+
+  /// Adds a view after the others, shows it and opens its settings to
+  /// name it.
+  void addNewView() {
+    final title =
+        '${l10n(context).libraryView} ${editor.dashboard.views.length + 1}';
+    final made = addView(editor.doc, title);
+    editor.apply(made.doc);
+    widget.viewPath.value = made.path;
+    openViewSettings();
+  }
+
+  void _removeView() {
+    final v = _viewIndex;
+    final next = removeView(editor.doc, v);
+    if (next == null) return;
+    editor.apply(next);
+    final views = editor.dashboard.views;
+    widget.viewPath.value = views[v.clamp(0, views.length - 1)].path;
+    setState(() => _viewSettings = false);
+  }
+
+  void _moveView(int by) {
+    final next = moveView(editor.doc, _viewIndex, by);
+    if (next != null) editor.apply(next);
+  }
+
   void addEmptySection() {
     final made = addSection(editor.doc, _viewIndex);
     editor.apply(made.doc, section: made.section);
@@ -496,7 +564,10 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
     final selected = editor.selected;
     final pickedCard = selected != null && selected.view == v;
     final pickedSection = editor.selectedSection;
-    final open = _settings && (pickedCard || pickedSection != null);
+    // A picked card or section takes the panel from the view's settings.
+    final viewPanel = _viewSettings && !pickedCard && pickedSection == null;
+    final open =
+        viewPanel || (_settings && (pickedCard || pickedSection != null));
     if (_reveal) {
       _reveal = false;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -561,7 +632,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                 behavior: HitTestBehavior.translucent,
                 onTap: () {
                   editor.select(null);
-                  setState(() => _settings = false);
+                  setState(() => _settings = _viewSettings = false);
                 },
                 child: view.sections.isEmpty
                     ? Center(
@@ -699,6 +770,8 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                     compact: canvasWidth < 600,
                     onAddCard: () => unawaited(add()),
                     onAddSection: addEmptySection,
+                    onViewSettings: openViewSettings,
+                    onAddView: addNewView,
                   ),
                 ),
               ),
@@ -708,7 +781,22 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                 top: 0,
                 bottom: 0,
                 width: panelWidth,
-                child: pickedCard
+                child: viewPanel
+                    ? ViewSettingsPanel(
+                        key: ValueKey(('view', widget.view.path)),
+                        editor: editor,
+                        view: v,
+                        themes: [
+                          ...?(widget.manager.haThemes.value?.themes['themes']
+                                  as Map?)
+                              ?.keys
+                              .map((k) => '$k'),
+                        ]..sort(),
+                        onClose: () => setState(() => _viewSettings = false),
+                        onMove: _moveView,
+                        onRemove: _removeView,
+                      )
+                    : pickedCard
                     ? CardSettingsPanel(
                         key: ValueKey(selected),
                         editor: editor,
@@ -1566,6 +1654,199 @@ class SectionSettingsPanel extends StatelessWidget {
                             icon: const Icon(Icons.delete_outline),
                             label: Text(l.commonRemove),
                           ),
+                        ],
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The settings of the view at [view]: its name, icon, how many sections
+/// it lays side by side at most, and the Home Assistant theme it takes, as
+/// a view's `theme` does in Home Assistant. Move left, Move right and
+/// Remove at the end. Each change goes to the working copy at once.
+class ViewSettingsPanel extends StatefulWidget {
+  const ViewSettingsPanel({
+    super.key,
+    required this.editor,
+    required this.view,
+    required this.themes,
+    required this.onClose,
+    required this.onMove,
+    required this.onRemove,
+  });
+
+  final DashboardEditor editor;
+  final int view;
+
+  /// The names of Home Assistant's themes.
+  final List<String> themes;
+  final VoidCallback onClose;
+  final ValueChanged<int> onMove;
+  final VoidCallback onRemove;
+
+  @override
+  State<ViewSettingsPanel> createState() => _ViewSettingsPanelState();
+}
+
+class _ViewSettingsPanelState extends State<ViewSettingsPanel> {
+  DashboardEditor get editor => widget.editor;
+  Map<String, Object?> get _raw =>
+      ((editor.doc['views'] as List)[widget.view] as Map)
+          .cast<String, Object?>();
+  late final _title = TextEditingController(text: '${_raw['title'] ?? ''}');
+  late final _icon = TextEditingController(text: '${_raw['icon'] ?? ''}');
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _icon.dispose();
+    super.dispose();
+  }
+
+  void _set(String key, Object? value, {String? merge}) => editor.apply(
+    withViewField(editor.doc, widget.view, key, value),
+    merge: merge == null ? null : 'view${widget.view}:$merge',
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10n(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.surfaceContainerLow,
+      elevation: 4,
+      child: SafeArea(
+        left: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 8, 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l.nativeDashboardsViewSettings,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l.commonClose,
+                    onPressed: widget.onClose,
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListenableBuilder(
+                listenable: editor,
+                builder: (context, _) {
+                  final views = editor.dashboard.views;
+                  if (widget.view >= views.length) {
+                    return const SizedBox.shrink();
+                  }
+                  final view = views[widget.view];
+                  final theme = view.theme ?? '';
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                    children: [
+                      LabeledField(
+                        label: l.calendarEditName,
+                        child: TextField(
+                          controller: _title,
+                          onChanged: (v) =>
+                              _set('title', v.trim(), merge: 'title'),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      LabeledField(
+                        label: l.intercomCallButtonIcon,
+                        child: TextField(
+                          controller: _icon,
+                          decoration: const InputDecoration(
+                            helperText: 'mdi:sofa',
+                          ),
+                          onChanged: (v) =>
+                              _set('icon', v.trim(), merge: 'icon'),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      _Stepper(
+                        label: l.nativeDashboardsMaxSections,
+                        value: view.maxColumns,
+                        shown: '${view.maxColumns}',
+                        min: 1,
+                        max: 4,
+                        // Four is Home Assistant's default, left out.
+                        onChanged: (n) =>
+                            _set('max_columns', n == 4 ? null : n),
+                      ),
+                      const SizedBox(height: 16),
+                      LabeledField(
+                        label: l.settingHaThemeTitle,
+                        child: DropdownButtonFormField<String>(
+                          // Undo and redo redraw it with the view's theme.
+                          key: ValueKey(theme),
+                          initialValue:
+                              theme.isEmpty ||
+                                  theme == 'default' ||
+                                  widget.themes.contains(theme)
+                              ? theme
+                              : '',
+                          isExpanded: true,
+                          items: [
+                            DropdownMenuItem(
+                              value: '',
+                              child: Text(l.nativeDashboardsProfileTheme),
+                            ),
+                            DropdownMenuItem(
+                              value: 'default',
+                              child: Text(l.nativeDashboardsThemeDefault),
+                            ),
+                            for (final name in widget.themes)
+                              DropdownMenuItem(value: name, child: Text(name)),
+                          ],
+                          onChanged: (v) =>
+                              _set('theme', v == null || v.isEmpty ? null : v),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: widget.view > 0
+                                ? () => widget.onMove(-1)
+                                : null,
+                            icon: const Icon(Icons.arrow_back),
+                            label: Text(l.nativeDashboardsMoveLeft),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: widget.view < views.length - 1
+                                ? () => widget.onMove(1)
+                                : null,
+                            icon: const Icon(Icons.arrow_forward),
+                            label: Text(l.nativeDashboardsMoveRight),
+                          ),
+                          if (views.length > 1)
+                            OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: scheme.error,
+                              ),
+                              onPressed: widget.onRemove,
+                              icon: const Icon(Icons.delete_outline),
+                              label: Text(l.commonRemove),
+                            ),
                         ],
                       ),
                     ],

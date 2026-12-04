@@ -121,6 +121,28 @@ void main() {
     );
   });
 
+  test('adds, moves, changes and removes views', () {
+    final added = addView(doc(), 'Living Room');
+    expect(added.path, 'living-room');
+    final views = NativeDashboard.fromJson(added.doc).views;
+    expect(views.length, 2);
+    expect(
+      views.last.sections.single.cards.single.config['heading'],
+      'Living Room',
+    );
+    // A second view of the same name takes a free path.
+    expect(addView(added.doc, 'Living Room').path, 'living-room-2');
+    final moved = moveView(added.doc, 1, -1)!;
+    expect(NativeDashboard.fromJson(moved).views.first.path, 'living-room');
+    expect(moveView(added.doc, 0, -1), isNull);
+    final themed = withViewField(added.doc, 1, 'theme', 'Google Home');
+    expect(NativeDashboard.fromJson(themed).views.last.theme, 'Google Home');
+    final plain = withViewField(themed, 1, 'theme', null);
+    expect(NativeDashboard.fromJson(plain).views.last.theme, isNull);
+    expect(NativeDashboard.fromJson(removeView(added.doc, 1)!).views.length, 1);
+    expect(removeView(doc(), 0), isNull);
+  });
+
   test('a card and a section are never picked together', () {
     final editor = DashboardEditor(doc());
     editor.select((view: 0, section: 0, card: 1));

@@ -215,6 +215,73 @@ Map<String, Object?> withSectionSpan(
   return next;
 }
 
+/// [doc] with a new view after the others, named [title] and starting
+/// with its name as a Heading card, as a new dashboard does. And its path,
+/// made from the name and free among the dashboard's views.
+({Map<String, Object?> doc, String path}) addView(
+  Map<String, Object?> doc,
+  String title,
+) {
+  final next = copyDashboardDoc(doc);
+  final views = _views(next);
+  final taken = {
+    for (final (i, v) in views.indexed) '${(v as Map)['path'] ?? i}',
+  };
+  final base = title
+      .toLowerCase()
+      .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+      .replaceAll(RegExp(r'^-+|-+$'), '');
+  var path = base.isEmpty ? 'view' : base;
+  for (var i = 2; taken.contains(path); i++) {
+    path = '${base.isEmpty ? 'view' : base}-$i';
+  }
+  views.add({
+    'path': path,
+    'title': title,
+    'sections': [
+      {
+        'cards': [
+          {'type': 'heading', 'heading': title},
+        ],
+      },
+    ],
+  });
+  return (doc: next, path: path);
+}
+
+/// [doc] without the view at [view], or null for a dashboard's only view.
+Map<String, Object?>? removeView(Map<String, Object?> doc, int view) {
+  if (_views(doc).length <= 1) return null;
+  final next = copyDashboardDoc(doc);
+  _views(next).removeAt(view);
+  return next;
+}
+
+/// [doc] with the view at [view] one place earlier ([by] -1) or later (1),
+/// or null at the start or end.
+Map<String, Object?>? moveView(Map<String, Object?> doc, int view, int by) {
+  final target = view + by;
+  if (target < 0 || target >= _views(doc).length) return null;
+  final next = copyDashboardDoc(doc);
+  final views = _views(next);
+  views.insert(target, views.removeAt(view));
+  return next;
+}
+
+/// [doc] with the view at [view] holding [key] set to [value], or without
+/// it when [value] is null or empty.
+Map<String, Object?> withViewField(
+  Map<String, Object?> doc,
+  int view,
+  String key,
+  Object? value,
+) {
+  final next = copyDashboardDoc(doc);
+  final views = _views(next);
+  views[view] = withField(_view(next, view), key, value);
+  return next;
+}
+
 /// The card types the editor offers, in the order of its Add card picker.
 const editableCardTypes = [
   'tile',

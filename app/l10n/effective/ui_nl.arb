@@ -44043,6 +44043,61 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsViewSettings": "Weergave-instellingen",
+  "@nativeDashboardsViewSettings": {
+    "context": "Native Dashboards:Editor",
+    "description": "Item in the edit bar view menu, and the title of the panel with the settings of the view on screen.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMaxSections": "Maximaal aantal secties naast elkaar",
+  "@nativeDashboardsMaxSections": {
+    "context": "Native Dashboards:Editor",
+    "description": "View setting for how many sections sit side by side at most, as Home Assistant's view editor names it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsProfileTheme": "Profielthema",
+  "@nativeDashboardsProfileTheme": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of a view's Theme setting: the theme picked in the Home Assistant user's profile, else Home Assistant's default theme.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMoveLeft": "Naar links",
+  "@nativeDashboardsMoveLeft": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button in View settings that moves the view one place earlier among the view tabs.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMoveRight": "Naar rechts",
+  "@nativeDashboardsMoveRight": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button in View settings that moves the view one place later among the view tabs.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsCardTab": "Kaart",
   "@nativeDashboardsCardTab": {
     "context": "Native Dashboards:Editor",

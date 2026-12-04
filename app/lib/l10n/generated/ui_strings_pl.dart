@@ -11764,6 +11764,22 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsAlignRight => 'Do prawej';
 
   @override
+  String get nativeDashboardsViewSettings => 'Ustawienia widoku';
+
+  @override
+  String get nativeDashboardsMaxSections =>
+      'Maksymalna liczba sekcji obok siebie';
+
+  @override
+  String get nativeDashboardsProfileTheme => 'Motyw profilu';
+
+  @override
+  String get nativeDashboardsMoveLeft => 'Przesuń w lewo';
+
+  @override
+  String get nativeDashboardsMoveRight => 'Przesuń w prawo';
+
+  @override
   String get nativeDashboardsCardTab => 'Karta';
 
   @override
