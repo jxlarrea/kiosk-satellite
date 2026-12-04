@@ -37,6 +37,34 @@ class DashboardHaSocket {
   /// Each `subscribe_entities` event, compressed as Home Assistant sends it.
   final void Function(Map event) onEntities;
 
+  /// The domains whose service names the more info dialog shows.
+  static const serviceDomains = {
+    'light',
+    'cover',
+    'lock',
+    'climate',
+    'switch',
+    'fan',
+    'homeassistant',
+    'input_boolean',
+    'scene',
+    'script',
+    'button',
+    'input_button',
+    'automation',
+  };
+
+  /// Whether a `services` translation key is a name the dialog shows: the
+  /// name of a service or of one of its fields, in [serviceDomains]. The
+  /// descriptions and every other integration's services are left out.
+  @visibleForTesting
+  static bool keepServiceWord(String key) {
+    final parts = key.split('.');
+    if (parts.length < 5 || parts.last != 'name') return false;
+    if (!serviceDomains.contains(parts[1])) return false;
+    return parts.length == 5 || (parts.length == 7 && parts[4] == 'fields');
+  }
+
   /// Home Assistant's `entity_component` words, keyed as it keys them
   /// (`component.light.entity_component._.state.on`).
   final void Function(Map<String, String> words)? onTranslations;
@@ -233,21 +261,49 @@ class DashboardHaSocket {
     }
   }
 
+  /// Fetches Home Assistant's words again when the app's language changed
+  /// since the last fetch. Until the connection opens there is nothing to
+  /// do: it fetches them as it connects.
+  Future<void> refreshWords() async {
+    if (connected.value) await _fetchWords();
+  }
+
   Future<void> _fetchWords() async {
     final lang = language?.call() ?? 'en';
     if (onTranslations == null || _wordsLanguage == lang) return;
-    final result = await call({
-      'type': 'frontend/get_translations',
-      'language': lang,
-      'category': 'entity_component',
-    });
-    final resources = result?['result'];
-    if (resources is Map && resources['resources'] is Map) {
-      _wordsLanguage = lang;
-      onTranslations!(
-        (resources['resources'] as Map).map((k, v) => MapEntry('$k', '$v')),
-      );
+    // State and attribute names, and the names of services and their
+    // fields, for the more info dialog's controls.
+    final words = <String, String>{};
+    final watch = Stopwatch()..start();
+    for (final category in const ['entity_component', 'services']) {
+      final result = await call({
+        'type': 'frontend/get_translations',
+        'language': lang,
+        'category': category,
+        // Every integration's services, descriptions included, run to
+        // megabytes: only the domains the dialog names are asked for.
+        if (category == 'services') 'integration': serviceDomains.toList(),
+      });
+      final resources = result?['result'];
+      if (resources is! Map || resources['resources'] is! Map) {
+        log.warn(
+          'dashboards',
+          'Home Assistant gave no $category words in $lang: ${result?['error'] ?? 'no answer'}',
+        );
+        return;
+      }
+      for (final e in (resources['resources'] as Map).entries) {
+        final key = '${e.key}';
+        if (category == 'services' && !keepServiceWord(key)) continue;
+        words[key] = '${e.value}';
+      }
     }
+    _wordsLanguage = lang;
+    log.info(
+      'dashboards',
+      'Home Assistant words in $lang: ${words.length} in ${watch.elapsedMilliseconds} ms',
+    );
+    onTranslations!(words);
   }
 
   void _drop() {

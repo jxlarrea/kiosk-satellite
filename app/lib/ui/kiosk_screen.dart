@@ -16,6 +16,7 @@ import 'alarms_overlay.dart';
 import 'timers_overlay.dart';
 import 'calendar_overlay.dart';
 import 'native_dashboard/native_dashboard_overlay.dart';
+import 'native_dashboard/more_info.dart';
 import 'music_library_overlay.dart';
 import '../core/permissions.dart';
 
@@ -305,6 +306,11 @@ class _KioskScreenState extends State<KioskScreen>
     // so back first takes it out, as Back does in a browser. Anything else
     // would act on what cannot be seen (issue #1461).
     if (c.browser.exitPageFullscreen('back')) return;
+    // A native dashboard's more info dialog closes before the dashboard.
+    if (!c.screensaver.isActive && c.nativeDashboards.moreInfo.value != null) {
+      c.nativeDashboards.closeMoreInfo();
+      return;
+    }
     // The views layer draws over every page and view, so one of its
     // overlays closes before the page under it.
     final overViews = _navView.viewsLayerHidden.value || c.kiosk.lockdownActive
@@ -2194,6 +2200,17 @@ class _KioskScreenState extends State<KioskScreen>
                             c.screensaver.activeView.value,
                           ),
                       child: NativeDashboardOverlay(container: c),
+                    ),
+                    // A native dashboard's more info dialog, over the opened
+                    // dashboard or the start one.
+                    _HiddenUnder(
+                      listenable: _dashboardCover,
+                      hidden: () =>
+                          _pagesHidden() ||
+                          screensaverHidesDashboard(
+                            c.screensaver.activeView.value,
+                          ),
+                      child: NativeMoreInfoLayer(manager: c.nativeDashboards),
                     ),
                     // Under Compass, a page opened by a link, open_url or
                     // Show Music Assistant belongs to no place of the

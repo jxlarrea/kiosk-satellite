@@ -106,7 +106,7 @@ String stateText(CardScope scope, EntityState? s) {
 }
 
 /// The action a tap runs: the card's `tap_action`, else a toggle for what
-/// can be toggled or run.
+/// can be toggled or run and more info for the rest.
 Map<String, Object?>? tapAction(DashboardCard card, String? entity) {
   final own = card.config['tap_action'];
   if (own is Map) return own.cast<String, Object?>();
@@ -124,7 +124,22 @@ Map<String, Object?>? tapAction(DashboardCard card, String? entity) {
     'input_button',
     'automation',
   };
-  return toggles.contains(domain) ? const {'action': 'toggle'} : null;
+  if (toggles.contains(domain)) return const {'action': 'toggle'};
+  return entity == null ? null : const {'action': 'more-info'};
+}
+
+/// The action a hold runs: the card's `hold_action`, else more info, as in
+/// Home Assistant.
+Map<String, Object?>? holdAction(DashboardCard card, String? entity) {
+  final own = card.config['hold_action'];
+  if (own is Map) return own.cast<String, Object?>();
+  return entity == null ? null : const {'action': 'more-info'};
+}
+
+/// [action] as a gesture callback, or null when there is none to run.
+VoidCallback? _run(CardScope scope, Map<String, Object?>? action, String? id) {
+  if (action == null || action['action'] == 'none') return null;
+  return () => unawaited(scope.manager.runAction(action, entity: id));
 }
 
 class _Disc extends StatelessWidget {
@@ -174,7 +189,6 @@ class _TileCard extends StatelessWidget {
     final color = t.domainColor(s);
     final active = entityIsActive(s);
     final features = card.features.where(_drawn.contains).take(2).toList();
-    final action = tapAction(card, card.entity);
     final top = Row(
       children: [
         _Disc(
@@ -223,11 +237,12 @@ class _TileCard extends StatelessWidget {
             children: [
               Expanded(
                 child: InkWell(
-                  onTap: action == null
-                      ? null
-                      : () => unawaited(
-                          scope.manager.runAction(action, entity: card.entity),
-                        ),
+                  onTap: _run(scope, tapAction(card, card.entity), card.entity),
+                  onLongPress: _run(
+                    scope,
+                    holdAction(card, card.entity),
+                    card.entity,
+                  ),
                   child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: m.inset),
                     child: top,
@@ -442,18 +457,14 @@ class _ButtonCard extends StatelessWidget {
     s,
   ) {
     final m = scope.metrics, t = scope.theme;
-    final action = tapAction(card, card.entity);
     final color = card.config['color'] is String ? t.primary : t.domainColor(s);
     return _Shell(
       scope: scope,
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
-          onTap: action == null
-              ? null
-              : () => unawaited(
-                  scope.manager.runAction(action, entity: card.entity),
-                ),
+          onTap: _run(scope, tapAction(card, card.entity), card.entity),
+          onLongPress: _run(scope, holdAction(card, card.entity), card.entity),
           child: Padding(
             padding: EdgeInsets.all(m.inset - 6),
             child: Column(
@@ -522,12 +533,19 @@ class _SensorCard extends StatelessWidget {
   final CardScope scope;
 
   @override
-  Widget build(BuildContext context) =>
-      _Watch(scope, card.entity, (context, s) {
-        final m = scope.metrics, t = scope.theme;
-        final unit = s?.attributes['unit_of_measurement'];
-        return _Shell(
-          scope: scope,
+  Widget build(BuildContext context) => _Watch(scope, card.entity, (
+    context,
+    s,
+  ) {
+    final m = scope.metrics, t = scope.theme;
+    final unit = s?.attributes['unit_of_measurement'];
+    return _Shell(
+      scope: scope,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: _run(scope, tapAction(card, card.entity), card.entity),
+          onLongPress: _run(scope, holdAction(card, card.entity), card.entity),
           child: Padding(
             padding: EdgeInsets.all(m.inset),
             child: Column(
@@ -564,8 +582,10 @@ class _SensorCard extends StatelessWidget {
               ],
             ),
           ),
-        );
-      });
+        ),
+      ),
+    );
+  });
 }
 
 class _EntitiesCard extends StatelessWidget {
@@ -610,22 +630,49 @@ class _EntitiesCard extends StatelessWidget {
                     'input_boolean',
                     'fan',
                   }.contains(s?.domain);
+                  final id = row['entity'] as String;
                   return Row(
                     children: [
-                      MdiIcon(
-                        name:
-                            row['icon'] as String? ?? s?.icon ?? domainIcon(s),
-                        size: 24,
-                        color: entityIsActive(s) ? t.domainColor(s) : t.muted,
-                        fallback: Icons.circle_outlined,
-                      ),
-                      SizedBox(width: m.inset - 2),
+                      // The icon and name open more info, as a row does in
+                      // Home Assistant. The switch toggles.
                       Expanded(
-                        child: Text(
-                          row['name'] as String? ?? s?.friendlyName ?? '',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: m.name, color: t.text),
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: _run(scope, const {
+                              'action': 'more-info',
+                            }, id),
+                            child: Row(
+                              children: [
+                                MdiIcon(
+                                  name:
+                                      row['icon'] as String? ??
+                                      s?.icon ??
+                                      domainIcon(s),
+                                  size: 24,
+                                  color: entityIsActive(s)
+                                      ? t.domainColor(s)
+                                      : t.muted,
+                                  fallback: Icons.circle_outlined,
+                                ),
+                                SizedBox(width: m.inset - 2),
+                                Expanded(
+                                  child: Text(
+                                    row['name'] as String? ??
+                                        s?.friendlyName ??
+                                        '',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: m.name,
+                                      color: t.text,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                       if (toggle)

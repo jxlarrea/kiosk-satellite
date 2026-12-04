@@ -127,9 +127,12 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
     return Material(
       color: theme.background,
       child: SafeArea(
-        child: ValueListenableBuilder<String?>(
-          valueListenable: widget.viewPath,
-          builder: (context, path, _) {
+        // Home Assistant's words come after the states and change with the
+        // app's language: every card reads them.
+        child: ListenableBuilder(
+          listenable: Listenable.merge([widget.viewPath, widget.manager.words]),
+          builder: (context, _) {
+            final path = widget.viewPath.value;
             final view = widget.dashboard.view(path);
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

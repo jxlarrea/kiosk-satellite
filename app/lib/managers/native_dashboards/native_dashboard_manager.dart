@@ -77,8 +77,18 @@ class NativeDashboardManager extends Manager {
 
   final entities = EntityStore();
 
-  /// Home Assistant's state words in the app's language.
+  /// Home Assistant's words in the app's language: its `entity_component`
+  /// state and attribute names and its `services` names.
   final words = ValueNotifier<Map<String, String>>(const {});
+
+  /// The entity whose more info dialog is up, or null.
+  final moreInfo = ValueNotifier<String?>(null);
+
+  /// Area names by id, and each entity's area, as Home Assistant's
+  /// registries gave them this session.
+  Map<String, String>? _areas;
+  Map<String, String?>? _deviceAreas;
+  final _entityAreas = <String, String?>{};
 
   /// Runs a `ks://` link's action the way a dashboard link does: set by
   /// the container to GesturesManager.runGestureAction.
@@ -112,6 +122,7 @@ class NativeDashboardManager extends Manager {
     viewPath.addListener(_follow);
     home.addListener(_follow);
     homeViewPath.addListener(_follow);
+    moreInfo.addListener(_follow);
     _follow();
   }
 
@@ -180,8 +191,14 @@ class NativeDashboardManager extends Manager {
 
   void close() {
     current.value = null;
+    moreInfo.value = null;
     openedAt = null;
   }
+
+  /// Opens the more info dialog of [entityId] over the dashboard.
+  void showMoreInfo(String entityId) => moreInfo.value = entityId;
+
+  void closeMoreInfo() => moreInfo.value = null;
 
   /// Saves [doc], replacing the dashboard with the same id. Refuses a path
   /// another dashboard has.
@@ -225,6 +242,8 @@ class NativeDashboardManager extends Manager {
   Set<String> get _visibleIds => {
     if (current.value case final d?) ...d.view(viewPath.value).entityIds,
     if (home.value case final d?) ...d.view(homeViewPath.value).entityIds,
+    // The more info dialog's entity, which need not be on the view.
+    ?moreInfo.value,
   };
 
   void _follow() {
@@ -263,6 +282,71 @@ class NativeDashboardManager extends Manager {
     } catch (e) {
       log.warn(name, 'Could not save the dashboard state cache: $e');
     }
+  }
+
+  /// Home Assistant's name for an entity attribute in the app's language,
+  /// such as "Current position", or [fallback].
+  String attributeName(String domain, String attribute, String fallback) =>
+      words
+          .value['component.$domain.entity_component._.state_attributes.$attribute.name'] ??
+      fallback;
+
+  /// Home Assistant's name for a service ("Turn off") or one of its fields
+  /// ("Color temperature") in the app's language, or [fallback].
+  String serviceName(
+    String domain,
+    String service,
+    String fallback, {
+    String? field,
+  }) =>
+      words.value[field == null
+          ? 'component.$domain.services.$service.name'
+          : 'component.$domain.services.$service.fields.$field.name'] ??
+      fallback;
+
+  /// The name of the area [entityId] is in, its own or its device's, from
+  /// Home Assistant's registries. Null when it has none or they cannot be
+  /// read. The registries are read once a session.
+  Future<String?> areaName(String entityId) async {
+    if (!_entityAreas.containsKey(entityId)) {
+      final entry = await socket.call({
+        'type': 'config/entity_registry/get',
+        'entity_id': entityId,
+      });
+      if (entry?['success'] != true) return null;
+      final e = entry!['result'];
+      String? area = e is Map ? e['area_id'] as String? : null;
+      final device = e is Map ? e['device_id'] as String? : null;
+      if (area == null && device != null) {
+        if (_deviceAreas == null) {
+          final list = await socket.call({
+            'type': 'config/device_registry/list',
+          });
+          final r = list?['result'];
+          if (r is! List) return null;
+          _deviceAreas = {
+            for (final d in r)
+              if (d is Map && d['id'] is String)
+                d['id'] as String: d['area_id'] as String?,
+          };
+        }
+        area = _deviceAreas![device];
+      }
+      _entityAreas[entityId] = area;
+    }
+    final area = _entityAreas[entityId];
+    if (area == null) return null;
+    if (_areas == null) {
+      final list = await socket.call({'type': 'config/area_registry/list'});
+      final r = list?['result'];
+      if (r is! List) return null;
+      _areas = {
+        for (final a in r)
+          if (a is Map && a['area_id'] is String)
+            a['area_id'] as String: '${a['name'] ?? a['area_id']}',
+      };
+    }
+    return _areas![area];
   }
 
   /// A Home Assistant state word in the app's language: "On", "Closed".
@@ -312,6 +396,9 @@ class NativeDashboardManager extends Manager {
               ? target.cast<String, Object?>()
               : null,
         );
+      case 'more-info':
+        final id = action['entity'] as String? ?? entity;
+        if (id != null) showMoreInfo(id);
       case 'navigate':
         final path = '${action['navigation_path'] ?? ''}';
         final link = kioskLinkAction(path);
@@ -334,6 +421,32 @@ class NativeDashboardManager extends Manager {
 
   void _registerCommands() {
     commands
+      ..register(
+        Command(
+          name: 'nativeMoreInfo',
+          description:
+              "Show an entity's more info dialog over the native dashboard "
+              'on screen, or close it.',
+          params: const {'entity_id': 'the entity, or empty to close it'},
+          handler: (p) async {
+            final id = '${p['entity_id'] ?? ''}'.trim();
+            if (id.isEmpty) {
+              closeMoreInfo();
+              return const CommandResult.ok();
+            }
+            if (!RegExp(r'^[a-z0-9_]+\.[a-z0-9_]+$').hasMatch(id)) {
+              return const CommandResult.fail('not an entity id');
+            }
+            if (current.value == null && home.value == null) {
+              return const CommandResult.fail(
+                'no native dashboard is on screen',
+              );
+            }
+            showMoreInfo(id);
+            return const CommandResult.ok();
+          },
+        ),
+      )
       ..register(
         Command(
           name: 'openNativeDashboard',
@@ -431,5 +544,6 @@ class NativeDashboardManager extends Manager {
     home.dispose();
     homeViewPath.dispose();
     words.dispose();
+    moreInfo.dispose();
   }
 }

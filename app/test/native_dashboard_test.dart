@@ -12,6 +12,7 @@ import 'package:kiosk_satellite/managers/native_dashboards/entity_store.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_layout.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/more_info.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/native_dashboard_overlay.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
 
@@ -81,13 +82,42 @@ class _FakeSocket extends DashboardHaSocket {
   void watch(Set<String> ids) => watched = ids;
 
   @override
+  Future<Map?> call(
+    Map<String, Object?> message, {
+    Duration timeout = const Duration(seconds: 15),
+  }) async => switch (message['type']) {
+    'config/entity_registry/get' => {
+      'success': true,
+      'result': {'area_id': null, 'device_id': 'desk'},
+    },
+    'config/device_registry/list' => {
+      'success': true,
+      'result': [
+        {'id': 'desk', 'area_id': 'office'},
+      ],
+    },
+    'config/area_registry/list' => {
+      'success': true,
+      'result': [
+        {'area_id': 'office', 'name': 'Study'},
+      ],
+    },
+    _ => null,
+  };
+
+  @override
   Future<bool> callService(
     String domain,
     String service, {
     Map<String, Object?> data = const {},
     Map<String, Object?>? target,
   }) async {
-    calls.add('$domain.$service ${target?['entity_id'] ?? ''}'.trim());
+    calls.add(
+      [
+        '$domain.$service ${target?['entity_id'] ?? ''}'.trim(),
+        if (data.isNotEmpty) '$data',
+      ].join(' '),
+    );
     return true;
   }
 }
@@ -215,6 +245,21 @@ void main() {
     });
   });
 
+  test('keeps only the service names the more info dialog shows', () {
+    bool keep(String k) => DashboardHaSocket.keepServiceWord(k);
+    expect(keep('component.light.services.turn_on.name'), isTrue);
+    expect(
+      keep('component.light.services.turn_on.fields.color_temp_kelvin.name'),
+      isTrue,
+    );
+    expect(keep('component.light.services.turn_on.description'), isFalse);
+    expect(keep('component.zwave_js.services.ping.name'), isFalse);
+    expect(
+      keep('component.light.services.turn_on.sections.advanced.name'),
+      isFalse,
+    );
+  });
+
   test('stops drawing under a screensaver that covers it', () {
     expect(screensaverHidesDashboard(null), isFalse);
     expect(screensaverHidesDashboard('dim'), isFalse);
@@ -330,6 +375,163 @@ void main() {
       expect(manager.homeLinked, isFalse);
       expect(socket.watched, isEmpty);
     });
+
+    Future<void> pumpScreen(WidgetTester tester, Size size) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Stack(
+            children: [
+              NativeDashboardScreen(
+                manager: manager,
+                dashboard: manager.current.value!,
+                viewPath: manager.viewPath,
+                onClose: manager.close,
+              ),
+              NativeMoreInfoLayer(manager: manager),
+            ],
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    void seedStates() => manager.entities.applyCompressed({
+      'a': {
+        'light.office_cove_lights': {
+          's': 'on',
+          'a': {
+            'friendly_name': 'Cove lights',
+            'brightness': 204,
+            'supported_color_modes': ['color_temp'],
+            'color_mode': 'color_temp',
+            'color_temp_kelvin': 2700,
+            'min_color_temp_kelvin': 2700,
+            'max_color_temp_kelvin': 6500,
+          },
+          'lc':
+              DateTime.now()
+                  .subtract(const Duration(minutes: 12))
+                  .millisecondsSinceEpoch /
+              1000,
+        },
+        'cover.office_curtains': {
+          's': 'open',
+          'a': {'current_position': 40, 'supported_features': 15},
+        },
+      },
+    });
+
+    testWidgets('a hold opens more info, with Home Assistant words', (
+      tester,
+    ) async {
+      manager.open('office');
+      seedStates();
+      manager.words.value = {
+        'component.light.services.turn_off.name': 'Apagar',
+        'component.light.services.turn_on.fields.color_temp_kelvin.name':
+            'Temperatura de color',
+      };
+      await pumpScreen(tester, const Size(1280, 800));
+      await tester.longPress(find.text('Cove'));
+      await tester.pumpAndSettle();
+      expect(manager.moreInfo.value, 'light.office_cove_lights');
+      expect(find.text('Cove lights'), findsOneWidget);
+      expect(find.textContaining('12 minutes ago'), findsOneWidget);
+      // The area comes from the light's device.
+      expect(find.text('Study'), findsOneWidget);
+      expect(find.bySemanticsLabel('Apagar'), findsOneWidget);
+      expect(find.text('Temperatura de color'), findsOneWidget);
+      expect(find.bySemanticsLabel('2700 K'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Apagar'));
+      await tester.tap(find.bySemanticsLabel('6500 K'));
+      expect(socket.calls, [
+        'light.turn_off light.office_cove_lights',
+        'light.turn_on light.office_cove_lights {color_temp_kelvin: 6500}',
+      ]);
+      // Back, or a tap outside, closes it.
+      manager.closeMoreInfo();
+      await tester.pumpAndSettle();
+      expect(find.text('Cove lights'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Home Assistant words that arrive later redraw the cards', (
+      tester,
+    ) async {
+      manager.open('office');
+      seedStates();
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(find.text('Open, 40%'), findsOneWidget);
+      manager.words.value = {
+        'component.cover.entity_component._.state.open': 'Abierta',
+      };
+      await tester.pump();
+      expect(find.text('Abierta, 40%'), findsOneWidget);
+    });
+
+    testWidgets('a climate entity steps its target and sends it once', (
+      tester,
+    ) async {
+      manager.open('office');
+      manager.entities.applyCompressed({
+        'a': {
+          'climate.office': {
+            's': 'heat',
+            'a': {
+              'friendly_name': 'Office heat',
+              'temperature': 21.0,
+              'current_temperature': 19.5,
+              'target_temp_step': 0.5,
+              'hvac_modes': ['off', 'heat'],
+            },
+          },
+        },
+      });
+      await pumpScreen(tester, const Size(1280, 800));
+      manager.showMoreInfo('climate.office');
+      await tester.pumpAndSettle();
+      expect(find.text('21.0°'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pump();
+      expect(find.text('22.0°'), findsOneWidget);
+      expect(socket.calls, isEmpty);
+      await tester.pump(const Duration(seconds: 1));
+      expect(socket.calls, [
+        'climate.set_temperature climate.office {temperature: 22.0}',
+      ]);
+      await tester.tap(find.text('Off'));
+      expect(
+        socket.calls.last,
+        'climate.set_hvac_mode climate.office {hvac_mode: off}',
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final size in const [
+      Size(787, 393),
+      Size(390, 844),
+      Size(1280, 800),
+    ]) {
+      testWidgets('more info fits at $size', (tester) async {
+        manager.open('office');
+        seedStates();
+        await pumpScreen(tester, size);
+        for (final id in [
+          'light.office_cove_lights',
+          'cover.office_curtains',
+        ]) {
+          manager.showMoreInfo(id);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: '$id at $size');
+        }
+      });
+    }
 
     testWidgets('fits an Echo Show 5 and a phone', (tester) async {
       manager.open('office');

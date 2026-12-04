@@ -638,6 +638,11 @@ class AppContainer {
       if (e.key == startUrl.key) {
         nativeDashboards.setHomeLink('${e.value ?? ''}');
       }
+      // Home Assistant's words on the native dashboards follow the app's
+      // language.
+      if (e.key == uiLanguage.key) {
+        unawaited(nativeDashboards.socket.refreshWords());
+      }
       if (e.key == sendspinMaUrl.key || e.key == sendspinMaToken.key) {
         plugins.maSocket?.restart();
       }
