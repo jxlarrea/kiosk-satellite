@@ -55,6 +55,13 @@ class KioskApplication : Application(), CameraXConfig.Provider {
                 // CameraX's own reopen retries are kept short there.
                 if (LegacyCameraShim.marked(this@KioskApplication)) {
                     setCameraOpenRetryMaxTimeoutInMillisWhileResuming(LegacyCameraShim.RETRY_CAP_MS)
+                    // Its stream stops between analyzed frames (see
+                    // LegacyStreamPause). CameraX logs 14 debug lines for
+                    // every stop, 12 of them through its own logger: 24 a
+                    // second at the default Motion frame rate, most of what
+                    // turned logcat's buffer over in a minute. `setprop
+                    // log.tag.<tag> DEBUG` brings a tag's debug lines back.
+                    setMinimumLoggingLevel(Log.INFO)
                 }
             }
             .build()

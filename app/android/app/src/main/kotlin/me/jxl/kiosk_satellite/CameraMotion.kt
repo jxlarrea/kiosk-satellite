@@ -476,6 +476,19 @@ class CameraMotion(
      *  [analysisExecutor], read on the main thread. */
     @Volatile private var lastFrameAtMs = 0L
 
+    /** A HAL1 camera's analysis stream stops between analyzed frames (see
+     *  [LegacyStreamPause]). Whether the bound session's camera is one,
+     *  set at bind and read on [analysisExecutor]. The lead, analyzer
+     *  state. The session's restart and when its stream first stopped or
+     *  last restarted, main thread only. When a restart is still waiting
+     *  for its first frame, written on the main thread and read on
+     *  [analysisExecutor]. */
+    @Volatile private var legacyStream = false
+    private var streamPause = LegacyStreamPause()
+    private var streamRestart: Runnable? = null
+    private var streamRestartedAtMs = 0L
+    @Volatile private var streamRestartNs = 0L
+
     /** Face detection (issue #304) and hand detection (the Raise a hand
      *  gesture): each built on the first analyzed frame that asks for it
      *  and kept for the handler's lifetime (the models are megabytes;
@@ -1176,6 +1189,13 @@ class CameraMotion(
             @OptIn(ExperimentalCamera2Interop::class)
             val cameraId = Camera2CameraInfo.from(cameraInfo).cameraId
             captureCameraId = cameraId
+            // Only the HAL1 compatibility layer reports this level. Android
+            // 12 no longer has it.
+            @OptIn(ExperimentalCamera2Interop::class)
+            val legacyCamera = Build.VERSION.SDK_INT <= Build.VERSION_CODES.R &&
+                Camera2CameraInfo.from(cameraInfo).getCameraCharacteristic(
+                    CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL,
+                ) == CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL_LEGACY
             CameraDiagnostics.record(diagnosticId, "camera inventory", cameraInventory(context))
             if (boundVideo && capturePolicy.level(cameraId) >= 3) {
                 CameraDiagnostics.record(diagnosticId, "RTSP exhausted", "camera=$cameraId, continuing with detection and snapshots")
@@ -1227,9 +1247,10 @@ class CameraMotion(
             imageAnalysis.targetRotation = currentDisplayRotation()
             followDisplayRotation(mySession, imageAnalysis)
             var firstFrame = true
-            imageAnalysis.setAnalyzer(analysisExecutor) { image ->
+            val analyzer = ImageAnalysis.Analyzer { image ->
                 if (session == mySession && firstFrame) {
                     firstFrame = false
+                    streamPause = LegacyStreamPause()
                     prevGrid = null
                     recentGrids.clear()
                     noiseGrid = null
@@ -1247,7 +1268,9 @@ class CameraMotion(
                         "fallback=$captureLevel, RTSP=$boundRtsp")
                 }
                 analyze(image, sink, mySession)
+                if (legacyStream) stopStreamUntilNextSlot(imageAnalysis, mySession, cameraId)
             }
+            imageAnalysis.setAnalyzer(analysisExecutor, analyzer)
             analysis = if (includeAnalysis) imageAnalysis else null
 
             val videoServer = if (boundRtsp) rtsp else null
@@ -1400,6 +1423,17 @@ class CameraMotion(
             val imageCapture = deviceCamera?.takeIf { captureLevel == 0 && includeAnalysis && !jpegHung }?.let {
                 val target = snapshotTarget
                 if (target != null) it.buildCapture(target) else it.buildCapture()
+            }
+            // A video stream keeps the repeating request running whatever
+            // the analyzer does, so there is nothing to stop.
+            legacyStream = legacyCamera && videoPreview == null
+            streamRestartedAtMs = 0L
+            streamRestartNs = 0L
+            streamRestart = Runnable {
+                if (session != mySession) return@Runnable
+                streamRestartedAtMs = SystemClock.elapsedRealtime()
+                streamRestartNs = System.nanoTime()
+                imageAnalysis.setAnalyzer(analysisExecutor, analyzer)
             }
             try {
                 cameraProvider.unbindAll()
@@ -1554,7 +1588,10 @@ class CameraMotion(
                             null,
                         )
                     }
-                    if (deviceCamera?.abortStalledJpeg(lastFrameAtMs, reopen) != true) reopen()
+                    // A JPEG request sent while the stream was stopped went
+                    // out after the last frame without being late for it.
+                    val framesUntilMs = max(lastFrameAtMs, streamRestartedAtMs)
+                    if (deviceCamera?.abortStalledJpeg(framesUntilMs, reopen) != true) reopen()
                 } else {
                     Log.w(
                         TAG,
@@ -1573,6 +1610,50 @@ class CameraMotion(
             mainHandler.postDelayed(check, SUSPEND_CHECK_MS)
         }
         mainHandler.postDelayed(check, SUSPEND_CHECK_MS)
+    }
+
+    /**
+     * Stops a HAL1 camera's analysis stream until shortly before the next
+     * frame slot (see [LegacyStreamPause]). Only while nothing reads frames
+     * between the slots: faces, hands, the camera preview, enrollment and
+     * a plugin holding the camera all do. A snapshot is a request of its
+     * own and needs no stream. One taken from an analysis frame gets the
+     * next slot's frame. Runs on [analysisExecutor] after every frame.
+     */
+    private fun stopStreamUntilNextSlot(imageAnalysis: ImageAnalysis, boundSession: Int, cameraId: String) {
+        val now = System.nanoTime()
+        val restarted = streamRestartNs
+        if (restarted != 0L) {
+            streamRestartNs = 0L
+            streamPause.noteRestart((now - restarted) / 1_000_000L)
+            if (Log.isLoggable(TAG, Log.DEBUG)) {
+                Log.d(TAG, "stream restart took ${(now - restarted) / 1_000_000L}ms, lead ${streamPause.leadMs}ms")
+            }
+        }
+        if (facesWanted || fingersWanted || previewWanted || enrollFrames || pluginFrames != null || previewUntilNs > now) return
+        val pauseMs = streamPause.pauseMs(lastProcessedNs, frameIntervalNs, now)
+        if (pauseMs == 0L) return
+        val restartAt = SystemClock.uptimeMillis() + pauseMs
+        mainHandler.post {
+            val restart = streamRestart
+            if (session != boundSession || restart == null) return@post
+            if (streamRestartedAtMs == 0L) {
+                Log.i(TAG, "camera $cameraId runs through the HAL1 compatibility layer; stopping its stream between analyzed frames")
+                CameraDiagnostics.record(diagnosticSession, "stream pause", "camera=$cameraId, slotMs=${frameIntervalNs / 1_000_000}")
+                streamRestartedAtMs = SystemClock.elapsedRealtime()
+            }
+            imageAnalysis.clearAnalyzer()
+            // A frame already on its way asks again: one restart only.
+            mainHandler.removeCallbacks(restart)
+            mainHandler.postAtTime(restart, restartAt)
+        }
+    }
+
+    /** Ends the bound session's stream stops. Main thread. */
+    private fun forgetStreamRestart() {
+        streamRestart?.let { mainHandler.removeCallbacks(it) }
+        streamRestart = null
+        streamRestartedAtMs = 0L
     }
 
     private fun analyze(
@@ -2221,6 +2302,7 @@ class CameraMotion(
         deviceCamera?.clearSharedAnalysis()
         deviceCamera?.sharedDiagnosticSession = null
         deviceCamera?.motionSessionActive = false
+        forgetStreamRestart()
         analysis?.clearAnalyzer()
         lifecycle?.destroy()
         lifecycle = null
@@ -2457,6 +2539,7 @@ class CameraMotion(
         deviceCamera?.motionSessionActive = false
         boundCamera = null
         stopFollowingDisplayRotation()
+        forgetStreamRestart()
         analysis?.clearAnalyzer()
         lifecycle?.destroy()
         lifecycle = null
