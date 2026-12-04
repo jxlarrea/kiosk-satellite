@@ -173,6 +173,29 @@ Map<String, Object?> removeSection(
   return (doc: next, section: target);
 }
 
+/// [doc] with the section at [from] taken out and put back at [to], as a
+/// drag drops it on another section, and its new place. Null when it would
+/// not move.
+({Map<String, Object?> doc, int section})? moveSectionTo(
+  Map<String, Object?> doc,
+  int view,
+  int from,
+  int to,
+) {
+  final sections = (_view(doc, view)['sections'] as List?) ?? const [];
+  if (from == to ||
+      from < 0 ||
+      to < 0 ||
+      from >= sections.length ||
+      to >= sections.length) {
+    return null;
+  }
+  final next = copyDashboardDoc(doc);
+  final moved = _sections(next, view);
+  moved.insert(to, moved.removeAt(from));
+  return (doc: next, section: to);
+}
+
 /// [doc] with the section at [section] spanning [span] of the view's
 /// columns (1 to 4), or one when [span] is 1, as Home Assistant leaves it
 /// out then.

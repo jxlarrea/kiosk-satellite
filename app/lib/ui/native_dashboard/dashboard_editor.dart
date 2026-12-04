@@ -214,10 +214,12 @@ class DashboardEditBar extends StatelessWidget {
 }
 
 /// The dashboard in edit mode: the view's cards, each picked by a tap
-/// rather than run, with a toolbar on the one picked, a faint frame around
-/// each section that picks the section, and an Add card slot at the end of
-/// each section. The edit bar floats at the bottom, and the settings of
-/// the picked card or section open over the right side.
+/// rather than run, with a toolbar on the one picked. As in Home
+/// Assistant, the sections spread apart, each in a dashed outline with an
+/// Add card slot at its end and a tab on its top right corner, whose handle
+/// drags the section to another one's place and whose button opens its
+/// settings. The edit bar floats at the bottom, and the settings of the
+/// picked card or section open over the right side.
 class DashboardEditCanvas extends StatefulWidget {
   const DashboardEditCanvas({
     super.key,
@@ -246,6 +248,12 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
   /// after an add or a copy that may land out of sight.
   bool _reveal = false;
   final _picked = GlobalKey();
+
+  /// The section being dragged by its handle, and the one it is over.
+  int? _dragging;
+  int? _hover;
+  final _scroll = ScrollController();
+  final _viewport = GlobalKey();
 
   DashboardEditor get editor => widget.editor;
 
@@ -300,30 +308,32 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
     }
   }
 
-  void _sectionAct(int section, String action) {
-    final v = _viewIndex;
-    switch (action) {
-      case 'settings':
-        setState(() => _settings = true);
-      case 'up' || 'down':
-        final moved = moveSection(
-          editor.doc,
-          v,
-          section,
-          action == 'up' ? -1 : 1,
-        );
-        if (moved != null) {
-          editor.apply(moved.doc, section: moved.section);
-          setState(() => _reveal = true);
-        }
-      case 'duplicate':
-        final copy = duplicateSection(editor.doc, v, section);
-        editor.apply(copy.doc, section: copy.section);
-        setState(() => _reveal = true);
-      case 'remove':
-        setState(() => _settings = false);
-        editor.apply(removeSection(editor.doc, v, section));
-    }
+  /// Opens the settings of the section at [section].
+  void _editSection(int section) {
+    editor.selectSection(section);
+    setState(() => _settings = true);
+  }
+
+  /// Drops the dragged section at the place of the section at [to].
+  void _dropSection(int from, int to) {
+    final moved = moveSectionTo(editor.doc, _viewIndex, from, to);
+    if (moved != null) editor.apply(moved.doc, section: moved.section);
+  }
+
+  /// Scrolls while a dragged section nears the top or the bottom of the
+  /// canvas, so it reaches sections out of sight.
+  void _dragScroll(Offset global) {
+    final box = _viewport.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !_scroll.hasClients) return;
+    final y = box.globalToLocal(global).dy;
+    final p = _scroll.position;
+    final step = y < 64
+        ? -14.0
+        : y > box.size.height - 120
+        ? 14.0
+        : 0.0;
+    if (step == 0) return;
+    _scroll.jumpTo((p.pixels + step).clamp(0.0, p.maxScrollExtent));
   }
 
   List<(IconData, String, VoidCallback)> _cardTools(
@@ -348,40 +358,17 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
     ];
   }
 
-  List<(IconData, String, VoidCallback)> _sectionTools(
-    BuildContext context,
-    int section,
-  ) {
-    final l = l10n(context);
-    return [
-      (
-        Icons.tune,
-        l.nativeDashboardsSectionSettings,
-        () => _sectionAct(section, 'settings'),
-      ),
-      (Icons.arrow_upward, l.commonMoveUp, () => _sectionAct(section, 'up')),
-      (
-        Icons.arrow_downward,
-        l.commonMoveDown,
-        () => _sectionAct(section, 'down'),
-      ),
-      (
-        Icons.content_copy_outlined,
-        l.fleetDuplicate,
-        () => _sectionAct(section, 'duplicate'),
-      ),
-      (
-        Icons.delete_outline,
-        l.commonRemove,
-        () => _sectionAct(section, 'remove'),
-      ),
-    ];
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l = l10n(context);
     final scope = widget.scope, m = scope.metrics;
+    final scheme = Theme.of(context).colorScheme;
     final v = _viewIndex;
     // The view as drawn in edit mode: each section closes with an Add card
     // slot, a card of its own the layout places like any other. So no
@@ -426,6 +413,11 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
         );
       });
     }
+    // Home Assistant's edit mode spreads the sections apart, each in a
+    // dashed outline with a tab on its top right corner.
+    final em = m.editing;
+    final inset = em.editInset, tab = em.editTab;
+    final outlineRadius = m.radius + inset;
     return LayoutBuilder(
       builder: (context, box) {
         final narrow = box.maxWidth < 640;
@@ -433,27 +425,26 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
         final canvasWidth = open && !narrow
             ? box.maxWidth - panelWidth
             : box.maxWidth;
-        final layout = layoutView(view, canvasWidth, m);
+        final layout = layoutView(view, canvasWidth, em);
         // Room under the cards to scroll them clear of the floating bar,
-        // and above them for the toolbar of a picked card at the top.
-        const barRoom = 96.0, lift = 28.0;
-        Rect down(Rect r) => r.shift(const Offset(0, lift));
-        final frame = m.gap / 2;
-        final frameRadius = BorderRadius.circular(m.radius + frame);
-        final scheme = Theme.of(context).colorScheme;
-        final sectionRect =
-            pickedSection != null && pickedSection < layout.sections.length
-            ? layout.sections[pickedSection].inflate(frame)
-            : null;
+        // and above them for the first sections' tabs.
+        const barRoom = 96.0;
+        final lift = inset + tab;
+        Rect down(Rect r) => r.shift(Offset(0, lift));
+        final outlines = [
+          for (final r in layout.sections) down(r.inflate(inset)),
+        ];
         Rect? cardRect;
         if (pickedCard) {
           for (final p in layout.cards) {
-            if (cardAtOf[p.card] == selected) cardRect = p.rect;
+            if (cardAtOf[p.card] == selected) cardRect = down(p.rect);
           }
         }
+        final dragging = _dragging;
         return Stack(
           children: [
             Positioned(
+              key: _viewport,
               left: 0,
               top: 0,
               bottom: 0,
@@ -476,99 +467,126 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                         ),
                       )
                     : SingleChildScrollView(
+                        controller: _scroll,
                         padding: EdgeInsets.only(top: m.gap, bottom: barRoom),
                         child: SizedBox(
                           height: layout.height + lift,
                           child: Stack(
                             clipBehavior: Clip.none,
                             children: [
-                              // Each section's frame, under its cards: a tap
-                              // between the cards picks the section.
-                              for (final (i, rect) in layout.sections.indexed)
+                              for (final (i, r) in outlines.indexed)
                                 Positioned.fromRect(
-                                  rect: down(rect.inflate(frame)),
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: () => editor.selectSection(i),
-                                    child: DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        borderRadius: frameRadius,
-                                        border: Border.all(
-                                          color: scope.theme.muted.withValues(
-                                            alpha: .28,
+                                  key: i == pickedSection ? _picked : null,
+                                  rect: r,
+                                  child: _SectionOutline(
+                                    key: ValueKey('section-$i'),
+                                    radius: outlineRadius,
+                                    color: i == pickedSection || i == _hover
+                                        ? scheme.primary
+                                        : scope.theme.muted.withValues(
+                                            alpha: .55,
                                           ),
-                                        ),
-                                      ),
-                                    ),
+                                    solid: i == pickedSection || i == _hover,
                                   ),
                                 ),
                               for (final p in layout.cards)
                                 Positioned.fromRect(
                                   rect: down(p.rect),
-                                  child: slotOf.containsKey(p.card)
-                                      ? _AddSlot(
-                                          scope: scope,
-                                          onTap: () => unawaited(
-                                            add(section: slotOf[p.card]),
+                                  child: Opacity(
+                                    opacity:
+                                        dragging != null &&
+                                            (slotOf[p.card] ??
+                                                    cardAtOf[p.card]!
+                                                        .section) ==
+                                                dragging
+                                        ? .35
+                                        : 1,
+                                    child: slotOf.containsKey(p.card)
+                                        ? _AddSlot(
+                                            scope: scope,
+                                            onTap: () => unawaited(
+                                              add(section: slotOf[p.card]),
+                                            ),
+                                          )
+                                        : _EditableCard(
+                                            key: cardAtOf[p.card] == selected
+                                                ? _picked
+                                                : null,
+                                            card: p.card,
+                                            at: cardAtOf[p.card]!,
+                                            selected:
+                                                cardAtOf[p.card] == selected,
+                                            scope: scope,
+                                            onTap: editor.select,
                                           ),
-                                          onSection: () {
-                                            editor.selectSection(
-                                              slotOf[p.card],
-                                            );
-                                            setState(() => _settings = true);
-                                          },
-                                        )
-                                      : _EditableCard(
-                                          key: cardAtOf[p.card] == selected
-                                              ? _picked
-                                              : null,
-                                          card: p.card,
-                                          at: cardAtOf[p.card]!,
-                                          selected:
-                                              cardAtOf[p.card] == selected,
-                                          scope: scope,
-                                          onTap: editor.select,
-                                        ),
-                                ),
-                              // The picked section's outline, over its cards.
-                              if (sectionRect != null)
-                                Positioned.fromRect(
-                                  key: _picked,
-                                  rect: down(sectionRect),
-                                  child: IgnorePointer(
-                                    child: DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        borderRadius: frameRadius,
-                                        border: Border.all(
-                                          color: scheme.primary,
-                                          width: 2.5,
-                                        ),
-                                      ),
-                                    ),
                                   ),
                                 ),
-                              // The toolbars sit across the top edge of what
-                              // is picked, children of this stack so all of
-                              // each button takes taps.
-                              if (sectionRect != null)
+                              // Each section's tab, on its outline's top
+                              // right corner: the handle that drags the
+                              // section and the button for its settings.
+                              for (final (i, r) in outlines.indexed)
                                 Positioned(
-                                  left: sectionRect.left + 12,
-                                  top: lift + sectionRect.top - 22,
-                                  child: _Toolbar(
-                                    tools: _sectionTools(
-                                      context,
-                                      pickedSection!,
+                                  right: canvasWidth - r.right + outlineRadius,
+                                  top: r.top - tab,
+                                  height: tab,
+                                  child: _SectionTab(
+                                    picked: i == pickedSection,
+                                    onEdit: () => _editSection(i),
+                                    feedback: _SectionGhost(
+                                      size: r.size,
+                                      radius: outlineRadius,
+                                      color: scheme.primary,
                                     ),
+                                    feedbackOffset: Offset(
+                                      -(r.width - outlineRadius - _tabWidth),
+                                      tab,
+                                    ),
+                                    section: i,
+                                    onDragStart: () => setState(() {
+                                      editor.select(null);
+                                      _settings = false;
+                                      _dragging = i;
+                                    }),
+                                    onDragUpdate: _dragScroll,
+                                    onDragEnd: () => setState(() {
+                                      _dragging = null;
+                                      _hover = null;
+                                    }),
                                   ),
                                 ),
                               if (cardRect != null)
                                 Positioned(
                                   right: canvasWidth - cardRect.right + 8,
-                                  top: lift + cardRect.top - 20,
+                                  top: cardRect.top - 20,
                                   child: _Toolbar(
                                     tools: _cardTools(context, selected!),
                                   ),
                                 ),
+                              // While a section is dragged, every other
+                              // section takes the drop, over its cards.
+                              if (dragging != null)
+                                for (final (i, r) in outlines.indexed)
+                                  if (i != dragging)
+                                    Positioned.fromRect(
+                                      rect: r,
+                                      child: DragTarget<int>(
+                                        onWillAcceptWithDetails: (d) {
+                                          if (_hover != i) {
+                                            setState(() => _hover = i);
+                                          }
+                                          return d.data != i;
+                                        },
+                                        onLeave: (_) {
+                                          if (_hover == i) {
+                                            setState(() => _hover = null);
+                                          }
+                                        },
+                                        onAcceptWithDetails: (d) =>
+                                            _dropSection(d.data, i),
+                                        builder: (context, _, _) =>
+                                            const SizedBox.expand(),
+                                      ),
+                                    ),
                             ],
                           ),
                         ),
@@ -621,8 +639,181 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
   }
 }
 
-/// A row of small icon buttons on a raised pill, over a picked card or
-/// section.
+/// The width of a section's tab in edit mode: the drag handle and the
+/// settings button.
+const _tabWidth = 92.0;
+
+/// A section's outline in edit mode: dashed, or solid when the section is
+/// picked or a dragged section is over it.
+class _SectionOutline extends StatelessWidget {
+  const _SectionOutline({
+    super.key,
+    required this.radius,
+    required this.color,
+    required this.solid,
+  });
+
+  final double radius;
+  final Color color;
+  final bool solid;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: CustomPaint(
+      painter: _DashedOutlinePainter(
+        radius: radius,
+        color: color,
+        solid: solid,
+      ),
+      child: const SizedBox.expand(),
+    ),
+  );
+}
+
+class _DashedOutlinePainter extends CustomPainter {
+  const _DashedOutlinePainter({
+    required this.radius,
+    required this.color,
+    required this.solid,
+  });
+
+  final double radius;
+  final Color color;
+  final bool solid;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = solid ? 2.5 : 1.5;
+    final rrect = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(radius),
+    ).deflate(paint.strokeWidth / 2);
+    final path = Path()..addRRect(rrect);
+    if (solid) {
+      canvas.drawPath(path, paint);
+      return;
+    }
+    const dash = 7.0, space = 5.0;
+    for (final metric in path.computeMetrics()) {
+      for (var d = 0.0; d < metric.length; d += dash + space) {
+        canvas.drawPath(metric.extractPath(d, d + dash), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedOutlinePainter old) =>
+      old.radius != radius || old.color != color || old.solid != solid;
+}
+
+/// The tab on a section's top right corner in edit mode: the handle that
+/// drags the section to another section's place, and the button that opens
+/// its settings.
+class _SectionTab extends StatelessWidget {
+  const _SectionTab({
+    required this.picked,
+    required this.section,
+    required this.onEdit,
+    required this.feedback,
+    required this.feedbackOffset,
+    required this.onDragStart,
+    required this.onDragUpdate,
+    required this.onDragEnd,
+  });
+
+  final bool picked;
+  final int section;
+  final VoidCallback onEdit;
+  final Widget feedback;
+
+  /// Where [feedback] sits from the handle, so the ghost covers the
+  /// section's outline as the drag starts.
+  final Offset feedbackOffset;
+  final VoidCallback onDragStart;
+  final ValueChanged<Offset> onDragUpdate;
+  final VoidCallback onDragEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10n(context);
+    final scheme = Theme.of(context).colorScheme;
+    final fg = picked ? scheme.onPrimary : scheme.onSurfaceVariant;
+    return Material(
+      color: picked ? scheme.primary : scheme.surfaceContainerHigh,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+      ),
+      child: SizedBox(
+        width: _tabWidth,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            Draggable<int>(
+              data: section,
+              feedback: Transform.translate(
+                offset: feedbackOffset,
+                child: feedback,
+              ),
+              onDragStarted: onDragStart,
+              onDragUpdate: (d) => onDragUpdate(d.globalPosition),
+              onDragEnd: (_) => onDragEnd(),
+              child: MouseRegion(
+                cursor: SystemMouseCursors.grab,
+                child: Tooltip(
+                  message: l.pluginDragToReorder,
+                  child: SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: Icon(Icons.drag_indicator, color: fg, size: 22),
+                  ),
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: l.nativeDashboardsSectionSettings,
+              visualDensity: VisualDensity.compact,
+              iconSize: 20,
+              color: fg,
+              onPressed: onEdit,
+              icon: const Icon(Icons.edit_outlined),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What follows the finger while a section is dragged: its outline, tinted.
+class _SectionGhost extends StatelessWidget {
+  const _SectionGhost({
+    required this.size,
+    required this.radius,
+    required this.color,
+  });
+
+  final Size size;
+  final double radius;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: Container(
+      width: size.width,
+      height: size.height,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: .14),
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: color, width: 2.5),
+      ),
+    ),
+  );
+}
+
+/// A row of small icon buttons on a raised pill, over a picked card.
 class _Toolbar extends StatelessWidget {
   const _Toolbar({required this.tools});
 
@@ -702,17 +893,12 @@ class _EditableCard extends StatelessWidget {
 }
 
 /// The slot that closes a section in edit mode: an outline with Add card
-/// in it, and at its end the button that opens the section's settings.
+/// in it.
 class _AddSlot extends StatelessWidget {
-  const _AddSlot({
-    required this.scope,
-    required this.onTap,
-    required this.onSection,
-  });
+  const _AddSlot({required this.scope, required this.onTap});
 
   final CardScope scope;
   final VoidCallback onTap;
-  final VoidCallback onSection;
 
   @override
   Widget build(BuildContext context) {
@@ -724,38 +910,22 @@ class _AddSlot extends StatelessWidget {
         borderRadius: radius,
         side: BorderSide(color: t.muted.withValues(alpha: .5), width: 1.5),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: InkWell(
-              borderRadius: radius,
-              onTap: onTap,
-              child: Center(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.add, color: t.muted),
-                    const SizedBox(width: 8),
-                    Text(
-                      l10n(context).nativeDashboardsAddCard,
-                      style: TextStyle(
-                        color: t.muted,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
+      child: InkWell(
+        borderRadius: radius,
+        onTap: onTap,
+        child: Center(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.add, color: t.muted),
+              const SizedBox(width: 8),
+              Text(
+                l10n(context).nativeDashboardsAddCard,
+                style: TextStyle(color: t.muted, fontWeight: FontWeight.w500),
               ),
-            ),
+            ],
           ),
-          IconButton(
-            tooltip: l10n(context).nativeDashboardsSectionSettings,
-            color: t.muted,
-            onPressed: onSection,
-            icon: const Icon(Icons.tune),
-          ),
-          const SizedBox(width: 4),
-        ],
+        ),
       ),
     );
   }
@@ -1123,7 +1293,8 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
 }
 
 /// The settings of the section at [section] of [view]: how many of the
-/// view's columns it spans. Each change goes to the working copy at once.
+/// view's columns it spans, and Duplicate and Remove. Each change goes to
+/// the working copy at once.
 class SectionSettingsPanel extends StatelessWidget {
   const SectionSettingsPanel({
     super.key,
@@ -1207,6 +1378,37 @@ class SectionSettingsPanel extends StatelessWidget {
                             ),
                           ],
                         ),
+                      ),
+                      const SizedBox(height: 24),
+                      Row(
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: () {
+                              final copy = duplicateSection(
+                                editor.doc,
+                                view,
+                                section,
+                              );
+                              editor.apply(copy.doc, section: copy.section);
+                            },
+                            icon: const Icon(Icons.content_copy_outlined),
+                            label: Text(l.fleetDuplicate),
+                          ),
+                          const SizedBox(width: 12),
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: scheme.error,
+                            ),
+                            onPressed: () {
+                              onClose();
+                              editor.apply(
+                                removeSection(editor.doc, view, section),
+                              );
+                            },
+                            icon: const Icon(Icons.delete_outline),
+                            label: Text(l.commonRemove),
+                          ),
+                        ],
                       ),
                     ],
                   );

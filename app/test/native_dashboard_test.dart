@@ -846,7 +846,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(sections(), before + 1);
       expect(manager.editor.value!.selectedSection, before);
-      // Its toolbar opens its settings, where Width widens it.
+      // The tab on its outline opens its settings, where Width widens it.
+      expect(find.byTooltip('Drag to reorder'), findsNWidgets(before + 1));
       await tester.tap(find.byTooltip('Section settings').last);
       await tester.pumpAndSettle();
       expect(find.text('Width'), findsOneWidget);
@@ -857,43 +858,40 @@ void main() {
         2,
       );
       // Remove takes it away, and Undo brings it back.
-      await tester.tap(find.byTooltip('Close').last);
+      await tester.tap(find.text('Remove'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Remove'));
-      await tester.pump();
       expect(sections(), before);
       await tester.tap(find.byTooltip('Undo'));
       await tester.pump();
       expect(sections(), before + 1);
-      // Moving the first section down swaps the first two.
-      manager.editor.value!.selectSection(0);
-      await tester.pump();
-      final first = manager
-          .editor
-          .value!
-          .dashboard
-          .views
-          .single
-          .sections
-          .first
-          .cards
-          .first
-          .config['heading'];
-      await tester.tap(find.byTooltip('Move down'));
-      await tester.pump();
-      expect(
-        manager
-            .editor
-            .value!
-            .dashboard
-            .views
-            .single
-            .sections[1]
-            .cards
-            .first
-            .config['heading'],
-        first,
+      // Dragging the first section by its handle onto the second puts it
+      // in the second's place.
+      String? heading(int i) =>
+          manager
+                  .editor
+                  .value!
+                  .dashboard
+                  .views
+                  .single
+                  .sections[i]
+                  .cards
+                  .firstOrNull
+                  ?.config['heading']
+              as String?;
+      final first = heading(0), second = heading(1);
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byTooltip('Drag to reorder').first),
       );
+      await tester.pump();
+      await gesture.moveBy(const Offset(0, 30));
+      await tester.pump();
+      await gesture.moveTo(
+        tester.getCenter(find.byKey(const ValueKey('section-1'))),
+      );
+      await tester.pump();
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect((heading(0), heading(1)), (second, first));
       expect(tester.takeException(), isNull);
     });
 

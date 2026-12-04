@@ -97,6 +97,12 @@ void main() {
     expect(layout(up.doc).first, ['cover.c']);
     expect(up.section, 0);
     expect(moveSection(doc(), 0, 0, -1), isNull);
+    // A drag drops a section at another one's place.
+    final dropped = moveSectionTo(doc(), 0, 0, 1)!;
+    expect(layout(dropped.doc).last.first, 'heading');
+    expect(dropped.section, 1);
+    expect(moveSectionTo(doc(), 0, 1, 1), isNull);
+    expect(moveSectionTo(doc(), 0, 0, 5), isNull);
     final copy = duplicateSection(doc(), 0, 0);
     expect(layout(copy.doc).length, 3);
     expect(layout(copy.doc)[1], layout(doc())[0]);

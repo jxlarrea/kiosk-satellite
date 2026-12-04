@@ -43947,7 +43947,7 @@
   "nativeDashboardsSectionSettings": "Sectie-instellingen",
   "@nativeDashboardsSectionSettings": {
     "context": "Native Dashboards:Editor",
-    "description": "Button on a picked section and at the end of each section in edit mode, and the title of the section settings panel.",
+    "description": "Button on the tab at the top right of each section in edit mode, and the title of the section settings panel.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"

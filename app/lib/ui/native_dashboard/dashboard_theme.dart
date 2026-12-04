@@ -102,6 +102,33 @@ class DashboardMetrics {
   /// A section is never narrower than this, so a view on a narrow screen
   /// takes fewer columns rather than squeezed ones.
   double get minSectionWidth => 300;
+
+  /// In edit mode, the room between a section's cards and the dashed
+  /// outline around them, and the height of the tab on the outline's top
+  /// right corner.
+  double get editInset => gap + 4;
+  double get editTab => rowHeight < 56 ? 34 : 38;
+
+  /// The grid in edit mode, as Home Assistant spreads it: the outlines
+  /// keep the usual gaps between them, and each section has room above it
+  /// for its tab.
+  DashboardMetrics get editing => DashboardMetrics._(
+    rowHeight: rowHeight,
+    gap: gap,
+    padding: padding + editInset / 2,
+    sectionGap: sectionGap + 2 * editInset + editTab,
+    columnGap: columnGap + 2 * editInset,
+    headingHeight: headingHeight,
+    radius: radius,
+    disc: disc,
+    featureHeight: featureHeight,
+    inset: inset,
+    title: title,
+    name: name,
+    state: state,
+    ring: ring,
+    big: big,
+  );
 }
 
 /// A native dashboard's look. Cards never pick their own colors, they ask

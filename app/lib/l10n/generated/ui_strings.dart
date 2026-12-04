@@ -20325,7 +20325,7 @@ abstract class UiStrings {
   /// **'Add section'**
   String get nativeDashboardsAddSection;
 
-  /// Button on a picked section and at the end of each section in edit mode, and the title of the section settings panel.
+  /// Button on the tab at the top right of each section in edit mode, and the title of the section settings panel.
   ///
   /// In en, this message translates to:
   /// **'Section settings'**
