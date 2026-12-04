@@ -226,6 +226,7 @@ double cardAutoHeight(DashboardCard card, double width, DashboardMetrics m) =>
   final autoTall = <int, double>{};
   final fixed = <int>{};
   final headings = <int>{};
+  final titles = <int>{};
   var row = 0, col = 0, lineRows = 0;
   final placed = <(DashboardCard, int, int, int, int)>[];
   for (final card in section.cards) {
@@ -246,6 +247,7 @@ double cardAutoHeight(DashboardCard card, double width, DashboardMetrics m) =>
       }
       if (heading) {
         headings.add(r);
+        if (card.config['heading_style'] != 'subtitle') titles.add(r);
       } else if (auto) {
         final width = w * cell + (w - 1) * m.gap;
         autoTall[r] = math.max(
@@ -269,7 +271,8 @@ double cardAutoHeight(DashboardCard card, double width, DashboardMetrics m) =>
     if (auto != null) {
       tracks[r] = fixed.contains(r) ? math.max(auto, m.rowHeight) : auto;
     } else if (headings.contains(r) && !fixed.contains(r)) {
-      tracks[r] = m.headingHeight;
+      // A subtitle's smaller text takes a shorter row.
+      tracks[r] = titles.contains(r) ? m.headingHeight : m.headingHeight * .8;
     }
   }
   final trackTop = <double>[];

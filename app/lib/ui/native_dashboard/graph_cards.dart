@@ -275,9 +275,9 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: switch (align) {
-                        MainAxisAlignment.center => Alignment.topCenter,
-                        MainAxisAlignment.end => Alignment.topRight,
-                        _ => Alignment.topLeft,
+                        MainAxisAlignment.center => Alignment.center,
+                        MainAxisAlignment.end => Alignment.centerRight,
+                        _ => Alignment.centerLeft,
                       },
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -291,7 +291,7 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
                               style: TextStyle(
                                 fontSize: z.valueFont,
                                 fontWeight: FontWeight.w300,
-                                color: t.text,
+                                color: t.text.withValues(alpha: .78),
                                 height: 1.15,
                               ),
                             ),
@@ -725,8 +725,8 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
                             maxLines: 1,
                             style: TextStyle(
                               fontSize: z.timeFont,
-                              fontWeight: FontWeight.w400,
-                              color: t.text,
+                              fontWeight: FontWeight.w300,
+                              color: t.text.withValues(alpha: .8),
                               height: 1,
                             ),
                           ),

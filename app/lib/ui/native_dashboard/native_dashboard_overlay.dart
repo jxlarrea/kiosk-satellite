@@ -4,7 +4,6 @@ import '../../app_container.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
-import '../kit.dart';
 import '../theme.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_editor.dart';
@@ -212,27 +211,27 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                   box.maxWidth,
                                   m,
                                 );
-                                return EdgeFade(
-                                  child: SingleChildScrollView(
-                                    key: PageStorageKey(
-                                      'native-dashboard-${dashboard.id}-${view.path}',
-                                    ),
-                                    padding: EdgeInsets.only(top: m.gap),
-                                    child: SizedBox(
-                                      height: layout.height,
-                                      child: Stack(
-                                        children: [
-                                          for (final p in layout.cards)
-                                            Positioned.fromRect(
-                                              rect: p.rect,
-                                              child: DashboardCardView(
-                                                key: ValueKey(p.card.id),
-                                                card: p.card,
-                                                scope: scope,
-                                              ),
+                                // No fade at the edges: the cards end
+                                // where the screen does.
+                                return SingleChildScrollView(
+                                  key: PageStorageKey(
+                                    'native-dashboard-${dashboard.id}-${view.path}',
+                                  ),
+                                  padding: EdgeInsets.only(top: m.gap),
+                                  child: SizedBox(
+                                    height: layout.height,
+                                    child: Stack(
+                                      children: [
+                                        for (final p in layout.cards)
+                                          Positioned.fromRect(
+                                            rect: p.rect,
+                                            child: DashboardCardView(
+                                              key: ValueKey(p.card.id),
+                                              card: p.card,
+                                              scope: scope,
                                             ),
-                                        ],
-                                      ),
+                                          ),
+                                      ],
                                     ),
                                   ),
                                 );

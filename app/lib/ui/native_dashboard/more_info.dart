@@ -70,8 +70,8 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
     final metrics = DashboardMetrics.of(screen);
     final t = DashboardTheme.of(context, id: m.themeId.value);
     final scope = CardScope(m, t, metrics);
-    final panelColor =
-        t.dialog ?? Theme.of(context).colorScheme.surfaceContainerHigh;
+    // The dialog is a card of the theme: its surface and its colors.
+    final panelColor = t.dialog ?? t.card;
     final dialog = Stack(
       children: [
         Positioned.fill(
@@ -189,9 +189,23 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
       ],
     );
     // Glass is dark whatever the app's theme: its chips and buttons too.
+    final base = t.glass ? buildTheme(Brightness.dark) : Theme.of(context);
     return Theme(
       data: dashboardMaterialTheme(
-        t.glass ? buildTheme(Brightness.dark) : Theme.of(context),
+        t.glass
+            ? base
+            : base.copyWith(
+                // Switches, menus and fields in the theme's colors.
+                colorScheme: base.colorScheme.copyWith(
+                  primary: t.primary,
+                  surface: t.card,
+                  onSurface: t.text,
+                  onSurfaceVariant: t.muted,
+                  surfaceContainerHigh: t.card,
+                  surfaceContainerHighest: t.box,
+                  outlineVariant: t.cardBorder,
+                ),
+              ),
         t,
       ),
       child: dialog,

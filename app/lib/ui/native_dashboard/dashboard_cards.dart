@@ -582,7 +582,7 @@ class _CoverFeature extends StatelessWidget {
 
 /// The height of a Button card sized to its content: its icon over its
 /// name with room around them, as a Mushroom template card stands.
-double buttonHeight(DashboardMetrics m) => m.rowHeight < 56 ? 76 : 92;
+double buttonHeight(DashboardMetrics m) => m.rowHeight < 56 ? 72 : 84;
 
 class _ButtonCard extends StatelessWidget {
   const _ButtonCard(this.card, this.scope);
