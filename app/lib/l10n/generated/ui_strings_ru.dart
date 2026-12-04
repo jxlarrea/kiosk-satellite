@@ -863,6 +863,9 @@ class UiStringsRu extends UiStrings {
   String get commonColorWarm => 'Тёплый';
 
   @override
+  String get commonColorRecent => 'Недавние';
+
+  @override
   String get commonColorAmber => 'Янтарный';
 
   @override

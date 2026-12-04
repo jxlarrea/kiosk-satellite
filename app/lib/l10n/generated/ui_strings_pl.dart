@@ -863,6 +863,9 @@ class UiStringsPl extends UiStrings {
   String get commonColorWarm => 'Ciepły';
 
   @override
+  String get commonColorRecent => 'Ostatnie';
+
+  @override
   String get commonColorAmber => 'Bursztynowy';
 
   @override

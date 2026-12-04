@@ -808,7 +808,8 @@ export function swatch(rgb, title, onPick) {
 
 // The color picker, the device's dialog drawn here: a live preview with
 // the RGB values on it, three channel sliders tinted R, G and B, then the
-// 8 presets as 34 swatches. Resolves to "r,g,b", or null when cancelled.
+// 8 presets as 34 swatches and the last colors saved, which the device
+// keeps for both pickers. Resolves to "r,g,b", or null when cancelled.
 const colorIds = {"White": "commonColorWhite", "Warm": "commonColorWarm", "Amber": "commonColorAmber", "Red": "commonColorRed", "Green": "commonColorGreen", "Blue": "commonColorBlue", "Cyan": "commonColorCyan", "Dim": "commonColorDim"};
 export function pickColor({ title, rgb }) {
   return new Promise((resolve) => {
@@ -869,6 +870,31 @@ export function pickColor({ title, rgb }) {
       presets.appendChild(b);
     }
     body.append(preview, channels, presets);
+    // The last colors saved from either picker, newest first.
+    cmd('colorRecents', {}).then((res) => {
+      const recent = res?.ok && Array.isArray(res.data) ? res.data : [];
+      if (!recent.length) return;
+      const label = document.createElement('div');
+      label.className = 'color-recent-label';
+      label.textContent = t('commonColorRecent');
+      const row = document.createElement('div');
+      row.className = 'color-presets';
+      for (const rgb of recent) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'swatch';
+        const shown = String(rgb).split(',').join(', ');
+        b.title = shown;
+        b.setAttribute('aria-label', shown);
+        b.style.background = cssRgb(parseRgb(rgb));
+        b.addEventListener('click', () => {
+          parseRgb(rgb).forEach((n, i) => { color[i] = n; });
+          paint();
+        });
+        row.appendChild(b);
+      }
+      body.append(label, row);
+    }).catch(() => {});
     paint();
     const cancel = document.createElement('button');
     cancel.className = 'btn-text';
@@ -877,7 +903,12 @@ export function pickColor({ title, rgb }) {
     const save = document.createElement('button');
     save.className = 'btn-primary';
     save.textContent = t('commonSave');
-    save.addEventListener('click', () => { back.remove(); resolve(color.join(',')); });
+    save.addEventListener('click', () => {
+      back.remove();
+      const rgb = color.join(',');
+      cmd('colorRemember', { rgb }).catch(() => {});
+      resolve(rgb);
+    });
     foot.append(cancel, save);
   });
 }

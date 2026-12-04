@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter/foundation.dart';
 
+import 'core/color_recents.dart';
 import 'core/command_registry.dart';
 import 'core/event_bus.dart';
 import 'core/events.dart';
@@ -690,6 +691,31 @@ class AppContainer {
         params: const {'name': 'the file name', 'stream': 'the body'},
         quiet: true,
         handler: _receiveDashboardBackground,
+      ),
+    );
+    // The color picker's last colors, which the remote admin's picker
+    // shows and adds to as the app's does.
+    commands.register(
+      Command(
+        name: 'colorRecents',
+        description: "The color picker's last colors, newest first, as r,g,b.",
+        quiet: true,
+        handler: (_) async => CommandResult.ok(await ColorRecents.load()),
+      ),
+    );
+    commands.register(
+      Command(
+        name: 'colorRemember',
+        description: "Put a color first among the color picker's last ones.",
+        params: const {'rgb': 'the color as r,g,b'},
+        quiet: true,
+        handler: (p) async {
+          final rgb = '${p['rgb'] ?? ''}';
+          if (!RegExp(r'^\d{1,3},\d{1,3},\d{1,3}$').hasMatch(rgb)) {
+            return const CommandResult.fail('rgb must be r,g,b');
+          }
+          return CommandResult.ok(await ColorRecents.remember(rgb));
+        },
       ),
     );
     commands.register(

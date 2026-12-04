@@ -150,6 +150,11 @@
     "context": "Common:Dialogs",
     "description": "Shared dialog action, time picker label or color preset."
   },
+  "commonColorRecent": "Recent",
+  "@commonColorRecent": {
+    "context": "Common:Dialogs",
+    "description": "Heading of the color picker's row of the last colors saved with it."
+  },
   "commonColorAmber": "Amber",
   "@commonColorAmber": {
     "context": "Common:Dialogs",

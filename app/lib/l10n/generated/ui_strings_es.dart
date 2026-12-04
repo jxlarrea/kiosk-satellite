@@ -864,6 +864,9 @@ class UiStringsEs extends UiStrings {
   String get commonColorWarm => 'Cálido';
 
   @override
+  String get commonColorRecent => 'Recientes';
+
+  @override
   String get commonColorAmber => 'Ámbar';
 
   @override

@@ -874,6 +874,7 @@
   .color-channel .color-val { flex: none; width: 34px; text-align: right;
     font-size: 14px; font-variant-numeric: tabular-nums; }
   .color-presets { display: flex; flex-wrap: wrap; gap: 10px; }
+  .color-recent-label { margin: 14px 0 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
   /* A copyable value (the ESPHome encryption key): the control box, read
      only, the value in mono, a 36 copy disc inside its end. Tapping
      anywhere on the box copies. 260 at the end of a row; stacked under

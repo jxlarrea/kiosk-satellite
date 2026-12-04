@@ -863,6 +863,9 @@ class UiStringsDe extends UiStrings {
   String get commonColorWarm => 'Warm';
 
   @override
+  String get commonColorRecent => 'Zuletzt verwendet';
+
+  @override
   String get commonColorAmber => 'Bernsteinfarben';
 
   @override

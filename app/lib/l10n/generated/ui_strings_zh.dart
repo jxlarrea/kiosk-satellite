@@ -845,6 +845,9 @@ class UiStringsZh extends UiStrings {
   String get commonColorWarm => '暖色';
 
   @override
+  String get commonColorRecent => '最近使用';
+
+  @override
   String get commonColorAmber => '琥珀色';
 
   @override
@@ -18095,6 +18098,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get commonColorWarm => '暖色';
+
+  @override
+  String get commonColorRecent => '最近使用';
 
   @override
   String get commonColorAmber => '琥珀色';

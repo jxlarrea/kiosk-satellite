@@ -1608,6 +1608,12 @@ abstract class UiStrings {
   /// **'Warm'**
   String get commonColorWarm;
 
+  /// Heading of the color picker's row of the last colors saved with it.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get commonColorRecent;
+
   /// Shared dialog action, time picker label or color preset.
   ///
   /// In en, this message translates to:

@@ -214,6 +214,7 @@ final _messages = <String, String Function(UiStrings)>{
   'commonSaveFailed': (s) => s.commonSaveFailed,
   'commonColorWhite': (s) => s.commonColorWhite,
   'commonColorWarm': (s) => s.commonColorWarm,
+  'commonColorRecent': (s) => s.commonColorRecent,
   'commonColorAmber': (s) => s.commonColorAmber,
   'commonColorRed': (s) => s.commonColorRed,
   'commonColorGreen': (s) => s.commonColorGreen,

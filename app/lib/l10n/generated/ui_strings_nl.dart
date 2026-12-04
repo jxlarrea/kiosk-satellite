@@ -859,6 +859,9 @@ class UiStringsNl extends UiStrings {
   String get commonColorWarm => 'Warm';
 
   @override
+  String get commonColorRecent => 'Recent';
+
+  @override
   String get commonColorAmber => 'Amber';
 
   @override

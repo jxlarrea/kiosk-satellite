@@ -860,6 +860,9 @@ class UiStringsUk extends UiStrings {
   String get commonColorWarm => 'Теплий білий';
 
   @override
+  String get commonColorRecent => 'Нещодавні';
+
+  @override
   String get commonColorAmber => 'Бурштиновий';
 
   @override
