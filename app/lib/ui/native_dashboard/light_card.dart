@@ -63,7 +63,7 @@ double lightCardHeight(DashboardCard card, DashboardMetrics m) {
       _headerHeight(m) +
       m.gap * 1.5 +
       m.rowHeight +
-      (scenes ? m.gap * 1.5 + _chipHeight(m) : 0);
+      (scenes ? m.gap * 2.5 + _chipHeight(m) : 0);
 }
 
 double _headerHeight(DashboardMetrics m) => m.rowHeight * .85;
@@ -205,7 +205,9 @@ class _LightCardState extends State<LightCard> {
           bool circle = true,
           double? size,
         }) {
-          final d = size ?? header;
+          // The header's power and extra buttons a little smaller than
+          // the header, their icons the size of the slider's buttons'.
+          final d = size ?? (circle ? header * .8 : header);
           final box = Size.square(d);
           return Semantics(
             button: true,
@@ -230,7 +232,7 @@ class _LightCardState extends State<LightCard> {
                   child: Center(
                     child: MdiIcon(
                       name: icon,
-                      size: d * .46,
+                      size: header * .46,
                       color: lit ? accent : ctl.mutedIcon,
                       fallback: Icons.circle_outlined,
                     ),
@@ -415,7 +417,7 @@ class _LightCardState extends State<LightCard> {
                     ),
                   ),
                   if (scenes.isNotEmpty) ...[
-                    SizedBox(height: m.gap * 1.5),
+                    SizedBox(height: m.gap * 2.5),
                     SizedBox(
                       height: _chipHeight(m),
                       child: ListView(

@@ -49,6 +49,7 @@ class SettingRow {
     this.tag,
     this.merge = false,
     this.colors = false,
+    this.parent,
     this.apply,
   });
 
@@ -77,6 +78,10 @@ class SettingRow {
 
   /// An `entities` row whose entities each take a line color.
   final bool colors;
+
+  /// The id of the row this one belongs to, such as a feature's switch for
+  /// its Style and Modes: the editors draw them together, in one box.
+  final String? parent;
   final Map<String, Object?> Function(Object? value)? apply;
 
   Map<String, Object?> toJson() => {
@@ -98,6 +103,7 @@ class SettingRow {
     'tag': ?tag,
     if (merge) 'merge': true,
     if (colors) 'colors': true,
+    'parent': ?parent,
     // A named color resolves on the kiosk, so the browser gets its RGB.
     if (kind == 'color')
       if (settingColor(value) case final c?)
@@ -579,6 +585,7 @@ List<SettingGroup> cardSettings(
     if (card['toggle_entity'] != null) ...[
       SettingRow(
         id: 'toggle_icon',
+        parent: 'toggle_entity',
         kind: 'icon',
         title: l.nativeDashboardsLightExtraIcon,
         value: card['toggle_icon'] as String?,
@@ -587,6 +594,7 @@ List<SettingGroup> cardSettings(
       ),
       SettingRow(
         id: 'toggle_color',
+        parent: 'toggle_entity',
         kind: 'color',
         title: l.nativeDashboardsIconColor,
         value: card['toggle_color'] as String?,
@@ -787,11 +795,22 @@ List<SettingGroup> cardSettings(
           _ => l.nativeDashboardsHvacModes,
         },
         value: featureOn.contains(f),
-        apply: (v) => set('features', [
-          for (final x in (card['features'] as List? ?? const []))
-            if (!(x is Map && x['type'] == f)) x,
-          if (v == true) {'type': f},
-        ]),
+        // In the order the card offers them, whichever was turned on last.
+        apply: (v) {
+          final own = card['features'] as List? ?? const [];
+          final offered = offeredFeatures(card);
+          final byType = {
+            for (final x in own)
+              if (x is Map) x['type']: x,
+          };
+          return set('features', [
+            for (final o in offered)
+              if (o == f ? v == true : byType.containsKey(o))
+                byType[o] ?? {'type': f},
+            for (final x in own)
+              if (!(x is Map && offered.contains(x['type']))) x,
+          ]);
+        },
       ),
       // A climate mode feature: a dropdown or buttons, and which of the
       // entity's modes it offers.
@@ -815,6 +834,7 @@ List<SettingGroup> cardSettings(
           return [
             SettingRow(
               id: 'style:$f',
+              parent: 'feature:$f',
               kind: 'choice',
               title: l.nativeDashboardsHeadingStyle,
               value: feature['style'] == 'icons' ? 'icons' : 'dropdown',
@@ -828,6 +848,7 @@ List<SettingGroup> cardSettings(
             if (all.isNotEmpty)
               SettingRow(
                 id: 'modes:$f',
+                parent: 'feature:$f',
                 kind: 'chips',
                 title: l.nativeDashboardsModes,
                 value: own is List ? [for (final m in own) '$m'] : all,

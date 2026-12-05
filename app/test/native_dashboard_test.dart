@@ -2292,7 +2292,16 @@ void main() {
         manager: manager,
       ).expand((g) => g.rows);
       SettingRow row(String id) => rows.firstWhere((r) => r.id == id);
-      // A dropdown by default, every mode the entity has.
+      // Under the feature's switch, a dropdown by default, every mode the
+      // entity has.
+      expect(
+        row('style:climate-hvac-modes').parent,
+        'feature:climate-hvac-modes',
+      );
+      expect(
+        row('modes:climate-hvac-modes').parent,
+        'feature:climate-hvac-modes',
+      );
       expect(row('style:climate-hvac-modes').value, 'dropdown');
       expect(row('modes:climate-hvac-modes').value, ['off', 'cool', 'dry']);
       final icons = row('style:climate-hvac-modes').apply!('icons');
@@ -2314,6 +2323,24 @@ void main() {
       expect(
         ((all['features'] as List).single as Map).containsKey('hvac_modes'),
         isFalse,
+      );
+      // A feature turned on takes its place in the card's order.
+      final fan = row('feature:climate-fan-modes').apply!(true);
+      final swing = cardSettings(context, fan, h24: false)
+          .expand((g) => g.rows)
+          .firstWhere((r) => r.id == 'feature:climate-swing-modes')
+          .apply!(true);
+      final hvacOff = cardSettings(context, swing, h24: false)
+          .expand((g) => g.rows)
+          .firstWhere((r) => r.id == 'feature:climate-hvac-modes')
+          .apply!(false);
+      final hvacOn = cardSettings(context, hvacOff, h24: false)
+          .expand((g) => g.rows)
+          .firstWhere((r) => r.id == 'feature:climate-hvac-modes')
+          .apply!(true);
+      expect(
+        [for (final f in hvacOn['features'] as List) (f as Map)['type']],
+        ['climate-hvac-modes', 'climate-fan-modes', 'climate-swing-modes'],
       );
     });
 

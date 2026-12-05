@@ -2650,20 +2650,44 @@ class _SchemaGroups extends StatelessWidget {
           title: g.title,
           open: open == g.key,
           onToggle: () => onToggle(g.key),
-          rows: () => [
-            for (final row in g.rows)
-              _SchemaRow(
-                key: ValueKey(row.id),
-                row: row,
-                manager: manager,
-                onChanged: (value, {merge = false}) =>
-                    onChanged(row, value, merge),
-              ),
-          ],
+          rows: () => _rows(context, g.rows),
         ),
       ...trailing,
     ],
   );
+
+  /// The rows, each row's own rows (its [SettingRow.parent]) indented
+  /// under it behind a rule, so a feature's Style and Modes read as part
+  /// of its switch.
+  List<Widget> _rows(BuildContext context, List<SettingRow> rows) {
+    final ids = {for (final r in rows) r.id};
+    final rule = Theme.of(context).colorScheme.primary.withValues(alpha: .35);
+    Widget one(SettingRow row) => _SchemaRow(
+      key: ValueKey(row.id),
+      row: row,
+      manager: manager,
+      onChanged: (value, {merge = false}) => onChanged(row, value, merge),
+    );
+    return [
+      for (final row in rows)
+        if (row.parent == null || !ids.contains(row.parent)) ...[
+          one(row),
+          if (rows.where((r) => r.parent == row.id).toList() case final own
+              when own.isNotEmpty)
+            Container(
+              margin: const EdgeInsets.only(left: 4, bottom: 8),
+              padding: const EdgeInsets.only(left: 14),
+              decoration: BoxDecoration(
+                border: Border(left: BorderSide(color: rule, width: 2)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [for (final r in own) one(r)],
+              ),
+            ),
+        ],
+    ];
+  }
 }
 
 /// One row of a settings description, as the kiosk's panels draw it.

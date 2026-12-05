@@ -338,13 +338,17 @@ class _ThermostatCardState extends State<ThermostatCard> {
     return null;
   }
 
-  /// The card's feature rows, in its `features` order: the HVAC modes
-  /// as icon buttons, then the fan, swing, horizontal swing and preset
-  /// modes the entity offers. A feature the entity has no modes for shows
-  /// nothing.
+  /// The card's feature rows, always in [thermostatFeatures] order: the
+  /// HVAC, fan, swing, horizontal swing and preset modes the entity
+  /// offers. A feature the entity has no modes for shows nothing.
   List<Widget> _featureRows(EntityState? s, String id, bool off) {
-    final features = widget.card.config['features'];
-    if (features is! List) return const [];
+    final own = widget.card.config['features'];
+    if (own is! List) return const [];
+    final features = [
+      for (final type in thermostatFeatures)
+        for (final f in own)
+          if (f is Map && f['type'] == type) f,
+    ];
     final scope = widget.scope, mgr = scope.manager, t = scope.theme;
     final rows = <Widget>[];
     Widget row(List<Widget> buttons) => SizedBox(
@@ -374,7 +378,6 @@ class _ThermostatCardState extends State<ThermostatCard> {
             ),
           );
     for (final f in features) {
-      if (f is! Map) continue;
       final type = f['type'];
       // A dropdown unless the feature asks for buttons.
       final buttons = f['style'] == 'icons';
@@ -835,6 +838,15 @@ typedef ClimateModeFeature = ({
   String? Function(String mode) icon,
 });
 
+/// The Thermostat card's features, in the order it draws them.
+const thermostatFeatures = [
+  'climate-hvac-modes',
+  'climate-fan-modes',
+  'climate-swing-modes',
+  'climate-swing-horizontal-modes',
+  'climate-preset-modes',
+];
+
 /// Home Assistant's fan, swing, horizontal swing and preset mode features.
 final climateModeFeatures = <String, ClimateModeFeature>{
   'climate-fan-modes': (
@@ -848,7 +860,8 @@ final climateModeFeatures = <String, ClimateModeFeature>{
       'low' || 'silent' || 'quiet' => 'mdi:fan-speed-1',
       'medium' || 'mid' || 'middle' => 'mdi:fan-speed-2',
       'high' => 'mdi:fan-speed-3',
-      'turbo' || 'strong' || 'max' => 'mdi:fan-plus',
+      'turbo' || 'strong' || 'max' || 'maximum' => 'mdi:fan-plus',
+      'min' || 'minimum' => 'mdi:fan-minus',
       'focus' => 'mdi:target',
       'diffuse' => 'mdi:weather-windy',
       _ => null,
@@ -926,9 +939,10 @@ class _ModeDropdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = scope.theme, ctl = t.controls, m = scope.metrics;
-    final size = Size(double.infinity, m.featureHeight);
+    // Taller than a row of buttons, for the feature's name over its mode.
+    final size = Size(double.infinity, m.featureHeight * 1.3);
     return SizedBox(
-      height: m.featureHeight,
+      height: size.height,
       child: PopupMenuButton<String>(
         enabled: enabled,
         onSelected: onPick,
@@ -964,11 +978,11 @@ class _ModeDropdown extends StatelessWidget {
                   name:
                       (current == null ? null : icon?.call(current!)) ??
                       featureIcon,
-                  size: m.rowHeight == 48 ? 18 : 20,
+                  size: m.rowHeight == 48 ? 20 : 22,
                   color: t.primary,
                   fallback: Icons.circle_outlined,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -978,16 +992,17 @@ class _ModeDropdown extends StatelessWidget {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: scope.secondaryText.copyWith(
-                          fontSize: m.state - 1.5,
-                          height: 1.1,
-                        ),
+                        style: scope.secondaryText.copyWith(height: 1.2),
                       ),
+                      const SizedBox(height: 3),
                       Text(
                         current == null ? '' : label(current!),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: scope.captionText.copyWith(height: 1.15),
+                        style: scope.bodyText.copyWith(
+                          fontWeight: FontWeight.w600,
+                          height: 1.2,
+                        ),
                       ),
                     ],
                   ),

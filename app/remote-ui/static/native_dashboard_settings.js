@@ -351,10 +351,19 @@ export function settingsPanel({ load, change, onClose, actions = [] }) {
       card.appendChild(header);
       if (st.open === g.key) {
         const rows = el('div', 'nds-rows');
+        // A row's own rows (its parent) sit indented under it behind a
+        // rule, so a feature's Style and Modes read as part of its switch.
+        const ids = new Set(g.rows.map((r) => r.id));
+        const node = (row) => { const n = rowFor(row, data); n.dataset.row = row.id; return n; };
         g.rows.forEach((row) => {
-          const node = rowFor(row, data);
-          node.dataset.row = row.id;
-          rows.appendChild(node);
+          if (row.parent && ids.has(row.parent)) return;
+          rows.appendChild(node(row));
+          const own = g.rows.filter((r) => r.parent === row.id);
+          if (own.length) {
+            const sub = el('div', 'nds-sub');
+            own.forEach((r) => sub.appendChild(node(r)));
+            rows.appendChild(sub);
+          }
         });
         card.appendChild(rows);
       }
