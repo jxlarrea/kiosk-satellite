@@ -259,6 +259,7 @@
   "nativeDashboardsSwingModes": "Режими гойдання",
   "nativeDashboardsSwingHorizontalModes": "Режими горизонтального гойдання",
   "nativeDashboardsPresetModes": "Попередні налаштування",
-  "nativeDashboardsDial": "Шкала",
-  "nativeDashboardsCompact": "Компактний"
+  "nativeDashboardsCompactStyle": "Компактний стиль",
+  "nativeDashboardsDropdown": "Випадний список",
+  "nativeDashboardsModes": "Режими"
 }

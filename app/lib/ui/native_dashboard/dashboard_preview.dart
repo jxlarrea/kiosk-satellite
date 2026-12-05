@@ -130,6 +130,7 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
               card,
               h24: MediaQuery.alwaysUse24HourFormatOf(context),
               views: d.views,
+              manager: widget.manager,
             ),
             part: card,
             title: cardTypeName(context, '${card['type'] ?? 'tile'}'),

@@ -12133,10 +12133,13 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsPresetModes => 'Preset modes';
 
   @override
-  String get nativeDashboardsDial => 'Dial';
+  String get nativeDashboardsCompactStyle => 'Compact style';
 
   @override
-  String get nativeDashboardsCompact => 'Compact';
+  String get nativeDashboardsDropdown => 'Dropdown';
+
+  @override
+  String get nativeDashboardsModes => 'Modes';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';

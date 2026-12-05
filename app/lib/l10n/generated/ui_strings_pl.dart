@@ -12273,10 +12273,13 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsPresetModes => 'Tryby predefiniowane';
 
   @override
-  String get nativeDashboardsDial => 'Pokrętło';
+  String get nativeDashboardsCompactStyle => 'Styl kompaktowy';
 
   @override
-  String get nativeDashboardsCompact => 'Kompaktowy';
+  String get nativeDashboardsDropdown => 'Lista rozwijana';
+
+  @override
+  String get nativeDashboardsModes => 'Tryby';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';

@@ -12325,10 +12325,13 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsPresetModes => 'Modalità predefinite';
 
   @override
-  String get nativeDashboardsDial => 'Quadrante';
+  String get nativeDashboardsCompactStyle => 'Stile compatto';
 
   @override
-  String get nativeDashboardsCompact => 'Compatto';
+  String get nativeDashboardsDropdown => 'Menu a tendina';
+
+  @override
+  String get nativeDashboardsModes => 'Modalità';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';

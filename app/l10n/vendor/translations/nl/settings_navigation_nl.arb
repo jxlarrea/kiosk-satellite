@@ -259,6 +259,7 @@
   "nativeDashboardsSwingModes": "Zwenkmodi",
   "nativeDashboardsSwingHorizontalModes": "Horizontale zwenkmodi",
   "nativeDashboardsPresetModes": "Voorinstellingen",
-  "nativeDashboardsDial": "Draaiknop",
-  "nativeDashboardsCompact": "Compact"
+  "nativeDashboardsCompactStyle": "Compacte stijl",
+  "nativeDashboardsDropdown": "Vervolgkeuzelijst",
+  "nativeDashboardsModes": "Modi"
 }

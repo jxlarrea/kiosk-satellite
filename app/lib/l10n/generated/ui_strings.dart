@@ -21357,17 +21357,23 @@ abstract class UiStrings {
   /// **'Preset modes'**
   String get nativeDashboardsPresetModes;
 
-  /// A Thermostat card's style: the target temperature on a ring.
+  /// Setting of the Thermostat card: one row with its name and the target temperature between minus and plus buttons, in place of the dial.
   ///
   /// In en, this message translates to:
-  /// **'Dial'**
-  String get nativeDashboardsDial;
+  /// **'Compact style'**
+  String get nativeDashboardsCompactStyle;
 
-  /// A Thermostat card's style: one row with its name and the target temperature between minus and plus buttons.
+  /// Style of a Thermostat card's mode feature: one control showing the current mode that opens the list of modes, in place of a row of buttons.
   ///
   /// In en, this message translates to:
-  /// **'Compact'**
-  String get nativeDashboardsCompact;
+  /// **'Dropdown'**
+  String get nativeDashboardsDropdown;
+
+  /// Setting of a Thermostat card's mode feature: which of the climate entity's modes it offers.
+  ///
+  /// In en, this message translates to:
+  /// **'Modes'**
+  String get nativeDashboardsModes;
 
   /// Setting label.
   ///

@@ -12239,10 +12239,13 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsPresetModes => 'Предустановки';
 
   @override
-  String get nativeDashboardsDial => 'Шкала';
+  String get nativeDashboardsCompactStyle => 'Компактный стиль';
 
   @override
-  String get nativeDashboardsCompact => 'Компактный';
+  String get nativeDashboardsDropdown => 'Раскрывающийся список';
+
+  @override
+  String get nativeDashboardsModes => 'Режимы';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';

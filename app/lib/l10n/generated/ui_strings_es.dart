@@ -12349,10 +12349,13 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsPresetModes => 'Modos predefinidos';
 
   @override
-  String get nativeDashboardsDial => 'Dial';
+  String get nativeDashboardsCompactStyle => 'Estilo compacto';
 
   @override
-  String get nativeDashboardsCompact => 'Compacto';
+  String get nativeDashboardsDropdown => 'Desplegable';
+
+  @override
+  String get nativeDashboardsModes => 'Modos';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';

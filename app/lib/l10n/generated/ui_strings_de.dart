@@ -12391,10 +12391,13 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsPresetModes => 'Voreinstellungen';
 
   @override
-  String get nativeDashboardsDial => 'Drehregler';
+  String get nativeDashboardsCompactStyle => 'Kompakter Stil';
 
   @override
-  String get nativeDashboardsCompact => 'Kompakt';
+  String get nativeDashboardsDropdown => 'Dropdown-Menü';
+
+  @override
+  String get nativeDashboardsModes => 'Modi';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';

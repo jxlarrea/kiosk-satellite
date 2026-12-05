@@ -3694,8 +3694,9 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsSwingHorizontalModes': (s) =>
       s.nativeDashboardsSwingHorizontalModes,
   'nativeDashboardsPresetModes': (s) => s.nativeDashboardsPresetModes,
-  'nativeDashboardsDial': (s) => s.nativeDashboardsDial,
-  'nativeDashboardsCompact': (s) => s.nativeDashboardsCompact,
+  'nativeDashboardsCompactStyle': (s) => s.nativeDashboardsCompactStyle,
+  'nativeDashboardsDropdown': (s) => s.nativeDashboardsDropdown,
+  'nativeDashboardsModes': (s) => s.nativeDashboardsModes,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

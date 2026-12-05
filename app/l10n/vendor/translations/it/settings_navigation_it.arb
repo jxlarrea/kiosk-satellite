@@ -259,6 +259,7 @@
   "nativeDashboardsSwingModes": "Modalità oscillazione",
   "nativeDashboardsSwingHorizontalModes": "Modalità oscillazione orizzontale",
   "nativeDashboardsPresetModes": "Modalità predefinite",
-  "nativeDashboardsDial": "Quadrante",
-  "nativeDashboardsCompact": "Compatto"
+  "nativeDashboardsCompactStyle": "Stile compatto",
+  "nativeDashboardsDropdown": "Menu a tendina",
+  "nativeDashboardsModes": "Modalità"
 }

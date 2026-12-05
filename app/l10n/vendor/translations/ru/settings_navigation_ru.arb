@@ -259,6 +259,7 @@
   "nativeDashboardsSwingModes": "Режимы качания",
   "nativeDashboardsSwingHorizontalModes": "Режимы горизонтального качания",
   "nativeDashboardsPresetModes": "Предустановки",
-  "nativeDashboardsDial": "Шкала",
-  "nativeDashboardsCompact": "Компактный"
+  "nativeDashboardsCompactStyle": "Компактный стиль",
+  "nativeDashboardsDropdown": "Раскрывающийся список",
+  "nativeDashboardsModes": "Режимы"
 }

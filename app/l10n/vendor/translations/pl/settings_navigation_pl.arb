@@ -259,6 +259,7 @@
   "nativeDashboardsSwingModes": "Tryby nawiewu",
   "nativeDashboardsSwingHorizontalModes": "Tryby nawiewu poziomego",
   "nativeDashboardsPresetModes": "Tryby predefiniowane",
-  "nativeDashboardsDial": "Pokrętło",
-  "nativeDashboardsCompact": "Kompaktowy"
+  "nativeDashboardsCompactStyle": "Styl kompaktowy",
+  "nativeDashboardsDropdown": "Lista rozwijana",
+  "nativeDashboardsModes": "Tryby"
 }

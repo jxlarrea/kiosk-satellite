@@ -2601,6 +2601,7 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
           _card,
           h24: MediaQuery.alwaysUse24HourFormatOf(context),
           views: editor.dashboard.views,
+          manager: widget.scope.manager,
         );
         // A card with no General group opens on its first.
         final open = _open == 'general' && groups.first.key != 'general'

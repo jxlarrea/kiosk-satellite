@@ -259,6 +259,7 @@
   "nativeDashboardsSwingModes": "Schwenkmodi",
   "nativeDashboardsSwingHorizontalModes": "Horizontale Schwenkmodi",
   "nativeDashboardsPresetModes": "Voreinstellungen",
-  "nativeDashboardsDial": "Drehregler",
-  "nativeDashboardsCompact": "Kompakt"
+  "nativeDashboardsCompactStyle": "Kompakter Stil",
+  "nativeDashboardsDropdown": "Dropdown-Menü",
+  "nativeDashboardsModes": "Modi"
 }

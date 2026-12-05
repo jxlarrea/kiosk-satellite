@@ -376,9 +376,32 @@ class _ThermostatCardState extends State<ThermostatCard> {
     for (final f in features) {
       if (f is! Map) continue;
       final type = f['type'];
+      // A dropdown unless the feature asks for buttons.
+      final buttons = f['style'] == 'icons';
       if (type == 'climate-hvac-modes') {
         final modes = _featureModes(s) ?? const [];
         if (modes.isEmpty) continue;
+        if (!buttons) {
+          rows.add(
+            _ModeDropdown(
+              scope: scope,
+              modes: modes,
+              current: s?.state,
+              label: (m) => mgr.stateWord('climate', m),
+              title: mgr.serviceName(
+                'climate',
+                'set_hvac_mode',
+                'HVAC mode',
+                field: 'hvac_mode',
+              ),
+              featureIcon: 'mdi:thermostat',
+              icon: hvacModeIcon,
+              onPick: (m) => send('set_hvac_mode', 'hvac_mode', m)?.call(),
+              enabled: !off,
+            ),
+          );
+          continue;
+        }
         rows.add(
           row([
             for (final mode in modes)
@@ -411,13 +434,29 @@ class _ThermostatCardState extends State<ThermostatCard> {
       final accent = s?.state == 'off' || s == null
           ? t.primary
           : t.domainColor(s);
-      if (modes.length > 6) {
+      // A dropdown, or past six modes buttons would not fit.
+      if (!buttons || modes.length > 6) {
         rows.add(
           _ModeDropdown(
             scope: scope,
             modes: modes,
             current: current is String ? current : null,
             label: (m) => mgr.attributeWord('climate', spec.field, m),
+            title: mgr.serviceName(
+              'climate',
+              spec.service,
+              // fan_mode reads Fan mode.
+              spec.field[0].toUpperCase() +
+                  spec.field.substring(1).replaceAll('_', ' '),
+              field: spec.field,
+            ),
+            featureIcon: switch (type) {
+              'climate-fan-modes' => 'mdi:fan',
+              'climate-swing-modes' => 'mdi:arrow-oscillating',
+              'climate-swing-horizontal-modes' => 'mdi:arrow-left-right',
+              _ => 'mdi:tune-variant',
+            },
+            icon: spec.icon,
             onPick: (m) => send(spec.service, spec.field, m)?.call(),
             enabled: !off,
           ),
@@ -512,17 +551,13 @@ class _ThermostatCardState extends State<ThermostatCard> {
                           name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: m.name,
-                            fontWeight: FontWeight.w600,
-                            color: t.text,
-                          ),
+                          style: scope.titleText,
                         ),
                         Text(
                           state,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: m.state, color: t.muted),
+                          style: scope.secondaryText,
                         ),
                       ],
                     ),
@@ -638,11 +673,7 @@ class _ThermostatCardState extends State<ThermostatCard> {
                     name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: m.name,
-                      fontWeight: FontWeight.w600,
-                      color: t.text,
-                    ),
+                    style: scope.titleText,
                   ),
                   Expanded(
                     child: LayoutBuilder(
@@ -758,10 +789,7 @@ class _ThermostatCardState extends State<ThermostatCard> {
                                                       s,
                                                       current,
                                                     ),
-                                                    style: TextStyle(
-                                                      fontSize: m.state,
-                                                      color: t.muted,
-                                                    ),
+                                                    style: scope.secondaryText,
                                                   ),
                                                 ],
                                               ),
@@ -865,17 +893,28 @@ String? _swingIcon(String m) => switch (m.toLowerCase()) {
   _ => null,
 };
 
-/// A climate mode feature with more modes than fit as buttons: the mode
-/// now, which opens the list of the others.
+/// A climate mode feature as a dropdown, as Home Assistant's select: the
+/// feature's name over the mode now, which opens the list of the others.
 class _ModeDropdown extends StatelessWidget {
   const _ModeDropdown({
     required this.scope,
     required this.modes,
     required this.current,
     required this.label,
+    required this.title,
+    required this.featureIcon,
     required this.onPick,
     required this.enabled,
+    this.icon,
   });
+
+  /// A mode's icon, where Home Assistant has one.
+  final String? Function(String mode)? icon;
+
+  /// The feature's name, such as "Swing mode", and its icon, shown while
+  /// the mode now has none of its own.
+  final String title;
+  final String featureIcon;
 
   final CardScope scope;
   final List<String> modes;
@@ -898,7 +937,20 @@ class _ModeDropdown extends StatelessWidget {
             CheckedPopupMenuItem(
               value: mode,
               checked: mode == current,
-              child: Text(label(mode)),
+              child: Row(
+                children: [
+                  if (icon?.call(mode) case final name?) ...[
+                    MdiIcon(
+                      name: name,
+                      size: 20,
+                      color: t.muted,
+                      fallback: Icons.circle_outlined,
+                    ),
+                    const SizedBox(width: 12),
+                  ],
+                  Flexible(child: Text(label(mode))),
+                ],
+              ),
             ),
         ],
         child: Material(
@@ -908,16 +960,36 @@ class _ModeDropdown extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Row(
               children: [
+                MdiIcon(
+                  name:
+                      (current == null ? null : icon?.call(current!)) ??
+                      featureIcon,
+                  size: m.rowHeight == 48 ? 18 : 20,
+                  color: t.primary,
+                  fallback: Icons.circle_outlined,
+                ),
+                const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
-                    current == null ? '' : label(current!),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: m.state + 1,
-                      fontWeight: FontWeight.w600,
-                      color: t.text,
-                    ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: scope.secondaryText.copyWith(
+                          fontSize: m.state - 1.5,
+                          height: 1.1,
+                        ),
+                      ),
+                      Text(
+                        current == null ? '' : label(current!),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: scope.captionText.copyWith(height: 1.15),
+                      ),
+                    ],
                   ),
                 ),
                 Icon(Icons.arrow_drop_down, color: t.muted),

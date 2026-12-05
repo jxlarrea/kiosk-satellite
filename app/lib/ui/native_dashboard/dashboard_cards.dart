@@ -37,6 +37,34 @@ class CardScope {
   final NativeDashboard? dashboard;
   final ValueListenable<String?>? viewPath;
 
+  /// The type scale every card draws its words in, so a name or a state
+  /// reads alike from card to card: [titleText] for a card's name or
+  /// title, [bodyText] for an entity's name in a list, [captionText] for
+  /// small labels such as chips, badges and dropdowns, [secondaryText] for
+  /// states and second lines, and [valueText] for a reading shown large.
+  TextStyle get titleText => TextStyle(
+    fontSize: metrics.name,
+    fontWeight: FontWeight.w600,
+    color: theme.text,
+  );
+  TextStyle get bodyText => TextStyle(
+    fontSize: metrics.name,
+    fontWeight: FontWeight.w500,
+    color: theme.text,
+  );
+  TextStyle get captionText => TextStyle(
+    fontSize: metrics.state,
+    fontWeight: FontWeight.w600,
+    color: theme.text,
+  );
+  TextStyle get secondaryText =>
+      TextStyle(fontSize: metrics.state, color: theme.muted);
+  TextStyle get valueText => TextStyle(
+    fontSize: metrics.title * 1.3,
+    fontWeight: FontWeight.w500,
+    color: theme.text,
+  );
+
   /// This scope with square cards, for a flat dock.
   CardScope get square => CardScope(
     manager,
@@ -359,11 +387,7 @@ class _TileCard extends StatelessWidget {
       card.name ?? s?.friendlyName ?? card.entity ?? '',
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(
-        fontSize: m.name,
-        fontWeight: FontWeight.w600,
-        color: t.text,
-      ),
+      style: scope.titleText,
     );
     final info = secondary == null
         ? null
@@ -371,7 +395,7 @@ class _TileCard extends StatelessWidget {
             secondary,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: m.state, color: t.muted),
+            style: scope.secondaryText,
           );
     // A vertical tile stacks its icon over its name, as Home
     // Assistant's tile with `vertical`.
@@ -730,18 +754,14 @@ class _ButtonCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: horizontal ? TextAlign.start : TextAlign.center,
-            style: TextStyle(
-              fontSize: m.name,
-              fontWeight: FontWeight.w500,
-              color: t.text,
-            ),
+            style: scope.titleText,
           );
     final stateWidget = card.config['show_state'] == true && s != null
         ? Text(
             stateText(scope, s),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: m.state, color: t.muted),
+            style: scope.secondaryText,
           )
         : null;
     return CardShell(
@@ -868,7 +888,7 @@ class _SensorCard extends StatelessWidget {
                   card.name ?? s?.friendlyName ?? '',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: m.state, color: t.muted),
+                  style: scope.secondaryText,
                 ),
                 const SizedBox(height: 4),
                 Text.rich(
@@ -885,7 +905,7 @@ class _SensorCard extends StatelessWidget {
                       if (unit is String)
                         TextSpan(
                           text: ' $unit',
-                          style: TextStyle(fontSize: m.name, color: t.muted),
+                          style: scope.secondaryText,
                         ),
                     ],
                   ),
@@ -925,11 +945,7 @@ class _EntitiesCard extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     title,
-                    style: TextStyle(
-                      fontSize: m.name,
-                      fontWeight: FontWeight.w600,
-                      color: t.text,
-                    ),
+                    style: scope.titleText,
                   ),
                 ),
               ),
@@ -976,10 +992,7 @@ class _EntitiesCard extends StatelessWidget {
                                         '',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: m.name,
-                                      color: t.text,
-                                    ),
+                                    style: scope.bodyText,
                                   ),
                                 ),
                               ],
@@ -1005,7 +1018,7 @@ class _EntitiesCard extends StatelessWidget {
                       else
                         Text(
                           stateText(scope, s),
-                          style: TextStyle(fontSize: m.name, color: t.muted),
+                          style: scope.secondaryText,
                         ),
                     ],
                   );

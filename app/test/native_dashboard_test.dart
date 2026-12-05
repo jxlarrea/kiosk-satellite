@@ -28,6 +28,7 @@ import 'package:kiosk_satellite/ui/native_dashboard/more_info.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/native_dashboard_overlay.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/light_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/navigation_card.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
 
 /// The office panel of the Echo Show 5, as a native dashboard.
@@ -2193,9 +2194,14 @@ void main() {
         'entity': 'climate.office',
         'layout': 'compact',
         'features': [
-          {'type': 'climate-fan-modes'},
+          {'type': 'climate-fan-modes', 'style': 'icons'},
           {'type': 'climate-swing-modes'},
           {'type': 'climate-swing-horizontal-modes'},
+          {
+            'type': 'climate-hvac-modes',
+            'style': 'icons',
+            'hvac_modes': ['cool'],
+          },
         ],
       };
       await tester.runAsync(() => manager.put(doc));
@@ -2223,11 +2229,18 @@ void main() {
       // One row: the name, the target between minus and plus.
       expect(find.text('Office'), findsOneWidget);
       expect(find.text('21.0°'), findsOneWidget);
-      // A fan mode row with Home Assistant's icons, and no horizontal swing
-      // row, which this thermostat does not have.
+      // A fan mode row with Home Assistant's icons, a swing mode dropdown
+      // and no horizontal swing row, which this thermostat does not have.
+      // The HVAC row holds only the modes the card chose.
+      expect(find.bySemanticsLabel('Cool'), findsOneWidget);
+      expect(find.bySemanticsLabel('Off'), findsNothing);
+      // The swing mode's dropdown, under its name.
+      expect(find.text('Swing mode'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('Low'));
-      await tester.tap(find.bySemanticsLabel('On'));
-      await tester.pump();
+      await tester.tap(find.text('Off'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('On').last);
+      await tester.pumpAndSettle();
       expect(socket.calls, [
         'climate.set_fan_mode climate.office {fan_mode: low}',
         'climate.set_swing_mode climate.office {swing_mode: on}',
@@ -2236,9 +2249,72 @@ void main() {
         NativeDashboard.fromJson(
           doc,
         ).views.single.sections.single.cards[1].grid.rows,
-        4,
+        5,
       );
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a climate mode feature picks its style and its modes', (
+      tester,
+    ) async {
+      late BuildContext context;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (c) {
+              context = c;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      manager.entities.applyCompressed({
+        'a': {
+          'climate.office': {
+            's': 'cool',
+            'a': {
+              'hvac_modes': ['off', 'cool', 'dry'],
+            },
+          },
+        },
+      });
+      final card = {
+        'type': 'thermostat',
+        'entity': 'climate.office',
+        'features': [
+          {'type': 'climate-hvac-modes'},
+        ],
+      };
+      final rows = cardSettings(
+        context,
+        card,
+        h24: false,
+        manager: manager,
+      ).expand((g) => g.rows);
+      SettingRow row(String id) => rows.firstWhere((r) => r.id == id);
+      // A dropdown by default, every mode the entity has.
+      expect(row('style:climate-hvac-modes').value, 'dropdown');
+      expect(row('modes:climate-hvac-modes').value, ['off', 'cool', 'dry']);
+      final icons = row('style:climate-hvac-modes').apply!('icons');
+      expect((icons['features'] as List).single, {
+        'type': 'climate-hvac-modes',
+        'style': 'icons',
+      });
+      final some = row('modes:climate-hvac-modes').apply!(['cool', 'dry']);
+      expect(((some['features'] as List).single as Map)['hvac_modes'], [
+        'cool',
+        'dry',
+      ]);
+      // All of them again follows the entity's own list.
+      final all = row('modes:climate-hvac-modes').apply!([
+        'off',
+        'cool',
+        'dry',
+      ]);
+      expect(
+        ((all['features'] as List).single as Map).containsKey('hvac_modes'),
+        isFalse,
+      );
     });
 
     testWidgets('the thermostat card steps, shows what it does and sets modes', (
@@ -2274,9 +2350,16 @@ void main() {
         findsOneWidget,
       );
       await tester.pump(const Duration(seconds: 1));
+      // The HVAC modes are a dropdown unless the card asks for buttons.
       await tester.tap(
-        find.descendant(of: card, matching: find.bySemanticsLabel('Off')),
+        find.descendant(
+          of: card,
+          matching: find.byType(PopupMenuButton<String>),
+        ),
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Off').last);
+      await tester.pumpAndSettle();
       expect(socket.calls, [
         'climate.set_temperature climate.office {temperature: 21.5}',
         'climate.set_hvac_mode climate.office {hvac_mode: off}',

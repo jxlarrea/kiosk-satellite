@@ -154,7 +154,7 @@ class NavigationCard extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
-                                    fontSize: m.rowHeight < 56 ? 11 : 12,
+                                    fontSize: m.state - 1,
                                     fontWeight: on
                                         ? FontWeight.w600
                                         : FontWeight.w500,

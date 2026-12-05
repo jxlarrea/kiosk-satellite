@@ -57,7 +57,7 @@ class GlanceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final m = scope.metrics, t = scope.theme;
+    final m = scope.metrics;
     final title = card.config['title'];
     final columns = glanceColumns(card);
     final rows = card.entityRows;
@@ -86,11 +86,7 @@ class GlanceCard extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: m.name,
-                        fontWeight: FontWeight.w600,
-                        color: t.text,
-                      ),
+                      style: scope.titleText,
                     ),
                   ),
                 ),
@@ -139,7 +135,7 @@ class _GlanceItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final m = scope.metrics, t = scope.theme;
+    final t = scope.theme;
     final id = row['entity'] as String;
     return ValueListenableBuilder<EntityState?>(
       valueListenable: scope.manager.entities.watch(id),
@@ -163,7 +159,7 @@ class _GlanceItem extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: m.name - 1, color: t.text),
+                  style: scope.secondaryText.copyWith(color: t.text),
                 ),
               if (icons)
                 Padding(
@@ -181,7 +177,7 @@ class _GlanceItem extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: m.state, color: t.muted),
+                  style: scope.secondaryText,
                 ),
             ],
           ),
@@ -369,10 +365,9 @@ class _Badge extends StatelessWidget {
                                 name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 10.5,
+                                style: scope.secondaryText.copyWith(
+                                  fontSize: m.state - 1.5,
                                   height: 1.1,
-                                  color: t.muted,
                                 ),
                               ),
                             if (states || !names)
@@ -380,12 +375,7 @@ class _Badge extends StatelessWidget {
                                 states ? state : name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  height: 1.15,
-                                  fontWeight: FontWeight.w500,
-                                  color: t.text,
-                                ),
+                                style: scope.captionText.copyWith(height: 1.15),
                               ),
                           ],
                         ),

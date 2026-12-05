@@ -11615,10 +11615,13 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsPresetModes => '预设模式';
 
   @override
-  String get nativeDashboardsDial => '表盘';
+  String get nativeDashboardsCompactStyle => '紧凑样式';
 
   @override
-  String get nativeDashboardsCompact => '紧凑';
+  String get nativeDashboardsDropdown => '下拉菜单';
+
+  @override
+  String get nativeDashboardsModes => '模式';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
@@ -29264,10 +29267,13 @@ class UiStringsZhCn extends UiStringsZh {
   String get nativeDashboardsPresetModes => '预设模式';
 
   @override
-  String get nativeDashboardsDial => '表盘';
+  String get nativeDashboardsCompactStyle => '紧凑样式';
 
   @override
-  String get nativeDashboardsCompact => '紧凑';
+  String get nativeDashboardsDropdown => '下拉菜单';
+
+  @override
+  String get nativeDashboardsModes => '模式';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

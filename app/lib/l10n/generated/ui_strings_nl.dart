@@ -12280,10 +12280,13 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsPresetModes => 'Voorinstellingen';
 
   @override
-  String get nativeDashboardsDial => 'Draaiknop';
+  String get nativeDashboardsCompactStyle => 'Compacte stijl';
 
   @override
-  String get nativeDashboardsCompact => 'Compact';
+  String get nativeDashboardsDropdown => 'Vervolgkeuzelijst';
+
+  @override
+  String get nativeDashboardsModes => 'Modi';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';

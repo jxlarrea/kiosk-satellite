@@ -136,11 +136,7 @@ class _CoverCardState extends State<CoverCard> {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       textAlign: vertical ? TextAlign.center : TextAlign.start,
-      style: TextStyle(
-        fontSize: m.name,
-        fontWeight: FontWeight.w600,
-        color: t.text,
-      ),
+      style: scope.titleText,
     );
     final info = secondary == null
         ? null
@@ -149,7 +145,7 @@ class _CoverCardState extends State<CoverCard> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: vertical ? TextAlign.center : TextAlign.start,
-            style: TextStyle(fontSize: m.state, color: t.muted),
+            style: scope.secondaryText,
           );
     final head = vertical
         ? Column(

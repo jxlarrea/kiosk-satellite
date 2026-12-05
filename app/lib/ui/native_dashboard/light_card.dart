@@ -279,7 +279,7 @@ class _LightCardState extends State<LightCard> {
                                         card.icon ??
                                         s?.icon ??
                                         domainIcon(s, fallbackDomain: 'light'),
-                                    size: header * .55,
+                                    size: header * .5,
                                     color: t.text,
                                     fallback: Icons.lightbulb_outline,
                                   ),
@@ -289,11 +289,7 @@ class _LightCardState extends State<LightCard> {
                                       name,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: m.title * 1.15,
-                                        fontWeight: FontWeight.w700,
-                                        color: t.text,
-                                      ),
+                                      style: scope.titleText,
                                     ),
                                   ),
                                 ],
@@ -696,11 +692,7 @@ class _SceneChip extends StatelessWidget {
                   Text(
                     row['name'] as String? ?? s?.friendlyName ?? id,
                     maxLines: 1,
-                    style: TextStyle(
-                      fontSize: m.state + .5,
-                      fontWeight: FontWeight.w700,
-                      color: t.text,
-                    ),
+                    style: scope.captionText,
                   ),
                 ],
               ),

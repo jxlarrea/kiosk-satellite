@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
+import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
 
@@ -116,6 +117,19 @@ Color? settingColor(Object? value) {
   return namedCardColors[value];
 }
 
+/// The attribute listing a climate mode feature's modes, and the one
+/// holding the current mode (null for the HVAC mode, the entity's state).
+const climateModeLists = <String, (String, String?)>{
+  'climate-hvac-modes': ('hvac_modes', null),
+  'climate-fan-modes': ('fan_modes', 'fan_mode'),
+  'climate-swing-modes': ('swing_modes', 'swing_mode'),
+  'climate-swing-horizontal-modes': (
+    'swing_horizontal_modes',
+    'swing_horizontal_mode',
+  ),
+  'climate-preset-modes': ('preset_modes', 'preset_mode'),
+};
+
 /// The features a card's entity offers.
 List<String> offeredFeatures(Map<String, Object?> card) =>
     switch (card['type']) {
@@ -152,6 +166,7 @@ List<SettingGroup> cardSettings(
   Map<String, Object?> card, {
   required bool h24,
   List<DashboardView> views = const [],
+  NativeDashboardManager? manager,
 }) {
   final l = l10n(context);
   final type = '${card['type'] ?? 'tile'}';
@@ -314,18 +329,13 @@ List<SettingGroup> cardSettings(
         ];
       }()
     else if (type == 'thermostat') ...[
-      // A dial, or a row with the target between minus and plus as
-      // Mushroom's climate card.
-      SettingRow(
-        id: 'layout',
-        kind: 'choice',
-        title: l.nativeDashboardsHeadingStyle,
-        value: card['layout'] == 'compact' ? 'compact' : 'dial',
-        options: [
-          ('dial', l.nativeDashboardsDial),
-          ('compact', l.nativeDashboardsCompact),
-        ],
-        apply: (v) => set('layout', v == 'compact' ? 'compact' : null),
+      // A row with the target between minus and plus, as Mushroom's
+      // climate card, in place of the dial.
+      toggle(
+        'layout',
+        l.nativeDashboardsCompactStyle,
+        on: card['layout'] == 'compact',
+        store: (v) => v ? 'compact' : null,
       ),
     ] else if (type == 'glance') ...[
       toggle(
@@ -748,8 +758,21 @@ List<SettingGroup> cardSettings(
     for (final f in (card['features'] as List? ?? const []))
       if (f is Map) f['type'],
   };
+  // A feature of the card's with [key] set to [value].
+  Map<String, Object?> withFeature(String type, String key, Object? value) =>
+      set('features', [
+        for (final x in (card['features'] as List? ?? const []))
+          if (x is Map && x['type'] == type)
+            withField(x.cast<String, Object?>(), key, value)
+          else
+            x,
+      ]);
+  final attributes = switch (card['entity']) {
+    final String id => manager?.entities[id]?.attributes ?? const {},
+    _ => const <String, Object?>{},
+  };
   final features = [
-    for (final f in offeredFeatures(card))
+    for (final f in offeredFeatures(card)) ...[
       SettingRow(
         id: 'feature:$f',
         kind: 'switch',
@@ -770,6 +793,55 @@ List<SettingGroup> cardSettings(
           if (v == true) {'type': f},
         ]),
       ),
+      // A climate mode feature: a dropdown or buttons, and which of the
+      // entity's modes it offers.
+      if (featureOn.contains(f) && climateModeLists.containsKey(f))
+        ...() {
+          final (list, field) = climateModeLists[f]!;
+          final feature = [
+            for (final x in (card['features'] as List? ?? const []))
+              if (x is Map && x['type'] == f) x.cast<String, Object?>(),
+          ].first;
+          final all = [
+            for (final m in (attributes[list] as List? ?? const []))
+              if (m is String) m,
+          ];
+          final own = feature[list];
+          String word(String m) => manager == null
+              ? m
+              : field == null
+              ? manager.stateWord('climate', m)
+              : manager.attributeWord('climate', field, m);
+          return [
+            SettingRow(
+              id: 'style:$f',
+              kind: 'choice',
+              title: l.nativeDashboardsHeadingStyle,
+              value: feature['style'] == 'icons' ? 'icons' : 'dropdown',
+              options: [
+                ('dropdown', l.nativeDashboardsDropdown),
+                ('icons', l.nativeDashboardsCoverButtons),
+              ],
+              apply: (v) =>
+                  withFeature(f, 'style', v == 'icons' ? 'icons' : null),
+            ),
+            if (all.isNotEmpty)
+              SettingRow(
+                id: 'modes:$f',
+                kind: 'chips',
+                title: l.nativeDashboardsModes,
+                value: own is List ? [for (final m in own) '$m'] : all,
+                options: [for (final m in all) (m, word(m))],
+                // All of them follows the entity's own list.
+                apply: (v) => withFeature(
+                  f,
+                  list,
+                  v is List && v.length < all.length ? v : null,
+                ),
+              ),
+          ];
+        }(),
+    ],
   ];
 
   SettingRow action(String key, String title) {

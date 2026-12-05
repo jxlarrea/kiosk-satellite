@@ -12351,10 +12351,13 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsPresetModes => 'Préréglages';
 
   @override
-  String get nativeDashboardsDial => 'Cadran';
+  String get nativeDashboardsCompactStyle => 'Style compact';
 
   @override
-  String get nativeDashboardsCompact => 'Compact';
+  String get nativeDashboardsDropdown => 'Liste déroulante';
+
+  @override
+  String get nativeDashboardsModes => 'Modes';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';

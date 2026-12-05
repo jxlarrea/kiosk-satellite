@@ -45842,10 +45842,10 @@
       "remoteAdmin": []
     }
   },
-  "nativeDashboardsDial": "Dial",
-  "@nativeDashboardsDial": {
+  "nativeDashboardsCompactStyle": "Estilo compacto",
+  "@nativeDashboardsCompactStyle": {
     "context": "Native Dashboards:Editor",
-    "description": "A Thermostat card's style: the target temperature on a ring.",
+    "description": "Setting of the Thermostat card: one row with its name and the target temperature between minus and plus buttons, in place of the dial.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"
@@ -45853,10 +45853,21 @@
       "remoteAdmin": []
     }
   },
-  "nativeDashboardsCompact": "Compacto",
-  "@nativeDashboardsCompact": {
+  "nativeDashboardsDropdown": "Desplegable",
+  "@nativeDashboardsDropdown": {
     "context": "Native Dashboards:Editor",
-    "description": "A Thermostat card's style: one row with its name and the target temperature between minus and plus buttons.",
+    "description": "Style of a Thermostat card's mode feature: one control showing the current mode that opens the list of modes, in place of a row of buttons.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsModes": "Modos",
+  "@nativeDashboardsModes": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of a Thermostat card's mode feature: which of the climate entity's modes it offers.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"
