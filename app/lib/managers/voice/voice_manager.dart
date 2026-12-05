@@ -2204,12 +2204,34 @@ class VoiceManager extends Manager implements CompanionVoice {
     return engine;
   }
 
-  /// The wake word slot (1 or 2) of the model [id], 1 when it is not one
-  /// of the configured ones.
+  /// The wake word slot (1 or 2) of the model [id]: the Wake word select in
+  /// Home Assistant that shows its phrase, which is how Home Assistant
+  /// picks the pipeline. Home Assistant sends the active wake words in the
+  /// order their selects were last set, not in slot order, so a select
+  /// that went through No wake word puts its wake word last (issue #1712).
+  /// The place in that list decides only when no select shows the phrase,
+  /// and 1 when the model is not one of the configured ones.
   int _slotForModel(String id) {
     final models = _wakeWord.config?.models ?? const [];
     final index = models.indexWhere((m) => m.id == id);
-    return index < 0 ? 1 : index + 1;
+    if (index < 0) return 1;
+    final phrase = models[index].wakeWord;
+    if (phrase == _settings.get(defs.voiceHaWakeWord)) return 1;
+    if (phrase == _settings.get(defs.voiceHaWakeWord2)) return 2;
+    return index + 1;
+  }
+
+  /// The wake word model of [slot]: the one its Wake word select shows, or
+  /// the one at its place in the list (see [_slotForModel]). Null with no
+  /// wake word configured.
+  WakeWordModelRef? _modelOfSlot(int slot) {
+    final models = _wakeWord.config?.models ?? const <WakeWordModelRef>[];
+    if (models.isEmpty) return null;
+    final shown = _settings.get(
+      slot == 2 ? defs.voiceHaWakeWord2 : defs.voiceHaWakeWord,
+    );
+    return models.where((m) => m.wakeWord == shown).firstOrNull ??
+        models[(slot - 1).clamp(0, models.length - 1)];
   }
 
   /// The settings of one realtime provider: each has its own connection,
@@ -2983,20 +3005,10 @@ class VoiceManager extends Manager implements CompanionVoice {
 
   /// The phrase of the wake word in [slot], what pipeline 1 or 2 is
   /// picked by.
-  String _phraseForSlot(int slot) {
-    final config = _wakeWord.config;
-    final models = config?.models ?? const [];
-    if (models.isEmpty) return '';
-    final index = (slot - 1).clamp(0, models.length - 1);
-    return models[index].wakeWord;
-  }
+  String _phraseForSlot(int slot) => _modelOfSlot(slot)?.wakeWord ?? '';
 
   /// The id of [slot]'s wake word model, empty when there is none.
-  String _modelForSlot(int slot) {
-    final models = _wakeWord.config?.models ?? const [];
-    if (models.isEmpty) return '';
-    return models[(slot - 1).clamp(0, models.length - 1)].id;
-  }
+  String _modelForSlot(int slot) => _modelOfSlot(slot)?.id ?? '';
 
   /// Brings the wake word engine in line with the settings: configured and
   /// listening while enabled and unmuted, released otherwise (only when this
