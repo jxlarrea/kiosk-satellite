@@ -12,6 +12,7 @@ import 'package:kiosk_satellite/managers/fleet/fleet_sync_manager.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_builder.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
+import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/managers/settings/settings_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -278,6 +279,29 @@ void main() {
       expect(dashboards.dashboards.value[saved['id']]!.path, saved['path']);
     });
 
+    test(
+      'of two member changes at once, the second is told it changed',
+      () async {
+        await lead();
+        final stored = await dashboards.put(doc('a', 'Home', 'home'));
+        final base = NativeDashboardManager.dashboardRev(stored);
+        final results = await Future.wait([
+          for (final title in ['From the hall', 'From the den'])
+            commands.execute('fleetDashboardSave', {
+              'member': 'bed',
+              'doc': doc('a', title, 'home'),
+              'base': base,
+            }),
+        ]);
+        expect(results.where((r) => r.ok), hasLength(1));
+        expect(
+          results.singleWhere((r) => !r.ok).error,
+          startsWith('fleet_changed'),
+        );
+        expect(dashboards.dashboards.value['a']!.title, 'From the hall');
+      },
+    );
+
     test('a member delete goes on the stored revision', () async {
       await lead();
       final stored = await dashboards.put(doc('a', 'Home', 'home'));
@@ -358,6 +382,9 @@ void main() {
         dashboards.dashboards.value['lead']!,
       );
       await dashboards.put(doc('lead', 'Home 2', 'home'));
+      // Its set now differs from the one the leader pushed: the leader is
+      // to push the whole set again, whatever it holds by then.
+      expect(settings.get(defs.fleetAppliedRevision), '');
       final save = sent.lastWhere(
         (q) => q.url.path == '/api/fleet/dashboards' && q.method == 'POST',
       );

@@ -877,8 +877,16 @@ class FleetSyncManager extends Manager {
   }
 
   Future<void> _tick({String? only, bool force = false}) async {
-    if (!leading || !enabled || _ticking) return;
+    if (!leading || !enabled) return;
+    // A change while a tick walks the followers is not lost: another tick
+    // runs once this one ends. A fleet with members offline takes seconds
+    // to walk, and the next timed tick can be minutes away.
+    if (_ticking) {
+      _tickAgain = true;
+      return;
+    }
     _ticking = true;
+    _tickAgain = false;
     try {
       await _readSelf();
       await _readPlugins();
@@ -961,10 +969,16 @@ class FleetSyncManager extends Manager {
         _loadFollowers();
         log.info(name, 'read the imported fleet settings');
         if (leading) _scheduleTick();
+      } else if (_tickAgain) {
+        _tickAgain = false;
+        if (leading) _scheduleTick();
       }
       _publish();
     }
   }
+
+  /// A tick was asked for while one was under way.
+  bool _tickAgain = false;
 
   Future<bool> _pollInvite(Follower f) async {
     final res = await _get('${f.url}/api/fleet/invite/${f.invite}');
@@ -3511,12 +3525,21 @@ class _LeaderDashboards implements DashboardFleetTransport {
     return data is Map ? data.cast<String, Object?>() : const {};
   }
 
+  /// This kiosk's set of dashboards is about to differ from the one the
+  /// leader last pushed: its applied revision goes, so the leader pushes
+  /// the whole set again. Without it a change undone elsewhere would bring
+  /// the leader back to the revision this kiosk last applied, and the
+  /// leader would take this kiosk for in step while it still held the
+  /// change.
+  Future<void> _stale() => _fleet._settings.set(defs.fleetAppliedRevision, '');
+
   @override
   Future<Map<String, Object?>> save(
     String token,
     Map<String, Object?> doc,
     String? base,
   ) async {
+    await _stale();
     final data = _answer(
       await _fleet._post(_url(), {'doc': doc, 'base': base}, token: token),
     );
@@ -3533,6 +3556,7 @@ class _LeaderDashboards implements DashboardFleetTransport {
 
   @override
   Future<void> delete(String token, String id, String? base) async {
+    await _stale();
     _answer(
       await _fleet._post('${_url()}/delete', {
         'id': id,

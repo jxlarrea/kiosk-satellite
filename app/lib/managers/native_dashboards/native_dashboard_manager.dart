@@ -499,7 +499,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// Writes [d] here, whatever the fleet holds.
   Future<NativeDashboard> _store(NativeDashboard d) async {
     final file = File('${_dir!.path}/${_fileName(d.id)}');
-    final temp = File('${file.path}.tmp');
+    // A file of its own for each write, so two at once never share one.
+    final temp = File('${file.path}.${_writes++}.tmp');
     await temp.writeAsString(jsonEncode(d.toJson()));
     await temp.rename(file.path);
     dashboards.value = Map.unmodifiable({...dashboards.value, d.id: d});
@@ -571,8 +572,26 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       [for (final d in dashboards.value.values) d.toJson()]
         ..sort((a, b) => '${a['id']}'.compareTo('${b['id']}'));
 
+  int _writes = 0;
+
+  /// The members' changes, one at a time: each checks its revision against
+  /// what the one before it stored, so of two at once the second is told
+  /// the dashboard changed.
+  Future<void> _memberTurn = Future.value();
+
+  Future<T> _oneAtATime<T>(Future<T> Function() change) {
+    final turn = _memberTurn.then((_) => change());
+    _memberTurn = turn.then((_) {}, onError: (_) {});
+    return turn;
+  }
+
   @override
   Future<Map<String, Object?>> memberSave(
+    Map<String, Object?> doc,
+    String? base,
+  ) => _oneAtATime(() => _memberSave(doc, base));
+
+  Future<Map<String, Object?>> _memberSave(
     Map<String, Object?> doc,
     String? base,
   ) async {
@@ -609,7 +628,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   }
 
   @override
-  Future<void> memberDelete(String id, String? base) async {
+  Future<void> memberDelete(String id, String? base) =>
+      _oneAtATime(() => _memberDelete(id, base));
+
+  Future<void> _memberDelete(String id, String? base) async {
     final old = dashboards.value[id];
     if (old == null) return;
     if (dashboardRev(old) != base) {
