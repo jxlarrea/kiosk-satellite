@@ -985,6 +985,10 @@ class RealtimeSession {
     _ready = true;
     _touch();
     onTrace?.call('connected');
+    // Ground Control usually matches the voice on the wake word, while the
+    // connection is still opening, and the backend drops a speaker it gets
+    // before it is ready. The name goes out now, ahead of the held speech.
+    if (_speakerName.isNotEmpty) _backend?.speaker(_speakerName);
     if (_opening.isNotEmpty) {
       // Nobody has spoken yet: what the microphone held is only the room.
       _held.clear();

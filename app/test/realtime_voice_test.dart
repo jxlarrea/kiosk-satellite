@@ -142,7 +142,17 @@ class _Backend implements RealtimeBackend {
   Future<void> start(RealtimeStart start) async => started = start;
 
   @override
-  void sendAudio(Uint8List pcm) => audio.add(pcm);
+  void sendAudio(Uint8List pcm) {
+    audio.add(pcm);
+    sent.add('audio');
+  }
+
+  /// What went to the provider, in order.
+  final sent = <String>[];
+
+  /// Ready once [RealtimeReady] went out: like the real backends, a speaker
+  /// before that never reaches the provider.
+  bool ready = false;
 
   @override
   void interrupted(String itemId, int playedMs) =>
@@ -159,7 +169,11 @@ class _Backend implements RealtimeBackend {
   void autoTurns() => autoTurnsCalls++;
 
   @override
-  void speaker(String name) => speakers.add(name);
+  void speaker(String name) {
+    if (!ready) return;
+    speakers.add(name);
+    sent.add('speaker $name');
+  }
 
   @override
   Future<void> close() async {
@@ -167,7 +181,10 @@ class _Backend implements RealtimeBackend {
     await _events.close();
   }
 
-  void emit(RealtimeEvent event) => _events.add(event);
+  void emit(RealtimeEvent event) {
+    if (event is RealtimeReady) ready = true;
+    _events.add(event);
+  }
 }
 
 /// Voice Match on Ground Control, following one conversation.
@@ -2528,6 +2545,33 @@ void main() {
         time.flushMicrotasks();
       });
     });
+
+    test(
+      'a speaker matched on the wake word reaches the provider once it is ready',
+      () {
+        fakeAsync((time) {
+          final h = _Harness(time, match: _Match());
+          unawaited(h.session.wake('Hey Jarvis'));
+          time.flushMicrotasks();
+          final turn = h.match!.turns.single;
+          // Ground Control knows the voice from the wake word, before the
+          // connection is up.
+          turn.onEvent({'type': 'speaker', 'name': 'Ana', 'score': 0.5});
+          turn.onEvent({'type': 'turn_start', 't': 0.2});
+          turn.user();
+          turn.onEvent({'type': 'turn_end', 't': 0.9});
+          time.flushMicrotasks();
+          expect(h.backend.speakers, isEmpty);
+          h.backend.emit(const RealtimeReady());
+          time.flushMicrotasks();
+          // The name goes out before the question it belongs to.
+          expect(h.backend.sent, ['speaker Ana', 'audio']);
+          expect(h.backend.endTurns, 1);
+          h.session.cancel();
+          time.flushMicrotasks();
+        });
+      },
+    );
 
     test('Ground Control going away hands the turns back to the provider', () {
       fakeAsync((time) {
