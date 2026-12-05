@@ -170,7 +170,8 @@ void main() {
       expect(coverOpens(null), 'left');
       expect(coverOpens('up'), 'up');
       expect(coverOpens('sideways'), 'left');
-      expect(coverOpenIcon(null, 'right'), 'mdi:arrow-right');
+      expect(coverOpenIcon(null, 'right'), 'mdi:arrow-expand-horizontal');
+      expect(coverCloseIcon(null, 'left'), 'mdi:arrow-collapse-horizontal');
       expect(coverCloseIcon(null, 'up'), 'mdi:arrow-down');
       // Unset, the buttons keep Home Assistant's by device class.
       expect(coverOpenIcon(null), 'mdi:arrow-up');

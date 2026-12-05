@@ -56,13 +56,12 @@ const coverOpenings = ['left', 'right', 'both', 'up', 'down'];
 String coverOpens(Object? setting) =>
     coverOpenings.contains(setting) ? setting as String : 'left';
 
-/// The icon of a cover's Open button: the way the card's `opens` says it
-/// opens, or Home Assistant's by its device class while that is not set,
+/// The icon of a cover's Open button: sideways for a cover the card's
+/// `opens` says opens to a side or both, up or down for one that opens up
+/// or down, or Home Assistant's by its device class while that is not set,
 /// sideways for those that slide apart.
 String coverOpenIcon(EntityState? s, [Object? opens]) => switch (opens) {
-  'left' => 'mdi:arrow-left',
-  'right' => 'mdi:arrow-right',
-  'both' => 'mdi:arrow-expand-horizontal',
+  'left' || 'right' || 'both' => 'mdi:arrow-expand-horizontal',
   'up' => 'mdi:arrow-up',
   'down' => 'mdi:arrow-down',
   _ => switch (s?.attributes['device_class']) {
@@ -73,9 +72,7 @@ String coverOpenIcon(EntityState? s, [Object? opens]) => switch (opens) {
 
 /// The icon of a cover's Close button, as [coverOpenIcon]'s.
 String coverCloseIcon(EntityState? s, [Object? opens]) => switch (opens) {
-  'left' => 'mdi:arrow-right',
-  'right' => 'mdi:arrow-left',
-  'both' => 'mdi:arrow-collapse-horizontal',
+  'left' || 'right' || 'both' => 'mdi:arrow-collapse-horizontal',
   'up' => 'mdi:arrow-down',
   'down' => 'mdi:arrow-up',
   _ => switch (s?.attributes['device_class']) {
