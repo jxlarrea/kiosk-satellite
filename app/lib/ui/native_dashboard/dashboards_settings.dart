@@ -47,7 +47,7 @@ class NativeDashboardsPanel extends StatelessWidget {
                 if (leader != null)
                   SettingsRow(
                     leading: Icon(Icons.hub_outlined, color: scheme.primary),
-                    title: Text(l.nativeDashboardsFleetShared(leader)),
+                    title: Text(l.nativeDashboardsFleetShared),
                   ),
                 if (list.isEmpty)
                   Padding(

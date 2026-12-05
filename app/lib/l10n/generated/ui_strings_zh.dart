@@ -11709,9 +11709,7 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsActionDataInvalid => '数据必须是 JSON 对象。';
 
   @override
-  String nativeDashboardsFleetShared(String leader) {
-    return '已与设备群共享。更改会先保存到 $leader。';
-  }
+  String get nativeDashboardsFleetShared => '已与设备群共享。更改会先保存到设备群的主设备。';
 
   @override
   String nativeDashboardsFleetUnreachable(String leader) {
@@ -29540,9 +29538,7 @@ class UiStringsZhCn extends UiStringsZh {
   String get nativeDashboardsActionDataInvalid => '数据必须是 JSON 对象。';
 
   @override
-  String nativeDashboardsFleetShared(String leader) {
-    return '已与设备群共享。更改会先保存到 $leader。';
-  }
+  String get nativeDashboardsFleetShared => '已与设备群共享。更改会先保存到设备群的主设备。';
 
   @override
   String nativeDashboardsFleetUnreachable(String leader) {

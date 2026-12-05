@@ -12336,9 +12336,8 @@ class UiStringsRu extends UiStrings {
       'Данные должны быть объектом JSON.';
 
   @override
-  String nativeDashboardsFleetShared(String leader) {
-    return 'Общие для группы. Изменения сначала сохраняются на $leader.';
-  }
+  String get nativeDashboardsFleetShared =>
+      'Общие для группы. Изменения сначала сохраняются на ведущем устройстве группы.';
 
   @override
   String nativeDashboardsFleetUnreachable(String leader) {

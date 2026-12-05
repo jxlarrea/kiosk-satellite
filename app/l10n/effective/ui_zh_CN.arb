@@ -46235,10 +46235,10 @@
       ]
     }
   },
-  "nativeDashboardsFleetShared": "已与设备群共享。更改会先保存到 {leader}。",
+  "nativeDashboardsFleetShared": "已与设备群共享。更改会先保存到设备群的主设备。",
   "@nativeDashboardsFleetShared": {
     "context": "Settings:Native Dashboards",
-    "description": "Note above the dashboard list on a kiosk whose fleet shares native dashboards. {leader} is the name of the fleet leader.",
+    "description": "Note above the dashboard list on a kiosk whose fleet shares native dashboards.",
     "x-locations": {
       "device": [
         "Settings > Native Dashboards",
@@ -46248,11 +46248,6 @@
         "Native Dashboards",
         "Native dashboard editor"
       ]
-    },
-    "placeholders": {
-      "leader": {
-        "type": "String"
-      }
     }
   },
   "nativeDashboardsFleetUnreachable": "无法连接 {leader} 时，不能更改设备群的仪表盘。",

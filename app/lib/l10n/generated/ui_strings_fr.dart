@@ -12450,9 +12450,8 @@ class UiStringsFr extends UiStrings {
       'Les données doivent être un objet JSON.';
 
   @override
-  String nativeDashboardsFleetShared(String leader) {
-    return 'Partagés avec la flotte. Les modifications sont d\'abord enregistrées sur $leader.';
-  }
+  String get nativeDashboardsFleetShared =>
+      'Partagés avec la flotte. Les modifications sont d\'abord enregistrées sur le leader de la flotte.';
 
   @override
   String nativeDashboardsFleetUnreachable(String leader) {

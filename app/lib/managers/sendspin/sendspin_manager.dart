@@ -88,6 +88,12 @@ class SendspinManager extends Manager {
   /// update, for on-screen position extrapolation). Null when idle.
   final nowPlaying = ValueNotifier<Map<String, Object?>?>(null);
 
+  /// The track the player holds while connected, playing or not: the one
+  /// a play would start, as the Overview names it. Set even before
+  /// anything played this session, when [nowPlaying] stays empty so no
+  /// card or view comes up by itself. A dashboard's player card shows it.
+  final queued = ValueNotifier<Map<String, Object?>?>(null);
+
   /// Whether the full-screen Now Playing view has something to show: the
   /// track is playing, or paused under the view's media controls and
   /// still inside the paused hold. The screensaver slot renders the view
@@ -1124,6 +1130,7 @@ class SendspinManager extends Manager {
         }.contains(e.key))
           e.key: e.value,
     };
+    queued.value = null;
     _setNowPlaying(null);
   }
 
@@ -1146,6 +1153,9 @@ class SendspinManager extends Manager {
   void _publishNowPlaying() {
     final connected = _status['connected'] == true;
     final hasTrack = _status['title'] != null;
+    queued.value = connected && hasTrack
+        ? {..._status, 'playing': _playing}
+        : null;
     if (_playing) {
       _idleGrace?.cancel();
       _idleGrace = null;

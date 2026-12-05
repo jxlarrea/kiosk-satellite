@@ -12229,9 +12229,8 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsActionDataInvalid => 'Data must be a JSON object.';
 
   @override
-  String nativeDashboardsFleetShared(String leader) {
-    return 'Shared with the fleet. Changes are saved on $leader first.';
-  }
+  String get nativeDashboardsFleetShared =>
+      'Shared with the fleet. Changes are saved on the fleet leader first.';
 
   @override
   String nativeDashboardsFleetUnreachable(String leader) {

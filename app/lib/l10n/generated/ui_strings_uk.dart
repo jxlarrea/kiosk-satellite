@@ -12359,9 +12359,8 @@ class UiStringsUk extends UiStrings {
       'Дані мають бути об\'єктом JSON.';
 
   @override
-  String nativeDashboardsFleetShared(String leader) {
-    return 'Спільні для групи. Зміни спершу зберігаються на $leader.';
-  }
+  String get nativeDashboardsFleetShared =>
+      'Спільні для групи. Зміни спершу зберігаються на головному пристрої групи.';
 
   @override
   String nativeDashboardsFleetUnreachable(String leader) {

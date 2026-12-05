@@ -937,14 +937,31 @@ class AppContainer {
 /// The Sendspin player and the Music Library as a native dashboard's Mini
 /// media player card sees them: the player the Now Playing surfaces
 /// follow, and the library when a source is set up.
+/// [now] when there is one, else [queued].
+class _PlayerTrack extends ValueNotifier<Map<String, Object?>?> {
+  _PlayerTrack(this.now, this.queued) : super(now.value ?? queued.value) {
+    now.addListener(_follow);
+    queued.addListener(_follow);
+  }
+
+  final ValueListenable<Map<String, Object?>?> now;
+  final ValueListenable<Map<String, Object?>?> queued;
+
+  void _follow() => value = now.value ?? queued.value;
+}
+
 class _KioskDashboardMedia implements DashboardMedia {
   _KioskDashboardMedia(this.c);
 
   final AppContainer c;
 
+  /// The track on show, or the one queued while nothing has played yet,
+  /// as the Overview names it.
   @override
-  ValueListenable<Map<String, Object?>?> get nowPlaying =>
-      c.sendspin.nowPlaying;
+  late final ValueListenable<Map<String, Object?>?> nowPlaying = _PlayerTrack(
+    c.sendspin.nowPlaying,
+    c.sendspin.queued,
+  );
 
   @override
   String get playerName => c.sendspin.playerChipName;

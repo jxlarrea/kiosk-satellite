@@ -284,7 +284,7 @@
   "nativeDashboardsNavigate": "Navigeren",
   "nativeDashboardsActionData": "Gegevens (optioneel)",
   "nativeDashboardsActionDataInvalid": "De gegevens moeten een JSON-object zijn.",
-  "nativeDashboardsFleetShared": "Gedeeld met de vloot. Wijzigingen worden eerst op {leader} opgeslagen.",
+  "nativeDashboardsFleetShared": "Gedeeld met de vloot. Wijzigingen worden eerst op de leider van de vloot opgeslagen.",
   "nativeDashboardsFleetUnreachable": "Vlootdashboards kunnen niet worden gewijzigd zolang {leader} onbereikbaar is.",
   "nativeDashboardsFleetChanged": "Dit dashboard is elders gewijzigd terwijl je het bewerkte. Je wijzigingen zijn niet opgeslagen.",
   "nativeDashboardsFleetRefused": "Deze kiosk kan de dashboards van de vloot op {leader} niet meer wijzigen.",

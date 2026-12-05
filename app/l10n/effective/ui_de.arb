@@ -46235,10 +46235,10 @@
       ]
     }
   },
-  "nativeDashboardsFleetShared": "Mit der Flotte geteilt. Änderungen werden zuerst auf {leader} gespeichert.",
+  "nativeDashboardsFleetShared": "Mit der Flotte geteilt. Änderungen werden zuerst auf dem Leiter der Flotte gespeichert.",
   "@nativeDashboardsFleetShared": {
     "context": "Settings:Native Dashboards",
-    "description": "Note above the dashboard list on a kiosk whose fleet shares native dashboards. {leader} is the name of the fleet leader.",
+    "description": "Note above the dashboard list on a kiosk whose fleet shares native dashboards.",
     "x-locations": {
       "device": [
         "Settings > Native Dashboards",
@@ -46248,11 +46248,6 @@
         "Native Dashboards",
         "Native dashboard editor"
       ]
-    },
-    "placeholders": {
-      "leader": {
-        "type": "String"
-      }
     }
   },
   "nativeDashboardsFleetUnreachable": "Flotten-Dashboards können nicht geändert werden, solange {leader} nicht erreichbar ist.",

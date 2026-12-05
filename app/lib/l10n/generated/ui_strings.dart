@@ -21543,11 +21543,11 @@ abstract class UiStrings {
   /// **'Data must be a JSON object.'**
   String get nativeDashboardsActionDataInvalid;
 
-  /// Note above the dashboard list on a kiosk whose fleet shares native dashboards. {leader} is the name of the fleet leader.
+  /// Note above the dashboard list on a kiosk whose fleet shares native dashboards.
   ///
   /// In en, this message translates to:
-  /// **'Shared with the fleet. Changes are saved on {leader} first.'**
-  String nativeDashboardsFleetShared(String leader);
+  /// **'Shared with the fleet. Changes are saved on the fleet leader first.'**
+  String get nativeDashboardsFleetShared;
 
   /// Error when a kiosk tries to change a native dashboard its fleet shares while the fleet leader does not answer. {leader} is the leader's name.
   ///

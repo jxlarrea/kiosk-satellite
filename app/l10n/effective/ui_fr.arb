@@ -46235,10 +46235,10 @@
       ]
     }
   },
-  "nativeDashboardsFleetShared": "Partagés avec la flotte. Les modifications sont d'abord enregistrées sur {leader}.",
+  "nativeDashboardsFleetShared": "Partagés avec la flotte. Les modifications sont d'abord enregistrées sur le leader de la flotte.",
   "@nativeDashboardsFleetShared": {
     "context": "Settings:Native Dashboards",
-    "description": "Note above the dashboard list on a kiosk whose fleet shares native dashboards. {leader} is the name of the fleet leader.",
+    "description": "Note above the dashboard list on a kiosk whose fleet shares native dashboards.",
     "x-locations": {
       "device": [
         "Settings > Native Dashboards",
@@ -46248,11 +46248,6 @@
         "Native Dashboards",
         "Native dashboard editor"
       ]
-    },
-    "placeholders": {
-      "leader": {
-        "type": "String"
-      }
     }
   },
   "nativeDashboardsFleetUnreachable": "Les tableaux de bord de la flotte ne peuvent pas être modifiés tant que {leader} est injoignable.",

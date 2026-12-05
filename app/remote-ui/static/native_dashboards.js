@@ -170,7 +170,7 @@ export function renderDashboardList(root) {
     if (leader) {
       const note = el('div', 'row nd-row');
       const info = el('div', 'info');
-      info.appendChild(el('div', 'desc', t('nativeDashboardsFleetShared', { leader })));
+      info.appendChild(el('div', 'desc', t('nativeDashboardsFleetShared')));
       note.appendChild(info);
       card.appendChild(note);
     }

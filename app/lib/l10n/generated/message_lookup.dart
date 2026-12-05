@@ -3729,6 +3729,7 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsActionData': (s) => s.nativeDashboardsActionData,
   'nativeDashboardsActionDataInvalid': (s) =>
       s.nativeDashboardsActionDataInvalid,
+  'nativeDashboardsFleetShared': (s) => s.nativeDashboardsFleetShared,
   'nativeDashboardsFleetChanged': (s) => s.nativeDashboardsFleetChanged,
   'nativeDashboardsOpenOnKiosk': (s) => s.nativeDashboardsOpenOnKiosk,
   'nativeDashboardsMoveToPrevious': (s) => s.nativeDashboardsMoveToPrevious,

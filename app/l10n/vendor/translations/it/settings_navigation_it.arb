@@ -284,7 +284,7 @@
   "nativeDashboardsNavigate": "Naviga",
   "nativeDashboardsActionData": "Dati (facoltativo)",
   "nativeDashboardsActionDataInvalid": "I dati devono essere un oggetto JSON.",
-  "nativeDashboardsFleetShared": "Condivise con la flotta. Le modifiche vengono salvate prima su {leader}.",
+  "nativeDashboardsFleetShared": "Condivise con la flotta. Le modifiche vengono salvate prima sul leader della flotta.",
   "nativeDashboardsFleetUnreachable": "Le plance della flotta non si possono modificare finché {leader} non è raggiungibile.",
   "nativeDashboardsFleetChanged": "Questa plancia è stata modificata altrove mentre la stavi modificando. Le tue modifiche non sono state salvate.",
   "nativeDashboardsFleetRefused": "Questo kiosk non può più modificare le plance della flotta su {leader}.",

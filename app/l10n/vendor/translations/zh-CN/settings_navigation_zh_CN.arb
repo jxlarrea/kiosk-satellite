@@ -284,7 +284,7 @@
   "nativeDashboardsNavigate": "导航",
   "nativeDashboardsActionData": "数据（可选）",
   "nativeDashboardsActionDataInvalid": "数据必须是 JSON 对象。",
-  "nativeDashboardsFleetShared": "已与设备群共享。更改会先保存到 {leader}。",
+  "nativeDashboardsFleetShared": "已与设备群共享。更改会先保存到设备群的主设备。",
   "nativeDashboardsFleetUnreachable": "无法连接 {leader} 时，不能更改设备群的仪表盘。",
   "nativeDashboardsFleetChanged": "编辑期间此仪表盘已在别处被更改。你的更改未保存。",
   "nativeDashboardsFleetRefused": "此 Kiosk 设备已无法在 {leader} 上更改设备群的仪表盘。",

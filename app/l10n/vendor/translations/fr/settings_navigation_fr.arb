@@ -284,7 +284,7 @@
   "nativeDashboardsNavigate": "Naviguer",
   "nativeDashboardsActionData": "Données (facultatif)",
   "nativeDashboardsActionDataInvalid": "Les données doivent être un objet JSON.",
-  "nativeDashboardsFleetShared": "Partagés avec la flotte. Les modifications sont d'abord enregistrées sur {leader}.",
+  "nativeDashboardsFleetShared": "Partagés avec la flotte. Les modifications sont d'abord enregistrées sur le leader de la flotte.",
   "nativeDashboardsFleetUnreachable": "Les tableaux de bord de la flotte ne peuvent pas être modifiés tant que {leader} est injoignable.",
   "nativeDashboardsFleetChanged": "Ce tableau de bord a été modifié ailleurs pendant que vous le modifiiez. Vos modifications n'ont pas été enregistrées.",
   "nativeDashboardsFleetRefused": "Ce kiosque ne peut plus modifier les tableaux de bord de la flotte sur {leader}.",

@@ -284,7 +284,7 @@
   "nativeDashboardsNavigate": "Перейти",
   "nativeDashboardsActionData": "Дані (необов'язково)",
   "nativeDashboardsActionDataInvalid": "Дані мають бути об'єктом JSON.",
-  "nativeDashboardsFleetShared": "Спільні для групи. Зміни спершу зберігаються на {leader}.",
+  "nativeDashboardsFleetShared": "Спільні для групи. Зміни спершу зберігаються на головному пристрої групи.",
   "nativeDashboardsFleetUnreachable": "Панелі групи не можна змінити, поки {leader} недоступний.",
   "nativeDashboardsFleetChanged": "Цю панель змінили в іншому місці, поки ви її редагували. Ваші зміни не збережено.",
   "nativeDashboardsFleetRefused": "Цей кіоск більше не може змінювати панелі групи на {leader}.",
