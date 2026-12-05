@@ -261,5 +261,6 @@
   "nativeDashboardsPresetModes": "Предустановки",
   "nativeDashboardsCompactStyle": "Компактный стиль",
   "nativeDashboardsDropdown": "Раскрывающийся список",
-  "nativeDashboardsModes": "Режимы"
+  "nativeDashboardsModes": "Режимы",
+  "nativeDashboardsEditEntity": "Изменить сущность"
 }

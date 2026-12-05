@@ -12358,6 +12358,9 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsModes => 'Modos';
 
   @override
+  String get nativeDashboardsEditEntity => 'Editar entidad';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override

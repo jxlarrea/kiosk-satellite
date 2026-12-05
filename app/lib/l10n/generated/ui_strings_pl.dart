@@ -12282,6 +12282,9 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsModes => 'Tryby';
 
   @override
+  String get nativeDashboardsEditEntity => 'Edytuj encję';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override

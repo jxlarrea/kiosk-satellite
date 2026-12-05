@@ -2849,25 +2849,49 @@ class _SchemaRowState extends State<_SchemaRow> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final (i, e) in list.indexed)
-              _Row(
-                // The entity's name over its id.
-                title: _entityName(row, '${e['entity']}'),
-                subtitle: _entityName(row, '${e['entity']}') == '${e['entity']}'
-                    ? null
-                    : '${e['entity']}',
-                leading: row.colors
-                    ? _RowColor(
-                        value: e['color'] as String?,
-                        onChanged: (color) => changed([
-                          for (final (j, x) in list.indexed)
-                            j == i ? withField(x, 'color', color) : x,
-                        ]),
-                      )
-                    : null,
-                trailing: IconButton(
-                  tooltip: l.commonRemove,
-                  icon: const Icon(Icons.close),
-                  onPressed: () => changed([...list]..removeAt(i)),
+              InkWell(
+                borderRadius: BorderRadius.circular(12),
+                // A tap renames it, and gives it an icon and color.
+                onTap: () async {
+                  final next = await showDialog<Map<String, Object?>>(
+                    context: context,
+                    builder: (_) => _EntityRowDialog(
+                      entry: e,
+                      own: _entityName(row, '${e['entity']}'),
+                      icons: row.rowIcons,
+                      colors: row.colors && row.rowIcons,
+                    ),
+                  );
+                  if (next == null) return;
+                  changed([
+                    for (final (j, x) in list.indexed) j == i ? next : x,
+                  ]);
+                },
+                child: _Row(
+                  // Its name, its own or the entity's, over its id.
+                  title:
+                      e['name'] as String? ??
+                      _entityName(row, '${e['entity']}'),
+                  subtitle:
+                      (e['name'] as String? ??
+                              _entityName(row, '${e['entity']}')) ==
+                          '${e['entity']}'
+                      ? null
+                      : '${e['entity']}',
+                  leading: row.colors
+                      ? _RowColor(
+                          value: e['color'] as String?,
+                          onChanged: (color) => changed([
+                            for (final (j, x) in list.indexed)
+                              j == i ? withField(x, 'color', color) : x,
+                          ]),
+                        )
+                      : null,
+                  trailing: IconButton(
+                    tooltip: l.commonRemove,
+                    icon: const Icon(Icons.close),
+                    onPressed: () => changed([...list]..removeAt(i)),
+                  ),
                 ),
               ),
             Align(
@@ -3687,6 +3711,96 @@ class _NavButtons extends StatelessWidget {
                 label: Text(l.nativeDashboardsUseViews),
               ),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Edits one entity of a card's list: the name it shows in place of the
+/// entity's own ([own], the field's hint), and where the card has them its
+/// icon and icon color. Other keys of the entry, such as a tap action, stay.
+class _EntityRowDialog extends StatefulWidget {
+  const _EntityRowDialog({
+    required this.entry,
+    required this.own,
+    required this.icons,
+    required this.colors,
+  });
+
+  final Map<String, Object?> entry;
+  final String own;
+  final bool icons;
+  final bool colors;
+
+  @override
+  State<_EntityRowDialog> createState() => _EntityRowDialogState();
+}
+
+class _EntityRowDialogState extends State<_EntityRowDialog> {
+  late final _name = TextEditingController(
+    text: widget.entry['name'] as String? ?? '',
+  );
+  late String? _icon = widget.entry['icon'] as String?;
+  late String? _color = widget.entry['color'] as String?;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10n(context);
+    return AlertDialog(
+      title: Text(l.nativeDashboardsEditEntity),
+      content: SizedBox(
+        width: 420,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Row(
+                title: l.calendarEditName,
+                child: TextField(
+                  controller: _name,
+                  decoration: InputDecoration(hintText: widget.own),
+                ),
+              ),
+              if (widget.icons)
+                IconField(
+                  value: _icon,
+                  onChanged: (v) => setState(() => _icon = v),
+                ),
+              if (widget.colors)
+                IconColorField(
+                  value: _color,
+                  onChanged: (v) => setState(() => _color = v),
+                ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.commonCancel),
+        ),
+        FilledButton(
+          onPressed: () {
+            final name = _name.text.trim();
+            var next = withField(
+              widget.entry,
+              'name',
+              name.isEmpty ? null : name,
+            );
+            if (widget.icons) next = withField(next, 'icon', _icon);
+            if (widget.colors) next = withField(next, 'color', _color);
+            Navigator.pop(context, next);
+          },
+          child: Text(l.commonSave),
         ),
       ],
     );

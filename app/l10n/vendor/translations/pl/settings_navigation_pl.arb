@@ -261,5 +261,6 @@
   "nativeDashboardsPresetModes": "Tryby predefiniowane",
   "nativeDashboardsCompactStyle": "Styl kompaktowy",
   "nativeDashboardsDropdown": "Lista rozwijana",
-  "nativeDashboardsModes": "Tryby"
+  "nativeDashboardsModes": "Tryby",
+  "nativeDashboardsEditEntity": "Edytuj encję"
 }

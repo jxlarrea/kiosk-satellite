@@ -261,5 +261,6 @@
   "nativeDashboardsPresetModes": "Voorinstellingen",
   "nativeDashboardsCompactStyle": "Compacte stijl",
   "nativeDashboardsDropdown": "Vervolgkeuzelijst",
-  "nativeDashboardsModes": "Modi"
+  "nativeDashboardsModes": "Modi",
+  "nativeDashboardsEditEntity": "Entiteit bewerken"
 }

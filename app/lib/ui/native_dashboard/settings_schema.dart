@@ -50,6 +50,7 @@ class SettingRow {
     this.merge = false,
     this.colors = false,
     this.parent,
+    this.rowIcons = true,
     this.apply,
   });
 
@@ -82,6 +83,10 @@ class SettingRow {
   /// The id of the row this one belongs to, such as a feature's switch for
   /// its Style and Modes: the editors draw them together, in one box.
   final String? parent;
+
+  /// An `entities` row whose entities each take an icon of their own, as a
+  /// Glance card's do and a Mini graph's lines do not.
+  final bool rowIcons;
   final Map<String, Object?> Function(Object? value)? apply;
 
   Map<String, Object?> toJson() => {
@@ -104,6 +109,7 @@ class SettingRow {
     if (merge) 'merge': true,
     if (colors) 'colors': true,
     'parent': ?parent,
+    if (!rowIcons) 'rowIcons': false,
     // A named color resolves on the kiosk, so the browser gets its RGB.
     if (kind == 'color')
       if (settingColor(value) case final c?)
@@ -652,6 +658,7 @@ List<SettingGroup> cardSettings(
           if (row is Map) row.cast<String, Object?>() else {'entity': '$row'},
       ],
       colors: type != 'entities',
+      rowIcons: type != 'mini-graph',
       options: entityNames(card['entities']),
       apply: (v) => set('entities', v is List && v.isNotEmpty ? v : null),
     ),

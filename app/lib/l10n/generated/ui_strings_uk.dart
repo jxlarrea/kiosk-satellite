@@ -12270,6 +12270,9 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsModes => 'Режими';
 
   @override
+  String get nativeDashboardsEditEntity => 'Редагувати сутність';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

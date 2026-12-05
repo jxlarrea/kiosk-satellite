@@ -12360,6 +12360,9 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsModes => 'Modes';
 
   @override
+  String get nativeDashboardsEditEntity => 'Modifier l\'entité';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
 
   @override

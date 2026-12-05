@@ -441,8 +441,9 @@ export function settingsPanel({ load, change, onClose, actions = [] }) {
         list.forEach((e, i) => {
           const leading = row.colors ? colorDot(e.color, (color) =>
             send(list.map((x, j) => (j === i ? withKey(x, 'color', color) : x)))) : null;
-          // The entity's name over its id, as on the kiosk.
-          const name = (row.options || []).find(([v]) => v === e.entity)?.[1] ?? e.entity;
+          // Its name, its own or the entity's, over its id, as on the kiosk.
+          const own = (row.options || []).find(([v]) => v === e.entity)?.[1] ?? e.entity;
+          const name = e.name || own;
           const shell = rowShell('', {
             leading,
             trailing: iconButton(CLOSE, t('commonRemove'), () => send(list.filter((_, j) => j !== i))),
@@ -451,6 +452,14 @@ export function settingsPanel({ load, change, onClose, actions = [] }) {
           text.append(el('span', null, name));
           if (name !== e.entity) text.append(el('span', 'nds-nav-where', e.entity));
           shell.querySelector('.nds-row-title').replaceWith(text);
+          // A click renames it, and gives it an icon and color.
+          shell.classList.add('nds-nav-row');
+          shell.addEventListener('click', async () => {
+            const next = await editEntityRow(e, {
+              own, icons: row.rowIcons !== false, colors: !!row.colors && row.rowIcons !== false,
+            });
+            if (next) send(list.map((x, j) => (j === i ? next : x)));
+          });
           wrap.appendChild(shell);
         });
         const add = el('button', 'btn-text nds-add-btn');
@@ -610,6 +619,47 @@ function editNavButton(button, views) {
         navigation_path: path,
         ...(st.color ? { icon_color: st.color } : {}),
       });
+    });
+    shell.foot.append(cancel, save);
+    setTimeout(() => name.focus(), 0);
+  });
+}
+
+// One entity of a card's list, as the kiosk's dialog edits it: the name it
+// shows in place of the entity's own (the field's hint), and where the card
+// has them its icon and icon color. Other keys of the entry stay.
+function editEntityRow(entry, { own, icons, colors }) {
+  return new Promise((resolve) => {
+    const st = { icon: entry.icon || '', color: entry.color || null };
+    const shell = modalShell({ title: t('nativeDashboardsEditEntity'), width: 460, onDismiss: () => done(null) });
+    const done = (v) => { shell.close(); resolve(v); };
+    const name = el('input', 'field');
+    name.type = 'text';
+    name.value = entry.name || '';
+    name.placeholder = own;
+    shell.body.append(rowShell(t('calendarEditName'), { child: name }));
+    if (icons) {
+      const iconBox = iconField({ value: st.icon, title: t('intercomCallButtonIcon'), onPick: (v) => { st.icon = v; } }).el;
+      shell.body.append(rowShell(t('intercomCallButtonIcon'), { child: iconBox }));
+    }
+    if (colors) {
+      const colorBox = el('div');
+      const paintColor = () => colorBox.replaceChildren(colorField({ value: st.color }, (v) => { st.color = v; paintColor(); }));
+      paintColor();
+      shell.body.append(rowShell(t('nativeDashboardsIconColor'), { trailing: colorBox }));
+    }
+    const cancel = el('button', 'btn-text', t('commonCancel'));
+    cancel.type = 'button';
+    cancel.addEventListener('click', () => done(null));
+    const save = el('button', 'btn-primary', t('commonSave'));
+    save.type = 'button';
+    save.addEventListener('click', () => {
+      const next = { ...entry };
+      const named = name.value.trim();
+      if (named) next.name = named; else delete next.name;
+      if (icons) { if (st.icon) next.icon = st.icon; else delete next.icon; }
+      if (colors) { if (st.color) next.color = st.color; else delete next.color; }
+      done(next);
     });
     shell.foot.append(cancel, save);
     setTimeout(() => name.focus(), 0);

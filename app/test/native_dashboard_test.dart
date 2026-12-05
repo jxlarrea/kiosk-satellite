@@ -2359,6 +2359,18 @@ void main() {
         ('lock.front', 'Front Door'),
         ('sensor.gone', 'sensor.gone'),
       ]);
+      // A Glance card's entities take icons of their own, a graph's lines
+      // do not.
+      expect(rows.firstWhere((r) => r.id == 'entities').rowIcons, isTrue);
+      final graph = cardSettings(
+        context,
+        {
+          'type': 'mini-graph',
+          'entities': ['sensor.gone'],
+        },
+        h24: false,
+      ).expand((g) => g.rows).firstWhere((r) => r.id == 'entities');
+      expect(graph.toJson()['rowIcons'], false);
     });
 
     testWidgets('a climate mode feature picks its style and its modes', (

@@ -21375,6 +21375,12 @@ abstract class UiStrings {
   /// **'Modes'**
   String get nativeDashboardsModes;
 
+  /// Title of the dialog that edits one entity of a card's list, such as a Glance, Badges or Entities card: the name it shows, its icon and its icon color.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit entity'**
+  String get nativeDashboardsEditEntity;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

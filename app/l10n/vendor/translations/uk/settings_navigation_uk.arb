@@ -261,5 +261,6 @@
   "nativeDashboardsPresetModes": "Попередні налаштування",
   "nativeDashboardsCompactStyle": "Компактний стиль",
   "nativeDashboardsDropdown": "Випадний список",
-  "nativeDashboardsModes": "Режими"
+  "nativeDashboardsModes": "Режими",
+  "nativeDashboardsEditEntity": "Редагувати сутність"
 }

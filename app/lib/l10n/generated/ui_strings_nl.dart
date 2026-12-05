@@ -12289,6 +12289,9 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsModes => 'Modi';
 
   @override
+  String get nativeDashboardsEditEntity => 'Entiteit bewerken';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override

@@ -12142,6 +12142,9 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsModes => 'Modes';
 
   @override
+  String get nativeDashboardsEditEntity => 'Edit entity';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
 
   @override

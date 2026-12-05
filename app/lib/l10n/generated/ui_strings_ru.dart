@@ -12248,6 +12248,9 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsModes => 'Режимы';
 
   @override
+  String get nativeDashboardsEditEntity => 'Изменить сущность';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override
