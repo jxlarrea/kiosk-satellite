@@ -399,7 +399,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
           color: color,
           height: height,
           across: across,
-          curtain: s?.attributes['device_class'] == 'curtain',
+          opens: coverOpens(m.moreInfoOpens),
           positioned: positioned,
           value: positioned && p is num
               ? (p / 100).clamp(0, 1).toDouble()
@@ -629,11 +629,15 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              button(coverOpenIcon(s), 'open_cover', 'Open'),
+              button(coverOpenIcon(s, m.moreInfoOpens), 'open_cover', 'Open'),
               const SizedBox(width: 12),
               button('mdi:stop', 'stop_cover', 'Stop'),
               const SizedBox(width: 12),
-              button(coverCloseIcon(s), 'close_cover', 'Close'),
+              button(
+                coverCloseIcon(s, m.moreInfoOpens),
+                'close_cover',
+                'Close',
+              ),
             ],
           ),
         ];
@@ -1023,7 +1027,7 @@ class _CoverWindow extends StatefulWidget {
     required this.color,
     required this.height,
     required this.across,
-    required this.curtain,
+    required this.opens,
     required this.positioned,
     required this.value,
     required this.word,
@@ -1037,7 +1041,9 @@ class _CoverWindow extends StatefulWidget {
   final Color color;
   final double height;
   final bool across;
-  final bool curtain;
+
+  /// How it opens: `left`, `right`, `both`, `up` or `down`.
+  final String opens;
 
   /// Whether the cover takes a position: without one it snaps to the ends.
   final bool positioned;
@@ -1081,28 +1087,39 @@ class _CoverWindowState extends State<_CoverWindow> {
   Widget build(BuildContext context) {
     final t = widget.theme;
     final value = _drag ?? _sent ?? widget.value;
-    final dragging = _drag != null;
     final percent = (value * 100).round();
-    final showPercent = widget.positioned || dragging;
+    // A cover with a position says how far open it is, one without its
+    // state. The line keeps its height either way, so nothing under it
+    // moves while the cover is dragged.
+    final showPercent = widget.positioned;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text.rich(
-          TextSpan(
-            children: showPercent
-                ? [
-                    TextSpan(text: '$percent'),
-                    TextSpan(
-                      text: '%',
-                      style: TextStyle(fontSize: 20, color: t.muted),
-                    ),
-                  ]
-                : [TextSpan(text: widget.word)],
-          ),
-          style: TextStyle(
-            fontSize: showPercent ? 40 : 28,
-            height: 1.15,
-            color: t.text,
+        SizedBox(
+          height: 46,
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text.rich(
+                TextSpan(
+                  children: showPercent
+                      ? [
+                          TextSpan(text: '$percent'),
+                          TextSpan(
+                            text: '%',
+                            style: TextStyle(fontSize: 20, color: t.muted),
+                          ),
+                        ]
+                      : [TextSpan(text: widget.word)],
+                ),
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: showPercent ? 40 : 28,
+                  height: 1.15,
+                  color: t.text,
+                ),
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 12),
@@ -1111,13 +1128,26 @@ class _CoverWindowState extends State<_CoverWindow> {
             final across = widget.across;
             final w = across ? math.min(box.maxWidth, 260.0) : 150.0;
             final h = across ? 112.0 : widget.height;
-            // How far open a touch at [p] means: a blind by how far down
-            // its edge is, a curtain by how far its edges are apart.
-            double at(Offset p) => widget.curtain
-                ? ((p.dx - w / 2).abs() / (w / 2 - 10)).clamp(0, 1).toDouble()
-                : (1 - (p.dy - 10) / (h - 20)).clamp(0, 1).toDouble();
+            // How far open a touch at [p] means, where the cover's edge
+            // would be: from the side or the top it gathers on, or apart
+            // from the middle for a pair.
+            final x = ((p0) =>
+                ((p0.dx - 10) / (w - 20)).clamp(0, 1).toDouble());
+            final y = ((p0) =>
+                ((p0.dy - 10) / (h - 20)).clamp(0, 1).toDouble());
+            double at(Offset p) => switch (widget.opens) {
+              'both' =>
+                ((p.dx - w / 2).abs() / (w / 2 - 10)).clamp(0, 1).toDouble(),
+              'right' => x(p),
+              'up' => 1 - y(p),
+              'down' => y(p),
+              _ => 1 - x(p),
+            };
+            // Without a position the cover's edge sticks to the ends as it
+            // is dragged, fully open or fully closed.
             void move(Offset p) {
-              final v = at(p);
+              final at0 = at(p);
+              final v = widget.positioned ? at0 : (at0 >= .5 ? 1.0 : 0.0);
               _ticks.move(v);
               setState(() => _drag = v);
             }
@@ -1128,7 +1158,12 @@ class _CoverWindowState extends State<_CoverWindow> {
             }
 
             final on = widget.enabled;
-            final curtain = widget.curtain;
+            // Dragged across or up and down, as the cover moves.
+            final curtain = const {
+              'left',
+              'right',
+              'both',
+            }.contains(widget.opens);
             return Semantics(
               slider: true,
               label: widget.label,
@@ -1175,7 +1210,7 @@ class _CoverWindowState extends State<_CoverWindow> {
                   size: Size(w, h),
                   painter: _CoverPainter(
                     open: value,
-                    curtain: curtain,
+                    opens: widget.opens,
                     frame: t.controls.track,
                     glass: Color.alphaBlend(
                       t.text.withValues(alpha: .05),
@@ -1197,11 +1232,12 @@ class _CoverWindowState extends State<_CoverWindow> {
   }
 }
 
-/// The window and the cover over it, [open] 0 closed to 1 open.
+/// The window and the cover over it, [open] 0 closed to 1 open, gathering
+/// the way [opens] says.
 class _CoverPainter extends CustomPainter {
   const _CoverPainter({
     required this.open,
-    required this.curtain,
+    required this.opens,
     required this.frame,
     required this.glass,
     required this.mullion,
@@ -1212,7 +1248,7 @@ class _CoverPainter extends CustomPainter {
   });
 
   final double open;
-  final bool curtain;
+  final String opens;
   final Color frame;
   final Color glass;
   final Color mullion;
@@ -1251,7 +1287,38 @@ class _CoverPainter extends CustomPainter {
       ..strokeWidth = 4
       ..strokeCap = StrokeCap.round;
     final shut = 1 - open;
-    if (curtain) {
+    if (opens == 'left' || opens == 'right') {
+      // One panel, gathering to its side, its folds upright.
+      final width = pane.width * shut;
+      final r = opens == 'left'
+          ? Rect.fromLTWH(pane.left, pane.top, width, pane.height)
+          : Rect.fromLTWH(pane.right - width, pane.top, width, pane.height);
+      canvas.drawRect(r, fill);
+      for (var x = r.left + 7; x < r.right - 2; x += 9) {
+        canvas.drawLine(Offset(x, r.top), Offset(x, r.bottom), fold);
+      }
+      canvas.restore();
+      final x = opens == 'left' ? r.right : r.left;
+      canvas.drawLine(
+        Offset(x, pane.top + 6),
+        Offset(x, pane.bottom - 6),
+        edge,
+      );
+    } else if (opens == 'down') {
+      // A blind up from the bottom, opening down.
+      final up = pane.height * shut;
+      final r = Rect.fromLTWH(pane.left, pane.bottom - up, pane.width, up);
+      canvas.drawRect(r, fill);
+      for (var y = r.bottom - 8; y > r.top + 2; y -= 9) {
+        canvas.drawLine(Offset(r.left, y), Offset(r.right, y), fold);
+      }
+      canvas.restore();
+      canvas.drawLine(
+        Offset(pane.left + 6, r.top),
+        Offset(pane.right - 6, r.top),
+        edge,
+      );
+    } else if (opens == 'both') {
       // Two panels, each over half the window as far as it is shut.
       final each = pane.width / 2 * shut;
       final left = Rect.fromLTWH(pane.left, pane.top, each, pane.height);
@@ -1307,7 +1374,7 @@ class _CoverPainter extends CustomPainter {
   @override
   bool shouldRepaint(_CoverPainter old) =>
       old.open != open ||
-      old.curtain != curtain ||
+      old.opens != opens ||
       old.cover != cover ||
       old.frame != frame ||
       old.line != line;

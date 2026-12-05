@@ -32948,5 +32948,53 @@
     "translation": "8b6be74a336a8737f1ee27b80791e4677d832d4f2fe32efaf51c243d67245c47",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "nativeDashboardsOpensLeft": {
+    "source": "4da4bb9fce68068c63ff40297b00b203a8d9a666cb184b8cc5400015b5abf92d",
+    "translation": "3160d131f4bbfceccfa3256d07ae0bf9b444c946522d0e6f39484db6553b9073",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsOpensRight": {
+    "source": "4feadf8f011e964d1d6cc202c7bd4405644b630a2b97be9bc4ca6c6af823c3da",
+    "translation": "8a9fd6c37b2555ea62e37ef5ba06f4bd477aadeed75f4409f98e0ff554ce68b6",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsOpensBoth": {
+    "source": "b3b84e8d4ea026fe9b14bcaae454c26d848f0706befc6210a745abb71e16c9d5",
+    "translation": "c7509d18975d8c9d553eb27c9ad6440ffd30f9b9631bf17f61e065607e4b4b3a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsOpensDown": {
+    "source": "96fab1df6cee3a1434f4550eed9042a9a61f3be3d6afcc995aa5c8ed87a1e47f",
+    "translation": "f4b9bf8c69e884b1cfefc90023cd24899729b9ef2fec9bc51545fef9336b7dcb",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsCoverOpens": {
+    "source": "cab7f1c1f5a49ac44f59aeb2b8a9b78b5049a956437961e61b2067da0e1309c9",
+    "translation": "96593058e0b4ab457533ad7b6ba53e80c9a7ed7d3e36fc43b2d6245373b452f3",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsOpensUp": {
+    "source": "c2467d4af79319c6e4ef81b5ac850b9d04f50c8fdd90278589cdc03a83214cb8",
+    "translation": "b7970f9a080c1863aebf71fb30cbf120ef72994a52a70d52647b060c816068a6",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "compassKindNativeDashboardHint": {
+    "source": "3131d7dc6a7b5ec34122f81cdabf763cf076c6138e53d128f191601720ce30a3",
+    "translation": "a760a581482e1e1ddc26f104cbf29b938d16da89df88efb4de26a87faf4f3ccf",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "compassKindNativeDashboard": {
+    "source": "12d7333f4cbe16e62ae886a54059d3627d825defbd4f3283511c39604545d305",
+    "translation": "717871eb83ad88d00c7a0c5217682c1d95a5863ff519a93091c46c0f6e29e2e4",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

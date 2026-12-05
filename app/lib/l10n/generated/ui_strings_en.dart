@@ -12292,6 +12292,31 @@ class UiStringsEn extends UiStrings {
       'Theme, sizing, haptics and tap sounds';
 
   @override
+  String get compassKindNativeDashboard => 'Native dashboard';
+
+  @override
+  String get compassKindNativeDashboardHint =>
+      'As many as the layout has room for';
+
+  @override
+  String get nativeDashboardsCoverOpens => 'Opens';
+
+  @override
+  String get nativeDashboardsOpensLeft => 'To the left';
+
+  @override
+  String get nativeDashboardsOpensRight => 'To the right';
+
+  @override
+  String get nativeDashboardsOpensBoth => 'To both sides';
+
+  @override
+  String get nativeDashboardsOpensUp => 'Upward';
+
+  @override
+  String get nativeDashboardsOpensDown => 'Downward';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
 
   @override

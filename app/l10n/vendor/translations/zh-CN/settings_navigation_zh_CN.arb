@@ -300,5 +300,13 @@
   "settingNativeDashboardsUiScaleDescription": "原生仪表盘上所有内容的大小。",
   "settingNativeDashboardsTextScaleDescription": "原生仪表盘上文字的大小。",
   "nativeDashboardsSizing": "尺寸",
-  "nativeDashboardsUserInterfaceHint": "主题、尺寸、振动和点按音"
+  "nativeDashboardsUserInterfaceHint": "主题、尺寸、振动和点按音",
+  "compassKindNativeDashboard": "原生仪表盘",
+  "compassKindNativeDashboardHint": "布局容纳多少就可添加多少",
+  "nativeDashboardsCoverOpens": "打开方向",
+  "nativeDashboardsOpensLeft": "向左",
+  "nativeDashboardsOpensRight": "向右",
+  "nativeDashboardsOpensBoth": "向两侧",
+  "nativeDashboardsOpensUp": "向上",
+  "nativeDashboardsOpensDown": "向下"
 }

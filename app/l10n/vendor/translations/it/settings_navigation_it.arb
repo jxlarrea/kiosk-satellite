@@ -300,5 +300,13 @@
   "settingNativeDashboardsUiScaleDescription": "Dimensione di tutto sulle plance native.",
   "settingNativeDashboardsTextScaleDescription": "Dimensione del testo sulle plance native.",
   "nativeDashboardsSizing": "Dimensioni",
-  "nativeDashboardsUserInterfaceHint": "Tema, dimensioni, vibrazione e suoni al tocco"
+  "nativeDashboardsUserInterfaceHint": "Tema, dimensioni, vibrazione e suoni al tocco",
+  "compassKindNativeDashboard": "Plancia nativa",
+  "compassKindNativeDashboardHint": "Quante ne entrano nella disposizione",
+  "nativeDashboardsCoverOpens": "Si apre",
+  "nativeDashboardsOpensLeft": "Verso sinistra",
+  "nativeDashboardsOpensRight": "Verso destra",
+  "nativeDashboardsOpensBoth": "Verso entrambi i lati",
+  "nativeDashboardsOpensUp": "Verso l'alto",
+  "nativeDashboardsOpensDown": "Verso il basso"
 }

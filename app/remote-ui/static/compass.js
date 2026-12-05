@@ -8,14 +8,17 @@ import { cmd, state, syncOffRows } from './core.js';
 import { modalShell } from './widgets.js';
 import { dashboardField, loadDashboards, cachedDashboards, matchDashboard } from './dashboard_picker.js';
 
-const KINDS = ['dashboard', 'menu', 'music_library', 'calendar', 'alarms', 'timers',
+const KINDS = ['dashboard', 'native_dashboard', 'menu', 'music_library', 'calendar', 'alarms', 'timers',
   'now_playing', 'camera', 'app_launcher', 'intercom'];
+// Kinds a layout holds several of, each path once.
+const MANY = new Set(['dashboard', 'native_dashboard']);
 const SIDE_LIMIT = 2;
 
 // Stroke icons in the nav rail's style, one per kind.
 const ICONS = {
   menu: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
   dashboard: '<path d="M3 11 12 4l9 7M5 10v10h14V10"/>',
+  native_dashboard: '<rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="3" width="8" height="6" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/><path d="M17 13v8M13 17h8"/>',
   music_library: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   alarms: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M19 3l3 3"/>',
@@ -43,9 +46,10 @@ function setting(key) {
 function readView(json) {
   if (!json || typeof json !== 'object' || !KINDS.includes(json.kind)) return null;
   if (json.kind === 'camera' && !json.id) return null;
+  if (json.kind === 'native_dashboard' && !(typeof json.path === 'string' && json.path.trim())) return null;
   return {
     kind: json.kind,
-    path: json.kind === 'dashboard' && typeof json.path === 'string' ? json.path.trim() : '',
+    path: MANY.has(json.kind) && typeof json.path === 'string' ? json.path.trim() : '',
     id: json.kind === 'camera' ? String(json.id) : '',
   };
 }
@@ -81,11 +85,11 @@ export function decodeLayout(raw) {
 // What makes two views the same view (CompassView.key): a dashboard view
 // is its path, every other kind the kind alone.
 function viewKey(v) {
-  return v.kind === 'dashboard' ? `dashboard:${v.path}` : v.kind;
+  return MANY.has(v.kind) ? `${v.kind}:${v.path}` : v.kind;
 }
 
 function encodeView(v) {
-  return { kind: v.kind, ...(v.kind === 'dashboard' ? { path: v.path } : {}), ...(v.kind === 'camera' ? { id: v.id } : {}) };
+  return { kind: v.kind, ...(MANY.has(v.kind) ? { path: v.path } : {}), ...(v.kind === 'camera' ? { id: v.id } : {}) };
 }
 
 function encodeLayout(l) {
@@ -103,7 +107,7 @@ function allViews(l) {
 // Whether a kind is placed. Dashboard views never count: the layout holds
 // several.
 function holds(l, kind) {
-  return kind !== 'dashboard' && allViews(l).some((v) => v.kind === kind);
+  return !MANY.has(kind) && allViews(l).some((v) => v.kind === kind);
 }
 
 // Whether the dashboard view at `path` is placed, in another place than
@@ -134,6 +138,28 @@ function cameraViews() {
   return cameraList || [];
 }
 
+// The kiosk's native dashboards, asked once like the camera views.
+let nativeList = null;
+let nativeLoad = null;
+function loadNativeDashboards() {
+  nativeLoad ||= cmd('dashboardList').then((r) => {
+    nativeList = (r?.ok && Array.isArray(r.data) ? r.data : [])
+      .sort((a, b) => String(a.title).localeCompare(String(b.title)));
+    return nativeList;
+  }).catch(() => { nativeList = []; return nativeList; }).finally(() => { nativeLoad = null; });
+  return nativeLoad;
+}
+function nativeDashboards() {
+  return nativeList || [];
+}
+
+// Whether the native dashboard at `path` is placed, in another place than
+// the view being replaced.
+function nativeTaken(l, path, replacing) {
+  return allViews(l).some((v) => v.kind === 'native_dashboard' && v.path === path
+    && !(replacing && replacing.kind === 'native_dashboard' && replacing.path === v.path));
+}
+
 function homePath() {
   const url = String(setting('browser.start_url') || '');
   const base = String(setting('ha.url') || '').replace(/\/+$/, '');
@@ -159,6 +185,8 @@ function viewLabel(v) {
     case 'camera': return cameraViews().find((c) => c.id === v.id)?.name || t('drawerCameraView', {}, 'Camera View');
     case 'app_launcher': return t('compassAppLauncher', {}, 'App Launcher');
     case 'intercom': return t('drawerIntercom', {}, 'Intercom');
+    case 'native_dashboard': return nativeDashboards().find((d) => d.path === v.path)?.title
+      || t('compassKindNativeDashboard', {}, 'Native dashboard');
   }
   return v.kind;
 }
@@ -166,6 +194,7 @@ function viewLabel(v) {
 function kindLabel(kind) {
   if (kind === 'dashboard') return t('compassKindDashboard', {}, 'Home Assistant dashboard');
   if (kind === 'camera') return t('drawerCameraView', {}, 'Camera View');
+  if (kind === 'native_dashboard') return t('compassKindNativeDashboard', {}, 'Native dashboard');
   return viewLabel({ kind, path: '', id: '' });
 }
 
@@ -175,6 +204,7 @@ function configurable(kind) {
   switch (kind) {
     case 'now_playing': return setting('sendspin.player_active') === true;
     case 'camera': return cameraViews().length > 0;
+    case 'native_dashboard': return nativeDashboards().length > 0;
     case 'app_launcher': {
       let apps = [];
       try { apps = JSON.parse(setting('launcher.apps') || '[]') || []; } catch (_) {}
@@ -398,6 +428,7 @@ export function compassLayoutRow(row, s, save) {
   row.updateSetting = () => { render(); return true; };
   if (!cachedDashboards()) loadDashboards().then(render).catch(() => {});
   loadCameraViews().then(render);
+  loadNativeDashboards().then(render);
   render();
   return row;
 }
@@ -412,8 +443,13 @@ export function compassLayoutRow(row, s, save) {
 function pickView({ title, confirm, layout, replacing = null }) {
   return new Promise((resolve) => {
     if (!cameraList) loadCameraViews().then(() => paint());
+    if (!nativeList) loadNativeDashboards().then(() => { native ||= firstNative(); paint(); });
     let kind = replacing ? replacing.kind : null;
     let path = replacing?.kind === 'dashboard' ? replacing.path : '';
+    // The native dashboard: the one replaced, or the first not placed yet.
+    const firstNative = () => (nativeDashboards().find((d) => !nativeTaken(layout, d.path, replacing))
+      || nativeDashboards()[0])?.path || '';
+    let native = replacing?.kind === 'native_dashboard' ? replacing.path : firstNative();
     const views = cameraViews();
     let camera = replacing?.kind === 'camera' ? replacing.id
       : (views.find((v) => v.isDefault)?.id || views[0]?.id || '');
@@ -431,6 +467,9 @@ function pickView({ title, confirm, layout, replacing = null }) {
     const result = () => {
       if (kind === 'dashboard') return pathTaken(layout, path, replacing) ? null : { kind, path, id: '' };
       if (kind === 'camera') return camera ? { kind, path: '', id: camera } : null;
+      if (kind === 'native_dashboard') {
+        return native && !nativeTaken(layout, native, replacing) ? { kind, path: native, id: '' } : null;
+      }
       return kind ? { kind, path: '', id: '' } : null;
     };
     ok.addEventListener('click', () => { const r = result(); if (r) done(r); });
@@ -453,7 +492,10 @@ function pickView({ title, confirm, layout, replacing = null }) {
           : !ready ? t('compassKindUnavailable', {}, 'Not set up on this kiosk')
             : k === 'dashboard' ? (kind === 'dashboard' && pathTaken(layout, path, replacing)
               ? t('compassKindTaken', {}, 'Already placed')
-              : t('compassKindDashboardHint', {}, 'Any view, Custom Pages and app pages')) : '';
+              : t('compassKindDashboardHint', {}, 'Any view, Custom Pages and app pages'))
+              : k === 'native_dashboard' ? (kind === 'native_dashboard' && nativeTaken(layout, native, replacing)
+                ? t('compassKindTaken', {}, 'Already placed')
+                : t('compassKindNativeDashboardHint', {}, 'As many as the layout has room for')) : '';
         if (sub) { const d = document.createElement('span'); d.className = 'desc'; d.textContent = sub; text.appendChild(d); }
         label.append(icon(k, 20), text, input);
         list.appendChild(label);
@@ -466,6 +508,20 @@ function pickView({ title, confirm, layout, replacing = null }) {
             onPick: (p) => { path = p; paint(); },
           });
           holder.appendChild(field.el);
+          list.appendChild(holder);
+        }
+        if (k === 'native_dashboard' && kind === 'native_dashboard') {
+          const holder = document.createElement('div');
+          holder.className = 'compass-kind-extra';
+          const select = document.createElement('select');
+          select.className = 'field';
+          for (const d of nativeDashboards()) {
+            const o = document.createElement('option');
+            o.value = d.path; o.textContent = d.title || d.path; o.selected = d.path === native;
+            select.appendChild(o);
+          }
+          select.addEventListener('change', () => { native = select.value; paint(); });
+          holder.appendChild(select);
           list.appendChild(holder);
         }
         if (k === 'camera' && kind === 'camera' && views.length > 1) {

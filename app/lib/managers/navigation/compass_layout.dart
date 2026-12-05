@@ -26,6 +26,7 @@ const compassSideLimit = 2;
 /// them.
 const compassViewKinds = [
   'dashboard',
+  'native_dashboard',
   'menu',
   'music_library',
   'calendar',
@@ -45,8 +46,8 @@ enum CompassArm { center, up, right, down, left }
 enum CompassMove { up, right, down, left }
 
 /// One view of the layout. [path] is the navigation path of a dashboard
-/// view ("dashboard/view", or "" for the dashboard the kiosk starts on),
-/// [id] the camera view of a camera.
+/// view ("dashboard/view", or "" for the dashboard the kiosk starts on) or
+/// the path of a native dashboard, [id] the camera view of a camera.
 class CompassView {
   const CompassView(this.kind, {this.path = '', this.id = ''});
 
@@ -60,10 +61,15 @@ class CompassView {
   bool get isMenu => kind == 'menu';
   bool get isDashboard => kind == 'dashboard';
 
+  /// A native dashboard, drawn by the app with no WebView: light enough
+  /// that a layout holds as many as it has room for.
+  bool get isNative => kind == 'native_dashboard';
+
   /// What makes two views the same view. A dashboard view is its path:
-  /// they all show in the one WebView, so a layout holds several. Every
-  /// other kind goes in once, so the kind alone tells them apart.
-  String get key => isDashboard ? 'dashboard:$path' : kind;
+  /// they all show in the one WebView, so a layout holds several, and so
+  /// does a native dashboard. Every other kind goes in once, so the kind
+  /// alone tells them apart.
+  String get key => isDashboard || isNative ? '$kind:$path' : kind;
 
   static CompassView? fromJson(Object? json) {
     if (json is! Map) return null;
@@ -72,16 +78,23 @@ class CompassView {
     final path = json['path'];
     final id = json['id'];
     if (kind == 'camera' && (id is! String || id.isEmpty)) return null;
+    if (kind == 'native_dashboard' &&
+        (path is! String || path.trim().isEmpty)) {
+      return null;
+    }
     return CompassView(
       kind,
-      path: kind == 'dashboard' && path is String ? path.trim() : '',
+      path:
+          (kind == 'dashboard' || kind == 'native_dashboard') && path is String
+          ? path.trim()
+          : '',
       id: kind == 'camera' && id is String ? id : '',
     );
   }
 
   Map<String, Object?> toJson() => {
     'kind': kind,
-    if (kind == 'dashboard') 'path': path,
+    if (kind == 'dashboard' || kind == 'native_dashboard') 'path': path,
     if (kind == 'camera') 'id': id,
   };
 

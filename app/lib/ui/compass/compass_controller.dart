@@ -120,6 +120,7 @@ class CompassController {
     c.camera.activeViewId,
     c.launcher.visible,
     c.intercom.rosterVisible,
+    c.nativeDashboards.current,
   ];
 
   /// The stored layout as it runs. With the remote admin off and no Menu
@@ -230,6 +231,7 @@ class CompassController {
     c.launcher.compassView.value = kind == 'app_launcher';
     c.intercom.compassView.value = kind == 'intercom';
     c.camera.compassView.value = kind == 'camera';
+    c.nativeDashboards.compassView.value = kind == 'native_dashboard';
     c.compassCenter.value = current.value.isCenter ? kind : '';
   }
 
@@ -323,6 +325,7 @@ class CompassController {
 
   bool _hasSomething(CompassView view) => switch (view.kind) {
     'menu' => true,
+    'native_dashboard' => c.nativeDashboards.byPath(view.path) != null,
     'now_playing' =>
       compassKindConfigurable(c, view.kind) &&
           c.sendspin.nowPlaying.value != null &&
@@ -371,6 +374,15 @@ class CompassController {
     // and it is where the kiosk lands when Now Playing closes.
     if (nowPlaying) return null;
     final view = currentView;
+    // A native dashboard in edit mode keeps its touches, and one other
+    // than the view in hand, as a link opened, is in the way.
+    if (c.nativeDashboards.editor.value != null) {
+      return 'a native dashboard is in edit mode';
+    }
+    final native = c.nativeDashboards.current.value;
+    if (native != null && !(view.isNative && view.path == native.path)) {
+      return 'native dashboard ${native.path} is open';
+    }
     final camera = c.camera.activeViewId.value;
     final up = <String, bool>{
       'music_library': c.musicLibrary.visible.value,
@@ -479,7 +491,9 @@ class CompassController {
   bool _anythingUpBut(CompassView view) {
     bool other(bool up, String kind) => up && view.kind != kind;
     final camera = c.camera.activeViewId.value;
-    return other(c.musicLibrary.visible.value, 'music_library') ||
+    final native = c.nativeDashboards.current.value;
+    return (native != null && !(view.isNative && view.path == native.path)) ||
+        other(c.musicLibrary.visible.value, 'music_library') ||
         other(c.calendar.visible.value, 'calendar') ||
         other(c.alarms.visible.value, 'alarms') ||
         other(c.voiceTimers.visible.value, 'timers') ||
@@ -527,6 +541,10 @@ class CompassController {
         c.launcher.open(unlocked: !c.kiosk.locked);
       case 'intercom':
         await c.commands.execute('intercomOpen', const {});
+      case 'native_dashboard':
+        if (c.nativeDashboards.current.value?.path != view.path) {
+          c.nativeDashboards.open(view.path);
+        }
     }
   }
 
@@ -556,6 +574,10 @@ class CompassController {
     }
     if (view.kind != 'intercom' && c.intercom.rosterVisible.value) {
       c.intercom.rosterVisible.value = false;
+    }
+    final native = c.nativeDashboards.current.value;
+    if (native != null && !(view.isNative && view.path == native.path)) {
+      c.nativeDashboards.close();
     }
   }
 
@@ -587,6 +609,10 @@ class CompassController {
         c.launcher.visible.value = false;
       case 'intercom':
         c.intercom.rosterVisible.value = false;
+      case 'native_dashboard':
+        if (c.nativeDashboards.current.value?.path == view.path) {
+          c.nativeDashboards.close();
+        }
     }
   }
 
@@ -814,6 +840,7 @@ class CompassController {
       c.camera.activeViewId.value != null ||
       c.launcher.visible.value ||
       c.intercom.rosterVisible.value ||
+      c.nativeDashboards.current.value != null ||
       menuVisible.value;
 
   bool _isUp(CompassView view) => switch (view.kind) {
@@ -826,6 +853,7 @@ class CompassController {
     'app_launcher' => c.launcher.visible.value,
     'intercom' => c.intercom.rosterVisible.value,
     'menu' => menuVisible.value,
+    'native_dashboard' => c.nativeDashboards.current.value?.path == view.path,
     _ => true,
   };
 
@@ -1149,6 +1177,7 @@ bool compassKindConfigurable(AppContainer c, String kind) => switch (kind) {
   'app_launcher' =>
     c.settings.get(defs.launcherEnabled) && c.launcher.apps.isNotEmpty,
   'intercom' => c.intercom.enabled,
+  'native_dashboard' => c.nativeDashboards.dashboards.value.isNotEmpty,
   _ => false,
 };
 
@@ -1171,6 +1200,7 @@ IconData compassViewIcon(CompassView view) => switch (view.kind) {
   'camera' => Icons.videocam_outlined,
   'app_launcher' => Icons.apps_outlined,
   'intercom' => Icons.speaker_phone_outlined,
+  'native_dashboard' => Icons.dashboard_customize_outlined,
   _ => Icons.crop_square,
 };
 
@@ -1214,6 +1244,9 @@ String compassViewLabel(
       return strings.compassAppLauncher;
     case 'intercom':
       return strings.drawerIntercom;
+    case 'native_dashboard':
+      return c.nativeDashboards.byPath(view.path)?.title ??
+          strings.compassKindNativeDashboard;
   }
   return view.kind;
 }

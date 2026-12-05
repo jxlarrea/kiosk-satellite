@@ -12553,6 +12553,31 @@ class UiStringsDe extends UiStrings {
       'Design, Größe, Vibration und Tippgeräusche';
 
   @override
+  String get compassKindNativeDashboard => 'Native Dashboard';
+
+  @override
+  String get compassKindNativeDashboardHint =>
+      'So viele, wie in das Layout passen';
+
+  @override
+  String get nativeDashboardsCoverOpens => 'Öffnet';
+
+  @override
+  String get nativeDashboardsOpensLeft => 'Nach links';
+
+  @override
+  String get nativeDashboardsOpensRight => 'Nach rechts';
+
+  @override
+  String get nativeDashboardsOpensBoth => 'Zu beiden Seiten';
+
+  @override
+  String get nativeDashboardsOpensUp => 'Nach oben';
+
+  @override
+  String get nativeDashboardsOpensDown => 'Nach unten';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';
 
   @override

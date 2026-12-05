@@ -5,7 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/core/event_bus.dart';
 import 'package:kiosk_satellite/core/logging.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
+import 'package:kiosk_satellite/managers/navigation/compass_layout.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/cover_card.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
@@ -156,6 +159,63 @@ void main() {
     expect(notebook.onCard(amber).cardDecoration(12).color, isNull);
     expect(notebook.onCard(amber).text, notebook.text);
     expect(notebook.onCard(navy).text, notebook.background);
+  });
+
+  test(
+    'a Cover card opens its more info, the way it says the cover opens',
+    () async {
+      expect(defaultTapKind('cover', 'cover.blinds'), 'more-info');
+      // A tile of a cover still toggles it.
+      expect(defaultTapKind('tile', 'cover.blinds'), 'toggle');
+      expect(coverOpens(null), 'left');
+      expect(coverOpens('up'), 'up');
+      expect(coverOpens('sideways'), 'left');
+      expect(coverOpenIcon(null, 'right'), 'mdi:arrow-right');
+      expect(coverCloseIcon(null, 'up'), 'mdi:arrow-down');
+      // Unset, the buttons keep Home Assistant's by device class.
+      expect(coverOpenIcon(null), 'mdi:arrow-up');
+      expect(withCoverOpens({'action': 'more-info'}, 'both'), {
+        'action': 'more-info',
+        'cover_opens': 'both',
+      });
+      expect(withCoverOpens({'action': 'toggle'}, 'both'), {
+        'action': 'toggle',
+      });
+      await manager.runAction({
+        'action': 'more-info',
+        'cover_opens': 'down',
+      }, entity: 'cover.blinds');
+      expect(manager.moreInfo.value, 'cover.blinds');
+      expect(manager.moreInfoOpens, 'down');
+      manager.showMoreInfo('cover.other');
+      expect(manager.moreInfoOpens, isNull);
+    },
+  );
+
+  test('Compass holds as many native dashboards as it has room for', () {
+    final a = CompassView.fromJson({
+      'kind': 'native_dashboard',
+      'path': 'home',
+    });
+    final b = CompassView.fromJson({'kind': 'native_dashboard', 'path': 'den'});
+    expect(a?.isNative, isTrue);
+    expect(a?.toJson(), {'kind': 'native_dashboard', 'path': 'home'});
+    // One without a dashboard is no view.
+    expect(CompassView.fromJson({'kind': 'native_dashboard'}), isNull);
+    final layout = CompassLayout.decode(
+      '{"center": {"kind": "dashboard", "path": ""}, '
+      '"right": [{"kind": "native_dashboard", "path": "home"}, '
+      '{"kind": "native_dashboard", "path": "den"}], '
+      '"left": [{"kind": "native_dashboard", "path": "home"}]}',
+    );
+    expect(layout.right, [a, b]);
+    // The same dashboard goes in once.
+    expect(layout.left.where((v) => v.isNative), isEmpty);
+    expect(layout.holds(a!), isTrue);
+    expect(
+      layout.holds(const CompassView('native_dashboard', path: 'x')),
+      isFalse,
+    );
   });
 
   test('a Kiosk Satellite action runs as a gesture does', () async {

@@ -46482,6 +46482,110 @@
       ]
     }
   },
+  "compassKindNativeDashboard": "Native dashboard",
+  "@compassKindNativeDashboard": {
+    "context": "Settings:Navigation",
+    "description": "A kind of Compass view: one of the kiosk's native dashboards, which the app draws without a WebView.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "compassKindNativeDashboardHint": "As many as the layout has room for",
+  "@compassKindNativeDashboardHint": {
+    "context": "Settings:Navigation",
+    "description": "Hint under the native dashboard choice: unlike the other kinds, a layout holds several, each dashboard once.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "nativeDashboardsCoverOpens": "Opens",
+  "@nativeDashboardsCoverOpens": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of a Cover card: the way its cover opens, which the more info dialog draws and drags and the buttons point to.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsOpensLeft": "To the left",
+  "@nativeDashboardsOpensLeft": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Opens: one panel that gathers to the left.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsOpensRight": "To the right",
+  "@nativeDashboardsOpensRight": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Opens: one panel that gathers to the right.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsOpensBoth": "To both sides",
+  "@nativeDashboardsOpensBoth": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Opens: two panels that part in the middle, as curtains.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsOpensUp": "Upward",
+  "@nativeDashboardsOpensUp": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Opens: it rolls up, as a blind.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsOpensDown": "Downward",
+  "@nativeDashboardsOpensDown": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Opens: it goes down to open, as a top-down blind.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Adaptive brightness",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

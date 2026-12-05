@@ -3746,6 +3746,14 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsSizing': (s) => s.nativeDashboardsSizing,
   'nativeDashboardsUserInterfaceHint': (s) =>
       s.nativeDashboardsUserInterfaceHint,
+  'compassKindNativeDashboard': (s) => s.compassKindNativeDashboard,
+  'compassKindNativeDashboardHint': (s) => s.compassKindNativeDashboardHint,
+  'nativeDashboardsCoverOpens': (s) => s.nativeDashboardsCoverOpens,
+  'nativeDashboardsOpensLeft': (s) => s.nativeDashboardsOpensLeft,
+  'nativeDashboardsOpensRight': (s) => s.nativeDashboardsOpensRight,
+  'nativeDashboardsOpensBoth': (s) => s.nativeDashboardsOpensBoth,
+  'nativeDashboardsOpensUp': (s) => s.nativeDashboardsOpensUp,
+  'nativeDashboardsOpensDown': (s) => s.nativeDashboardsOpensDown,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

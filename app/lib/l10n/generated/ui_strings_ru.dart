@@ -12399,6 +12399,31 @@ class UiStringsRu extends UiStrings {
       'Тема, размеры, вибрация и звуки нажатий';
 
   @override
+  String get compassKindNativeDashboard => 'Нативная панель';
+
+  @override
+  String get compassKindNativeDashboardHint =>
+      'Столько, сколько поместится в раскладке';
+
+  @override
+  String get nativeDashboardsCoverOpens => 'Открывается';
+
+  @override
+  String get nativeDashboardsOpensLeft => 'Влево';
+
+  @override
+  String get nativeDashboardsOpensRight => 'Вправо';
+
+  @override
+  String get nativeDashboardsOpensBoth => 'В обе стороны';
+
+  @override
+  String get nativeDashboardsOpensUp => 'Вверх';
+
+  @override
+  String get nativeDashboardsOpensDown => 'Вниз';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

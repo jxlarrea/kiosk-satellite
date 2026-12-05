@@ -35,6 +35,7 @@ class NativeDashboardOverlay extends StatelessWidget {
     listenable: Listenable.merge([
       container.nativeDashboards.current,
       container.nativeDashboards.editor,
+      container.nativeDashboards.compassView,
     ]),
     builder: (context, _) {
       final dashboard = container.nativeDashboards.current.value;
@@ -46,7 +47,10 @@ class NativeDashboardOverlay extends StatelessWidget {
             manager: container.nativeDashboards,
             dashboard: dashboard,
             viewPath: container.nativeDashboards.viewPath,
-            onClose: container.nativeDashboards.close,
+            // As a Compass view it is left with a swipe.
+            onClose: container.nativeDashboards.compassView.value
+                ? null
+                : container.nativeDashboards.close,
             editor: container.nativeDashboards.editor.value,
           ),
         ),

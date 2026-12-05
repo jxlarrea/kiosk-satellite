@@ -300,5 +300,13 @@
   "settingNativeDashboardsUiScaleDescription": "Größe aller Elemente auf Native Dashboards.",
   "settingNativeDashboardsTextScaleDescription": "Größe des Texts auf Native Dashboards.",
   "nativeDashboardsSizing": "Größe",
-  "nativeDashboardsUserInterfaceHint": "Design, Größe, Vibration und Tippgeräusche"
+  "nativeDashboardsUserInterfaceHint": "Design, Größe, Vibration und Tippgeräusche",
+  "compassKindNativeDashboard": "Native Dashboard",
+  "compassKindNativeDashboardHint": "So viele, wie in das Layout passen",
+  "nativeDashboardsCoverOpens": "Öffnet",
+  "nativeDashboardsOpensLeft": "Nach links",
+  "nativeDashboardsOpensRight": "Nach rechts",
+  "nativeDashboardsOpensBoth": "Zu beiden Seiten",
+  "nativeDashboardsOpensUp": "Nach oben",
+  "nativeDashboardsOpensDown": "Nach unten"
 }

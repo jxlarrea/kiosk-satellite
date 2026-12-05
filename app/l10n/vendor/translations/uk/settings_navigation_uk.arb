@@ -300,5 +300,13 @@
   "settingNativeDashboardsUiScaleDescription": "Розмір усього на нативних панелях керування.",
   "settingNativeDashboardsTextScaleDescription": "Розмір тексту на нативних панелях керування.",
   "nativeDashboardsSizing": "Розміри",
-  "nativeDashboardsUserInterfaceHint": "Тема, розміри, вібрація та звуки дотику"
+  "nativeDashboardsUserInterfaceHint": "Тема, розміри, вібрація та звуки дотику",
+  "compassKindNativeDashboard": "Нативна панель керування",
+  "compassKindNativeDashboardHint": "Стільки, скільки вміщує розкладка",
+  "nativeDashboardsCoverOpens": "Відкривається",
+  "nativeDashboardsOpensLeft": "Ліворуч",
+  "nativeDashboardsOpensRight": "Праворуч",
+  "nativeDashboardsOpensBoth": "В обидва боки",
+  "nativeDashboardsOpensUp": "Угору",
+  "nativeDashboardsOpensDown": "Донизу"
 }

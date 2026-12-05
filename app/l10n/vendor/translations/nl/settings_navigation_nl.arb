@@ -300,5 +300,13 @@
   "settingNativeDashboardsUiScaleDescription": "Grootte van alles op native dashboards.",
   "settingNativeDashboardsTextScaleDescription": "Grootte van de tekst op native dashboards.",
   "nativeDashboardsSizing": "Grootte",
-  "nativeDashboardsUserInterfaceHint": "Thema, grootte, trillen en tikgeluiden"
+  "nativeDashboardsUserInterfaceHint": "Thema, grootte, trillen en tikgeluiden",
+  "compassKindNativeDashboard": "Native dashboard",
+  "compassKindNativeDashboardHint": "Zoveel als er in de indeling passen",
+  "nativeDashboardsCoverOpens": "Opent",
+  "nativeDashboardsOpensLeft": "Naar links",
+  "nativeDashboardsOpensRight": "Naar rechts",
+  "nativeDashboardsOpensBoth": "Naar beide kanten",
+  "nativeDashboardsOpensUp": "Omhoog",
+  "nativeDashboardsOpensDown": "Omlaag"
 }

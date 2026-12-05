@@ -7,6 +7,7 @@ import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../entity_picker.dart';
+import 'cover_card.dart';
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
 
@@ -755,6 +756,22 @@ List<SettingGroup> cardSettings(
       ('show_tilt_position_control', l.nativeDashboardsCoverTilt),
     ])
       toggle(key, title, on: card[key] == true, store: (v) => v ? true : null),
+    // How the cover opens, which Home Assistant does not say: the more
+    // info dialog draws and drags it so, and the buttons point that way.
+    SettingRow(
+      id: 'opens',
+      kind: 'select',
+      title: l.nativeDashboardsCoverOpens,
+      value: coverOpens(card['opens']),
+      options: [
+        ('left', l.nativeDashboardsOpensLeft),
+        ('right', l.nativeDashboardsOpensRight),
+        ('both', l.nativeDashboardsOpensBoth),
+        ('up', l.nativeDashboardsOpensUp),
+        ('down', l.nativeDashboardsOpensDown),
+      ],
+      apply: (v) => set('opens', v == 'left' ? null : v),
+    ),
   ];
 
   final entities = [
@@ -1214,6 +1231,7 @@ List<SettingGroup> cardSettings(
     'thermostat',
     'picture-entity',
     'picture',
+    'cover',
   }.contains(type);
   final parsed = DashboardCard.fromJson(card, '');
   final grid = parsed.grid;

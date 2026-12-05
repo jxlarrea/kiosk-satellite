@@ -21645,6 +21645,54 @@ abstract class UiStrings {
   /// **'Theme, sizing, haptics and tap sounds'**
   String get nativeDashboardsUserInterfaceHint;
 
+  /// A kind of Compass view: one of the kiosk's native dashboards, which the app draws without a WebView.
+  ///
+  /// In en, this message translates to:
+  /// **'Native dashboard'**
+  String get compassKindNativeDashboard;
+
+  /// Hint under the native dashboard choice: unlike the other kinds, a layout holds several, each dashboard once.
+  ///
+  /// In en, this message translates to:
+  /// **'As many as the layout has room for'**
+  String get compassKindNativeDashboardHint;
+
+  /// Setting of a Cover card: the way its cover opens, which the more info dialog draws and drags and the buttons point to.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens'**
+  String get nativeDashboardsCoverOpens;
+
+  /// Choice of Opens: one panel that gathers to the left.
+  ///
+  /// In en, this message translates to:
+  /// **'To the left'**
+  String get nativeDashboardsOpensLeft;
+
+  /// Choice of Opens: one panel that gathers to the right.
+  ///
+  /// In en, this message translates to:
+  /// **'To the right'**
+  String get nativeDashboardsOpensRight;
+
+  /// Choice of Opens: two panels that part in the middle, as curtains.
+  ///
+  /// In en, this message translates to:
+  /// **'To both sides'**
+  String get nativeDashboardsOpensBoth;
+
+  /// Choice of Opens: it rolls up, as a blind.
+  ///
+  /// In en, this message translates to:
+  /// **'Upward'**
+  String get nativeDashboardsOpensUp;
+
+  /// Choice of Opens: it goes down to open, as a top-down blind.
+  ///
+  /// In en, this message translates to:
+  /// **'Downward'**
+  String get nativeDashboardsOpensDown;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

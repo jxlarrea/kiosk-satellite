@@ -12513,6 +12513,31 @@ class UiStringsFr extends UiStrings {
       'Thème, dimensions, vibrations et sons des appuis';
 
   @override
+  String get compassKindNativeDashboard => 'Tableau de bord natif';
+
+  @override
+  String get compassKindNativeDashboardHint =>
+      'Autant que la disposition peut en contenir';
+
+  @override
+  String get nativeDashboardsCoverOpens => 'S\'ouvre';
+
+  @override
+  String get nativeDashboardsOpensLeft => 'Vers la gauche';
+
+  @override
+  String get nativeDashboardsOpensRight => 'Vers la droite';
+
+  @override
+  String get nativeDashboardsOpensBoth => 'Des deux côtés';
+
+  @override
+  String get nativeDashboardsOpensUp => 'Vers le haut';
+
+  @override
+  String get nativeDashboardsOpensDown => 'Vers le bas';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
 
   @override

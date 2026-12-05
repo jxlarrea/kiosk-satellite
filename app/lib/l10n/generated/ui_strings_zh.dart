@@ -11768,6 +11768,30 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsUserInterfaceHint => '主题、尺寸、振动和点按音';
 
   @override
+  String get compassKindNativeDashboard => '原生仪表盘';
+
+  @override
+  String get compassKindNativeDashboardHint => '布局容纳多少就可添加多少';
+
+  @override
+  String get nativeDashboardsCoverOpens => '打开方向';
+
+  @override
+  String get nativeDashboardsOpensLeft => '向左';
+
+  @override
+  String get nativeDashboardsOpensRight => '向右';
+
+  @override
+  String get nativeDashboardsOpensBoth => '向两侧';
+
+  @override
+  String get nativeDashboardsOpensUp => '向上';
+
+  @override
+  String get nativeDashboardsOpensDown => '向下';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -29562,6 +29586,30 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsUserInterfaceHint => '主题、尺寸、振动和点按音';
+
+  @override
+  String get compassKindNativeDashboard => '原生仪表盘';
+
+  @override
+  String get compassKindNativeDashboardHint => '布局容纳多少就可添加多少';
+
+  @override
+  String get nativeDashboardsCoverOpens => '打开方向';
+
+  @override
+  String get nativeDashboardsOpensLeft => '向左';
+
+  @override
+  String get nativeDashboardsOpensRight => '向右';
+
+  @override
+  String get nativeDashboardsOpensBoth => '向两侧';
+
+  @override
+  String get nativeDashboardsOpensUp => '向上';
+
+  @override
+  String get nativeDashboardsOpensDown => '向下';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

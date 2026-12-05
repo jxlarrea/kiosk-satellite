@@ -300,5 +300,13 @@
   "settingNativeDashboardsUiScaleDescription": "Rozmiar wszystkiego na natywnych pulpitach.",
   "settingNativeDashboardsTextScaleDescription": "Rozmiar tekstu na natywnych pulpitach.",
   "nativeDashboardsSizing": "Rozmiar",
-  "nativeDashboardsUserInterfaceHint": "Motyw, rozmiar, wibracje i dźwięki dotknięć"
+  "nativeDashboardsUserInterfaceHint": "Motyw, rozmiar, wibracje i dźwięki dotknięć",
+  "compassKindNativeDashboard": "Natywny pulpit",
+  "compassKindNativeDashboardHint": "Tyle, ile zmieści układ",
+  "nativeDashboardsCoverOpens": "Otwiera się",
+  "nativeDashboardsOpensLeft": "W lewo",
+  "nativeDashboardsOpensRight": "W prawo",
+  "nativeDashboardsOpensBoth": "Na obie strony",
+  "nativeDashboardsOpensUp": "W górę",
+  "nativeDashboardsOpensDown": "W dół"
 }

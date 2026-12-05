@@ -93,6 +93,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   final uiScale = ValueNotifier<double>(1);
   final textScale = ValueNotifier<double>(1);
 
+  /// Whether Compass holds the dashboard opened over the kiosk as its view
+  /// in hand: it drops its close button, as a swipe leaves it.
+  final compassView = ValueNotifier<bool>(false);
+
   /// Every stored dashboard, by id.
   final dashboards = ValueNotifier<Map<String, NativeDashboard>>(const {});
 
@@ -428,7 +432,16 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   }
 
   /// Opens the more info dialog of [entityId] over the dashboard.
-  void showMoreInfo(String entityId) => moreInfo.value = entityId;
+  /// [opens] is how a cover opens, from the card that opened the dialog
+  /// (its `opens`), for the dialog to draw it so.
+  void showMoreInfo(String entityId, {String? opens}) {
+    moreInfoOpens = opens;
+    moreInfo.value = entityId;
+  }
+
+  /// How the cover in the more info dialog opens, from the card that opened
+  /// it, or null for the dialog's own default.
+  String? moreInfoOpens;
 
   void closeMoreInfo() => moreInfo.value = null;
 
@@ -1206,7 +1219,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         }
       case 'more-info':
         final id = action['entity'] as String? ?? entity;
-        if (id != null) showMoreInfo(id);
+        if (id != null) {
+          showMoreInfo(id, opens: action['cover_opens'] as String?);
+        }
       case 'navigate':
         final path = '${action['navigation_path'] ?? ''}';
         final link = kioskLinkAction(path);

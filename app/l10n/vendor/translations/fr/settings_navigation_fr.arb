@@ -300,5 +300,13 @@
   "settingNativeDashboardsUiScaleDescription": "Taille de tout sur les tableaux de bord natifs.",
   "settingNativeDashboardsTextScaleDescription": "Taille du texte sur les tableaux de bord natifs.",
   "nativeDashboardsSizing": "Dimensions",
-  "nativeDashboardsUserInterfaceHint": "Thème, dimensions, vibrations et sons des appuis"
+  "nativeDashboardsUserInterfaceHint": "Thème, dimensions, vibrations et sons des appuis",
+  "compassKindNativeDashboard": "Tableau de bord natif",
+  "compassKindNativeDashboardHint": "Autant que la disposition peut en contenir",
+  "nativeDashboardsCoverOpens": "S'ouvre",
+  "nativeDashboardsOpensLeft": "Vers la gauche",
+  "nativeDashboardsOpensRight": "Vers la droite",
+  "nativeDashboardsOpensBoth": "Des deux côtés",
+  "nativeDashboardsOpensUp": "Vers le haut",
+  "nativeDashboardsOpensDown": "Vers le bas"
 }

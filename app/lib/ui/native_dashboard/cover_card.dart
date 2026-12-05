@@ -46,22 +46,55 @@ double coverHeight(DashboardCard card, DashboardMetrics m) {
   return 2 * m.inset + head + (controls ? m.gap + m.featureHeight : 0);
 }
 
-/// The icon Home Assistant gives a cover's Open button, by its device
-/// class: sideways for those that slide apart.
-String coverOpenIcon(EntityState? s) => switch (s?.attributes['device_class']) {
-  'awning' || 'curtain' || 'door' || 'gate' => 'mdi:arrow-expand-horizontal',
-  _ => 'mdi:arrow-up',
+/// The ways a Cover card's `opens` says its cover opens, which Home
+/// Assistant does not tell: to one side (`left`, the default, as Home
+/// Assistant's more info draws a cover, or `right`), to `both` sides as a
+/// pair of curtains, `up` as a blind or `down`.
+const coverOpenings = ['left', 'right', 'both', 'up', 'down'];
+
+/// How a cover opens, by a card's `opens`: to the left unless set.
+String coverOpens(Object? setting) =>
+    coverOpenings.contains(setting) ? setting as String : 'left';
+
+/// The icon of a cover's Open button: the way the card's `opens` says it
+/// opens, or Home Assistant's by its device class while that is not set,
+/// sideways for those that slide apart.
+String coverOpenIcon(EntityState? s, [Object? opens]) => switch (opens) {
+  'left' => 'mdi:arrow-left',
+  'right' => 'mdi:arrow-right',
+  'both' => 'mdi:arrow-expand-horizontal',
+  'up' => 'mdi:arrow-up',
+  'down' => 'mdi:arrow-down',
+  _ => switch (s?.attributes['device_class']) {
+    'awning' || 'curtain' || 'door' || 'gate' => 'mdi:arrow-expand-horizontal',
+    _ => 'mdi:arrow-up',
+  },
 };
 
-/// The icon of a cover's Close button, by its device class.
-String coverCloseIcon(EntityState? s) =>
-    switch (s?.attributes['device_class']) {
-      'awning' ||
-      'curtain' ||
-      'door' ||
-      'gate' => 'mdi:arrow-collapse-horizontal',
-      _ => 'mdi:arrow-down',
-    };
+/// The icon of a cover's Close button, as [coverOpenIcon]'s.
+String coverCloseIcon(EntityState? s, [Object? opens]) => switch (opens) {
+  'left' => 'mdi:arrow-right',
+  'right' => 'mdi:arrow-left',
+  'both' => 'mdi:arrow-collapse-horizontal',
+  'up' => 'mdi:arrow-down',
+  'down' => 'mdi:arrow-up',
+  _ => switch (s?.attributes['device_class']) {
+    'awning' ||
+    'curtain' ||
+    'door' ||
+    'gate' => 'mdi:arrow-collapse-horizontal',
+    _ => 'mdi:arrow-down',
+  },
+};
+
+/// [action] with the card's `opens` for the more info dialog it may open,
+/// so the dialog draws the cover the way the card says it opens.
+Map<String, Object?>? withCoverOpens(
+  Map<String, Object?>? action,
+  Object? opens,
+) => action == null || action['action'] != 'more-info' || opens == null
+    ? action
+    : {...action, 'cover_opens': opens};
 
 /// A Cover card, as mushroom-cover-card: the cover's icon in a disc tinted
 /// by its state, its name and its state or when it last changed (or
@@ -182,8 +215,16 @@ class _CoverCardState extends State<CoverCard> {
               // above it and take their own taps.
               Positioned.fill(
                 child: InkWell(
-                  onTap: runCardAction(scope, tapAction(card, id), id),
-                  onLongPress: runCardAction(scope, holdAction(card, id), id),
+                  onTap: runCardAction(
+                    scope,
+                    withCoverOpens(tapAction(card, id), card.config['opens']),
+                    id,
+                  ),
+                  onLongPress: runCardAction(
+                    scope,
+                    withCoverOpens(holdAction(card, id), card.config['opens']),
+                    id,
+                  ),
                 ),
               ),
               Padding(
@@ -263,7 +304,7 @@ class _CoverCardState extends State<CoverCard> {
         if (has(_open))
           _CoverButton(
             scope: scope,
-            icon: coverOpenIcon(s),
+            icon: coverOpenIcon(s, card.config['opens']),
             onTap: fullyOpen || state == 'opening'
                 ? null
                 : () => _call('open_cover'),
@@ -277,7 +318,7 @@ class _CoverCardState extends State<CoverCard> {
         if (has(_close))
           _CoverButton(
             scope: scope,
-            icon: coverCloseIcon(s),
+            icon: coverCloseIcon(s, card.config['opens']),
             onTap: fullyClosed || state == 'closing'
                 ? null
                 : () => _call('close_cover'),

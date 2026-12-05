@@ -300,5 +300,13 @@
   "settingNativeDashboardsUiScaleDescription": "Размер всего на нативных панелях.",
   "settingNativeDashboardsTextScaleDescription": "Размер текста на нативных панелях.",
   "nativeDashboardsSizing": "Размеры",
-  "nativeDashboardsUserInterfaceHint": "Тема, размеры, вибрация и звуки нажатий"
+  "nativeDashboardsUserInterfaceHint": "Тема, размеры, вибрация и звуки нажатий",
+  "compassKindNativeDashboard": "Нативная панель",
+  "compassKindNativeDashboardHint": "Столько, сколько поместится в раскладке",
+  "nativeDashboardsCoverOpens": "Открывается",
+  "nativeDashboardsOpensLeft": "Влево",
+  "nativeDashboardsOpensRight": "Вправо",
+  "nativeDashboardsOpensBoth": "В обе стороны",
+  "nativeDashboardsOpensUp": "Вверх",
+  "nativeDashboardsOpensDown": "Вниз"
 }

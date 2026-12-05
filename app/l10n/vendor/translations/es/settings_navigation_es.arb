@@ -300,5 +300,13 @@
   "settingNativeDashboardsUiScaleDescription": "Tamaño de todo en los paneles nativos.",
   "settingNativeDashboardsTextScaleDescription": "Tamaño del texto en los paneles nativos.",
   "nativeDashboardsSizing": "Tamaño",
-  "nativeDashboardsUserInterfaceHint": "Tema, tamaño, vibración y sonidos al tocar"
+  "nativeDashboardsUserInterfaceHint": "Tema, tamaño, vibración y sonidos al tocar",
+  "compassKindNativeDashboard": "Panel nativo",
+  "compassKindNativeDashboardHint": "Tantos como quepan en la distribución",
+  "nativeDashboardsCoverOpens": "Se abre",
+  "nativeDashboardsOpensLeft": "Hacia la izquierda",
+  "nativeDashboardsOpensRight": "Hacia la derecha",
+  "nativeDashboardsOpensBoth": "Hacia ambos lados",
+  "nativeDashboardsOpensUp": "Hacia arriba",
+  "nativeDashboardsOpensDown": "Hacia abajo"
 }

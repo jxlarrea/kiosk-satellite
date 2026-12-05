@@ -12486,6 +12486,31 @@ class UiStringsIt extends UiStrings {
       'Tema, dimensioni, vibrazione e suoni al tocco';
 
   @override
+  String get compassKindNativeDashboard => 'Plancia nativa';
+
+  @override
+  String get compassKindNativeDashboardHint =>
+      'Quante ne entrano nella disposizione';
+
+  @override
+  String get nativeDashboardsCoverOpens => 'Si apre';
+
+  @override
+  String get nativeDashboardsOpensLeft => 'Verso sinistra';
+
+  @override
+  String get nativeDashboardsOpensRight => 'Verso destra';
+
+  @override
+  String get nativeDashboardsOpensBoth => 'Verso entrambi i lati';
+
+  @override
+  String get nativeDashboardsOpensUp => 'Verso l\'alto';
+
+  @override
+  String get nativeDashboardsOpensDown => 'Verso il basso';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';
 
   @override

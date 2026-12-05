@@ -12440,6 +12440,31 @@ class UiStringsNl extends UiStrings {
       'Thema, grootte, trillen en tikgeluiden';
 
   @override
+  String get compassKindNativeDashboard => 'Native dashboard';
+
+  @override
+  String get compassKindNativeDashboardHint =>
+      'Zoveel als er in de indeling passen';
+
+  @override
+  String get nativeDashboardsCoverOpens => 'Opent';
+
+  @override
+  String get nativeDashboardsOpensLeft => 'Naar links';
+
+  @override
+  String get nativeDashboardsOpensRight => 'Naar rechts';
+
+  @override
+  String get nativeDashboardsOpensBoth => 'Naar beide kanten';
+
+  @override
+  String get nativeDashboardsOpensUp => 'Omhoog';
+
+  @override
+  String get nativeDashboardsOpensDown => 'Omlaag';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override

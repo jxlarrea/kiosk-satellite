@@ -12422,6 +12422,31 @@ class UiStringsUk extends UiStrings {
       'Тема, розміри, вібрація та звуки дотику';
 
   @override
+  String get compassKindNativeDashboard => 'Нативна панель керування';
+
+  @override
+  String get compassKindNativeDashboardHint =>
+      'Стільки, скільки вміщує розкладка';
+
+  @override
+  String get nativeDashboardsCoverOpens => 'Відкривається';
+
+  @override
+  String get nativeDashboardsOpensLeft => 'Ліворуч';
+
+  @override
+  String get nativeDashboardsOpensRight => 'Праворуч';
+
+  @override
+  String get nativeDashboardsOpensBoth => 'В обидва боки';
+
+  @override
+  String get nativeDashboardsOpensUp => 'Угору';
+
+  @override
+  String get nativeDashboardsOpensDown => 'Донизу';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

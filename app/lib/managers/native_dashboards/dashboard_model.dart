@@ -476,7 +476,10 @@ String? _string(Object? v) => v is String && v.isNotEmpty ? v : null;
 /// never part.
 String? defaultTapKind(String type, String? entity) {
   if (type == 'picture' || entity == null || entity.isEmpty) return null;
-  if (type == 'light' || type == 'thermostat') return 'more-info';
+  // A Cover card's own buttons move it: a tap opens its more info.
+  if (type == 'light' || type == 'thermostat' || type == 'cover') {
+    return 'more-info';
+  }
   switch (entity.split('.').first) {
     case 'script' || 'scene':
       return 'run';

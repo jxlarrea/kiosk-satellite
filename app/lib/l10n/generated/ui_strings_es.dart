@@ -12509,6 +12509,31 @@ class UiStringsEs extends UiStrings {
       'Tema, tamaño, vibración y sonidos al tocar';
 
   @override
+  String get compassKindNativeDashboard => 'Panel nativo';
+
+  @override
+  String get compassKindNativeDashboardHint =>
+      'Tantos como quepan en la distribución';
+
+  @override
+  String get nativeDashboardsCoverOpens => 'Se abre';
+
+  @override
+  String get nativeDashboardsOpensLeft => 'Hacia la izquierda';
+
+  @override
+  String get nativeDashboardsOpensRight => 'Hacia la derecha';
+
+  @override
+  String get nativeDashboardsOpensBoth => 'Hacia ambos lados';
+
+  @override
+  String get nativeDashboardsOpensUp => 'Hacia arriba';
+
+  @override
+  String get nativeDashboardsOpensDown => 'Hacia abajo';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override

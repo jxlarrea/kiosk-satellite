@@ -12433,6 +12433,30 @@ class UiStringsPl extends UiStrings {
       'Motyw, rozmiar, wibracje i dźwięki dotknięć';
 
   @override
+  String get compassKindNativeDashboard => 'Natywny pulpit';
+
+  @override
+  String get compassKindNativeDashboardHint => 'Tyle, ile zmieści układ';
+
+  @override
+  String get nativeDashboardsCoverOpens => 'Otwiera się';
+
+  @override
+  String get nativeDashboardsOpensLeft => 'W lewo';
+
+  @override
+  String get nativeDashboardsOpensRight => 'W prawo';
+
+  @override
+  String get nativeDashboardsOpensBoth => 'Na obie strony';
+
+  @override
+  String get nativeDashboardsOpensUp => 'W górę';
+
+  @override
+  String get nativeDashboardsOpensDown => 'W dół';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override
