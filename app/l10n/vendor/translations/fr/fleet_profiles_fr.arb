@@ -38,5 +38,7 @@
   "fleetSyncToName": "Synchroniser avec {name}",
   "fleetDefault": "Par défaut",
   "fleetNone": "Aucun",
-  "fleetSearchProfiles": "Les listes nommées qu'un suiveur peut recevoir : catégories, identifiants, le tableau de bord et les paramètres exclus."
+  "fleetSearchProfiles": "Les listes nommées qu'un suiveur peut recevoir : catégories, identifiants, le tableau de bord et les paramètres exclus.",
+  "fleetIncludeNativeDashboards": "Inclure les tableaux de bord natifs",
+  "fleetIncludeNativeDashboardsHint": "Les kiosques de ce profil partagent tous les tableaux de bord natifs. Le leader conserve la copie de référence."
 }

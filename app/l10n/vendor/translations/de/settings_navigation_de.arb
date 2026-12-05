@@ -283,5 +283,9 @@
   "nativeDashboardsPerformAction": "Aktion ausführen",
   "nativeDashboardsNavigate": "Navigieren",
   "nativeDashboardsActionData": "Daten (optional)",
-  "nativeDashboardsActionDataInvalid": "Die Daten müssen ein JSON-Objekt sein."
+  "nativeDashboardsActionDataInvalid": "Die Daten müssen ein JSON-Objekt sein.",
+  "nativeDashboardsFleetShared": "Mit der Flotte geteilt. Änderungen werden zuerst auf {leader} gespeichert.",
+  "nativeDashboardsFleetUnreachable": "Flotten-Dashboards können nicht geändert werden, solange {leader} nicht erreichbar ist.",
+  "nativeDashboardsFleetChanged": "Dieses Dashboard wurde an anderer Stelle geändert, während du es bearbeitet hast. Deine Änderungen wurden nicht gespeichert.",
+  "nativeDashboardsFleetRefused": "Dieser Kiosk kann die Dashboards der Flotte auf {leader} nicht mehr ändern."
 }

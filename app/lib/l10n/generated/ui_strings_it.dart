@@ -1740,6 +1740,13 @@ class UiStringsIt extends UiStrings {
       'Gli elenchi con nome che si possono assegnare a un follower: categorie, credenziali, la plancia e le impostazioni escluse.';
 
   @override
+  String get fleetIncludeNativeDashboards => 'Includi le plance native';
+
+  @override
+  String get fleetIncludeNativeDashboardsHint =>
+      'I kiosk di questo profilo condividono tutte le plance native. Il leader conserva la copia principale.';
+
+  @override
   String get fleetSyncNow => 'Sincronizza ora';
 
   @override
@@ -12414,6 +12421,25 @@ class UiStringsIt extends UiStrings {
   @override
   String get nativeDashboardsActionDataInvalid =>
       'I dati devono essere un oggetto JSON.';
+
+  @override
+  String nativeDashboardsFleetShared(String leader) {
+    return 'Condivise con la flotta. Le modifiche vengono salvate prima su $leader.';
+  }
+
+  @override
+  String nativeDashboardsFleetUnreachable(String leader) {
+    return 'Le plance della flotta non si possono modificare finché $leader non è raggiungibile.';
+  }
+
+  @override
+  String get nativeDashboardsFleetChanged =>
+      'Questa plancia è stata modificata altrove mentre la stavi modificando. Le tue modifiche non sono state salvate.';
+
+  @override
+  String nativeDashboardsFleetRefused(String leader) {
+    return 'Questo kiosk non può più modificare le plance della flotta su $leader.';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';

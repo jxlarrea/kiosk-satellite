@@ -331,7 +331,24 @@ export function pickCardType() {
 }
 
 /// Opens the editor over the page for the dashboard [d] ({id, title}).
+// A native dashboard command's error in the app's language: the fleet's
+// own (fleet_<code>: ...) named, anything else as it came. [leader] is the
+// fleet leader's name.
+export function dashboardError(error, leader) {
+  const e = String(error || 'error');
+  if (e.startsWith('fleet_unreachable')) return t('nativeDashboardsFleetUnreachable', { leader: leader || '' });
+  if (e.startsWith('fleet_changed')) return t('nativeDashboardsFleetChanged');
+  if (e.startsWith('fleet_refused')) return t('nativeDashboardsFleetRefused', { leader: leader || '' });
+  return e.replace(/^fleet_[a-z]+: /, '');
+}
+
+const fleetChanged = (r) => String(r?.error || '').startsWith('fleet_changed');
+// Changed elsewhere, on this kiosk or another of the fleet: the editor takes
+// the kiosk's copy and draws it.
+const changedElsewhere = (r) => String(r?.error || '').startsWith('stale rev') || fleetChanged(r);
+
 export async function openDashboardEditor(d, { onClose } = {}) {
+  const say = (r) => showToast({ title: dashboardError(r?.error, d.leader), kind: 'error' });
   const s = {
     id: d.id,
     doc: null,
@@ -857,8 +874,8 @@ export async function openDashboardEditor(d, { onClose } = {}) {
       const r = await track(cmd('dashboardEdit', { id: s.id, rev: s.rev, op, ...args }));
       if (!r?.ok) {
         // Changed elsewhere: take the kiosk's copy and draw it.
-        if (String(r?.error || '').startsWith('stale rev')) { await load(); return null; }
-        showToast({ title: r?.error || 'error', kind: 'error' });
+        if (changedElsewhere(r)) { if (fleetChanged(r)) say(r); await load(); return null; }
+        say(r);
         return null;
       }
       s.undo.push(before);
@@ -884,7 +901,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     s.busy = true;
     try {
       const r = await cmd('dashboardEdit', { id: s.id, rev: s.rev, op: 'doc', doc });
-      if (!r?.ok) { from.push(doc); showToast({ title: r?.error || 'error', kind: 'error' }); return; }
+      if (!r?.ok) { from.push(doc); say(r); return; }
       to.push(s.doc);
       s.doc = r.data.doc;
       s.rev = r.data.rev;
@@ -1022,8 +1039,8 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     const before = s.doc;
     const r = await track(cmd('dashboardSetting', { id: s.id, rev: s.rev, ...target(p), row: row.id, value }));
     if (!r?.ok) {
-      if (String(r?.error || '').startsWith('stale rev')) { await load(); return null; }
-      showToast({ title: r?.error || 'error', kind: 'error' });
+      if (changedElsewhere(r)) { if (fleetChanged(r)) say(r); await load(); return null; }
+      say(r);
       return null;
     }
     const now = Date.now();

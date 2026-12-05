@@ -560,5 +560,31 @@
         "Fleet Management"
       ]
     }
+  },
+  "fleetIncludeNativeDashboards": "Include native dashboards",
+  "@fleetIncludeNativeDashboards": {
+    "context": "Settings > Fleet Management > Profiles > a profile",
+    "description": "Switch in a fleet profile: the kiosks of the profile share every native dashboard with the leader.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Profiles > a profile"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Profiles > a profile"
+      ]
+    }
+  },
+  "fleetIncludeNativeDashboardsHint": "The kiosks of this profile share every native dashboard. The leader holds the master copy.",
+  "@fleetIncludeNativeDashboardsHint": {
+    "context": "Settings > Fleet Management > Profiles > a profile",
+    "description": "Help under Include native dashboards in a fleet profile.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Profiles > a profile"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Profiles > a profile"
+      ]
+    }
   }
 }

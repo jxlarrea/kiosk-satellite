@@ -38,5 +38,7 @@
   "fleetSyncToName": "Sincronizza con {name}",
   "fleetDefault": "Predefinito",
   "fleetNone": "Nessuna",
-  "fleetSearchProfiles": "Gli elenchi con nome che si possono assegnare a un follower: categorie, credenziali, la plancia e le impostazioni escluse."
+  "fleetSearchProfiles": "Gli elenchi con nome che si possono assegnare a un follower: categorie, credenziali, la plancia e le impostazioni escluse.",
+  "fleetIncludeNativeDashboards": "Includi le plance native",
+  "fleetIncludeNativeDashboardsHint": "I kiosk di questo profilo condividono tutte le plance native. Il leader conserva la copia principale."
 }

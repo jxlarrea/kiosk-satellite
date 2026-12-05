@@ -463,6 +463,8 @@ final _messages = <String, String Function(UiStrings)>{
   'fleetDefault': (s) => s.fleetDefault,
   'fleetNone': (s) => s.fleetNone,
   'fleetSearchProfiles': (s) => s.fleetSearchProfiles,
+  'fleetIncludeNativeDashboards': (s) => s.fleetIncludeNativeDashboards,
+  'fleetIncludeNativeDashboardsHint': (s) => s.fleetIncludeNativeDashboardsHint,
   'fleetSyncNow': (s) => s.fleetSyncNow,
   'fleetChangedHereWaitingForTheLeader': (s) =>
       s.fleetChangedHereWaitingForTheLeader,
@@ -3727,6 +3729,7 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsActionData': (s) => s.nativeDashboardsActionData,
   'nativeDashboardsActionDataInvalid': (s) =>
       s.nativeDashboardsActionDataInvalid,
+  'nativeDashboardsFleetChanged': (s) => s.nativeDashboardsFleetChanged,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

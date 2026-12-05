@@ -1744,6 +1744,13 @@ class UiStringsEs extends UiStrings {
       'Los perfiles que se pueden asignar a un seguidor: categorías, credenciales, panel de control y ajustes excluidos.';
 
   @override
+  String get fleetIncludeNativeDashboards => 'Incluir paneles nativos';
+
+  @override
+  String get fleetIncludeNativeDashboardsHint =>
+      'Los kioskos de este perfil comparten todos los paneles nativos. El líder guarda la copia maestra.';
+
+  @override
   String get fleetSyncNow => 'Sincronizar ahora';
 
   @override
@@ -12437,6 +12444,25 @@ class UiStringsEs extends UiStrings {
   @override
   String get nativeDashboardsActionDataInvalid =>
       'Los datos deben ser un objeto JSON.';
+
+  @override
+  String nativeDashboardsFleetShared(String leader) {
+    return 'Compartidos con la flota. Los cambios se guardan primero en $leader.';
+  }
+
+  @override
+  String nativeDashboardsFleetUnreachable(String leader) {
+    return 'Los paneles de la flota no se pueden cambiar mientras no se pueda acceder a $leader.';
+  }
+
+  @override
+  String get nativeDashboardsFleetChanged =>
+      'Este panel se cambió en otro lugar mientras lo editabas. Tus cambios no se guardaron.';
+
+  @override
+  String nativeDashboardsFleetRefused(String leader) {
+    return 'Este kiosko ya no puede cambiar los paneles de la flota en $leader.';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';

@@ -1746,6 +1746,14 @@ class UiStringsFr extends UiStrings {
       'Les listes nommées qu\'un suiveur peut recevoir : catégories, identifiants, le tableau de bord et les paramètres exclus.';
 
   @override
+  String get fleetIncludeNativeDashboards =>
+      'Inclure les tableaux de bord natifs';
+
+  @override
+  String get fleetIncludeNativeDashboardsHint =>
+      'Les kiosques de ce profil partagent tous les tableaux de bord natifs. Le leader conserve la copie de référence.';
+
+  @override
   String get fleetSyncNow => 'Synchroniser maintenant';
 
   @override
@@ -12440,6 +12448,25 @@ class UiStringsFr extends UiStrings {
   @override
   String get nativeDashboardsActionDataInvalid =>
       'Les données doivent être un objet JSON.';
+
+  @override
+  String nativeDashboardsFleetShared(String leader) {
+    return 'Partagés avec la flotte. Les modifications sont d\'abord enregistrées sur $leader.';
+  }
+
+  @override
+  String nativeDashboardsFleetUnreachable(String leader) {
+    return 'Les tableaux de bord de la flotte ne peuvent pas être modifiés tant que $leader est injoignable.';
+  }
+
+  @override
+  String get nativeDashboardsFleetChanged =>
+      'Ce tableau de bord a été modifié ailleurs pendant que vous le modifiiez. Vos modifications n\'ont pas été enregistrées.';
+
+  @override
+  String nativeDashboardsFleetRefused(String leader) {
+    return 'Ce kiosque ne peut plus modifier les tableaux de bord de la flotte sur $leader.';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';

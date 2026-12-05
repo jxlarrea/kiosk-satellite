@@ -317,6 +317,10 @@ class AppContainer {
           ..onFeedback = _nativeDashboardFeedback
           ..cameraStream = homeAssistant.cameraStreamUrl
           ..cameraSnapshot = homeAssistant.cameraSnapshotTarget;
+    // Native dashboards in Fleet Management: the leader pushes them, a
+    // follower's changes go to the leader first.
+    fleetSync.dashboards = nativeDashboards;
+    nativeDashboards.fleetTransport = fleetSync.dashboardTransport;
     // How many views a dashboard keeps built follows the device's memory.
     unawaited(
       DeviceDetails.ram().then((ram) {

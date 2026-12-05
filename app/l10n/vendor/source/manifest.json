@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "76d7fc3c215ad2d946789ed7fcce12f0aded26fd",
+  "revision": "827128f7d40d2e68859ef54bbbfdca3ef0ece4d1",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
@@ -26,7 +26,7 @@
     "file_manager_en.arb": "3ba763d18b6dd9794f69167087a14b241e8e0929cb0823638a72df8c1dc5af69",
     "fleet_general_en.arb": "81eedc53b95a855c10d7874fb4c809d08ae5ef0692d011400fa547f841d3a82b",
     "fleet_invitations_en.arb": "b49f4f9cf064c501db1df1f7962f01b8df7f5f8ea3d15f47117984b2faaa7df1",
-    "fleet_profiles_en.arb": "e9487e27a346f21492ab6a0a6224cf251758965dbfb30bb5a5a8faef94bc3605",
+    "fleet_profiles_en.arb": "a7d44175991cb8f4b27a842f8a121f6c8797e281b7952547c5f81372f186a429",
     "fleet_status_en.arb": "7a13ae298318ef5819ccf2b4ed156cc5e542b6220c9f6e416cf05df2db13bec0",
     "fleet_switcher_en.arb": "5991593bdda40d6869f6e2c3402a626b4b2ed8846c3c74135a0b7608cdd374d0",
     "fleet_sync_selection_en.arb": "f4ac79863c5e6a135da9f813ceb2349458c6f4cc904859933fd2d4d872929fb6",
@@ -144,7 +144,7 @@
     "settings_media_player_sendspin_en.arb": "bb179909cfd4142e937858ad633d282bf937dd0c33ab7e56c1138203ac5da73b",
     "settings_media_player_sonos_en.arb": "daf0a51ab1dc951f25e3091c6ce8125abb0f98b18787a659530e94a79f86b68c",
     "settings_menu_en.arb": "38edc050fb68458838d35967fcdfc5f7616522b8694e1e04d543b01d9f6f09d6",
-    "settings_navigation_en.arb": "12ab69978d7a981c33d36609a8464b4d27960909b3476ae0715be3892fd0d9a7",
+    "settings_navigation_en.arb": "ef01869d9acb6b4ddf3931bff05e2a474c746cf002331dd26a97bbb4e19fcd30",
     "settings_screen_audio_adaptive_brightness_en.arb": "c1be19f7cef2d2c97e6be6c8eb0611201560b56fe22f99d5b1f941089ff012aa",
     "settings_screen_audio_adaptive_volume_en.arb": "a6195f2db0a9ef2e20f527b2caed0afd7695c4cee5423aef8a015f43be18a43e",
     "settings_screen_audio_devices_en.arb": "fe204a3ce97097a890e4c1d6f45de836c998aee747daa76f7e543b076c5ae1f6",

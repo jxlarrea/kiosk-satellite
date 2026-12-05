@@ -3151,6 +3151,18 @@ abstract class UiStrings {
   /// **'The named lists a follower can be given: categories, credentials, the dashboard and the settings left out.'**
   String get fleetSearchProfiles;
 
+  /// Switch in a fleet profile: the kiosks of the profile share every native dashboard with the leader.
+  ///
+  /// In en, this message translates to:
+  /// **'Include native dashboards'**
+  String get fleetIncludeNativeDashboards;
+
+  /// Help under Include native dashboards in a fleet profile.
+  ///
+  /// In en, this message translates to:
+  /// **'The kiosks of this profile share every native dashboard. The leader holds the master copy.'**
+  String get fleetIncludeNativeDashboardsHint;
+
   /// Visible label, help or status in this section.
   ///
   /// In en, this message translates to:
@@ -21530,6 +21542,30 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Data must be a JSON object.'**
   String get nativeDashboardsActionDataInvalid;
+
+  /// Note above the dashboard list on a kiosk whose fleet shares native dashboards. {leader} is the name of the fleet leader.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with the fleet. Changes are saved on {leader} first.'**
+  String nativeDashboardsFleetShared(String leader);
+
+  /// Error when a kiosk tries to change a native dashboard its fleet shares while the fleet leader does not answer. {leader} is the leader's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Fleet dashboards cannot be changed while {leader} cannot be reached.'**
+  String nativeDashboardsFleetUnreachable(String leader);
+
+  /// Error when a native dashboard was changed on another kiosk or in the remote admin while it was being edited.
+  ///
+  /// In en, this message translates to:
+  /// **'This dashboard was changed elsewhere while you were editing it. Your changes were not saved.'**
+  String get nativeDashboardsFleetChanged;
+
+  /// Error when the fleet leader refuses a kiosk's dashboard change, as after the kiosk was removed from the fleet. {leader} is the leader's name.
+  ///
+  /// In en, this message translates to:
+  /// **'This kiosk can no longer change the fleet\'s dashboards on {leader}.'**
+  String nativeDashboardsFleetRefused(String leader);
 
   /// Setting label.
   ///

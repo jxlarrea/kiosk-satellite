@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../core/command_registry.dart';
 import '../../core/events.dart';
 import '../../core/manager.dart';
+import '../fleet/fleet_dashboards.dart';
 import '../kiosk/kiosk_link.dart';
 import 'dashboard_builder.dart';
 import 'dashboard_conditions.dart';
@@ -31,7 +32,7 @@ enum TouchFeedback { tap, tick }
 ///
 /// A dashboard opens over the kiosk with `ks://dashboard/<path>/<view>` or
 /// the `openNativeDashboard` command.
-class NativeDashboardManager extends Manager {
+class NativeDashboardManager extends Manager implements FleetDashboardHost {
   NativeDashboardManager(
     super.bus,
     super.commands,
@@ -217,6 +218,7 @@ class NativeDashboardManager extends Manager {
     if (d == null) return false;
     closeMoreInfo();
     editor.value?.removeListener(_follow);
+    _editBase = dashboardRev(d);
     editor.value = DashboardEditor(d.toJson())..addListener(_follow);
     open(path, view: view);
     return true;
@@ -227,18 +229,44 @@ class NativeDashboardManager extends Manager {
   bool get editingHome => editor.value != null && current.value == null;
 
   /// Leaves edit mode, saving the working copy when it changed. The
-  /// dashboard stays open.
+  /// dashboard stays open. When the save fails, as when the fleet leader
+  /// cannot be reached, edit mode stays with the edits and the error is
+  /// thrown for the editor to show.
   Future<void> finishEditing() async {
     final e = editor.value;
     if (e == null) return;
-    e.removeListener(_follow);
-    editor.value = null;
+    // The preview goes at once, saved or not.
     preview.value = null;
     if (e.changed) {
-      final saved = await put(e.doc);
+      // Changed elsewhere meanwhile, on the remote admin or another kiosk
+      // of the fleet: saving would undo that.
+      final held = dashboards.value[e.dashboard.id];
+      if (held != null && dashboardRev(held) != _editBase) {
+        throw const DashboardFleetException(
+          'changed',
+          'the dashboard changed elsewhere while it was edited',
+        );
+      }
+      final saved = await put(e.doc, base: _editBase);
       if (current.value?.id == saved.id) current.value = saved;
       if (home.value?.id == saved.id) home.value = saved;
     }
+    _leaveEditing(e);
+  }
+
+  /// Leaves edit mode without saving.
+  void discardEditing() {
+    final e = editor.value;
+    if (e != null) _leaveEditing(e);
+  }
+
+  /// The revision the dashboard in edit mode was opened at.
+  String? _editBase;
+
+  void _leaveEditing(DashboardEditor e) {
+    e.removeListener(_follow);
+    if (editor.value == e) editor.value = null;
+    preview.value = null;
     _follow();
   }
 
@@ -281,6 +309,7 @@ class NativeDashboardManager extends Manager {
       _dir = await _directory();
       await _dir!.create(recursive: true);
       await _load();
+      await _loadFleet();
       _resolveHome();
       final cache = File('${_dir!.path}/state_cache.json');
       if (await cache.exists()) {
@@ -376,8 +405,17 @@ class NativeDashboardManager extends Manager {
   }
 
   void close() {
-    // Closing in edit mode keeps the edits, as Done would.
-    if (editor.value != null) unawaited(finishEditing());
+    // Closing in edit mode keeps the edits, as Done would. Edits that
+    // cannot be saved go with the dashboard.
+    final e = editor.value;
+    if (e != null) {
+      unawaited(
+        finishEditing().catchError((Object error) {
+          log.warn(name, 'Closed without saving the edits: $error');
+          _leaveEditing(e);
+        }),
+      );
+    }
     current.value = null;
     moreInfo.value = null;
     openedAt = null;
@@ -389,13 +427,35 @@ class NativeDashboardManager extends Manager {
   void closeMoreInfo() => moreInfo.value = null;
 
   /// Saves [doc], replacing the dashboard with the same id. Refuses a path
-  /// another dashboard has.
-  Future<NativeDashboard> put(Map<String, Object?> doc) async {
+  /// another dashboard has. While the fleet shares dashboards with this
+  /// kiosk the leader takes the change first, and the dashboard is kept as
+  /// the leader stored it: a [DashboardFleetException] when it could not.
+  /// [base] is the revision the change was made on, when it is older than
+  /// the stored one.
+  Future<NativeDashboard> put(Map<String, Object?> doc, {String? base}) async {
     final d = NativeDashboard.fromJson(doc);
+    final token = _fleetToken;
+    final transport = fleetTransport;
+    if (token != null && transport != null) {
+      final old = dashboards.value[d.id];
+      final saved = await transport.save(
+        token,
+        d.toJson(),
+        base ?? (old == null ? null : dashboardRev(old)),
+      );
+      final kept = await _store(NativeDashboard.fromJson(saved));
+      await _markFleet({..._fleetIds, kept.id});
+      return kept;
+    }
     final clash = byPath(d.path);
     if (clash != null && clash.id != d.id) {
       throw FormatException('another dashboard has the path ${d.path}');
     }
+    return _store(d);
+  }
+
+  /// Writes [d] here, whatever the fleet holds.
+  Future<NativeDashboard> _store(NativeDashboard d) async {
     final file = File('${_dir!.path}/${_fileName(d.id)}');
     final temp = File('${file.path}.tmp');
     await temp.writeAsString(jsonEncode(d.toJson()));
@@ -408,18 +468,232 @@ class NativeDashboardManager extends Manager {
         viewPath.value = d.views.first.path;
       }
     }
+    _changes.value++;
     return d;
   }
 
+  /// Deletes a dashboard, on the leader first while the fleet shares
+  /// dashboards with this kiosk.
   Future<bool> delete(String id) async {
     final d = dashboards.value[id];
     if (d == null) return false;
+    final token = _fleetToken;
+    final transport = fleetTransport;
+    if (token != null && transport != null && _fleetIds.contains(id)) {
+      await transport.delete(token, id, dashboardRev(d));
+      await _markFleet({..._fleetIds}..remove(id));
+    }
+    return _remove(id);
+  }
+
+  Future<bool> _remove(String id) async {
+    if (!dashboards.value.containsKey(id)) return false;
     final file = File('${_dir!.path}/${_fileName(id)}');
     if (await file.exists()) await file.delete();
     dashboards.value = Map.unmodifiable({...dashboards.value}..remove(id));
     if (current.value?.id == id) close();
     _resolveHome();
+    _changes.value++;
     return true;
+  }
+
+  // ── Fleet ─────────────────────────────────────────────────────────
+
+  /// How this kiosk reaches its fleet leader's dashboard endpoints. Set by
+  /// the container.
+  DashboardFleetTransport? fleetTransport;
+
+  final _changes = ValueNotifier<int>(0);
+
+  /// The ids of the dashboards the fleet shares, and the token for the
+  /// leader that keeps them: null while the fleet shares none with this
+  /// kiosk. Kept in `fleet.json` beside the dashboards.
+  Set<String> _fleetIds = const {};
+  String? _fleetToken;
+
+  /// Whether [id] came from the fleet, for the list to say so.
+  bool fromFleet(String id) => _fleetToken != null && _fleetIds.contains(id);
+
+  /// The leader's name while the fleet shares dashboards with this kiosk.
+  String? get fleetLeader =>
+      _fleetToken == null ? null : fleetTransport?.leaderName;
+
+  @override
+  String? get fleetToken => _fleetToken;
+
+  @override
+  Listenable get fleetChanges => _changes;
+
+  @override
+  List<Map<String, Object?>> fleetDocuments() =>
+      [for (final d in dashboards.value.values) d.toJson()]
+        ..sort((a, b) => '${a['id']}'.compareTo('${b['id']}'));
+
+  @override
+  Future<Map<String, Object?>> memberSave(
+    Map<String, Object?> doc,
+    String? base,
+  ) async {
+    NativeDashboard d;
+    try {
+      d = NativeDashboard.fromJson(doc);
+    } catch (e) {
+      throw DashboardFleetException('invalid', 'not a dashboard: $e');
+    }
+    // A change names the revision it was made on: one deleted or changed
+    // meanwhile is refused. A new dashboard names none.
+    var old = dashboards.value[d.id];
+    if (base != null && (old == null || dashboardRev(old) != base)) {
+      throw const DashboardFleetException(
+        'changed',
+        'the dashboard changed on another kiosk',
+      );
+    }
+    if (base == null) old = null;
+    final clash = byPath(d.path);
+    if (old != null && clash != null && clash.id != d.id) {
+      throw DashboardFleetException(
+        'invalid',
+        'another dashboard has the path ${d.path}',
+      );
+    }
+    // A new dashboard, or a kiosk's own joining the fleet, whose id or path
+    // another one has here takes free ones: a dashboard's id is its first
+    // path, so two kiosks may each have made a "home".
+    if (old == null && (clash != null || dashboards.value.containsKey(d.id))) {
+      d = _moved(d, const {});
+    }
+    return (await _store(d)).toJson();
+  }
+
+  @override
+  Future<void> memberDelete(String id, String? base) async {
+    final old = dashboards.value[id];
+    if (old == null) return;
+    if (dashboardRev(old) != base) {
+      throw const DashboardFleetException(
+        'changed',
+        'the dashboard changed on another kiosk',
+      );
+    }
+    await _remove(id);
+  }
+
+  @override
+  Future<List<Map<String, Object?>>> applyFleet(
+    List<Map<String, Object?>> docs,
+    String token,
+  ) async {
+    final incoming = <String, NativeDashboard>{};
+    for (final raw in docs) {
+      try {
+        final d = NativeDashboard.fromJson(raw);
+        incoming[d.id] = d;
+      } catch (e) {
+        log.warn(name, 'Skipped a dashboard from the fleet: $e');
+      }
+    }
+    // What the fleet shared before and the leader no longer holds.
+    for (final id in _fleetIds) {
+      if (!incoming.containsKey(id)) await _remove(id);
+    }
+    // A dashboard of this kiosk's own whose id or path the fleet uses moves
+    // to free ones: a dashboard's id is its first path, so two kiosks may
+    // each have made a "home".
+    final taken = {
+      for (final d in incoming.values) ...{d.id, d.path},
+    };
+    for (final own in dashboards.value.values.toList()) {
+      if (_fleetIds.contains(own.id)) continue;
+      if (!taken.contains(own.id) && !taken.contains(own.path)) continue;
+      // The fleet's own dashboard as this kiosk kept it, as after its
+      // profile stopped sharing them and shares them again: the same one.
+      final same = incoming[own.id];
+      if (same != null && dashboardRev(same) == dashboardRev(own)) continue;
+      final moved = _moved(own, taken);
+      await _remove(own.id);
+      await _store(moved);
+    }
+    for (final d in incoming.values) {
+      final held = dashboards.value[d.id];
+      if (held == null || dashboardRev(held) != dashboardRev(d)) {
+        await _store(d);
+      }
+    }
+    await _markFleet(incoming.keys.toSet(), token: token);
+    return [
+      for (final d in dashboards.value.values)
+        if (!incoming.containsKey(d.id)) d.toJson(),
+    ];
+  }
+
+  @override
+  Future<void> joinedFleet(Map<String, Object?> doc, String ownId) async {
+    final d = NativeDashboard.fromJson(doc);
+    // The leader may have given it a new id.
+    if (d.id != ownId) await _remove(ownId);
+    await _store(d);
+    await _markFleet({..._fleetIds, d.id});
+  }
+
+  /// [d] under an id and path of its own, free here and in [taken].
+  NativeDashboard _moved(NativeDashboard d, Set<String> taken) {
+    final slug = uniqueDashboardPath(d.path, {
+      ..._paths,
+      ...dashboards.value.keys,
+      ...taken,
+    });
+    return NativeDashboard.fromJson({...d.toJson(), 'id': slug, 'path': slug});
+  }
+
+  @override
+  Future<void> releaseFleet() async {
+    if (_fleetToken == null && _fleetIds.isEmpty) return;
+    _fleetToken = null;
+    await _markFleet(const {});
+    log.info(name, 'The fleet no longer shares dashboards, they stay here');
+  }
+
+  /// Null when this kiosk can change [id] now. While the fleet shares
+  /// dashboards that is only while the leader answers.
+  Future<DashboardFleetException?> whyReadOnly() async {
+    final token = _fleetToken;
+    final transport = fleetTransport;
+    if (token == null || transport == null) return null;
+    if (await transport.reachable(token)) return null;
+    return DashboardFleetException(
+      'unreachable',
+      '${transport.leaderName} cannot be reached',
+      leader: transport.leaderName,
+    );
+  }
+
+  Future<void> _markFleet(Set<String> ids, {String? token}) async {
+    _fleetIds = Set.unmodifiable(ids);
+    if (token != null) _fleetToken = token;
+    final file = File('${_dir!.path}/fleet.json');
+    if (_fleetToken == null && _fleetIds.isEmpty) {
+      if (await file.exists()) await file.delete();
+    } else {
+      await file.writeAsString(
+        jsonEncode({'ids': _fleetIds.toList(), 'token': _fleetToken}),
+      );
+    }
+    _changes.value++;
+  }
+
+  Future<void> _loadFleet() async {
+    final file = File('${_dir!.path}/fleet.json');
+    if (!await file.exists()) return;
+    final raw = jsonDecode(await file.readAsString());
+    if (raw is! Map) return;
+    final ids = raw['ids'];
+    _fleetIds = {
+      if (ids is List)
+        for (final id in ids) '$id',
+    };
+    final token = raw['token'];
+    _fleetToken = token is String && token.isNotEmpty ? token : null;
   }
 
   static String _fileName(String id) =>
@@ -1039,6 +1313,8 @@ class NativeDashboardManager extends Manager {
                 'icon': ?d.icon,
                 'theme': d.theme,
                 'views': d.views.length,
+                // The fleet leader that keeps it, when the fleet shares it.
+                if (fromFleet(d.id)) 'leader': ?fleetLeader,
               },
           ]),
         ),
@@ -1151,16 +1427,40 @@ class NativeDashboardManager extends Manager {
       )
       ..register(
         Command(
+          name: 'dashboardEditable',
+          description:
+              'Whether the native dashboards can be changed now: while the '
+              'fleet shares them, only while its leader answers.',
+          quiet: true,
+          handler: (_) async {
+            final why = await whyReadOnly();
+            return why == null
+                ? CommandResult.ok({'leader': ?fleetLeader})
+                : CommandResult.fail(why.message);
+          },
+        ),
+      )
+      ..register(
+        Command(
           name: 'editNativeDashboard',
           description: 'Open a native dashboard over the kiosk in edit mode.',
           params: const {
             'path': 'the dashboard path',
             'view': 'optional: the view path',
           },
-          handler: (p) async =>
-              edit('${p['path'] ?? ''}', view: p['view'] as String?)
-              ? const CommandResult.ok()
-              : const CommandResult.fail('no such dashboard'),
+          handler: (p) async {
+            final path = '${p['path'] ?? ''}';
+            if (byPath(path) == null) {
+              return const CommandResult.fail('no such dashboard');
+            }
+            // The fleet's dashboards change only through a leader that
+            // answers.
+            final why = await whyReadOnly();
+            if (why != null) return CommandResult.fail(why.message);
+            return edit(path, view: p['view'] as String?)
+                ? const CommandResult.ok()
+                : const CommandResult.fail('no such dashboard');
+          },
         ),
       )
       ..register(

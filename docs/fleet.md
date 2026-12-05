@@ -31,7 +31,7 @@ To keep each follower's settings, choose the **Updates only** profile before sen
 
 Profiles determine exactly what a follower receives. Two ship with the app. The **Default** profile can be customized. The **Updates only** profile syncs nothing: a kiosk on it keeps every setting of its own and only gets updates pushed by the leader, which is the profile for a fleet you only want to keep on one version. It cannot be changed or deleted, but it can be duplicated as a starting point. The leader can create and assign new ones under **Profiles**. You can assign a profile when adding a kiosk or later from the device row's overflow menu. If a device uses a custom profile, its name appears as a tag on the row. 
 
-Each profile has its own settings page where you can manage categories, plugins, credentials, dashboard inclusion, and excluded settings. Deleting a custom profile simply reverts its assigned kiosks back to the Default profile. Profile names must be unique to the leader.
+Each profile has its own settings page where you can manage categories, plugins, credentials, dashboard inclusion, native dashboards and excluded settings. Deleting a custom profile simply reverts its assigned kiosks back to the Default profile. Profile names must be unique to the leader.
 
 A profile consists of:
 
@@ -41,6 +41,7 @@ A profile consists of:
 | Plugins | The leader's plugins its kiosks install, with their settings. See [Plugins](#plugins). |
 | Credentials | Toggles that allow a kiosk to keep its local Home Assistant user while still sharing the Music Assistant and Immich accounts and the [intercom key](intercom.md). |
 | Dashboard | Toggles whether the start page and default dashboard are synced. |
+| Native dashboards | Toggles whether the kiosks share every native dashboard. See [Native Dashboards](#native-dashboards). |
 | Excluded settings | Specific settings omitted from the sync, with options to re-add them or pick new ones to exclude. |
 
 | Switch | Default | Off Behavior | On Behavior |
@@ -55,6 +56,7 @@ A profile consists of:
 | MCP server token | Off | Kiosk keeps its own. | Token syncs across fleet. |
 | Plugin secrets | Off | Kiosk keeps its own secret plugin settings. | Secret plugin settings sync with their plugins. |
 | Include the dashboard | Off | Kiosk keeps its local start page and dashboard. | Start page and dashboard sync. |
+| Include native dashboards | On | Kiosk keeps its own native dashboards. | Every native dashboard is shared, kept by the leader. |
 
 The realtime keys are off by default because each provider bills per use. A profile saved before they became credentials keeps them on where it syncs Voice Satellite, as they were before. When a follower receives a realtime key or endpoint, it runs the same connection test as **Save & Validate**. The provider becomes a choice for its wake words once that passes, and the provider's row shows the error if it fails.
 
@@ -126,6 +128,18 @@ Secret plugin settings, such as a token, travel only when the profile includes *
 
 A plugin that uses Shizuku asks for its permission on each kiosk. Runtime chart data, history and plugin entity declarations and readings are never synchronized. Plugin entity exclusions, a plugin screensaver picked as the screensaver mode and gestures assigned to plugin actions stay local. A fleet token cannot call plugin management commands.
 
+## Native Dashboards
+
+With **Include native dashboards** on, which is the default, the kiosks of a profile share every native dashboard. The leader holds the master copy and pushes the whole set to each follower on the profile. A dashboard can be created, edited, renamed, duplicated or deleted on any kiosk of the fleet or in its remote admin, and the change reaches every member at once. The theme, background and touch feedback under **Settings > Native Dashboards** travel with the **Native Dashboards** settings category.
+
+| Detail | How it Works |
+| --- | --- |
+| Changes on a follower | Go to the leader first. The follower keeps a change once the leader has stored it, and the leader sends it to every member. |
+| Leader not reachable | Fleet dashboards cannot be changed. Edit mode does not open, and an edit already open keeps its changes until **Done** can save them. Nothing is queued. |
+| Changed elsewhere | Each change names the version of the dashboard it was made on. One made on an older version, because the dashboard changed on another kiosk meanwhile, is refused and not saved. |
+| Joining | The dashboards a kiosk already had join the fleet and appear on every member. One on a path the fleet already uses moves to a free path. |
+| Leaving | A kiosk that leaves the fleet, or whose profile turns **Include native dashboards** off, keeps every dashboard as its own and edits it locally. |
+
 ## Updates
 
 Using **Update the fleet** prioritizes installations on followers first, updating the leader last so it stays online to manage the process. If a kiosk has a pinned screen, it will prompt for the update directly on its display. **Keep followers on this version** automatically handles updates if a follower falls behind the leader's current release.
@@ -195,14 +209,19 @@ Files referenced by settings (like notification chimes, alarm tones, gallery pho
 | `/api/fleet/invite/<nonce>` | GET | none | `{status}`: Returns `pending`, `accepted` (includes `token` once), `declined`, or `unknown`. |
 | `/api/fleet/status` | GET | fleet | Returns the version, applied revision, local changes to synced settings and plugins, the installed plugin packages by SHA-256, the synced plugins that failed, and update status. |
 | `/api/fleet/plugins?sha256=` | PUT | fleet | The raw plugin ZIP. Held until the next `/api/fleet/apply` installs it, and refused when its SHA-256 differs. |
-| `/api/fleet/apply` | POST | fleet | `{revision, version, settings, plugins}`. Held in queue if versions differ. |
+| `/api/fleet/apply` | POST | fleet | `{revision, version, settings, plugins, dashboards, dashboardToken}`. Held in queue if versions differ. Without `dashboards` the profile does not share native dashboards. |
 | `/api/fleet/leave` | POST | fleet | Notifies the kiosk that the leader removed it from the fleet. |
 | `/api/fleet/roster` | POST | fleet | `{devices: [{id, name, version, address, port}]}`: Replaces the saved member directory independently of settings sync. Contains no fleet tokens. |
+| `/api/fleet/dashboards` | GET | member | Answers when the leader takes this follower's native dashboard changes. |
+| `/api/fleet/dashboards` | POST | member | `{doc, base}`: A follower's change to a native dashboard, made on revision `base` of the leader's copy (null for a new one). Answers `{doc}` as stored, or `fleet_changed` when `base` is not the leader's revision. |
+| `/api/fleet/dashboards/delete` | POST | member | `{id, base}`: A follower's delete of a native dashboard. |
 | `/api/fleet/export` | GET | admin | Backs up the whole fleet in one file: `{kind, version, exportedAt, devices: [{id, name, self, config}]}`. Each `config` is that kiosk's `/api/config/export`, secrets included. A follower that does not answer carries `error` in place of `config`. Restore a kiosk by posting its `config` to that kiosk's `/api/config/import`. |
 
 The status response includes `rosterRevision` on releases that support the directory. The leader sends a roster only when that revision differs from its current member list.
 
 For manual invitations, call `fleetLookup` with `{address, port}` to verify the target. It returns the kiosk identity and normalized endpoint without saving a member. Pass its `id`, `address` and `port` to `fleetInvite` with the chosen `profile`. The leader verifies the identity again before sending the invitation. Omitting `address` keeps the discovered or saved address path.
+
+A member token is the one a leader sends with each push that carries native dashboards. It opens only the leader's `/api/fleet/dashboards` endpoints, for the follower it names, while that follower is in the fleet on a profile that shares native dashboards.
 
 A fleet token also grants access to `getUpdateStatus`, `checkUpdateNow`, `installUpdate` and `installUploadedApk` under `/api/commands/`, to `POST /api/update/upload` and to `GET /api/config/export` for the fleet export, but nothing else. Both pages utilize commands like: `fleetStatus`, `fleetCandidates`, `fleetInvite`, `fleetSetProfile`, `fleetDeleteProfile`, `fleetAssignProfile`, `fleetSyncable`, `fleetRemove`, `fleetSyncNow`, `fleetUpdate`, `fleetInstallUploaded`, `fleetExport`, `fleetAccept`, `fleetDecline` and `fleetLeave`. A fleet token cannot run `fleetAccept` or `fleetDecline`, only an admin session can. The WebSocket broadcast includes a `fleetsync` event upon any change.
 

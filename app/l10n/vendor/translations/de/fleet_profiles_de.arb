@@ -38,5 +38,7 @@
   "fleetSyncToName": "Mit {name} synchronisieren",
   "fleetDefault": "Standard",
   "fleetNone": "Keine",
-  "fleetSearchProfiles": "Profile, die einem Follower zugewiesen werden können: Kategorien, Anmeldedaten, Dashboard und ausgeschlossene Einstellungen."
+  "fleetSearchProfiles": "Profile, die einem Follower zugewiesen werden können: Kategorien, Anmeldedaten, Dashboard und ausgeschlossene Einstellungen.",
+  "fleetIncludeNativeDashboards": "Native Dashboards einschließen",
+  "fleetIncludeNativeDashboardsHint": "Die Kiosks dieses Profils teilen alle nativen Dashboards. Der Leiter hält die Hauptkopie."
 }

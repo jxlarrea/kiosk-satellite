@@ -38,5 +38,7 @@
   "fleetSyncToName": "Sincronizar con {name}",
   "fleetDefault": "Predeterminado",
   "fleetNone": "Ninguno",
-  "fleetSearchProfiles": "Los perfiles que se pueden asignar a un seguidor: categorías, credenciales, panel de control y ajustes excluidos."
+  "fleetSearchProfiles": "Los perfiles que se pueden asignar a un seguidor: categorías, credenciales, panel de control y ajustes excluidos.",
+  "fleetIncludeNativeDashboards": "Incluir paneles nativos",
+  "fleetIncludeNativeDashboardsHint": "Los kioskos de este perfil comparten todos los paneles nativos. El líder guarda la copia maestra."
 }

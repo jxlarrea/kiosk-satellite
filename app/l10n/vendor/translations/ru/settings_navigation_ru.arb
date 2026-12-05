@@ -283,5 +283,9 @@
   "nativeDashboardsPerformAction": "Выполнить действие",
   "nativeDashboardsNavigate": "Перейти",
   "nativeDashboardsActionData": "Данные (необязательно)",
-  "nativeDashboardsActionDataInvalid": "Данные должны быть объектом JSON."
+  "nativeDashboardsActionDataInvalid": "Данные должны быть объектом JSON.",
+  "nativeDashboardsFleetShared": "Общие для группы. Изменения сначала сохраняются на {leader}.",
+  "nativeDashboardsFleetUnreachable": "Панели группы нельзя изменить, пока {leader} недоступен.",
+  "nativeDashboardsFleetChanged": "Эту панель изменили в другом месте, пока вы её редактировали. Ваши изменения не сохранены.",
+  "nativeDashboardsFleetRefused": "Этот киоск больше не может изменять панели группы на {leader}."
 }

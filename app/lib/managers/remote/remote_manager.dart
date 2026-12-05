@@ -190,6 +190,30 @@ class RemoteManager extends Manager {
       ),
     );
 
+    // Minted by a leader for each follower its fleet shares native
+    // dashboards with: it opens only the leader's dashboard endpoints, for
+    // that follower's changes, and only while the follower is in the fleet
+    // with a profile that shares them (the fleet sync manager checks).
+    commands.register(
+      Command(
+        name: 'issueFleetMemberToken',
+        description:
+            "A bearer token good only for this leader's native dashboard "
+            'endpoints, naming the follower it was minted for (the fleet '
+            'sync manager sends it with each push that carries dashboards).',
+        params: const {'member': "The follower's kiosk id"},
+        handler: (p) async {
+          final member = '${p['member'] ?? ''}';
+          if (member.isEmpty) {
+            return const CommandResult.fail('member required');
+          }
+          return CommandResult.ok(
+            _auth.issueToken(ttl: AuthStore.maxTtl, claims: {'member': member}),
+          );
+        },
+      ),
+    );
+
     _subscriptions.add(
       bus.on<PageChanged>().listen((e) => _currentUrl = e.url),
     );
@@ -724,6 +748,18 @@ class RemoteManager extends Manager {
         return _json(403, {'error': 'fleet token'});
       }
     }
+    // A member token is a follower's, for this leader's native dashboard
+    // endpoints alone.
+    final member = _auth.claimsOf(token)?['member'];
+    if (member != null && !path.startsWith('api/fleet/dashboards')) {
+      return _json(403, {'error': 'fleet member token'});
+    }
+    if (path.startsWith('api/fleet/dashboards')) {
+      if (member is! String || member.isEmpty) {
+        return _json(403, {'error': 'a fleet member token only'});
+      }
+      return _memberDashboards(request, member);
+    }
 
     switch ((request.method, path)) {
       case ('GET', 'api/info'):
@@ -1131,6 +1167,34 @@ class RemoteManager extends Manager {
     'api/update/upload',
     'api/commands/installUploadedApk',
   };
+
+  /// A fleet member's native dashboard calls: a look to see that this
+  /// leader answers (GET), a change (POST) and a delete (POST .../delete).
+  Future<Response> _memberDashboards(Request request, String member) async {
+    final path = request.url.path;
+    final CommandResult r;
+    switch ((request.method, path)) {
+      case ('GET', 'api/fleet/dashboards'):
+        r = await commands.execute('fleetDashboardPing', {'member': member});
+      case ('POST', 'api/fleet/dashboards'):
+        final body = await _body(request);
+        if (body == null) return _json(400, {'error': 'invalid JSON'});
+        r = await commands.execute('fleetDashboardSave', {
+          ...body,
+          'member': member,
+        });
+      case ('POST', 'api/fleet/dashboards/delete'):
+        final body = await _body(request);
+        if (body == null) return _json(400, {'error': 'invalid JSON'});
+        r = await commands.execute('fleetDashboardDelete', {
+          ...body,
+          'member': member,
+        });
+      default:
+        return Response.notFound('not found');
+    }
+    return _json(r.ok ? 200 : 409, r.toJson());
+  }
 
   /// One invitation per client every few seconds: the endpoint is public.
   final _inviteAt = <String, DateTime>{};

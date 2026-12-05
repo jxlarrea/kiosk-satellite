@@ -17,10 +17,12 @@ import '../kit.dart';
 import '../mdi_icon.dart';
 import '../picker_dialog.dart';
 import '../plugin_list_setting.dart';
+import '../toast.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
 import 'dock_widgets.dart';
+import 'fleet_errors.dart';
 import 'settings_schema.dart';
 
 /// The native dashboard editor, on the device: the edit bar, the dashboard
@@ -408,6 +410,28 @@ class DashboardEditBar extends StatelessWidget {
   final VoidCallback onAddView;
   final VoidCallback? onAddDock;
 
+  /// Saves and leaves edit mode. A save that fails, such as while the
+  /// fleet leader cannot be reached, keeps edit mode and its edits.
+  Future<void> _done(BuildContext context) async {
+    try {
+      await manager.finishEditing();
+    } on FormatException catch (e) {
+      // Changed elsewhere meanwhile: saving would undo that, so the edits
+      // go and the dashboard shows as it is now.
+      if (e.message.startsWith('fleet_changed')) manager.discardEditing();
+      if (!context.mounted) return;
+      showToast(
+        context,
+        title: dashboardErrorText(
+          context,
+          e.message,
+          manager.fleetLeader ?? '',
+        ),
+        kind: ToastKind.error,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = l10n(context);
@@ -586,7 +610,7 @@ class DashboardEditBar extends StatelessWidget {
               ),
               rule(),
               FilledButton(
-                onPressed: () => unawaited(manager.finishEditing()),
+                onPressed: () => unawaited(_done(context)),
                 child: Text(l.dashboardPickerDone),
               ),
             ],

@@ -1734,6 +1734,13 @@ class UiStringsEn extends UiStrings {
       'The named lists a follower can be given: categories, credentials, the dashboard and the settings left out.';
 
   @override
+  String get fleetIncludeNativeDashboards => 'Include native dashboards';
+
+  @override
+  String get fleetIncludeNativeDashboardsHint =>
+      'The kiosks of this profile share every native dashboard. The leader holds the master copy.';
+
+  @override
   String get fleetSyncNow => 'Sync now';
 
   @override
@@ -12220,6 +12227,25 @@ class UiStringsEn extends UiStrings {
 
   @override
   String get nativeDashboardsActionDataInvalid => 'Data must be a JSON object.';
+
+  @override
+  String nativeDashboardsFleetShared(String leader) {
+    return 'Shared with the fleet. Changes are saved on $leader first.';
+  }
+
+  @override
+  String nativeDashboardsFleetUnreachable(String leader) {
+    return 'Fleet dashboards cannot be changed while $leader cannot be reached.';
+  }
+
+  @override
+  String get nativeDashboardsFleetChanged =>
+      'This dashboard was changed elsewhere while you were editing it. Your changes were not saved.';
+
+  @override
+  String nativeDashboardsFleetRefused(String leader) {
+    return 'This kiosk can no longer change the fleet\'s dashboards on $leader.';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';

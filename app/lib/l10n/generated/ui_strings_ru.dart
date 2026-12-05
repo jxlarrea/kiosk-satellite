@@ -1740,6 +1740,13 @@ class UiStringsRu extends UiStrings {
       'Именованные списки для ведомого: категории, учётные данные, панель и исключённые настройки.';
 
   @override
+  String get fleetIncludeNativeDashboards => 'Синхронизировать нативные панели';
+
+  @override
+  String get fleetIncludeNativeDashboardsHint =>
+      'Киоски этого профиля используют общие нативные панели. Ведущий хранит основную копию.';
+
+  @override
   String get fleetSyncNow => 'Синхронизировать сейчас';
 
   @override
@@ -12327,6 +12334,25 @@ class UiStringsRu extends UiStrings {
   @override
   String get nativeDashboardsActionDataInvalid =>
       'Данные должны быть объектом JSON.';
+
+  @override
+  String nativeDashboardsFleetShared(String leader) {
+    return 'Общие для группы. Изменения сначала сохраняются на $leader.';
+  }
+
+  @override
+  String nativeDashboardsFleetUnreachable(String leader) {
+    return 'Панели группы нельзя изменить, пока $leader недоступен.';
+  }
+
+  @override
+  String get nativeDashboardsFleetChanged =>
+      'Эту панель изменили в другом месте, пока вы её редактировали. Ваши изменения не сохранены.';
+
+  @override
+  String nativeDashboardsFleetRefused(String leader) {
+    return 'Этот киоск больше не может изменять панели группы на $leader.';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';

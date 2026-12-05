@@ -38,5 +38,7 @@
   "fleetSyncToName": "同步到 {name}",
   "fleetDefault": "默认",
   "fleetNone": "无",
-  "fleetSearchProfiles": "可分配给从设备的配置方案，包含同步类别、凭据、仪表盘和排除项。"
+  "fleetSearchProfiles": "可分配给从设备的配置方案，包含同步类别、凭据、仪表盘和排除项。",
+  "fleetIncludeNativeDashboards": "包含原生仪表盘",
+  "fleetIncludeNativeDashboardsHint": "此配置方案中的 Kiosk 设备共享所有原生仪表盘。主设备保存主副本。"
 }

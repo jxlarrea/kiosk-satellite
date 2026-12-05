@@ -498,6 +498,8 @@ function profilePanel(p) {
       }));
     card1.appendChild(switchRow(fleetText('Include the dashboard'), fleetText('The start page and the default dashboard.'),
       !!p.dashboard, (v) => saveProfile({ ...p, dashboard: v })));
+    card1.appendChild(switchRow(t('fleetIncludeNativeDashboards'), t('fleetIncludeNativeDashboardsHint'),
+      p.nativeDashboards !== false, (v) => saveProfile({ ...p, nativeDashboards: v })));
     const x = (p.excluded || []).length;
     card1.appendChild(openerRow(fleetText('Excluded settings'),
       x === 0 ? fleetText('None') : x === 1 ? fleetText('One setting left out') : t("fleetCountSettingsLeftOut", {count: x}),

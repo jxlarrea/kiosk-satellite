@@ -1743,6 +1743,13 @@ class UiStringsPl extends UiStrings {
       'Nazwane listy, które można przypisać członkowi floty: kategorie, dane logowania, pulpit i pominięte ustawienia.';
 
   @override
+  String get fleetIncludeNativeDashboards => 'Uwzględnij natywne pulpity';
+
+  @override
+  String get fleetIncludeNativeDashboardsHint =>
+      'Kioski tego profilu współdzielą wszystkie natywne pulpity. Lider floty przechowuje kopię główną.';
+
+  @override
   String get fleetSyncNow => 'Synchronizuj teraz';
 
   @override
@@ -12361,6 +12368,25 @@ class UiStringsPl extends UiStrings {
   @override
   String get nativeDashboardsActionDataInvalid =>
       'Dane muszą być obiektem JSON.';
+
+  @override
+  String nativeDashboardsFleetShared(String leader) {
+    return 'Współdzielone z flotą. Zmiany są najpierw zapisywane na $leader.';
+  }
+
+  @override
+  String nativeDashboardsFleetUnreachable(String leader) {
+    return 'Pulpitów floty nie można zmienić, gdy $leader jest nieosiągalny.';
+  }
+
+  @override
+  String get nativeDashboardsFleetChanged =>
+      'Ten pulpit został zmieniony w innym miejscu podczas edycji. Twoje zmiany nie zostały zapisane.';
+
+  @override
+  String nativeDashboardsFleetRefused(String leader) {
+    return 'Ten kiosk nie może już zmieniać pulpitów floty na $leader.';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';

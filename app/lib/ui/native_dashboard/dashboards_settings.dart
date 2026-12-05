@@ -5,11 +5,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../app_container.dart';
+import '../../core/command_registry.dart';
 import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../kit.dart';
 import '../mdi_icon.dart';
 import '../toast.dart';
+import 'fleet_errors.dart';
 
 /// Settings > Native Dashboards: the dashboards on this kiosk, each with
 /// its link and a menu, and a row at the end that makes a new one. Mirrored
@@ -25,9 +27,12 @@ class NativeDashboardsPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = l10n(context);
     final scheme = Theme.of(context).colorScheme;
-    return ValueListenableBuilder<Map<String, NativeDashboard>>(
-      valueListenable: c.nativeDashboards.dashboards,
-      builder: (context, all, _) {
+    final manager = c.nativeDashboards;
+    return ListenableBuilder(
+      listenable: Listenable.merge([manager.dashboards, manager.fleetChanges]),
+      builder: (context, _) {
+        final all = manager.dashboards.value;
+        final leader = manager.fleetLeader;
         final list = all.values.toList()
           ..sort(
             (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
@@ -38,6 +43,12 @@ class NativeDashboardsPanel extends StatelessWidget {
             SectionHeading(haText(context, 'Dashboards')),
             SettingsCard(
               children: [
+                // The fleet's dashboards change through its leader.
+                if (leader != null)
+                  SettingsRow(
+                    leading: Icon(Icons.hub_outlined, color: scheme.primary),
+                    title: Text(l.nativeDashboardsFleetShared(leader)),
+                  ),
                 if (list.isEmpty)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
@@ -143,11 +154,21 @@ class NativeDashboardsPanel extends StatelessWidget {
       template ? 'dashboardFromTemplate' : 'dashboardCreate',
       {'title': name},
     );
-    if (!r.ok && context.mounted) {
-      ScaffoldMessenger.maybeOf(
+    if (context.mounted) _failed(context, r);
+  }
+
+  /// Says why a command failed, when it did.
+  void _failed(BuildContext context, CommandResult r) {
+    if (r.ok || !context.mounted) return;
+    showToast(
+      context,
+      title: dashboardErrorText(
         context,
-      )?.showSnackBar(SnackBar(content: Text(r.error ?? '')));
-    }
+        r.error,
+        c.nativeDashboards.fleetLeader ?? '',
+      ),
+      kind: ToastKind.error,
+    );
   }
 
   Future<void> _act(
@@ -160,6 +181,13 @@ class NativeDashboardsPanel extends StatelessWidget {
       case 'open':
         _open(context, d);
       case 'edit':
+        // The fleet's dashboards change only while its leader answers.
+        final why = await c.nativeDashboards.whyReadOnly();
+        if (!context.mounted) return;
+        if (why != null) {
+          _failed(context, CommandResult.fail(why.message));
+          return;
+        }
         Navigator.of(context).popUntil((route) => route.isFirst);
         unawaited(c.commands.execute('editNativeDashboard', {'path': d.path}));
       case 'link':
@@ -177,10 +205,11 @@ class NativeDashboardsPanel extends StatelessWidget {
           l.commonSave,
         );
         if (name != null) {
-          await c.commands.execute('dashboardDuplicate', {
+          final r = await c.commands.execute('dashboardDuplicate', {
             'id': d.id,
             'title': name,
           });
+          if (context.mounted) _failed(context, r);
         }
       case 'rename':
         final name = await _askName(
@@ -190,10 +219,11 @@ class NativeDashboardsPanel extends StatelessWidget {
           l.commonSave,
         );
         if (name != null && name != d.title) {
-          await c.commands.execute('dashboardRename', {
+          final r = await c.commands.execute('dashboardRename', {
             'id': d.id,
             'title': name,
           });
+          if (context.mounted) _failed(context, r);
         }
       case 'delete':
         final sure = await showConfirmDialog(
@@ -204,7 +234,8 @@ class NativeDashboardsPanel extends StatelessWidget {
           destructive: true,
         );
         if (sure) {
-          await c.commands.execute('dashboardDelete', {'id': d.id});
+          final r = await c.commands.execute('dashboardDelete', {'id': d.id});
+          if (context.mounted) _failed(context, r);
         }
     }
   }

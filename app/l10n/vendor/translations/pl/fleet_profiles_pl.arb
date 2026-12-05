@@ -38,5 +38,7 @@
   "fleetSyncToName": "Synchronizuj z „{name}”",
   "fleetDefault": "Domyślny",
   "fleetNone": "Brak",
-  "fleetSearchProfiles": "Nazwane listy, które można przypisać członkowi floty: kategorie, dane logowania, pulpit i pominięte ustawienia."
+  "fleetSearchProfiles": "Nazwane listy, które można przypisać członkowi floty: kategorie, dane logowania, pulpit i pominięte ustawienia.",
+  "fleetIncludeNativeDashboards": "Uwzględnij natywne pulpity",
+  "fleetIncludeNativeDashboardsHint": "Kioski tego profilu współdzielą wszystkie natywne pulpity. Lider floty przechowuje kopię główną."
 }

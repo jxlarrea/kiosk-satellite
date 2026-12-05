@@ -1738,6 +1738,14 @@ class UiStringsUk extends UiStrings {
       'Іменовані списки для підпорядкованих пристроїв: категорії, облікові дані, панель та виключені налаштування.';
 
   @override
+  String get fleetIncludeNativeDashboards =>
+      'Включити нативні панелі керування';
+
+  @override
+  String get fleetIncludeNativeDashboardsHint =>
+      'Кіоски цього профілю спільно використовують усі нативні панелі керування. Головний пристрій зберігає основну копію.';
+
+  @override
   String get fleetSyncNow => 'Синхронізувати зараз';
 
   @override
@@ -12349,6 +12357,25 @@ class UiStringsUk extends UiStrings {
   @override
   String get nativeDashboardsActionDataInvalid =>
       'Дані мають бути об\'єктом JSON.';
+
+  @override
+  String nativeDashboardsFleetShared(String leader) {
+    return 'Спільні для групи. Зміни спершу зберігаються на $leader.';
+  }
+
+  @override
+  String nativeDashboardsFleetUnreachable(String leader) {
+    return 'Панелі групи не можна змінити, поки $leader недоступний.';
+  }
+
+  @override
+  String get nativeDashboardsFleetChanged =>
+      'Цю панель змінили в іншому місці, поки ви її редагували. Ваші зміни не збережено.';
+
+  @override
+  String nativeDashboardsFleetRefused(String leader) {
+    return 'Цей кіоск більше не може змінювати панелі групи на $leader.';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';

@@ -1739,6 +1739,13 @@ class UiStringsNl extends UiStrings {
       'Profielen die aan een volger kunnen worden toegewezen, met categorieën, toegangsgegevens, het dashboard en uitgesloten instellingen.';
 
   @override
+  String get fleetIncludeNativeDashboards => 'Native dashboards opnemen';
+
+  @override
+  String get fleetIncludeNativeDashboardsHint =>
+      'De kiosks van dit profiel delen alle native dashboards. De leider bewaart de hoofdkopie.';
+
+  @override
   String get fleetSyncNow => 'Nu synchroniseren';
 
   @override
@@ -12368,6 +12375,25 @@ class UiStringsNl extends UiStrings {
   @override
   String get nativeDashboardsActionDataInvalid =>
       'De gegevens moeten een JSON-object zijn.';
+
+  @override
+  String nativeDashboardsFleetShared(String leader) {
+    return 'Gedeeld met de vloot. Wijzigingen worden eerst op $leader opgeslagen.';
+  }
+
+  @override
+  String nativeDashboardsFleetUnreachable(String leader) {
+    return 'Vlootdashboards kunnen niet worden gewijzigd zolang $leader onbereikbaar is.';
+  }
+
+  @override
+  String get nativeDashboardsFleetChanged =>
+      'Dit dashboard is elders gewijzigd terwijl je het bewerkte. Je wijzigingen zijn niet opgeslagen.';
+
+  @override
+  String nativeDashboardsFleetRefused(String leader) {
+    return 'Deze kiosk kan de dashboards van de vloot op $leader niet meer wijzigen.';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';

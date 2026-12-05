@@ -1042,6 +1042,16 @@ class _FleetProfilePageState extends State<FleetProfilePage> {
                       : (v) => _save(p.copyWith(dashboard: v)),
                 ),
               ),
+              SettingsRow(
+                title: Text(l10n(context).fleetIncludeNativeDashboards),
+                subtitle: Text(l10n(context).fleetIncludeNativeDashboardsHint),
+                trailing: Switch(
+                  value: p.nativeDashboards,
+                  onChanged: _busy
+                      ? null
+                      : (v) => _save(p.copyWith(nativeDashboards: v)),
+                ),
+              ),
               ListTile(
                 title: Text(fleetText(context, 'Excluded settings')),
                 subtitle: Text(switch (p.excluded.length) {

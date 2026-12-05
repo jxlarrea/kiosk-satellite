@@ -1746,6 +1746,13 @@ class UiStringsDe extends UiStrings {
       'Profile, die einem Follower zugewiesen werden können: Kategorien, Anmeldedaten, Dashboard und ausgeschlossene Einstellungen.';
 
   @override
+  String get fleetIncludeNativeDashboards => 'Native Dashboards einschließen';
+
+  @override
+  String get fleetIncludeNativeDashboardsHint =>
+      'Die Kiosks dieses Profils teilen alle nativen Dashboards. Der Leiter hält die Hauptkopie.';
+
+  @override
   String get fleetSyncNow => 'Jetzt synchronisieren';
 
   @override
@@ -12481,6 +12488,25 @@ class UiStringsDe extends UiStrings {
   @override
   String get nativeDashboardsActionDataInvalid =>
       'Die Daten müssen ein JSON-Objekt sein.';
+
+  @override
+  String nativeDashboardsFleetShared(String leader) {
+    return 'Mit der Flotte geteilt. Änderungen werden zuerst auf $leader gespeichert.';
+  }
+
+  @override
+  String nativeDashboardsFleetUnreachable(String leader) {
+    return 'Flotten-Dashboards können nicht geändert werden, solange $leader nicht erreichbar ist.';
+  }
+
+  @override
+  String get nativeDashboardsFleetChanged =>
+      'Dieses Dashboard wurde an anderer Stelle geändert, während du es bearbeitet hast. Deine Änderungen wurden nicht gespeichert.';
+
+  @override
+  String nativeDashboardsFleetRefused(String leader) {
+    return 'Dieser Kiosk kann die Dashboards der Flotte auf $leader nicht mehr ändern.';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';

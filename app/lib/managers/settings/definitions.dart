@@ -14275,6 +14275,9 @@ String? validateCalendarList(Object? value) {
 /// The Web Content grants ride with Web Browsing, the one category without
 /// a page of its own.
 const fleetSyncCategories = <(String, String, String)>[
+  // The theme, background and touch feedback. The dashboards themselves
+  // travel with the profile's Include native dashboards switch.
+  ('Native Dashboards', 'Native Dashboards', ''),
   ('Navigation', 'Navigation', ''),
   // Enable Ground Control, its address and its feature pages, Voice Match
   // and Vision Match.
@@ -14857,6 +14860,7 @@ const fleetFollowsKey = {
 
 /// What a new follower gets unless the leader says otherwise.
 const fleetDefaultCategories = {
+  'Native Dashboards',
   'Ground Control',
   'Home Assistant',
   'Voice Satellite',

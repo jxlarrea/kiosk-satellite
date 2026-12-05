@@ -38,5 +38,7 @@
   "fleetSyncToName": "Synchroniseren met {name}",
   "fleetDefault": "Standaard",
   "fleetNone": "Geen",
-  "fleetSearchProfiles": "Profielen die aan een volger kunnen worden toegewezen, met categorieën, toegangsgegevens, het dashboard en uitgesloten instellingen."
+  "fleetSearchProfiles": "Profielen die aan een volger kunnen worden toegewezen, met categorieën, toegangsgegevens, het dashboard en uitgesloten instellingen.",
+  "fleetIncludeNativeDashboards": "Native dashboards opnemen",
+  "fleetIncludeNativeDashboardsHint": "De kiosks van dit profiel delen alle native dashboards. De leider bewaart de hoofdkopie."
 }

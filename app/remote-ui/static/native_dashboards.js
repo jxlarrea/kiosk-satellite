@@ -1,7 +1,7 @@
 import { haText, t } from './localization.js';
 import { cmd } from './core.js';
 import { messageBox, modalShell, showToast } from './widgets.js';
-import { openDashboardEditor } from './native_dashboard_editor.js';
+import { dashboardError, openDashboardEditor } from './native_dashboard_editor.js';
 
 /* Settings > Native Dashboards, the device's NativeDashboardsPanel
    (dashboards_settings.dart) in the browser: the dashboards on this kiosk,
@@ -84,8 +84,25 @@ function askName(title, initial, confirm) {
   });
 }
 
+// Says why a command failed, when it did.
+function failed(r, leader) {
+  if (!r || r.ok) return;
+  showToast({ title: dashboardError(r.error, leader), kind: 'error' });
+}
+
+// Null when the dashboards can be changed now, else the failed answer:
+// the fleet's change only while its leader answers.
+async function blocked() {
+  const r = await cmd('dashboardEditable', {});
+  return r?.ok ? null : r;
+}
+
 async function act(d, action, repaint) {
   const link = `ks://dashboard/${d.path}`;
+  if (action === 'edit' || action === 'editKiosk') {
+    const why = await blocked();
+    if (why) { failed(why, d.leader || ''); return; }
+  }
   switch (action) {
     case 'open':
       await cmd('openNativeDashboard', { path: d.path });
@@ -96,7 +113,7 @@ async function act(d, action, repaint) {
       break;
     // Edit mode on the kiosk's own screen.
     case 'editKiosk':
-      await cmd('editNativeDashboard', { path: d.path });
+      failed(await cmd('editNativeDashboard', { path: d.path }), d.leader);
       break;
     case 'link':
       try {
@@ -106,12 +123,12 @@ async function act(d, action, repaint) {
       break;
     case 'duplicate': {
       const title = await askName(t('fleetDuplicate'), `${d.title} 2`, t('commonSave'));
-      if (title) await cmd('dashboardDuplicate', { id: d.id, title });
+      if (title) failed(await cmd('dashboardDuplicate', { id: d.id, title }), d.leader);
       break;
     }
     case 'rename': {
       const title = await askName(t('fleetRename'), d.title, t('commonSave'));
-      if (title && title !== d.title) await cmd('dashboardRename', { id: d.id, title });
+      if (title && title !== d.title) failed(await cmd('dashboardRename', { id: d.id, title }), d.leader);
       break;
     }
     case 'delete': {
@@ -121,7 +138,7 @@ async function act(d, action, repaint) {
         buttons: [t('commonCancel'), t('commonDelete')],
         buttonText: (x) => x,
       });
-      if (yes === t('commonDelete')) await cmd('dashboardDelete', { id: d.id });
+      if (yes === t('commonDelete')) failed(await cmd('dashboardDelete', { id: d.id }), d.leader);
       break;
     }
   }
@@ -148,6 +165,15 @@ export function renderDashboardList(root) {
     } catch (_) {}
     list.sort((a, b) => String(a.title).localeCompare(String(b.title)));
     const card = el('div', 'card');
+    // The fleet's dashboards change through its leader.
+    const leader = list.find((d) => d.leader)?.leader;
+    if (leader) {
+      const note = el('div', 'row nd-row');
+      const info = el('div', 'info');
+      info.appendChild(el('div', 'desc', t('nativeDashboardsFleetShared', { leader })));
+      note.appendChild(info);
+      card.appendChild(note);
+    }
     if (!list.length) {
       const empty = el('div', 'nd-empty');
       empty.append(el('div', 'nd-empty-title', t('nativeDashboardsEmptyTitle')),
@@ -188,7 +214,7 @@ export function renderDashboardList(root) {
     add.append(plus, label);
     add.addEventListener('click', async () => {
       const title = await askName(t('nativeDashboardsNew'), '', t('nativeDashboardsCreate'));
-      if (title) { await cmd('dashboardCreate', { title }); paint(); }
+      if (title) { failed(await cmd('dashboardCreate', { title }), leader); paint(); }
     });
     card.appendChild(add);
     // And one filled with Home Assistant's entities for this kiosk's screen.
@@ -203,7 +229,7 @@ export function renderDashboardList(root) {
       const title = await askName(t('nativeDashboardsFromTemplate'), '', t('nativeDashboardsCreate'));
       if (!title) return;
       const r = await cmd('dashboardFromTemplate', { title });
-      if (!r?.ok) showToast({ title: r?.error || 'error', kind: 'error' });
+      failed(r, leader);
       paint();
     });
     card.appendChild(tpl);

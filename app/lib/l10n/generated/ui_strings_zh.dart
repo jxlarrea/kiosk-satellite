@@ -1689,6 +1689,13 @@ class UiStringsZh extends UiStrings {
   String get fleetSearchProfiles => '可分配给从设备的配置方案，包含同步类别、凭据、仪表盘和排除项。';
 
   @override
+  String get fleetIncludeNativeDashboards => '包含原生仪表盘';
+
+  @override
+  String get fleetIncludeNativeDashboardsHint =>
+      '此配置方案中的 Kiosk 设备共享所有原生仪表盘。主设备保存主副本。';
+
+  @override
   String get fleetSyncNow => '立即同步';
 
   @override
@@ -11700,6 +11707,24 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get nativeDashboardsActionDataInvalid => '数据必须是 JSON 对象。';
+
+  @override
+  String nativeDashboardsFleetShared(String leader) {
+    return '已与设备群共享。更改会先保存到 $leader。';
+  }
+
+  @override
+  String nativeDashboardsFleetUnreachable(String leader) {
+    return '无法连接 $leader 时，不能更改设备群的仪表盘。';
+  }
+
+  @override
+  String get nativeDashboardsFleetChanged => '编辑期间此仪表盘已在别处被更改。你的更改未保存。';
+
+  @override
+  String nativeDashboardsFleetRefused(String leader) {
+    return '此 Kiosk 设备已无法在 $leader 上更改设备群的仪表盘。';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
@@ -19419,6 +19444,13 @@ class UiStringsZhCn extends UiStringsZh {
   String get fleetSearchProfiles => '可分配给从设备的配置方案，包含同步类别、凭据、仪表盘和排除项。';
 
   @override
+  String get fleetIncludeNativeDashboards => '包含原生仪表盘';
+
+  @override
+  String get fleetIncludeNativeDashboardsHint =>
+      '此配置方案中的 Kiosk 设备共享所有原生仪表盘。主设备保存主副本。';
+
+  @override
   String get fleetSyncNow => '立即同步';
 
   @override
@@ -29430,6 +29462,24 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsActionDataInvalid => '数据必须是 JSON 对象。';
+
+  @override
+  String nativeDashboardsFleetShared(String leader) {
+    return '已与设备群共享。更改会先保存到 $leader。';
+  }
+
+  @override
+  String nativeDashboardsFleetUnreachable(String leader) {
+    return '无法连接 $leader 时，不能更改设备群的仪表盘。';
+  }
+
+  @override
+  String get nativeDashboardsFleetChanged => '编辑期间此仪表盘已在别处被更改。你的更改未保存。';
+
+  @override
+  String nativeDashboardsFleetRefused(String leader) {
+    return '此 Kiosk 设备已无法在 $leader 上更改设备群的仪表盘。';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

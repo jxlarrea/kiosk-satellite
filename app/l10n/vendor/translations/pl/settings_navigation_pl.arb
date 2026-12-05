@@ -283,5 +283,9 @@
   "nativeDashboardsPerformAction": "Wykonaj akcję",
   "nativeDashboardsNavigate": "Przejdź",
   "nativeDashboardsActionData": "Dane (opcjonalnie)",
-  "nativeDashboardsActionDataInvalid": "Dane muszą być obiektem JSON."
+  "nativeDashboardsActionDataInvalid": "Dane muszą być obiektem JSON.",
+  "nativeDashboardsFleetShared": "Współdzielone z flotą. Zmiany są najpierw zapisywane na {leader}.",
+  "nativeDashboardsFleetUnreachable": "Pulpitów floty nie można zmienić, gdy {leader} jest nieosiągalny.",
+  "nativeDashboardsFleetChanged": "Ten pulpit został zmieniony w innym miejscu podczas edycji. Twoje zmiany nie zostały zapisane.",
+  "nativeDashboardsFleetRefused": "Ten kiosk nie może już zmieniać pulpitów floty na {leader}."
 }
