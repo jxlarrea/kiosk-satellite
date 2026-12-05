@@ -21507,6 +21507,30 @@ abstract class UiStrings {
   /// **'Fit to content'**
   String get nativeDashboardsFitContent;
 
+  /// A card's Tap or Hold action that runs a Home Assistant action, as Home Assistant calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'Perform action'**
+  String get nativeDashboardsPerformAction;
+
+  /// A card's Tap or Hold action that opens a view of the dashboard or a link, as Home Assistant calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigate'**
+  String get nativeDashboardsNavigate;
+
+  /// Field under a card's Perform action: the data sent with the Home Assistant action, as a JSON object.
+  ///
+  /// In en, this message translates to:
+  /// **'Data (optional)'**
+  String get nativeDashboardsActionData;
+
+  /// Error under the Data field of a card's Perform action when what is typed is not a JSON object.
+  ///
+  /// In en, this message translates to:
+  /// **'Data must be a JSON object.'**
+  String get nativeDashboardsActionDataInvalid;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

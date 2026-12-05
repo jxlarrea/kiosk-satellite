@@ -279,5 +279,9 @@
   "nativeDashboardsArtwork": "封面",
   "nativeDashboardsArtworkSquare": "方形",
   "nativeDashboardsArtworkBackground": "背景",
-  "nativeDashboardsFitContent": "适应内容"
+  "nativeDashboardsFitContent": "适应内容",
+  "nativeDashboardsPerformAction": "执行动作",
+  "nativeDashboardsNavigate": "导航",
+  "nativeDashboardsActionData": "数据（可选）",
+  "nativeDashboardsActionDataInvalid": "数据必须是 JSON 对象。"
 }

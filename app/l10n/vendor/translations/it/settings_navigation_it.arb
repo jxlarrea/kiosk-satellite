@@ -279,5 +279,9 @@
   "nativeDashboardsArtwork": "Copertina",
   "nativeDashboardsArtworkSquare": "Quadrata",
   "nativeDashboardsArtworkBackground": "Sfondo",
-  "nativeDashboardsFitContent": "Adatta al contenuto"
+  "nativeDashboardsFitContent": "Adatta al contenuto",
+  "nativeDashboardsPerformAction": "Esegui azione",
+  "nativeDashboardsNavigate": "Naviga",
+  "nativeDashboardsActionData": "Dati (facoltativo)",
+  "nativeDashboardsActionDataInvalid": "I dati devono essere un oggetto JSON."
 }

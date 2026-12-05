@@ -46157,6 +46157,58 @@
       ]
     }
   },
+  "nativeDashboardsPerformAction": "Effectuer une action",
+  "@nativeDashboardsPerformAction": {
+    "context": "Native Dashboards:Editor",
+    "description": "A card's Tap or Hold action that runs a Home Assistant action, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsNavigate": "Naviguer",
+  "@nativeDashboardsNavigate": {
+    "context": "Native Dashboards:Editor",
+    "description": "A card's Tap or Hold action that opens a view of the dashboard or a link, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsActionData": "Données (facultatif)",
+  "@nativeDashboardsActionData": {
+    "context": "Native Dashboards:Editor",
+    "description": "Field under a card's Perform action: the data sent with the Home Assistant action, as a JSON object.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsActionDataInvalid": "Les données doivent être un objet JSON.",
+  "@nativeDashboardsActionDataInvalid": {
+    "context": "Native Dashboards:Editor",
+    "description": "Error under the Data field of a card's Perform action when what is typed is not a JSON object.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Luminosité adaptative",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

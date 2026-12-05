@@ -12316,6 +12316,19 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsFitContent => 'По содержимому';
 
   @override
+  String get nativeDashboardsPerformAction => 'Выполнить действие';
+
+  @override
+  String get nativeDashboardsNavigate => 'Перейти';
+
+  @override
+  String get nativeDashboardsActionData => 'Данные (необязательно)';
+
+  @override
+  String get nativeDashboardsActionDataInvalid =>
+      'Данные должны быть объектом JSON.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

@@ -228,14 +228,16 @@ const _ownGestureDomains = {'automation', 'script'};
 /// Home Assistant's services as the service picker lists them, from
 /// `get_services`: one row per service with its name from [names] (Home
 /// Assistant's translation, keyed `domain.service`), the one the server
-/// sent, or the service id made readable, under its domain's title.
+/// sent, or the service id made readable, under its domain's title. [all]
+/// keeps scripts and automations, for a dashboard card's action.
 List<Map<String, Object?>> serviceRows(
   Map<Object?, Object?> services, {
   Map<String, String> names = const {},
   Map<String, String> titles = const {},
+  bool all = false,
 }) => [
   for (final d in services.entries)
-    if (d.value is Map && !_ownGestureDomains.contains(d.key))
+    if (d.value is Map && (all || !_ownGestureDomains.contains(d.key)))
       for (final s in (d.value as Map).entries)
         _serviceRow(
           '${d.key}',

@@ -12426,6 +12426,19 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsFitContent => 'Ajustar al contenido';
 
   @override
+  String get nativeDashboardsPerformAction => 'Realizar acción';
+
+  @override
+  String get nativeDashboardsNavigate => 'Navegar';
+
+  @override
+  String get nativeDashboardsActionData => 'Datos (opcional)';
+
+  @override
+  String get nativeDashboardsActionDataInvalid =>
+      'Los datos deben ser un objeto JSON.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override

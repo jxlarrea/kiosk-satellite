@@ -279,5 +279,9 @@
   "nativeDashboardsArtwork": "Albumhoes",
   "nativeDashboardsArtworkSquare": "Vierkant",
   "nativeDashboardsArtworkBackground": "Achtergrond",
-  "nativeDashboardsFitContent": "Passend bij inhoud"
+  "nativeDashboardsFitContent": "Passend bij inhoud",
+  "nativeDashboardsPerformAction": "Actie uitvoeren",
+  "nativeDashboardsNavigate": "Navigeren",
+  "nativeDashboardsActionData": "Gegevens (optioneel)",
+  "nativeDashboardsActionDataInvalid": "De gegevens moeten een JSON-object zijn."
 }

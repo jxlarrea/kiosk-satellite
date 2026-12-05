@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -2769,6 +2770,72 @@ class _SchemaGroups extends StatelessWidget {
   }
 }
 
+/// A JSON object typed in, such as an action's data. Only a whole object
+/// is sent, or null once the field is empty. Until then it says what is
+/// wrong under the field.
+class _JsonField extends StatefulWidget {
+  const _JsonField({
+    required this.value,
+    required this.onChanged,
+    this.placeholder,
+  });
+
+  final Map? value;
+  final String? placeholder;
+  final ValueChanged<Map<String, Object?>?> onChanged;
+
+  @override
+  State<_JsonField> createState() => _JsonFieldState();
+}
+
+class _JsonFieldState extends State<_JsonField> {
+  late final _text = TextEditingController(
+    text: widget.value == null ? '' : jsonEncode(widget.value),
+  );
+  bool _bad = false;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _typed(String v) {
+    Map<String, Object?>? parsed;
+    var bad = false;
+    if (v.trim().isNotEmpty) {
+      try {
+        final o = jsonDecode(v);
+        if (o is Map) {
+          parsed = o.cast<String, Object?>();
+        } else {
+          bad = true;
+        }
+      } catch (_) {
+        bad = true;
+      }
+    }
+    if (bad != _bad) setState(() => _bad = bad);
+    if (!bad) widget.onChanged(parsed);
+  }
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    controller: _text,
+    minLines: 1,
+    maxLines: 4,
+    autocorrect: false,
+    enableSuggestions: false,
+    keyboardType: TextInputType.multiline,
+    style: const TextStyle(fontFamily: 'monospace'),
+    decoration: InputDecoration(
+      hintText: widget.placeholder,
+      errorText: _bad ? l10n(context).nativeDashboardsActionDataInvalid : null,
+    ),
+    onChanged: _typed,
+  );
+}
+
 /// One row of a settings description, as the kiosk's panels draw it.
 class _SchemaRow extends StatefulWidget {
   const _SchemaRow({
@@ -2847,6 +2914,35 @@ class _SchemaRowState extends State<_SchemaRow> {
               );
               if (id != null) changed(id.isEmpty ? null : id);
             },
+          ),
+        );
+      case 'service':
+        // Home Assistant's own actions, under their integrations.
+        final spec = serviceSpec(context, widget.manager.commands, all: true);
+        return _Row(
+          title: row.title,
+          child: PickFieldBox(
+            spec: spec,
+            value: row.value as String? ?? '',
+            placeholder: row.placeholder,
+            onTap: () async {
+              final picked = await showItemPicker(
+                context,
+                title: row.title,
+                spec: spec,
+                selected: '${row.value ?? ''}'.isEmpty ? null : '${row.value}',
+              );
+              if (picked?.id != null && mounted) changed(picked!.id);
+            },
+          ),
+        );
+      case 'json':
+        return _Row(
+          title: row.title,
+          child: _JsonField(
+            value: row.value is Map ? row.value as Map : null,
+            placeholder: row.placeholder,
+            onChanged: (v) => widget.onChanged(v, merge: row.merge),
           ),
         );
       case 'choice':

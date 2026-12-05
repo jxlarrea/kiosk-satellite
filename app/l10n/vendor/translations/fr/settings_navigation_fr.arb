@@ -279,5 +279,9 @@
   "nativeDashboardsArtwork": "Pochette",
   "nativeDashboardsArtworkSquare": "Carrée",
   "nativeDashboardsArtworkBackground": "Arrière-plan",
-  "nativeDashboardsFitContent": "Ajuster au contenu"
+  "nativeDashboardsFitContent": "Ajuster au contenu",
+  "nativeDashboardsPerformAction": "Effectuer une action",
+  "nativeDashboardsNavigate": "Naviguer",
+  "nativeDashboardsActionData": "Données (facultatif)",
+  "nativeDashboardsActionDataInvalid": "Les données doivent être un objet JSON."
 }

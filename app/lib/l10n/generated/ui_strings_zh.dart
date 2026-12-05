@@ -11690,6 +11690,18 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsFitContent => '适应内容';
 
   @override
+  String get nativeDashboardsPerformAction => '执行动作';
+
+  @override
+  String get nativeDashboardsNavigate => '导航';
+
+  @override
+  String get nativeDashboardsActionData => '数据（可选）';
+
+  @override
+  String get nativeDashboardsActionDataInvalid => '数据必须是 JSON 对象。';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -29406,6 +29418,18 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsFitContent => '适应内容';
+
+  @override
+  String get nativeDashboardsPerformAction => '执行动作';
+
+  @override
+  String get nativeDashboardsNavigate => '导航';
+
+  @override
+  String get nativeDashboardsActionData => '数据（可选）';
+
+  @override
+  String get nativeDashboardsActionDataInvalid => '数据必须是 JSON 对象。';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

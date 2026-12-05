@@ -3722,6 +3722,11 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsArtworkBackground': (s) =>
       s.nativeDashboardsArtworkBackground,
   'nativeDashboardsFitContent': (s) => s.nativeDashboardsFitContent,
+  'nativeDashboardsPerformAction': (s) => s.nativeDashboardsPerformAction,
+  'nativeDashboardsNavigate': (s) => s.nativeDashboardsNavigate,
+  'nativeDashboardsActionData': (s) => s.nativeDashboardsActionData,
+  'nativeDashboardsActionDataInvalid': (s) =>
+      s.nativeDashboardsActionDataInvalid,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

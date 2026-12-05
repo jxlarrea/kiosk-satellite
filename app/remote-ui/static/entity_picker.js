@@ -121,18 +121,19 @@ async function loadEntities() {
 
 // Home Assistant's services under their domains' titles, for a gesture
 // that calls one. Each row keeps the entity domains the service acts on
-// (entity_domains: null for none, empty for any).
-export function serviceSpec() {
+// (entity_domains: null for none, empty for any). [all] keeps scripts and
+// automations, for a dashboard card's action.
+export function serviceSpec({ all = false } = {}) {
   return {
-    key: 'services',
-    loader: loadServices,
+    key: all ? 'actions' : 'services',
+    loader: () => loadServices(all),
     searchHint: gestureText('Search services'),
     noGroup: '', chips: false, headings: true, byGroupName: true, keep: null,
   };
 }
 
-async function loadServices() {
-  const r = await cmd('haListServices', { icons: true }, { timeoutMs: 20000 });
+async function loadServices(all = false) {
+  const r = await cmd('haListServices', all ? { icons: true, all: true } : { icons: true }, { timeoutMs: 20000 });
   if (!r?.ok || !Array.isArray(r.data)) return null;
   const rows = [...r.data].sort((a, b) => String(a.name).localeCompare(String(b.name)));
   return {

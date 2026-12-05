@@ -279,5 +279,9 @@
   "nativeDashboardsArtwork": "Обложка",
   "nativeDashboardsArtworkSquare": "Квадратная",
   "nativeDashboardsArtworkBackground": "Фон",
-  "nativeDashboardsFitContent": "По содержимому"
+  "nativeDashboardsFitContent": "По содержимому",
+  "nativeDashboardsPerformAction": "Выполнить действие",
+  "nativeDashboardsNavigate": "Перейти",
+  "nativeDashboardsActionData": "Данные (необязательно)",
+  "nativeDashboardsActionDataInvalid": "Данные должны быть объектом JSON."
 }

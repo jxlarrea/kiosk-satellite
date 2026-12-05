@@ -279,5 +279,9 @@
   "nativeDashboardsArtwork": "Обкладинка",
   "nativeDashboardsArtworkSquare": "Квадратна",
   "nativeDashboardsArtworkBackground": "Тло",
-  "nativeDashboardsFitContent": "За вмістом"
+  "nativeDashboardsFitContent": "За вмістом",
+  "nativeDashboardsPerformAction": "Виконати дію",
+  "nativeDashboardsNavigate": "Перейти",
+  "nativeDashboardsActionData": "Дані (необов'язково)",
+  "nativeDashboardsActionDataInvalid": "Дані мають бути об'єктом JSON."
 }

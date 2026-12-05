@@ -12350,6 +12350,19 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsFitContent => 'Dopasuj do zawartości';
 
   @override
+  String get nativeDashboardsPerformAction => 'Wykonaj akcję';
+
+  @override
+  String get nativeDashboardsNavigate => 'Przejdź';
+
+  @override
+  String get nativeDashboardsActionData => 'Dane (opcjonalnie)';
+
+  @override
+  String get nativeDashboardsActionDataInvalid =>
+      'Dane muszą być obiektem JSON.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override

@@ -2345,6 +2345,9 @@ select.field.nde-select { width: auto; height: 38px; margin: 0; font-size: 14px;
 .nds-dot.unset { background: var(--surface-2); display: grid; place-items: center; color: var(--muted); }
 .nds-default::after { content: ""; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--outline); background: linear-gradient(135deg, transparent calc(50% - 1px), #e53935 calc(50% - 1px), #e53935 calc(50% + 1px), transparent calc(50% + 1px)); }
 .nds-note { font-size: 12.5px; color: var(--muted); line-height: 1.4; padding: 2px 0 6px; }
+.nds-json-box { display: flex; flex-direction: column; gap: 4px; }
+.nds-json { width: 100%; box-sizing: border-box; resize: vertical; min-height: 64px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+.nds-error { font-size: 12.5px; color: var(--error); }
 .nds-entities { display: flex; flex-direction: column; }
 .nds-add { position: relative; }
 .nds-add-btn { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 4px; }

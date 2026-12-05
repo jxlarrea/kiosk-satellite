@@ -158,4 +158,74 @@ void main() {
     expect((own['buttons'] as List).length, 1);
     expect(nav.apply!(null).containsKey('buttons'), isFalse);
   });
+
+  testWidgets('an action shows what it performs and where it goes', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    final card = <String, Object?>{
+      'type': 'button',
+      'entity': 'script.scene_lights_max',
+      'tap_action': {
+        'action': 'perform-action',
+        'perform_action': 'script.scene_lights_max',
+      },
+    };
+    final views = [
+      DashboardView.fromJson({'title': 'Home', 'path': 'home'}, 0),
+      DashboardView.fromJson({'title': 'Lights', 'path': 'lights'}, 1),
+    ];
+    var groups = cardSettings(context, card, h24: false, views: views);
+    expect(row(groups, 'tap_action').value, 'perform-action');
+    expect(row(groups, 'tap_action:action').value, 'script.scene_lights_max');
+    expect(row(groups, 'tap_action:action').parent, 'tap_action');
+    // Data: an object, or none.
+    var next = row(groups, 'tap_action:data').apply!({'brightness_pct': 60});
+    expect((next['tap_action'] as Map)['data'], {'brightness_pct': 60});
+    next = row(
+      cardSettings(context, next, h24: false, views: views),
+      'tap_action:data',
+    ).apply!(null);
+    expect((next['tap_action'] as Map).containsKey('data'), false);
+    // An entity to act on, cleared again.
+    next = row(groups, 'tap_action:entity').apply!('light.desk');
+    expect((next['tap_action'] as Map)['target'], {'entity_id': 'light.desk'});
+    next = row(
+      cardSettings(context, next, h24: false, views: views),
+      'tap_action:entity',
+    ).apply!(null);
+    expect((next['tap_action'] as Map).containsKey('target'), false);
+    // The old call-service shape reads as Perform action.
+    groups = cardSettings(context, {
+      'type': 'button',
+      'tap_action': {'action': 'call-service', 'service': 'light.turn_on'},
+    }, h24: false);
+    expect(row(groups, 'tap_action').value, 'perform-action');
+    expect(row(groups, 'tap_action:action').value, 'light.turn_on');
+    // Navigate starts at the first view, then takes a link.
+    next = row(
+      cardSettings(context, card, h24: false, views: views),
+      'tap_action',
+    ).apply!('navigate');
+    expect(next['tap_action'], {
+      'action': 'navigate',
+      'navigation_path': 'home',
+    });
+    groups = cardSettings(context, next, h24: false, views: views);
+    expect(row(groups, 'tap_action:goto').value, 'home');
+    expect(
+      groups.expand((g) => g.rows).any((r) => r.id == 'tap_action:link'),
+      false,
+    );
+    next = row(groups, 'tap_action:goto').apply!('\u0000link');
+    groups = cardSettings(context, next, h24: false, views: views);
+    next = row(groups, 'tap_action:link').apply!(' ks://calendar ');
+    expect((next['tap_action'] as Map)['navigation_path'], 'ks://calendar');
+    // An action the editor does not build stays as it was.
+    groups = cardSettings(context, {
+      'type': 'button',
+      'tap_action': {'action': 'url', 'url_path': 'https://example.com'},
+    }, h24: false);
+    expect(row(groups, 'tap_action').value, 'custom');
+  });
 }

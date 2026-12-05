@@ -1,5 +1,5 @@
 import { t } from './localization.js';
-import { entitySpec, pickEntity, pickField } from './entity_picker.js';
+import { entitySpec, pickEntity, pickField, pickItem, serviceSpec } from './entity_picker.js';
 import { groundControlTag } from './ground_control.js';
 import { iconField, iconPaths } from './plugin_lists.js';
 import { orderable } from './orderable.js';
@@ -331,6 +331,8 @@ export function settingsPanel({ load, change, onClose, actions = [] }) {
   const st = { data: null, open: null };
   // Names typed but not sent yet, by row, so closing sends them first.
   const typing = new Map();
+  // A JSON field's own text, by row, kept while it still says the same.
+  const jsonText = new Map();
 
   function paint() {
     const data = st.data;
@@ -339,7 +341,7 @@ export function settingsPanel({ load, change, onClose, actions = [] }) {
     const groups = data.groups || [];
     if (st.open == null) st.open = groups[0]?.key ?? '';
     // Keeps the field being typed in across a repaint.
-    const focused = body.querySelector('input:focus');
+    const focused = body.querySelector('input:focus, textarea:focus');
     const focusRow = focused?.closest('[data-row]')?.dataset.row;
     const caret = focused?.selectionStart;
     const top = body.scrollTop;
@@ -378,7 +380,7 @@ export function settingsPanel({ load, change, onClose, actions = [] }) {
     }
     body.scrollTop = top;
     if (focusRow) {
-      const again = body.querySelector(`[data-row="${CSS.escape(focusRow)}"] input`);
+      const again = body.querySelector(`[data-row="${CSS.escape(focusRow)}"] :is(input, textarea)`);
       if (again) { again.focus(); if (caret != null) again.setSelectionRange(caret, caret); }
     }
   }
@@ -409,6 +411,54 @@ export function settingsPanel({ load, change, onClose, actions = [] }) {
         return rowShell(row.title, {
           child: entityField({ value: row.value, placeholder: row.placeholder, domains: row.domains, title: row.title, allowClear: row.allowClear, onPick: send }),
         });
+      case 'service': {
+        // Home Assistant's own actions, under their integrations.
+        const field = pickField({
+          spec: serviceSpec({ all: true }), value: row.value || '', placeholder: row.placeholder,
+          onClick: async () => {
+            const out = await pickItem({ title: row.title, spec: serviceSpec({ all: true }), selected: row.value || null });
+            if (out?.id) send(out.id);
+          },
+        });
+        return rowShell(row.title, { child: field.el });
+      }
+      case 'json': {
+        // Only a whole object is sent, or null once the field is empty.
+        const area = el('textarea', 'field nds-json');
+        area.rows = 3;
+        area.spellcheck = false;
+        if (row.placeholder) area.placeholder = row.placeholder;
+        const shown = row.value ? JSON.stringify(row.value) : '';
+        const own = jsonText.get(row.id);
+        let same = false;
+        try { same = own != null && JSON.stringify(own.trim() ? JSON.parse(own) : null) === JSON.stringify(row.value ?? null); } catch (_) { same = false; }
+        area.value = same ? own : shown;
+        const error = el('div', 'nds-error', t('nativeDashboardsActionDataInvalid'));
+        error.hidden = true;
+        let timer = null;
+        const now = () => {
+          clearTimeout(timer);
+          typing.delete(row.id);
+          const text = area.value;
+          let parsed = null;
+          if (text.trim()) {
+            try { parsed = JSON.parse(text); } catch (_) { parsed = undefined; }
+            if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) parsed = undefined;
+          }
+          error.hidden = parsed !== undefined;
+          if (parsed === undefined) return Promise.resolve();
+          jsonText.set(row.id, text);
+          return send(parsed);
+        };
+        area.addEventListener('input', () => {
+          clearTimeout(timer);
+          typing.set(row.id, now);
+          timer = setTimeout(now, 400);
+        });
+        const box = el('div', 'nds-json-box');
+        box.append(area, error);
+        return rowShell(row.title, { child: box });
+      }
       case 'choice':
         return rowShell(row.title, { child: segments(row.options, row.value, send) });
       case 'select': {

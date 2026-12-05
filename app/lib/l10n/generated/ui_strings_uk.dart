@@ -12338,6 +12338,19 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsFitContent => 'За вмістом';
 
   @override
+  String get nativeDashboardsPerformAction => 'Виконати дію';
+
+  @override
+  String get nativeDashboardsNavigate => 'Перейти';
+
+  @override
+  String get nativeDashboardsActionData => 'Дані (необов\'язково)';
+
+  @override
+  String get nativeDashboardsActionDataInvalid =>
+      'Дані мають бути об\'єктом JSON.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

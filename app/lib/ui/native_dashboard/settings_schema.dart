@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
+import '../entity_picker.dart';
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
 
@@ -985,28 +988,184 @@ List<SettingGroup> cardSettings(
     ],
   ];
 
-  SettingRow action(String key, String title) {
-    final own = card[key];
-    final current = own is Map ? '${own['action']}' : 'default';
-    const plain = {'default', 'toggle', 'more-info', 'none'};
-    final custom = !plain.contains(current);
-    return SettingRow(
-      id: key,
-      kind: 'select',
-      title: title,
-      value: custom ? 'custom' : current,
-      options: [
-        ('default', l.fleetDefault),
-        ('toggle', l.gestureToggleEntity),
-        ('more-info', l.nativeDashboardsMoreInfo),
-        ('none', l.fleetNothing),
-        // An action the editor does not build stays as it was.
-        if (custom) ('custom', l.nativeDashboardsCustomAction),
+  /// A Tap or Hold action's rows: the kind, then what it needs under it.
+  /// Perform action takes Home Assistant's action, an optional entity and
+  /// optional data. Navigate takes a view of the dashboard or a link.
+  List<SettingRow> action(String key, String title) {
+    final own = card[key] is Map
+        ? (card[key] as Map).cast<String, Object?>()
+        : null;
+    final kind = switch (own?['action']) {
+      null => 'default',
+      'call-service' => 'perform-action',
+      final a => '$a',
+    };
+    const known = {
+      'default',
+      'toggle',
+      'more-info',
+      'perform-action',
+      'navigate',
+      'none',
+    };
+    final custom = !known.contains(kind);
+    // One field of the action, left out when empty.
+    Map<String, Object?> part(String field, Object? value) {
+      final next = {...?own};
+      if (value == null ||
+          (value is String && value.isEmpty) ||
+          (value is Map && value.isEmpty)) {
+        next.remove(field);
+      } else {
+        next[field] = value;
+      }
+      return set(key, next);
+    }
+
+    final service = '${own?['perform_action'] ?? own?['service'] ?? ''}';
+    final target = own?['target'] is Map
+        ? (own!['target'] as Map).cast<String, Object?>()
+        : const <String, Object?>{};
+    final ids = target['entity_id'];
+    final targetEntity = ids is String
+        ? ids
+        : ids is List && ids.isNotEmpty
+        ? '${ids.first}'
+        : null;
+    // The entity domains the action acts on, once Home Assistant's list of
+    // actions has loaded: null for an action that takes none. Any entity
+    // until then.
+    final actions = PickCatalog.of('actions');
+    // Loaded here too for the remote editor, which picks in the browser.
+    if (kind == 'perform-action' && actions.value == null && manager != null) {
+      final spec = serviceSpec(context, manager.commands, all: true);
+      unawaited(PickCatalog.load(spec.key, spec.loader));
+    }
+    final listed = actions.value?.find(service);
+    final takes = listed == null
+        ? const <String>[]
+        : listed.raw['entity_domains'] is List
+        ? [for (final d in listed.raw['entity_domains'] as List) '$d']
+        : null;
+    final data = own?['data'];
+    final path = '${own?['navigation_path'] ?? ''}';
+    const link = '\u0000link';
+    final isView = views.any((v) => v.path == path);
+    return [
+      SettingRow(
+        id: key,
+        kind: 'select',
+        title: title,
+        value: custom ? 'custom' : kind,
+        options: [
+          ('default', l.fleetDefault),
+          ('toggle', l.gestureToggleEntity),
+          ('more-info', l.nativeDashboardsMoreInfo),
+          ('perform-action', l.nativeDashboardsPerformAction),
+          ('navigate', l.nativeDashboardsNavigate),
+          ('none', l.fleetNothing),
+          // An action the editor does not build stays as it was.
+          if (custom) ('custom', l.nativeDashboardsCustomAction),
+        ],
+        apply: (v) => v == 'custom' || v == kind
+            ? card
+            : set(key, switch (v) {
+                'default' => null,
+                'navigate' => {
+                  'action': 'navigate',
+                  if (views.isNotEmpty) 'navigation_path': views.first.path,
+                },
+                _ => {'action': v},
+              }),
+      ),
+      if (kind == 'perform-action') ...[
+        SettingRow(
+          id: '$key:action',
+          parent: key,
+          kind: 'service',
+          title: l.gestureAction,
+          value: service,
+          placeholder: l.gestureChooseAction,
+          apply: (v) {
+            final name = '${v ?? ''}'.trim();
+            final next = {...?own, 'action': 'perform-action'}
+              ..remove('service');
+            if (name.isEmpty) {
+              next.remove('perform_action');
+            } else {
+              next['perform_action'] = name;
+            }
+            // An entity the new action cannot act on goes with the old one.
+            final picked = PickCatalog.of('actions').value?.find(name);
+            final domains = picked?.raw['entity_domains'];
+            if (targetEntity != null &&
+                picked != null &&
+                (domains is! List ||
+                    (domains.isNotEmpty &&
+                        !domains.contains(targetEntity.split('.').first)))) {
+              next.remove('target');
+            }
+            return set(key, next);
+          },
+        ),
+        if (takes != null)
+          SettingRow(
+            id: '$key:entity',
+            parent: key,
+            kind: 'entity',
+            title: l.gestureEntityOptional,
+            value: targetEntity,
+            domains: takes,
+            allowClear: true,
+            apply: (v) {
+              final id = '${v ?? ''}'.trim();
+              return part(
+                'target',
+                {...target, 'entity_id': id.isEmpty ? null : id}
+                  ..removeWhere((_, x) => x == null),
+              );
+            },
+          ),
+        SettingRow(
+          id: '$key:data',
+          parent: key,
+          kind: 'json',
+          title: l.nativeDashboardsActionData,
+          value: data is Map && data.isNotEmpty ? data : null,
+          placeholder: '{"brightness_pct": 60}',
+          merge: true,
+          // The editors send an object, or null for none.
+          apply: (v) => v == null || v is Map ? part('data', v) : card,
+        ),
       ],
-      apply: (v) => v == 'custom'
-          ? card
-          : set(key, v == 'default' ? null : {'action': v}),
-    );
+      if (kind == 'navigate') ...[
+        SettingRow(
+          id: '$key:goto',
+          parent: key,
+          kind: 'select',
+          title: l.nativeDashboardsGoTo,
+          value: isView ? path : link,
+          options: [
+            for (final v in views) (v.path, v.title),
+            (link, l.nativeDashboardsLink),
+          ],
+          apply: (v) => v == link
+              ? part('navigation_path', isView ? null : path)
+              : part('navigation_path', v),
+        ),
+        if (!isView)
+          SettingRow(
+            id: '$key:link',
+            parent: key,
+            kind: 'text',
+            title: l.nativeDashboardsLink,
+            value: path,
+            placeholder: 'ks://calendar',
+            merge: true,
+            apply: (v) => part('navigation_path', '${v ?? ''}'.trim()),
+          ),
+      ],
+    ];
   }
 
   final hasActions = const {
@@ -1052,8 +1211,8 @@ List<SettingGroup> cardSettings(
       SettingGroup('features', l.groundControlFeatures, features),
     if (hasActions)
       SettingGroup('actions', l.pluginActions, [
-        action('tap_action', l.nativeDashboardsTap),
-        action('hold_action', l.gestureHoldPress),
+        ...action('tap_action', l.nativeDashboardsTap),
+        ...action('hold_action', l.gestureHoldPress),
       ]),
     SettingGroup('visibility', l.screensaverOverlayVisibility, [
       _visibility(context, card),

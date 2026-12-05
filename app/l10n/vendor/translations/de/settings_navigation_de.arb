@@ -279,5 +279,9 @@
   "nativeDashboardsArtwork": "Albumcover",
   "nativeDashboardsArtworkSquare": "Quadratisch",
   "nativeDashboardsArtworkBackground": "Hintergrund",
-  "nativeDashboardsFitContent": "An Inhalt anpassen"
+  "nativeDashboardsFitContent": "An Inhalt anpassen",
+  "nativeDashboardsPerformAction": "Aktion ausführen",
+  "nativeDashboardsNavigate": "Navigieren",
+  "nativeDashboardsActionData": "Daten (optional)",
+  "nativeDashboardsActionDataInvalid": "Die Daten müssen ein JSON-Objekt sein."
 }

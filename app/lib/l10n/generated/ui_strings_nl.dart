@@ -12357,6 +12357,19 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsFitContent => 'Passend bij inhoud';
 
   @override
+  String get nativeDashboardsPerformAction => 'Actie uitvoeren';
+
+  @override
+  String get nativeDashboardsNavigate => 'Navigeren';
+
+  @override
+  String get nativeDashboardsActionData => 'Gegevens (optioneel)';
+
+  @override
+  String get nativeDashboardsActionDataInvalid =>
+      'De gegevens moeten een JSON-object zijn.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override

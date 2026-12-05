@@ -294,9 +294,12 @@ class HomeAssistantManager extends Manager {
             'icons':
                 'true to add icon_path, the SVG path of each icon, for '
                 "the remote admin's service picker",
+            'all':
+                'true to keep scripts and automations, which gestures '
+                'leave out, for a dashboard card action',
           },
           handler: (p) async {
-            final services = await listServices();
+            final services = await listServices(all: p['all'] == true);
             if (services == null) {
               return const CommandResult.fail('could not list services');
             }
@@ -2349,7 +2352,7 @@ class HomeAssistantManager extends Manager {
 
   /// Every service Home Assistant offers, named in its language, for the
   /// service picker. Null when Home Assistant cannot be reached.
-  Future<List<Map<String, Object?>>?> listServices() async {
+  Future<List<Map<String, Object?>>?> listServices({bool all = false}) async {
     final Object? services;
     try {
       services = await _wsCommand({'type': 'get_services'});
@@ -2363,6 +2366,7 @@ class HomeAssistantManager extends Manager {
       services,
       names: await _serviceNames(language),
       titles: await _domainTitles(language),
+      all: all,
     );
   }
 

@@ -209,18 +209,27 @@ Future<PickList?> _loadEntities(CommandRegistry commands) async {
 
 /// Home Assistant's services under their domains' titles, for a gesture
 /// that calls one. Each row keeps the entity domains the service acts on
-/// (`entity_domains`: null for none, empty for any).
-PickSpec serviceSpec(BuildContext context, CommandRegistry commands) =>
-    PickSpec(
-      key: 'services',
-      loader: () => _loadServices(commands),
-      searchHint: gestureText(context, 'Search services'),
-      noGroup: '',
-      chips: false,
-    );
+/// (`entity_domains`: null for none, empty for any). [all] keeps scripts
+/// and automations, for a dashboard card's action.
+PickSpec serviceSpec(
+  BuildContext context,
+  CommandRegistry commands, {
+  bool all = false,
+}) => PickSpec(
+  key: all ? 'actions' : 'services',
+  loader: () => _loadServices(commands, all: all),
+  searchHint: gestureText(context, 'Search services'),
+  noGroup: '',
+  chips: false,
+);
 
-Future<PickList?> _loadServices(CommandRegistry commands) async {
-  final result = await commands.execute('haListServices', const {});
+Future<PickList?> _loadServices(
+  CommandRegistry commands, {
+  bool all = false,
+}) async {
+  final result = await commands.execute('haListServices', {
+    if (all) 'all': true,
+  });
   if (!result.ok || result.data is! List) return null;
   final rows = (result.data as List).whereType<Map>().toList()
     ..sort((a, b) => '${a['name']}'.compareTo('${b['name']}'));
