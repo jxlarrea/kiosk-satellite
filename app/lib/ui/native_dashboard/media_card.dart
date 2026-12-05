@@ -179,12 +179,7 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
         ? null
         : scope.tapped(() => unawaited(media!.showNowPlaying()));
 
-    Widget button(
-      IconData icon,
-      String label,
-      VoidCallback? onTap, {
-      bool lit = false,
-    }) {
+    Widget button(IconData icon, String label, VoidCallback? onTap) {
       final size = Size.square(z.controls);
       return Semantics(
         button: true,
@@ -192,8 +187,8 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
         child: SizedBox.fromSize(
           size: size,
           child: Material(
-            color: ctl.fillFor(lit, t.primary),
-            shape: ctl.shape(size, on: lit, accent: t.primary),
+            color: ctl.fill,
+            shape: ctl.shape(size),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: onTap == null ? null : scope.tapped(onTap),
@@ -202,8 +197,6 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                 size: z.controls * .55,
                 color: onTap == null
                     ? ctl.mutedIcon.withValues(alpha: .4)
-                    : lit
-                    ? ctl.onIcon(t.primary)
                     : ctl.icon,
               ),
             ),
@@ -338,7 +331,6 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                             media!.control(playing ? 'pause' : 'play'),
                           )
                         : null,
-                    lit: now != null,
                   ),
                   SizedBox(width: m.gap),
                   button(
