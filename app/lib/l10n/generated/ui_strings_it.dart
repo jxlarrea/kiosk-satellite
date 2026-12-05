@@ -3335,6 +3335,19 @@ class UiStringsIt extends UiStrings {
   String get libraryDensityCompact => 'Compatta';
 
   @override
+  String get settingLibraryNavigationTitle => 'Navigazione';
+
+  @override
+  String get settingLibraryNavigationDescription =>
+      'Barra laterale o barra delle icone sul tablet. Automatico usa la barra delle icone in verticale.';
+
+  @override
+  String get libraryNavigationSidebar => 'Barra laterale';
+
+  @override
+  String get libraryNavigationRail => 'Barra delle icone';
+
+  @override
   String get libraryMoreResults => 'Altri risultati';
 
   @override

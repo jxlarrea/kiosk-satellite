@@ -1448,6 +1448,51 @@ void main() {
       await tester.pump();
     });
 
+    // Issue #1710: a tablet takes the rail by choice, or on its own in
+    // portrait. The sidebar's LIBRARY heading tells the two apart.
+    for (final (name, size, navigation, rail) in [
+      ('landscape, Automatic', const Size(1280, 800), 'auto', false),
+      ('portrait, Automatic', const Size(640, 1024), 'auto', true),
+      ('portrait, Sidebar', const Size(640, 1024), 'sidebar', false),
+      ('landscape, Rail', const Size(1280, 800), 'rail', true),
+    ]) {
+      testWidgets('a tablet in $name lists the places on the '
+          '${rail ? 'rail' : 'sidebar'}', (tester) async {
+        final source = _FakeSource(album);
+        final c = await container(source: source);
+        await c.settings.set(defs.libraryNavigation, navigation);
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+        c.musicLibrary.visible.value = true;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Stack(children: [MusicLibraryOverlay(container: c)]),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('LIBRARY'), rail ? findsNothing : findsOneWidget);
+        if (rail) {
+          // The rail's Library tab opens the first list with the category
+          // chips and the tablet's tiles.
+          await tester.tap(find.text('Library'));
+          await tester.pumpAndSettle();
+          expect(find.text('Albums'), findsOneWidget);
+          expect(find.text('Artists'), findsOneWidget);
+          expect(find.byType(LibraryArt), findsWidgets);
+          // Switched while open, as from the remote admin.
+          await c.settings.set(defs.libraryNavigation, 'sidebar');
+          await tester.pumpAndSettle();
+          expect(find.text('LIBRARY'), findsOneWidget);
+        }
+        expect(tester.takeException(), isNull);
+        c.musicLibrary.visible.value = false;
+        await tester.pump();
+      });
+    }
+
     for (final (name, close) in [
       (
         'a screensaver starts',

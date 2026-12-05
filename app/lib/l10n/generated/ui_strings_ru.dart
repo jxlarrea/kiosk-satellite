@@ -3325,6 +3325,19 @@ class UiStringsRu extends UiStrings {
   String get libraryDensityCompact => 'Компактная';
 
   @override
+  String get settingLibraryNavigationTitle => 'Навигация';
+
+  @override
+  String get settingLibraryNavigationDescription =>
+      'Боковая панель или панель значков на планшете. «Автоматически» в портретной ориентации использует панель значков.';
+
+  @override
+  String get libraryNavigationSidebar => 'Боковая панель';
+
+  @override
+  String get libraryNavigationRail => 'Панель значков';
+
+  @override
   String get libraryMoreResults => 'Другие результаты';
 
   @override

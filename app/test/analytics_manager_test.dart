@@ -922,6 +922,7 @@ void main() {
     expect(u['library_kiosk_allowed'], isTrue);
     expect(u['library_idle_close_minutes'], '2');
     expect(u['library_grid_density'], 'compact');
+    expect(u['library_navigation'], 'auto');
     expect(u['library_source_picker'], isFalse);
     expect(u['library_speaker_pill'], isFalse);
     expect(u['library_text_scale'], 100);

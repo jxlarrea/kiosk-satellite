@@ -3326,6 +3326,19 @@ class UiStringsUk extends UiStrings {
   String get libraryDensityCompact => 'Компактна';
 
   @override
+  String get settingLibraryNavigationTitle => 'Навігація';
+
+  @override
+  String get settingLibraryNavigationDescription =>
+      'Бічна панель або панель значків на планшеті. Автоматично в книжковій орієнтації використовується панель значків.';
+
+  @override
+  String get libraryNavigationSidebar => 'Бічна панель';
+
+  @override
+  String get libraryNavigationRail => 'Панель значків';
+
+  @override
   String get libraryMoreResults => 'Інші результати';
 
   @override

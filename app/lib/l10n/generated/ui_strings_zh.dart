@@ -3234,6 +3234,18 @@ class UiStringsZh extends UiStrings {
   String get libraryDensityCompact => '紧凑';
 
   @override
+  String get settingLibraryNavigationTitle => '导航';
+
+  @override
+  String get settingLibraryNavigationDescription => '平板上使用侧边栏或图标栏。自动在竖屏时使用图标栏。';
+
+  @override
+  String get libraryNavigationSidebar => '侧边栏';
+
+  @override
+  String get libraryNavigationRail => '图标栏';
+
+  @override
   String get libraryMoreResults => '更多结果';
 
   @override
@@ -20938,6 +20950,18 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get libraryDensityCompact => '紧凑';
+
+  @override
+  String get settingLibraryNavigationTitle => '导航';
+
+  @override
+  String get settingLibraryNavigationDescription => '平板上使用侧边栏或图标栏。自动在竖屏时使用图标栏。';
+
+  @override
+  String get libraryNavigationSidebar => '侧边栏';
+
+  @override
+  String get libraryNavigationRail => '图标栏';
 
   @override
   String get libraryMoreResults => '更多结果';

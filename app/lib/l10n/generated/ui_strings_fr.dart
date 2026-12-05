@@ -3342,6 +3342,19 @@ class UiStringsFr extends UiStrings {
   String get libraryDensityCompact => 'Compacte';
 
   @override
+  String get settingLibraryNavigationTitle => 'Navigation';
+
+  @override
+  String get settingLibraryNavigationDescription =>
+      'Barre latérale ou barre d\'icônes sur une tablette. Automatique utilise la barre d\'icônes en portrait.';
+
+  @override
+  String get libraryNavigationSidebar => 'Barre latérale';
+
+  @override
+  String get libraryNavigationRail => 'Barre d\'icônes';
+
+  @override
   String get libraryMoreResults => 'Autres résultats';
 
   @override

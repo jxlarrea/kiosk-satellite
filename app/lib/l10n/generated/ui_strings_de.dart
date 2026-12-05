@@ -3355,6 +3355,19 @@ class UiStringsDe extends UiStrings {
   String get libraryDensityCompact => 'Kompakt';
 
   @override
+  String get settingLibraryNavigationTitle => 'Navigation';
+
+  @override
+  String get settingLibraryNavigationDescription =>
+      'Seitenleiste oder Symbolleiste auf einem Tablet. Automatisch nutzt im Hochformat die Symbolleiste.';
+
+  @override
+  String get libraryNavigationSidebar => 'Seitenleiste';
+
+  @override
+  String get libraryNavigationRail => 'Symbolleiste';
+
+  @override
   String get libraryMoreResults => 'Weitere Ergebnisse';
 
   @override

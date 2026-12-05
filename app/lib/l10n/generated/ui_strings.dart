@@ -5917,6 +5917,30 @@ abstract class UiStrings {
   /// **'Compact'**
   String get libraryDensityCompact;
 
+  /// Setting label: whether a tablet lists the library's sections in a sidebar or on a narrow rail of icons.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigation'**
+  String get settingLibraryNavigationTitle;
+
+  /// Setting description. Sidebar, rail and Automatic are the options. The rail is a narrow column of icons with short labels.
+  ///
+  /// In en, this message translates to:
+  /// **'Sidebar or rail on a tablet. Automatic uses the rail in portrait.'**
+  String get settingLibraryNavigationDescription;
+
+  /// Navigation option: a wide column listing the library's sections by name.
+  ///
+  /// In en, this message translates to:
+  /// **'Sidebar'**
+  String get libraryNavigationSidebar;
+
+  /// Navigation option: a narrow column of icons with short labels, which leaves more room for the tiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Rail'**
+  String get libraryNavigationRail;
+
   /// Search results shelf for entries of other kinds.
   ///
   /// In en, this message translates to:

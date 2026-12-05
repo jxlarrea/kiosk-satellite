@@ -3312,6 +3312,19 @@ class UiStringsEn extends UiStrings {
   String get libraryDensityCompact => 'Compact';
 
   @override
+  String get settingLibraryNavigationTitle => 'Navigation';
+
+  @override
+  String get settingLibraryNavigationDescription =>
+      'Sidebar or rail on a tablet. Automatic uses the rail in portrait.';
+
+  @override
+  String get libraryNavigationSidebar => 'Sidebar';
+
+  @override
+  String get libraryNavigationRail => 'Rail';
+
+  @override
   String get libraryMoreResults => 'More results';
 
   @override

@@ -2820,6 +2820,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingLibraryGridDensityTitle",
     "description": "settingLibraryGridDensityDescription",
   },
+  "library.navigation": {
+    "title": "settingLibraryNavigationTitle",
+    "description": "settingLibraryNavigationDescription",
+  },
   "library.source_picker": {
     "title": "settingLibrarySourcePickerTitle",
     "description": "settingLibrarySourcePickerDescription",

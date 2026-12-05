@@ -32786,5 +32786,29 @@
     "translation": "84a7443bbf6aba7ae2a625e1b08ad4a557f5db6a28b76dd2dab6b4bde20092d9",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "libraryNavigationSidebar": {
+    "source": "26159ff9d620b6bc841f3af14457615a54b634754bc5568437fe7ba8f0e4b3b1",
+    "translation": "37ceece06285130b749d22940ded2ab56d469e73114ab4b9ac2550e7cc121231",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "libraryNavigationRail": {
+    "source": "3add9e638a0bd75885ecdc3c0f87b5202ce5a56c6d91c12a838fc77dc768c746",
+    "translation": "da0fb374d4a8568b565f9fe08009c750989776d5ade58d4dd8736c10f8f1f3a9",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingLibraryNavigationTitle": {
+    "source": "4ade11a5f79ba058d65e176810643381a12be1f5bf23c61666ce040f5681f87d",
+    "translation": "e976cd7c5c09e8570c835ceddb850b1642e26975524346ab760d76ff8d4662ad",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingLibraryNavigationDescription": {
+    "source": "1cb80f1b8c0c6014d6160b99808208c57e5495208b38f6ad55536a2cdf7a6782",
+    "translation": "950df19edb5065becf0496714d03df5644f11dfcb25f1c0aa1e1990a51a3983f",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

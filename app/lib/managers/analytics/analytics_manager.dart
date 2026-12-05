@@ -955,6 +955,7 @@ class AnalyticsManager extends Manager {
       'library_kiosk_allowed': s.get(defs.kioskAllowMusicLibrary),
       'library_idle_close_minutes': s.get(defs.libraryIdleCloseMinutes),
       'library_grid_density': s.get(defs.libraryGridDensity),
+      'library_navigation': s.get(defs.libraryNavigation),
       'library_text_scale': s.get(defs.libraryTextScale).round(),
       'library_square_artwork': s.get(defs.librarySquareArtwork),
       'library_source_picker': s.get(defs.librarySourcePicker),

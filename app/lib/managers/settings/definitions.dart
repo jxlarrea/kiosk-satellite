@@ -12384,6 +12384,24 @@ const libraryGridDensity = SettingDef<String>(
   },
 );
 
+/// How a tablet lists the library's places (issue #1710): the sidebar,
+/// or the rail a short screen uses, which leaves the tiles more room.
+/// Automatic takes the rail in portrait. A short screen always has the
+/// rail and a phone the tabs along the bottom.
+const libraryNavigation = SettingDef<String>(
+  key: 'library.navigation',
+  type: SettingType.select,
+  defaultValue: 'auto',
+  title: 'Navigation',
+  description:
+      'Sidebar or rail on a tablet. Automatic uses the rail in portrait.',
+  category: 'Sendspin',
+  subpage: 'Music Library',
+  section: 'User Interface',
+  options: ['auto', 'sidebar', 'rail'],
+  optionLabels: {'auto': 'Automatic', 'sidebar': 'Sidebar', 'rail': 'Rail'},
+);
+
 /// The source picker in the library (issue #1201). Off keeps the library
 /// on [librarySource], which only Settings and the remote admin change.
 const librarySourcePicker = SettingDef<bool>(
@@ -16744,6 +16762,7 @@ const List<SettingDef<Object>> allSettings = [
   libraryTextScale,
   librarySquareArtwork,
   libraryGridDensity,
+  libraryNavigation,
   librarySourcePicker,
   librarySpeakerPill,
   librarySort,

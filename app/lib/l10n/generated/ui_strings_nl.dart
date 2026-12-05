@@ -3331,6 +3331,19 @@ class UiStringsNl extends UiStrings {
   String get libraryDensityCompact => 'Compact';
 
   @override
+  String get settingLibraryNavigationTitle => 'Navigatie';
+
+  @override
+  String get settingLibraryNavigationDescription =>
+      'Zijbalk of pictogrambalk op een tablet. Automatisch gebruikt staand de pictogrambalk.';
+
+  @override
+  String get libraryNavigationSidebar => 'Zijbalk';
+
+  @override
+  String get libraryNavigationRail => 'Pictogrambalk';
+
+  @override
   String get libraryMoreResults => 'Meer resultaten';
 
   @override

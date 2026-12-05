@@ -873,6 +873,11 @@ final _messages = <String, String Function(UiStrings)>{
   'libraryDensityComfortable': (s) => s.libraryDensityComfortable,
   'libraryDensityStandard': (s) => s.libraryDensityStandard,
   'libraryDensityCompact': (s) => s.libraryDensityCompact,
+  'settingLibraryNavigationTitle': (s) => s.settingLibraryNavigationTitle,
+  'settingLibraryNavigationDescription': (s) =>
+      s.settingLibraryNavigationDescription,
+  'libraryNavigationSidebar': (s) => s.libraryNavigationSidebar,
+  'libraryNavigationRail': (s) => s.libraryNavigationRail,
   'libraryMoreResults': (s) => s.libraryMoreResults,
   'libraryTopTracks': (s) => s.libraryTopTracks,
   'libraryKindArtist': (s) => s.libraryKindArtist,

@@ -171,6 +171,7 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
       if (mounted &&
           (e.key == defs.librarySquareArtwork.key ||
               e.key == defs.libraryGridDensity.key ||
+              e.key == defs.libraryNavigation.key ||
               e.key == defs.libraryTextScale.key ||
               e.key == defs.librarySourcePicker.key ||
               e.key == defs.librarySpeakerPill.key)) {
@@ -745,6 +746,10 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
               child: ValueListenableBuilder<String>(
                 valueListenable: c.musicLibrary.pickName,
                 builder: (context, _, _) => switch (layout) {
+                  LibraryLayout.roomy when _tabletRail(media.size) => _short(
+                    context,
+                    tiles: LibraryLayout.roomy,
+                  ),
                   LibraryLayout.roomy => _roomy(context),
                   LibraryLayout.short => _short(context),
                   LibraryLayout.narrow => _narrow(context),
@@ -756,6 +761,16 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
       ),
     );
   }
+
+  /// Whether a tablet lists the library's places on the rail instead of
+  /// the sidebar (issue #1710). Automatic takes it in portrait, where the
+  /// sidebar would leave the tiles little room.
+  bool _tabletRail(Size size) =>
+      switch (c.settings.get(defs.libraryNavigation)) {
+        'rail' => true,
+        'sidebar' => false,
+        _ => size.height > size.width,
+      };
 
   /// The tabs the rail and the bottom bar offer for the source.
   List<(String, IconData, String)> _tabs(UiStrings s) {
@@ -833,7 +848,8 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
     final s = l10n(context);
     final theme = Theme.of(context);
     // The sidebar, the docked queue and a list at least as wide as either.
-    final dock = MediaQuery.sizeOf(context).width >= 256 + 400 + 400;
+    final width = MediaQuery.sizeOf(context).width;
+    final dock = width >= 256 + 400 + 400;
     final title = _stack.isNotEmpty
         ? null
         : switch (_place.nav) {
@@ -907,7 +923,12 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
                                 const Spacer(),
                               const SizedBox(width: 12),
                               if (_showsSpeakerPill) ...[
-                                _speakerPill(height: 44),
+                                // Half the header at most, so the close
+                                // button fits beside the sidebar in portrait.
+                                _speakerPill(
+                                  height: 44,
+                                  maxWidth: math.min(300, (width - 256) / 2),
+                                ),
                                 const SizedBox(width: 4),
                               ],
                               _closeButton(size: 28),
@@ -1146,16 +1167,31 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
 
   // ── Short: top bar, rail, content, player bar ────────────────────
 
-  Widget _short(BuildContext context) {
+  /// A short screen, or a tablet that takes the rail when [tiles] is
+  /// roomy: the same rail with the tablet's header, tiles and player bar.
+  Widget _short(
+    BuildContext context, {
+    LibraryLayout tiles = LibraryLayout.short,
+  }) {
     final s = l10n(context);
     final tabs = _tabs(s);
     final searching = _place.nav == 'search' && _stack.isEmpty;
+    final tablet = tiles == LibraryLayout.roomy;
+    // The rail, the docked queue and a list at least as wide as either.
+    final width = MediaQuery.sizeOf(context).width;
+    final dock = tablet && width >= 88 + 400 + 400;
+    final edge = tablet ? 32.0 : 16.0;
     return Column(
       children: [
         SizedBox(
-          height: 56,
+          height: tablet ? 76 : 56,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 8, 0),
+            padding: EdgeInsets.fromLTRB(
+              tablet ? 24 : 18,
+              0,
+              tablet ? 20 : 8,
+              0,
+            ),
             child: Row(
               children: [
                 // The eyebrow gets up to half of the room before the pill
@@ -1169,23 +1205,43 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
                           constraints: BoxConstraints(
                             maxWidth: box.maxWidth / 2,
                           ),
-                          child: _eyebrow(LibraryLayout.short),
+                          child: _eyebrow(tiles),
                         ),
                         const SizedBox(width: 12),
                         if (_stack.isNotEmpty) _backButton(),
-                        if (searching) Expanded(child: _searchField(44)),
+                        if (searching)
+                          Expanded(
+                            child: tablet
+                                ? Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        maxWidth: 560,
+                                      ),
+                                      child: _searchField(52),
+                                    ),
+                                  )
+                                : _searchField(44),
+                          ),
                       ],
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
-                if (_showsSpeakerPill) _speakerPill(height: 40, maxWidth: 260),
-                _closeButton(),
+                if (_showsSpeakerPill)
+                  _speakerPill(
+                    height: tablet ? 44 : 40,
+                    // A third of a tablet at most, so the eyebrow
+                    // keeps its size in portrait.
+                    maxWidth: tablet ? math.min(320, width * .35) : 260,
+                  ),
+                if (tablet) const SizedBox(width: 4),
+                _closeButton(size: tablet ? 28 : 26),
               ],
             ),
           ),
         ),
-        if (_queueOpen)
+        if (_queueOpen && !dock)
           Expanded(child: _queuePanel())
         else
           Expanded(
@@ -1263,19 +1319,26 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (searching)
-                        _searchChips(const EdgeInsets.fromLTRB(4, 0, 16, 10)),
+                        _searchChips(EdgeInsets.fromLTRB(4, 0, edge, 10)),
                       if (_place.nav == 'library' && _stack.isEmpty)
-                        _categoryBar(const EdgeInsets.fromLTRB(4, 0, 16, 10)),
+                        _categoryBar(EdgeInsets.fromLTRB(4, 0, edge, 10)),
                       Expanded(
                         child: _content(
                           context,
-                          LibraryLayout.short,
-                          const EdgeInsets.fromLTRB(4, 0, 16, 12),
+                          tiles,
+                          EdgeInsets.fromLTRB(
+                            4,
+                            tablet ? 4 : 0,
+                            edge,
+                            tablet ? 24 : 12,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
+                if (_queueOpen && dock)
+                  SizedBox(width: 400, child: _queuePanel(docked: true)),
               ],
             ),
           ),
@@ -1283,7 +1346,7 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
           _chrome(
             _MiniPlayer(
               container: c,
-              layout: LibraryLayout.short,
+              layout: tiles,
               onQueue: _toggleQueue,
               queueOpen: _queueOpen,
               onSpeakers: _pickSpeaker,
@@ -1525,14 +1588,15 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
     List<(String?, String)> chips,
     String? selected,
     ValueChanged<String?> onPick,
-  ) => SizedBox(
-    height: 36 + padding.vertical,
-    child: Padding(
-      padding: padding,
-      child: EdgeFade(
-        axis: Axis.horizontal,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
+  ) => Padding(
+    padding: padding,
+    // The row is as tall as the chips: a fixed height squeezed them at a
+    // larger text scale and pushed their labels down.
+    child: EdgeFade(
+      axis: Axis.horizontal,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
           children: [
             for (final (key, label) in chips)
               Padding(
@@ -1541,6 +1605,7 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
                   label: Text(label),
                   selected: key == selected,
                   showCheckmark: false,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   onSelected: (_) => onPick(key),
                 ),
               ),

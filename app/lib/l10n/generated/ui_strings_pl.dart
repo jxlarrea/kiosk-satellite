@@ -3334,6 +3334,19 @@ class UiStringsPl extends UiStrings {
   String get libraryDensityCompact => 'Kompaktowa';
 
   @override
+  String get settingLibraryNavigationTitle => 'Nawigacja';
+
+  @override
+  String get settingLibraryNavigationDescription =>
+      'Pasek boczny lub pasek ikon na tablecie. Opcja „Automatyczna” w orientacji pionowej używa paska ikon.';
+
+  @override
+  String get libraryNavigationSidebar => 'Pasek boczny';
+
+  @override
+  String get libraryNavigationRail => 'Pasek ikon';
+
+  @override
   String get libraryMoreResults => 'Więcej wyników';
 
   @override
