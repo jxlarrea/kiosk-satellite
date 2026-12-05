@@ -6,6 +6,7 @@ import 'dart:math' show Random, min;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../core/logging.dart';
+import '../voice/ha_socket.dart';
 import 'music_assistant_api.dart' show repeatMode;
 import 'remote_player.dart';
 
@@ -452,28 +453,21 @@ class HaRemotePlayer implements RemotePlayer {
   Map<String, Object?>? get snapshot => _snapshot;
 
   /// Every media_player entity Home Assistant has, for the player picker:
-  /// id, friendly name and availability. One REST call; the list is the
-  /// whole instance, so it is fetched when the picker opens rather than
-  /// kept.
+  /// id, friendly name and availability. One websocket get_states; the
+  /// list is the whole instance, so it is fetched when the picker opens
+  /// rather than kept. Not the REST /api/states: it fails with HTTP 500
+  /// for every caller when any one entity holds an attribute that does not
+  /// serialize, where the websocket leaves that entity out (issue #1705).
   static Future<List<Map<String, Object?>>> listMediaPlayers({
     required String baseUrl,
     required String token,
     bool withMusicAssistant = false,
   }) async {
-    final client = HttpClient();
+    final socket = HaSocket(baseUrl: () => baseUrl, token: () => token);
     try {
-      final request = await client
-          .getUrl(Uri.parse('$baseUrl/api/states'))
+      final decoded = await socket
+          .request({'type': 'get_states'})
           .timeout(const Duration(seconds: 15));
-      request.headers.set('Authorization', 'Bearer $token');
-      final response = await request.close().timeout(
-        const Duration(seconds: 15),
-      );
-      if (response.statusCode != 200) {
-        throw HttpException('HTTP ${response.statusCode}');
-      }
-      final body = await response.transform(utf8.decoder).join();
-      final decoded = jsonDecode(body);
       if (decoded is! List) return const [];
       final players = <Map<String, Object?>>[];
       for (final item in decoded) {
@@ -503,7 +497,7 @@ class HaRemotePlayer implements RemotePlayer {
       );
       return players;
     } finally {
-      client.close(force: true);
+      unawaited(socket.close());
     }
   }
 }

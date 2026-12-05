@@ -16,6 +16,9 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 - **The dashboard picker lists dashboards under headings.** The list on the left now groups **Native dashboards**, **HA dashboards**, **Ingress pages**, **HA Pages** and **Custom Pages**, in that order, on the device and in the remote admin.
 - **No WebView starts until a page needs one.** Kiosk Satellite started Chromium when the app opened, to guard camera streams in web pages, even with nothing to show in a WebView. That guard now starts with the first WebView, so a kiosk with a native start dashboard runs no web renderer.
 
+### Fixed
+- **Media player lists load when one Home Assistant entity is broken.** The list of Home Assistant media players, in **Play sounds on** and the other speaker and player pickers, came from Home Assistant's REST API. That API answers HTTP 500 for everything when a single entity holds an attribute it cannot turn into JSON, so the list stayed empty with "Home Assistant did not answer: HttpException: HTTP 500" (#1705). The list now comes over Home Assistant's WebSocket, which leaves that entity out and lists the rest.
+
 ## v2026.12.2 - 2026-12-03
 
 ### Added
