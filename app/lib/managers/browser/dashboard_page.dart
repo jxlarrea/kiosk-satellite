@@ -26,6 +26,13 @@ final dashboardPageKeys = {
 bool isNativeDashboardLink(String url) =>
     kioskLinkAction(url)?['type'] == 'native_dashboard';
 
+/// The native dashboard's path in a `ks://dashboard` link, null for any
+/// other URL.
+String? nativeDashboardPath(String url) {
+  final action = kioskLinkAction(url);
+  return action?['type'] == 'native_dashboard' ? '${action!['path']}' : null;
+}
+
 /// Whether the kiosk has a use for the dashboard page. Classic shows it
 /// unless its start dashboard is a native one with no view rotation.
 /// Compass needs it only for a dashboard view in its layout. Both need it
@@ -37,7 +44,11 @@ bool dashboardPageNeeded(SettingsManager settings) {
     if (!isNativeDashboardLink(settings.get(defs.startUrl))) return true;
     if (settings.get(defs.haRotationEnabled)) return true;
   } else {
-    final layout = CompassLayout.decode(settings.get(defs.navCompassLayout));
+    // A native start dashboard is drawn by the app, so the view that
+    // stands for the start dashboard needs no page.
+    final layout = CompassLayout.decode(
+      settings.get(defs.navCompassLayout),
+    ).withNativeHome(nativeDashboardPath(settings.get(defs.startUrl)));
     if (layout.dashboards.isNotEmpty) return true;
   }
   if (settings.get(defs.voiceRuntime) == 'dashboard') return true;

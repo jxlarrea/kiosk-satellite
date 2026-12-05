@@ -77,7 +77,7 @@ class NativeDashboardHome extends StatelessWidget {
     builder: (context, _) {
       final dashboard = manager.home.value;
       if (dashboard == null) {
-        if (!manager.homeLinked) return const SizedBox.shrink();
+        if (!manager.homeMissing) return const SizedBox.shrink();
         // The link names no stored dashboard: say so rather than show
         // a blank screen.
         final scheme = Theme.of(context).colorScheme;

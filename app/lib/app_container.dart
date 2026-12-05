@@ -775,6 +775,11 @@ class AppContainer {
     });
     // The dashboard page exists only while something uses it.
     followDashboardPage(settings, bus, browser.pageNeeded);
+    // The start dashboard takes the page's place only in Classic with no
+    // page in use. Compass opens it as one of its native dashboard views.
+    nativeDashboards.homeInPlace = () =>
+        !browser.pageNeeded.value && settings.get(navStyle) != 'compass';
+    browser.pageNeeded.addListener(nativeDashboards.placeHome);
     nativeDashboards.setHomeLink(settings.get(startUrl));
     nativeDashboards.themeId.value = settings.get(nativeDashboardsTheme);
     // Settings > Native Dashboards' UI scale and Text scale, as fractions.
@@ -888,6 +893,7 @@ class AppContainer {
       if (e.key == startUrl.key) {
         nativeDashboards.setHomeLink('${e.value ?? ''}');
       }
+      if (e.key == navStyle.key) nativeDashboards.placeHome();
       if (e.key == nativeDashboardsTheme.key) {
         nativeDashboards.themeId.value = settings.get(nativeDashboardsTheme);
       }

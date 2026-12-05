@@ -13,6 +13,7 @@ import 'no_cache_script.dart';
 import 'page_fullscreen_script.dart';
 import 'url_filter.dart';
 import 'dashboard_camera_script.dart';
+import 'dashboard_page.dart';
 import 'dashboard_state.dart';
 import 'visibility_mask_script.dart';
 import 'webview_snapshot_width.dart';
@@ -179,6 +180,21 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
   final ValueNotifier<int> consoleRevision = ValueNotifier(0);
 
   String get startUrl => _settings.get(defs.startUrl);
+
+  /// The page the dashboard WebView starts on. A native start dashboard
+  /// (a `ks://dashboard` start URL) draws itself, so the page, kept for a
+  /// Compass dashboard view, view rotation, the Home Assistant Dashboard
+  /// screensaver or Voice Satellite, opens on Home Assistant's default
+  /// dashboard. A WebView cannot load a `ks://` link.
+  String get pageStartUrl {
+    final start = startUrl;
+    if (!isNativeDashboardLink(start)) return start;
+    final ha = Uri.tryParse(_settings.get(defs.haUrl).trim());
+    if (ha == null || !(ha.isScheme('http') || ha.isScheme('https'))) {
+      return '';
+    }
+    return ha.host.isEmpty ? '' : '${ha.origin}/';
+  }
 
   /// External page shown OVER the dashboard during its rotation slot (null
   /// when none). The kiosk screen builds and tears down an overlay WebView
@@ -670,7 +686,7 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
               'dashboard (discussion #110). Unlike reload, this leaves '
               'whatever page is currently shown.',
           handler: (_) async {
-            final target = _settings.get(defs.startUrl);
+            final target = pageStartUrl;
             if (target.isEmpty) {
               return const CommandResult.fail('no Start URL configured');
             }
@@ -871,7 +887,7 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
             await CookieManager.instance().deleteAllCookies();
             await WebStorageManager.instance().deleteAllData();
             await InAppWebViewController.clearAllCache();
-            if (startUrl.isNotEmpty) await loadUrl(startUrl);
+            if (pageStartUrl.isNotEmpty) await loadUrl(pageStartUrl);
             return const CommandResult.ok();
           },
         ),
@@ -1273,9 +1289,14 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
   /// The origin the dashboard page runs on, the secure context proxy's
   /// while that is on: its localStorage is the page's.
   String? get _pageOrigin {
-    if (startUrl.isEmpty) return null;
-    final uri = Uri.tryParse(urlMapper?.call(startUrl) ?? startUrl);
-    if (uri == null || !uri.hasScheme || uri.host.isEmpty) return null;
+    final start = pageStartUrl;
+    if (start.isEmpty) return null;
+    final uri = Uri.tryParse(urlMapper?.call(start) ?? start);
+    if (uri == null ||
+        !(uri.isScheme('http') || uri.isScheme('https')) ||
+        uri.host.isEmpty) {
+      return null;
+    }
     return uri.origin;
   }
 
@@ -1696,7 +1717,7 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
     // first load has already been redirected to the HA login page, and a
     // reload there re-shows the login form — the frontend only reads the
     // just-restored auth tokens when it loads a real dashboard URL.
-    final target = _settings.get(defs.startUrl);
+    final target = pageStartUrl;
     if (target.isEmpty) {
       await runJs('location.reload()');
     } else {
@@ -1838,6 +1859,12 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
   Future<void> loadUrl(String url) async {
     if (!pageNeeded.value) {
       log.info(name, 'not loading $url: no dashboard view in use');
+      return;
+    }
+    // A native dashboard is drawn by the app: the WebView can only show
+    // an error page for its link.
+    if (isNativeDashboardLink(url)) {
+      log.info(name, 'not loading $url: a native dashboard link');
       return;
     }
     // An explicit navigation targets the main WebView; an overlay page
@@ -2045,7 +2072,11 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
   /// the dashboard WebView, and the managed Home Assistant connection
   /// serves them.
   bool isCustomPageOrigin(Uri url) =>
-      url.hasAuthority && customPageOrigins.contains(url.origin);
+      // Uri.origin throws for anything but http and https, such as a
+      // ks://dashboard link.
+      (url.isScheme('http') || url.isScheme('https')) &&
+      url.host.isNotEmpty &&
+      customPageOrigins.contains(url.origin);
 
   /// The origins whose pages may learn who Face Recognition sees at the
   /// kiosk through the JS API: Home Assistant's, its loopback form while
@@ -2528,7 +2559,7 @@ return n;
         last.isNotEmpty &&
         !last.startsWith('chrome-error') &&
         !last.startsWith('about:');
-    return usable ? last : startUrl;
+    return usable ? last : pageStartUrl;
   }
 
   /// Load the dashboard again, now — the offline notice's Retry button, and

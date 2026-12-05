@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/managers/navigation/compass_layout.dart';
 
@@ -209,5 +211,23 @@ void main() {
     // A dashboard view is held by its path.
     expect(layout.holds(const CompassView('dashboard', path: 'a/b')), isFalse);
     expect(layout.holds(const CompassView('calendar')), isFalse);
+  });
+
+  test('a native start dashboard is the start dashboard view', () {
+    final layout = CompassLayout.decode(
+      jsonEncode({
+        'center': {'kind': 'dashboard'},
+        'right': [
+          {'kind': 'native_dashboard', 'path': 'home'},
+          {'kind': 'calendar'},
+        ],
+      }),
+    ).withNativeHome('home');
+    expect(layout.center, const CompassView('native_dashboard', path: 'home'));
+    // The same dashboard placed again goes.
+    expect(layout.right, [const CompassView('calendar')]);
+    expect(layout.dashboards, isEmpty);
+    // Any other start leaves the layout as it is.
+    expect(const CompassLayout().withNativeHome(null).center, CompassView.home);
   });
 }

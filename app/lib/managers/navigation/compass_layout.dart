@@ -248,6 +248,31 @@ class CompassLayout {
       center.key == view.key ||
       [...up, ...right, ...down, ...left].any((v) => v.key == view.key);
 
+  /// The layout with the start dashboard's view ([CompassView.home]) as
+  /// the native dashboard at [path], for a kiosk whose start URL is a
+  /// `ks://dashboard` link: that dashboard is drawn by the app, not loaded
+  /// in the dashboard page. A view of the same dashboard placed elsewhere
+  /// too goes, as a layout holds each view once.
+  CompassLayout withNativeHome(String? path) {
+    if (path == null || path.isEmpty || !holds(CompassView.home)) return this;
+    final native = CompassView('native_dashboard', path: path);
+    CompassView swap(CompassView view) =>
+        view == CompassView.home ? native : view;
+    final middle = swap(center);
+    final seen = {middle.key};
+    List<CompassView> side(List<CompassView> views) => [
+      for (final view in views.map(swap))
+        if (seen.add(view.key)) view,
+    ];
+    return CompassLayout(
+      center: middle,
+      up: side(up),
+      right: side(right),
+      down: side(down),
+      left: side(left),
+    );
+  }
+
   /// Every dashboard view placed, the center first.
   List<CompassView> get dashboards => [
     for (final slot in slots)

@@ -877,7 +877,7 @@ class _CompassViewDialogState extends State<_CompassViewDialog> {
   /// stands for.
   String get _home =>
       dashboardPathOfUrl(
-        c.browser.startUrl,
+        c.browser.pageStartUrl,
         c.homeAssistant.baseUrl,
         pages: c.homeAssistant.customPages,
       ) ??
@@ -924,7 +924,7 @@ class _CompassViewDialogState extends State<_CompassViewDialog> {
 
   Future<void> _pickDashboard() async {
     final controllerHome = dashboardPathOfUrl(
-      c.browser.startUrl,
+      c.browser.pageStartUrl,
       c.homeAssistant.baseUrl,
       pages: c.homeAssistant.customPages,
     );
@@ -943,7 +943,7 @@ class _CompassViewDialogState extends State<_CompassViewDialog> {
     final strings = l10n(context);
     final theme = Theme.of(context);
     final home = dashboardPathOfUrl(
-      c.browser.startUrl,
+      c.browser.pageStartUrl,
       c.homeAssistant.baseUrl,
       pages: c.homeAssistant.customPages,
     );

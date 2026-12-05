@@ -67,6 +67,27 @@ void main() {
     expect(c.browser.pageNeeded.value, isTrue);
   });
 
+  test('Compass with a native start dashboard needs no page', () async {
+    // The default layout: the start dashboard in the center.
+    await set(defs.startUrl.key, 'ks://dashboard/home/home');
+    await set(defs.navStyle.key, 'compass');
+    expect(dashboardPageNeeded(c.settings), isFalse);
+    expect(c.browser.pageNeeded.value, isFalse);
+
+    // A Home Assistant view placed beside it brings the page back, on
+    // Home Assistant's default dashboard.
+    await set(
+      defs.navCompassLayout.key,
+      jsonEncode({
+        'center': {'kind': 'dashboard'},
+        'right': [
+          {'kind': 'dashboard', 'path': 'lovelace/lights'},
+        ],
+      }),
+    );
+    expect(c.browser.pageNeeded.value, isTrue);
+  });
+
   test('only Compass without a dashboard view drops the page', () async {
     // Classic shows the page, whatever the layout says.
     await set(defs.navCompassLayout.key, noDashboard);

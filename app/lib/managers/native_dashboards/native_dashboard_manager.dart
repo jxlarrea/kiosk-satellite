@@ -126,6 +126,20 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   bool get homeLinked =>
       kioskLinkAction(_homeLink)?['type'] == 'native_dashboard';
 
+  /// Whether the start dashboard is drawn in the page's place, under
+  /// everything. Only in Classic with no dashboard page in use: Compass
+  /// opens it as a native dashboard view, like any other, and a page in
+  /// use (view rotation, the Home Assistant Dashboard screensaver or
+  /// Voice Satellite in the dashboard) takes that place. Set by the app.
+  bool Function() homeInPlace = () => true;
+
+  /// Whether the start URL names a dashboard that is not stored, where
+  /// the start dashboard would be drawn.
+  bool get homeMissing => homeLinked && homeInPlace() && home.value == null;
+
+  /// Reads [homeInPlace] again, after what it depends on changed.
+  void placeHome() => _resolveHome();
+
   final entities = EntityStore();
 
   /// Home Assistant's words in the app's language: its `entity_component`
@@ -404,7 +418,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
 
   void _resolveHome() {
     final link = kioskLinkAction(_homeLink);
-    if (link?['type'] != 'native_dashboard') {
+    if (link?['type'] != 'native_dashboard' || !homeInPlace()) {
       home.value = null;
       return;
     }

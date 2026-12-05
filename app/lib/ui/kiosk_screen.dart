@@ -1218,7 +1218,7 @@ class _KioskScreenState extends State<KioskScreen>
     ''';
   }
 
-  String get _initialUrl => c.settings.get(defs.startUrl);
+  String get _initialUrl => c.browser.pageStartUrl;
 
   /// The kiosk went light or dark: a custom page on screen, and the next
   /// one, follow.

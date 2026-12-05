@@ -8,6 +8,7 @@ import '../../core/events.dart';
 import '../../core/lifecycle.dart';
 import '../../l10n/messages.dart';
 import '../../managers/alarms/alarm_manager.dart';
+import '../../managers/browser/dashboard_page.dart';
 import '../../managers/browser/visibility_mask_script.dart';
 import '../../managers/camera/models.dart';
 import '../../managers/device/screen_capture.dart';
@@ -130,12 +131,17 @@ class CompassController {
   /// the kiosk starts on. The view refuses to open then, and Compass would
   /// keep asking for it (issue #1508).
   CompassLayout _readLayout() {
-    final stored = CompassLayout.decode(c.settings.get(defs.navCompassLayout));
+    // A native start dashboard (a ks://dashboard start URL) is the view
+    // that stands for the start dashboard.
+    final native = nativeDashboardPath(c.settings.get(defs.startUrl));
+    final stored = CompassLayout.decode(
+      c.settings.get(defs.navCompassLayout),
+    ).withNativeHome(native);
     final layout = c.settings.get(defs.remoteEnabled)
         ? stored
         : stored.withMenu();
     if (layout.center.kind == 'timers' && !c.settings.get(defs.timersEnabled)) {
-      return layout.copyWith(center: CompassView.home);
+      return layout.copyWith(center: CompassView.home).withNativeHome(native);
     }
     return layout;
   }
@@ -144,6 +150,7 @@ class CompassController {
     _layout = _readLayout();
     _settingsSub = c.bus.on<SettingChanged>().listen((e) {
       if (e.key == defs.navCompassLayout.key ||
+          e.key == defs.startUrl.key ||
           e.key == defs.remoteEnabled.key ||
           e.key == defs.timersEnabled.key) {
         final before = currentView;
@@ -626,7 +633,7 @@ class CompassController {
   /// view.
   String get homePath =>
       dashboardPathOfUrl(
-        c.browser.startUrl,
+        c.browser.pageStartUrl,
         c.homeAssistant.baseUrl,
         pages: c.homeAssistant.customPages,
       ) ??
@@ -640,9 +647,9 @@ class CompassController {
     _pageMoved = false;
     final target = path.isEmpty ? homePath : path;
     if (target.isEmpty) {
-      if (c.browser.currentUrl != c.browser.startUrl) {
+      if (c.browser.currentUrl != c.browser.pageStartUrl) {
         await c.browser.runJs(_markViewJs);
-        await c.commands.execute('loadUrl', {'url': c.browser.startUrl});
+        await c.commands.execute('loadUrl', {'url': c.browser.pageStartUrl});
         _pageMoved = true;
       }
       return;
