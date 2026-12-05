@@ -380,14 +380,9 @@ class DashboardTheme {
   /// A card's box: the surface and its hairline, or on glass the tint with
   /// a soft sheen from the top and a white rim.
   BoxDecoration cardDecoration(double radius) => sketch
-      // Notebook cards are an ink outline drawn by [SketchBoxPainter],
-      // filled inside only with a card's own color.
-      ? (card.a == 0
-            ? const BoxDecoration()
-            : BoxDecoration(
-                color: card,
-                borderRadius: BorderRadius.circular(radius),
-              ))
+      // Notebook cards are an ink outline drawn by [SketchBoxPainter], and
+      // a card's own color is marker inside it ([SketchFillPainter]).
+      ? const BoxDecoration()
       : BoxDecoration(
           color: glass ? null : card,
           gradient: glass
@@ -412,6 +407,24 @@ class DashboardTheme {
   DashboardTheme onCard(Color color) {
     if (glass) {
       return _copy(card: color.withValues(alpha: math.max(card.a, .55)));
+    }
+    if (sketch) {
+      // Marker on the page: the ink stays the notebook's while it reads on
+      // the color, else it takes the paper's.
+      final seen = Color.alphaBlend(
+        color.withValues(alpha: SketchFillPainter.strength),
+        background,
+      );
+      final readable =
+          (seen.computeLuminance() - text.computeLuminance()).abs() > .3;
+      final ink = readable ? text : background;
+      return _copy(
+        card: color,
+        text: ink,
+        muted: ink.withValues(alpha: .75),
+        // The outline stays the page's ink: it runs on the paper too.
+        box: Color.lerp(seen, ink, .12)!,
+      );
     }
     final light = color.computeLuminance() > .4;
     final ink = light ? const Color(0xFF1F1F1F) : const Color(0xFFFFFFFF);
@@ -1004,6 +1017,71 @@ class _NotebookPainter extends CustomPainter {
 /// A box drawn by hand in ink: each side a slightly bowed stroke, drawn
 /// twice and running a little past its corners, as a pen would. The wobble
 /// is seeded by the box's size, so a card keeps its outline frame to frame.
+/// A Notebook card's own color, as if colored in with a marker: a wash in
+/// the shape of the hand-drawn outline, a little off it, multiplied onto
+/// the page so the ruled lines show through, with the streaks a marker
+/// leaves. Seeded by the box's size, so it keeps its shape.
+class SketchFillPainter extends CustomPainter {
+  const SketchFillPainter({required this.color, required this.paperIsLight});
+
+  /// How strongly the marker covers the page.
+  static const strength = .62;
+
+  final Color color;
+  final bool paperIsLight;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final random = math.Random((size.width * 23 + size.height * 41).round());
+    double jitter(double by) => (random.nextDouble() * 2 - 1) * by;
+    const inset = 4.0;
+    final corners = [
+      Offset(inset + jitter(2), inset + jitter(2)),
+      Offset(size.width - inset + jitter(2), inset + jitter(2)),
+      Offset(size.width - inset + jitter(2), size.height - inset + jitter(2)),
+      Offset(inset + jitter(2), size.height - inset + jitter(2)),
+    ];
+    final shape = Path()..moveTo(corners[0].dx, corners[0].dy);
+    for (var i = 0; i < 4; i++) {
+      final a = corners[i], b = corners[(i + 1) % 4];
+      final along = (b - a) / (b - a).distance;
+      final normal = Offset(-along.dy, along.dx);
+      final bow = (a + b) / 2 + normal * jitter((b - a).distance * .008 + 1.5);
+      shape.quadraticBezierTo(bow.dx, bow.dy, b.dx, b.dy);
+    }
+    shape.close();
+    // On a light page the marker darkens it, as ink on paper does.
+    final blend = paperIsLight ? BlendMode.multiply : BlendMode.srcOver;
+    canvas.drawPath(
+      shape,
+      Paint()
+        ..color = color.withValues(alpha: strength)
+        ..blendMode = blend,
+    );
+    // The streaks: overlapping diagonal strokes, a little darker.
+    canvas.save();
+    canvas.clipPath(shape);
+    final streak = Paint()
+      ..color = color.withValues(alpha: .16)
+      ..blendMode = blend
+      ..strokeWidth = 7
+      ..strokeCap = StrokeCap.round;
+    final reach = size.width + size.height;
+    for (var x = -size.height; x < reach; x += 11 + jitter(3)) {
+      canvas.drawLine(
+        Offset(x, size.height + 4),
+        Offset(x + size.height * .9 + jitter(6), -4),
+        streak,
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(SketchFillPainter old) =>
+      old.color != color || old.paperIsLight != paperIsLight;
+}
+
 class SketchBoxPainter extends CustomPainter {
   const SketchBoxPainter({required this.color, this.width = 1.4});
 

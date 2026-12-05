@@ -149,9 +149,13 @@ void main() {
     final tint = glass.cardDecoration(12).gradient as LinearGradient;
     expect(tint.colors.last.r, amber.r);
     expect(tint.colors.last.a, lessThan(1));
+    // Notebook colors it in with marker inside the ink, which stays the
+    // notebook's where it reads and takes the paper's where it does not.
     final notebook = DashboardTheme.of(context, id: 'notebook');
-    expect(notebook.onCard(amber).cardDecoration(12).color, amber);
-    expect(notebook.cardDecoration(12).color, isNull);
+    expect(notebook.onCard(amber).card, amber);
+    expect(notebook.onCard(amber).cardDecoration(12).color, isNull);
+    expect(notebook.onCard(amber).text, notebook.text);
+    expect(notebook.onCard(navy).text, notebook.background);
   });
 
   test('a Kiosk Satellite action runs as a gesture does', () async {

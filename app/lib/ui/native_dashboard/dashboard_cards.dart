@@ -210,10 +210,18 @@ class CardShell extends StatelessWidget {
         child: child,
       ),
     );
-    // Notebook cards are drawn by hand in ink over the page.
-    return scope.theme.sketch
+    // Notebook cards are drawn by hand in ink over the page, and a card's
+    // own color is marker inside the ink.
+    final t = scope.theme;
+    return t.sketch
         ? CustomPaint(
-            foregroundPainter: SketchBoxPainter(color: scope.theme.cardBorder),
+            painter: t.card.a == 0
+                ? null
+                : SketchFillPainter(
+                    color: t.card,
+                    paperIsLight: t.background.computeLuminance() > .4,
+                  ),
+            foregroundPainter: SketchBoxPainter(color: t.cardBorder),
             child: box,
           )
         : box;
