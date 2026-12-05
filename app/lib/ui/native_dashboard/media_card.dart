@@ -22,7 +22,10 @@ class MiniPlayerSizes {
 
   /// The progress bar along the bottom edge, in the bottom padding.
   double get bar => 3;
-  double get controls => m.featureHeight;
+
+  /// The round previous, play, next and library buttons, a bit smaller
+  /// than a control on other cards.
+  double get controls => (m.featureHeight * .8).roundToDouble();
 
   double get height => 2 * pad + art + m.gap + controls;
 }
@@ -192,6 +195,9 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
         : scope.tapped(() => unawaited(media!.showNowPlaying()));
     final cache = (z.art * MediaQuery.devicePixelRatioOf(context)).round();
 
+    // The theme's rim, on a round button.
+    final rim = ctl.shape(Size.square(z.controls)).side;
+
     Widget button(IconData glyph, String label, VoidCallback? onTap) {
       final size = Size.square(z.controls);
       return Semantics(
@@ -201,15 +207,13 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
           size: size,
           child: Material(
             color: buttonFill,
-            shape: behind
-                ? RoundedRectangleBorder(borderRadius: ctl.corners(size))
-                : ctl.shape(size),
+            shape: CircleBorder(side: behind ? BorderSide.none : rim),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: onTap == null ? null : scope.tapped(onTap),
               child: Icon(
                 glyph,
-                size: z.controls * .55,
+                size: z.controls * .6,
                 color: onTap == null ? icon.withValues(alpha: .35) : icon,
               ),
             ),
