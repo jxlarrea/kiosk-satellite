@@ -454,19 +454,24 @@ class NativeDashboardManager extends Manager {
   /// set by the container from the device's memory ([viewsToKeepFor]).
   int viewsToKeep = 2;
 
+  /// The device's memory in GiB as Android reports it, null until known.
+  /// Set by the container.
+  double? memoryGiB;
+
   /// A device with about 1 GB of memory, such as the Echo Show 5, or whose
   /// memory is not known: its editor jumps where others animate, and its
   /// remote preview pictures stay small.
-  bool get smallDevice => viewsToKeep <= 2;
+  bool get smallDevice => (memoryGiB ?? 0) < 1.5;
 
   /// How many views to keep built on a device with [totalBytes] of RAM:
-  /// 2 on a 1 GB device such as the Echo Show 5, 4 on 2 GB, 6 on 3 GB and
-  /// 8 from 4 GB up. Android reports a little under the size on the box,
-  /// so the steps fall between sizes. 2 when the memory is not known.
+  /// 3 on a 1 GB device such as the Echo Show 5 (its third view cost
+  /// about 16 MB with 300 MB still free), 4 on 2 GB, 6 on 3 GB and 8 from 4 GB up. Android
+  /// reports a little under the size on the box, so the steps fall between
+  /// sizes. 2 when the memory is not known.
   static int viewsToKeepFor(Object? totalBytes) {
     if (totalBytes is! num || totalBytes <= 0) return 2;
     final gib = totalBytes / (1024 * 1024 * 1024);
-    if (gib < 1.5) return 2;
+    if (gib < 1.5) return 3;
     if (gib < 2.5) return 4;
     if (gib < 3.5) return 6;
     return 8;

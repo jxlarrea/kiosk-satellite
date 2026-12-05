@@ -318,9 +318,12 @@ class AppContainer {
     // How many views a dashboard keeps built follows the device's memory.
     unawaited(
       DeviceDetails.ram().then((ram) {
-        nativeDashboards.viewsToKeep = NativeDashboardManager.viewsToKeepFor(
-          ram['total'],
-        );
+        nativeDashboards
+          ..viewsToKeep = NativeDashboardManager.viewsToKeepFor(ram['total'])
+          ..memoryGiB = switch (ram['total']) {
+            final num n when n > 0 => n / (1024 * 1024 * 1024),
+            _ => null,
+          };
         log.info(
           'dashboards',
           'Keeping ${nativeDashboards.viewsToKeep} dashboard views built',

@@ -1045,7 +1045,15 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     const params = { id: s.id, view: s.view || undefined, ratio: Math.min(2, Math.max(1, window.devicePixelRatio || 1)) };
     if (size) { params.width = size[0]; params.height = size[1]; }
     if (s.dark) params.dark = s.dark === 'dark';
-    const r = await cmd('dashboardPreview', params).catch(() => null);
+    // A picture that fails is asked for twice more before the page says
+    // so: a busy kiosk can miss one, and the editor is empty without it.
+    let r = null;
+    for (let tries = 0; tries < 3; tries++) {
+      if (tries) await new Promise((done) => setTimeout(done, 800));
+      if (ticket !== s.asked) return;
+      r = await cmd('dashboardPreview', params).catch(() => null);
+      if (r?.ok || r?.error === 'superseded') break;
+    }
     if (ticket !== s.asked) return;
     root.classList.remove('loading');
     if (!r?.ok) {

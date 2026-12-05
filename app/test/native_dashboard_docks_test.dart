@@ -206,7 +206,7 @@ void main() {
   test('the views kept built follow the device memory', () {
     const gib = 1024 * 1024 * 1024;
     // What Android reports for a 1, 2, 3, 4 and 8 GB device.
-    expect(NativeDashboardManager.viewsToKeepFor(.9 * gib), 2);
+    expect(NativeDashboardManager.viewsToKeepFor(.9 * gib), 3);
     expect(NativeDashboardManager.viewsToKeepFor(1.8 * gib), 4);
     expect(NativeDashboardManager.viewsToKeepFor(2.8 * gib), 6);
     expect(NativeDashboardManager.viewsToKeepFor(3.7 * gib), 8);

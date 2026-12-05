@@ -423,7 +423,7 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
     // quickly: an Echo Show 5 took a second to encode a tall view at 2x.
     final budget = manager.smallDevice
         ? 1.3e6
-        : manager.viewsToKeep <= 4
+        : (manager.memoryGiB ?? 0) < 2.5
         ? 2.5e6
         : 8e6;
     final (bytes, format) = await session.encode(
