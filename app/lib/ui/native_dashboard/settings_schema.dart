@@ -195,11 +195,13 @@ List<SettingGroup> cardSettings(
     String title, {
     required bool on,
     required Object? Function(bool) store,
+    String? parent,
   }) => SettingRow(
     id: key,
     kind: 'switch',
     title: title,
     value: on,
+    parent: parent,
     apply: (v) => set(key, store(v == true)),
   );
   int number(String key, int fallback) =>
@@ -245,7 +247,7 @@ List<SettingGroup> cardSettings(
         apply: (v) => set('alignment', v == 'start' ? null : v),
       ),
     ],
-    if (type == 'glance')
+    if (type == 'glance' || type == 'clock')
       SettingRow(
         id: 'title',
         kind: 'text',
@@ -284,6 +286,8 @@ List<SettingGroup> cardSettings(
       'glance',
       'picture',
       'badges',
+      'clock',
+      'mini-media-player',
     }.contains(type))
       SettingRow(
         id: 'entity',
@@ -302,6 +306,8 @@ List<SettingGroup> cardSettings(
       'glance',
       'picture',
       'badges',
+      'clock',
+      'mini-media-player',
     }.contains(type))
       SettingRow(
         id: 'name',
@@ -324,29 +330,106 @@ List<SettingGroup> cardSettings(
           '12' => false,
           _ => h24,
         };
+        // clock-weather-card's hide_clock, and hide_weather of ours for
+        // the weather now, each over its own settings.
+        final clock = card['hide_clock'] != true;
+        final weather = card['hide_weather'] != true;
         return [
           toggle(
-            'time_format',
-            l.settingScreensaverClock24hTitle,
-            on: on24,
-            store: (v) => v ? '24' : '12',
+            'hide_clock',
+            l.nativeDashboardsShowClock,
+            on: clock,
+            store: (v) => v ? null : true,
           ),
-          if (!on24)
+          if (clock) ...[
             toggle(
-              'hide_am_pm',
-              l.settingScreensaverClockAmPmTitle,
-              on: card['hide_am_pm'] != true,
-              store: (v) => v ? null : true,
+              'time_format',
+              l.settingScreensaverClock24hTitle,
+              on: on24,
+              store: (v) => v ? '24' : '12',
+              parent: 'hide_clock',
             ),
+            if (!on24)
+              toggle(
+                'hide_am_pm',
+                l.settingScreensaverClockAmPmTitle,
+                on: card['hide_am_pm'] != true,
+                store: (v) => v ? null : true,
+                parent: 'hide_clock',
+              ),
+          ],
           toggle(
-            'show_current',
-            l.nativeDashboardsShowCurrentWeather,
-            on: card['show_current'] == true,
-            store: (v) => v ? true : null,
+            'hide_weather',
+            l.nativeDashboardsShowWeather,
+            on: weather,
+            store: (v) => v ? null : true,
           ),
+          // Under the clock: without it the weather says itself.
+          if (weather && clock)
+            toggle(
+              'show_current',
+              l.nativeDashboardsShowCurrentWeather,
+              on: card['show_current'] == true,
+              store: (v) => v ? true : null,
+              parent: 'hide_weather',
+            ),
         ];
       }()
-    else if (type == 'thermostat') ...[
+    else if (type == 'clock') ...[
+      // Home Assistant's Clock card: clock_size, show_seconds and
+      // time_format, and the date under it.
+      SettingRow(
+        id: 'clock_size',
+        kind: 'choice',
+        title: l.nativeDashboardsClockSize,
+        value: switch (card['clock_size']) {
+          'small' => 'small',
+          'large' => 'large',
+          _ => 'medium',
+        },
+        options: [
+          ('small', l.nativeDashboardsSmall),
+          ('medium', l.nativeDashboardsMedium),
+          ('large', l.nativeDashboardsLarge),
+        ],
+        apply: (v) => set('clock_size', v == 'medium' ? null : v),
+      ),
+      toggle(
+        'time_format',
+        l.settingScreensaverClock24hTitle,
+        on: switch ('${card['time_format'] ?? ''}') {
+          '24' => true,
+          '12' => false,
+          _ => h24,
+        },
+        store: (v) => v ? '24' : '12',
+      ),
+      toggle(
+        'show_seconds',
+        l.settingScreensaverClockSecondsTitle,
+        on: card['show_seconds'] == true,
+        store: (v) => v ? true : null,
+      ),
+      toggle(
+        'show_date',
+        l.settingScreensaverClockDateTitle,
+        on: card['show_date'] == true,
+        store: (v) => v ? true : null,
+      ),
+    ] else if (type == 'mini-media-player') ...[
+      toggle(
+        'show_volume',
+        l.mediaShowVolume,
+        on: card['show_volume'] != false,
+        store: (v) => v ? null : false,
+      ),
+      toggle(
+        'show_library',
+        l.nativeDashboardsLibraryButton,
+        on: card['show_library'] != false,
+        store: (v) => v ? null : false,
+      ),
+    ] else if (type == 'thermostat') ...[
       // A row with the target between minus and plus, as Mushroom's
       // climate card, in place of the dial.
       toggle(
@@ -756,15 +839,24 @@ List<SettingGroup> cardSettings(
   ];
 
   final forecast = [
-    SettingRow(
-      id: 'forecast_rows',
-      kind: 'step',
-      title: l.nativeDashboardsForecastDays,
-      value: number('forecast_rows', 3),
-      min: 1,
-      max: 7,
-      apply: (v) => set('forecast_rows', v == 3 ? null : v),
+    // clock-weather-card's hide_forecast_section, over the days it lists.
+    toggle(
+      'hide_forecast_section',
+      l.nativeDashboardsShowForecast,
+      on: card['hide_forecast_section'] != true,
+      store: (v) => v ? null : true,
     ),
+    if (card['hide_forecast_section'] != true)
+      SettingRow(
+        id: 'forecast_rows',
+        kind: 'step',
+        title: l.nativeDashboardsForecastDays,
+        value: number('forecast_rows', 3),
+        min: 1,
+        max: 7,
+        parent: 'hide_forecast_section',
+        apply: (v) => set('forecast_rows', v == 3 ? null : v),
+      ),
     SettingRow(
       id: 'temperature_sensor',
       kind: 'entity',

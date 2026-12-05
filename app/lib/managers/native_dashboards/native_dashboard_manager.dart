@@ -15,6 +15,7 @@ import '../kiosk/kiosk_link.dart';
 import 'dashboard_builder.dart';
 import 'dashboard_conditions.dart';
 import 'dashboard_editing.dart';
+import 'dashboard_media.dart';
 import 'dashboard_model.dart';
 import 'dashboard_socket.dart';
 import 'entity_store.dart';
@@ -253,6 +254,10 @@ class NativeDashboardManager extends Manager {
   /// Runs a `ks://` link's action the way a dashboard link does: set by
   /// the container to GesturesManager.runGestureAction.
   Future<CommandResult> Function(Map<String, Object?> action)? runKioskAction;
+
+  /// The kiosk's player, for the Mini media player card. Set by the
+  /// container.
+  DashboardMedia? media;
 
   /// Plays the feedback for a touch with the theme's [sound]: set by the
   /// container to follow Settings > Native Dashboards.

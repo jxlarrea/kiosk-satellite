@@ -3,11 +3,13 @@ import 'dart:ui';
 
 import '../../managers/native_dashboards/dashboard_model.dart';
 import 'camera_card.dart';
+import 'clock_card.dart';
 import 'cover_card.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 import 'extra_cards.dart';
 import 'light_card.dart';
+import 'media_card.dart';
 import 'graph_cards.dart';
 
 /// Where one card sits, in its view's coordinates.
@@ -234,6 +236,8 @@ double cardAutoHeight(DashboardCard card, double width, DashboardMetrics m) =>
       'glance' => glanceHeight(card, width, m),
       'light' => lightCardHeight(card, m),
       'entities' => entitiesHeight(card, m),
+      'clock' => clockHeight(card, m),
+      'mini-media-player' => miniPlayerHeight(card, m),
       'badges' => badgesHeight(card, width, m),
       _ => m.rowHeight,
     };

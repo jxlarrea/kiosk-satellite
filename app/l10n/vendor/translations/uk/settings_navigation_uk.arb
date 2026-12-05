@@ -263,5 +263,17 @@
   "nativeDashboardsDropdown": "Випадний список",
   "nativeDashboardsModes": "Режими",
   "nativeDashboardsEditEntity": "Редагувати сутність",
-  "nativeDashboardsViewport": "Область перегляду"
+  "nativeDashboardsViewport": "Область перегляду",
+  "nativeDashboardsShowClock": "Показувати годинник",
+  "nativeDashboardsShowWeather": "Показувати погоду",
+  "nativeDashboardsShowForecast": "Показувати прогноз",
+  "nativeDashboardsDigitalClock": "Цифровий годинник",
+  "nativeDashboardsDigitalClockHint": "Час великими цифрами",
+  "nativeDashboardsClockSize": "Розмір годинника",
+  "nativeDashboardsSmall": "Малий",
+  "nativeDashboardsMedium": "Середній",
+  "nativeDashboardsLarge": "Великий",
+  "nativeDashboardsMiniMediaPlayer": "Міні-медіаплеєр",
+  "nativeDashboardsMiniMediaPlayerHint": "Що відтворює цей кіоск, з керуванням",
+  "nativeDashboardsLibraryButton": "Кнопка музичної бібліотеки"
 }

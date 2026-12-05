@@ -12295,6 +12295,43 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsViewport => 'Weergavegebied';
 
   @override
+  String get nativeDashboardsShowClock => 'Klok tonen';
+
+  @override
+  String get nativeDashboardsShowWeather => 'Weer tonen';
+
+  @override
+  String get nativeDashboardsShowForecast => 'Verwachting tonen';
+
+  @override
+  String get nativeDashboardsDigitalClock => 'Digitale klok';
+
+  @override
+  String get nativeDashboardsDigitalClockHint => 'De tijd in grote cijfers';
+
+  @override
+  String get nativeDashboardsClockSize => 'Klokgrootte';
+
+  @override
+  String get nativeDashboardsSmall => 'Klein';
+
+  @override
+  String get nativeDashboardsMedium => 'Middel';
+
+  @override
+  String get nativeDashboardsLarge => 'Groot';
+
+  @override
+  String get nativeDashboardsMiniMediaPlayer => 'Mini-mediaspeler';
+
+  @override
+  String get nativeDashboardsMiniMediaPlayerHint =>
+      'Wat deze kiosk afspeelt, met bediening';
+
+  @override
+  String get nativeDashboardsLibraryButton => 'Knop voor muziekbibliotheek';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override

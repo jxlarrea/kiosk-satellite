@@ -563,6 +563,8 @@ const editableCardTypes = [
   'sensor',
   'mini-graph',
   'clock-weather',
+  'clock',
+  'mini-media-player',
   'picture-entity',
   'heading',
   'navigation',

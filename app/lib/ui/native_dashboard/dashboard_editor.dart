@@ -46,6 +46,8 @@ String cardTypeName(BuildContext context, String type) {
     'glance' => l.nativeDashboardsGlance,
     'picture' => l.nativeDashboardsPicture,
     'badges' => l.nativeDashboardsBadges,
+    'clock' => l.nativeDashboardsDigitalClock,
+    'mini-media-player' => l.nativeDashboardsMiniMediaPlayer,
     _ => type,
   };
 }
@@ -68,6 +70,8 @@ String _cardTypeHint(BuildContext context, String type) {
     'glance' => l.nativeDashboardsGlanceHint,
     'picture' => l.nativeDashboardsPictureHint,
     'badges' => l.nativeDashboardsBadgesHint,
+    'clock' => l.nativeDashboardsDigitalClockHint,
+    'mini-media-player' => l.nativeDashboardsMiniMediaPlayerHint,
     _ => '',
   };
 }
@@ -88,16 +92,26 @@ const _cardTypeIcons = {
   'glance': 'mdi:view-grid-outline',
   'picture': 'mdi:image-outline',
   'badges': 'mdi:tag-multiple-outline',
+  'clock': 'mdi:clock-digital',
+  'mini-media-player': 'mdi:music-box-outline',
 };
 
 /// The card types by kind, as the Add card picker groups them.
 const cardTypeGroups = {
-  'controls': ['tile', 'light', 'thermostat', 'cover', 'button'],
+  'controls': [
+    'tile',
+    'light',
+    'thermostat',
+    'cover',
+    'button',
+    'mini-media-player',
+  ],
   'information': [
     'sensor',
     'entities',
     'mini-graph',
     'clock-weather',
+    'clock',
     'picture-entity',
     'glance',
     'badges',

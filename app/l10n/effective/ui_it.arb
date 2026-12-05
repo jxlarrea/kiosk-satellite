@@ -45897,6 +45897,162 @@
       ]
     }
   },
+  "nativeDashboardsShowClock": "Mostra l'orologio",
+  "@nativeDashboardsShowClock": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Clock and weather card: shows the time. Off, the card shows the weather now or only the days ahead.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsShowWeather": "Mostra il meteo",
+  "@nativeDashboardsShowWeather": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Clock and weather card: shows the weather now, its icon beside the time.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsShowForecast": "Mostra le previsioni",
+  "@nativeDashboardsShowForecast": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Clock and weather card: shows a row for each day ahead.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsDigitalClock": "Orologio digitale",
+  "@nativeDashboardsDigitalClock": {
+    "context": "Native Dashboards:Editor",
+    "description": "Name of a native dashboard card that shows the time in large numbers, as Home Assistant's Clock card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsDigitalClockHint": "L'ora in cifre grandi",
+  "@nativeDashboardsDigitalClockHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Digital clock card shows, under its name in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsClockSize": "Dimensione dell'orologio",
+  "@nativeDashboardsClockSize": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Digital clock card: how large the time is, Small, Medium or Large.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsSmall": "Piccolo",
+  "@nativeDashboardsSmall": {
+    "context": "Native Dashboards:Editor",
+    "description": "Value of the Digital clock card's Clock size.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsMedium": "Medio",
+  "@nativeDashboardsMedium": {
+    "context": "Native Dashboards:Editor",
+    "description": "Value of the Digital clock card's Clock size.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsLarge": "Grande",
+  "@nativeDashboardsLarge": {
+    "context": "Native Dashboards:Editor",
+    "description": "Value of the Digital clock card's Clock size.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsMiniMediaPlayer": "Mini lettore multimediale",
+  "@nativeDashboardsMiniMediaPlayer": {
+    "context": "Native Dashboards:Editor",
+    "description": "Name of a native dashboard card that shows what this kiosk's player plays, with its controls, like the floating player.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsMiniMediaPlayerHint": "Ciò che riproduce questo kiosk, con i suoi controlli",
+  "@nativeDashboardsMiniMediaPlayerHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Mini media player card shows, under its name in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsLibraryButton": "Pulsante della libreria musicale",
+  "@nativeDashboardsLibraryButton": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Mini media player card: shows a button that opens the Music Library.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Luminosità adattiva",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

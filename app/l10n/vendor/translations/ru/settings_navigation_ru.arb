@@ -263,5 +263,17 @@
   "nativeDashboardsDropdown": "Раскрывающийся список",
   "nativeDashboardsModes": "Режимы",
   "nativeDashboardsEditEntity": "Изменить сущность",
-  "nativeDashboardsViewport": "Область просмотра"
+  "nativeDashboardsViewport": "Область просмотра",
+  "nativeDashboardsShowClock": "Показывать часы",
+  "nativeDashboardsShowWeather": "Показывать погоду",
+  "nativeDashboardsShowForecast": "Показывать прогноз",
+  "nativeDashboardsDigitalClock": "Цифровые часы",
+  "nativeDashboardsDigitalClockHint": "Время крупными цифрами",
+  "nativeDashboardsClockSize": "Размер часов",
+  "nativeDashboardsSmall": "Маленький",
+  "nativeDashboardsMedium": "Средний",
+  "nativeDashboardsLarge": "Большой",
+  "nativeDashboardsMiniMediaPlayer": "Мини-медиаплеер",
+  "nativeDashboardsMiniMediaPlayerHint": "Что воспроизводит этот киоск, с управлением",
+  "nativeDashboardsLibraryButton": "Кнопка музыкальной библиотеки"
 }

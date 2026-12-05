@@ -627,7 +627,7 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
   @override
   void didUpdateWidget(ClockWeatherCard old) {
     super.didUpdateWidget(old);
-    if (_entity != _forecastOf) _watch();
+    if ((_forecasting ? _entity : null) != _forecastOf) _watch();
   }
 
   @override
@@ -638,13 +638,16 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
     super.dispose();
   }
 
+  /// Whether the card lists the days ahead, and so needs the forecast.
+  bool get _forecasting => widget.card.config['hide_forecast_section'] != true;
+
   void _watch() {
     final was = _forecastOf;
     if (was != null) widget.scope.manager.releaseForecast(was);
-    _forecastOf = _entity;
-    _forecast = _entity == null
+    _forecastOf = _forecasting ? _entity : null;
+    _forecast = _forecastOf == null
         ? null
-        : widget.scope.manager.watchForecast(_entity!);
+        : widget.scope.manager.watchForecast(_forecastOf!);
   }
 
   /// Redraws at each minute's turn, for the clock.
@@ -665,9 +668,8 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
     final scope = widget.scope, t = scope.theme, m = scope.metrics;
     final store = scope.manager.entities;
     final sensor = widget.card.config['temperature_sensor'] as String?;
-    final rowsWanted = widget.card.config['forecast_rows'] is int
-        ? (widget.card.config['forecast_rows'] as int).clamp(1, 7)
-        : 3;
+    final z = ClockWeatherSizes(widget.card, m);
+    final rowsWanted = z.rows;
     return ListenableBuilder(
       listenable: Listenable.merge([
         if (_entity != null) store.watch(_entity!),
@@ -704,7 +706,8 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
             ? null
             : DateFormat('a').format(now);
         // The weather now in Home Assistant's words, and the temperature.
-        final current = config['show_current'] == true && condition != null
+        final current =
+            z.weather && config['show_current'] == true && condition != null
             ? [
                 scope.manager.stateWord('weather', condition),
                 if (nowTemp != null) '${nowTemp.round()}$unit',
@@ -721,7 +724,6 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
             ? (double f) => (f - 32) * 5 / 9
             : (double c) => c;
         String deg(double? v) => v == null ? '' : '${v.round()}$unit';
-        final z = ClockWeatherSizes(widget.card, m);
         final style = TextStyle(fontSize: z.rowFont, color: t.text);
         return CardShell(
           scope: scope,
@@ -730,69 +732,98 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // The weather now beside the time.
-                SizedBox(
-                  height: z.header,
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: z.iconSize * 1.15,
-                        child: Center(
-                          child: MdiIcon(
-                            name: weatherConditionIcon(condition),
-                            size: z.iconSize,
-                            color: weatherConditionColor(condition),
-                            fallback: Icons.cloud_outlined,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        // Smaller rather than cut on a narrow card.
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text.rich(
-                                TextSpan(
-                                  text: time,
-                                  children: [
-                                    if (amPm != null)
-                                      TextSpan(
-                                        text: ' $amPm',
-                                        style: TextStyle(
-                                          fontSize: z.timeFont * .36,
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                                maxLines: 1,
-                                style: TextStyle(
-                                  fontSize: z.timeFont,
-                                  fontWeight: FontWeight.w300,
-                                  color: t.text.withValues(alpha: .8),
-                                  height: 1,
-                                ),
+                // The weather now beside the time, or in its place, the
+                // temperature now over the weather in words.
+                if (z.top)
+                  SizedBox(
+                    height: z.header,
+                    child: Row(
+                      children: [
+                        if (z.weather)
+                          SizedBox(
+                            width: z.iconSize * 1.15,
+                            child: Center(
+                              child: MdiIcon(
+                                name: weatherConditionIcon(condition),
+                                size: z.iconSize,
+                                color: weatherConditionColor(condition),
+                                fallback: Icons.cloud_outlined,
                               ),
-                              if (current != null) ...[
-                                SizedBox(height: z.rowFont * .45),
-                                Text(
-                                  current,
-                                  maxLines: 1,
-                                  style: TextStyle(
-                                    fontSize: z.rowFont,
-                                    color: t.muted,
+                            ),
+                          ),
+                        Expanded(
+                          // Smaller rather than cut on a narrow card.
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (!z.clock) ...[
+                                  Text(
+                                    deg(nowTemp),
+                                    maxLines: 1,
+                                    style: TextStyle(
+                                      fontSize: z.timeFont,
+                                      fontWeight: FontWeight.w300,
+                                      color: t.text.withValues(alpha: .8),
+                                      height: 1,
+                                    ),
                                   ),
-                                ),
+                                  if (condition != null) ...[
+                                    SizedBox(height: z.rowFont * .45),
+                                    Text(
+                                      scope.manager.stateWord(
+                                        'weather',
+                                        condition,
+                                      ),
+                                      maxLines: 1,
+                                      style: TextStyle(
+                                        fontSize: z.rowFont,
+                                        color: t.muted,
+                                      ),
+                                    ),
+                                  ],
+                                ] else
+                                  Text.rich(
+                                    TextSpan(
+                                      text: time,
+                                      children: [
+                                        if (amPm != null)
+                                          TextSpan(
+                                            text: ' $amPm',
+                                            style: TextStyle(
+                                              fontSize: z.timeFont * .36,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                    maxLines: 1,
+                                    style: TextStyle(
+                                      fontSize: z.timeFont,
+                                      fontWeight: FontWeight.w300,
+                                      color: t.text.withValues(alpha: .8),
+                                      height: 1,
+                                    ),
+                                  ),
+                                if (current != null) ...[
+                                  SizedBox(height: z.rowFont * .45),
+                                  Text(
+                                    current,
+                                    maxLines: 1,
+                                    style: TextStyle(
+                                      fontSize: z.rowFont,
+                                      color: t.muted,
+                                    ),
+                                  ),
+                                ],
                               ],
-                            ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                if (days.isNotEmpty) ...[
+                if (z.top && days.isNotEmpty) ...[
                   SizedBox(height: z.ruleGap),
                   Container(height: 1, color: t.cardBorder),
                   SizedBox(height: z.ruleGap),
@@ -884,12 +915,25 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
 /// day it lists (`forecast_rows`, 3 by default).
 class ClockWeatherSizes {
   ClockWeatherSizes(DashboardCard card, this.m)
-    : rows = card.config['forecast_rows'] is int
+    : clock = card.config['hide_clock'] != true,
+      weather = card.config['hide_weather'] != true,
+      rows = card.config['hide_forecast_section'] == true
+          ? 0
+          : card.config['forecast_rows'] is int
           ? (card.config['forecast_rows'] as int).clamp(1, 7)
           : 3;
 
   final DashboardMetrics m;
+
+  /// What it shows: the time (`hide_clock` off), the weather now
+  /// (`hide_weather` off) and the days ahead, none with
+  /// clock-weather-card's `hide_forecast_section`.
+  final bool clock;
+  final bool weather;
   final int rows;
+
+  /// The time and the weather now share the top, which goes when both do.
+  bool get top => clock || weather;
 
   double get pad => m.inset;
   double get side => m.inset + 4;
@@ -900,7 +944,11 @@ class ClockWeatherSizes {
   double get rowFont => m.name + .5;
   double get row => rowFont * 2.05;
 
-  double get height => 2 * pad + header + 2 * ruleGap + 1 + rows * row;
+  double get height =>
+      2 * pad +
+      (top ? header : 0) +
+      (top && rows > 0 ? 2 * ruleGap + 1 : 0) +
+      rows * row;
 }
 
 /// The height a Clock and weather card takes sized to its content.

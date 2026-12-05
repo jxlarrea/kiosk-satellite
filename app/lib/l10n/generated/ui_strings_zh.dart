@@ -11630,6 +11630,42 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsViewport => '视口';
 
   @override
+  String get nativeDashboardsShowClock => '显示时钟';
+
+  @override
+  String get nativeDashboardsShowWeather => '显示天气';
+
+  @override
+  String get nativeDashboardsShowForecast => '显示预报';
+
+  @override
+  String get nativeDashboardsDigitalClock => '数字时钟';
+
+  @override
+  String get nativeDashboardsDigitalClockHint => '以大号数字显示时间';
+
+  @override
+  String get nativeDashboardsClockSize => '时钟大小';
+
+  @override
+  String get nativeDashboardsSmall => '小';
+
+  @override
+  String get nativeDashboardsMedium => '中';
+
+  @override
+  String get nativeDashboardsLarge => '大';
+
+  @override
+  String get nativeDashboardsMiniMediaPlayer => '迷你媒体播放器';
+
+  @override
+  String get nativeDashboardsMiniMediaPlayerHint => '此 Kiosk 设备正在播放的内容及其控件';
+
+  @override
+  String get nativeDashboardsLibraryButton => '音乐库按钮';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -29286,6 +29322,42 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsViewport => '视口';
+
+  @override
+  String get nativeDashboardsShowClock => '显示时钟';
+
+  @override
+  String get nativeDashboardsShowWeather => '显示天气';
+
+  @override
+  String get nativeDashboardsShowForecast => '显示预报';
+
+  @override
+  String get nativeDashboardsDigitalClock => '数字时钟';
+
+  @override
+  String get nativeDashboardsDigitalClockHint => '以大号数字显示时间';
+
+  @override
+  String get nativeDashboardsClockSize => '时钟大小';
+
+  @override
+  String get nativeDashboardsSmall => '小';
+
+  @override
+  String get nativeDashboardsMedium => '中';
+
+  @override
+  String get nativeDashboardsLarge => '大';
+
+  @override
+  String get nativeDashboardsMiniMediaPlayer => '迷你媒体播放器';
+
+  @override
+  String get nativeDashboardsMiniMediaPlayerHint => '此 Kiosk 设备正在播放的内容及其控件';
+
+  @override
+  String get nativeDashboardsLibraryButton => '音乐库按钮';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

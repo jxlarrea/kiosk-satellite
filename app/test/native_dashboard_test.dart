@@ -13,11 +13,13 @@ import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/core/event_bus.dart';
 import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_editing.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_media.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/entity_store.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/camera_card.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/clock_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_editor.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_layout.dart';
@@ -1465,6 +1467,122 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a Digital clock and a Clock and weather card hide parts', (
+      tester,
+    ) async {
+      final doc = officeDoc();
+      final view = (doc['views'] as List).first as Map;
+      ((view['sections'] as List).first as Map)['cards'] = [
+        {
+          'type': 'clock',
+          'title': 'Kitchen time',
+          'show_date': true,
+          'time_format': '24',
+        },
+        {
+          'type': 'clock-weather',
+          'entity': 'weather.home',
+          'hide_clock': true,
+          'hide_forecast_section': true,
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      seedStates();
+      manager.entities.applyCompressed({
+        'a': {
+          'weather.home': {
+            's': 'rainy',
+            'a': {'temperature': 21.4, 'temperature_unit': '°C'},
+          },
+        },
+      });
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(find.text('Kitchen time'), findsOneWidget);
+      expect(
+        find.textContaining(DateFormat('HH:mm').format(DateTime.now())),
+        findsWidgets,
+      );
+      // With its clock hidden, the weather card shows the temperature now
+      // in its place, and no days ahead.
+      expect(find.text('21°C'), findsOneWidget);
+      // Sizes follow what they show.
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      DashboardCard card(Map<String, Object?> c) =>
+          DashboardCard.fromJson({'type': 'clock', ...c}, 'c/0');
+      expect(
+        clockHeight(card({'clock_size': 'large'}), m),
+        greaterThan(clockHeight(card({}), m)),
+      );
+      expect(
+        clockHeight(card({'show_date': true}), m),
+        greaterThan(clockHeight(card({}), m)),
+      );
+      DashboardCard weather(Map<String, Object?> c) =>
+          DashboardCard.fromJson({'type': 'clock-weather', ...c}, 'w/0');
+      final all = clockWeatherHeight(weather({}), m);
+      expect(
+        clockWeatherHeight(weather({'hide_forecast_section': true}), m),
+        lessThan(all),
+      );
+      expect(
+        clockWeatherHeight(
+          weather({'hide_clock': true, 'hide_weather': true}),
+          m,
+        ),
+        lessThan(all),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Mini media player plays, pauses and opens the library', (
+      tester,
+    ) async {
+      final media = _FakeMedia();
+      manager.media = media;
+      final opened = <Map<String, Object?>>[];
+      manager.runKioskAction = (a) async {
+        opened.add(a);
+        return const CommandResult.ok();
+      };
+      final doc = officeDoc();
+      final view = (doc['views'] as List).first as Map;
+      ((view['sections'] as List).first as Map)['cards'] = [
+        {'type': 'mini-media-player'},
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      seedStates();
+      await pumpScreen(tester, const Size(1280, 800));
+      // Nothing playing yet, and the way into the library.
+      expect(find.text('Nothing playing'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Music Library'));
+      await tester.pump();
+      expect(opened.single['type'], 'music_library');
+      media.nowPlaying.value = {
+        'title': 'Teardrop',
+        'artist': 'Massive Attack',
+        'album': 'Mezzanine',
+        'playing': true,
+        'durationMs': 330000,
+        'positionMs': 60000,
+        'receivedAt': DateTime.now().millisecondsSinceEpoch,
+      };
+      await tester.pump();
+      expect(find.text('Teardrop'), findsOneWidget);
+      expect(find.text('Massive Attack · Mezzanine'), findsOneWidget);
+      expect(find.text('Living room'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Pause'));
+      await tester.tap(find.bySemanticsLabel('Next track'));
+      await tester.pump();
+      expect(media.commands, ['pause', 'next']);
+      // The volume where the player takes one.
+      expect(find.bySemanticsLabel('Volume'), findsOneWidget);
+      media.nowPlaying.value = null;
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a dock with a Navigation card switches views', (tester) async {
       final doc = officeDoc();
       (doc['views'] as List).add({
@@ -2565,4 +2683,27 @@ void main() {
       tester.view.reset();
     });
   });
+}
+
+class _FakeMedia implements DashboardMedia {
+  @override
+  final ValueNotifier<Map<String, Object?>?> nowPlaying = ValueNotifier(null);
+  final commands = <String>[];
+
+  @override
+  String get playerName => 'Living room';
+  @override
+  bool get volumeAvailable => true;
+  @override
+  int? get volumeLevel => 40;
+  @override
+  Future<void> control(String command) async => commands.add(command);
+  @override
+  Future<void> setVolume(int percent) async {}
+  @override
+  Future<Uint8List?> artwork(String url) async => null;
+  @override
+  bool get libraryAvailable => true;
+  @override
+  Future<void> showNowPlaying() async {}
 }

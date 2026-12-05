@@ -28183,5 +28183,65 @@
     "source": "eb130998a9f48241fa855ba5e22a41b6d1593812b3d3271b8d89908dee8b744c",
     "translation": "8c744ad41214f4df860708778564c71796d8158662d29f543ee42642d9d49522",
     "author": "Xavier Larrea"
+  },
+  "nativeDashboardsMiniMediaPlayer": {
+    "source": "8502ac92d5be813c1cf6325cb39ef56477a974a967c73dec56a96c6005807c2c",
+    "translation": "f8e654389cb48f7d17f724dc146553991471e854b6302dacea1f0e6700a01427",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsSmall": {
+    "source": "c0b164043ef806e33a0f11899b84e5896e6ea59aa344fa155ab87586e1866804",
+    "translation": "53a5305b621d58308fc35114fa85b25dbf245b5d672a3f3d07f13346b805830d",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsShowForecast": {
+    "source": "faed6108e93a00907cff4a4eaf5212038ad08ebd7e52d8f4507f483412dfc936",
+    "translation": "2301712f3ad09d4869e0d97e821128492becdb9608ba408556d7620880bad92b",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsClockSize": {
+    "source": "dc1d203084d762e3f5a0437cb4c5cbdb9acef16dd2771a8afdc0c242673fd571",
+    "translation": "e7292fa78c63715c0351a0fc7e3fb7a9b60c834a64a2031635c81709fb21f9b7",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsDigitalClockHint": {
+    "source": "00eb5ad3d7deb115be94a1f2d5c90391468d113f261cde0cfb91baefc89a8786",
+    "translation": "48a5ea81d29a62d9a33a313c79ea2094efd0869c92983d7fe6b70a79c633c7ee",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsMedium": {
+    "source": "3e650cf978bdf8b146d36399401d89da112e9586617a08dc941bce661c551486",
+    "translation": "cd98149a405da5e5313767f4363b438fc4f4a8893b9b47ec21243acf17008015",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsLarge": {
+    "source": "49b6b438bcf703da1cc9737fd14e174ce9da1868c0a6278040e3e22de23e653e",
+    "translation": "45fbe99b103ce035103d371a1b2d675b35b22e380d74ace82592966a3ea0f226",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsLibraryButton": {
+    "source": "f1bf990fa5ed31113113b64dad84be1c942d6c260e153d9f4f6b6da952e274bd",
+    "translation": "ea59122b5f0786a3b1a5caeae0803b846387e54c71a0e21c3d6723b7d6c318b8",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsMiniMediaPlayerHint": {
+    "source": "c07601c3a19bc49cb114084007a8d700ac666094564cee4fd30c380a89d75e03",
+    "translation": "4d0a80c3f7a08efb593c542d1be9cfe6e11c8ec0a4acc5377974763320bd4098",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsDigitalClock": {
+    "source": "58e8efecdb78500dcb4dc7ac7d6c990d451597d594336e817b01d9b5fdd79bee",
+    "translation": "c82365fc212a9ad022f362c4a70c5dfab157be77167eaeb266b81f9143ea59cb",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsShowClock": {
+    "source": "9941ef216af1491351c1335e15a434f5970545124af3639f82052028de3ee124",
+    "translation": "d9f887036fc086b3aa98d428ab538cbc2a7b072e9d9f29eed585fd8d885cd8ca",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsShowWeather": {
+    "source": "0d9863246a22b3c99743fe0e676f5a1da449da9cf453afb1a3201048006efeb6",
+    "translation": "4b9c0c0e8a75ce8cee1abc97b18e29fc068b381cc9a65ccb817adeb850d8a6dd",
+    "author": "Xavier Larrea"
   }
 }

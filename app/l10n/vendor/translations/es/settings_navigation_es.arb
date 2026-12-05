@@ -263,5 +263,17 @@
   "nativeDashboardsDropdown": "Desplegable",
   "nativeDashboardsModes": "Modos",
   "nativeDashboardsEditEntity": "Editar entidad",
-  "nativeDashboardsViewport": "Área de visualización"
+  "nativeDashboardsViewport": "Área de visualización",
+  "nativeDashboardsShowClock": "Mostrar reloj",
+  "nativeDashboardsShowWeather": "Mostrar tiempo",
+  "nativeDashboardsShowForecast": "Mostrar pronóstico",
+  "nativeDashboardsDigitalClock": "Reloj digital",
+  "nativeDashboardsDigitalClockHint": "La hora en números grandes",
+  "nativeDashboardsClockSize": "Tamaño del reloj",
+  "nativeDashboardsSmall": "Pequeño",
+  "nativeDashboardsMedium": "Mediano",
+  "nativeDashboardsLarge": "Grande",
+  "nativeDashboardsMiniMediaPlayer": "Minirreproductor multimedia",
+  "nativeDashboardsMiniMediaPlayerHint": "Lo que reproduce este kiosko, con sus controles",
+  "nativeDashboardsLibraryButton": "Botón de la biblioteca musical"
 }

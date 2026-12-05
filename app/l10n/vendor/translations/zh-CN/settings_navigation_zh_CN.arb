@@ -263,5 +263,17 @@
   "nativeDashboardsDropdown": "下拉菜单",
   "nativeDashboardsModes": "模式",
   "nativeDashboardsEditEntity": "编辑实体",
-  "nativeDashboardsViewport": "视口"
+  "nativeDashboardsViewport": "视口",
+  "nativeDashboardsShowClock": "显示时钟",
+  "nativeDashboardsShowWeather": "显示天气",
+  "nativeDashboardsShowForecast": "显示预报",
+  "nativeDashboardsDigitalClock": "数字时钟",
+  "nativeDashboardsDigitalClockHint": "以大号数字显示时间",
+  "nativeDashboardsClockSize": "时钟大小",
+  "nativeDashboardsSmall": "小",
+  "nativeDashboardsMedium": "中",
+  "nativeDashboardsLarge": "大",
+  "nativeDashboardsMiniMediaPlayer": "迷你媒体播放器",
+  "nativeDashboardsMiniMediaPlayerHint": "此 Kiosk 设备正在播放的内容及其控件",
+  "nativeDashboardsLibraryButton": "音乐库按钮"
 }

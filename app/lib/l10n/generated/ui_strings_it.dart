@@ -12340,6 +12340,44 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsViewport => 'Area di visualizzazione';
 
   @override
+  String get nativeDashboardsShowClock => 'Mostra l\'orologio';
+
+  @override
+  String get nativeDashboardsShowWeather => 'Mostra il meteo';
+
+  @override
+  String get nativeDashboardsShowForecast => 'Mostra le previsioni';
+
+  @override
+  String get nativeDashboardsDigitalClock => 'Orologio digitale';
+
+  @override
+  String get nativeDashboardsDigitalClockHint => 'L\'ora in cifre grandi';
+
+  @override
+  String get nativeDashboardsClockSize => 'Dimensione dell\'orologio';
+
+  @override
+  String get nativeDashboardsSmall => 'Piccolo';
+
+  @override
+  String get nativeDashboardsMedium => 'Medio';
+
+  @override
+  String get nativeDashboardsLarge => 'Grande';
+
+  @override
+  String get nativeDashboardsMiniMediaPlayer => 'Mini lettore multimediale';
+
+  @override
+  String get nativeDashboardsMiniMediaPlayerHint =>
+      'Ciò che riproduce questo kiosk, con i suoi controlli';
+
+  @override
+  String get nativeDashboardsLibraryButton =>
+      'Pulsante della libreria musicale';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';
 
   @override

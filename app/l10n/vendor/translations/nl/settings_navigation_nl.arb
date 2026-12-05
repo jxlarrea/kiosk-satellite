@@ -263,5 +263,17 @@
   "nativeDashboardsDropdown": "Vervolgkeuzelijst",
   "nativeDashboardsModes": "Modi",
   "nativeDashboardsEditEntity": "Entiteit bewerken",
-  "nativeDashboardsViewport": "Weergavegebied"
+  "nativeDashboardsViewport": "Weergavegebied",
+  "nativeDashboardsShowClock": "Klok tonen",
+  "nativeDashboardsShowWeather": "Weer tonen",
+  "nativeDashboardsShowForecast": "Verwachting tonen",
+  "nativeDashboardsDigitalClock": "Digitale klok",
+  "nativeDashboardsDigitalClockHint": "De tijd in grote cijfers",
+  "nativeDashboardsClockSize": "Klokgrootte",
+  "nativeDashboardsSmall": "Klein",
+  "nativeDashboardsMedium": "Middel",
+  "nativeDashboardsLarge": "Groot",
+  "nativeDashboardsMiniMediaPlayer": "Mini-mediaspeler",
+  "nativeDashboardsMiniMediaPlayerHint": "Wat deze kiosk afspeelt, met bediening",
+  "nativeDashboardsLibraryButton": "Knop voor muziekbibliotheek"
 }

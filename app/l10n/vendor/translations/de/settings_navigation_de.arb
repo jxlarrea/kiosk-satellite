@@ -263,5 +263,17 @@
   "nativeDashboardsDropdown": "Dropdown-Menü",
   "nativeDashboardsModes": "Modi",
   "nativeDashboardsEditEntity": "Entität bearbeiten",
-  "nativeDashboardsViewport": "Ansicht"
+  "nativeDashboardsViewport": "Ansicht",
+  "nativeDashboardsShowClock": "Uhr anzeigen",
+  "nativeDashboardsShowWeather": "Wetter anzeigen",
+  "nativeDashboardsShowForecast": "Vorhersage anzeigen",
+  "nativeDashboardsDigitalClock": "Digitaluhr",
+  "nativeDashboardsDigitalClockHint": "Die Uhrzeit in großen Ziffern",
+  "nativeDashboardsClockSize": "Uhrgröße",
+  "nativeDashboardsSmall": "Klein",
+  "nativeDashboardsMedium": "Mittel",
+  "nativeDashboardsLarge": "Groß",
+  "nativeDashboardsMiniMediaPlayer": "Mini-Mediaplayer",
+  "nativeDashboardsMiniMediaPlayerHint": "Was dieser Kiosk abspielt, mit Steuerung",
+  "nativeDashboardsLibraryButton": "Schaltfläche für die Musikbibliothek"
 }

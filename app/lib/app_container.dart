@@ -57,6 +57,7 @@ import 'managers/fleet/fleet_sync_manager.dart';
 import 'managers/intercom/intercom_manager.dart';
 import 'managers/alarms/alarm_manager.dart';
 import 'managers/calendar/calendar_manager.dart';
+import 'managers/native_dashboards/dashboard_media.dart';
 import 'managers/native_dashboards/native_dashboard_manager.dart';
 import 'managers/music_library/music_library_manager.dart';
 import 'managers/analytics/analytics_manager.dart';
@@ -312,6 +313,7 @@ class AppContainer {
             language: () => settings.get(uiLanguage),
           )
           ..runKioskAction = gestures.runGestureAction
+          ..media = _KioskDashboardMedia(this)
           ..onFeedback = _nativeDashboardFeedback
           ..cameraStream = homeAssistant.cameraStreamUrl
           ..cameraSnapshot = homeAssistant.cameraSnapshotTarget;
@@ -882,4 +884,41 @@ class AppContainer {
     await log.dispose();
     await bus.dispose();
   }
+}
+
+/// The Sendspin player and the Music Library as a native dashboard's Mini
+/// media player card sees them: the player the Now Playing surfaces
+/// follow, and the library when a source is set up.
+class _KioskDashboardMedia implements DashboardMedia {
+  _KioskDashboardMedia(this.c);
+
+  final AppContainer c;
+
+  @override
+  ValueListenable<Map<String, Object?>?> get nowPlaying =>
+      c.sendspin.nowPlaying;
+
+  @override
+  String get playerName => c.sendspin.playerChipName;
+
+  @override
+  bool get volumeAvailable => c.sendspin.volumeAvailable;
+
+  @override
+  int? get volumeLevel => c.sendspin.volumeLevel;
+
+  @override
+  Future<void> control(String command) => c.sendspin.control(command);
+
+  @override
+  Future<void> setVolume(int percent) => c.sendspin.setVolume(percent);
+
+  @override
+  Future<Uint8List?> artwork(String url) => c.sendspin.loadArtwork(url);
+
+  @override
+  bool get libraryAvailable => c.musicLibrary.available.isNotEmpty;
+
+  @override
+  Future<void> showNowPlaying() => c.sendspin.showFullscreen();
 }

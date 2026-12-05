@@ -9,6 +9,7 @@ import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../mdi_icon.dart';
 import 'camera_card.dart';
+import 'clock_card.dart';
 import 'cover_card.dart';
 import 'dashboard_theme.dart';
 import 'graph_cards.dart';
@@ -17,6 +18,7 @@ import 'navigation_card.dart';
 import 'dial_cards.dart';
 import 'extra_cards.dart';
 import 'light_card.dart';
+import 'media_card.dart';
 
 /// What a card needs from around it.
 class CardScope {
@@ -162,6 +164,8 @@ class DashboardCardView extends StatelessWidget {
       'glance' => GlanceCard(card: card, scope: scope),
       'picture' => PictureCard(card: card, scope: scope),
       'badges' => BadgesCard(card: card, scope: scope),
+      'clock' => DigitalClockCard(card: card, scope: scope),
+      'mini-media-player' => MiniMediaPlayerCard(card: card, scope: scope),
       _ => CardShell(
         scope: scope,
         child: Center(

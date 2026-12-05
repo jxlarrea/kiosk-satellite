@@ -33,6 +33,8 @@ const nativeCardTypes = {
   'glance',
   'picture',
   'badges',
+  'clock',
+  'mini-media-player',
 };
 
 final dashboardPathPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
@@ -377,6 +379,8 @@ class DashboardCard {
       'badges',
       'light',
       'entities',
+      'clock',
+      'mini-media-player',
     }.contains(type);
   }
 
@@ -411,6 +415,10 @@ class DashboardCard {
     // A graph under the states, and the time over the days ahead.
     'mini-graph' => (12, 3),
     'clock-weather' => (12, 4),
+    // Home Assistant's Clock card takes half a section.
+    'clock' => (6, 2),
+    // The kiosk's player across the section.
+    'mini-media-player' => (12, 3),
     // A picture across the section, as Home Assistant's.
     'picture-entity' => (12, 4),
     'cover' => (6, 2),

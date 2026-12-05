@@ -12276,6 +12276,43 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsViewport => 'Область перегляду';
 
   @override
+  String get nativeDashboardsShowClock => 'Показувати годинник';
+
+  @override
+  String get nativeDashboardsShowWeather => 'Показувати погоду';
+
+  @override
+  String get nativeDashboardsShowForecast => 'Показувати прогноз';
+
+  @override
+  String get nativeDashboardsDigitalClock => 'Цифровий годинник';
+
+  @override
+  String get nativeDashboardsDigitalClockHint => 'Час великими цифрами';
+
+  @override
+  String get nativeDashboardsClockSize => 'Розмір годинника';
+
+  @override
+  String get nativeDashboardsSmall => 'Малий';
+
+  @override
+  String get nativeDashboardsMedium => 'Середній';
+
+  @override
+  String get nativeDashboardsLarge => 'Великий';
+
+  @override
+  String get nativeDashboardsMiniMediaPlayer => 'Міні-медіаплеєр';
+
+  @override
+  String get nativeDashboardsMiniMediaPlayerHint =>
+      'Що відтворює цей кіоск, з керуванням';
+
+  @override
+  String get nativeDashboardsLibraryButton => 'Кнопка музичної бібліотеки';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

@@ -12288,6 +12288,43 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsViewport => 'Obszar widoku';
 
   @override
+  String get nativeDashboardsShowClock => 'Pokaż zegar';
+
+  @override
+  String get nativeDashboardsShowWeather => 'Pokaż pogodę';
+
+  @override
+  String get nativeDashboardsShowForecast => 'Pokaż prognozę';
+
+  @override
+  String get nativeDashboardsDigitalClock => 'Zegar cyfrowy';
+
+  @override
+  String get nativeDashboardsDigitalClockHint => 'Godzina dużymi cyframi';
+
+  @override
+  String get nativeDashboardsClockSize => 'Rozmiar zegara';
+
+  @override
+  String get nativeDashboardsSmall => 'Mały';
+
+  @override
+  String get nativeDashboardsMedium => 'Średni';
+
+  @override
+  String get nativeDashboardsLarge => 'Duży';
+
+  @override
+  String get nativeDashboardsMiniMediaPlayer => 'Mini odtwarzacz multimediów';
+
+  @override
+  String get nativeDashboardsMiniMediaPlayerHint =>
+      'Co odtwarza ten kiosk, wraz z elementami sterowania';
+
+  @override
+  String get nativeDashboardsLibraryButton => 'Przycisk biblioteki muzycznej';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override

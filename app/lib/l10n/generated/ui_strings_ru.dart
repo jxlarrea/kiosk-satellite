@@ -12254,6 +12254,43 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsViewport => 'Область просмотра';
 
   @override
+  String get nativeDashboardsShowClock => 'Показывать часы';
+
+  @override
+  String get nativeDashboardsShowWeather => 'Показывать погоду';
+
+  @override
+  String get nativeDashboardsShowForecast => 'Показывать прогноз';
+
+  @override
+  String get nativeDashboardsDigitalClock => 'Цифровые часы';
+
+  @override
+  String get nativeDashboardsDigitalClockHint => 'Время крупными цифрами';
+
+  @override
+  String get nativeDashboardsClockSize => 'Размер часов';
+
+  @override
+  String get nativeDashboardsSmall => 'Маленький';
+
+  @override
+  String get nativeDashboardsMedium => 'Средний';
+
+  @override
+  String get nativeDashboardsLarge => 'Большой';
+
+  @override
+  String get nativeDashboardsMiniMediaPlayer => 'Мини-медиаплеер';
+
+  @override
+  String get nativeDashboardsMiniMediaPlayerHint =>
+      'Что воспроизводит этот киоск, с управлением';
+
+  @override
+  String get nativeDashboardsLibraryButton => 'Кнопка музыкальной библиотеки';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

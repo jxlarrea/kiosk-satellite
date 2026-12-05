@@ -21387,6 +21387,78 @@ abstract class UiStrings {
   /// **'Viewport'**
   String get nativeDashboardsViewport;
 
+  /// Setting of the Clock and weather card: shows the time. Off, the card shows the weather now or only the days ahead.
+  ///
+  /// In en, this message translates to:
+  /// **'Show clock'**
+  String get nativeDashboardsShowClock;
+
+  /// Setting of the Clock and weather card: shows the weather now, its icon beside the time.
+  ///
+  /// In en, this message translates to:
+  /// **'Show weather'**
+  String get nativeDashboardsShowWeather;
+
+  /// Setting of the Clock and weather card: shows a row for each day ahead.
+  ///
+  /// In en, this message translates to:
+  /// **'Show forecast'**
+  String get nativeDashboardsShowForecast;
+
+  /// Name of a native dashboard card that shows the time in large numbers, as Home Assistant's Clock card.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital clock'**
+  String get nativeDashboardsDigitalClock;
+
+  /// What the Digital clock card shows, under its name in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'The time in large numbers'**
+  String get nativeDashboardsDigitalClockHint;
+
+  /// Setting of the Digital clock card: how large the time is, Small, Medium or Large.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock size'**
+  String get nativeDashboardsClockSize;
+
+  /// Value of the Digital clock card's Clock size.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get nativeDashboardsSmall;
+
+  /// Value of the Digital clock card's Clock size.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get nativeDashboardsMedium;
+
+  /// Value of the Digital clock card's Clock size.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get nativeDashboardsLarge;
+
+  /// Name of a native dashboard card that shows what this kiosk's player plays, with its controls, like the floating player.
+  ///
+  /// In en, this message translates to:
+  /// **'Mini media player'**
+  String get nativeDashboardsMiniMediaPlayer;
+
+  /// What the Mini media player card shows, under its name in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'What this kiosk plays, with its controls'**
+  String get nativeDashboardsMiniMediaPlayerHint;
+
+  /// Setting of the Mini media player card: shows a button that opens the Music Library.
+  ///
+  /// In en, this message translates to:
+  /// **'Music Library button'**
+  String get nativeDashboardsLibraryButton;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

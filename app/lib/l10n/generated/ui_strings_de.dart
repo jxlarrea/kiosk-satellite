@@ -12406,6 +12406,45 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsViewport => 'Ansicht';
 
   @override
+  String get nativeDashboardsShowClock => 'Uhr anzeigen';
+
+  @override
+  String get nativeDashboardsShowWeather => 'Wetter anzeigen';
+
+  @override
+  String get nativeDashboardsShowForecast => 'Vorhersage anzeigen';
+
+  @override
+  String get nativeDashboardsDigitalClock => 'Digitaluhr';
+
+  @override
+  String get nativeDashboardsDigitalClockHint =>
+      'Die Uhrzeit in großen Ziffern';
+
+  @override
+  String get nativeDashboardsClockSize => 'Uhrgröße';
+
+  @override
+  String get nativeDashboardsSmall => 'Klein';
+
+  @override
+  String get nativeDashboardsMedium => 'Mittel';
+
+  @override
+  String get nativeDashboardsLarge => 'Groß';
+
+  @override
+  String get nativeDashboardsMiniMediaPlayer => 'Mini-Mediaplayer';
+
+  @override
+  String get nativeDashboardsMiniMediaPlayerHint =>
+      'Was dieser Kiosk abspielt, mit Steuerung';
+
+  @override
+  String get nativeDashboardsLibraryButton =>
+      'Schaltfläche für die Musikbibliothek';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';
 
   @override

@@ -12148,6 +12148,43 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsViewport => 'Viewport';
 
   @override
+  String get nativeDashboardsShowClock => 'Show clock';
+
+  @override
+  String get nativeDashboardsShowWeather => 'Show weather';
+
+  @override
+  String get nativeDashboardsShowForecast => 'Show forecast';
+
+  @override
+  String get nativeDashboardsDigitalClock => 'Digital clock';
+
+  @override
+  String get nativeDashboardsDigitalClockHint => 'The time in large numbers';
+
+  @override
+  String get nativeDashboardsClockSize => 'Clock size';
+
+  @override
+  String get nativeDashboardsSmall => 'Small';
+
+  @override
+  String get nativeDashboardsMedium => 'Medium';
+
+  @override
+  String get nativeDashboardsLarge => 'Large';
+
+  @override
+  String get nativeDashboardsMiniMediaPlayer => 'Mini media player';
+
+  @override
+  String get nativeDashboardsMiniMediaPlayerHint =>
+      'What this kiosk plays, with its controls';
+
+  @override
+  String get nativeDashboardsLibraryButton => 'Music Library button';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
 
   @override
