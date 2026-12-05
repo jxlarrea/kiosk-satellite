@@ -12313,6 +12313,18 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsLibraryButton => 'Кнопка музичної бібліотеки';
 
   @override
+  String get nativeDashboardsArtwork => 'Обкладинка';
+
+  @override
+  String get nativeDashboardsArtworkSquare => 'Квадратна';
+
+  @override
+  String get nativeDashboardsArtworkBackground => 'Тло';
+
+  @override
+  String get nativeDashboardsFitContent => 'За вмістом';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

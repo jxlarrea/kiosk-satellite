@@ -368,21 +368,24 @@ class DashboardCard {
     final rows = options is Map ? options['rows'] : null;
     if (rows == 'auto') return true;
     if (rows is int) return false;
-    return const {
-      'button',
-      'mini-graph',
-      'clock-weather',
-      'picture-entity',
-      'cover',
-      'glance',
-      'picture',
-      'badges',
-      'light',
-      'entities',
-      'clock',
-      'mini-media-player',
-    }.contains(type);
+    return contentHeightTypes.contains(type);
   }
+
+  /// The card types sized to their content unless they set their rows.
+  static const contentHeightTypes = {
+    'button',
+    'mini-graph',
+    'clock-weather',
+    'picture-entity',
+    'cover',
+    'glance',
+    'picture',
+    'badges',
+    'light',
+    'entities',
+    'clock',
+    'mini-media-player',
+  };
 
   ({int columns, int rows}) get grid {
     final (columns, rows) = _defaultGrid;

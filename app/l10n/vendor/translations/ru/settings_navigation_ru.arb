@@ -275,5 +275,9 @@
   "nativeDashboardsLarge": "Большой",
   "nativeDashboardsMiniMediaPlayer": "Мини-медиаплеер",
   "nativeDashboardsMiniMediaPlayerHint": "Что воспроизводит этот киоск, с управлением",
-  "nativeDashboardsLibraryButton": "Кнопка музыкальной библиотеки"
+  "nativeDashboardsLibraryButton": "Кнопка музыкальной библиотеки",
+  "nativeDashboardsArtwork": "Обложка",
+  "nativeDashboardsArtworkSquare": "Квадратная",
+  "nativeDashboardsArtworkBackground": "Фон",
+  "nativeDashboardsFitContent": "По содержимому"
 }

@@ -417,6 +417,19 @@ List<SettingGroup> cardSettings(
         store: (v) => v ? true : null,
       ),
     ] else if (type == 'mini-media-player') ...[
+      // mini-media-player's artwork: beside the track, or cover for the
+      // whole card.
+      SettingRow(
+        id: 'artwork',
+        kind: 'choice',
+        title: l.nativeDashboardsArtwork,
+        value: card['artwork'] == 'cover' ? 'cover' : 'default',
+        options: [
+          ('default', l.nativeDashboardsArtworkSquare),
+          ('cover', l.nativeDashboardsArtworkBackground),
+        ],
+        apply: (v) => set('artwork', v == 'cover' ? 'cover' : null),
+      ),
       toggle(
         'show_volume',
         l.mediaShowVolume,
@@ -1005,7 +1018,12 @@ List<SettingGroup> cardSettings(
     'picture-entity',
     'picture',
   }.contains(type);
-  final grid = DashboardCard.fromJson(card, '').grid;
+  final parsed = DashboardCard.fromJson(card, '');
+  final grid = parsed.grid;
+  // A card that can size itself to its content keeps doing so until Fit
+  // to content goes off, which hands the height to Rows.
+  final fits = DashboardCard.contentHeightTypes.contains(type);
+  final auto = parsed.autoHeight;
   return [
     if (general.isNotEmpty) SettingGroup('general', l.voiceGeneral, general),
     if (type == 'navigation')
@@ -1049,17 +1067,31 @@ List<SettingGroup> cardSettings(
         shown: '${grid.columns} / 12',
         min: 1,
         max: 12,
-        apply: (v) => withGrid(card, v as int, grid.rows),
+        apply: (v) => auto
+            ? withContentHeight(card, v as int)
+            : withGrid(card, v as int, grid.rows),
       ),
-      SettingRow(
-        id: 'rows',
-        kind: 'step',
-        title: l.nativeDashboardsRows,
-        value: grid.rows,
-        min: 1,
-        max: 12,
-        apply: (v) => withGrid(card, grid.columns, v as int),
-      ),
+      if (fits)
+        SettingRow(
+          id: 'fit',
+          kind: 'switch',
+          title: l.nativeDashboardsFitContent,
+          value: auto,
+          apply: (v) => v == true
+              ? withContentHeight(card, grid.columns)
+              : withGrid(card, grid.columns, grid.rows),
+        ),
+      if (!fits || !auto)
+        SettingRow(
+          id: 'rows',
+          kind: 'step',
+          title: l.nativeDashboardsRows,
+          value: grid.rows,
+          min: 1,
+          max: 12,
+          parent: fits ? 'fit' : null,
+          apply: (v) => withGrid(card, grid.columns, v as int),
+        ),
     ]),
   ];
 }

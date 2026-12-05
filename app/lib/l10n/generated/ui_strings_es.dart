@@ -12401,6 +12401,18 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsLibraryButton => 'Botón de la biblioteca musical';
 
   @override
+  String get nativeDashboardsArtwork => 'Carátula';
+
+  @override
+  String get nativeDashboardsArtworkSquare => 'Cuadrada';
+
+  @override
+  String get nativeDashboardsArtworkBackground => 'Fondo';
+
+  @override
+  String get nativeDashboardsFitContent => 'Ajustar al contenido';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override

@@ -11666,6 +11666,18 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsLibraryButton => '音乐库按钮';
 
   @override
+  String get nativeDashboardsArtwork => '封面';
+
+  @override
+  String get nativeDashboardsArtworkSquare => '方形';
+
+  @override
+  String get nativeDashboardsArtworkBackground => '背景';
+
+  @override
+  String get nativeDashboardsFitContent => '适应内容';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -29358,6 +29370,18 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsLibraryButton => '音乐库按钮';
+
+  @override
+  String get nativeDashboardsArtwork => '封面';
+
+  @override
+  String get nativeDashboardsArtworkSquare => '方形';
+
+  @override
+  String get nativeDashboardsArtworkBackground => '背景';
+
+  @override
+  String get nativeDashboardsFitContent => '适应内容';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

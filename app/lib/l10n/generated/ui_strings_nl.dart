@@ -12332,6 +12332,18 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsLibraryButton => 'Knop voor muziekbibliotheek';
 
   @override
+  String get nativeDashboardsArtwork => 'Albumhoes';
+
+  @override
+  String get nativeDashboardsArtworkSquare => 'Vierkant';
+
+  @override
+  String get nativeDashboardsArtworkBackground => 'Achtergrond';
+
+  @override
+  String get nativeDashboardsFitContent => 'Passend bij inhoud';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override

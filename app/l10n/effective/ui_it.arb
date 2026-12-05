@@ -46053,6 +46053,58 @@
       ]
     }
   },
+  "nativeDashboardsArtwork": "Copertina",
+  "@nativeDashboardsArtwork": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Mini media player card: how it shows the playing track's artwork, Square or Background.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsArtworkSquare": "Quadrata",
+  "@nativeDashboardsArtworkSquare": {
+    "context": "Native Dashboards:Editor",
+    "description": "Value of the Mini media player card's Artwork: a square picture beside the track's title.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsArtworkBackground": "Sfondo",
+  "@nativeDashboardsArtworkBackground": {
+    "context": "Native Dashboards:Editor",
+    "description": "Value of the Mini media player card's Artwork: the picture fills the whole card behind its words and controls.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFitContent": "Adatta al contenuto",
+  "@nativeDashboardsFitContent": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting in a card's Size group: the card is as tall as what it shows. Off, its height follows Rows.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Luminosità adattiva",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

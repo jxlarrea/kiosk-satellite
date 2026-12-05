@@ -275,5 +275,9 @@
   "nativeDashboardsLarge": "Grande",
   "nativeDashboardsMiniMediaPlayer": "Minirreproductor multimedia",
   "nativeDashboardsMiniMediaPlayerHint": "Lo que reproduce este kiosko, con sus controles",
-  "nativeDashboardsLibraryButton": "Botón de la biblioteca musical"
+  "nativeDashboardsLibraryButton": "Botón de la biblioteca musical",
+  "nativeDashboardsArtwork": "Carátula",
+  "nativeDashboardsArtworkSquare": "Cuadrada",
+  "nativeDashboardsArtworkBackground": "Fondo",
+  "nativeDashboardsFitContent": "Ajustar al contenido"
 }

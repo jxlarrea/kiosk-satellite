@@ -21459,6 +21459,30 @@ abstract class UiStrings {
   /// **'Music Library button'**
   String get nativeDashboardsLibraryButton;
 
+  /// Setting of the Mini media player card: how it shows the playing track's artwork, Square or Background.
+  ///
+  /// In en, this message translates to:
+  /// **'Artwork'**
+  String get nativeDashboardsArtwork;
+
+  /// Value of the Mini media player card's Artwork: a square picture beside the track's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get nativeDashboardsArtworkSquare;
+
+  /// Value of the Mini media player card's Artwork: the picture fills the whole card behind its words and controls.
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get nativeDashboardsArtworkBackground;
+
+  /// Setting in a card's Size group: the card is as tall as what it shows. Off, its height follows Rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit to content'**
+  String get nativeDashboardsFitContent;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

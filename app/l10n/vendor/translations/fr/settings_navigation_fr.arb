@@ -275,5 +275,9 @@
   "nativeDashboardsLarge": "Grande",
   "nativeDashboardsMiniMediaPlayer": "Mini lecteur multimédia",
   "nativeDashboardsMiniMediaPlayerHint": "Ce que lit ce kiosque, avec ses commandes",
-  "nativeDashboardsLibraryButton": "Bouton de la bibliothèque musicale"
+  "nativeDashboardsLibraryButton": "Bouton de la bibliothèque musicale",
+  "nativeDashboardsArtwork": "Pochette",
+  "nativeDashboardsArtworkSquare": "Carrée",
+  "nativeDashboardsArtworkBackground": "Arrière-plan",
+  "nativeDashboardsFitContent": "Ajuster au contenu"
 }

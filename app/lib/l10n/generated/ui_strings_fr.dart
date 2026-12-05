@@ -12404,6 +12404,18 @@ class UiStringsFr extends UiStrings {
       'Bouton de la bibliothèque musicale';
 
   @override
+  String get nativeDashboardsArtwork => 'Pochette';
+
+  @override
+  String get nativeDashboardsArtworkSquare => 'Carrée';
+
+  @override
+  String get nativeDashboardsArtworkBackground => 'Arrière-plan';
+
+  @override
+  String get nativeDashboardsFitContent => 'Ajuster au contenu';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
 
   @override

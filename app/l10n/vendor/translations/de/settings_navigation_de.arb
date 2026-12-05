@@ -275,5 +275,9 @@
   "nativeDashboardsLarge": "Groß",
   "nativeDashboardsMiniMediaPlayer": "Mini-Mediaplayer",
   "nativeDashboardsMiniMediaPlayerHint": "Was dieser Kiosk abspielt, mit Steuerung",
-  "nativeDashboardsLibraryButton": "Schaltfläche für die Musikbibliothek"
+  "nativeDashboardsLibraryButton": "Schaltfläche für die Musikbibliothek",
+  "nativeDashboardsArtwork": "Albumcover",
+  "nativeDashboardsArtworkSquare": "Quadratisch",
+  "nativeDashboardsArtworkBackground": "Hintergrund",
+  "nativeDashboardsFitContent": "An Inhalt anpassen"
 }

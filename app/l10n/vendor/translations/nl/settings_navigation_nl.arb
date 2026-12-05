@@ -275,5 +275,9 @@
   "nativeDashboardsLarge": "Groot",
   "nativeDashboardsMiniMediaPlayer": "Mini-mediaspeler",
   "nativeDashboardsMiniMediaPlayerHint": "Wat deze kiosk afspeelt, met bediening",
-  "nativeDashboardsLibraryButton": "Knop voor muziekbibliotheek"
+  "nativeDashboardsLibraryButton": "Knop voor muziekbibliotheek",
+  "nativeDashboardsArtwork": "Albumhoes",
+  "nativeDashboardsArtworkSquare": "Vierkant",
+  "nativeDashboardsArtworkBackground": "Achtergrond",
+  "nativeDashboardsFitContent": "Passend bij inhoud"
 }

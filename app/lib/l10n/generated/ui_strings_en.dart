@@ -12185,6 +12185,18 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsLibraryButton => 'Music Library button';
 
   @override
+  String get nativeDashboardsArtwork => 'Artwork';
+
+  @override
+  String get nativeDashboardsArtworkSquare => 'Square';
+
+  @override
+  String get nativeDashboardsArtworkBackground => 'Background';
+
+  @override
+  String get nativeDashboardsFitContent => 'Fit to content';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
 
   @override

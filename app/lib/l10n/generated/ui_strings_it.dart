@@ -12378,6 +12378,18 @@ class UiStringsIt extends UiStrings {
       'Pulsante della libreria musicale';
 
   @override
+  String get nativeDashboardsArtwork => 'Copertina';
+
+  @override
+  String get nativeDashboardsArtworkSquare => 'Quadrata';
+
+  @override
+  String get nativeDashboardsArtworkBackground => 'Sfondo';
+
+  @override
+  String get nativeDashboardsFitContent => 'Adatta al contenuto';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';
 
   @override

@@ -59,6 +59,34 @@ void main() {
     expect(groups.first.toJson()['rows'], isA<List<Object?>>());
   });
 
+  testWidgets('a card that fits its content keeps doing so until told', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    final card = {'type': 'mini-media-player'};
+    var groups = cardSettings(context, card, h24: false);
+    expect(row(groups, 'fit').value, isTrue);
+    expect(groups.expand((g) => g.rows).any((r) => r.id == 'rows'), isFalse);
+    // Width keeps the height its content's.
+    final wide = row(groups, 'columns').apply!(6);
+    expect(wide['grid_options'], {'columns': 6});
+    // Off, Rows sets the height, under the switch.
+    final fixed = row(groups, 'fit').apply!(false);
+    expect((fixed['grid_options'] as Map)['rows'], 3);
+    groups = cardSettings(context, fixed, h24: false);
+    expect(row(groups, 'rows').parent, 'fit');
+    final taller = row(groups, 'rows').apply!(4);
+    // On again, the rows go.
+    final back = row(cardSettings(context, taller, h24: false), 'fit').apply!(
+      true,
+    );
+    expect(back['grid_options'], {'columns': 12});
+    // A tile has no switch: its height is its rows.
+    final tile = cardSettings(context, {'type': 'tile'}, h24: false);
+    expect(tile.expand((g) => g.rows).any((r) => r.id == 'fit'), isFalse);
+    expect(row(tile, 'rows').parent, isNull);
+  });
+
   testWidgets('a clock follows its format and a view its margins', (
     tester,
   ) async {

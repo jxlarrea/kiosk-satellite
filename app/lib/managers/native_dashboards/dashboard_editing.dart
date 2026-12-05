@@ -632,6 +632,16 @@ Map<String, Object?> withGrid(
   'grid_options': {'columns': columns.clamp(1, 12), 'rows': rows.clamp(1, 12)},
 };
 
+/// [card] [columns] wide, sized to its content: its `grid_options` without
+/// rows.
+Map<String, Object?> withContentHeight(
+  Map<String, Object?> card,
+  int columns,
+) => {
+  ...card,
+  'grid_options': {'columns': columns.clamp(1, 12)},
+};
+
 /// [card] with [key] set to [value], or without it when [value] is null or
 /// empty.
 Map<String, Object?> withField(

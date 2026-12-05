@@ -12291,6 +12291,18 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsLibraryButton => 'Кнопка музыкальной библиотеки';
 
   @override
+  String get nativeDashboardsArtwork => 'Обложка';
+
+  @override
+  String get nativeDashboardsArtworkSquare => 'Квадратная';
+
+  @override
+  String get nativeDashboardsArtworkBackground => 'Фон';
+
+  @override
+  String get nativeDashboardsFitContent => 'По содержимому';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

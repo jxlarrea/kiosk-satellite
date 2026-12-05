@@ -19,10 +19,12 @@ class MiniPlayerSizes {
 
   double get pad => m.inset;
   double get art => (m.rowHeight * 1.3).roundToDouble();
-  double get bar => 4;
+
+  /// The progress bar along the bottom edge, in the bottom padding.
+  double get bar => 3;
   double get controls => m.featureHeight;
 
-  double get height => 2 * pad + art + m.gap + bar + m.gap + controls;
+  double get height => 2 * pad + art + m.gap + controls;
 }
 
 /// The height a Mini media player card takes sized to its content.
@@ -30,10 +32,11 @@ double miniPlayerHeight(DashboardCard card, DashboardMetrics m) =>
     MiniPlayerSizes(m).height;
 
 /// The kiosk's own player as a card, as the floating player shows it: the
-/// artwork beside the title, the artist and the speaker it plays on, the
-/// progress, previous, play or pause and next, the volume where the
-/// player takes one (`show_volume`) and a button into the Music Library
-/// (`show_library`). A tap on the artwork or the title opens the full
+/// artwork beside the title, the artist and the speaker it plays on, or
+/// over the whole card with mini-media-player's `artwork: cover`, the
+/// progress along its bottom edge, previous, play or pause and next, the
+/// volume where the player takes one (`show_volume`) and a button into
+/// the Music Library (`show_library`). A tap on the artwork or the title opens the full
 /// screen Now Playing view. With nothing playing it says so and keeps the
 /// way into the library.
 class MiniMediaPlayerCard extends StatefulWidget {
@@ -174,12 +177,22 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
         (media?.volumeAvailable ?? false);
     final ctl = t.controls;
     final art = _art;
+    // mini-media-player's artwork: cover lays it over the whole card,
+    // under a shade the words and controls read on in white.
+    final behind = config['artwork'] == 'cover' && art != null && now != null;
+    final text = behind ? Colors.white : t.text;
+    final muted = behind ? Colors.white.withValues(alpha: .75) : t.muted;
+    final buttonFill = behind ? Colors.white.withValues(alpha: .16) : ctl.fill;
+    final icon = behind ? Colors.white : ctl.icon;
+    final track = behind ? Colors.white.withValues(alpha: .28) : ctl.track;
+    final fill = behind ? Colors.white : ctl.sliderFill(t.primary);
     // The artwork and the track open the full screen player.
     final open = now == null
         ? null
         : scope.tapped(() => unawaited(media!.showNowPlaying()));
+    final cache = (z.art * MediaQuery.devicePixelRatioOf(context)).round();
 
-    Widget button(IconData icon, String label, VoidCallback? onTap) {
+    Widget button(IconData glyph, String label, VoidCallback? onTap) {
       final size = Size.square(z.controls);
       return Semantics(
         button: true,
@@ -187,17 +200,17 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
         child: SizedBox.fromSize(
           size: size,
           child: Material(
-            color: ctl.fill,
-            shape: ctl.shape(size),
+            color: buttonFill,
+            shape: behind
+                ? RoundedRectangleBorder(borderRadius: ctl.corners(size))
+                : ctl.shape(size),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: onTap == null ? null : scope.tapped(onTap),
               child: Icon(
-                icon,
+                glyph,
                 size: z.controls * .55,
-                color: onTap == null
-                    ? ctl.mutedIcon.withValues(alpha: .4)
-                    : ctl.icon,
+                color: onTap == null ? icon.withValues(alpha: .35) : icon,
               ),
             ),
           ),
@@ -205,20 +218,19 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
       );
     }
 
-    return CardShell(
-      scope: scope,
-      child: Padding(
-        padding: EdgeInsets.all(z.pad),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              height: z.art,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: open,
-                child: Row(
-                  children: [
+    final content = Padding(
+      padding: EdgeInsets.all(z.pad),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: z.art,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: open,
+              child: Row(
+                children: [
+                  if (!behind) ...[
                     ClipRRect(
                       borderRadius: BorderRadius.circular(
                         (m.radius * .6).clamp(4, 14),
@@ -230,12 +242,7 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                                 art,
                                 fit: BoxFit.cover,
                                 gaplessPlayback: true,
-                                cacheWidth:
-                                    (z.art *
-                                            MediaQuery.devicePixelRatioOf(
-                                              context,
-                                            ))
-                                        .round(),
+                                cacheWidth: cache,
                               )
                             : ColoredBox(
                                 color: t.box,
@@ -248,133 +255,169 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                       ),
                     ),
                     SizedBox(width: m.inset),
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+                  ],
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          now == null ? l.libraryNothingPlaying : title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: now == null
+                              ? scope.bodyText.copyWith(color: muted)
+                              : scope.titleText.copyWith(color: text),
+                        ),
+                        if (artist.isNotEmpty) ...[
+                          const SizedBox(height: 3),
                           Text(
-                            now == null ? l.libraryNothingPlaying : title,
+                            artist,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: now == null
-                                ? scope.bodyText.copyWith(color: t.muted)
-                                : scope.titleText,
+                            style: scope.secondaryText.copyWith(color: muted),
                           ),
-                          if (artist.isNotEmpty) ...[
-                            const SizedBox(height: 3),
-                            Text(
-                              artist,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: scope.secondaryText,
-                            ),
-                          ],
-                          if (player.isNotEmpty) ...[
-                            const SizedBox(height: 3),
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.speaker_outlined,
-                                  size: m.state + 2,
-                                  color: t.muted,
-                                ),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Text(
-                                    player,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: scope.secondaryText,
+                        ],
+                        if (player.isNotEmpty) ...[
+                          const SizedBox(height: 3),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.speaker_outlined,
+                                size: m.state + 2,
+                                color: muted,
+                              ),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  player,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: scope.secondaryText.copyWith(
+                                    color: muted,
                                   ),
                                 ),
-                              ],
-                            ),
-                          ],
+                              ),
+                            ],
+                          ),
                         ],
-                      ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-            ),
-            SizedBox(height: m.gap),
-            // How far the track has played.
-            SizedBox(
-              height: z.bar,
-              child: CustomPaint(
-                painter: _ProgressBar(
-                  value: now == null ? 0 : _progress(now),
-                  track: ctl.track,
-                  fill: ctl.sliderFill(t.primary),
-                ),
-              ),
-            ),
-            SizedBox(height: m.gap),
-            SizedBox(
-              height: z.controls,
-              child: Row(
-                children: [
-                  button(
-                    Icons.skip_previous,
-                    l.mediaPreviousTrack,
-                    has('previous')
-                        ? () => unawaited(media!.control('previous'))
-                        : null,
                   ),
-                  SizedBox(width: m.gap),
-                  button(
-                    playing ? Icons.pause : Icons.play_arrow,
-                    playing ? l.mediaPause : l.mediaPlay,
-                    has(playing ? 'pause' : 'play')
-                        ? () => unawaited(
-                            media!.control(playing ? 'pause' : 'play'),
-                          )
-                        : null,
-                  ),
-                  SizedBox(width: m.gap),
-                  button(
-                    Icons.skip_next,
-                    l.mediaNextTrack,
-                    has('next')
-                        ? () => unawaited(media!.control('next'))
-                        : null,
-                  ),
-                  SizedBox(width: m.inset),
-                  Expanded(
-                    child: volume
-                        ? _VolumeSlider(
-                            value:
-                                _volume ??
-                                (media!.volumeLevel ?? 0).toDouble().clamp(
-                                  0,
-                                  100,
-                                ),
-                            theme: t,
-                            label: l.mediaVolume,
-                            onChanged: _setVolume,
-                            onEnd: (v) => _setVolume(v, last: true),
-                          )
-                        : const SizedBox(),
-                  ),
-                  if (library) ...[
-                    SizedBox(width: m.inset),
-                    button(
-                      Icons.library_music_outlined,
-                      l.libraryTitle,
-                      () => unawaited(
-                        scope.manager.runAction(const {
-                          'action': 'navigate',
-                          'navigation_path': 'ks://music-library',
-                        }),
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
+          ),
+          SizedBox(height: m.gap),
+          SizedBox(
+            height: z.controls,
+            child: Row(
+              children: [
+                button(
+                  Icons.skip_previous,
+                  l.mediaPreviousTrack,
+                  has('previous')
+                      ? () => unawaited(media!.control('previous'))
+                      : null,
+                ),
+                SizedBox(width: m.gap),
+                button(
+                  playing ? Icons.pause : Icons.play_arrow,
+                  playing ? l.mediaPause : l.mediaPlay,
+                  has(playing ? 'pause' : 'play')
+                      ? () => unawaited(
+                          media!.control(playing ? 'pause' : 'play'),
+                        )
+                      : null,
+                ),
+                SizedBox(width: m.gap),
+                button(
+                  Icons.skip_next,
+                  l.mediaNextTrack,
+                  has('next') ? () => unawaited(media!.control('next')) : null,
+                ),
+                SizedBox(width: m.inset),
+                Expanded(
+                  child: volume
+                      ? _VolumeSlider(
+                          value:
+                              _volume ??
+                              (media!.volumeLevel ?? 0).toDouble().clamp(
+                                0,
+                                100,
+                              ),
+                          track: track,
+                          fill: fill,
+                          label: l.mediaVolume,
+                          onChanged: _setVolume,
+                          onEnd: (v) => _setVolume(v, last: true),
+                        )
+                      : const SizedBox(),
+                ),
+                if (library) ...[
+                  SizedBox(width: m.inset),
+                  button(
+                    Icons.library_music_outlined,
+                    l.libraryTitle,
+                    () => unawaited(
+                      scope.manager.runAction(const {
+                        'action': 'navigate',
+                        'navigation_path': 'ks://music-library',
+                      }),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return CardShell(
+      scope: scope,
+      child: Stack(
+        children: [
+          if (behind) ...[
+            Positioned.fill(
+              child: Image.memory(
+                art,
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+                cacheWidth: (z.art * 4 * MediaQuery.devicePixelRatioOf(context))
+                    .round(),
+              ),
+            ),
+            // Darker where the words are.
+            const Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [Color(0xC8000000), Color(0x73000000)],
+                  ),
+                ),
+              ),
+            ),
           ],
-        ),
+          content,
+          // The track's progress along the card's bottom edge, as
+          // mini-media-player draws it.
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: z.bar,
+            child: CustomPaint(
+              painter: _ProgressBar(
+                value: now == null ? 0 : _progress(now),
+                track: now == null ? const Color(0x00000000) : track,
+                fill: behind ? Colors.white : ctl.sliderFill(t.primary),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -394,17 +437,10 @@ class _ProgressBar extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final r = Radius.circular(size.height / 2);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(Offset.zero & size, r),
-      Paint()..color = track,
-    );
+    canvas.drawRect(Offset.zero & size, Paint()..color = track);
     if (value <= 0) return;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Offset.zero & Size(size.width * value, size.height),
-        r,
-      ),
+    canvas.drawRect(
+      Offset.zero & Size(size.width * value, size.height),
       Paint()..color = fill,
     );
   }
@@ -415,18 +451,20 @@ class _ProgressBar extends CustomPainter {
 }
 
 /// The player's volume, 0 to 100: a slim track filled to the level with a
-/// knob, set by a tap or a drag along it, in the theme's slider colors.
+/// knob, set by a tap or a drag along it.
 class _VolumeSlider extends StatelessWidget {
   const _VolumeSlider({
     required this.value,
-    required this.theme,
+    required this.track,
+    required this.fill,
     required this.label,
     required this.onChanged,
     required this.onEnd,
   });
 
   final double value;
-  final DashboardTheme theme;
+  final Color track;
+  final Color fill;
   final String label;
   final ValueChanged<double> onChanged;
   final ValueChanged<double> onEnd;
@@ -448,11 +486,13 @@ class _VolumeSlider extends StatelessWidget {
           onHorizontalDragEnd: (_) => onEnd(last),
           child: CustomPaint(
             size: Size(box.maxWidth, box.maxHeight),
+            // The knob in the fill's color: a white one was lost on a
+            // light card.
             painter: _VolumePainter(
               value: value / 100,
-              track: theme.controls.track,
-              fill: theme.controls.sliderFill(theme.primary),
-              knob: theme.controls.knob(theme.primary),
+              track: track,
+              fill: fill,
+              knob: fill,
             ),
           ),
         ),

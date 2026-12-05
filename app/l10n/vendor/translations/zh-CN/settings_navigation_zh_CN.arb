@@ -275,5 +275,9 @@
   "nativeDashboardsLarge": "大",
   "nativeDashboardsMiniMediaPlayer": "迷你媒体播放器",
   "nativeDashboardsMiniMediaPlayerHint": "此 Kiosk 设备正在播放的内容及其控件",
-  "nativeDashboardsLibraryButton": "音乐库按钮"
+  "nativeDashboardsLibraryButton": "音乐库按钮",
+  "nativeDashboardsArtwork": "封面",
+  "nativeDashboardsArtworkSquare": "方形",
+  "nativeDashboardsArtworkBackground": "背景",
+  "nativeDashboardsFitContent": "适应内容"
 }
