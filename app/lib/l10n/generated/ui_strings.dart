@@ -9014,6 +9014,24 @@ abstract class UiStrings {
   /// **'Headless mode'**
   String get overviewHeadlessMode;
 
+  /// The Home Assistant status chip when the start dashboard is a native one: its connection is open and it follows this many entities.
+  ///
+  /// In en, this message translates to:
+  /// **'Native dashboard, watching {count} entities'**
+  String overviewNativeDashboardWatching(String count);
+
+  /// The Home Assistant status chip when the start dashboard is a native one that follows a single entity.
+  ///
+  /// In en, this message translates to:
+  /// **'Native dashboard, watching 1 entity'**
+  String get overviewNativeDashboardWatchingOne;
+
+  /// The Home Assistant status chip when the start dashboard is a native one and its connection to Home Assistant is not open yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Native dashboard, connecting'**
+  String get overviewNativeDashboardConnecting;
+
   /// Translate the interface text. Keep external names, versions and technical details unchanged.
   ///
   /// In en, this message translates to:

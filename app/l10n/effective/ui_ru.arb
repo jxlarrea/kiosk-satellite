@@ -19253,6 +19253,44 @@
       ]
     }
   },
+  "overviewNativeDashboardWatching": "Нативная панель, следит за сущностями: {count}",
+  "@overviewNativeDashboardWatching": {
+    "context": "Remote admin > Overview > Status",
+    "description": "The Home Assistant status chip when the start dashboard is a native one: its connection is open and it follows this many entities.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Status"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewNativeDashboardWatchingOne": "Нативная панель, следит за 1 сущностью",
+  "@overviewNativeDashboardWatchingOne": {
+    "context": "Remote admin > Overview > Status",
+    "description": "The Home Assistant status chip when the start dashboard is a native one that follows a single entity.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Status"
+      ]
+    }
+  },
+  "overviewNativeDashboardConnecting": "Нативная панель, подключение",
+  "@overviewNativeDashboardConnecting": {
+    "context": "Remote admin > Overview > Status",
+    "description": "The Home Assistant status chip when the start dashboard is a native one and its connection to Home Assistant is not open yet.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Status"
+      ]
+    }
+  },
   "overviewNoScreenshot": "Нет скриншота",
   "@overviewNoScreenshot": {
     "context": "Remote admin > Overview > Screenshot",

@@ -5154,6 +5154,18 @@ class UiStringsNl extends UiStrings {
   String get overviewHeadlessMode => 'Modus zonder scherm';
 
   @override
+  String overviewNativeDashboardWatching(String count) {
+    return 'Native dashboard, volgt $count entiteiten';
+  }
+
+  @override
+  String get overviewNativeDashboardWatchingOne =>
+      'Native dashboard, volgt 1 entiteit';
+
+  @override
+  String get overviewNativeDashboardConnecting => 'Native dashboard, verbinden';
+
+  @override
   String get overviewNoScreenshot => 'Geen schermafdruk';
 
   @override

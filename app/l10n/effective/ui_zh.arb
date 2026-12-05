@@ -19253,6 +19253,44 @@
       ]
     }
   },
+  "overviewNativeDashboardWatching": "原生仪表盘，正在关注 {count} 个实体",
+  "@overviewNativeDashboardWatching": {
+    "context": "Remote admin > Overview > Status",
+    "description": "The Home Assistant status chip when the start dashboard is a native one: its connection is open and it follows this many entities.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Status"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewNativeDashboardWatchingOne": "原生仪表盘，正在关注 1 个实体",
+  "@overviewNativeDashboardWatchingOne": {
+    "context": "Remote admin > Overview > Status",
+    "description": "The Home Assistant status chip when the start dashboard is a native one that follows a single entity.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Status"
+      ]
+    }
+  },
+  "overviewNativeDashboardConnecting": "原生仪表盘，正在连接",
+  "@overviewNativeDashboardConnecting": {
+    "context": "Remote admin > Overview > Status",
+    "description": "The Home Assistant status chip when the start dashboard is a native one and its connection to Home Assistant is not open yet.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Status"
+      ]
+    }
+  },
   "overviewNoScreenshot": "暂无截图",
   "@overviewNoScreenshot": {
     "context": "Remote admin > Overview > Screenshot",

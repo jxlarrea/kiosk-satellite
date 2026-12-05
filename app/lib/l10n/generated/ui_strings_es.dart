@@ -5168,6 +5168,18 @@ class UiStringsEs extends UiStrings {
   String get overviewHeadlessMode => 'Modo sin pantalla';
 
   @override
+  String overviewNativeDashboardWatching(String count) {
+    return 'Panel nativo, siguiendo $count entidades';
+  }
+
+  @override
+  String get overviewNativeDashboardWatchingOne =>
+      'Panel nativo, siguiendo 1 entidad';
+
+  @override
+  String get overviewNativeDashboardConnecting => 'Panel nativo, conectando';
+
+  @override
   String get overviewNoScreenshot => 'Sin captura de pantalla';
 
   @override

@@ -4947,6 +4947,17 @@ class UiStringsZh extends UiStrings {
   String get overviewHeadlessMode => '无屏幕模式';
 
   @override
+  String overviewNativeDashboardWatching(String count) {
+    return '原生仪表盘，正在关注 $count 个实体';
+  }
+
+  @override
+  String get overviewNativeDashboardWatchingOne => '原生仪表盘，正在关注 1 个实体';
+
+  @override
+  String get overviewNativeDashboardConnecting => '原生仪表盘，正在连接';
+
+  @override
   String get overviewNoScreenshot => '暂无截图';
 
   @override
@@ -22558,6 +22569,17 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get overviewHeadlessMode => '无屏幕模式';
+
+  @override
+  String overviewNativeDashboardWatching(String count) {
+    return '原生仪表盘，正在关注 $count 个实体';
+  }
+
+  @override
+  String get overviewNativeDashboardWatchingOne => '原生仪表盘，正在关注 1 个实体';
+
+  @override
+  String get overviewNativeDashboardConnecting => '原生仪表盘，正在连接';
 
   @override
   String get overviewNoScreenshot => '暂无截图';

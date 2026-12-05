@@ -1357,6 +1357,10 @@ final _messages = <String, String Function(UiStrings)>{
   'overviewTemperature': (s) => s.overviewTemperature,
   'overviewShowingCustomPages': (s) => s.overviewShowingCustomPages,
   'overviewHeadlessMode': (s) => s.overviewHeadlessMode,
+  'overviewNativeDashboardWatchingOne': (s) =>
+      s.overviewNativeDashboardWatchingOne,
+  'overviewNativeDashboardConnecting': (s) =>
+      s.overviewNativeDashboardConnecting,
   'overviewNoScreenshot': (s) => s.overviewNoScreenshot,
   'overviewStill': (s) => s.overviewStill,
   'overviewLive': (s) => s.overviewLive,

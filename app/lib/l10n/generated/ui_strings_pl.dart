@@ -5146,6 +5146,18 @@ class UiStringsPl extends UiStrings {
   String get overviewHeadlessMode => 'Tryb bez ekranu';
 
   @override
+  String overviewNativeDashboardWatching(String count) {
+    return 'Natywny pulpit, obserwuje encje: $count';
+  }
+
+  @override
+  String get overviewNativeDashboardWatchingOne =>
+      'Natywny pulpit, obserwuje 1 encję';
+
+  @override
+  String get overviewNativeDashboardConnecting => 'Natywny pulpit, łączenie';
+
+  @override
   String get overviewNoScreenshot => 'Brak zrzutu ekranu';
 
   @override

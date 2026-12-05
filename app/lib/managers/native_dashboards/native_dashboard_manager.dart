@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/command_registry.dart';
+import '../../core/events.dart';
 import '../../core/manager.dart';
 import '../kiosk/kiosk_link.dart';
 import 'dashboard_builder.dart';
@@ -285,6 +286,10 @@ class NativeDashboardManager extends Manager {
     current.addListener(_follow);
     viewPath.addListener(_follow);
     home.addListener(_follow);
+    // The Overview's Home Assistant chip says how the start dashboard
+    // connects when it is a native one.
+    home.addListener(_statusMoved);
+    socket.connected.addListener(_statusMoved);
     homeViewPath.addListener(_follow);
     moreInfo.addListener(_follow);
     _follow();
@@ -1022,6 +1027,29 @@ class NativeDashboardManager extends Manager {
       )
       ..register(
         Command(
+          name: 'nativeDashboardStatus',
+          description:
+              'The native start dashboard, when the start URL is one: its '
+              'title, whether its Home Assistant connection is open and how '
+              'many entities it watches.',
+          quiet: true,
+          handler: (_) async {
+            final d = home.value;
+            return CommandResult.ok({
+              'home': d == null
+                  ? null
+                  : {
+                      'title': d.title,
+                      'path': d.path,
+                      'connected': socket.connected.value,
+                      'entities': _visibleIds.length,
+                    },
+            });
+          },
+        ),
+      )
+      ..register(
+        Command(
           name: 'dashboardCreate',
           description: 'Create a native dashboard with one empty view.',
           params: const {'title': 'its name'},
@@ -1099,8 +1127,12 @@ class NativeDashboardManager extends Manager {
       );
   }
 
+  void _statusMoved() => bus.publish(const RemoteStatusChanged('ha'));
+
   @override
   Future<void> dispose() async {
+    home.removeListener(_statusMoved);
+    socket.connected.removeListener(_statusMoved);
     _cacheWrite?.cancel();
     socket.dispose();
     entities.dispose();
