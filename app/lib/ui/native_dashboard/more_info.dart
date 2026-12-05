@@ -9,6 +9,7 @@ import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../mdi_icon.dart';
 import '../theme.dart';
+import 'cover_card.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 import 'dial_cards.dart';
@@ -67,7 +68,9 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final screen = screenClassOf(size);
-    final metrics = DashboardMetrics.of(screen);
+    final metrics = DashboardMetrics.of(
+      screen,
+    ).withTextScale(m.textScale.value);
     final t = DashboardTheme.of(context, id: m.themeId.value);
     final scope = CardScope(m, t, metrics);
     // The dialog is a card of the theme: its surface and its colors.
@@ -386,26 +389,50 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
               : m.stateWord('light', 'off'),
         );
       case 'cover':
-        if (!coverHasPosition(s)) return null;
+        // The cover itself, as Home Assistant draws it: open as far as it
+        // is, its edge dragged to where it should go.
+        final positioned = coverHasPosition(s);
         final p = s?.attributes['current_position'];
-        return _BigSlider(
+        return _CoverWindow(
           feel: scope.feedback,
           theme: t,
           color: color,
           height: height,
           across: across,
-          value: p is num ? (p / 100).clamp(0, 1).toDouble() : 0,
+          curtain: s?.attributes['device_class'] == 'curtain',
+          positioned: positioned,
+          value: positioned && p is num
+              ? (p / 100).clamp(0, 1).toDouble()
+              : s?.state == 'closed'
+              ? 0
+              : 1,
+          word: s == null
+              ? ''
+              : m.stateWord(
+                  'cover',
+                  s.state,
+                  deviceClass: s.attributes['device_class'] as String?,
+                ),
           label: m.attributeName('cover', 'current_position', 'Position'),
           enabled: !off,
           onDone: (v) => unawaited(
-            m.runAction({
-              'action': 'perform-action',
-              'perform_action': 'cover.set_cover_position',
-              'target': {'entity_id': id},
-              'data': {'position': (v * 100).round()},
-            }),
+            m.runAction(
+              positioned
+                  ? {
+                      'action': 'perform-action',
+                      'perform_action': 'cover.set_cover_position',
+                      'target': {'entity_id': id},
+                      'data': {'position': (v * 100).round()},
+                    }
+                  : {
+                      'action': 'perform-action',
+                      'perform_action': v >= .5
+                          ? 'cover.open_cover'
+                          : 'cover.close_cover',
+                      'target': {'entity_id': id},
+                    },
+            ),
           ),
-          shown: (v) => '${(v * 100).round()}%',
         );
       case 'climate':
         return _Thermostat(manager: m, theme: t, state: s, color: color);
@@ -597,15 +624,16 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                   ? null
                   : () => unawaited(m.runAction(call('cover.$service'))),
             );
+        // The icons the Cover card gives them, by the cover's kind.
         return [
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              button('mdi:arrow-up', 'open_cover', 'Open'),
+              button(coverOpenIcon(s), 'open_cover', 'Open'),
               const SizedBox(width: 12),
               button('mdi:stop', 'stop_cover', 'Stop'),
               const SizedBox(width: 12),
-              button('mdi:arrow-down', 'close_cover', 'Close'),
+              button(coverCloseIcon(s), 'close_cover', 'Close'),
             ],
           ),
         ];
@@ -980,6 +1008,309 @@ class _BigSliderState extends State<_BigSlider> {
       borderRadius: BorderRadius.circular(2),
     ),
   );
+}
+
+/// A cover as Home Assistant's more info draws it: a window, the cover
+/// over it as far as it is closed, and the cover's edge as a line to drag
+/// where it should go. A blind comes down from the top, a curtain closes
+/// from both sides. Without a position the drag still runs, and the cover
+/// snaps fully open or closed when let go. The percentage, or the state
+/// without a position, sits above it.
+class _CoverWindow extends StatefulWidget {
+  const _CoverWindow({
+    required this.feel,
+    required this.theme,
+    required this.color,
+    required this.height,
+    required this.across,
+    required this.curtain,
+    required this.positioned,
+    required this.value,
+    required this.word,
+    required this.label,
+    required this.enabled,
+    required this.onDone,
+  });
+
+  final ValueChanged<TouchFeedback> feel;
+  final DashboardTheme theme;
+  final Color color;
+  final double height;
+  final bool across;
+  final bool curtain;
+
+  /// Whether the cover takes a position: without one it snaps to the ends.
+  final bool positioned;
+
+  /// How far open it is, 0 closed to 1 open.
+  final double value;
+  final String word;
+  final String label;
+  final bool enabled;
+  final ValueChanged<double> onDone;
+
+  @override
+  State<_CoverWindow> createState() => _CoverWindowState();
+}
+
+class _CoverWindowState extends State<_CoverWindow> {
+  double? _drag;
+  late final _ticks = StepTicks(() => widget.feel(TouchFeedback.tick));
+
+  /// Where the last drag left it, until Home Assistant's state gets there.
+  double? _sent;
+
+  @override
+  void didUpdateWidget(_CoverWindow old) {
+    super.didUpdateWidget(old);
+    if (_sent != null && (widget.value - _sent!).abs() < .02) _sent = null;
+    if (old.value != widget.value && _drag == null) _sent = null;
+  }
+
+  void _done(double v) {
+    // Without a position it goes all the way, one end or the other.
+    final to = widget.positioned ? v : (v >= .5 ? 1.0 : 0.0);
+    setState(() {
+      _drag = null;
+      _sent = to;
+    });
+    widget.onDone(to);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.theme;
+    final value = _drag ?? _sent ?? widget.value;
+    final dragging = _drag != null;
+    final percent = (value * 100).round();
+    final showPercent = widget.positioned || dragging;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text.rich(
+          TextSpan(
+            children: showPercent
+                ? [
+                    TextSpan(text: '$percent'),
+                    TextSpan(
+                      text: '%',
+                      style: TextStyle(fontSize: 20, color: t.muted),
+                    ),
+                  ]
+                : [TextSpan(text: widget.word)],
+          ),
+          style: TextStyle(
+            fontSize: showPercent ? 40 : 28,
+            height: 1.15,
+            color: t.text,
+          ),
+        ),
+        const SizedBox(height: 12),
+        LayoutBuilder(
+          builder: (context, box) {
+            final across = widget.across;
+            final w = across ? math.min(box.maxWidth, 260.0) : 150.0;
+            final h = across ? 112.0 : widget.height;
+            // How far open a touch at [p] means: a blind by how far down
+            // its edge is, a curtain by how far its edges are apart.
+            double at(Offset p) => widget.curtain
+                ? ((p.dx - w / 2).abs() / (w / 2 - 10)).clamp(0, 1).toDouble()
+                : (1 - (p.dy - 10) / (h - 20)).clamp(0, 1).toDouble();
+            void move(Offset p) {
+              final v = at(p);
+              _ticks.move(v);
+              setState(() => _drag = v);
+            }
+
+            void lifted() {
+              if (!_ticks.end()) widget.feel(TouchFeedback.tap);
+              _done(_drag ?? value);
+            }
+
+            final on = widget.enabled;
+            final curtain = widget.curtain;
+            return Semantics(
+              slider: true,
+              label: widget.label,
+              value: showPercent ? '$percent%' : widget.word,
+              increasedValue: widget.positioned
+                  ? '${math.min(100, percent + 10)}%'
+                  : '100%',
+              decreasedValue: widget.positioned
+                  ? '${math.max(0, percent - 10)}%'
+                  : '0%',
+              onIncrease: on
+                  ? () => _done(
+                      (value + (widget.positioned ? .1 : 1)).clamp(0, 1),
+                    )
+                  : null,
+              onDecrease: on
+                  ? () => _done(
+                      (value - (widget.positioned ? .1 : 1)).clamp(0, 1),
+                    )
+                  : null,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onVerticalDragStart: on && !curtain
+                    ? (d) => move(d.localPosition)
+                    : null,
+                onVerticalDragUpdate: on && !curtain
+                    ? (d) => move(d.localPosition)
+                    : null,
+                onVerticalDragEnd: on && !curtain ? (_) => lifted() : null,
+                onHorizontalDragStart: on && curtain
+                    ? (d) => move(d.localPosition)
+                    : null,
+                onHorizontalDragUpdate: on && curtain
+                    ? (d) => move(d.localPosition)
+                    : null,
+                onHorizontalDragEnd: on && curtain ? (_) => lifted() : null,
+                onTapUp: on
+                    ? (d) {
+                        widget.feel(TouchFeedback.tap);
+                        _done(at(d.localPosition));
+                      }
+                    : null,
+                child: CustomPaint(
+                  size: Size(w, h),
+                  painter: _CoverPainter(
+                    open: value,
+                    curtain: curtain,
+                    frame: t.controls.track,
+                    glass: Color.alphaBlend(
+                      t.text.withValues(alpha: .05),
+                      t.controls.track,
+                    ),
+                    mullion: t.muted.withValues(alpha: .35),
+                    cover: t.controls.sliderFill(widget.color),
+                    line: t.controls.knob(widget.color),
+                    rim: t.controls.rim,
+                    corners: t.controls.corners(Size(w, h)),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// The window and the cover over it, [open] 0 closed to 1 open.
+class _CoverPainter extends CustomPainter {
+  const _CoverPainter({
+    required this.open,
+    required this.curtain,
+    required this.frame,
+    required this.glass,
+    required this.mullion,
+    required this.cover,
+    required this.line,
+    required this.rim,
+    required this.corners,
+  });
+
+  final double open;
+  final bool curtain;
+  final Color frame;
+  final Color glass;
+  final Color mullion;
+  final Color cover;
+  final Color line;
+  final Color? rim;
+  final BorderRadius corners;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final outer = corners.toRRect(Offset.zero & size);
+    canvas.drawRRect(outer, Paint()..color = frame);
+    // The glass, in four panes.
+    const inset = 10.0;
+    final pane = Rect.fromLTRB(
+      inset,
+      inset,
+      size.width - inset,
+      size.height - inset,
+    );
+    final glassBox = RRect.fromRectAndRadius(pane, const Radius.circular(6));
+    canvas.drawRRect(glassBox, Paint()..color = glass);
+    final bar = Paint()
+      ..color = mullion
+      ..strokeWidth = 3;
+    canvas.drawLine(pane.topCenter, pane.bottomCenter, bar);
+    canvas.drawLine(pane.centerLeft, pane.centerRight, bar);
+    canvas.save();
+    canvas.clipRRect(glassBox);
+    final fill = Paint()..color = cover;
+    final fold = Paint()
+      ..color = Color.alphaBlend(const Color(0x22000000), cover)
+      ..strokeWidth = 1.5;
+    final edge = Paint()
+      ..color = line
+      ..strokeWidth = 4
+      ..strokeCap = StrokeCap.round;
+    final shut = 1 - open;
+    if (curtain) {
+      // Two panels, each over half the window as far as it is shut.
+      final each = pane.width / 2 * shut;
+      final left = Rect.fromLTWH(pane.left, pane.top, each, pane.height);
+      final right = Rect.fromLTWH(
+        pane.right - each,
+        pane.top,
+        each,
+        pane.height,
+      );
+      for (final r in [left, right]) {
+        canvas.drawRect(r, fill);
+        for (var x = r.left + 7; x < r.right - 2; x += 9) {
+          canvas.drawLine(Offset(x, r.top), Offset(x, r.bottom), fold);
+        }
+      }
+      canvas.restore();
+      // The edges to drag, a little over the window.
+      for (final x in [pane.left + each, pane.right - each]) {
+        canvas.drawLine(
+          Offset(x, pane.top + 6),
+          Offset(x, pane.bottom - 6),
+          edge,
+        );
+      }
+    } else {
+      // A blind down from the top, its slats as lines.
+      final down = pane.height * shut;
+      final r = Rect.fromLTWH(pane.left, pane.top, pane.width, down);
+      canvas.drawRect(r, fill);
+      for (var y = r.top + 8; y < r.bottom - 2; y += 9) {
+        canvas.drawLine(Offset(r.left, y), Offset(r.right, y), fold);
+      }
+      canvas.restore();
+      // Its bottom edge, the line to drag.
+      final y = pane.top + down;
+      canvas.drawLine(
+        Offset(pane.left + 6, y),
+        Offset(pane.right - 6, y),
+        edge,
+      );
+    }
+    if (rim != null) {
+      canvas.drawRRect(
+        outer.deflate(.75),
+        Paint()
+          ..color = rim!
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CoverPainter old) =>
+      old.open != open ||
+      old.curtain != curtain ||
+      old.cover != cover ||
+      old.frame != frame ||
+      old.line != line;
 }
 
 /// A two-part toggle: the upper half turns it on and the lower half off,

@@ -295,5 +295,10 @@
   "nativeDashboardsDefaultAction": "По умолчанию ({action})",
   "nativeDashboardsActionRun": "Запустить",
   "nativeDashboardsActionPress": "Нажать",
-  "nativeDashboardsCardBackground": "Цвет фона"
+  "nativeDashboardsCardBackground": "Цвет фона",
+  "settingNativeDashboardsUiScaleTitle": "Масштаб интерфейса",
+  "settingNativeDashboardsUiScaleDescription": "Размер всего на нативных панелях.",
+  "settingNativeDashboardsTextScaleDescription": "Размер текста на нативных панелях.",
+  "nativeDashboardsSizing": "Размеры",
+  "nativeDashboardsUserInterfaceHint": "Тема, размеры, вибрация и звуки нажатий"
 }

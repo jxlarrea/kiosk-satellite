@@ -295,5 +295,10 @@
   "nativeDashboardsDefaultAction": "默认（{action}）",
   "nativeDashboardsActionRun": "运行",
   "nativeDashboardsActionPress": "按下",
-  "nativeDashboardsCardBackground": "背景颜色"
+  "nativeDashboardsCardBackground": "背景颜色",
+  "settingNativeDashboardsUiScaleTitle": "界面缩放",
+  "settingNativeDashboardsUiScaleDescription": "原生仪表盘上所有内容的大小。",
+  "settingNativeDashboardsTextScaleDescription": "原生仪表盘上文字的大小。",
+  "nativeDashboardsSizing": "尺寸",
+  "nativeDashboardsUserInterfaceHint": "主题、尺寸、振动和点按音"
 }

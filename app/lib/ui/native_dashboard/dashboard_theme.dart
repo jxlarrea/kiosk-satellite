@@ -122,6 +122,30 @@ class DashboardMetrics {
   double get editInset => gap + 4;
   double get editTab => rowHeight < 56 ? 34 : 38;
 
+  /// These metrics with their text [scale] times its size, Settings >
+  /// Native Dashboards' Text scale: the names, states, titles and large
+  /// readings. Cards that size themselves by their text grow with it.
+  DashboardMetrics withTextScale(double scale) => scale == 1
+      ? this
+      : DashboardMetrics._(
+          rowHeight: rowHeight,
+          gap: gap,
+          padding: padding,
+          sectionGap: sectionGap,
+          columnGap: columnGap,
+          headingHeight: headingHeight,
+          radius: radius,
+          disc: disc,
+          featureHeight: featureHeight,
+          inset: inset,
+          title: title * scale,
+          name: name * scale,
+          state: state * scale,
+          ring: ring,
+          big: big * scale,
+          spread: spread,
+        );
+
   /// These metrics with cards of corner [radius], as a theme sets it.
   DashboardMetrics withRadius(double radius) => DashboardMetrics._(
     rowHeight: rowHeight,

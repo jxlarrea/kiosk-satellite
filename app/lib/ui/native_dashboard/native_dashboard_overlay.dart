@@ -40,12 +40,15 @@ class NativeDashboardOverlay extends StatelessWidget {
       final dashboard = container.nativeDashboards.current.value;
       if (dashboard == null) return const SizedBox.shrink();
       return Positioned.fill(
-        child: NativeDashboardScreen(
+        child: DashboardUiScale(
           manager: container.nativeDashboards,
-          dashboard: dashboard,
-          viewPath: container.nativeDashboards.viewPath,
-          onClose: container.nativeDashboards.close,
-          editor: container.nativeDashboards.editor.value,
+          child: NativeDashboardScreen(
+            manager: container.nativeDashboards,
+            dashboard: dashboard,
+            viewPath: container.nativeDashboards.viewPath,
+            onClose: container.nativeDashboards.close,
+            editor: container.nativeDashboards.editor.value,
+          ),
         ),
       );
     },
@@ -87,13 +90,59 @@ class NativeDashboardHome extends StatelessWidget {
       }
       // Edit mode on the start dashboard draws here, where it is.
       final editor = manager.editingHome ? manager.editor.value : null;
-      return NativeDashboardScreen(
+      return DashboardUiScale(
         manager: manager,
-        dashboard: dashboard,
-        viewPath: manager.homeViewPath,
-        editor: editor?.dashboard.id == dashboard.id ? editor : null,
+        child: NativeDashboardScreen(
+          manager: manager,
+          dashboard: dashboard,
+          viewPath: manager.homeViewPath,
+          editor: editor?.dashboard.id == dashboard.id ? editor : null,
+        ),
       );
     },
+  );
+}
+
+/// [child] at Settings > Native Dashboards' UI scale: laid out as on a
+/// screen that many times smaller, so the columns and the docks follow,
+/// and drawn that many times larger, touches included.
+class DashboardUiScale extends StatelessWidget {
+  const DashboardUiScale({
+    super.key,
+    required this.manager,
+    required this.child,
+  });
+
+  final NativeDashboardManager manager;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<double>(
+    valueListenable: manager.uiScale,
+    builder: (context, scale, child) {
+      if (scale == 1) return child!;
+      final mq = MediaQuery.of(context);
+      return LayoutBuilder(
+        builder: (context, box) => FittedBox(
+          fit: BoxFit.fill,
+          alignment: Alignment.topLeft,
+          clipBehavior: Clip.hardEdge,
+          child: SizedBox.fromSize(
+            size: box.biggest / scale,
+            child: MediaQuery(
+              data: mq.copyWith(
+                size: mq.size / scale,
+                padding: mq.padding / scale,
+                viewPadding: mq.viewPadding / scale,
+                viewInsets: mq.viewInsets / scale,
+              ),
+              child: child!,
+            ),
+          ),
+        ),
+      );
+    },
+    child: child,
   );
 }
 
@@ -206,13 +255,16 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final screen = screenClassOf(size);
-    final m = DashboardMetrics.of(screen);
     return ListenableBuilder(
       listenable: Listenable.merge([
         widget.manager.themeId,
         widget.manager.background,
+        widget.manager.textScale,
       ]),
       builder: (context, _) {
+        final m = DashboardMetrics.of(
+          screen,
+        ).withTextScale(widget.manager.textScale.value);
         final theme = DashboardTheme.of(
           context,
           id: widget.manager.themeId.value,
@@ -357,6 +409,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                         widget.manager.themeId.value,
                                         Theme.of(context).brightness,
                                         cardRadius,
+                                        m.name,
                                         widget.manager.words.value,
                                         box.maxWidth,
                                         layout.height,

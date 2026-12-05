@@ -295,5 +295,10 @@
   "nativeDashboardsDefaultAction": "Типово ({action})",
   "nativeDashboardsActionRun": "Запустити",
   "nativeDashboardsActionPress": "Натиснути",
-  "nativeDashboardsCardBackground": "Колір фону"
+  "nativeDashboardsCardBackground": "Колір фону",
+  "settingNativeDashboardsUiScaleTitle": "Масштаб інтерфейсу",
+  "settingNativeDashboardsUiScaleDescription": "Розмір усього на нативних панелях керування.",
+  "settingNativeDashboardsTextScaleDescription": "Розмір тексту на нативних панелях керування.",
+  "nativeDashboardsSizing": "Розміри",
+  "nativeDashboardsUserInterfaceHint": "Тема, розміри, вібрація та звуки дотику"
 }

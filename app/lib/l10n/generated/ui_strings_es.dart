@@ -12491,6 +12491,24 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsCardBackground => 'Color de fondo';
 
   @override
+  String get settingNativeDashboardsUiScaleTitle => 'Escala de la interfaz';
+
+  @override
+  String get settingNativeDashboardsUiScaleDescription =>
+      'Tamaño de todo en los paneles nativos.';
+
+  @override
+  String get settingNativeDashboardsTextScaleDescription =>
+      'Tamaño del texto en los paneles nativos.';
+
+  @override
+  String get nativeDashboardsSizing => 'Tamaño';
+
+  @override
+  String get nativeDashboardsUserInterfaceHint =>
+      'Tema, tamaño, vibración y sonidos al tocar';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override

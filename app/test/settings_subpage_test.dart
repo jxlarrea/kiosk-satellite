@@ -287,7 +287,7 @@ void main() {
   test('the Home Assistant User Interface page holds both groups', () {
     final moved = [
       for (final d in defs.allSettings)
-        if (d.subpage == 'User Interface') d,
+        if (d.subpage == 'User Interface' && d.category == 'Home Assistant') d,
     ];
     // Both former top-level groups, and nothing else.
     expect(moved.map((d) => d.section).toSet(), {'User Interface', 'Haptics'});

@@ -21615,6 +21615,36 @@ abstract class UiStrings {
   /// **'Background color'**
   String get nativeDashboardsCardBackground;
 
+  /// Setting under Sizing in Settings > Native Dashboards > User Interface: the size of everything on native dashboards, as a percentage.
+  ///
+  /// In en, this message translates to:
+  /// **'UI scale'**
+  String get settingNativeDashboardsUiScaleTitle;
+
+  /// Help below UI scale.
+  ///
+  /// In en, this message translates to:
+  /// **'Size of everything on native dashboards.'**
+  String get settingNativeDashboardsUiScaleDescription;
+
+  /// Help below Text scale in Settings > Native Dashboards > User Interface.
+  ///
+  /// In en, this message translates to:
+  /// **'Size of the text on native dashboards.'**
+  String get settingNativeDashboardsTextScaleDescription;
+
+  /// Heading of the group with UI scale and Text scale in Settings > Native Dashboards > User Interface.
+  ///
+  /// In en, this message translates to:
+  /// **'Sizing'**
+  String get nativeDashboardsSizing;
+
+  /// What the User Interface page of Settings > Native Dashboards holds, under its name in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme, sizing, haptics and tap sounds'**
+  String get nativeDashboardsUserInterfaceHint;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

@@ -12415,6 +12415,24 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsCardBackground => 'Kolor tła';
 
   @override
+  String get settingNativeDashboardsUiScaleTitle => 'Skala interfejsu';
+
+  @override
+  String get settingNativeDashboardsUiScaleDescription =>
+      'Rozmiar wszystkiego na natywnych pulpitach.';
+
+  @override
+  String get settingNativeDashboardsTextScaleDescription =>
+      'Rozmiar tekstu na natywnych pulpitach.';
+
+  @override
+  String get nativeDashboardsSizing => 'Rozmiar';
+
+  @override
+  String get nativeDashboardsUserInterfaceHint =>
+      'Motyw, rozmiar, wibracje i dźwięki dotknięć';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override

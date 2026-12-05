@@ -2240,7 +2240,10 @@ class _KioskScreenState extends State<KioskScreen>
                           screensaverHidesDashboard(
                             c.screensaver.activeView.value,
                           ),
-                      child: NativeMoreInfoLayer(manager: c.nativeDashboards),
+                      child: DashboardUiScale(
+                        manager: c.nativeDashboards,
+                        child: NativeMoreInfoLayer(manager: c.nativeDashboards),
+                      ),
                     ),
                     // Under Compass, a page opened by a link, open_url or
                     // Show Music Assistant belongs to no place of the

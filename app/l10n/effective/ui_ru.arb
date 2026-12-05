@@ -46417,6 +46417,71 @@
       ]
     }
   },
+  "settingNativeDashboardsUiScaleTitle": "Масштаб интерфейса",
+  "@settingNativeDashboardsUiScaleTitle": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Setting under Sizing in Settings > Native Dashboards > User Interface: the size of everything on native dashboards, as a percentage.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "settingNativeDashboardsUiScaleDescription": "Размер всего на нативных панелях.",
+  "@settingNativeDashboardsUiScaleDescription": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Help below UI scale.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "settingNativeDashboardsTextScaleDescription": "Размер текста на нативных панелях.",
+  "@settingNativeDashboardsTextScaleDescription": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Help below Text scale in Settings > Native Dashboards > User Interface.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "nativeDashboardsSizing": "Размеры",
+  "@nativeDashboardsSizing": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Heading of the group with UI scale and Text scale in Settings > Native Dashboards > User Interface.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "nativeDashboardsUserInterfaceHint": "Тема, размеры, вибрация и звуки нажатий",
+  "@nativeDashboardsUserInterfaceHint": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "What the User Interface page of Settings > Native Dashboards holds, under its name in the list.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Адаптивная яркость",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

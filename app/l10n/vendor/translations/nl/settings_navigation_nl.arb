@@ -295,5 +295,10 @@
   "nativeDashboardsDefaultAction": "Standaard ({action})",
   "nativeDashboardsActionRun": "Uitvoeren",
   "nativeDashboardsActionPress": "Indrukken",
-  "nativeDashboardsCardBackground": "Achtergrondkleur"
+  "nativeDashboardsCardBackground": "Achtergrondkleur",
+  "settingNativeDashboardsUiScaleTitle": "UI-schaal",
+  "settingNativeDashboardsUiScaleDescription": "Grootte van alles op native dashboards.",
+  "settingNativeDashboardsTextScaleDescription": "Grootte van de tekst op native dashboards.",
+  "nativeDashboardsSizing": "Grootte",
+  "nativeDashboardsUserInterfaceHint": "Thema, grootte, trillen en tikgeluiden"
 }

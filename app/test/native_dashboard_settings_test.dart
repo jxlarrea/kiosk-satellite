@@ -40,24 +40,28 @@ void main() {
     expect(find.text('No native dashboards yet'), findsOneWidget);
     expect(find.text('New dashboard'), findsOneWidget);
     expect(find.text('Import from Home Assistant'), findsNothing);
-    // Below the list, the Theme entry, with its own hint rather than the
-    // Home Assistant Theme page's.
-    expect(find.text('Look, haptics and tap sounds'), findsOneWidget);
+    // Below the list, the User Interface entry, with its own hint rather
+    // than the Home Assistant User Interface page's.
+    expect(find.text('Theme, sizing, haptics and tap sounds'), findsOneWidget);
     expect(
-      find.text('Match the app, or switch dark and light on a schedule'),
+      find.text('Kiosk mode, dashboard carousel, haptics, tap sounds'),
       findsNothing,
     );
     expect(find.text('Enable haptics'), findsNothing);
-    await tester.tap(find.text('Theme').first);
+    await tester.tap(find.text('User Interface').first);
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
-    // The theme first, in a group of its own, then the haptics.
+    // The theme first, in its Theme group, then Sizing, then the haptics.
     final theme = tester.getTopLeft(
       find.text('How native dashboards look and sound.'),
     );
+    final sizing = tester.getTopLeft(find.text('Sizing'));
     final haptics = tester.getTopLeft(find.text('Haptics'));
-    expect(theme.dy, lessThan(haptics.dy));
+    expect(theme.dy, lessThan(sizing.dy));
+    expect(sizing.dy, lessThan(haptics.dy));
+    expect(find.text('UI scale'), findsOneWidget);
+    expect(find.text('Text scale'), findsOneWidget);
     expect(find.text('Default'), findsOneWidget);
     // A background of the person's own sits with the theme, its color and
     // image rows only once they are chosen.
@@ -124,12 +128,12 @@ void main() {
 
   test('the hint of a shared subpage name follows its category', () {
     expect(
-      defs.subpageHintFor('Native Dashboards', 'Theme'),
-      'Look, haptics and tap sounds',
+      defs.subpageHintFor('Native Dashboards', 'User Interface'),
+      'Theme, sizing, haptics and tap sounds',
     );
     expect(
-      defs.subpageHintFor('Home Assistant', 'Theme'),
-      'Match the app, or switch dark and light on a schedule',
+      defs.subpageHintFor('Home Assistant', 'User Interface'),
+      'Kiosk mode, dashboard carousel, haptics, tap sounds',
     );
   });
 

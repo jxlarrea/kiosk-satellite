@@ -505,7 +505,10 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     const p = s.preview;
     if (!p) return 1;
     const room = body.clientWidth - 48;
-    const scale = Math.min(1, room / p.width);
+    // At the kiosk's UI scale the picture is laid out smaller and drawn
+    // larger: the frame is the screen's size, and every place in it too.
+    const ui = p.uiScale || 1;
+    const scale = Math.min(1, room / (p.width * ui)) * ui;
     stage.style.width = `${p.width * scale}px`;
     stage.style.height = `${p.height * scale}px`;
     return scale;

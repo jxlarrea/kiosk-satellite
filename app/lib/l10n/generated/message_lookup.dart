@@ -3737,6 +3737,15 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsActionRun': (s) => s.nativeDashboardsActionRun,
   'nativeDashboardsActionPress': (s) => s.nativeDashboardsActionPress,
   'nativeDashboardsCardBackground': (s) => s.nativeDashboardsCardBackground,
+  'settingNativeDashboardsUiScaleTitle': (s) =>
+      s.settingNativeDashboardsUiScaleTitle,
+  'settingNativeDashboardsUiScaleDescription': (s) =>
+      s.settingNativeDashboardsUiScaleDescription,
+  'settingNativeDashboardsTextScaleDescription': (s) =>
+      s.settingNativeDashboardsTextScaleDescription,
+  'nativeDashboardsSizing': (s) => s.nativeDashboardsSizing,
+  'nativeDashboardsUserInterfaceHint': (s) =>
+      s.nativeDashboardsUserInterfaceHint,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

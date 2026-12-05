@@ -767,6 +767,21 @@ class AppContainer {
     followDashboardPage(settings, bus, browser.pageNeeded);
     nativeDashboards.setHomeLink(settings.get(startUrl));
     nativeDashboards.themeId.value = settings.get(nativeDashboardsTheme);
+    // Settings > Native Dashboards' UI scale and Text scale, as fractions.
+    void followScales() {
+      nativeDashboards.uiScale.value =
+          settings.get(nativeDashboardsUiScale).toDouble() / 100;
+      nativeDashboards.textScale.value =
+          settings.get(nativeDashboardsTextScale).toDouble() / 100;
+    }
+
+    followScales();
+    bus.on<SettingChanged>().listen((e) {
+      if (e.key == nativeDashboardsUiScale.key ||
+          e.key == nativeDashboardsTextScale.key) {
+        followScales();
+      }
+    });
     _followDashboardBackground();
     _followDashboardConditions();
     _holdScreensaverWhileEditing();

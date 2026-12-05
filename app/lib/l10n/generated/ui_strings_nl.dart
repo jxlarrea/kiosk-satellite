@@ -12422,6 +12422,24 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsCardBackground => 'Achtergrondkleur';
 
   @override
+  String get settingNativeDashboardsUiScaleTitle => 'UI-schaal';
+
+  @override
+  String get settingNativeDashboardsUiScaleDescription =>
+      'Grootte van alles op native dashboards.';
+
+  @override
+  String get settingNativeDashboardsTextScaleDescription =>
+      'Grootte van de tekst op native dashboards.';
+
+  @override
+  String get nativeDashboardsSizing => 'Grootte';
+
+  @override
+  String get nativeDashboardsUserInterfaceHint =>
+      'Thema, grootte, trillen en tikgeluiden';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override

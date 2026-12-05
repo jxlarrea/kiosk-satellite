@@ -11753,6 +11753,21 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsCardBackground => '背景颜色';
 
   @override
+  String get settingNativeDashboardsUiScaleTitle => '界面缩放';
+
+  @override
+  String get settingNativeDashboardsUiScaleDescription => '原生仪表盘上所有内容的大小。';
+
+  @override
+  String get settingNativeDashboardsTextScaleDescription => '原生仪表盘上文字的大小。';
+
+  @override
+  String get nativeDashboardsSizing => '尺寸';
+
+  @override
+  String get nativeDashboardsUserInterfaceHint => '主题、尺寸、振动和点按音';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -29532,6 +29547,21 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsCardBackground => '背景颜色';
+
+  @override
+  String get settingNativeDashboardsUiScaleTitle => '界面缩放';
+
+  @override
+  String get settingNativeDashboardsUiScaleDescription => '原生仪表盘上所有内容的大小。';
+
+  @override
+  String get settingNativeDashboardsTextScaleDescription => '原生仪表盘上文字的大小。';
+
+  @override
+  String get nativeDashboardsSizing => '尺寸';
+
+  @override
+  String get nativeDashboardsUserInterfaceHint => '主题、尺寸、振动和点按音';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

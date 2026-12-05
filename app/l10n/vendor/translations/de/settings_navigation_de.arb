@@ -295,5 +295,10 @@
   "nativeDashboardsDefaultAction": "Standard ({action})",
   "nativeDashboardsActionRun": "Ausführen",
   "nativeDashboardsActionPress": "Drücken",
-  "nativeDashboardsCardBackground": "Hintergrundfarbe"
+  "nativeDashboardsCardBackground": "Hintergrundfarbe",
+  "settingNativeDashboardsUiScaleTitle": "UI-Skalierung",
+  "settingNativeDashboardsUiScaleDescription": "Größe aller Elemente auf Native Dashboards.",
+  "settingNativeDashboardsTextScaleDescription": "Größe des Texts auf Native Dashboards.",
+  "nativeDashboardsSizing": "Größe",
+  "nativeDashboardsUserInterfaceHint": "Design, Größe, Vibration und Tippgeräusche"
 }

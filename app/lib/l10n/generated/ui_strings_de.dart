@@ -12535,6 +12535,24 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsCardBackground => 'Hintergrundfarbe';
 
   @override
+  String get settingNativeDashboardsUiScaleTitle => 'UI-Skalierung';
+
+  @override
+  String get settingNativeDashboardsUiScaleDescription =>
+      'Größe aller Elemente auf Native Dashboards.';
+
+  @override
+  String get settingNativeDashboardsTextScaleDescription =>
+      'Größe des Texts auf Native Dashboards.';
+
+  @override
+  String get nativeDashboardsSizing => 'Größe';
+
+  @override
+  String get nativeDashboardsUserInterfaceHint =>
+      'Design, Größe, Vibration und Tippgeräusche';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';
 
   @override

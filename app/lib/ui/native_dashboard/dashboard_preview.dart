@@ -391,15 +391,21 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
         };
     // The kiosk's own screen unless another size is asked.
     final own = MediaQuery.sizeOf(context);
-    final width = size('width', own.width, 240, 3840);
-    final screen = size('height', own.height, 240, 2160);
-    final ratio = size('ratio', 1, 1, 2);
+    // At the UI scale the dashboard lays out on a screen that many times
+    // smaller and draws that many times larger: the picture keeps its
+    // pixels and the browser its frame, told the scale.
+    final ui = manager.uiScale.value;
+    final width = size('width', own.width, 240, 3840) / ui;
+    final screen = size('height', own.height, 240, 2160) / ui;
+    final ratio = size('ratio', 1, 1, 2) * ui;
     final base = Theme.of(context);
     final dark = switch (p['dark']) {
       final bool b => b,
       _ => base.brightness == Brightness.dark,
     };
-    final key = '${d.id}|$width|$screen|$ratio|$dark|${manager.themeId.value}';
+    final key =
+        '${d.id}|$width|$screen|$ratio|$dark|${manager.themeId.value}|'
+        '${manager.textScale.value}';
     var session = _session;
     final fresh = session == null || session.key != key;
     if (fresh) {
@@ -442,6 +448,7 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
       'width': width,
       'height': session.height,
       'ratio': ratio,
+      'uiScale': ui,
       'rev': NativeDashboardManager.dashboardRev(d),
       'view': view.path,
       'views': [
@@ -732,7 +739,9 @@ class _EditPicture extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = DashboardTheme.of(context, id: manager.themeId.value);
-    final m0 = DashboardMetrics.of(screenClassOf(screen));
+    final m0 = DashboardMetrics.of(
+      screenClassOf(screen),
+    ).withTextScale(manager.textScale.value);
     final cardRadius = theme.cardRadius;
     final m = cardRadius == null ? m0 : m0.withRadius(cardRadius);
     final editor = DashboardEditor(input.doc);

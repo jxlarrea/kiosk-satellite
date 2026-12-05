@@ -274,7 +274,7 @@ const Map<String, String> subpageHints = {
   'User Interface': 'Kiosk mode, dashboard carousel, haptics, tap sounds',
   'Theme': 'Match the app, or switch dark and light on a schedule',
   // A subpage name two categories share takes its category first.
-  'Native Dashboards/Theme': 'Look, haptics and tap sounds',
+  'Native Dashboards/User Interface': 'Theme, sizing, haptics and tap sounds',
   'Custom Pages': 'Your custom HTML pages served as a dashboard',
   // Web Browsing.
   'URL Filter': 'Block or allow pages by address pattern or regular expression',
@@ -14459,6 +14459,9 @@ const fleetDefaultExcluded = {
   // on its own speaker.
   'voice.mute',
   'voice.tts_output',
+  // The native dashboards' sizing is this screen's, as Scale UI is.
+  'dashboards.ui_scale',
+  'dashboards.text_scale',
 };
 
 /// What [fleetDefaultExcluded] used to be, oldest first: a profile still on
@@ -14821,6 +14824,57 @@ const fleetFormerDefaultExcluded = <Set<String>>[
     'voice_chimes.error_volume',
     'voice_chimes.alert_volume',
     'voice_chimes.announce_volume',
+    'screensaver.gallery_items',
+    'screensaver.local_folder',
+    'screensaver.clock_background',
+    'notifications.chime_file',
+    'launcher.apps',
+    'motion.sensitivity',
+    'motion.fps',
+    'face.sensitivity',
+    'camera.snapshot_resolution',
+    'motion.use_entity',
+    'motion.entity',
+    'browser.cutout_mode',
+    'screen.orientation',
+    'intercom.volume',
+    'intercom.ring_volume',
+    'intercom.answer_mode',
+    'voice.mute',
+    'voice.tts_output',
+  },
+  // Before the native dashboards' sizing joined.
+  {
+    'browser.zoom',
+    'screensaver.website_zoom',
+    'screensaver.clock_scale',
+    'screensaver.widget_scale',
+    'screensaver.immich_metadata_scale',
+    'screensaver.glance_scale',
+    'face.preview_scale',
+    'sendspin.player_size',
+    'screen.default_brightness',
+    'screen.adaptive_min_brightness',
+    'screen.adaptive_max_brightness',
+    'screen.adaptive_dark_lux',
+    'screen.adaptive_bright_lux',
+    'screen.adaptive_use_entity',
+    'screen.adaptive_light_entity',
+    'screensaver.brightness_level',
+    'screensaver.dim_level',
+    'audio.media_volume',
+    'audio.assistant_volume',
+    'notifications.volume',
+    'ha.tap_sound_volume',
+    'voice_chimes.wake_volume',
+    'voice_chimes.done_volume',
+    'voice_chimes.error_volume',
+    'voice_chimes.alert_volume',
+    'voice_chimes.announce_volume',
+    'audio.adaptive_volume_assistant',
+    'audio.adaptive_volume_media',
+    'audio.adaptive_volume_intercom',
+    'audio.adaptive_volume_curve',
     'screensaver.gallery_items',
     'screensaver.local_folder',
     'screensaver.clock_background',
@@ -15914,11 +15968,12 @@ const ledSettings = <SettingDef<Object>>[
   ledMediaStyle,
 ];
 
-/// Settings > Native Dashboards > Theme: how native dashboards look and
-/// sound. Default is the Kiosk Satellite look. Glass gives the cards the
-/// look of the Weather Mood screensaver's glass chips over a gradient of
-/// its own. Notebook draws them by hand in ink on a ruled page, in a
-/// handwriting face. Themes plugins bring join the list later.
+/// Settings > Native Dashboards > User Interface > Theme: how native
+/// dashboards look and sound. Default is the Kiosk Satellite look. Glass
+/// gives the cards the look of the Weather Mood screensaver's glass chips
+/// over a gradient of its own. Notebook draws them by hand in ink on a
+/// ruled page, in a handwriting face. Themes plugins bring join the list
+/// later.
 const nativeDashboardsTheme = SettingDef<String>(
   key: 'dashboards.theme',
   type: SettingType.select,
@@ -15926,7 +15981,8 @@ const nativeDashboardsTheme = SettingDef<String>(
   title: 'Theme',
   description: 'How native dashboards look and sound.',
   category: 'Native Dashboards',
-  subpage: 'Theme',
+  section: 'Theme',
+  subpage: 'User Interface',
   options: ['default', 'glass', 'notebook'],
   optionLabels: {
     'default': 'Default',
@@ -15946,7 +16002,8 @@ const nativeDashboardsBackground = SettingDef<String>(
   description:
       "What lies behind the cards: the theme's own, a color or an image.",
   category: 'Native Dashboards',
-  subpage: 'Theme',
+  section: 'Theme',
+  subpage: 'User Interface',
   options: ['theme', 'color', 'image', 'image_url'],
   optionLabels: {
     'theme': 'Theme',
@@ -15965,7 +16022,8 @@ const nativeDashboardsBackgroundColor = SettingDef<String>(
   title: 'Background color',
   description: 'The color behind the cards.',
   category: 'Native Dashboards',
-  subpage: 'Theme',
+  section: 'Theme',
+  subpage: 'User Interface',
   dependsOn: 'dashboards.background',
   dependsOnValue: 'color',
 );
@@ -15982,7 +16040,8 @@ const nativeDashboardsBackgroundImage = SettingDef<String>(
   title: 'Background image',
   description: "A photo from the device's gallery.",
   category: 'Native Dashboards',
-  subpage: 'Theme',
+  section: 'Theme',
+  subpage: 'User Interface',
   dependsOn: 'dashboards.background',
   dependsOnValue: 'image',
   validator: validateClockBackground,
@@ -15996,7 +16055,8 @@ const nativeDashboardsBackgroundUrl = SettingDef<String>(
   title: 'Image URL',
   description: 'The address of an image the device fetches.',
   category: 'Native Dashboards',
-  subpage: 'Theme',
+  section: 'Theme',
+  subpage: 'User Interface',
   dependsOn: 'dashboards.background',
   dependsOnValue: 'image_url',
   validator: validateImageUrl,
@@ -16013,8 +16073,43 @@ String? validateImageUrl(Object? value) {
   return null;
 }
 
-/// Settings > Native Dashboards > Theme: the feedback a press, a hold or a drag
-/// on a native dashboard gives. A buzz from the vibration motor and the
+/// Native dashboards at a size of their own: [nativeDashboardsUiScale]
+/// lays them out as on a screen that much smaller and draws them that much
+/// larger, cards, icons and room alike, and [nativeDashboardsTextScale]
+/// sizes only their text, the cards sized to their content growing with
+/// it. Both are this screen's, so the fleet leaves them out by default.
+const nativeDashboardsUiScale = SettingDef<num>(
+  key: 'dashboards.ui_scale',
+  type: SettingType.number,
+  defaultValue: 100,
+  title: 'UI scale',
+  description: 'Size of everything on native dashboards.',
+  category: 'Native Dashboards',
+  section: 'Sizing',
+  subpage: 'User Interface',
+  min: 50,
+  max: 200,
+  step: 5,
+  unit: '%',
+);
+
+const nativeDashboardsTextScale = SettingDef<num>(
+  key: 'dashboards.text_scale',
+  type: SettingType.number,
+  defaultValue: 100,
+  title: 'Text scale',
+  description: 'Size of the text on native dashboards.',
+  category: 'Native Dashboards',
+  section: 'Sizing',
+  subpage: 'User Interface',
+  min: 50,
+  max: 200,
+  step: 5,
+  unit: '%',
+);
+
+/// Settings > Native Dashboards > User Interface > Haptics: the feedback
+/// a press, a hold or a drag on a native dashboard gives. A buzz from the vibration motor and the
 /// theme's tap sound, both on by default, as on the Home Assistant
 /// dashboard. The sound itself comes from the dashboard's theme: the
 /// Default theme plays the At a Glance row's tock, and a theme from a
@@ -16029,7 +16124,7 @@ const nativeDashboardsHaptics = SettingDef<bool>(
       'used. Requires a vibration motor.',
   category: 'Native Dashboards',
   section: 'Haptics',
-  subpage: 'Theme',
+  subpage: 'User Interface',
 );
 
 /// The buzz's strength. A drag's steps sit one level softer, as on the
@@ -16042,7 +16137,7 @@ const nativeDashboardsHapticsStrength = SettingDef<String>(
   description: 'How strong the vibration feels.',
   category: 'Native Dashboards',
   section: 'Haptics',
-  subpage: 'Theme',
+  subpage: 'User Interface',
   options: ['light', 'medium', 'strong'],
   optionLabels: {'light': 'Light', 'medium': 'Medium', 'strong': 'Strong'},
   dependsOn: 'dashboards.haptics',
@@ -16058,7 +16153,7 @@ const nativeDashboardsTapSound = SettingDef<bool>(
       'native dashboards are used.',
   category: 'Native Dashboards',
   section: 'Haptics',
-  subpage: 'Theme',
+  subpage: 'User Interface',
 );
 
 /// The tock plays on the media stream, as on the At a Glance row, so the
@@ -16075,7 +16170,7 @@ const nativeDashboardsTapSoundVolume = SettingDef<num>(
   description: 'How loud the tap sound plays, as a share of the media volume.',
   category: 'Native Dashboards',
   section: 'Haptics',
-  subpage: 'Theme',
+  subpage: 'User Interface',
   dependsOn: 'dashboards.tap_sound',
 );
 
@@ -16085,6 +16180,8 @@ const List<SettingDef<Object>> allSettings = [
   nativeDashboardsBackgroundColor,
   nativeDashboardsBackgroundImage,
   nativeDashboardsBackgroundUrl,
+  nativeDashboardsUiScale,
+  nativeDashboardsTextScale,
   nativeDashboardsHaptics,
   nativeDashboardsHapticsStrength,
   nativeDashboardsTapSound,

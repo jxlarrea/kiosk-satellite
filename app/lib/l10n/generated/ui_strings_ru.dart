@@ -12381,6 +12381,24 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsCardBackground => 'Цвет фона';
 
   @override
+  String get settingNativeDashboardsUiScaleTitle => 'Масштаб интерфейса';
+
+  @override
+  String get settingNativeDashboardsUiScaleDescription =>
+      'Размер всего на нативных панелях.';
+
+  @override
+  String get settingNativeDashboardsTextScaleDescription =>
+      'Размер текста на нативных панелях.';
+
+  @override
+  String get nativeDashboardsSizing => 'Размеры';
+
+  @override
+  String get nativeDashboardsUserInterfaceHint =>
+      'Тема, размеры, вибрация и звуки нажатий';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

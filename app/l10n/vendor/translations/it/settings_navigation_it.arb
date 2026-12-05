@@ -295,5 +295,10 @@
   "nativeDashboardsDefaultAction": "Predefinito ({action})",
   "nativeDashboardsActionRun": "Esegui",
   "nativeDashboardsActionPress": "Premi",
-  "nativeDashboardsCardBackground": "Colore di sfondo"
+  "nativeDashboardsCardBackground": "Colore di sfondo",
+  "settingNativeDashboardsUiScaleTitle": "Scala dell'interfaccia",
+  "settingNativeDashboardsUiScaleDescription": "Dimensione di tutto sulle plance native.",
+  "settingNativeDashboardsTextScaleDescription": "Dimensione del testo sulle plance native.",
+  "nativeDashboardsSizing": "Dimensioni",
+  "nativeDashboardsUserInterfaceHint": "Tema, dimensioni, vibrazione e suoni al tocco"
 }

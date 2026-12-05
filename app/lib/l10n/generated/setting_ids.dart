@@ -20,6 +20,14 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "screensaverModeUrl",
     "description": "settingNativeDashboardsBackgroundUrlDescription",
   },
+  "dashboards.ui_scale": {
+    "title": "settingNativeDashboardsUiScaleTitle",
+    "description": "settingNativeDashboardsUiScaleDescription",
+  },
+  "dashboards.text_scale": {
+    "title": "settingSendspinFullscreenTextScaleTitle",
+    "description": "settingNativeDashboardsTextScaleDescription",
+  },
   "ha.url": {
     "title": "settingHaUrlTitle",
     "description": "settingHaUrlDescription",

@@ -295,5 +295,10 @@
   "nativeDashboardsDefaultAction": "Par défaut ({action})",
   "nativeDashboardsActionRun": "Exécuter",
   "nativeDashboardsActionPress": "Appuyer",
-  "nativeDashboardsCardBackground": "Couleur d'arrière-plan"
+  "nativeDashboardsCardBackground": "Couleur d'arrière-plan",
+  "settingNativeDashboardsUiScaleTitle": "Échelle de l'interface",
+  "settingNativeDashboardsUiScaleDescription": "Taille de tout sur les tableaux de bord natifs.",
+  "settingNativeDashboardsTextScaleDescription": "Taille du texte sur les tableaux de bord natifs.",
+  "nativeDashboardsSizing": "Dimensions",
+  "nativeDashboardsUserInterfaceHint": "Thème, dimensions, vibrations et sons des appuis"
 }

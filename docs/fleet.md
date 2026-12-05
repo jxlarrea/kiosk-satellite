@@ -74,6 +74,7 @@ Settings that scale the UI, control screen brightness, or manage volume often de
 | `screensaver.glance_scale` Row scaling | At a Glance |
 | `face.preview_scale` Preview scaling | Face Detection |
 | `sendspin.player_size` Player size | Floating Player |
+| `dashboards.ui_scale` UI scale, `dashboards.text_scale` Text scale | Native Dashboards, User Interface |
 | `screen.default_brightness` Default brightness | Screen & Audio |
 | `screen.adaptive_min_brightness`, `screen.adaptive_max_brightness`, `screen.adaptive_dark_lux`, `screen.adaptive_bright_lux` (the curve's two middle points travel whenever Minimum brightness does) | Adaptive brightness |
 | `screen.adaptive_use_entity` Use Home Assistant entity, `screen.adaptive_light_entity` Light sensor entity | Adaptive brightness |

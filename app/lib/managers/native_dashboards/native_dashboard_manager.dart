@@ -87,6 +87,12 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   @override
   String get name => 'dashboards';
 
+  /// Settings > Native Dashboards' UI scale and Text scale, as fractions:
+  /// everything on the dashboards, and their text alone. Set by the
+  /// container.
+  final uiScale = ValueNotifier<double>(1);
+  final textScale = ValueNotifier<double>(1);
+
   /// Every stored dashboard, by id.
   final dashboards = ValueNotifier<Map<String, NativeDashboard>>(const {});
 

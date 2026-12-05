@@ -295,5 +295,10 @@
   "nativeDashboardsDefaultAction": "Domyślnie ({action})",
   "nativeDashboardsActionRun": "Uruchom",
   "nativeDashboardsActionPress": "Naciśnij",
-  "nativeDashboardsCardBackground": "Kolor tła"
+  "nativeDashboardsCardBackground": "Kolor tła",
+  "settingNativeDashboardsUiScaleTitle": "Skala interfejsu",
+  "settingNativeDashboardsUiScaleDescription": "Rozmiar wszystkiego na natywnych pulpitach.",
+  "settingNativeDashboardsTextScaleDescription": "Rozmiar tekstu na natywnych pulpitach.",
+  "nativeDashboardsSizing": "Rozmiar",
+  "nativeDashboardsUserInterfaceHint": "Motyw, rozmiar, wibracje i dźwięki dotknięć"
 }

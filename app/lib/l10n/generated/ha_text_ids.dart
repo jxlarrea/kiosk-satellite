@@ -179,5 +179,7 @@ const haTextMessageIds = <String, String>{
   "The server has no page at this URL.": "haCustomPageUrlNotFound",
   "Could not reach the server.": "haCustomPageUrlUnreachable",
   "Look, haptics and tap sounds": "nativeDashboardsThemeHint",
-  "Enter a full image URL": "screensaverImageUrlError"
+  "Enter a full image URL": "screensaverImageUrlError",
+  "Sizing": "nativeDashboardsSizing",
+  "Theme, sizing, haptics and tap sounds": "nativeDashboardsUserInterfaceHint"
 };

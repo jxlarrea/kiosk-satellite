@@ -295,5 +295,10 @@
   "nativeDashboardsDefaultAction": "Predeterminado ({action})",
   "nativeDashboardsActionRun": "Ejecutar",
   "nativeDashboardsActionPress": "Pulsar",
-  "nativeDashboardsCardBackground": "Color de fondo"
+  "nativeDashboardsCardBackground": "Color de fondo",
+  "settingNativeDashboardsUiScaleTitle": "Escala de la interfaz",
+  "settingNativeDashboardsUiScaleDescription": "Tamaño de todo en los paneles nativos.",
+  "settingNativeDashboardsTextScaleDescription": "Tamaño del texto en los paneles nativos.",
+  "nativeDashboardsSizing": "Tamaño",
+  "nativeDashboardsUserInterfaceHint": "Tema, tamaño, vibración y sonidos al tocar"
 }

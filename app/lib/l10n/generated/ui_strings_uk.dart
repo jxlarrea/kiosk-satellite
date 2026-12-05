@@ -12404,6 +12404,24 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsCardBackground => 'Колір фону';
 
   @override
+  String get settingNativeDashboardsUiScaleTitle => 'Масштаб інтерфейсу';
+
+  @override
+  String get settingNativeDashboardsUiScaleDescription =>
+      'Розмір усього на нативних панелях керування.';
+
+  @override
+  String get settingNativeDashboardsTextScaleDescription =>
+      'Розмір тексту на нативних панелях керування.';
+
+  @override
+  String get nativeDashboardsSizing => 'Розміри';
+
+  @override
+  String get nativeDashboardsUserInterfaceHint =>
+      'Тема, розміри, вібрація та звуки дотику';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override
