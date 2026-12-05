@@ -309,7 +309,5 @@
   "nativeDashboardsOpensBoth": "Naar beide kanten",
   "nativeDashboardsOpensUp": "Omhoog",
   "nativeDashboardsOpensDown": "Omlaag",
-  "nativeDashboardsEachKioskPicks": "Elke kiosk kiest",
-  "nativeDashboardsOthersPick": "Andere kiosks met een eigen waarde: {count}",
   "nativeDashboardsCreatedOn": "Gemaakt op"
 }

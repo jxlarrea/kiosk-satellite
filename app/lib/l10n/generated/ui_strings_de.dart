@@ -12577,14 +12577,6 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsOpensDown => 'Nach unten';
 
   @override
-  String get nativeDashboardsEachKioskPicks => 'Jeder Kiosk wählt';
-
-  @override
-  String nativeDashboardsOthersPick(String count) {
-    return 'Andere Kiosks mit eigenem Wert: $count';
-  }
-
-  @override
   String get nativeDashboardsCreatedOn => 'Erstellt auf';
 
   @override

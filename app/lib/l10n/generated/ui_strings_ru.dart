@@ -12423,14 +12423,6 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsOpensDown => 'Вниз';
 
   @override
-  String get nativeDashboardsEachKioskPicks => 'Каждый киоск выбирает';
-
-  @override
-  String nativeDashboardsOthersPick(String count) {
-    return 'Другие киоски со своим значением: $count';
-  }
-
-  @override
   String get nativeDashboardsCreatedOn => 'Создано на';
 
   @override

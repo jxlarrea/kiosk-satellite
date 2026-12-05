@@ -309,7 +309,5 @@
   "nativeDashboardsOpensBoth": "向两侧",
   "nativeDashboardsOpensUp": "向上",
   "nativeDashboardsOpensDown": "向下",
-  "nativeDashboardsEachKioskPicks": "每台 Kiosk 设备各自选择",
-  "nativeDashboardsOthersPick": "有自己取值的其他 Kiosk 设备：{count}",
   "nativeDashboardsCreatedOn": "创建时的尺寸"
 }

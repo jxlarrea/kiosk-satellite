@@ -140,7 +140,7 @@ With **Include native dashboards** on, which is the default, the kiosks of a pro
 | Changed elsewhere | Each change names the version of the dashboard it was made on. One made on an older version, because the dashboard changed on another kiosk meanwhile, is refused and not saved. |
 | Joining | The dashboards a kiosk already had join the fleet and appear on every member. One on a path the fleet already uses moves to a free path. |
 | Leaving | A kiosk that leaves the fleet, or whose profile turns **Include native dashboards** off, keeps every dashboard as its own and edits it locally. |
-| Each kiosk picks | A card's entity, name, icon, icon color, background color or picture can be set to **Each kiosk picks** in its settings. Each kiosk then shows its own value for it, set on that kiosk or in its remote admin, and a kiosk without one shows the shared value. Turning it off goes back to the shared value everywhere. |
+| One kiosk only | Every kiosk shows the same cards. For a card that should differ between kiosks, such as a camera named differently on each, add a copy for each kiosk and set each copy's **Visibility** to the **Kiosk** it belongs to. |
 | Editing size | The remote editor opens a dashboard at the screen size of the kiosk it was made on, **Created on** in its Viewport menu. |
 
 ## Updates

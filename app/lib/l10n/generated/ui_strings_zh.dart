@@ -11790,14 +11790,6 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsOpensDown => '向下';
 
   @override
-  String get nativeDashboardsEachKioskPicks => '每台 Kiosk 设备各自选择';
-
-  @override
-  String nativeDashboardsOthersPick(String count) {
-    return '有自己取值的其他 Kiosk 设备：$count';
-  }
-
-  @override
   String get nativeDashboardsCreatedOn => '创建时的尺寸';
 
   @override
@@ -29617,14 +29609,6 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsOpensDown => '向下';
-
-  @override
-  String get nativeDashboardsEachKioskPicks => '每台 Kiosk 设备各自选择';
-
-  @override
-  String nativeDashboardsOthersPick(String count) {
-    return '有自己取值的其他 Kiosk 设备：$count';
-  }
 
   @override
   String get nativeDashboardsCreatedOn => '创建时的尺寸';

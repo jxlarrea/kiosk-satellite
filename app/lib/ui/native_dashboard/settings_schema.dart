@@ -93,31 +93,6 @@ class SettingRow {
   final bool rowIcons;
   final Map<String, Object?> Function(Object? value)? apply;
 
-  /// This row with another [value] and [apply].
-  SettingRow copyWith({
-    Object? value,
-    Map<String, Object?> Function(Object? value)? apply,
-  }) => SettingRow(
-    id: id,
-    kind: kind,
-    title: title,
-    value: value ?? this.value,
-    options: options,
-    min: min,
-    max: max,
-    step: step,
-    shown: shown,
-    placeholder: placeholder,
-    domains: domains,
-    allowClear: allowClear,
-    tag: tag,
-    merge: merge,
-    colors: colors,
-    parent: parent,
-    rowIcons: rowIcons,
-    apply: apply ?? this.apply,
-  );
-
   Map<String, Object?> toJson() => {
     'id': id,
     'kind': kind,
@@ -1264,7 +1239,7 @@ List<SettingGroup> cardSettings(
   // to content goes off, which hands the height to Rows.
   final fits = DashboardCard.contentHeightTypes.contains(type);
   final auto = parsed.autoHeight;
-  final groups = [
+  return [
     if (general.isNotEmpty) SettingGroup('general', l.voiceGeneral, general),
     if (type == 'navigation')
       SettingGroup('buttons', l.nativeDashboardsCoverButtons, [
@@ -1333,125 +1308,6 @@ List<SettingGroup> cardSettings(
           apply: (v) => withGrid(card, grid.columns, v as int),
         ),
     ]),
-  ];
-  return manager == null ? groups : _perKiosk(context, groups, card, manager);
-}
-
-/// [groups] with the card's fields that each kiosk of a fleet may pick:
-/// under each, an Each kiosk picks switch while the fleet shares the
-/// dashboards (or the field already picks per kiosk), and while it is on,
-/// the row edits this kiosk's own value, with how many other kiosks pick
-/// theirs. The values live in the card's `kiosk_values` by fleet id, and
-/// `per_kiosk` lists the fields ([DashboardCard.forKiosk]).
-List<SettingGroup> _perKiosk(
-  BuildContext context,
-  List<SettingGroup> groups,
-  Map<String, Object?> card,
-  NativeDashboardManager manager,
-) {
-  final l = l10n(context);
-  final kiosk = manager.kioskId;
-  if (kiosk.isEmpty) return groups;
-  final per = {for (final f in (card['per_kiosk'] as List? ?? const [])) '$f'};
-  final values = <String, Map<String, Object?>>{
-    for (final e in ((card['kiosk_values'] as Map?) ?? const {}).entries)
-      if (e.value is Map) '${e.key}': (e.value as Map).cast<String, Object?>(),
-  };
-  final shared = manager.sharedInFleet();
-  if (!shared && per.isEmpty) return groups;
-
-  // The card with [values] and [per] as given, empty ones left out. A card
-  // that keeps values per kiosk has an id of its own, so they stay its.
-  Map<String, Object?> write(
-    Map<String, Map<String, Object?>> values,
-    Set<String> per,
-  ) {
-    final kept = {
-      for (final e in values.entries)
-        if (e.value.isNotEmpty) e.key: e.value,
-    };
-    final next = {...card};
-    if (per.isEmpty) {
-      next.remove('per_kiosk');
-    } else {
-      next['per_kiosk'] = per.toList();
-    }
-    if (kept.isEmpty) {
-      next.remove('kiosk_values');
-    } else {
-      next['kiosk_values'] = kept;
-    }
-    if (per.isNotEmpty && next['id'] is! String) {
-      next['id'] =
-          'c${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}';
-    }
-    return next;
-  }
-
-  bool eligible(SettingRow r) =>
-      DashboardCard.perKioskFields.contains(r.id) &&
-      r.parent == null &&
-      const {'entity', 'text', 'icon', 'color'}.contains(r.kind);
-
-  return [
-    for (final g in groups)
-      SettingGroup(g.key, g.title, [
-        for (final r in g.rows)
-          if (!eligible(r))
-            r
-          else ...[
-            if (per.contains(r.id))
-              // This kiosk's own value, or the shared one until it has one.
-              r.copyWith(
-                value: values[kiosk]?.containsKey(r.id) == true
-                    ? values[kiosk]![r.id]
-                    : r.value,
-                apply: (v) => write({
-                  ...values,
-                  kiosk: {...?values[kiosk], r.id: v}
-                    ..removeWhere((_, x) => x == null),
-                }, per),
-              )
-            else
-              r,
-            SettingRow(
-              id: '${r.id}:per_kiosk',
-              parent: r.id,
-              kind: 'switch',
-              title: l.nativeDashboardsEachKioskPicks,
-              value: per.contains(r.id),
-              apply: (on) => on == true
-                  // This kiosk starts from the shared value.
-                  ? write(
-                      {
-                        ...values,
-                        kiosk: {
-                          ...?values[kiosk],
-                          if (card[r.id] != null) r.id: card[r.id],
-                        },
-                      },
-                      {...per, r.id},
-                    )
-                  // Back to one value, the shared one, on every kiosk.
-                  : write({
-                      for (final e in values.entries)
-                        e.key: {...e.value}..remove(r.id),
-                    }, {...per}..remove(r.id)),
-            ),
-            if (per.contains(r.id))
-              if ([
-                    for (final e in values.entries)
-                      if (e.key != kiosk && e.value.containsKey(r.id)) e.key,
-                  ].length
-                  case final others when others > 0)
-                SettingRow(
-                  id: '${r.id}:others',
-                  parent: r.id,
-                  kind: 'note',
-                  title: l.nativeDashboardsOthersPick('$others'),
-                ),
-          ],
-      ]),
   ];
 }
 

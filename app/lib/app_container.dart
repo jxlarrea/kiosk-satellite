@@ -321,16 +321,6 @@ class AppContainer {
     // follower's changes go to the leader first.
     fleetSync.dashboards = nativeDashboards;
     nativeDashboards.fleetTransport = fleetSync.dashboardTransport;
-    // A card field can let each kiosk pick while the fleet shares them:
-    // this kiosk follows a leader that shares them, or leads one or more
-    // members on a profile that does.
-    nativeDashboards.sharedInFleet = () =>
-        nativeDashboards.fleetToken != null ||
-        (fleetSync.leading &&
-            fleetSync.followers.any(
-              (f) =>
-                  f.token != null && fleetSync.profileFor(f).nativeDashboards,
-            ));
     // How many views a dashboard keeps built follows the device's memory.
     unawaited(
       DeviceDetails.ram().then((ram) {

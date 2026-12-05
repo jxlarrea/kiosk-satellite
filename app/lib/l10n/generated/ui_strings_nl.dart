@@ -12464,14 +12464,6 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsOpensDown => 'Omlaag';
 
   @override
-  String get nativeDashboardsEachKioskPicks => 'Elke kiosk kiest';
-
-  @override
-  String nativeDashboardsOthersPick(String count) {
-    return 'Andere kiosks met een eigen waarde: $count';
-  }
-
-  @override
   String get nativeDashboardsCreatedOn => 'Gemaakt op';
 
   @override

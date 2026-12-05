@@ -309,7 +309,5 @@
   "nativeDashboardsOpensBoth": "В обидва боки",
   "nativeDashboardsOpensUp": "Угору",
   "nativeDashboardsOpensDown": "Донизу",
-  "nativeDashboardsEachKioskPicks": "Кожен кіоск вибирає",
-  "nativeDashboardsOthersPick": "Інші кіоски з власним значенням: {count}",
   "nativeDashboardsCreatedOn": "Створено на"
 }

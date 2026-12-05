@@ -165,25 +165,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   final kioskStates = ValueNotifier<Set<String>>(const {});
 
   /// This kiosk's fleet id, for `this_kiosk`. Set by the container.
-  String get kioskId => _kioskId;
-  set kioskId(String id) {
-    if (id == _kioskId) return;
-    _kioskId = id;
-    // The cards take this kiosk's own values: read them again.
-    DashboardCard.kiosk = id;
-    dashboards.value = Map.unmodifiable({
-      for (final d in dashboards.value.values)
-        d.id: NativeDashboard.fromJson(d.toJson()),
-    });
-    _resolveHome();
-    if (current.value case final d?) current.value = dashboards.value[d.id];
-  }
-
-  String _kioskId = '';
-
-  /// Whether dashboards are shared with other kiosks of a fleet, so a card
-  /// field can let each kiosk pick. Set by the container.
-  bool Function() sharedInFleet = () => false;
+  String kioskId = '';
 
   /// The people Ground Control knows and the kiosks of the fleet, this one
   /// included, for the editor's visibility conditions. Set by the

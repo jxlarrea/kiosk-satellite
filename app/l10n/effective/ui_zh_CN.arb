@@ -46581,37 +46581,6 @@
       ]
     }
   },
-  "nativeDashboardsEachKioskPicks": "每台 Kiosk 设备各自选择",
-  "@nativeDashboardsEachKioskPicks": {
-    "context": "Native Dashboards:Editor",
-    "description": "A switch under a card setting, such as its entity, while the fleet shares dashboards: each kiosk keeps its own value for it instead of one for all.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsOthersPick": "有自己取值的其他 Kiosk 设备：{count}",
-  "@nativeDashboardsOthersPick": {
-    "context": "Native Dashboards:Editor",
-    "description": "Under a card setting that each kiosk picks: how many other kiosks of the fleet have a value of their own. {count} is a number.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    },
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "nativeDashboardsCreatedOn": "创建时的尺寸",
   "@nativeDashboardsCreatedOn": {
     "context": "Native Dashboards:Editor",
