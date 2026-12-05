@@ -287,5 +287,9 @@
   "nativeDashboardsFleetShared": "Compartidos con la flota. Los cambios se guardan primero en {leader}.",
   "nativeDashboardsFleetUnreachable": "Los paneles de la flota no se pueden cambiar mientras no se pueda acceder a {leader}.",
   "nativeDashboardsFleetChanged": "Este panel se cambió en otro lugar mientras lo editabas. Tus cambios no se guardaron.",
-  "nativeDashboardsFleetRefused": "Este kiosko ya no puede cambiar los paneles de la flota en {leader}."
+  "nativeDashboardsFleetRefused": "Este kiosko ya no puede cambiar los paneles de la flota en {leader}.",
+  "nativeDashboardsOpenOnKiosk": "Abrir en el kiosko",
+  "nativeDashboardsMoveToPrevious": "Mover al anterior",
+  "nativeDashboardsMoveToNext": "Mover al siguiente",
+  "nativeDashboardsKioskAction": "Acción de Kiosk Satellite"
 }

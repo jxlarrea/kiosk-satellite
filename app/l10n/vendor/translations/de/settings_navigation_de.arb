@@ -287,5 +287,9 @@
   "nativeDashboardsFleetShared": "Mit der Flotte geteilt. Änderungen werden zuerst auf {leader} gespeichert.",
   "nativeDashboardsFleetUnreachable": "Flotten-Dashboards können nicht geändert werden, solange {leader} nicht erreichbar ist.",
   "nativeDashboardsFleetChanged": "Dieses Dashboard wurde an anderer Stelle geändert, während du es bearbeitet hast. Deine Änderungen wurden nicht gespeichert.",
-  "nativeDashboardsFleetRefused": "Dieser Kiosk kann die Dashboards der Flotte auf {leader} nicht mehr ändern."
+  "nativeDashboardsFleetRefused": "Dieser Kiosk kann die Dashboards der Flotte auf {leader} nicht mehr ändern.",
+  "nativeDashboardsOpenOnKiosk": "Auf dem Kiosk öffnen",
+  "nativeDashboardsMoveToPrevious": "Zum vorherigen verschieben",
+  "nativeDashboardsMoveToNext": "Zum nächsten verschieben",
+  "nativeDashboardsKioskAction": "Kiosk Satellite-Aktion"
 }

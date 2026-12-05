@@ -1135,7 +1135,7 @@ void main() {
       expect(manager.editor.value!.selected, (view: 0, section: 0, card: 2));
       // The toolbar moves it up, then Undo and Redo walk the step.
       final before = cardOrder();
-      await tester.tap(find.byTooltip('Move up'));
+      await tester.tap(find.byTooltip('Move to previous'));
       await tester.pump();
       expect(cardOrder().sublist(0, 3), [
         'heading',

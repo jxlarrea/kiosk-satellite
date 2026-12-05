@@ -815,8 +815,8 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     const at = { view: c.view, section: c.section, card: c.card };
     return toolbar(c, k, [
       iconButton(ICONS.edit, t('nativeDashboardsCardSettings'), () => openPanel({ kind: 'card', at })),
-      iconButton(ICONS.up, t('commonMoveUp'), () => edit('card.move', { at, by: -1 })),
-      iconButton(ICONS.down, t('commonMoveDown'), () => edit('card.move', { at, by: 1 })),
+      iconButton(ICONS.up, t('nativeDashboardsMoveToPrevious'), () => edit('card.move', { at, by: -1 })),
+      iconButton(ICONS.down, t('nativeDashboardsMoveToNext'), () => edit('card.move', { at, by: 1 })),
       iconButton(ICONS.copy, t('fleetDuplicate'), () => edit('card.duplicate', { at })),
       iconButton(ICONS.remove, t('commonRemove'), removeSelected),
     ]);

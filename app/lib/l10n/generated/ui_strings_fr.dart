@@ -12469,6 +12469,18 @@ class UiStringsFr extends UiStrings {
   }
 
   @override
+  String get nativeDashboardsOpenOnKiosk => 'Ouvrir sur le kiosque';
+
+  @override
+  String get nativeDashboardsMoveToPrevious => 'Déplacer vers le précédent';
+
+  @override
+  String get nativeDashboardsMoveToNext => 'Déplacer vers le suivant';
+
+  @override
+  String get nativeDashboardsKioskAction => 'Action Kiosk Satellite';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
 
   @override

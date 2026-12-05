@@ -1,0 +1,142 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kiosk_satellite/core/command_registry.dart';
+import 'package:kiosk_satellite/core/event_bus.dart';
+import 'package:kiosk_satellite/core/logging.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
+
+/// A card's Kiosk Satellite action, set in its settings and run as a
+/// gesture runs it, and the states a visibility condition offers.
+void main() {
+  late Directory dir;
+  late NativeDashboardManager manager;
+
+  setUp(() async {
+    dir = await Directory.systemTemp.createTemp('dashboard-actions');
+    final log = Logger();
+    manager = NativeDashboardManager(
+      EventBus(),
+      CommandRegistry(log),
+      log,
+      baseUrl: () => '',
+      token: () => '',
+      language: () => 'en',
+      directory: () async => dir,
+      socket: _QuietSocket(log),
+    );
+    await manager.init();
+  });
+
+  tearDown(() => dir.delete(recursive: true));
+
+  testWidgets('a Kiosk Satellite action is set in the card settings', (
+    tester,
+  ) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    SettingRow row(Map<String, Object?> card, String id) => cardSettings(
+      context,
+      card,
+      h24: false,
+    ).expand((g) => g.rows).firstWhere((r) => r.id == id);
+    var card = <String, Object?>{'type': 'button', 'entity': 'light.desk'};
+    card = row(card, 'tap_action').apply!('kiosk-action');
+    expect(card['tap_action'], {'action': 'kiosk-action'});
+    final kiosk = row(card, 'tap_action:kiosk');
+    expect(kiosk.kind, 'kioskAction');
+    expect(kiosk.parent, 'tap_action');
+    card = kiosk.apply!({'type': 'calendar'});
+    expect(card['tap_action'], {
+      'action': 'kiosk-action',
+      'kiosk_action': {'type': 'calendar'},
+    });
+    expect(row(card, 'tap_action').value, 'kiosk-action');
+    expect(row(card, 'tap_action:kiosk').value, {'type': 'calendar'});
+  });
+
+  test('a Kiosk Satellite action runs as a gesture does', () async {
+    final ran = <Map<String, Object?>>[];
+    manager.runKioskAction = (a) async {
+      ran.add(a);
+      return const CommandResult.ok();
+    };
+    await manager.runAction({
+      'action': 'kiosk-action',
+      'kiosk_action': {'type': 'screensaver'},
+    });
+    // One with no action chosen yet does nothing.
+    await manager.runAction({'action': 'kiosk-action'});
+    expect(ran, [
+      {'type': 'screensaver'},
+    ]);
+  });
+
+  test('a condition offers the states Home Assistant names', () {
+    manager.words.value = {
+      'component.switch.entity_component._.state.on': 'Encendido',
+      'component.switch.entity_component._.state.off': 'Apagado',
+      'component.binary_sensor.entity_component._.state.on': 'On',
+      'component.binary_sensor.entity_component._.state.off': 'Off',
+      'component.binary_sensor.entity_component.door.state.on': 'Abierta',
+      'component.binary_sensor.entity_component.door.state.off': 'Cerrada',
+      'component.binary_sensor.entity_component.window.state.on': 'Ventana',
+      // An attribute's states are not the entity's.
+      'component.climate.entity_component._.state_attributes.hvac_action.state.cooling':
+          'Enfriando',
+    };
+    manager.entities.applyCompressed({
+      'a': {
+        'binary_sensor.front_door': {
+          's': 'off',
+          'a': {'device_class': 'door'},
+        },
+        'select.mode': {
+          's': 'eco',
+          'a': {
+            'options': ['eco', 'comfort'],
+          },
+        },
+        'sensor.temperature': {'s': '21.5', 'a': <String, Object?>{}},
+      },
+    });
+    expect(manager.knownStates('switch.lamp'), [
+      ('on', 'Encendido'),
+      ('off', 'Apagado'),
+      ('unavailable', 'Unavailable'),
+      ('unknown', 'Unknown'),
+    ]);
+    expect(manager.knownStates('binary_sensor.front_door').take(2).toList(), [
+      ('on', 'Abierta'),
+      ('off', 'Cerrada'),
+    ]);
+    expect(
+      manager.knownStates('select.mode').map((s) => s.$1).take(2).toList(),
+      ['eco', 'comfort'],
+    );
+    // Free states are typed.
+    expect(manager.knownStates('sensor.temperature'), isEmpty);
+    expect(manager.knownStates('climate.office'), isEmpty);
+  });
+}
+
+/// A Home Assistant socket that never connects.
+class _QuietSocket extends DashboardHaSocket {
+  _QuietSocket(Logger log)
+    : super(baseUrl: () => '', token: () => '', log: log, onEntities: (_) {});
+
+  @override
+  void watch(Set<String> ids) {}
+}

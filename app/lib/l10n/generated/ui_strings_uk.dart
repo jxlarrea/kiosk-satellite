@@ -12378,6 +12378,18 @@ class UiStringsUk extends UiStrings {
   }
 
   @override
+  String get nativeDashboardsOpenOnKiosk => 'Відкрити на кіоску';
+
+  @override
+  String get nativeDashboardsMoveToPrevious => 'Перемістити до попереднього';
+
+  @override
+  String get nativeDashboardsMoveToNext => 'Перемістити до наступного';
+
+  @override
+  String get nativeDashboardsKioskAction => 'Дія Kiosk Satellite';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

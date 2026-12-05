@@ -1006,6 +1006,7 @@ List<SettingGroup> cardSettings(
       'more-info',
       'perform-action',
       'navigate',
+      'kiosk-action',
       'none',
     };
     final custom = !known.contains(kind);
@@ -1063,6 +1064,7 @@ List<SettingGroup> cardSettings(
           ('more-info', l.nativeDashboardsMoreInfo),
           ('perform-action', l.nativeDashboardsPerformAction),
           ('navigate', l.nativeDashboardsNavigate),
+          ('kiosk-action', l.nativeDashboardsKioskAction),
           ('none', l.fleetNothing),
           // An action the editor does not build stays as it was.
           if (custom) ('custom', l.nativeDashboardsCustomAction),
@@ -1138,6 +1140,17 @@ List<SettingGroup> cardSettings(
           apply: (v) => v == null || v is Map ? part('data', v) : card,
         ),
       ],
+      // Any of the actions a gesture runs, from the same chooser.
+      if (kind == 'kiosk-action')
+        SettingRow(
+          id: '$key:kiosk',
+          parent: key,
+          kind: 'kioskAction',
+          title: l.gestureAction,
+          value: own?['kiosk_action'] is Map ? own!['kiosk_action'] : null,
+          apply: (v) =>
+              part('kiosk_action', v is Map && v.isNotEmpty ? v : null),
+        ),
       if (kind == 'navigate') ...[
         SettingRow(
           id: '$key:goto',

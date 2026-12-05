@@ -12355,6 +12355,18 @@ class UiStringsRu extends UiStrings {
   }
 
   @override
+  String get nativeDashboardsOpenOnKiosk => 'Открыть на киоске';
+
+  @override
+  String get nativeDashboardsMoveToPrevious => 'Переместить к предыдущему';
+
+  @override
+  String get nativeDashboardsMoveToNext => 'Переместить к следующему';
+
+  @override
+  String get nativeDashboardsKioskAction => 'Действие Kiosk Satellite';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

@@ -12389,6 +12389,18 @@ class UiStringsPl extends UiStrings {
   }
 
   @override
+  String get nativeDashboardsOpenOnKiosk => 'Otwórz na kiosku';
+
+  @override
+  String get nativeDashboardsMoveToPrevious => 'Przenieś do poprzedniego';
+
+  @override
+  String get nativeDashboardsMoveToNext => 'Przenieś do następnego';
+
+  @override
+  String get nativeDashboardsKioskAction => 'Akcja Kiosk Satellite';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override

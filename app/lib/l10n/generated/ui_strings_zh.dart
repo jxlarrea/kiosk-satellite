@@ -11727,6 +11727,18 @@ class UiStringsZh extends UiStrings {
   }
 
   @override
+  String get nativeDashboardsOpenOnKiosk => '在 Kiosk 设备上打开';
+
+  @override
+  String get nativeDashboardsMoveToPrevious => '移到上一个';
+
+  @override
+  String get nativeDashboardsMoveToNext => '移到下一个';
+
+  @override
+  String get nativeDashboardsKioskAction => 'Kiosk Satellite 操作';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -29480,6 +29492,18 @@ class UiStringsZhCn extends UiStringsZh {
   String nativeDashboardsFleetRefused(String leader) {
     return '此 Kiosk 设备已无法在 $leader 上更改设备群的仪表盘。';
   }
+
+  @override
+  String get nativeDashboardsOpenOnKiosk => '在 Kiosk 设备上打开';
+
+  @override
+  String get nativeDashboardsMoveToPrevious => '移到上一个';
+
+  @override
+  String get nativeDashboardsMoveToNext => '移到下一个';
+
+  @override
+  String get nativeDashboardsKioskAction => 'Kiosk Satellite 操作';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

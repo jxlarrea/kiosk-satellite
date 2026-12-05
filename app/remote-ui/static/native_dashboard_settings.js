@@ -1,7 +1,8 @@
 import { t } from './localization.js';
+import { cmd } from './core.js';
 import { entitySpec, pickEntity, pickField, pickItem, serviceSpec } from './entity_picker.js';
 import { groundControlTag } from './ground_control.js';
-import { iconField, iconPaths } from './plugin_lists.js';
+import { actionField, iconField, iconPaths } from './plugin_lists.js';
 import { orderable } from './orderable.js';
 import { modalShell, pickColor, timeBox } from './widgets.js';
 
@@ -256,11 +257,39 @@ function conditionRows(c, set, extras, depth) {
           set(next);
         }),
       }));
-      const input = el('input', 'field');
-      input.type = 'text';
-      input.value = c[not ? 'state_not' : 'state'] ?? '';
-      input.addEventListener('change', () => set({ ...c, [not ? 'state_not' : 'state']: input.value.trim() }));
-      rows.push(input);
+      // Picked from the states the entity can have where Home Assistant
+      // names them (the kiosk knows), typed where they are free.
+      const key = not ? 'state_not' : 'state';
+      const picked = c[key] ?? '';
+      const slot = el('div');
+      const typed = () => {
+        const input = el('input', 'field');
+        input.type = 'text';
+        input.value = picked;
+        input.addEventListener('change', () => set({ ...c, [key]: input.value.trim() }));
+        slot.replaceChildren(input);
+      };
+      typed();
+      if (c.entity) {
+        cmd('dashboardEntityStates', { entity: c.entity }).then((r) => {
+          const states = r?.ok && Array.isArray(r.data) ? r.data : [];
+          if (!states.length) return;
+          const select = el('select', 'field');
+          const options = [...states];
+          // A state typed before, which the list does not name.
+          if (picked && !states.some(([v]) => v === picked)) options.push([picked, picked]);
+          if (!picked) {
+            const none = el('option', null, '');
+            none.value = '';
+            select.appendChild(none);
+          }
+          options.forEach(([v, label]) => { const o = el('option', null, label); o.value = v; select.appendChild(o); });
+          select.value = picked;
+          select.addEventListener('change', () => { if (select.value) set({ ...c, [key]: select.value }); });
+          slot.replaceChildren(select);
+        }).catch(() => {});
+      }
+      rows.push(slot);
       break;
     }
     case 'numeric_state':
@@ -422,6 +451,11 @@ export function settingsPanel({ load, change, onClose, actions = [] }) {
         });
         return rowShell(row.title, { child: field.el });
       }
+      // A card's Kiosk Satellite action, from the Gestures chooser.
+      case 'kioskAction':
+        return rowShell(row.title, {
+          child: actionField({ value: row.value || {}, required: true, onPick: send }).el,
+        });
       case 'json': {
         // Only a whole object is sent, or null once the field is empty.
         const area = el('textarea', 'field nds-json');
@@ -489,8 +523,16 @@ export function settingsPanel({ load, change, onClose, actions = [] }) {
         const list = row.value || [];
         const wrap = el('div', 'nds-entities');
         list.forEach((e, i) => {
-          const leading = row.colors ? colorDot(e.color, (color) =>
-            send(list.map((x, j) => (j === i ? withKey(x, 'color', color) : x)))) : null;
+          // Dragged by the handle into another place, as the Navigation
+          // card's buttons are.
+          const handle = el('span', 'nds-nav-handle order-handle');
+          handle.appendChild(icon(DRAG));
+          const leading = el('span', 'nds-nav-lead');
+          leading.appendChild(handle);
+          if (row.colors) {
+            leading.appendChild(colorDot(e.color, (color) =>
+              send(list.map((x, j) => (j === i ? withKey(x, 'color', color) : x)))));
+          }
           // Its name, its own or the entity's, over its id, as on the kiosk.
           const own = (row.options || []).find(([v]) => v === e.entity)?.[1] ?? e.entity;
           const name = e.name || own;
@@ -502,13 +544,23 @@ export function settingsPanel({ load, change, onClose, actions = [] }) {
           text.append(el('span', null, name));
           if (name !== e.entity) text.append(el('span', 'nds-nav-where', e.entity));
           shell.querySelector('.nds-row-title').replaceWith(text);
-          // A click renames it, and gives it an icon and color.
+          // A click renames it, and gives it an icon and color. Not the
+          // release of a drag, the handle or the color.
           shell.classList.add('nds-nav-row');
-          shell.addEventListener('click', async () => {
+          let down = null;
+          shell.addEventListener('pointerdown', (ev) => { down = [ev.clientX, ev.clientY]; });
+          shell.addEventListener('click', async (ev) => {
+            const moved = down && Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 4;
+            if (moved || ev.target.closest('button, .order-handle, .nds-color, .nds-colors')) return;
             const next = await editEntityRow(e, {
               own, icons: row.rowIcons !== false, colors: !!row.colors && row.rowIcons !== false,
             });
             if (next) send(list.map((x, j) => (j === i ? next : x)));
+          });
+          orderable(shell, handle, i, (from, to) => {
+            const next = [...list];
+            next.splice(to, 0, next.splice(from, 1)[0]);
+            send(next);
           });
           wrap.appendChild(shell);
         });

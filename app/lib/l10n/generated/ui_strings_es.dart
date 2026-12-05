@@ -12465,6 +12465,18 @@ class UiStringsEs extends UiStrings {
   }
 
   @override
+  String get nativeDashboardsOpenOnKiosk => 'Abrir en el kiosko';
+
+  @override
+  String get nativeDashboardsMoveToPrevious => 'Mover al anterior';
+
+  @override
+  String get nativeDashboardsMoveToNext => 'Mover al siguiente';
+
+  @override
+  String get nativeDashboardsKioskAction => 'Acción de Kiosk Satellite';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override

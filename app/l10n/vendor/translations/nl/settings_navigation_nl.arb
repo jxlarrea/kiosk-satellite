@@ -287,5 +287,9 @@
   "nativeDashboardsFleetShared": "Gedeeld met de vloot. Wijzigingen worden eerst op {leader} opgeslagen.",
   "nativeDashboardsFleetUnreachable": "Vlootdashboards kunnen niet worden gewijzigd zolang {leader} onbereikbaar is.",
   "nativeDashboardsFleetChanged": "Dit dashboard is elders gewijzigd terwijl je het bewerkte. Je wijzigingen zijn niet opgeslagen.",
-  "nativeDashboardsFleetRefused": "Deze kiosk kan de dashboards van de vloot op {leader} niet meer wijzigen."
+  "nativeDashboardsFleetRefused": "Deze kiosk kan de dashboards van de vloot op {leader} niet meer wijzigen.",
+  "nativeDashboardsOpenOnKiosk": "Openen op de kiosk",
+  "nativeDashboardsMoveToPrevious": "Naar vorige verplaatsen",
+  "nativeDashboardsMoveToNext": "Naar volgende verplaatsen",
+  "nativeDashboardsKioskAction": "Kiosk Satellite-actie"
 }

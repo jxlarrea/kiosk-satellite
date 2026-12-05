@@ -3730,6 +3730,10 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsActionDataInvalid': (s) =>
       s.nativeDashboardsActionDataInvalid,
   'nativeDashboardsFleetChanged': (s) => s.nativeDashboardsFleetChanged,
+  'nativeDashboardsOpenOnKiosk': (s) => s.nativeDashboardsOpenOnKiosk,
+  'nativeDashboardsMoveToPrevious': (s) => s.nativeDashboardsMoveToPrevious,
+  'nativeDashboardsMoveToNext': (s) => s.nativeDashboardsMoveToNext,
+  'nativeDashboardsKioskAction': (s) => s.nativeDashboardsKioskAction,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

@@ -190,7 +190,7 @@ export function renderDashboardList(root) {
       const more = button('', 'icon-btn nd-more', (e) => {
         e.stopPropagation();
         showMenu(more, [
-          [t('kioskOpen'), () => act(d, 'open', paint)],
+          [t('nativeDashboardsOpenOnKiosk'), () => act(d, 'open', paint)],
           [t('commonEdit'), () => act(d, 'edit', paint)],
           [t('nativeDashboardsEditOnKiosk'), () => act(d, 'editKiosk', paint)],
           [t('nativeDashboardsCopyLink'), () => act(d, 'link', paint)],

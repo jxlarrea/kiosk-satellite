@@ -287,5 +287,9 @@
   "nativeDashboardsFleetShared": "Condivise con la flotta. Le modifiche vengono salvate prima su {leader}.",
   "nativeDashboardsFleetUnreachable": "Le plance della flotta non si possono modificare finché {leader} non è raggiungibile.",
   "nativeDashboardsFleetChanged": "Questa plancia è stata modificata altrove mentre la stavi modificando. Le tue modifiche non sono state salvate.",
-  "nativeDashboardsFleetRefused": "Questo kiosk non può più modificare le plance della flotta su {leader}."
+  "nativeDashboardsFleetRefused": "Questo kiosk non può più modificare le plance della flotta su {leader}.",
+  "nativeDashboardsOpenOnKiosk": "Apri sul kiosk",
+  "nativeDashboardsMoveToPrevious": "Sposta al precedente",
+  "nativeDashboardsMoveToNext": "Sposta al successivo",
+  "nativeDashboardsKioskAction": "Azione di Kiosk Satellite"
 }

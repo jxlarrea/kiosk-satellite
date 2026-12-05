@@ -15,8 +15,10 @@ import 'alarm_ring_overlay.dart';
 import 'alarms_overlay.dart';
 import 'timers_overlay.dart';
 import 'calendar_overlay.dart';
+import 'native_dashboard/dashboard_editor.dart' show kioskActionField;
 import 'native_dashboard/dashboard_preview.dart';
 import 'native_dashboard/native_dashboard_overlay.dart';
+import 'plugin_list_setting.dart' show PluginActionField;
 import 'native_dashboard/more_info.dart';
 import 'music_library_overlay.dart';
 import '../core/permissions.dart';
@@ -936,6 +938,16 @@ class _KioskScreenState extends State<KioskScreen>
   @override
   void initState() {
     super.initState();
+
+    // A native dashboard card's Kiosk Satellite action is picked with the
+    // Gestures chooser, which needs the app.
+    kioskActionField = (context, value, onPick) => PluginActionField(
+      container: c,
+      title: '',
+      value: value,
+      required: true,
+      onPick: onPick,
+    );
 
     // Nothing else says a device fell back to the texture path, and a
     // report from one starts with its log (issue #302).
@@ -1975,9 +1987,12 @@ class _KioskScreenState extends State<KioskScreen>
         // In Classic it sits on the dashboard and slides with the drawer.
         // Under Compass it floats over the views instead (below).
         if (!_compass.enabled) _OverlayHost(container: c),
-        PluginOverlay(
-          plugins: c.plugins,
-          hybrid: c.settings.get(defs.hybridPluginOverlays),
+        _HiddenWhileEditing(
+          container: c,
+          child: PluginOverlay(
+            plugins: c.plugins,
+            hybrid: c.settings.get(defs.hybridPluginOverlays),
+          ),
         ),
         SendspinPlayerOverlay(container: c),
         if (_consoleOpen)
@@ -2264,11 +2279,14 @@ class _KioskScreenState extends State<KioskScreen>
                         offstage: hidden,
                         child: TickerMode(enabled: !hidden, child: child!),
                       ),
-                      child: PluginNativeOverlays(
-                        plugins: c.plugins,
-                        layer: PluginOverlayLayer.views,
-                        hybrid: c.settings.get(defs.hybridPluginOverlays),
-                        onControlTouch: c.screensaver.markControlTouch,
+                      child: _HiddenWhileEditing(
+                        container: c,
+                        child: PluginNativeOverlays(
+                          plugins: c.plugins,
+                          layer: PluginOverlayLayer.views,
+                          hybrid: c.settings.get(defs.hybridPluginOverlays),
+                          onControlTouch: c.screensaver.markControlTouch,
+                        ),
                       ),
                     ),
                     // A Compass swipe in motion, over every view it moves
@@ -2309,11 +2327,14 @@ class _KioskScreenState extends State<KioskScreen>
                         offstage: hidden,
                         child: TickerMode(enabled: !hidden, child: child!),
                       ),
-                      child: PluginNativeOverlays(
-                        plugins: c.plugins,
-                        layer: PluginOverlayLayer.top,
-                        hybrid: c.settings.get(defs.hybridPluginOverlays),
-                        onControlTouch: c.screensaver.markControlTouch,
+                      child: _HiddenWhileEditing(
+                        container: c,
+                        child: PluginNativeOverlays(
+                          plugins: c.plugins,
+                          layer: PluginOverlayLayer.top,
+                          hybrid: c.settings.get(defs.hybridPluginOverlays),
+                          onControlTouch: c.screensaver.markControlTouch,
+                        ),
                       ),
                     ),
                     // Above every overlay a notification could arrive
@@ -4074,5 +4095,24 @@ class _CompassMenu extends StatelessWidget {
         ),
       );
     },
+  );
+}
+
+/// Plugin overlays leave the screen while a native dashboard is in edit
+/// mode on the kiosk: they would cover the cards being edited.
+class _HiddenWhileEditing extends StatelessWidget {
+  const _HiddenWhileEditing({required this.container, required this.child});
+
+  final AppContainer container;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<Object?>(
+    valueListenable: container.nativeDashboards.editor,
+    builder: (context, editor, child) => Offstage(
+      offstage: editor != null,
+      child: TickerMode(enabled: editor == null, child: child!),
+    ),
+    child: child,
   );
 }

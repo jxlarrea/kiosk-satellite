@@ -1116,8 +1116,16 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
         l.nativeDashboardsCardSettings,
         () => _act(at, 'settings'),
       ),
-      (Icons.arrow_upward, l.commonMoveUp, () => _act(at, 'up')),
-      (Icons.arrow_downward, l.commonMoveDown, () => _act(at, 'down')),
+      (
+        Icons.arrow_upward,
+        l.nativeDashboardsMoveToPrevious,
+        () => _act(at, 'up'),
+      ),
+      (
+        Icons.arrow_downward,
+        l.nativeDashboardsMoveToNext,
+        () => _act(at, 'down'),
+      ),
       (
         Icons.content_copy_outlined,
         l.fleetDuplicate,
@@ -2860,6 +2868,16 @@ class _JsonFieldState extends State<_JsonField> {
   );
 }
 
+/// The control for a card's Kiosk Satellite action: what it does, opening
+/// the Gestures action chooser. Set by the kiosk screen, which has the app
+/// the chooser needs.
+Widget Function(
+  BuildContext context,
+  Map<String, Object?> value,
+  ValueChanged<Map<String, Object?>> onPick,
+)?
+kioskActionField;
+
 /// One row of a settings description, as the kiosk's panels draw it.
 class _SchemaRow extends StatefulWidget {
   const _SchemaRow({
@@ -2960,6 +2978,16 @@ class _SchemaRowState extends State<_SchemaRow> {
             },
           ),
         );
+      case 'kioskAction':
+        final value = row.value is Map
+            ? (row.value as Map).cast<String, Object?>()
+            : const <String, Object?>{};
+        return _Row(
+          title: row.title,
+          child:
+              kioskActionField?.call(context, value, changed) ??
+              const SizedBox.shrink(),
+        );
       case 'json':
         return _Row(
           title: row.title,
@@ -3044,55 +3072,85 @@ class _SchemaRowState extends State<_SchemaRow> {
           for (final e in row.value as List? ?? const [])
             (e as Map).cast<String, Object?>(),
         ];
+        final scheme = Theme.of(context).colorScheme;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final (i, e) in list.indexed)
-              InkWell(
-                borderRadius: BorderRadius.circular(12),
-                // A tap renames it, and gives it an icon and color.
-                onTap: () async {
-                  final next = await showDialog<Map<String, Object?>>(
-                    context: context,
-                    builder: (_) => _EntityRowDialog(
-                      entry: e,
-                      own: _entityName(row, '${e['entity']}'),
-                      icons: row.rowIcons,
-                      colors: row.colors && row.rowIcons,
+            // Dragged by the handle into another place, as the
+            // Navigation card's buttons are.
+            ReorderableListView(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              buildDefaultDragHandles: false,
+              // The index arrives adjusted for the removal.
+              onReorderItem: (from, to) {
+                final next = [...list];
+                next.insert(to, next.removeAt(from));
+                changed(next);
+              },
+              children: [
+                for (final (i, e) in list.indexed)
+                  InkWell(
+                    key: ValueKey(i),
+                    borderRadius: BorderRadius.circular(12),
+                    // A tap renames it, and gives it an icon and color.
+                    onTap: () async {
+                      final next = await showDialog<Map<String, Object?>>(
+                        context: context,
+                        builder: (_) => _EntityRowDialog(
+                          entry: e,
+                          own: _entityName(row, '${e['entity']}'),
+                          icons: row.rowIcons,
+                          colors: row.colors && row.rowIcons,
+                        ),
+                      );
+                      if (next == null) return;
+                      changed([
+                        for (final (j, x) in list.indexed) j == i ? next : x,
+                      ]);
+                    },
+                    child: _Row(
+                      // Its name, its own or the entity's, over its id.
+                      title:
+                          e['name'] as String? ??
+                          _entityName(row, '${e['entity']}'),
+                      subtitle:
+                          (e['name'] as String? ??
+                                  _entityName(row, '${e['entity']}')) ==
+                              '${e['entity']}'
+                          ? null
+                          : '${e['entity']}',
+                      leading: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ReorderableDragStartListener(
+                            index: i,
+                            child: Icon(
+                              Icons.drag_indicator,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                          if (row.colors) ...[
+                            const SizedBox(width: 8),
+                            _RowColor(
+                              value: e['color'] as String?,
+                              onChanged: (color) => changed([
+                                for (final (j, x) in list.indexed)
+                                  j == i ? withField(x, 'color', color) : x,
+                              ]),
+                            ),
+                          ],
+                        ],
+                      ),
+                      trailing: IconButton(
+                        tooltip: l.commonRemove,
+                        icon: const Icon(Icons.close),
+                        onPressed: () => changed([...list]..removeAt(i)),
+                      ),
                     ),
-                  );
-                  if (next == null) return;
-                  changed([
-                    for (final (j, x) in list.indexed) j == i ? next : x,
-                  ]);
-                },
-                child: _Row(
-                  // Its name, its own or the entity's, over its id.
-                  title:
-                      e['name'] as String? ??
-                      _entityName(row, '${e['entity']}'),
-                  subtitle:
-                      (e['name'] as String? ??
-                              _entityName(row, '${e['entity']}')) ==
-                          '${e['entity']}'
-                      ? null
-                      : '${e['entity']}',
-                  leading: row.colors
-                      ? _RowColor(
-                          value: e['color'] as String?,
-                          onChanged: (color) => changed([
-                            for (final (j, x) in list.indexed)
-                              j == i ? withField(x, 'color', color) : x,
-                          ]),
-                        )
-                      : null,
-                  trailing: IconButton(
-                    tooltip: l.commonRemove,
-                    icon: const Icon(Icons.close),
-                    onPressed: () => changed([...list]..removeAt(i)),
                   ),
-                ),
-              ),
+              ],
+            ),
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
@@ -4680,6 +4738,8 @@ class _ConditionBoxState extends State<_ConditionBox> {
       case 'state':
         final not = c.containsKey('state_not');
         final current = widget.manager.entities['${c['entity']}']?.state;
+        final states = widget.manager.knownStates('${c['entity'] ?? ''}');
+        final picked = '${c[not ? 'state_not' : 'state'] ?? ''}';
         return [
           _entityRow(),
           _Row(
@@ -4700,12 +4760,34 @@ class _ConditionBoxState extends State<_ConditionBox> {
               },
             ),
           ),
-          TextField(
-            controller: _state,
-            decoration: InputDecoration(hintText: current),
-            onChanged: (v) =>
-                _set(not ? 'state_not' : 'state', v.trim(), merge: 'state'),
-          ),
+          // Picked from the states the entity can have where Home
+          // Assistant names them, typed where they are free.
+          if (states.isEmpty)
+            TextField(
+              controller: _state,
+              decoration: InputDecoration(hintText: current),
+              onChanged: (v) =>
+                  _set(not ? 'state_not' : 'state', v.trim(), merge: 'state'),
+            )
+          else
+            KsDropdown<String>(
+              expand: true,
+              value: picked.isEmpty ? null : picked,
+              items: [
+                for (final (state, word) in [
+                  ...states,
+                  // A state typed before, which the list does not name.
+                  if (picked.isNotEmpty && !states.any((x) => x.$1 == picked))
+                    (picked, picked),
+                ])
+                  DropdownMenuItem(value: state, child: Text(word)),
+              ],
+              onChanged: (v) {
+                if (v == null) return;
+                _state.text = v;
+                _set(not ? 'state_not' : 'state', v);
+              },
+            ),
           const SizedBox(height: 6),
         ];
       case 'numeric_state':

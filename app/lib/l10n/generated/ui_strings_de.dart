@@ -12509,6 +12509,18 @@ class UiStringsDe extends UiStrings {
   }
 
   @override
+  String get nativeDashboardsOpenOnKiosk => 'Auf dem Kiosk öffnen';
+
+  @override
+  String get nativeDashboardsMoveToPrevious => 'Zum vorherigen verschieben';
+
+  @override
+  String get nativeDashboardsMoveToNext => 'Zum nächsten verschieben';
+
+  @override
+  String get nativeDashboardsKioskAction => 'Kiosk Satellite-Aktion';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';
 
   @override

@@ -21567,6 +21567,30 @@ abstract class UiStrings {
   /// **'This kiosk can no longer change the fleet\'s dashboards on {leader}.'**
   String nativeDashboardsFleetRefused(String leader);
 
+  /// Menu item in the remote admin's dashboard list that opens the dashboard on the kiosk's own screen, next to Edit on the kiosk.
+  ///
+  /// In en, this message translates to:
+  /// **'Open on the kiosk'**
+  String get nativeDashboardsOpenOnKiosk;
+
+  /// Button on a picked card in edit mode: moves it before the card or slot ahead of it, which may be beside it rather than above it.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to previous'**
+  String get nativeDashboardsMoveToPrevious;
+
+  /// Button on a picked card in edit mode: moves it after the card or slot that follows it, which may be beside it rather than below it.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to next'**
+  String get nativeDashboardsMoveToNext;
+
+  /// A card's Tap or Hold action that runs one of the actions gestures run, such as opening the calendar or starting the screensaver.
+  ///
+  /// In en, this message translates to:
+  /// **'Kiosk Satellite action'**
+  String get nativeDashboardsKioskAction;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

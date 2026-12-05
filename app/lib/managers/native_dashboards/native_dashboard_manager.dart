@@ -1107,6 +1107,43 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     return uniqueDashboardPath(slug.isEmpty ? 'dashboard' : slug, _paths);
   }
 
+  /// The states [entityId] can have, each with its word in the app's
+  /// language, for a visibility condition to pick from: its `options` (a
+  /// select, an enum sensor), else the states Home Assistant names for its
+  /// domain and device class, with unavailable and unknown. Empty for an
+  /// entity whose states are free, such as a temperature.
+  List<(String, String)> knownStates(String entityId) {
+    final dot = entityId.indexOf('.');
+    if (dot <= 0) return const [];
+    final domain = entityId.substring(0, dot);
+    final e = entities[entityId];
+    final deviceClass = e?.attributes['device_class'] as String?;
+    final found = <String>[];
+    final options = e?.attributes['options'];
+    if (options is List && options.isNotEmpty) {
+      found.addAll([for (final o in options) '$o']);
+    } else {
+      final pattern = RegExp(
+        '^component\\.${RegExp.escape(domain)}\\.entity_component\\.'
+        '([a-z0-9_]+)\\.state\\.([a-z0-9_]+)\$',
+      );
+      for (final key in words.value.keys) {
+        final m = pattern.firstMatch(key);
+        if (m == null) continue;
+        if (m.group(1) != '_' && m.group(1) != deviceClass) continue;
+        if (!found.contains(m.group(2))) found.add(m.group(2)!);
+      }
+    }
+    if (found.isEmpty) return const [];
+    for (final s in const ['unavailable', 'unknown']) {
+      if (!found.contains(s)) found.add(s);
+    }
+    return [
+      for (final s in found)
+        (s, stateWord(domain, s, deviceClass: deviceClass)),
+    ];
+  }
+
   /// A Home Assistant state word in the app's language: "On", "Closed".
   String stateWord(String domain, String state, {String? deviceClass}) {
     final w = words.value;
@@ -1121,8 +1158,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
             : state[0].toUpperCase() + state.substring(1).replaceAll('_', ' '));
   }
 
-  /// Runs a card action: Home Assistant's `tap_action` shapes plus
-  /// `ks://` links for navigate and url.
+  /// Runs a card action: Home Assistant's `tap_action` shapes, `ks://`
+  /// links for navigate and url, and `kiosk-action`, which runs the
+  /// Kiosk Satellite action in `kiosk_action` as a gesture does.
   Future<void> runAction(Map<String, Object?> action, {String? entity}) async {
     switch (action['action']) {
       case 'toggle':
@@ -1154,6 +1192,12 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
               ? target.cast<String, Object?>()
               : null,
         );
+      // A Kiosk Satellite action, as a gesture runs it.
+      case 'kiosk-action':
+        final kiosk = action['kiosk_action'];
+        if (kiosk is Map && kiosk['type'] != null) {
+          await runKioskAction?.call(kiosk.cast<String, Object?>());
+        }
       case 'more-info':
         final id = action['entity'] as String? ?? entity;
         if (id != null) showMoreInfo(id);
@@ -1423,6 +1467,20 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
             );
             return CommandResult.ok({'id': d.id, 'path': d.path});
           },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'dashboardEntityStates',
+          description:
+              'The states an entity can have with their words, for a '
+              'visibility condition to pick from. Empty when they are free.',
+          quiet: true,
+          params: const {'entity': 'the entity id'},
+          handler: (p) async => CommandResult.ok([
+            for (final (state, word) in knownStates('${p['entity'] ?? ''}'))
+              [state, word],
+          ]),
         ),
       )
       ..register(

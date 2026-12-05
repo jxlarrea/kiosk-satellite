@@ -478,6 +478,24 @@ class AppContainer {
   late final CalendarManager calendar;
   late final NativeDashboardManager nativeDashboards;
 
+  /// Edit mode on the kiosk's screen dismisses the screensaver and keeps
+  /// it away until editing ends, which starts its countdown again.
+  void _holdScreensaverWhileEditing() {
+    var editing = false;
+    nativeDashboards.editor.addListener(() {
+      final now = nativeDashboards.editor.value != null;
+      if (now == editing) return;
+      editing = now;
+      unawaited(
+        commands.execute('holdScreensaver', {
+          'holder': 'native-dashboard-editor',
+          'held': now,
+        }),
+      );
+      if (now) unawaited(commands.execute('stopScreensaver', const {}));
+    });
+  }
+
   /// The background Settings > Native Dashboards > Theme picks over the
   /// theme's own: a color, an image, or null for the theme's.
   /// What native dashboards' visibility conditions read from the kiosk:
@@ -751,6 +769,7 @@ class AppContainer {
     nativeDashboards.themeId.value = settings.get(nativeDashboardsTheme);
     _followDashboardBackground();
     _followDashboardConditions();
+    _holdScreensaverWhileEditing();
     commands.register(
       Command(
         name: 'dashboardBackgroundUpload',
