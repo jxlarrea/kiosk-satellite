@@ -192,30 +192,13 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                     final inputs = widget.manager.visibilityInputs(size.width);
                     bool shows(Object? visibility) =>
                         visibilityMet(visibility, inputs);
-                    // A view hidden by its conditions leaves the tabs, though the
-                    // one on screen stays.
-                    final views = [
-                      for (final v in dashboard.views)
-                        if (v.path == view.path || shows(v.raw['visibility']))
-                          v,
-                    ];
                     // A theme can keep the page's left edge clear (Notebook's
                     // margin), and the cards lay out in what is left.
-                    // The dashboard's top is its own: a title is a Heading card.
-                    // Only several views bring a row of tabs, and edit mode keeps
-                    // its bar at the bottom.
-                    final tabs = editor == null && views.length > 1;
+                    // The dashboard's top is its own, with no bar: a title
+                    // is a Heading card, and views open from links.
                     final column = Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        if (tabs)
-                          _TopBar(
-                            views: views,
-                            view: view,
-                            viewPath: widget.viewPath,
-                            onClose: widget.onClose,
-                            scope: scope,
-                          ),
                         Expanded(
                           child: editor != null
                               ? DashboardEditCanvas(
@@ -266,10 +249,9 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                         ),
                       ],
                     );
-                    // One view opened over the kiosk: a small close button in
-                    // the corner rather than a bar.
-                    final page =
-                        editor == null && !tabs && widget.onClose != null
+                    // A dashboard opened over the kiosk: a small close button
+                    // in the corner rather than a bar.
+                    final page = editor == null && widget.onClose != null
                         ? Stack(
                             children: [
                               Positioned.fill(child: column),
@@ -307,7 +289,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
             page,
           ],
         );
-        // Glass's view tabs and switches take their dark look so they read
+        // Glass's switches take their dark look so they read
         // on its background.
         return Theme(
           data: dashboardMaterialTheme(
@@ -341,64 +323,6 @@ class _CloseButton extends StatelessWidget {
         color: t.muted,
         onPressed: onClose,
         icon: const Icon(Icons.close),
-      ),
-    );
-  }
-}
-
-/// The view tabs of a dashboard with several, and the close button.
-class _TopBar extends StatelessWidget {
-  const _TopBar({
-    required this.views,
-    required this.view,
-    required this.viewPath,
-    required this.onClose,
-    required this.scope,
-  });
-
-  /// The views in the tabs: those their conditions show.
-  final List<DashboardView> views;
-  final DashboardView view;
-  final ValueNotifier<String?> viewPath;
-  final VoidCallback? onClose;
-  final CardScope scope;
-
-  @override
-  Widget build(BuildContext context) {
-    final m = scope.metrics, t = scope.theme;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(m.padding, m.gap, 8, 0),
-      child: SizedBox(
-        height: 48,
-        child: Row(
-          children: [
-            Expanded(
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: SegmentedButton<String>(
-                    showSelectedIcon: false,
-                    segments: [
-                      for (final v in views)
-                        ButtonSegment(value: v.path, label: Text(v.title)),
-                    ],
-                    selected: {view.path},
-                    onSelectionChanged: (s) => viewPath.value = s.first,
-                  ),
-                ),
-              ),
-            ),
-            if (onClose != null)
-              IconButton(
-                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                iconSize: 28,
-                color: t.muted,
-                onPressed: onClose,
-                icon: const Icon(Icons.close),
-              ),
-          ],
-        ),
       ),
     );
   }
