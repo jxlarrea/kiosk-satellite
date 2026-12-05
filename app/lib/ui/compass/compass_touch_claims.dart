@@ -23,21 +23,28 @@ abstract final class CompassTouchClaims {
 }
 
 /// Marks every touch that lands on [child] for [CompassTouchClaims]. Only a
-/// touch that hits the child counts.
+/// touch that hits the child counts, and with [where] only one that lands
+/// where it says, in the child's own coordinates.
 class CompassClaimTouches extends StatelessWidget {
   const CompassClaimTouches({
     super.key,
     required this.child,
     this.behavior = HitTestBehavior.deferToChild,
+    this.where,
   });
 
   final Widget child;
   final HitTestBehavior behavior;
+  final bool Function(Offset local)? where;
 
   @override
   Widget build(BuildContext context) => Listener(
     behavior: behavior,
-    onPointerDown: (e) => CompassTouchClaims.claim(e.pointer),
+    onPointerDown: (e) {
+      if (where?.call(e.localPosition) ?? true) {
+        CompassTouchClaims.claim(e.pointer);
+      }
+    },
     onPointerUp: (e) => CompassTouchClaims.release(e.pointer),
     onPointerCancel: (e) => CompassTouchClaims.release(e.pointer),
     child: child,

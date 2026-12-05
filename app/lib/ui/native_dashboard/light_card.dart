@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../compass/compass_touch_claims.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
@@ -472,98 +473,101 @@ class _LightSlider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = scope.theme, ctl = t.controls;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final w = box.maxWidth, h = box.maxHeight;
-        final radius = BorderRadius.circular(
-          math.min(h * .3, ctl.maxRadius > 12 ? 16 : ctl.maxRadius + 4),
-        );
-        double at(double dx) => (dx / w).clamp(0, 1).toDouble();
-        final Gradient? range = switch (mode) {
-          LightSliderMode.temperature => LinearGradient(
-            colors: [
-              for (var i = 0; i <= 4; i++)
-                kelvinColor(
-                  (kelvin.$1 + (kelvin.$2 - kelvin.$1) * i / 4).round(),
-                ),
-            ],
-          ),
-          LightSliderMode.color => LinearGradient(
-            colors: [
-              for (var i = 0; i <= 6; i++)
-                HSVColor.fromAHSV(1, (i * 60) % 360, .75, 1).toColor(),
-            ],
-          ),
-          LightSliderMode.brightness => null,
-        };
-        final pct = (value * 100).round();
-        return Semantics(
-          slider: true,
-          label: label,
-          value: mode == LightSliderMode.brightness ? '$pct%' : '',
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onHorizontalDragStart: enabled
-                ? (d) => onChanged(at(d.localPosition.dx))
-                : null,
-            onHorizontalDragUpdate: enabled
-                ? (d) => onChanged(at(d.localPosition.dx))
-                : null,
-            onHorizontalDragEnd: enabled ? (_) => onDone() : null,
-            onTapUp: enabled
-                ? (d) {
-                    onChanged(at(d.localPosition.dx));
-                    onDone();
-                  }
-                : null,
-            child: ClipRRect(
-              borderRadius: radius,
-              child: CustomPaint(
-                painter: _SliderPainter(
-                  value: value,
-                  track: t.box,
-                  fill: range == null && lit ? shine : null,
-                  range: range,
-                  knob: t.dark || t.glass ? Colors.white : t.text,
-                  rim: ctl.rim,
-                  rimWidth: ctl.rimWidth,
-                  radius: radius,
-                ),
-                child: SizedBox(
-                  width: w,
-                  height: h,
-                  child: range == null && lit
-                      ? Align(
-                          alignment: Alignment.centerLeft,
-                          child: Padding(
-                            // Past the fill's edge while it is too short
-                            // to hold the words.
-                            padding: EdgeInsets.only(
-                              left: value * w < 60 ? value * w + 10 : 16,
-                            ),
-                            child: Text(
-                              '$pct%',
-                              style: TextStyle(
-                                fontSize: scope.metrics.name,
-                                fontWeight: FontWeight.w600,
-                                // On the fill once it reaches past the
-                                // words, else on the track.
-                                color: value * w < 60
-                                    ? t.text
-                                    : shine.computeLuminance() > .45
-                                    ? Colors.black.withValues(alpha: .62)
-                                    : Colors.white,
+    // A drag on the slider moves it, never a Compass swipe.
+    return CompassClaimTouches(
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final w = box.maxWidth, h = box.maxHeight;
+          final radius = BorderRadius.circular(
+            math.min(h * .3, ctl.maxRadius > 12 ? 16 : ctl.maxRadius + 4),
+          );
+          double at(double dx) => (dx / w).clamp(0, 1).toDouble();
+          final Gradient? range = switch (mode) {
+            LightSliderMode.temperature => LinearGradient(
+              colors: [
+                for (var i = 0; i <= 4; i++)
+                  kelvinColor(
+                    (kelvin.$1 + (kelvin.$2 - kelvin.$1) * i / 4).round(),
+                  ),
+              ],
+            ),
+            LightSliderMode.color => LinearGradient(
+              colors: [
+                for (var i = 0; i <= 6; i++)
+                  HSVColor.fromAHSV(1, (i * 60) % 360, .75, 1).toColor(),
+              ],
+            ),
+            LightSliderMode.brightness => null,
+          };
+          final pct = (value * 100).round();
+          return Semantics(
+            slider: true,
+            label: label,
+            value: mode == LightSliderMode.brightness ? '$pct%' : '',
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onHorizontalDragStart: enabled
+                  ? (d) => onChanged(at(d.localPosition.dx))
+                  : null,
+              onHorizontalDragUpdate: enabled
+                  ? (d) => onChanged(at(d.localPosition.dx))
+                  : null,
+              onHorizontalDragEnd: enabled ? (_) => onDone() : null,
+              onTapUp: enabled
+                  ? (d) {
+                      onChanged(at(d.localPosition.dx));
+                      onDone();
+                    }
+                  : null,
+              child: ClipRRect(
+                borderRadius: radius,
+                child: CustomPaint(
+                  painter: _SliderPainter(
+                    value: value,
+                    track: t.box,
+                    fill: range == null && lit ? shine : null,
+                    range: range,
+                    knob: t.dark || t.glass ? Colors.white : t.text,
+                    rim: ctl.rim,
+                    rimWidth: ctl.rimWidth,
+                    radius: radius,
+                  ),
+                  child: SizedBox(
+                    width: w,
+                    height: h,
+                    child: range == null && lit
+                        ? Align(
+                            alignment: Alignment.centerLeft,
+                            child: Padding(
+                              // Past the fill's edge while it is too short
+                              // to hold the words.
+                              padding: EdgeInsets.only(
+                                left: value * w < 60 ? value * w + 10 : 16,
+                              ),
+                              child: Text(
+                                '$pct%',
+                                style: TextStyle(
+                                  fontSize: scope.metrics.name,
+                                  fontWeight: FontWeight.w600,
+                                  // On the fill once it reaches past the
+                                  // words, else on the track.
+                                  color: value * w < 60
+                                      ? t.text
+                                      : shine.computeLuminance() > .45
+                                      ? Colors.black.withValues(alpha: .62)
+                                      : Colors.white,
+                                ),
                               ),
                             ),
-                          ),
-                        )
-                      : null,
+                          )
+                        : null,
+                  ),
                 ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

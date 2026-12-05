@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../compass/compass_touch_claims.dart';
 import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/dashboard_media.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
@@ -474,34 +475,37 @@ class _VolumeSlider extends StatelessWidget {
   final ValueChanged<double> onEnd;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      double at(double x) => (x / box.maxWidth * 100).clamp(0, 100);
-      var last = value;
-      return Semantics(
-        slider: true,
-        label: label,
-        value: '${value.round()}%',
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapUp: (d) => onEnd(at(d.localPosition.dx)),
-          onHorizontalDragUpdate: (d) =>
-              onChanged(last = at(d.localPosition.dx)),
-          onHorizontalDragEnd: (_) => onEnd(last),
-          child: CustomPaint(
-            size: Size(box.maxWidth, box.maxHeight),
-            // The knob in the fill's color: a white one was lost on a
-            // light card.
-            painter: _VolumePainter(
-              value: value / 100,
-              track: track,
-              fill: fill,
-              knob: fill,
+  // A drag on the slider moves it, never a Compass swipe.
+  Widget build(BuildContext context) => CompassClaimTouches(
+    child: LayoutBuilder(
+      builder: (context, box) {
+        double at(double x) => (x / box.maxWidth * 100).clamp(0, 100);
+        var last = value;
+        return Semantics(
+          slider: true,
+          label: label,
+          value: '${value.round()}%',
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapUp: (d) => onEnd(at(d.localPosition.dx)),
+            onHorizontalDragUpdate: (d) =>
+                onChanged(last = at(d.localPosition.dx)),
+            onHorizontalDragEnd: (_) => onEnd(last),
+            child: CustomPaint(
+              size: Size(box.maxWidth, box.maxHeight),
+              // The knob in the fill's color: a white one was lost on a
+              // light card.
+              painter: _VolumePainter(
+                value: value / 100,
+                track: track,
+                fill: fill,
+                knob: fill,
+              ),
             ),
           ),
-        ),
-      );
-    },
+        );
+      },
+    ),
   );
 }
 

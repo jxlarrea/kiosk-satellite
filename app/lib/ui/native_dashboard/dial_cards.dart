@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../compass/compass_touch_claims.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
@@ -164,7 +165,12 @@ class _DialGestures extends StatelessWidget {
                   },
                 ),
         },
-        child: SizedBox.square(dimension: size, child: child),
+        // A drag along the ring turns the dial, never a Compass swipe.
+        child: CompassClaimTouches(
+          where: (at) =>
+              enabled && _RingDragRecognizer.onRing(at, size, stroke),
+          child: SizedBox.square(dimension: size, child: child),
+        ),
       ),
     );
   }

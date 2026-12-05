@@ -44,4 +44,38 @@ void main() {
     // Lifted: the mark goes with it.
     expect(seen.keys.every((p) => !CompassTouchClaims.claimed(p)), isTrue);
   });
+
+  // A dial on a native dashboard claims a touch on its ring only: a swipe
+  // across its middle still moves Compass.
+  testWidgets('with where, only a touch where it says is claimed', (
+    tester,
+  ) async {
+    final seen = <bool>[];
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: (e) => seen.add(CompassTouchClaims.claimed(e.pointer)),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: CompassClaimTouches(
+              where: (at) => at.dx < 50,
+              child: Container(
+                width: 100,
+                height: 100,
+                color: const Color(0xFF000000),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final left = await tester.startGesture(const Offset(20, 50));
+    final right = await tester.startGesture(const Offset(80, 50));
+    expect(seen, [true, false]);
+    await left.up();
+    await right.up();
+  });
 }

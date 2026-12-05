@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../compass/compass_touch_claims.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
@@ -603,66 +604,69 @@ class _FeatureSliderState extends State<FeatureSlider> {
   Widget build(BuildContext context) {
     final t = widget.scope.theme, ctl = t.controls;
     final value = _dragging ?? widget.value;
-    return LayoutBuilder(
-      builder: (context, box) {
-        double at(Offset p) => (p.dx / box.maxWidth).clamp(0, 1).toDouble();
-        return Semantics(
-          slider: true,
-          value: '${(value * 100).round()}%',
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onHorizontalDragStart: (d) => _drag(at(d.localPosition)),
-            onHorizontalDragUpdate: (d) => _drag(at(d.localPosition)),
-            onHorizontalDragEnd: (_) {
-              _ticks.end();
-              _set(_dragging ?? value);
-            },
-            onTapUp: (d) {
-              widget.scope.feedback(TouchFeedback.tap);
-              _set(at(d.localPosition));
-            },
-            child: ClipRRect(
-              borderRadius: ctl.corners(box.biggest),
-              child: Stack(
-                children: [
-                  Positioned.fill(child: ColoredBox(color: ctl.track)),
-                  Positioned(
-                    left: 0,
-                    top: 0,
-                    bottom: 0,
-                    width: box.maxWidth * value,
-                    child: ColoredBox(color: ctl.sliderFill(widget.color)),
-                  ),
-                  Positioned(
-                    left: (box.maxWidth * value - 10).clamp(
-                      6,
-                      box.maxWidth - 10,
+    // A drag on the slider moves it, never a Compass swipe.
+    return CompassClaimTouches(
+      child: LayoutBuilder(
+        builder: (context, box) {
+          double at(Offset p) => (p.dx / box.maxWidth).clamp(0, 1).toDouble();
+          return Semantics(
+            slider: true,
+            value: '${(value * 100).round()}%',
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onHorizontalDragStart: (d) => _drag(at(d.localPosition)),
+              onHorizontalDragUpdate: (d) => _drag(at(d.localPosition)),
+              onHorizontalDragEnd: (_) {
+                _ticks.end();
+                _set(_dragging ?? value);
+              },
+              onTapUp: (d) {
+                widget.scope.feedback(TouchFeedback.tap);
+                _set(at(d.localPosition));
+              },
+              child: ClipRRect(
+                borderRadius: ctl.corners(box.biggest),
+                child: Stack(
+                  children: [
+                    Positioned.fill(child: ColoredBox(color: ctl.track)),
+                    Positioned(
+                      left: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: box.maxWidth * value,
+                      child: ColoredBox(color: ctl.sliderFill(widget.color)),
                     ),
-                    top: 9,
-                    bottom: 9,
-                    width: 4,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: ctl.knob(widget.color),
-                        borderRadius: BorderRadius.circular(2),
+                    Positioned(
+                      left: (box.maxWidth * value - 10).clamp(
+                        6,
+                        box.maxWidth - 10,
                       ),
-                    ),
-                  ),
-                  // The rim on top, so the fill stays inside it.
-                  if (ctl.rim != null)
-                    Positioned.fill(
+                      top: 9,
+                      bottom: 9,
+                      width: 4,
                       child: DecoratedBox(
-                        decoration: ShapeDecoration(
-                          shape: ctl.shape(box.biggest),
+                        decoration: BoxDecoration(
+                          color: ctl.knob(widget.color),
+                          borderRadius: BorderRadius.circular(2),
                         ),
                       ),
                     ),
-                ],
+                    // The rim on top, so the fill stays inside it.
+                    if (ctl.rim != null)
+                      Positioned.fill(
+                        child: DecoratedBox(
+                          decoration: ShapeDecoration(
+                            shape: ctl.shape(box.biggest),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
