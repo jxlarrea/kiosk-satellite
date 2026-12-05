@@ -19,6 +19,7 @@ import '../plugin_list_setting.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
+import 'dock_widgets.dart';
 import 'settings_schema.dart';
 
 /// The native dashboard editor, on the device: the edit bar, the dashboard
@@ -905,6 +906,25 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
     return null;
   }
 
+  /// Lists the docks that do not fit, behind the More button, to open
+  /// one's settings.
+  Future<void> _pickFolded(List<int> folded, List<DashboardDock> docks) async {
+    final picked = await showDialog<int>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(l10n(context).nativeDashboardsFoldedDocks),
+        children: [
+          for (final i in folded)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, i),
+              child: Text(dockLabel(context, i, docks[i].edge)),
+            ),
+        ],
+      ),
+    );
+    if (picked != null && mounted) _editDock(picked);
+  }
+
   /// Opens the settings of the dock at [dock].
   void _editDock(int dock) {
     editor.selectDock(dock);
@@ -1348,6 +1368,10 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                     vertical: d.vertical,
                   ),
               ],
+              more: [for (final d in docks.docks) ?d.more].firstOrNull,
+              folded: [
+                for (final i in docks.folded) (dock: i, edge: docksNow[i].edge),
+              ],
               sections: [
                 for (final (i, r) in outlines.indexed)
                   (
@@ -1696,6 +1720,14 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                     ),
                   );
                 }(),
+              if (d.more case final r?)
+                Positioned.fromRect(
+                  rect: r,
+                  child: DockMoreButton(
+                    scope: d.dock.flat ? scope.square : scope,
+                    onTap: () => unawaited(_pickFolded(docks.folded, docksNow)),
+                  ),
+                ),
               if (d.end case final e?)
                 for (final (r, icon, tip, onTap) in [
                   (
@@ -1885,6 +1917,8 @@ class EditCanvasReport {
     required this.header,
     required this.footer,
     this.docks = const [],
+    this.more,
+    this.folded = const [],
     required this.sectionColumns,
     required this.columnCount,
     required this.shares,
@@ -1903,6 +1937,10 @@ class EditCanvasReport {
   /// Each dock's band, its settings button, its place in the dashboard's
   /// docks and whether it runs down a side.
   final List<({Rect rect, Rect settings, int dock, bool vertical})> docks;
+
+  /// The More button and the docks that do not fit behind it.
+  final Rect? more;
+  final List<({int dock, String edge})> folded;
   final List<int?> sectionColumns;
   final int columnCount;
   final List<double> shares;
@@ -1941,6 +1979,8 @@ class EditCanvasReport {
           vertical: d.vertical,
         ),
     ],
+    more: more?.shift(by),
+    folded: folded,
     sectionColumns: sectionColumns,
     columnCount: columnCount,
     shares: shares,

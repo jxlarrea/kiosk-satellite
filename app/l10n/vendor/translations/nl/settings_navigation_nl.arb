@@ -228,5 +228,6 @@
   "nativeDashboardsEditButton": "Knop bewerken",
   "nativeDashboardsGoTo": "Ga naar",
   "nativeDashboardsLink": "Link",
-  "nativeDashboardsUseViews": "Weergaven van het dashboard gebruiken"
+  "nativeDashboardsUseViews": "Weergaven van het dashboard gebruiken",
+  "nativeDashboardsFoldedDocks": "Docks die niet passen"
 }

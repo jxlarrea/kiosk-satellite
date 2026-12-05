@@ -12251,6 +12251,9 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsUseViews => 'Usar las vistas del panel';
 
   @override
+  String get nativeDashboardsFoldedDocks => 'Docks que no caben';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override

@@ -12182,6 +12182,9 @@ class UiStringsNl extends UiStrings {
       'Weergaven van het dashboard gebruiken';
 
   @override
+  String get nativeDashboardsFoldedDocks => 'Docks die niet passen';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override

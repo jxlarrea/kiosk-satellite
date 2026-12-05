@@ -228,5 +228,6 @@
   "nativeDashboardsEditButton": "Редагувати кнопку",
   "nativeDashboardsGoTo": "Перейти до",
   "nativeDashboardsLink": "Посилання",
-  "nativeDashboardsUseViews": "Використати подання панелі керування"
+  "nativeDashboardsUseViews": "Використати подання панелі керування",
+  "nativeDashboardsFoldedDocks": "Док-панелі, що не вміщуються"
 }

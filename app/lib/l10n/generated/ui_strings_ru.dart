@@ -12141,6 +12141,9 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsUseViews => 'Использовать виды панели';
 
   @override
+  String get nativeDashboardsFoldedDocks => 'Доки, которые не помещаются';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

@@ -12036,6 +12036,9 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsUseViews => 'Use the dashboard\'s views';
 
   @override
+  String get nativeDashboardsFoldedDocks => 'Docks that do not fit';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
 
   @override

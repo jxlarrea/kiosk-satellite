@@ -148,6 +148,31 @@ const dockOf = (section) => (section <= -10 ? -10 - section : null);
 
 const sameAt = (a, b) => a && b && a.view === b.view && a.section === b.section && a.card === b.card;
 
+// One of the docks that do not fit, as the kiosk's list behind More
+// names them, or null when dismissed.
+function pickFolded(folded) {
+  const EDGES = {
+    left: 'nativeDashboardsMarginLeft',
+    right: 'nativeDashboardsMarginRight',
+    top: 'nativeDashboardsMarginTop',
+    bottom: 'nativeDashboardsMarginBottom',
+  };
+  return new Promise((resolve) => {
+    const shell = modalShell({ title: t('nativeDashboardsFoldedDocks'), width: 380, onDismiss: () => done(null) });
+    const done = (v) => { shell.close(); resolve(v); };
+    for (const f of folded) {
+      const b = el('button', 'btn-ghost nde-folded', `${t('nativeDashboardsDock')} ${f.dock + 1} · ${t(EDGES[f.edge] || EDGES.left)}`);
+      b.type = 'button';
+      b.addEventListener('click', () => done(f.dock));
+      shell.body.appendChild(b);
+    }
+    const cancel = el('button', 'btn-text', t('commonCancel'));
+    cancel.type = 'button';
+    cancel.addEventListener('click', () => done(null));
+    shell.foot.appendChild(cancel);
+  });
+}
+
 // A width and height, or null when cancelled.
 function askSize(w, h) {
   return new Promise((resolve) => {
@@ -474,6 +499,23 @@ export async function openDashboardEditor(d, { onClose } = {}) {
         e.stopPropagation();
         s.selected = { kind: 'dock', dock: dk.dock };
         openPanel({ kind: 'dock', dock: dk.dock });
+        paintLayer();
+      });
+      parts.push(b);
+    }
+    // The docks that do not fit, behind More on the last one.
+    if (p.more && (p.folded || []).length) {
+      const b = el('button', 'nde-slot');
+      b.type = 'button';
+      b.title = t('nativeDashboardsFoldedDocks');
+      b.setAttribute('aria-label', t('nativeDashboardsFoldedDocks'));
+      place(b, p.more, k);
+      b.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const dock = await pickFolded(p.folded);
+        if (dock == null) return;
+        s.selected = { kind: 'dock', dock };
+        openPanel({ kind: 'dock', dock });
         paintLayer();
       });
       parts.push(b);

@@ -3660,6 +3660,7 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsGoTo': (s) => s.nativeDashboardsGoTo,
   'nativeDashboardsLink': (s) => s.nativeDashboardsLink,
   'nativeDashboardsUseViews': (s) => s.nativeDashboardsUseViews,
+  'nativeDashboardsFoldedDocks': (s) => s.nativeDashboardsFoldedDocks,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

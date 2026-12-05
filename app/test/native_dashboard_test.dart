@@ -25,6 +25,7 @@ import 'package:kiosk_satellite/ui/native_dashboard/graph_cards.dart';
 import 'package:kiosk_satellite/ui/mdi_icon.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/more_info.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/native_dashboard_overlay.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/navigation_card.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
 
 /// The office panel of the Echo Show 5, as a native dashboard.
@@ -1343,6 +1344,32 @@ void main() {
       // On a phone the dock moves to the bottom.
       await pumpScreen(tester, const Size(390, 844));
       expect(tester.getRect(find.text('Second')).top, greaterThan(700));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Notebook marks the view on screen with a highlighter', (
+      tester,
+    ) async {
+      final doc = officeDoc();
+      doc['docks'] = [
+        {
+          'id': 'k1',
+          'edge': 'left',
+          'cards': [
+            {'type': 'navigation'},
+          ],
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      manager.themeId.value = 'notebook';
+      expect(manager.open('office'), isTrue);
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is HighlighterPainter,
+        ),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     });
 

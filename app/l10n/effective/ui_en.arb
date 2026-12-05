@@ -45501,6 +45501,17 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsFoldedDocks": "Docks that do not fit",
+  "@nativeDashboardsFoldedDocks": {
+    "context": "Native Dashboards:Editor",
+    "description": "Title of the list behind a dock's More button in edit mode: the docks that pass the 40% of the screen all docks may take together, folded into More. Picking one opens its settings.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Adaptive brightness",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

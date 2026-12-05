@@ -328,6 +328,7 @@ class DockPlacement {
     required this.rect,
     required this.cards,
     this.end,
+    this.more,
   });
 
   final int index;
@@ -336,6 +337,9 @@ class DockPlacement {
   final Rect rect;
   final List<({int card, Rect rect})> cards;
   final Rect? end;
+
+  /// On the last dock when others do not fit: the More button's place.
+  final Rect? more;
 
   bool get vertical => edge == 'left' || edge == 'right';
 
@@ -347,25 +351,34 @@ class DockPlacement {
     rect: rect.shift(by),
     cards: [for (final c in cards) (card: c.card, rect: c.rect.shift(by))],
     end: end?.shift(by),
+    more: more?.shift(by),
   );
 }
 
 /// The docks laid out on a screen of [size], and the room left for the
 /// view.
 class DocksLayout {
-  const DocksLayout(this.docks, this.free);
+  const DocksLayout(this.docks, this.free, {this.folded = const []});
   final List<DockPlacement> docks;
   final Rect free;
+
+  /// The docks that pass the 40% cap, by their place in the dashboard's
+  /// docks, folded into the More button on the last dock.
+  final List<int> folded;
 
   /// These docks under a view drawn [extra] taller than the screen, as the
   /// remote admin's picture of a whole view is: the bottom docks move to
   /// its foot, the side docks keep a screen's length from the top.
   DocksLayout taller(double extra) => extra <= 0
       ? this
-      : DocksLayout([
-          for (final d in docks)
-            d.edge == 'bottom' ? d.shifted(Offset(0, extra)) : d,
-        ], Rect.fromLTRB(free.left, free.top, free.right, free.bottom + extra));
+      : DocksLayout(
+          [
+            for (final d in docks)
+              d.edge == 'bottom' ? d.shifted(Offset(0, extra)) : d,
+          ],
+          Rect.fromLTRB(free.left, free.top, free.right, free.bottom + extra),
+          folded: folded,
+        );
 }
 
 /// The usual size of a dock across its edge: a rail of buttons on the
@@ -379,12 +392,51 @@ double defaultDockSize(String edge, ScreenClass screen) {
 /// The room between a dock's cards and its edges.
 double dockPadding(DashboardMetrics m) => m.gap * 1.5;
 
+/// How long each of [cards] is along a dock with [room] for them and [gap]
+/// between them. A card takes its own length from its size: its rows down
+/// a side dock, its share of 12 columns along a top or bottom one. A
+/// Navigation card with no size of its own takes the room the others
+/// leave, shared with any other such card. When they do not all fit, they
+/// all shrink by the same share.
+List<double> dockCardLengths(
+  List<DashboardCard> cards,
+  double room,
+  double gap, {
+  required bool side,
+  required DashboardMetrics m,
+}) {
+  if (cards.isEmpty) return const [];
+  final usable = math.max(0.0, room - gap * (cards.length - 1));
+  bool flexible(DashboardCard c) =>
+      c.type == 'navigation' && c.config['grid_options'] == null;
+  double own(DashboardCard c) {
+    final grid = c.grid;
+    return side
+        ? grid.rows * m.rowHeight + (grid.rows - 1) * m.gap
+        : usable * grid.columns / 12;
+  }
+
+  final fixed = [for (final c in cards) flexible(c) ? 0.0 : own(c)];
+  final taken = fixed.fold(0.0, (a, b) => a + b);
+  final flex = cards.where(flexible).length;
+  // The flexible cards share what is left, never less than a row each.
+  final left = flex == 0 ? 0.0 : math.max(m.rowHeight, (usable - taken) / flex);
+  final lengths = [
+    for (final (i, c) in cards.indexed) flexible(c) ? left : fixed[i],
+  ];
+  final total = lengths.fold(0.0, (a, b) => a + b);
+  if (total <= usable || total == 0) return lengths;
+  final shrink = usable / total;
+  return [for (final l in lengths) l * shrink];
+}
+
 /// Lays out [docks] in their order on a screen of [size]: each takes its
 /// edge out of the room the docks before it left, so the first runs the
 /// full length of its edge and the next ones fit inside it. On a phone a
 /// left or right dock goes to the bottom. All docks together take at most
-/// 40% of the width or the height, and a dock that would pass that is
-/// left out, as is a dock or card [shows] hides. In edit mode ([endSlot]
+/// 40% of the width or the height: the first dock on an axis shrinks to
+/// fit, and a later one that would pass the cap folds into a More button
+/// at the end of the last dock. A dock or card [shows] hides is left out. In edit mode ([endSlot]
 /// above zero) every dock keeps room at its end for its buttons, and its
 /// hidden cards stay.
 DocksLayout layoutDocks(
@@ -398,20 +450,26 @@ DocksLayout layoutDocks(
   final editing = endSlot > 0;
   var free = Offset.zero & size;
   var across = 0.0, down = 0.0;
-  final placed = <DockPlacement>[];
+  // First where each dock stands, and which do not fit.
+  final bands = <({int index, String edge, Rect rect})>[];
+  final folded = <int>[];
   for (final (i, dock) in docks.indexed) {
-    // A flat dock's cards fill it, with no room around or between them.
-    final p = dock.flat ? 0.0 : dockPadding(m);
     if (!editing && shows != null && !shows(dock.raw['visibility'])) continue;
     final edge = screen == ScreenClass.phone && dock.vertical
         ? 'bottom'
         : dock.edge;
     final side = edge == 'left' || edge == 'right';
-    final thick = dock.size ?? defaultDockSize(edge, screen);
-    if (side
-        ? across + thick > size.width * .4
-        : down + thick > size.height * .4) {
-      continue;
+    final cap = (side ? size.width : size.height) * .4;
+    final used = side ? across : down;
+    var thick = dock.size ?? defaultDockSize(edge, screen);
+    if (used + thick > cap) {
+      // The first dock on an axis always shows, at most as thick as the
+      // cap. Later ones that would pass it fold into More.
+      if (used > 0) {
+        folded.add(i);
+        continue;
+      }
+      thick = cap;
     }
     final Rect rect;
     switch (edge) {
@@ -433,6 +491,16 @@ DocksLayout layoutDocks(
     } else {
       down += thick;
     }
+    bands.add((index: i, edge: edge, rect: rect));
+  }
+  // Then their cards, the last dock keeping room for More when some fold.
+  final placed = <DockPlacement>[];
+  for (final (k, band) in bands.indexed) {
+    final dock = docks[band.index];
+    final rect = band.rect;
+    final side = band.edge == 'left' || band.edge == 'right';
+    // A flat dock's cards fill it, with no room around or between them.
+    final p = dock.flat ? 0.0 : dockPadding(m);
     // A full room from the screen's edges, half of it from the view and
     // from the docks around it.
     double pad(bool atScreen) => atScreen ? p : p / 2;
@@ -448,26 +516,55 @@ DocksLayout layoutDocks(
     ];
     final length = side ? inner.height : inner.width;
     final end = editing ? math.min(endSlot, length) : 0.0;
-    final room = length - (editing ? end + p : 0);
-    final count = shown.length;
-    final each = count == 0 ? 0.0 : (room - p * (count - 1)) / count;
+    final hasMore = folded.isNotEmpty && k == bands.length - 1;
+    final more = hasMore ? math.min(side ? 56.0 : 72.0, length / 3) : 0.0;
+    final room =
+        length -
+        (editing ? end + p : 0) -
+        (hasMore ? more + math.max(p, 4) : 0);
+    final lengths = dockCardLengths(
+      [for (final c in shown) dock.cards[c]],
+      room,
+      p,
+      side: side,
+      m: m,
+    );
     final cards = <({int card, Rect rect})>[];
-    for (final (k, c) in shown.indexed) {
-      final from = k * (each + p);
+    var from = 0.0;
+    for (final (j, c) in shown.indexed) {
+      final each = lengths[j];
       cards.add((
         card: c,
         rect: side
             ? Rect.fromLTWH(inner.left, inner.top + from, inner.width, each)
             : Rect.fromLTWH(inner.left + from, inner.top, each, inner.height),
       ));
+      from += each + p;
     }
+    // Along the dock: its cards, then More, then in edit mode its buttons.
+    final moreFrom = length - (editing ? end + p : 0) - more;
     placed.add(
       DockPlacement(
-        index: i,
+        index: band.index,
         dock: dock,
-        edge: edge,
+        edge: band.edge,
         rect: rect,
         cards: cards,
+        more: hasMore
+            ? (side
+                  ? Rect.fromLTWH(
+                      inner.left,
+                      inner.top + moreFrom,
+                      inner.width,
+                      more,
+                    )
+                  : Rect.fromLTWH(
+                      inner.left + moreFrom,
+                      inner.top,
+                      more,
+                      inner.height,
+                    ))
+            : null,
         end: editing
             ? (side
                   ? Rect.fromLTWH(
@@ -486,5 +583,5 @@ DocksLayout layoutDocks(
       ),
     );
   }
-  return DocksLayout(placed, free);
+  return DocksLayout(placed, free, folded: folded);
 }

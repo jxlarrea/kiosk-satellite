@@ -11521,6 +11521,9 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsUseViews => '使用仪表盘的视图';
 
   @override
+  String get nativeDashboardsFoldedDocks => '放不下的停靠栏';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -29068,6 +29071,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsUseViews => '使用仪表盘的视图';
+
+  @override
+  String get nativeDashboardsFoldedDocks => '放不下的停靠栏';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

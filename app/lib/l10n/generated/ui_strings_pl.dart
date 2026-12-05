@@ -12176,6 +12176,9 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsUseViews => 'Użyj widoków pulpitu';
 
   @override
+  String get nativeDashboardsFoldedDocks => 'Doki, które się nie mieszczą';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override

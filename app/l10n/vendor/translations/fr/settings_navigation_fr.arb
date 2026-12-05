@@ -228,5 +228,6 @@
   "nativeDashboardsEditButton": "Modifier le bouton",
   "nativeDashboardsGoTo": "Aller à",
   "nativeDashboardsLink": "Lien",
-  "nativeDashboardsUseViews": "Utiliser les vues du tableau de bord"
+  "nativeDashboardsUseViews": "Utiliser les vues du tableau de bord",
+  "nativeDashboardsFoldedDocks": "Docks qui ne tiennent pas"
 }

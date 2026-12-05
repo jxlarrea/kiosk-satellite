@@ -228,5 +228,6 @@
   "nativeDashboardsEditButton": "Edytuj przycisk",
   "nativeDashboardsGoTo": "Przejdź do",
   "nativeDashboardsLink": "Link",
-  "nativeDashboardsUseViews": "Użyj widoków pulpitu"
+  "nativeDashboardsUseViews": "Użyj widoków pulpitu",
+  "nativeDashboardsFoldedDocks": "Doki, które się nie mieszczą"
 }

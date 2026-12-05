@@ -88,8 +88,30 @@ class NavigationCard extends StatelessWidget {
                 final on = b.path == current;
                 final color = on ? t.text : t.muted;
                 final own = settingColor(b.color);
-                return Material(
-                  color: on
+                // Notebook marks the view on screen as it marks what is
+                // on: a highlighter stroke, not a tinted pill.
+                final marked = on && t.sketch;
+                final named = names && b.name.isNotEmpty;
+                // The stroke goes over the name, as a pen marks a word,
+                // or over the icon when names are off.
+                Widget mark(Widget child, bool on) => on
+                    ? CustomPaint(
+                        painter: HighlighterPainter(
+                          color: t.dark
+                              ? const Color(0x66E8C547)
+                              : const Color(0x8CFFE15A),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 1,
+                          ),
+                          child: child,
+                        ),
+                      )
+                    : child;
+                final button = Material(
+                  color: on && !t.sketch
                       ? t.primary.withValues(alpha: t.dark ? .22 : .14)
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(16),
@@ -114,26 +136,32 @@ class NavigationCard extends StatelessWidget {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            MdiIcon(
-                              name: b.icon,
-                              size: m.rowHeight < 56 ? 22 : 24,
-                              color: own ?? (on ? t.primary : color),
-                              fallback: Icons.circle_outlined,
+                            mark(
+                              MdiIcon(
+                                name: b.icon,
+                                size: m.rowHeight < 56 ? 22 : 24,
+                                color: own ?? (on ? t.primary : color),
+                                fallback: Icons.circle_outlined,
+                              ),
+                              marked && !named,
                             ),
-                            if (names && b.name.isNotEmpty) ...[
+                            if (named) ...[
                               const SizedBox(height: 3),
-                              Text(
-                                b.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: m.rowHeight < 56 ? 11 : 12,
-                                  fontWeight: on
-                                      ? FontWeight.w600
-                                      : FontWeight.w500,
-                                  color: color,
+                              mark(
+                                Text(
+                                  b.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: m.rowHeight < 56 ? 11 : 12,
+                                    fontWeight: on
+                                        ? FontWeight.w600
+                                        : FontWeight.w500,
+                                    color: color,
+                                  ),
                                 ),
+                                marked,
                               ),
                             ],
                           ],
@@ -142,6 +170,7 @@ class NavigationCard extends StatelessWidget {
                     ),
                   ),
                 );
+                return button;
               }
 
               if (vertical) {
@@ -182,4 +211,44 @@ class NavigationCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A stroke of highlighter across a word or an icon, as a pen marks
+/// a word on a notebook page: a band with slanted, slightly ragged ends.
+/// The wobble is seeded by the box's size, so it keeps its shape.
+class HighlighterPainter extends CustomPainter {
+  const HighlighterPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final seed = (size.width * 13 + size.height * 7).round();
+    double wobble(int i, double by) =>
+        (((seed * (i + 3) * 2654435761) % 1000) / 1000 * 2 - 1) * by;
+    final w = size.width, h = size.height;
+    final top = h * .18, bottom = h * .96;
+    final left = 0.0, right = w;
+    final slant = h * .10;
+    final path = Path()
+      ..moveTo(left + slant + wobble(0, 2), top + wobble(1, 1.5))
+      ..quadraticBezierTo(
+        w / 2,
+        top - h * .03 + wobble(2, 1.5),
+        right + wobble(3, 2),
+        top + wobble(4, 1.5),
+      )
+      ..lineTo(right - slant + wobble(5, 2), bottom + wobble(6, 1.5))
+      ..quadraticBezierTo(
+        w / 2,
+        bottom + h * .03 + wobble(7, 1.5),
+        left + wobble(8, 2),
+        bottom + wobble(9, 1.5),
+      )
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(HighlighterPainter old) => old.color != color;
 }

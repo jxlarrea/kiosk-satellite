@@ -21171,6 +21171,12 @@ abstract class UiStrings {
   /// **'Use the dashboard\'s views'**
   String get nativeDashboardsUseViews;
 
+  /// Title of the list behind a dock's More button in edit mode: the docks that pass the 40% of the screen all docks may take together, folded into More. Picking one opens its settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Docks that do not fit'**
+  String get nativeDashboardsFoldedDocks;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

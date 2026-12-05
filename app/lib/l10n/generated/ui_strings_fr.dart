@@ -12252,6 +12252,9 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsUseViews => 'Utiliser les vues du tableau de bord';
 
   @override
+  String get nativeDashboardsFoldedDocks => 'Docks qui ne tiennent pas';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
 
   @override

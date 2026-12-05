@@ -12226,6 +12226,9 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsUseViews => 'Usa le viste della plancia';
 
   @override
+  String get nativeDashboardsFoldedDocks => 'Dock che non entrano';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';
 
   @override

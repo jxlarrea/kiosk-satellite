@@ -33620,5 +33620,11 @@
     "translation": "885e964977d1343c9a43bee9346bbe6b3bde68f7c9481b636b63f38d9f030ca8",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "nativeDashboardsFoldedDocks": {
+    "source": "112087116ec56eb6f81bf3907db60abd18cfdfd0df9f5025b5cc3786d658c35e",
+    "translation": "9a1763194f2598ff897192830d1f3b3882f0c045ee3e8197eeecf5d29cc75c7a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

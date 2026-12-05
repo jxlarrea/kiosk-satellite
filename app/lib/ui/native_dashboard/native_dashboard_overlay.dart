@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../app_container.dart';
@@ -9,6 +11,7 @@ import '../theme.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_editor.dart';
 import 'dashboard_layout.dart';
+import 'dock_widgets.dart';
 import 'dashboard_theme.dart';
 
 /// Whether the screensaver's view [view] covers a native dashboard, which
@@ -237,6 +240,29 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                           rect: docks.free,
                                           child: child,
                                         ),
+                                        // Docks that do not fit, behind More
+                                        // on the last one.
+                                        for (final d in docks.docks)
+                                          if (d.more case final r?)
+                                            Positioned.fromRect(
+                                              rect: r,
+                                              child: DockMoreButton(
+                                                scope: d.dock.flat
+                                                    ? scope.square
+                                                    : scope,
+                                                onTap: () => unawaited(
+                                                  showFoldedDocks(
+                                                    context,
+                                                    folded: [
+                                                      for (final i
+                                                          in docks.folded)
+                                                        dashboard.docks[i],
+                                                    ],
+                                                    scope: scope,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
                                         for (final d in docks.docks)
                                           for (final c in d.cards)
                                             Positioned.fromRect(

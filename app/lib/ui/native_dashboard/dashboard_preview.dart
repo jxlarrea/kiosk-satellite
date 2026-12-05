@@ -415,6 +415,10 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
             'settings': box(k.settings),
           },
       ],
+      if (report.more case final r?) 'more': box(r),
+      'folded': [
+        for (final f in report.folded) {'dock': f.dock, 'edge': f.edge},
+      ],
       'sectionColumns': report.sectionColumns,
       'columnCount': report.columnCount,
       'shares': report.shares,

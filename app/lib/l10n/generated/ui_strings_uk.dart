@@ -12162,6 +12162,9 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsUseViews => 'Використати подання панелі керування';
 
   @override
+  String get nativeDashboardsFoldedDocks => 'Док-панелі, що не вміщуються';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

@@ -228,5 +228,6 @@
   "nativeDashboardsEditButton": "Изменить кнопку",
   "nativeDashboardsGoTo": "Перейти к",
   "nativeDashboardsLink": "Ссылка",
-  "nativeDashboardsUseViews": "Использовать виды панели"
+  "nativeDashboardsUseViews": "Использовать виды панели",
+  "nativeDashboardsFoldedDocks": "Доки, которые не помещаются"
 }

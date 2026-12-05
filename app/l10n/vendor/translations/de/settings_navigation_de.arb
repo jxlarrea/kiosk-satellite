@@ -228,5 +228,6 @@
   "nativeDashboardsEditButton": "Schaltfläche bearbeiten",
   "nativeDashboardsGoTo": "Gehe zu",
   "nativeDashboardsLink": "Link",
-  "nativeDashboardsUseViews": "Ansichten des Dashboards verwenden"
+  "nativeDashboardsUseViews": "Ansichten des Dashboards verwenden",
+  "nativeDashboardsFoldedDocks": "Docks, die nicht passen"
 }

@@ -228,5 +228,6 @@
   "nativeDashboardsEditButton": "编辑按钮",
   "nativeDashboardsGoTo": "前往",
   "nativeDashboardsLink": "链接",
-  "nativeDashboardsUseViews": "使用仪表盘的视图"
+  "nativeDashboardsUseViews": "使用仪表盘的视图",
+  "nativeDashboardsFoldedDocks": "放不下的停靠栏"
 }

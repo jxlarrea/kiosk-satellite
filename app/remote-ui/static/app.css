@@ -2287,6 +2287,7 @@ select.field.nde-select { width: auto; height: 38px; margin: 0; font-size: 14px;
 .nde-gap-line { position: absolute; width: 4px !important; margin-left: 8px; background: var(--primary); border-radius: 2px; pointer-events: none; }
 .nde-ghost { position: absolute; box-sizing: border-box; border: 2.5px solid var(--primary); border-radius: 22px; background: color-mix(in srgb, var(--primary) 14%, transparent); pointer-events: none; z-index: 3; }
 .nde-card-ghost { border-radius: 14px; }
+.nde-folded { display: block; width: 100%; text-align: left; margin-bottom: 6px; }
 .nds-nav-row { cursor: pointer; }
 .nds-nav-lead { display: flex; align-items: center; gap: 10px; flex: none; }
 .nds-nav-handle { display: flex; color: var(--muted); cursor: grab; }

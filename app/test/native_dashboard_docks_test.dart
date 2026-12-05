@@ -57,8 +57,14 @@ void main() {
       dock('bottom'),
     ]);
     final l = layoutDocks(d.docks, tablet, ScreenClass.regular, m);
-    // The right dock would pass 40% of the width and is left out.
+    // The right dock would pass 40% of the width and folds into More,
+    // at the end of the last dock.
     expect(l.docks.map((p) => p.index), [0, 2]);
+    expect(l.folded, [1]);
+    expect(l.docks.first.more, isNull);
+    final more = l.docks.last.more!;
+    expect(more.right, closeTo(1280 - dockPadding(m), .01));
+    expect(l.docks.last.cards.single.rect.right, lessThan(more.left));
     final phone = layoutDocks(
       dashboard([dock('left')]).docks,
       const Size(390, 844),
@@ -69,11 +75,48 @@ void main() {
     expect(phone.free.bottom, 844 - 66);
   });
 
+  test('a first dock past the cap shrinks to it', () {
+    final l = layoutDocks(
+      dashboard([dock('left', size: 700)]).docks,
+      tablet,
+      ScreenClass.regular,
+      m,
+    );
+    expect(l.docks.single.rect.width, 512);
+    expect(l.folded, isEmpty);
+  });
+
+  test('cards take their own length and Navigation the rest', () {
+    DashboardCard card(Map<String, Object?> c) =>
+        DashboardCard.fromJson(c, 'x');
+    final button = card({'type': 'button'});
+    final nav = card({'type': 'navigation'});
+    // Down a side: a button's two rows, Navigation what is left.
+    expect(dockCardLengths([button, nav], 600, 10, side: true, m: m), [
+      2 * m.rowHeight + m.gap,
+      600 - 10 - (2 * m.rowHeight + m.gap),
+    ]);
+    // Along a bar: a button's 3 of 12 columns.
+    expect(dockCardLengths([button, nav], 1010, 10, side: false, m: m), [
+      250,
+      750,
+    ]);
+    // Too long together: all shrink by the same share.
+    final big = card({
+      'type': 'button',
+      'grid_options': {'columns': 12, 'rows': 6},
+    });
+    final both = dockCardLengths([big, big], 400, 0, side: true, m: m);
+    expect(both[0], closeTo(200, .01));
+    expect(both[1], closeTo(200, .01));
+  });
+
   test('cards share a dock and edit mode keeps room for its buttons', () {
     final d = dashboard([dock('bottom', cards: 2)]);
     final view = layoutDocks(d.docks, tablet, ScreenClass.regular, m);
     final cards = view.docks.single.cards;
     expect(cards.length, 2);
+    // Two Navigation cards share the bar.
     expect(cards.first.rect.width, closeTo(cards.last.rect.width, .01));
     expect(cards.last.rect.right, closeTo(1280 - dockPadding(m), .01));
     final edit = layoutDocks(
