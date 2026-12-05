@@ -46592,6 +46592,71 @@
       ]
     }
   },
+  "nativeDashboardsDiscardChanges": "Odrzuć zmiany",
+  "@nativeDashboardsDiscardChanges": {
+    "context": "Native Dashboards:Editor",
+    "description": "A button beside Done in the native dashboard editor: undoes every change made since editing started.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsDiscardTitle": "Odrzucić zmiany?",
+  "@nativeDashboardsDiscardTitle": {
+    "context": "Native Dashboards:Editor",
+    "description": "Title of the dialog that confirms discarding every change made in the native dashboard editor.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsDiscardMessage": "Pulpit wróci do stanu z początku edycji.",
+  "@nativeDashboardsDiscardMessage": {
+    "context": "Native Dashboards:Editor",
+    "description": "Message of the dialog that confirms discarding every change made in the native dashboard editor.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsDiscard": "Odrzuć",
+  "@nativeDashboardsDiscard": {
+    "context": "Native Dashboards:Editor",
+    "description": "The confirming button of the dialog that discards every change made in the native dashboard editor.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsSaved": "Zapisano",
+  "@nativeDashboardsSaved": {
+    "context": "Native Dashboards:Editor",
+    "description": "Shown for a moment in the native dashboard editor after a change is saved.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Jasność adaptacyjna",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

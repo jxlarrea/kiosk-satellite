@@ -1300,8 +1300,52 @@ void main() {
         saved.expand((s) => s.cards).any((c) => c.config['heading'] == 'Desk'),
         isTrue,
       );
+      // Saved shows for a moment.
+      expect(find.text('Saved'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      'Discard changes asks first and leaves the dashboard as it was',
+      (tester) async {
+        manager.edit('office');
+        seedStates();
+        await pumpEditor(tester);
+        Finder discard() => find.descendant(
+          of: find.byType(DashboardEditBar),
+          matching: find.text('Discard changes'),
+        );
+        // Nothing to discard yet.
+        expect(
+          tester
+              .widget<TextButton>(
+                find.ancestor(of: discard(), matching: find.byType(TextButton)),
+              )
+              .onPressed,
+          isNull,
+        );
+        final before = manager.byPath('office')!.toJson();
+        final e = manager.editor.value!;
+        e.apply(removeSection(e.doc, 0, 0));
+        await tester.pump();
+        await tester.tap(discard());
+        await tester.pumpAndSettle();
+        // Cancel keeps editing, with the change.
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(manager.editor.value, same(e));
+        await tester.tap(discard());
+        await tester.pumpAndSettle();
+        expect(find.text('Discard changes?'), findsOneWidget);
+        await tester.tap(find.text('Discard'));
+        await tester.pumpAndSettle();
+        expect(manager.editor.value, isNull);
+        expect(manager.byPath('office')!.toJson(), before);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('the edit bar floats at the bottom and edits sections', (
       tester,

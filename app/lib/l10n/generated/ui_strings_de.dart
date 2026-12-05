@@ -12580,6 +12580,22 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsCreatedOn => 'Erstellt auf';
 
   @override
+  String get nativeDashboardsDiscardChanges => 'Änderungen verwerfen';
+
+  @override
+  String get nativeDashboardsDiscardTitle => 'Änderungen verwerfen?';
+
+  @override
+  String get nativeDashboardsDiscardMessage =>
+      'Das Dashboard wird wieder so, wie es zu Beginn der Bearbeitung war.';
+
+  @override
+  String get nativeDashboardsDiscard => 'Verwerfen';
+
+  @override
+  String get nativeDashboardsSaved => 'Gespeichert';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';
 
   @override

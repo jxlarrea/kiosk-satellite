@@ -309,5 +309,10 @@
   "nativeDashboardsOpensBoth": "Naar beide kanten",
   "nativeDashboardsOpensUp": "Omhoog",
   "nativeDashboardsOpensDown": "Omlaag",
-  "nativeDashboardsCreatedOn": "Gemaakt op"
+  "nativeDashboardsCreatedOn": "Gemaakt op",
+  "nativeDashboardsDiscardChanges": "Wijzigingen negeren",
+  "nativeDashboardsDiscardTitle": "Wijzigingen negeren?",
+  "nativeDashboardsDiscardMessage": "Het dashboard wordt weer zoals het was toen het bewerken begon.",
+  "nativeDashboardsDiscard": "Negeren",
+  "nativeDashboardsSaved": "Opgeslagen"
 }

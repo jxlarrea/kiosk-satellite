@@ -2278,6 +2278,9 @@ select.field.nde-select { width: auto; height: 38px; margin: 0; font-size: 14px;
 .nde-labeled select.field.nde-select { background-color: transparent; border-color: transparent; padding-left: 6px; font-weight: 500; }
 .nde-spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--primary); border-right-color: transparent; visibility: hidden; animation: nde-spin .8s linear infinite; }
 .nde.loading .nde-spinner { visibility: visible; }
+.nde-saved { font-size: 13px; font-weight: 500; color: var(--ok); padding: 0 4px; opacity: 0; transition: opacity .25s; white-space: nowrap; }
+.nde-saved.show { opacity: 1; }
+.nde-saved::before { content: '\2713'; margin-right: 4px; }
 @keyframes nde-spin { to { transform: rotate(360deg); } }
 .nde-body { flex: 1; overflow: auto; padding: 24px; display: flex; flex-direction: column; align-items: center; }
 .nde-stage { position: relative; flex: none; border-radius: 12px; box-shadow: 0 2px 14px var(--shadow); }

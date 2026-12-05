@@ -309,5 +309,10 @@
   "nativeDashboardsOpensBoth": "Na obie strony",
   "nativeDashboardsOpensUp": "W górę",
   "nativeDashboardsOpensDown": "W dół",
-  "nativeDashboardsCreatedOn": "Utworzono na"
+  "nativeDashboardsCreatedOn": "Utworzono na",
+  "nativeDashboardsDiscardChanges": "Odrzuć zmiany",
+  "nativeDashboardsDiscardTitle": "Odrzucić zmiany?",
+  "nativeDashboardsDiscardMessage": "Pulpit wróci do stanu z początku edycji.",
+  "nativeDashboardsDiscard": "Odrzuć",
+  "nativeDashboardsSaved": "Zapisano"
 }

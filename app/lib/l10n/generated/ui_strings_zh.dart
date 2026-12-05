@@ -11793,6 +11793,21 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsCreatedOn => '创建时的尺寸';
 
   @override
+  String get nativeDashboardsDiscardChanges => '放弃更改';
+
+  @override
+  String get nativeDashboardsDiscardTitle => '要放弃更改吗？';
+
+  @override
+  String get nativeDashboardsDiscardMessage => '仪表板会恢复到开始编辑时的样子。';
+
+  @override
+  String get nativeDashboardsDiscard => '放弃';
+
+  @override
+  String get nativeDashboardsSaved => '已保存';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -29612,6 +29627,21 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsCreatedOn => '创建时的尺寸';
+
+  @override
+  String get nativeDashboardsDiscardChanges => '放弃更改';
+
+  @override
+  String get nativeDashboardsDiscardTitle => '要放弃更改吗？';
+
+  @override
+  String get nativeDashboardsDiscardMessage => '仪表板会恢复到开始编辑时的样子。';
+
+  @override
+  String get nativeDashboardsDiscard => '放弃';
+
+  @override
+  String get nativeDashboardsSaved => '已保存';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

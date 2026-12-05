@@ -309,5 +309,10 @@
   "nativeDashboardsOpensBoth": "В обе стороны",
   "nativeDashboardsOpensUp": "Вверх",
   "nativeDashboardsOpensDown": "Вниз",
-  "nativeDashboardsCreatedOn": "Создано на"
+  "nativeDashboardsCreatedOn": "Создано на",
+  "nativeDashboardsDiscardChanges": "Сбросить изменения",
+  "nativeDashboardsDiscardTitle": "Сбросить изменения?",
+  "nativeDashboardsDiscardMessage": "Панель вернётся к виду, который был в начале редактирования.",
+  "nativeDashboardsDiscard": "Сбросить",
+  "nativeDashboardsSaved": "Сохранено"
 }

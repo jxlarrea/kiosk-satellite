@@ -12426,6 +12426,22 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsCreatedOn => 'Создано на';
 
   @override
+  String get nativeDashboardsDiscardChanges => 'Сбросить изменения';
+
+  @override
+  String get nativeDashboardsDiscardTitle => 'Сбросить изменения?';
+
+  @override
+  String get nativeDashboardsDiscardMessage =>
+      'Панель вернётся к виду, который был в начале редактирования.';
+
+  @override
+  String get nativeDashboardsDiscard => 'Сбросить';
+
+  @override
+  String get nativeDashboardsSaved => 'Сохранено';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

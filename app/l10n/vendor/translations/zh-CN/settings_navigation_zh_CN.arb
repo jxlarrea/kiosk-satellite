@@ -309,5 +309,10 @@
   "nativeDashboardsOpensBoth": "向两侧",
   "nativeDashboardsOpensUp": "向上",
   "nativeDashboardsOpensDown": "向下",
-  "nativeDashboardsCreatedOn": "创建时的尺寸"
+  "nativeDashboardsCreatedOn": "创建时的尺寸",
+  "nativeDashboardsDiscardChanges": "放弃更改",
+  "nativeDashboardsDiscardTitle": "要放弃更改吗？",
+  "nativeDashboardsDiscardMessage": "仪表板会恢复到开始编辑时的样子。",
+  "nativeDashboardsDiscard": "放弃",
+  "nativeDashboardsSaved": "已保存"
 }

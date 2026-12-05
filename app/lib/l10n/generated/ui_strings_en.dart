@@ -12319,6 +12319,22 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsCreatedOn => 'Created on';
 
   @override
+  String get nativeDashboardsDiscardChanges => 'Discard changes';
+
+  @override
+  String get nativeDashboardsDiscardTitle => 'Discard changes?';
+
+  @override
+  String get nativeDashboardsDiscardMessage =>
+      'The dashboard goes back to how it was when editing started.';
+
+  @override
+  String get nativeDashboardsDiscard => 'Discard';
+
+  @override
+  String get nativeDashboardsSaved => 'Saved';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
 
   @override

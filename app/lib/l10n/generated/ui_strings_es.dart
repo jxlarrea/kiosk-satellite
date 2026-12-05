@@ -12536,6 +12536,22 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsCreatedOn => 'Creado en';
 
   @override
+  String get nativeDashboardsDiscardChanges => 'Descartar cambios';
+
+  @override
+  String get nativeDashboardsDiscardTitle => '¿Descartar los cambios?';
+
+  @override
+  String get nativeDashboardsDiscardMessage =>
+      'El panel vuelve a como estaba al empezar a editarlo.';
+
+  @override
+  String get nativeDashboardsDiscard => 'Descartar';
+
+  @override
+  String get nativeDashboardsSaved => 'Guardado';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override

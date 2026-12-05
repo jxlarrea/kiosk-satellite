@@ -413,8 +413,20 @@ class DashboardEditBar extends StatelessWidget {
   /// Saves and leaves edit mode. A save that fails, such as while the
   /// fleet leader cannot be reached, keeps edit mode and its edits.
   Future<void> _done(BuildContext context) async {
+    // The bar goes with edit mode, so the toast's overlay is taken now.
+    final overlay = Overlay.of(context, rootOverlay: true);
+    final changed = editor.changed;
+    final saved = l10n(context).nativeDashboardsSaved;
     try {
       await manager.finishEditing();
+      if (changed) {
+        showToastIn(
+          overlay,
+          title: saved,
+          kind: ToastKind.success,
+          duration: const Duration(seconds: 2),
+        );
+      }
     } on FormatException catch (e) {
       // Changed elsewhere meanwhile: saving would undo that, so the edits
       // go and the dashboard shows as it is now.
@@ -430,6 +442,20 @@ class DashboardEditBar extends StatelessWidget {
         kind: ToastKind.error,
       );
     }
+  }
+
+  /// Asks first, then leaves edit mode with every change made since it
+  /// began undone. Nothing was saved yet, so the dashboard stays as it was.
+  Future<void> _discard(BuildContext context) async {
+    final l = l10n(context);
+    final sure = await showConfirmDialog(
+      context,
+      title: l.nativeDashboardsDiscardTitle,
+      message: l.nativeDashboardsDiscardMessage,
+      confirmLabel: l.nativeDashboardsDiscard,
+      destructive: true,
+    );
+    if (sure) manager.discardEditing();
   }
 
   @override
@@ -609,6 +635,22 @@ class DashboardEditBar extends StatelessWidget {
                 ),
               ),
               rule(),
+              if (compact)
+                IconButton(
+                  tooltip: l.nativeDashboardsDiscardChanges,
+                  onPressed: editor.changed
+                      ? () => unawaited(_discard(context))
+                      : null,
+                  icon: const Icon(Icons.restore),
+                )
+              else
+                TextButton(
+                  onPressed: editor.changed
+                      ? () => unawaited(_discard(context))
+                      : null,
+                  child: Text(l.nativeDashboardsDiscardChanges),
+                ),
+              const SizedBox(width: 4),
               FilledButton(
                 onPressed: () => unawaited(_done(context)),
                 child: Text(l.dashboardPickerDone),

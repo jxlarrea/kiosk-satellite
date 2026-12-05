@@ -12467,6 +12467,22 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsCreatedOn => 'Gemaakt op';
 
   @override
+  String get nativeDashboardsDiscardChanges => 'Wijzigingen negeren';
+
+  @override
+  String get nativeDashboardsDiscardTitle => 'Wijzigingen negeren?';
+
+  @override
+  String get nativeDashboardsDiscardMessage =>
+      'Het dashboard wordt weer zoals het was toen het bewerken begon.';
+
+  @override
+  String get nativeDashboardsDiscard => 'Negeren';
+
+  @override
+  String get nativeDashboardsSaved => 'Opgeslagen';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override

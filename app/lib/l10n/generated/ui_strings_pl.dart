@@ -12459,6 +12459,22 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsCreatedOn => 'Utworzono na';
 
   @override
+  String get nativeDashboardsDiscardChanges => 'Odrzuć zmiany';
+
+  @override
+  String get nativeDashboardsDiscardTitle => 'Odrzucić zmiany?';
+
+  @override
+  String get nativeDashboardsDiscardMessage =>
+      'Pulpit wróci do stanu z początku edycji.';
+
+  @override
+  String get nativeDashboardsDiscard => 'Odrzuć';
+
+  @override
+  String get nativeDashboardsSaved => 'Zapisano';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override
