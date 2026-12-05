@@ -408,8 +408,10 @@ export async function openDashboardEditor(d, { onClose } = {}) {
       const picked = s.selected?.kind === 'card' && sameAt(s.selected.at, at);
       if (picked) box.classList.add('selected');
       place(box, c, k);
+      box.addEventListener('pointerdown', (e) => dragCard(e, c, k));
       box.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (s.dragged) { s.dragged = false; return; }
         s.selected = { kind: 'card', at };
         // An open card panel follows the pick.
         if (s.panel?.kind === 'card') openPanel({ kind: 'card', at });
@@ -476,6 +478,73 @@ export async function openDashboardEditor(d, { onClose } = {}) {
           columns: p.sectionColumns, count: p.columnCount,
         });
       }
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  }
+
+  // Drags a card once the pointer moves past a few pixels: a ghost
+  // follows it, a bar shows where it lands (before a card, or at the end
+  // of a section, the header or the footer), and the drop places it there.
+  function dragCard(e, c, k) {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const p = s.preview;
+    const box = stage.getBoundingClientRect();
+    const from = { view: c.view, section: c.section, card: c.card };
+    const startX = e.clientX, startY = e.clientY;
+    const grabX = startX - box.left - c.x * k, grabY = startY - box.top - c.y * k;
+    const landings = [
+      ...(p.header ? [{ ...p.header, section: -1 }] : []),
+      ...(p.sections || []).map((o) => ({ ...o, section: o.section })),
+      ...(p.footer ? [{ ...p.footer, section: -2 }] : []),
+    ];
+    let ghost = null, mark = null, drop = null;
+    const move = (ev) => {
+      if (!ghost) {
+        if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 6) return;
+        ghost = el('div', 'nde-ghost nde-card-ghost');
+        place(ghost, c, k);
+        mark = el('div', 'nde-mark');
+        mark.hidden = true;
+        layer.append(ghost, mark);
+      }
+      const x = (ev.clientX - box.left) / k, y = (ev.clientY - box.top) / k;
+      ghost.style.left = `${ev.clientX - box.left - grabX}px`;
+      ghost.style.top = `${ev.clientY - box.top - grabY}px`;
+      const into = landings.findLast((l) => x >= l.x && x <= l.x + l.w && y >= l.y && y <= l.y + l.h);
+      if (!into) { drop = null; mark.hidden = true; return; }
+      const cards = (p.cards || [])
+        .filter((o) => o.section === into.section && !sameAt(o, from))
+        .sort((a, b) => a.card - b.card);
+      const before = cards.find((o) => y < o.y || (y <= o.y + o.h && x < o.x + o.w / 2));
+      drop = { section: into.section, before: before ? before.card : null };
+      if (before) {
+        place(mark, { x: before.x - 8, y: before.y, w: 4, h: before.h }, k);
+      } else {
+        // At the end: over the section's Add card slot, or under its last
+        // card.
+        const slot = (p.addCard || []).find((a) => a.section === into.section);
+        const last = cards[cards.length - 1];
+        const r = slot || (last && { x: into.x, y: last.y + last.h + 4, w: into.w });
+        place(mark, { x: r.x, y: r.y - 6, w: r.w, h: 4 }, k);
+      }
+      mark.hidden = false;
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      if (!ghost) return;
+      ghost.remove();
+      mark.remove();
+      // The click that follows the drop does not pick the card.
+      s.dragged = true;
+      setTimeout(() => { s.dragged = false; }, 0);
+      if (!drop) return;
+      const same = drop.section === from.section
+        && (drop.before === from.card || drop.before === from.card + 1
+          || (drop.before == null && !(p.cards || []).some((o) => o.section === from.section && o.card > from.card)));
+      if (!same) edit('card.place', { at: from, section: drop.section, before: drop.before });
     };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);

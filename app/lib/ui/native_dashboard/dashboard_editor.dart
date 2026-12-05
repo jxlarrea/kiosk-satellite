@@ -589,6 +589,18 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
   int? _dragging;
   ({int column, int? before})? _drop;
 
+  /// The card being dragged after a long press, and where it would land:
+  /// a section, the header or the footer, before one of its cards or at
+  /// its end.
+  CardAt? _cardDragging;
+  ({int section, int? before})? _cardDrop;
+
+  /// The cards as laid out without a drag's preview, and the sections,
+  /// header and footer a card can land in, which a card drag measures
+  /// against.
+  List<({Rect rect, CardAt at})> _baseCards = const [];
+  List<({Rect rect, int section})> _landings = const [];
+
   /// The column gap being dragged to resize the columns beside it, the
   /// widths when it began and the share it has moved since.
   int? _resizing;
@@ -785,6 +797,78 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
     return NativeDashboard.fromJson(drawn).views[v];
   }
 
+  /// Scrolls the canvas while a drag nears its top or bottom edge.
+  void _edgeScroll(Offset global) {
+    final viewport = _viewport.currentContext?.findRenderObject() as RenderBox?;
+    if (viewport == null || !_scroll.hasClients) return;
+    final y = viewport.globalToLocal(global).dy;
+    final p = _scroll.position;
+    final step = y < 64
+        ? -14.0
+        : y > viewport.size.height - 120
+        ? 14.0
+        : 0.0;
+    if (step != 0) {
+      _scroll.jumpTo((p.pixels + step).clamp(0.0, p.maxScrollExtent));
+    }
+  }
+
+  void _cardDragStart(CardAt at) {
+    editor.select(null);
+    setState(() {
+      _settings = false;
+      _cardDragging = at;
+      _cardDrop = null;
+    });
+  }
+
+  /// Follows a dragged card: the section, header or footer under the
+  /// finger, before the first of its cards the finger is above or left
+  /// of, else at its end. The cards reflow to show it.
+  void _cardDragUpdate(Offset global) {
+    final from = _cardDragging;
+    if (from == null) return;
+    _edgeScroll(global);
+    final box = _content.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null) return;
+    final next = cardLanding(box.globalToLocal(global), from);
+    if (next != _cardDrop) setState(() => _cardDrop = next);
+  }
+
+  /// Where a card dragged from [from] lands with the finger at [p], in
+  /// the canvas's own coordinates.
+  ({int section, int? before})? cardLanding(Offset p, CardAt from) {
+    int? into;
+    for (final l in _landings) {
+      if (l.rect.contains(p)) into = l.section;
+    }
+    if (into == null) return null;
+    final cards = [
+      for (final c in _baseCards)
+        if (c.at.section == into && c.at != from) c,
+    ]..sort((a, b) => a.at.card.compareTo(b.at.card));
+    for (final c in cards) {
+      if (p.dy < c.rect.top ||
+          (p.dy <= c.rect.bottom && p.dx < c.rect.center.dx)) {
+        return (section: into, before: c.at.card);
+      }
+    }
+    return (section: into, before: null);
+  }
+
+  /// Drops the dragged card where the cards show it, and picks it.
+  void _cardDragEnd() {
+    final from = _cardDragging, drop = _cardDrop;
+    setState(() {
+      _cardDragging = null;
+      _cardDrop = null;
+    });
+    if (from == null || drop == null) return;
+    final placed = placeCard(editor.doc, from, drop.section, drop.before);
+    if (placed.at == from) return;
+    editor.apply(placed.doc, select: placed.at);
+  }
+
   /// Starts dragging the section at [section], grabbed at [global].
   void _dragStart(int section, Offset global) {
     final box = _content.currentContext?.findRenderObject() as RenderBox?;
@@ -807,19 +891,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
   void _dragUpdate(Offset global) {
     final from = _dragging;
     if (from == null) return;
-    final viewport = _viewport.currentContext?.findRenderObject() as RenderBox?;
-    if (viewport != null && _scroll.hasClients) {
-      final y = viewport.globalToLocal(global).dy;
-      final p = _scroll.position;
-      final step = y < 64
-          ? -14.0
-          : y > viewport.size.height - 120
-          ? 14.0
-          : 0.0;
-      if (step != 0) {
-        _scroll.jumpTo((p.pixels + step).clamp(0.0, p.maxScrollExtent));
-      }
-    }
+    _edgeScroll(global);
     final box = _content.currentContext?.findRenderObject() as RenderBox?;
     final base = _base;
     final size = _outlines.elementAtOrNull(from)?.size;
@@ -918,32 +990,57 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
       doc = placed.doc;
       order = placed.order;
     }
+    // While a card is dragged the cards show it where it would land.
+    final cardFrom = _cardDragging, cardDrop = _cardDrop;
+    CardAt? landed;
+    if (cardFrom != null && cardDrop != null) {
+      final placed = placeCard(
+        doc,
+        cardFrom,
+        cardDrop.section,
+        cardDrop.before,
+      );
+      doc = placed.doc;
+      landed = placed.at;
+    }
     final view = _drawnView(doc, v);
     final baseView = identical(doc, editor.doc)
         ? view
         : _drawnView(editor.doc, v);
-    final cardAtOf = Map<DashboardCard, CardAt>.identity();
-    final slotOf = Map<DashboardCard, int>.identity();
-    for (final (si, s) in [
-      (headerSection, view.header!),
-      ...view.sections.indexed,
-      (footerSection, view.footer!),
-    ]) {
-      for (final (ci, c) in s.cards.indexed) {
-        if (ci == s.cards.length - 1) {
-          slotOf[c] = si;
-        } else {
-          cardAtOf[c] = (view: v, section: si, card: ci);
+    // Where each drawn card is, and which section each Add card slot
+    // closes.
+    ({Map<DashboardCard, CardAt> cards, Map<DashboardCard, int> slots}) places(
+      DashboardView view,
+    ) {
+      final cards = Map<DashboardCard, CardAt>.identity();
+      final slots = Map<DashboardCard, int>.identity();
+      for (final (si, s) in [
+        (headerSection, view.header!),
+        ...view.sections.indexed,
+        (footerSection, view.footer!),
+      ]) {
+        for (final (ci, c) in s.cards.indexed) {
+          if (ci == s.cards.length - 1) {
+            slots[c] = si;
+          } else {
+            cards[c] = (view: v, section: si, card: ci);
+          }
         }
       }
+      return (cards: cards, slots: slots);
     }
+
+    final (cards: cardAtOf, slots: slotOf) = places(view);
     // A section's own place, which its widgets keep so they glide during a
     // drag. The header and footer keep theirs.
     int own(int si) => si < 0 ? si : order[si];
     Key cardKey(DashboardCard c) {
-      final si = slotOf[c] ?? cardAtOf[c]!.section;
-      final ci = slotOf.containsKey(c) ? 'add' : '${cardAtOf[c]!.card}';
-      return ValueKey('card-${own(si)}-$ci');
+      if (slotOf[c] case final si?) return ValueKey('card-${own(si)}-add');
+      var at = cardAtOf[c]!;
+      if (cardFrom != null && landed != null) {
+        at = cardBeforePlace(at, cardFrom, landed);
+      }
+      return ValueKey('card-${own(at.section)}-${at.card}');
     }
 
     final selected = editor.selected;
@@ -974,7 +1071,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
     final inset = em.editInset, tab = em.editTab;
     final outlineRadius = m.radius + inset;
     // Only a drag animates: other changes land at once.
-    final glide = from != null
+    final glide = from != null || cardFrom != null
         ? const Duration(milliseconds: 180)
         : Duration.zero;
     return LayoutBuilder(
@@ -1013,6 +1110,23 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
         Rect down(Rect r) => r.shift(Offset(0, lift));
         Rect outline(Rect section) => down(section.inflate(inset));
         _lift = lift;
+        final base = _base!;
+        final basePlaces = identical(view, baseView)
+            ? (cards: cardAtOf, slots: slotOf)
+            : places(baseView);
+        _baseCards = [
+          for (final p in base.cards)
+            if (basePlaces.cards[p.card] case final a?)
+              (rect: down(p.rect), at: a),
+        ];
+        _landings = [
+          if (base.header case final r?)
+            (rect: outline(r), section: headerSection),
+          for (final (i, r) in base.sections.indexed)
+            (rect: outline(r), section: i),
+          if (base.footer case final r?)
+            (rect: outline(r), section: footerSection),
+        ];
         // Each column ends with an Add section slot, so an empty column
         // shows where a section can go.
         final slotHeight = m.rowHeight;
@@ -1122,7 +1236,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
           );
         }
         Rect? cardRect;
-        if (pickedCard && from == null) {
+        if (pickedCard && from == null && cardFrom == null) {
           for (final p in layout.cards) {
             if (cardAtOf[p.card] == selected) cardRect = down(p.rect);
           }
@@ -1219,13 +1333,15 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                                     rect: down(p.rect),
                                     child: Opacity(
                                       opacity:
-                                          from != null &&
-                                              own(
-                                                    slotOf[p.card] ??
-                                                        cardAtOf[p.card]!
-                                                            .section,
-                                                  ) ==
-                                                  from
+                                          (landed != null &&
+                                                  cardAtOf[p.card] == landed) ||
+                                              from != null &&
+                                                  own(
+                                                        slotOf[p.card] ??
+                                                            cardAtOf[p.card]!
+                                                                .section,
+                                                      ) ==
+                                                      from
                                           ? .35
                                           : 1,
                                       child: slotOf.containsKey(p.card)
@@ -1235,20 +1351,31 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                                                 add(section: slotOf[p.card]),
                                               ),
                                             )
-                                          : _EditableCard(
-                                              key: cardAtOf[p.card] == selected
-                                                  ? _picked
-                                                  : null,
-                                              card: p.card,
+                                          : _CardDrag(
                                               at: cardAtOf[p.card]!,
-                                              hidden: _hiddenNow(
-                                                p.card,
-                                                cardAtOf[p.card]!,
+                                              size: p.rect.size,
+                                              radius: m.radius,
+                                              color: scheme.primary,
+                                              onStart: _cardDragStart,
+                                              onUpdate: _cardDragUpdate,
+                                              onEnd: _cardDragEnd,
+                                              child: _EditableCard(
+                                                key:
+                                                    cardAtOf[p.card] == selected
+                                                    ? _picked
+                                                    : null,
+                                                card: p.card,
+                                                at: cardAtOf[p.card]!,
+                                                hidden: _hiddenNow(
+                                                  p.card,
+                                                  cardAtOf[p.card]!,
+                                                ),
+                                                selected:
+                                                    cardAtOf[p.card] ==
+                                                    selected,
+                                                scope: scope,
+                                                onTap: editor.select,
                                               ),
-                                              selected:
-                                                  cardAtOf[p.card] == selected,
-                                              scope: scope,
-                                              onTap: editor.select,
                                             ),
                                     ),
                                   ),
@@ -1635,6 +1762,41 @@ class _SectionTab extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A card in edit mode that a long press lifts to drag elsewhere: a
+/// tinted outline of it follows the finger. The card it is dragged from
+/// is the one at [at] when the drag starts.
+class _CardDrag extends StatelessWidget {
+  const _CardDrag({
+    required this.at,
+    required this.size,
+    required this.radius,
+    required this.color,
+    required this.onStart,
+    required this.onUpdate,
+    required this.onEnd,
+    required this.child,
+  });
+
+  final CardAt at;
+  final Size size;
+  final double radius;
+  final Color color;
+  final ValueChanged<CardAt> onStart;
+  final ValueChanged<Offset> onUpdate;
+  final VoidCallback onEnd;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LongPressDraggable<CardAt>(
+    data: at,
+    feedback: _SectionGhost(size: size, radius: radius, color: color),
+    onDragStarted: () => onStart(at),
+    onDragUpdate: (d) => onUpdate(d.globalPosition),
+    onDragEnd: (_) => onEnd(),
+    child: child,
+  );
 }
 
 /// What follows the finger while a section is dragged: its outline, tinted.

@@ -362,7 +362,7 @@ export function actionField({ value = {}, required = false, toggle = false, onPi
   return { el: wrap };
 }
 
-export function iconField({ value = '', title, onPick }) {
+export function iconField({ value = '', title, placeholder = null, onPick }) {
   const box = el('button', 'dp-field');
   box.type = 'button';
   let current = value;
@@ -374,7 +374,7 @@ export function iconField({ value = '', title, onPick }) {
     if (!current) {
       lead.appendChild(svgPath(PLACEHOLDER, 20));
       text.classList.add('placeholder');
-      text.textContent = pluginText('Choose an icon');
+      text.textContent = placeholder || pluginText('Choose an icon');
     } else {
       const [path] = await iconPaths([current]);
       lead.appendChild(svgPath(path || PLACEHOLDER, 20));

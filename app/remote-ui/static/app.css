@@ -2285,6 +2285,7 @@ select.field.nde-select { width: auto; height: 38px; margin: 0; font-size: 14px;
 .nde-gap { position: absolute; cursor: col-resize; touch-action: none; }
 .nde-gap-line { position: absolute; width: 4px !important; margin-left: 8px; background: var(--primary); border-radius: 2px; pointer-events: none; }
 .nde-ghost { position: absolute; box-sizing: border-box; border: 2.5px solid var(--primary); border-radius: 22px; background: color-mix(in srgb, var(--primary) 14%, transparent); pointer-events: none; z-index: 3; }
+.nde-card-ghost { border-radius: 14px; }
 .nde-mark { position: absolute; background: var(--primary); border-radius: 2px; pointer-events: none; z-index: 3; }
 .nde-tools { position: absolute; z-index: 2; display: flex; padding: 4px; border-radius: 22px; background: var(--surface); box-shadow: 0 2px 10px var(--shadow); }
 .nde-status { margin-top: 16px; color: var(--muted); }
@@ -2321,8 +2322,6 @@ select.field.nde-select { width: auto; height: 38px; margin: 0; font-size: 14px;
 .nds-dot { width: 100%; height: 100%; border-radius: 50%; border: 1px solid var(--outline); box-sizing: border-box; }
 .nds-dot.empty { background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); }
 .nds-default::after { content: ""; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--outline); background: linear-gradient(135deg, transparent calc(50% - 1px), #e53935 calc(50% - 1px), #e53935 calc(50% + 1px), transparent calc(50% + 1px)); }
-.nds-icon-field { text-align: left; cursor: pointer; }
-.nds-icon-field.placeholder { color: var(--muted); }
 .nds-note { font-size: 12.5px; color: var(--muted); line-height: 1.4; padding: 2px 0 6px; }
 .nds-entities { display: flex; flex-direction: column; }
 .nds-add { position: relative; }

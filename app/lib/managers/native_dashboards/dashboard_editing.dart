@@ -109,6 +109,36 @@ Map<String, Object?> removeCard(Map<String, Object?> doc, CardAt at) {
   return (doc: next, at: (view: at.view, section: section, card: place));
 }
 
+/// [doc] with the card at [at] dragged into [section] of its view (a
+/// section, the header or the footer), before the card that is [before]
+/// there now, or at its end when [before] is null. And where it went.
+({Map<String, Object?> doc, CardAt at}) placeCard(
+  Map<String, Object?> doc,
+  CardAt at,
+  int section,
+  int? before,
+) {
+  final next = copyDashboardDoc(doc);
+  final card = _cards(next, at.view, at.section).removeAt(at.card);
+  final into = _cards(next, at.view, section);
+  var place = before ?? into.length;
+  // The card left a place before [before] in its own section.
+  if (section == at.section && before != null && before > at.card) place--;
+  place = place.clamp(0, into.length);
+  into.insert(place, card);
+  return (doc: next, at: (view: at.view, section: section, card: place));
+}
+
+/// Where a card shown at [shown] while the card at [from] is dragged to
+/// [to] stands in the document before the drag, so it keeps its widget.
+CardAt cardBeforePlace(CardAt shown, CardAt from, CardAt to) {
+  if (shown.section == to.section && shown.card == to.card) return from;
+  var i = shown.card;
+  if (shown.section == to.section && i > to.card) i--;
+  if (shown.section == from.section && i >= from.card) i++;
+  return (view: shown.view, section: shown.section, card: i);
+}
+
 /// [doc] with [card] at the end of [section] of [view], or in a new
 /// section at the end of the view when [section] is null or the view has
 /// none. And where the card went.
@@ -684,6 +714,14 @@ class DashboardEditor extends ChangeNotifier {
       case 'card.move':
         final r = moveCard(doc, at(), number('by'));
         if (r == null) throw const FormatException('cannot move further');
+        return (doc: r.doc, landed: {'at': where(r.at)});
+      case 'card.place':
+        final r = placeCard(
+          doc,
+          at(),
+          number('section'),
+          (args['before'] as num?)?.toInt(),
+        );
         return (doc: r.doc, landed: {'at': where(r.at)});
       case 'card.add':
         final type = '${args['type'] ?? ''}';

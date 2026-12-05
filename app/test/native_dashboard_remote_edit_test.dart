@@ -86,6 +86,42 @@ void main() {
     expect(((r.doc['views'] as List).first as Map)['column_widths'], [40, 60]);
   });
 
+  test('a card placed by a drag lands before the card it was dropped on', () {
+    var r = applyDashboardOp(doc(), 'section.add', {'view': 0});
+    r = applyDashboardOp(r.doc, 'card.place', {
+      'at': {'view': 0, 'section': 0, 'card': 0},
+      'section': 1,
+      'before': null,
+    });
+    expect(cards(r.doc).length, 1);
+    expect((cards(r.doc, 1).single as Map)['heading'], 'Lights');
+    expect(r.landed['at'], {'view': 0, 'section': 1, 'card': 0});
+    // Into the header and back, then later in its own section.
+    r = applyDashboardOp(r.doc, 'card.place', {
+      'at': {'view': 0, 'section': 0, 'card': 0},
+      'section': headerSection,
+      'before': null,
+    });
+    final view = (r.doc['views'] as List).first as Map;
+    expect(((view['header'] as Map)['cards'] as List).length, 1);
+    final placed = placeCard(doc(), (view: 0, section: 0, card: 0), 0, 2);
+    expect((cards(placed.doc).last as Map)['heading'], 'Lights');
+    expect(placed.at, (view: 0, section: 0, card: 1));
+    // While dragged, the other card keeps where it stood before.
+    expect(
+      cardBeforePlace(
+        (view: 0, section: 0, card: 0),
+        (view: 0, section: 0, card: 0),
+        placed.at,
+      ),
+      (view: 0, section: 0, card: 1),
+    );
+    expect(
+      cardBeforePlace(placed.at, (view: 0, section: 0, card: 0), placed.at),
+      (view: 0, section: 0, card: 0),
+    );
+  });
+
   test('an edit that does not apply is refused', () {
     expect(
       () => applyDashboardOp(doc(), 'card.remove', {

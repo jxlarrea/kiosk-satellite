@@ -1312,6 +1312,46 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a long press drags a card into another section', (
+      tester,
+    ) async {
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      List<DashboardSection> shown() =>
+          manager.editor.value!.dashboard.views.single.sections;
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('Bright')),
+      );
+      await tester.pump(const Duration(milliseconds: 700));
+      await gesture.moveBy(const Offset(0, 20));
+      await tester.pump();
+      // Left of the Covers heading: the card lands before it.
+      await gesture.moveTo(
+        tester.getTopLeft(
+              find
+                  .ancestor(
+                    of: find.text('Covers'),
+                    matching: find.byType(DashboardCardView),
+                  )
+                  .first,
+            ) +
+            const Offset(8, 8),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(shown()[1].cards.first.config['name'], 'Bright');
+      expect(shown()[0].cards.length, 2);
+      expect(manager.editor.value!.selected, (view: 0, section: 1, card: 0));
+      // Undo puts it back.
+      await tester.tap(find.byTooltip('Undo'));
+      await tester.pump();
+      expect(shown()[0].cards[1].config['name'], 'Bright');
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a settings panel lies over the dashboard, not beside it', (
       tester,
     ) async {

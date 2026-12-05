@@ -1,7 +1,7 @@
 import { t } from './localization.js';
 import { entitySpec, pickEntity, pickField } from './entity_picker.js';
 import { groundControlTag } from './ground_control.js';
-import { pickIcon } from './plugin_lists.js';
+import { iconField } from './plugin_lists.js';
 import { pickColor, timeBox } from './widgets.js';
 
 /* The settings panels of the remote dashboard editor. The kiosk describes
@@ -407,16 +407,15 @@ export function settingsPanel({ load, change, onClose, actions = [] }) {
         return rowShell(row.title, { trailing: toggle(row.value, send) });
       case 'step':
         return rowShell(row.title, { trailing: stepper(row.value, row, send) });
-      case 'icon': {
-        const b = el('button', 'field nds-icon-field', row.value || row.placeholder || t('nativeDashboardsFromEntity'));
-        b.type = 'button';
-        if (!row.value) b.classList.add('placeholder');
-        b.addEventListener('click', async () => {
-          const picked = await pickIcon({ title: row.title, value: row.value || '' });
-          if (picked != null) send(picked || null);
+      case 'icon':
+        return rowShell(row.title, {
+          child: iconField({
+            value: row.value || '',
+            title: row.title,
+            placeholder: row.placeholder || t('nativeDashboardsFromEntity'),
+            onPick: (picked) => send(picked || null),
+          }).el,
         });
-        return rowShell(row.title, { child: b });
-      }
       case 'color':
         return rowShell(row.title, { trailing: colorField(row, send) });
       case 'chips':
