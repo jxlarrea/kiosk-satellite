@@ -2272,6 +2272,7 @@ select.field.nde-select { width: auto; height: 38px; margin: 0; font-size: 14px;
 .nde-body { flex: 1; overflow: auto; padding: 24px; display: flex; flex-direction: column; align-items: center; }
 .nde-stage { position: relative; flex: none; border-radius: 12px; box-shadow: 0 2px 14px var(--shadow); }
 .nde-img { display: block; width: 100%; height: 100%; border-radius: 12px; user-select: none; -webkit-user-drag: none; }
+.nde-stage.waiting { visibility: hidden; }
 .nde-layer { position: absolute; inset: 0; }
 .nde-card { position: absolute; box-sizing: border-box; border-radius: 14px; cursor: pointer; }
 .nde-card:hover { outline: 2px solid var(--outline); outline-offset: 1px; }

@@ -256,6 +256,9 @@ export async function openDashboardEditor(d, { onClose } = {}) {
   img.draggable = false;
   const layer = el('div', 'nde-layer');
   stage.append(img, layer);
+  // Hidden until the first picture arrives, so no broken image or empty
+  // frame shows.
+  stage.classList.add('waiting');
   const status = el('div', 'nde-status');
   body.append(stage, status);
   const main = el('div', 'nde-main');
@@ -265,13 +268,44 @@ export async function openDashboardEditor(d, { onClose } = {}) {
   document.body.appendChild(root);
   document.body.classList.add('nde-open');
 
-  const close = () => {
+  // Saves on their way to the kiosk.
+  const saving = new Set();
+  const track = (promise) => {
+    saving.add(promise);
+    promise.finally(() => saving.delete(promise));
+    return promise;
+  };
+  // Closing a tab or reloading while a save is on its way asks first.
+  const onUnload = (e) => {
+    if (!saving.size) return;
+    e.preventDefault();
+    e.returnValue = '';
+  };
+  window.addEventListener('beforeunload', onUnload);
+
+  // The editor takes a place in the browser's history, so Back closes it
+  // instead of changing the page behind it.
+  const marker = `nde-${Date.now()}`;
+  history.pushState({ nde: marker }, '', location.href);
+  const onPop = () => close({ fromHistory: true });
+  window.addEventListener('popstate', onPop);
+
+  let closing = false;
+  async function close({ fromHistory = false } = {}) {
+    if (closing) return;
+    closing = true;
+    window.removeEventListener('popstate', onPop);
+    // What is still being typed or saved reaches the kiosk first.
+    await s.panel?.flush?.();
+    await Promise.allSettled([...saving]);
+    window.removeEventListener('beforeunload', onUnload);
+    if (!fromHistory && history.state?.nde === marker) history.back();
     root.remove();
     document.body.classList.remove('nde-open');
     window.removeEventListener('keydown', onKey);
     resize.disconnect();
     onClose?.();
-  };
+  }
   const onKey = (e) => {
     if (document.querySelector('.modal-back')) return;
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
@@ -296,7 +330,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
 
   function paintBar() {
     const views = (s.preview?.views || []).map((v) => [v.path, v.title]);
-    const closeBtn = iconButton(ICONS.close, t('commonClose'), close);
+    const closeBtn = iconButton(ICONS.close, t('commonClose'), () => close());
     const title = el('div', 'nde-title', d.title);
     const viewSel = select(views, s.view || '', (v) => { s.view = v; s.selected = null; render(); }, t('libraryView'));
     if (views.length < 2) viewSel.disabled = true;
@@ -324,7 +358,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     const addSectionBtn = textButton(ICONS.addSection, t('nativeDashboardsAddSection'), addSection);
     const done = el('button', 'btn-primary nde-done', t('dashboardPickerDone'));
     done.type = 'button';
-    done.addEventListener('click', close);
+    done.addEventListener('click', () => close());
     const left = el('div', 'nde-bar-group');
     left.append(closeBtn, title, viewSel, viewSettings, addView, sizeSel, themeSel, el('span', 'nde-spinner'));
     const right = el('div', 'nde-bar-group');
@@ -645,7 +679,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     s.busy = true;
     const before = s.doc;
     try {
-      const r = await cmd('dashboardEdit', { id: s.id, rev: s.rev, op, ...args });
+      const r = await track(cmd('dashboardEdit', { id: s.id, rev: s.rev, op, ...args }));
       if (!r?.ok) {
         // Changed elsewhere: take the kiosk's copy and draw it.
         if (String(r?.error || '').startsWith('stale rev')) { await load(); return null; }
@@ -709,7 +743,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
       onClose: closePanel,
       actions: panelActions(p),
     });
-    s.panel = { ...p, root: panel.root, refresh: panel.refresh };
+    s.panel = { ...p, root: panel.root, refresh: panel.refresh, flush: panel.flush };
     side.replaceChildren(panel.root);
     root.classList.add('with-panel');
   }
@@ -787,7 +821,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
   // name typed is one step), the picture drawn again shortly after.
   async function setting(p, row, value) {
     const before = s.doc;
-    const r = await cmd('dashboardSetting', { id: s.id, rev: s.rev, ...target(p), row: row.id, value });
+    const r = await track(cmd('dashboardSetting', { id: s.id, rev: s.rev, ...target(p), row: row.id, value }));
     if (!r?.ok) {
       if (String(r?.error || '').startsWith('stale rev')) { await load(); return null; }
       showToast({ title: r?.error || 'error', kind: 'error' });
@@ -839,6 +873,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     s.preview = r.data;
     s.view = r.data.view;
     img.src = next.src;
+    stage.classList.remove('waiting');
     paintBar();
     paintLayer();
   }

@@ -327,6 +327,8 @@ export function settingsPanel({ load, change, onClose, actions = [] }) {
   const body = el('div', 'nds-body');
   root.append(head, body);
   const st = { data: null, open: null };
+  // Names typed but not sent yet, by row, so closing sends them first.
+  const typing = new Map();
 
   function paint() {
     const data = st.data;
@@ -384,9 +386,11 @@ export function settingsPanel({ load, change, onClose, actions = [] }) {
         input.value = row.value ?? '';
         if (row.placeholder) input.placeholder = row.placeholder;
         let timer = null;
+        const now = () => { clearTimeout(timer); typing.delete(row.id); return send(input.value); };
         input.addEventListener('input', () => {
           clearTimeout(timer);
-          timer = setTimeout(() => send(input.value), 400);
+          typing.set(row.id, now);
+          timer = setTimeout(now, 400);
         });
         return rowShell(row.title, { child: input });
       }
@@ -455,6 +459,8 @@ export function settingsPanel({ load, change, onClose, actions = [] }) {
   return {
     root,
     refresh: async () => { const data = await load(); if (data) { st.data = data; paint(); } },
+    // Sends what is still being typed.
+    flush: () => Promise.all([...typing.values()].map((f) => f())),
   };
 }
 
