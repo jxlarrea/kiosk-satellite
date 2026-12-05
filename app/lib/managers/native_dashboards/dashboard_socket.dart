@@ -101,6 +101,9 @@ class DashboardHaSocket {
   /// Keeps the connection open and subscribed to [ids]. An empty set
   /// closes it.
   void watch(Set<String> ids) {
+    // The same entities as now: the subscription stands, and Home
+    // Assistant is not asked to send every state again.
+    if (_running && setEquals(_wanted, ids)) return;
     _wanted = Set.unmodifiable(ids);
     if (_wanted.isEmpty) {
       stop();

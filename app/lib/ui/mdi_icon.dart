@@ -1,10 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:isolate';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:path_parsing/path_parsing.dart';
 
 import 'text_snapshot.dart';
 
@@ -22,9 +23,9 @@ import 'text_snapshot.dart';
 /// megabyte-plus asset AND it would cost the app its icon tree shaking,
 /// because looking an icon up by name means a non-const IconData, and
 /// that turns the Material font from 25KB into the whole 1.6MB of it.
-/// Paths draw through flutter_svg, which is already here for the app's
-/// own artwork, and scale to any size (a notification can ask to be drawn
-/// four times over).
+/// Paths are parsed once and painted directly, so an icon looked up before
+/// draws in its first frame, at any size (a notification can ask to be
+/// drawn four times over).
 abstract final class MdiIcons {
   /// Where a shard is read from. Swapped in tests, which cannot wait on
   /// the asset channel from outside a pumping widget test.
@@ -246,6 +247,65 @@ abstract final class MdiIcons {
     _resolved[key] = path;
     return path;
   }
+
+  /// Whether [name] was looked up already, and its path then (null for
+  /// no such icon), so an icon drawn again draws in its first frame.
+  static ({String? path})? known(String name) {
+    final key = normalize(name);
+    return _resolved.containsKey(key) ? (path: _resolved[key]) : null;
+  }
+
+  /// [path] as a path to draw on the 24 by 24 grid, parsed once.
+  static ui.Path parsed(String path) => _parsed[path] ??= () {
+    final out = _PathWriter();
+    writeSvgPathDataToPath(path, out);
+    return out.path;
+  }();
+  static final _parsed = <String, ui.Path>{};
+}
+
+/// Writes parsed SVG path data into a [ui.Path].
+class _PathWriter extends PathProxy {
+  final path = ui.Path();
+
+  @override
+  void moveTo(double x, double y) => path.moveTo(x, y);
+
+  @override
+  void lineTo(double x, double y) => path.lineTo(x, y);
+
+  @override
+  void cubicTo(
+    double x1,
+    double y1,
+    double x2,
+    double y2,
+    double x3,
+    double y3,
+  ) => path.cubicTo(x1, y1, x2, y2, x3, y3);
+
+  @override
+  void close() => path.close();
+}
+
+/// Paints an icon's path, scaled from the 24 by 24 grid to the box.
+class _GlyphPainter extends CustomPainter {
+  const _GlyphPainter(this.path, this.color);
+
+  final ui.Path path;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 24, size.height / 24);
+    canvas.drawPath(path, Paint()..color = color);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_GlyphPainter old) =>
+      old.path != path || old.color != color;
 }
 
 /// Draws a Material Design Icon by name, falling back to [fallback] while
@@ -295,18 +355,19 @@ class _MdiIconState extends State<MdiIcon> {
     }
   }
 
-  Future<void> _resolve() async {
+  void _resolve() {
+    // An icon looked up before draws at once, with no fallback first.
+    if (MdiIcons.known(widget.name) case final known?) {
+      _path = known.path;
+      _looked = true;
+      return;
+    }
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
     final name = widget.name;
     final path = await MdiIcons.path(name);
-    // The SVG is compiled on a background isolate the first time, and
-    // until then the glyph draws as nothing. Waiting for it here keeps
-    // the fallback up meanwhile and lets the glyph paint within a frame
-    // of replacing it.
-    if (path != null) {
-      try {
-        await SvgStringLoader(_svg(path)).loadBytes(null);
-      } catch (_) {}
-    }
     if (!mounted || widget.name != name) return;
     setState(() {
       _path = path;
@@ -320,10 +381,6 @@ class _MdiIconState extends State<MdiIcon> {
     });
   }
 
-  static String _svg(String path) =>
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
-      '<path d="$path"/></svg>';
-
   @override
   Widget build(BuildContext context) {
     final path = _path;
@@ -335,11 +392,10 @@ class _MdiIconState extends State<MdiIcon> {
         shadows: widget.shadows,
       );
     }
-    Widget glyph(Color color) => SvgPicture.string(
-      _svg(path),
-      width: widget.size,
-      height: widget.size,
-      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+    final drawn = MdiIcons.parsed(path);
+    Widget glyph(Color color) => CustomPaint(
+      size: Size.square(widget.size),
+      painter: _GlyphPainter(drawn, color),
     );
     if (widget.shadows.isEmpty) return glyph(widget.color);
     return Stack(

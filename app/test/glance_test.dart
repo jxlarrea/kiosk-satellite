@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/app_container.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
@@ -320,7 +319,13 @@ void main() {
       await tester.pump();
       // The real icon, not the Material lookalike the table used to pick.
       expect(find.byIcon(Icons.lightbulb), findsNothing);
-      expect(find.byType(SvgPicture), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(MdiIcon),
+          matching: find.byType(CustomPaint),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('an unknown name keeps the domain default', (tester) async {
@@ -342,7 +347,13 @@ void main() {
       );
       await tester.pump();
       expect(find.byIcon(Icons.lock), findsOneWidget);
-      expect(find.byType(SvgPicture), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(MdiIcon),
+          matching: find.byType(CustomPaint),
+        ),
+        findsNothing,
+      );
     });
 
     test('state picks the icon apart, so open and shut differ', () {

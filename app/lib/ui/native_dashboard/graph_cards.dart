@@ -66,6 +66,8 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
   @override
   void initState() {
     super.initState();
+    // Lines fetched a moment ago draw in the first frame.
+    _history = widget.scope.manager.historyNow(_ids, _span) ?? const {};
     unawaited(_load());
     // Fresh history now and then, and the newest state in between.
     _refresh = Timer.periodic(const Duration(minutes: 5), (_) => _load());

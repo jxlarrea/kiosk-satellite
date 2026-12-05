@@ -126,6 +126,59 @@ class NativeDashboardScreen extends StatefulWidget {
 class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
   final _canvas = GlobalKey<DashboardEditCanvasState>();
 
+  /// The views kept built, the one on screen last: a switch to one of them
+  /// shows it at once, its cards as they were, with nothing to load again.
+  final _kept = <String>[];
+  bool _warmed = false;
+  static const _keepViews = 4;
+
+  /// The views to keep built with [current] on screen: the ones visited,
+  /// and after the first frame the others in the dashboard's order, at
+  /// most [_keepViews].
+  List<String> _keep(NativeDashboard d, String current) {
+    final paths = {for (final v in d.views) v.path};
+    _kept
+      ..removeWhere((p) => !paths.contains(p) || p == current)
+      ..add(current);
+    while (_kept.length > _keepViews) {
+      _kept.removeAt(0);
+    }
+    if (!_warmed) {
+      _warmed = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        setState(() {
+          for (final v in d.views) {
+            if (_kept.length >= _keepViews) break;
+            if (!_kept.contains(v.path)) _kept.insert(0, v.path);
+          }
+        });
+      });
+    }
+    final kept = {..._kept};
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.manager.keepViews(d.id, kept);
+    });
+    return List.of(_kept);
+  }
+
+  @override
+  void didUpdateWidget(NativeDashboardScreen old) {
+    super.didUpdateWidget(old);
+    // Another dashboard: its own views, warmed again.
+    if (old.dashboard.id != widget.dashboard.id) {
+      widget.manager.forgetViews(old.dashboard.id);
+      _kept.clear();
+      _warmed = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.manager.forgetViews(widget.dashboard.id);
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -228,12 +281,6 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                     final box = BoxConstraints.tight(
                                       docks.free.size,
                                     );
-                                    final layout = layoutView(
-                                      view,
-                                      box.maxWidth,
-                                      m,
-                                      shows: shows,
-                                    );
                                     Widget docked(Widget child) => Stack(
                                       children: [
                                         Positioned.fromRect(
@@ -281,13 +328,19 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                     );
                                     // No fade at the edges: the cards end
                                     // where the screen does.
-                                    return docked(
-                                      SingleChildScrollView(
+                                    Widget body(DashboardView v) {
+                                      final layout = layoutView(
+                                        v,
+                                        box.maxWidth,
+                                        m,
+                                        shows: shows,
+                                      );
+                                      return SingleChildScrollView(
                                         key: PageStorageKey(
-                                          'native-dashboard-${dashboard.id}-${view.path}',
+                                          'native-dashboard-${dashboard.id}-${v.path}',
                                         ),
                                         padding: EdgeInsets.only(
-                                          top: m.edge(view, 'top'),
+                                          top: m.edge(v, 'top'),
                                         ),
                                         child: SizedBox(
                                           height: layout.height,
@@ -305,6 +358,32 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                             ],
                                           ),
                                         ),
+                                      );
+                                    }
+
+                                    // The views kept built wait offstage,
+                                    // still and with their video stopped.
+                                    return docked(
+                                      Stack(
+                                        fit: StackFit.expand,
+                                        children: [
+                                          for (final p in _keep(
+                                            dashboard,
+                                            view.path,
+                                          ))
+                                            KeyedSubtree(
+                                              key: ValueKey('view-$p'),
+                                              child: Offstage(
+                                                offstage: p != view.path,
+                                                child: TickerMode(
+                                                  enabled: p == view.path,
+                                                  child: body(
+                                                    dashboard.view(p),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                     );
                                   },

@@ -69,23 +69,32 @@ void main() {
   testWidgets('the widget draws the icon, and the fallback until it can', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(
-          body: MdiIcon(
-            name: 'mdi:washing-machine',
-            size: 40,
-            color: Colors.white,
-            fallback: Icons.info_outline,
-          ),
+    Widget icon(String name) => MaterialApp(
+      home: Scaffold(
+        body: MdiIcon(
+          name: name,
+          size: 40,
+          color: Colors.white,
+          fallback: Icons.info_outline,
         ),
       ),
     );
-    // The path is read from the bundle, so the first frame is the
-    // fallback rather than an empty hole.
+    await tester.pumpWidget(icon('mdi:robot-vacuum'));
+    // The path is read from the bundle, so the first frame of an icon not
+    // looked up yet is the fallback rather than an empty hole.
     expect(find.byIcon(Icons.info_outline), findsOneWidget);
-    await tester.pumpAndSettle();
+
+    // An icon looked up before (by the tests above) draws in its first
+    // frame, with no fallback in between.
+    await tester.pumpWidget(icon('mdi:washing-machine'));
     expect(find.byIcon(Icons.info_outline), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(MdiIcon),
+        matching: find.byType(CustomPaint),
+      ),
+      findsOneWidget,
+    );
 
     // A name with no icon behind it keeps the fallback for good.
     await tester.pumpWidget(

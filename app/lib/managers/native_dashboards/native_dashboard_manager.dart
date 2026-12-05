@@ -396,10 +396,14 @@ class NativeDashboardManager extends Manager {
     if (current.value case final d?) ...[
       ...d.view(viewPath.value).entityIds,
       ...d.dockEntityIds,
+      for (final p in _keptViews[d.id] ?? const <String>{})
+        ...d.view(p).entityIds,
     ],
     if (home.value case final d?) ...[
       ...d.view(homeViewPath.value).entityIds,
       ...d.dockEntityIds,
+      for (final p in _keptViews[d.id] ?? const <String>{})
+        ...d.view(p).entityIds,
     ],
     // The more info dialog's entity, which need not be on the view.
     ?moreInfo.value,
@@ -411,7 +415,25 @@ class NativeDashboardManager extends Manager {
     if (editor.value case final e?) ...e.dashboard.dockEntityIds,
   };
 
+  /// The views a dashboard keeps built besides the one on screen, by its
+  /// id, so a switch to one of them shows it at once with live states.
+  final _keptViews = <String, Set<String>>{};
+
+  /// Keeps the views at [paths] of the dashboard [id] subscribed, as its
+  /// screen keeps them built.
+  void keepViews(String id, Set<String> paths) {
+    if (setEquals(_keptViews[id], paths)) return;
+    _keptViews[id] = Set.unmodifiable(paths);
+    _follow();
+  }
+
+  /// Stops keeping the views of the dashboard [id].
+  void forgetViews(String id) {
+    if (_keptViews.remove(id) != null) _follow();
+  }
+
   void _follow() {
+    _dropOldForecasts();
     final ids = _visibleIds;
     entities.seed({
       for (final id in ids)
@@ -468,8 +490,27 @@ class NativeDashboardManager extends Manager {
     }
     final data = _fetchHistory(ids, span);
     _history[key] = (at: DateTime.now(), data: data);
+    unawaited(
+      data.then((v) {
+        if (v.isNotEmpty) _historyDone[key] = (at: DateTime.now(), data: v);
+      }),
+    );
     return data;
   }
+
+  /// What [history] last brought for [ids] over [span], while it is under
+  /// two minutes old, so a card drawn again draws its lines at once.
+  Map<String, List<HistoryPoint>>? historyNow(List<String> ids, Duration span) {
+    final kept = _historyDone['${[...ids]..sort()}|${span.inMinutes}'];
+    if (kept == null ||
+        DateTime.now().difference(kept.at) >= const Duration(minutes: 2)) {
+      return null;
+    }
+    return kept.data;
+  }
+
+  final _historyDone =
+      <String, ({DateTime at, Map<String, List<HistoryPoint>> data})>{};
 
   Future<Map<String, List<HistoryPoint>>> _fetchHistory(
     List<String> ids,
@@ -511,10 +552,30 @@ class NativeDashboardManager extends Manager {
   final _forecasts =
       <String, ({ValueNotifier<List<Map>?> value, int handle, int refs})>{};
 
+  /// When each forecast no card watches any more was let go. It is kept
+  /// two minutes, so a card drawn again shows its days at once, and
+  /// dropped by [_dropOldForecasts].
+  final _forecastLetGo = <String, DateTime>{};
+
+  void _dropOldForecasts() {
+    final now = DateTime.now();
+    for (final MapEntry(key: entity, value: at) in [
+      ..._forecastLetGo.entries,
+    ]) {
+      if (now.difference(at) < const Duration(minutes: 2)) continue;
+      _forecastLetGo.remove(entity);
+      final kept = _forecasts.remove(entity);
+      if (kept == null) continue;
+      socket.unsubscribe(kept.handle);
+      kept.value.dispose();
+    }
+  }
+
   /// The daily forecast of weather entity [entity], as Home Assistant's
   /// `weather/subscribe_forecast` sends it, kept current while watched.
   /// Each watch is ended with [releaseForecast].
   ValueListenable<List<Map>?> watchForecast(String entity) {
+    _forecastLetGo.remove(entity);
     final kept = _forecasts[entity];
     if (kept != null) {
       _forecasts[entity] = (
@@ -556,9 +617,9 @@ class NativeDashboardManager extends Manager {
       );
       return;
     }
-    _forecasts.remove(entity);
-    socket.unsubscribe(kept.handle);
-    kept.value.dispose();
+    // The last watch: kept two minutes before it is dropped.
+    _forecasts[entity] = (value: kept.value, handle: kept.handle, refs: 0);
+    _forecastLetGo[entity] = DateTime.now();
   }
 
   /// Home Assistant's name for an entity attribute in the app's language,
