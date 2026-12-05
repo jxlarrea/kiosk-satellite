@@ -21177,6 +21177,120 @@ abstract class UiStrings {
   /// **'Docks that do not fit'**
   String get nativeDashboardsFoldedDocks;
 
+  /// Name of the Glance card, as Home Assistant's: several entities side by side, each with its name, icon and state.
+  ///
+  /// In en, this message translates to:
+  /// **'Glance'**
+  String get nativeDashboardsGlance;
+
+  /// What the Glance card shows, in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Several entities side by side, with their icons and states.'**
+  String get nativeDashboardsGlanceHint;
+
+  /// Name of the Picture card, as Home Assistant's: an image with a tap action.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture'**
+  String get nativeDashboardsPicture;
+
+  /// What the Picture card shows, in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'An image from a link or Home Assistant, with a tap action.'**
+  String get nativeDashboardsPictureHint;
+
+  /// Name of the Badges card: a row of Home Assistant's entity badges, small chips with an entity's icon and state.
+  ///
+  /// In en, this message translates to:
+  /// **'Badges'**
+  String get nativeDashboardsBadges;
+
+  /// What the Badges card shows, in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Small chips with entities\' icons and states, made for a header.'**
+  String get nativeDashboardsBadgesHint;
+
+  /// Setting of a Glance card: how many entities show side by side on a line.
+  ///
+  /// In en, this message translates to:
+  /// **'Columns'**
+  String get nativeDashboardsColumns;
+
+  /// Row in the list of native dashboards, on the device and in the remote admin, that makes a new dashboard filled with the person's own Home Assistant entities, laid out for this kiosk's screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from template'**
+  String get nativeDashboardsFromTemplate;
+
+  /// Second line of the Start from template row.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled with your Home Assistant entities, laid out for this screen.'**
+  String get nativeDashboardsFromTemplateHint;
+
+  /// Title of the first view of a dashboard made from the template.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get nativeDashboardsTemplateHome;
+
+  /// Title of the second view of a dashboard made from the template, with lights, switches, media players and sensors.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices'**
+  String get nativeDashboardsTemplateDevices;
+
+  /// Heading of the template's section with thermostats and a temperature graph.
+  ///
+  /// In en, this message translates to:
+  /// **'Climate'**
+  String get nativeDashboardsTemplateClimate;
+
+  /// Heading of the template's section with Home Assistant scenes as buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenes'**
+  String get nativeDashboardsTemplateScenes;
+
+  /// Heading of the template's section with lights.
+  ///
+  /// In en, this message translates to:
+  /// **'Lights'**
+  String get nativeDashboardsTemplateLights;
+
+  /// Heading of the template's section with covers such as blinds, curtains and garage doors.
+  ///
+  /// In en, this message translates to:
+  /// **'Covers'**
+  String get nativeDashboardsTemplateCovers;
+
+  /// Heading of the template's section with a camera and the locks.
+  ///
+  /// In en, this message translates to:
+  /// **'Entrances'**
+  String get nativeDashboardsTemplateEntrances;
+
+  /// Heading of the template's section with switches, fans and toggles.
+  ///
+  /// In en, this message translates to:
+  /// **'Switches'**
+  String get nativeDashboardsTemplateSwitches;
+
+  /// Heading of the template's section with doors, windows, motion and other sensors.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensors'**
+  String get nativeDashboardsTemplateSensors;
+
+  /// Name of the temperature graph in a dashboard made from the template.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature'**
+  String get nativeDashboardsTemplateTemperature;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

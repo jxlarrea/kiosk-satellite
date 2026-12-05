@@ -37,7 +37,9 @@ class NativeDashboardManager extends Manager {
     required String Function() language,
     Future<Directory> Function()? directory,
     DashboardHaSocket? socket,
-  }) : _directory = directory ?? _defaultDirectory {
+  }) : _directory = directory ?? _defaultDirectory,
+       _baseUrl = baseUrl,
+       _token = token {
     this.socket =
         socket ??
         DashboardHaSocket(
@@ -54,7 +56,28 @@ class NativeDashboardManager extends Manager {
       Directory('${(await getApplicationSupportDirectory()).path}/dashboards');
 
   final Future<Directory> Function() _directory;
+  final String Function() _baseUrl;
+  final String Function() _token;
   late final DashboardHaSocket socket;
+
+  /// Where a picture [src] is and what to send with it: a full URL as it
+  /// is, a path such as `/local/plan.png` or an entity's
+  /// `entity_picture` on Home Assistant, with its token. Null when there
+  /// is nothing to load.
+  ({Uri uri, Map<String, String> headers})? haImage(String? src) {
+    final raw = src?.trim() ?? '';
+    if (raw.isEmpty) return null;
+    if (raw.startsWith('http://') || raw.startsWith('https://')) {
+      return (uri: Uri.parse(raw), headers: const {});
+    }
+    final base = _baseUrl().replaceAll(RegExp(r'/+$'), '');
+    if (base.isEmpty) return null;
+    final token = _token();
+    return (
+      uri: Uri.parse('$base${raw.startsWith('/') ? '' : '/'}$raw'),
+      headers: {if (token.isNotEmpty) 'Authorization': 'Bearer $token'},
+    );
+  }
 
   @override
   String get name => 'dashboards';
@@ -407,6 +430,7 @@ class NativeDashboardManager extends Manager {
     ],
     // The more info dialog's entity, which need not be on the view.
     ?moreInfo.value,
+    ..._previewIds,
     // Cards added in edit mode, live before they are saved.
     if (editor.value case final e?)
       ...e.dashboard
@@ -441,6 +465,18 @@ class NativeDashboardManager extends Manager {
   void keepViews(String id, Set<String> paths) {
     if (setEquals(_keptViews[id], paths)) return;
     _keptViews[id] = Set.unmodifiable(paths);
+    _follow();
+  }
+
+  /// The entities of the view the remote admin's editor draws offscreen,
+  /// subscribed while it does, since that dashboard need not be on screen.
+  Set<String> _previewIds = const {};
+
+  /// Subscribes the entities [ids] the remote editor's picture shows, or
+  /// none for an empty set.
+  void previewEntities(Set<String> ids) {
+    if (setEquals(_previewIds, ids)) return;
+    _previewIds = Set.unmodifiable(ids);
     _follow();
   }
 
@@ -514,6 +550,51 @@ class NativeDashboardManager extends Manager {
     );
     return data;
   }
+
+  /// Every entity Home Assistant has, for Start from template, leaving out
+  /// the hidden ones and those Home Assistant files under settings or
+  /// diagnostics. Null when Home Assistant cannot be reached.
+  Future<List<({String id, String state, Map<String, Object?> attributes})>?>
+  templateEntities() async {
+    if (!await socket.open()) {
+      socket.close();
+      return null;
+    }
+    try {
+      final states = await socket.call({'type': 'get_states'});
+      final list = states?['result'];
+      if (list is! List) return null;
+      final registry = await socket.call({
+        'type': 'config/entity_registry/list_for_display',
+      });
+      final left = <String>{
+        if (registry?['result'] case {'entities': final List rows})
+          for (final r in rows)
+            if (r is Map &&
+                r['ei'] is String &&
+                (r['ec'] != null || r['hb'] == true))
+              r['ei'] as String,
+      };
+      return [
+        for (final e in list)
+          if (e is Map &&
+              e['entity_id'] is String &&
+              !left.contains(e['entity_id']))
+            (
+              id: e['entity_id'] as String,
+              state: '${e['state'] ?? ''}',
+              attributes: e['attributes'] is Map
+                  ? (e['attributes'] as Map).cast<String, Object?>()
+                  : const <String, Object?>{},
+            ),
+      ];
+    } finally {
+      socket.close();
+    }
+  }
+
+  /// A path for a new dashboard called [title], free among the stored ones.
+  String newPath(String title) => _newPath(title);
 
   /// What [history] last brought for [ids] over [span], while it is under
   /// two minutes old, so a card drawn again draws its lines at once.

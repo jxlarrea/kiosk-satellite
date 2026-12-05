@@ -12185,6 +12185,67 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsFoldedDocks => 'Docks die niet passen';
 
   @override
+  String get nativeDashboardsGlance => 'Overzicht';
+
+  @override
+  String get nativeDashboardsGlanceHint =>
+      'Meerdere entiteiten naast elkaar, met hun pictogrammen en statussen.';
+
+  @override
+  String get nativeDashboardsPicture => 'Afbeelding';
+
+  @override
+  String get nativeDashboardsPictureHint =>
+      'Een afbeelding van een link of uit Home Assistant, met een actie bij een tik.';
+
+  @override
+  String get nativeDashboardsBadges => 'Badges';
+
+  @override
+  String get nativeDashboardsBadgesHint =>
+      'Kleine chips met het pictogram en de status van entiteiten, gemaakt voor een koptekst.';
+
+  @override
+  String get nativeDashboardsColumns => 'Kolommen';
+
+  @override
+  String get nativeDashboardsFromTemplate => 'Beginnen met een sjabloon';
+
+  @override
+  String get nativeDashboardsFromTemplateHint =>
+      'Gevuld met je entiteiten uit Home Assistant, ingedeeld voor dit scherm.';
+
+  @override
+  String get nativeDashboardsTemplateHome => 'Thuis';
+
+  @override
+  String get nativeDashboardsTemplateDevices => 'Apparaten';
+
+  @override
+  String get nativeDashboardsTemplateClimate => 'Klimaat';
+
+  @override
+  String get nativeDashboardsTemplateScenes => 'Scènes';
+
+  @override
+  String get nativeDashboardsTemplateLights => 'Lampen';
+
+  @override
+  String get nativeDashboardsTemplateCovers => 'Raambekleding';
+
+  @override
+  String get nativeDashboardsTemplateEntrances => 'Ingangen';
+
+  @override
+  String get nativeDashboardsTemplateSwitches => 'Schakelaars';
+
+  @override
+  String get nativeDashboardsTemplateSensors => 'Sensoren';
+
+  @override
+  String get nativeDashboardsTemplateTemperature => 'Temperatuur';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override

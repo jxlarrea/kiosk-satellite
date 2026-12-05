@@ -12144,6 +12144,67 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsFoldedDocks => 'Доки, которые не помещаются';
 
   @override
+  String get nativeDashboardsGlance => 'Обзор';
+
+  @override
+  String get nativeDashboardsGlanceHint =>
+      'Несколько сущностей рядом, с их значками и состояниями.';
+
+  @override
+  String get nativeDashboardsPicture => 'Изображение';
+
+  @override
+  String get nativeDashboardsPictureHint =>
+      'Изображение по ссылке или из Home Assistant, с действием по касанию.';
+
+  @override
+  String get nativeDashboardsBadges => 'Значки';
+
+  @override
+  String get nativeDashboardsBadgesHint =>
+      'Небольшие плашки со значком и состоянием сущностей, созданные для заголовка.';
+
+  @override
+  String get nativeDashboardsColumns => 'Столбцы';
+
+  @override
+  String get nativeDashboardsFromTemplate => 'Начать с шаблона';
+
+  @override
+  String get nativeDashboardsFromTemplateHint =>
+      'С вашими сущностями Home Assistant, расположенными для этого экрана.';
+
+  @override
+  String get nativeDashboardsTemplateHome => 'Главная';
+
+  @override
+  String get nativeDashboardsTemplateDevices => 'Устройства';
+
+  @override
+  String get nativeDashboardsTemplateClimate => 'Климат';
+
+  @override
+  String get nativeDashboardsTemplateScenes => 'Сцены';
+
+  @override
+  String get nativeDashboardsTemplateLights => 'Освещение';
+
+  @override
+  String get nativeDashboardsTemplateCovers => 'Шторы';
+
+  @override
+  String get nativeDashboardsTemplateEntrances => 'Входы';
+
+  @override
+  String get nativeDashboardsTemplateSwitches => 'Выключатели';
+
+  @override
+  String get nativeDashboardsTemplateSensors => 'Датчики';
+
+  @override
+  String get nativeDashboardsTemplateTemperature => 'Температура';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

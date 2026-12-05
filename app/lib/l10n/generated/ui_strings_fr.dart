@@ -12255,6 +12255,67 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsFoldedDocks => 'Docks qui ne tiennent pas';
 
   @override
+  String get nativeDashboardsGlance => 'Coup d\'œil';
+
+  @override
+  String get nativeDashboardsGlanceHint =>
+      'Plusieurs entités côte à côte, avec leurs icônes et leurs états.';
+
+  @override
+  String get nativeDashboardsPicture => 'Image';
+
+  @override
+  String get nativeDashboardsPictureHint =>
+      'Une image d\'un lien ou de Home Assistant, avec une action à l\'appui.';
+
+  @override
+  String get nativeDashboardsBadges => 'Badges';
+
+  @override
+  String get nativeDashboardsBadgesHint =>
+      'Petites pastilles avec l\'icône et l\'état d\'entités, conçues pour un en-tête.';
+
+  @override
+  String get nativeDashboardsColumns => 'Colonnes';
+
+  @override
+  String get nativeDashboardsFromTemplate => 'Partir d\'un modèle';
+
+  @override
+  String get nativeDashboardsFromTemplateHint =>
+      'Rempli avec vos entités Home Assistant, disposé pour cet écran.';
+
+  @override
+  String get nativeDashboardsTemplateHome => 'Accueil';
+
+  @override
+  String get nativeDashboardsTemplateDevices => 'Appareils';
+
+  @override
+  String get nativeDashboardsTemplateClimate => 'Climat';
+
+  @override
+  String get nativeDashboardsTemplateScenes => 'Scènes';
+
+  @override
+  String get nativeDashboardsTemplateLights => 'Lumières';
+
+  @override
+  String get nativeDashboardsTemplateCovers => 'Volets';
+
+  @override
+  String get nativeDashboardsTemplateEntrances => 'Entrées';
+
+  @override
+  String get nativeDashboardsTemplateSwitches => 'Interrupteurs';
+
+  @override
+  String get nativeDashboardsTemplateSensors => 'Capteurs';
+
+  @override
+  String get nativeDashboardsTemplateTemperature => 'Température';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
 
   @override

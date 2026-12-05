@@ -12296,6 +12296,67 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsFoldedDocks => 'Docks, die nicht passen';
 
   @override
+  String get nativeDashboardsGlance => 'Überblick';
+
+  @override
+  String get nativeDashboardsGlanceHint =>
+      'Mehrere Entitäten nebeneinander, mit ihren Symbolen und Zuständen.';
+
+  @override
+  String get nativeDashboardsPicture => 'Bild';
+
+  @override
+  String get nativeDashboardsPictureHint =>
+      'Ein Bild von einem Link oder aus Home Assistant, mit einer Aktion beim Tippen.';
+
+  @override
+  String get nativeDashboardsBadges => 'Badges';
+
+  @override
+  String get nativeDashboardsBadgesHint =>
+      'Kleine Chips mit Symbol und Zustand von Entitäten, gemacht für eine Kopfzeile.';
+
+  @override
+  String get nativeDashboardsColumns => 'Spalten';
+
+  @override
+  String get nativeDashboardsFromTemplate => 'Mit einer Vorlage beginnen';
+
+  @override
+  String get nativeDashboardsFromTemplateHint =>
+      'Mit deinen Entitäten aus Home Assistant, für diesen Bildschirm angeordnet.';
+
+  @override
+  String get nativeDashboardsTemplateHome => 'Start';
+
+  @override
+  String get nativeDashboardsTemplateDevices => 'Geräte';
+
+  @override
+  String get nativeDashboardsTemplateClimate => 'Klima';
+
+  @override
+  String get nativeDashboardsTemplateScenes => 'Szenen';
+
+  @override
+  String get nativeDashboardsTemplateLights => 'Lichter';
+
+  @override
+  String get nativeDashboardsTemplateCovers => 'Abdeckungen';
+
+  @override
+  String get nativeDashboardsTemplateEntrances => 'Eingänge';
+
+  @override
+  String get nativeDashboardsTemplateSwitches => 'Schalter';
+
+  @override
+  String get nativeDashboardsTemplateSensors => 'Sensoren';
+
+  @override
+  String get nativeDashboardsTemplateTemperature => 'Temperatur';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';
 
   @override

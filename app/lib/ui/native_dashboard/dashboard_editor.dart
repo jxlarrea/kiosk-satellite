@@ -43,6 +43,9 @@ String cardTypeName(BuildContext context, String type) {
     'picture-entity' => l.nativeDashboardsCamera,
     'cover' => l.nativeDashboardsCover,
     'navigation' => l.settingsMenuNavigation,
+    'glance' => l.nativeDashboardsGlance,
+    'picture' => l.nativeDashboardsPicture,
+    'badges' => l.nativeDashboardsBadges,
     _ => type,
   };
 }
@@ -62,6 +65,9 @@ String _cardTypeHint(BuildContext context, String type) {
     'picture-entity' => l.nativeDashboardsCameraHint,
     'cover' => l.nativeDashboardsCoverHint,
     'navigation' => l.nativeDashboardsNavigationHint,
+    'glance' => l.nativeDashboardsGlanceHint,
+    'picture' => l.nativeDashboardsPictureHint,
+    'badges' => l.nativeDashboardsBadgesHint,
     _ => '',
   };
 }
@@ -79,6 +85,9 @@ const _cardTypeIcons = {
   'picture-entity': 'mdi:cctv',
   'cover': 'mdi:window-shutter',
   'navigation': 'mdi:compass-outline',
+  'glance': 'mdi:view-grid-outline',
+  'picture': 'mdi:image-outline',
+  'badges': 'mdi:tag-multiple-outline',
 };
 
 /// The card types by kind, as the Add card picker groups them.
@@ -90,8 +99,10 @@ const cardTypeGroups = {
     'mini-graph',
     'clock-weather',
     'picture-entity',
+    'glance',
+    'badges',
   ],
-  'layout': ['heading', 'navigation'],
+  'layout': ['heading', 'navigation', 'picture'],
 };
 
 /// The Add card picker, in the frame and look of the entity and dashboard

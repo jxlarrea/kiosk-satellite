@@ -33,8 +33,8 @@ const ICONS = {
 // their names, what they show and their icons.
 const CARD_GROUPS = [
   ['controls', 'nativeDashboardsControls', ['tile', 'light', 'thermostat', 'cover', 'button']],
-  ['information', 'nativeDashboardsInformation', ['sensor', 'entities', 'mini-graph', 'clock-weather', 'picture-entity']],
-  ['layout', 'nativeDashboardsLayout', ['heading', 'navigation']],
+  ['information', 'nativeDashboardsInformation', ['sensor', 'entities', 'mini-graph', 'clock-weather', 'picture-entity', 'glance', 'badges']],
+  ['layout', 'nativeDashboardsLayout', ['heading', 'navigation', 'picture']],
 ];
 const CARD_TEXT = {
   tile: ['nativeDashboardsTile', 'nativeDashboardsTileHint'],
@@ -49,6 +49,9 @@ const CARD_TEXT = {
   'picture-entity': ['nativeDashboardsCamera', 'nativeDashboardsCameraHint'],
   heading: ['nativeDashboardsHeading', 'nativeDashboardsHeadingHint'],
   navigation: ['settingsMenuNavigation', 'nativeDashboardsNavigationHint'],
+  glance: ['nativeDashboardsGlance', 'nativeDashboardsGlanceHint'],
+  picture: ['nativeDashboardsPicture', 'nativeDashboardsPictureHint'],
+  badges: ['nativeDashboardsBadges', 'nativeDashboardsBadgesHint'],
 };
 const CARD_ICONS = {
   'tile': 'M20,20H4A2,2 0 0,1 2,18V6A2,2 0 0,1 4,4H20A2,2 0 0,1 22,6V18A2,2 0 0,1 20,20M4,6V18H20V6H4Z',
@@ -63,6 +66,9 @@ const CARD_ICONS = {
   'picture-entity': 'M6.03 12.03L8.03 15.5L5.5 18.68L2 12.62L6.03 12.03M17 18V15.29C17.88 14.9 18.5 14.03 18.5 13C18.5 12.43 18.3 11.9 17.97 11.5L19.94 10.35C20.95 9.76 21.3 8.47 20.71 7.46L19.33 5.06C18.74 4.05 17.45 3.7 16.44 4.28L8.31 9C7.36 9.53 7.03 10.75 7.58 11.71L9.08 14.31C9.63 15.26 10.86 15.59 11.81 15.04L13.69 13.96C13.94 14.55 14.41 15.03 15 15.29V18C15 19.1 15.9 20 17 20H22V18H17Z',
   'cover': 'M3 4H21V8H19V20H17V8H7V20H5V8H3V4M8 9H16V11H8V9M8 12H16V14H8V12M8 15H16V17H8V15M8 18H16V20H8V18Z',
   'navigation': 'M7,17L10.2,10.2L17,7L13.8,13.8L7,17M12,11.1A0.9,0.9 0 0,0 11.1,12A0.9,0.9 0 0,0 12,12.9A0.9,0.9 0 0,0 12.9,12A0.9,0.9 0 0,0 12,11.1M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4Z',
+  'glance': 'M3 11H11V3H3M5 5H9V9H5M13 21H21V13H13M15 15H19V19H15M3 21H11V13H3M5 15H9V19H5M13 3V11H21V3M19 9H15V5H19Z',
+  'picture': 'M19,19H5V5H19M19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M13.96,12.29L11.21,15.83L9.25,13.47L6.5,17H17.5L13.96,12.29Z',
+  'badges': 'M6.5 10C7.3 10 8 9.3 8 8.5S7.3 7 6.5 7 5 7.7 5 8.5 5.7 10 6.5 10M9 6L16 13L11 18L4 11V6H9M9 4H4C2.9 4 2 4.9 2 6V11C2 11.6 2.2 12.1 2.6 12.4L9.6 19.4C9.9 19.8 10.4 20 11 20S12.1 19.8 12.4 19.4L17.4 14.4C17.8 14 18 13.5 18 13C18 12.4 17.8 11.9 17.4 11.6L10.4 4.6C10.1 4.2 9.6 4 9 4M13.5 5.7L14.5 4.7L21.4 11.6C21.8 12 22 12.5 22 13S21.8 14.1 21.4 14.4L16 19.8L15 18.8L20.7 13L13.5 5.7Z',
 };
 
 // Sizes to edit at, in logical pixels. This kiosk asks the kiosk for its own.

@@ -206,11 +206,45 @@ List<SettingGroup> cardSettings(
         apply: (v) => set('alignment', v == 'start' ? null : v),
       ),
     ],
+    if (type == 'glance')
+      SettingRow(
+        id: 'title',
+        kind: 'text',
+        title: l.nativeDashboardsHeadingStyleTitle,
+        value: '${card['title'] ?? ''}',
+        merge: true,
+        apply: (v) => set('title', '${v ?? ''}'.trim()),
+      ),
+    if (type == 'picture') ...[
+      SettingRow(
+        id: 'image',
+        kind: 'text',
+        title: l.screensaverModeUrl,
+        value: '${card['image'] ?? ''}',
+        placeholder: '/local/picture.jpg',
+        merge: true,
+        apply: (v) => set('image', '${v ?? ''}'.trim()),
+      ),
+      // An entity's own picture in place of the link, such as a person's.
+      SettingRow(
+        id: 'image_entity',
+        kind: 'entity',
+        title: l.settingScreensaverCelestialEntityTitle,
+        value: card['image_entity'] as String?,
+        domains: const ['image', 'person', 'camera'],
+        placeholder: l.entityPickerChoose,
+        allowClear: true,
+        apply: (v) => set('image_entity', v),
+      ),
+    ],
     if (!const {
       'heading',
       'entities',
       'mini-graph',
       'navigation',
+      'glance',
+      'picture',
+      'badges',
     }.contains(type))
       SettingRow(
         id: 'entity',
@@ -226,6 +260,9 @@ List<SettingGroup> cardSettings(
       'entities',
       'clock-weather',
       'navigation',
+      'glance',
+      'picture',
+      'badges',
     }.contains(type))
       SettingRow(
         id: 'name',
@@ -270,7 +307,89 @@ List<SettingGroup> cardSettings(
           ),
         ];
       }()
-    else if (type == 'navigation') ...[
+    else if (type == 'glance') ...[
+      toggle(
+        'show_name',
+        l.nativeDashboardsShowName,
+        on: card['show_name'] != false,
+        store: (v) => v ? null : false,
+      ),
+      toggle(
+        'show_icon',
+        l.screensaverOverlayShowIcon,
+        on: card['show_icon'] != false,
+        store: (v) => v ? null : false,
+      ),
+      toggle(
+        'show_state',
+        l.nativeDashboardsShowState,
+        on: card['show_state'] != false,
+        store: (v) => v ? null : false,
+      ),
+      SettingRow(
+        id: 'columns',
+        kind: 'step',
+        title: l.nativeDashboardsColumns,
+        value: card['columns'] is int
+            ? card['columns']
+            : DashboardCard.fromJson(card, '').entityRows.length.clamp(1, 5),
+        min: 1,
+        max: 8,
+        apply: (v) => set('columns', v),
+      ),
+    ] else if (type == 'badges') ...[
+      toggle(
+        'show_name',
+        l.nativeDashboardsShowName,
+        on: card['show_name'] == true,
+        store: (v) => v ? true : null,
+      ),
+      toggle(
+        'show_icon',
+        l.screensaverOverlayShowIcon,
+        on: card['show_icon'] != false,
+        store: (v) => v ? null : false,
+      ),
+      toggle(
+        'show_state',
+        l.nativeDashboardsShowState,
+        on: card['show_state'] != false,
+        store: (v) => v ? null : false,
+      ),
+      SettingRow(
+        id: 'alignment',
+        kind: 'choice',
+        title: l.nativeDashboardsAlignment,
+        value: switch (card['alignment']) {
+          'start' => 'start',
+          'end' => 'end',
+          _ => 'center',
+        },
+        options: [
+          ('start', l.nativeDashboardsAlignLeft),
+          ('center', l.nativeDashboardsAlignCenter),
+          ('end', l.nativeDashboardsAlignRight),
+        ],
+        apply: (v) => set('alignment', v == 'center' ? null : v),
+      ),
+    ] else if (type == 'picture') ...[
+      SettingRow(
+        id: 'fit_mode',
+        kind: 'choice',
+        title: l.nativeDashboardsFit,
+        value: switch (card['fit_mode']) {
+          'contain' => 'contain',
+          'fill' => 'fill',
+          _ => 'cover',
+        },
+        options: [
+          ('cover', l.nativeDashboardsFitCover),
+          ('contain', l.nativeDashboardsFitContain),
+          ('fill', l.nativeDashboardsFitFill),
+        ],
+        apply: (v) => set('fit_mode', v == 'cover' ? null : v),
+      ),
+    ] else if (type == 'navigation') ...[
       toggle(
         'show_name',
         l.nativeDashboardsShowName,
@@ -424,7 +543,7 @@ List<SettingGroup> cardSettings(
         for (final row in (card['entities'] as List? ?? const []))
           if (row is Map) row.cast<String, Object?>() else {'entity': '$row'},
       ],
-      colors: type == 'mini-graph',
+      colors: type != 'entities',
       apply: (v) => set('entities', v is List && v.isNotEmpty ? v : null),
     ),
   ];
@@ -596,6 +715,7 @@ List<SettingGroup> cardSettings(
     'sensor',
     'thermostat',
     'picture-entity',
+    'picture',
   }.contains(type);
   final grid = DashboardCard.fromJson(card, '').grid;
   return [
@@ -608,7 +728,7 @@ List<SettingGroup> cardSettings(
       SettingGroup('appearance', l.esphomeAppearance, appearance),
     if (type == 'cover')
       SettingGroup('controls', l.nativeDashboardsControls, controls),
-    if (type == 'entities' || type == 'mini-graph')
+    if (const {'entities', 'mini-graph', 'glance', 'badges'}.contains(type))
       SettingGroup(
         'entities',
         l.settingScreensaverGlanceEntitiesTitle,

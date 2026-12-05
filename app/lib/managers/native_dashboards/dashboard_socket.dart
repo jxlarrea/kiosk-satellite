@@ -117,6 +117,36 @@ class DashboardHaSocket {
     }
   }
 
+  /// Opens the connection for a one-off ask, waiting at most [timeout]
+  /// for it. True once it is open.
+  Future<bool> open({Duration timeout = const Duration(seconds: 10)}) async {
+    if (connected.value) return true;
+    if (!_running) {
+      _running = true;
+      unawaited(_connect());
+    }
+    final done = Completer<bool>();
+    void follow() {
+      if (connected.value && !done.isCompleted) done.complete(true);
+    }
+
+    connected.addListener(follow);
+    final timer = Timer(timeout, () {
+      if (!done.isCompleted) done.complete(false);
+    });
+    try {
+      return await done.future;
+    } finally {
+      timer.cancel();
+      connected.removeListener(follow);
+    }
+  }
+
+  /// Closes a connection [open] made when no entities are watched.
+  void close() {
+    if (_wanted.isEmpty) stop();
+  }
+
   void stop() {
     _running = false;
     _retry?.cancel();
@@ -257,6 +287,9 @@ class DashboardHaSocket {
   }
 
   void _subscribe() {
+    // No entities wanted, as while a template is read: no subscription,
+    // since an empty list would ask Home Assistant for every entity.
+    if (_wanted.isEmpty) return;
     if (setEquals(_subscribed, _wanted) && _entitySub != null) return;
     final old = _entitySub;
     final channel = _channel;

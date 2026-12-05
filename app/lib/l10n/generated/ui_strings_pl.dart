@@ -12179,6 +12179,67 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsFoldedDocks => 'Doki, które się nie mieszczą';
 
   @override
+  String get nativeDashboardsGlance => 'Podgląd';
+
+  @override
+  String get nativeDashboardsGlanceHint =>
+      'Kilka encji obok siebie, z ich ikonami i stanami.';
+
+  @override
+  String get nativeDashboardsPicture => 'Obraz';
+
+  @override
+  String get nativeDashboardsPictureHint =>
+      'Obraz z linku lub z Home Assistant, z akcją po dotknięciu.';
+
+  @override
+  String get nativeDashboardsBadges => 'Plakietki';
+
+  @override
+  String get nativeDashboardsBadgesHint =>
+      'Małe etykiety z ikoną i stanem encji, stworzone dla nagłówka.';
+
+  @override
+  String get nativeDashboardsColumns => 'Kolumny';
+
+  @override
+  String get nativeDashboardsFromTemplate => 'Zacznij od szablonu';
+
+  @override
+  String get nativeDashboardsFromTemplateHint =>
+      'Z twoimi encjami z Home Assistant, ułożony dla tego ekranu.';
+
+  @override
+  String get nativeDashboardsTemplateHome => 'Start';
+
+  @override
+  String get nativeDashboardsTemplateDevices => 'Urządzenia';
+
+  @override
+  String get nativeDashboardsTemplateClimate => 'Klimat';
+
+  @override
+  String get nativeDashboardsTemplateScenes => 'Sceny';
+
+  @override
+  String get nativeDashboardsTemplateLights => 'Światła';
+
+  @override
+  String get nativeDashboardsTemplateCovers => 'Rolety';
+
+  @override
+  String get nativeDashboardsTemplateEntrances => 'Wejścia';
+
+  @override
+  String get nativeDashboardsTemplateSwitches => 'Przełączniki';
+
+  @override
+  String get nativeDashboardsTemplateSensors => 'Czujniki';
+
+  @override
+  String get nativeDashboardsTemplateTemperature => 'Temperatura';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override

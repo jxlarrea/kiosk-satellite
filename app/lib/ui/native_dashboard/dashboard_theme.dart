@@ -826,8 +826,23 @@ String domainIcon(EntityState? s, {String? fallbackDomain}) {
     'media_player' => 'mdi:speaker',
     'camera' => 'mdi:cctv',
     'person' => 'mdi:account',
-    'binary_sensor' =>
-      active ? 'mdi:checkbox-marked-circle' : 'mdi:radiobox-blank',
+    // A binary sensor by what it senses, as Home Assistant draws it.
+    'binary_sensor' => switch (s?.attributes['device_class']) {
+      'door' => active ? 'mdi:door-open' : 'mdi:door-closed',
+      'garage_door' => active ? 'mdi:garage-open' : 'mdi:garage',
+      'window' => active ? 'mdi:window-open' : 'mdi:window-closed',
+      'opening' => active ? 'mdi:square-outline' : 'mdi:square',
+      'motion' => active ? 'mdi:motion-sensor' : 'mdi:motion-sensor-off',
+      'occupancy' || 'presence' => active ? 'mdi:home' : 'mdi:home-outline',
+      'moisture' => active ? 'mdi:water' : 'mdi:water-off',
+      'smoke' =>
+        active
+            ? 'mdi:smoke-detector-variant-alert'
+            : 'mdi:smoke-detector-variant',
+      'connectivity' =>
+        active ? 'mdi:check-network-outline' : 'mdi:close-network-outline',
+      _ => active ? 'mdi:checkbox-marked-circle' : 'mdi:radiobox-blank',
+    },
     'button' || 'input_button' => 'mdi:gesture-tap-button',
     'weather' => 'mdi:weather-partly-cloudy',
     // A sensor by what it measures, as Home Assistant's device classes.

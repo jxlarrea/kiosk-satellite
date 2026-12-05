@@ -62,6 +62,15 @@ class NativeDashboardsPanel extends StatelessWidget {
                   title: Text(l.nativeDashboardsNew),
                   onTap: () => _create(context),
                 ),
+                SettingsRow(
+                  leading: Icon(
+                    Icons.auto_awesome_mosaic_outlined,
+                    color: scheme.primary,
+                  ),
+                  title: Text(l.nativeDashboardsFromTemplate),
+                  subtitle: Text(l.nativeDashboardsFromTemplateHint),
+                  onTap: () => _create(context, template: true),
+                ),
               ],
             ),
           ],
@@ -120,16 +129,23 @@ class NativeDashboardsPanel extends StatelessWidget {
     unawaited(c.commands.execute('openNativeDashboard', {'path': d.path}));
   }
 
-  Future<void> _create(BuildContext context) async {
+  Future<void> _create(BuildContext context, {bool template = false}) async {
     final l = l10n(context);
     final name = await _askName(
       context,
-      l.nativeDashboardsNew,
+      template ? l.nativeDashboardsFromTemplate : l.nativeDashboardsNew,
       '',
       l.nativeDashboardsCreate,
     );
-    if (name != null) {
-      await c.commands.execute('dashboardCreate', {'title': name});
+    if (name == null) return;
+    final r = await c.commands.execute(
+      template ? 'dashboardFromTemplate' : 'dashboardCreate',
+      {'title': name},
+    );
+    if (!r.ok && context.mounted) {
+      ScaffoldMessenger.maybeOf(
+        context,
+      )?.showSnackBar(SnackBar(content: Text(r.error ?? '')));
     }
   }
 

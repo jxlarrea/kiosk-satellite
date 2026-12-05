@@ -30,6 +30,9 @@ const nativeCardTypes = {
   'picture-entity',
   'cover',
   'navigation',
+  'glance',
+  'picture',
+  'badges',
 };
 
 final dashboardPathPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
@@ -369,6 +372,9 @@ class DashboardCard {
       'clock-weather',
       'picture-entity',
       'cover',
+      'glance',
+      'picture',
+      'badges',
     }.contains(type);
   }
 
@@ -403,6 +409,11 @@ class DashboardCard {
     'cover' => (6, 2),
     // A bar of buttons across a section.
     'navigation' => (12, 2),
+    // Entities side by side, a picture across the section, and a row of
+    // badges as tall as its chips.
+    'glance' => (12, 2),
+    'picture' => (12, 4),
+    'badges' => (12, 1),
     // A tile is one row, plus one for each feature row it shows.
     // A vertical tile takes a second row for its icon over its name.
     _ => (
@@ -426,6 +437,7 @@ class DashboardCard {
   /// Every entity the card reads.
   Set<String> get entityIds => {
     ?entity,
+    ?_string(config['image_entity']),
     for (final row in _entityRows) row['entity'] as String,
   };
 }

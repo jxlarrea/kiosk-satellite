@@ -15,6 +15,7 @@ import 'graph_cards.dart';
 import 'more_info.dart';
 import 'navigation_card.dart';
 import 'dial_cards.dart';
+import 'extra_cards.dart';
 
 /// What a card needs from around it.
 class CardScope {
@@ -129,6 +130,9 @@ class DashboardCardView extends StatelessWidget {
       'picture-entity' => CameraCard(card: card, scope: scope),
       'cover' => CoverCard(card: card, scope: scope),
       'navigation' => NavigationCard(card: card, scope: scope),
+      'glance' => GlanceCard(card: card, scope: scope),
+      'picture' => PictureCard(card: card, scope: scope),
+      'badges' => BadgesCard(card: card, scope: scope),
       _ => CardShell(
         scope: scope,
         child: Center(

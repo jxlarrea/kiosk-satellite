@@ -12229,6 +12229,67 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsFoldedDocks => 'Dock che non entrano';
 
   @override
+  String get nativeDashboardsGlance => 'Colpo d\'occhio';
+
+  @override
+  String get nativeDashboardsGlanceHint =>
+      'Più entità affiancate, con le loro icone e i loro stati.';
+
+  @override
+  String get nativeDashboardsPicture => 'Immagine';
+
+  @override
+  String get nativeDashboardsPictureHint =>
+      'Un\'immagine da un link o da Home Assistant, con un\'azione al tocco.';
+
+  @override
+  String get nativeDashboardsBadges => 'Badge';
+
+  @override
+  String get nativeDashboardsBadgesHint =>
+      'Piccole etichette con icona e stato delle entità, pensate per un\'intestazione.';
+
+  @override
+  String get nativeDashboardsColumns => 'Colonne';
+
+  @override
+  String get nativeDashboardsFromTemplate => 'Inizia da un modello';
+
+  @override
+  String get nativeDashboardsFromTemplateHint =>
+      'Con le tue entità di Home Assistant, disposte per questo schermo.';
+
+  @override
+  String get nativeDashboardsTemplateHome => 'Home';
+
+  @override
+  String get nativeDashboardsTemplateDevices => 'Dispositivi';
+
+  @override
+  String get nativeDashboardsTemplateClimate => 'Clima';
+
+  @override
+  String get nativeDashboardsTemplateScenes => 'Scene';
+
+  @override
+  String get nativeDashboardsTemplateLights => 'Luci';
+
+  @override
+  String get nativeDashboardsTemplateCovers => 'Tapparelle';
+
+  @override
+  String get nativeDashboardsTemplateEntrances => 'Ingressi';
+
+  @override
+  String get nativeDashboardsTemplateSwitches => 'Interruttori';
+
+  @override
+  String get nativeDashboardsTemplateSensors => 'Sensori';
+
+  @override
+  String get nativeDashboardsTemplateTemperature => 'Temperatura';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';
 
   @override

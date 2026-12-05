@@ -1313,6 +1313,51 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('Glance, Picture and Badges cards draw their entities', (
+      tester,
+    ) async {
+      final doc = officeDoc();
+      final view = (doc['views'] as List).first as Map;
+      view['header'] = {
+        'cards': [
+          {
+            'type': 'badges',
+            'show_name': true,
+            'entities': [
+              {'entity': 'light.office_cove_lights', 'name': 'Cove'},
+            ],
+          },
+        ],
+      };
+      ((view['sections'] as List).first as Map)['cards'] = [
+        {
+          'type': 'glance',
+          'title': 'At a glance',
+          'entities': [
+            {'entity': 'light.office_cove_lights', 'name': 'Cove glance'},
+            {'entity': 'cover.office_curtains', 'name': 'Curtains glance'},
+          ],
+        },
+        {'type': 'picture'},
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      seedStates();
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(find.text('At a glance'), findsOneWidget);
+      expect(find.text('Cove glance'), findsOneWidget);
+      expect(find.text('Curtains glance'), findsOneWidget);
+      // The badge's name over its state.
+      expect(find.text('Cove'), findsOneWidget);
+      // A picture with nothing to show yet.
+      expect(find.byIcon(Icons.image_outlined), findsOneWidget);
+      // A tap on an entity of the glance opens its more info.
+      await tester.tap(find.text('Cove glance'));
+      await tester.pumpAndSettle();
+      expect(manager.moreInfo.value, 'light.office_cove_lights');
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a dock with a Navigation card switches views', (tester) async {
       final doc = officeDoc();
       (doc['views'] as List).add({

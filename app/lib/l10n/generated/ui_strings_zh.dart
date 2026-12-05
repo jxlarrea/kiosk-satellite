@@ -11524,6 +11524,64 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsFoldedDocks => '放不下的停靠栏';
 
   @override
+  String get nativeDashboardsGlance => '概览';
+
+  @override
+  String get nativeDashboardsGlanceHint => '几个实体并排显示，带有图标和状态。';
+
+  @override
+  String get nativeDashboardsPicture => '图片';
+
+  @override
+  String get nativeDashboardsPictureHint => '来自链接或 Home Assistant 的图片，点按时执行动作。';
+
+  @override
+  String get nativeDashboardsBadges => '徽章';
+
+  @override
+  String get nativeDashboardsBadgesHint => '显示实体图标和状态的小标签，适合放在页眉。';
+
+  @override
+  String get nativeDashboardsColumns => '列数';
+
+  @override
+  String get nativeDashboardsFromTemplate => '从模板开始';
+
+  @override
+  String get nativeDashboardsFromTemplateHint =>
+      '用你的 Home Assistant 实体填充，并按此屏幕排布。';
+
+  @override
+  String get nativeDashboardsTemplateHome => '首页';
+
+  @override
+  String get nativeDashboardsTemplateDevices => '设备';
+
+  @override
+  String get nativeDashboardsTemplateClimate => '空调';
+
+  @override
+  String get nativeDashboardsTemplateScenes => '场景';
+
+  @override
+  String get nativeDashboardsTemplateLights => '灯光';
+
+  @override
+  String get nativeDashboardsTemplateCovers => '窗帘';
+
+  @override
+  String get nativeDashboardsTemplateEntrances => '入口';
+
+  @override
+  String get nativeDashboardsTemplateSwitches => '开关';
+
+  @override
+  String get nativeDashboardsTemplateSensors => '传感器';
+
+  @override
+  String get nativeDashboardsTemplateTemperature => '温度';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -29074,6 +29132,64 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsFoldedDocks => '放不下的停靠栏';
+
+  @override
+  String get nativeDashboardsGlance => '概览';
+
+  @override
+  String get nativeDashboardsGlanceHint => '几个实体并排显示，带有图标和状态。';
+
+  @override
+  String get nativeDashboardsPicture => '图片';
+
+  @override
+  String get nativeDashboardsPictureHint => '来自链接或 Home Assistant 的图片，点按时执行动作。';
+
+  @override
+  String get nativeDashboardsBadges => '徽章';
+
+  @override
+  String get nativeDashboardsBadgesHint => '显示实体图标和状态的小标签，适合放在页眉。';
+
+  @override
+  String get nativeDashboardsColumns => '列数';
+
+  @override
+  String get nativeDashboardsFromTemplate => '从模板开始';
+
+  @override
+  String get nativeDashboardsFromTemplateHint =>
+      '用你的 Home Assistant 实体填充，并按此屏幕排布。';
+
+  @override
+  String get nativeDashboardsTemplateHome => '首页';
+
+  @override
+  String get nativeDashboardsTemplateDevices => '设备';
+
+  @override
+  String get nativeDashboardsTemplateClimate => '空调';
+
+  @override
+  String get nativeDashboardsTemplateScenes => '场景';
+
+  @override
+  String get nativeDashboardsTemplateLights => '灯光';
+
+  @override
+  String get nativeDashboardsTemplateCovers => '窗帘';
+
+  @override
+  String get nativeDashboardsTemplateEntrances => '入口';
+
+  @override
+  String get nativeDashboardsTemplateSwitches => '开关';
+
+  @override
+  String get nativeDashboardsTemplateSensors => '传感器';
+
+  @override
+  String get nativeDashboardsTemplateTemperature => '温度';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

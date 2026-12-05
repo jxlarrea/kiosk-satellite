@@ -16,6 +16,7 @@ import '../../managers/native_dashboards/dashboard_model.dart';
 import '../theme.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_editor.dart';
+import 'dashboard_template.dart';
 import 'dashboard_theme.dart';
 import 'settings_schema.dart';
 
@@ -258,8 +259,63 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
     }
   }
 
+  /// A new dashboard called [title] from the template, filled with Home
+  /// Assistant's entities for this kiosk's screen.
+  Future<CommandResult> _fromTemplate(Map<String, Object?> p) async {
+    final manager = widget.manager;
+    final title = '${p['title'] ?? ''}'.trim();
+    if (title.isEmpty) return const CommandResult.fail('name required');
+    final l = l10n(context);
+    final entities = await manager.templateEntities();
+    if (!mounted) return const CommandResult.fail('the kiosk screen is not up');
+    if (entities == null) return CommandResult.fail(l.dashboardPickerOffline);
+    final doc = templateDashboard(
+      title: title,
+      path: manager.newPath(title),
+      entities: entities,
+      screen: MediaQuery.sizeOf(context),
+      words: (
+        home: l.nativeDashboardsTemplateHome,
+        devices: l.nativeDashboardsTemplateDevices,
+        weather: l.screensaverOverlayWeather,
+        climate: l.nativeDashboardsTemplateClimate,
+        scenes: l.nativeDashboardsTemplateScenes,
+        lights: l.nativeDashboardsTemplateLights,
+        covers: l.nativeDashboardsTemplateCovers,
+        entrances: l.nativeDashboardsTemplateEntrances,
+        switches: l.nativeDashboardsTemplateSwitches,
+        media: l.settingsGroupMedia,
+        sensors: l.nativeDashboardsTemplateSensors,
+        temperature: l.nativeDashboardsTemplateTemperature,
+      ),
+    );
+    try {
+      final d = await manager.put(doc);
+      return CommandResult.ok({'id': d.id, 'path': d.path});
+    } on FormatException catch (e) {
+      return CommandResult.fail(e.message);
+    }
+  }
+
   void _registerSettings() {
     widget.commands
+      ..register(
+        Command(
+          name: 'dashboardFromTemplate',
+          description:
+              'Create a native dashboard from the template: two views filled '
+              "with Home Assistant's entities for this kiosk's screen, with a "
+              'Navigation dock.',
+          params: const {'title': 'its name'},
+          handler: (p) async {
+            final host = _host;
+            if (host == null || !host.mounted) {
+              return const CommandResult.fail('the kiosk screen is not up');
+            }
+            return host._fromTemplate(p);
+          },
+        ),
+      )
       ..register(
         Command(
           name: 'dashboardSettings',
@@ -358,6 +414,8 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
       );
     }
     session.used = DateTime.now();
+    // The view's entities live while it is drawn, as on the kiosk's screen.
+    manager.previewEntities({...view.entityIds, ...d.dockEntityIds});
     final report = await session.draw(d.toJson(), view.path, fresh: fresh);
     final drawn = watch.elapsedMilliseconds;
     final (bytes, format) = await session.encode();
@@ -618,6 +676,7 @@ class _PreviewSession {
     if (_disposed) return;
     _disposed = true;
     _idle.cancel();
+    manager.previewEntities(const {});
     // Unmounts the cards, so their subscriptions and timers end.
     _input.value = null;
     try {

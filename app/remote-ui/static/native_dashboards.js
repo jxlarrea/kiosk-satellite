@@ -12,6 +12,8 @@ import { openDashboardEditor } from './native_dashboard_editor.js';
 const KS_MARK = 'M42.4 3.1 A12.4 12.4 0 0 1 57.6 3.1 L90.6 26.8 A12.4 12.4 0 0 1 96 37 V83.8 A12.4 12.4 0 0 1 83.6 96.2 H16.4 A12.4 12.4 0 0 1 4 83.8 V37 A12.4 12.4 0 0 1 9.4 26.8 Z M26.8 51.7 A4.3 4.3 0 0 1 35.4 51.7 V69.7 A4.3 4.3 0 0 1 26.8 69.7 Z M39.4 54 A4.3 4.3 0 0 1 48 54 V67.4 A4.3 4.3 0 0 1 39.4 67.4 Z M52 43.7 A4.3 4.3 0 0 1 60.6 43.7 V77.7 A4.3 4.3 0 0 1 52 77.7 Z M64.6 53.7 A4.3 4.3 0 0 1 73.2 53.7 V67.7 A4.3 4.3 0 0 1 64.6 67.7 Z';
 // mdi:plus and mdi:dots-vertical.
 const PLUS = 'M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z';
+// mdi:view-dashboard-variant-outline, for Start from template.
+const TEMPLATE = 'M2 5V19H22V5H2M20 12H16V7H20V12M14 10H10V7H14V10M10 12H14V17H10V12M4 7H8V17H4V7M16 17V14H20V17H16Z';
 const DOTS = 'M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z';
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -189,6 +191,22 @@ export function renderDashboardList(root) {
       if (title) { await cmd('dashboardCreate', { title }); paint(); }
     });
     card.appendChild(add);
+    // And one filled with Home Assistant's entities for this kiosk's screen.
+    const tpl = el('button', 'row nd-row nd-add');
+    tpl.type = 'button';
+    const tplIcon = el('span', 'nd-icon');
+    tplIcon.appendChild(icon(TEMPLATE));
+    const tplLabel = el('div', 'info');
+    tplLabel.append(el('div', 'name', t('nativeDashboardsFromTemplate')), el('div', 'desc', t('nativeDashboardsFromTemplateHint')));
+    tpl.append(tplIcon, tplLabel);
+    tpl.addEventListener('click', async () => {
+      const title = await askName(t('nativeDashboardsFromTemplate'), '', t('nativeDashboardsCreate'));
+      if (!title) return;
+      const r = await cmd('dashboardFromTemplate', { title });
+      if (!r?.ok) showToast({ title: r?.error || 'error', kind: 'error' });
+      paint();
+    });
+    card.appendChild(tpl);
     panel.replaceChildren(el('h2', 'card-title', haText('Dashboards')), card);
   };
   paint();
