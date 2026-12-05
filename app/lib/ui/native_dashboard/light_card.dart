@@ -82,6 +82,16 @@ class LightCard extends StatefulWidget {
 class _LightCardState extends State<LightCard> {
   LightSliderMode _mode = LightSliderMode.brightness;
 
+  /// The scene chips start at their first: a scroll position kept from
+  /// the card at another width would cut it off.
+  final _chips = ScrollController(keepScrollOffset: false);
+
+  @override
+  void dispose() {
+    _chips.dispose();
+    super.dispose();
+  }
+
   /// Where a drag on the slider is, 0 to 1, and where the last one ended,
   /// shown until the light's state reaches it.
   double? _drag;
@@ -413,6 +423,7 @@ class _LightCardState extends State<LightCard> {
                     SizedBox(
                       height: _chipHeight(m),
                       child: ListView(
+                        controller: _chips,
                         scrollDirection: Axis.horizontal,
                         children: [
                           for (final (i, row) in scenes.indexed) ...[
@@ -527,7 +538,11 @@ class _LightSlider extends StatelessWidget {
                       ? Align(
                           alignment: Alignment.centerLeft,
                           child: Padding(
-                            padding: const EdgeInsets.only(left: 16),
+                            // Past the fill's edge while it is too short
+                            // to hold the words.
+                            padding: EdgeInsets.only(
+                              left: value * w < 60 ? value * w + 10 : 16,
+                            ),
                             child: Text(
                               '$pct%',
                               style: TextStyle(
