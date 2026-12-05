@@ -103,6 +103,26 @@ window.addEventListener('kiosksatellite:face-arrival', (e) => {
 });
 ```
 
+### Face Position
+
+`kiosksatellite:face-position` says where the largest face in view is, so a page can follow the person in front of the kiosk. It fires each time the camera looks for faces and finds one, and once with `{present: false}` when the face is gone. Looks happen about twice a second at most and slower on devices where a look takes longer, such as about once a second on an Echo Show 8. The camera looks for faces while **Dismiss on face** watches the screensaver, while **Postpone screensaver on face** runs, and while Face Recognition or Presence sensors is on. With [Vision Match](vision-match.md), Ground Control does the looking. Only pages on Home Assistant and [custom pages](custom-pages.md) get the event.
+
+| Field | Type | Description |
+|---|---|---|
+| `present` | `boolean` | `true` while a face is in view. `false` when it is gone, and no other field is sent then. |
+| `x`, `y` | `number` | The center of the face, from 0 to 1 across the camera frame. `x` is mirrored like a selfie view, so it grows as the person moves to their right. `y` grows downward. |
+| `width`, `height` | `number` | The size of the face as a fraction of the frame's width and height. A closer face is larger. |
+| `frontal` | `boolean` | The face looks at the screen. |
+| `score` | `number` | How sure the detector is that this is a face, from 0 to 1. |
+
+```javascript
+window.addEventListener('kiosksatellite:face-position', (e) => {
+  if (!e.detail.present) return sleepEyes();
+  lookAt(e.detail.x, e.detail.y);
+  if (e.detail.frontal) showClock();
+});
+```
+
 Motion events report via the `kiosksatellite:motion` event (detailed below). Faces report via `kiosksatellite:face`, and the proximity sensor reports via `kiosksatellite:proximity`. Enabling or configuring these detection methods is handled strictly in the app or remote admin settings, not by the web page.
 
 ### Wake Word
@@ -224,6 +244,7 @@ The API dispatches `CustomEvent`s directly on the `window` object:
 | `kiosksatellite:wakeword` | `{model, phrase}` | The native engine detected the wake word. Native microphone capture is **already fully stopped** when this fires, meaning the page may open `getUserMedia` immediately if it needs to. |
 | `kiosksatellite:motion` | `{}` | Camera motion was detected (rate-limited to 1 per second). |
 | `kiosksatellite:face` | `{}` | Someone is looking directly at the kiosk. Triggers when a camera facing face reaches the configured Face sensitivity threshold while Dismiss on face is actively watching (rate-limited to 1 per second). |
+| `kiosksatellite:face-position` | `{present, x, y, width, height, frontal, score}` | The largest face in view moved, or left (`present` is `false`). Home Assistant and custom pages only. See [Face Position](#face-position). |
 | `kiosksatellite:face-recognition` | the `getFaceRecognition()` shape | Who Face Recognition sees at the kiosk changed. Home Assistant and custom pages only. See [Face Recognition](#face-recognition). |
 | `kiosksatellite:face-arrival` | `{event, name, person}` | Someone recognized arrived at the kiosk (`event` is `arrived`) or left it (`left`). Home Assistant and custom pages only. See [Face Recognition](#face-recognition). |
 | `kiosksatellite:proximity` | `{held}` | An object came close to the proximity sensor while Dismiss on proximity had it watching. Repeats every 5 seconds while the object remains close. `held` is `true` on repeat events and `false` on the initial approach. |

@@ -69,6 +69,14 @@ class FaceDetector(private val context: Context) {
          *  enough that only one eye still sees the screen. */
         private const val FRONTAL_MAX = 0.6f
 
+        /** Score a face turned away from the screen needs before it counts
+         *  for [Sighting.nearest]. The frontal check is what keeps the dark
+         *  room noise out (an Echo Show 8 in a dark bedroom scores up to
+         *  0.65 with nobody there), so a face that fails it needs a score
+         *  well above that noise instead. */
+        private const val TURNED_MIN_SCORE = 0.75f
+        private val TURNED_MIN_LOGIT = ln(TURNED_MIN_SCORE / (1f - TURNED_MIN_SCORE))
+
         /** Keypoint order in the 16 coords: box (cx, cy, w, h), then right
          *  eye, left eye, nose tip, mouth, right ear, left ear as (x, y). */
         private const val KP_RIGHT_EYE = 4
@@ -87,10 +95,27 @@ class FaceDetector(private val context: Context) {
         private const val TRACE_EVERY = 100
     }
 
-    /** The largest camera-facing face in a frame. [width] is relative to
-     *  the frame's longer side; [turn] is the frontal measure (see
-     *  [FRONTAL_MAX]), for the log. */
-    class Face(val width: Float, val score: Float, val turn: Float)
+    /** One face in a frame. [width] is relative to the frame's longer side
+     *  (the sensitivity measure); [turn] is the frontal measure (see
+     *  [FRONTAL_MAX]), for the log. [x], [y] (the box center), [boxWidth]
+     *  and [boxHeight] are fractions of the upright frame's own width and
+     *  height, as the camera sees it (not mirrored). */
+    class Face(
+        val width: Float,
+        val score: Float,
+        val turn: Float,
+        val frontal: Boolean,
+        val x: Float,
+        val y: Float,
+        val boxWidth: Float,
+        val boxHeight: Float,
+    )
+
+    /** What one run found: [frontal] is the largest face looking at the
+     *  camera (what Dismiss on face acts on), [nearest] the largest face
+     *  of any kind (a turned one only with [TURNED_MIN_SCORE]), for pages
+     *  that follow where the person is. */
+    class Sighting(val frontal: Face?, val nearest: Face?)
 
     private var interpreter: Interpreter? = null
     private var regIndex = 0
@@ -110,13 +135,12 @@ class FaceDetector(private val context: Context) {
     private var avgMs = 0f
 
     /**
-     * Find the largest face looking at the camera in [image] (YUV_420_888),
-     * or null. [rotation] is the frame's rotationDegrees (see
-     * [VisionInput.fill]). Null also when the model
-     * could not be loaded (logged once); the caller then simply never sees
-     * a face.
+     * Find the faces in [image] (YUV_420_888) worth reporting, or null when
+     * there are none. [rotation] is the frame's rotationDegrees (see
+     * [VisionInput.fill]). Null also when the model could not be loaded
+     * (logged once); the caller then simply never sees a face.
      */
-    fun detect(image: ImageProxy, rotation: Int): Face? {
+    fun detect(image: ImageProxy, rotation: Int): Sighting? {
         val engine = interpreter ?: load() ?: return null
         // Nothing in here may take the kiosk down: this runs on the camera
         // analyzer's thread, where an uncaught exception is a process
@@ -130,16 +154,24 @@ class FaceDetector(private val context: Context) {
                 arrayOf<Any>(input.buffer),
                 mapOf<Int, Any>(regIndex to regressors, scoreIndex to scores),
             )
-            val face = decode()
+            // The share of the letterboxed input the upright frame covers
+            // on each axis, to map boxes back onto the frame.
+            val turned = rotation == 90 || rotation == 270
+            val rw = (if (turned) image.height else image.width).toFloat()
+            val rh = (if (turned) image.width else image.height).toFloat()
+            val longer = maxOf(rw, rh, 1f)
+            val sighting = decode(rw / longer, rh / longer)
             trace((SystemClock.elapsedRealtimeNanos() - startNs) / 1_000_000f)
-            face
+            sighting
         } catch (e: Exception) {
             Log.w(TAG, "inference failed: $e")
             null
         }
     }
 
-    private fun decode(): Face? {
+    /** [spanX] and [spanY] are the shares of the input the frame covers
+     *  (1 on its longer side), the rest being letterbox bars. */
+    private fun decode(spanX: Float, spanY: Float): Sighting? {
         // The interpreter leaves each output buffer positioned at its end;
         // a float view starts at the position, so rewind first or the view
         // is empty (limit 0).
@@ -148,6 +180,7 @@ class FaceDetector(private val context: Context) {
         val reg = regressors.asFloatBuffer()
         val cls = scores.asFloatBuffer()
         var best: Face? = null
+        var nearest: Face? = null
         var topRaw = -100f
         for (i in 0 until ANCHORS) {
             val raw = cls.get(i)
@@ -158,6 +191,8 @@ class FaceDetector(private val context: Context) {
             val ax = ((i % GRID) + 0.5f) / GRID
             val ay = ((i / GRID) + 0.5f) / GRID
             val width = reg.get(base + 2) / INPUT
+            // Nothing at or under the best frontal width can win either
+            // slot: the nearest face is never smaller than it.
             if (best != null && width <= best.width) continue
             val rex = reg.get(base + KP_RIGHT_EYE) / INPUT + ax
             val rey = reg.get(base + KP_RIGHT_EYE + 1) / INPUT + ay
@@ -172,8 +207,20 @@ class FaceDetector(private val context: Context) {
             val mx = (lex + rex) / 2f
             val my = (ley + rey) / 2f
             val turn = ((nx - mx) * ex + (ny - my) * ey) / eyeDist2
-            if (abs(turn) > FRONTAL_MAX) continue
-            best = Face(width, score, turn)
+            val frontal = abs(turn) <= FRONTAL_MAX
+            if (!frontal && raw < TURNED_MIN_LOGIT) continue
+            val face = Face(
+                width = width,
+                score = score,
+                turn = turn,
+                frontal = frontal,
+                x = ((reg.get(base) / INPUT + ax - (1f - spanX) / 2f) / spanX).coerceIn(0f, 1f),
+                y = ((reg.get(base + 1) / INPUT + ay - (1f - spanY) / 2f) / spanY).coerceIn(0f, 1f),
+                boxWidth = (width / spanX).coerceIn(0f, 1f),
+                boxHeight = (reg.get(base + 3) / INPUT / spanY).coerceIn(0f, 1f),
+            )
+            if (nearest == null || width > nearest.width) nearest = face
+            if (frontal && (best == null || width > best.width)) best = face
         }
         // Debug-level trace of the strongest candidate even when nothing
         // passes: the way to tell "no face in frame" from "the frame is not
@@ -182,7 +229,7 @@ class FaceDetector(private val context: Context) {
             val topScore = 1f / (1f + exp(-topRaw.coerceIn(-100f, 100f)))
             Log.d(TAG, "no face: top score ${"%.2f".format(topScore)}")
         }
-        return best
+        return if (nearest == null) null else Sighting(best, nearest)
     }
 
     /** Running average cost of one [detect] call in milliseconds, 0 until

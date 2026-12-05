@@ -539,6 +539,10 @@ class CameraMotion(
     /** Face sightings get their own 1/s rate limit, independent of motion's. */
     private var lastFaceEmitNs = 0L
 
+    /** Whether the last face position reported was a face, so a run that
+     *  finds none reports it gone once. Analyzer state. */
+    private var facePositionShown = false
+
     /** The camera preview (see [PREVIEW_MIN_INTERVAL_NS]): whether the
      *  session was bound with it in mind (the analysis stream is sized
      *  up for it), until when the window is open (set on the main thread
@@ -1006,6 +1010,7 @@ class CameraMotion(
             faceMinWidth =
                 ((args?.get("faceMinWidth") as? Number)?.toFloat() ?: 0.1f).coerceIn(0.01f, 1f)
             lastFaceEmitNs = 0L
+            facePositionShown = false
             previewWanted = allowAnalysis && args?.get("preview") == true
             pluginFrames = (args?.get("plugin") as? Map<*, *>)?.let { plugin ->
                 val width = (plugin["width"] as? Number)?.toInt() ?: 640
@@ -2006,7 +2011,15 @@ class CameraMotion(
         now: Long,
         sink: EventChannel.EventSink,
     ): Boolean {
-        val face = detector.detect(image, CameraRotation.of(image)) ?: return false
+        val sighting = detector.detect(image, CameraRotation.of(image))
+        val nearest = sighting?.nearest
+        reportFacePosition(
+            nearest?.let {
+                facePosition(it.x, it.y, it.boxWidth, it.boxHeight, it.frontal, it.score)
+            },
+            sink,
+        )
+        val face = sighting?.frontal ?: return false
         Log.d(
             TAG,
             "face: width=${"%.2f".format(face.width)} score=${"%.2f".format(face.score)} " +
@@ -2018,6 +2031,37 @@ class CameraMotion(
         mainHandler.post { sink.success(mapOf("face" to face.width.toDouble())) }
         return true
     }
+
+    /**
+     * Where the largest face in view is, for pages that follow the person
+     * (the JavaScript API's face-position event), on every run that looks
+     * for faces: {"facePosition": {x, y, width, height, frontal, score}},
+     * or {"facePosition": null} once when the face is gone. Not gated by
+     * the Face sensitivity or the sighting rate limit: the runs are paced
+     * already. The box is mirrored for a camera facing the person, so x
+     * runs the way the person moves in front of the screen.
+     */
+    private fun reportFacePosition(position: Map<String, Any>?, sink: EventChannel.EventSink) {
+        if (position == null && !facePositionShown) return
+        facePositionShown = position != null
+        mainHandler.post { sink.success(mapOf("facePosition" to position)) }
+    }
+
+    private fun facePosition(
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        frontal: Boolean,
+        score: Float,
+    ): Map<String, Any> = mapOf(
+        "x" to (if (boundFront) 1f - x else x).toDouble(),
+        "y" to y.toDouble(),
+        "width" to width.toDouble(),
+        "height" to height.toDouble(),
+        "frontal" to frontal,
+        "score" to score.toDouble(),
+    )
 
     /**
      * Vision Match with Face Recognition: a face look from a frame between
@@ -2057,6 +2101,9 @@ class CameraMotion(
         if (look.face) {
             val faces = args["faces"] as? List<*> ?: emptyList<Any>()
             if (faces.isNotEmpty()) lastSightingNs = now
+            reportFacePosition(GroundControlVision.nearest(faces)?.let {
+                facePosition(it.x, it.y, it.width, it.height, it.frontal, it.score)
+            }, sink)
             groundControl.faceLook(faces.isNotEmpty(), GroundControlVision.nobodyNamed(args), now)
             val width = GroundControlVision.frontalWidth(faces, look.uprightWidth, look.uprightHeight)
             if (width != null) {

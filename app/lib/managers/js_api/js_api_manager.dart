@@ -158,6 +158,13 @@ class JsApiManager extends Manager {
       (e) =>
           _dispatchToPage('face-recognition', e.state, origins: _faceOrigins()),
     );
+    // Where the face in view is, for pages that follow the person. The
+    // same pages as Face Recognition, on or off: a position says someone
+    // is there and where, which no other site loaded in the kiosk gets.
+    bus.on<FacePositionChanged>().listen(
+      (e) =>
+          _dispatchToPage('face-position', e.toJson(), origins: _faceOrigins()),
+    );
     bus.on<FaceArrivalReported>().listen(
       (e) =>
           _dispatchToPage('face-arrival', e.toJson(), origins: _faceOrigins()),

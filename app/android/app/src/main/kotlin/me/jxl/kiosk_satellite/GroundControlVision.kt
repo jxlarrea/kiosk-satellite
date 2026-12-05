@@ -76,6 +76,42 @@ class GroundControlVision {
             return best
         }
 
+        /** A face as [nearest] reads it: the box center, width and height
+         *  as fractions of the upright frame, as the camera sees it. */
+        class Box(
+            val x: Float,
+            val y: Float,
+            val width: Float,
+            val height: Float,
+            val frontal: Boolean,
+            val score: Float,
+        )
+
+        /**
+         * The largest face in Ground Control's answer, looking at the kiosk
+         * or not, for the face position. Boxes are [left, top, width,
+         * height]; the list comes largest first, but the area decides here.
+         */
+        fun nearest(faces: List<*>): Box? {
+            var best: Box? = null
+            for (face in faces) {
+                val f = face as? Map<*, *> ?: continue
+                val box = (f["box"] as? List<*>)?.map { (it as? Number)?.toFloat() } ?: continue
+                if (box.size < 4 || box.any { it == null }) continue
+                val (left, top, w, h) = box.map { it!! }
+                if (best != null && w * h <= best.width * best.height) continue
+                best = Box(
+                    x = (left + w / 2f).coerceIn(0f, 1f),
+                    y = (top + h / 2f).coerceIn(0f, 1f),
+                    width = w.coerceIn(0f, 1f),
+                    height = h.coerceIn(0f, 1f),
+                    frontal = f["frontal"] == true,
+                    score = (f["score"] as? Number)?.toFloat() ?: 0f,
+                )
+            }
+            return best
+        }
+
         /**
          * Ground Control's hand as the hand leg's report: how many hands (0
          * or 1, the shown one) and its reading when the gesture holds up a

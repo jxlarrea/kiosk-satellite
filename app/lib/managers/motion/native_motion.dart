@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 
+import '../../core/events.dart';
+
 /// Dart side of the native camera motion detector (`CameraMotion.kt`).
 ///
 /// Listening starts the camera and binds the analyzer; each event is a motion
@@ -150,6 +152,8 @@ class NativeMotionTick {
     this.fingersUp,
     this.preview,
     this.vision,
+    this.facePosition,
+    this.faceGone = false,
   });
 
   /// Extended fingers on the largest hand, when the landmark stage judged
@@ -170,10 +174,16 @@ class NativeMotionTick {
   /// A frame for Ground Control to look at (Vision Match).
   final VisionLook? vision;
 
+  /// Where the largest face in view is, or [faceGone] when the face that
+  /// was reported has left.
+  final FacePosition? facePosition;
+  final bool faceGone;
+
   bool get isFace => faceWidth != null;
   bool get isPalms => palms != null;
   bool get isPreview => preview != null;
   bool get isVision => vision != null;
+  bool get isFacePosition => facePosition != null || faceGone;
 
   /// Anything that is not a face sighting, a hand report or a preview
   /// frame is a motion tick, which keeps the wire compatible with the
@@ -183,6 +193,29 @@ class NativeMotionTick {
       final face = raw['face'];
       if (face is num) {
         return NativeMotionTick._(face.toDouble(), null, null);
+      }
+      if (raw.containsKey('facePosition')) {
+        final p = raw['facePosition'];
+        double at(String key) {
+          final v = p is Map ? p[key] : null;
+          return v is num ? v.toDouble() : 0;
+        }
+
+        return p is Map
+            ? NativeMotionTick._(
+                null,
+                null,
+                null,
+                facePosition: FacePosition(
+                  x: at('x'),
+                  y: at('y'),
+                  width: at('width'),
+                  height: at('height'),
+                  frontal: p['frontal'] == true,
+                  score: at('score'),
+                ),
+              )
+            : const NativeMotionTick._(null, null, null, faceGone: true);
       }
       final palms = raw['palms'];
       if (palms is num) {

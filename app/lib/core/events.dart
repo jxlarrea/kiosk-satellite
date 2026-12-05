@@ -838,6 +838,54 @@ class FaceDetected extends AppEvent {
   String get wireName => 'face';
 }
 
+/// Where the largest face in view is, as the motion camera reports it on
+/// every run that looks for faces. [x] and [y] are the box center,
+/// [width] and [height] its size, all fractions of the upright frame and
+/// mirrored for a camera facing the person, so [x] grows the way the
+/// person moves to their right. [frontal] says the face looks at the
+/// screen.
+class FacePosition {
+  const FacePosition({
+    required this.x,
+    required this.y,
+    required this.width,
+    required this.height,
+    required this.frontal,
+    required this.score,
+  });
+
+  final double x;
+  final double y;
+  final double width;
+  final double height;
+  final bool frontal;
+  final double score;
+
+  static double _round(double v) => (v * 1000).round() / 1000;
+
+  Map<String, Object?> toJson() => {
+    'present': true,
+    'x': _round(x),
+    'y': _round(y),
+    'width': _round(width),
+    'height': _round(height),
+    'frontal': frontal,
+    'score': _round(score),
+  };
+}
+
+/// The face in view moved, or left ([position] null). Fires on every
+/// detector run that finds a face, a few times a second at most, so it
+/// has no wireName: only the JavaScript API sends it on, to Home
+/// Assistant and custom pages, never to the remote admin feed.
+class FacePositionChanged extends AppEvent {
+  const FacePositionChanged(this.position);
+  final FacePosition? position;
+
+  @override
+  Map<String, Object?> toJson() => position?.toJson() ?? {'present': false};
+}
+
 /// A face just dismissed the screensaver (discussion #371): the
 /// screensaver manager's answer to a [FaceDetected] that passed every
 /// gate and woke the screen, published right before the stop. Internal:

@@ -970,6 +970,9 @@ class MotionManager extends Manager {
     _pauseTimer?.cancel();
     _pauseTimer = null;
     if (on) {
+      // Nothing looks for faces during the turn, so the page is not left
+      // following a position that stopped updating.
+      _setFacePosition(null);
       _pauseTimer = Timer(_pauseCeiling, () {
         _pauseTimer = null;
         if (!_voiceTurn) return;
@@ -1178,6 +1181,10 @@ class MotionManager extends Manager {
                 if (_previewHolding) facePreview.value = tick.preview;
                 return;
               }
+              if (tick.isFacePosition) {
+                _setFacePosition(tick.facePosition);
+                return;
+              }
               // A face is not a lighting change, so the self-light quiet
               // window below does not apply to it.
               if (tick.isFace) {
@@ -1263,6 +1270,7 @@ class MotionManager extends Manager {
     final dead = _camera;
     if (dead == null) return;
     _camera = null;
+    _setFacePosition(null);
     _closeVision();
     unawaited(dead.cancel());
     if (detached || !_shouldRun) return;
@@ -1580,6 +1588,18 @@ class MotionManager extends Manager {
     );
   }
 
+  /// Whether a face position was last reported, so a face gone is
+  /// reported once and only after a face.
+  bool _facePositionShown = false;
+
+  /// Hand the largest face in view on to pages, or report it gone
+  /// ([position] null).
+  void _setFacePosition(FacePosition? position) {
+    if (position == null && !_facePositionShown) return;
+    _facePositionShown = position != null;
+    bus.publish(FacePositionChanged(position));
+  }
+
   /// Once per outage: no fallback to the models on this device, so the
   /// face and hand looks wait for Ground Control.
   void _visionDown(String why) {
@@ -1611,6 +1631,7 @@ class MotionManager extends Manager {
     _endPreview();
     handTest.value = null;
     _closeVision();
+    _setFacePosition(null);
     if (_camera == null) return;
     bus.publish(const PalmDetected(hands: 0, fingers: null));
     _camera!.cancel();
