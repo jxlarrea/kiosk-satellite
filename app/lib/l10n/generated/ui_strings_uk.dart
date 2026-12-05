@@ -5135,17 +5135,7 @@ class UiStringsUk extends UiStrings {
   String get overviewHeadlessMode => 'Режим без екрана';
 
   @override
-  String overviewNativeDashboardWatching(String count) {
-    return 'Нативна панель керування, стежить за $count сутностями';
-  }
-
-  @override
-  String get overviewNativeDashboardWatchingOne =>
-      'Нативна панель керування, стежить за 1 сутністю';
-
-  @override
-  String get overviewNativeDashboardConnecting =>
-      'Нативна панель керування, підключення';
+  String get overviewConnecting => 'Підключення';
 
   @override
   String get overviewNoScreenshot => 'Немає знімка екрана';

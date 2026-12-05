@@ -474,9 +474,9 @@ async function paintHaStatus(ha, { filter = true } = {}) {
   } else if (health.native?.home) {
     const home = health.native.home;
     paintTile('ha', home.connected ? 'on' : 'warn', !home.connected
-      ? t('overviewNativeDashboardConnecting')
-      : home.entities === 1 ? t('overviewNativeDashboardWatchingOne')
-      : t('overviewNativeDashboardWatching', { count: String(home.entities) }));
+      ? t('overviewConnecting')
+      : home.entities === 1 ? overviewText('Watching 1 entity')
+      : overviewStatus(`Watching ${home.entities} entities`));
     return;
   }
   else paintTile('ha', filtering && cachedFilterStatus?.unfiltered ? 'warn' : 'on', filtering

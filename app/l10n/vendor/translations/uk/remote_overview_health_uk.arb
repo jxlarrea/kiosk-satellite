@@ -47,7 +47,5 @@
   "overviewMetricDegrees": "{value}°C",
   "overviewShowingCustomPages": "Показ власних сторінок",
   "overviewHeadlessMode": "Режим без екрана",
-  "overviewNativeDashboardWatching": "Нативна панель керування, стежить за {count} сутностями",
-  "overviewNativeDashboardWatchingOne": "Нативна панель керування, стежить за 1 сутністю",
-  "overviewNativeDashboardConnecting": "Нативна панель керування, підключення"
+  "overviewConnecting": "Підключення"
 }

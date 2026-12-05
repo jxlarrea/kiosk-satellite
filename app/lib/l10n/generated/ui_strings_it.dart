@@ -5157,16 +5157,7 @@ class UiStringsIt extends UiStrings {
   String get overviewHeadlessMode => 'Modalità senza schermo';
 
   @override
-  String overviewNativeDashboardWatching(String count) {
-    return 'Plancia nativa, segue $count entità';
-  }
-
-  @override
-  String get overviewNativeDashboardWatchingOne =>
-      'Plancia nativa, segue 1 entità';
-
-  @override
-  String get overviewNativeDashboardConnecting => 'Plancia nativa, connessione';
+  String get overviewConnecting => 'Connessione';
 
   @override
   String get overviewNoScreenshot => 'Nessuno screenshot';

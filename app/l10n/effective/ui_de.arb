@@ -19253,35 +19253,8 @@
       ]
     }
   },
-  "overviewNativeDashboardWatching": "Natives Dashboard, beobachtet {count} Entitäten",
-  "@overviewNativeDashboardWatching": {
-    "context": "Remote admin > Overview > Status",
-    "description": "The Home Assistant status chip when the start dashboard is a native one: its connection is open and it follows this many entities.",
-    "x-locations": {
-      "device": [],
-      "remoteAdmin": [
-        "Overview > Status"
-      ]
-    },
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "overviewNativeDashboardWatchingOne": "Natives Dashboard, beobachtet 1 Entität",
-  "@overviewNativeDashboardWatchingOne": {
-    "context": "Remote admin > Overview > Status",
-    "description": "The Home Assistant status chip when the start dashboard is a native one that follows a single entity.",
-    "x-locations": {
-      "device": [],
-      "remoteAdmin": [
-        "Overview > Status"
-      ]
-    }
-  },
-  "overviewNativeDashboardConnecting": "Natives Dashboard, verbindet",
-  "@overviewNativeDashboardConnecting": {
+  "overviewConnecting": "Verbindet",
+  "@overviewConnecting": {
     "context": "Remote admin > Overview > Status",
     "description": "The Home Assistant status chip when the start dashboard is a native one and its connection to Home Assistant is not open yet.",
     "x-locations": {

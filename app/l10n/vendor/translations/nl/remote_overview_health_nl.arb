@@ -47,7 +47,5 @@
   "overviewMetricDegrees": "{value}°C",
   "overviewShowingCustomPages": "Toont eigen pagina's",
   "overviewHeadlessMode": "Modus zonder scherm",
-  "overviewNativeDashboardWatching": "Native dashboard, volgt {count} entiteiten",
-  "overviewNativeDashboardWatchingOne": "Native dashboard, volgt 1 entiteit",
-  "overviewNativeDashboardConnecting": "Native dashboard, verbinden"
+  "overviewConnecting": "Verbinden"
 }

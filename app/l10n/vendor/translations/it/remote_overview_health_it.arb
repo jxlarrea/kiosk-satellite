@@ -47,7 +47,5 @@
   "overviewMetricDegrees": "{value}°C",
   "overviewShowingCustomPages": "Visualizzazione di pagine personalizzate",
   "overviewHeadlessMode": "Modalità senza schermo",
-  "overviewNativeDashboardWatching": "Plancia nativa, segue {count} entità",
-  "overviewNativeDashboardWatchingOne": "Plancia nativa, segue 1 entità",
-  "overviewNativeDashboardConnecting": "Plancia nativa, connessione"
+  "overviewConnecting": "Connessione"
 }

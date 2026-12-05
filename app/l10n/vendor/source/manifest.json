@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "3425c6e210138bd4786743d475eb38bf8350eabe",
+  "revision": "56a963cc2db73e7c447388757224bf1515c438b6",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
@@ -66,7 +66,7 @@
     "remote_overview_action_errors_en.arb": "0ebf16c341b25d428f293a81781741b12acc7ec85ab8d9faec03ded19f4dad7c",
     "remote_overview_attention_en.arb": "0a29296d032d4584eeee07b09705a464d27a24e54dacc8a7ed753a6b15eafee4",
     "remote_overview_controls_en.arb": "3d7577c8816f1e5279142f158432401f6374eee5079a4595ef0a4fde4109dc29",
-    "remote_overview_health_en.arb": "121c4af56346f9c2e292199449af1b2b40e2503423295aaccae35c4e604bbfaa",
+    "remote_overview_health_en.arb": "a7c6fbe1c8c6c531814340da258a8badded9cb322050093bd13a00cf990c4438",
     "remote_overview_screen_en.arb": "8a3fd605d0d74a4cedf1ad25e63d7e9edbf7aef47e0fd1603aee7ec50356d8a6",
     "remote_overview_views_en.arb": "121f6971a0bdb83fb9e16a99065cf1c83eddf9008faf1a77614dad76625740d6",
     "screensaver_playback_notices_en.arb": "f0e36db8e13ad2fcb585d7e0255d8f22580617fef5131dd794181b99c0c400bb",

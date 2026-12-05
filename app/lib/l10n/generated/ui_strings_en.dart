@@ -5105,17 +5105,7 @@ class UiStringsEn extends UiStrings {
   String get overviewHeadlessMode => 'Headless mode';
 
   @override
-  String overviewNativeDashboardWatching(String count) {
-    return 'Native dashboard, watching $count entities';
-  }
-
-  @override
-  String get overviewNativeDashboardWatchingOne =>
-      'Native dashboard, watching 1 entity';
-
-  @override
-  String get overviewNativeDashboardConnecting =>
-      'Native dashboard, connecting';
+  String get overviewConnecting => 'Connecting';
 
   @override
   String get overviewNoScreenshot => 'No screenshot';

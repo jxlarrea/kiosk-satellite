@@ -5167,17 +5167,7 @@ class UiStringsFr extends UiStrings {
   String get overviewHeadlessMode => 'Mode sans écran';
 
   @override
-  String overviewNativeDashboardWatching(String count) {
-    return 'Tableau de bord natif, suit $count entités';
-  }
-
-  @override
-  String get overviewNativeDashboardWatchingOne =>
-      'Tableau de bord natif, suit 1 entité';
-
-  @override
-  String get overviewNativeDashboardConnecting =>
-      'Tableau de bord natif, connexion';
+  String get overviewConnecting => 'Connexion';
 
   @override
   String get overviewNoScreenshot => 'Aucune capture d\'écran';

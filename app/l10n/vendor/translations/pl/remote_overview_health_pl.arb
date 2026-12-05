@@ -47,7 +47,5 @@
   "overviewMetricDegrees": "{value}°C",
   "overviewShowingCustomPages": "Wyświetlanie własnych stron",
   "overviewHeadlessMode": "Tryb bez ekranu",
-  "overviewNativeDashboardWatching": "Natywny pulpit, obserwuje encje: {count}",
-  "overviewNativeDashboardWatchingOne": "Natywny pulpit, obserwuje 1 encję",
-  "overviewNativeDashboardConnecting": "Natywny pulpit, łączenie"
+  "overviewConnecting": "Łączenie"
 }

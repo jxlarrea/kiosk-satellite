@@ -47,7 +47,5 @@
   "overviewMetricDegrees": "{value} °C",
   "overviewShowingCustomPages": "Affiche des pages personnalisées",
   "overviewHeadlessMode": "Mode sans écran",
-  "overviewNativeDashboardWatching": "Tableau de bord natif, suit {count} entités",
-  "overviewNativeDashboardWatchingOne": "Tableau de bord natif, suit 1 entité",
-  "overviewNativeDashboardConnecting": "Tableau de bord natif, connexion"
+  "overviewConnecting": "Connexion"
 }

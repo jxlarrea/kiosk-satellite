@@ -5131,17 +5131,7 @@ class UiStringsRu extends UiStrings {
   String get overviewHeadlessMode => 'Режим без экрана';
 
   @override
-  String overviewNativeDashboardWatching(String count) {
-    return 'Нативная панель, следит за сущностями: $count';
-  }
-
-  @override
-  String get overviewNativeDashboardWatchingOne =>
-      'Нативная панель, следит за 1 сущностью';
-
-  @override
-  String get overviewNativeDashboardConnecting =>
-      'Нативная панель, подключение';
+  String get overviewConnecting => 'Подключение';
 
   @override
   String get overviewNoScreenshot => 'Нет скриншота';
