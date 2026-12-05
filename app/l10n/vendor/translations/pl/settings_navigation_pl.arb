@@ -262,5 +262,6 @@
   "nativeDashboardsCompactStyle": "Styl kompaktowy",
   "nativeDashboardsDropdown": "Lista rozwijana",
   "nativeDashboardsModes": "Tryby",
-  "nativeDashboardsEditEntity": "Edytuj encję"
+  "nativeDashboardsEditEntity": "Edytuj encję",
+  "nativeDashboardsViewport": "Obszar widoku"
 }

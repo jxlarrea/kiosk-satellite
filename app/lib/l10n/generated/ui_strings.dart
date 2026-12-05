@@ -21381,6 +21381,12 @@ abstract class UiStrings {
   /// **'Edit entity'**
   String get nativeDashboardsEditEntity;
 
+  /// Name before the remote admin editor's screen size dropdown, such as Viewport: This kiosk or Viewport: Echo Show 5. The dashboard is drawn at that size.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewport'**
+  String get nativeDashboardsViewport;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

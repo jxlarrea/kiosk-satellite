@@ -262,5 +262,6 @@
   "nativeDashboardsCompactStyle": "Компактный стиль",
   "nativeDashboardsDropdown": "Раскрывающийся список",
   "nativeDashboardsModes": "Режимы",
-  "nativeDashboardsEditEntity": "Изменить сущность"
+  "nativeDashboardsEditEntity": "Изменить сущность",
+  "nativeDashboardsViewport": "Область просмотра"
 }

@@ -2268,6 +2268,14 @@ select.field.nde-select { width: auto; height: 38px; margin: 0; font-size: 14px;
 .nde-icon-btn:disabled { opacity: .35; cursor: default; }
 .nde-text-btn { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px; }
 .nde-text-btn svg { width: 20px; height: 20px; }
+.nde-menu-btn svg:last-child { width: 18px; height: 18px; margin-left: -2px; opacity: .7; }
+.nde-menu { z-index: 1000; }
+.nde-menu-item { display: flex; align-items: center; gap: 12px; height: 44px; }
+.nde-menu-item svg { width: 20px; height: 20px; fill: currentColor; color: var(--muted); flex: none; }
+.nde-labeled { display: inline-flex; align-items: center; height: 38px; padding-left: 12px; border-radius: 10px; background: var(--surface-2); cursor: pointer; }
+.nde-labeled-name { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.nde-labeled-name::after { content: ':'; }
+.nde-labeled select.field.nde-select { background-color: transparent; border-color: transparent; padding-left: 6px; font-weight: 500; }
 .nde-spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--primary); border-right-color: transparent; visibility: hidden; animation: nde-spin .8s linear infinite; }
 .nde.loading .nde-spinner { visibility: visible; }
 @keyframes nde-spin { to { transform: rotate(360deg); } }

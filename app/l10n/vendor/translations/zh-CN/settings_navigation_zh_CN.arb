@@ -262,5 +262,6 @@
   "nativeDashboardsCompactStyle": "紧凑样式",
   "nativeDashboardsDropdown": "下拉菜单",
   "nativeDashboardsModes": "模式",
-  "nativeDashboardsEditEntity": "编辑实体"
+  "nativeDashboardsEditEntity": "编辑实体",
+  "nativeDashboardsViewport": "视口"
 }

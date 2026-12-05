@@ -1249,12 +1249,15 @@ void main() {
       manager.edit('office');
       seedStates();
       await pumpEditor(tester);
+      // Add card is in the bar's Add menu.
       await tester.tap(
         find.descendant(
           of: find.byType(DashboardEditBar),
-          matching: find.text('Add card'),
+          matching: find.byTooltip('Add'),
         ),
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add card').last);
       await tester.pumpAndSettle();
       // The Layout chip narrows the picker to the Heading card.
       await tester.tap(find.text('Layout'));
@@ -1314,9 +1317,11 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(DashboardEditBar),
-          matching: find.text('Add section'),
+          matching: find.byTooltip('Add'),
         ),
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add section').last);
       await tester.pumpAndSettle();
       expect(sections(), before + 1);
       expect(manager.editor.value!.selectedSection, before);
@@ -1524,7 +1529,13 @@ void main() {
       manager.edit('office');
       seedStates();
       await pumpEditor(tester);
-      await tester.tap(find.text('Office').last);
+      // Add dock is in the bar's Add menu.
+      await tester.tap(
+        find.descendant(
+          of: find.byType(DashboardEditBar),
+          matching: find.byTooltip('Add'),
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Add dock'));
       await tester.pumpAndSettle();

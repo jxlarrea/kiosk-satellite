@@ -26,6 +26,7 @@ const ICONS = {
   edit: 'M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z',
   tune: 'M3,17V19H9V17H3M3,5V7H13V5H3M13,21V19H21V17H13V15H11V21H13M7,9V11H3V13H7V15H9V9H7M21,13V11H11V13H21M15,9H17V7H21V5H17V3H15V9Z',
   plus: 'M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z',
+  chevron: 'M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z',
   dock: 'M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3M19,19H9V5H19V19M7,19H5V5H7V19Z',
 };
 
@@ -133,6 +134,55 @@ function textButton(path, label, onClick, cls = 'btn-text nde-text-btn') {
   if (path) b.appendChild(icon(path));
   b.appendChild(el('span', null, label));
   b.addEventListener('click', (e) => { e.stopPropagation(); onClick(); });
+  return b;
+}
+
+// A dropdown with its name before it, such as Viewport: This kiosk.
+function labeled(name, control) {
+  const box = el('label', 'nde-labeled');
+  box.append(el('span', 'nde-labeled-name', name), control);
+  return box;
+}
+
+// A button that opens a menu of [icon, label, action] items under it,
+// closed by a pick, a click anywhere else or Escape.
+function menuButton(path, label, items) {
+  const b = el('button', 'btn-text nde-text-btn nde-menu-btn');
+  b.type = 'button';
+  b.setAttribute('aria-haspopup', 'menu');
+  b.append(icon(path), el('span', null, label), icon(ICONS.chevron));
+  let menu = null;
+  const shut = () => {
+    menu?.remove();
+    menu = null;
+    b.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('click', away, true);
+    document.removeEventListener('keydown', esc, true);
+  };
+  const away = (e) => { if (menu && !menu.contains(e.target) && !b.contains(e.target)) shut(); };
+  const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); shut(); } };
+  b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (menu) { shut(); return; }
+    menu = el('div', 'nd-menu nde-menu');
+    menu.setAttribute('role', 'menu');
+    items.forEach(([p, text, action]) => {
+      const item = el('button', 'nd-menu-item nde-menu-item');
+      item.type = 'button';
+      item.setAttribute('role', 'menuitem');
+      item.append(icon(p), el('span', null, text));
+      item.addEventListener('click', (ev) => { ev.stopPropagation(); shut(); action(); });
+      menu.appendChild(item);
+    });
+    const r = b.getBoundingClientRect();
+    menu.style.position = 'fixed';
+    menu.style.top = `${r.bottom + 6}px`;
+    menu.style.left = `${Math.max(8, r.right - 220)}px`;
+    document.body.appendChild(menu);
+    b.setAttribute('aria-expanded', 'true');
+    document.addEventListener('click', away, true);
+    document.addEventListener('keydown', esc, true);
+  });
   return b;
 }
 
@@ -385,11 +435,15 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     const views = (s.preview?.views || []).map((v) => [v.path, v.title]);
     const closeBtn = iconButton(ICONS.close, t('commonClose'), () => close());
     const title = el('div', 'nde-title', d.title);
-    const viewSel = select(views, s.view || '', (v) => { s.view = v; s.selected = null; render(); }, t('libraryView'));
-    if (views.length < 2) viewSel.disabled = true;
+    // The views, then Add view under a rule.
+    const ADD_VIEW = '\u0000add';
+    const viewSel = select([...views, ['\u0000rule', '──────────'], [ADD_VIEW, `+ ${t('compassAddView')}`]],
+      s.view || '', (v) => {
+        if (v === ADD_VIEW) { viewSel.value = s.view || ''; newView(); return; }
+        s.view = v; s.selected = null; render();
+      }, t('libraryView'));
+    [...viewSel.options].find((o) => o.value === '\u0000rule').disabled = true;
     const viewSettings = iconButton(ICONS.tune, t('nativeDashboardsViewSettings'), () => openPanel({ kind: 'view' }));
-    const addView = iconButton(ICONS.plus, t('compassAddView'), newView);
-    const addDock = iconButton(ICONS.dock, t('nativeDashboardsAddDock'), newDock);
     const sizeSel = select(SIZES.map(([k, label]) => [k, label()]), s.size, async (v) => {
       if (v === 'custom') {
         const picked = await askSize(...s.custom);
@@ -400,7 +454,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
       render();
     }, t('nativeDashboardsSize'));
     const themeSel = select([
-      ['', t('nativeDashboardsAsItIs')],
+      ['', t('haThemeAuto')],
       ['light', t('deviceThemeLight')],
       ['dark', t('deviceThemeDark')],
     ], s.dark, (v) => { s.dark = v; render(); }, t('settingsMenuTheme'));
@@ -408,15 +462,20 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     undoBtn.disabled = !s.undo.length;
     const redoBtn = iconButton(ICONS.redo, t('nativeDashboardsRedo'), redo);
     redoBtn.disabled = !s.redo.length;
-    const addCardBtn = textButton(ICONS.addCard, t('nativeDashboardsAddCard'), () => addCard());
-    const addSectionBtn = textButton(ICONS.addSection, t('nativeDashboardsAddSection'), addSection);
+    // Every Add in one menu.
+    const addBtn = menuButton(ICONS.plus, t('commonAdd'), [
+      [ICONS.addCard, t('nativeDashboardsAddCard'), () => addCard()],
+      [ICONS.addSection, t('nativeDashboardsAddSection'), addSection],
+      [ICONS.dock, t('nativeDashboardsAddDock'), newDock],
+    ]);
     const done = el('button', 'btn-primary nde-done', t('dashboardPickerDone'));
     done.type = 'button';
     done.addEventListener('click', () => close());
     const left = el('div', 'nde-bar-group');
-    left.append(closeBtn, title, viewSel, viewSettings, addView, addDock, sizeSel, themeSel, el('span', 'nde-spinner'));
+    left.append(closeBtn, title, viewSel, viewSettings, el('span', 'nde-rule'),
+      labeled(t('nativeDashboardsViewport'), sizeSel), labeled(t('settingsMenuTheme'), themeSel), el('span', 'nde-spinner'));
     const right = el('div', 'nde-bar-group');
-    right.append(undoBtn, redoBtn, el('span', 'nde-rule'), addCardBtn, addSectionBtn, el('span', 'nde-rule'), done);
+    right.append(undoBtn, redoBtn, el('span', 'nde-rule'), addBtn, el('span', 'nde-rule'), done);
     bar.replaceChildren(left, right);
   }
 

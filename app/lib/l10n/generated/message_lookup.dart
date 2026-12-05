@@ -3698,6 +3698,7 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsDropdown': (s) => s.nativeDashboardsDropdown,
   'nativeDashboardsModes': (s) => s.nativeDashboardsModes,
   'nativeDashboardsEditEntity': (s) => s.nativeDashboardsEditEntity,
+  'nativeDashboardsViewport': (s) => s.nativeDashboardsViewport,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

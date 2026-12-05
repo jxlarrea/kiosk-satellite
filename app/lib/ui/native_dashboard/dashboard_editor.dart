@@ -364,8 +364,9 @@ class _CardTypeTile extends StatelessWidget {
 
 /// The bar that floats at the bottom of a dashboard in edit mode, so the
 /// top of the dashboard stays the user's: the view on screen when there are
-/// several, Undo and Redo, Add card and Add section, and Done. On a narrow
-/// screen the two Add buttons keep only their icons.
+/// several with its settings and Add view, Undo and Redo, one Add menu
+/// (card, section, dock), and Done. On a narrow screen Add keeps only its
+/// icon.
 class DashboardEditBar extends StatelessWidget {
   const DashboardEditBar({
     super.key,
@@ -403,13 +404,18 @@ class DashboardEditBar extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 6),
       color: scheme.outlineVariant,
     );
-    Widget add(IconData icon, String label, VoidCallback onTap) => compact
-        ? IconButton(tooltip: label, onPressed: onTap, icon: Icon(icon))
-        : TextButton.icon(
-            onPressed: onTap,
-            icon: Icon(icon),
-            label: Text(label),
-          );
+    PopupMenuItem<VoidCallback> addItem(
+      IconData icon,
+      String label,
+      VoidCallback onTap,
+    ) => PopupMenuItem(
+      value: onTap,
+      child: ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(icon),
+        title: Text(label),
+      ),
+    );
     return Material(
       elevation: 6,
       color: scheme.surfaceContainerHigh,
@@ -430,8 +436,6 @@ class DashboardEditBar extends StatelessWidget {
                       onViewSettings();
                     case '\u0000add':
                       onAddView();
-                    case '\u0000dock':
-                      onAddDock?.call();
                     default:
                       editor.select(null);
                       viewPath.value = value;
@@ -461,15 +465,6 @@ class DashboardEditBar extends StatelessWidget {
                       title: Text(l.compassAddView),
                     ),
                   ),
-                  if (onAddDock != null)
-                    PopupMenuItem(
-                      value: '\u0000dock',
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.view_sidebar_outlined),
-                        title: Text(l.nativeDashboardsAddDock),
-                      ),
-                    ),
                 ],
                 child: Padding(
                   padding: const EdgeInsets.only(left: 10, right: 2),
@@ -527,11 +522,48 @@ class DashboardEditBar extends StatelessWidget {
               icon: const Icon(Icons.redo),
             ),
             rule(),
-            add(Icons.add_box_outlined, l.nativeDashboardsAddCard, onAddCard),
-            add(
-              Icons.dashboard_customize_outlined,
-              l.nativeDashboardsAddSection,
-              onAddSection,
+            // Every Add in one menu.
+            PopupMenuButton<VoidCallback>(
+              tooltip: l.commonAdd,
+              onSelected: (action) => action(),
+              itemBuilder: (context) => [
+                addItem(
+                  Icons.add_box_outlined,
+                  l.nativeDashboardsAddCard,
+                  onAddCard,
+                ),
+                addItem(
+                  Icons.dashboard_customize_outlined,
+                  l.nativeDashboardsAddSection,
+                  onAddSection,
+                ),
+                if (onAddDock case final dock?)
+                  addItem(
+                    Icons.view_sidebar_outlined,
+                    l.nativeDashboardsAddDock,
+                    dock,
+                  ),
+              ],
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.add, color: scheme.primary),
+                    if (!compact) ...[
+                      const SizedBox(width: 6),
+                      Text(
+                        l.commonAdd,
+                        style: TextStyle(
+                          color: scheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                    Icon(Icons.arrow_drop_down, color: scheme.primary),
+                  ],
+                ),
+              ),
             ),
             rule(),
             FilledButton(

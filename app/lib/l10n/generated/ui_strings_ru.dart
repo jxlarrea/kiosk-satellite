@@ -12251,6 +12251,9 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsEditEntity => 'Изменить сущность';
 
   @override
+  String get nativeDashboardsViewport => 'Область просмотра';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

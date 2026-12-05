@@ -12337,6 +12337,9 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsEditEntity => 'Modifica entità';
 
   @override
+  String get nativeDashboardsViewport => 'Area di visualizzazione';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';
 
   @override

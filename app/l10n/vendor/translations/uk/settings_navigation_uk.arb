@@ -262,5 +262,6 @@
   "nativeDashboardsCompactStyle": "Компактний стиль",
   "nativeDashboardsDropdown": "Випадний список",
   "nativeDashboardsModes": "Режими",
-  "nativeDashboardsEditEntity": "Редагувати сутність"
+  "nativeDashboardsEditEntity": "Редагувати сутність",
+  "nativeDashboardsViewport": "Область перегляду"
 }

@@ -11627,6 +11627,9 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsEditEntity => '编辑实体';
 
   @override
+  String get nativeDashboardsViewport => '视口';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -29280,6 +29283,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsEditEntity => '编辑实体';
+
+  @override
+  String get nativeDashboardsViewport => '视口';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

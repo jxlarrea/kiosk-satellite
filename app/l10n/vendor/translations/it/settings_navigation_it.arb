@@ -262,5 +262,6 @@
   "nativeDashboardsCompactStyle": "Stile compatto",
   "nativeDashboardsDropdown": "Menu a tendina",
   "nativeDashboardsModes": "Modalità",
-  "nativeDashboardsEditEntity": "Modifica entità"
+  "nativeDashboardsEditEntity": "Modifica entità",
+  "nativeDashboardsViewport": "Area di visualizzazione"
 }

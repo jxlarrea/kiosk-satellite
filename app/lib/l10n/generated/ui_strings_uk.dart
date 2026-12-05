@@ -12273,6 +12273,9 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsEditEntity => 'Редагувати сутність';
 
   @override
+  String get nativeDashboardsViewport => 'Область перегляду';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override
