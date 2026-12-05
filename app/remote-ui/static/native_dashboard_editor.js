@@ -63,10 +63,26 @@ const CARD_ICONS = {
 };
 
 // Sizes to edit at, in logical pixels. This kiosk asks the kiosk for its own.
+// The sizes the picture can be drawn at: this kiosk's own, the ten
+// devices Kiosk Satellite runs on most (from its analytics, December 2026,
+// every model of a device counted together, in logical pixels as the
+// dashboard lays out), a phone, and one of your own.
+const DEVICES = [
+  ['echo-show-5', 'Echo Show 5', 787, 393],
+  ['echo-show-8', 'Echo Show 8', 961, 600],
+  ['fire-hd-10', 'Fire HD 10', 1280, 800],
+  ['portal', 'Portal', 1280, 800],
+  ['fire-hd-8', 'Fire HD 8', 961, 600],
+  ['galaxy-tab-a11-plus', 'Galaxy Tab A11+', 1280, 800],
+  ['galaxy-tab-a9-plus', 'Galaxy Tab A9+', 1280, 800],
+  ['galaxy-tab-a8', 'Galaxy Tab A8', 1280, 800],
+  ['portal-plus', 'Portal+', 1920, 1080],
+  ['lenovo-starview', 'Lenovo StarView', 787, 492],
+];
 const SIZES = [
   ['kiosk', () => t('voiceThisKiosk'), null],
+  ...DEVICES.map(([k, name, w, h]) => [k, () => `${name} · ${w} × ${h}`, [w, h]]),
   ['tablet', () => `${t('nativeDashboardsScreenTablet')} · 1280 × 800`, [1280, 800]],
-  ['show5', () => 'Echo Show 5 · 787 × 393', [787, 393]],
   ['phone', () => `${t('nativeDashboardsScreenMobile')} · 390 × 844`, [390, 844]],
   ['custom', () => t('calendarColorCustom'), 'custom'],
 ];
