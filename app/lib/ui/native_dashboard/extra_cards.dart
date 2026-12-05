@@ -11,32 +11,51 @@ import 'settings_schema.dart';
 
 /// Home Assistant's Glance, Picture and entity badge cards.
 
-/// How many entities a Glance card shows on a line: its `columns`, else
-/// as many as it has, at most five.
-int glanceColumns(DashboardCard card) => switch (card.config['columns']) {
-  final int n when n >= 1 && n <= 8 => n,
-  _ => card.entityRows.length.clamp(1, 5),
-};
+/// How many entities a Glance card shows on a line at [width]: its
+/// `columns`, else as many as it has up to five, and never more than fit
+/// at [glanceItemWidth] each, so a narrow card takes more lines instead of
+/// cutting every name short.
+int glanceColumns(DashboardCard card, double width, DashboardMetrics m) {
+  final asked = switch (card.config['columns']) {
+    final int n when n >= 1 && n <= 8 => n,
+    _ => card.entityRows.length.clamp(1, 5),
+  };
+  final room = ((width - 2 * (m.inset - 4)) / glanceItemWidth(m)).floor();
+  return math.max(1, math.min(asked, room));
+}
 
-/// A Glance card's height: its title and a line of entities for every
-/// [glanceColumns] of them.
-double glanceHeight(DashboardCard card, DashboardMetrics m) {
+/// The narrowest a Glance entity gets: room for a short name.
+double glanceItemWidth(DashboardMetrics m) => m.rowHeight * 2.2;
+
+/// A Glance card's height at [width]: its title and a line of entities for
+/// every [glanceColumns] of them.
+double glanceHeight(DashboardCard card, double width, DashboardMetrics m) {
   final title = card.config['title'];
-  final lines = (card.entityRows.length / glanceColumns(card)).ceil().clamp(
-    1,
-    20,
-  );
+  final lines = (card.entityRows.length / glanceColumns(card, width, m))
+      .ceil()
+      .clamp(1, 40);
   return (title is String && title.trim().isNotEmpty ? m.rowHeight * .7 : 0) +
       lines * glanceItemHeight(card, m) +
       2 * (m.inset - 4);
 }
 
+/// A line of Glance text: the secondary size at its line height.
+double _glanceLine(DashboardMetrics m) => (m.state * 1.3).ceilToDouble();
+
+/// The room between a Glance entity's name, icon and state.
+const _glanceGap = 6.0;
+
 /// One entity of a Glance card, as tall as what it shows.
-double glanceItemHeight(DashboardCard card, DashboardMetrics m) =>
-    (card.config['show_name'] != false ? m.name + 6 : 0) +
-    (card.config['show_icon'] != false ? 30 : 0) +
-    (card.config['show_state'] != false ? m.state + 6 : 0) +
-    8;
+double glanceItemHeight(DashboardCard card, DashboardMetrics m) {
+  final parts = [
+    if (card.config['show_name'] != false) _glanceLine(m),
+    if (card.config['show_icon'] != false) 24.0,
+    if (card.config['show_state'] != false) _glanceLine(m),
+  ];
+  return parts.fold(0.0, (a, b) => a + b) +
+      math.max(0, parts.length - 1) * _glanceGap +
+      14;
+}
 
 /// The color an entity row of a Glance or Badges card sets for its icon,
 /// else the state's.
@@ -59,7 +78,6 @@ class GlanceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = scope.metrics;
     final title = card.config['title'];
-    final columns = glanceColumns(card);
     final rows = card.entityRows;
     final names = card.config['show_name'] != false;
     final icons = card.config['show_icon'] != false;
@@ -67,52 +85,61 @@ class GlanceCard extends StatelessWidget {
     final item = glanceItemHeight(card, m);
     return CardShell(
       scope: scope,
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: m.inset - 4,
-          vertical: m.inset - 4,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (title is String && title.trim().isNotEmpty)
-              SizedBox(
-                height: m.rowHeight * .7,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 4),
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: scope.titleText,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final columns = glanceColumns(card, box.maxWidth, m);
+          return Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: m.inset - 4,
+              vertical: m.inset - 4,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (title is String && title.trim().isNotEmpty)
+                  SizedBox(
+                    height: m.rowHeight * .7,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 4),
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: scope.titleText,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
-            for (var line = 0; line * columns < rows.length; line++)
-              SizedBox(
-                height: item,
-                child: Row(
-                  children: [
-                    for (var i = line * columns; i < (line + 1) * columns; i++)
-                      Expanded(
-                        child: i >= rows.length
-                            ? const SizedBox.shrink()
-                            : _GlanceItem(
-                                row: rows[i],
-                                scope: scope,
-                                names: names,
-                                icons: icons,
-                                states: states,
-                              ),
-                      ),
-                  ],
-                ),
-              ),
-          ],
-        ),
+                for (var line = 0; line * columns < rows.length; line++)
+                  SizedBox(
+                    height: item,
+                    child: Row(
+                      children: [
+                        for (
+                          var i = line * columns;
+                          i < (line + 1) * columns;
+                          i++
+                        )
+                          Expanded(
+                            child: i >= rows.length
+                                ? const SizedBox.shrink()
+                                : _GlanceItem(
+                                    row: rows[i],
+                                    scope: scope,
+                                    names: names,
+                                    icons: icons,
+                                    states: states,
+                                  ),
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -150,36 +177,44 @@ class _GlanceItem extends StatelessWidget {
                 : const {'action': 'more-info'},
             id,
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (names)
-                Text(
-                  row['name'] as String? ?? s?.friendlyName ?? id,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: scope.secondaryText.copyWith(color: t.text),
-                ),
-              if (icons)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 3),
-                  child: MdiIcon(
-                    name: row['icon'] as String? ?? s?.icon ?? domainIcon(s),
-                    size: 24,
-                    color: _iconColor(scope, row, s),
-                    fallback: Icons.circle_outlined,
-                  ),
-                ),
-              if (states)
-                Text(
-                  stateText(scope, s),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: scope.secondaryText,
-                ),
-            ],
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (final (i, part) in [
+                  if (names)
+                    Text(
+                      row['name'] as String? ?? s?.friendlyName ?? id,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: scope.secondaryText.copyWith(
+                        color: t.text,
+                        height: 1.3,
+                      ),
+                    ),
+                  if (icons)
+                    MdiIcon(
+                      name: row['icon'] as String? ?? s?.icon ?? domainIcon(s),
+                      size: 24,
+                      color: _iconColor(scope, row, s),
+                      fallback: Icons.circle_outlined,
+                    ),
+                  if (states)
+                    Text(
+                      stateText(scope, s),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: scope.secondaryText.copyWith(height: 1.3),
+                    ),
+                ].indexed) ...[
+                  if (i > 0) const SizedBox(height: _glanceGap),
+                  part,
+                ],
+              ],
+            ),
           ),
         ),
       ),
@@ -267,8 +302,8 @@ double badgesHeight(DashboardCard card, double width, DashboardMetrics m) {
   return lines * badgeHeight(m) + (lines - 1) * 8 + 4;
 }
 
-double badgeHeight(DashboardMetrics m) => m.rowHeight < 56 ? 32 : 36;
-double badgeWidth(DashboardMetrics m) => m.rowHeight < 56 ? 120 : 140;
+double badgeHeight(DashboardMetrics m) => m.rowHeight < 56 ? 38 : 44;
+double badgeWidth(DashboardMetrics m) => m.rowHeight < 56 ? 140 : 170;
 
 /// A row of Home Assistant's entity badges: chips with an entity's icon
 /// and its state (and name when asked), wrapping onto more lines when they
@@ -338,7 +373,7 @@ class _Badge extends StatelessWidget {
               child: SizedBox(
                 height: h,
                 child: Padding(
-                  padding: EdgeInsets.only(left: icons ? 8 : 14, right: 14),
+                  padding: EdgeInsets.only(left: icons ? 12 : 16, right: 16),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -348,14 +383,14 @@ class _Badge extends StatelessWidget {
                               row['icon'] as String? ??
                               s?.icon ??
                               domainIcon(s),
-                          size: 18,
+                          size: m.rowHeight < 56 ? 20 : 22,
                           color: _iconColor(scope, row, s),
                           fallback: Icons.circle_outlined,
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: 8),
                       ],
                       ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 200),
+                        constraints: const BoxConstraints(maxWidth: 220),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -366,8 +401,7 @@ class _Badge extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: scope.secondaryText.copyWith(
-                                  fontSize: m.state - 1.5,
-                                  height: 1.1,
+                                  height: 1.15,
                                 ),
                               ),
                             if (states || !names)
@@ -375,7 +409,10 @@ class _Badge extends StatelessWidget {
                                 states ? state : name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: scope.captionText.copyWith(height: 1.15),
+                                style: scope.bodyText.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.2,
+                                ),
                               ),
                           ],
                         ),

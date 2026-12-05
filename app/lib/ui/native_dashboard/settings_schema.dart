@@ -178,6 +178,12 @@ List<SettingGroup> cardSettings(
   final type = '${card['type'] ?? 'tile'}';
   Map<String, Object?> set(String key, Object? value) =>
       withField(card, key, value);
+  // The names of a list's entities, for the editors to show over their ids.
+  List<(String, String)> entityNames(Object? rows) => [
+    for (final r in (rows is List ? rows : const []))
+      if ((r is Map ? r['entity'] : r) case final String id)
+        (id, manager?.entities[id]?.friendlyName ?? id),
+  ];
   SettingRow toggle(
     String key,
     String title, {
@@ -623,6 +629,7 @@ List<SettingGroup> cardSettings(
     ],
     domains: const ['scene', 'script'],
     colors: true,
+    options: entityNames(card['scenes']),
     apply: (v) => set('scenes', v is List && v.isNotEmpty ? v : null),
   );
 
@@ -645,6 +652,7 @@ List<SettingGroup> cardSettings(
           if (row is Map) row.cast<String, Object?>() else {'entity': '$row'},
       ],
       colors: type != 'entities',
+      options: entityNames(card['entities']),
       apply: (v) => set('entities', v is List && v.isNotEmpty ? v : null),
     ),
   ];

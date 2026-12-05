@@ -811,7 +811,8 @@ export function swatch(rgb, title, onPick) {
 // 8 presets as 34 swatches and the last colors saved, which the device
 // keeps for both pickers. Resolves to "r,g,b", or null when cancelled.
 const colorIds = {"White": "commonColorWhite", "Warm": "commonColorWarm", "Amber": "commonColorAmber", "Red": "commonColorRed", "Green": "commonColorGreen", "Blue": "commonColorBlue", "Cyan": "commonColorCyan", "Dim": "commonColorDim"};
-export function pickColor({ title, rgb }) {
+// With offerDefault a Default button answers '': the caller clears the color.
+export function pickColor({ title, rgb, offerDefault = false }) {
   return new Promise((resolve) => {
     const color = parseRgb(rgb);
     const { back, body, foot } = modalShell({
@@ -909,6 +910,13 @@ export function pickColor({ title, rgb }) {
       cmd('colorRemember', { rgb }).catch(() => {});
       resolve(rgb);
     });
+    if (offerDefault) {
+      const none = document.createElement('button');
+      none.className = 'btn-text';
+      none.textContent = t('fleetDefault');
+      none.addEventListener('click', () => { back.remove(); resolve(''); });
+      foot.append(none);
+    }
     foot.append(cancel, save);
   });
 }

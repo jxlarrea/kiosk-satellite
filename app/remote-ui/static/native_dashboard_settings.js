@@ -15,6 +15,7 @@ const SVG = 'http://www.w3.org/2000/svg';
 const CLOSE = 'M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z';
 const CHEVRON = 'M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z';
 const PLUS = 'M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z';
+const PALETTE = 'M17.5,12A1.5,1.5 0 0,1 16,10.5A1.5,1.5 0 0,1 17.5,9A1.5,1.5 0 0,1 19,10.5A1.5,1.5 0 0,1 17.5,12M14.5,8A1.5,1.5 0 0,1 13,6.5A1.5,1.5 0 0,1 14.5,5A1.5,1.5 0 0,1 16,6.5A1.5,1.5 0 0,1 14.5,8M9.5,8A1.5,1.5 0 0,1 8,6.5A1.5,1.5 0 0,1 9.5,5A1.5,1.5 0 0,1 11,6.5A1.5,1.5 0 0,1 9.5,8M6.5,12A1.5,1.5 0 0,1 5,10.5A1.5,1.5 0 0,1 6.5,9A1.5,1.5 0 0,1 8,10.5A1.5,1.5 0 0,1 6.5,12M12,3A9,9 0 0,0 3,12A9,9 0 0,0 12,21A1.5,1.5 0 0,0 13.5,19.5C13.5,19.11 13.35,18.76 13.11,18.5C12.88,18.23 12.73,17.88 12.73,17.5A1.5,1.5 0 0,1 14.23,16H16A5,5 0 0,0 21,11C21,6.58 16.97,3 12,3Z';
 const MINUS = 'M19,13H5V11H19V13Z';
 const DELETE = 'M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z';
 
@@ -440,10 +441,17 @@ export function settingsPanel({ load, change, onClose, actions = [] }) {
         list.forEach((e, i) => {
           const leading = row.colors ? colorDot(e.color, (color) =>
             send(list.map((x, j) => (j === i ? withKey(x, 'color', color) : x)))) : null;
-          wrap.appendChild(rowShell(e.entity, {
+          // The entity's name over its id, as on the kiosk.
+          const name = (row.options || []).find(([v]) => v === e.entity)?.[1] ?? e.entity;
+          const shell = rowShell('', {
             leading,
             trailing: iconButton(CLOSE, t('commonRemove'), () => send(list.filter((_, j) => j !== i))),
-          }));
+          });
+          const text = el('span', 'nds-nav-text nds-entity-text');
+          text.append(el('span', null, name));
+          if (name !== e.entity) text.append(el('span', 'nds-nav-where', e.entity));
+          shell.querySelector('.nds-row-title').replaceWith(text);
+          wrap.appendChild(shell);
         });
         const add = el('button', 'btn-text nds-add-btn');
         add.type = 'button';
@@ -615,12 +623,18 @@ function colorDot(value, onChange) {
   b.title = t('nativeDashboardsIconColor');
   const dot = el('span', 'nds-dot');
   const rgb = rgbOf(value);
-  if (rgb) dot.style.background = `rgb(${rgb})`; else dot.classList.add('empty');
+  // No color of its own: a plain dot with a palette, as on the kiosk.
+  if (rgb) dot.style.background = `rgb(${rgb})`;
+  else { dot.classList.add('unset'); dot.appendChild(icon(PALETTE, 15)); }
   b.appendChild(dot);
   b.addEventListener('click', async (e) => {
     e.stopPropagation();
-    const picked = await pickColor({ title: t('nativeDashboardsIconColor'), rgb: rgb || '158,158,158' });
-    if (picked) onChange(hex(picked));
+    const picked = await pickColor({
+      title: t('nativeDashboardsIconColor'), rgb: rgb || '52,152,219', offerDefault: !!rgb,
+    });
+    // Default: the state's color again.
+    if (picked === '') onChange(null);
+    else if (picked) onChange(hex(picked));
   });
   return b;
 }

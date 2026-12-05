@@ -11,19 +11,29 @@ import 'theme.dart';
 /// Built from sliders rather than a package: it is the one color control in
 /// the app, and a dependency-free RGB dialog is plenty for choosing a legible
 /// clock tint.
+///
+/// With [offerDefault] the dialog also has a Default button, which answers
+/// an empty string: the caller clears the color.
 Future<String?> pickColor(
   BuildContext context, {
   required String initial,
   required String title,
+  bool offerDefault = false,
 }) async {
   final recent = await ColorRecents.load();
   if (!context.mounted) return null;
   final picked = await showDialog<String>(
     context: context,
-    builder: (_) =>
-        _ColorPickerDialog(initial: initial, title: title, recent: recent),
+    builder: (_) => _ColorPickerDialog(
+      initial: initial,
+      title: title,
+      recent: recent,
+      offerDefault: offerDefault,
+    ),
   );
-  if (picked != null) await ColorRecents.remember(picked);
+  if (picked != null && picked.isNotEmpty) {
+    await ColorRecents.remember(picked);
+  }
   return picked;
 }
 
@@ -48,10 +58,12 @@ class _ColorPickerDialog extends StatefulWidget {
     required this.initial,
     required this.title,
     this.recent = const [],
+    this.offerDefault = false,
   });
 
   final String initial;
   final String title;
+  final bool offerDefault;
 
   /// The last colors saved, newest first, as "r,g,b".
   final List<String> recent;
@@ -199,6 +211,11 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
         ),
       ),
       actions: [
+        if (widget.offerDefault)
+          TextButton(
+            onPressed: () => Navigator.pop(context, ''),
+            child: Text(l10n(context).fleetDefault),
+          ),
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: Text(l10n(context).commonCancel),

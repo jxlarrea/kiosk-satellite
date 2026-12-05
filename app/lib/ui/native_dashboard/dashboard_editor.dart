@@ -2850,7 +2850,11 @@ class _SchemaRowState extends State<_SchemaRow> {
           children: [
             for (final (i, e) in list.indexed)
               _Row(
-                title: '${e['entity']}',
+                // The entity's name over its id.
+                title: _entityName(row, '${e['entity']}'),
+                subtitle: _entityName(row, '${e['entity']}') == '${e['entity']}'
+                    ? null
+                    : '${e['entity']}',
                 leading: row.colors
                     ? _RowColor(
                         value: e['color'] as String?,
@@ -2912,6 +2916,15 @@ class _SchemaRowState extends State<_SchemaRow> {
     }
     return const SizedBox.shrink();
   }
+}
+
+/// An `entities` row's name for [id], from the names the kiosk sent with
+/// it, else the id.
+String _entityName(SettingRow row, String id) {
+  for (final (v, name) in row.options) {
+    if (v == id) return name;
+  }
+  return id;
 }
 
 /// A settings panel beside the dashboard: its title and close button over
@@ -3035,9 +3048,18 @@ class _Group extends StatelessWidget {
 /// control ([child], a field, a picker, a choice) sits under the title, a
 /// small one ([trailing], a switch, a stepper) beside it.
 class _Row extends StatelessWidget {
-  const _Row({required this.title, this.child, this.trailing, this.leading});
+  const _Row({
+    required this.title,
+    this.child,
+    this.trailing,
+    this.leading,
+    this.subtitle,
+  });
 
   final String title;
+
+  /// A second, smaller line under the title, such as an entity's id.
+  final String? subtitle;
   final Widget? child;
   final Widget? trailing;
   final Widget? leading;
@@ -3061,12 +3083,34 @@ class _Row extends StatelessWidget {
               children: [
                 if (leading != null) ...[leading!, const SizedBox(width: 12)],
                 Expanded(
-                  child: Text(
-                    title,
-                    style: style,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  child: subtitle == null
+                      ? Text(
+                          title,
+                          style: style,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              title,
+                              style: style,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              subtitle!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontSize: 12.5,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
                 ),
                 ?trailing,
               ],
@@ -3996,8 +4040,11 @@ class _RowColor extends StatelessWidget {
             initial:
                 '${(c.r * 255).round()},${(c.g * 255).round()},${(c.b * 255).round()}',
             title: l.calendarEditColor,
+            offerDefault: shown != null,
           );
           if (picked == null) return;
+          // Default: the state's color again.
+          if (picked.isEmpty) return onChanged(null);
           onChanged(
             '#${picked.split(',').map((p) => int.parse(p).toRadixString(16).padLeft(2, '0')).join()}',
           );

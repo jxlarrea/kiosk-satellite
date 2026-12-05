@@ -27,6 +27,7 @@ import 'package:kiosk_satellite/ui/native_dashboard/graph_cards.dart';
 import 'package:kiosk_satellite/ui/mdi_icon.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/more_info.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/native_dashboard_overlay.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/extra_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/light_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/navigation_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
@@ -637,6 +638,22 @@ void main() {
     ]) {
       expect(screensaverHidesDashboard(view), isTrue, reason: view);
     }
+  });
+
+  test('a narrow Glance card takes more lines, not narrower entities', () {
+    final m = DashboardMetrics.of(ScreenClass.regular);
+    final card = DashboardCard.fromJson({
+      'type': 'glance',
+      'columns': 5,
+      'entities': ['a.1', 'a.2', 'a.3', 'a.4', 'a.5', 'a.6'],
+    }, 'g/0');
+    expect(glanceColumns(card, 1000, m), 5);
+    final narrow = glanceColumns(card, 300, m);
+    expect(narrow, lessThan(5));
+    expect(
+      glanceHeight(card, 300, m),
+      greaterThan(glanceHeight(card, 1000, m)),
+    );
   });
 
   test('an Entities card is as tall as its lines unless it sets rows', () {
@@ -2305,6 +2322,43 @@ void main() {
         5,
       );
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('an entity list names its entities for the editors', (
+      tester,
+    ) async {
+      late BuildContext context;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (c) {
+              context = c;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      manager.entities.applyCompressed({
+        'a': {
+          'lock.front': {
+            's': 'locked',
+            'a': {'friendly_name': 'Front Door'},
+          },
+        },
+      });
+      final rows = cardSettings(
+        context,
+        {
+          'type': 'glance',
+          'entities': ['lock.front', 'sensor.gone'],
+        },
+        h24: false,
+        manager: manager,
+      ).expand((g) => g.rows);
+      expect(rows.firstWhere((r) => r.id == 'entities').options, [
+        ('lock.front', 'Front Door'),
+        ('sensor.gone', 'sensor.gone'),
+      ]);
     });
 
     testWidgets('a climate mode feature picks its style and its modes', (
