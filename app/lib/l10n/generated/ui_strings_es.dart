@@ -12315,6 +12315,9 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsTemplateTemperature => 'Temperatura';
 
   @override
+  String get nativeDashboardsNewHint => 'Crea un panel nativo nuevo y vacío.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override

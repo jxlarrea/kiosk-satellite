@@ -3682,6 +3682,7 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsTemplateSensors': (s) => s.nativeDashboardsTemplateSensors,
   'nativeDashboardsTemplateTemperature': (s) =>
       s.nativeDashboardsTemplateTemperature,
+  'nativeDashboardsNewHint': (s) => s.nativeDashboardsNewHint,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

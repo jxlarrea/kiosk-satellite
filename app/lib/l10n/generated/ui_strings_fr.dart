@@ -12316,6 +12316,9 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsTemplateTemperature => 'Température';
 
   @override
+  String get nativeDashboardsNewHint => 'Créer un tableau de bord natif vide.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
 
   @override

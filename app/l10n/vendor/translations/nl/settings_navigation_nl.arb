@@ -248,5 +248,6 @@
   "nativeDashboardsTemplateEntrances": "Ingangen",
   "nativeDashboardsTemplateSwitches": "Schakelaars",
   "nativeDashboardsTemplateSensors": "Sensoren",
-  "nativeDashboardsTemplateTemperature": "Temperatuur"
+  "nativeDashboardsTemplateTemperature": "Temperatuur",
+  "nativeDashboardsNewHint": "Een nieuw, leeg native dashboard maken."
 }

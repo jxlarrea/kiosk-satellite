@@ -12290,6 +12290,9 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsTemplateTemperature => 'Temperatura';
 
   @override
+  String get nativeDashboardsNewHint => 'Crea una nuova plancia nativa vuota.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';
 
   @override

@@ -12357,6 +12357,10 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsTemplateTemperature => 'Temperatur';
 
   @override
+  String get nativeDashboardsNewHint =>
+      'Ein neues, leeres natives Dashboard erstellen.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';
 
   @override

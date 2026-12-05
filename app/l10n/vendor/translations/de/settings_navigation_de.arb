@@ -248,5 +248,6 @@
   "nativeDashboardsTemplateEntrances": "Eingänge",
   "nativeDashboardsTemplateSwitches": "Schalter",
   "nativeDashboardsTemplateSensors": "Sensoren",
-  "nativeDashboardsTemplateTemperature": "Temperatur"
+  "nativeDashboardsTemplateTemperature": "Temperatur",
+  "nativeDashboardsNewHint": "Ein neues, leeres natives Dashboard erstellen."
 }

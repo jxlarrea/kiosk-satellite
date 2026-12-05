@@ -248,5 +248,6 @@
   "nativeDashboardsTemplateEntrances": "Entradas",
   "nativeDashboardsTemplateSwitches": "Interruptores",
   "nativeDashboardsTemplateSensors": "Sensores",
-  "nativeDashboardsTemplateTemperature": "Temperatura"
+  "nativeDashboardsTemplateTemperature": "Temperatura",
+  "nativeDashboardsNewHint": "Crea un panel nativo nuevo y vacío."
 }

@@ -12205,6 +12205,9 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsTemplateTemperature => 'Температура';
 
   @override
+  String get nativeDashboardsNewHint => 'Создать новую пустую нативную панель.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

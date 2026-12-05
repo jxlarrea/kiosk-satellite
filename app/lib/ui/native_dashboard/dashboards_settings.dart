@@ -60,6 +60,7 @@ class NativeDashboardsPanel extends StatelessWidget {
                 SettingsRow(
                   leading: Icon(Icons.add, color: scheme.primary),
                   title: Text(l.nativeDashboardsNew),
+                  subtitle: Text(l.nativeDashboardsNewHint),
                   onTap: () => _create(context),
                 ),
                 SettingsRow(

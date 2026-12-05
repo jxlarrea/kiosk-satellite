@@ -12226,6 +12226,10 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsTemplateTemperature => 'Температура';
 
   @override
+  String get nativeDashboardsNewHint =>
+      'Створити нову порожню нативну панель керування.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

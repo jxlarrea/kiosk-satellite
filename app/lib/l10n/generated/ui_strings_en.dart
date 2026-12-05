@@ -12100,6 +12100,9 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsTemplateTemperature => 'Temperature';
 
   @override
+  String get nativeDashboardsNewHint => 'Create a new empty native dashboard.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
 
   @override

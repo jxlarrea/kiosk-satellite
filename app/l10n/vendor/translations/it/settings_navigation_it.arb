@@ -248,5 +248,6 @@
   "nativeDashboardsTemplateEntrances": "Ingressi",
   "nativeDashboardsTemplateSwitches": "Interruttori",
   "nativeDashboardsTemplateSensors": "Sensori",
-  "nativeDashboardsTemplateTemperature": "Temperatura"
+  "nativeDashboardsTemplateTemperature": "Temperatura",
+  "nativeDashboardsNewHint": "Crea una nuova plancia nativa vuota."
 }

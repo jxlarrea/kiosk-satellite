@@ -2233,12 +2233,14 @@
 .nd-row .nd-icon svg { width: 24px; height: 24px; }
 .nd-more { flex: none; }
 .nd-more svg { width: 22px; height: 22px; }
-button.nd-add { width: 100%; border: 0; background: transparent; color: var(--text);
-  font: inherit; text-align: left; cursor: pointer; }
+/* Buttons that keep the rows' divider under them. */
+button.nd-add { width: 100%; border: 0; border-bottom: 1px solid var(--divider);
+  background: transparent; color: var(--text); font: inherit; text-align: left;
+  cursor: pointer; }
 button.nd-add .name { color: var(--text); }
 /* The last row of its card, which adds 7px of its own under it: as much
    room under the words as the divider leaves above them. */
-button.nd-add { padding-bottom: 6px; }
+button.nd-add:last-child { border-bottom: 0; padding-bottom: 6px; }
 .nd-empty { padding: 18px 20px 6px; }
 .nd-empty-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
 .nd-note { color: var(--muted); font-size: 13px; line-height: 1.45; }

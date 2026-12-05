@@ -11582,6 +11582,9 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsTemplateTemperature => '温度';
 
   @override
+  String get nativeDashboardsNewHint => '新建一个空的原生仪表盘。';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -29190,6 +29193,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsTemplateTemperature => '温度';
+
+  @override
+  String get nativeDashboardsNewHint => '新建一个空的原生仪表盘。';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

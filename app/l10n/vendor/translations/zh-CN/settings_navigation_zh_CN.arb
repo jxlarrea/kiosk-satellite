@@ -248,5 +248,6 @@
   "nativeDashboardsTemplateEntrances": "入口",
   "nativeDashboardsTemplateSwitches": "开关",
   "nativeDashboardsTemplateSensors": "传感器",
-  "nativeDashboardsTemplateTemperature": "温度"
+  "nativeDashboardsTemplateTemperature": "温度",
+  "nativeDashboardsNewHint": "新建一个空的原生仪表盘。"
 }

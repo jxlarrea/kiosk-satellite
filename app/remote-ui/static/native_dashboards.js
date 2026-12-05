@@ -184,7 +184,7 @@ export function renderDashboardList(root) {
     const plus = el('span', 'nd-icon');
     plus.appendChild(icon(PLUS));
     const label = el('div', 'info');
-    label.appendChild(el('div', 'name', t('nativeDashboardsNew')));
+    label.append(el('div', 'name', t('nativeDashboardsNew')), el('div', 'desc', t('nativeDashboardsNewHint')));
     add.append(plus, label);
     add.addEventListener('click', async () => {
       const title = await askName(t('nativeDashboardsNew'), '', t('nativeDashboardsCreate'));

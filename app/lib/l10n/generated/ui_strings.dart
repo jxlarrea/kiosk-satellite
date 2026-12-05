@@ -21291,6 +21291,12 @@ abstract class UiStrings {
   /// **'Temperature'**
   String get nativeDashboardsTemplateTemperature;
 
+  /// Second line of the New dashboard row in the list of native dashboards, above Start from template.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new empty native dashboard.'**
+  String get nativeDashboardsNewHint;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

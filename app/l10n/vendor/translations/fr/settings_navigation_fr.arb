@@ -248,5 +248,6 @@
   "nativeDashboardsTemplateEntrances": "Entrées",
   "nativeDashboardsTemplateSwitches": "Interrupteurs",
   "nativeDashboardsTemplateSensors": "Capteurs",
-  "nativeDashboardsTemplateTemperature": "Température"
+  "nativeDashboardsTemplateTemperature": "Température",
+  "nativeDashboardsNewHint": "Créer un tableau de bord natif vide."
 }

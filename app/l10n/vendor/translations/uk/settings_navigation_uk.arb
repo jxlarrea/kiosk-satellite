@@ -248,5 +248,6 @@
   "nativeDashboardsTemplateEntrances": "Входи",
   "nativeDashboardsTemplateSwitches": "Перемикачі",
   "nativeDashboardsTemplateSensors": "Датчики",
-  "nativeDashboardsTemplateTemperature": "Температура"
+  "nativeDashboardsTemplateTemperature": "Температура",
+  "nativeDashboardsNewHint": "Створити нову порожню нативну панель керування."
 }

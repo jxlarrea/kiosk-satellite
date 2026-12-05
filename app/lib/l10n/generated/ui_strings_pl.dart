@@ -12240,6 +12240,9 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsTemplateTemperature => 'Temperatura';
 
   @override
+  String get nativeDashboardsNewHint => 'Utwórz nowy, pusty natywny pulpit.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override
