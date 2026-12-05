@@ -130,17 +130,18 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
   /// shows it at once, its cards as they were, with nothing to load again.
   final _kept = <String>[];
   bool _warmed = false;
-  static const _keepViews = 4;
 
   /// The views to keep built with [current] on screen: the ones visited,
-  /// and after the first frame the others in the dashboard's order, at
-  /// most [_keepViews].
+  /// and after the first frame the others in the dashboard's order, as
+  /// many as the device's memory allows
+  /// ([NativeDashboardManager.viewsToKeep]).
   List<String> _keep(NativeDashboard d, String current) {
+    final limit = widget.manager.viewsToKeep.clamp(1, 8);
     final paths = {for (final v in d.views) v.path};
     _kept
       ..removeWhere((p) => !paths.contains(p) || p == current)
       ..add(current);
-    while (_kept.length > _keepViews) {
+    while (_kept.length > limit) {
       _kept.removeAt(0);
     }
     if (!_warmed) {
@@ -149,7 +150,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
         if (!mounted) return;
         setState(() {
           for (final v in d.views) {
-            if (_kept.length >= _keepViews) break;
+            if (_kept.length >= limit) break;
             if (!_kept.contains(v.path)) _kept.insert(0, v.path);
           }
         });

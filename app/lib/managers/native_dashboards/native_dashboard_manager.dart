@@ -419,6 +419,23 @@ class NativeDashboardManager extends Manager {
   /// id, so a switch to one of them shows it at once with live states.
   final _keptViews = <String, Set<String>>{};
 
+  /// How many views a dashboard keeps built, the one on screen included:
+  /// set by the container from the device's memory ([viewsToKeepFor]).
+  int viewsToKeep = 2;
+
+  /// How many views to keep built on a device with [totalBytes] of RAM:
+  /// 2 on a 1 GB device such as the Echo Show 5, 4 on 2 GB, 6 on 3 GB and
+  /// 8 from 4 GB up. Android reports a little under the size on the box,
+  /// so the steps fall between sizes. 2 when the memory is not known.
+  static int viewsToKeepFor(Object? totalBytes) {
+    if (totalBytes is! num || totalBytes <= 0) return 2;
+    final gib = totalBytes / (1024 * 1024 * 1024);
+    if (gib < 1.5) return 2;
+    if (gib < 2.5) return 4;
+    if (gib < 3.5) return 6;
+    return 8;
+  }
+
   /// Keeps the views at [paths] of the dashboard [id] subscribed, as its
   /// screen keeps them built.
   void keepViews(String id, Set<String> paths) {

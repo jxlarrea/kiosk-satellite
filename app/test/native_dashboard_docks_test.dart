@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_layout.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/navigation_card.dart';
@@ -200,5 +201,16 @@ void main() {
     expect(navigationButtons(card, d, (v) => v == null), [
       (icon: 'mdi:home', name: 'Main', path: 'main', color: '#ff0000'),
     ]);
+  });
+
+  test('the views kept built follow the device memory', () {
+    const gib = 1024 * 1024 * 1024;
+    // What Android reports for a 1, 2, 3, 4 and 8 GB device.
+    expect(NativeDashboardManager.viewsToKeepFor(.9 * gib), 2);
+    expect(NativeDashboardManager.viewsToKeepFor(1.8 * gib), 4);
+    expect(NativeDashboardManager.viewsToKeepFor(2.8 * gib), 6);
+    expect(NativeDashboardManager.viewsToKeepFor(3.7 * gib), 8);
+    expect(NativeDashboardManager.viewsToKeepFor(7.6 * gib), 8);
+    expect(NativeDashboardManager.viewsToKeepFor(null), 2);
   });
 }

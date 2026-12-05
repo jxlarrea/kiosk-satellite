@@ -22,6 +22,7 @@ import 'managers/audio/adaptive_volume_manager.dart';
 import 'managers/audio/noise_level_manager.dart';
 import 'managers/browser/browser_manager.dart';
 import 'managers/camera/camera_manager.dart';
+import 'managers/device/device_details.dart';
 import 'managers/device/device_manager.dart';
 import 'managers/device/haptics.dart';
 import 'managers/device/tap_sound.dart';
@@ -314,6 +315,18 @@ class AppContainer {
           ..onFeedback = _nativeDashboardFeedback
           ..cameraStream = homeAssistant.cameraStreamUrl
           ..cameraSnapshot = homeAssistant.cameraSnapshotTarget;
+    // How many views a dashboard keeps built follows the device's memory.
+    unawaited(
+      DeviceDetails.ram().then((ram) {
+        nativeDashboards.viewsToKeep = NativeDashboardManager.viewsToKeepFor(
+          ram['total'],
+        );
+        log.info(
+          'dashboards',
+          'Keeping ${nativeDashboards.viewsToKeep} dashboard views built',
+        );
+      }),
+    );
     musicLibrary = MusicLibraryManager(
       bus,
       commands,
