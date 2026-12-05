@@ -11739,6 +11739,17 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsKioskAction => 'Kiosk Satellite 操作';
 
   @override
+  String nativeDashboardsDefaultAction(String action) {
+    return '默认（$action）';
+  }
+
+  @override
+  String get nativeDashboardsActionRun => '运行';
+
+  @override
+  String get nativeDashboardsActionPress => '按下';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -29504,6 +29515,17 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsKioskAction => 'Kiosk Satellite 操作';
+
+  @override
+  String nativeDashboardsDefaultAction(String action) {
+    return '默认（$action）';
+  }
+
+  @override
+  String get nativeDashboardsActionRun => '运行';
+
+  @override
+  String get nativeDashboardsActionPress => '按下';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

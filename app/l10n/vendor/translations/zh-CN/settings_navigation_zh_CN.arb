@@ -291,5 +291,8 @@
   "nativeDashboardsOpenOnKiosk": "在 Kiosk 设备上打开",
   "nativeDashboardsMoveToPrevious": "移到上一个",
   "nativeDashboardsMoveToNext": "移到下一个",
-  "nativeDashboardsKioskAction": "Kiosk Satellite 操作"
+  "nativeDashboardsKioskAction": "Kiosk Satellite 操作",
+  "nativeDashboardsDefaultAction": "默认（{action}）",
+  "nativeDashboardsActionRun": "运行",
+  "nativeDashboardsActionPress": "按下"
 }

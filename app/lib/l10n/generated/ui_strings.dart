@@ -21591,6 +21591,24 @@ abstract class UiStrings {
   /// **'Kiosk Satellite action'**
   String get nativeDashboardsKioskAction;
 
+  /// The Default choice of a card's Tap or Hold action, with what it does for this card and its entity, such as Default (Toggle) or Default (More info). {action} is that action's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Default ({action})'**
+  String nativeDashboardsDefaultAction(String action);
+
+  /// What a tap on a card does by default for a script or a scene, shown as Default (Run).
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get nativeDashboardsActionRun;
+
+  /// What a tap on a card does by default for a button entity, shown as Default (Press).
+  ///
+  /// In en, this message translates to:
+  /// **'Press'**
+  String get nativeDashboardsActionPress;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

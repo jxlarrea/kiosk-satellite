@@ -291,5 +291,8 @@
   "nativeDashboardsOpenOnKiosk": "Abrir en el kiosko",
   "nativeDashboardsMoveToPrevious": "Mover al anterior",
   "nativeDashboardsMoveToNext": "Mover al siguiente",
-  "nativeDashboardsKioskAction": "Acción de Kiosk Satellite"
+  "nativeDashboardsKioskAction": "Acción de Kiosk Satellite",
+  "nativeDashboardsDefaultAction": "Predeterminado ({action})",
+  "nativeDashboardsActionRun": "Ejecutar",
+  "nativeDashboardsActionPress": "Pulsar"
 }

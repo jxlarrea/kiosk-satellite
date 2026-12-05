@@ -12390,6 +12390,17 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsKioskAction => 'Дія Kiosk Satellite';
 
   @override
+  String nativeDashboardsDefaultAction(String action) {
+    return 'Типово ($action)';
+  }
+
+  @override
+  String get nativeDashboardsActionRun => 'Запустити';
+
+  @override
+  String get nativeDashboardsActionPress => 'Натиснути';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

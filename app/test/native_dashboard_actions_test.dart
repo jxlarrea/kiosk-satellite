@@ -67,6 +67,49 @@ void main() {
     expect(row(card, 'tap_action:kiosk').value, {'type': 'calendar'});
   });
 
+  testWidgets('Default says what the card does by default', (tester) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    String label(Map<String, Object?> card, String key) {
+      final row = cardSettings(
+        context,
+        card,
+        h24: false,
+      ).expand((g) => g.rows).firstWhere((r) => r.id == key);
+      return row.options.firstWhere((o) => o.$1 == 'default').$2;
+    }
+
+    Map<String, Object?> button(String entity) => {
+      'type': 'button',
+      'entity': entity,
+    };
+    expect(label(button('light.desk'), 'tap_action'), 'Default (Toggle)');
+    expect(label(button('script.movie'), 'tap_action'), 'Default (Run)');
+    expect(label(button('scene.cozy'), 'tap_action'), 'Default (Run)');
+    expect(label(button('button.restart'), 'tap_action'), 'Default (Press)');
+    expect(
+      label(button('sensor.temperature'), 'tap_action'),
+      'Default (More info)',
+    );
+    expect(label(button('light.desk'), 'hold_action'), 'Default (More info)');
+    // A Light card's controls are on it: a tap opens more info.
+    expect(
+      label({'type': 'light', 'entity': 'light.desk'}, 'tap_action'),
+      'Default (More info)',
+    );
+    expect(label({'type': 'picture'}, 'tap_action'), 'Default (Nothing)');
+    expect(label({'type': 'picture'}, 'hold_action'), 'Default (Nothing)');
+  });
+
   test('a Kiosk Satellite action runs as a gesture does', () async {
     final ran = <Map<String, Object?>>[];
     manager.runKioskAction = (a) async {

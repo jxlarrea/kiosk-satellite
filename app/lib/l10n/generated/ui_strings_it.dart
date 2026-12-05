@@ -12454,6 +12454,17 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsKioskAction => 'Azione di Kiosk Satellite';
 
   @override
+  String nativeDashboardsDefaultAction(String action) {
+    return 'Predefinito ($action)';
+  }
+
+  @override
+  String get nativeDashboardsActionRun => 'Esegui';
+
+  @override
+  String get nativeDashboardsActionPress => 'Premi';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';
 
   @override

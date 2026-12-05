@@ -248,24 +248,12 @@ String stateText(CardScope scope, EntityState? s) {
 Map<String, Object?>? tapAction(DashboardCard card, String? entity) {
   final own = card.config['tap_action'];
   if (own is Map) return own.cast<String, Object?>();
-  final domain = entity?.split('.').first;
-  const toggles = {
-    'light',
-    'switch',
-    'input_boolean',
-    'fan',
-    'cover',
-    'lock',
-    'script',
-    'scene',
-    'button',
-    'input_button',
-    'automation',
+  return switch (defaultTapKind(card.type, entity)) {
+    null => null,
+    'more-info' => const {'action': 'more-info'},
+    // A script or scene runs and a button is pressed through the toggle.
+    _ => const {'action': 'toggle'},
   };
-  if (toggles.contains(domain)) return const {'action': 'toggle'};
-  // A camera picture has no more info of its own yet.
-  if (card.type == 'picture-entity') return null;
-  return entity == null ? null : const {'action': 'more-info'};
 }
 
 /// The action a hold runs: the card's `hold_action`, else more info, as in
@@ -273,7 +261,9 @@ Map<String, Object?>? tapAction(DashboardCard card, String? entity) {
 Map<String, Object?>? holdAction(DashboardCard card, String? entity) {
   final own = card.config['hold_action'];
   if (own is Map) return own.cast<String, Object?>();
-  return entity == null ? null : const {'action': 'more-info'};
+  return defaultHoldKind(card.type, entity) == null
+      ? null
+      : const {'action': 'more-info'};
 }
 
 /// [action] as a gesture callback, or null when there is none to run.

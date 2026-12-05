@@ -468,3 +468,35 @@ class DashboardCard {
 }
 
 String? _string(Object? v) => v is String && v.isNotEmpty ? v : null;
+
+/// What a tap on a card runs when it sets no `tap_action`: `toggle`, `run`
+/// (a script or scene), `press` (a button), `more-info`, or null for
+/// nothing. Light and Thermostat cards open more info, as their controls
+/// are on the card. The cards run it and the editor names it, so the two
+/// never part.
+String? defaultTapKind(String type, String? entity) {
+  if (type == 'picture' || entity == null || entity.isEmpty) return null;
+  if (type == 'light' || type == 'thermostat') return 'more-info';
+  switch (entity.split('.').first) {
+    case 'script' || 'scene':
+      return 'run';
+    case 'button' || 'input_button':
+      return 'press';
+    case 'light' ||
+        'switch' ||
+        'input_boolean' ||
+        'fan' ||
+        'cover' ||
+        'lock' ||
+        'automation':
+      return 'toggle';
+  }
+  // A camera picture has no more info of its own yet.
+  if (type == 'picture-entity') return null;
+  return 'more-info';
+}
+
+/// What a hold on a card runs when it sets no `hold_action`: more info, as
+/// in Home Assistant, or null for nothing.
+String? defaultHoldKind(String type, String? entity) =>
+    type == 'picture' || entity == null || entity.isEmpty ? null : 'more-info';

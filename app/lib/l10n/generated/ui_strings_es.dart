@@ -12477,6 +12477,17 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsKioskAction => 'Acción de Kiosk Satellite';
 
   @override
+  String nativeDashboardsDefaultAction(String action) {
+    return 'Predeterminado ($action)';
+  }
+
+  @override
+  String get nativeDashboardsActionRun => 'Ejecutar';
+
+  @override
+  String get nativeDashboardsActionPress => 'Pulsar';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override

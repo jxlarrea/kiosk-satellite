@@ -291,5 +291,8 @@
   "nativeDashboardsOpenOnKiosk": "Otwórz na kiosku",
   "nativeDashboardsMoveToPrevious": "Przenieś do poprzedniego",
   "nativeDashboardsMoveToNext": "Przenieś do następnego",
-  "nativeDashboardsKioskAction": "Akcja Kiosk Satellite"
+  "nativeDashboardsKioskAction": "Akcja Kiosk Satellite",
+  "nativeDashboardsDefaultAction": "Domyślnie ({action})",
+  "nativeDashboardsActionRun": "Uruchom",
+  "nativeDashboardsActionPress": "Naciśnij"
 }

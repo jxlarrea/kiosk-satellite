@@ -291,5 +291,8 @@
   "nativeDashboardsOpenOnKiosk": "Відкрити на кіоску",
   "nativeDashboardsMoveToPrevious": "Перемістити до попереднього",
   "nativeDashboardsMoveToNext": "Перемістити до наступного",
-  "nativeDashboardsKioskAction": "Дія Kiosk Satellite"
+  "nativeDashboardsKioskAction": "Дія Kiosk Satellite",
+  "nativeDashboardsDefaultAction": "Типово ({action})",
+  "nativeDashboardsActionRun": "Запустити",
+  "nativeDashboardsActionPress": "Натиснути"
 }

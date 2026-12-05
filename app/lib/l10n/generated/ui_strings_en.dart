@@ -12260,6 +12260,17 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsKioskAction => 'Kiosk Satellite action';
 
   @override
+  String nativeDashboardsDefaultAction(String action) {
+    return 'Default ($action)';
+  }
+
+  @override
+  String get nativeDashboardsActionRun => 'Run';
+
+  @override
+  String get nativeDashboardsActionPress => 'Press';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
 
   @override

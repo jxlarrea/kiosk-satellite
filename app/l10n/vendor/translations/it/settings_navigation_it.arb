@@ -291,5 +291,8 @@
   "nativeDashboardsOpenOnKiosk": "Apri sul kiosk",
   "nativeDashboardsMoveToPrevious": "Sposta al precedente",
   "nativeDashboardsMoveToNext": "Sposta al successivo",
-  "nativeDashboardsKioskAction": "Azione di Kiosk Satellite"
+  "nativeDashboardsKioskAction": "Azione di Kiosk Satellite",
+  "nativeDashboardsDefaultAction": "Predefinito ({action})",
+  "nativeDashboardsActionRun": "Esegui",
+  "nativeDashboardsActionPress": "Premi"
 }

@@ -12401,6 +12401,17 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsKioskAction => 'Akcja Kiosk Satellite';
 
   @override
+  String nativeDashboardsDefaultAction(String action) {
+    return 'Domyślnie ($action)';
+  }
+
+  @override
+  String get nativeDashboardsActionRun => 'Uruchom';
+
+  @override
+  String get nativeDashboardsActionPress => 'Naciśnij';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override

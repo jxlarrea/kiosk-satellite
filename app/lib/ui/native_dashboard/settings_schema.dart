@@ -992,6 +992,9 @@ List<SettingGroup> cardSettings(
   /// Perform action takes Home Assistant's action, an optional entity and
   /// optional data. Navigate takes a view of the dashboard or a link.
   List<SettingRow> action(String key, String title) {
+    final cardEntity = card['entity'] is String
+        ? card['entity'] as String
+        : null;
     final own = card[key] is Map
         ? (card[key] as Map).cast<String, Object?>()
         : null;
@@ -1059,7 +1062,19 @@ List<SettingGroup> cardSettings(
         title: title,
         value: custom ? 'custom' : kind,
         options: [
-          ('default', l.fleetDefault),
+          // What Default does for this card and its entity.
+          (
+            'default',
+            l.nativeDashboardsDefaultAction(switch (key == 'hold_action'
+                ? defaultHoldKind(type, cardEntity)
+                : defaultTapKind(type, cardEntity)) {
+              'toggle' => l.gestureToggleEntity,
+              'run' => l.nativeDashboardsActionRun,
+              'press' => l.nativeDashboardsActionPress,
+              'more-info' => l.nativeDashboardsMoreInfo,
+              _ => l.fleetNothing,
+            }),
+          ),
           ('toggle', l.gestureToggleEntity),
           ('more-info', l.nativeDashboardsMoreInfo),
           ('perform-action', l.nativeDashboardsPerformAction),

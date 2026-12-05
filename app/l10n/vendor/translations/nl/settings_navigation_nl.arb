@@ -291,5 +291,8 @@
   "nativeDashboardsOpenOnKiosk": "Openen op de kiosk",
   "nativeDashboardsMoveToPrevious": "Naar vorige verplaatsen",
   "nativeDashboardsMoveToNext": "Naar volgende verplaatsen",
-  "nativeDashboardsKioskAction": "Kiosk Satellite-actie"
+  "nativeDashboardsKioskAction": "Kiosk Satellite-actie",
+  "nativeDashboardsDefaultAction": "Standaard ({action})",
+  "nativeDashboardsActionRun": "Uitvoeren",
+  "nativeDashboardsActionPress": "Indrukken"
 }
