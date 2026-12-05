@@ -12120,6 +12120,27 @@ class UiStringsRu extends UiStrings {
       'Кнопки для видов панели, созданные для доков.';
 
   @override
+  String get nativeDashboardsDockFloating => 'Плавающий';
+
+  @override
+  String get nativeDashboardsDockFlat => 'Плоский';
+
+  @override
+  String get nativeDashboardsAddButton => 'Добавить кнопку';
+
+  @override
+  String get nativeDashboardsEditButton => 'Изменить кнопку';
+
+  @override
+  String get nativeDashboardsGoTo => 'Перейти к';
+
+  @override
+  String get nativeDashboardsLink => 'Ссылка';
+
+  @override
+  String get nativeDashboardsUseViews => 'Использовать виды панели';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

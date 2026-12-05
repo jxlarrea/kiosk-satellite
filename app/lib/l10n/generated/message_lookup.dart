@@ -3653,6 +3653,13 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsRemoveDockMessage': (s) =>
       s.nativeDashboardsRemoveDockMessage,
   'nativeDashboardsNavigationHint': (s) => s.nativeDashboardsNavigationHint,
+  'nativeDashboardsDockFloating': (s) => s.nativeDashboardsDockFloating,
+  'nativeDashboardsDockFlat': (s) => s.nativeDashboardsDockFlat,
+  'nativeDashboardsAddButton': (s) => s.nativeDashboardsAddButton,
+  'nativeDashboardsEditButton': (s) => s.nativeDashboardsEditButton,
+  'nativeDashboardsGoTo': (s) => s.nativeDashboardsGoTo,
+  'nativeDashboardsLink': (s) => s.nativeDashboardsLink,
+  'nativeDashboardsUseViews': (s) => s.nativeDashboardsUseViews,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

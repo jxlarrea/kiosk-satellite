@@ -221,5 +221,12 @@
   "nativeDashboardsMoveLater": "Mover después",
   "nativeDashboardsRemoveDockTitle": "¿Quitar este dock?",
   "nativeDashboardsRemoveDockMessage": "Sus tarjetas se quitan con él. Deshacer las recupera hasta que toques Hecho.",
-  "nativeDashboardsNavigationHint": "Botones para las vistas del panel, pensados para los docks."
+  "nativeDashboardsNavigationHint": "Botones para las vistas del panel, pensados para los docks.",
+  "nativeDashboardsDockFloating": "Flotante",
+  "nativeDashboardsDockFlat": "Plano",
+  "nativeDashboardsAddButton": "Añadir botón",
+  "nativeDashboardsEditButton": "Editar botón",
+  "nativeDashboardsGoTo": "Ir a",
+  "nativeDashboardsLink": "Enlace",
+  "nativeDashboardsUseViews": "Usar las vistas del panel"
 }

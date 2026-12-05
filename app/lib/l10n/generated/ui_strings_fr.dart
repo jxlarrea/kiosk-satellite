@@ -12231,6 +12231,27 @@ class UiStringsFr extends UiStrings {
       'Des boutons pour les vues du tableau de bord, conçus pour les docks.';
 
   @override
+  String get nativeDashboardsDockFloating => 'Flottant';
+
+  @override
+  String get nativeDashboardsDockFlat => 'Plat';
+
+  @override
+  String get nativeDashboardsAddButton => 'Ajouter un bouton';
+
+  @override
+  String get nativeDashboardsEditButton => 'Modifier le bouton';
+
+  @override
+  String get nativeDashboardsGoTo => 'Aller à';
+
+  @override
+  String get nativeDashboardsLink => 'Lien';
+
+  @override
+  String get nativeDashboardsUseViews => 'Utiliser les vues du tableau de bord';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
 
   @override

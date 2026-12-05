@@ -2149,6 +2149,21 @@ class _KioskScreenState extends State<KioskScreen>
                         onUnlock: _unlockMenu,
                       ),
                     ),
+                    // A native dashboard opened by a ks://dashboard link: a
+                    // page over the Compass menu and under the kiosk's own
+                    // pages, so the launcher, alarms, timers, calendar and
+                    // music library its links open come up over it.
+                    // It also stops drawing under a screensaver that covers
+                    // it, so animated cards cost nothing there.
+                    _HiddenUnder(
+                      listenable: _dashboardCover,
+                      hidden: () =>
+                          _pagesHidden() ||
+                          screensaverHidesDashboard(
+                            c.screensaver.activeView.value,
+                          ),
+                      child: NativeDashboardOverlay(container: c),
+                    ),
                     // Below the screensaver: an abandoned launcher gives way
                     // to it (the manager also closes on screensaver start).
                     _HiddenUnder(
@@ -2194,19 +2209,6 @@ class _KioskScreenState extends State<KioskScreen>
                       listenable: _pagesCover,
                       hidden: _pagesHidden,
                       child: MusicLibraryOverlay(container: c),
-                    ),
-                    // A native dashboard opened by a ks://dashboard link,
-                    // the same kind of page.
-                    // It also stops drawing under a screensaver that covers
-                    // it, so animated cards cost nothing there.
-                    _HiddenUnder(
-                      listenable: _dashboardCover,
-                      hidden: () =>
-                          _pagesHidden() ||
-                          screensaverHidesDashboard(
-                            c.screensaver.activeView.value,
-                          ),
-                      child: NativeDashboardOverlay(container: c),
                     ),
                     // Draws native dashboard views offscreen for the remote
                     // admin's editor. It shows nothing.

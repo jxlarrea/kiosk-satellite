@@ -33993,5 +33993,47 @@
     "translation": "1a435c7faba0c26c62afd802f6c460e915e71e52e9a68d3ac8a79c48f7193dd5",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "nativeDashboardsLink": {
+    "source": "91f7bae8488a42ac948f8dec7ba8b44453d184b5c24dec715b1449d69216428c",
+    "translation": "f4cb2c0e2410a7b7b295d4b9d275a594af981100e1c8be7b995ab8cdb6c5f8dc",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsAddButton": {
+    "source": "8f53ab15011e22cedfd419544f0c09dcc2cf23a88002a328022f7ae00fd27aa5",
+    "translation": "104dcb504a3b6b9045e77061a7b5d29468deba46a7699a5eb95d71ec405c13c5",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsUseViews": {
+    "source": "e3102d576bdc4405bc617d9678d0c0f21605151606560382f6860cb85469f9b0",
+    "translation": "a9212a7448f3469a36492a54412dfb74c6c55eba45ccb5fcdb1b5868ebb149da",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsGoTo": {
+    "source": "8484c0187e72c41a72bdf39df425a109aa7fbc3828f19eebdcfe70e662a488eb",
+    "translation": "9e5a271e7d2f8e50f2322efbcdd97f45596713847fb755b9b7160cbd8fddc91d",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsEditButton": {
+    "source": "49b4514e3887f6ed076eb6b9a8e6856ae5ed197045581519f173a5fbe847a4f1",
+    "translation": "fd74dc84e24a1ea5d4ee08d56b4b8986597a8821f427335b26e1d6b40c2d0f42",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsDockFloating": {
+    "source": "9c6b32c748fe685406659e663aaaee50c68757833630ee2467c58181b2df6d3d",
+    "translation": "64c3753c096f69888276876afb9b28989d817693183f14fc1b13b64547f9b5f7",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsDockFlat": {
+    "source": "bc36339c2bbc3f0dcb8b0dd3afa00e1205b8a64820ee4a8c080affa2bb41a9cb",
+    "translation": "d2d3fa7bb8a76c63a172ed34249f1a7c53782261f4f8ac4669af457dfd8a5dc9",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

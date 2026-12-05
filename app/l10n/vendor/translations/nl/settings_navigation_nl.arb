@@ -221,5 +221,12 @@
   "nativeDashboardsMoveLater": "Later plaatsen",
   "nativeDashboardsRemoveDockTitle": "Dit dock verwijderen?",
   "nativeDashboardsRemoveDockMessage": "De kaarten worden mee verwijderd. Ongedaan maken brengt ze terug tot je op Klaar tikt.",
-  "nativeDashboardsNavigationHint": "Knoppen voor de weergaven van het dashboard, gemaakt voor docks."
+  "nativeDashboardsNavigationHint": "Knoppen voor de weergaven van het dashboard, gemaakt voor docks.",
+  "nativeDashboardsDockFloating": "Zwevend",
+  "nativeDashboardsDockFlat": "Vlak",
+  "nativeDashboardsAddButton": "Knop toevoegen",
+  "nativeDashboardsEditButton": "Knop bewerken",
+  "nativeDashboardsGoTo": "Ga naar",
+  "nativeDashboardsLink": "Link",
+  "nativeDashboardsUseViews": "Weergaven van het dashboard gebruiken"
 }

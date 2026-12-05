@@ -35,6 +35,16 @@ class CardScope {
   final NativeDashboard? dashboard;
   final ValueListenable<String?>? viewPath;
 
+  /// This scope with square cards, for a flat dock.
+  CardScope get square => CardScope(
+    manager,
+    theme,
+    metrics.withRadius(0),
+    preview: preview,
+    dashboard: dashboard,
+    viewPath: viewPath,
+  );
+
   /// This scope on [dashboard], showing the view at [viewPath].
   CardScope on(NativeDashboard dashboard, ValueListenable<String?> viewPath) =>
       CardScope(

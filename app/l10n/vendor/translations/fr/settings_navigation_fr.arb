@@ -221,5 +221,12 @@
   "nativeDashboardsMoveLater": "Placer après",
   "nativeDashboardsRemoveDockTitle": "Retirer ce dock ?",
   "nativeDashboardsRemoveDockMessage": "Ses cartes sont retirées avec lui. Annuler les rétablit jusqu'à ce que vous touchiez Terminé.",
-  "nativeDashboardsNavigationHint": "Des boutons pour les vues du tableau de bord, conçus pour les docks."
+  "nativeDashboardsNavigationHint": "Des boutons pour les vues du tableau de bord, conçus pour les docks.",
+  "nativeDashboardsDockFloating": "Flottant",
+  "nativeDashboardsDockFlat": "Plat",
+  "nativeDashboardsAddButton": "Ajouter un bouton",
+  "nativeDashboardsEditButton": "Modifier le bouton",
+  "nativeDashboardsGoTo": "Aller à",
+  "nativeDashboardsLink": "Lien",
+  "nativeDashboardsUseViews": "Utiliser les vues du tableau de bord"
 }

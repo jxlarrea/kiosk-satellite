@@ -12015,6 +12015,27 @@ class UiStringsEn extends UiStrings {
       'Buttons for the dashboard\'s views, made for docks.';
 
   @override
+  String get nativeDashboardsDockFloating => 'Floating';
+
+  @override
+  String get nativeDashboardsDockFlat => 'Flat';
+
+  @override
+  String get nativeDashboardsAddButton => 'Add button';
+
+  @override
+  String get nativeDashboardsEditButton => 'Edit button';
+
+  @override
+  String get nativeDashboardsGoTo => 'Go to';
+
+  @override
+  String get nativeDashboardsLink => 'Link';
+
+  @override
+  String get nativeDashboardsUseViews => 'Use the dashboard\'s views';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
 
   @override

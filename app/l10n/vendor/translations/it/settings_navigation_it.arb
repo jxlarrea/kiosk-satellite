@@ -221,5 +221,12 @@
   "nativeDashboardsMoveLater": "Sposta dopo",
   "nativeDashboardsRemoveDockTitle": "Rimuovere questo dock?",
   "nativeDashboardsRemoveDockMessage": "Le sue schede vengono rimosse con esso. Annulla le ripristina finché non tocchi Fine.",
-  "nativeDashboardsNavigationHint": "Pulsanti per le viste della plancia, pensati per i dock."
+  "nativeDashboardsNavigationHint": "Pulsanti per le viste della plancia, pensati per i dock.",
+  "nativeDashboardsDockFloating": "Fluttuante",
+  "nativeDashboardsDockFlat": "Piatto",
+  "nativeDashboardsAddButton": "Aggiungi pulsante",
+  "nativeDashboardsEditButton": "Modifica pulsante",
+  "nativeDashboardsGoTo": "Vai a",
+  "nativeDashboardsLink": "Link",
+  "nativeDashboardsUseViews": "Usa le viste della plancia"
 }

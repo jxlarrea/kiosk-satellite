@@ -221,5 +221,12 @@
   "nativeDashboardsMoveLater": "Перемістити пізніше",
   "nativeDashboardsRemoveDockTitle": "Видалити цю док-панель?",
   "nativeDashboardsRemoveDockMessage": "Її картки буде видалено разом із нею. Скасувати поверне їх, доки ви не торкнетеся Готово.",
-  "nativeDashboardsNavigationHint": "Кнопки для подань панелі керування, створені для док-панелей."
+  "nativeDashboardsNavigationHint": "Кнопки для подань панелі керування, створені для док-панелей.",
+  "nativeDashboardsDockFloating": "Плаваюча",
+  "nativeDashboardsDockFlat": "Пласка",
+  "nativeDashboardsAddButton": "Додати кнопку",
+  "nativeDashboardsEditButton": "Редагувати кнопку",
+  "nativeDashboardsGoTo": "Перейти до",
+  "nativeDashboardsLink": "Посилання",
+  "nativeDashboardsUseViews": "Використати подання панелі керування"
 }

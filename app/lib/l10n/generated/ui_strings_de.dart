@@ -12272,6 +12272,27 @@ class UiStringsDe extends UiStrings {
       'Schaltflächen für die Ansichten des Dashboards, gemacht für Docks.';
 
   @override
+  String get nativeDashboardsDockFloating => 'Schwebend';
+
+  @override
+  String get nativeDashboardsDockFlat => 'Flach';
+
+  @override
+  String get nativeDashboardsAddButton => 'Schaltfläche hinzufügen';
+
+  @override
+  String get nativeDashboardsEditButton => 'Schaltfläche bearbeiten';
+
+  @override
+  String get nativeDashboardsGoTo => 'Gehe zu';
+
+  @override
+  String get nativeDashboardsLink => 'Link';
+
+  @override
+  String get nativeDashboardsUseViews => 'Ansichten des Dashboards verwenden';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';
 
   @override

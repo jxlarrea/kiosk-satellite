@@ -398,9 +398,10 @@ DocksLayout layoutDocks(
   final editing = endSlot > 0;
   var free = Offset.zero & size;
   var across = 0.0, down = 0.0;
-  final p = dockPadding(m);
   final placed = <DockPlacement>[];
   for (final (i, dock) in docks.indexed) {
+    // A flat dock's cards fill it, with no room around or between them.
+    final p = dock.flat ? 0.0 : dockPadding(m);
     if (!editing && shows != null && !shows(dock.raw['visibility'])) continue;
     final edge = screen == ScreenClass.phone && dock.vertical
         ? 'bottom'

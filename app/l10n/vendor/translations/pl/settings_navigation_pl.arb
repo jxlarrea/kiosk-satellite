@@ -221,5 +221,12 @@
   "nativeDashboardsMoveLater": "Przesuń później",
   "nativeDashboardsRemoveDockTitle": "Usunąć ten dok?",
   "nativeDashboardsRemoveDockMessage": "Jego karty zostaną usunięte razem z nim. Cofnij przywraca je, dopóki nie dotkniesz Gotowe.",
-  "nativeDashboardsNavigationHint": "Przyciski widoków pulpitu, stworzone dla doków."
+  "nativeDashboardsNavigationHint": "Przyciski widoków pulpitu, stworzone dla doków.",
+  "nativeDashboardsDockFloating": "Pływający",
+  "nativeDashboardsDockFlat": "Płaski",
+  "nativeDashboardsAddButton": "Dodaj przycisk",
+  "nativeDashboardsEditButton": "Edytuj przycisk",
+  "nativeDashboardsGoTo": "Przejdź do",
+  "nativeDashboardsLink": "Link",
+  "nativeDashboardsUseViews": "Użyj widoków pulpitu"
 }

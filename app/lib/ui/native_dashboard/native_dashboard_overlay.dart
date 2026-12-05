@@ -246,7 +246,9 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                               rect: c.rect,
                                               child: DashboardCardView(
                                                 card: d.dock.cards[c.card],
-                                                scope: scope,
+                                                scope: d.dock.flat
+                                                    ? scope.square
+                                                    : scope,
                                               ),
                                             ),
                                       ],

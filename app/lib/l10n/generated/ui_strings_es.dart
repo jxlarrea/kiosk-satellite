@@ -12230,6 +12230,27 @@ class UiStringsEs extends UiStrings {
       'Botones para las vistas del panel, pensados para los docks.';
 
   @override
+  String get nativeDashboardsDockFloating => 'Flotante';
+
+  @override
+  String get nativeDashboardsDockFlat => 'Plano';
+
+  @override
+  String get nativeDashboardsAddButton => 'Añadir botón';
+
+  @override
+  String get nativeDashboardsEditButton => 'Editar botón';
+
+  @override
+  String get nativeDashboardsGoTo => 'Ir a';
+
+  @override
+  String get nativeDashboardsLink => 'Enlace';
+
+  @override
+  String get nativeDashboardsUseViews => 'Usar las vistas del panel';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override

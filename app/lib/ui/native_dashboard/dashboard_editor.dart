@@ -1679,7 +1679,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                       child: _CardDrag(
                         at: at,
                         size: c.rect.size,
-                        radius: m.radius,
+                        radius: d.dock.flat ? 0 : m.radius,
                         color: scheme.primary,
                         onStart: _cardDragStart,
                         onUpdate: _cardDragUpdate,
@@ -1689,7 +1689,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                           at: at,
                           hidden: _hiddenNow(card, at),
                           selected: at == selected,
-                          scope: scope,
+                          scope: d.dock.flat ? scope.square : scope,
                           onTap: editor.select,
                         ),
                       ),
@@ -2544,18 +2544,26 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
     onClose: widget.onClose,
     child: ListenableBuilder(
       listenable: editor,
-      builder: (context, _) => _SchemaGroups(
-        groups: cardSettings(
+      builder: (context, _) {
+        final groups = cardSettings(
           context,
           _card,
           h24: MediaQuery.alwaysUse24HourFormatOf(context),
-        ),
-        open: _open,
-        onToggle: (key) => setState(() => _open = _open == key ? '' : key),
-        manager: widget.scope.manager,
-        onChanged: (row, value, merge) =>
-            _set(row.apply!(value), merge: merge ? row.id : null),
-      ),
+          views: editor.dashboard.views,
+        );
+        // A card with no General group opens on its first.
+        final open = _open == 'general' && groups.first.key != 'general'
+            ? groups.first.key
+            : _open;
+        return _SchemaGroups(
+          groups: groups,
+          open: open,
+          onToggle: (key) => setState(() => _open = _open == key ? '' : key),
+          manager: widget.scope.manager,
+          onChanged: (row, value, merge) =>
+              _set(row.apply!(value), merge: merge ? row.id : null),
+        );
+      },
     ),
   );
 }
@@ -2752,6 +2760,8 @@ class _SchemaRowState extends State<_SchemaRow> {
             ],
           ),
         );
+      case 'buttons':
+        return _NavButtons(row: row, onChanged: changed);
       case 'entities':
         // An Entities card's rows or a Mini graph's lines, each with a
         // remove button, a graph's with its color, and Add entity.
@@ -3436,6 +3446,256 @@ class IconField extends StatelessWidget {
           onChanged(picked.isEmpty ? null : picked);
         },
       ),
+    );
+  }
+}
+
+/// A Navigation card's buttons: each with its icon in its color, its name
+/// and where it goes, dragged by its handle to reorder, a tap to edit it
+/// and a remove button, then Add button and, for buttons of its own, Use
+/// the dashboard's views.
+class _NavButtons extends StatelessWidget {
+  const _NavButtons({required this.row, required this.onChanged});
+
+  final SettingRow row;
+  final ValueChanged<Object?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10n(context);
+    final scheme = Theme.of(context).colorScheme;
+    final list = [
+      for (final b in row.value as List? ?? const [])
+        (b as Map).cast<String, Object?>(),
+    ];
+    String where(Map<String, Object?> b) {
+      final path = '${b['navigation_path'] ?? ''}';
+      for (final (v, title) in row.options) {
+        if (v == path) return title;
+      }
+      return path;
+    }
+
+    Future<void> edit(int? i) async {
+      final next = await showDialog<Map<String, Object?>>(
+        context: context,
+        builder: (_) => _NavButtonDialog(
+          button: i == null ? const {} : list[i],
+          views: row.options,
+        ),
+      );
+      if (next == null) return;
+      onChanged(
+        i == null
+            ? [...list, next]
+            : [for (final (j, b) in list.indexed) j == i ? next : b],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ReorderableListView(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          buildDefaultDragHandles: false,
+          // newIndex is already adjusted for the removal.
+          onReorderItem: (from, to) {
+            final next = [...list];
+            next.insert(to, next.removeAt(from));
+            onChanged(next);
+          },
+          children: [
+            for (final (i, b) in list.indexed)
+              Material(
+                key: ValueKey(i),
+                color: Colors.transparent,
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  onTap: () => unawaited(edit(i)),
+                  leading: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ReorderableDragStartListener(
+                        index: i,
+                        child: Icon(
+                          Icons.drag_indicator,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      MdiIcon(
+                        name: '${b['icon'] ?? 'mdi:circle-outline'}',
+                        size: 24,
+                        color:
+                            settingColor(b['icon_color']) ?? scheme.onSurface,
+                        fallback: Icons.circle_outlined,
+                      ),
+                    ],
+                  ),
+                  title: Text(
+                    '${b['name'] ?? ''}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Text(
+                    where(b),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: IconButton(
+                    tooltip: l.commonRemove,
+                    icon: const Icon(Icons.close),
+                    onPressed: () => onChanged([...list]..removeAt(i)),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        Wrap(
+          spacing: 8,
+          children: [
+            TextButton.icon(
+              onPressed: () => unawaited(edit(null)),
+              icon: const Icon(Icons.add),
+              label: Text(l.nativeDashboardsAddButton),
+            ),
+            if (row.allowClear)
+              TextButton.icon(
+                onPressed: () => onChanged(null),
+                icon: const Icon(Icons.restart_alt),
+                label: Text(l.nativeDashboardsUseViews),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Edits one Navigation button: its name, icon, icon color and where it
+/// goes, a view of the dashboard or a link such as `ks://calendar`.
+class _NavButtonDialog extends StatefulWidget {
+  const _NavButtonDialog({required this.button, required this.views});
+
+  final Map<String, Object?> button;
+  final List<(String, String)> views;
+
+  @override
+  State<_NavButtonDialog> createState() => _NavButtonDialogState();
+}
+
+class _NavButtonDialogState extends State<_NavButtonDialog> {
+  static const _link = '\u0000link';
+  late final _name = TextEditingController(
+    text: '${widget.button['name'] ?? ''}',
+  );
+  late final _url = TextEditingController(
+    text: _isView ? '' : '${widget.button['navigation_path'] ?? ''}',
+  );
+  late String? _icon = widget.button['icon'] as String?;
+  late String? _color = widget.button['icon_color'] as String?;
+  late String _target = _isView
+      ? '${widget.button['navigation_path']}'
+      : widget.button.isEmpty && widget.views.isNotEmpty
+      ? widget.views.first.$1
+      : _link;
+
+  bool get _isView =>
+      widget.views.any((v) => v.$1 == widget.button['navigation_path']);
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _url.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10n(context);
+    final path = _target == _link ? _url.text.trim() : _target;
+    return AlertDialog(
+      title: Text(l.nativeDashboardsEditButton),
+      content: SizedBox(
+        width: 420,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Row(
+                title: l.calendarEditName,
+                child: TextField(
+                  controller: _name,
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+              IconField(
+                value: _icon,
+                onChanged: (v) => setState(() => _icon = v),
+              ),
+              IconColorField(
+                value: _color,
+                onChanged: (v) => setState(() => _color = v),
+              ),
+              _Row(
+                title: l.nativeDashboardsGoTo,
+                child: KsDropdown<String>(
+                  expand: true,
+                  value: _target,
+                  items: [
+                    for (final (v, title) in widget.views)
+                      DropdownMenuItem(value: v, child: Text(title)),
+                    DropdownMenuItem(
+                      value: _link,
+                      child: Text(l.nativeDashboardsLink),
+                    ),
+                  ],
+                  onChanged: (v) => setState(() => _target = v ?? _link),
+                ),
+              ),
+              if (_target == _link)
+                _Row(
+                  title: l.nativeDashboardsLink,
+                  child: TextField(
+                    controller: _url,
+                    keyboardType: TextInputType.url,
+                    autocorrect: false,
+                    decoration: const InputDecoration(
+                      hintText: 'ks://calendar',
+                    ),
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.commonCancel),
+        ),
+        FilledButton(
+          onPressed: path.isEmpty
+              ? null
+              : () => Navigator.pop(context, {
+                  'icon': _icon ?? 'mdi:circle-outline',
+                  // A view's button takes the view's name until named.
+                  'name': _name.text.trim().isNotEmpty
+                      ? _name.text.trim()
+                      : widget.views
+                                .where((v) => v.$1 == path)
+                                .firstOrNull
+                                ?.$2 ??
+                            '',
+                  'navigation_path': path,
+                  'icon_color': ?_color,
+                }),
+          child: Text(l.commonSave),
+        ),
+      ],
     );
   }
 }

@@ -4,39 +4,50 @@ import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
+import 'settings_schema.dart';
 
-/// One button of a Navigation card: its icon, its name and where it goes,
-/// a view path of the dashboard or a `ks://` link, as a `navigate`
-/// action's `navigation_path`.
-typedef NavigationButton = ({String icon, String name, String path});
+/// One button of a Navigation card: its icon, its name, where it goes (a
+/// view path of the dashboard or a `ks://` link, as a `navigate` action's
+/// `navigation_path`) and its icon's color, null for the theme's.
+typedef NavigationButton = ({
+  String icon,
+  String name,
+  String path,
+  String? color,
+});
 
 /// The buttons of a Navigation card [card] on [dashboard]: its own
-/// `buttons`, or a button for each view of the dashboard that its
-/// conditions show.
+/// `buttons`, or a button for each view of the dashboard. A button for a
+/// view its conditions hide is left out.
 List<NavigationButton> navigationButtons(
   DashboardCard card,
   NativeDashboard? dashboard,
   bool Function(Object? visibility) shows,
 ) {
+  final views = dashboard?.views ?? const <DashboardView>[];
+  bool hidden(String path) =>
+      views.any((v) => v.path == path && !shows(v.raw['visibility']));
   final own = card.config['buttons'];
   if (own is List && own.isNotEmpty) {
     return [
       for (final b in own)
-        if (b is Map)
+        if (b is Map && !hidden('${b['navigation_path'] ?? ''}'))
           (
             icon: '${b['icon'] ?? 'mdi:circle-outline'}',
             name: '${b['name'] ?? ''}',
             path: '${b['navigation_path'] ?? ''}',
+            color: b['icon_color'] as String?,
           ),
     ];
   }
   return [
-    for (final v in dashboard?.views ?? const <DashboardView>[])
+    for (final v in views)
       if (shows(v.raw['visibility']))
         (
           icon: v.icon ?? 'mdi:view-dashboard-outline',
           name: v.title,
           path: v.path,
+          color: null,
         ),
   ];
 }
@@ -76,6 +87,7 @@ class NavigationCard extends StatelessWidget {
               Widget button(NavigationButton b) {
                 final on = b.path == current;
                 final color = on ? t.text : t.muted;
+                final own = settingColor(b.color);
                 return Material(
                   color: on
                       ? t.primary.withValues(alpha: t.dark ? .22 : .14)
@@ -105,7 +117,7 @@ class NavigationCard extends StatelessWidget {
                             MdiIcon(
                               name: b.icon,
                               size: m.rowHeight < 56 ? 22 : 24,
-                              color: on ? t.primary : color,
+                              color: own ?? (on ? t.primary : color),
                               fallback: Icons.circle_outlined,
                             ),
                             if (names && b.name.isNotEmpty) ...[

@@ -21129,6 +21129,48 @@ abstract class UiStrings {
   /// **'Buttons for the dashboard\'s views, made for docks.'**
   String get nativeDashboardsNavigationHint;
 
+  /// A dock's style: its cards float inside it with room around them and rounded corners.
+  ///
+  /// In en, this message translates to:
+  /// **'Floating'**
+  String get nativeDashboardsDockFloating;
+
+  /// A dock's style: its cards fill it edge to edge as one flat bar, with no room around them and no rounded corners.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat'**
+  String get nativeDashboardsDockFlat;
+
+  /// Adds a button to a Navigation card's list of buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Add button'**
+  String get nativeDashboardsAddButton;
+
+  /// Title of the dialog that edits one button of a Navigation card: its name, icon, icon color and where it goes.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit button'**
+  String get nativeDashboardsEditButton;
+
+  /// Field of a Navigation card's button: where a tap goes, a view of the dashboard or a link.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to'**
+  String get nativeDashboardsGoTo;
+
+  /// Choice in a Navigation button's Go to field for a link such as ks://calendar instead of a view, and the title of the field the link is typed in.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get nativeDashboardsLink;
+
+  /// Button that drops a Navigation card's own buttons and goes back to a button for each view of the dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the dashboard\'s views'**
+  String get nativeDashboardsUseViews;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

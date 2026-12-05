@@ -12141,6 +12141,27 @@ class UiStringsUk extends UiStrings {
       'Кнопки для подань панелі керування, створені для док-панелей.';
 
   @override
+  String get nativeDashboardsDockFloating => 'Плаваюча';
+
+  @override
+  String get nativeDashboardsDockFlat => 'Пласка';
+
+  @override
+  String get nativeDashboardsAddButton => 'Додати кнопку';
+
+  @override
+  String get nativeDashboardsEditButton => 'Редагувати кнопку';
+
+  @override
+  String get nativeDashboardsGoTo => 'Перейти до';
+
+  @override
+  String get nativeDashboardsLink => 'Посилання';
+
+  @override
+  String get nativeDashboardsUseViews => 'Використати подання панелі керування';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

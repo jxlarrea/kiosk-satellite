@@ -1374,6 +1374,65 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a Navigation card takes buttons of its own', (tester) async {
+      final doc = officeDoc();
+      doc['docks'] = [
+        {
+          'id': 'k1',
+          'edge': 'left',
+          'cards': [
+            {'type': 'navigation'},
+          ],
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      final editor = manager.editor.value!;
+      editor.select((view: 0, section: dockSection(0), card: 0));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Card settings'));
+      await tester.pumpAndSettle();
+      // The view's own button to begin with, then a link added to it.
+      expect(find.text('Add button'), findsOneWidget);
+      expect(find.text("Use the dashboard's views"), findsNothing);
+      await tester.tap(find.text('Add button'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Office').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Link').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'Calendar');
+      await tester.enterText(find.byType(TextField).last, 'ks://calendar');
+      await tester.pump();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      final buttons =
+          (dockAt(manager.editor.value!.doc, 0)['cards'] as List).single as Map;
+      expect(buttons['buttons'], [
+        {
+          'icon': 'mdi:view-dashboard-outline',
+          'name': 'Office',
+          'navigation_path': 'main',
+        },
+        {
+          'icon': 'mdi:circle-outline',
+          'name': 'Calendar',
+          'navigation_path': 'ks://calendar',
+        },
+      ]);
+      // Use the dashboard's views drops them again.
+      await tester.tap(find.text("Use the dashboard's views"));
+      await tester.pump();
+      expect(
+        ((dockAt(manager.editor.value!.doc, 0)['cards'] as List).single
+            as Map)['buttons'],
+        isNull,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a long press drags a card into another section', (
       tester,
     ) async {

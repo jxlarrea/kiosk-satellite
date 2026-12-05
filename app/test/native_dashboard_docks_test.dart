@@ -115,7 +115,7 @@ void main() {
     final d = dashboard([dock('left')]);
     final card = d.docks.single.cards.single;
     expect(navigationButtons(card, d, (v) => v == null), [
-      (icon: 'mdi:home', name: 'Main', path: 'main'),
+      (icon: 'mdi:home', name: 'Main', path: 'main', color: null),
     ]);
     final own = DashboardCard.fromJson({
       'type': 'navigation',
@@ -128,5 +128,34 @@ void main() {
       ],
     }, 'x');
     expect(navigationButtons(own, d, (_) => true).single.path, 'ks://calendar');
+  });
+
+  test('a flat dock fills its band with its cards', () {
+    final d = dashboard([
+      {...dock('bottom', cards: 2), 'style': 'flat'},
+    ]);
+    final l = layoutDocks(d.docks, tablet, ScreenClass.regular, m);
+    final cards = l.docks.single.cards;
+    expect(cards.first.rect, const Rect.fromLTWH(0, 720, 640, 80));
+    expect(cards.last.rect, const Rect.fromLTWH(640, 720, 640, 80));
+  });
+
+  test('own buttons keep their colors and drop hidden views', () {
+    final d = dashboard([dock('left')]);
+    final card = DashboardCard.fromJson({
+      'type': 'navigation',
+      'buttons': [
+        {
+          'icon': 'mdi:home',
+          'name': 'Main',
+          'navigation_path': 'main',
+          'icon_color': '#ff0000',
+        },
+        {'icon': 'mdi:run', 'name': 'Away', 'navigation_path': 'away'},
+      ],
+    }, 'x');
+    expect(navigationButtons(card, d, (v) => v == null), [
+      (icon: 'mdi:home', name: 'Main', path: 'main', color: '#ff0000'),
+    ]);
   });
 }

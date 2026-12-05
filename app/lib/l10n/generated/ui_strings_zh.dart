@@ -11500,6 +11500,27 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsNavigationHint => '仪表盘各视图的按钮，专为停靠栏设计。';
 
   @override
+  String get nativeDashboardsDockFloating => '悬浮';
+
+  @override
+  String get nativeDashboardsDockFlat => '平铺';
+
+  @override
+  String get nativeDashboardsAddButton => '添加按钮';
+
+  @override
+  String get nativeDashboardsEditButton => '编辑按钮';
+
+  @override
+  String get nativeDashboardsGoTo => '前往';
+
+  @override
+  String get nativeDashboardsLink => '链接';
+
+  @override
+  String get nativeDashboardsUseViews => '使用仪表盘的视图';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -29026,6 +29047,27 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsNavigationHint => '仪表盘各视图的按钮，专为停靠栏设计。';
+
+  @override
+  String get nativeDashboardsDockFloating => '悬浮';
+
+  @override
+  String get nativeDashboardsDockFlat => '平铺';
+
+  @override
+  String get nativeDashboardsAddButton => '添加按钮';
+
+  @override
+  String get nativeDashboardsEditButton => '编辑按钮';
+
+  @override
+  String get nativeDashboardsGoTo => '前往';
+
+  @override
+  String get nativeDashboardsLink => '链接';
+
+  @override
+  String get nativeDashboardsUseViews => '使用仪表盘的视图';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

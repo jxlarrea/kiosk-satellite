@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
 
 void main() {
@@ -85,5 +86,48 @@ void main() {
       row(viewGroups, 'column_widths').apply!(<int>[])['column_widths'],
       isNull,
     );
+  });
+
+  testWidgets('a dock and a Navigation card describe their settings', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    final dock = <String, Object?>{'edge': 'left'};
+    final groups = dockSettings(context, dock, ScreenClass.regular);
+    expect(row(groups, 'style').value, 'floating');
+    expect(row(groups, 'style').apply!('flat')['style'], 'flat');
+    expect(row(groups, 'size').value, 100);
+    // A new edge starts at its own usual size.
+    final bottom = row(groups, 'edge').apply!('bottom');
+    expect(bottom, {'edge': 'bottom'});
+    final d = NativeDashboard.fromJson({
+      'schema': 1,
+      'id': 'home',
+      'path': 'home',
+      'views': [
+        {'path': 'main', 'title': 'Main'},
+      ],
+    });
+    final nav = row(
+      cardSettings(context, {'type': 'navigation'}, h24: false, views: d.views),
+      'buttons',
+    );
+    expect(nav.value, [
+      {
+        'icon': 'mdi:view-dashboard-outline',
+        'name': 'Main',
+        'navigation_path': 'main',
+      },
+    ]);
+    expect(nav.allowClear, isFalse);
+    final own = nav.apply!([
+      {
+        'icon': 'mdi:calendar',
+        'name': 'Calendar',
+        'navigation_path': 'ks://calendar',
+      },
+    ]);
+    expect((own['buttons'] as List).length, 1);
+    expect(nav.apply!(null).containsKey('buttons'), isFalse);
   });
 }

@@ -270,6 +270,10 @@ class DashboardDock {
 
   bool get vertical => edge == 'left' || edge == 'right';
 
+  /// A flat bar: its cards fill it edge to edge, with no room around them
+  /// and no rounded corners.
+  bool get flat => raw['style'] == 'flat';
+
   /// Its own size across its edge, or null for the usual one.
   double? get size => switch (raw['size']) {
     final num v when v > 0 => v.toDouble(),

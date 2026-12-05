@@ -145,6 +145,7 @@ List<SettingGroup> cardSettings(
   BuildContext context,
   Map<String, Object?> card, {
   required bool h24,
+  List<DashboardView> views = const [],
 }) {
   final l = l10n(context);
   final type = '${card['type'] ?? 'tile'}';
@@ -599,6 +600,10 @@ List<SettingGroup> cardSettings(
   final grid = DashboardCard.fromJson(card, '').grid;
   return [
     if (general.isNotEmpty) SettingGroup('general', l.voiceGeneral, general),
+    if (type == 'navigation')
+      SettingGroup('buttons', l.nativeDashboardsCoverButtons, [
+        navigationButtonsRow(context, card, views),
+      ]),
     if (appearance.isNotEmpty)
       SettingGroup('appearance', l.esphomeAppearance, appearance),
     if (type == 'cover')
@@ -783,6 +788,41 @@ List<SettingGroup> viewSettings(
   ];
 }
 
+/// The buttons of the Navigation card [card] as a `buttons` row: its own,
+/// or a button for each of [views] until one is changed. Each is a map of
+/// `icon`, `name`, `navigation_path` (a view's path or a link such as
+/// `ks://calendar`) and `icon_color`. The row's options are the views to
+/// go to. Clearing it goes back to the views.
+SettingRow navigationButtonsRow(
+  BuildContext context,
+  Map<String, Object?> card,
+  List<DashboardView> views,
+) {
+  final own = card['buttons'];
+  final custom = own is List && own.isNotEmpty;
+  return SettingRow(
+    id: 'buttons',
+    kind: 'buttons',
+    title: l10n(context).nativeDashboardsCoverButtons,
+    value: custom
+        ? [
+            for (final b in own)
+              if (b is Map) b.cast<String, Object?>(),
+          ]
+        : [
+            for (final v in views)
+              {
+                'icon': v.icon ?? 'mdi:view-dashboard-outline',
+                'name': v.title,
+                'navigation_path': v.path,
+              },
+          ],
+    options: [for (final v in views) (v.path, v.title)],
+    allowClear: custom,
+    apply: (v) => withField(card, 'buttons', v is List ? v : null),
+  );
+}
+
 /// The settings of the dock [dock], as its settings panel groups them.
 List<SettingGroup> dockSettings(
   BuildContext context,
@@ -817,6 +857,17 @@ List<SettingGroup> dockSettings(
         ],
         // A new edge starts at its own usual size.
         apply: (v) => withField(set('edge', v), 'size', null),
+      ),
+      SettingRow(
+        id: 'style',
+        kind: 'choice',
+        title: l.nativeDashboardsHeadingStyle,
+        value: dock['style'] == 'flat' ? 'flat' : 'floating',
+        options: [
+          ('floating', l.nativeDashboardsDockFloating),
+          ('flat', l.nativeDashboardsDockFlat),
+        ],
+        apply: (v) => set('style', v == 'flat' ? 'flat' : null),
       ),
       SettingRow(
         id: 'size',

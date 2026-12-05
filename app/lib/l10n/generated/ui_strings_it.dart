@@ -12205,6 +12205,27 @@ class UiStringsIt extends UiStrings {
       'Pulsanti per le viste della plancia, pensati per i dock.';
 
   @override
+  String get nativeDashboardsDockFloating => 'Fluttuante';
+
+  @override
+  String get nativeDashboardsDockFlat => 'Piatto';
+
+  @override
+  String get nativeDashboardsAddButton => 'Aggiungi pulsante';
+
+  @override
+  String get nativeDashboardsEditButton => 'Modifica pulsante';
+
+  @override
+  String get nativeDashboardsGoTo => 'Vai a';
+
+  @override
+  String get nativeDashboardsLink => 'Link';
+
+  @override
+  String get nativeDashboardsUseViews => 'Usa le viste della plancia';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';
 
   @override

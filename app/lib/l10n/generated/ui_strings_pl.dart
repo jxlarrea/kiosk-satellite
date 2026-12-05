@@ -12155,6 +12155,27 @@ class UiStringsPl extends UiStrings {
       'Przyciski widoków pulpitu, stworzone dla doków.';
 
   @override
+  String get nativeDashboardsDockFloating => 'Pływający';
+
+  @override
+  String get nativeDashboardsDockFlat => 'Płaski';
+
+  @override
+  String get nativeDashboardsAddButton => 'Dodaj przycisk';
+
+  @override
+  String get nativeDashboardsEditButton => 'Edytuj przycisk';
+
+  @override
+  String get nativeDashboardsGoTo => 'Przejdź do';
+
+  @override
+  String get nativeDashboardsLink => 'Link';
+
+  @override
+  String get nativeDashboardsUseViews => 'Użyj widoków pulpitu';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override

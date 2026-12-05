@@ -221,5 +221,12 @@
   "nativeDashboardsMoveLater": "Переместить позже",
   "nativeDashboardsRemoveDockTitle": "Удалить этот док?",
   "nativeDashboardsRemoveDockMessage": "Его карточки удалятся вместе с ним. Кнопка «Отменить» вернёт их, пока вы не нажмёте «Готово».",
-  "nativeDashboardsNavigationHint": "Кнопки для видов панели, созданные для доков."
+  "nativeDashboardsNavigationHint": "Кнопки для видов панели, созданные для доков.",
+  "nativeDashboardsDockFloating": "Плавающий",
+  "nativeDashboardsDockFlat": "Плоский",
+  "nativeDashboardsAddButton": "Добавить кнопку",
+  "nativeDashboardsEditButton": "Изменить кнопку",
+  "nativeDashboardsGoTo": "Перейти к",
+  "nativeDashboardsLink": "Ссылка",
+  "nativeDashboardsUseViews": "Использовать виды панели"
 }

@@ -12160,6 +12160,28 @@ class UiStringsNl extends UiStrings {
       'Knoppen voor de weergaven van het dashboard, gemaakt voor docks.';
 
   @override
+  String get nativeDashboardsDockFloating => 'Zwevend';
+
+  @override
+  String get nativeDashboardsDockFlat => 'Vlak';
+
+  @override
+  String get nativeDashboardsAddButton => 'Knop toevoegen';
+
+  @override
+  String get nativeDashboardsEditButton => 'Knop bewerken';
+
+  @override
+  String get nativeDashboardsGoTo => 'Ga naar';
+
+  @override
+  String get nativeDashboardsLink => 'Link';
+
+  @override
+  String get nativeDashboardsUseViews =>
+      'Weergaven van het dashboard gebruiken';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override

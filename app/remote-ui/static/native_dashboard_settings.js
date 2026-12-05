@@ -1,8 +1,9 @@
 import { t } from './localization.js';
 import { entitySpec, pickEntity, pickField } from './entity_picker.js';
 import { groundControlTag } from './ground_control.js';
-import { iconField } from './plugin_lists.js';
-import { pickColor, timeBox } from './widgets.js';
+import { iconField, iconPaths } from './plugin_lists.js';
+import { orderable } from './orderable.js';
+import { modalShell, pickColor, timeBox } from './widgets.js';
 
 /* The settings panels of the remote dashboard editor. The kiosk describes
    a card's, section's or view's settings (dashboardSettings): groups of
@@ -445,6 +446,8 @@ export function settingsPanel({ load, change, onClose, actions = [] }) {
         wrap.appendChild(add);
         return wrap;
       }
+      case 'buttons':
+        return navButtons(row, send);
       case 'visibility':
         return conditionsEditor(row.value || [], data, send);
       case 'columns':
@@ -462,6 +465,138 @@ export function settingsPanel({ load, change, onClose, actions = [] }) {
     // Sends what is still being typed.
     flush: () => Promise.all([...typing.values()].map((f) => f())),
   };
+}
+
+/* ------------------------------------------------------------ navigation */
+
+const DRAG = 'M7,19V17H9V19H7M11,19V17H13V19H11M15,19V17H17V19H15M7,15V13H9V15H7M11,15V13H13V15H11M15,15V13H17V15H15M7,11V9H9V11H7M11,11V9H13V11H11M15,11V9H17V11H15M7,7V5H9V7H7M11,7V5H13V7H11M15,7V5H17V7H15Z';
+const RESET = 'M12,4C14.1,4 16.1,4.8 17.6,6.3C20.7,9.4 20.7,14.5 17.6,17.6C15.8,19.5 13.3,20.2 10.9,19.9L11.4,17.9C13.1,18.1 14.9,17.5 16.2,16.2C18.5,13.9 18.5,10.1 16.2,7.7C15.1,6.6 13.5,6 12,6V10.6L7,5.6L12,0.6V4M6.3,17.6C3.7,15 3.3,11 5.1,7.9L6.6,9.4C5.5,11.6 5.9,14.4 7.8,16.2C8.3,16.7 8.9,17.1 9.6,17.4L9,19.4C8,19 7.1,18.4 6.3,17.6Z';
+
+// A Navigation card's buttons, as the kiosk's panel lists them: each with
+// its icon in its color, its name and where it goes, dragged to reorder, a
+// click to edit it and a remove button, then Add button and, for buttons of
+// its own, Use the dashboard's views.
+function navButtons(row, send) {
+  const list = row.value || [];
+  const views = row.options || [];
+  const where = (b) => views.find(([v]) => v === b.navigation_path)?.[1] ?? b.navigation_path ?? '';
+  const wrap = el('div', 'nds-entities');
+  const edit = async (i) => {
+    const next = await editNavButton(i == null ? {} : list[i], views);
+    if (next) send(i == null ? [...list, next] : list.map((b, j) => (j === i ? next : b)));
+  };
+  list.forEach((b, i) => {
+    const handle = el('span', 'nds-nav-handle order-handle');
+    handle.appendChild(icon(DRAG));
+    const glyph = el('span', 'nds-nav-icon');
+    if (b.icon_color) glyph.style.color = colorCss(b.icon_color);
+    iconPaths([b.icon]).then(([path]) => { if (path) glyph.replaceChildren(icon(path, 22)); });
+    const text = el('span', 'nds-nav-text');
+    text.append(el('span', null, b.name || ''), el('span', 'nds-nav-where', where(b)));
+    const lead = el('span', 'nds-nav-lead');
+    lead.append(handle, glyph);
+    const shell = el('div', 'nds-row nds-nav-row');
+    const head = el('div', 'nds-row-head');
+    head.append(lead, text, iconButton(CLOSE, t('commonRemove'), () => send(list.filter((_, j) => j !== i))));
+    shell.appendChild(head);
+    // A click edits the button, not the release of a drag.
+    let down = null;
+    shell.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+    shell.addEventListener('click', (e) => {
+      const moved = down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4;
+      if (!moved && !e.target.closest('button, .order-handle')) edit(i);
+    });
+    orderable(shell, handle, i, (from, to) => {
+      const next = [...list];
+      next.splice(to, 0, next.splice(from, 1)[0]);
+      send(next);
+    });
+    wrap.appendChild(shell);
+  });
+  const add = el('button', 'btn-text nds-add-btn');
+  add.type = 'button';
+  add.append(icon(PLUS), el('span', null, t('nativeDashboardsAddButton')));
+  add.addEventListener('click', () => edit(null));
+  wrap.appendChild(add);
+  if (row.allowClear) {
+    const reset = el('button', 'btn-text nds-add-btn');
+    reset.type = 'button';
+    reset.append(icon(RESET), el('span', null, t('nativeDashboardsUseViews')));
+    reset.addEventListener('click', () => send(null));
+    wrap.appendChild(reset);
+  }
+  return wrap;
+}
+
+// A #rrggbb color for CSS, nothing for another kind.
+function colorCss(value) {
+  const rgb = rgbOf(value);
+  return rgb ? `rgb(${rgb})` : '';
+}
+
+// Edits one Navigation button: its name, icon, icon color and where it
+// goes, a view of the dashboard or a link such as ks://calendar. The
+// button, or null when cancelled.
+function editNavButton(button, views) {
+  return new Promise((resolve) => {
+    const LINK = '\u0000link';
+    const isView = views.some(([v]) => v === button.navigation_path);
+    const st = {
+      icon: button.icon || '',
+      color: button.icon_color || null,
+      target: isView ? button.navigation_path : (!button.navigation_path && views.length ? views[0][0] : LINK),
+    };
+    const shell = modalShell({ title: t('nativeDashboardsEditButton'), width: 460, onDismiss: () => done(null) });
+    const done = (v) => { shell.close(); resolve(v); };
+    const name = el('input', 'field');
+    name.type = 'text';
+    name.value = button.name || '';
+    const iconBox = iconField({ value: st.icon, title: t('intercomCallButtonIcon'), onPick: (v) => { st.icon = v; } }).el;
+    const colorBox = el('div');
+    const paintColor = () => colorBox.replaceChildren(colorField({ value: st.color }, (v) => { st.color = v; paintColor(); }));
+    paintColor();
+    const target = el('select', 'field');
+    [...views, [LINK, t('nativeDashboardsLink')]].forEach(([v, label]) => {
+      const o = el('option', null, label);
+      o.value = v;
+      target.appendChild(o);
+    });
+    target.value = st.target;
+    const url = el('input', 'field');
+    url.type = 'url';
+    url.placeholder = 'ks://calendar';
+    url.value = isView ? '' : button.navigation_path || '';
+    const urlRow = rowShell(t('nativeDashboardsLink'), { child: url });
+    const paintTarget = () => { urlRow.style.display = target.value === LINK ? '' : 'none'; };
+    target.addEventListener('change', () => { st.target = target.value; paintTarget(); });
+    paintTarget();
+    shell.body.append(
+      rowShell(t('calendarEditName'), { child: name }),
+      rowShell(t('intercomCallButtonIcon'), { child: iconBox }),
+      rowShell(t('nativeDashboardsIconColor'), { trailing: colorBox }),
+      rowShell(t('nativeDashboardsGoTo'), { child: target }),
+      urlRow,
+    );
+    const cancel = el('button', 'btn-text', t('commonCancel'));
+    cancel.type = 'button';
+    cancel.addEventListener('click', () => done(null));
+    const save = el('button', 'btn-primary', t('commonSave'));
+    save.type = 'button';
+    save.addEventListener('click', () => {
+      const path = st.target === LINK ? url.value.trim() : st.target;
+      if (!path) { url.focus(); return; }
+      // A view's button takes the view's name until named.
+      const named = name.value.trim() || (views.find(([v]) => v === path)?.[1] ?? '');
+      done({
+        icon: st.icon || 'mdi:circle-outline',
+        name: named,
+        navigation_path: path,
+        ...(st.color ? { icon_color: st.color } : {}),
+      });
+    });
+    shell.foot.append(cancel, save);
+    setTimeout(() => name.focus(), 0);
+  });
 }
 
 // A Mini graph line's color: a swatch that opens the color picker.

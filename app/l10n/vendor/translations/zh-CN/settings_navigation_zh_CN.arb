@@ -221,5 +221,12 @@
   "nativeDashboardsMoveLater": "后移",
   "nativeDashboardsRemoveDockTitle": "移除此停靠栏？",
   "nativeDashboardsRemoveDockMessage": "其中的卡片会一并移除。在点按完成之前，撤销可以恢复。",
-  "nativeDashboardsNavigationHint": "仪表盘各视图的按钮，专为停靠栏设计。"
+  "nativeDashboardsNavigationHint": "仪表盘各视图的按钮，专为停靠栏设计。",
+  "nativeDashboardsDockFloating": "悬浮",
+  "nativeDashboardsDockFlat": "平铺",
+  "nativeDashboardsAddButton": "添加按钮",
+  "nativeDashboardsEditButton": "编辑按钮",
+  "nativeDashboardsGoTo": "前往",
+  "nativeDashboardsLink": "链接",
+  "nativeDashboardsUseViews": "使用仪表盘的视图"
 }
