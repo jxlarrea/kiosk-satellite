@@ -294,5 +294,6 @@
   "nativeDashboardsKioskAction": "Kiosk Satellite 操作",
   "nativeDashboardsDefaultAction": "默认（{action}）",
   "nativeDashboardsActionRun": "运行",
-  "nativeDashboardsActionPress": "按下"
+  "nativeDashboardsActionPress": "按下",
+  "nativeDashboardsCardBackground": "背景颜色"
 }

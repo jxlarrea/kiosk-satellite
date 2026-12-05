@@ -294,5 +294,6 @@
   "nativeDashboardsKioskAction": "Kiosk Satellite-actie",
   "nativeDashboardsDefaultAction": "Standaard ({action})",
   "nativeDashboardsActionRun": "Uitvoeren",
-  "nativeDashboardsActionPress": "Indrukken"
+  "nativeDashboardsActionPress": "Indrukken",
+  "nativeDashboardsCardBackground": "Achtergrondkleur"
 }

@@ -12488,6 +12488,9 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsActionPress => 'Pulsar';
 
   @override
+  String get nativeDashboardsCardBackground => 'Color de fondo';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override

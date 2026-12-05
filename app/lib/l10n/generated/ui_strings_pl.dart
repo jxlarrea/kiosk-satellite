@@ -12412,6 +12412,9 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsActionPress => 'Naciśnij';
 
   @override
+  String get nativeDashboardsCardBackground => 'Kolor tła';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override

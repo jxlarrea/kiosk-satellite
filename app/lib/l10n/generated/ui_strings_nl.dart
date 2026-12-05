@@ -12419,6 +12419,9 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsActionPress => 'Indrukken';
 
   @override
+  String get nativeDashboardsCardBackground => 'Achtergrondkleur';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override

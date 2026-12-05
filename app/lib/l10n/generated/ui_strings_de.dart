@@ -12532,6 +12532,9 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsActionPress => 'Drücken';
 
   @override
+  String get nativeDashboardsCardBackground => 'Hintergrundfarbe';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';
 
   @override

@@ -12271,6 +12271,9 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsActionPress => 'Press';
 
   @override
+  String get nativeDashboardsCardBackground => 'Background color';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
 
   @override

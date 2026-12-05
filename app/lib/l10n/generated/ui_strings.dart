@@ -21609,6 +21609,12 @@ abstract class UiStrings {
   /// **'Press'**
   String get nativeDashboardsActionPress;
 
+  /// Setting in a card's Appearance group: the card's own background color over the theme's, or Default for the theme's.
+  ///
+  /// In en, this message translates to:
+  /// **'Background color'**
+  String get nativeDashboardsCardBackground;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

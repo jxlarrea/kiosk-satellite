@@ -294,5 +294,6 @@
   "nativeDashboardsKioskAction": "Azione di Kiosk Satellite",
   "nativeDashboardsDefaultAction": "Predefinito ({action})",
   "nativeDashboardsActionRun": "Esegui",
-  "nativeDashboardsActionPress": "Premi"
+  "nativeDashboardsActionPress": "Premi",
+  "nativeDashboardsCardBackground": "Colore di sfondo"
 }

@@ -294,5 +294,6 @@
   "nativeDashboardsKioskAction": "Дія Kiosk Satellite",
   "nativeDashboardsDefaultAction": "Типово ({action})",
   "nativeDashboardsActionRun": "Запустити",
-  "nativeDashboardsActionPress": "Натиснути"
+  "nativeDashboardsActionPress": "Натиснути",
+  "nativeDashboardsCardBackground": "Колір фону"
 }

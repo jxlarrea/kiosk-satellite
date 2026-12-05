@@ -3736,6 +3736,7 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsKioskAction': (s) => s.nativeDashboardsKioskAction,
   'nativeDashboardsActionRun': (s) => s.nativeDashboardsActionRun,
   'nativeDashboardsActionPress': (s) => s.nativeDashboardsActionPress,
+  'nativeDashboardsCardBackground': (s) => s.nativeDashboardsCardBackground,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

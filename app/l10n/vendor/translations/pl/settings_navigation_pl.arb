@@ -294,5 +294,6 @@
   "nativeDashboardsKioskAction": "Akcja Kiosk Satellite",
   "nativeDashboardsDefaultAction": "Domyślnie ({action})",
   "nativeDashboardsActionRun": "Uruchom",
-  "nativeDashboardsActionPress": "Naciśnij"
+  "nativeDashboardsActionPress": "Naciśnij",
+  "nativeDashboardsCardBackground": "Kolor tła"
 }

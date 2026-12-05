@@ -3526,5 +3526,18 @@
         "Native dashboard editor"
       ]
     }
+  },
+  "nativeDashboardsCardBackground": "Background color",
+  "@nativeDashboardsCardBackground": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting in a card's Appearance group: the card's own background color over the theme's, or Default for the theme's.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
   }
 }

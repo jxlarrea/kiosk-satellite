@@ -12401,6 +12401,9 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsActionPress => 'Натиснути';
 
   @override
+  String get nativeDashboardsCardBackground => 'Колір фону';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

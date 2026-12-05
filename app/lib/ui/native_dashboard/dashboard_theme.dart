@@ -380,8 +380,14 @@ class DashboardTheme {
   /// A card's box: the surface and its hairline, or on glass the tint with
   /// a soft sheen from the top and a white rim.
   BoxDecoration cardDecoration(double radius) => sketch
-      // Notebook cards are an ink outline drawn by [SketchBoxPainter].
-      ? const BoxDecoration()
+      // Notebook cards are an ink outline drawn by [SketchBoxPainter],
+      // filled inside only with a card's own color.
+      ? (card.a == 0
+            ? const BoxDecoration()
+            : BoxDecoration(
+                color: card,
+                borderRadius: BorderRadius.circular(radius),
+              ))
       : BoxDecoration(
           color: glass ? null : card,
           gradient: glass
@@ -398,6 +404,58 @@ class DashboardTheme {
           borderRadius: BorderRadius.circular(radius),
           border: Border.all(color: cardBorder),
         );
+
+  /// This theme on a card of its own [color], a card's `background_color`:
+  /// the card in that color, with dark or light text and controls as the
+  /// color is light or dark, so the card stays readable. On Glass the color
+  /// tints the glass, which keeps its light text.
+  DashboardTheme onCard(Color color) {
+    if (glass) {
+      return _copy(card: color.withValues(alpha: math.max(card.a, .55)));
+    }
+    final light = color.computeLuminance() > .4;
+    final ink = light ? const Color(0xFF1F1F1F) : const Color(0xFFFFFFFF);
+    return _copy(
+      dark: !light,
+      card: color,
+      text: ink,
+      muted: ink.withValues(alpha: .72),
+      box: Color.lerp(color, ink, .14)!,
+      inactive: inactive == null ? null : ink.withValues(alpha: .5),
+      cardBorder: sketch ? ink.withValues(alpha: .85) : cardBorder,
+    );
+  }
+
+  DashboardTheme _copy({
+    bool? dark,
+    Color? card,
+    Color? cardBorder,
+    Color? box,
+    Color? text,
+    Color? muted,
+    Color? inactive,
+  }) => DashboardTheme._(
+    id: id,
+    dark: dark ?? this.dark,
+    background: background,
+    card: card ?? this.card,
+    cardBorder: cardBorder ?? this.cardBorder,
+    box: box ?? this.box,
+    text: text ?? this.text,
+    muted: muted ?? this.muted,
+    primary: primary,
+    fill: fill,
+    tapSound: tapSound,
+    glass: glass,
+    daylight: daylight,
+    dialog: dialog,
+    sketch: sketch,
+    fontFamily: fontFamily,
+    ownControls: ownControls,
+    inactive: inactive ?? this.inactive,
+    haColors: haColors,
+    cardRadius: cardRadius,
+  );
 
   /// A Heading card's text: the title in the text color, a subtitle in the
   /// muted one, as Home Assistant's heading styles.

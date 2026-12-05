@@ -12378,6 +12378,9 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsActionPress => 'Нажать';
 
   @override
+  String get nativeDashboardsCardBackground => 'Цвет фона';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

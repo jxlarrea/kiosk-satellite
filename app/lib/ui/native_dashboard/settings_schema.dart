@@ -679,6 +679,16 @@ List<SettingGroup> cardSettings(
           store: (v) => v ? true : null,
         ),
     ],
+    // Any card's own background over the theme's, but a Heading's, which
+    // has none.
+    if (type != 'heading')
+      SettingRow(
+        id: 'background_color',
+        kind: 'color',
+        title: l.nativeDashboardsCardBackground,
+        value: card['background_color'] as String?,
+        apply: (v) => set('background_color', v),
+      ),
   ];
 
   // A Light card's buttons beside its name and its slider.

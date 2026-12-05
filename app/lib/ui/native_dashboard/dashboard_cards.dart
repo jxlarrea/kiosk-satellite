@@ -34,6 +34,17 @@ class CardScope {
   final DashboardTheme theme;
   final DashboardMetrics metrics;
 
+  /// This scope with [theme] in place of its own, as for a card of its own
+  /// background color.
+  CardScope withTheme(DashboardTheme theme) => CardScope(
+    manager,
+    theme,
+    metrics,
+    preview: preview,
+    dashboard: dashboard,
+    viewPath: viewPath,
+  );
+
   /// The dashboard the cards are on, and its view on screen, for the
   /// Navigation card.
   final NativeDashboard? dashboard;
@@ -147,33 +158,41 @@ class DashboardCardView extends StatelessWidget {
   final CardScope scope;
 
   @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: switch (card.type) {
-      'heading' => _HeadingCard(card, scope),
-      'button' => _ButtonCard(card, scope),
-      'sensor' => _SensorCard(card, scope),
-      'entities' => _EntitiesCard(card, scope),
-      'tile' => _TileCard(card, scope),
-      'light' => LightCard(card: card, scope: scope),
-      'thermostat' => ThermostatCard(card: card, scope: scope),
-      'mini-graph' => MiniGraphCard(card: card, scope: scope),
-      'clock-weather' => ClockWeatherCard(card: card, scope: scope),
-      'picture-entity' => CameraCard(card: card, scope: scope),
-      'cover' => CoverCard(card: card, scope: scope),
-      'navigation' => NavigationCard(card: card, scope: scope),
-      'glance' => GlanceCard(card: card, scope: scope),
-      'picture' => PictureCard(card: card, scope: scope),
-      'badges' => BadgesCard(card: card, scope: scope),
-      'clock' => DigitalClockCard(card: card, scope: scope),
-      'mini-media-player' => MiniMediaPlayerCard(card: card, scope: scope),
-      _ => CardShell(
-        scope: scope,
-        child: Center(
-          child: Text(card.type, style: TextStyle(color: scope.theme.muted)),
-        ),
+  Widget build(BuildContext context) {
+    // A card of its own background color draws on a theme made for it.
+    final color = scope.theme.namedColor(card.config['background_color']);
+    return RepaintBoundary(
+      child: _byType(
+        color == null ? scope : scope.withTheme(scope.theme.onCard(color)),
       ),
-    },
-  );
+    );
+  }
+
+  Widget _byType(CardScope scope) => switch (card.type) {
+    'heading' => _HeadingCard(card, scope),
+    'button' => _ButtonCard(card, scope),
+    'sensor' => _SensorCard(card, scope),
+    'entities' => _EntitiesCard(card, scope),
+    'tile' => _TileCard(card, scope),
+    'light' => LightCard(card: card, scope: scope),
+    'thermostat' => ThermostatCard(card: card, scope: scope),
+    'mini-graph' => MiniGraphCard(card: card, scope: scope),
+    'clock-weather' => ClockWeatherCard(card: card, scope: scope),
+    'picture-entity' => CameraCard(card: card, scope: scope),
+    'cover' => CoverCard(card: card, scope: scope),
+    'navigation' => NavigationCard(card: card, scope: scope),
+    'glance' => GlanceCard(card: card, scope: scope),
+    'picture' => PictureCard(card: card, scope: scope),
+    'badges' => BadgesCard(card: card, scope: scope),
+    'clock' => DigitalClockCard(card: card, scope: scope),
+    'mini-media-player' => MiniMediaPlayerCard(card: card, scope: scope),
+    _ => CardShell(
+      scope: scope,
+      child: Center(
+        child: Text(card.type, style: TextStyle(color: scope.theme.muted)),
+      ),
+    ),
+  };
 }
 
 /// The card's box: the theme's surface, hairline and corners.

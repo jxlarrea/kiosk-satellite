@@ -7,6 +7,7 @@ import 'package:kiosk_satellite/core/event_bus.dart';
 import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
 
 /// A card's Kiosk Satellite action, set in its settings and run as a
@@ -108,6 +109,49 @@ void main() {
     );
     expect(label({'type': 'picture'}, 'tap_action'), 'Default (Nothing)');
     expect(label({'type': 'picture'}, 'hold_action'), 'Default (Nothing)');
+  });
+
+  testWidgets('a card takes a background color of its own', (tester) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    // Every card but a Heading offers it.
+    SettingRow? row(String type) =>
+        cardSettings(context, {'type': type}, h24: false)
+            .expand((g) => g.rows)
+            .where((r) => r.id == 'background_color')
+            .firstOrNull;
+    for (final type in ['tile', 'entities', 'clock', 'mini-media-player']) {
+      expect(row(type)?.kind, 'color', reason: type);
+    }
+    expect(row('heading'), isNull);
+    expect(row('tile')!.apply!('#ff0000')['background_color'], '#ff0000');
+    // The card takes the color, and text that reads on it.
+    const amber = Color(0xFFFFC107);
+    const navy = Color(0xFF1E3A8A);
+    final plain = DashboardTheme.of(context);
+    final onAmber = plain.onCard(amber);
+    expect(onAmber.card, amber);
+    expect(onAmber.cardDecoration(12).color, amber);
+    expect(onAmber.text.computeLuminance(), lessThan(.1));
+    expect(plain.onCard(navy).text, const Color(0xFFFFFFFF));
+    expect(onAmber.controls.fill, isNot(plain.controls.fill));
+    // Glass stays glass, and Notebook fills inside its ink.
+    final glass = DashboardTheme.of(context, id: 'glass').onCard(amber);
+    final tint = glass.cardDecoration(12).gradient as LinearGradient;
+    expect(tint.colors.last.r, amber.r);
+    expect(tint.colors.last.a, lessThan(1));
+    final notebook = DashboardTheme.of(context, id: 'notebook');
+    expect(notebook.onCard(amber).cardDecoration(12).color, amber);
+    expect(notebook.cardDecoration(12).color, isNull);
   });
 
   test('a Kiosk Satellite action runs as a gesture does', () async {

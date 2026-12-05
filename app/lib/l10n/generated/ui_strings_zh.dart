@@ -11750,6 +11750,9 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsActionPress => '按下';
 
   @override
+  String get nativeDashboardsCardBackground => '背景颜色';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -29526,6 +29529,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsActionPress => '按下';
+
+  @override
+  String get nativeDashboardsCardBackground => '背景颜色';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

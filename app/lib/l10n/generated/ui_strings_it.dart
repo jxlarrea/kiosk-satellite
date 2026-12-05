@@ -12465,6 +12465,9 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsActionPress => 'Premi';
 
   @override
+  String get nativeDashboardsCardBackground => 'Colore di sfondo';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';
 
   @override

@@ -12492,6 +12492,9 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsActionPress => 'Appuyer';
 
   @override
+  String get nativeDashboardsCardBackground => 'Couleur d\'arrière-plan';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
 
   @override

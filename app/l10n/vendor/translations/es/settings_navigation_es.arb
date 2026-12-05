@@ -294,5 +294,6 @@
   "nativeDashboardsKioskAction": "Acción de Kiosk Satellite",
   "nativeDashboardsDefaultAction": "Predeterminado ({action})",
   "nativeDashboardsActionRun": "Ejecutar",
-  "nativeDashboardsActionPress": "Pulsar"
+  "nativeDashboardsActionPress": "Pulsar",
+  "nativeDashboardsCardBackground": "Color de fondo"
 }
