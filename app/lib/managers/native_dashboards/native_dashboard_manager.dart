@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show FramePhase;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/command_registry.dart';
@@ -452,6 +454,11 @@ class NativeDashboardManager extends Manager {
   /// set by the container from the device's memory ([viewsToKeepFor]).
   int viewsToKeep = 2;
 
+  /// A device with about 1 GB of memory, such as the Echo Show 5, or whose
+  /// memory is not known: its editor jumps where others animate, and its
+  /// remote preview pictures stay small.
+  bool get smallDevice => viewsToKeep <= 2;
+
   /// How many views to keep built on a device with [totalBytes] of RAM:
   /// 2 on a 1 GB device such as the Echo Show 5, 4 on 2 GB, 6 on 3 GB and
   /// 8 from 4 GB up. Android reports a little under the size on the box,
@@ -886,6 +893,10 @@ class NativeDashboardManager extends Manager {
     }
   }
 
+  // Frame timings while dashboardFrames collects them.
+  List<FrameTiming>? _frames;
+  void _onFrames(List<FrameTiming> timings) => _frames?.addAll(timings);
+
   void _registerCommands() {
     commands
       ..register(
@@ -927,6 +938,71 @@ class NativeDashboardManager extends Manager {
             return ok
                 ? const CommandResult.ok()
                 : const CommandResult.fail('no such dashboard');
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'dashboardFrames',
+          description:
+              'Collect the app\'s frame timings (start), or stop and report '
+              'them: frames, average and slowest build and raster times in '
+              'ms, and frames past 16.7 ms. For performance passes.',
+          params: const {
+            'action': 'start or stop',
+            'detail': 'optional: true to list each frame',
+          },
+          handler: (p) async {
+            if (p['action'] == 'start') {
+              _frames = [];
+              SchedulerBinding.instance.removeTimingsCallback(_onFrames);
+              SchedulerBinding.instance.addTimingsCallback(_onFrames);
+              return const CommandResult.ok();
+            }
+            SchedulerBinding.instance.removeTimingsCallback(_onFrames);
+            final frames = _frames ?? const <FrameTiming>[];
+            _frames = null;
+            double ms(Duration d) => d.inMicroseconds / 1000;
+            Map<String, Object?> of(Duration Function(FrameTiming) part) {
+              final v = [for (final f in frames) ms(part(f))]..sort();
+              if (v.isEmpty) return const {};
+              return {
+                'avg': (v.reduce((a, b) => a + b) / v.length).toStringAsFixed(
+                  1,
+                ),
+                'p90': v[(v.length * .9).floor().clamp(0, v.length - 1)]
+                    .toStringAsFixed(1),
+                'max': v.last.toStringAsFixed(1),
+              };
+            }
+
+            return CommandResult.ok({
+              'frames': frames.length,
+              'build': of((f) => f.buildDuration),
+              'raster': of((f) => f.rasterDuration),
+              'total': of((f) => f.totalSpan),
+              // Each frame's start, build and raster in ms, when asked.
+              if (p['detail'] == true && frames.isNotEmpty)
+                'list': [
+                  for (final f in frames.take(80))
+                    [
+                      (f.timestampInMicroseconds(FramePhase.vsyncStart) -
+                              frames.first.timestampInMicroseconds(
+                                FramePhase.vsyncStart,
+                              )) ~/
+                          1000,
+                      ms(f.buildDuration).round(),
+                      ms(f.rasterDuration).round(),
+                    ],
+                ],
+              'slow': frames
+                  .where(
+                    (f) =>
+                        f.buildDuration.inMicroseconds > 16700 ||
+                        f.rasterDuration.inMicroseconds > 16700,
+                  )
+                  .length,
+            });
           },
         ),
       )

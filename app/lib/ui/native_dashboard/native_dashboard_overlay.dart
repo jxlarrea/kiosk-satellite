@@ -132,6 +132,11 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
   final _kept = <String>[];
   bool _warmed = false;
 
+  /// Each kept view's cards as last built, and what they were built from.
+  /// A view switch reuses them as they are, so Flutter rebuilds none of
+  /// their cards: only which view is offstage changes.
+  final _bodies = <String, (Object, Widget)>{};
+
   /// The views to keep built with [current] on screen: the ones visited,
   /// and after the first frame the others in the dashboard's order, as
   /// many as the device's memory allows
@@ -171,6 +176,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
     if (old.dashboard.id != widget.dashboard.id) {
       widget.manager.forgetViews(old.dashboard.id);
       _kept.clear();
+      _bodies.clear();
       _warmed = false;
     }
   }
@@ -343,38 +349,65 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                         m,
                                         shows: shows,
                                       );
-                                      return SingleChildScrollView(
+                                      // The same dashboard, theme, words,
+                                      // width and cards in the same places:
+                                      // the cards as they were built.
+                                      final made = (
+                                        dashboard,
+                                        widget.manager.themeId.value,
+                                        Theme.of(context).brightness,
+                                        cardRadius,
+                                        widget.manager.words.value,
+                                        box.maxWidth,
+                                        layout.height,
+                                        _Placements(layout.cards),
+                                      );
+                                      final kept = _bodies[v.path];
+                                      if (kept != null && kept.$1 == made) {
+                                        return kept.$2;
+                                      }
+                                      final built = SingleChildScrollView(
                                         key: PageStorageKey(
                                           'native-dashboard-${dashboard.id}-${v.path}',
                                         ),
                                         padding: EdgeInsets.only(
                                           top: m.edge(v, 'top'),
                                         ),
-                                        child: SizedBox(
-                                          height: layout.height,
-                                          child: Stack(
-                                            children: [
-                                              for (final p in layout.cards)
-                                                Positioned.fromRect(
-                                                  rect: p.rect,
-                                                  child: DashboardCardView(
-                                                    key: ValueKey(p.card.id),
-                                                    card: p.card,
-                                                    scope: scope,
+                                        // Moved as one painted layer while
+                                        // it scrolls.
+                                        child: RepaintBoundary(
+                                          child: SizedBox(
+                                            height: layout.height,
+                                            child: Stack(
+                                              children: [
+                                                for (final p in layout.cards)
+                                                  Positioned.fromRect(
+                                                    rect: p.rect,
+                                                    child: DashboardCardView(
+                                                      key: ValueKey(p.card.id),
+                                                      card: p.card,
+                                                      scope: scope,
+                                                    ),
                                                   ),
-                                                ),
-                                            ],
+                                              ],
+                                            ),
                                           ),
                                         ),
                                       );
+                                      _bodies[v.path] = (made, built);
+                                      return built;
                                     }
 
-                                    // The views kept built wait offstage,
-                                    // still and with their video stopped.
                                     // Flutter's own tap tolerance, not
                                     // Android's 8 dp, past which a tap
                                     // that slid a little lit its button
-                                    // and did nothing.
+                                    // and did nothing. The views kept
+                                    // built wait offstage, still and with
+                                    // their video stopped.
+                                    final keep = _keep(dashboard, view.path);
+                                    _bodies.removeWhere(
+                                      (p, _) => !keep.contains(p),
+                                    );
                                     return withTapSlop(
                                       context,
                                       kTouchSlop,
@@ -382,10 +415,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                         Stack(
                                           fit: StackFit.expand,
                                           children: [
-                                            for (final p in _keep(
-                                              dashboard,
-                                              view.path,
-                                            ))
+                                            for (final p in keep)
                                               KeyedSubtree(
                                                 key: ValueKey('view-$p'),
                                                 child: Offstage(
@@ -500,4 +530,30 @@ Widget withTapSlop(BuildContext context, double slop, Widget child) {
     ),
     child: child,
   );
+}
+
+/// A view's cards and where they go, equal when every card is the same
+/// card in the same place: a view whose layout did not change keeps its
+/// built cards.
+class _Placements {
+  const _Placements(this.cards);
+
+  final List<CardPlacement> cards;
+
+  @override
+  bool operator ==(Object other) {
+    if (other is! _Placements || other.cards.length != cards.length) {
+      return false;
+    }
+    for (var i = 0; i < cards.length; i++) {
+      final a = cards[i], b = other.cards[i];
+      if (!identical(a.card, b.card) || a.rect != b.rect) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    for (final c in cards) Object.hash(identityHashCode(c.card), c.rect),
+  ]);
 }

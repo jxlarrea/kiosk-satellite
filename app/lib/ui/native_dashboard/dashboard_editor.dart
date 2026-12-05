@@ -416,161 +416,166 @@ class DashboardEditBar extends StatelessWidget {
         title: Text(label),
       ),
     );
-    return Material(
-      elevation: 6,
-      color: scheme.surfaceContainerHigh,
-      shape: const StadiumBorder(),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // The view on screen: the other views to switch to, its
-            // settings and Add view.
-            ...[
-              PopupMenuButton<String>(
-                tooltip: l.libraryView,
-                onSelected: (value) {
-                  switch (value) {
-                    case '\u0000settings':
-                      onViewSettings();
-                    case '\u0000add':
-                      onAddView();
-                    default:
-                      editor.select(null);
-                      viewPath.value = value;
-                  }
+    return RepaintBoundary(
+      child: Material(
+        elevation: 6,
+        color: scheme.surfaceContainerHigh,
+        shape: const StadiumBorder(),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // The view on screen: the other views to switch to, its
+              // settings and Add view.
+              ...[
+                PopupMenuButton<String>(
+                  tooltip: l.libraryView,
+                  onSelected: (value) {
+                    switch (value) {
+                      case '\u0000settings':
+                        onViewSettings();
+                      case '\u0000add':
+                        onAddView();
+                      default:
+                        editor.select(null);
+                        viewPath.value = value;
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    for (final v in views)
+                      CheckedPopupMenuItem(
+                        value: v.path,
+                        checked: v.path == view.path,
+                        child: Text(v.title),
+                      ),
+                    const PopupMenuDivider(),
+                    PopupMenuItem(
+                      value: '\u0000settings',
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.tune),
+                        title: Text(l.nativeDashboardsViewSettings),
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: '\u0000add',
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.add),
+                        title: Text(l.compassAddView),
+                      ),
+                    ),
+                  ],
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 10, right: 2),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: compact ? 90 : 180,
+                          ),
+                          child: Text(
+                            view.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        const Icon(Icons.arrow_drop_down),
+                      ],
+                    ),
+                  ),
+                ),
+                rule(),
+              ],
+              // What the visibility conditions show for someone else,
+              // another time or another kiosk. Lit while it is in use.
+              ValueListenableBuilder<VisibilityPreview?>(
+                valueListenable: manager.preview,
+                builder: (context, preview, _) {
+                  final on = preview != null && !preview.isEmpty;
+                  return IconButton(
+                    tooltip: l.nativeDashboardsPreviewAs,
+                    isSelected: on,
+                    style: on
+                        ? IconButton.styleFrom(
+                            backgroundColor: scheme.secondaryContainer,
+                            foregroundColor: scheme.onSecondaryContainer,
+                          )
+                        : null,
+                    onPressed: () =>
+                        unawaited(showPreviewAsDialog(context, manager)),
+                    icon: const Icon(Icons.visibility_outlined),
+                  );
                 },
+              ),
+              rule(),
+              IconButton(
+                tooltip: l.gestureUndo,
+                onPressed: editor.canUndo ? editor.undo : null,
+                icon: const Icon(Icons.undo),
+              ),
+              IconButton(
+                tooltip: l.nativeDashboardsRedo,
+                onPressed: editor.canRedo ? editor.redo : null,
+                icon: const Icon(Icons.redo),
+              ),
+              rule(),
+              // Every Add in one menu.
+              PopupMenuButton<VoidCallback>(
+                tooltip: l.commonAdd,
+                onSelected: (action) => action(),
                 itemBuilder: (context) => [
-                  for (final v in views)
-                    CheckedPopupMenuItem(
-                      value: v.path,
-                      checked: v.path == view.path,
-                      child: Text(v.title),
-                    ),
-                  const PopupMenuDivider(),
-                  PopupMenuItem(
-                    value: '\u0000settings',
-                    child: ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.tune),
-                      title: Text(l.nativeDashboardsViewSettings),
-                    ),
+                  addItem(
+                    Icons.add_box_outlined,
+                    l.nativeDashboardsAddCard,
+                    onAddCard,
                   ),
-                  PopupMenuItem(
-                    value: '\u0000add',
-                    child: ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.add),
-                      title: Text(l.compassAddView),
-                    ),
+                  addItem(
+                    Icons.dashboard_customize_outlined,
+                    l.nativeDashboardsAddSection,
+                    onAddSection,
                   ),
+                  if (onAddDock case final dock?)
+                    addItem(
+                      Icons.view_sidebar_outlined,
+                      l.nativeDashboardsAddDock,
+                      dock,
+                    ),
                 ],
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 10, right: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 8,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: compact ? 90 : 180,
+                      Icon(Icons.add, color: scheme.primary),
+                      if (!compact) ...[
+                        const SizedBox(width: 6),
+                        Text(
+                          l.commonAdd,
+                          style: TextStyle(
+                            color: scheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                        child: Text(
-                          view.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                      const Icon(Icons.arrow_drop_down),
+                      ],
+                      Icon(Icons.arrow_drop_down, color: scheme.primary),
                     ],
                   ),
                 ),
               ),
               rule(),
-            ],
-            // What the visibility conditions show for someone else,
-            // another time or another kiosk. Lit while it is in use.
-            ValueListenableBuilder<VisibilityPreview?>(
-              valueListenable: manager.preview,
-              builder: (context, preview, _) {
-                final on = preview != null && !preview.isEmpty;
-                return IconButton(
-                  tooltip: l.nativeDashboardsPreviewAs,
-                  isSelected: on,
-                  style: on
-                      ? IconButton.styleFrom(
-                          backgroundColor: scheme.secondaryContainer,
-                          foregroundColor: scheme.onSecondaryContainer,
-                        )
-                      : null,
-                  onPressed: () =>
-                      unawaited(showPreviewAsDialog(context, manager)),
-                  icon: const Icon(Icons.visibility_outlined),
-                );
-              },
-            ),
-            rule(),
-            IconButton(
-              tooltip: l.gestureUndo,
-              onPressed: editor.canUndo ? editor.undo : null,
-              icon: const Icon(Icons.undo),
-            ),
-            IconButton(
-              tooltip: l.nativeDashboardsRedo,
-              onPressed: editor.canRedo ? editor.redo : null,
-              icon: const Icon(Icons.redo),
-            ),
-            rule(),
-            // Every Add in one menu.
-            PopupMenuButton<VoidCallback>(
-              tooltip: l.commonAdd,
-              onSelected: (action) => action(),
-              itemBuilder: (context) => [
-                addItem(
-                  Icons.add_box_outlined,
-                  l.nativeDashboardsAddCard,
-                  onAddCard,
-                ),
-                addItem(
-                  Icons.dashboard_customize_outlined,
-                  l.nativeDashboardsAddSection,
-                  onAddSection,
-                ),
-                if (onAddDock case final dock?)
-                  addItem(
-                    Icons.view_sidebar_outlined,
-                    l.nativeDashboardsAddDock,
-                    dock,
-                  ),
-              ],
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.add, color: scheme.primary),
-                    if (!compact) ...[
-                      const SizedBox(width: 6),
-                      Text(
-                        l.commonAdd,
-                        style: TextStyle(
-                          color: scheme.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                    Icon(Icons.arrow_drop_down, color: scheme.primary),
-                  ],
-                ),
+              FilledButton(
+                onPressed: () => unawaited(manager.finishEditing()),
+                child: Text(l.dashboardPickerDone),
               ),
-            ),
-            rule(),
-            FilledButton(
-              onPressed: () => unawaited(manager.finishEditing()),
-              child: Text(l.dashboardPickerDone),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1204,7 +1209,11 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
           Scrollable.ensureVisible(
             target,
             alignment: .4,
-            duration: const Duration(milliseconds: 250),
+            // An Echo Show 5 draws the glide at a few frames a second:
+            // there it jumps.
+            duration: widget.manager.smallDevice
+                ? Duration.zero
+                : const Duration(milliseconds: 250),
             curve: Curves.easeOut,
           ),
         );
@@ -1261,11 +1270,15 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
         );
         // The footer keeps clear of the columns' Add section slots.
         final belowColumns = m.rowHeight + inset + m.sectionGap;
+        // A view's own columns stay while the dashboard keeps them at this
+        // width: a screen too narrow for them shows the columns the
+        // dashboard falls back to, as it does out of edit mode.
+        bool keeps(DashboardView v) => layoutView(v, canvasWidth, m).ownColumns;
         final layout = layoutView(
           view,
           canvasWidth,
           em,
-          keepColumns: true,
+          keepColumns: keeps(view),
           belowColumns: belowColumns,
         );
         _base = identical(view, baseView)
@@ -1274,7 +1287,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                 baseView,
                 canvasWidth,
                 em,
-                keepColumns: true,
+                keepColumns: keeps(baseView),
                 belowColumns: belowColumns,
               );
         // Room under the cards to scroll them clear of the floating bar,
@@ -1497,208 +1510,220 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                         child: SingleChildScrollView(
                           controller: _sideways,
                           scrollDirection: Axis.horizontal,
-                          child: SizedBox(
-                            key: _content,
-                            width: canvasWidth,
-                            height: contentHeight,
-                            child: Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                // The header and footer: dashed bands across
-                                // the full width, each named on its outline.
-                                for (final (band, label) in [
-                                  (layout.header, l.nativeDashboardsHeader),
-                                  (layout.footer, l.nativeDashboardsFooter),
-                                ])
-                                  if (band != null)
-                                    Positioned.fromRect(
-                                      key: ValueKey('band-$label'),
-                                      rect: outline(band),
-                                      child: _BandOutline(
-                                        label: label,
-                                        radius: outlineRadius,
-                                        color: scope.theme.muted.withValues(
-                                          alpha: .55,
-                                        ),
-                                      ),
-                                    ),
-                                for (final (i, r) in outlines.indexed)
-                                  AnimatedPositioned.fromRect(
-                                    key: ValueKey('section-${order[i]}'),
-                                    duration: glide,
-                                    curve: Curves.easeOut,
-                                    rect: r,
-                                    child: KeyedSubtree(
-                                      key: i == pickedSection ? _picked : null,
-                                      child: _SectionOutline(
-                                        radius: outlineRadius,
-                                        // Where the dragged section lands
-                                        // shows solid.
-                                        color:
-                                            i == pickedSection ||
-                                                order[i] == from ||
-                                                i == crossInto
-                                            ? scheme.primary
-                                            : scope.theme.muted.withValues(
-                                                alpha: .55,
-                                              ),
-                                        solid:
-                                            i == pickedSection ||
-                                            order[i] == from ||
-                                            i == crossInto,
-                                      ),
-                                    ),
-                                  ),
-                                for (final p in layout.cards)
-                                  AnimatedPositioned.fromRect(
-                                    key: cardKey(p.card),
-                                    duration: glide,
-                                    curve: Curves.easeOut,
-                                    rect: down(p.rect),
-                                    child: Opacity(
-                                      opacity:
-                                          (landed != null &&
-                                                  cardAtOf[p.card] == landed) ||
-                                              (crossing &&
-                                                  cardAtOf[p.card] ==
-                                                      cardFrom) ||
-                                              from != null &&
-                                                  own(
-                                                        slotOf[p.card] ??
-                                                            cardAtOf[p.card]!
-                                                                .section,
-                                                      ) ==
-                                                      from
-                                          ? .35
-                                          : 1,
-                                      child: slotOf.containsKey(p.card)
-                                          ? _AddSlot(
-                                              scope: scope,
-                                              onTap: () => unawaited(
-                                                add(section: slotOf[p.card]),
-                                              ),
-                                            )
-                                          : _CardDrag(
-                                              at: cardAtOf[p.card]!,
-                                              size: p.rect.size,
-                                              radius: m.radius,
-                                              color: scheme.primary,
-                                              onStart: _cardDragStart,
-                                              onUpdate: _cardDragUpdate,
-                                              onEnd: _cardDragEnd,
-                                              child: _EditableCard(
-                                                key:
-                                                    cardAtOf[p.card] == selected
-                                                    ? _picked
-                                                    : null,
-                                                card: p.card,
-                                                at: cardAtOf[p.card]!,
-                                                hidden: _hiddenNow(
-                                                  p.card,
-                                                  cardAtOf[p.card]!,
-                                                ),
-                                                selected:
-                                                    cardAtOf[p.card] ==
-                                                    selected,
-                                                scope: scope,
-                                                onTap: editor.select,
-                                              ),
-                                            ),
-                                    ),
-                                  ),
-                                // Each section's tab, on its outline's top
-                                // right corner: the handle that drags the
-                                // section and the button for its settings.
-                                for (final (i, r) in outlines.indexed)
-                                  AnimatedPositioned(
-                                    key: ValueKey('tab-${order[i]}'),
-                                    duration: glide,
-                                    curve: Curves.easeOut,
-                                    right:
-                                        canvasWidth - r.right + outlineRadius,
-                                    top: r.top - tab,
-                                    height: tab,
-                                    child: _SectionTab(
-                                      picked: i == pickedSection,
-                                      onEdit: () => _editSection(i),
-                                      feedback: _SectionGhost(
-                                        size: r.size,
-                                        radius: outlineRadius,
-                                        color: scheme.primary,
-                                      ),
-                                      feedbackOffset: Offset(
-                                        -(r.width - outlineRadius - _tabWidth),
-                                        tab,
-                                      ),
-                                      section: i,
-                                      onPointerDown: (p) => _downAt = p,
-                                      onDragStart: () => _dragStart(i, _downAt),
-                                      onDragUpdate: _dragUpdate,
-                                      onDragEnd: _dragEnd,
-                                    ),
-                                  ),
-                                for (final (c, r) in slots.indexed)
-                                  Positioned.fromRect(
-                                    key: ValueKey('column-slot-$c'),
-                                    rect: r,
-                                    child: _AddSectionSlot(
-                                      scope: scope,
-                                      radius: outlineRadius,
-                                      onTap: () => _addSectionTo(c),
-                                    ),
-                                  ),
-                                // The gaps between the view's own columns
-                                // drag to resize the columns beside them.
-                                if (layout.ownColumns && from == null)
-                                  for (var c = 0; c < layout.columns - 1; c++)
-                                    Positioned(
-                                      key: ValueKey('column-gap-$c'),
-                                      left:
-                                          layout.columnLefts[c] +
-                                          layout.columnWidths[c] +
-                                          em.columnGap / 2 -
-                                          10,
-                                      width: 20,
-                                      // Between the header and the footer,
-                                      // which span the gap.
-                                      top: gapTop,
-                                      height: gapBottom - gapTop,
-                                      child: _ColumnGap(
-                                        active: _resizing == c,
-                                        shares: (
-                                          editView.columnWidths[c],
-                                          editView.columnWidths[c + 1],
-                                        ),
-                                        onStart: () => setState(() {
-                                          editor.select(null);
-                                          _resizing = c;
-                                          _resizeFrom = editView.columnWidths;
-                                          _resized = 0;
-                                          _resizeId++;
-                                        }),
-                                        onMove: (dx) => _resize(c, dx, usable),
-                                        onEnd: () =>
-                                            setState(() => _resizing = null),
-                                      ),
-                                    ),
-                                if (cardRect != null)
-                                  Positioned(
-                                    // Over the card's top right corner, kept
-                                    // on screen for a card at an edge.
-                                    left: (cardRect.right - 8 - _toolbarWidth)
-                                        .clamp(
-                                          8.0,
-                                          math.max(
-                                            8.0,
-                                            canvasWidth - _toolbarWidth - 8,
+                          // Painted once and moved as a layer while it
+                          // scrolls, outlines and all.
+                          child: RepaintBoundary(
+                            child: SizedBox(
+                              key: _content,
+                              width: canvasWidth,
+                              height: contentHeight,
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  // The header and footer: dashed bands across
+                                  // the full width, each named on its outline.
+                                  for (final (band, label) in [
+                                    (layout.header, l.nativeDashboardsHeader),
+                                    (layout.footer, l.nativeDashboardsFooter),
+                                  ])
+                                    if (band != null)
+                                      Positioned.fromRect(
+                                        key: ValueKey('band-$label'),
+                                        rect: outline(band),
+                                        child: _BandOutline(
+                                          label: label,
+                                          radius: outlineRadius,
+                                          color: scope.theme.muted.withValues(
+                                            alpha: .55,
                                           ),
                                         ),
-                                    top: cardRect.top - 20,
-                                    child: _Toolbar(
-                                      tools: _cardTools(context, selected!),
+                                      ),
+                                  for (final (i, r) in outlines.indexed)
+                                    AnimatedPositioned.fromRect(
+                                      key: ValueKey('section-${order[i]}'),
+                                      duration: glide,
+                                      curve: Curves.easeOut,
+                                      rect: r,
+                                      child: KeyedSubtree(
+                                        key: i == pickedSection
+                                            ? _picked
+                                            : null,
+                                        child: _SectionOutline(
+                                          radius: outlineRadius,
+                                          // Where the dragged section lands
+                                          // shows solid.
+                                          color:
+                                              i == pickedSection ||
+                                                  order[i] == from ||
+                                                  i == crossInto
+                                              ? scheme.primary
+                                              : scope.theme.muted.withValues(
+                                                  alpha: .55,
+                                                ),
+                                          solid:
+                                              i == pickedSection ||
+                                              order[i] == from ||
+                                              i == crossInto,
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                              ],
+                                  for (final p in layout.cards)
+                                    AnimatedPositioned.fromRect(
+                                      key: cardKey(p.card),
+                                      duration: glide,
+                                      curve: Curves.easeOut,
+                                      rect: down(p.rect),
+                                      child: Opacity(
+                                        opacity:
+                                            (landed != null &&
+                                                    cardAtOf[p.card] ==
+                                                        landed) ||
+                                                (crossing &&
+                                                    cardAtOf[p.card] ==
+                                                        cardFrom) ||
+                                                from != null &&
+                                                    own(
+                                                          slotOf[p.card] ??
+                                                              cardAtOf[p.card]!
+                                                                  .section,
+                                                        ) ==
+                                                        from
+                                            ? .35
+                                            : 1,
+                                        child: slotOf.containsKey(p.card)
+                                            ? _AddSlot(
+                                                scope: scope,
+                                                onTap: () => unawaited(
+                                                  add(section: slotOf[p.card]),
+                                                ),
+                                              )
+                                            : _CardDrag(
+                                                at: cardAtOf[p.card]!,
+                                                size: p.rect.size,
+                                                radius: m.radius,
+                                                color: scheme.primary,
+                                                onStart: _cardDragStart,
+                                                onUpdate: _cardDragUpdate,
+                                                onEnd: _cardDragEnd,
+                                                child: _EditableCard(
+                                                  key:
+                                                      cardAtOf[p.card] ==
+                                                          selected
+                                                      ? _picked
+                                                      : null,
+                                                  card: p.card,
+                                                  at: cardAtOf[p.card]!,
+                                                  hidden: _hiddenNow(
+                                                    p.card,
+                                                    cardAtOf[p.card]!,
+                                                  ),
+                                                  selected:
+                                                      cardAtOf[p.card] ==
+                                                      selected,
+                                                  scope: scope,
+                                                  onTap: editor.select,
+                                                ),
+                                              ),
+                                      ),
+                                    ),
+                                  // Each section's tab, on its outline's top
+                                  // right corner: the handle that drags the
+                                  // section and the button for its settings.
+                                  for (final (i, r) in outlines.indexed)
+                                    AnimatedPositioned(
+                                      key: ValueKey('tab-${order[i]}'),
+                                      duration: glide,
+                                      curve: Curves.easeOut,
+                                      right:
+                                          canvasWidth - r.right + outlineRadius,
+                                      top: r.top - tab,
+                                      height: tab,
+                                      child: _SectionTab(
+                                        picked: i == pickedSection,
+                                        onEdit: () => _editSection(i),
+                                        feedback: _SectionGhost(
+                                          size: r.size,
+                                          radius: outlineRadius,
+                                          color: scheme.primary,
+                                        ),
+                                        feedbackOffset: Offset(
+                                          -(r.width -
+                                              outlineRadius -
+                                              _tabWidth),
+                                          tab,
+                                        ),
+                                        section: i,
+                                        onPointerDown: (p) => _downAt = p,
+                                        onDragStart: () =>
+                                            _dragStart(i, _downAt),
+                                        onDragUpdate: _dragUpdate,
+                                        onDragEnd: _dragEnd,
+                                      ),
+                                    ),
+                                  for (final (c, r) in slots.indexed)
+                                    Positioned.fromRect(
+                                      key: ValueKey('column-slot-$c'),
+                                      rect: r,
+                                      child: _AddSectionSlot(
+                                        scope: scope,
+                                        radius: outlineRadius,
+                                        onTap: () => _addSectionTo(c),
+                                      ),
+                                    ),
+                                  // The gaps between the view's own columns
+                                  // drag to resize the columns beside them.
+                                  if (layout.ownColumns && from == null)
+                                    for (var c = 0; c < layout.columns - 1; c++)
+                                      Positioned(
+                                        key: ValueKey('column-gap-$c'),
+                                        left:
+                                            layout.columnLefts[c] +
+                                            layout.columnWidths[c] +
+                                            em.columnGap / 2 -
+                                            10,
+                                        width: 20,
+                                        // Between the header and the footer,
+                                        // which span the gap.
+                                        top: gapTop,
+                                        height: gapBottom - gapTop,
+                                        child: _ColumnGap(
+                                          active: _resizing == c,
+                                          shares: (
+                                            editView.columnWidths[c],
+                                            editView.columnWidths[c + 1],
+                                          ),
+                                          onStart: () => setState(() {
+                                            editor.select(null);
+                                            _resizing = c;
+                                            _resizeFrom = editView.columnWidths;
+                                            _resized = 0;
+                                            _resizeId++;
+                                          }),
+                                          onMove: (dx) =>
+                                              _resize(c, dx, usable),
+                                          onEnd: () =>
+                                              setState(() => _resizing = null),
+                                        ),
+                                      ),
+                                  if (cardRect != null)
+                                    Positioned(
+                                      // Over the card's top right corner, kept
+                                      // on screen for a card at an edge.
+                                      left: (cardRect.right - 8 - _toolbarWidth)
+                                          .clamp(
+                                            8.0,
+                                            math.max(
+                                              8.0,
+                                              canvasWidth - _toolbarWidth - 8,
+                                            ),
+                                          ),
+                                      top: cardRect.top - 20,
+                                      child: _Toolbar(
+                                        tools: _cardTools(context, selected!),
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -2431,27 +2456,35 @@ class _Toolbar extends StatelessWidget {
   final List<(IconData, String, VoidCallback)> tools;
 
   @override
-  Widget build(BuildContext context) => Material(
-    elevation: 3,
-    color: Theme.of(context).colorScheme.surfaceContainerHigh,
-    borderRadius: BorderRadius.circular(100),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final (icon, label, onTap) in tools)
-            IconButton(
-              tooltip: label,
-              // A fixed size, so the toolbar's width is known to keep it
-              // on screen.
-              constraints: const BoxConstraints.tightFor(width: 40, height: 40),
-              padding: EdgeInsets.zero,
-              iconSize: 20,
-              onPressed: onTap,
-              icon: Icon(icon),
-            ),
-        ],
+  // Its own layer: a button's ripple repaints the toolbar, not the whole
+  // canvas under it, which took 21 ms a frame on an Echo Show 5. The edit
+  // bar and settings panels have one too.
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: Material(
+      elevation: 3,
+      color: Theme.of(context).colorScheme.surfaceContainerHigh,
+      borderRadius: BorderRadius.circular(100),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (icon, label, onTap) in tools)
+              IconButton(
+                tooltip: label,
+                // A fixed size, so the toolbar's width is known to keep it
+                // on screen.
+                constraints: const BoxConstraints.tightFor(
+                  width: 40,
+                  height: 40,
+                ),
+                padding: EdgeInsets.zero,
+                iconSize: 20,
+                onPressed: onTap,
+                icon: Icon(icon),
+              ),
+          ],
+        ),
       ),
     ),
   );
@@ -3000,34 +3033,36 @@ class _PanelShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = l10n(context);
     final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: scheme.surfaceContainerLow,
-      elevation: 4,
-      child: SafeArea(
-        left: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 8, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: Theme.of(context).textTheme.titleLarge,
+    return RepaintBoundary(
+      child: Material(
+        color: scheme.surfaceContainerLow,
+        elevation: 4,
+        child: SafeArea(
+          left: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 8, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
                     ),
-                  ),
-                  IconButton(
-                    tooltip: l.commonClose,
-                    onPressed: onClose,
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
+                    IconButton(
+                      tooltip: l.commonClose,
+                      onPressed: onClose,
+                      icon: const Icon(Icons.close),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Expanded(child: child),
-          ],
+              Expanded(child: child),
+            ],
+          ),
         ),
       ),
     );

@@ -419,7 +419,16 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
     manager.previewEntities({...view.entityIds, ...d.dockEntityIds});
     final report = await session.draw(d.toJson(), view.path, fresh: fresh);
     final drawn = watch.elapsedMilliseconds;
-    final (bytes, format) = await session.encode();
+    // The picture's pixels within what the device's memory tier encodes
+    // quickly: an Echo Show 5 took a second to encode a tall view at 2x.
+    final budget = manager.smallDevice
+        ? 1.3e6
+        : manager.viewsToKeep <= 4
+        ? 2.5e6
+        : 8e6;
+    final (bytes, format) = await session.encode(
+      math.min(ratio, math.sqrt(budget / (width * session.height))),
+    );
     final encoded = watch.elapsedMilliseconds - drawn;
     Map<String, Object?> box(Rect r) => {
       'x': r.left,
@@ -485,6 +494,8 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
       'timing': {
         'draw': drawn,
         'encode': encoded,
+        'readback': session.readbackMs,
+        'pixelRatio': session.pixelRatio,
         'bytes': bytes.length,
         'fresh': fresh,
       },
@@ -645,17 +656,20 @@ class _PreviewSession {
 
   /// The picture as JPEG from Android's encoder, or PNG where that is not
   /// at hand, and which of the two it is.
-  Future<(List<int>, String)> encode() async {
-    final image = await _boundary.toImage(pixelRatio: ratio);
+  Future<(List<int>, String)> encode([double? pixels]) async {
+    final watch = Stopwatch()..start();
+    pixelRatio = math.max(1.0, pixels ?? ratio);
+    final image = await _boundary.toImage(pixelRatio: pixelRatio);
     try {
       final raw = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+      readbackMs = watch.elapsedMilliseconds;
       if (raw != null) {
         try {
           final jpeg = await _image.invokeMethod<Uint8List>('encodeJpeg', {
             'rgba': raw.buffer.asUint8List(),
             'width': image.width,
             'height': image.height,
-            'quality': 90,
+            'quality': 85,
           });
           if (jpeg != null) return (jpeg, 'jpeg');
         } on MissingPluginException {
@@ -670,6 +684,12 @@ class _PreviewSession {
       image.dispose();
     }
   }
+
+  /// How long the last [encode] took to read the picture's pixels.
+  int readbackMs = 0;
+
+  /// The pixels per logical pixel of the last [encode].
+  double pixelRatio = 1;
 
   static const _image = MethodChannel('kiosk_satellite/image');
 

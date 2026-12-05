@@ -50,6 +50,12 @@ class _CameraCardState extends State<CameraCard> {
   bool _shown = true;
   bool _starting = false;
 
+  // Scrolled into the view's viewport. A card out of it stops its video
+  // a little after it leaves, so scrolling past does not restart it.
+  bool _inView = true;
+  ScrollPosition? _scroll;
+  Timer? _leave;
+
   String? get _entity => widget.card.entity;
   bool get _live => widget.card.config['camera_view'] == 'live';
   bool get _editing =>
@@ -60,7 +66,9 @@ class _CameraCardState extends State<CameraCard> {
     super.initState();
     // A fresh picture every ten seconds, as Home Assistant's own card.
     _refresh = Timer.periodic(const Duration(seconds: 10), (_) {
-      if (mounted && _shown && _video == null) setState(() => _frame++);
+      if (mounted && _shown && _inView && _video == null) {
+        setState(() => _frame++);
+      }
     });
     widget.scope.manager.editor.addListener(_follow);
   }
@@ -71,7 +79,41 @@ class _CameraCardState extends State<CameraCard> {
     // Offstage under a screensaver, the dashboard's tickers stop: so does
     // the video.
     _shown = TickerMode.valuesOf(context).enabled;
+    final scroll = Scrollable.maybeOf(context)?.position;
+    if (scroll != _scroll) {
+      _scroll?.removeListener(_checkView);
+      _scroll = scroll?..addListener(_checkView);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkView());
     _follow();
+  }
+
+  /// Whether the card is in its scroll view's viewport: in, it plays at
+  /// once, and out, it stops after 3 seconds.
+  void _checkView() {
+    if (!mounted) return;
+    final box = context.findRenderObject();
+    final port = Scrollable.maybeOf(context)?.context.findRenderObject();
+    if (box is! RenderBox || port is! RenderBox || !box.attached) return;
+    if (!port.attached) return;
+    final top = box.localToGlobal(Offset.zero, ancestor: port).dy;
+    final inView = top < port.size.height && top + box.size.height > 0;
+    if (inView) {
+      _leave?.cancel();
+      _leave = null;
+      if (!_inView) {
+        _inView = true;
+        // A fresh picture until the video starts.
+        setState(() => _frame++);
+        _follow();
+      }
+    } else if (_inView && _leave == null) {
+      _leave = Timer(const Duration(seconds: 3), () {
+        _leave = null;
+        _inView = false;
+        _follow();
+      });
+    }
   }
 
   @override
@@ -86,6 +128,8 @@ class _CameraCardState extends State<CameraCard> {
   @override
   void dispose() {
     widget.scope.manager.editor.removeListener(_follow);
+    _scroll?.removeListener(_checkView);
+    _leave?.cancel();
     _refresh?.cancel();
     _retry?.cancel();
     _stop();
@@ -94,7 +138,7 @@ class _CameraCardState extends State<CameraCard> {
 
   /// Plays the video while it should, and stops it otherwise.
   void _follow() {
-    final want = _live && _shown && !_editing && _entity != null;
+    final want = _live && _shown && _inView && !_editing && _entity != null;
     if (!want) {
       _stop();
       return;
@@ -135,7 +179,7 @@ class _CameraCardState extends State<CameraCard> {
               'platform view: $e',
         ),
       );
-      if (!mounted || !(_live && _shown && !_editing)) {
+      if (!mounted || !(_live && _shown && _inView && !_editing)) {
         await video.dispose();
         return;
       }
