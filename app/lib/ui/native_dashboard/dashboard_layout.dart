@@ -233,6 +233,7 @@ double cardAutoHeight(DashboardCard card, double width, DashboardMetrics m) =>
       'cover' => coverHeight(card, m),
       'glance' => glanceHeight(card, m),
       'light' => lightCardHeight(card, m),
+      'entities' => entitiesHeight(card, m),
       'badges' => badgesHeight(card, width, m),
       _ => m.rowHeight,
     };

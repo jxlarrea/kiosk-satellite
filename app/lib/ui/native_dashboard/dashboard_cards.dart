@@ -903,10 +903,7 @@ class _SensorCard extends StatelessWidget {
                         ),
                       ),
                       if (unit is String)
-                        TextSpan(
-                          text: ' $unit',
-                          style: scope.secondaryText,
-                        ),
+                        TextSpan(text: ' $unit', style: scope.secondaryText),
                     ],
                   ),
                   maxLines: 1,
@@ -919,6 +916,18 @@ class _SensorCard extends StatelessWidget {
     );
   });
 }
+
+/// An Entities card's height with no rows of its own: its title, if it
+/// has one, over a line for each entity, as Home Assistant sizes it.
+double entitiesHeight(DashboardCard card, DashboardMetrics m) {
+  final title = card.config['title'];
+  return 2 * (m.inset - 6) +
+      (title is String && title.trim().isNotEmpty ? m.rowHeight - m.gap : 0) +
+      math.max(1, card.entityRows.length) * entityLineHeight(m);
+}
+
+/// One entity's line in an Entities card.
+double entityLineHeight(DashboardMetrics m) => m.rowHeight * .9;
 
 class _EntitiesCard extends StatelessWidget {
   const _EntitiesCard(this.card, this.scope);
@@ -943,10 +952,7 @@ class _EntitiesCard extends StatelessWidget {
                 height: m.rowHeight - m.gap,
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: Text(
-                    title,
-                    style: scope.titleText,
-                  ),
+                  child: Text(title, style: scope.titleText),
                 ),
               ),
             for (final row in card.entityRows)
@@ -1016,10 +1022,7 @@ class _EntitiesCard extends StatelessWidget {
                                 },
                         )
                       else
-                        Text(
-                          stateText(scope, s),
-                          style: scope.secondaryText,
-                        ),
+                        Text(stateText(scope, s), style: scope.secondaryText),
                     ],
                   );
                 }),

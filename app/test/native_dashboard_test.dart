@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -636,6 +637,58 @@ void main() {
     ]) {
       expect(screensaverHidesDashboard(view), isTrue, reason: view);
     }
+  });
+
+  test('an Entities card is as tall as its lines unless it sets rows', () {
+    final m = DashboardMetrics.of(ScreenClass.regular);
+    final card = DashboardCard.fromJson({
+      'type': 'entities',
+      'entities': ['light.a', 'lock.b', 'sensor.c'],
+    }, 'e/0');
+    expect(card.autoHeight, isTrue);
+    expect(
+      cardAutoHeight(card, 400, m),
+      2 * (m.inset - 6) + 3 * entityLineHeight(m),
+    );
+    final fixed = DashboardCard.fromJson({
+      'type': 'entities',
+      'entities': ['light.a'],
+      'grid_options': {'rows': 4},
+    }, 'e/1');
+    expect(fixed.autoHeight, isFalse);
+  });
+
+  testWidgets('a dock tap that slides past Android\'s slop still counts', (
+    tester,
+  ) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(
+            gestureSettings: DeviceGestureSettings(touchSlop: 8),
+          ),
+          child: Builder(
+            builder: (context) => withTapSlop(
+              context,
+              24,
+              Center(
+                child: SizedBox.square(
+                  dimension: 100,
+                  child: Material(child: InkWell(onTap: () => taps++)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final at = tester.getCenter(find.byType(InkWell));
+    final gesture = await tester.startGesture(at);
+    await gesture.moveBy(const Offset(14, 6));
+    await gesture.up();
+    await tester.pump();
+    expect(taps, 1);
   });
 
   group('the screen', () {

@@ -376,6 +376,7 @@ class DashboardCard {
       'picture',
       'badges',
       'light',
+      'entities',
     }.contains(type);
   }
 

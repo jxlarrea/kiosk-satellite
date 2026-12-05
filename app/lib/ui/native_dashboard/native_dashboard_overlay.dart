@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../app_container.dart';
@@ -318,11 +319,17 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                                 'dock-${d.dock.id}-${c.card}',
                                               ),
                                               rect: c.rect,
-                                              child: DashboardCardView(
-                                                card: d.dock.cards[c.card],
-                                                scope: d.dock.flat
-                                                    ? scope.square
-                                                    : scope,
+                                              // Nothing scrolls in a dock,
+                                              // so its taps forgive more.
+                                              child: withTapSlop(
+                                                context,
+                                                24,
+                                                DashboardCardView(
+                                                  card: d.dock.cards[c.card],
+                                                  scope: d.dock.flat
+                                                      ? scope.square
+                                                      : scope,
+                                                ),
                                               ),
                                             ),
                                       ],
@@ -364,27 +371,35 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
 
                                     // The views kept built wait offstage,
                                     // still and with their video stopped.
-                                    return docked(
-                                      Stack(
-                                        fit: StackFit.expand,
-                                        children: [
-                                          for (final p in _keep(
-                                            dashboard,
-                                            view.path,
-                                          ))
-                                            KeyedSubtree(
-                                              key: ValueKey('view-$p'),
-                                              child: Offstage(
-                                                offstage: p != view.path,
-                                                child: TickerMode(
-                                                  enabled: p == view.path,
-                                                  child: body(
-                                                    dashboard.view(p),
+                                    // Flutter's own tap tolerance, not
+                                    // Android's 8 dp, past which a tap
+                                    // that slid a little lit its button
+                                    // and did nothing.
+                                    return withTapSlop(
+                                      context,
+                                      kTouchSlop,
+                                      docked(
+                                        Stack(
+                                          fit: StackFit.expand,
+                                          children: [
+                                            for (final p in _keep(
+                                              dashboard,
+                                              view.path,
+                                            ))
+                                              KeyedSubtree(
+                                                key: ValueKey('view-$p'),
+                                                child: Offstage(
+                                                  offstage: p != view.path,
+                                                  child: TickerMode(
+                                                    enabled: p == view.path,
+                                                    child: body(
+                                                      dashboard.view(p),
+                                                    ),
                                                   ),
                                                 ),
                                               ),
-                                            ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
                                     );
                                   },
@@ -469,4 +484,20 @@ class _CloseButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// [child] with taps that keep counting until the finger slides [slop]
+/// logical pixels, or the platform's own tolerance where that is more.
+/// Android's is about 8 dp, so a quick tap that slides a little lit its
+/// button and went nowhere.
+Widget withTapSlop(BuildContext context, double slop, Widget child) {
+  final media = MediaQuery.of(context);
+  final own = media.gestureSettings.touchSlop ?? 0;
+  if (own >= slop) return child;
+  return MediaQuery(
+    data: media.copyWith(
+      gestureSettings: DeviceGestureSettings(touchSlop: slop),
+    ),
+    child: child,
+  );
 }
