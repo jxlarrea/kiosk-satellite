@@ -42,18 +42,24 @@ double glanceHeight(DashboardCard card, double width, DashboardMetrics m) {
 /// A line of Glance text: the secondary size at its line height.
 double _glanceLine(DashboardMetrics m) => (m.state * 1.3).ceilToDouble();
 
-/// The room between a Glance entity's name, icon and state.
+/// The room between a Glance entity's name and what is under it, more
+/// than between its icon and state, which belong together.
+const _glanceNameGap = 12.0;
 const _glanceGap = 6.0;
 
 /// One entity of a Glance card, as tall as what it shows.
 double glanceItemHeight(DashboardCard card, DashboardMetrics m) {
+  final name = card.config['show_name'] != false;
   final parts = [
-    if (card.config['show_name'] != false) _glanceLine(m),
+    if (name) _glanceLine(m),
     if (card.config['show_icon'] != false) 24.0,
     if (card.config['show_state'] != false) _glanceLine(m),
   ];
+  final gaps = math.max(0, parts.length - 1);
   return parts.fold(0.0, (a, b) => a + b) +
-      math.max(0, parts.length - 1) * _glanceGap +
+      (name && gaps > 0
+          ? _glanceNameGap + (gaps - 1) * _glanceGap
+          : gaps * _glanceGap) +
       14;
 }
 
@@ -210,7 +216,10 @@ class _GlanceItem extends StatelessWidget {
                       style: scope.secondaryText.copyWith(height: 1.3),
                     ),
                 ].indexed) ...[
-                  if (i > 0) const SizedBox(height: _glanceGap),
+                  if (i > 0)
+                    SizedBox(
+                      height: i == 1 && names ? _glanceNameGap : _glanceGap,
+                    ),
                   part,
                 ],
               ],
