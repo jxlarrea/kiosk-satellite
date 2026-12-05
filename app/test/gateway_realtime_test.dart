@@ -295,6 +295,21 @@ void main() {
       await backend.close();
     });
 
+    test('the speaker goes in the setup, never as a note after it', () async {
+      final backend = make('google/gemini-3.8-live');
+      await backend.start(
+        RealtimeStart(context: 'In the kitchen.', speaker: () async => 'Ana'),
+      );
+      final config = wire.sent.single['config'] as Map;
+      expect(config['instructions'], endsWith(realtimeSpeakerText('Ana')));
+      wire.wrap('session-created', {'setupComplete': <String, Object?>{}});
+      await settle();
+      wire.sent.clear();
+      backend.speaker('Bo');
+      expect(wire.sent, isEmpty);
+      await backend.close();
+    });
+
     test('a refused setup says so instead of the gateway\'s 1008', () async {
       final backend = make('google/gemini-3.8-live');
       await backend.start(const RealtimeStart());

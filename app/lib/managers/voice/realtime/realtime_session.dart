@@ -411,6 +411,7 @@ class RealtimeSession {
             ? history.recent(Duration(minutes: minutes))
             : const [],
         manualTurns: _following,
+        speaker: () => _speakerAtStart(gen),
       ),
     );
   }
@@ -1342,7 +1343,51 @@ class RealtimeSession {
     });
   }
 
+  /// How long a voice Ground Control knew from the wake word has to
+  /// arrive once it answered the start. It comes with its answer to the
+  /// first audio, so a speaker not here by then is matched on the user's
+  /// own words, later in the turn.
+  static const speakerGrace = Duration(milliseconds: 300);
+
+  Completer<void>? _speakerWait;
+
+  /// The speaker for a backend's setup: the one known now, or the voice
+  /// Ground Control matches on the wake word, waited for until it comes,
+  /// [speakerGrace] after Ground Control is ready or until it is gone.
+  /// Empty when not known by then.
+  Future<String> _speakerAtStart(int gen) async {
+    if (gen == _gen && _speakerName.isEmpty && _following) {
+      final wait = _speakerWait = Completer<void>();
+      DateTime? readySince;
+      final poll = Timer.periodic(const Duration(milliseconds: 50), (_) {
+        final match = _match;
+        if (gen != _gen || !_following || match == null) {
+          _endSpeakerWait();
+        } else if (match.ready) {
+          final since = readySince ??= _now();
+          if (_now().difference(since) >= speakerGrace) _endSpeakerWait();
+        }
+      });
+      await wait.future;
+      poll.cancel();
+    }
+    if (gen != _gen) return '';
+    onTrace?.call(
+      _speakerName.isEmpty
+          ? 'voice match: no speaker known for the setup'
+          : 'voice match: $_speakerName in the setup',
+    );
+    return _speakerName;
+  }
+
+  void _endSpeakerWait() {
+    final wait = _speakerWait;
+    _speakerWait = null;
+    if (wait != null && !wait.isCompleted) wait.complete();
+  }
+
   void _endMatch({String? reason}) {
+    _endSpeakerWait();
     _matchReady?.cancel();
     _matchReady = null;
     _match?.end(reason: reason);
@@ -1378,6 +1423,7 @@ class RealtimeSession {
           final color = e['color'];
           _speakerColor = color is String ? color : null;
           _backend?.speaker(name);
+          _endSpeakerWait();
           _show(_docked());
         }
       case 'turn_start' when _following:
@@ -1430,6 +1476,7 @@ class RealtimeSession {
   void _onMatchLost(int gen) {
     if (gen != _gen || !_following) return;
     _following = false;
+    _endSpeakerWait();
     _matchReady?.cancel();
     _matchReady = null;
     onTrace?.call('voice match lost, back to the microphone');

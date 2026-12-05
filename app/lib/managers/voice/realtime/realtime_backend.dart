@@ -50,6 +50,7 @@ class RealtimeStart {
     this.context = '',
     this.history = const [],
     this.manualTurns = false,
+    this.speaker,
   });
 
   /// The wake word that started it, empty for a manual wake.
@@ -69,6 +70,13 @@ class RealtimeStart {
   /// and the session ends each turn ([RealtimeBackend.endTurn]) instead of
   /// the provider's own speech detection, which a TV keeps open.
   final bool manualTurns;
+
+  /// Who is talking, as Ground Control knows them when the backend sets
+  /// the session up, empty when not known yet. A backend that has no way
+  /// to tell the model mid-conversation ([RealtimeBackend.speaker]) asks
+  /// for it right before its setup, which can wait a moment for a voice
+  /// matched on the wake word.
+  final Future<String> Function()? speaker;
 }
 
 /// One side of an earlier exchange: what the user said or the answer.
@@ -229,6 +237,13 @@ String realtimeLogText(Object? value, {int max = 300}) {
 /// another language and one that reads like an instruction too.
 String realtimeSpeakPrompt(String line) =>
     'Say exactly this to the user, word for word, and nothing else: "$line"';
+
+/// What the model is told about the person talking, [name] as Voice Match
+/// knows them, empty for a voice that is not enrolled.
+String realtimeSpeakerText(String name) => name.isEmpty
+    ? 'The person talking now is not enrolled in Voice Match.'
+    : 'The person talking now is $name. When they say "my" or "me", they '
+          'mean $name.';
 
 /// What the kiosk adds after a conversation's instructions: where it is
 /// and the earlier exchanges.

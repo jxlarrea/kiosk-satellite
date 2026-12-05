@@ -49,7 +49,7 @@ With a [realtime assistant](voice-satellite.md), Trimming works for the whole co
 
 - **Each turn** is the user's speech only, and ends when they stop. OpenAI and xAI take the turns from the kiosk. Gemini keeps its own speech detection, but only ever hears the user.
 - **Talking over an answer** stops it only when it is the user. A TV or another voice never interrupts the assistant. The stop word still stops an answer whoever says it.
-- **The assistant knows who is talking.** OpenAI and xAI are told the speaker's name, so "my" means them. The conversation also ends after the idle time when only the TV is talking.
+- **The assistant knows who is talking.** OpenAI, xAI and Gemini are told the speaker's name, so "my" means them. The conversation also ends after the idle time when only the TV is talking.
 
 If Ground Control goes away mid-conversation, the provider's own speech detection takes over and the conversation goes on.
 

@@ -124,6 +124,7 @@ RealtimeBackend gatewayBackend(
           connector: gateway,
           log: log,
           readyTimeout: readyTimeout,
+          speakerInSetup: true,
         )
       : OpenAiRealtimeBackend(
           config: upstream,

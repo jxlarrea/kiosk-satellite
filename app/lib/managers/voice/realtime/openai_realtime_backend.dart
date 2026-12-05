@@ -552,13 +552,7 @@ class OpenAiRealtimeBackend implements RealtimeBackend {
         'type': 'message',
         'role': 'system',
         'content': [
-          {
-            'type': 'input_text',
-            'text': name.isEmpty
-                ? 'The person talking now is not enrolled in Voice Match.'
-                : 'The person talking now is $name. When they say "my" or '
-                      '"me", they mean $name.',
-          },
+          {'type': 'input_text', 'text': realtimeSpeakerText(name)},
         ],
       },
     });

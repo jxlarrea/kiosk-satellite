@@ -1750,13 +1750,17 @@ void main() {
     Uri? url;
     Map<String, String>? headers;
 
-    GeminiLiveBackend make(RealtimeConfig config) {
+    GeminiLiveBackend make(
+      RealtimeConfig config, {
+      bool speakerInSetup = false,
+    }) {
       socket = _Socket();
       tools = _Tools();
       events = [];
       final backend = GeminiLiveBackend(
         config: config,
         toolbox: tools,
+        speakerInSetup: speakerInSetup,
         connector: (u, h) async {
           url = u;
           headers = h;
@@ -1804,8 +1808,114 @@ void main() {
         });
         socket.sent.clear();
         backend.autoTurns();
-        backend.speaker('Ana');
         expect(socket.sent, isEmpty);
+        await backend.close();
+      },
+    );
+
+    test('the speaker known at the setup goes in the instructions', () async {
+      final backend = make(
+        const RealtimeConfig(
+          provider: RealtimeProvider.gemini,
+          apiKey: 'g',
+          instructions: 'Be brief.',
+        ),
+        speakerInSetup: true,
+      );
+      final speaker = Completer<String>();
+      final started = backend.start(
+        RealtimeStart(
+          context: 'This kiosk is in the Kitchen area.',
+          speaker: () => speaker.future,
+        ),
+      );
+      await pumpEventQueue();
+      // The socket is open and the setup waits for the speaker.
+      expect(url, isNotNull);
+      expect(socket.sent, isEmpty);
+      speaker.complete('Ana');
+      await started;
+      final text =
+          (((setup()['systemInstruction'] as Map)['parts'] as List).single
+              as Map)['text'];
+      expect(
+        text,
+        'Be brief.\n\nThis kiosk is in the Kitchen area.\n\n'
+        '${realtimeSpeakerText('Ana')}',
+      );
+      await backend.close();
+    });
+
+    test('no speaker known leaves the instructions as they are', () async {
+      final backend = make(
+        const RealtimeConfig(
+          provider: RealtimeProvider.gemini,
+          apiKey: 'g',
+          instructions: 'Be brief.',
+        ),
+        speakerInSetup: true,
+      );
+      await backend.start(RealtimeStart(speaker: () async => ''));
+      final text =
+          (((setup()['systemInstruction'] as Map)['parts'] as List).single
+              as Map)['text'];
+      expect(text, 'Be brief.');
+      await backend.close();
+    });
+
+    test(
+      'the speaker is a note that completes no turn, once per voice',
+      () async {
+        final backend = make(
+          const RealtimeConfig(provider: RealtimeProvider.gemini, apiKey: 'g'),
+        );
+        var asked = false;
+        await backend.start(
+          RealtimeStart(
+            speaker: () async {
+              asked = true;
+              return 'Ana';
+            },
+          ),
+        );
+        // Direct to Gemini, the setup never waits for the speaker.
+        expect(asked, isFalse);
+        backend.speaker('Ana');
+        expect(socket.sent, hasLength(1));
+        socket.server({'setupComplete': <String, Object?>{}});
+        await pumpEventQueue();
+        socket.sent.clear();
+        backend.speaker('Ana');
+        backend.speaker('Ana');
+        backend.speaker('Bo');
+        expect(socket.sent, [
+          {
+            'clientContent': {
+              'turns': [
+                {
+                  'role': 'user',
+                  'parts': [
+                    {'text': realtimeSpeakerText('Ana')},
+                  ],
+                },
+              ],
+              'turnComplete': false,
+            },
+          },
+          {
+            'clientContent': {
+              'turns': [
+                {
+                  'role': 'user',
+                  'parts': [
+                    {'text': realtimeSpeakerText('Bo')},
+                  ],
+                },
+              ],
+              'turnComplete': false,
+            },
+          },
+        ]);
         await backend.close();
       },
     );
@@ -2572,6 +2682,77 @@ void main() {
         });
       },
     );
+
+    test('a setup gets the speaker matched on the wake word', () {
+      fakeAsync((time) {
+        final h = _Harness(time, match: _Match());
+        unawaited(h.session.wake('Hey Jarvis'));
+        time.flushMicrotasks();
+        final turn = h.match!.turns.single;
+        turn.ready = false;
+        String? speaker;
+        unawaited(h.backend.started!.speaker!().then((s) => speaker = s));
+        // Ground Control has not answered the start: the setup waits.
+        time.elapse(const Duration(milliseconds: 700));
+        expect(speaker, isNull);
+        turn.ready = true;
+        time.elapse(const Duration(milliseconds: 100));
+        expect(speaker, isNull);
+        turn.onEvent({'type': 'speaker', 'name': 'Ana', 'score': 0.5});
+        time.flushMicrotasks();
+        expect(speaker, 'Ana');
+        h.session.cancel();
+        time.flushMicrotasks();
+      });
+    });
+
+    test('a speaker known before the setup is given at once', () {
+      fakeAsync((time) {
+        final h = _Harness(time, match: _Match());
+        unawaited(h.session.wake('Hey Jarvis'));
+        time.flushMicrotasks();
+        h.match!.turns.single.onEvent({'type': 'speaker', 'name': 'Ana'});
+        String? speaker;
+        unawaited(h.backend.started!.speaker!().then((s) => speaker = s));
+        time.flushMicrotasks();
+        expect(speaker, 'Ana');
+        h.session.cancel();
+        time.flushMicrotasks();
+      });
+    });
+
+    test('no match on the wake word: the setup goes on without a name', () {
+      fakeAsync((time) {
+        final h = _Harness(time, match: _Match());
+        unawaited(h.session.wake('Hey Jarvis'));
+        time.flushMicrotasks();
+        String? speaker;
+        unawaited(h.backend.started!.speaker!().then((s) => speaker = s));
+        // Ground Control is ready from the start here.
+        time.elapse(RealtimeSession.speakerGrace);
+        expect(speaker, isNull);
+        time.elapse(const Duration(milliseconds: 100));
+        expect(speaker, '');
+        h.session.cancel();
+        time.flushMicrotasks();
+      });
+    });
+
+    test('Ground Control never answering ends the wait for the speaker', () {
+      fakeAsync((time) {
+        final h = _Harness(time, match: _Match());
+        unawaited(h.session.wake('Hey Jarvis'));
+        time.flushMicrotasks();
+        h.match!.turns.single.ready = false;
+        String? speaker;
+        unawaited(h.backend.started!.speaker!().then((s) => speaker = s));
+        time.elapse(RealtimeSession.matchReadyWait);
+        time.flushMicrotasks();
+        expect(speaker, '');
+        h.session.cancel();
+        time.flushMicrotasks();
+      });
+    });
 
     test('Ground Control going away hands the turns back to the provider', () {
       fakeAsync((time) {

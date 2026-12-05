@@ -23,10 +23,16 @@ class GeminiLiveBackend implements RealtimeBackend {
     RealtimeConnector? connector,
     this.log,
     this.readyTimeout = const Duration(seconds: 10),
+    this.speakerInSetup = false,
   }) : _connector = connector ?? connectRealtimeSocket;
 
   final RealtimeConfig config;
   final RealtimeToolbox toolbox;
+
+  /// Who is talking goes in the setup's instructions only, waited for
+  /// there ([RealtimeStart.speaker]): the Vercel AI Gateway takes no note
+  /// mid-conversation ([speaker]) for Gemini.
+  final bool speakerInSetup;
 
   final RealtimeConnector _connector;
   final void Function(String line)? log;
@@ -155,18 +161,25 @@ class GeminiLiveBackend implements RealtimeBackend {
         }
       },
     );
-    _send(setupMessage(start, tools));
+    // With no notes mid-conversation, the setup is the only way to tell
+    // the model who is talking. The socket is open while it waits.
+    final speaker = speakerInSetup ? await start.speaker?.call() ?? '' : '';
+    if (_closing || _events.isClosed) return;
+    _toldSpeaker = speaker;
+    _send(setupMessage(start, tools, speaker: speaker));
     _readyTimer = Timer(readyTimeout, () {
       if (!_ready) _finish(error: 'no answer from the provider');
     });
   }
 
   /// The first message: the model, its voice, the instructions with the
-  /// kiosk's place and the earlier exchanges, and the tools.
+  /// kiosk's place, the earlier exchanges and who is talking ([speaker],
+  /// empty when not known), and the tools.
   Map<String, Object?> setupMessage(
     RealtimeStart start,
-    List<RealtimeToolSpec> tools,
-  ) {
+    List<RealtimeToolSpec> tools, {
+    String speaker = '',
+  }) {
     final added = realtimeContextText(
       context: start.context,
       history: start.history,
@@ -176,6 +189,7 @@ class GeminiLiveBackend implements RealtimeBackend {
           ? OpenAiRealtimeBackend.defaultInstructions
           : config.instructions.trim(),
       if (added.isNotEmpty) added,
+      if (speaker.isNotEmpty) realtimeSpeakerText(speaker),
     ].join('\n\n');
     final model = config.effectiveModel;
     final declarations = [for (final tool in tools) functionDeclaration(tool)];
@@ -367,10 +381,32 @@ class GeminiLiveBackend implements RealtimeBackend {
   @override
   void autoTurns() {}
 
-  /// Gemini has no system items mid-conversation and a typed turn would
-  /// get an answer: the speaker stays out of its context.
+  /// The speaker the model was last told about, so a voice matched again
+  /// sends no new note: a note cuts off an answer still being made.
+  String _toldSpeaker = '';
+
+  /// A note in the conversation that does not complete the turn: Gemini
+  /// has no system items mid-conversation, and a typed turn would get an
+  /// answer. In a live test (2026-12-05) it said nothing for the note and
+  /// went by it for the next question, a change of speaker too.
   @override
-  void speaker(String name) {}
+  void speaker(String name) {
+    if (!_ready || speakerInSetup || name == _toldSpeaker) return;
+    _toldSpeaker = name;
+    _send({
+      'clientContent': {
+        'turns': [
+          {
+            'role': 'user',
+            'parts': [
+              {'text': realtimeSpeakerText(name)},
+            ],
+          },
+        ],
+        'turnComplete': false,
+      },
+    });
+  }
 
   /// A typed turn asking for the line. Gemini has no instructions per
   /// answer.
