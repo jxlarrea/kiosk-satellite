@@ -16,6 +16,7 @@ import 'more_info.dart';
 import 'navigation_card.dart';
 import 'dial_cards.dart';
 import 'extra_cards.dart';
+import 'light_card.dart';
 
 /// What a card needs from around it.
 class CardScope {
@@ -123,7 +124,7 @@ class DashboardCardView extends StatelessWidget {
       'sensor' => _SensorCard(card, scope),
       'entities' => _EntitiesCard(card, scope),
       'tile' => _TileCard(card, scope),
-      'light' => LightDialCard(card: card, scope: scope),
+      'light' => LightCard(card: card, scope: scope),
       'thermostat' => ThermostatCard(card: card, scope: scope),
       'mini-graph' => MiniGraphCard(card: card, scope: scope),
       'clock-weather' => ClockWeatherCard(card: card, scope: scope),
@@ -987,7 +988,8 @@ class _EntitiesCard extends StatelessWidget {
                         ),
                       ),
                       if (toggle)
-                        Switch(
+                        DashboardSwitch(
+                          scope: scope,
                           value: entityIsActive(s),
                           onChanged: s == null || s.unavailable
                               ? null
@@ -1018,3 +1020,135 @@ class _EntitiesCard extends StatelessWidget {
 
 @visibleForTesting
 const drawnCardTypes = nativeCardTypes;
+
+/// A switch drawn in the dashboard theme's own way, never the app's: Home
+/// Assistant's slim switch (a thin track with a round knob over it) in the
+/// Default theme, a frosted one on Glass and an ink one on Notebook, with a
+/// highlighter stroke in its track when on.
+class DashboardSwitch extends StatelessWidget {
+  const DashboardSwitch({
+    super.key,
+    required this.scope,
+    required this.value,
+    required this.onChanged,
+    this.accent,
+  });
+
+  final CardScope scope;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  /// The color it lights up in, the theme's primary color by default.
+  final Color? accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = scope.theme;
+    final on = onChanged;
+    return Semantics(
+      toggled: value,
+      enabled: on != null,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: on == null ? null : () => on(!value),
+        child: Opacity(
+          opacity: on == null ? .4 : 1,
+          child: SizedBox(
+            width: 48,
+            height: 40,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: value ? 1 : 0),
+              duration: const Duration(milliseconds: 160),
+              curve: Curves.easeOut,
+              builder: (context, at, _) => CustomPaint(
+                painter: _SwitchPainter(
+                  at: at,
+                  theme: t,
+                  accent: accent ?? t.primary,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SwitchPainter extends CustomPainter {
+  const _SwitchPainter({
+    required this.at,
+    required this.theme,
+    required this.accent,
+  });
+
+  /// Where the knob is: 0 off, 1 on.
+  final double at;
+  final DashboardTheme theme;
+  final Color accent;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final t = theme, c = size.center(Offset.zero);
+    if (t.sketch) {
+      // Notebook: an ink outline, a highlighter stroke in it when on, and
+      // an ink knob, hollow when off.
+      final track = RRect.fromRectAndRadius(
+        Rect.fromCenter(center: c, width: 38, height: 18),
+        const Radius.circular(9),
+      );
+      if (at > 0) {
+        canvas.drawRRect(
+          track,
+          Paint()
+            ..color = Color.lerp(
+              const Color(0x00000000),
+              t.controls.onFill(accent),
+              at,
+            )!,
+        );
+      }
+      final ink = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..color = t.text;
+      canvas.drawRRect(track, ink);
+      final x = c.dx - 10 + 20 * at;
+      final knob = Offset(x, c.dy);
+      canvas.drawCircle(knob, 5.5, Paint()..color = t.background);
+      if (at > .5) canvas.drawCircle(knob, 5.5, Paint()..color = t.text);
+      canvas.drawCircle(knob, 5.5, ink);
+      return;
+    }
+    // Home Assistant's slim switch, frosted on Glass.
+    final off = t.glass
+        ? Colors.white.withValues(alpha: .28)
+        : t.muted.withValues(alpha: .38);
+    final onTrack = accent.withValues(alpha: t.glass ? .6 : .5);
+    final track = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: c, width: 34, height: 14),
+      const Radius.circular(7),
+    );
+    canvas.drawRRect(track, Paint()..color = Color.lerp(off, onTrack, at)!);
+    final knob = Offset(c.dx - 10 + 20 * at, c.dy);
+    final rest = t.glass
+        ? Colors.white
+        : (t.dark ? const Color(0xFFBDBDBD) : const Color(0xFFFAFAFA));
+    canvas.drawCircle(
+      knob.translate(0, 1),
+      10,
+      Paint()
+        ..color = Colors.black.withValues(alpha: .28)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6),
+    );
+    canvas.drawCircle(
+      knob,
+      10,
+      Paint()..color = Color.lerp(rest, t.glass ? Colors.white : accent, at)!,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SwitchPainter old) =>
+      old.at != at || old.accent != accent || old.theme != theme;
+}

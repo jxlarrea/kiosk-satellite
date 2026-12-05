@@ -12106,6 +12106,39 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsNewHint => 'Create a new empty native dashboard.';
 
   @override
+  String get nativeDashboardsLightExtraButton => 'Extra button';
+
+  @override
+  String get nativeDashboardsLightExtraIcon => 'Extra button icon';
+
+  @override
+  String get nativeDashboardsPowerButton => 'Power button';
+
+  @override
+  String get nativeDashboardsColorTempButton => 'Color temperature button';
+
+  @override
+  String get nativeDashboardsColorButton => 'Color button';
+
+  @override
+  String get nativeDashboardsFanModes => 'Fan modes';
+
+  @override
+  String get nativeDashboardsSwingModes => 'Swing modes';
+
+  @override
+  String get nativeDashboardsSwingHorizontalModes => 'Horizontal swing modes';
+
+  @override
+  String get nativeDashboardsPresetModes => 'Preset modes';
+
+  @override
+  String get nativeDashboardsDial => 'Dial';
+
+  @override
+  String get nativeDashboardsCompact => 'Compact';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
 
   @override

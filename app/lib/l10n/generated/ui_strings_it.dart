@@ -12296,6 +12296,41 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsNewHint => 'Crea una nuova plancia nativa vuota.';
 
   @override
+  String get nativeDashboardsLightExtraButton => 'Pulsante aggiuntivo';
+
+  @override
+  String get nativeDashboardsLightExtraIcon => 'Icona del pulsante aggiuntivo';
+
+  @override
+  String get nativeDashboardsPowerButton => 'Pulsante di accensione';
+
+  @override
+  String get nativeDashboardsColorTempButton =>
+      'Pulsante della temperatura colore';
+
+  @override
+  String get nativeDashboardsColorButton => 'Pulsante del colore';
+
+  @override
+  String get nativeDashboardsFanModes => 'Modalità ventola';
+
+  @override
+  String get nativeDashboardsSwingModes => 'Modalità oscillazione';
+
+  @override
+  String get nativeDashboardsSwingHorizontalModes =>
+      'Modalità oscillazione orizzontale';
+
+  @override
+  String get nativeDashboardsPresetModes => 'Modalità predefinite';
+
+  @override
+  String get nativeDashboardsDial => 'Quadrante';
+
+  @override
+  String get nativeDashboardsCompact => 'Compatto';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';
 
   @override

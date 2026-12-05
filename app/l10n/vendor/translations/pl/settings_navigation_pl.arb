@@ -249,5 +249,16 @@
   "nativeDashboardsTemplateSwitches": "Przełączniki",
   "nativeDashboardsTemplateSensors": "Czujniki",
   "nativeDashboardsTemplateTemperature": "Temperatura",
-  "nativeDashboardsNewHint": "Utwórz nowy, pusty natywny pulpit."
+  "nativeDashboardsNewHint": "Utwórz nowy, pusty natywny pulpit.",
+  "nativeDashboardsLightExtraButton": "Dodatkowy przycisk",
+  "nativeDashboardsLightExtraIcon": "Ikona dodatkowego przycisku",
+  "nativeDashboardsPowerButton": "Przycisk zasilania",
+  "nativeDashboardsColorTempButton": "Przycisk temperatury barwowej",
+  "nativeDashboardsColorButton": "Przycisk koloru",
+  "nativeDashboardsFanModes": "Tryby wentylatora",
+  "nativeDashboardsSwingModes": "Tryby nawiewu",
+  "nativeDashboardsSwingHorizontalModes": "Tryby nawiewu poziomego",
+  "nativeDashboardsPresetModes": "Tryby predefiniowane",
+  "nativeDashboardsDial": "Pokrętło",
+  "nativeDashboardsCompact": "Kompaktowy"
 }

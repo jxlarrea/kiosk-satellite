@@ -11588,6 +11588,39 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsNewHint => '新建一个空的原生仪表盘。';
 
   @override
+  String get nativeDashboardsLightExtraButton => '额外按钮';
+
+  @override
+  String get nativeDashboardsLightExtraIcon => '额外按钮图标';
+
+  @override
+  String get nativeDashboardsPowerButton => '电源按钮';
+
+  @override
+  String get nativeDashboardsColorTempButton => '色温按钮';
+
+  @override
+  String get nativeDashboardsColorButton => '颜色按钮';
+
+  @override
+  String get nativeDashboardsFanModes => '风扇模式';
+
+  @override
+  String get nativeDashboardsSwingModes => '摆风模式';
+
+  @override
+  String get nativeDashboardsSwingHorizontalModes => '水平摆风模式';
+
+  @override
+  String get nativeDashboardsPresetModes => '预设模式';
+
+  @override
+  String get nativeDashboardsDial => '表盘';
+
+  @override
+  String get nativeDashboardsCompact => '紧凑';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -29202,6 +29235,39 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsNewHint => '新建一个空的原生仪表盘。';
+
+  @override
+  String get nativeDashboardsLightExtraButton => '额外按钮';
+
+  @override
+  String get nativeDashboardsLightExtraIcon => '额外按钮图标';
+
+  @override
+  String get nativeDashboardsPowerButton => '电源按钮';
+
+  @override
+  String get nativeDashboardsColorTempButton => '色温按钮';
+
+  @override
+  String get nativeDashboardsColorButton => '颜色按钮';
+
+  @override
+  String get nativeDashboardsFanModes => '风扇模式';
+
+  @override
+  String get nativeDashboardsSwingModes => '摆风模式';
+
+  @override
+  String get nativeDashboardsSwingHorizontalModes => '水平摆风模式';
+
+  @override
+  String get nativeDashboardsPresetModes => '预设模式';
+
+  @override
+  String get nativeDashboardsDial => '表盘';
+
+  @override
+  String get nativeDashboardsCompact => '紧凑';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

@@ -21303,6 +21303,72 @@ abstract class UiStrings {
   /// **'Create a new empty native dashboard.'**
   String get nativeDashboardsNewHint;
 
+  /// Setting of the Light card: an entity, such as an Adaptive Lighting switch, shown as a round button beside the power button and toggled by it.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra button'**
+  String get nativeDashboardsLightExtraButton;
+
+  /// Setting of the Light card: the icon of its extra button.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra button icon'**
+  String get nativeDashboardsLightExtraIcon;
+
+  /// Setting of the Light card: whether it shows the round button that turns the light on and off.
+  ///
+  /// In en, this message translates to:
+  /// **'Power button'**
+  String get nativeDashboardsPowerButton;
+
+  /// Setting of the Light card: whether it shows the button that turns its slider into a warm to cool color temperature slider.
+  ///
+  /// In en, this message translates to:
+  /// **'Color temperature button'**
+  String get nativeDashboardsColorTempButton;
+
+  /// Setting of the Light card: whether it shows the button that turns its slider into a color slider.
+  ///
+  /// In en, this message translates to:
+  /// **'Color button'**
+  String get nativeDashboardsColorButton;
+
+  /// Feature of the Thermostat card: a row of buttons for the climate entity's fan modes, as Home Assistant's climate fan modes feature.
+  ///
+  /// In en, this message translates to:
+  /// **'Fan modes'**
+  String get nativeDashboardsFanModes;
+
+  /// Feature of the Thermostat card: a row of buttons for the climate entity's (vertical) swing modes.
+  ///
+  /// In en, this message translates to:
+  /// **'Swing modes'**
+  String get nativeDashboardsSwingModes;
+
+  /// Feature of the Thermostat card: a row of buttons for the climate entity's horizontal swing modes.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal swing modes'**
+  String get nativeDashboardsSwingHorizontalModes;
+
+  /// Feature of the Thermostat card: a row of buttons for the climate entity's presets, such as Eco or Away.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset modes'**
+  String get nativeDashboardsPresetModes;
+
+  /// A Thermostat card's style: the target temperature on a ring.
+  ///
+  /// In en, this message translates to:
+  /// **'Dial'**
+  String get nativeDashboardsDial;
+
+  /// A Thermostat card's style: one row with its name and the target temperature between minus and plus buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get nativeDashboardsCompact;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

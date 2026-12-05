@@ -249,5 +249,16 @@
   "nativeDashboardsTemplateSwitches": "Schakelaars",
   "nativeDashboardsTemplateSensors": "Sensoren",
   "nativeDashboardsTemplateTemperature": "Temperatuur",
-  "nativeDashboardsNewHint": "Een nieuw, leeg native dashboard maken."
+  "nativeDashboardsNewHint": "Een nieuw, leeg native dashboard maken.",
+  "nativeDashboardsLightExtraButton": "Extra knop",
+  "nativeDashboardsLightExtraIcon": "Pictogram van de extra knop",
+  "nativeDashboardsPowerButton": "Aan/uit-knop",
+  "nativeDashboardsColorTempButton": "Kleurtemperatuurknop",
+  "nativeDashboardsColorButton": "Kleurknop",
+  "nativeDashboardsFanModes": "Ventilatormodi",
+  "nativeDashboardsSwingModes": "Zwenkmodi",
+  "nativeDashboardsSwingHorizontalModes": "Horizontale zwenkmodi",
+  "nativeDashboardsPresetModes": "Voorinstellingen",
+  "nativeDashboardsDial": "Draaiknop",
+  "nativeDashboardsCompact": "Compact"
 }

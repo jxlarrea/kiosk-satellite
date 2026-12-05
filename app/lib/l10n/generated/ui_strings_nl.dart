@@ -12253,6 +12253,39 @@ class UiStringsNl extends UiStrings {
       'Een nieuw, leeg native dashboard maken.';
 
   @override
+  String get nativeDashboardsLightExtraButton => 'Extra knop';
+
+  @override
+  String get nativeDashboardsLightExtraIcon => 'Pictogram van de extra knop';
+
+  @override
+  String get nativeDashboardsPowerButton => 'Aan/uit-knop';
+
+  @override
+  String get nativeDashboardsColorTempButton => 'Kleurtemperatuurknop';
+
+  @override
+  String get nativeDashboardsColorButton => 'Kleurknop';
+
+  @override
+  String get nativeDashboardsFanModes => 'Ventilatormodi';
+
+  @override
+  String get nativeDashboardsSwingModes => 'Zwenkmodi';
+
+  @override
+  String get nativeDashboardsSwingHorizontalModes => 'Horizontale zwenkmodi';
+
+  @override
+  String get nativeDashboardsPresetModes => 'Voorinstellingen';
+
+  @override
+  String get nativeDashboardsDial => 'Draaiknop';
+
+  @override
+  String get nativeDashboardsCompact => 'Compact';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override

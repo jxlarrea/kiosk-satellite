@@ -12322,6 +12322,41 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsNewHint => 'Créer un tableau de bord natif vide.';
 
   @override
+  String get nativeDashboardsLightExtraButton => 'Bouton supplémentaire';
+
+  @override
+  String get nativeDashboardsLightExtraIcon => 'Icône du bouton supplémentaire';
+
+  @override
+  String get nativeDashboardsPowerButton => 'Bouton marche/arrêt';
+
+  @override
+  String get nativeDashboardsColorTempButton =>
+      'Bouton de température de couleur';
+
+  @override
+  String get nativeDashboardsColorButton => 'Bouton de couleur';
+
+  @override
+  String get nativeDashboardsFanModes => 'Modes de ventilation';
+
+  @override
+  String get nativeDashboardsSwingModes => 'Modes d\'oscillation';
+
+  @override
+  String get nativeDashboardsSwingHorizontalModes =>
+      'Modes d\'oscillation horizontale';
+
+  @override
+  String get nativeDashboardsPresetModes => 'Préréglages';
+
+  @override
+  String get nativeDashboardsDial => 'Cadran';
+
+  @override
+  String get nativeDashboardsCompact => 'Compact';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
 
   @override

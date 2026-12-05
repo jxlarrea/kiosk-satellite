@@ -249,5 +249,16 @@
   "nativeDashboardsTemplateSwitches": "Перемикачі",
   "nativeDashboardsTemplateSensors": "Датчики",
   "nativeDashboardsTemplateTemperature": "Температура",
-  "nativeDashboardsNewHint": "Створити нову порожню нативну панель керування."
+  "nativeDashboardsNewHint": "Створити нову порожню нативну панель керування.",
+  "nativeDashboardsLightExtraButton": "Додаткова кнопка",
+  "nativeDashboardsLightExtraIcon": "Значок додаткової кнопки",
+  "nativeDashboardsPowerButton": "Кнопка живлення",
+  "nativeDashboardsColorTempButton": "Кнопка колірної температури",
+  "nativeDashboardsColorButton": "Кнопка кольору",
+  "nativeDashboardsFanModes": "Режими вентилятора",
+  "nativeDashboardsSwingModes": "Режими гойдання",
+  "nativeDashboardsSwingHorizontalModes": "Режими горизонтального гойдання",
+  "nativeDashboardsPresetModes": "Попередні налаштування",
+  "nativeDashboardsDial": "Шкала",
+  "nativeDashboardsCompact": "Компактний"
 }

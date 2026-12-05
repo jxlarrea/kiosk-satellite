@@ -249,5 +249,16 @@
   "nativeDashboardsTemplateSwitches": "Schalter",
   "nativeDashboardsTemplateSensors": "Sensoren",
   "nativeDashboardsTemplateTemperature": "Temperatur",
-  "nativeDashboardsNewHint": "Ein neues, leeres natives Dashboard erstellen."
+  "nativeDashboardsNewHint": "Ein neues, leeres natives Dashboard erstellen.",
+  "nativeDashboardsLightExtraButton": "Zusätzliche Taste",
+  "nativeDashboardsLightExtraIcon": "Symbol der zusätzlichen Taste",
+  "nativeDashboardsPowerButton": "Ein-/Aus-Taste",
+  "nativeDashboardsColorTempButton": "Farbtemperatur-Taste",
+  "nativeDashboardsColorButton": "Farb-Taste",
+  "nativeDashboardsFanModes": "Lüftermodi",
+  "nativeDashboardsSwingModes": "Schwenkmodi",
+  "nativeDashboardsSwingHorizontalModes": "Horizontale Schwenkmodi",
+  "nativeDashboardsPresetModes": "Voreinstellungen",
+  "nativeDashboardsDial": "Drehregler",
+  "nativeDashboardsCompact": "Kompakt"
 }

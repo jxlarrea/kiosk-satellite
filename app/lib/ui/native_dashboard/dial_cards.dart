@@ -9,7 +9,6 @@ import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
-import 'dashboard_theme.dart';
 
 /// Where a dial's ring starts, in degrees clockwise from three o'clock,
 /// and how far it sweeps: Home Assistant's 270 degree ring, open at the
@@ -203,178 +202,6 @@ class _RingDragRecognizer extends PanGestureRecognizer {
 bool dialTouchOnRing(Offset local, double size, double stroke) =>
     _RingDragRecognizer.onRing(local, size, stroke);
 
-/// Home Assistant's Light card: a ring for the brightness with the
-/// percentage and the name in it. Drag along the ring to dim, tap to
-/// toggle and hold for more info.
-class LightDialCard extends StatefulWidget {
-  const LightDialCard({super.key, required this.card, required this.scope});
-
-  final DashboardCard card;
-  final CardScope scope;
-
-  @override
-  State<LightDialCard> createState() => _LightDialCardState();
-}
-
-class _LightDialCardState extends State<LightDialCard> {
-  double? _drag;
-  late final _ticks = StepTicks(
-    () => widget.scope.feedback(TouchFeedback.tick),
-  );
-
-  /// Where the last drag ended, shown until the light's state reaches it.
-  double? _sent;
-
-  void _done() {
-    if (!_ticks.end()) widget.scope.feedback(TouchFeedback.tap);
-    final v = _drag;
-    final id = widget.card.entity;
-    setState(() {
-      _sent = v;
-      _drag = null;
-    });
-    if (v == null || id == null) return;
-    final pct = (v * 100).round();
-    unawaited(
-      widget.scope.manager.runAction({
-        'action': 'perform-action',
-        'perform_action': pct == 0 ? 'light.turn_off' : 'light.turn_on',
-        'target': {'entity_id': id},
-        if (pct > 0) 'data': {'brightness_pct': pct},
-      }),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final scope = widget.scope, card = widget.card;
-    final id = card.entity;
-    if (id == null) return const SizedBox.shrink();
-    return ValueListenableBuilder<EntityState?>(
-      valueListenable: scope.manager.entities.watch(id),
-      builder: (context, s, _) {
-        final m = scope.metrics, t = scope.theme;
-        final on = s?.state == 'on';
-        final b = s?.attributes['brightness'];
-        final live = on
-            ? (b is num ? (b / 255).clamp(0, 1).toDouble() : 1.0)
-            : 0.0;
-        if (_sent != null && (live - _sent!).abs() < .02) _sent = null;
-        final value = _drag ?? _sent ?? live;
-        final color = t.domainColor(s);
-        final off = s == null || s.unavailable;
-        final name = card.name ?? s?.friendlyName ?? id;
-        final pct = (value * 100).round();
-        final shown = on || _drag != null
-            ? '$pct'
-            : scope.manager.stateWord('light', s?.state ?? 'off');
-        return _Card(
-          scope: scope,
-          dimmed: off,
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final d = math.max(
-                0.0,
-                math.min(box.maxWidth - 32, box.maxHeight - 28),
-              );
-              return Stack(
-                children: [
-                  Center(
-                    child: Semantics(
-                      slider: true,
-                      label: name,
-                      value: on ? '$pct%' : shown,
-                      child: _DialGestures(
-                        size: d,
-                        stroke: m.ring,
-                        enabled: !off && lightHasBrightness(s),
-                        onChanged: (v) {
-                          _ticks.move(v);
-                          setState(() => _drag = v);
-                        },
-                        onDone: _done,
-                        onTap: runCardAction(scope, tapAction(card, id), id),
-                        onHold: runCardAction(scope, holdAction(card, id), id),
-                        child: CustomPaint(
-                          painter: DialPainter(
-                            value: value,
-                            track: t.box,
-                            color: color,
-                            stroke: m.ring,
-                            knob: lightHasBrightness(s),
-                          ),
-                          child: Center(
-                            child: Padding(
-                              padding: EdgeInsets.all(m.ring + 12),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  FittedBox(
-                                    child: Text.rich(
-                                      TextSpan(
-                                        children: [
-                                          TextSpan(text: shown),
-                                          if (on || _drag != null)
-                                            TextSpan(
-                                              text: '%',
-                                              style: TextStyle(
-                                                fontSize: m.big / 2,
-                                                color: t.muted,
-                                              ),
-                                            ),
-                                        ],
-                                      ),
-                                      style: TextStyle(
-                                        fontSize: on || _drag != null
-                                            ? m.big
-                                            : m.big * .6,
-                                        height: 1,
-                                        color: t.text,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: m.state,
-                                      color: t.muted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    top: 12,
-                    left: 12,
-                    child: CardDisc(
-                      scope: scope,
-                      icon:
-                          card.icon ??
-                          s?.icon ??
-                          domainIcon(s, fallbackDomain: 'light'),
-                      color: color,
-                      active: on,
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-        );
-      },
-    );
-  }
-}
-
 /// A climate entity's target temperature as the person changes it: shown at
 /// once, and sent to Home Assistant once they stop.
 class ClimateTargetDraft {
@@ -511,6 +338,220 @@ class _ThermostatCardState extends State<ThermostatCard> {
     return null;
   }
 
+  /// The card's feature rows, in its `features` order: the HVAC modes
+  /// as icon buttons, then the fan, swing, horizontal swing and preset
+  /// modes the entity offers. A feature the entity has no modes for shows
+  /// nothing.
+  List<Widget> _featureRows(EntityState? s, String id, bool off) {
+    final features = widget.card.config['features'];
+    if (features is! List) return const [];
+    final scope = widget.scope, mgr = scope.manager, t = scope.theme;
+    final rows = <Widget>[];
+    Widget row(List<Widget> buttons) => SizedBox(
+      height: scope.metrics.featureHeight,
+      child: Row(
+        children: [
+          for (final b in buttons)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: b,
+              ),
+            ),
+        ],
+      ),
+    );
+    VoidCallback? send(String service, String field, String value) => off
+        ? null
+        : scope.tapped(
+            () => unawaited(
+              mgr.runAction({
+                'action': 'perform-action',
+                'perform_action': 'climate.$service',
+                'target': {'entity_id': id},
+                'data': {field: value},
+              }),
+            ),
+          );
+    for (final f in features) {
+      if (f is! Map) continue;
+      final type = f['type'];
+      if (type == 'climate-hvac-modes') {
+        final modes = _featureModes(s) ?? const [];
+        if (modes.isEmpty) continue;
+        rows.add(
+          row([
+            for (final mode in modes)
+              _ModeButton(
+                scope: scope,
+                icon: hvacModeIcon(mode),
+                label: mgr.stateWord('climate', mode),
+                on: s?.state == mode,
+                color: mode == 'off' ? t.muted : t.domainColor(s),
+                onTap: send('set_hvac_mode', 'hvac_mode', mode),
+              ),
+          ]),
+        );
+        continue;
+      }
+      final spec = climateModeFeatures[type];
+      if (spec == null) continue;
+      final all = s?.attributes[spec.list];
+      final own = f[spec.list];
+      final modes = [
+        for (final m in (own is List ? own : (all is List ? all : const [])))
+          if (m is String) m,
+      ];
+      if (modes.isEmpty) continue;
+      final current = s?.attributes[spec.field];
+      final icons = [for (final m in modes) spec.icon(m)];
+      // Icons only when every mode has one, else Home Assistant's words.
+      final withIcons = icons.every((i) => i != null);
+      // The state's color, or the theme's while the thermostat is off.
+      final accent = s?.state == 'off' || s == null
+          ? t.primary
+          : t.domainColor(s);
+      if (modes.length > 6) {
+        rows.add(
+          _ModeDropdown(
+            scope: scope,
+            modes: modes,
+            current: current is String ? current : null,
+            label: (m) => mgr.attributeWord('climate', spec.field, m),
+            onPick: (m) => send(spec.service, spec.field, m)?.call(),
+            enabled: !off,
+          ),
+        );
+        continue;
+      }
+      rows.add(
+        row([
+          for (final (i, mode) in modes.indexed)
+            _ModeButton(
+              scope: scope,
+              icon: withIcons ? icons[i]! : null,
+              text: withIcons
+                  ? null
+                  : mgr.attributeWord('climate', spec.field, mode),
+              label: mgr.attributeWord('climate', spec.field, mode),
+              on: current == mode,
+              color: accent,
+              onTap: send(spec.service, spec.field, mode),
+            ),
+        ]),
+      );
+    }
+    return rows;
+  }
+
+  /// The compact thermostat: its icon, its name and what it is doing with
+  /// the room's temperature, and the target between minus and plus, as
+  /// Mushroom's climate card draws it.
+  Widget _compactRow({
+    required EntityState? s,
+    required String id,
+    required String name,
+    required Color color,
+    required String doing,
+    required double? target,
+    required double? current,
+    required double step,
+    required bool off,
+  }) {
+    final scope = widget.scope, card = widget.card;
+    final m = scope.metrics, t = scope.theme, ctl = t.controls;
+    final size = m.rowHeight * .72;
+    Widget stepper(IconData icon, double by) => SizedBox.square(
+      dimension: size,
+      child: Material(
+        color: ctl.fill == const Color(0x00000000) ? t.box : ctl.fill,
+        shape: ctl.shape(Size.square(size)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: off || target == null || s == null
+              ? null
+              : scope.tapped(() => _draft.set(s, target + by)),
+          child: Icon(icon, size: size * .5, color: ctl.icon),
+        ),
+      ),
+    );
+    final state = [
+      doing,
+      if (current != null) ClimateTargetDraft.shown(s, current),
+    ].join(' · ');
+    return Row(
+      children: [
+        Expanded(
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: runCardAction(
+                scope,
+                card.config['tap_action'] is Map
+                    ? tapAction(card, id)
+                    : const {'action': 'more-info'},
+                id,
+              ),
+              onLongPress: runCardAction(scope, holdAction(card, id), id),
+              child: Row(
+                children: [
+                  CardDisc(
+                    scope: scope,
+                    icon: card.icon ?? s?.icon ?? 'mdi:thermostat',
+                    color: color,
+                    active: s?.state != null && s?.state != 'off',
+                  ),
+                  SizedBox(width: m.inset - 2),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: m.name,
+                            fontWeight: FontWeight.w600,
+                            color: t.text,
+                          ),
+                        ),
+                        Text(
+                          state,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: m.state, color: t.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        stepper(Icons.remove, -step),
+        SizedBox(
+          width: m.rowHeight * 1.3,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              target == null ? '' : ClimateTargetDraft.shown(s, target),
+              style: TextStyle(
+                fontSize: m.name + 4,
+                fontWeight: FontWeight.w600,
+                color: t.text,
+              ),
+            ),
+          ),
+        ),
+        stepper(Icons.add, step),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final scope = widget.scope, card = widget.card;
@@ -532,7 +573,7 @@ class _ThermostatCardState extends State<ThermostatCard> {
             ? mgr.attributeWord('climate', 'hvac_action', action)
             : mgr.stateWord('climate', s?.state ?? '');
         final name = card.name ?? s?.friendlyName ?? id;
-        final modes = _featureModes(s);
+        final compact = card.config['layout'] == 'compact';
         final step = ClimateTargetDraft.step(s);
         final setName = mgr.serviceName(
           'climate',
@@ -577,199 +618,314 @@ class _ThermostatCardState extends State<ThermostatCard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: m.name,
-                    fontWeight: FontWeight.w600,
-                    color: t.text,
+                if (compact)
+                  SizedBox(
+                    height: m.rowHeight - 2 * (pad - m.gap / 2),
+                    child: _compactRow(
+                      s: s,
+                      id: id,
+                      name: name,
+                      color: color,
+                      doing: doing,
+                      target: target,
+                      current: current,
+                      step: step,
+                      off: off,
+                    ),
+                  )
+                else ...[
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: m.name,
+                      fontWeight: FontWeight.w600,
+                      color: t.text,
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, box) {
-                      final d = math.max(
-                        0.0,
-                        math.min(
-                          box.maxWidth - 2 * stepSize - 24,
-                          box.maxHeight,
-                        ),
-                      );
-                      return Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Padding(
-                            padding: EdgeInsets.only(top: d * .35),
-                            child: stepButton(Icons.remove, -step),
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, box) {
+                        final d = math.max(
+                          0.0,
+                          math.min(
+                            box.maxWidth - 2 * stepSize - 24,
+                            box.maxHeight,
                           ),
-                          const SizedBox(width: 12),
-                          Semantics(
-                            slider: true,
-                            label: setName,
-                            value: target == null
-                                ? ''
-                                : ClimateTargetDraft.shown(s, target),
-                            child: _DialGestures(
-                              size: d,
-                              stroke: m.ring,
-                              enabled: !off && target != null,
-                              onChanged: (v) {
-                                if (s != null) _dragTo(s, lo + (hi - lo) * v);
-                              },
-                              onDone: () {
-                                if (!_ticked) {
-                                  scope.feedback(TouchFeedback.tap);
-                                }
-                                _tickedAt = null;
-                                _ticked = false;
-                                final v = _draft.target(s);
-                                if (s != null && v != null) {
-                                  _draft.set(s, v, delay: Duration.zero);
-                                }
-                              },
-                              onTap: runCardAction(
-                                scope,
-                                card.config['tap_action'] is Map
-                                    ? tapAction(card, id)
-                                    : const {'action': 'more-info'},
-                                id,
-                              ),
-                              onHold: runCardAction(
-                                scope,
-                                holdAction(card, id),
-                                id,
-                              ),
-                              child: CustomPaint(
-                                painter: DialPainter(
-                                  value: target == null ? 0 : frac(target),
-                                  now: current == null ? null : frac(current),
-                                  nowColor: t.text,
-                                  track: t.box,
-                                  color: color,
-                                  stroke: m.ring,
-                                  knob: target != null,
-                                  fillAbove: s?.state == 'cool',
+                        );
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Padding(
+                              padding: EdgeInsets.only(top: d * .35),
+                              child: stepButton(Icons.remove, -step),
+                            ),
+                            const SizedBox(width: 12),
+                            Semantics(
+                              slider: true,
+                              label: setName,
+                              value: target == null
+                                  ? ''
+                                  : ClimateTargetDraft.shown(s, target),
+                              child: _DialGestures(
+                                size: d,
+                                stroke: m.ring,
+                                enabled: !off && target != null,
+                                onChanged: (v) {
+                                  if (s != null) _dragTo(s, lo + (hi - lo) * v);
+                                },
+                                onDone: () {
+                                  if (!_ticked) {
+                                    scope.feedback(TouchFeedback.tap);
+                                  }
+                                  _tickedAt = null;
+                                  _ticked = false;
+                                  final v = _draft.target(s);
+                                  if (s != null && v != null) {
+                                    _draft.set(s, v, delay: Duration.zero);
+                                  }
+                                },
+                                onTap: runCardAction(
+                                  scope,
+                                  card.config['tap_action'] is Map
+                                      ? tapAction(card, id)
+                                      : const {'action': 'more-info'},
+                                  id,
                                 ),
-                                child: Center(
-                                  child: Padding(
-                                    padding: EdgeInsets.all(m.ring + 10),
-                                    child: FittedBox(
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Text(
-                                            doing,
-                                            style: TextStyle(
-                                              fontSize: m.state,
-                                              fontWeight: FontWeight.w600,
-                                              color: color,
+                                onHold: runCardAction(
+                                  scope,
+                                  holdAction(card, id),
+                                  id,
+                                ),
+                                child: CustomPaint(
+                                  painter: DialPainter(
+                                    value: target == null ? 0 : frac(target),
+                                    now: current == null ? null : frac(current),
+                                    nowColor: t.text,
+                                    track: t.box,
+                                    color: color,
+                                    stroke: m.ring,
+                                    knob: target != null,
+                                    fillAbove: s?.state == 'cool',
+                                  ),
+                                  child: Center(
+                                    child: Padding(
+                                      padding: EdgeInsets.all(m.ring + 10),
+                                      child: FittedBox(
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              doing,
+                                              style: TextStyle(
+                                                fontSize: m.state,
+                                                fontWeight: FontWeight.w600,
+                                                color: color,
+                                              ),
                                             ),
-                                          ),
-                                          Text(
-                                            target == null
-                                                ? (current == null
-                                                      ? ''
-                                                      : ClimateTargetDraft.shown(
-                                                          s,
-                                                          current,
-                                                        ))
-                                                : ClimateTargetDraft.shown(
-                                                    s,
-                                                    target,
-                                                  ),
-                                            style: TextStyle(
-                                              fontSize: m.big * 1.25,
-                                              height: 1.1,
-                                              color: t.text,
+                                            Text(
+                                              target == null
+                                                  ? (current == null
+                                                        ? ''
+                                                        : ClimateTargetDraft.shown(
+                                                            s,
+                                                            current,
+                                                          ))
+                                                  : ClimateTargetDraft.shown(
+                                                      s,
+                                                      target,
+                                                    ),
+                                              style: TextStyle(
+                                                fontSize: m.big * 1.25,
+                                                height: 1.1,
+                                                color: t.text,
+                                              ),
                                             ),
-                                          ),
-                                          if (current != null && target != null)
-                                            Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                MdiIcon(
-                                                  name: 'mdi:thermometer',
-                                                  size: m.state + 2,
-                                                  color: t.muted,
-                                                  fallback: Icons.thermostat,
-                                                ),
-                                                Text(
-                                                  ClimateTargetDraft.shown(
-                                                    s,
-                                                    current,
-                                                  ),
-                                                  style: TextStyle(
-                                                    fontSize: m.state,
+                                            if (current != null &&
+                                                target != null)
+                                              Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  MdiIcon(
+                                                    name: 'mdi:thermometer',
+                                                    size: m.state + 2,
                                                     color: t.muted,
+                                                    fallback: Icons.thermostat,
                                                   ),
-                                                ),
-                                              ],
-                                            ),
-                                        ],
+                                                  Text(
+                                                    ClimateTargetDraft.shown(
+                                                      s,
+                                                      current,
+                                                    ),
+                                                    style: TextStyle(
+                                                      fontSize: m.state,
+                                                      color: t.muted,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Padding(
-                            padding: EdgeInsets.only(top: d * .35),
-                            child: stepButton(Icons.add, step),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-                if (modes != null && modes.isNotEmpty) ...[
-                  SizedBox(height: m.gap),
-                  SizedBox(
-                    height: m.featureHeight,
-                    child: Row(
-                      children: [
-                        for (final mode in modes)
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 3,
-                              ),
-                              child: _ModeButton(
-                                scope: scope,
-                                icon: hvacModeIcon(mode),
-                                label: mgr.stateWord('climate', mode),
-                                on: s?.state == mode,
-                                color: mode == 'off'
-                                    ? t.muted
-                                    : t.domainColor(s),
-                                onTap: off
-                                    ? null
-                                    : scope.tapped(
-                                        () => unawaited(
-                                          mgr.runAction({
-                                            'action': 'perform-action',
-                                            'perform_action':
-                                                'climate.set_hvac_mode',
-                                            'target': {'entity_id': id},
-                                            'data': {'hvac_mode': mode},
-                                          }),
-                                        ),
-                                      ),
-                              ),
+                            const SizedBox(width: 12),
+                            Padding(
+                              padding: EdgeInsets.only(top: d * .35),
+                              child: stepButton(Icons.add, step),
                             ),
-                          ),
-                      ],
+                          ],
+                        );
+                      },
                     ),
                   ),
+                ],
+                for (final row in _featureRows(s, id, off)) ...[
+                  SizedBox(height: m.gap),
+                  row,
                 ],
               ],
             ),
           ),
         );
       },
+    );
+  }
+}
+
+/// A climate mode feature: the attribute listing its modes, the one
+/// holding the current mode, the service that sets it and each mode's
+/// icon, where Home Assistant has one.
+typedef ClimateModeFeature = ({
+  String list,
+  String field,
+  String service,
+  String? Function(String mode) icon,
+});
+
+/// Home Assistant's fan, swing, horizontal swing and preset mode features.
+final climateModeFeatures = <String, ClimateModeFeature>{
+  'climate-fan-modes': (
+    list: 'fan_modes',
+    field: 'fan_mode',
+    service: 'set_fan_mode',
+    icon: (m) => switch (m.toLowerCase()) {
+      'auto' => 'mdi:fan-auto',
+      'off' => 'mdi:fan-off',
+      'on' => 'mdi:fan',
+      'low' || 'silent' || 'quiet' => 'mdi:fan-speed-1',
+      'medium' || 'mid' || 'middle' => 'mdi:fan-speed-2',
+      'high' => 'mdi:fan-speed-3',
+      'turbo' || 'strong' || 'max' => 'mdi:fan-plus',
+      'focus' => 'mdi:target',
+      'diffuse' => 'mdi:weather-windy',
+      _ => null,
+    },
+  ),
+  'climate-swing-modes': (
+    list: 'swing_modes',
+    field: 'swing_mode',
+    service: 'set_swing_mode',
+    icon: _swingIcon,
+  ),
+  'climate-swing-horizontal-modes': (
+    list: 'swing_horizontal_modes',
+    field: 'swing_horizontal_mode',
+    service: 'set_swing_horizontal_mode',
+    icon: _swingIcon,
+  ),
+  'climate-preset-modes': (
+    list: 'preset_modes',
+    field: 'preset_mode',
+    service: 'set_preset_mode',
+    icon: (m) => switch (m.toLowerCase()) {
+      'none' => 'mdi:circle-medium',
+      'eco' => 'mdi:leaf',
+      'away' => 'mdi:account-arrow-right',
+      'boost' => 'mdi:rocket-launch',
+      'comfort' => 'mdi:sofa',
+      'home' => 'mdi:home',
+      'sleep' => 'mdi:bed',
+      'activity' => 'mdi:motion-sensor',
+      _ => null,
+    },
+  ),
+};
+
+String? _swingIcon(String m) => switch (m.toLowerCase()) {
+  'off' => 'mdi:arrow-oscillating-off',
+  'on' => 'mdi:arrow-oscillating',
+  'both' => 'mdi:arrow-all',
+  'vertical' => 'mdi:arrow-up-down',
+  'horizontal' => 'mdi:arrow-left-right',
+  _ => null,
+};
+
+/// A climate mode feature with more modes than fit as buttons: the mode
+/// now, which opens the list of the others.
+class _ModeDropdown extends StatelessWidget {
+  const _ModeDropdown({
+    required this.scope,
+    required this.modes,
+    required this.current,
+    required this.label,
+    required this.onPick,
+    required this.enabled,
+  });
+
+  final CardScope scope;
+  final List<String> modes;
+  final String? current;
+  final String Function(String mode) label;
+  final ValueChanged<String> onPick;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = scope.theme, ctl = t.controls, m = scope.metrics;
+    final size = Size(double.infinity, m.featureHeight);
+    return SizedBox(
+      height: m.featureHeight,
+      child: PopupMenuButton<String>(
+        enabled: enabled,
+        onSelected: onPick,
+        itemBuilder: (context) => [
+          for (final mode in modes)
+            CheckedPopupMenuItem(
+              value: mode,
+              checked: mode == current,
+              child: Text(label(mode)),
+            ),
+        ],
+        child: Material(
+          color: ctl.fill == const Color(0x00000000) ? t.box : ctl.fill,
+          shape: ctl.shape(Size(200, size.height)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    current == null ? '' : label(current!),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: m.state + 1,
+                      fontWeight: FontWeight.w600,
+                      color: t.text,
+                    ),
+                  ),
+                ),
+                Icon(Icons.arrow_drop_down, color: t.muted),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -782,10 +938,14 @@ class _ModeButton extends StatelessWidget {
     required this.on,
     required this.color,
     required this.onTap,
+    this.text,
   });
 
   final CardScope scope;
-  final String icon;
+
+  /// The mode's icon, or null to show [text], its word.
+  final String? icon;
+  final String? text;
   final String label;
   final bool on;
   final Color color;
@@ -806,12 +966,28 @@ class _ModeButton extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Center(
-            child: MdiIcon(
-              name: icon,
-              size: scope.metrics.rowHeight == 48 ? 20 : 22,
-              color: on ? ctl.onIcon(color) : ctl.mutedIcon,
-              fallback: Icons.circle_outlined,
-            ),
+            child: icon == null
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        text ?? label,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: scope.metrics.state,
+                          fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+                          color: on ? ctl.onIcon(color) : ctl.mutedIcon,
+                        ),
+                      ),
+                    ),
+                  )
+                : MdiIcon(
+                    name: icon!,
+                    size: scope.metrics.rowHeight == 48 ? 20 : 22,
+                    color: on ? ctl.onIcon(color) : ctl.mutedIcon,
+                    fallback: Icons.circle_outlined,
+                  ),
           ),
         ),
       ),

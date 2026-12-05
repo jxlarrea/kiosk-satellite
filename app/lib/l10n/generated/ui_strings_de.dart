@@ -12364,6 +12364,39 @@ class UiStringsDe extends UiStrings {
       'Ein neues, leeres natives Dashboard erstellen.';
 
   @override
+  String get nativeDashboardsLightExtraButton => 'Zusätzliche Taste';
+
+  @override
+  String get nativeDashboardsLightExtraIcon => 'Symbol der zusätzlichen Taste';
+
+  @override
+  String get nativeDashboardsPowerButton => 'Ein-/Aus-Taste';
+
+  @override
+  String get nativeDashboardsColorTempButton => 'Farbtemperatur-Taste';
+
+  @override
+  String get nativeDashboardsColorButton => 'Farb-Taste';
+
+  @override
+  String get nativeDashboardsFanModes => 'Lüftermodi';
+
+  @override
+  String get nativeDashboardsSwingModes => 'Schwenkmodi';
+
+  @override
+  String get nativeDashboardsSwingHorizontalModes => 'Horizontale Schwenkmodi';
+
+  @override
+  String get nativeDashboardsPresetModes => 'Voreinstellungen';
+
+  @override
+  String get nativeDashboardsDial => 'Drehregler';
+
+  @override
+  String get nativeDashboardsCompact => 'Kompakt';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';
 
   @override

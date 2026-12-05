@@ -249,5 +249,16 @@
   "nativeDashboardsTemplateSwitches": "Interruttori",
   "nativeDashboardsTemplateSensors": "Sensori",
   "nativeDashboardsTemplateTemperature": "Temperatura",
-  "nativeDashboardsNewHint": "Crea una nuova plancia nativa vuota."
+  "nativeDashboardsNewHint": "Crea una nuova plancia nativa vuota.",
+  "nativeDashboardsLightExtraButton": "Pulsante aggiuntivo",
+  "nativeDashboardsLightExtraIcon": "Icona del pulsante aggiuntivo",
+  "nativeDashboardsPowerButton": "Pulsante di accensione",
+  "nativeDashboardsColorTempButton": "Pulsante della temperatura colore",
+  "nativeDashboardsColorButton": "Pulsante del colore",
+  "nativeDashboardsFanModes": "Modalità ventola",
+  "nativeDashboardsSwingModes": "Modalità oscillazione",
+  "nativeDashboardsSwingHorizontalModes": "Modalità oscillazione orizzontale",
+  "nativeDashboardsPresetModes": "Modalità predefinite",
+  "nativeDashboardsDial": "Quadrante",
+  "nativeDashboardsCompact": "Compatto"
 }

@@ -12246,6 +12246,39 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsNewHint => 'Utwórz nowy, pusty natywny pulpit.';
 
   @override
+  String get nativeDashboardsLightExtraButton => 'Dodatkowy przycisk';
+
+  @override
+  String get nativeDashboardsLightExtraIcon => 'Ikona dodatkowego przycisku';
+
+  @override
+  String get nativeDashboardsPowerButton => 'Przycisk zasilania';
+
+  @override
+  String get nativeDashboardsColorTempButton => 'Przycisk temperatury barwowej';
+
+  @override
+  String get nativeDashboardsColorButton => 'Przycisk koloru';
+
+  @override
+  String get nativeDashboardsFanModes => 'Tryby wentylatora';
+
+  @override
+  String get nativeDashboardsSwingModes => 'Tryby nawiewu';
+
+  @override
+  String get nativeDashboardsSwingHorizontalModes => 'Tryby nawiewu poziomego';
+
+  @override
+  String get nativeDashboardsPresetModes => 'Tryby predefiniowane';
+
+  @override
+  String get nativeDashboardsDial => 'Pokrętło';
+
+  @override
+  String get nativeDashboardsCompact => 'Kompaktowy';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override

@@ -375,6 +375,7 @@ class DashboardCard {
       'glance',
       'picture',
       'badges',
+      'light',
     }.contains(type);
   }
 
@@ -397,10 +398,15 @@ class DashboardCard {
     'button' => (3, 2),
     'sensor' => (6, 2),
     'entities' => (12, 1 + _entityRows.length),
-    // The dial cards: a light's ring, and a thermostat's ring with a row
-    // under it for each feature, such as its HVAC modes.
-    'light' => (6, 4),
-    'thermostat' => (12, 4 + features.length.clamp(0, 2)),
+    // A light's card across the section, sized to its rows, and a
+    // thermostat's ring with a row under it for each feature, such as its
+    // HVAC modes.
+    'light' => (12, 4),
+    // A compact one is a row with its features under it.
+    'thermostat' => (
+      12,
+      (config['layout'] == 'compact' ? 1 : 4) + features.length.clamp(0, 5),
+    ),
     // A graph under the states, and the time over the days ahead.
     'mini-graph' => (12, 3),
     'clock-weather' => (12, 4),
@@ -438,6 +444,13 @@ class DashboardCard {
   Set<String> get entityIds => {
     ?entity,
     ?_string(config['image_entity']),
+    ?_string(config['toggle_entity']),
+    if (config['scenes'] case final List list)
+      for (final row in list)
+        if (row is String)
+          row
+        else if (row is Map && row['entity'] is String)
+          row['entity'] as String,
     for (final row in _entityRows) row['entity'] as String,
   };
 }

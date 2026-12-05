@@ -7,6 +7,7 @@ import 'cover_card.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 import 'extra_cards.dart';
+import 'light_card.dart';
 import 'graph_cards.dart';
 
 /// Where one card sits, in its view's coordinates.
@@ -231,6 +232,7 @@ double cardAutoHeight(DashboardCard card, double width, DashboardMetrics m) =>
       'picture-entity' || 'picture' => width / pictureAspectRatio(card),
       'cover' => coverHeight(card, m),
       'glance' => glanceHeight(card, m),
+      'light' => lightCardHeight(card, m),
       'badges' => badgesHeight(card, width, m),
       _ => m.rowHeight,
     };

@@ -249,5 +249,16 @@
   "nativeDashboardsTemplateSwitches": "Interruptores",
   "nativeDashboardsTemplateSensors": "Sensores",
   "nativeDashboardsTemplateTemperature": "Temperatura",
-  "nativeDashboardsNewHint": "Crea un panel nativo nuevo y vacío."
+  "nativeDashboardsNewHint": "Crea un panel nativo nuevo y vacío.",
+  "nativeDashboardsLightExtraButton": "Botón adicional",
+  "nativeDashboardsLightExtraIcon": "Icono del botón adicional",
+  "nativeDashboardsPowerButton": "Botón de encendido",
+  "nativeDashboardsColorTempButton": "Botón de temperatura de color",
+  "nativeDashboardsColorButton": "Botón de color",
+  "nativeDashboardsFanModes": "Modos del ventilador",
+  "nativeDashboardsSwingModes": "Modos de oscilación",
+  "nativeDashboardsSwingHorizontalModes": "Modos de oscilación horizontal",
+  "nativeDashboardsPresetModes": "Modos predefinidos",
+  "nativeDashboardsDial": "Dial",
+  "nativeDashboardsCompact": "Compacto"
 }

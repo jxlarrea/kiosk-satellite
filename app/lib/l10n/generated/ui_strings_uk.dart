@@ -12233,6 +12233,40 @@ class UiStringsUk extends UiStrings {
       'Створити нову порожню нативну панель керування.';
 
   @override
+  String get nativeDashboardsLightExtraButton => 'Додаткова кнопка';
+
+  @override
+  String get nativeDashboardsLightExtraIcon => 'Значок додаткової кнопки';
+
+  @override
+  String get nativeDashboardsPowerButton => 'Кнопка живлення';
+
+  @override
+  String get nativeDashboardsColorTempButton => 'Кнопка колірної температури';
+
+  @override
+  String get nativeDashboardsColorButton => 'Кнопка кольору';
+
+  @override
+  String get nativeDashboardsFanModes => 'Режими вентилятора';
+
+  @override
+  String get nativeDashboardsSwingModes => 'Режими гойдання';
+
+  @override
+  String get nativeDashboardsSwingHorizontalModes =>
+      'Режими горизонтального гойдання';
+
+  @override
+  String get nativeDashboardsPresetModes => 'Попередні налаштування';
+
+  @override
+  String get nativeDashboardsDial => 'Шкала';
+
+  @override
+  String get nativeDashboardsCompact => 'Компактний';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

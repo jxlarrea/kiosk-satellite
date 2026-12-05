@@ -249,5 +249,16 @@
   "nativeDashboardsTemplateSwitches": "开关",
   "nativeDashboardsTemplateSensors": "传感器",
   "nativeDashboardsTemplateTemperature": "温度",
-  "nativeDashboardsNewHint": "新建一个空的原生仪表盘。"
+  "nativeDashboardsNewHint": "新建一个空的原生仪表盘。",
+  "nativeDashboardsLightExtraButton": "额外按钮",
+  "nativeDashboardsLightExtraIcon": "额外按钮图标",
+  "nativeDashboardsPowerButton": "电源按钮",
+  "nativeDashboardsColorTempButton": "色温按钮",
+  "nativeDashboardsColorButton": "颜色按钮",
+  "nativeDashboardsFanModes": "风扇模式",
+  "nativeDashboardsSwingModes": "摆风模式",
+  "nativeDashboardsSwingHorizontalModes": "水平摆风模式",
+  "nativeDashboardsPresetModes": "预设模式",
+  "nativeDashboardsDial": "表盘",
+  "nativeDashboardsCompact": "紧凑"
 }

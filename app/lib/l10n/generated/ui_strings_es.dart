@@ -12321,6 +12321,40 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsNewHint => 'Crea un panel nativo nuevo y vacío.';
 
   @override
+  String get nativeDashboardsLightExtraButton => 'Botón adicional';
+
+  @override
+  String get nativeDashboardsLightExtraIcon => 'Icono del botón adicional';
+
+  @override
+  String get nativeDashboardsPowerButton => 'Botón de encendido';
+
+  @override
+  String get nativeDashboardsColorTempButton => 'Botón de temperatura de color';
+
+  @override
+  String get nativeDashboardsColorButton => 'Botón de color';
+
+  @override
+  String get nativeDashboardsFanModes => 'Modos del ventilador';
+
+  @override
+  String get nativeDashboardsSwingModes => 'Modos de oscilación';
+
+  @override
+  String get nativeDashboardsSwingHorizontalModes =>
+      'Modos de oscilación horizontal';
+
+  @override
+  String get nativeDashboardsPresetModes => 'Modos predefinidos';
+
+  @override
+  String get nativeDashboardsDial => 'Dial';
+
+  @override
+  String get nativeDashboardsCompact => 'Compacto';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override

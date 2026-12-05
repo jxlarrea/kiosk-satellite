@@ -249,5 +249,16 @@
   "nativeDashboardsTemplateSwitches": "Выключатели",
   "nativeDashboardsTemplateSensors": "Датчики",
   "nativeDashboardsTemplateTemperature": "Температура",
-  "nativeDashboardsNewHint": "Создать новую пустую нативную панель."
+  "nativeDashboardsNewHint": "Создать новую пустую нативную панель.",
+  "nativeDashboardsLightExtraButton": "Дополнительная кнопка",
+  "nativeDashboardsLightExtraIcon": "Значок дополнительной кнопки",
+  "nativeDashboardsPowerButton": "Кнопка питания",
+  "nativeDashboardsColorTempButton": "Кнопка цветовой температуры",
+  "nativeDashboardsColorButton": "Кнопка цвета",
+  "nativeDashboardsFanModes": "Режимы вентилятора",
+  "nativeDashboardsSwingModes": "Режимы качания",
+  "nativeDashboardsSwingHorizontalModes": "Режимы горизонтального качания",
+  "nativeDashboardsPresetModes": "Предустановки",
+  "nativeDashboardsDial": "Шкала",
+  "nativeDashboardsCompact": "Компактный"
 }

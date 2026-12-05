@@ -249,5 +249,16 @@
   "nativeDashboardsTemplateSwitches": "Interrupteurs",
   "nativeDashboardsTemplateSensors": "Capteurs",
   "nativeDashboardsTemplateTemperature": "Température",
-  "nativeDashboardsNewHint": "Créer un tableau de bord natif vide."
+  "nativeDashboardsNewHint": "Créer un tableau de bord natif vide.",
+  "nativeDashboardsLightExtraButton": "Bouton supplémentaire",
+  "nativeDashboardsLightExtraIcon": "Icône du bouton supplémentaire",
+  "nativeDashboardsPowerButton": "Bouton marche/arrêt",
+  "nativeDashboardsColorTempButton": "Bouton de température de couleur",
+  "nativeDashboardsColorButton": "Bouton de couleur",
+  "nativeDashboardsFanModes": "Modes de ventilation",
+  "nativeDashboardsSwingModes": "Modes d'oscillation",
+  "nativeDashboardsSwingHorizontalModes": "Modes d'oscillation horizontale",
+  "nativeDashboardsPresetModes": "Préréglages",
+  "nativeDashboardsDial": "Cadran",
+  "nativeDashboardsCompact": "Compact"
 }

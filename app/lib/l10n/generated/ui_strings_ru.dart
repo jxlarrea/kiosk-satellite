@@ -12211,6 +12211,40 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsNewHint => 'Создать новую пустую нативную панель.';
 
   @override
+  String get nativeDashboardsLightExtraButton => 'Дополнительная кнопка';
+
+  @override
+  String get nativeDashboardsLightExtraIcon => 'Значок дополнительной кнопки';
+
+  @override
+  String get nativeDashboardsPowerButton => 'Кнопка питания';
+
+  @override
+  String get nativeDashboardsColorTempButton => 'Кнопка цветовой температуры';
+
+  @override
+  String get nativeDashboardsColorButton => 'Кнопка цвета';
+
+  @override
+  String get nativeDashboardsFanModes => 'Режимы вентилятора';
+
+  @override
+  String get nativeDashboardsSwingModes => 'Режимы качания';
+
+  @override
+  String get nativeDashboardsSwingHorizontalModes =>
+      'Режимы горизонтального качания';
+
+  @override
+  String get nativeDashboardsPresetModes => 'Предустановки';
+
+  @override
+  String get nativeDashboardsDial => 'Шкала';
+
+  @override
+  String get nativeDashboardsCompact => 'Компактный';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

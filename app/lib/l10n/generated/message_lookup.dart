@@ -3684,6 +3684,18 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsTemplateTemperature': (s) =>
       s.nativeDashboardsTemplateTemperature,
   'nativeDashboardsNewHint': (s) => s.nativeDashboardsNewHint,
+  'nativeDashboardsLightExtraButton': (s) => s.nativeDashboardsLightExtraButton,
+  'nativeDashboardsLightExtraIcon': (s) => s.nativeDashboardsLightExtraIcon,
+  'nativeDashboardsPowerButton': (s) => s.nativeDashboardsPowerButton,
+  'nativeDashboardsColorTempButton': (s) => s.nativeDashboardsColorTempButton,
+  'nativeDashboardsColorButton': (s) => s.nativeDashboardsColorButton,
+  'nativeDashboardsFanModes': (s) => s.nativeDashboardsFanModes,
+  'nativeDashboardsSwingModes': (s) => s.nativeDashboardsSwingModes,
+  'nativeDashboardsSwingHorizontalModes': (s) =>
+      s.nativeDashboardsSwingHorizontalModes,
+  'nativeDashboardsPresetModes': (s) => s.nativeDashboardsPresetModes,
+  'nativeDashboardsDial': (s) => s.nativeDashboardsDial,
+  'nativeDashboardsCompact': (s) => s.nativeDashboardsCompact,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

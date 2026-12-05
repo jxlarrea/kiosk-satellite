@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
@@ -25,6 +26,7 @@ import 'package:kiosk_satellite/ui/native_dashboard/graph_cards.dart';
 import 'package:kiosk_satellite/ui/mdi_icon.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/more_info.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/native_dashboard_overlay.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/light_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/navigation_card.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
 
@@ -550,11 +552,13 @@ void main() {
     expect(dialTouchOnRing(const Offset(100, 100), 200, 14), isFalse);
   });
 
-  test('the dial cards take the sizes Home Assistant gives them', () {
+  test('the light and thermostat cards take their sizes', () {
     final cards = NativeDashboard.fromJson(
       dialsDoc(),
     ).view(null).sections.first.cards;
-    expect(cards[0].grid, (columns: 6, rows: 4));
+    // The Light card spans the section and sizes itself to its rows.
+    expect(cards[0].grid.columns, 12);
+    expect(cards[0].autoHeight, isTrue);
     expect(cards[1].grid, (columns: 12, rows: 5));
   });
 
@@ -1310,6 +1314,33 @@ void main() {
       await tester.pump();
       final widths = manager.editor.value!.dashboard.views.single.columnWidths;
       expect(widths.first, greaterThan(.55));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the Entities card switch is drawn by the theme and toggles', (
+      tester,
+    ) async {
+      final doc = (jsonDecode(jsonEncode(officeDoc())) as Map)
+          .cast<String, Object?>();
+      final view = (doc['views'] as List).first as Map;
+      ((view['sections'] as List).first as Map)['cards'] = [
+        {
+          'type': 'entities',
+          'entities': ['light.office_cove_lights'],
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      seedStates();
+      for (final theme in const ['default', 'glass', 'notebook']) {
+        manager.themeId.value = theme;
+        await pumpScreen(tester, const Size(1280, 800));
+        expect(find.byType(Switch), findsNothing, reason: theme);
+        expect(find.byType(DashboardSwitch), findsOneWidget, reason: theme);
+      }
+      await tester.tap(find.byType(DashboardSwitch));
+      await tester.pump();
+      expect(socket.calls, ['homeassistant.toggle light.office_cove_lights']);
       expect(tester.takeException(), isNull);
     });
 
@@ -2071,40 +2102,144 @@ void main() {
       },
     });
 
-    testWidgets(
-      'the light card dims along its ring and toggles in the middle',
-      (tester) async {
-        await tester.runAsync(() => manager.put(dialsDoc()));
-        manager.open('dials');
-        seedDials();
-        await pumpScreen(tester, const Size(1280, 1000));
-        expect(find.text('80%'), findsOneWidget);
-        final ring = find.descendant(
-          of: find.byType(LightDialCard),
-          matching: find.byWidgetPredicate(
-            (w) => w is CustomPaint && w.painter is DialPainter,
-          ),
-        );
-        final box = tester.getRect(ring);
-        final r = box.width / 2 - 14 / 2 - 4;
-        // The middle toggles.
-        await tester.tapAt(box.center.translate(0, 10));
-        // A drag from the start of the ring to its top sets half.
-        final start = box.center + Offset.fromDirection(135 * 3.14159 / 180, r);
-        final gesture = await tester.startGesture(start);
-        await tester.pump();
-        await gesture.moveTo(box.center + Offset(0, -r));
-        await tester.pump();
-        expect(find.text('50%'), findsOneWidget);
-        await gesture.up();
-        await tester.pump();
-        expect(socket.calls, [
-          'homeassistant.toggle light.office_cove_lights',
-          'light.turn_on light.office_cove_lights {brightness_pct: 50}',
-        ]);
-        expect(tester.takeException(), isNull);
-      },
-    );
+    testWidgets('the light card dims along its slider and runs its buttons', (
+      tester,
+    ) async {
+      final doc = (jsonDecode(jsonEncode(dialsDoc())) as Map)
+          .cast<String, Object?>();
+      final cards =
+          ((((doc['views'] as List).first as Map)['sections'] as List).first
+                  as Map)['cards']
+              as List;
+      cards[0] = <String, Object?>{
+        ...(cards[0] as Map).cast<String, Object?>(),
+        'toggle_entity': 'switch.adaptive',
+        'scenes': [
+          {'entity': 'scene.read', 'name': 'Read'},
+        ],
+      };
+      await tester.runAsync(() => manager.put(doc));
+      manager.open('dials');
+      seedDials();
+      manager.entities.applyCompressed({
+        'a': {
+          'switch.adaptive': {'s': 'on', 'a': <String, Object?>{}},
+          'scene.read': {'s': '2026-12-01T10:00:00', 'a': <String, Object?>{}},
+          'light.office_cove_lights': {
+            's': 'on',
+            'a': {
+              'friendly_name': 'Cove',
+              'brightness': 204,
+              'supported_color_modes': ['color_temp', 'hs'],
+              'color_temp_kelvin': 3000,
+              'min_color_temp_kelvin': 2000,
+              'max_color_temp_kelvin': 6500,
+            },
+          },
+        },
+      });
+      await pumpScreen(tester, const Size(1280, 1000));
+      expect(find.text('Cove'), findsOneWidget);
+      expect(find.text('80%'), findsOneWidget);
+      // A drag to the middle of the slider sets half.
+      final slider = find
+          .byWidgetPredicate(
+            (w) => w is Semantics && w.properties.slider == true,
+          )
+          .first;
+      final box = tester.getRect(slider);
+      final gesture = await tester.startGesture(
+        box.centerLeft + const Offset(20, 0),
+      );
+      await tester.pump();
+      await gesture.moveTo(box.center);
+      await tester.pump();
+      expect(find.text('50%'), findsOneWidget);
+      await gesture.up();
+      await tester.pump();
+      // The power button, the extra button and a scene.
+      await tester.tap(find.bySemanticsLabel('Cove').last);
+      await tester.tap(find.text('Read'));
+      await tester.pump();
+      expect(socket.calls, [
+        'light.turn_on light.office_cove_lights {brightness_pct: 50}',
+        'homeassistant.toggle light.office_cove_lights',
+        'scene.turn_on scene.read',
+      ]);
+      // The color temperature button turns the slider warm to cool, and a
+      // tap at its middle sets the middle of the light's range.
+      socket.calls.clear();
+      await tester.tap(find.bySemanticsLabel('Color temperature'));
+      await tester.pump();
+      await tester.tapAt(tester.getRect(slider).center);
+      await tester.pump();
+      expect(socket.calls, [
+        'light.turn_on light.office_cove_lights {color_temp_kelvin: 4250}',
+      ]);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a compact thermostat steps and sets its fan and swing', (
+      tester,
+    ) async {
+      final doc = (jsonDecode(jsonEncode(dialsDoc())) as Map)
+          .cast<String, Object?>();
+      final cards =
+          ((((doc['views'] as List).first as Map)['sections'] as List).first
+                  as Map)['cards']
+              as List;
+      cards[1] = <String, Object?>{
+        'type': 'thermostat',
+        'entity': 'climate.office',
+        'layout': 'compact',
+        'features': [
+          {'type': 'climate-fan-modes'},
+          {'type': 'climate-swing-modes'},
+          {'type': 'climate-swing-horizontal-modes'},
+        ],
+      };
+      await tester.runAsync(() => manager.put(doc));
+      manager.open('dials');
+      seedDials();
+      manager.entities.applyCompressed({
+        'a': {
+          'climate.office': {
+            's': 'cool',
+            'a': {
+              'friendly_name': 'Office',
+              'temperature': 21.0,
+              'current_temperature': 24.5,
+              'target_temp_step': 0.5,
+              'hvac_modes': ['off', 'cool'],
+              'fan_modes': ['auto', 'low', 'high'],
+              'fan_mode': 'auto',
+              'swing_modes': ['on', 'off'],
+              'swing_mode': 'off',
+            },
+          },
+        },
+      });
+      await pumpScreen(tester, const Size(1280, 1000));
+      // One row: the name, the target between minus and plus.
+      expect(find.text('Office'), findsOneWidget);
+      expect(find.text('21.0°'), findsOneWidget);
+      // A fan mode row with Home Assistant's icons, and no horizontal swing
+      // row, which this thermostat does not have.
+      await tester.tap(find.bySemanticsLabel('Low'));
+      await tester.tap(find.bySemanticsLabel('On'));
+      await tester.pump();
+      expect(socket.calls, [
+        'climate.set_fan_mode climate.office {fan_mode: low}',
+        'climate.set_swing_mode climate.office {swing_mode: on}',
+      ]);
+      expect(
+        NativeDashboard.fromJson(
+          doc,
+        ).views.single.sections.single.cards[1].grid.rows,
+        4,
+      );
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('the thermostat card steps, shows what it does and sets modes', (
       tester,
@@ -2159,7 +2294,7 @@ void main() {
         manager.open('dials');
         seedDials();
         await pumpScreen(tester, size);
-        expect(find.byType(LightDialCard), findsOneWidget);
+        expect(find.byType(LightCard), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }

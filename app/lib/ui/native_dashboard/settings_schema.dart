@@ -120,7 +120,13 @@ Color? settingColor(Object? value) {
 List<String> offeredFeatures(Map<String, Object?> card) =>
     switch (card['type']) {
       'tile' => tileFeaturesFor(card['entity'] as String?),
-      'thermostat' => const ['climate-hvac-modes'],
+      'thermostat' => const [
+        'climate-hvac-modes',
+        'climate-fan-modes',
+        'climate-swing-modes',
+        'climate-swing-horizontal-modes',
+        'climate-preset-modes',
+      ],
       _ => const <String>[],
     };
 
@@ -307,7 +313,21 @@ List<SettingGroup> cardSettings(
           ),
         ];
       }()
-    else if (type == 'glance') ...[
+    else if (type == 'thermostat') ...[
+      // A dial, or a row with the target between minus and plus as
+      // Mushroom's climate card.
+      SettingRow(
+        id: 'layout',
+        kind: 'choice',
+        title: l.nativeDashboardsHeadingStyle,
+        value: card['layout'] == 'compact' ? 'compact' : 'dial',
+        options: [
+          ('dial', l.nativeDashboardsDial),
+          ('compact', l.nativeDashboardsCompact),
+        ],
+        apply: (v) => set('layout', v == 'compact' ? 'compact' : null),
+      ),
+    ] else if (type == 'glance') ...[
       toggle(
         'show_name',
         l.nativeDashboardsShowName,
@@ -431,6 +451,15 @@ List<SettingGroup> cardSettings(
         on: card['show_state'] != false,
         store: (v) => v ? null : false,
       ),
+    ] else if (type == 'light') ...[
+      SettingRow(
+        id: 'icon',
+        kind: 'icon',
+        title: l.intercomCallButtonIcon,
+        value: card['icon'] as String?,
+        placeholder: l.nativeDashboardsFromEntity,
+        apply: (v) => set('icon', v),
+      ),
     ] else if (const {'tile', 'button', 'cover'}.contains(type)) ...[
       SettingRow(
         id: 'icon',
@@ -524,6 +553,60 @@ List<SettingGroup> cardSettings(
         ),
     ],
   ];
+
+  // A Light card's buttons beside its name and its slider.
+  final lightControls = [
+    SettingRow(
+      id: 'toggle_entity',
+      kind: 'entity',
+      title: l.nativeDashboardsLightExtraButton,
+      value: card['toggle_entity'] as String?,
+      domains: const ['switch', 'input_boolean', 'light', 'fan', 'automation'],
+      placeholder: l.entityPickerChoose,
+      allowClear: true,
+      apply: (v) => set('toggle_entity', v),
+    ),
+    if (card['toggle_entity'] != null) ...[
+      SettingRow(
+        id: 'toggle_icon',
+        kind: 'icon',
+        title: l.nativeDashboardsLightExtraIcon,
+        value: card['toggle_icon'] as String?,
+        placeholder: l.nativeDashboardsFromEntity,
+        apply: (v) => set('toggle_icon', v),
+      ),
+      SettingRow(
+        id: 'toggle_color',
+        kind: 'color',
+        title: l.nativeDashboardsIconColor,
+        value: card['toggle_color'] as String?,
+        apply: (v) => set('toggle_color', v),
+      ),
+    ],
+    for (final (key, title) in [
+      ('show_power', l.nativeDashboardsPowerButton),
+      ('show_color_temp_control', l.nativeDashboardsColorTempButton),
+      ('show_color_control', l.nativeDashboardsColorButton),
+    ])
+      toggle(
+        key,
+        title,
+        on: card[key] != false,
+        store: (v) => v ? null : false,
+      ),
+  ];
+  final lightScenes = SettingRow(
+    id: 'scenes',
+    kind: 'entities',
+    title: l.nativeDashboardsTemplateScenes,
+    value: [
+      for (final row in (card['scenes'] as List? ?? const []))
+        if (row is Map) row.cast<String, Object?>() else {'entity': '$row'},
+    ],
+    domains: const ['scene', 'script'],
+    colors: true,
+    apply: (v) => set('scenes', v is List && v.isNotEmpty ? v : null),
+  );
 
   final controls = [
     for (final (key, title) in [
@@ -673,6 +756,11 @@ List<SettingGroup> cardSettings(
         title: switch (f) {
           'light-brightness' => l.nativeDashboardsLightBrightness,
           'cover-open-close' => l.nativeDashboardsCoverOpenClose,
+          'climate-fan-modes' => l.nativeDashboardsFanModes,
+          'climate-swing-modes' => l.nativeDashboardsSwingModes,
+          'climate-swing-horizontal-modes' =>
+            l.nativeDashboardsSwingHorizontalModes,
+          'climate-preset-modes' => l.nativeDashboardsPresetModes,
           _ => l.nativeDashboardsHvacModes,
         },
         value: featureOn.contains(f),
@@ -728,6 +816,10 @@ List<SettingGroup> cardSettings(
       SettingGroup('appearance', l.esphomeAppearance, appearance),
     if (type == 'cover')
       SettingGroup('controls', l.nativeDashboardsControls, controls),
+    if (type == 'light') ...[
+      SettingGroup('controls', l.nativeDashboardsControls, lightControls),
+      SettingGroup('scenes', l.nativeDashboardsTemplateScenes, [lightScenes]),
+    ],
     if (const {'entities', 'mini-graph', 'glance', 'badges'}.contains(type))
       SettingGroup(
         'entities',
