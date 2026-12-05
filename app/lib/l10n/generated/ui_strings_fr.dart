@@ -12198,6 +12198,39 @@ class UiStringsFr extends UiStrings {
       'Cette vue n\'a pas encore de cartes.';
 
   @override
+  String get nativeDashboardsAddDock => 'Ajouter un dock';
+
+  @override
+  String get nativeDashboardsDock => 'Dock';
+
+  @override
+  String get nativeDashboardsDockSettings => 'Réglages du dock';
+
+  @override
+  String get nativeDashboardsDockEdge => 'Bord';
+
+  @override
+  String get nativeDashboardsDockOrderHint =>
+      'Les docks sont disposés dans l\'ordre. Le premier occupe toute la longueur de son bord et les suivants se placent dans l\'espace restant. Sur les téléphones, les docks de gauche et de droite passent en bas.';
+
+  @override
+  String get nativeDashboardsMoveEarlier => 'Placer avant';
+
+  @override
+  String get nativeDashboardsMoveLater => 'Placer après';
+
+  @override
+  String get nativeDashboardsRemoveDockTitle => 'Retirer ce dock ?';
+
+  @override
+  String get nativeDashboardsRemoveDockMessage =>
+      'Ses cartes sont retirées avec lui. Annuler les rétablit jusqu\'à ce que vous touchiez Terminé.';
+
+  @override
+  String get nativeDashboardsNavigationHint =>
+      'Des boutons pour les vues du tableau de bord, conçus pour les docks.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
 
   @override

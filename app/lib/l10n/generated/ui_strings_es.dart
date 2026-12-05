@@ -12197,6 +12197,39 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsEmptyView => 'Esta vista aún no tiene tarjetas.';
 
   @override
+  String get nativeDashboardsAddDock => 'Añadir dock';
+
+  @override
+  String get nativeDashboardsDock => 'Dock';
+
+  @override
+  String get nativeDashboardsDockSettings => 'Ajustes del dock';
+
+  @override
+  String get nativeDashboardsDockEdge => 'Borde';
+
+  @override
+  String get nativeDashboardsDockOrderHint =>
+      'Los docks se colocan en orden. El primero ocupa todo el largo de su borde y los siguientes caben en el espacio que queda. En los teléfonos, los docks de la izquierda y la derecha pasan abajo.';
+
+  @override
+  String get nativeDashboardsMoveEarlier => 'Mover antes';
+
+  @override
+  String get nativeDashboardsMoveLater => 'Mover después';
+
+  @override
+  String get nativeDashboardsRemoveDockTitle => '¿Quitar este dock?';
+
+  @override
+  String get nativeDashboardsRemoveDockMessage =>
+      'Sus tarjetas se quitan con él. Deshacer las recupera hasta que toques Hecho.';
+
+  @override
+  String get nativeDashboardsNavigationHint =>
+      'Botones para las vistas del panel, pensados para los docks.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override

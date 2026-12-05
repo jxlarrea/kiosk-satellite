@@ -211,5 +211,15 @@
   "nativeDashboardsLightBrightness": "Jasność światła",
   "nativeDashboardsCoverOpenClose": "Otwieranie i zamykanie rolety",
   "nativeDashboardsHvacModes": "Tryby klimatyzacji",
-  "nativeDashboardsEmptyView": "Ten widok nie ma jeszcze kart."
+  "nativeDashboardsEmptyView": "Ten widok nie ma jeszcze kart.",
+  "nativeDashboardsAddDock": "Dodaj dok",
+  "nativeDashboardsDock": "Dok",
+  "nativeDashboardsDockSettings": "Ustawienia doku",
+  "nativeDashboardsDockEdge": "Krawędź",
+  "nativeDashboardsDockOrderHint": "Doki są układane po kolei. Pierwszy zajmuje całą długość swojej krawędzi, a kolejne mieszczą się w pozostałym miejscu. Na telefonach doki z lewej i prawej strony przechodzą na dół.",
+  "nativeDashboardsMoveEarlier": "Przesuń wcześniej",
+  "nativeDashboardsMoveLater": "Przesuń później",
+  "nativeDashboardsRemoveDockTitle": "Usunąć ten dok?",
+  "nativeDashboardsRemoveDockMessage": "Jego karty zostaną usunięte razem z nim. Cofnij przywraca je, dopóki nie dotkniesz Gotowe.",
+  "nativeDashboardsNavigationHint": "Przyciski widoków pulpitu, stworzone dla doków."
 }

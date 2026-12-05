@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
+import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
 
 /// The settings of a card, a section or a view, described once: the groups
@@ -204,7 +205,12 @@ List<SettingGroup> cardSettings(
         apply: (v) => set('alignment', v == 'start' ? null : v),
       ),
     ],
-    if (!const {'heading', 'entities', 'mini-graph'}.contains(type))
+    if (!const {
+      'heading',
+      'entities',
+      'mini-graph',
+      'navigation',
+    }.contains(type))
       SettingRow(
         id: 'entity',
         kind: 'entity',
@@ -214,7 +220,12 @@ List<SettingGroup> cardSettings(
         placeholder: l.entityPickerChoose,
         apply: (v) => withCardEntity(card, v as String?),
       ),
-    if (!const {'heading', 'entities', 'clock-weather'}.contains(type))
+    if (!const {
+      'heading',
+      'entities',
+      'clock-weather',
+      'navigation',
+    }.contains(type))
       SettingRow(
         id: 'name',
         kind: 'text',
@@ -258,7 +269,14 @@ List<SettingGroup> cardSettings(
           ),
         ];
       }()
-    else if (type == 'picture-entity') ...[
+    else if (type == 'navigation') ...[
+      toggle(
+        'show_name',
+        l.nativeDashboardsShowName,
+        on: card['show_name'] != false,
+        store: (v) => v ? null : false,
+      ),
+    ] else if (type == 'picture-entity') ...[
       toggle(
         'camera_view',
         l.nativeDashboardsLiveVideo,
@@ -580,7 +598,7 @@ List<SettingGroup> cardSettings(
   }.contains(type);
   final grid = DashboardCard.fromJson(card, '').grid;
   return [
-    SettingGroup('general', l.voiceGeneral, general),
+    if (general.isNotEmpty) SettingGroup('general', l.voiceGeneral, general),
     if (appearance.isNotEmpty)
       SettingGroup('appearance', l.esphomeAppearance, appearance),
     if (type == 'cover')
@@ -761,6 +779,64 @@ List<SettingGroup> viewSettings(
     ]),
     SettingGroup('visibility', l.screensaverOverlayVisibility, [
       _visibility(context, raw),
+    ]),
+  ];
+}
+
+/// The settings of the dock [dock], as its settings panel groups them.
+List<SettingGroup> dockSettings(
+  BuildContext context,
+  Map<String, Object?> dock,
+  ScreenClass screen,
+) {
+  final l = l10n(context);
+  Map<String, Object?> set(String key, Object? value) =>
+      withField(dock, key, value);
+  final edge = switch (dock['edge']) {
+    final String e when dockEdges.contains(e) => e,
+    _ => 'left',
+  };
+  final side = edge == 'left' || edge == 'right';
+  final usual = defaultDockSize(edge, screen).round();
+  final size = switch (dock['size']) {
+    final num v when v > 0 => v.round(),
+    _ => usual,
+  };
+  return [
+    SettingGroup('general', l.voiceGeneral, [
+      SettingRow(
+        id: 'edge',
+        kind: 'select',
+        title: l.nativeDashboardsDockEdge,
+        value: edge,
+        options: [
+          ('left', l.nativeDashboardsMarginLeft),
+          ('right', l.nativeDashboardsMarginRight),
+          ('top', l.nativeDashboardsMarginTop),
+          ('bottom', l.nativeDashboardsMarginBottom),
+        ],
+        // A new edge starts at its own usual size.
+        apply: (v) => withField(set('edge', v), 'size', null),
+      ),
+      SettingRow(
+        id: 'size',
+        kind: 'step',
+        title: side ? l.nativeDashboardsWidth : l.nativeDashboardsHeight,
+        value: size,
+        shown: '$size px',
+        min: 48,
+        max: 320,
+        step: 4,
+        apply: (v) => set('size', v == usual ? null : v),
+      ),
+      SettingRow(
+        id: 'order_note',
+        kind: 'note',
+        title: l.nativeDashboardsDockOrderHint,
+      ),
+    ]),
+    SettingGroup('visibility', l.screensaverOverlayVisibility, [
+      _visibility(context, dock),
     ]),
   ];
 }

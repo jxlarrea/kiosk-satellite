@@ -211,5 +211,15 @@
   "nativeDashboardsLightBrightness": "Luminosità della luce",
   "nativeDashboardsCoverOpenClose": "Apri e chiudi tapparella",
   "nativeDashboardsHvacModes": "Modalità HVAC",
-  "nativeDashboardsEmptyView": "Questa vista non ha ancora schede."
+  "nativeDashboardsEmptyView": "Questa vista non ha ancora schede.",
+  "nativeDashboardsAddDock": "Aggiungi dock",
+  "nativeDashboardsDock": "Dock",
+  "nativeDashboardsDockSettings": "Impostazioni del dock",
+  "nativeDashboardsDockEdge": "Bordo",
+  "nativeDashboardsDockOrderHint": "I dock vengono disposti in ordine. Il primo occupa tutta la lunghezza del suo bordo e i successivi entrano nello spazio rimasto. Sui telefoni, i dock a sinistra e a destra passano in basso.",
+  "nativeDashboardsMoveEarlier": "Sposta prima",
+  "nativeDashboardsMoveLater": "Sposta dopo",
+  "nativeDashboardsRemoveDockTitle": "Rimuovere questo dock?",
+  "nativeDashboardsRemoveDockMessage": "Le sue schede vengono rimosse con esso. Annulla le ripristina finché non tocchi Fine.",
+  "nativeDashboardsNavigationHint": "Pulsanti per le viste della plancia, pensati per i dock."
 }

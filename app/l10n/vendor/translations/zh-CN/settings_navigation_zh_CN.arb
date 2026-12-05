@@ -211,5 +211,15 @@
   "nativeDashboardsLightBrightness": "灯光亮度",
   "nativeDashboardsCoverOpenClose": "窗帘开关",
   "nativeDashboardsHvacModes": "空调模式",
-  "nativeDashboardsEmptyView": "此视图还没有卡片。"
+  "nativeDashboardsEmptyView": "此视图还没有卡片。",
+  "nativeDashboardsAddDock": "添加停靠栏",
+  "nativeDashboardsDock": "停靠栏",
+  "nativeDashboardsDockSettings": "停靠栏设置",
+  "nativeDashboardsDockEdge": "边缘",
+  "nativeDashboardsDockOrderHint": "停靠栏按顺序排布。第一个占满其所在边缘的全长，后面的放入剩余的空间。在手机上，左侧和右侧的停靠栏会移到底部。",
+  "nativeDashboardsMoveEarlier": "前移",
+  "nativeDashboardsMoveLater": "后移",
+  "nativeDashboardsRemoveDockTitle": "移除此停靠栏？",
+  "nativeDashboardsRemoveDockMessage": "其中的卡片会一并移除。在点按完成之前，撤销可以恢复。",
+  "nativeDashboardsNavigationHint": "仪表盘各视图的按钮，专为停靠栏设计。"
 }

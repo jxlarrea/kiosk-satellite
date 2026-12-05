@@ -41,6 +41,7 @@ String cardTypeName(BuildContext context, String type) {
     'clock-weather' => l.nativeDashboardsClockWeather,
     'picture-entity' => l.nativeDashboardsCamera,
     'cover' => l.nativeDashboardsCover,
+    'navigation' => l.settingsMenuNavigation,
     _ => type,
   };
 }
@@ -59,6 +60,7 @@ String _cardTypeHint(BuildContext context, String type) {
     'clock-weather' => l.nativeDashboardsClockWeatherHint,
     'picture-entity' => l.nativeDashboardsCameraHint,
     'cover' => l.nativeDashboardsCoverHint,
+    'navigation' => l.nativeDashboardsNavigationHint,
     _ => '',
   };
 }
@@ -75,6 +77,7 @@ const _cardTypeIcons = {
   'clock-weather': 'mdi:weather-partly-cloudy',
   'picture-entity': 'mdi:cctv',
   'cover': 'mdi:window-shutter',
+  'navigation': 'mdi:compass-outline',
 };
 
 /// The card types by kind, as the Add card picker groups them.
@@ -87,7 +90,7 @@ const cardTypeGroups = {
     'clock-weather',
     'picture-entity',
   ],
-  'layout': ['heading'],
+  'layout': ['heading', 'navigation'],
 };
 
 /// The Add card picker, in the frame and look of the entity and dashboard
@@ -363,6 +366,7 @@ class DashboardEditBar extends StatelessWidget {
     required this.onAddSection,
     required this.onViewSettings,
     required this.onAddView,
+    this.onAddDock,
   });
 
   final DashboardEditor editor;
@@ -374,6 +378,7 @@ class DashboardEditBar extends StatelessWidget {
   final VoidCallback onAddSection;
   final VoidCallback onViewSettings;
   final VoidCallback onAddView;
+  final VoidCallback? onAddDock;
 
   @override
   Widget build(BuildContext context) {
@@ -413,6 +418,8 @@ class DashboardEditBar extends StatelessWidget {
                       onViewSettings();
                     case '\u0000add':
                       onAddView();
+                    case '\u0000dock':
+                      onAddDock?.call();
                     default:
                       editor.select(null);
                       viewPath.value = value;
@@ -442,6 +449,15 @@ class DashboardEditBar extends StatelessWidget {
                       title: Text(l.compassAddView),
                     ),
                   ),
+                  if (onAddDock != null)
+                    PopupMenuItem(
+                      value: '\u0000dock',
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.view_sidebar_outlined),
+                        title: Text(l.nativeDashboardsAddDock),
+                      ),
+                    ),
                 ],
                 child: Padding(
                   padding: const EdgeInsets.only(left: 10, right: 2),
@@ -562,6 +578,11 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
     final shows = widget.shows;
     if (shows == null) return false;
     final view = widget.view;
+    if (dockOfSection(at.section) case final d?) {
+      final docks = editor.dashboard.docks;
+      return !shows(card.config['visibility']) ||
+          (d < docks.length && !shows(docks[d].raw['visibility']));
+    }
     final section = switch (at.section) {
       headerSection => view.header,
       footerSection => view.footer,
@@ -600,6 +621,11 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
   /// against.
   List<({Rect rect, CardAt at})> _baseCards = const [];
   List<({Rect rect, int section})> _landings = const [];
+
+  /// The docks as laid out without a drag's preview, in the frame's own
+  /// coordinates, where a dragged card can land too.
+  List<DockPlacement> _baseDocks = const [];
+  final _frame = GlobalKey();
 
   /// The column gap being dragged to resize the columns beside it, the
   /// widths when it began and the share it has moved since.
@@ -829,9 +855,12 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
     final from = _cardDragging;
     if (from == null) return;
     _edgeScroll(global);
+    final frame = _frame.currentContext?.findRenderObject() as RenderBox?;
     final box = _content.currentContext?.findRenderObject() as RenderBox?;
-    if (box == null) return;
-    final next = cardLanding(box.globalToLocal(global), from);
+    if (box == null || frame == null) return;
+    final next =
+        dockLanding(frame.globalToLocal(global), from) ??
+        cardLanding(box.globalToLocal(global), from);
     if (next != _cardDrop) setState(() => _cardDrop = next);
   }
 
@@ -854,6 +883,40 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
       }
     }
     return (section: into, before: null);
+  }
+
+  /// Where a card dragged from [from] lands in a dock with the finger at
+  /// [p], in the frame's coordinates: before the first of its cards the
+  /// finger is ahead of along the dock, else at its end. Null away from
+  /// the docks.
+  ({int section, int? before})? dockLanding(Offset p, CardAt from) {
+    for (final d in _baseDocks) {
+      if (!d.rect.contains(p)) continue;
+      final into = dockSection(d.index);
+      for (final c in d.cards) {
+        final at = (view: from.view, section: into, card: c.card);
+        if (at == from) continue;
+        if (d.vertical ? p.dy < c.rect.center.dy : p.dx < c.rect.center.dx) {
+          return (section: into, before: c.card);
+        }
+      }
+      return (section: into, before: null);
+    }
+    return null;
+  }
+
+  /// Opens the settings of the dock at [dock].
+  void _editDock(int dock) {
+    editor.selectDock(dock);
+    setState(() => _settings = true);
+  }
+
+  /// Adds a dock on the first free edge, with a Navigation card, and opens
+  /// its settings.
+  void addNewDock() {
+    final made = addDock(editor.doc, freeDockEdge(editor.doc));
+    editor.apply(made.doc, dock: made.dock);
+    setState(() => _settings = true);
   }
 
   /// Drops the dragged card where the cards show it, and picks it.
@@ -993,7 +1056,15 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
     // While a card is dragged the cards show it where it would land.
     final cardFrom = _cardDragging, cardDrop = _cardDrop;
     CardAt? landed;
-    if (cardFrom != null && cardDrop != null) {
+    // Between the view and a dock the card is not shown moving, since it
+    // would leave the widget it is dragged from: the place it lands on
+    // shows solid instead.
+    final crossing =
+        cardFrom != null &&
+        cardDrop != null &&
+        (dockOfSection(cardFrom.section) == null) !=
+            (dockOfSection(cardDrop.section) == null);
+    if (cardFrom != null && cardDrop != null && !crossing) {
       final placed = placeCard(
         doc,
         cardFrom,
@@ -1046,10 +1117,21 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
     final selected = editor.selected;
     final pickedCard = selected != null && selected.view == v;
     final pickedSection = editor.selectedSection;
-    // A picked card or section takes the panel from the view's settings.
-    final viewPanel = _viewSettings && !pickedCard && pickedSection == null;
+    final pickedDock = editor.selectedDock;
+    // A picked card, section or dock takes the panel from the view's
+    // settings.
+    final viewPanel =
+        _viewSettings &&
+        !pickedCard &&
+        pickedSection == null &&
+        pickedDock == null;
     final open =
-        viewPanel || (_settings && (pickedCard || pickedSection != null));
+        viewPanel ||
+        (_settings &&
+            (pickedCard || pickedSection != null || pickedDock != null));
+    final docksNow = identical(doc, editor.doc)
+        ? editor.dashboard.docks
+        : NativeDashboard.fromJson(doc).docks;
     if (_reveal) {
       _reveal = false;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1078,13 +1160,42 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
       builder: (context, box) {
         final narrow = box.maxWidth < 640;
         final panelWidth = narrow ? box.maxWidth : 420.0;
+        // The docks take their edges first, each closing with its Add
+        // card and settings buttons, and the view gets the room left.
+        // The remote admin's picture draws the whole view, taller than the
+        // screen, and the docks keep a screen's length.
+        final shown = MediaQuery.sizeOf(context);
+        final screen = screenClassOf(shown);
+        final laid = Size(box.maxWidth, math.min(box.maxHeight, shown.height));
+        final extra = box.maxHeight - laid.height;
+        final docks = layoutDocks(
+          docksNow,
+          laid,
+          screen,
+          m,
+          endSlot: _dockEnd,
+        ).taller(extra);
+        _baseDocks = identical(docksNow, editor.dashboard.docks)
+            ? docks.docks
+            : layoutDocks(
+                editor.dashboard.docks,
+                laid,
+                screen,
+                m,
+                endSlot: _dockEnd,
+              ).taller(extra).docks;
+        final free = docks.free;
         // The dashboard keeps its full width under a settings panel, so it
         // looks as it will. The panel lies over its right side, and the
         // dashboard scrolls sideways to what is under it.
-        final canvasWidth = box.maxWidth;
+        final canvasWidth = free.width;
         final viewWidth = open && !narrow
             ? box.maxWidth - panelWidth
             : box.maxWidth;
+        final viewportWidth = math.max(
+          0.0,
+          math.min(free.right, viewWidth) - free.left,
+        );
         // The footer keeps clear of the columns' Add section slots.
         final belowColumns = m.rowHeight + inset + m.sectionGap;
         final layout = layoutView(
@@ -1165,7 +1276,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
         if (onReport != null) {
           // Where each part is, from the picture's top left corner.
           final top = m.edge(view, 'top');
-          Rect at(Rect r) => r.shift(Offset(0, top));
+          Rect at(Rect r) => r.shift(Offset(free.left, free.top + top));
           final gaps = <({Rect rect, int column})>[
             if (layout.ownColumns)
               for (var c = 0; c < layout.columns - 1; c++)
@@ -1189,7 +1300,8 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
           ];
           onReport(
             EditCanvasReport(
-              height: top + contentHeight,
+              height:
+                  free.top + top + contentHeight + box.maxHeight - free.bottom,
               cards: [
                 for (final p in layout.cards)
                   if (cardAtOf[p.card] case final a?)
@@ -1199,11 +1311,42 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                       type: p.card.type,
                       hidden: _hiddenNow(p.card, a),
                     ),
+                for (final d in docks.docks)
+                  for (final c in d.cards)
+                    (
+                      rect: c.rect,
+                      at: (
+                        view: v,
+                        section: dockSection(d.index),
+                        card: c.card,
+                      ),
+                      type: d.dock.cards[c.card].type,
+                      hidden: _hiddenNow(d.dock.cards[c.card], (
+                        view: v,
+                        section: dockSection(d.index),
+                        card: c.card,
+                      )),
+                    ),
               ],
               addCard: [
                 for (final p in layout.cards)
                   if (slotOf[p.card] case final si?)
                     (rect: at(down(p.rect)), section: si),
+                for (final d in docks.docks)
+                  if (d.end case final e?)
+                    (
+                      rect: _dockButtons(e, d.vertical).$1,
+                      section: dockSection(d.index),
+                    ),
+              ],
+              docks: [
+                for (final d in docks.docks)
+                  (
+                    rect: d.rect,
+                    settings: _dockButtons(d.end!, d.vertical).$2,
+                    dock: d.index,
+                    vertical: d.vertical,
+                  ),
               ],
               sections: [
                 for (final (i, r) in outlines.indexed)
@@ -1235,20 +1378,32 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
             ),
           );
         }
-        Rect? cardRect;
+        Rect? cardRect, dockCardRect;
         if (pickedCard && from == null && cardFrom == null) {
           for (final p in layout.cards) {
             if (cardAtOf[p.card] == selected) cardRect = down(p.rect);
           }
+          for (final d in docks.docks) {
+            for (final c in d.cards) {
+              if ((view: v, section: dockSection(d.index), card: c.card) ==
+                  selected) {
+                dockCardRect = c.rect;
+              }
+            }
+          }
         }
+        // Where a card dragged between the view and a dock lands, shown
+        // solid since the cards do not move to show it.
+        final crossInto = crossing ? cardDrop.section : null;
         return Stack(
+          key: _frame,
           children: [
             Positioned(
               key: _viewport,
-              left: 0,
-              top: 0,
-              bottom: 0,
-              width: viewWidth,
+              left: free.left,
+              top: free.top,
+              height: free.height,
+              width: viewportWidth,
               child: GestureDetector(
                 // A tap on the page away from the cards lets go of the pick.
                 behavior: HitTestBehavior.translucent,
@@ -1314,14 +1469,16 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                                         // shows solid.
                                         color:
                                             i == pickedSection ||
-                                                order[i] == from
+                                                order[i] == from ||
+                                                i == crossInto
                                             ? scheme.primary
                                             : scope.theme.muted.withValues(
                                                 alpha: .55,
                                               ),
                                         solid:
                                             i == pickedSection ||
-                                            order[i] == from,
+                                            order[i] == from ||
+                                            i == crossInto,
                                       ),
                                     ),
                                   ),
@@ -1335,6 +1492,9 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                                       opacity:
                                           (landed != null &&
                                                   cardAtOf[p.card] == landed) ||
+                                              (crossing &&
+                                                  cardAtOf[p.card] ==
+                                                      cardFrom) ||
                                               from != null &&
                                                   own(
                                                         slotOf[p.card] ??
@@ -1478,11 +1638,103 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                       ),
               ),
             ),
+            for (final d in docks.docks) ...[
+              Positioned.fromRect(
+                key: ValueKey('dock-outline-${d.dock.id}'),
+                rect: d.rect.deflate(dockPadding(m) / 3),
+                child: IgnorePointer(
+                  child: _SectionOutline(
+                    radius: m.radius + dockPadding(m) * 2 / 3,
+                    color:
+                        d.index == pickedDock ||
+                            crossInto == dockSection(d.index)
+                        ? scheme.primary
+                        : scope.theme.muted.withValues(alpha: .55),
+                    solid:
+                        d.index == pickedDock ||
+                        crossInto == dockSection(d.index),
+                  ),
+                ),
+              ),
+              for (final c in d.cards)
+                () {
+                  final at = (
+                    view: v,
+                    section: dockSection(d.index),
+                    card: c.card,
+                  );
+                  final own = cardFrom != null && landed != null
+                      ? cardBeforePlace(at, cardFrom, landed)
+                      : at;
+                  final card = d.dock.cards[c.card];
+                  return AnimatedPositioned.fromRect(
+                    key: ValueKey('dock-card-${own.section}-${own.card}'),
+                    duration: glide,
+                    curve: Curves.easeOut,
+                    rect: c.rect,
+                    child: Opacity(
+                      opacity: at == landed || (crossing && at == cardFrom)
+                          ? .35
+                          : 1,
+                      child: _CardDrag(
+                        at: at,
+                        size: c.rect.size,
+                        radius: m.radius,
+                        color: scheme.primary,
+                        onStart: _cardDragStart,
+                        onUpdate: _cardDragUpdate,
+                        onEnd: _cardDragEnd,
+                        child: _EditableCard(
+                          card: card,
+                          at: at,
+                          hidden: _hiddenNow(card, at),
+                          selected: at == selected,
+                          scope: scope,
+                          onTap: editor.select,
+                        ),
+                      ),
+                    ),
+                  );
+                }(),
+              if (d.end case final e?)
+                for (final (r, icon, tip, onTap) in [
+                  (
+                    _dockButtons(e, d.vertical).$1,
+                    Icons.add,
+                    l.nativeDashboardsAddCard,
+                    () => unawaited(add(section: dockSection(d.index))),
+                  ),
+                  (
+                    _dockButtons(e, d.vertical).$2,
+                    Icons.tune,
+                    l.nativeDashboardsDockSettings,
+                    () => _editDock(d.index),
+                  ),
+                ])
+                  Positioned.fromRect(
+                    rect: r,
+                    child: _DockButton(
+                      icon: icon,
+                      tooltip: tip,
+                      scope: scope,
+                      onTap: onTap,
+                    ),
+                  ),
+            ],
+            if (dockCardRect != null)
+              Positioned(
+                left: (dockCardRect.right - 8 - _toolbarWidth).clamp(
+                  8.0,
+                  math.max(8.0, box.maxWidth - _toolbarWidth - 8),
+                ),
+                top: math.max(4.0, dockCardRect.top - 20),
+                child: _Toolbar(tools: _cardTools(context, selected!)),
+              ),
             if (!(open && narrow) && !widget.remote)
               Positioned(
                 left: 0,
                 width: viewWidth,
-                bottom: 16,
+                bottom: 16 + box.maxHeight - free.bottom,
                 child: Center(
                   // Icons alone where the labels do not fit, and smaller
                   // rather than cut on the narrowest screens.
@@ -1500,6 +1752,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                         onAddSection: addEmptySection,
                         onViewSettings: openViewSettings,
                         onAddView: addNewView,
+                        onAddDock: addNewDock,
                       ),
                     ),
                   ),
@@ -1529,6 +1782,14 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                         scope: scope,
                         onClose: () => setState(() => _settings = false),
                       )
+                    : pickedDock != null
+                    ? DockSettingsPanel(
+                        key: ValueKey(('dock', pickedDock)),
+                        editor: editor,
+                        dock: pickedDock,
+                        onClose: () => setState(() => _settings = false),
+                        manager: widget.manager,
+                      )
                     : SectionSettingsPanel(
                         key: ValueKey(('section', pickedSection)),
                         editor: editor,
@@ -1549,6 +1810,63 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
 /// settings button.
 const _tabWidth = 92.0;
 
+/// The room at the end of a dock in edit mode for its Add card and
+/// settings buttons, one after the other along the dock.
+const _dockEnd = 88.0;
+
+/// The Add card and the settings button in the end [e] of a dock.
+(Rect, Rect) _dockButtons(Rect e, bool vertical) {
+  if (vertical) {
+    final h = (e.height - 8) / 2;
+    return (
+      Rect.fromLTWH(e.left, e.top, e.width, h),
+      Rect.fromLTWH(e.left, e.bottom - h, e.width, h),
+    );
+  }
+  final w = (e.width - 8) / 2;
+  return (
+    Rect.fromLTWH(e.left, e.top, w, e.height),
+    Rect.fromLTWH(e.right - w, e.top, w, e.height),
+  );
+}
+
+/// One of the buttons at the end of a dock in edit mode: an outline like
+/// the Add card slots, with its icon.
+class _DockButton extends StatelessWidget {
+  const _DockButton({
+    required this.icon,
+    required this.tooltip,
+    required this.scope,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final CardScope scope;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = scope.theme;
+    final radius = BorderRadius.circular(scope.metrics.radius * .6);
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(color: t.muted.withValues(alpha: .5), width: 1.5),
+        ),
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onTap,
+          child: Center(child: Icon(icon, color: t.muted)),
+        ),
+      ),
+    );
+  }
+}
+
 /// Where the parts of a view in edit mode landed, for the remote admin's
 /// editor to lay its clicks and drags over the picture: the cards and
 /// their Add card slots, each section's outline and tab, the Add section
@@ -1566,6 +1884,7 @@ class EditCanvasReport {
     required this.gaps,
     required this.header,
     required this.footer,
+    this.docks = const [],
     required this.sectionColumns,
     required this.columnCount,
     required this.shares,
@@ -1580,6 +1899,10 @@ class EditCanvasReport {
   final List<({Rect rect, int column})> gaps;
   final Rect? header;
   final Rect? footer;
+
+  /// Each dock's band, its settings button, its place in the dashboard's
+  /// docks and whether it runs down a side.
+  final List<({Rect rect, Rect settings, int dock, bool vertical})> docks;
   final List<int?> sectionColumns;
   final int columnCount;
   final List<double> shares;
@@ -1609,6 +1932,15 @@ class EditCanvasReport {
     gaps: [for (final g in gaps) (rect: g.rect.shift(by), column: g.column)],
     header: header?.shift(by),
     footer: footer?.shift(by),
+    docks: [
+      for (final d in docks)
+        (
+          rect: d.rect.shift(by),
+          settings: d.settings.shift(by),
+          dock: d.dock,
+          vertical: d.vertical,
+        ),
+    ],
     sectionColumns: sectionColumns,
     columnCount: columnCount,
     shares: shares,
@@ -2760,6 +3092,116 @@ class _Choice<T> extends StatelessWidget {
     selected: {value},
     onSelectionChanged: (v) => onChanged(v.first),
   );
+}
+
+/// The settings of the dock at [dock]: its edge, its size and its
+/// visibility, with Move earlier, Move later and Remove. Each change goes
+/// to the working copy at once.
+class DockSettingsPanel extends StatefulWidget {
+  const DockSettingsPanel({
+    super.key,
+    required this.editor,
+    required this.dock,
+    required this.onClose,
+    required this.manager,
+  });
+
+  final DashboardEditor editor;
+  final int dock;
+  final VoidCallback onClose;
+  final NativeDashboardManager manager;
+
+  @override
+  State<DockSettingsPanel> createState() => _DockSettingsPanelState();
+}
+
+class _DockSettingsPanelState extends State<DockSettingsPanel> {
+  /// The open group.
+  String _open = 'general';
+
+  DashboardEditor get editor => widget.editor;
+  int get dock => widget.dock;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10n(context);
+    final scheme = Theme.of(context).colorScheme;
+    final screen = screenClassOf(MediaQuery.sizeOf(context));
+    return _PanelShell(
+      title: l.nativeDashboardsDock,
+      onClose: widget.onClose,
+      child: ListenableBuilder(
+        listenable: editor,
+        builder: (context, _) {
+          final docks = editor.dashboard.docks;
+          if (dock >= docks.length) return const SizedBox.shrink();
+          return _SchemaGroups(
+            groups: dockSettings(context, dockAt(editor.doc, dock), screen),
+            open: _open,
+            onToggle: (key) => setState(() => _open = _open == key ? '' : key),
+            manager: widget.manager,
+            onChanged: (row, value, merge) => editor.apply(
+              replaceDock(editor.doc, dock, row.apply!(value)),
+              dock: dock,
+              merge: merge ? 'dock$dock:${row.id}' : null,
+            ),
+            trailing: [
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: dock == 0
+                        ? null
+                        : () {
+                            final moved = moveDock(editor.doc, dock, -1);
+                            if (moved != null) {
+                              editor.apply(moved.doc, dock: moved.dock);
+                            }
+                          },
+                    icon: const Icon(Icons.arrow_upward),
+                    label: Text(l.nativeDashboardsMoveEarlier),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: dock >= docks.length - 1
+                        ? null
+                        : () {
+                            final moved = moveDock(editor.doc, dock, 1);
+                            if (moved != null) {
+                              editor.apply(moved.doc, dock: moved.dock);
+                            }
+                          },
+                    icon: const Icon(Icons.arrow_downward),
+                    label: Text(l.nativeDashboardsMoveLater),
+                  ),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: scheme.error,
+                    ),
+                    onPressed: () async {
+                      final sure = await showConfirmDialog(
+                        context,
+                        title: l.nativeDashboardsRemoveDockTitle,
+                        message: l.nativeDashboardsRemoveDockMessage,
+                        confirmLabel: l.commonRemove,
+                        destructive: true,
+                      );
+                      if (!sure) return;
+                      editor.apply(removeDock(editor.doc, dock));
+                      widget.onClose();
+                    },
+                    icon: const Icon(Icons.delete_outline),
+                    label: Text(l.commonRemove),
+                  ),
+                ],
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
 }
 
 /// The settings of the section at [section] of [view]: how many of the

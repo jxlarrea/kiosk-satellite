@@ -45314,6 +45314,116 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsAddDock": "Dodaj dok",
+  "@nativeDashboardsAddDock": {
+    "context": "Native Dashboards:Editor",
+    "description": "Menu item and button in edit mode that adds a dock, a band of cards along an edge of the screen that stays in place on every view.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsDock": "Dok",
+  "@nativeDashboardsDock": {
+    "context": "Native Dashboards:Editor",
+    "description": "Title of a dock's settings panel and the label on a dock's outline in edit mode. A dock is a band of cards along an edge of the screen that stays in place on every view.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsDockSettings": "Ustawienia doku",
+  "@nativeDashboardsDockSettings": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tooltip of the button at the end of a dock in edit mode that opens its settings.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsDockEdge": "Krawędź",
+  "@nativeDashboardsDockEdge": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of a dock: the edge of the screen it stands on (left, right, top or bottom).",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsDockOrderHint": "Doki są układane po kolei. Pierwszy zajmuje całą długość swojej krawędzi, a kolejne mieszczą się w pozostałym miejscu. Na telefonach doki z lewej i prawej strony przechodzą na dół.",
+  "@nativeDashboardsDockOrderHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Note in a dock's settings that explains how the order of docks decides their layout.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMoveEarlier": "Przesuń wcześniej",
+  "@nativeDashboardsMoveEarlier": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button in a dock's settings that moves it one place earlier in the order docks are laid out in.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMoveLater": "Przesuń później",
+  "@nativeDashboardsMoveLater": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button in a dock's settings that moves it one place later in the order docks are laid out in.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsRemoveDockTitle": "Usunąć ten dok?",
+  "@nativeDashboardsRemoveDockTitle": {
+    "context": "Native Dashboards:Editor",
+    "description": "Title of the dialog that confirms removing a dock in edit mode.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsRemoveDockMessage": "Jego karty zostaną usunięte razem z nim. Cofnij przywraca je, dopóki nie dotkniesz Gotowe.",
+  "@nativeDashboardsRemoveDockMessage": {
+    "context": "Native Dashboards:Editor",
+    "description": "Message of the dialog that confirms removing a dock in edit mode.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsNavigationHint": "Przyciski widoków pulpitu, stworzone dla doków.",
+  "@nativeDashboardsNavigationHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Navigation card shows, in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Jasność adaptacyjna",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

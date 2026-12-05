@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../managers/native_dashboards/dashboard_model.dart';
@@ -12,6 +13,7 @@ import 'cover_card.dart';
 import 'dashboard_theme.dart';
 import 'graph_cards.dart';
 import 'more_info.dart';
+import 'navigation_card.dart';
 import 'dial_cards.dart';
 
 /// What a card needs from around it.
@@ -21,10 +23,28 @@ class CardScope {
     this.theme,
     this.metrics, {
     this.preview = false,
+    this.dashboard,
+    this.viewPath,
   });
   final NativeDashboardManager manager;
   final DashboardTheme theme;
   final DashboardMetrics metrics;
+
+  /// The dashboard the cards are on, and its view on screen, for the
+  /// Navigation card.
+  final NativeDashboard? dashboard;
+  final ValueListenable<String?>? viewPath;
+
+  /// This scope on [dashboard], showing the view at [viewPath].
+  CardScope on(NativeDashboard dashboard, ValueListenable<String?> viewPath) =>
+      CardScope(
+        manager,
+        theme,
+        metrics,
+        preview: preview,
+        dashboard: dashboard,
+        viewPath: viewPath,
+      );
 
   /// Drawn offscreen for the remote admin's editor: a still picture, no
   /// video and nothing that runs.
@@ -98,6 +118,7 @@ class DashboardCardView extends StatelessWidget {
       'clock-weather' => ClockWeatherCard(card: card, scope: scope),
       'picture-entity' => CameraCard(card: card, scope: scope),
       'cover' => CoverCard(card: card, scope: scope),
+      'navigation' => NavigationCard(card: card, scope: scope),
       _ => CardShell(
         scope: scope,
         child: Center(

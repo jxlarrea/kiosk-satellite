@@ -151,6 +151,7 @@ class NativeDashboardManager extends Manager {
     final lists = [
       for (final v in dashboard.views) v.raw['visibility'],
       ...view.visibilityLists,
+      ...dashboard.dockVisibilityLists,
     ];
     final types = {for (final l in lists) ...conditionTypes(l)};
     if (types.isEmpty) return _never;
@@ -392,8 +393,14 @@ class NativeDashboardManager extends Manager {
   /// The entities on screen, the start dashboard's and any dashboard
   /// opened over it, painted from the cache first, then subscribed live.
   Set<String> get _visibleIds => {
-    if (current.value case final d?) ...d.view(viewPath.value).entityIds,
-    if (home.value case final d?) ...d.view(homeViewPath.value).entityIds,
+    if (current.value case final d?) ...[
+      ...d.view(viewPath.value).entityIds,
+      ...d.dockEntityIds,
+    ],
+    if (home.value case final d?) ...[
+      ...d.view(homeViewPath.value).entityIds,
+      ...d.dockEntityIds,
+    ],
     // The more info dialog's entity, which need not be on the view.
     ?moreInfo.value,
     // Cards added in edit mode, live before they are saved.
@@ -401,6 +408,7 @@ class NativeDashboardManager extends Manager {
       ...e.dashboard
           .view((editingHome ? homeViewPath : viewPath).value)
           .entityIds,
+    if (editor.value case final e?) ...e.dashboard.dockEntityIds,
   };
 
   void _follow() {

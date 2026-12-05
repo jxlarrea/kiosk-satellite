@@ -211,5 +211,15 @@
   "nativeDashboardsLightBrightness": "Brillo de la luz",
   "nativeDashboardsCoverOpenClose": "Abrir y cerrar persiana",
   "nativeDashboardsHvacModes": "Modos de climatización",
-  "nativeDashboardsEmptyView": "Esta vista aún no tiene tarjetas."
+  "nativeDashboardsEmptyView": "Esta vista aún no tiene tarjetas.",
+  "nativeDashboardsAddDock": "Añadir dock",
+  "nativeDashboardsDock": "Dock",
+  "nativeDashboardsDockSettings": "Ajustes del dock",
+  "nativeDashboardsDockEdge": "Borde",
+  "nativeDashboardsDockOrderHint": "Los docks se colocan en orden. El primero ocupa todo el largo de su borde y los siguientes caben en el espacio que queda. En los teléfonos, los docks de la izquierda y la derecha pasan abajo.",
+  "nativeDashboardsMoveEarlier": "Mover antes",
+  "nativeDashboardsMoveLater": "Mover después",
+  "nativeDashboardsRemoveDockTitle": "¿Quitar este dock?",
+  "nativeDashboardsRemoveDockMessage": "Sus tarjetas se quitan con él. Deshacer las recupera hasta que toques Hecho.",
+  "nativeDashboardsNavigationHint": "Botones para las vistas del panel, pensados para los docks."
 }

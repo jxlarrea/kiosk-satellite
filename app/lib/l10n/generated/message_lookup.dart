@@ -3642,6 +3642,17 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsCoverOpenClose': (s) => s.nativeDashboardsCoverOpenClose,
   'nativeDashboardsHvacModes': (s) => s.nativeDashboardsHvacModes,
   'nativeDashboardsEmptyView': (s) => s.nativeDashboardsEmptyView,
+  'nativeDashboardsAddDock': (s) => s.nativeDashboardsAddDock,
+  'nativeDashboardsDock': (s) => s.nativeDashboardsDock,
+  'nativeDashboardsDockSettings': (s) => s.nativeDashboardsDockSettings,
+  'nativeDashboardsDockEdge': (s) => s.nativeDashboardsDockEdge,
+  'nativeDashboardsDockOrderHint': (s) => s.nativeDashboardsDockOrderHint,
+  'nativeDashboardsMoveEarlier': (s) => s.nativeDashboardsMoveEarlier,
+  'nativeDashboardsMoveLater': (s) => s.nativeDashboardsMoveLater,
+  'nativeDashboardsRemoveDockTitle': (s) => s.nativeDashboardsRemoveDockTitle,
+  'nativeDashboardsRemoveDockMessage': (s) =>
+      s.nativeDashboardsRemoveDockMessage,
+  'nativeDashboardsNavigationHint': (s) => s.nativeDashboardsNavigationHint,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

@@ -12172,6 +12172,39 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsEmptyView => 'Questa vista non ha ancora schede.';
 
   @override
+  String get nativeDashboardsAddDock => 'Aggiungi dock';
+
+  @override
+  String get nativeDashboardsDock => 'Dock';
+
+  @override
+  String get nativeDashboardsDockSettings => 'Impostazioni del dock';
+
+  @override
+  String get nativeDashboardsDockEdge => 'Bordo';
+
+  @override
+  String get nativeDashboardsDockOrderHint =>
+      'I dock vengono disposti in ordine. Il primo occupa tutta la lunghezza del suo bordo e i successivi entrano nello spazio rimasto. Sui telefoni, i dock a sinistra e a destra passano in basso.';
+
+  @override
+  String get nativeDashboardsMoveEarlier => 'Sposta prima';
+
+  @override
+  String get nativeDashboardsMoveLater => 'Sposta dopo';
+
+  @override
+  String get nativeDashboardsRemoveDockTitle => 'Rimuovere questo dock?';
+
+  @override
+  String get nativeDashboardsRemoveDockMessage =>
+      'Le sue schede vengono rimosse con esso. Annulla le ripristina finché non tocchi Fine.';
+
+  @override
+  String get nativeDashboardsNavigationHint =>
+      'Pulsanti per le viste della plancia, pensati per i dock.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';
 
   @override

@@ -211,5 +211,15 @@
   "nativeDashboardsLightBrightness": "Helderheid van het licht",
   "nativeDashboardsCoverOpenClose": "Raambekleding openen en sluiten",
   "nativeDashboardsHvacModes": "HVAC-modi",
-  "nativeDashboardsEmptyView": "Deze weergave heeft nog geen kaarten."
+  "nativeDashboardsEmptyView": "Deze weergave heeft nog geen kaarten.",
+  "nativeDashboardsAddDock": "Dock toevoegen",
+  "nativeDashboardsDock": "Dock",
+  "nativeDashboardsDockSettings": "Dock-instellingen",
+  "nativeDashboardsDockEdge": "Rand",
+  "nativeDashboardsDockOrderHint": "Docks worden op volgorde geplaatst. De eerste beslaat de volle lengte van zijn rand en de volgende passen in de ruimte die overblijft. Op telefoons gaan linker en rechter docks naar onderen.",
+  "nativeDashboardsMoveEarlier": "Eerder plaatsen",
+  "nativeDashboardsMoveLater": "Later plaatsen",
+  "nativeDashboardsRemoveDockTitle": "Dit dock verwijderen?",
+  "nativeDashboardsRemoveDockMessage": "De kaarten worden mee verwijderd. Ongedaan maken brengt ze terug tot je op Klaar tikt.",
+  "nativeDashboardsNavigationHint": "Knoppen voor de weergaven van het dashboard, gemaakt voor docks."
 }

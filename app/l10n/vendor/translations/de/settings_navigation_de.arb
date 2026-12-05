@@ -211,5 +211,15 @@
   "nativeDashboardsLightBrightness": "Lichthelligkeit",
   "nativeDashboardsCoverOpenClose": "Abdeckung öffnen und schließen",
   "nativeDashboardsHvacModes": "HVAC-Modi",
-  "nativeDashboardsEmptyView": "Diese Ansicht hat noch keine Karten."
+  "nativeDashboardsEmptyView": "Diese Ansicht hat noch keine Karten.",
+  "nativeDashboardsAddDock": "Dock hinzufügen",
+  "nativeDashboardsDock": "Dock",
+  "nativeDashboardsDockSettings": "Dock-Einstellungen",
+  "nativeDashboardsDockEdge": "Rand",
+  "nativeDashboardsDockOrderHint": "Docks werden der Reihe nach angeordnet. Das erste nimmt die ganze Länge seines Rands ein und die nächsten passen in den verbleibenden Platz. Auf Smartphones wandern linke und rechte Docks nach unten.",
+  "nativeDashboardsMoveEarlier": "Nach vorne",
+  "nativeDashboardsMoveLater": "Nach hinten",
+  "nativeDashboardsRemoveDockTitle": "Dieses Dock entfernen?",
+  "nativeDashboardsRemoveDockMessage": "Seine Karten werden mit entfernt. Rückgängig holt sie zurück, bis du auf Fertig tippst.",
+  "nativeDashboardsNavigationHint": "Schaltflächen für die Ansichten des Dashboards, gemacht für Docks."
 }

@@ -156,7 +156,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
         // A theme can round its cards its own way (Home Assistant's
         // ha-card radius).
         final cardRadius = theme.cardRadius;
-        final scope = CardScope(
+        final baseScope = CardScope(
           widget.manager,
           theme,
           cardRadius == null ? m : m.withRadius(cardRadius),
@@ -185,6 +185,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                 final dashboard = editor?.dashboard ?? widget.dashboard;
                 final path = widget.viewPath.value;
                 final view = dashboard.view(path);
+                final scope = baseScope.on(dashboard, widget.viewPath);
                 // Visibility conditions re-check as what they read changes.
                 return ListenableBuilder(
                   listenable: widget.manager.visibilityChanges(dashboard, view),
@@ -211,36 +212,70 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                   shows: shows,
                                 )
                               : LayoutBuilder(
-                                  builder: (context, box) {
+                                  builder: (context, outer) {
+                                    // The docks take their edges first, and
+                                    // the view gets the room left.
+                                    final docks = layoutDocks(
+                                      dashboard.docks,
+                                      outer.biggest,
+                                      screen,
+                                      scope.metrics,
+                                      shows: shows,
+                                    );
+                                    final box = BoxConstraints.tight(
+                                      docks.free.size,
+                                    );
                                     final layout = layoutView(
                                       view,
                                       box.maxWidth,
                                       m,
                                       shows: shows,
                                     );
+                                    Widget docked(Widget child) => Stack(
+                                      children: [
+                                        Positioned.fromRect(
+                                          rect: docks.free,
+                                          child: child,
+                                        ),
+                                        for (final d in docks.docks)
+                                          for (final c in d.cards)
+                                            Positioned.fromRect(
+                                              key: ValueKey(
+                                                'dock-${d.dock.id}-${c.card}',
+                                              ),
+                                              rect: c.rect,
+                                              child: DashboardCardView(
+                                                card: d.dock.cards[c.card],
+                                                scope: scope,
+                                              ),
+                                            ),
+                                      ],
+                                    );
                                     // No fade at the edges: the cards end
                                     // where the screen does.
-                                    return SingleChildScrollView(
-                                      key: PageStorageKey(
-                                        'native-dashboard-${dashboard.id}-${view.path}',
-                                      ),
-                                      padding: EdgeInsets.only(
-                                        top: m.edge(view, 'top'),
-                                      ),
-                                      child: SizedBox(
-                                        height: layout.height,
-                                        child: Stack(
-                                          children: [
-                                            for (final p in layout.cards)
-                                              Positioned.fromRect(
-                                                rect: p.rect,
-                                                child: DashboardCardView(
-                                                  key: ValueKey(p.card.id),
-                                                  card: p.card,
-                                                  scope: scope,
+                                    return docked(
+                                      SingleChildScrollView(
+                                        key: PageStorageKey(
+                                          'native-dashboard-${dashboard.id}-${view.path}',
+                                        ),
+                                        padding: EdgeInsets.only(
+                                          top: m.edge(view, 'top'),
+                                        ),
+                                        child: SizedBox(
+                                          height: layout.height,
+                                          child: Stack(
+                                            children: [
+                                              for (final p in layout.cards)
+                                                Positioned.fromRect(
+                                                  rect: p.rect,
+                                                  child: DashboardCardView(
+                                                    key: ValueKey(p.card.id),
+                                                    card: p.card,
+                                                    scope: scope,
+                                                  ),
                                                 ),
-                                              ),
-                                          ],
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     );

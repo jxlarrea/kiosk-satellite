@@ -1312,6 +1312,68 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a dock with a Navigation card switches views', (tester) async {
+      final doc = officeDoc();
+      (doc['views'] as List).add({
+        'path': 'second',
+        'title': 'Second',
+        'icon': 'mdi:sofa',
+        'sections': <Object?>[],
+      });
+      doc['docks'] = [
+        {
+          'id': 'k1',
+          'edge': 'left',
+          'cards': [
+            {'type': 'navigation'},
+          ],
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      await pumpScreen(tester, const Size(1280, 800));
+      // The dock runs down the left edge and the view starts after it.
+      final office = tester.getRect(find.text('Office').first);
+      expect(office.left, lessThan(100));
+      expect(tester.getRect(find.text('Lights')).left, greaterThan(100));
+      await tester.tap(find.text('Second'));
+      await tester.pump();
+      expect(manager.viewPath.value, 'second');
+      expect(find.text('Lights'), findsNothing);
+      // On a phone the dock moves to the bottom.
+      await pumpScreen(tester, const Size(390, 844));
+      expect(tester.getRect(find.text('Second')).top, greaterThan(700));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('edit mode adds a dock and edits its cards', (tester) async {
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      await tester.tap(find.text('Office').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add dock'));
+      await tester.pumpAndSettle();
+      final editor = manager.editor.value!;
+      expect(editor.dashboard.docks.single.edge, 'left');
+      expect(editor.dashboard.docks.single.cards.single.type, 'navigation');
+      expect(editor.selectedDock, 0);
+      // Its settings open: the edge, the width and the order note.
+      expect(find.text('Edge'), findsOneWidget);
+      expect(find.text('Move earlier'), findsOneWidget);
+      // A tap on its card picks it, with the card toolbar.
+      await tester.tap(find.byTooltip('Close').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Office').first);
+      await tester.pump();
+      expect(editor.selected, (view: 0, section: dockSection(0), card: 0));
+      // Undo takes the dock away again.
+      await tester.tap(find.byTooltip('Undo'));
+      await tester.pump();
+      expect(manager.editor.value!.dashboard.docks, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a long press drags a card into another section', (
       tester,
     ) async {

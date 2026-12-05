@@ -12239,6 +12239,39 @@ class UiStringsDe extends UiStrings {
       'Diese Ansicht hat noch keine Karten.';
 
   @override
+  String get nativeDashboardsAddDock => 'Dock hinzufügen';
+
+  @override
+  String get nativeDashboardsDock => 'Dock';
+
+  @override
+  String get nativeDashboardsDockSettings => 'Dock-Einstellungen';
+
+  @override
+  String get nativeDashboardsDockEdge => 'Rand';
+
+  @override
+  String get nativeDashboardsDockOrderHint =>
+      'Docks werden der Reihe nach angeordnet. Das erste nimmt die ganze Länge seines Rands ein und die nächsten passen in den verbleibenden Platz. Auf Smartphones wandern linke und rechte Docks nach unten.';
+
+  @override
+  String get nativeDashboardsMoveEarlier => 'Nach vorne';
+
+  @override
+  String get nativeDashboardsMoveLater => 'Nach hinten';
+
+  @override
+  String get nativeDashboardsRemoveDockTitle => 'Dieses Dock entfernen?';
+
+  @override
+  String get nativeDashboardsRemoveDockMessage =>
+      'Seine Karten werden mit entfernt. Rückgängig holt sie zurück, bis du auf Fertig tippst.';
+
+  @override
+  String get nativeDashboardsNavigationHint =>
+      'Schaltflächen für die Ansichten des Dashboards, gemacht für Docks.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';
 
   @override

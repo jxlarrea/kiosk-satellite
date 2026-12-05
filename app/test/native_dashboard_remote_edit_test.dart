@@ -122,6 +122,39 @@ void main() {
     );
   });
 
+  test('docks hold cards as sections do and keep their order', () {
+    var r = applyDashboardOp(doc(), 'dock.add', {});
+    expect(r.landed['dock'], 0);
+    r = applyDashboardOp(r.doc, 'dock.add', {});
+    final docks = r.doc['docks'] as List;
+    expect([for (final d in docks) (d as Map)['edge']], ['left', 'bottom']);
+    expect(((docks.first as Map)['cards'] as List).single, {
+      'type': 'navigation',
+    });
+    // A card moves from a section into a dock and back.
+    r = applyDashboardOp(r.doc, 'card.place', {
+      'at': {'view': 0, 'section': 0, 'card': 1},
+      'section': dockSection(1),
+      'before': 0,
+    });
+    expect(r.landed['at'], {'view': 0, 'section': dockSection(1), 'card': 0});
+    expect(cards(r.doc).length, 1);
+    r = applyDashboardOp(r.doc, 'card.add', {
+      'view': 0,
+      'section': dockSection(0),
+      'type': 'heading',
+    });
+    expect(r.landed['at'], {'view': 0, 'section': dockSection(0), 'card': 1});
+    r = applyDashboardOp(r.doc, 'dock.move', {'dock': 1, 'by': -1});
+    expect(((r.doc['docks'] as List).first as Map)['edge'], 'bottom');
+    r = applyDashboardOp(r.doc, 'dock.remove', {'dock': 0});
+    expect((r.doc['docks'] as List).length, 1);
+    expect(
+      () => applyDashboardOp(r.doc, 'dock.move', {'dock': 0, 'by': -1}),
+      throwsFormatException,
+    );
+  });
+
   test('an edit that does not apply is refused', () {
     expect(
       () => applyDashboardOp(doc(), 'card.remove', {

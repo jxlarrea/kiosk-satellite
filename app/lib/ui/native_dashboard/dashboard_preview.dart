@@ -140,6 +140,19 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
             part: raw,
             title: l.nativeDashboardsSectionSettings,
           );
+        case 'dock':
+          final raw = dockAt(doc, at('dock'));
+          final size = Size(
+            (p['width'] as num?)?.toDouble() ??
+                MediaQuery.sizeOf(context).width,
+            (p['height'] as num?)?.toDouble() ??
+                MediaQuery.sizeOf(context).height,
+          );
+          return (
+            groups: dockSettings(context, raw, screenClassOf(size)),
+            part: raw,
+            title: l.nativeDashboardsDock,
+          );
         case 'view':
           final view = d.views[at('view')];
           final size = Size(
@@ -228,6 +241,7 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
         ), part);
       }(),
       'section' => replaceSection(doc, at('view'), at('section'), part),
+      'dock' => replaceDock(doc, at('dock'), part),
       _ => replaceView(doc, at('view'), part),
     };
     try {
@@ -390,6 +404,16 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
       ],
       if (report.header case final r?) 'header': box(r),
       if (report.footer case final r?) 'footer': box(r),
+      'docks': [
+        for (final k in report.docks)
+          {
+            'dock': k.dock,
+            'section': dockSection(k.dock),
+            'vertical': k.vertical,
+            ...box(k.rect),
+            'settings': box(k.settings),
+          },
+      ],
       'sectionColumns': report.sectionColumns,
       'columnCount': report.columnCount,
       'shares': report.shares,
@@ -626,9 +650,14 @@ class _EditPicture extends StatelessWidget {
     final m0 = DashboardMetrics.of(screenClassOf(screen));
     final cardRadius = theme.cardRadius;
     final m = cardRadius == null ? m0 : m0.withRadius(cardRadius);
-    final scope = CardScope(manager, theme, m, preview: true);
     final editor = DashboardEditor(input.doc);
     final view = editor.dashboard.view(input.path);
+    final scope = CardScope(
+      manager,
+      theme,
+      m,
+      preview: true,
+    ).on(editor.dashboard, ValueNotifier(view.path));
     final inputs = manager.visibilityInputs(screen.width);
     final inset = theme.pageInset(screen.width);
     return Theme(

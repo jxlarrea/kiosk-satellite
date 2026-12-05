@@ -12127,6 +12127,39 @@ class UiStringsNl extends UiStrings {
       'Deze weergave heeft nog geen kaarten.';
 
   @override
+  String get nativeDashboardsAddDock => 'Dock toevoegen';
+
+  @override
+  String get nativeDashboardsDock => 'Dock';
+
+  @override
+  String get nativeDashboardsDockSettings => 'Dock-instellingen';
+
+  @override
+  String get nativeDashboardsDockEdge => 'Rand';
+
+  @override
+  String get nativeDashboardsDockOrderHint =>
+      'Docks worden op volgorde geplaatst. De eerste beslaat de volle lengte van zijn rand en de volgende passen in de ruimte die overblijft. Op telefoons gaan linker en rechter docks naar onderen.';
+
+  @override
+  String get nativeDashboardsMoveEarlier => 'Eerder plaatsen';
+
+  @override
+  String get nativeDashboardsMoveLater => 'Later plaatsen';
+
+  @override
+  String get nativeDashboardsRemoveDockTitle => 'Dit dock verwijderen?';
+
+  @override
+  String get nativeDashboardsRemoveDockMessage =>
+      'De kaarten worden mee verwijderd. Ongedaan maken brengt ze terug tot je op Klaar tikt.';
+
+  @override
+  String get nativeDashboardsNavigationHint =>
+      'Knoppen voor de weergaven van het dashboard, gemaakt voor docks.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override

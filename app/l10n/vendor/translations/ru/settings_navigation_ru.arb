@@ -211,5 +211,15 @@
   "nativeDashboardsLightBrightness": "Яркость света",
   "nativeDashboardsCoverOpenClose": "Открыть и закрыть шторы",
   "nativeDashboardsHvacModes": "Режимы климата",
-  "nativeDashboardsEmptyView": "В этом виде пока нет карточек."
+  "nativeDashboardsEmptyView": "В этом виде пока нет карточек.",
+  "nativeDashboardsAddDock": "Добавить док",
+  "nativeDashboardsDock": "Док",
+  "nativeDashboardsDockSettings": "Настройки дока",
+  "nativeDashboardsDockEdge": "Край",
+  "nativeDashboardsDockOrderHint": "Доки располагаются по порядку. Первый занимает всю длину своего края, а следующие помещаются в оставшееся место. На телефонах левые и правые доки переходят вниз.",
+  "nativeDashboardsMoveEarlier": "Переместить раньше",
+  "nativeDashboardsMoveLater": "Переместить позже",
+  "nativeDashboardsRemoveDockTitle": "Удалить этот док?",
+  "nativeDashboardsRemoveDockMessage": "Его карточки удалятся вместе с ним. Кнопка «Отменить» вернёт их, пока вы не нажмёте «Готово».",
+  "nativeDashboardsNavigationHint": "Кнопки для видов панели, созданные для доков."
 }

@@ -12108,6 +12108,39 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsEmptyView => 'У цьому виді ще немає карток.';
 
   @override
+  String get nativeDashboardsAddDock => 'Додати док-панель';
+
+  @override
+  String get nativeDashboardsDock => 'Док-панель';
+
+  @override
+  String get nativeDashboardsDockSettings => 'Налаштування док-панелі';
+
+  @override
+  String get nativeDashboardsDockEdge => 'Край';
+
+  @override
+  String get nativeDashboardsDockOrderHint =>
+      'Док-панелі розміщуються по черзі. Перша займає всю довжину свого краю, а наступні вміщуються в місце, що залишилося. На телефонах ліві й праві док-панелі переходять униз.';
+
+  @override
+  String get nativeDashboardsMoveEarlier => 'Перемістити раніше';
+
+  @override
+  String get nativeDashboardsMoveLater => 'Перемістити пізніше';
+
+  @override
+  String get nativeDashboardsRemoveDockTitle => 'Видалити цю док-панель?';
+
+  @override
+  String get nativeDashboardsRemoveDockMessage =>
+      'Її картки буде видалено разом із нею. Скасувати поверне їх, доки ви не торкнетеся Готово.';
+
+  @override
+  String get nativeDashboardsNavigationHint =>
+      'Кнопки для подань панелі керування, створені для док-панелей.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

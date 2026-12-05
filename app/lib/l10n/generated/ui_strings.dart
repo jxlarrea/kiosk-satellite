@@ -21069,6 +21069,66 @@ abstract class UiStrings {
   /// **'This view has no cards yet.'**
   String get nativeDashboardsEmptyView;
 
+  /// Menu item and button in edit mode that adds a dock, a band of cards along an edge of the screen that stays in place on every view.
+  ///
+  /// In en, this message translates to:
+  /// **'Add dock'**
+  String get nativeDashboardsAddDock;
+
+  /// Title of a dock's settings panel and the label on a dock's outline in edit mode. A dock is a band of cards along an edge of the screen that stays in place on every view.
+  ///
+  /// In en, this message translates to:
+  /// **'Dock'**
+  String get nativeDashboardsDock;
+
+  /// Tooltip of the button at the end of a dock in edit mode that opens its settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Dock settings'**
+  String get nativeDashboardsDockSettings;
+
+  /// Setting of a dock: the edge of the screen it stands on (left, right, top or bottom).
+  ///
+  /// In en, this message translates to:
+  /// **'Edge'**
+  String get nativeDashboardsDockEdge;
+
+  /// Note in a dock's settings that explains how the order of docks decides their layout.
+  ///
+  /// In en, this message translates to:
+  /// **'Docks are laid out in order. The first one runs the full length of its edge and the next ones fit in the room left. On phones, left and right docks move to the bottom.'**
+  String get nativeDashboardsDockOrderHint;
+
+  /// Button in a dock's settings that moves it one place earlier in the order docks are laid out in.
+  ///
+  /// In en, this message translates to:
+  /// **'Move earlier'**
+  String get nativeDashboardsMoveEarlier;
+
+  /// Button in a dock's settings that moves it one place later in the order docks are laid out in.
+  ///
+  /// In en, this message translates to:
+  /// **'Move later'**
+  String get nativeDashboardsMoveLater;
+
+  /// Title of the dialog that confirms removing a dock in edit mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this dock?'**
+  String get nativeDashboardsRemoveDockTitle;
+
+  /// Message of the dialog that confirms removing a dock in edit mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Its cards are removed with it. Undo brings them back until you tap Done.'**
+  String get nativeDashboardsRemoveDockMessage;
+
+  /// What the Navigation card shows, in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Buttons for the dashboard\'s views, made for docks.'**
+  String get nativeDashboardsNavigationHint;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

@@ -211,5 +211,15 @@
   "nativeDashboardsLightBrightness": "Яскравість світла",
   "nativeDashboardsCoverOpenClose": "Відкрити й закрити штору",
   "nativeDashboardsHvacModes": "Режими клімату",
-  "nativeDashboardsEmptyView": "У цьому виді ще немає карток."
+  "nativeDashboardsEmptyView": "У цьому виді ще немає карток.",
+  "nativeDashboardsAddDock": "Додати док-панель",
+  "nativeDashboardsDock": "Док-панель",
+  "nativeDashboardsDockSettings": "Налаштування док-панелі",
+  "nativeDashboardsDockEdge": "Край",
+  "nativeDashboardsDockOrderHint": "Док-панелі розміщуються по черзі. Перша займає всю довжину свого краю, а наступні вміщуються в місце, що залишилося. На телефонах ліві й праві док-панелі переходять униз.",
+  "nativeDashboardsMoveEarlier": "Перемістити раніше",
+  "nativeDashboardsMoveLater": "Перемістити пізніше",
+  "nativeDashboardsRemoveDockTitle": "Видалити цю док-панель?",
+  "nativeDashboardsRemoveDockMessage": "Її картки буде видалено разом із нею. Скасувати поверне їх, доки ви не торкнетеся Готово.",
+  "nativeDashboardsNavigationHint": "Кнопки для подань панелі керування, створені для док-панелей."
 }

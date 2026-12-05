@@ -12087,6 +12087,39 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsEmptyView => 'В этом виде пока нет карточек.';
 
   @override
+  String get nativeDashboardsAddDock => 'Добавить док';
+
+  @override
+  String get nativeDashboardsDock => 'Док';
+
+  @override
+  String get nativeDashboardsDockSettings => 'Настройки дока';
+
+  @override
+  String get nativeDashboardsDockEdge => 'Край';
+
+  @override
+  String get nativeDashboardsDockOrderHint =>
+      'Доки располагаются по порядку. Первый занимает всю длину своего края, а следующие помещаются в оставшееся место. На телефонах левые и правые доки переходят вниз.';
+
+  @override
+  String get nativeDashboardsMoveEarlier => 'Переместить раньше';
+
+  @override
+  String get nativeDashboardsMoveLater => 'Переместить позже';
+
+  @override
+  String get nativeDashboardsRemoveDockTitle => 'Удалить этот док?';
+
+  @override
+  String get nativeDashboardsRemoveDockMessage =>
+      'Его карточки удалятся вместе с ним. Кнопка «Отменить» вернёт их, пока вы не нажмёте «Готово».';
+
+  @override
+  String get nativeDashboardsNavigationHint =>
+      'Кнопки для видов панели, созданные для доков.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

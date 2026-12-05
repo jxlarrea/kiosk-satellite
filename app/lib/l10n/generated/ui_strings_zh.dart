@@ -11469,6 +11469,37 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsEmptyView => '此视图还没有卡片。';
 
   @override
+  String get nativeDashboardsAddDock => '添加停靠栏';
+
+  @override
+  String get nativeDashboardsDock => '停靠栏';
+
+  @override
+  String get nativeDashboardsDockSettings => '停靠栏设置';
+
+  @override
+  String get nativeDashboardsDockEdge => '边缘';
+
+  @override
+  String get nativeDashboardsDockOrderHint =>
+      '停靠栏按顺序排布。第一个占满其所在边缘的全长，后面的放入剩余的空间。在手机上，左侧和右侧的停靠栏会移到底部。';
+
+  @override
+  String get nativeDashboardsMoveEarlier => '前移';
+
+  @override
+  String get nativeDashboardsMoveLater => '后移';
+
+  @override
+  String get nativeDashboardsRemoveDockTitle => '移除此停靠栏？';
+
+  @override
+  String get nativeDashboardsRemoveDockMessage => '其中的卡片会一并移除。在点按完成之前，撤销可以恢复。';
+
+  @override
+  String get nativeDashboardsNavigationHint => '仪表盘各视图的按钮，专为停靠栏设计。';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -28964,6 +28995,37 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsEmptyView => '此视图还没有卡片。';
+
+  @override
+  String get nativeDashboardsAddDock => '添加停靠栏';
+
+  @override
+  String get nativeDashboardsDock => '停靠栏';
+
+  @override
+  String get nativeDashboardsDockSettings => '停靠栏设置';
+
+  @override
+  String get nativeDashboardsDockEdge => '边缘';
+
+  @override
+  String get nativeDashboardsDockOrderHint =>
+      '停靠栏按顺序排布。第一个占满其所在边缘的全长，后面的放入剩余的空间。在手机上，左侧和右侧的停靠栏会移到底部。';
+
+  @override
+  String get nativeDashboardsMoveEarlier => '前移';
+
+  @override
+  String get nativeDashboardsMoveLater => '后移';
+
+  @override
+  String get nativeDashboardsRemoveDockTitle => '移除此停靠栏？';
+
+  @override
+  String get nativeDashboardsRemoveDockMessage => '其中的卡片会一并移除。在点按完成之前，撤销可以恢复。';
+
+  @override
+  String get nativeDashboardsNavigationHint => '仪表盘各视图的按钮，专为停靠栏设计。';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

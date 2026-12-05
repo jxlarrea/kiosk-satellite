@@ -1,0 +1,132 @@
+import 'dart:ui';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/dashboard_layout.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/navigation_card.dart';
+
+void main() {
+  NativeDashboard dashboard(List<Map<String, Object?>> docks) =>
+      NativeDashboard.fromJson({
+        'schema': 1,
+        'id': 'home',
+        'path': 'home',
+        'views': [
+          {'path': 'main', 'title': 'Main', 'icon': 'mdi:home'},
+          {
+            'path': 'away',
+            'title': 'Away',
+            'visibility': [
+              {
+                'condition': 'kiosk_state',
+                'state': ['alarm_ringing'],
+              },
+            ],
+          },
+        ],
+        'docks': docks,
+      });
+
+  Map<String, Object?> dock(String edge, {num? size, int cards = 1}) => {
+    'edge': edge,
+    'size': ?size,
+    'cards': [
+      for (var i = 0; i < cards; i++) {'type': 'navigation'},
+    ],
+  };
+
+  const tablet = Size(1280, 800);
+  final m = DashboardMetrics.of(ScreenClass.regular);
+
+  test('each dock takes its edge from the room the ones before it left', () {
+    final d = dashboard([dock('left'), dock('top'), dock('left', size: 60)]);
+    final l = layoutDocks(d.docks, tablet, ScreenClass.regular, m);
+    expect(l.docks.map((p) => p.rect).toList(), [
+      const Rect.fromLTWH(0, 0, 100, 800),
+      const Rect.fromLTWH(100, 0, 1180, 80),
+      const Rect.fromLTWH(100, 80, 60, 720),
+    ]);
+    expect(l.free, const Rect.fromLTRB(160, 80, 1280, 800));
+  });
+
+  test('docks take at most 40% and a phone moves side docks down', () {
+    final d = dashboard([
+      dock('left', size: 300),
+      dock('right', size: 300),
+      dock('bottom'),
+    ]);
+    final l = layoutDocks(d.docks, tablet, ScreenClass.regular, m);
+    // The right dock would pass 40% of the width and is left out.
+    expect(l.docks.map((p) => p.index), [0, 2]);
+    final phone = layoutDocks(
+      dashboard([dock('left')]).docks,
+      const Size(390, 844),
+      ScreenClass.phone,
+      m,
+    );
+    expect(phone.docks.single.edge, 'bottom');
+    expect(phone.free.bottom, 844 - 66);
+  });
+
+  test('cards share a dock and edit mode keeps room for its buttons', () {
+    final d = dashboard([dock('bottom', cards: 2)]);
+    final view = layoutDocks(d.docks, tablet, ScreenClass.regular, m);
+    final cards = view.docks.single.cards;
+    expect(cards.length, 2);
+    expect(cards.first.rect.width, closeTo(cards.last.rect.width, .01));
+    expect(cards.last.rect.right, closeTo(1280 - dockPadding(m), .01));
+    final edit = layoutDocks(
+      d.docks,
+      tablet,
+      ScreenClass.regular,
+      m,
+      endSlot: 88,
+    );
+    final end = edit.docks.single.end!;
+    expect(end.width, 88);
+    expect(edit.docks.single.cards.last.rect.right, lessThan(end.left));
+  });
+
+  test('a dock its conditions hide is left out', () {
+    final d = dashboard([
+      {
+        ...dock('left'),
+        'visibility': [
+          {
+            'condition': 'kiosk_state',
+            'state': ['timer_running'],
+          },
+        ],
+      },
+    ]);
+    final l = layoutDocks(
+      d.docks,
+      tablet,
+      ScreenClass.regular,
+      m,
+      shows: (v) => v == null,
+    );
+    expect(l.docks, isEmpty);
+    expect(l.free, Offset.zero & tablet);
+  });
+
+  test('a Navigation card shows the views its conditions show', () {
+    final d = dashboard([dock('left')]);
+    final card = d.docks.single.cards.single;
+    expect(navigationButtons(card, d, (v) => v == null), [
+      (icon: 'mdi:home', name: 'Main', path: 'main'),
+    ]);
+    final own = DashboardCard.fromJson({
+      'type': 'navigation',
+      'buttons': [
+        {
+          'icon': 'mdi:calendar',
+          'name': 'Calendar',
+          'navigation_path': 'ks://calendar',
+        },
+      ],
+    }, 'x');
+    expect(navigationButtons(own, d, (_) => true).single.path, 'ks://calendar');
+  });
+}

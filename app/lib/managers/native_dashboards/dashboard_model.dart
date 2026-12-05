@@ -29,12 +29,13 @@ const nativeCardTypes = {
   'clock-weather',
   'picture-entity',
   'cover',
+  'navigation',
 };
 
 final dashboardPathPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
 
 class NativeDashboard {
-  NativeDashboard._(this.raw, this.views);
+  NativeDashboard._(this.raw, this.views, this.docks);
 
   /// Parses a stored or submitted dashboard. Throws [FormatException] with
   /// a short reason when the document cannot be drawn.
@@ -69,11 +70,47 @@ class NativeDashboard {
     if (paths.length != views.length) {
       throw const FormatException('view paths repeat');
     }
-    return NativeDashboard._(Map.unmodifiable(json), List.unmodifiable(views));
+    final docks = <DashboardDock>[];
+    if (json['docks'] case final List list) {
+      for (final (i, d) in list.indexed) {
+        if (d is Map) {
+          docks.add(DashboardDock.fromJson(d.cast<String, Object?>(), i));
+        }
+      }
+    }
+    return NativeDashboard._(
+      Map.unmodifiable(json),
+      List.unmodifiable(views),
+      List.unmodifiable(docks),
+    );
   }
 
   final Map<String, Object?> raw;
   final List<DashboardView> views;
+
+  /// The bands of cards along the screen's edges that stay in place on
+  /// every view, in the order they are laid out.
+  final List<DashboardDock> docks;
+
+  /// Every entity the docks' cards and conditions read.
+  Set<String> get dockEntityIds => {
+    for (final dock in docks) ...[
+      for (final card in dock.cards) ...card.entityIds,
+      ...conditionEntities(dock.raw['visibility']),
+      for (final card in dock.cards)
+        ...conditionEntities(card.config['visibility']),
+    ],
+  };
+
+  /// The `visibility` lists of the docks and their cards.
+  Iterable<Object?> get dockVisibilityLists sync* {
+    for (final dock in docks) {
+      yield dock.raw['visibility'];
+      for (final card in dock.cards) {
+        yield card.config['visibility'];
+      }
+    }
+  }
 
   String get id => raw['id'] as String;
   String get path => raw['path'] as String;
@@ -201,6 +238,45 @@ class DashboardView {
   }
 }
 
+/// The edges a dock can stand on.
+const dockEdges = ['left', 'right', 'top', 'bottom'];
+
+/// A band of cards along one edge of the screen that stays in place on
+/// every view of its dashboard: its `edge`, its `size` across the edge in
+/// logical pixels and its `cards`, side by side along the edge.
+class DashboardDock {
+  DashboardDock._(this.raw, this.id, this.cards);
+
+  factory DashboardDock.fromJson(Map<String, Object?> json, int index) {
+    final id = _string(json['id']) ?? 'dock$index';
+    final cards = <DashboardCard>[
+      if (json['cards'] case final List list)
+        for (final (i, c) in list.indexed)
+          if (c is Map)
+            DashboardCard.fromJson(c.cast<String, Object?>(), '$id/$i'),
+    ];
+    return DashboardDock._(json, id, List.unmodifiable(cards));
+  }
+
+  final Map<String, Object?> raw;
+  final String id;
+  final List<DashboardCard> cards;
+
+  /// `left`, `right`, `top` or `bottom`. Left unless it says otherwise.
+  String get edge => switch (raw['edge']) {
+    final String e when dockEdges.contains(e) => e,
+    _ => 'left',
+  };
+
+  bool get vertical => edge == 'left' || edge == 'right';
+
+  /// Its own size across its edge, or null for the usual one.
+  double? get size => switch (raw['size']) {
+    final num v when v > 0 => v.toDouble(),
+    _ => null,
+  };
+}
+
 class DashboardSection {
   DashboardSection._(this.raw, this.id, this.cards);
 
@@ -321,6 +397,8 @@ class DashboardCard {
     // A picture across the section, as Home Assistant's.
     'picture-entity' => (12, 4),
     'cover' => (6, 2),
+    // A bar of buttons across a section.
+    'navigation' => (12, 2),
     // A tile is one row, plus one for each feature row it shows.
     // A vertical tile takes a second row for its icon over its name.
     _ => (

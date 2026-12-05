@@ -12122,6 +12122,39 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsEmptyView => 'Ten widok nie ma jeszcze kart.';
 
   @override
+  String get nativeDashboardsAddDock => 'Dodaj dok';
+
+  @override
+  String get nativeDashboardsDock => 'Dok';
+
+  @override
+  String get nativeDashboardsDockSettings => 'Ustawienia doku';
+
+  @override
+  String get nativeDashboardsDockEdge => 'Krawędź';
+
+  @override
+  String get nativeDashboardsDockOrderHint =>
+      'Doki są układane po kolei. Pierwszy zajmuje całą długość swojej krawędzi, a kolejne mieszczą się w pozostałym miejscu. Na telefonach doki z lewej i prawej strony przechodzą na dół.';
+
+  @override
+  String get nativeDashboardsMoveEarlier => 'Przesuń wcześniej';
+
+  @override
+  String get nativeDashboardsMoveLater => 'Przesuń później';
+
+  @override
+  String get nativeDashboardsRemoveDockTitle => 'Usunąć ten dok?';
+
+  @override
+  String get nativeDashboardsRemoveDockMessage =>
+      'Jego karty zostaną usunięte razem z nim. Cofnij przywraca je, dopóki nie dotkniesz Gotowe.';
+
+  @override
+  String get nativeDashboardsNavigationHint =>
+      'Przyciski widoków pulpitu, stworzone dla doków.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override
