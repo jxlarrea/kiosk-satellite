@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/command_registry.dart';
+import '../../managers/native_dashboards/dashboard_builder.dart' show createdOn;
 import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
@@ -291,7 +292,7 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
       ),
     );
     try {
-      final d = await manager.put(doc);
+      final d = await manager.put(createdOn(doc, MediaQuery.sizeOf(context)));
       return CommandResult.ok({'id': d.id, 'path': d.path});
     } on FormatException catch (e) {
       return CommandResult.fail(e.message);
@@ -374,7 +375,11 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
   }
 
   @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
+  Widget build(BuildContext context) {
+    // The kiosk's own screen, which a dashboard made here records.
+    widget.manager.screenSize = MediaQuery.sizeOf(context);
+    return const SizedBox.shrink();
+  }
 
   Future<CommandResult> _render(Map<String, Object?> p) async {
     final watch = Stopwatch()..start();

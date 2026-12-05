@@ -21693,6 +21693,24 @@ abstract class UiStrings {
   /// **'Downward'**
   String get nativeDashboardsOpensDown;
 
+  /// A switch under a card setting, such as its entity, while the fleet shares dashboards: each kiosk keeps its own value for it instead of one for all.
+  ///
+  /// In en, this message translates to:
+  /// **'Each kiosk picks'**
+  String get nativeDashboardsEachKioskPicks;
+
+  /// Under a card setting that each kiosk picks: how many other kiosks of the fleet have a value of their own. {count} is a number.
+  ///
+  /// In en, this message translates to:
+  /// **'Other kiosks with their own: {count}'**
+  String nativeDashboardsOthersPick(String count);
+
+  /// In the remote editor's Viewport menu: the screen size the dashboard was made on, followed by that size, such as Created on · 787 × 393.
+  ///
+  /// In en, this message translates to:
+  /// **'Created on'**
+  String get nativeDashboardsCreatedOn;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

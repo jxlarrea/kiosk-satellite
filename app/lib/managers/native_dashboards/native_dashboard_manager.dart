@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:ui' show FramePhase;
+import 'dart:ui' show FramePhase, Size;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
@@ -93,6 +93,11 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   final uiScale = ValueNotifier<double>(1);
   final textScale = ValueNotifier<double>(1);
 
+  /// The kiosk's screen in logical pixels, which a dashboard made here
+  /// records as `created_size` for the editor to open at. Set by the
+  /// kiosk screen.
+  Size? screenSize;
+
   /// Whether Compass holds the dashboard opened over the kiosk as its view
   /// in hand: it drops its close button, as a swipe leaves it.
   final compassView = ValueNotifier<bool>(false);
@@ -146,7 +151,25 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   final kioskStates = ValueNotifier<Set<String>>(const {});
 
   /// This kiosk's fleet id, for `this_kiosk`. Set by the container.
-  String kioskId = '';
+  String get kioskId => _kioskId;
+  set kioskId(String id) {
+    if (id == _kioskId) return;
+    _kioskId = id;
+    // The cards take this kiosk's own values: read them again.
+    DashboardCard.kiosk = id;
+    dashboards.value = Map.unmodifiable({
+      for (final d in dashboards.value.values)
+        d.id: NativeDashboard.fromJson(d.toJson()),
+    });
+    _resolveHome();
+    if (current.value case final d?) current.value = dashboards.value[d.id];
+  }
+
+  String _kioskId = '';
+
+  /// Whether dashboards are shared with other kiosks of a fleet, so a card
+  /// field can let each kiosk pick. Set by the container.
+  bool Function() sharedInFleet = () => false;
 
   /// The people Ground Control knows and the kiosks of the fleet, this one
   /// included, for the editor's visibility conditions. Set by the
@@ -1484,7 +1507,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
             final title = '${p['title'] ?? ''}'.trim();
             if (title.isEmpty) return const CommandResult.fail('name required');
             final d = await put(
-              blankDashboard(title: title, path: _newPath(title)),
+              createdOn(
+                blankDashboard(title: title, path: _newPath(title)),
+                screenSize,
+              ),
             );
             return CommandResult.ok({'id': d.id, 'path': d.path});
           },

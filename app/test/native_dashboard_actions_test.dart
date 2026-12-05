@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/core/event_bus.dart';
 import 'package:kiosk_satellite/core/logging.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_builder.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
 import 'package:kiosk_satellite/managers/navigation/compass_layout.dart';
@@ -215,6 +216,83 @@ void main() {
     expect(layout.holds(a!), isTrue);
     expect(
       layout.holds(const CompassView('native_dashboard', path: 'x')),
+      isFalse,
+    );
+  });
+
+  testWidgets('each kiosk of a fleet can pick its own value for a field', (
+    tester,
+  ) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    manager.kioskId = 'hall';
+    addTearDown(() => DashboardCard.kiosk = '');
+    List<SettingRow> rows(Map<String, Object?> card) => cardSettings(
+      context,
+      card,
+      h24: false,
+      manager: manager,
+    ).expand((g) => g.rows).toList();
+    SettingRow row(Map<String, Object?> card, String id) =>
+        rows(card).firstWhere((r) => r.id == id);
+    var card = <String, Object?>{'type': 'tile', 'entity': 'light.hall'};
+    // Outside a fleet there is nothing to pick.
+    expect(rows(card).any((r) => r.id == 'entity:per_kiosk'), isFalse);
+    manager.sharedInFleet = () => true;
+    final toggle = row(card, 'entity:per_kiosk');
+    expect(toggle.parent, 'entity');
+    expect(toggle.value, isFalse);
+    // On: this kiosk starts from the shared value, the card gets an id.
+    card = toggle.apply!(true);
+    expect(card['per_kiosk'], ['entity']);
+    expect(card['kiosk_values'], {
+      'hall': {'entity': 'light.hall'},
+    });
+    expect(card['id'], isA<String>());
+    // The entity row now edits this kiosk's own value, not the shared one.
+    card = row(card, 'entity').apply!('light.porch');
+    expect(card['entity'], 'light.hall');
+    expect((card['kiosk_values'] as Map)['hall'], {'entity': 'light.porch'});
+    expect(row(card, 'entity').value, 'light.porch');
+    // This kiosk draws its own, another kiosk the shared one.
+    expect(DashboardCard.fromJson(card, 'x').config['entity'], 'light.porch');
+    expect(DashboardCard.forKiosk(card, 'den')['entity'], 'light.hall');
+    // Other kiosks with their own are counted.
+    card = {
+      ...card,
+      'kiosk_values': {
+        ...(card['kiosk_values'] as Map),
+        'den': {'entity': 'light.den'},
+      },
+    };
+    expect(row(card, 'entity:others').title, contains('1'));
+    // Off: one value again, the shared one, on every kiosk.
+    card = row(card, 'entity:per_kiosk').apply!(false);
+    expect(card.containsKey('per_kiosk'), isFalse);
+    expect(card.containsKey('kiosk_values'), isFalse);
+    expect(card['entity'], 'light.hall');
+  });
+
+  test('a dashboard records the screen it was made on', () {
+    final doc = createdOn(
+      blankDashboard(title: 'Hall', path: 'hall'),
+      const Size(787.4, 393),
+    );
+    expect(doc['created_size'], {'width': 787, 'height': 393});
+    expect(
+      createdOn(
+        blankDashboard(title: 'Hall', path: 'hall'),
+        null,
+      ).containsKey('created_size'),
       isFalse,
     );
   });

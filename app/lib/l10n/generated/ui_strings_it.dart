@@ -12511,6 +12511,17 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsOpensDown => 'Verso il basso';
 
   @override
+  String get nativeDashboardsEachKioskPicks => 'Ogni kiosk sceglie';
+
+  @override
+  String nativeDashboardsOthersPick(String count) {
+    return 'Altri kiosk con un valore proprio: $count';
+  }
+
+  @override
+  String get nativeDashboardsCreatedOn => 'Creata su';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';
 
   @override

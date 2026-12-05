@@ -308,5 +308,8 @@
   "nativeDashboardsOpensRight": "Nach rechts",
   "nativeDashboardsOpensBoth": "Zu beiden Seiten",
   "nativeDashboardsOpensUp": "Nach oben",
-  "nativeDashboardsOpensDown": "Nach unten"
+  "nativeDashboardsOpensDown": "Nach unten",
+  "nativeDashboardsEachKioskPicks": "Jeder Kiosk wählt",
+  "nativeDashboardsOthersPick": "Andere Kiosks mit eigenem Wert: {count}",
+  "nativeDashboardsCreatedOn": "Erstellt auf"
 }

@@ -337,9 +337,44 @@ class DashboardCard {
     Map<String, Object?> json,
     String fallbackId,
   ) => DashboardCard._(
-    Map.unmodifiable(json),
+    Map.unmodifiable(forKiosk(json, kiosk)),
     _string(json['id']) ?? fallbackId,
   );
+
+  /// This kiosk's fleet id, whose own values a card takes ([forKiosk]).
+  /// Set by the native dashboards manager.
+  static String kiosk = '';
+
+  /// The fields a card can let each kiosk pick: the entity it shows, its
+  /// name, icon and colors, and a Picture card's image.
+  static const perKioskFields = {
+    'entity',
+    'name',
+    'icon',
+    'color',
+    'background_color',
+    'image',
+  };
+
+  /// [json] with [kiosk]'s own values for the fields its `per_kiosk` lists:
+  /// `kiosk_values` holds each kiosk's, by its fleet id. A field this kiosk
+  /// has no value for keeps the shared one. The stored document keeps them
+  /// apart, so editing never mixes one kiosk's value into the others'.
+  static Map<String, Object?> forKiosk(
+    Map<String, Object?> json,
+    String kiosk,
+  ) {
+    final per = json['per_kiosk'];
+    final values = json['kiosk_values'];
+    if (kiosk.isEmpty || per is! List || values is! Map) return json;
+    final mine = values[kiosk];
+    if (mine is! Map) return json;
+    return {
+      ...json,
+      for (final f in per)
+        if (perKioskFields.contains(f) && mine.containsKey(f)) '$f': mine[f],
+    };
+  }
 
   final Map<String, Object?> config;
   final String id;

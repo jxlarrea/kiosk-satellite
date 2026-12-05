@@ -1,3 +1,5 @@
+import 'dart:ui' show Size;
+
 import 'dashboard_model.dart';
 
 /// Builds native dashboard documents: a new, blank one and a copy of
@@ -59,3 +61,16 @@ Map<String, Object?> duplicateDashboard(
   required String path,
   required String title,
 }) => {...doc, 'id': path, 'path': path, 'title': title};
+
+/// [doc] with the logical [screen] it was made on as `created_size`, the
+/// size the remote editor opens it at. Unchanged without a screen.
+Map<String, Object?> createdOn(Map<String, Object?> doc, Size? screen) =>
+    screen == null || screen.isEmpty
+    ? doc
+    : {
+        ...doc,
+        'created_size': {
+          'width': screen.width.round(),
+          'height': screen.height.round(),
+        },
+      };

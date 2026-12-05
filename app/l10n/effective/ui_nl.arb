@@ -46586,6 +46586,48 @@
       ]
     }
   },
+  "nativeDashboardsEachKioskPicks": "Elke kiosk kiest",
+  "@nativeDashboardsEachKioskPicks": {
+    "context": "Native Dashboards:Editor",
+    "description": "A switch under a card setting, such as its entity, while the fleet shares dashboards: each kiosk keeps its own value for it instead of one for all.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsOthersPick": "Andere kiosks met een eigen waarde: {count}",
+  "@nativeDashboardsOthersPick": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under a card setting that each kiosk picks: how many other kiosks of the fleet have a value of their own. {count} is a number.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCreatedOn": "Gemaakt op",
+  "@nativeDashboardsCreatedOn": {
+    "context": "Native Dashboards:Editor",
+    "description": "In the remote editor's Viewport menu: the screen size the dashboard was made on, followed by that size, such as Created on · 787 × 393.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Adaptieve helderheid",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

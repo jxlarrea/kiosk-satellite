@@ -445,9 +445,23 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     return i < 0 ? 0 : i;
   };
 
+  // The logical size the dashboard was made on, when it says.
+  const createdSize = () => {
+    const c = s.doc?.created_size;
+    return c && c.width > 0 && c.height > 0 ? [Math.round(c.width), Math.round(c.height)] : null;
+  };
+  // The sizes the menu offers: the one it was made on first, when known.
+  const sizes = () => {
+    const made = createdSize();
+    return made
+      ? [['created', () => `${t('nativeDashboardsCreatedOn')} · ${made[0]} × ${made[1]}`, made], ...SIZES]
+      : SIZES;
+  };
+
   // The size asked of the kiosk, or null for its own.
   const sizeAsked = () => {
     if (s.size === 'kiosk') return null;
+    if (s.size === 'created') return createdSize();
     if (s.size === 'custom') return s.custom;
     return SIZES.find(([k]) => k === s.size)?.[2] || null;
   };
@@ -465,7 +479,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
       }, t('libraryView'));
     [...viewSel.options].find((o) => o.value === '\u0000rule').disabled = true;
     const viewSettings = iconButton(ICONS.tune, t('nativeDashboardsViewSettings'), () => openPanel({ kind: 'view' }));
-    const sizeSel = select(SIZES.map(([k, label]) => [k, label()]), s.size, async (v) => {
+    const sizeSel = select(sizes().map(([k, label]) => [k, label()]), s.size, async (v) => {
       if (v === 'custom') {
         const picked = await askSize(...s.custom);
         if (!picked) { sizeSel.value = s.size; return; }
@@ -1111,6 +1125,11 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     s.doc = g.data;
     s.rev = null;
     s.selected = null;
+    // The editor opens at the size the dashboard was made on.
+    if (!s.sized) {
+      s.sized = true;
+      if (createdSize()) s.size = 'created';
+    }
     await render();
   }
 

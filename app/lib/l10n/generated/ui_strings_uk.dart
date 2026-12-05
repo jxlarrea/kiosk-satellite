@@ -12447,6 +12447,17 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsOpensDown => 'Донизу';
 
   @override
+  String get nativeDashboardsEachKioskPicks => 'Кожен кіоск вибирає';
+
+  @override
+  String nativeDashboardsOthersPick(String count) {
+    return 'Інші кіоски з власним значенням: $count';
+  }
+
+  @override
+  String get nativeDashboardsCreatedOn => 'Створено на';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

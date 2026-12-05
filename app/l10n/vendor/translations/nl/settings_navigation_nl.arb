@@ -308,5 +308,8 @@
   "nativeDashboardsOpensRight": "Naar rechts",
   "nativeDashboardsOpensBoth": "Naar beide kanten",
   "nativeDashboardsOpensUp": "Omhoog",
-  "nativeDashboardsOpensDown": "Omlaag"
+  "nativeDashboardsOpensDown": "Omlaag",
+  "nativeDashboardsEachKioskPicks": "Elke kiosk kiest",
+  "nativeDashboardsOthersPick": "Andere kiosks met een eigen waarde: {count}",
+  "nativeDashboardsCreatedOn": "Gemaakt op"
 }
