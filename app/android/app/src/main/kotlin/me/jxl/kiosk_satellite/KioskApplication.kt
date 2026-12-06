@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.camera.camera2.Camera2Config
 import androidx.camera.core.CameraXConfig
 import androidx.camera.lifecycle.ProcessCameraProvider
+import com.cloudwebrtc.webrtc.audio.AudioSwitchManager
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.embedding.engine.dart.DartExecutor
@@ -108,6 +109,14 @@ class KioskApplication : Application(), CameraXConfig.Provider {
 
         // Before any bridge: they all read volume state through it.
         VolumeController.init(applicationContext)
+
+        // Before any camera stream: flutter_webrtc would otherwise switch the
+        // audio mode to a call, take audio focus and move the audio route the
+        // moment a camera's sound track arrives. The wake word, the voice
+        // pipeline's echo cancellation and the music playing all depend on
+        // those staying as they are, so the camera's sound plays as plain
+        // media instead (see camera_peer.dart).
+        AudioSwitchManager.setAudioSessionManagementEnabled(false)
 
         // Before anything opens a socket: the native HTTP stacks read the
         // app's user agent from here.

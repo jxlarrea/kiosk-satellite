@@ -26,9 +26,9 @@ import 'camera_stream.dart';
 /// with [interactive] off, where the grid is scenery and any touch wakes
 /// the kiosk instead.
 ///
-/// A camera whose sound plays (Settings > Cameras, one camera on screen)
-/// and one the device cannot decode natively play in the WebView player,
-/// in their own tile.
+/// A camera's sound plays natively too (Settings > Cameras, one camera on
+/// screen). A camera the device cannot decode natively plays in the WebView
+/// player, in its own tile.
 class NativeCameraPlayer extends StatefulWidget {
   const NativeCameraPlayer({
     super.key,
@@ -55,8 +55,9 @@ class NativeCameraPlayer extends StatefulWidget {
   /// The view is on its way out: the streams stop now.
   final bool closing;
 
-  /// While true for ten seconds, the streams stop: the camera screensaver
-  /// under the native voice overlay, which shows a still of it.
+  /// While true the sound is silenced, and after ten seconds the streams
+  /// stop: the camera screensaver under the native voice overlay, which
+  /// shows a still of it.
   final ValueListenable<bool>? paused;
 
   @override
@@ -181,8 +182,7 @@ class _NativeCameraPlayerState extends State<NativeCameraPlayer>
     return sound && (count == 1 || _focus == id);
   }
 
-  bool _inWebView(String id, int count) =>
-      _webView.contains(id) || _audioFor(id, count);
+  bool _inWebView(String id) => _webView.contains(id);
 
   bool get _playing => !widget.closing && !_stopped;
 
@@ -198,14 +198,18 @@ class _NativeCameraPlayerState extends State<NativeCameraPlayer>
     }
     for (final camera in cameras) {
       final id = camera.id;
-      final native = _wanted(id) && !_inWebView(id, cameras.length);
+      final native = _wanted(id) && !_inWebView(id);
       final existing = _streams[id];
       if (!native) {
         _streams.remove(id)?.dispose();
         continue;
       }
       final fullscreen = _focus == id;
+      final audio = _audioFor(id, cameras.length);
+      // Expanding a camera, or going back to the grid, changes whether its
+      // sound is negotiated, which takes a new connection.
       if (existing != null &&
+          existing.audio == audio &&
           (existing.fullscreen == fullscreen || !_hasFullscreen(camera))) {
         continue;
       }
@@ -219,8 +223,10 @@ class _NativeCameraPlayerState extends State<NativeCameraPlayer>
         snapshots:
             c.settings.get(defs.cameraSnapshotWhileConnecting) &&
             camera.hasSnapshot,
+        audio: audio,
         onPlaying: widget.onPlaying,
       );
+      stream.muteSound(widget.paused?.value ?? false);
       stream.addListener(() => _onStream(stream));
       _streams[id] = stream;
       stream.start();
@@ -261,7 +267,13 @@ class _NativeCameraPlayerState extends State<NativeCameraPlayer>
   /// running for nothing. The streams stop once it has been away long
   /// enough to mean it, and start again on the way back.
   void _syncAway() {
-    final away = _background || (widget.paused?.value ?? false);
+    // Under the voice overlay the camera's sound goes quiet at once, as the
+    // paused WebView player's did.
+    final paused = widget.paused?.value ?? false;
+    for (final stream in _streams.values) {
+      stream.muteSound(paused);
+    }
+    final away = _background || paused;
     if (away == _away) return;
     _away = away;
     if (away) {
@@ -646,7 +658,7 @@ class _NativeCameraPlayerState extends State<NativeCameraPlayer>
             ..scaleByDouble(_scale, _scale, 1, 1))
         : null;
     final Widget body;
-    if (_inWebView(camera.id, count)) {
+    if (_inWebView(camera.id)) {
       // Told to stop rather than dropped, which its teardown needs (see
       // ClosingCameraPlayer). Coming back takes a fresh one.
       body = _WebViewTile(

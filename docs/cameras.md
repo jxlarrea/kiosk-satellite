@@ -109,7 +109,7 @@ A WHEP camera has no picture of its own, so it shows one only with **From a Home
 
 Camera playback is completely silent by default. If you navigate to **Settings**, then **Camera Streams**, and look under **Playback**, you can enable **Play sound for a single camera**. This allows audio to pass through only when a single camera is on screen. This applies to a view built with only one camera, or when you tap to focus a single camera from a larger grid. This is incredibly useful for baby monitor setups where hearing the room is just as important as seeing it.
 
-Multi-camera grids will always remain silent regardless of this setting, preventing the chaotic noise of several microphones playing over each other. Keep in mind that your camera must publish an audio track the app can actually decode. AAC and Opus are the most reliable choices. If a camera streams no audio, or uses an unsupported codec, it will simply play in silence.
+Multi-camera grids will always remain silent regardless of this setting, preventing the chaotic noise of several microphones playing over each other. The sound plays at the media volume, and music playing on the kiosk keeps playing under it. Keep in mind that your camera must publish an audio track the app can actually decode. AAC and Opus are the most reliable choices. If a camera streams no audio, or uses an unsupported codec, it will simply play in silence.
 
 ## Zoom
 
@@ -161,7 +161,7 @@ With MJPEG, the frame rate depends entirely on what the camera can push, and the
 
 ## Performance
 
-To optimize resources, the camera player is only created when a view is actually visible on screen. Cameras play natively through the device's own decoders, with no WebView, which saves hundreds of megabytes of memory on a grid. A camera with [sound](#sound) plays in a WebView of its own. Camera audio is completely ignored during negotiation unless [sound is explicitly enabled](#sound) for a single camera, and any hidden cameras in a grid are immediately disconnected when you tap to focus on one. If the camera view is hidden for more than ten seconds (like when the screen turns off), the app releases the streams entirely to save power. They will instantly reconnect the moment the screen turns back on.
+To optimize resources, the camera player is only created when a view is actually visible on screen. Cameras play natively through the device's own decoders, with no WebView, which saves hundreds of megabytes of memory on a grid. Camera audio is completely ignored during negotiation unless [sound is explicitly enabled](#sound) for a single camera, and any hidden cameras in a grid are immediately disconnected when you tap to focus on one. If the camera view is hidden for more than ten seconds (like when the screen turns off), the app releases the streams entirely to save power. They will instantly reconnect the moment the screen turns back on.
 
 If the network connection drops briefly, the app gives it a few seconds to heal before trying to renegotiate the session. This means a spotty network connection might cause a quick stutter instead of a completely black tile.
 

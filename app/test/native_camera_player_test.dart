@@ -130,6 +130,34 @@ void main() {
     );
   });
 
+  test('camera sound never changes the audio mode, focus or route', () {
+    // flutter_webrtc switches the audio mode to a call and takes audio focus
+    // when a remote sound track arrives, unless it is told not to before
+    // anything starts. The wake word and echo cancellation depend on it.
+    final app = File(
+      'android/app/src/main/kotlin/me/jxl/kiosk_satellite/KioskApplication.kt',
+    ).readAsStringSync();
+    expect(
+      app,
+      contains('AudioSwitchManager.setAudioSessionManagementEnabled(false)'),
+    );
+    // Its playback goes out as media, not as a call, and that is set up
+    // before the first call into the library.
+    final peer = File(
+      'lib/ui/native_dashboard/camera_peer.dart',
+    ).readAsStringSync();
+    expect(peer, contains("'androidAudioAttributesUsageType': 'media'"));
+    final start = RegExp(
+      r'Future<void> start\(\) async \{(.*?)\n  \}',
+      dotAll: true,
+    ).firstMatch(peer)?.group(1);
+    expect(start, isNotNull);
+    expect(
+      start!.indexOf('await cameraWebRtcReady();'),
+      lessThan(start.indexOf('await renderer.initialize();')),
+    );
+  });
+
   test('codec names read as a person writes them', () {
     expect(codecLabel('video/H264'), 'H.264');
     expect(codecLabel('video/H265'), 'H.265');

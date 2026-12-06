@@ -43,6 +43,7 @@ class CameraStream extends ChangeNotifier {
     required this.cameraId,
     required this.fullscreen,
     required this.snapshots,
+    this.audio = false,
     this.onPlaying,
   }) : modes = manager.viewTransports(cameraId);
 
@@ -56,6 +57,10 @@ class CameraStream extends ChangeNotifier {
 
   /// Whether the still picture shows until the first frame.
   final bool snapshots;
+
+  /// Plays the camera's sound (Settings > Cameras, one camera on screen).
+  /// MJPEG has none.
+  final bool audio;
 
   /// Runs each time the camera starts showing frames.
   final VoidCallback? onPlaying;
@@ -87,6 +92,21 @@ class CameraStream extends ChangeNotifier {
 
   /// The still picture until then, a link good for one fetch.
   String? get snapshot => _snapshot;
+
+  /// Whether the sound is silenced for now, see [muteSound].
+  bool get soundMuted => _soundMuted;
+  bool _soundMuted = false;
+
+  /// Silences the sound while the camera keeps playing, or lets it play
+  /// again: the camera screensaver under the voice overlay.
+  void muteSound(bool muted) {
+    if (muted == _soundMuted) return;
+    _soundMuted = muted;
+    unawaited(_peer?.muteSound(muted));
+    unawaited(_video?.setVolume(_volume));
+  }
+
+  double get _volume => audio && !_soundMuted ? 1 : 0;
 
   /// What the tile says, or null for nothing.
   CameraStatus? get status => _status;
@@ -173,6 +193,7 @@ class CameraStream extends ChangeNotifier {
       cameras: cameras,
       cameraId: cameraId,
       fullscreen: fullscreen,
+      audio: audio,
       trace: (steps) =>
           log.debug('camera', '$cameraId: WebRTC steps in ms: $steps'),
       onFailed: (failure) {
@@ -197,6 +218,21 @@ class CameraStream extends ChangeNotifier {
 
       peer.renderer.addListener(sized);
       sized();
+      if (audio) {
+        if (_soundMuted) unawaited(peer.muteSound(true));
+        // "No sound received" answers the first question a silent baby
+        // monitor raises (issue #235).
+        Timer(const Duration(seconds: 3), () async {
+          if (_generation != generation) return;
+          final codec = await peer.inboundAudio();
+          log.info(
+            'camera',
+            codec == null
+                ? '$cameraId: no sound received from the camera'
+                : '$cameraId: playing $codec sound',
+          );
+        });
+      }
     });
     _peer = peer;
     _notify();
@@ -313,7 +349,9 @@ class CameraStream extends ChangeNotifier {
     }
     _video = video;
     try {
-      await video.setVolume(0);
+      // The sound plays alongside whatever else is playing: the options
+      // never take audio focus, at any volume.
+      await video.setVolume(_volume);
       await video.play();
     } catch (_) {}
     if (_generation != generation) return;

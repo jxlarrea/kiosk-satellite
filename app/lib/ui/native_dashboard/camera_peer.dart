@@ -5,6 +5,24 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 
 import '../../managers/native_dashboards/dashboard_cameras.dart';
 
+/// Readies the WebRTC library for camera streams, once: a camera's sound
+/// plays as media, at the media volume and on the media route, rather than
+/// as a call. The app keeps the library away from the audio mode, audio
+/// focus and the audio route altogether (KioskApplication), so the wake
+/// word, echo cancellation and the music playing stay as they are. Runs
+/// before anything else reaches the library, which sets itself up on the
+/// first call it gets.
+Future<void> cameraWebRtcReady() => _webRtcReady ??= WebRTC.initialize(
+  options: {
+    'logSeverity': 'none',
+    'androidAudioConfiguration': {
+      'androidAudioAttributesUsageType': 'media',
+      'androidAudioAttributesContentType': 'movie',
+    },
+  },
+);
+Future<void>? _webRtcReady;
+
 /// How long a connection has to show its first frame before it counts as
 /// failed, as the camera view waits.
 const cameraPeerStartup = Duration(seconds: 10);
@@ -13,18 +31,18 @@ const cameraPeerStartup = Duration(seconds: 10);
 /// counts as failed: WebRTC recovers most of these on its own.
 const _disconnectGrace = Duration(seconds: 4);
 
-/// One WebRTC connection to a kiosk camera, receiving its video and no
-/// sound, drawn into [renderer] by the platform's own decoder. It signals
-/// through the app as the camera view does: the whole offer once its ICE
-/// candidates are gathered, the answer back, and for a Home Assistant
-/// camera, candidates trickled after it. No sound track is negotiated, so
-/// the kiosk's audio routing is never touched.
+/// One WebRTC connection to a kiosk camera, receiving its video, drawn
+/// into [renderer] by the platform's own decoder, and its sound when
+/// [audio] asks for it. It signals through the app as the camera view
+/// does: the whole offer once its ICE candidates are gathered, the answer
+/// back, and for a Home Assistant camera, candidates trickled after it.
 class CameraPeer {
   CameraPeer({
     required this.cameras,
     required this.cameraId,
     required this.onFailed,
     this.fullscreen = false,
+    this.audio = false,
     this.trace,
   });
 
@@ -33,6 +51,9 @@ class CameraPeer {
 
   /// Asks for the camera's full screen stream, where it has one.
   final bool fullscreen;
+
+  /// Receives the camera's sound as well, which plays as media.
+  final bool audio;
 
   /// Told how long each step of the connection took, for the log.
   final void Function(String steps)? trace;
@@ -57,6 +78,7 @@ class CameraPeer {
     final clock = Stopwatch()..start();
     final steps = <String>[];
     void step(String name) => steps.add('$name ${clock.elapsedMilliseconds}');
+    await cameraWebRtcReady();
     await renderer.initialize();
     if (_closed) return;
     renderer.onFirstFrameRendered = () {
@@ -88,6 +110,12 @@ class CameraPeer {
       // H.265 out of the offer unless Settings > Cameras allows it, as the
       // camera view does: the server then sends H.264 or says it cannot.
       if (!cameras.allowH265) await _withoutH265(video);
+      if (audio) {
+        await pc.addTransceiver(
+          kind: RTCRtpMediaType.RTCRtpMediaTypeAudio,
+          init: RTCRtpTransceiverInit(direction: TransceiverDirection.RecvOnly),
+        );
+      }
       pc.onTrack = (event) {
         if (_closed || event.track.kind != 'video') return;
         if (event.streams.isNotEmpty) renderer.srcObject = event.streams.first;
@@ -164,6 +192,42 @@ class CameraPeer {
     } else {
       _fail(CameraPeerFailure('no picture after $seconds s'));
     }
+  }
+
+  /// Silences the camera's sound, or lets it play again, without touching
+  /// the connection.
+  Future<void> muteSound(bool muted) async {
+    final pc = _pc;
+    if (pc == null || !audio) return;
+    try {
+      for (final receiver in await pc.getReceivers()) {
+        final track = receiver.track;
+        if (track != null && track.kind == 'audio') track.enabled = !muted;
+      }
+    } catch (_) {}
+  }
+
+  /// The codec of the sound received so far, or null when none has come.
+  Future<String?> inboundAudio() async {
+    final pc = _pc;
+    if (pc == null) return null;
+    try {
+      final reports = await pc.getStats();
+      final codecs = {
+        for (final r in reports)
+          if (r.type == 'codec') r.id: '${r.values['mimeType'] ?? ''}',
+      };
+      for (final r in reports) {
+        final v = r.values;
+        if (r.type != 'inbound-rtp' ||
+            (v['kind'] ?? v['mediaType']) != 'audio') {
+          continue;
+        }
+        final packets = (v['packetsReceived'] as num?)?.toInt() ?? 0;
+        return packets > 0 ? codecLabel(codecs[v['codecId']]) : null;
+      }
+    } catch (_) {}
+    return null;
   }
 
   /// What the video receiver has taken so far: packets, frames decoded and
