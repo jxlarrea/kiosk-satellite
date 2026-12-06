@@ -332,7 +332,9 @@ class AppContainer {
           ..cameraStream = homeAssistant.cameraStreamUrl
           ..cameraSnapshot = homeAssistant.cameraSnapshotTarget
           ..cameras = kioskCameras
-          ..showCamera = camera.showCamera;
+          ..showCamera = camera.showCamera
+          ..onActivity = (name) =>
+              unawaited(UsageCounters.bump(settings, name));
     // Native dashboards in Fleet Management: the leader pushes them, a
     // follower's changes go to the leader first.
     fleetSync.dashboards = nativeDashboards;

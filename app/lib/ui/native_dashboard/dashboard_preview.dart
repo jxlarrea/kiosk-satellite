@@ -354,7 +354,13 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
             if (host == null || !host.mounted) {
               return const CommandResult.fail('the kiosk screen is not up');
             }
-            return host._fromTemplate(p);
+            final r = await host._fromTemplate(p);
+            if (r.ok) {
+              host.widget.manager.onActivity?.call(
+                'native_dashboard_from_template',
+              );
+            }
+            return r;
           },
         ),
       )
@@ -399,6 +405,9 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
             final host = _host;
             if (host == null || !host.mounted) {
               return const CommandResult.fail('the kiosk screen is not up');
+            }
+            if (p['id'] is String) {
+              host.widget.manager.noteRemoteEdit(p['id'] as String);
             }
             return host._dashboardSetting(p);
           },

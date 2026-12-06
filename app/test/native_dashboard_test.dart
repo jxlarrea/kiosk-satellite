@@ -3517,6 +3517,26 @@ void main() {
       expect(tester.getSize(find.byType(Stack).last), const Size(42, 42));
     });
 
+    test('usage counts the dashboards and their card kinds', () {
+      final names = <String>[];
+      manager.onActivity = names.add;
+      final u = manager.usage();
+      expect(u['dashboards'], 1);
+      expect(u['views'], greaterThan(0));
+      expect(u['cards'], greaterThan(0));
+      expect(u['card_types'], contains('heading'));
+      expect(u['shared'], isFalse);
+      // Opening counts, and a remote editor's changes count once per
+      // session.
+      manager.open('office');
+      manager.noteRemoteEdit('office');
+      manager.noteRemoteEdit('office');
+      expect(names, [
+        'native_dashboard_opens',
+        'native_dashboard_edits_remote',
+      ]);
+    });
+
     testWidgets('a tap that reaches nothing shows Home Assistant is gone', (
       tester,
     ) async {

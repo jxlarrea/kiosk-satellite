@@ -265,6 +265,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     editor.value?.removeListener(_follow);
     _editBase = dashboardRev(d);
     editor.value = DashboardEditor(d.toJson())..addListener(_follow);
+    onActivity?.call('native_dashboard_edits_kiosk');
     open(path, view: view);
     return true;
   }
@@ -377,6 +378,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     home.addListener(_statusMoved);
     socket.connected.addListener(_statusMoved);
     socket.connected.addListener(_reachMoved);
+    // Each time the pill comes up counts as one outage seen on a dashboard.
+    haUnreachable.addListener(() {
+      if (haUnreachable.value) onActivity?.call('native_dashboard_unreachable');
+    });
     // Back on a network: Home Assistant is tried at once, not after the
     // wait that grew while it was gone.
     _network = bus.on<NetworkStateChanged>().listen((e) {
@@ -465,6 +470,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   bool open(String path, {String? view}) {
     final d = byPath(path);
     if (d == null) return false;
+    // Opened to look at, not as the editor opens it.
+    if (editor.value == null) onActivity?.call('native_dashboard_opens');
     if (home.value?.id == d.id) {
       if (current.value != null) {
         current.value = null;
@@ -1543,6 +1550,66 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     return true;
   }
 
+  /// Counts what native dashboards are used for, by name, for Usage
+  /// analytics. The container points it at the usage counters.
+  void Function(String name)? onActivity;
+
+  /// When the remote admin's editor last changed each dashboard, by id.
+  final _remoteEdits = <String, DateTime>{};
+
+  /// A change from the remote admin's editor to the dashboard [id]: an
+  /// edit session begins when it had none for 30 minutes.
+  void noteRemoteEdit(String id) {
+    final now = DateTime.now();
+    final last = _remoteEdits[id];
+    _remoteEdits[id] = now;
+    if (last == null || now.difference(last) > const Duration(minutes: 30)) {
+      onActivity?.call('native_dashboard_edits_remote');
+    }
+  }
+
+  /// What Usage analytics reports of the stored dashboards: how many,
+  /// their parts and the kinds of card on them. Never a name, a path or
+  /// an entity.
+  Map<String, Object?> usage() {
+    final all = dashboards.value.values.toList();
+    var views = 0, cards = 0, docks = 0, conditions = 0;
+    final types = <String>{};
+    bool conditioned(Object? v) => v is List && v.isNotEmpty;
+    for (final d in all) {
+      views += d.views.length;
+      docks += d.docks.length;
+      for (final v in d.views) {
+        for (final section in [?v.header, ...v.sections, ?v.footer]) {
+          for (final c in section.cards) {
+            cards++;
+            types.add(c.type);
+          }
+        }
+        conditions += v.visibilityLists.where(conditioned).length;
+      }
+      for (final dock in d.docks) {
+        for (final c in dock.cards) {
+          cards++;
+          types.add(c.type);
+        }
+      }
+      conditions += d.dockVisibilityLists.where(conditioned).length;
+    }
+    return {
+      'dashboards': all.length,
+      'views': views,
+      'cards': cards,
+      'docks': docks,
+      'visibility': conditions,
+      // At most the 50 a list may hold, each short enough to send.
+      'card_types': (types.where((t) => t.length <= 64).toList()..sort())
+          .take(50)
+          .toList(),
+      'shared': fleetLeader != null,
+    };
+  }
+
   /// Whether the dashboard on screen has lost Home Assistant: for 5
   /// seconds, or at once when a tap could not reach it. A pill over the
   /// dashboard says so, as Home Assistant's own dashboards do, so stale
@@ -1780,6 +1847,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
                 'card.set, card.add, card.move, section.add, view.set, doc ...',
           },
           handler: (p) async {
+            if (p['id'] is String) noteRemoteEdit(p['id'] as String);
             final d = dashboards.value['${p['id']}'];
             if (d == null) return const CommandResult.fail('no such dashboard');
             final rev = dashboardRev(d);
@@ -1870,6 +1938,16 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
             for (final (state, word) in knownStates('${p['entity'] ?? ''}'))
               [state, word],
           ]),
+        ),
+      )
+      ..register(
+        Command(
+          name: 'nativeDashboardUsage',
+          description:
+              'What Usage analytics reports of the native dashboards: '
+              'counts and card kinds, never names, paths or entities.',
+          quiet: true,
+          handler: (_) async => CommandResult.ok(usage()),
         ),
       )
       ..register(
