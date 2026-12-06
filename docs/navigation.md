@@ -6,7 +6,7 @@ Navigation is the first entry in Settings, under the **Kiosk Satellite** heading
 
 ## Default dashboard
 
-With **Classic** picked, **Default dashboard** under **Navigation style** sets the view the kiosk shows when it starts. Its field opens the dashboard picker, which lists every Home Assistant dashboard view and your [Custom Pages](custom-pages.md), and the kiosk goes to the view you pick right away. The row shows once the Home Assistant connection works. Compass picks a view for each place in its layout instead, so the row hides while Compass is on.
+With **Classic** picked, **Default dashboard** under **Navigation style** sets the view the kiosk shows when it starts. Its field opens the dashboard picker, which lists your [native dashboards](native-dashboards.md), every Home Assistant dashboard view and your [Custom Pages](custom-pages.md). The kiosk goes to the view you pick right away. The row shows once the Home Assistant connection works. Compass picks a view for each place in its layout instead, so the row hides while Compass is on.
 
 ## Compass
 
@@ -25,6 +25,7 @@ While a swipe is in motion, the view shrinks to show the views around it, and th
 | View | Also needs |
 | --- | --- |
 | Home Assistant dashboard | Any view, a [Custom Page](custom-pages.md) or an app page, picked in the dashboard picker. Add as many as the layout has room for. |
+| Native dashboard | A [native dashboard](native-dashboards.md), picked in the dashboard picker. |
 | Quick Controls | Nothing. |
 | Music Library | A [Music Library](music-library.md) source set up. |
 | Calendar | Nothing. |
