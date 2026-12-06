@@ -3481,6 +3481,75 @@ void main() {
       expect(tester.getSize(find.byType(Stack).last), const Size(42, 42));
     });
 
+    testWidgets('a skin card look keeps its tap through a pressed look', (
+      tester,
+    ) async {
+      dashboardSkins.replaceAll({
+        'plugin:lab/press': parseSkin(
+          'Press',
+          const {
+            'material': {
+              'fill': '#1c1c1c',
+              'pressed': {'opacity': 0.85},
+            },
+          },
+          image: (n) => n,
+          font: (_) => null,
+          cards: {
+            'tile': {
+              'type': 'stack',
+              'children': [
+                {'type': 'text', 'text': '=card.name'},
+              ],
+            },
+          },
+        ),
+      });
+      addTearDown(() => dashboardSkins.replaceAll(const {}));
+      manager.entities.applyCompressed({
+        'a': {
+          'light.desk': {
+            's': 'off',
+            'a': {'friendly_name': 'Desk'},
+          },
+        },
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.dark),
+          home: Builder(
+            builder: (context) => Center(
+              child: SizedBox(
+                width: 200,
+                height: 120,
+                child: DashboardCardView(
+                  card: DashboardCard.fromJson({
+                    'type': 'tile',
+                    'entity': 'light.desk',
+                  }, 'card'),
+                  scope: CardScope(
+                    manager,
+                    DashboardTheme.of(context, id: 'plugin:lab/press'),
+                    DashboardMetrics.of(ScreenClass.regular),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      // A frame between down and up, as on a device, draws the pressed
+      // look while the finger is down.
+      final touch = await tester.startGesture(
+        tester.getCenter(find.text('Desk')),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      await touch.up();
+      await tester.pump();
+      expect(socket.calls, ['homeassistant.toggle light.desk']);
+    });
+
     testWidgets('a template that reads views follows the open view', (
       tester,
     ) async {

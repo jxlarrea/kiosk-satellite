@@ -66,6 +66,18 @@ class _SkinCardShellState extends State<SkinCardShell> {
         ? ClipRSuperellipse(borderRadius: radii, child: child)
         : ClipRRect(borderRadius: radii, child: child);
     final blur = widget.blur ? m.blur : null;
+    // The tree keeps one shape in every state: a pressed look that added a
+    // layer would build the card's content again under the finger, and a
+    // template card's own tap would be lost with it.
+    final base = widget.material;
+    final blurs =
+        widget.blur &&
+        [
+          base,
+          base.on,
+          base.pressed,
+          base.unavailable,
+        ].any((s) => (s?.blur ?? 0) > 0);
     // What makes this card's material differ from another's of the same
     // skin and size: its state and own color. The layers under the
     // content are baked once per key and size.
@@ -85,14 +97,18 @@ class _SkinCardShellState extends State<SkinCardShell> {
       foregroundPainter: SkinMaterialPainter(m, radii, under: false),
       child: clip(widget.child),
     );
-    if (blur != null && blur > 0) {
+    if (blurs) {
       card = Stack(
         fit: StackFit.passthrough,
         children: [
           Positioned.fill(
             child: clip(
               BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+                enabled: (blur ?? 0) > 0,
+                filter: ui.ImageFilter.blur(
+                  sigmaX: blur ?? 0,
+                  sigmaY: blur ?? 0,
+                ),
                 child: const SizedBox.expand(),
               ),
             ),
@@ -101,7 +117,8 @@ class _SkinCardShellState extends State<SkinCardShell> {
         ],
       );
     }
-    if (m.opacity < 1) card = Opacity(opacity: m.opacity, child: card);
+    // An opacity of 1 draws the card as it is, at no cost.
+    card = Opacity(opacity: m.opacity.clamp(0.0, 1.0), child: card);
     if (!widget.material.reactsToPress) return card;
     return Listener(
       behavior: HitTestBehavior.translucent,
