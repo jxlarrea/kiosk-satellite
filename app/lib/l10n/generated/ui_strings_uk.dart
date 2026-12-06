@@ -11635,16 +11635,8 @@ class UiStringsUk extends UiStrings {
   String get settingsMenuNativeDashboards => 'Нативні панелі керування';
 
   @override
-  String get settingsMenuNativeDashboardsSummary =>
-      'Тема, тактильний відгук і звуки дотику';
-
-  @override
   String get settingNativeDashboardsHapticsDescription =>
       'Вібрувати при використанні кнопок, повзунків та регуляторів на нативних панелях керування. Потребує вібромотора.';
-
-  @override
-  String get settingNativeDashboardsTapSoundDescription =>
-      'Відтворювати звук дотику теми при використанні кнопок, повзунків та регуляторів на нативних панелях керування.';
 
   @override
   String get settingNativeDashboardsThemeDescription =>
@@ -11659,10 +11651,6 @@ class UiStringsUk extends UiStrings {
 
   @override
   String get nativeDashboardsThemeGlass => 'Скло';
-
-  @override
-  String get settingNativeDashboardsBackgroundDescription =>
-      'Що під картками: фон теми, колір або зображення.';
 
   @override
   String get settingNativeDashboardsBackgroundColorDescription =>
@@ -12386,10 +12374,6 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsSizing => 'Розміри';
 
   @override
-  String get nativeDashboardsUserInterfaceHint =>
-      'Тема, розміри, вібрація та звуки дотику';
-
-  @override
   String get compassKindNativeDashboard => 'Нативна панель керування';
 
   @override
@@ -12447,6 +12431,25 @@ class UiStringsUk extends UiStrings {
   @override
   String get nativeDashboardsShowArtworkBackground =>
       'Показувати обкладинку як тло';
+
+  @override
+  String get nativeDashboardsSkin => 'Оформлення';
+
+  @override
+  String get settingsMenuNativeDashboardsSkinSummary =>
+      'Оформлення, тактильний відгук і звуки дотику';
+
+  @override
+  String get nativeDashboardsUserInterfaceSkinHint =>
+      'Оформлення, розміри, вібрація та звуки дотику';
+
+  @override
+  String get settingNativeDashboardsTapSoundSkinDescription =>
+      'Відтворювати звук дотику оформлення при використанні кнопок, повзунків та регуляторів на нативних панелях керування.';
+
+  @override
+  String get settingNativeDashboardsBackgroundSkinDescription =>
+      'Що під картками: фон оформлення, колір або зображення.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';

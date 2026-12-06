@@ -1,11 +1,11 @@
 {
   "dashboards.theme": {
-    "title": "settingHaThemeTitle",
+    "title": "nativeDashboardsSkin",
     "description": "settingNativeDashboardsThemeDescription"
   },
   "dashboards.background": {
     "title": "voiceBackground",
-    "description": "settingNativeDashboardsBackgroundDescription"
+    "description": "settingNativeDashboardsBackgroundSkinDescription"
   },
   "dashboards.background_color": {
     "title": "settingScreensaverClockBgColorTitle",
@@ -3089,7 +3089,7 @@
   },
   "dashboards.tap_sound": {
     "title": "settingHaTapSoundTitle",
-    "description": "settingNativeDashboardsTapSoundDescription"
+    "description": "settingNativeDashboardsTapSoundSkinDescription"
   },
   "dashboards.tap_sound_volume": {
     "title": "settingHaTapSoundVolumeTitle",

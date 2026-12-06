@@ -131,7 +131,7 @@ A plugin that uses Shizuku asks for its permission on each kiosk. Runtime chart 
 
 ## Native Dashboards
 
-With **Include native dashboards** on, which is the default, the kiosks of a profile share every native dashboard. The leader holds the master copy and pushes the whole set to each follower on the profile. A dashboard can be created, edited, renamed, duplicated or deleted on any kiosk of the fleet or in its remote admin, and the change reaches every member at once. The theme, background and touch feedback under **Settings > Native Dashboards** travel with the **Native Dashboards** settings category.
+With **Include native dashboards** on, which is the default, the kiosks of a profile share every native dashboard. The leader holds the master copy and pushes the whole set to each follower on the profile. A dashboard can be created, edited, renamed, duplicated or deleted on any kiosk of the fleet or in its remote admin, and the change reaches every member at once. The skin, background and touch feedback under **Settings > Native Dashboards** travel with the **Native Dashboards** settings category.
 
 | Detail | How it Works |
 | --- | --- |

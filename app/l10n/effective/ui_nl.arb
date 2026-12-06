@@ -43615,36 +43615,10 @@
       ]
     }
   },
-  "settingsMenuNativeDashboardsSummary": "Thema, haptische feedback en tikgeluiden",
-  "@settingsMenuNativeDashboardsSummary": {
-    "context": "Settings:Native Dashboards",
-    "description": "Second line of the Native Dashboards entry in the settings list.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
   "settingNativeDashboardsHapticsDescription": "Geef een trilsignaal bij het gebruik van knoppen, schuifregelaars en draaiknoppen op native dashboards. Hiervoor is een trilmechanisme vereist.",
   "@settingNativeDashboardsHapticsDescription": {
     "context": "Settings:Native Dashboards",
     "description": "Help below the Enable haptics setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "settingNativeDashboardsTapSoundDescription": "Speel het tikgeluid van het thema af bij het gebruik van knoppen, schuifregelaars en draaiknoppen op native dashboards.",
-  "@settingNativeDashboardsTapSoundDescription": {
-    "context": "Settings:Native Dashboards",
-    "description": "Help below the Play tap sounds setting. The sound comes from the dashboard theme.",
     "x-locations": {
       "device": [
         "Settings > Native Dashboards"
@@ -43697,19 +43671,6 @@
   "@nativeDashboardsThemeGlass": {
     "context": "Settings:Native Dashboards:Theme",
     "description": "The name of the Glass theme of native dashboards: translucent cards with a white rim over a color gradient. A theme name, so in the gender of the word for theme.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards > Theme"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards > Theme"
-      ]
-    }
-  },
-  "settingNativeDashboardsBackgroundDescription": "Wat achter de kaarten ligt: de achtergrond van het thema, een kleur of een afbeelding.",
-  "@settingNativeDashboardsBackgroundDescription": {
-    "context": "Settings:Native Dashboards:Theme",
-    "description": "Help below the Background setting of native dashboards.",
     "x-locations": {
       "device": [
         "Settings > Native Dashboards > Theme"
@@ -46337,19 +46298,6 @@
       ]
     }
   },
-  "nativeDashboardsUserInterfaceHint": "Thema, grootte, trillen en tikgeluiden",
-  "@nativeDashboardsUserInterfaceHint": {
-    "context": "Settings:Native Dashboards:User Interface",
-    "description": "What the User Interface page of Settings > Native Dashboards holds, under its name in the list.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards > User Interface"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards > User Interface"
-      ]
-    }
-  },
   "compassKindNativeDashboard": "Native dashboard",
   "@compassKindNativeDashboard": {
     "context": "Settings:Navigation",
@@ -46573,6 +46521,71 @@
       ],
       "remoteAdmin": [
         "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsSkin": "Vormgeving",
+  "@nativeDashboardsSkin": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "The name of the setting that picks how native dashboards look and sound, Default, Glass or Notebook, of its group on the User Interface page of Settings > Native Dashboards, and of the Background choice that keeps the skin's own background. A skin changes the whole look of the cards, not light or dark, which the app calls its theme. Use the same word as for Voice Satellite skins.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "settingsMenuNativeDashboardsSkinSummary": "Vormgeving, haptische feedback en tikgeluiden",
+  "@settingsMenuNativeDashboardsSkinSummary": {
+    "context": "Settings:Native Dashboards",
+    "description": "Second line of the Native Dashboards entry in the settings list. Skin is the look of native dashboards (Default, Glass or Notebook), the same word as for Voice Satellite skins.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsUserInterfaceSkinHint": "Vormgeving, grootte, trillen en tikgeluiden",
+  "@nativeDashboardsUserInterfaceSkinHint": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "What the User Interface page of Settings > Native Dashboards holds, under its name in the list. Skin is the look of native dashboards (Default, Glass or Notebook), the same word as for Voice Satellite skins.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "settingNativeDashboardsTapSoundSkinDescription": "Speel het tikgeluid van de vormgeving af bij het gebruik van knoppen, schuifregelaars en draaiknoppen op native dashboards.",
+  "@settingNativeDashboardsTapSoundSkinDescription": {
+    "context": "Settings:Native Dashboards",
+    "description": "Help below the Play tap sounds setting of native dashboards. The sound comes from the dashboard skin (Default, Glass or Notebook).",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "settingNativeDashboardsBackgroundSkinDescription": "Wat achter de kaarten ligt: de achtergrond van de vormgeving, een kleur of een afbeelding.",
+  "@settingNativeDashboardsBackgroundSkinDescription": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Help below the Background setting of native dashboards. The skin is the look of native dashboards (Default, Glass or Notebook).",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
       ]
     }
   },

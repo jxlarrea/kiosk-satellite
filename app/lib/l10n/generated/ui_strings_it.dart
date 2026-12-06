@@ -11695,16 +11695,8 @@ class UiStringsIt extends UiStrings {
   String get settingsMenuNativeDashboards => 'Plance native';
 
   @override
-  String get settingsMenuNativeDashboardsSummary =>
-      'Tema, vibrazione e suoni al tocco';
-
-  @override
   String get settingNativeDashboardsHapticsDescription =>
       'Vibra quando si usano pulsanti, cursori e manopole nelle plance native. Richiede un motore di vibrazione.';
-
-  @override
-  String get settingNativeDashboardsTapSoundDescription =>
-      'Riproduce il suono di tocco del tema quando si usano pulsanti, cursori e manopole nelle plance native.';
 
   @override
   String get settingNativeDashboardsThemeDescription =>
@@ -11719,10 +11711,6 @@ class UiStringsIt extends UiStrings {
 
   @override
   String get nativeDashboardsThemeGlass => 'Vetro';
-
-  @override
-  String get settingNativeDashboardsBackgroundDescription =>
-      'Cosa c\'è dietro le schede: lo sfondo del tema, un colore o un\'immagine.';
 
   @override
   String get settingNativeDashboardsBackgroundColorDescription =>
@@ -12450,10 +12438,6 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsSizing => 'Dimensioni';
 
   @override
-  String get nativeDashboardsUserInterfaceHint =>
-      'Tema, dimensioni, vibrazione e suoni al tocco';
-
-  @override
   String get compassKindNativeDashboard => 'Plancia nativa';
 
   @override
@@ -12511,6 +12495,25 @@ class UiStringsIt extends UiStrings {
   @override
   String get nativeDashboardsShowArtworkBackground =>
       'Mostra la copertina come sfondo';
+
+  @override
+  String get nativeDashboardsSkin => 'Stile';
+
+  @override
+  String get settingsMenuNativeDashboardsSkinSummary =>
+      'Stile, vibrazione e suoni al tocco';
+
+  @override
+  String get nativeDashboardsUserInterfaceSkinHint =>
+      'Stile, dimensioni, vibrazione e suoni al tocco';
+
+  @override
+  String get settingNativeDashboardsTapSoundSkinDescription =>
+      'Riproduce il suono di tocco dello stile quando si usano pulsanti, cursori e manopole nelle plance native.';
+
+  @override
+  String get settingNativeDashboardsBackgroundSkinDescription =>
+      'Cosa c\'è dietro le schede: lo sfondo dello stile, un colore o un\'immagine.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';

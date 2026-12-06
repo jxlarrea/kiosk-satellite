@@ -43615,36 +43615,10 @@
       ]
     }
   },
-  "settingsMenuNativeDashboardsSummary": "主题、触觉反馈和点击音效",
-  "@settingsMenuNativeDashboardsSummary": {
-    "context": "Settings:Native Dashboards",
-    "description": "Second line of the Native Dashboards entry in the settings list.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
   "settingNativeDashboardsHapticsDescription": "操作原生仪表盘上的按钮、滑块和旋钮时振动。需要振动马达。",
   "@settingNativeDashboardsHapticsDescription": {
     "context": "Settings:Native Dashboards",
     "description": "Help below the Enable haptics setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "settingNativeDashboardsTapSoundDescription": "操作原生仪表盘上的按钮、滑块和旋钮时播放主题的点击音效。",
-  "@settingNativeDashboardsTapSoundDescription": {
-    "context": "Settings:Native Dashboards",
-    "description": "Help below the Play tap sounds setting. The sound comes from the dashboard theme.",
     "x-locations": {
       "device": [
         "Settings > Native Dashboards"
@@ -43697,19 +43671,6 @@
   "@nativeDashboardsThemeGlass": {
     "context": "Settings:Native Dashboards:Theme",
     "description": "The name of the Glass theme of native dashboards: translucent cards with a white rim over a color gradient. A theme name, so in the gender of the word for theme.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards > Theme"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards > Theme"
-      ]
-    }
-  },
-  "settingNativeDashboardsBackgroundDescription": "卡片后面显示的内容：主题自带的背景、颜色或图片。",
-  "@settingNativeDashboardsBackgroundDescription": {
-    "context": "Settings:Native Dashboards:Theme",
-    "description": "Help below the Background setting of native dashboards.",
     "x-locations": {
       "device": [
         "Settings > Native Dashboards > Theme"
@@ -46337,19 +46298,6 @@
       ]
     }
   },
-  "nativeDashboardsUserInterfaceHint": "主题、尺寸、振动和点按音",
-  "@nativeDashboardsUserInterfaceHint": {
-    "context": "Settings:Native Dashboards:User Interface",
-    "description": "What the User Interface page of Settings > Native Dashboards holds, under its name in the list.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards > User Interface"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards > User Interface"
-      ]
-    }
-  },
   "compassKindNativeDashboard": "原生仪表盘",
   "@compassKindNativeDashboard": {
     "context": "Settings:Navigation",
@@ -46573,6 +46521,71 @@
       ],
       "remoteAdmin": [
         "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsSkin": "皮肤",
+  "@nativeDashboardsSkin": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "The name of the setting that picks how native dashboards look and sound, Default, Glass or Notebook, of its group on the User Interface page of Settings > Native Dashboards, and of the Background choice that keeps the skin's own background. A skin changes the whole look of the cards, not light or dark, which the app calls its theme. Use the same word as for Voice Satellite skins.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "settingsMenuNativeDashboardsSkinSummary": "皮肤、触觉反馈和点击音效",
+  "@settingsMenuNativeDashboardsSkinSummary": {
+    "context": "Settings:Native Dashboards",
+    "description": "Second line of the Native Dashboards entry in the settings list. Skin is the look of native dashboards (Default, Glass or Notebook), the same word as for Voice Satellite skins.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsUserInterfaceSkinHint": "皮肤、尺寸、振动和点按音",
+  "@nativeDashboardsUserInterfaceSkinHint": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "What the User Interface page of Settings > Native Dashboards holds, under its name in the list. Skin is the look of native dashboards (Default, Glass or Notebook), the same word as for Voice Satellite skins.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "settingNativeDashboardsTapSoundSkinDescription": "操作原生仪表盘上的按钮、滑块和旋钮时播放皮肤的点击音效。",
+  "@settingNativeDashboardsTapSoundSkinDescription": {
+    "context": "Settings:Native Dashboards",
+    "description": "Help below the Play tap sounds setting of native dashboards. The sound comes from the dashboard skin (Default, Glass or Notebook).",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "settingNativeDashboardsBackgroundSkinDescription": "卡片后面显示的内容：皮肤自带的背景、颜色或图片。",
+  "@settingNativeDashboardsBackgroundSkinDescription": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Help below the Background setting of native dashboards. The skin is the look of native dashboards (Default, Glass or Notebook).",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
       ]
     }
   },

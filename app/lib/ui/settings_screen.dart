@@ -254,7 +254,7 @@ const _categories = <(String, String, Object, String)>[
     'Native Dashboards',
     'Native Dashboards',
     Icons.space_dashboard_outlined,
-    'Theme, haptics and tap sounds',
+    'Skin, haptics and tap sounds',
   ),
   // How the kiosk is moved around: the drawer menu or Compass.
   ('Navigation', 'Navigation', Icons.explore_outlined, 'Classic or Compass'),

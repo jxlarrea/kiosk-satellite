@@ -11513,16 +11513,8 @@ class UiStringsEn extends UiStrings {
   String get settingsMenuNativeDashboards => 'Native Dashboards';
 
   @override
-  String get settingsMenuNativeDashboardsSummary =>
-      'Theme, haptics and tap sounds';
-
-  @override
   String get settingNativeDashboardsHapticsDescription =>
       'Vibrate when buttons, sliders and dials on native dashboards are used. Requires a vibration motor.';
-
-  @override
-  String get settingNativeDashboardsTapSoundDescription =>
-      'Play the theme\'s tap sound when buttons, sliders and dials on native dashboards are used.';
 
   @override
   String get settingNativeDashboardsThemeDescription =>
@@ -11536,10 +11528,6 @@ class UiStringsEn extends UiStrings {
 
   @override
   String get nativeDashboardsThemeGlass => 'Glass';
-
-  @override
-  String get settingNativeDashboardsBackgroundDescription =>
-      'What lies behind the cards: the theme\'s own, a color or an image.';
 
   @override
   String get settingNativeDashboardsBackgroundColorDescription =>
@@ -12256,10 +12244,6 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsSizing => 'Sizing';
 
   @override
-  String get nativeDashboardsUserInterfaceHint =>
-      'Theme, sizing, haptics and tap sounds';
-
-  @override
   String get compassKindNativeDashboard => 'Native dashboard';
 
   @override
@@ -12316,6 +12300,25 @@ class UiStringsEn extends UiStrings {
   @override
   String get nativeDashboardsShowArtworkBackground =>
       'Show artwork as background';
+
+  @override
+  String get nativeDashboardsSkin => 'Skin';
+
+  @override
+  String get settingsMenuNativeDashboardsSkinSummary =>
+      'Skin, haptics and tap sounds';
+
+  @override
+  String get nativeDashboardsUserInterfaceSkinHint =>
+      'Skin, sizing, haptics and tap sounds';
+
+  @override
+  String get settingNativeDashboardsTapSoundSkinDescription =>
+      'Play the skin\'s tap sound when buttons, sliders and dials on native dashboards are used.';
+
+  @override
+  String get settingNativeDashboardsBackgroundSkinDescription =>
+      'What lies behind the cards: the skin\'s own, a color or an image.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';

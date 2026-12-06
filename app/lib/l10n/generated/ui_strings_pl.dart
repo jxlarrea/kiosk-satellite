@@ -11649,16 +11649,8 @@ class UiStringsPl extends UiStrings {
   String get settingsMenuNativeDashboards => 'Natywne pulpity';
 
   @override
-  String get settingsMenuNativeDashboardsSummary =>
-      'Motyw, haptyka i dźwięki dotknięcia';
-
-  @override
   String get settingNativeDashboardsHapticsDescription =>
       'Wibruj przy używaniu przycisków, suwaków i pokręteł na natywnych pulpitach. Wymaga silniczka wibracyjnego.';
-
-  @override
-  String get settingNativeDashboardsTapSoundDescription =>
-      'Odtwarzaj dźwięk dotknięcia motywu przy używaniu przycisków, suwaków i pokręteł na natywnych pulpitach.';
 
   @override
   String get settingNativeDashboardsThemeDescription =>
@@ -11673,10 +11665,6 @@ class UiStringsPl extends UiStrings {
 
   @override
   String get nativeDashboardsThemeGlass => 'Szkło';
-
-  @override
-  String get settingNativeDashboardsBackgroundDescription =>
-      'Co znajduje się pod kartami: tło motywu, kolor lub obraz.';
 
   @override
   String get settingNativeDashboardsBackgroundColorDescription =>
@@ -12397,10 +12385,6 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsSizing => 'Rozmiar';
 
   @override
-  String get nativeDashboardsUserInterfaceHint =>
-      'Motyw, rozmiar, wibracje i dźwięki dotknięć';
-
-  @override
   String get compassKindNativeDashboard => 'Natywny pulpit';
 
   @override
@@ -12456,6 +12440,25 @@ class UiStringsPl extends UiStrings {
 
   @override
   String get nativeDashboardsShowArtworkBackground => 'Pokaż okładkę jako tło';
+
+  @override
+  String get nativeDashboardsSkin => 'Skórka';
+
+  @override
+  String get settingsMenuNativeDashboardsSkinSummary =>
+      'Skórka, haptyka i dźwięki dotknięcia';
+
+  @override
+  String get nativeDashboardsUserInterfaceSkinHint =>
+      'Skórka, rozmiar, wibracje i dźwięki dotknięć';
+
+  @override
+  String get settingNativeDashboardsTapSoundSkinDescription =>
+      'Odtwarzaj dźwięk dotknięcia skórki przy używaniu przycisków, suwaków i pokręteł na natywnych pulpitach.';
+
+  @override
+  String get settingNativeDashboardsBackgroundSkinDescription =>
+      'Co znajduje się pod kartami: tło skórki, kolor lub obraz.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';

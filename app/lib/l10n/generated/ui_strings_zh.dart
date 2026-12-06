@@ -11013,15 +11013,8 @@ class UiStringsZh extends UiStrings {
   String get settingsMenuNativeDashboards => '原生仪表盘';
 
   @override
-  String get settingsMenuNativeDashboardsSummary => '主题、触觉反馈和点击音效';
-
-  @override
   String get settingNativeDashboardsHapticsDescription =>
       '操作原生仪表盘上的按钮、滑块和旋钮时振动。需要振动马达。';
-
-  @override
-  String get settingNativeDashboardsTapSoundDescription =>
-      '操作原生仪表盘上的按钮、滑块和旋钮时播放主题的点击音效。';
 
   @override
   String get settingNativeDashboardsThemeDescription => '原生仪表盘的外观和声音。';
@@ -11034,10 +11027,6 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get nativeDashboardsThemeGlass => '玻璃';
-
-  @override
-  String get settingNativeDashboardsBackgroundDescription =>
-      '卡片后面显示的内容：主题自带的背景、颜色或图片。';
 
   @override
   String get settingNativeDashboardsBackgroundColorDescription => '卡片后面的颜色。';
@@ -11733,9 +11722,6 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsSizing => '尺寸';
 
   @override
-  String get nativeDashboardsUserInterfaceHint => '主题、尺寸、振动和点按音';
-
-  @override
   String get compassKindNativeDashboard => '原生仪表盘';
 
   @override
@@ -11789,6 +11775,23 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get nativeDashboardsShowArtworkBackground => '将封面显示为背景';
+
+  @override
+  String get nativeDashboardsSkin => '皮肤';
+
+  @override
+  String get settingsMenuNativeDashboardsSkinSummary => '皮肤、触觉反馈和点击音效';
+
+  @override
+  String get nativeDashboardsUserInterfaceSkinHint => '皮肤、尺寸、振动和点按音';
+
+  @override
+  String get settingNativeDashboardsTapSoundSkinDescription =>
+      '操作原生仪表盘上的按钮、滑块和旋钮时播放皮肤的点击音效。';
+
+  @override
+  String get settingNativeDashboardsBackgroundSkinDescription =>
+      '卡片后面显示的内容：皮肤自带的背景、颜色或图片。';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
@@ -28832,15 +28835,8 @@ class UiStringsZhCn extends UiStringsZh {
   String get settingsMenuNativeDashboards => '原生仪表盘';
 
   @override
-  String get settingsMenuNativeDashboardsSummary => '主题、触觉反馈和点击音效';
-
-  @override
   String get settingNativeDashboardsHapticsDescription =>
       '操作原生仪表盘上的按钮、滑块和旋钮时振动。需要振动马达。';
-
-  @override
-  String get settingNativeDashboardsTapSoundDescription =>
-      '操作原生仪表盘上的按钮、滑块和旋钮时播放主题的点击音效。';
 
   @override
   String get settingNativeDashboardsThemeDescription => '原生仪表盘的外观和声音。';
@@ -28853,10 +28849,6 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsThemeGlass => '玻璃';
-
-  @override
-  String get settingNativeDashboardsBackgroundDescription =>
-      '卡片后面显示的内容：主题自带的背景、颜色或图片。';
 
   @override
   String get settingNativeDashboardsBackgroundColorDescription => '卡片后面的颜色。';
@@ -29552,9 +29544,6 @@ class UiStringsZhCn extends UiStringsZh {
   String get nativeDashboardsSizing => '尺寸';
 
   @override
-  String get nativeDashboardsUserInterfaceHint => '主题、尺寸、振动和点按音';
-
-  @override
   String get compassKindNativeDashboard => '原生仪表盘';
 
   @override
@@ -29608,6 +29597,23 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsShowArtworkBackground => '将封面显示为背景';
+
+  @override
+  String get nativeDashboardsSkin => '皮肤';
+
+  @override
+  String get settingsMenuNativeDashboardsSkinSummary => '皮肤、触觉反馈和点击音效';
+
+  @override
+  String get nativeDashboardsUserInterfaceSkinHint => '皮肤、尺寸、振动和点按音';
+
+  @override
+  String get settingNativeDashboardsTapSoundSkinDescription =>
+      '操作原生仪表盘上的按钮、滑块和旋钮时播放皮肤的点击音效。';
+
+  @override
+  String get settingNativeDashboardsBackgroundSkinDescription =>
+      '卡片后面显示的内容：皮肤自带的背景、颜色或图片。';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

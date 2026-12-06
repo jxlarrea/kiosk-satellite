@@ -81,5 +81,5 @@ export const navigationMessageIds = {
   "Voice Match and Vision Match": "settingsMenuGroundControlFeatures",
   "Flashlight": "cameraFlashlightHeading",
   "Native Dashboards": "settingsMenuNativeDashboards",
-  "Theme, haptics and tap sounds": "settingsMenuNativeDashboardsSummary"
+  "Skin, haptics and tap sounds": "settingsMenuNativeDashboardsSkinSummary"
 };

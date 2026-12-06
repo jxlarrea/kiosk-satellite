@@ -34203,5 +34203,35 @@
     "translation": "d785a98897510e1667b3f1ead78208b4a3b96dd956a9f832cbbdc72cbd08f8d9",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "nativeDashboardsSkin": {
+    "source": "14d3e09eb1cf641193283b38039baf35c467062e37cd62777cd4f58dbc93cd46",
+    "translation": "fc0d7cf23b5483527f4eb9f39035e88be5e1c20f2e2ed8f68f4d75c899db5afc",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsUserInterfaceSkinHint": {
+    "source": "bbe6309c0f8b63627d0d9dcd2d0ad928eccee3849e2388272dcd9d39dad432cb",
+    "translation": "cbf7aba0e90e153940e885fd44f920361a9dbafcce11b0236c441a6ef9aba5b8",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingNativeDashboardsTapSoundSkinDescription": {
+    "source": "36e156e51b4ac1167869a37ace83a03c6caea57ea93aab3626e0ed3e67a2a9d8",
+    "translation": "0a4b01720f51fbb0cd0e95ccaa855af89becb91211509c9ddb75352ca6bb056c",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingsMenuNativeDashboardsSkinSummary": {
+    "source": "613af4fcea62c2df10248ac88aa445ce4bbc4b907482e5f221a831e25b43cd57",
+    "translation": "a7cf1a230b74a38130d6eec2e20dd8ceb9271751f953e8fb4be31b98f03e1a20",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingNativeDashboardsBackgroundSkinDescription": {
+    "source": "878019e6364b7769f3cced430ee6977ea14c2512516fb3bb4e7776f4955f1b2d",
+    "translation": "f550902335d4bdcb9db16dacb0305205f652f3053fb85f5b3e4da3267b9e498a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

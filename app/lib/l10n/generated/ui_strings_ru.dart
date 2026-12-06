@@ -11613,16 +11613,8 @@ class UiStringsRu extends UiStrings {
   String get settingsMenuNativeDashboards => 'Нативные панели';
 
   @override
-  String get settingsMenuNativeDashboardsSummary =>
-      'Тема, виброотклик и звук касаний';
-
-  @override
   String get settingNativeDashboardsHapticsDescription =>
       'Вибрировать при использовании кнопок, ползунков и регуляторов на нативных панелях. Требуется мотор вибрации.';
-
-  @override
-  String get settingNativeDashboardsTapSoundDescription =>
-      'Проигрывать звук касания темы при использовании кнопок, ползунков и регуляторов на нативных панелях.';
 
   @override
   String get settingNativeDashboardsThemeDescription =>
@@ -11637,10 +11629,6 @@ class UiStringsRu extends UiStrings {
 
   @override
   String get nativeDashboardsThemeGlass => 'Стекло';
-
-  @override
-  String get settingNativeDashboardsBackgroundDescription =>
-      'Что находится под карточками: фон темы, цвет или изображение.';
 
   @override
   String get settingNativeDashboardsBackgroundColorDescription =>
@@ -12363,10 +12351,6 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsSizing => 'Размеры';
 
   @override
-  String get nativeDashboardsUserInterfaceHint =>
-      'Тема, размеры, вибрация и звуки нажатий';
-
-  @override
   String get compassKindNativeDashboard => 'Нативная панель';
 
   @override
@@ -12424,6 +12408,25 @@ class UiStringsRu extends UiStrings {
   @override
   String get nativeDashboardsShowArtworkBackground =>
       'Показывать обложку как фон';
+
+  @override
+  String get nativeDashboardsSkin => 'Облик';
+
+  @override
+  String get settingsMenuNativeDashboardsSkinSummary =>
+      'Облик, виброотклик и звук касаний';
+
+  @override
+  String get nativeDashboardsUserInterfaceSkinHint =>
+      'Облик, размеры, вибрация и звуки нажатий';
+
+  @override
+  String get settingNativeDashboardsTapSoundSkinDescription =>
+      'Проигрывать звук касания облика при использовании кнопок, ползунков и регуляторов на нативных панелях.';
+
+  @override
+  String get settingNativeDashboardsBackgroundSkinDescription =>
+      'Что находится под карточками: фон облика, цвет или изображение.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';

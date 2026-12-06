@@ -11649,16 +11649,8 @@ class UiStringsNl extends UiStrings {
   String get settingsMenuNativeDashboards => 'Native dashboards';
 
   @override
-  String get settingsMenuNativeDashboardsSummary =>
-      'Thema, haptische feedback en tikgeluiden';
-
-  @override
   String get settingNativeDashboardsHapticsDescription =>
       'Geef een trilsignaal bij het gebruik van knoppen, schuifregelaars en draaiknoppen op native dashboards. Hiervoor is een trilmechanisme vereist.';
-
-  @override
-  String get settingNativeDashboardsTapSoundDescription =>
-      'Speel het tikgeluid van het thema af bij het gebruik van knoppen, schuifregelaars en draaiknoppen op native dashboards.';
 
   @override
   String get settingNativeDashboardsThemeDescription =>
@@ -11673,10 +11665,6 @@ class UiStringsNl extends UiStrings {
 
   @override
   String get nativeDashboardsThemeGlass => 'Glas';
-
-  @override
-  String get settingNativeDashboardsBackgroundDescription =>
-      'Wat achter de kaarten ligt: de achtergrond van het thema, een kleur of een afbeelding.';
 
   @override
   String get settingNativeDashboardsBackgroundColorDescription =>
@@ -12404,10 +12392,6 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsSizing => 'Grootte';
 
   @override
-  String get nativeDashboardsUserInterfaceHint =>
-      'Thema, grootte, trillen en tikgeluiden';
-
-  @override
   String get compassKindNativeDashboard => 'Native dashboard';
 
   @override
@@ -12465,6 +12449,25 @@ class UiStringsNl extends UiStrings {
   @override
   String get nativeDashboardsShowArtworkBackground =>
       'Albumhoes als achtergrond tonen';
+
+  @override
+  String get nativeDashboardsSkin => 'Vormgeving';
+
+  @override
+  String get settingsMenuNativeDashboardsSkinSummary =>
+      'Vormgeving, haptische feedback en tikgeluiden';
+
+  @override
+  String get nativeDashboardsUserInterfaceSkinHint =>
+      'Vormgeving, grootte, trillen en tikgeluiden';
+
+  @override
+  String get settingNativeDashboardsTapSoundSkinDescription =>
+      'Speel het tikgeluid van de vormgeving af bij het gebruik van knoppen, schuifregelaars en draaiknoppen op native dashboards.';
+
+  @override
+  String get settingNativeDashboardsBackgroundSkinDescription =>
+      'Wat achter de kaarten ligt: de achtergrond van de vormgeving, een kleur of een afbeelding.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';

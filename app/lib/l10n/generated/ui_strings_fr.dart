@@ -11722,16 +11722,8 @@ class UiStringsFr extends UiStrings {
   String get settingsMenuNativeDashboards => 'Tableaux de bord natifs';
 
   @override
-  String get settingsMenuNativeDashboardsSummary =>
-      'Thème, vibrations et sons d\'appui';
-
-  @override
   String get settingNativeDashboardsHapticsDescription =>
       'Vibrer lors de l\'utilisation des boutons, curseurs et cadrans des tableaux de bord natifs. Nécessite un moteur de vibration.';
-
-  @override
-  String get settingNativeDashboardsTapSoundDescription =>
-      'Émettre le son d\'appui du thème lors de l\'utilisation des boutons, curseurs et cadrans des tableaux de bord natifs.';
 
   @override
   String get settingNativeDashboardsThemeDescription =>
@@ -11746,10 +11738,6 @@ class UiStringsFr extends UiStrings {
 
   @override
   String get nativeDashboardsThemeGlass => 'Verre';
-
-  @override
-  String get settingNativeDashboardsBackgroundDescription =>
-      'Ce qui se trouve derrière les cartes : le fond du thème, une couleur ou une image.';
 
   @override
   String get settingNativeDashboardsBackgroundColorDescription =>
@@ -12477,10 +12465,6 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsSizing => 'Dimensions';
 
   @override
-  String get nativeDashboardsUserInterfaceHint =>
-      'Thème, dimensions, vibrations et sons des appuis';
-
-  @override
   String get compassKindNativeDashboard => 'Tableau de bord natif';
 
   @override
@@ -12538,6 +12522,25 @@ class UiStringsFr extends UiStrings {
   @override
   String get nativeDashboardsShowArtworkBackground =>
       'Afficher la pochette en arrière-plan';
+
+  @override
+  String get nativeDashboardsSkin => 'Habillage';
+
+  @override
+  String get settingsMenuNativeDashboardsSkinSummary =>
+      'Habillage, vibrations et sons d\'appui';
+
+  @override
+  String get nativeDashboardsUserInterfaceSkinHint =>
+      'Habillage, dimensions, vibrations et sons des appuis';
+
+  @override
+  String get settingNativeDashboardsTapSoundSkinDescription =>
+      'Émettre le son d\'appui de l\'habillage lors de l\'utilisation des boutons, curseurs et cadrans des tableaux de bord natifs.';
+
+  @override
+  String get settingNativeDashboardsBackgroundSkinDescription =>
+      'Ce qui se trouve derrière les cartes : le fond de l\'habillage, une couleur ou une image.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';

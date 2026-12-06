@@ -3479,19 +3479,13 @@ final _messages = <String, String Function(UiStrings)>{
   'settingsMenuGroundControlFeatures': (s) =>
       s.settingsMenuGroundControlFeatures,
   'settingsMenuNativeDashboards': (s) => s.settingsMenuNativeDashboards,
-  'settingsMenuNativeDashboardsSummary': (s) =>
-      s.settingsMenuNativeDashboardsSummary,
   'settingNativeDashboardsHapticsDescription': (s) =>
       s.settingNativeDashboardsHapticsDescription,
-  'settingNativeDashboardsTapSoundDescription': (s) =>
-      s.settingNativeDashboardsTapSoundDescription,
   'settingNativeDashboardsThemeDescription': (s) =>
       s.settingNativeDashboardsThemeDescription,
   'nativeDashboardsThemeDefault': (s) => s.nativeDashboardsThemeDefault,
   'nativeDashboardsThemeHint': (s) => s.nativeDashboardsThemeHint,
   'nativeDashboardsThemeGlass': (s) => s.nativeDashboardsThemeGlass,
-  'settingNativeDashboardsBackgroundDescription': (s) =>
-      s.settingNativeDashboardsBackgroundDescription,
   'settingNativeDashboardsBackgroundColorDescription': (s) =>
       s.settingNativeDashboardsBackgroundColorDescription,
   'settingNativeDashboardsBackgroundImageTitle': (s) =>
@@ -3735,8 +3729,6 @@ final _messages = <String, String Function(UiStrings)>{
   'settingNativeDashboardsTextScaleDescription': (s) =>
       s.settingNativeDashboardsTextScaleDescription,
   'nativeDashboardsSizing': (s) => s.nativeDashboardsSizing,
-  'nativeDashboardsUserInterfaceHint': (s) =>
-      s.nativeDashboardsUserInterfaceHint,
   'compassKindNativeDashboard': (s) => s.compassKindNativeDashboard,
   'compassKindNativeDashboardHint': (s) => s.compassKindNativeDashboardHint,
   'nativeDashboardsCoverOpens': (s) => s.nativeDashboardsCoverOpens,
@@ -3759,6 +3751,15 @@ final _messages = <String, String Function(UiStrings)>{
       s.nativeDashboardsDiscardChangedElsewhere,
   'nativeDashboardsShowArtworkBackground': (s) =>
       s.nativeDashboardsShowArtworkBackground,
+  'nativeDashboardsSkin': (s) => s.nativeDashboardsSkin,
+  'settingsMenuNativeDashboardsSkinSummary': (s) =>
+      s.settingsMenuNativeDashboardsSkinSummary,
+  'nativeDashboardsUserInterfaceSkinHint': (s) =>
+      s.nativeDashboardsUserInterfaceSkinHint,
+  'settingNativeDashboardsTapSoundSkinDescription': (s) =>
+      s.settingNativeDashboardsTapSoundSkinDescription,
+  'settingNativeDashboardsBackgroundSkinDescription': (s) =>
+      s.settingNativeDashboardsBackgroundSkinDescription,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

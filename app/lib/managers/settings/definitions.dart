@@ -274,7 +274,7 @@ const Map<String, String> subpageHints = {
   'User Interface': 'Kiosk mode, dashboard carousel, haptics, tap sounds',
   'Theme': 'Match the app, or switch dark and light on a schedule',
   // A subpage name two categories share takes its category first.
-  'Native Dashboards/User Interface': 'Theme, sizing, haptics and tap sounds',
+  'Native Dashboards/User Interface': 'Skin, sizing, haptics and tap sounds',
   'Custom Pages': 'Your custom HTML pages served as a dashboard',
   // Web Browsing.
   'URL Filter': 'Block or allow pages by address pattern or regular expression',
@@ -15956,20 +15956,20 @@ const ledSettings = <SettingDef<Object>>[
   ledMediaStyle,
 ];
 
-/// Settings > Native Dashboards > User Interface > Theme: how native
+/// Settings > Native Dashboards > User Interface > Skin: how native
 /// dashboards look and sound. Default is the Kiosk Satellite look. Glass
 /// gives the cards the look of the Weather Mood screensaver's glass chips
 /// over a gradient of its own. Notebook draws them by hand in ink on a
-/// ruled page, in a handwriting face. Themes plugins bring join the list
-/// later.
+/// ruled page, in a handwriting face. Skins plugins bring join the list
+/// later. The key keeps its first name, theme.
 const nativeDashboardsTheme = SettingDef<String>(
   key: 'dashboards.theme',
   type: SettingType.select,
   defaultValue: 'default',
-  title: 'Theme',
+  title: 'Skin',
   description: 'How native dashboards look and sound.',
   category: 'Native Dashboards',
-  section: 'Theme',
+  section: 'Skin',
   subpage: 'User Interface',
   options: ['default', 'glass', 'notebook'],
   optionLabels: {
@@ -15979,7 +15979,7 @@ const nativeDashboardsTheme = SettingDef<String>(
   },
 );
 
-/// What lies behind the cards: the theme's own background, or one the
+/// What lies behind the cards: the skin's own background, or one the
 /// person picks that overrides it, a solid color, a photo from the gallery
 /// or an image from the web.
 const nativeDashboardsBackground = SettingDef<String>(
@@ -15988,13 +15988,13 @@ const nativeDashboardsBackground = SettingDef<String>(
   defaultValue: 'theme',
   title: 'Background',
   description:
-      "What lies behind the cards: the theme's own, a color or an image.",
+      "What lies behind the cards: the skin's own, a color or an image.",
   category: 'Native Dashboards',
-  section: 'Theme',
+  section: 'Skin',
   subpage: 'User Interface',
   options: ['theme', 'color', 'image', 'image_url'],
   optionLabels: {
-    'theme': 'Theme',
+    'theme': 'Skin',
     'color': 'Color',
     'image': 'Image',
     'image_url': 'Image URL',
@@ -16010,7 +16010,7 @@ const nativeDashboardsBackgroundColor = SettingDef<String>(
   title: 'Background color',
   description: 'The color behind the cards.',
   category: 'Native Dashboards',
-  section: 'Theme',
+  section: 'Skin',
   subpage: 'User Interface',
   dependsOn: 'dashboards.background',
   dependsOnValue: 'color',
@@ -16020,7 +16020,7 @@ const nativeDashboardsBackgroundColor = SettingDef<String>(
 /// copy of it in app documents (dashboard_bg), since the picker's own copy
 /// may be purged. The remote admin uploads one from the computer instead
 /// (dashboardBackgroundUpload). An image that cannot be read shows the
-/// theme's own background.
+/// skin's own background.
 const nativeDashboardsBackgroundImage = SettingDef<String>(
   key: 'dashboards.background_image',
   type: SettingType.string,
@@ -16028,7 +16028,7 @@ const nativeDashboardsBackgroundImage = SettingDef<String>(
   title: 'Background image',
   description: "A photo from the device's gallery.",
   category: 'Native Dashboards',
-  section: 'Theme',
+  section: 'Skin',
   subpage: 'User Interface',
   dependsOn: 'dashboards.background',
   dependsOnValue: 'image',
@@ -16043,7 +16043,7 @@ const nativeDashboardsBackgroundUrl = SettingDef<String>(
   title: 'Image URL',
   description: 'The address of an image the device fetches.',
   category: 'Native Dashboards',
-  section: 'Theme',
+  section: 'Skin',
   subpage: 'User Interface',
   dependsOn: 'dashboards.background',
   dependsOnValue: 'image_url',
@@ -16098,7 +16098,7 @@ const nativeDashboardsTextScale = SettingDef<num>(
 
 /// Settings > Native Dashboards > User Interface > Haptics: the feedback
 /// a press, a hold or a drag on a native dashboard gives. A buzz from the vibration motor and the
-/// theme's tap sound, both on by default, as on the Home Assistant
+/// skin's tap sound, both on by default, as on the Home Assistant
 /// dashboard. The sound itself comes from the dashboard's theme: the
 /// Default theme plays the At a Glance row's tock, and a theme from a
 /// plugin can bring its own.
@@ -16137,7 +16137,7 @@ const nativeDashboardsTapSound = SettingDef<bool>(
   defaultValue: true,
   title: 'Play tap sounds',
   description:
-      "Play the theme's tap sound when buttons, sliders and dials on "
+      "Play the skin's tap sound when buttons, sliders and dials on "
       'native dashboards are used.',
   category: 'Native Dashboards',
   section: 'Haptics',

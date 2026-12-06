@@ -20181,23 +20181,11 @@ abstract class UiStrings {
   /// **'Native Dashboards'**
   String get settingsMenuNativeDashboards;
 
-  /// Second line of the Native Dashboards entry in the settings list.
-  ///
-  /// In en, this message translates to:
-  /// **'Theme, haptics and tap sounds'**
-  String get settingsMenuNativeDashboardsSummary;
-
   /// Help below the Enable haptics setting.
   ///
   /// In en, this message translates to:
   /// **'Vibrate when buttons, sliders and dials on native dashboards are used. Requires a vibration motor.'**
   String get settingNativeDashboardsHapticsDescription;
-
-  /// Help below the Play tap sounds setting. The sound comes from the dashboard theme.
-  ///
-  /// In en, this message translates to:
-  /// **'Play the theme\'s tap sound when buttons, sliders and dials on native dashboards are used.'**
-  String get settingNativeDashboardsTapSoundDescription;
 
   /// Help below the Theme setting of native dashboards.
   ///
@@ -20222,12 +20210,6 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Glass'**
   String get nativeDashboardsThemeGlass;
-
-  /// Help below the Background setting of native dashboards.
-  ///
-  /// In en, this message translates to:
-  /// **'What lies behind the cards: the theme\'s own, a color or an image.'**
-  String get settingNativeDashboardsBackgroundDescription;
 
   /// Help below the Background color setting of native dashboards.
   ///
@@ -21585,12 +21567,6 @@ abstract class UiStrings {
   /// **'Sizing'**
   String get nativeDashboardsSizing;
 
-  /// What the User Interface page of Settings > Native Dashboards holds, under its name in the list.
-  ///
-  /// In en, this message translates to:
-  /// **'Theme, sizing, haptics and tap sounds'**
-  String get nativeDashboardsUserInterfaceHint;
-
   /// A kind of Compass view: one of the kiosk's native dashboards, which the app draws without a WebView.
   ///
   /// In en, this message translates to:
@@ -21698,6 +21674,36 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Show artwork as background'**
   String get nativeDashboardsShowArtworkBackground;
+
+  /// The name of the setting that picks how native dashboards look and sound, Default, Glass or Notebook, of its group on the User Interface page of Settings > Native Dashboards, and of the Background choice that keeps the skin's own background. A skin changes the whole look of the cards, not light or dark, which the app calls its theme. Use the same word as for Voice Satellite skins.
+  ///
+  /// In en, this message translates to:
+  /// **'Skin'**
+  String get nativeDashboardsSkin;
+
+  /// Second line of the Native Dashboards entry in the settings list. Skin is the look of native dashboards (Default, Glass or Notebook), the same word as for Voice Satellite skins.
+  ///
+  /// In en, this message translates to:
+  /// **'Skin, haptics and tap sounds'**
+  String get settingsMenuNativeDashboardsSkinSummary;
+
+  /// What the User Interface page of Settings > Native Dashboards holds, under its name in the list. Skin is the look of native dashboards (Default, Glass or Notebook), the same word as for Voice Satellite skins.
+  ///
+  /// In en, this message translates to:
+  /// **'Skin, sizing, haptics and tap sounds'**
+  String get nativeDashboardsUserInterfaceSkinHint;
+
+  /// Help below the Play tap sounds setting of native dashboards. The sound comes from the dashboard skin (Default, Glass or Notebook).
+  ///
+  /// In en, this message translates to:
+  /// **'Play the skin\'s tap sound when buttons, sliders and dials on native dashboards are used.'**
+  String get settingNativeDashboardsTapSoundSkinDescription;
+
+  /// Help below the Background setting of native dashboards. The skin is the look of native dashboards (Default, Glass or Notebook).
+  ///
+  /// In en, this message translates to:
+  /// **'What lies behind the cards: the skin\'s own, a color or an image.'**
+  String get settingNativeDashboardsBackgroundSkinDescription;
 
   /// Setting label.
   ///

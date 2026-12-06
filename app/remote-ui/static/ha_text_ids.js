@@ -181,5 +181,6 @@ export const haTextMessageIds = {
   "Look, haptics and tap sounds": "nativeDashboardsThemeHint",
   "Enter a full image URL": "screensaverImageUrlError",
   "Sizing": "nativeDashboardsSizing",
-  "Theme, sizing, haptics and tap sounds": "nativeDashboardsUserInterfaceHint"
+  "Skin, sizing, haptics and tap sounds": "nativeDashboardsUserInterfaceSkinHint",
+  "Skin": "nativeDashboardsSkin"
 };

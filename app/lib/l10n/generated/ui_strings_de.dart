@@ -11762,16 +11762,8 @@ class UiStringsDe extends UiStrings {
   String get settingsMenuNativeDashboards => 'Native Dashboards';
 
   @override
-  String get settingsMenuNativeDashboardsSummary =>
-      'Design, Vibration und Tastentöne';
-
-  @override
   String get settingNativeDashboardsHapticsDescription =>
       'Vibriert bei der Verwendung von Schaltflächen, Schiebereglern und Reglern in nativen Dashboards. Erfordert einen Vibrationsmotor.';
-
-  @override
-  String get settingNativeDashboardsTapSoundDescription =>
-      'Spielt den Tastenton des Designs bei der Verwendung von Schaltflächen, Schiebereglern und Reglern in nativen Dashboards ab.';
 
   @override
   String get settingNativeDashboardsThemeDescription =>
@@ -11785,10 +11777,6 @@ class UiStringsDe extends UiStrings {
 
   @override
   String get nativeDashboardsThemeGlass => 'Glas';
-
-  @override
-  String get settingNativeDashboardsBackgroundDescription =>
-      'Was hinter den Karten liegt: der Hintergrund des Designs, eine Farbe oder ein Bild.';
 
   @override
   String get settingNativeDashboardsBackgroundColorDescription =>
@@ -12517,10 +12505,6 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsSizing => 'Größe';
 
   @override
-  String get nativeDashboardsUserInterfaceHint =>
-      'Design, Größe, Vibration und Tippgeräusche';
-
-  @override
   String get compassKindNativeDashboard => 'Native Dashboard';
 
   @override
@@ -12578,6 +12562,25 @@ class UiStringsDe extends UiStrings {
   @override
   String get nativeDashboardsShowArtworkBackground =>
       'Albumcover als Hintergrund anzeigen';
+
+  @override
+  String get nativeDashboardsSkin => 'Design';
+
+  @override
+  String get settingsMenuNativeDashboardsSkinSummary =>
+      'Design, Vibration und Tastentöne';
+
+  @override
+  String get nativeDashboardsUserInterfaceSkinHint =>
+      'Design, Größe, Vibration und Tippgeräusche';
+
+  @override
+  String get settingNativeDashboardsTapSoundSkinDescription =>
+      'Spielt den Tastenton des Designs bei der Verwendung von Schaltflächen, Schiebereglern und Reglern in nativen Dashboards ab.';
+
+  @override
+  String get settingNativeDashboardsBackgroundSkinDescription =>
+      'Was hinter den Karten liegt: der Hintergrund des Designs, eine Farbe oder ein Bild.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';

@@ -11722,16 +11722,8 @@ class UiStringsEs extends UiStrings {
   String get settingsMenuNativeDashboards => 'Paneles nativos';
 
   @override
-  String get settingsMenuNativeDashboardsSummary =>
-      'Tema, vibración y sonidos al tocar';
-
-  @override
   String get settingNativeDashboardsHapticsDescription =>
       'Vibra al usar botones, controles deslizantes y diales en los paneles nativos. Requiere un motor de vibración.';
-
-  @override
-  String get settingNativeDashboardsTapSoundDescription =>
-      'Reproduce el sonido de toque del tema al usar botones, controles deslizantes y diales en los paneles nativos.';
 
   @override
   String get settingNativeDashboardsThemeDescription =>
@@ -11746,10 +11738,6 @@ class UiStringsEs extends UiStrings {
 
   @override
   String get nativeDashboardsThemeGlass => 'Cristal';
-
-  @override
-  String get settingNativeDashboardsBackgroundDescription =>
-      'Lo que hay detrás de las tarjetas: el fondo del tema, un color o una imagen.';
 
   @override
   String get settingNativeDashboardsBackgroundColorDescription =>
@@ -12473,10 +12461,6 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsSizing => 'Tamaño';
 
   @override
-  String get nativeDashboardsUserInterfaceHint =>
-      'Tema, tamaño, vibración y sonidos al tocar';
-
-  @override
   String get compassKindNativeDashboard => 'Panel nativo';
 
   @override
@@ -12534,6 +12518,25 @@ class UiStringsEs extends UiStrings {
   @override
   String get nativeDashboardsShowArtworkBackground =>
       'Mostrar la carátula como fondo';
+
+  @override
+  String get nativeDashboardsSkin => 'Estilo';
+
+  @override
+  String get settingsMenuNativeDashboardsSkinSummary =>
+      'Estilo, vibración y sonidos al tocar';
+
+  @override
+  String get nativeDashboardsUserInterfaceSkinHint =>
+      'Estilo, tamaño, vibración y sonidos al tocar';
+
+  @override
+  String get settingNativeDashboardsTapSoundSkinDescription =>
+      'Reproduce el sonido de toque del estilo al usar botones, controles deslizantes y diales en los paneles nativos.';
+
+  @override
+  String get settingNativeDashboardsBackgroundSkinDescription =>
+      'Lo que hay detrás de las tarjetas: el fondo del estilo, un color o una imagen.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
