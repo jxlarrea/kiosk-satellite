@@ -42,15 +42,20 @@ class NativeDashboardsPanel extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // What native dashboards are, said once at the top.
+            SettingsCard(
+              children: [
+                IntroRow(
+                  icon: const Icon(Icons.info_outline),
+                  subtitle: l.nativeDashboardsIntro,
+                ),
+              ],
+            ),
             SectionHeading(haText(context, 'Dashboards')),
             SettingsCard(
               children: [
                 // The fleet's dashboards change through its leader.
-                if (leader != null)
-                  SettingsRow(
-                    leading: Icon(Icons.hub_outlined, color: scheme.primary),
-                    title: Text(l.nativeDashboardsFleetShared),
-                  ),
+                if (leader != null) WarnRow(l.nativeDashboardsFleetShared),
                 if (list.isEmpty)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
@@ -83,7 +88,7 @@ class NativeDashboardsPanel extends StatelessWidget {
                   ),
                   title: Text(l.nativeDashboardsFromTemplate),
                   subtitle: Text(l.nativeDashboardsFromTemplateHint),
-                  onTap: () => _create(context, template: true),
+                  onTap: () => _fromTemplate(context),
                 ),
               ],
             ),
@@ -124,8 +129,11 @@ class NativeDashboardsPanel extends StatelessWidget {
         tooltip: MaterialLocalizations.of(context).showMenuTooltip,
         onSelected: (action) => _act(context, d, action),
         itemBuilder: (context) => [
-          PopupMenuItem(value: 'open', child: Text(l.kioskOpen)),
           PopupMenuItem(value: 'edit', child: Text(l.commonEdit)),
+          PopupMenuItem(
+            value: 'default',
+            child: Text(l.nativeDashboardsSetAsDefault),
+          ),
           PopupMenuItem(value: 'link', child: Text(l.nativeDashboardsCopyLink)),
           PopupMenuItem(value: 'duplicate', child: Text(l.fleetDuplicate)),
           PopupMenuItem(value: 'rename', child: Text(l.fleetRename)),
@@ -143,34 +151,39 @@ class NativeDashboardsPanel extends StatelessWidget {
     unawaited(c.commands.execute('openNativeDashboard', {'path': d.path}));
   }
 
-  Future<void> _create(BuildContext context, {bool template = false}) async {
+  Future<void> _create(BuildContext context) async {
     final l = l10n(context);
-    // Which template: one for each size of screen, and plugins' own.
-    var choice = 'tablet';
-    if (template) {
-      final picked = await pickDashboardTemplate(
-        context,
-        dashboardTemplateChoices(context),
-      );
-      if (picked == null || !context.mounted) return;
-      choice = picked;
-    }
     final name = await _askName(
       context,
-      template ? l.nativeDashboardsFromTemplate : l.nativeDashboardsNew,
+      l.nativeDashboardsNew,
       '',
       l.nativeDashboardsCreate,
     );
     if (name == null || !context.mounted) return;
-    final r = await c.commands.execute(
-      template ? 'dashboardFromTemplate' : 'dashboardCreate',
-      {'title': name, if (template) 'template': choice},
+    final r = await c.commands.execute('dashboardCreate', {'title': name});
+    if (context.mounted) _failed(context, r);
+  }
+
+  /// Start from template: the template, the name and what to do once the
+  /// dashboard is made, one step after the other.
+  Future<void> _fromTemplate(BuildContext context) async {
+    final l = l10n(context);
+    final plan = await showDialog<TemplatePlan>(
+      context: context,
+      builder: (context) =>
+          TemplateWizard(choices: dashboardTemplateChoices(context)),
     );
+    if (plan == null || !context.mounted) return;
+    final r = await c.commands.execute('dashboardFromTemplate', {
+      'title': plan.name,
+      'template': plan.template,
+    });
     if (!context.mounted) return;
     _failed(context, r);
-    // The skin the template is made for, when another one is worn.
     final data = r.data;
-    if (r.ok && data is Map && data['skin'] is String) {
+    if (!r.ok || data is! Map) return;
+    // The skin the template is made for, when another one is worn.
+    if (data['skin'] is String) {
       final use = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
@@ -195,6 +208,36 @@ class NativeDashboardsPanel extends StatelessWidget {
         );
       }
     }
+    if (plan.setDefault && context.mounted) {
+      final d = c.nativeDashboards.byPath('${data['path']}');
+      if (d != null) await _setDefault(context, d);
+    }
+  }
+
+  /// Makes [d] the dashboard the kiosk shows, and shows it: out of
+  /// Settings, as the dashboard is what this was for.
+  Future<void> _setDefault(BuildContext context, NativeDashboard d) async {
+    final l = l10n(context);
+    final r = await c.commands.execute('setDefaultNativeDashboard', {
+      'path': d.path,
+    });
+    if (!context.mounted) return;
+    if (!r.ok) {
+      showToast(
+        context,
+        title: r.error == 'compass_full'
+            ? l.nativeDashboardsCompassFull
+            : dashboardErrorText(
+                context,
+                r.error,
+                c.nativeDashboards.fleetLeader ?? '',
+              ),
+        kind: ToastKind.error,
+      );
+      return;
+    }
+    showToast(context, title: l.nativeDashboardsDefaultSet(d.title));
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   /// Says why a command failed, when it did.
@@ -218,8 +261,8 @@ class NativeDashboardsPanel extends StatelessWidget {
   ) async {
     final l = l10n(context);
     switch (action) {
-      case 'open':
-        _open(context, d);
+      case 'default':
+        await _setDefault(context, d);
       case 'edit':
         // The fleet's dashboards change only while its leader answers.
         final why = await c.nativeDashboards.whyReadOnly();
@@ -289,29 +332,39 @@ class NativeDashboardsPanel extends StatelessWidget {
   ) async {
     final l = l10n(context);
     final controller = TextEditingController(text: initial);
+    // A dashboard needs a name: the button waits for one.
     final name = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: SizedBox(
-          width: 400,
-          child: TextField(
-            controller: controller,
-            autofocus: true,
-            decoration: InputDecoration(labelText: l.calendarEditName),
-            onSubmitted: (v) => Navigator.of(context).pop(v.trim()),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l.commonCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(controller.text.trim()),
-            child: Text(confirm),
-          ),
-        ],
+      builder: (context) => ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          final named = controller.text.trim().isNotEmpty;
+          void done() => Navigator.of(context).pop(controller.text.trim());
+          return AlertDialog(
+            title: Text(title),
+            content: SizedBox(
+              width: 400,
+              child: TextField(
+                controller: controller,
+                autofocus: true,
+                decoration: InputDecoration(labelText: l.calendarEditName),
+                onSubmitted: (_) {
+                  if (named) done();
+                },
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(l.commonCancel),
+              ),
+              FilledButton(
+                onPressed: named ? done : null,
+                child: Text(confirm),
+              ),
+            ],
+          );
+        },
       ),
     );
     controller.dispose();
@@ -319,124 +372,229 @@ class NativeDashboardsPanel extends StatelessWidget {
   }
 }
 
-/// The template to start from, among [choices], or null when dismissed.
-Future<String?> pickDashboardTemplate(
-  BuildContext context,
-  List<DashboardTemplateChoice> choices,
-) {
-  final l = l10n(context);
-  final scheme = Theme.of(context).colorScheme;
-  return showDialog<String>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(l.nativeDashboardsChooseTemplate),
-      contentPadding: const EdgeInsets.symmetric(vertical: 12),
-      content: SizedBox(
-        width: 480,
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            for (final (i, t) in choices.indexed) ...[
-              // Built-in first, then what plugins offer, each under its heading.
-              if (i == 0 ||
-                  (choices[i - 1].plugin == null) != (t.plugin == null))
-                Padding(
-                  padding: EdgeInsets.fromLTRB(24, i == 0 ? 4 : 14, 24, 4),
-                  child: Text(
-                    t.plugin == null
-                        ? l.nativeDashboardsTemplatesBuiltIn
-                        : l.nativeDashboardsTemplatesPlugins,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.labelLarge?.copyWith(color: scheme.primary),
+/// What Start from template's wizard settles: the template, the name and
+/// whether the new dashboard becomes the default.
+typedef TemplatePlan = ({String template, String name, bool setDefault});
+
+/// Start from template as one dialog in three steps: choose a template,
+/// name the dashboard, then what to do once it is made. Mirrored in the
+/// remote admin (native_dashboards.js, templateWizard), which also offers
+/// to open the new dashboard in its editor.
+class TemplateWizard extends StatefulWidget {
+  const TemplateWizard({super.key, required this.choices});
+
+  final List<DashboardTemplateChoice> choices;
+
+  @override
+  State<TemplateWizard> createState() => _TemplateWizardState();
+}
+
+class _TemplateWizardState extends State<TemplateWizard> {
+  int _step = 0;
+  String? _template;
+  final _name = TextEditingController();
+  bool _setDefault = true;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  bool get _ready => switch (_step) {
+    0 => _template != null,
+    1 => _name.text.trim().isNotEmpty,
+    _ => true,
+  };
+
+  void _next() {
+    if (!_ready) return;
+    if (_step < 2) {
+      setState(() => _step++);
+      return;
+    }
+    Navigator.of(context).pop((
+      template: _template!,
+      name: _name.text.trim(),
+      setDefault: _setDefault,
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10n(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final choices = widget.choices;
+    final title = switch (_step) {
+      0 => l.nativeDashboardsChooseTemplate,
+      1 => l.nativeDashboardsNameStep,
+      _ => l.nativeDashboardsAfterCreating,
+    };
+    final Widget body = switch (_step) {
+      0 => ListView(
+        shrinkWrap: true,
+        children: [
+          for (final (i, t) in choices.indexed) ...[
+            // Built-in first, then what plugins offer, each under its
+            // heading.
+            if (i == 0 || (choices[i - 1].plugin == null) != (t.plugin == null))
+              Padding(
+                padding: EdgeInsets.fromLTRB(24, i == 0 ? 4 : 14, 24, 4),
+                child: Text(
+                  t.plugin == null
+                      ? l.nativeDashboardsTemplatesBuiltIn
+                      : l.nativeDashboardsTemplatesPlugins,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: scheme.primary,
                   ),
                 ),
-              _templateRow(context, t),
-            ],
+              ),
+            _templateRow(
+              context,
+              t,
+              selected: _template == t.id,
+              onTap: () => setState(() {
+                _template = t.id;
+                _step = 1;
+              }),
+            ),
           ],
+        ],
+      ),
+      1 => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: TextField(
+          controller: _name,
+          autofocus: true,
+          decoration: InputDecoration(labelText: l.calendarEditName),
+          onChanged: (_) => setState(() {}),
+          onSubmitted: (_) => _next(),
         ),
       ),
+      _ => CheckboxListTile(
+        value: _setDefault,
+        onChanged: (v) => setState(() => _setDefault = v ?? false),
+        title: Text(l.nativeDashboardsSetDefaultCheck),
+        controlAffinity: ListTileControlAffinity.leading,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+      ),
+    };
+    return AlertDialog(
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l.faceEnrollStepOf('${_step + 1}', '3'),
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(title),
+        ],
+      ),
+      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+      content: SizedBox(width: 480, child: body),
       actions: [
         TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l.commonCancel),
+          onPressed: _step == 0
+              ? () => Navigator.of(context).pop()
+              : () => setState(() => _step--),
+          child: Text(_step == 0 ? l.commonCancel : l.commonBack),
         ),
+        if (_step > 0)
+          FilledButton(
+            onPressed: _ready ? _next : null,
+            child: Text(_step < 2 ? l.commonNext : l.nativeDashboardsCreate),
+          ),
       ],
-    ),
-  );
+    );
+  }
 }
 
 /// One template in the picker: its picture, name, what it has and the
 /// plugin that offers it.
-Widget _templateRow(BuildContext context, DashboardTemplateChoice t) {
+Widget _templateRow(
+  BuildContext context,
+  DashboardTemplateChoice t, {
+  required bool selected,
+  required VoidCallback onTap,
+}) {
   final l = l10n(context);
   final scheme = Theme.of(context).colorScheme;
-  return InkWell(
-    onTap: () => Navigator.of(context).pop(t.id),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: SizedBox(
-              width: 96,
-              height: 60,
-              child: t.preview == null
-                  ? ColoredBox(
-                      color: scheme.primaryContainer,
-                      child: Icon(
-                        Icons.auto_awesome_mosaic_outlined,
-                        color: scheme.onPrimaryContainer,
+  // The one picked, when Back returns to the list.
+  return Material(
+    color: selected
+        ? scheme.primary.withValues(alpha: 0.10)
+        : Colors.transparent,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: SizedBox(
+                width: 96,
+                height: 60,
+                child: t.preview == null
+                    ? ColoredBox(
+                        color: scheme.primaryContainer,
+                        child: Icon(
+                          Icons.auto_awesome_mosaic_outlined,
+                          color: scheme.onPrimaryContainer,
+                        ),
+                      )
+                    : Image.memory(
+                        t.preview!,
+                        fit: BoxFit.cover,
+                        cacheWidth: 288,
+                        errorBuilder: (_, _, _) =>
+                            ColoredBox(color: scheme.surfaceContainerHighest),
                       ),
-                    )
-                  : Image.memory(
-                      t.preview!,
-                      fit: BoxFit.cover,
-                      cacheWidth: 288,
-                      errorBuilder: (_, _, _) =>
-                          ColoredBox(color: scheme.surfaceContainerHighest),
-                    ),
+              ),
             ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(t.name, style: Theme.of(context).textTheme.titleMedium),
-                if (t.description.isNotEmpty)
-                  Text(
-                    t.description,
-                    style: TextStyle(color: scheme.onSurfaceVariant),
-                  ),
-                if (t.plugin case final plugin?)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.extension_outlined,
-                          size: 14,
-                          color: scheme.primary,
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            l.nativeDashboardsTemplateFromPlugin(plugin),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: scheme.primary),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(t.name, style: Theme.of(context).textTheme.titleMedium),
+                  if (t.description.isNotEmpty)
+                    Text(
+                      t.description,
+                      style: TextStyle(color: scheme.onSurfaceVariant),
+                    ),
+                  if (t.plugin case final plugin?)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.extension_outlined,
+                            size: 14,
+                            color: scheme.primary,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              l.nativeDashboardsTemplateFromPlugin(plugin),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: scheme.primary),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   );

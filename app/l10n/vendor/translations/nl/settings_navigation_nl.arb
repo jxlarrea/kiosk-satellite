@@ -273,7 +273,6 @@
   "nativeDashboardsFleetUnreachable": "Vlootdashboards kunnen niet worden gewijzigd zolang {leader} onbereikbaar is.",
   "nativeDashboardsFleetChanged": "Dit dashboard is elders gewijzigd terwijl je het bewerkte. Je wijzigingen zijn niet opgeslagen.",
   "nativeDashboardsFleetRefused": "Deze kiosk kan de dashboards van de vloot op {leader} niet meer wijzigen.",
-  "nativeDashboardsOpenOnKiosk": "Openen op de kiosk",
   "nativeDashboardsMoveToPrevious": "Naar vorige verplaatsen",
   "nativeDashboardsMoveToNext": "Naar volgende verplaatsen",
   "nativeDashboardsKioskAction": "Kiosk Satellite-actie",
@@ -330,5 +329,15 @@
   "nativeDashboardsTemplateSmall": "Klein scherm (1280x800)",
   "nativeDashboardsTemplateSmallHint": "Minder, grotere kaarten voor een scherm van 8 inch.",
   "nativeDashboardsTemplateExtraSmall": "Zeer klein scherm (960x480)",
-  "nativeDashboardsTemplateExtraSmallHint": "Het belangrijkste in een paar grote kaarten voor een scherm van 5 inch."
+  "nativeDashboardsTemplateExtraSmallHint": "Het belangrijkste in een paar grote kaarten voor een scherm van 5 inch.",
+  "nativeDashboardsIntro": "Native dashboards worden rechtstreeks door Android getekend, zonder WebView ertussen. Daardoor openen ze snel en scrollen ze soepel, ook op tragere apparaten.",
+  "nativeDashboardsNameStep": "Geef het dashboard een naam",
+  "nativeDashboardsAfterCreating": "Na het maken van het dashboard:",
+  "nativeDashboardsSetDefaultCheck": "Instellen als standaarddashboard",
+  "nativeDashboardsEditCheck": "Dashboard bewerken",
+  "nativeDashboardsSetAsDefault": "Als standaard instellen",
+  "nativeDashboardsDefaultSet": "{name} is nu het standaarddashboard.",
+  "nativeDashboardsCompassFull": "Compass heeft geen vrije plek voor het dashboard. Verwijder eerst een weergave uit de indeling.",
+  "nativeDashboardsOpenedTitle": "Geopend op de kiosk",
+  "nativeDashboardsOpenedText": "{name} staat nu op de kiosk."
 }

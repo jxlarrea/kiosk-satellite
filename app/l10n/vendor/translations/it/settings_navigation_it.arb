@@ -273,7 +273,6 @@
   "nativeDashboardsFleetUnreachable": "Le plance della flotta non si possono modificare finché {leader} non è raggiungibile.",
   "nativeDashboardsFleetChanged": "Questa plancia è stata modificata altrove mentre la stavi modificando. Le tue modifiche non sono state salvate.",
   "nativeDashboardsFleetRefused": "Questo kiosk non può più modificare le plance della flotta su {leader}.",
-  "nativeDashboardsOpenOnKiosk": "Apri sul kiosk",
   "nativeDashboardsMoveToPrevious": "Sposta al precedente",
   "nativeDashboardsMoveToNext": "Sposta al successivo",
   "nativeDashboardsKioskAction": "Azione di Kiosk Satellite",
@@ -330,5 +329,15 @@
   "nativeDashboardsTemplateSmall": "Schermo piccolo (1280x800)",
   "nativeDashboardsTemplateSmallHint": "Meno schede, più grandi, per uno schermo da 8 pollici.",
   "nativeDashboardsTemplateExtraSmall": "Schermo molto piccolo (960x480)",
-  "nativeDashboardsTemplateExtraSmallHint": "L'essenziale in poche schede grandi per uno schermo da 5 pollici."
+  "nativeDashboardsTemplateExtraSmallHint": "L'essenziale in poche schede grandi per uno schermo da 5 pollici.",
+  "nativeDashboardsIntro": "Le plance native sono disegnate direttamente da Android, senza una WebView in mezzo, quindi si aprono in fretta e scorrono in modo fluido, anche sui dispositivi più lenti.",
+  "nativeDashboardsNameStep": "Dai un nome alla plancia",
+  "nativeDashboardsAfterCreating": "Dopo aver creato la plancia:",
+  "nativeDashboardsSetDefaultCheck": "Imposta come plancia predefinita",
+  "nativeDashboardsEditCheck": "Modifica plancia",
+  "nativeDashboardsSetAsDefault": "Imposta come predefinita",
+  "nativeDashboardsDefaultSet": "{name} ora è la plancia predefinita.",
+  "nativeDashboardsCompassFull": "Compass non ha posti liberi per la plancia. Prima rimuovi una vista dal suo layout.",
+  "nativeDashboardsOpenedTitle": "Aperta sul kiosk",
+  "nativeDashboardsOpenedText": "{name} ora è visualizzata sul kiosk."
 }

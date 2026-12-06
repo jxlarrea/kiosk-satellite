@@ -208,6 +208,7 @@ class CompassController {
     c.homeAssistant.returnHomeOverride = _returnHomePath;
     c.compassCloseToCenter = closeToCenter;
     c.compassCloseOverlays = closeOverlays;
+    c.compassShowView = showView;
     for (final l in _watched) {
       l.addListener(_onOverlayChanged);
     }
@@ -272,6 +273,7 @@ class CompassController {
     c.compassCenter.value = '';
     if (c.compassCloseToCenter == closeToCenter) c.compassCloseToCenter = null;
     if (c.compassCloseOverlays == closeOverlays) c.compassCloseOverlays = null;
+    if (c.compassShowView == showView) c.compassShowView = null;
     _startTimer?.cancel();
     _verifyTimer?.cancel();
     _settingsSub?.cancel();
@@ -469,6 +471,18 @@ class CompassController {
   /// Straight to the center, no swipe drawn: back, the exit gesture's
   /// counterpart and the return timer.
   Future<void> goCenter() => show(CompassSlot.center);
+
+  /// Shows [view] wherever the layout holds it, read again first, as a
+  /// layout just written may not have reached [start]'s listener yet.
+  /// False when the layout does not hold it.
+  Future<bool> showView(CompassView view) async {
+    _layout = _readLayout();
+    final slot = _layout.slotOf(view);
+    if (slot == null) return false;
+    _syncViewFlags();
+    await show(slot);
+    return true;
+  }
 
   /// The view in hand closed by hand, its close button or back, on a side
   /// of the layout: the kiosk goes to the center instead. The center opens

@@ -12375,9 +12375,6 @@ class UiStringsIt extends UiStrings {
   }
 
   @override
-  String get nativeDashboardsOpenOnKiosk => 'Apri sul kiosk';
-
-  @override
   String get nativeDashboardsMoveToPrevious => 'Sposta al precedente';
 
   @override
@@ -12573,6 +12570,43 @@ class UiStringsIt extends UiStrings {
   @override
   String get nativeDashboardsTemplateExtraSmallHint =>
       'L\'essenziale in poche schede grandi per uno schermo da 5 pollici.';
+
+  @override
+  String get nativeDashboardsIntro =>
+      'Le plance native sono disegnate direttamente da Android, senza una WebView in mezzo, quindi si aprono in fretta e scorrono in modo fluido, anche sui dispositivi più lenti.';
+
+  @override
+  String get nativeDashboardsNameStep => 'Dai un nome alla plancia';
+
+  @override
+  String get nativeDashboardsAfterCreating => 'Dopo aver creato la plancia:';
+
+  @override
+  String get nativeDashboardsSetDefaultCheck =>
+      'Imposta come plancia predefinita';
+
+  @override
+  String get nativeDashboardsEditCheck => 'Modifica plancia';
+
+  @override
+  String get nativeDashboardsSetAsDefault => 'Imposta come predefinita';
+
+  @override
+  String nativeDashboardsDefaultSet(String name) {
+    return '$name ora è la plancia predefinita.';
+  }
+
+  @override
+  String get nativeDashboardsCompassFull =>
+      'Compass non ha posti liberi per la plancia. Prima rimuovi una vista dal suo layout.';
+
+  @override
+  String get nativeDashboardsOpenedTitle => 'Aperta sul kiosk';
+
+  @override
+  String nativeDashboardsOpenedText(String name) {
+    return '$name ora è visualizzata sul kiosk.';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';

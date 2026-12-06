@@ -46053,17 +46053,6 @@
       }
     }
   },
-  "nativeDashboardsOpenOnKiosk": "Auf dem Kiosk öffnen",
-  "@nativeDashboardsOpenOnKiosk": {
-    "context": "Native Dashboards:Remote editor",
-    "description": "Menu item in the remote admin's dashboard list that opens the dashboard on the kiosk's own screen, next to Edit on the kiosk.",
-    "x-locations": {
-      "device": [],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
   "nativeDashboardsMoveToPrevious": "Zum vorherigen verschieben",
   "@nativeDashboardsMoveToPrevious": {
     "context": "Native Dashboards:Editor",
@@ -46812,6 +46801,142 @@
       "remoteAdmin": [
         "Native Dashboards"
       ]
+    }
+  },
+  "nativeDashboardsIntro": "Native Dashboards werden direkt von Android gezeichnet, ohne WebView dazwischen. Deshalb öffnen sie schnell und scrollen flüssig, auch auf langsameren Geräten.",
+  "@nativeDashboardsIntro": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Introduction at the top of the Native Dashboards page, on the device and in the remote admin.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsNameStep": "Dashboard benennen",
+  "@nativeDashboardsNameStep": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Title of the second step of the Start from template wizard, where the new dashboard gets its name.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsAfterCreating": "Nach dem Erstellen des Dashboards:",
+  "@nativeDashboardsAfterCreating": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Title of the last step of the Start from template wizard, above the things to do once the dashboard is made.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsSetDefaultCheck": "Als Standard-Dashboard festlegen",
+  "@nativeDashboardsSetDefaultCheck": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Checkbox in the last step of the Start from template wizard: the new dashboard becomes the one the kiosk shows, the start dashboard in Classic navigation or a Compass view.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsEditCheck": "Dashboard bearbeiten",
+  "@nativeDashboardsEditCheck": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Checkbox in the last step of the Start from template wizard in the remote admin: opens the new dashboard in the editor.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsSetAsDefault": "Als Standard festlegen",
+  "@nativeDashboardsSetAsDefault": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Menu item of a native dashboard in the dashboard list: makes it the one the kiosk shows, the start dashboard in Classic navigation or a Compass view, and shows it.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsDefaultSet": "{name} ist jetzt das Standard-Dashboard.",
+  "@nativeDashboardsDefaultSet": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Message after a native dashboard is set as the default. {name} is the dashboard's name.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Living Room"
+      }
+    }
+  },
+  "nativeDashboardsCompassFull": "Compass hat keinen freien Platz für das Dashboard. Entferne zuerst eine Ansicht aus dem Layout.",
+  "@nativeDashboardsCompassFull": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Error when a native dashboard cannot be set as the default because every side of the Compass layout is full and it holds no dashboard view to replace.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsOpenedTitle": "Auf dem Kiosk geöffnet",
+  "@nativeDashboardsOpenedTitle": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Title of the message the remote admin shows after a click on a dashboard in the list opened it on the kiosk.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsOpenedText": "{name} wird jetzt auf dem Kiosk angezeigt.",
+  "@nativeDashboardsOpenedText": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Text of the message the remote admin shows after a click on a dashboard in the list opened it on the kiosk. {name} is the dashboard's name.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Living Room"
+      }
     }
   },
   "settingAdaptiveBrightnessTitle": "Adaptive Helligkeit",

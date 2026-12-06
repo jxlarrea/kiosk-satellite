@@ -12181,9 +12181,6 @@ class UiStringsEn extends UiStrings {
   }
 
   @override
-  String get nativeDashboardsOpenOnKiosk => 'Open on the kiosk';
-
-  @override
   String get nativeDashboardsMoveToPrevious => 'Move to previous';
 
   @override
@@ -12376,6 +12373,42 @@ class UiStringsEn extends UiStrings {
   @override
   String get nativeDashboardsTemplateExtraSmallHint =>
       'The essentials in a few large cards for a 5 inch screen.';
+
+  @override
+  String get nativeDashboardsIntro =>
+      'Native dashboards are drawn directly by Android with no WebView in between, so they open fast and scroll smoothly, even on slower devices.';
+
+  @override
+  String get nativeDashboardsNameStep => 'Name the dashboard';
+
+  @override
+  String get nativeDashboardsAfterCreating => 'After creating the dashboard:';
+
+  @override
+  String get nativeDashboardsSetDefaultCheck => 'Set as default dashboard';
+
+  @override
+  String get nativeDashboardsEditCheck => 'Edit dashboard';
+
+  @override
+  String get nativeDashboardsSetAsDefault => 'Set as default';
+
+  @override
+  String nativeDashboardsDefaultSet(String name) {
+    return '$name is the default dashboard now.';
+  }
+
+  @override
+  String get nativeDashboardsCompassFull =>
+      'Compass has no free spot for the dashboard. Remove a view from its layout first.';
+
+  @override
+  String get nativeDashboardsOpenedTitle => 'Opened on the kiosk';
+
+  @override
+  String nativeDashboardsOpenedText(String name) {
+    return '$name is showing on the kiosk now.';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';

@@ -12442,9 +12442,6 @@ class UiStringsDe extends UiStrings {
   }
 
   @override
-  String get nativeDashboardsOpenOnKiosk => 'Auf dem Kiosk öffnen';
-
-  @override
   String get nativeDashboardsMoveToPrevious => 'Zum vorherigen verschieben';
 
   @override
@@ -12638,6 +12635,44 @@ class UiStringsDe extends UiStrings {
   @override
   String get nativeDashboardsTemplateExtraSmallHint =>
       'Das Wichtigste in wenigen großen Karten für einen 5-Zoll-Bildschirm.';
+
+  @override
+  String get nativeDashboardsIntro =>
+      'Native Dashboards werden direkt von Android gezeichnet, ohne WebView dazwischen. Deshalb öffnen sie schnell und scrollen flüssig, auch auf langsameren Geräten.';
+
+  @override
+  String get nativeDashboardsNameStep => 'Dashboard benennen';
+
+  @override
+  String get nativeDashboardsAfterCreating =>
+      'Nach dem Erstellen des Dashboards:';
+
+  @override
+  String get nativeDashboardsSetDefaultCheck =>
+      'Als Standard-Dashboard festlegen';
+
+  @override
+  String get nativeDashboardsEditCheck => 'Dashboard bearbeiten';
+
+  @override
+  String get nativeDashboardsSetAsDefault => 'Als Standard festlegen';
+
+  @override
+  String nativeDashboardsDefaultSet(String name) {
+    return '$name ist jetzt das Standard-Dashboard.';
+  }
+
+  @override
+  String get nativeDashboardsCompassFull =>
+      'Compass hat keinen freien Platz für das Dashboard. Entferne zuerst eine Ansicht aus dem Layout.';
+
+  @override
+  String get nativeDashboardsOpenedTitle => 'Auf dem Kiosk geöffnet';
+
+  @override
+  String nativeDashboardsOpenedText(String name) {
+    return '$name wird jetzt auf dem Kiosk angezeigt.';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';

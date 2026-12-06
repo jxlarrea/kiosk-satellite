@@ -360,6 +360,40 @@ class CompassLayout {
     left: left ?? this.left,
   );
 
+  /// The layout with the native dashboard at [path] as its dashboard, for
+  /// Set as default: in place of the first native dashboard view, else of
+  /// the first Home Assistant dashboard view, else at the end of the first
+  /// side with room, right, left, down then up. Unchanged when it holds
+  /// that dashboard already, and null when there is nowhere to put it.
+  CompassLayout? withDefaultNative(String path) {
+    final view = CompassView('native_dashboard', path: path);
+    if (slotOf(view) != null) return this;
+    final placed = slots.map((s) => (s, viewAt(s)!)).toList();
+    final at =
+        placed.where((p) => p.$2.isNative).firstOrNull?.$1 ??
+        placed.where((p) => p.$2.isDashboard).firstOrNull?.$1;
+    if (at != null) return withViewAt(at, view);
+    for (final arm in const [
+      CompassArm.right,
+      CompassArm.left,
+      CompassArm.down,
+      CompassArm.up,
+    ]) {
+      if (side(arm).length < compassSideLimit) {
+        return withSide(arm, [...side(arm), view]);
+      }
+    }
+    return null;
+  }
+
+  /// The layout with [view] at [slot] in place of what was there.
+  CompassLayout withViewAt(CompassSlot slot, CompassView view) {
+    if (slot.isCenter) return copyWith(center: view);
+    final views = [...side(slot.arm)];
+    views[slot.index] = view;
+    return withSide(slot.arm, views);
+  }
+
   /// The layout with [arm]'s views replaced by [views].
   CompassLayout withSide(CompassArm arm, List<CompassView> views) =>
       switch (arm) {

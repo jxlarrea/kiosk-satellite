@@ -12322,9 +12322,6 @@ class UiStringsPl extends UiStrings {
   }
 
   @override
-  String get nativeDashboardsOpenOnKiosk => 'Otwórz na kiosku';
-
-  @override
   String get nativeDashboardsMoveToPrevious => 'Przenieś do poprzedniego';
 
   @override
@@ -12517,6 +12514,42 @@ class UiStringsPl extends UiStrings {
   @override
   String get nativeDashboardsTemplateExtraSmallHint =>
       'To, co najważniejsze, w kilku dużych kartach dla ekranu 5-calowego.';
+
+  @override
+  String get nativeDashboardsIntro =>
+      'Natywne pulpity są rysowane bezpośrednio przez Androida, bez WebView pośrodku, więc otwierają się szybko i płynnie przewijają, nawet na wolniejszych urządzeniach.';
+
+  @override
+  String get nativeDashboardsNameStep => 'Nazwij pulpit';
+
+  @override
+  String get nativeDashboardsAfterCreating => 'Po utworzeniu pulpitu:';
+
+  @override
+  String get nativeDashboardsSetDefaultCheck => 'Ustaw jako domyślny pulpit';
+
+  @override
+  String get nativeDashboardsEditCheck => 'Edytuj pulpit';
+
+  @override
+  String get nativeDashboardsSetAsDefault => 'Ustaw jako domyślny';
+
+  @override
+  String nativeDashboardsDefaultSet(String name) {
+    return '$name jest teraz domyślnym pulpitem.';
+  }
+
+  @override
+  String get nativeDashboardsCompassFull =>
+      'Compass nie ma wolnego miejsca na pulpit. Najpierw usuń widok z jego układu.';
+
+  @override
+  String get nativeDashboardsOpenedTitle => 'Otwarto na kiosku';
+
+  @override
+  String nativeDashboardsOpenedText(String name) {
+    return '$name jest teraz wyświetlany na kiosku.';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';

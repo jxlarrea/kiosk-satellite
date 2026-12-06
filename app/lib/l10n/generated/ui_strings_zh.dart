@@ -11661,9 +11661,6 @@ class UiStringsZh extends UiStrings {
   }
 
   @override
-  String get nativeDashboardsOpenOnKiosk => '在 Kiosk 设备上打开';
-
-  @override
   String get nativeDashboardsMoveToPrevious => '移到上一个';
 
   @override
@@ -11845,6 +11842,41 @@ class UiStringsZh extends UiStrings {
   @override
   String get nativeDashboardsTemplateExtraSmallHint =>
       '为 5 英寸屏幕准备的几张大卡片，只放最常用的内容。';
+
+  @override
+  String get nativeDashboardsIntro =>
+      '原生仪表盘直接由 Android 绘制，中间没有 WebView，因此即使在较慢的设备上也能快速打开、流畅滚动。';
+
+  @override
+  String get nativeDashboardsNameStep => '为仪表盘命名';
+
+  @override
+  String get nativeDashboardsAfterCreating => '创建仪表盘后：';
+
+  @override
+  String get nativeDashboardsSetDefaultCheck => '设为默认仪表盘';
+
+  @override
+  String get nativeDashboardsEditCheck => '编辑仪表盘';
+
+  @override
+  String get nativeDashboardsSetAsDefault => '设为默认';
+
+  @override
+  String nativeDashboardsDefaultSet(String name) {
+    return '$name 现在是默认仪表盘。';
+  }
+
+  @override
+  String get nativeDashboardsCompassFull => 'Compass 没有空位放置此仪表盘。请先从其布局中移除一个视图。';
+
+  @override
+  String get nativeDashboardsOpenedTitle => '已在 Kiosk 设备上打开';
+
+  @override
+  String nativeDashboardsOpenedText(String name) {
+    return '$name 现在显示在 Kiosk 设备上。';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
@@ -29536,9 +29568,6 @@ class UiStringsZhCn extends UiStringsZh {
   }
 
   @override
-  String get nativeDashboardsOpenOnKiosk => '在 Kiosk 设备上打开';
-
-  @override
   String get nativeDashboardsMoveToPrevious => '移到上一个';
 
   @override
@@ -29720,6 +29749,41 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get nativeDashboardsTemplateExtraSmallHint =>
       '为 5 英寸屏幕准备的几张大卡片，只放最常用的内容。';
+
+  @override
+  String get nativeDashboardsIntro =>
+      '原生仪表盘直接由 Android 绘制，中间没有 WebView，因此即使在较慢的设备上也能快速打开、流畅滚动。';
+
+  @override
+  String get nativeDashboardsNameStep => '为仪表盘命名';
+
+  @override
+  String get nativeDashboardsAfterCreating => '创建仪表盘后：';
+
+  @override
+  String get nativeDashboardsSetDefaultCheck => '设为默认仪表盘';
+
+  @override
+  String get nativeDashboardsEditCheck => '编辑仪表盘';
+
+  @override
+  String get nativeDashboardsSetAsDefault => '设为默认';
+
+  @override
+  String nativeDashboardsDefaultSet(String name) {
+    return '$name 现在是默认仪表盘。';
+  }
+
+  @override
+  String get nativeDashboardsCompassFull => 'Compass 没有空位放置此仪表盘。请先从其布局中移除一个视图。';
+
+  @override
+  String get nativeDashboardsOpenedTitle => '已在 Kiosk 设备上打开';
+
+  @override
+  String nativeDashboardsOpenedText(String name) {
+    return '$name 现在显示在 Kiosk 设备上。';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

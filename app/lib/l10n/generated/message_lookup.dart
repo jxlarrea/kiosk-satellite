@@ -3705,7 +3705,6 @@ final _messages = <String, String Function(UiStrings)>{
       s.nativeDashboardsActionDataInvalid,
   'nativeDashboardsFleetShared': (s) => s.nativeDashboardsFleetShared,
   'nativeDashboardsFleetChanged': (s) => s.nativeDashboardsFleetChanged,
-  'nativeDashboardsOpenOnKiosk': (s) => s.nativeDashboardsOpenOnKiosk,
   'nativeDashboardsMoveToPrevious': (s) => s.nativeDashboardsMoveToPrevious,
   'nativeDashboardsMoveToNext': (s) => s.nativeDashboardsMoveToNext,
   'nativeDashboardsKioskAction': (s) => s.nativeDashboardsKioskAction,
@@ -3778,6 +3777,14 @@ final _messages = <String, String Function(UiStrings)>{
       s.nativeDashboardsTemplateExtraSmall,
   'nativeDashboardsTemplateExtraSmallHint': (s) =>
       s.nativeDashboardsTemplateExtraSmallHint,
+  'nativeDashboardsIntro': (s) => s.nativeDashboardsIntro,
+  'nativeDashboardsNameStep': (s) => s.nativeDashboardsNameStep,
+  'nativeDashboardsAfterCreating': (s) => s.nativeDashboardsAfterCreating,
+  'nativeDashboardsSetDefaultCheck': (s) => s.nativeDashboardsSetDefaultCheck,
+  'nativeDashboardsEditCheck': (s) => s.nativeDashboardsEditCheck,
+  'nativeDashboardsSetAsDefault': (s) => s.nativeDashboardsSetAsDefault,
+  'nativeDashboardsCompassFull': (s) => s.nativeDashboardsCompassFull,
+  'nativeDashboardsOpenedTitle': (s) => s.nativeDashboardsOpenedTitle,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

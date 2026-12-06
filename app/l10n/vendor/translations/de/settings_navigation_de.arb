@@ -273,7 +273,6 @@
   "nativeDashboardsFleetUnreachable": "Flotten-Dashboards können nicht geändert werden, solange {leader} nicht erreichbar ist.",
   "nativeDashboardsFleetChanged": "Dieses Dashboard wurde an anderer Stelle geändert, während du es bearbeitet hast. Deine Änderungen wurden nicht gespeichert.",
   "nativeDashboardsFleetRefused": "Dieser Kiosk kann die Dashboards der Flotte auf {leader} nicht mehr ändern.",
-  "nativeDashboardsOpenOnKiosk": "Auf dem Kiosk öffnen",
   "nativeDashboardsMoveToPrevious": "Zum vorherigen verschieben",
   "nativeDashboardsMoveToNext": "Zum nächsten verschieben",
   "nativeDashboardsKioskAction": "Kiosk Satellite-Aktion",
@@ -330,5 +329,15 @@
   "nativeDashboardsTemplateSmall": "Kleiner Bildschirm (1280x800)",
   "nativeDashboardsTemplateSmallHint": "Weniger, größere Karten für einen 8-Zoll-Bildschirm.",
   "nativeDashboardsTemplateExtraSmall": "Sehr kleiner Bildschirm (960x480)",
-  "nativeDashboardsTemplateExtraSmallHint": "Das Wichtigste in wenigen großen Karten für einen 5-Zoll-Bildschirm."
+  "nativeDashboardsTemplateExtraSmallHint": "Das Wichtigste in wenigen großen Karten für einen 5-Zoll-Bildschirm.",
+  "nativeDashboardsIntro": "Native Dashboards werden direkt von Android gezeichnet, ohne WebView dazwischen. Deshalb öffnen sie schnell und scrollen flüssig, auch auf langsameren Geräten.",
+  "nativeDashboardsNameStep": "Dashboard benennen",
+  "nativeDashboardsAfterCreating": "Nach dem Erstellen des Dashboards:",
+  "nativeDashboardsSetDefaultCheck": "Als Standard-Dashboard festlegen",
+  "nativeDashboardsEditCheck": "Dashboard bearbeiten",
+  "nativeDashboardsSetAsDefault": "Als Standard festlegen",
+  "nativeDashboardsDefaultSet": "{name} ist jetzt das Standard-Dashboard.",
+  "nativeDashboardsCompassFull": "Compass hat keinen freien Platz für das Dashboard. Entferne zuerst eine Ansicht aus dem Layout.",
+  "nativeDashboardsOpenedTitle": "Auf dem Kiosk geöffnet",
+  "nativeDashboardsOpenedText": "{name} wird jetzt auf dem Kiosk angezeigt."
 }

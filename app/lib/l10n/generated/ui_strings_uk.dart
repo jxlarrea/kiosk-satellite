@@ -12311,9 +12311,6 @@ class UiStringsUk extends UiStrings {
   }
 
   @override
-  String get nativeDashboardsOpenOnKiosk => 'Відкрити на кіоску';
-
-  @override
   String get nativeDashboardsMoveToPrevious => 'Перемістити до попереднього';
 
   @override
@@ -12507,6 +12504,44 @@ class UiStringsUk extends UiStrings {
   @override
   String get nativeDashboardsTemplateExtraSmallHint =>
       'Найважливіше в кількох великих картках для 5-дюймового екрана.';
+
+  @override
+  String get nativeDashboardsIntro =>
+      'Нативні панелі керування малюються безпосередньо в Android, без WebView, тож швидко відкриваються та плавно прокручуються навіть на повільніших пристроях.';
+
+  @override
+  String get nativeDashboardsNameStep => 'Назвіть панель керування';
+
+  @override
+  String get nativeDashboardsAfterCreating =>
+      'Після створення панелі керування:';
+
+  @override
+  String get nativeDashboardsSetDefaultCheck =>
+      'Зробити панеллю керування за замовчуванням';
+
+  @override
+  String get nativeDashboardsEditCheck => 'Редагувати панель керування';
+
+  @override
+  String get nativeDashboardsSetAsDefault => 'Зробити за замовчуванням';
+
+  @override
+  String nativeDashboardsDefaultSet(String name) {
+    return '$name тепер панель керування за замовчуванням.';
+  }
+
+  @override
+  String get nativeDashboardsCompassFull =>
+      'У Compass немає вільного місця для панелі керування. Спершу приберіть подання з його макета.';
+
+  @override
+  String get nativeDashboardsOpenedTitle => 'Відкрито на кіоску';
+
+  @override
+  String nativeDashboardsOpenedText(String name) {
+    return '$name зараз показується на кіоску.';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';

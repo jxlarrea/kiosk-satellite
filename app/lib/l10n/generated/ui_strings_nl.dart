@@ -12329,9 +12329,6 @@ class UiStringsNl extends UiStrings {
   }
 
   @override
-  String get nativeDashboardsOpenOnKiosk => 'Openen op de kiosk';
-
-  @override
   String get nativeDashboardsMoveToPrevious => 'Naar vorige verplaatsen';
 
   @override
@@ -12526,6 +12523,43 @@ class UiStringsNl extends UiStrings {
   @override
   String get nativeDashboardsTemplateExtraSmallHint =>
       'Het belangrijkste in een paar grote kaarten voor een scherm van 5 inch.';
+
+  @override
+  String get nativeDashboardsIntro =>
+      'Native dashboards worden rechtstreeks door Android getekend, zonder WebView ertussen. Daardoor openen ze snel en scrollen ze soepel, ook op tragere apparaten.';
+
+  @override
+  String get nativeDashboardsNameStep => 'Geef het dashboard een naam';
+
+  @override
+  String get nativeDashboardsAfterCreating => 'Na het maken van het dashboard:';
+
+  @override
+  String get nativeDashboardsSetDefaultCheck =>
+      'Instellen als standaarddashboard';
+
+  @override
+  String get nativeDashboardsEditCheck => 'Dashboard bewerken';
+
+  @override
+  String get nativeDashboardsSetAsDefault => 'Als standaard instellen';
+
+  @override
+  String nativeDashboardsDefaultSet(String name) {
+    return '$name is nu het standaarddashboard.';
+  }
+
+  @override
+  String get nativeDashboardsCompassFull =>
+      'Compass heeft geen vrije plek voor het dashboard. Verwijder eerst een weergave uit de indeling.';
+
+  @override
+  String get nativeDashboardsOpenedTitle => 'Geopend op de kiosk';
+
+  @override
+  String nativeDashboardsOpenedText(String name) {
+    return '$name staat nu op de kiosk.';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';

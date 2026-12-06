@@ -84,6 +84,7 @@ import 'managers/settings/echo_defaults.dart';
 import 'managers/settings/echo_image_settings.dart';
 import 'managers/settings/headless_settings.dart';
 import 'managers/settings/provisioning.dart';
+import 'managers/navigation/compass_layout.dart';
 import 'managers/settings/settings_manager.dart';
 import 'managers/update/android_update_policy_manager.dart';
 import 'managers/update/system_update_manager.dart';
@@ -437,6 +438,10 @@ class AppContainer {
   /// goes through it (CompassController.closeOverlays).
   Future<bool> Function()? compassCloseOverlays;
 
+  /// Set by Compass while it runs: shows a view of the layout, such as a
+  /// native dashboard just set as the default (CompassController.showView).
+  Future<bool> Function(CompassView view)? compassShowView;
+
   late final SettingsManager settings;
   late final DeviceManager device;
   late final AdaptiveLightManager adaptiveLight;
@@ -565,6 +570,30 @@ class AppContainer {
   /// them reads nothing again.
   String _skinPlugins = '';
   Future<void>? _skinsLoading;
+
+  /// [path] as the default native dashboard, shown at once: see the
+  /// setDefaultNativeDashboard command.
+  Future<CommandResult> _setDefaultNativeDashboard(String path) async {
+    final d = nativeDashboards.byPath(path);
+    if (d == null) return const CommandResult.fail('no such dashboard');
+    if (settings.get(navStyle) != 'compass') {
+      // Classic starts on it, and shows it now in place of any dashboard
+      // opened over the start one.
+      await settings.set(startUrl, 'ks://dashboard/${d.path}');
+      nativeDashboards.close();
+      return CommandResult.ok({'navigation': 'classic', 'path': d.path});
+    }
+    final view = CompassView('native_dashboard', path: d.path);
+    final layout = CompassLayout.decode(
+      settings.get(navCompassLayout),
+    ).withDefaultNative(d.path);
+    if (layout == null) {
+      return const CommandResult.fail('compass_full');
+    }
+    await settings.setFromJson(navCompassLayout.key, layout.encode());
+    await compassShowView?.call(view);
+    return CommandResult.ok({'navigation': 'compass', 'path': d.path});
+  }
 
   void _loadDashboardSkins() {
     final found = plugins.dashboardSkinPlugins;
@@ -863,6 +892,19 @@ class AppContainer {
           }
           return CommandResult.ok(await ColorRecents.remember(rgb));
         },
+      ),
+    );
+    commands.register(
+      Command(
+        name: 'setDefaultNativeDashboard',
+        description:
+            'Make a native dashboard the default and show it. In Classic it '
+            'becomes the start dashboard. In Compass it takes the place of '
+            'the native dashboard view, else of the Home Assistant dashboard '
+            'view, else a free spot. Fails with compass_full when Compass '
+            'has no room.',
+        params: const {'path': 'the native dashboard path'},
+        handler: (p) => _setDefaultNativeDashboard('${p['path'] ?? ''}'),
       ),
     );
     commands.register(

@@ -305,20 +305,22 @@ void main() {
     ]);
   });
 
-  testWidgets('the picker puts Built-in and Plugins apart and names plugins', (
+  testWidgets('the wizard picks a template, a name and the default', (
     tester,
   ) async {
-    String? picked = 'none';
+    TemplatePlan? plan;
     await tester.pumpWidget(
       MaterialApp(
         home: Builder(
           builder: (context) => TextButton(
-            onPressed: () async =>
-                picked = await pickDashboardTemplate(context, [
+            onPressed: () async => plan = await showDialog<TemplatePlan>(
+              context: context,
+              builder: (_) => TemplateWizard(
+                choices: [
                   (
-                    id: 'home',
-                    name: 'Home',
-                    description: 'Overview, lights by room and climate.',
+                    id: 'tablet',
+                    name: 'Tablet (1920x1080)',
+                    description: 'Overview.',
                     preview: null,
                     skin: null,
                     template: tabletTemplate,
@@ -333,7 +335,9 @@ void main() {
                     template: const {},
                     plugin: 'Skin Lab',
                   ),
-                ]),
+                ],
+              ),
+            ),
             child: const Text('open'),
           ),
         ),
@@ -341,16 +345,38 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
+    // Step 1: the templates under their headings, plugins named.
+    expect(find.text('Step 1 of 3'), findsOneWidget);
     expect(find.text('Built-in'), findsOneWidget);
     expect(find.text('Plugins'), findsOneWidget);
     expect(find.text('From Skin Lab'), findsOneWidget);
-    // Headings sit over their own templates.
     final y = (String t) => tester.getTopLeft(find.text(t)).dy;
-    expect(y('Built-in'), lessThan(y('Home')));
-    expect(y('Home'), lessThan(y('Plugins')));
+    expect(y('Built-in'), lessThan(y('Tablet (1920x1080)')));
     expect(y('Plugins'), lessThan(y('Neon Panel')));
     await tester.tap(find.text('Neon Panel'));
     await tester.pumpAndSettle();
-    expect(picked, 'plugin:skin-lab/neon-panel');
+    // Step 2: a name before Next.
+    expect(find.text('Step 2 of 3'), findsOneWidget);
+    expect(
+      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      isNull,
+    );
+    await tester.enterText(find.byType(TextField), 'Wall');
+    await tester.pump();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    // Step 3: set as default, on by default.
+    expect(find.text('After creating the dashboard:'), findsOneWidget);
+    expect(
+      tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value,
+      isTrue,
+    );
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+    expect(plan, (
+      template: 'plugin:skin-lab/neon-panel',
+      name: 'Wall',
+      setDefault: true,
+    ));
   });
 }

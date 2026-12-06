@@ -12398,9 +12398,6 @@ class UiStringsEs extends UiStrings {
   }
 
   @override
-  String get nativeDashboardsOpenOnKiosk => 'Abrir en el kiosko';
-
-  @override
   String get nativeDashboardsMoveToPrevious => 'Mover al anterior';
 
   @override
@@ -12596,6 +12593,43 @@ class UiStringsEs extends UiStrings {
   @override
   String get nativeDashboardsTemplateExtraSmallHint =>
       'Lo esencial en unas pocas tarjetas grandes para una pantalla de 5 pulgadas.';
+
+  @override
+  String get nativeDashboardsIntro =>
+      'Los paneles nativos se dibujan directamente en Android, sin un WebView de por medio, así que se abren rápido y se desplazan con fluidez, incluso en dispositivos más lentos.';
+
+  @override
+  String get nativeDashboardsNameStep => 'Ponle nombre al panel';
+
+  @override
+  String get nativeDashboardsAfterCreating => 'Después de crear el panel:';
+
+  @override
+  String get nativeDashboardsSetDefaultCheck =>
+      'Establecer como panel predeterminado';
+
+  @override
+  String get nativeDashboardsEditCheck => 'Editar panel';
+
+  @override
+  String get nativeDashboardsSetAsDefault => 'Establecer como predeterminado';
+
+  @override
+  String nativeDashboardsDefaultSet(String name) {
+    return '$name es ahora el panel predeterminado.';
+  }
+
+  @override
+  String get nativeDashboardsCompassFull =>
+      'Compass no tiene espacio libre para el panel. Primero quita una vista de su diseño.';
+
+  @override
+  String get nativeDashboardsOpenedTitle => 'Abierto en el kiosko';
+
+  @override
+  String nativeDashboardsOpenedText(String name) {
+    return '$name se muestra ahora en el kiosko.';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';

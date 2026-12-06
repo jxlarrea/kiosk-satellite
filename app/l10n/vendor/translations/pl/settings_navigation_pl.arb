@@ -273,7 +273,6 @@
   "nativeDashboardsFleetUnreachable": "Pulpitów floty nie można zmienić, gdy {leader} jest nieosiągalny.",
   "nativeDashboardsFleetChanged": "Ten pulpit został zmieniony w innym miejscu podczas edycji. Twoje zmiany nie zostały zapisane.",
   "nativeDashboardsFleetRefused": "Ten kiosk nie może już zmieniać pulpitów floty na {leader}.",
-  "nativeDashboardsOpenOnKiosk": "Otwórz na kiosku",
   "nativeDashboardsMoveToPrevious": "Przenieś do poprzedniego",
   "nativeDashboardsMoveToNext": "Przenieś do następnego",
   "nativeDashboardsKioskAction": "Akcja Kiosk Satellite",
@@ -330,5 +329,15 @@
   "nativeDashboardsTemplateSmall": "Mały ekran (1280x800)",
   "nativeDashboardsTemplateSmallHint": "Mniej, ale większych kart dla ekranu 8-calowego.",
   "nativeDashboardsTemplateExtraSmall": "Bardzo mały ekran (960x480)",
-  "nativeDashboardsTemplateExtraSmallHint": "To, co najważniejsze, w kilku dużych kartach dla ekranu 5-calowego."
+  "nativeDashboardsTemplateExtraSmallHint": "To, co najważniejsze, w kilku dużych kartach dla ekranu 5-calowego.",
+  "nativeDashboardsIntro": "Natywne pulpity są rysowane bezpośrednio przez Androida, bez WebView pośrodku, więc otwierają się szybko i płynnie przewijają, nawet na wolniejszych urządzeniach.",
+  "nativeDashboardsNameStep": "Nazwij pulpit",
+  "nativeDashboardsAfterCreating": "Po utworzeniu pulpitu:",
+  "nativeDashboardsSetDefaultCheck": "Ustaw jako domyślny pulpit",
+  "nativeDashboardsEditCheck": "Edytuj pulpit",
+  "nativeDashboardsSetAsDefault": "Ustaw jako domyślny",
+  "nativeDashboardsDefaultSet": "{name} jest teraz domyślnym pulpitem.",
+  "nativeDashboardsCompassFull": "Compass nie ma wolnego miejsca na pulpit. Najpierw usuń widok z jego układu.",
+  "nativeDashboardsOpenedTitle": "Otwarto na kiosku",
+  "nativeDashboardsOpenedText": "{name} jest teraz wyświetlany na kiosku."
 }

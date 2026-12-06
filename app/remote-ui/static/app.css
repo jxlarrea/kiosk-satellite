@@ -2253,6 +2253,19 @@ button.nd-template:hover { background: var(--hover, rgba(127, 127, 127, .08)); }
   background: var(--primary-container, rgba(127, 127, 127, .12)); color: var(--primary); }
 .nd-template-pic img { width: 100%; height: 100%; object-fit: cover; }
 .nd-template-pic svg { width: 26px; height: 26px; }
+/* The dashboard rows open the dashboard on the kiosk. */
+.nd-row.nd-open { cursor: pointer; }
+.nd-row.nd-open:hover { background: var(--hover, rgba(127, 127, 127, .06)); }
+.nd-intro { margin-bottom: 18px; }
+/* Start from template's wizard: its step over the title, the template
+   picked when Back returns to the list, and the checkboxes of its last
+   step. */
+.nd-wizard-step { color: var(--muted); font-size: 12.5px; font-weight: 500;
+  margin-bottom: 4px; }
+button.nd-template.picked { background: var(--primary-soft, rgba(127, 127, 127, .12)); }
+.nd-check { display: flex; align-items: center; gap: 12px; cursor: pointer;
+  padding: 10px 4px; }
+.nd-check input { flex: none; }
 .nd-template-heading { color: var(--primary); font-size: 13px; font-weight: 600;
   letter-spacing: .02em; margin: 14px 0 4px; }
 .nd-template-heading:first-child { margin-top: 2px; }

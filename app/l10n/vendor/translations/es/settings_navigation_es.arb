@@ -273,7 +273,6 @@
   "nativeDashboardsFleetUnreachable": "Los paneles de la flota no se pueden cambiar mientras no se pueda acceder a {leader}.",
   "nativeDashboardsFleetChanged": "Este panel se cambió en otro lugar mientras lo editabas. Tus cambios no se guardaron.",
   "nativeDashboardsFleetRefused": "Este kiosko ya no puede cambiar los paneles de la flota en {leader}.",
-  "nativeDashboardsOpenOnKiosk": "Abrir en el kiosko",
   "nativeDashboardsMoveToPrevious": "Mover al anterior",
   "nativeDashboardsMoveToNext": "Mover al siguiente",
   "nativeDashboardsKioskAction": "Acción de Kiosk Satellite",
@@ -330,5 +329,15 @@
   "nativeDashboardsTemplateSmall": "Pantalla pequeña (1280x800)",
   "nativeDashboardsTemplateSmallHint": "Menos tarjetas y más grandes para una pantalla de 8 pulgadas.",
   "nativeDashboardsTemplateExtraSmall": "Pantalla muy pequeña (960x480)",
-  "nativeDashboardsTemplateExtraSmallHint": "Lo esencial en unas pocas tarjetas grandes para una pantalla de 5 pulgadas."
+  "nativeDashboardsTemplateExtraSmallHint": "Lo esencial en unas pocas tarjetas grandes para una pantalla de 5 pulgadas.",
+  "nativeDashboardsIntro": "Los paneles nativos se dibujan directamente en Android, sin un WebView de por medio, así que se abren rápido y se desplazan con fluidez, incluso en dispositivos más lentos.",
+  "nativeDashboardsNameStep": "Ponle nombre al panel",
+  "nativeDashboardsAfterCreating": "Después de crear el panel:",
+  "nativeDashboardsSetDefaultCheck": "Establecer como panel predeterminado",
+  "nativeDashboardsEditCheck": "Editar panel",
+  "nativeDashboardsSetAsDefault": "Establecer como predeterminado",
+  "nativeDashboardsDefaultSet": "{name} es ahora el panel predeterminado.",
+  "nativeDashboardsCompassFull": "Compass no tiene espacio libre para el panel. Primero quita una vista de su diseño.",
+  "nativeDashboardsOpenedTitle": "Abierto en el kiosko",
+  "nativeDashboardsOpenedText": "{name} se muestra ahora en el kiosko."
 }

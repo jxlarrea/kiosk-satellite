@@ -21447,12 +21447,6 @@ abstract class UiStrings {
   /// **'This kiosk can no longer change the fleet\'s dashboards on {leader}.'**
   String nativeDashboardsFleetRefused(String leader);
 
-  /// Menu item in the remote admin's dashboard list that opens the dashboard on the kiosk's own screen, next to Edit on the kiosk.
-  ///
-  /// In en, this message translates to:
-  /// **'Open on the kiosk'**
-  String get nativeDashboardsOpenOnKiosk;
-
   /// Button on a picked card in edit mode: moves it before the card or slot ahead of it, which may be beside it rather than above it.
   ///
   /// In en, this message translates to:
@@ -21794,6 +21788,66 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'The essentials in a few large cards for a 5 inch screen.'**
   String get nativeDashboardsTemplateExtraSmallHint;
+
+  /// Introduction at the top of the Native Dashboards page, on the device and in the remote admin.
+  ///
+  /// In en, this message translates to:
+  /// **'Native dashboards are drawn directly by Android with no WebView in between, so they open fast and scroll smoothly, even on slower devices.'**
+  String get nativeDashboardsIntro;
+
+  /// Title of the second step of the Start from template wizard, where the new dashboard gets its name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name the dashboard'**
+  String get nativeDashboardsNameStep;
+
+  /// Title of the last step of the Start from template wizard, above the things to do once the dashboard is made.
+  ///
+  /// In en, this message translates to:
+  /// **'After creating the dashboard:'**
+  String get nativeDashboardsAfterCreating;
+
+  /// Checkbox in the last step of the Start from template wizard: the new dashboard becomes the one the kiosk shows, the start dashboard in Classic navigation or a Compass view.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as default dashboard'**
+  String get nativeDashboardsSetDefaultCheck;
+
+  /// Checkbox in the last step of the Start from template wizard in the remote admin: opens the new dashboard in the editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit dashboard'**
+  String get nativeDashboardsEditCheck;
+
+  /// Menu item of a native dashboard in the dashboard list: makes it the one the kiosk shows, the start dashboard in Classic navigation or a Compass view, and shows it.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as default'**
+  String get nativeDashboardsSetAsDefault;
+
+  /// Message after a native dashboard is set as the default. {name} is the dashboard's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is the default dashboard now.'**
+  String nativeDashboardsDefaultSet(String name);
+
+  /// Error when a native dashboard cannot be set as the default because every side of the Compass layout is full and it holds no dashboard view to replace.
+  ///
+  /// In en, this message translates to:
+  /// **'Compass has no free spot for the dashboard. Remove a view from its layout first.'**
+  String get nativeDashboardsCompassFull;
+
+  /// Title of the message the remote admin shows after a click on a dashboard in the list opened it on the kiosk.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened on the kiosk'**
+  String get nativeDashboardsOpenedTitle;
+
+  /// Text of the message the remote admin shows after a click on a dashboard in the list opened it on the kiosk. {name} is the dashboard's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is showing on the kiosk now.'**
+  String nativeDashboardsOpenedText(String name);
 
   /// Setting label.
   ///

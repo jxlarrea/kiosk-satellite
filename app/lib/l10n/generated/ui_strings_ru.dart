@@ -12288,9 +12288,6 @@ class UiStringsRu extends UiStrings {
   }
 
   @override
-  String get nativeDashboardsOpenOnKiosk => 'Открыть на киоске';
-
-  @override
   String get nativeDashboardsMoveToPrevious => 'Переместить к предыдущему';
 
   @override
@@ -12485,6 +12482,42 @@ class UiStringsRu extends UiStrings {
   @override
   String get nativeDashboardsTemplateExtraSmallHint =>
       'Самое важное в нескольких крупных карточках для 5-дюймового экрана.';
+
+  @override
+  String get nativeDashboardsIntro =>
+      'Нативные панели отрисовываются прямо в Android, без WebView, поэтому быстро открываются и плавно прокручиваются даже на медленных устройствах.';
+
+  @override
+  String get nativeDashboardsNameStep => 'Назовите панель';
+
+  @override
+  String get nativeDashboardsAfterCreating => 'После создания панели:';
+
+  @override
+  String get nativeDashboardsSetDefaultCheck => 'Сделать панелью по умолчанию';
+
+  @override
+  String get nativeDashboardsEditCheck => 'Редактировать панель';
+
+  @override
+  String get nativeDashboardsSetAsDefault => 'Сделать по умолчанию';
+
+  @override
+  String nativeDashboardsDefaultSet(String name) {
+    return '$name теперь панель по умолчанию.';
+  }
+
+  @override
+  String get nativeDashboardsCompassFull =>
+      'В Compass нет свободного места для панели. Сначала уберите вид из его раскладки.';
+
+  @override
+  String get nativeDashboardsOpenedTitle => 'Открыто на киоске';
+
+  @override
+  String nativeDashboardsOpenedText(String name) {
+    return '$name сейчас показывается на киоске.';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';

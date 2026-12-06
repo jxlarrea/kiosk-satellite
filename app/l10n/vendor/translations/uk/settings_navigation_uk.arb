@@ -273,7 +273,6 @@
   "nativeDashboardsFleetUnreachable": "Панелі групи не можна змінити, поки {leader} недоступний.",
   "nativeDashboardsFleetChanged": "Цю панель змінили в іншому місці, поки ви її редагували. Ваші зміни не збережено.",
   "nativeDashboardsFleetRefused": "Цей кіоск більше не може змінювати панелі групи на {leader}.",
-  "nativeDashboardsOpenOnKiosk": "Відкрити на кіоску",
   "nativeDashboardsMoveToPrevious": "Перемістити до попереднього",
   "nativeDashboardsMoveToNext": "Перемістити до наступного",
   "nativeDashboardsKioskAction": "Дія Kiosk Satellite",
@@ -330,5 +329,15 @@
   "nativeDashboardsTemplateSmall": "Малий екран (1280x800)",
   "nativeDashboardsTemplateSmallHint": "Менше карток, але більших, для 8-дюймового екрана.",
   "nativeDashboardsTemplateExtraSmall": "Дуже малий екран (960x480)",
-  "nativeDashboardsTemplateExtraSmallHint": "Найважливіше в кількох великих картках для 5-дюймового екрана."
+  "nativeDashboardsTemplateExtraSmallHint": "Найважливіше в кількох великих картках для 5-дюймового екрана.",
+  "nativeDashboardsIntro": "Нативні панелі керування малюються безпосередньо в Android, без WebView, тож швидко відкриваються та плавно прокручуються навіть на повільніших пристроях.",
+  "nativeDashboardsNameStep": "Назвіть панель керування",
+  "nativeDashboardsAfterCreating": "Після створення панелі керування:",
+  "nativeDashboardsSetDefaultCheck": "Зробити панеллю керування за замовчуванням",
+  "nativeDashboardsEditCheck": "Редагувати панель керування",
+  "nativeDashboardsSetAsDefault": "Зробити за замовчуванням",
+  "nativeDashboardsDefaultSet": "{name} тепер панель керування за замовчуванням.",
+  "nativeDashboardsCompassFull": "У Compass немає вільного місця для панелі керування. Спершу приберіть подання з його макета.",
+  "nativeDashboardsOpenedTitle": "Відкрито на кіоску",
+  "nativeDashboardsOpenedText": "{name} зараз показується на кіоску."
 }

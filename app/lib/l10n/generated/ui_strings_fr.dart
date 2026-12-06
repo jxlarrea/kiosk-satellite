@@ -12402,9 +12402,6 @@ class UiStringsFr extends UiStrings {
   }
 
   @override
-  String get nativeDashboardsOpenOnKiosk => 'Ouvrir sur le kiosque';
-
-  @override
   String get nativeDashboardsMoveToPrevious => 'Déplacer vers le précédent';
 
   @override
@@ -12599,6 +12596,44 @@ class UiStringsFr extends UiStrings {
   @override
   String get nativeDashboardsTemplateExtraSmallHint =>
       'L\'essentiel en quelques grandes cartes pour un écran de 5 pouces.';
+
+  @override
+  String get nativeDashboardsIntro =>
+      'Les tableaux de bord natifs sont dessinés directement par Android, sans WebView entre les deux. Ils s\'ouvrent donc vite et défilent de façon fluide, même sur les appareils plus lents.';
+
+  @override
+  String get nativeDashboardsNameStep => 'Nommer le tableau de bord';
+
+  @override
+  String get nativeDashboardsAfterCreating =>
+      'Après la création du tableau de bord :';
+
+  @override
+  String get nativeDashboardsSetDefaultCheck =>
+      'Définir comme tableau de bord par défaut';
+
+  @override
+  String get nativeDashboardsEditCheck => 'Modifier le tableau de bord';
+
+  @override
+  String get nativeDashboardsSetAsDefault => 'Définir par défaut';
+
+  @override
+  String nativeDashboardsDefaultSet(String name) {
+    return '$name est maintenant le tableau de bord par défaut.';
+  }
+
+  @override
+  String get nativeDashboardsCompassFull =>
+      'Compass n\'a plus de place libre pour le tableau de bord. Retirez d\'abord une vue de sa disposition.';
+
+  @override
+  String get nativeDashboardsOpenedTitle => 'Ouvert sur le kiosque';
+
+  @override
+  String nativeDashboardsOpenedText(String name) {
+    return '$name s\'affiche maintenant sur le kiosque.';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
