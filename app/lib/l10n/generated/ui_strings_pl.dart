@@ -12453,6 +12453,17 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsSnapshot => 'Zdjęcie';
 
   @override
+  String get nativeDashboardsShowFullScreenButton =>
+      'Pokaż przycisk pełnego ekranu';
+
+  @override
+  String get nativeDashboardsFullScreen => 'Pełny ekran';
+
+  @override
+  String get nativeDashboardsDiscardChangedElsewhere =>
+      'Odrzucenie jest niedostępne, ponieważ ten pulpit został też zmieniony w innym miejscu podczas tej sesji edycji.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override

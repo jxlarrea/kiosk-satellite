@@ -12530,6 +12530,17 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsSnapshot => 'Captura';
 
   @override
+  String get nativeDashboardsShowFullScreenButton =>
+      'Mostrar botón de pantalla completa';
+
+  @override
+  String get nativeDashboardsFullScreen => 'Pantalla completa';
+
+  @override
+  String get nativeDashboardsDiscardChangedElsewhere =>
+      'Descartar no está disponible porque este panel también se cambió en otro lugar durante esta sesión de edición.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override

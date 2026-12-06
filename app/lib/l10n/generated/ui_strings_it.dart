@@ -12507,6 +12507,17 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsSnapshot => 'Istantanea';
 
   @override
+  String get nativeDashboardsShowFullScreenButton =>
+      'Mostra pulsante schermo intero';
+
+  @override
+  String get nativeDashboardsFullScreen => 'Schermo intero';
+
+  @override
+  String get nativeDashboardsDiscardChangedElsewhere =>
+      'Scarta non è disponibile perché questa plancia è stata modificata anche altrove durante questa sessione di modifica.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';
 
   @override

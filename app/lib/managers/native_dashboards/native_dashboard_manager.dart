@@ -161,6 +161,16 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// the container.
   KioskCameras? cameras;
 
+  /// Opens the camera view with one camera alone, a kiosk camera by its id
+  /// or a Home Assistant camera entity, for a Camera card's full screen
+  /// button. Set by the container.
+  Future<CommandResult> Function({
+    String? cameraId,
+    String? entityId,
+    String? name,
+  })?
+  showCamera;
+
   /// The Ground Control people at the kiosk now, by id, for visibility
   /// conditions. Set by the container from Face Recognition's arrivals.
   final peopleAtKiosk = ValueNotifier<Set<String>>(const {});

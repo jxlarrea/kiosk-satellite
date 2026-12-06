@@ -314,5 +314,8 @@
   "nativeDashboardsDiscardRevertMessage": "Revierte todos los cambios hechos al panel en esta sesión de edición.",
   "nativeDashboardsDiscard": "Descartar",
   "nativeDashboardsShowProtocol": "Mostrar protocolo",
-  "nativeDashboardsSnapshot": "Captura"
+  "nativeDashboardsSnapshot": "Captura",
+  "nativeDashboardsShowFullScreenButton": "Mostrar botón de pantalla completa",
+  "nativeDashboardsFullScreen": "Pantalla completa",
+  "nativeDashboardsDiscardChangedElsewhere": "Descartar no está disponible porque este panel también se cambió en otro lugar durante esta sesión de edición."
 }

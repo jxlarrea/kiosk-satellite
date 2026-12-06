@@ -17,11 +17,8 @@ class CameraViewOverlay extends StatelessWidget {
   Widget build(BuildContext context) => ValueListenableBuilder<String?>(
     valueListenable: container.camera.activeViewId,
     builder: (context, viewId, _) {
-      final view = viewId == null
-          ? null
-          : container.camera.config.views
-                .where((item) => item.id == viewId)
-                .firstOrNull;
+      // A saved view, or the view of one camera a dashboard card opened.
+      final view = viewId == null ? null : container.camera.activeView;
       return Positioned.fill(
         child: ClosingCameraPlayer(container: container, view: view),
       );

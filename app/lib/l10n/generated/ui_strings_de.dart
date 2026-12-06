@@ -12574,6 +12574,17 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsSnapshot => 'Aufnahme';
 
   @override
+  String get nativeDashboardsShowFullScreenButton =>
+      'Vollbild-Schaltfläche anzeigen';
+
+  @override
+  String get nativeDashboardsFullScreen => 'Vollbild';
+
+  @override
+  String get nativeDashboardsDiscardChangedElsewhere =>
+      'Verwerfen ist nicht verfügbar, weil dieses Dashboard während dieser Bearbeitungssitzung auch an anderer Stelle geändert wurde.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';
 
   @override

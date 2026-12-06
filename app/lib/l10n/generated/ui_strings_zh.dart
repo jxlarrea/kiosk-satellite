@@ -11787,6 +11787,16 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsSnapshot => '快照';
 
   @override
+  String get nativeDashboardsShowFullScreenButton => '显示全屏按钮';
+
+  @override
+  String get nativeDashboardsFullScreen => '全屏';
+
+  @override
+  String get nativeDashboardsDiscardChangedElsewhere =>
+      '本次编辑期间此仪表盘也在别处被更改，因此无法放弃。';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -29600,6 +29610,16 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsSnapshot => '快照';
+
+  @override
+  String get nativeDashboardsShowFullScreenButton => '显示全屏按钮';
+
+  @override
+  String get nativeDashboardsFullScreen => '全屏';
+
+  @override
+  String get nativeDashboardsDiscardChangedElsewhere =>
+      '本次编辑期间此仪表盘也在别处被更改，因此无法放弃。';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

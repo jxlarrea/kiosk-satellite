@@ -12461,6 +12461,17 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsSnapshot => 'Momentopname';
 
   @override
+  String get nativeDashboardsShowFullScreenButton =>
+      'Knop voor volledig scherm tonen';
+
+  @override
+  String get nativeDashboardsFullScreen => 'Volledig scherm';
+
+  @override
+  String get nativeDashboardsDiscardChangedElsewhere =>
+      'Negeren is niet beschikbaar omdat dit dashboard tijdens deze bewerkingssessie ook elders is gewijzigd.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override

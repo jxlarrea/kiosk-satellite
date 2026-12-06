@@ -21693,6 +21693,24 @@ abstract class UiStrings {
   /// **'Snapshot'**
   String get nativeDashboardsSnapshot;
 
+  /// A switch in a native dashboard Camera card's settings, on by default: shows a button on the card that opens the camera full screen in the camera view.
+  ///
+  /// In en, this message translates to:
+  /// **'Show full screen button'**
+  String get nativeDashboardsShowFullScreenButton;
+
+  /// The accessibility label of the button on a native dashboard Camera card that opens the camera full screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get nativeDashboardsFullScreen;
+
+  /// Shown when someone taps Discard in the native dashboard editor after the dashboard was also changed on the kiosk or on another kiosk of the fleet during the same edit session. Discard would undo those other changes too, so it does nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard is not available because this dashboard was also changed elsewhere during this edit session.'**
+  String get nativeDashboardsDiscardChangedElsewhere;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

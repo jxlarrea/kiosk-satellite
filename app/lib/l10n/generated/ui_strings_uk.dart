@@ -12443,6 +12443,17 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsSnapshot => 'Знімок';
 
   @override
+  String get nativeDashboardsShowFullScreenButton =>
+      'Показувати кнопку повноекранного режиму';
+
+  @override
+  String get nativeDashboardsFullScreen => 'На весь екран';
+
+  @override
+  String get nativeDashboardsDiscardChangedElsewhere =>
+      'Скинути неможливо, бо цю панель також змінили в іншому місці під час цього сеансу редагування.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

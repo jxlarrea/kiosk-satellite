@@ -368,6 +368,10 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     drawTimer: null,
     lastSetting: null,
     start: null,
+    // Every revision this page saved or opened at, and whether the
+    // dashboard changed elsewhere during this edit session.
+    mine: new Set(),
+    foreign: false,
   };
 
   const root = el('div', 'nde');
@@ -508,7 +512,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     // dashboard back as it was when the editor opened.
     const discardBtn = el('button', 'btn-text nde-discard', t('nativeDashboardsDiscard'));
     discardBtn.type = 'button';
-    discardBtn.disabled = !s.start || JSON.stringify(s.doc) === JSON.stringify(s.start);
+    discardBtn.disabled = !s.start || (!s.foreign && JSON.stringify(s.doc) === JSON.stringify(s.start));
     discardBtn.addEventListener('click', () => discard());
     const done = el('button', 'btn-primary nde-done', t('dashboardPickerDone'));
     done.type = 'button';
@@ -906,6 +910,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
       s.redo = [];
       s.doc = r.data.doc;
       s.rev = r.data.rev;
+      s.mine.add(s.rev);
       s.reveal = true;
       if (r.data.at) s.selected = { kind: 'card', at: r.data.at };
       else if (r.data.dock != null) s.selected = { kind: 'dock', dock: r.data.dock };
@@ -929,6 +934,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
       to.push(s.doc);
       s.doc = r.data.doc;
       s.rev = r.data.rev;
+      s.mine.add(s.rev);
       s.selected = null;
       await render();
       afterEdit();
@@ -942,6 +948,8 @@ export async function openDashboardEditor(d, { onClose } = {}) {
   // Asks first, then saves the dashboard as it was when the editor opened
   // and closes the editor.
   async function discard() {
+    const refuse = () => showToast({ title: t('nativeDashboardsDiscardChangedElsewhere'), kind: 'error' });
+    if (s.foreign) { refuse(); return; }
     const yes = await messageBox({
       title: t('nativeDashboardsDiscardTitle'),
       message: t('nativeDashboardsDiscardRevertMessage'),
@@ -956,7 +964,13 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     s.busy = true;
     try {
       const r = await track(cmd('dashboardEdit', { id: s.id, rev: s.rev, op: 'doc', doc: s.start }));
-      if (!r?.ok) { say(r); return; }
+      if (!r?.ok) {
+        // Changed elsewhere since the last change made here: the kiosk
+        // refuses the old copy, and this page takes the new one.
+        if (changedElsewhere(r)) { await load(); refuse(); return; }
+        say(r);
+        return;
+      }
       s.doc = r.data.doc;
       s.rev = r.data.rev;
       s.undo = [];
@@ -1101,6 +1115,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     s.lastSetting = { row: row.id, at: now };
     s.doc = r.data.doc;
     s.rev = r.data.rev;
+    s.mine.add(s.rev);
     clearTimeout(s.drawTimer);
     s.drawTimer = setTimeout(() => render(), 120);
     paintBar();
@@ -1136,10 +1151,16 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     }
     if (s.rev == null) {
       s.rev = r.data.rev;
+      s.mine.add(s.rev);
     } else if (r.data.rev !== s.rev) {
-      // Saved elsewhere since: this page's copy follows.
-      const g = await cmd('dashboardGet', { id: s.id });
-      if (g?.ok) { s.doc = g.data; s.rev = r.data.rev; }
+      // The picture may show an edit of this page still on its way back.
+      if (saving.size) await Promise.allSettled([...saving]);
+      if (ticket !== s.asked) return;
+      if (r.data.rev !== s.rev && !s.mine.has(r.data.rev)) {
+        // Saved elsewhere since: this page's copy follows.
+        const g = await cmd('dashboardGet', { id: s.id });
+        if (g?.ok) { s.doc = g.data; s.rev = r.data.rev; s.mine.add(s.rev); changedHere(); }
+      }
     }
     // The new picture shows once decoded, so the old one never blinks out.
     const next = new Image();
@@ -1154,9 +1175,19 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     paintLayer();
   }
 
+  // The dashboard changed elsewhere during this edit session, on this
+  // kiosk or another of the fleet. Undo, Redo and Discard put back whole
+  // copies made before that change and would undo it too, so they go.
+  function changedHere() {
+    s.foreign = true;
+    s.undo = [];
+    s.redo = [];
+  }
+
   async function load() {
     const g = await cmd('dashboardGet', { id: s.id });
     if (!g?.ok) { showToast({ title: g?.error || 'error', kind: 'error' }); close(); return; }
+    if (s.start) changedHere();
     s.doc = g.data;
     s.rev = null;
     s.selected = null;

@@ -314,5 +314,8 @@
   "nativeDashboardsDiscardRevertMessage": "Скасовує всі зміни панелі, зроблені за цей сеанс редагування.",
   "nativeDashboardsDiscard": "Скинути",
   "nativeDashboardsShowProtocol": "Показувати протокол",
-  "nativeDashboardsSnapshot": "Знімок"
+  "nativeDashboardsSnapshot": "Знімок",
+  "nativeDashboardsShowFullScreenButton": "Показувати кнопку повноекранного режиму",
+  "nativeDashboardsFullScreen": "На весь екран",
+  "nativeDashboardsDiscardChangedElsewhere": "Скинути неможливо, бо цю панель також змінили в іншому місці під час цього сеансу редагування."
 }

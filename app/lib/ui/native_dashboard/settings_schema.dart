@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../../l10n/messages.dart';
+import '../../managers/camera/kiosk_cameras.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
@@ -212,6 +213,11 @@ List<SettingGroup> cardSettings(
       card[key] is int ? card[key] as int : fallback;
   final kioskCameras = manager?.cameras?.list ?? const [];
   final kioskCamera = card['camera'] is String;
+  // The camera picked, as this kiosk knows it: another kiosk of the fleet
+  // may have picked it under its own id.
+  final pickedId = kioskCamera
+      ? pickedCamera(manager?.cameras, card['camera'], card['camera_source'])
+      : null;
 
   final general = <SettingRow>[
     if (type == 'heading') ...[
@@ -291,21 +297,26 @@ List<SettingGroup> cardSettings(
         id: 'camera',
         kind: 'select',
         title: l.nativeDashboardsCamera,
-        value: kioskCamera ? card['camera'] : '',
+        value: kioskCamera ? pickedId ?? card['camera'] : '',
         options: [
           for (final c in kioskCameras) (c.id, c.name),
           // A camera removed from Settings stays picked until another is.
-          if (kioskCamera && !kioskCameras.any((c) => c.id == card['camera']))
+          if (kioskCamera && pickedId == null)
             ('${card['camera']}', '${card['camera']}'),
           ('', l.cameraStreamsHaCamera),
         ],
         apply: (v) => v == ''
-            ? set('camera', null)
+            ? withField(set('camera', null), 'camera_source', null)
             // A kiosk camera plays live, and has no entity of its own.
+            // What it plays finds it on the other kiosks of a fleet.
             : withField(
-                withField(set('camera', v), 'camera_view', 'live'),
-                'entity',
-                null,
+                withField(
+                  withField(set('camera', v), 'camera_view', 'live'),
+                  'entity',
+                  null,
+                ),
+                'camera_source',
+                manager?.cameras?.sourceOf('$v'),
               ),
       ),
     if (!const {
@@ -607,6 +618,13 @@ List<SettingGroup> cardSettings(
           on: card['show_state'] != false,
           store: (v) => v ? null : false,
         ),
+      // A button that opens the camera full screen, in the camera view.
+      toggle(
+        'show_fullscreen',
+        l.nativeDashboardsShowFullScreenButton,
+        on: card['show_fullscreen'] != false,
+        store: (v) => v ? null : false,
+      ),
       // What the picture plays over, WebRTC or HLS, or Snapshot for the
       // still picture, in the top right corner.
       toggle(

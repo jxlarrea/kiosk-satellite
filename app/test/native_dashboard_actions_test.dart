@@ -334,10 +334,27 @@ void main() {
     // A kiosk camera plays live and has no entity or state.
     card = row(card, 'camera').apply!('door');
     expect(card['camera'], 'door');
+    // What it plays goes with it, for the other kiosks of a fleet.
+    expect(card['camera_source'], 'ha:camera.front_door');
     expect(card['camera_view'], 'live');
     expect(card.containsKey('entity'), isFalse);
     expect(rows(card).any((r) => r.id == 'entity'), isFalse);
     expect(rows(card).any((r) => r.id == 'show_state'), isFalse);
+    // Another kiosk of the fleet has the same camera under its own id: the
+    // select shows it, with no stray entry for the id it lacks.
+    final shared = {...card, 'camera': 'b0b0'};
+    expect(row(shared, 'camera').value, 'door');
+    expect(row(shared, 'camera').options.map((o) => o.$1), [
+      'door',
+      'yard',
+      '',
+    ]);
+    // The full screen button is on until turned off.
+    expect(row(card, 'show_fullscreen').value, isTrue);
+    card = row(card, 'show_fullscreen').apply!(false);
+    expect(card['show_fullscreen'], isFalse);
+    card = row(card, 'show_fullscreen').apply!(true);
+    expect(card.containsKey('show_fullscreen'), isFalse);
     // The protocol label is off until turned on.
     expect(row(card, 'show_protocol').value, isFalse);
     card = row(card, 'show_protocol').apply!(true);
@@ -345,10 +362,24 @@ void main() {
     // Back to a Home Assistant camera.
     card = row(card, 'camera').apply!('');
     expect(card.containsKey('camera'), isFalse);
+    expect(card.containsKey('camera_source'), isFalse);
     expect(rows(card).any((r) => r.id == 'entity'), isTrue);
     // Without kiosk cameras there is nothing to pick.
     manager.cameras = null;
     expect(rows(card).any((r) => r.id == 'camera'), isFalse);
+  });
+
+  test('a Camera card finds its camera by id, then by what it plays', () {
+    final cameras = _Cameras();
+    expect(pickedCamera(cameras, 'yard', 'ha:camera.front_door'), 'yard');
+    expect(pickedCamera(cameras, 'b0b0', 'ha:camera.front_door'), 'door');
+    expect(
+      pickedCamera(cameras, 'b0b0', 'go2rtc:http://nvr:1984/yard'),
+      'yard',
+    );
+    expect(pickedCamera(cameras, 'b0b0', 'whep:http://elsewhere'), isNull);
+    expect(pickedCamera(cameras, 'b0b0', null), isNull);
+    expect(pickedCamera(null, 'door', null), isNull);
   });
 
   test('a trickled candidate always carries a mid', () {
@@ -395,6 +426,12 @@ class _Cameras implements KioskCameras {
     (id: 'door', name: 'Front door'),
     (id: 'yard', name: 'Yard'),
   ];
+
+  @override
+  String? sourceOf(String id) => const {
+    'door': 'ha:camera.front_door',
+    'yard': 'go2rtc:http://nvr:1984/yard',
+  }[id];
 
   @override
   List<String> transports(String id) => const ['webrtc'];

@@ -96,7 +96,36 @@ class CameraManager extends Manager {
   CameraViewConfig? get activeView {
     final id = activeViewId.value;
     if (id == null) return null;
+    return _viewById(id);
+  }
+
+  /// The view [id] names: one of the saved views, or the one camera view
+  /// [showCamera] opened.
+  CameraViewConfig? _viewById(String id) {
+    final single = _single;
+    if (single != null && single.id == id) return single;
     return _config.views.where((view) => view.id == id).firstOrNull;
+  }
+
+  /// The view of one camera alone that [showCamera] opened last. It is
+  /// not saved and no list shows it.
+  CameraViewConfig? _single;
+
+  /// A Home Assistant camera that is not in Settings > Cameras, while the
+  /// view of it alone is open: a native dashboard Camera card of a camera
+  /// entity opens it full screen.
+  CameraSource? _passing;
+
+  /// The start of the id of the view [showCamera] opens, before the
+  /// camera's own id.
+  static const singleViewPrefix = '_camera:';
+
+  /// The camera [id] names: one in Settings > Cameras, or the Home
+  /// Assistant camera a full screen Camera card opened.
+  CameraSource? cameraById(String id) {
+    final passing = _passing;
+    if (passing != null && passing.id == id) return passing;
+    return _config.cameras.where((camera) => camera.id == id).firstOrNull;
   }
 
   void _armAutoDismiss() {
@@ -130,7 +159,7 @@ class CameraManager extends Manager {
       _load();
       bus.publish(const CameraConfigurationChanged());
       final active = activeViewId.value;
-      if (active != null && !_config.views.any((view) => view.id == active)) {
+      if (active != null && _viewById(active) == null) {
         hideView();
       } else {
         _publishState();
@@ -819,6 +848,49 @@ class CameraManager extends Manager {
   }) async {
     final view = _config.findView(viewId);
     if (view == null) return const CommandResult.fail('view not found');
+    return _show(view, toggle: toggle, instant: instant);
+  }
+
+  /// Opens the camera view with one camera alone: [cameraId] from Settings
+  /// > Cameras, or the Home Assistant camera [entityId], as a native
+  /// dashboard Camera card opens it full screen. An entity that Settings >
+  /// Cameras holds plays as that camera, with its settings. Any other
+  /// plays as Home Assistant serves it, named [name].
+  Future<CommandResult> showCamera({
+    String? cameraId,
+    String? entityId,
+    String? name,
+  }) async {
+    var camera = cameraId == null ? null : cameraById(cameraId);
+    if (camera == null && entityId != null && entityId.startsWith('camera.')) {
+      camera =
+          _config.cameras
+              .where((c) => c.kind == 'ha' && c.entityId == entityId)
+              .firstOrNull ??
+          CameraSource(
+            id: 'entity:$entityId',
+            name: name ?? entityId,
+            kind: 'ha',
+            entityId: entityId,
+          );
+    }
+    if (camera == null) return const CommandResult.fail('camera not found');
+    final known = _config.cameras.any((c) => c.id == camera!.id);
+    _passing = known ? null : camera;
+    final view = CameraViewConfig(
+      id: '$singleViewPrefix${camera.id}',
+      name: camera.name,
+      cameraIds: [camera.id],
+    );
+    _single = view;
+    return _show(view);
+  }
+
+  Future<CommandResult> _show(
+    CameraViewConfig view, {
+    bool toggle = false,
+    bool instant = false,
+  }) async {
     if (view.cameraIds.isEmpty) {
       return const CommandResult.fail('view has no cameras');
     }
@@ -920,13 +992,13 @@ class CameraManager extends Manager {
   Future<void> _resumeInterruptedView(int change) async {
     final viewId = _interruptedViewId;
     if (viewId == null) return;
-    if (!_config.views.any((view) => view.id == viewId)) {
+    if (_viewById(viewId) == null) {
       _clearInterruptedView();
       return;
     }
 
     await _prepareToShowView();
-    final view = _config.views.where((item) => item.id == viewId).firstOrNull;
+    final view = _viewById(viewId);
     if (_voiceActive ||
         _voiceChange != change ||
         _interruptedViewId != viewId ||
@@ -966,9 +1038,7 @@ class CameraManager extends Manager {
   /// Assistant hands out the ICE servers its backend expects (TURN for
   /// cloud setups); Go2RTC and WHEP on the LAN need nothing.
   Future<Map<String, Object?>?> rtcConfigFor(String cameraId) async {
-    final camera = _config.cameras
-        .where((item) => item.id == cameraId)
-        .firstOrNull;
+    final camera = cameraById(cameraId);
     final entityId = camera?.entityId;
     if (camera?.kind != 'ha' || entityId == null || entityId.isEmpty) {
       return null;
@@ -1026,9 +1096,7 @@ class CameraManager extends Manager {
     required void Function(Map<String, Object?> candidate) onCandidate,
     bool fullscreen = false,
   }) async {
-    final camera = _config.cameras
-        .where((item) => item.id == cameraId)
-        .firstOrNull;
+    final camera = cameraById(cameraId);
     if (camera == null) throw StateError('camera not found');
     if (camera.kind == 'ha') {
       final entityId = camera.entityId;
@@ -1051,9 +1119,7 @@ class CameraManager extends Manager {
   /// `hls` (Home Assistant's) and `mjpeg`.
   /// Empty for a camera that is not set up anymore.
   List<String> viewTransports(String cameraId) {
-    final camera = _config.cameras
-        .where((item) => item.id == cameraId)
-        .firstOrNull;
+    final camera = cameraById(cameraId);
     if (camera == null) return const [];
     return camera.playbackTransports(
       preferHls: _settings.get(defs.cameraPreferHls),
@@ -1063,9 +1129,7 @@ class CameraManager extends Manager {
   /// Home Assistant's MJPEG stream of [cameraId] and the token that opens
   /// it, for a native player, or null for a camera that has none.
   ({Uri uri, String token})? nativeMjpegTarget(String cameraId) {
-    final camera = _config.cameras
-        .where((item) => item.id == cameraId)
-        .firstOrNull;
+    final camera = cameraById(cameraId);
     final entityId = camera?.entityId ?? '';
     if (camera?.kind != 'ha' || entityId.isEmpty) return null;
     return _homeAssistant.cameraMjpegTarget(entityId);
@@ -1080,9 +1144,7 @@ class CameraManager extends Manager {
     String cameraId, {
     bool fullscreen = false,
   }) async {
-    final camera = _config.cameras
-        .where((item) => item.id == cameraId)
-        .firstOrNull;
+    final camera = cameraById(cameraId);
     if (camera == null || camera.kind != 'go2rtc') return null;
     final server = _config.servers
         .where((item) => item.id == camera.serverId)
@@ -1114,9 +1176,7 @@ class CameraManager extends Manager {
   /// Home Assistant's HLS playlist for a Home Assistant camera, for the
   /// platform's own player, or null.
   Future<String?> nativeHlsUrl(String cameraId) async {
-    final camera = _config.cameras
-        .where((item) => item.id == cameraId)
-        .firstOrNull;
+    final camera = cameraById(cameraId);
     final entityId = camera?.entityId ?? '';
     if (camera?.kind != 'ha' || entityId.isEmpty) return null;
     return _homeAssistant.cameraStreamUrl(entityId);
@@ -1132,9 +1192,7 @@ class CameraManager extends Manager {
     required String cameraId,
     bool fullscreen = false,
   }) async {
-    final camera = _config.cameras
-        .where((item) => item.id == cameraId)
-        .firstOrNull;
+    final camera = cameraById(cameraId);
     if (camera == null) return {'ok': false, 'error': 'camera not found'};
     final target = _snapshotTarget(camera, fullscreen: fullscreen);
     if (target == null) {

@@ -6,6 +6,10 @@ abstract interface class KioskCameras {
   /// Every camera, by id and name, in the order Settings lists them.
   List<({String id, String name})> get list;
 
+  /// What [id] plays, the same on every kiosk that has the camera (see
+  /// CameraConfiguration.sourceKey), or null.
+  String? sourceOf(String id);
+
   /// The ways [id] plays, best first, as Settings > Cameras orders them:
   /// `webrtc`, `go2rtc-hls` (Go2RTC's own HLS stream), `hls` (Home
   /// Assistant's) and `mjpeg`. Empty for a camera that is not set up
@@ -47,4 +51,17 @@ abstract interface class KioskCameras {
 
   /// Whether H.265 may be offered, as Settings > Cameras allows.
   bool get allowH265;
+}
+
+/// The camera of this kiosk that a native dashboard Camera card picked:
+/// [id] when this kiosk has it, or else the camera that plays the same
+/// [source]. Ids are made on each kiosk, so a card shared in a fleet finds
+/// its camera on the other kiosks by what it plays. Null when this kiosk
+/// has neither.
+String? pickedCamera(KioskCameras? cameras, Object? id, Object? source) {
+  if (cameras == null) return null;
+  final list = cameras.list;
+  if (id is String && id.isNotEmpty && list.any((c) => c.id == id)) return id;
+  if (source is! String || source.isEmpty) return null;
+  return list.where((c) => cameras.sourceOf(c.id) == source).firstOrNull?.id;
 }

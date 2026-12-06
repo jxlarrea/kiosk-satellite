@@ -314,5 +314,8 @@
   "nativeDashboardsDiscardRevertMessage": "Macht alle Änderungen am Dashboard aus dieser Bearbeitungssitzung rückgängig.",
   "nativeDashboardsDiscard": "Verwerfen",
   "nativeDashboardsShowProtocol": "Protokoll anzeigen",
-  "nativeDashboardsSnapshot": "Aufnahme"
+  "nativeDashboardsSnapshot": "Aufnahme",
+  "nativeDashboardsShowFullScreenButton": "Vollbild-Schaltfläche anzeigen",
+  "nativeDashboardsFullScreen": "Vollbild",
+  "nativeDashboardsDiscardChangedElsewhere": "Verwerfen ist nicht verfügbar, weil dieses Dashboard während dieser Bearbeitungssitzung auch an anderer Stelle geändert wurde."
 }

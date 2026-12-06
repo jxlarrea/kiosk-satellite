@@ -314,5 +314,8 @@
   "nativeDashboardsDiscardRevertMessage": "Annulla tutte le modifiche apportate alla plancia in questa sessione di modifica.",
   "nativeDashboardsDiscard": "Scarta",
   "nativeDashboardsShowProtocol": "Mostra protocollo",
-  "nativeDashboardsSnapshot": "Istantanea"
+  "nativeDashboardsSnapshot": "Istantanea",
+  "nativeDashboardsShowFullScreenButton": "Mostra pulsante schermo intero",
+  "nativeDashboardsFullScreen": "Schermo intero",
+  "nativeDashboardsDiscardChangedElsewhere": "Scarta non è disponibile perché questa plancia è stata modificata anche altrove durante questa sessione di modifica."
 }

@@ -12313,6 +12313,16 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsSnapshot => 'Snapshot';
 
   @override
+  String get nativeDashboardsShowFullScreenButton => 'Show full screen button';
+
+  @override
+  String get nativeDashboardsFullScreen => 'Full screen';
+
+  @override
+  String get nativeDashboardsDiscardChangedElsewhere =>
+      'Discard is not available because this dashboard was also changed elsewhere during this edit session.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
 
   @override

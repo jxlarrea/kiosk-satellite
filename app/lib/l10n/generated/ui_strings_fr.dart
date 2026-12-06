@@ -12534,6 +12534,17 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsSnapshot => 'Instantané';
 
   @override
+  String get nativeDashboardsShowFullScreenButton =>
+      'Afficher le bouton plein écran';
+
+  @override
+  String get nativeDashboardsFullScreen => 'Plein écran';
+
+  @override
+  String get nativeDashboardsDiscardChangedElsewhere =>
+      'Abandonner n\'est pas disponible, car ce tableau de bord a aussi été modifié ailleurs pendant cette session de modification.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
 
   @override

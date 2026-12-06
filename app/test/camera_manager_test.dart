@@ -508,6 +508,64 @@ void main() {
     await bus.dispose();
   });
 
+  test('a Camera card opens one camera alone in the camera view', () async {
+    SharedPreferences.setMockInitialValues({});
+    final bus = EventBus();
+    final logger = Logger();
+    final commands = CommandRegistry(logger);
+    final settings = SettingsManager(bus, commands, logger);
+    await settings.init();
+    final cameras = CameraManager(
+      bus,
+      commands,
+      logger,
+      settings,
+      HomeAssistantManager(bus, commands, logger, settings),
+    )..behindAnotherApp = (() async => false);
+    await cameras.init();
+    final source = await commands.execute('cameraPutSource', {
+      'name': 'Front door',
+      'kind': 'whep',
+      'whepUrl': 'https://Camera.example/whep/',
+    });
+    final id = '${(source.data as Map)['id']}';
+    expect(cameras.config.sourceKey(id), 'whep:https://camera.example/whep');
+
+    // A kiosk camera, in a view of its own that no list shows.
+    await cameras.showCamera(cameraId: id);
+    expect(cameras.activeView?.cameraIds, [id]);
+    expect(cameras.activeView?.name, 'Front door');
+    expect(
+      cameras.config.views.any((v) => v.id == cameras.activeViewId.value),
+      isFalse,
+    );
+    // A voice turn hides it and brings it back, as any view.
+    bus.publish(const VoiceInteractionChanged(active: true));
+    await pumpEventQueue();
+    expect(cameras.activeViewId.value, isNull);
+    bus.publish(const VoiceInteractionChanged(active: false));
+    await pumpEventQueue();
+    expect(cameras.activeView?.cameraIds, [id]);
+
+    // A Home Assistant camera that Settings > Cameras lacks plays as Home
+    // Assistant serves it, for as long as its view is open.
+    await cameras.showCamera(entityId: 'camera.porch', name: 'Porch');
+    final passing = cameras.activeView!.cameraIds.single;
+    expect(cameras.cameraById(passing)?.entityId, 'camera.porch');
+    expect(cameras.cameraById(passing)?.name, 'Porch');
+    expect(cameras.config.cameras.any((c) => c.id == passing), isFalse);
+    expect(cameras.viewTransports(passing), ['webrtc', 'hls', 'mjpeg']);
+    cameras.hideView();
+    expect(cameras.activeViewId.value, isNull);
+
+    // Nothing to show.
+    expect((await cameras.showCamera(cameraId: 'gone')).ok, isFalse);
+
+    await cameras.dispose();
+    await logger.dispose();
+    await bus.dispose();
+  });
+
   test('camera views dismiss and suppress the screensaver', () async {
     SharedPreferences.setMockInitialValues({});
     final bus = EventBus();

@@ -314,5 +314,8 @@
   "nativeDashboardsDiscardRevertMessage": "Cofa wszystkie zmiany wprowadzone w pulpicie podczas tej sesji edycji.",
   "nativeDashboardsDiscard": "Odrzuć",
   "nativeDashboardsShowProtocol": "Pokaż protokół",
-  "nativeDashboardsSnapshot": "Zdjęcie"
+  "nativeDashboardsSnapshot": "Zdjęcie",
+  "nativeDashboardsShowFullScreenButton": "Pokaż przycisk pełnego ekranu",
+  "nativeDashboardsFullScreen": "Pełny ekran",
+  "nativeDashboardsDiscardChangedElsewhere": "Odrzucenie jest niedostępne, ponieważ ten pulpit został też zmieniony w innym miejscu podczas tej sesji edycji."
 }

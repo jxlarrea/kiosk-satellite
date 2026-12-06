@@ -314,5 +314,8 @@
   "nativeDashboardsDiscardRevertMessage": "撤销本次编辑中对仪表板所做的全部更改。",
   "nativeDashboardsDiscard": "放弃",
   "nativeDashboardsShowProtocol": "显示协议",
-  "nativeDashboardsSnapshot": "快照"
+  "nativeDashboardsSnapshot": "快照",
+  "nativeDashboardsShowFullScreenButton": "显示全屏按钮",
+  "nativeDashboardsFullScreen": "全屏",
+  "nativeDashboardsDiscardChangedElsewhere": "本次编辑期间此仪表盘也在别处被更改，因此无法放弃。"
 }

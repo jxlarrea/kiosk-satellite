@@ -349,6 +349,34 @@ class CameraConfiguration {
     return null;
   }
 
+  /// What [cameraId] plays, the same on every kiosk that has the camera,
+  /// whatever its id there: `ha:` and the Home Assistant entity, `go2rtc:`
+  /// and the server's address with the stream name, or `whep:` and the
+  /// WHEP URL. A native dashboard Camera card shared in a fleet finds its
+  /// camera on each kiosk by it. Null for a camera this kiosk lacks.
+  String? sourceKey(String cameraId) {
+    final camera = cameras.where((c) => c.id == cameraId).firstOrNull;
+    if (camera == null) return null;
+    String plain(String url) =>
+        url.trim().toLowerCase().replaceFirst(RegExp(r'/+$'), '');
+    switch (camera.kind) {
+      case 'ha':
+        final entity = camera.entityId ?? '';
+        return entity.isEmpty ? null : 'ha:$entity';
+      case 'whep':
+        final url = camera.whepUrl ?? '';
+        return url.isEmpty ? null : 'whep:${plain(url)}';
+      case 'go2rtc':
+        final server = servers
+            .where((s) => s.id == camera.serverId)
+            .firstOrNull;
+        final stream = camera.streamName ?? '';
+        if (server == null || stream.isEmpty) return null;
+        return 'go2rtc:${plain(server.baseUrl)}/$stream';
+    }
+    return null;
+  }
+
   /// The cameras no view holds (issue #1467). A camera only reaches the
   /// screen through a view, so these are the ones an import left behind.
   List<CameraSource> get unusedCameras {

@@ -314,5 +314,8 @@
   "nativeDashboardsDiscardRevertMessage": "Draait alle wijzigingen aan het dashboard uit deze bewerkingssessie terug.",
   "nativeDashboardsDiscard": "Negeren",
   "nativeDashboardsShowProtocol": "Protocol tonen",
-  "nativeDashboardsSnapshot": "Momentopname"
+  "nativeDashboardsSnapshot": "Momentopname",
+  "nativeDashboardsShowFullScreenButton": "Knop voor volledig scherm tonen",
+  "nativeDashboardsFullScreen": "Volledig scherm",
+  "nativeDashboardsDiscardChangedElsewhere": "Negeren is niet beschikbaar omdat dit dashboard tijdens deze bewerkingssessie ook elders is gewijzigd."
 }

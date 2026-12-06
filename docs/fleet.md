@@ -140,7 +140,9 @@ With **Include native dashboards** on, which is the default, the kiosks of a pro
 | Changed elsewhere | Each change names the version of the dashboard it was made on. One made on an older version, because the dashboard changed on another kiosk meanwhile, is refused and not saved. |
 | Joining | The dashboards a kiosk already had join the fleet and appear on every member. One on a path the fleet already uses moves to a free path. |
 | Leaving | A kiosk that leaves the fleet, or whose profile turns **Include native dashboards** off, keeps every dashboard as its own and edits it locally. |
-| One kiosk only | Every kiosk shows the same cards. For a card that should differ between kiosks, such as a camera named differently on each, add a copy for each kiosk and set each copy's **Visibility** to the **Kiosk** it belongs to. |
+| One kiosk only | Every kiosk shows the same cards. For a card that should differ between kiosks, add a copy for each kiosk and set each copy's **Visibility** to the **Kiosk** it belongs to. |
+| Camera cards | A Camera card that plays one of the kiosk's own cameras finds the same camera on every kiosk by its Home Assistant entity, Go2RTC stream or WHEP URL, even where the camera has another name. A kiosk without that camera shows the card with no picture. |
+| Discard in the remote editor | **Discard** puts back the dashboard as it was when the editor opened. If someone changed the dashboard elsewhere during that session, **Discard** is not available, since it would undo their change too. |
 | Editing size | The remote editor opens a dashboard at the screen size of the kiosk it was made on, **Created on** in its Viewport menu. |
 
 ## Updates

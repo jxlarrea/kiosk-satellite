@@ -314,5 +314,8 @@
   "nativeDashboardsDiscardRevertMessage": "Отменяет все изменения панели, сделанные за этот сеанс редактирования.",
   "nativeDashboardsDiscard": "Сбросить",
   "nativeDashboardsShowProtocol": "Показывать протокол",
-  "nativeDashboardsSnapshot": "Снимок"
+  "nativeDashboardsSnapshot": "Снимок",
+  "nativeDashboardsShowFullScreenButton": "Показывать кнопку полноэкранного режима",
+  "nativeDashboardsFullScreen": "Во весь экран",
+  "nativeDashboardsDiscardChangedElsewhere": "Сбросить нельзя: эту панель также изменили в другом месте во время этого сеанса редактирования."
 }

@@ -323,7 +323,8 @@ class AppContainer {
           ..onFeedback = _nativeDashboardFeedback
           ..cameraStream = homeAssistant.cameraStreamUrl
           ..cameraSnapshot = homeAssistant.cameraSnapshotTarget
-          ..cameras = kioskCameras;
+          ..cameras = kioskCameras
+          ..showCamera = camera.showCamera;
     // Native dashboards in Fleet Management: the leader pushes them, a
     // follower's changes go to the leader first.
     fleetSync.dashboards = nativeDashboards;
@@ -968,6 +969,9 @@ class _KioskCameras implements KioskCameras {
     for (final camera in c.camera.config.cameras)
       (id: camera.id, name: camera.name),
   ];
+
+  @override
+  String? sourceOf(String id) => c.camera.config.sourceKey(id);
 
   @override
   List<String> transports(String id) => c.camera.viewTransports(id);

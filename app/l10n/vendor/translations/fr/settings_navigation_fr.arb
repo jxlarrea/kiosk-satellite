@@ -314,5 +314,8 @@
   "nativeDashboardsDiscardRevertMessage": "Annule toutes les modifications apportées au tableau de bord pendant cette session de modification.",
   "nativeDashboardsDiscard": "Abandonner",
   "nativeDashboardsShowProtocol": "Afficher le protocole",
-  "nativeDashboardsSnapshot": "Instantané"
+  "nativeDashboardsSnapshot": "Instantané",
+  "nativeDashboardsShowFullScreenButton": "Afficher le bouton plein écran",
+  "nativeDashboardsFullScreen": "Plein écran",
+  "nativeDashboardsDiscardChangedElsewhere": "Abandonner n'est pas disponible, car ce tableau de bord a aussi été modifié ailleurs pendant cette session de modification."
 }

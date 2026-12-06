@@ -12420,6 +12420,17 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsSnapshot => 'Снимок';
 
   @override
+  String get nativeDashboardsShowFullScreenButton =>
+      'Показывать кнопку полноэкранного режима';
+
+  @override
+  String get nativeDashboardsFullScreen => 'Во весь экран';
+
+  @override
+  String get nativeDashboardsDiscardChangedElsewhere =>
+      'Сбросить нельзя: эту панель также изменили в другом месте во время этого сеанса редактирования.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

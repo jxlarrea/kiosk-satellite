@@ -106,12 +106,9 @@ class _NativeCameraPlayerState extends State<NativeCameraPlayer>
 
   AppContainer get c => widget.container;
 
-  List<CameraSource> get _cameras {
-    final byId = {
-      for (final camera in c.camera.config.cameras) camera.id: camera,
-    };
-    return [for (final id in widget.view.cameraIds) ?byId[id]];
-  }
+  List<CameraSource> get _cameras => [
+    for (final id in widget.view.cameraIds) ?c.camera.cameraById(id),
+  ];
 
   @override
   void initState() {

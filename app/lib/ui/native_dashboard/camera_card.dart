@@ -78,12 +78,14 @@ class _CameraCardState extends State<CameraCard> {
   String? get _entity => widget.card.entity;
   KioskCameras? get _cameras => widget.scope.manager.cameras;
 
-  /// The kiosk camera picked, while Settings > Cameras still has it.
-  String? get _cameraId {
-    final id = widget.card.config['camera'];
-    if (id is! String || id.isEmpty) return null;
-    return _cameras?.list.any((c) => c.id == id) == true ? id : null;
-  }
+  /// The kiosk camera picked, while Settings > Cameras still has it: by
+  /// its id on the kiosk that picked it, and by what it plays on the other
+  /// kiosks of a fleet.
+  String? get _cameraId => pickedCamera(
+    _cameras,
+    widget.card.config['camera'],
+    widget.card.config['camera_source'],
+  );
 
   bool get _kiosk => widget.card.config['camera'] is String;
   bool get _live => widget.card.config['camera_view'] == 'live';
@@ -167,7 +169,10 @@ class _CameraCardState extends State<CameraCard> {
   void didUpdateWidget(CameraCard old) {
     super.didUpdateWidget(old);
     if (old.card.config != widget.card.config) {
-      final picked = old.card.config['camera'] != widget.card.config['camera'];
+      final picked =
+          old.card.config['camera'] != widget.card.config['camera'] ||
+          old.card.config['camera_source'] !=
+              widget.card.config['camera_source'];
       _stop();
       if (picked) {
         _snapshot = null;
@@ -374,12 +379,30 @@ class _CameraCardState extends State<CameraCard> {
     final showName = config['show_name'] != false;
     // A kiosk camera has no state of its own to show.
     final showState = config['show_state'] != false && entity != null;
-    final cameraName = _kiosk
-        ? _cameras?.list
-              .where((c) => c.id == config['camera'])
-              .firstOrNull
-              ?.name
-        : null;
+    final cameraId = _cameraId;
+    final cameraName = cameraId == null
+        ? null
+        : _cameras?.list.where((c) => c.id == cameraId).firstOrNull?.name;
+    // Full screen opens the camera view with this camera alone: with its
+    // sound, pinch zoom and its full screen stream.
+    final open = scope.manager.showCamera;
+    final VoidCallback? fullscreen =
+        config['show_fullscreen'] == false ||
+            open == null ||
+            _editing ||
+            (_kiosk ? cameraId == null : entity == null)
+        ? null
+        : () => unawaited(
+            open(
+              cameraId: cameraId,
+              entityId: _kiosk ? null : entity,
+              name:
+                  widget.card.name ??
+                  (entity == null
+                      ? null
+                      : scope.manager.entities[entity]?.friendlyName),
+            ),
+          );
     return CardShell(
       scope: scope,
       child: ClipRRect(
@@ -409,6 +432,19 @@ class _CameraCardState extends State<CameraCard> {
                       name: cameraName,
                       showName: showName,
                       showState: showState,
+                      fullscreen: fullscreen,
+                    ),
+                  )
+                else if (fullscreen != null)
+                  Positioned(
+                    right: 6,
+                    bottom: 6,
+                    child: DecoratedBox(
+                      decoration: const BoxDecoration(
+                        color: Color(0x66000000),
+                        shape: BoxShape.circle,
+                      ),
+                      child: _FullscreenButton(onTap: fullscreen),
                     ),
                   ),
                 if (config['show_protocol'] == true)
@@ -430,6 +466,27 @@ class _CameraCardState extends State<CameraCard> {
       ),
     );
   }
+}
+
+/// The button that opens a camera card's camera full screen.
+class _FullscreenButton extends StatelessWidget {
+  const _FullscreenButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: l10n(context).nativeDashboardsFullScreen,
+    child: InkResponse(
+      onTap: onTap,
+      radius: 22,
+      child: const Padding(
+        padding: EdgeInsets.all(5),
+        child: Icon(Icons.fullscreen, color: Colors.white, size: 24),
+      ),
+    ),
+  );
 }
 
 /// What a camera card plays over, in a small dark label.
@@ -468,10 +525,14 @@ class _Footer extends StatelessWidget {
     required this.name,
     required this.showName,
     required this.showState,
+    required this.fullscreen,
   });
 
   final DashboardCard card;
   final CardScope scope;
+
+  /// Opens the camera full screen, or null for no button.
+  final VoidCallback? fullscreen;
 
   /// The kiosk camera's name, for a card of one.
   final String? name;
@@ -488,7 +549,12 @@ class _Footer extends StatelessWidget {
           : scope.manager.entities.watch(id),
       builder: (context, s, _) => Container(
         color: const Color(0x4D000000),
-        padding: EdgeInsets.symmetric(horizontal: m.inset, vertical: 10),
+        padding: EdgeInsets.fromLTRB(
+          m.inset,
+          fullscreen == null ? 10 : 4,
+          fullscreen == null ? m.inset : m.inset - 6,
+          fullscreen == null ? 10 : 4,
+        ),
         child: DefaultTextStyle.merge(
           style: TextStyle(fontSize: m.name, color: Colors.white),
           child: Row(
@@ -501,7 +567,12 @@ class _Footer extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
+              if (!showName) const Spacer(),
               if (showState) Text(s == null ? '' : stateText(scope, s)),
+              if (fullscreen != null) ...[
+                const SizedBox(width: 4),
+                _FullscreenButton(onTap: fullscreen!),
+              ],
             ],
           ),
         ),
