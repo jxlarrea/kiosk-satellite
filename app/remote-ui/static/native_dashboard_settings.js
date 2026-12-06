@@ -369,10 +369,17 @@ export function settingsPanel({ load, change, onClose, actions = [] }) {
     title.textContent = data.title;
     const groups = data.groups || [];
     if (st.open == null) st.open = groups[0]?.key ?? '';
-    // Keeps the field being typed in across a repaint.
-    const focused = body.querySelector('input:focus, textarea:focus');
-    const focusRow = focused?.closest('[data-row]')?.dataset.row;
-    const caret = focused?.selectionStart;
+    // Keeps the field being typed in across a repaint: the same field of
+    // its row, as a row such as a list of buttons holds several, with its
+    // selection. A field that lost its place would leave the next key
+    // typed to the page.
+    const fields = (row) => [...row.querySelectorAll('input, textarea, select')];
+    const focused = body.querySelector('input:focus, textarea:focus, select:focus');
+    const focusRowEl = focused?.closest('[data-row]');
+    const focusRow = focusRowEl?.dataset.row;
+    const focusIndex = focusRowEl ? fields(focusRowEl).indexOf(focused) : -1;
+    let caret = null;
+    try { caret = focused ? [focused.selectionStart, focused.selectionEnd] : null; } catch (_) {}
     const top = body.scrollTop;
     const parts = groups.map((g) => {
       const card = el('div', 'nds-group' + (st.open === g.key ? ' open' : ''));
@@ -409,8 +416,13 @@ export function settingsPanel({ load, change, onClose, actions = [] }) {
     }
     body.scrollTop = top;
     if (focusRow) {
-      const again = body.querySelector(`[data-row="${CSS.escape(focusRow)}"] :is(input, textarea)`);
-      if (again) { again.focus(); if (caret != null) again.setSelectionRange(caret, caret); }
+      const row = body.querySelector(`[data-row="${CSS.escape(focusRow)}"]`);
+      const again = row ? fields(row)[Math.max(focusIndex, 0)] : null;
+      if (again) {
+        again.focus({ preventScroll: true });
+        // Number fields and dropdowns have no selection to put back.
+        try { if (caret?.[0] != null) again.setSelectionRange(caret[0], caret[1] ?? caret[0]); } catch (_) {}
+      }
     }
   }
 
