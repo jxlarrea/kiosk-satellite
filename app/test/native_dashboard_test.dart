@@ -135,6 +135,9 @@ class _FakeSocket extends DashboardHaSocket {
   final calls = <String>[];
   Set<String> watched = const {};
 
+  /// Whether calls reach Home Assistant.
+  bool reachable = true;
+
   @override
   void watch(Set<String> ids) => watched = ids;
 
@@ -225,7 +228,7 @@ class _FakeSocket extends DashboardHaSocket {
         if (data.isNotEmpty) '$data',
       ].join(' '),
     );
-    return true;
+    return reachable;
   }
 }
 
@@ -2810,6 +2813,35 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets(
+      'a thermostat step that reaches nothing shows the target again',
+      (tester) async {
+        await tester.runAsync(() => manager.put(dialsDoc()));
+        manager.open('dials');
+        seedDials();
+        socket.reachable = false;
+        await pumpScreen(tester, const Size(1280, 1000));
+        final card = find.byType(ThermostatCard);
+        await tester.tap(
+          find.descendant(of: card, matching: find.byIcon(Icons.add)),
+        );
+        await tester.pump();
+        expect(
+          find.descendant(of: card, matching: find.text('21.5°')),
+          findsOneWidget,
+        );
+        // Sent after a moment, and not answered: Home Assistant's 21.0°
+        // shows again rather than a target it never got.
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump();
+        expect(
+          find.descendant(of: card, matching: find.text('21.0°')),
+          findsOneWidget,
+        );
+        expect(manager.haUnreachable.value, isTrue);
+      },
+    );
+
     for (final size in const [
       Size(787, 393),
       Size(390, 844),
@@ -3483,6 +3515,47 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('Desk'), findsOneWidget);
       expect(tester.getSize(find.byType(Stack).last), const Size(42, 42));
+    });
+
+    testWidgets('a tap that reaches nothing shows Home Assistant is gone', (
+      tester,
+    ) async {
+      Future<void> pill({required bool network}) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            home: Scaffold(
+              body: HaUnreachablePill(manager: manager, network: network),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      double shown() =>
+          tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity;
+
+      await pill(network: true);
+      expect(shown(), 0);
+      // A toggle with no connection says so at once.
+      socket.reachable = false;
+      await manager.runAction({'action': 'toggle'}, entity: 'light.desk');
+      await tester.pumpAndSettle();
+      expect(shown(), 1);
+      expect(find.text('Home Assistant unreachable'), findsOneWidget);
+      // Back: the pill goes.
+      socket.connected.value = true;
+      await tester.pumpAndSettle();
+      expect(shown(), 0);
+      // With no network the dashboard over the kiosk says that instead,
+      // and the start dashboard leaves it to the kiosk's own pill.
+      manager.networkUp.value = false;
+      await tester.pumpAndSettle();
+      expect(shown(), 1);
+      expect(find.text('Network connection lost'), findsOneWidget);
+      await pill(network: false);
+      expect(shown(), 0);
+      manager.networkUp.value = true;
     });
 
     testWidgets('a skin card look keeps its tap through a pressed look', (

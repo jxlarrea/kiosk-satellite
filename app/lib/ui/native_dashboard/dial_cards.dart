@@ -255,16 +255,20 @@ class ClimateTargetDraft {
     _value = next;
     onChange();
     _send?.cancel();
-    _send = Timer(delay, () {
-      unawaited(
-        manager.runAction({
-          'action': 'perform-action',
-          'perform_action': 'climate.set_temperature',
-          'target': {'entity_id': s.entityId},
-          'data': {'temperature': next},
-        }),
-      );
+    _send = Timer(delay, () async {
       onChange();
+      final ok = await manager.runAction({
+        'action': 'perform-action',
+        'perform_action': 'climate.set_temperature',
+        'target': {'entity_id': s.entityId},
+        'data': {'temperature': next},
+      });
+      // Not sent: Home Assistant's own target shows again rather than one
+      // it never got. A newer pick in the meantime stays.
+      if (!ok && !_disposed && _value == next && _send?.isActive != true) {
+        _value = null;
+        onChange();
+      }
     });
   }
 
@@ -272,7 +276,13 @@ class ClimateTargetDraft {
   static String shown(EntityState? s, double v) =>
       '${step(s) < 1 ? v.toStringAsFixed(1) : v.round()}°';
 
-  void dispose() => _send?.cancel();
+  // The call may answer after the card is gone.
+  bool _disposed = false;
+
+  void dispose() {
+    _disposed = true;
+    _send?.cancel();
+  }
 }
 
 /// The MDI icon Home Assistant shows for an HVAC mode.

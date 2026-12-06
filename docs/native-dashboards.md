@@ -116,6 +116,14 @@ A card or section can show only when every condition is met:
 
 A dock holds cards on an edge of the screen, the same on every view, such as a navigation bar at the bottom or a rail on the left. **Add dock** adds one with a Navigation card for the dashboard's views. In its settings pick the **Edge**, its size and its style: **Floating** cards sit apart, **Flat** cards fill the dock edge to edge.
 
+## When Home Assistant cannot be reached
+
+- Cards keep the last states Home Assistant sent, also after the kiosk restarts. Forecasts, graph history and cameras need Home Assistant and stay empty until it is back.
+- A pill at the bottom of the dashboard says **Home Assistant unreachable** after 5 seconds without it. It shows at once when a tap cannot reach it. On a dashboard opened over the kiosk it says **Network connection lost** while the device has no network. Turn both off with **Network status** under **Show system toast notifications** in the Device settings.
+- Taps, sliders and steps that cannot reach Home Assistant are not saved for later. A thermostat shows Home Assistant's own target again.
+- To show a card of your own instead, give it the **Kiosk state** condition with **Home Assistant unreachable** (see [Visibility](#visibility)).
+- Dashboards reconnect at once when the network comes back. They reconnect within 10 seconds of Home Assistant answering again. A network that goes quiet, as when the access point stops, counts as gone after about 20 seconds.
+
 ## User Interface
 
 **Settings > Native Dashboards > User Interface** applies to every native dashboard on the kiosk:

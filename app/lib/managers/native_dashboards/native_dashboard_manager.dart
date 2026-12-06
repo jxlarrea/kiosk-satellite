@@ -376,6 +376,13 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     // connects when it is a native one.
     home.addListener(_statusMoved);
     socket.connected.addListener(_statusMoved);
+    socket.connected.addListener(_reachMoved);
+    // Back on a network: Home Assistant is tried at once, not after the
+    // wait that grew while it was gone.
+    _network = bus.on<NetworkStateChanged>().listen((e) {
+      networkUp.value = e.up;
+      if (e.up) socket.retryNow();
+    });
     homeViewPath.addListener(_follow);
     moreInfo.addListener(_follow);
     _follow();
@@ -921,6 +928,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         if (_stateCache[id] != null) id: _stateCache[id],
     });
     socket.watch(ids);
+    // A dashboard that opens with no connection, as on a kiosk that starts
+    // offline, counts toward the pill too, not only a connection that drops.
+    _reachMoved();
   }
 
   void _onEntities(Map event) {
@@ -1460,10 +1470,12 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// Runs a card action: Home Assistant's `tap_action` shapes, `ks://`
   /// links for navigate and url, and `kiosk-action`, which runs the
   /// Kiosk Satellite action in `kiosk_action` as a gesture does.
-  Future<void> runAction(Map<String, Object?> action, {String? entity}) async {
+  /// Runs a card's [action], answering false when it was a call that did
+  /// not reach Home Assistant, so a control can put back what it showed.
+  Future<bool> runAction(Map<String, Object?> action, {String? entity}) async {
     switch (action['action']) {
       case 'toggle':
-        if (entity == null) return;
+        if (entity == null) return true;
         final domain = entity.split('.').first;
         final (d, s) = switch (domain) {
           'script' => ('script', 'turn_on'),
@@ -1475,13 +1487,19 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
                 : ('lock', 'lock'),
           _ => ('homeassistant', 'toggle'),
         };
-        await socket.callService(d, s, target: {'entity_id': entity});
+        final ok = await socket.callService(
+          d,
+          s,
+          target: {'entity_id': entity},
+        );
+        _reached(ok);
+        return ok;
       case 'perform-action' || 'call-service':
         final name = '${action['perform_action'] ?? action['service'] ?? ''}';
         final dot = name.indexOf('.');
-        if (dot <= 0) return;
+        if (dot <= 0) return true;
         final target = action['target'];
-        await socket.callService(
+        final ok = await socket.callService(
           name.substring(0, dot),
           name.substring(dot + 1),
           data: action['data'] is Map
@@ -1491,6 +1509,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
               ? target.cast<String, Object?>()
               : null,
         );
+        _reached(ok);
+        return ok;
       // A Kiosk Satellite action, as a gesture runs it.
       case 'kiosk-action':
         final kiosk = action['kiosk_action'];
@@ -1518,8 +1538,44 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
           }
         }
       default:
-        return;
+        return true;
     }
+    return true;
+  }
+
+  /// Whether the dashboard on screen has lost Home Assistant: for 5
+  /// seconds, or at once when a tap could not reach it. A pill over the
+  /// dashboard says so, as Home Assistant's own dashboards do, so stale
+  /// states and dead taps have a reason.
+  final haUnreachable = ValueNotifier<bool>(false);
+
+  /// Whether the device has a network. The kiosk's own pill reports an
+  /// outage of the network, so the dashboard's stays away then.
+  final networkUp = ValueNotifier<bool>(true);
+  Timer? _unreachableGrace;
+  StreamSubscription<NetworkStateChanged>? _network;
+
+  void _reachMoved() {
+    // Connected, or with nothing on screen that wants a connection.
+    if (socket.connected.value || !socket.running) {
+      _unreachableGrace?.cancel();
+      _unreachableGrace = null;
+      haUnreachable.value = false;
+      return;
+    }
+    if (haUnreachable.value || _unreachableGrace != null) return;
+    _unreachableGrace = Timer(const Duration(seconds: 5), () {
+      _unreachableGrace = null;
+      haUnreachable.value = socket.running && !socket.connected.value;
+    });
+  }
+
+  /// A tap's call went unanswered: with no connection, say so now.
+  void _reached(bool ok) {
+    if (ok || socket.connected.value) return;
+    _unreachableGrace?.cancel();
+    _unreachableGrace = null;
+    haUnreachable.value = true;
   }
 
   // Frame timings while dashboardFrames collects them.
@@ -1910,6 +1966,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   Future<void> dispose() async {
     home.removeListener(_statusMoved);
     socket.connected.removeListener(_statusMoved);
+    socket.connected.removeListener(_reachMoved);
+    _unreachableGrace?.cancel();
+    await _network?.cancel();
     _cacheWrite?.cancel();
     socket.dispose();
     entities.dispose();

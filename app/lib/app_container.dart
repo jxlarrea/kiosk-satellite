@@ -851,6 +851,12 @@ class AppContainer {
     browser.pageNeeded.addListener(nativeDashboards.placeHome);
     nativeDashboards.setHomeLink(settings.get(startUrl));
     nativeDashboards.themeId.value = settings.get(nativeDashboardsTheme);
+    // Followed rather than read once: the platform seeds it after start,
+    // and a kiosk that starts with no network hears no change of it.
+    void followNetwork() =>
+        nativeDashboards.networkUp.value = device.networkUp.value;
+    followNetwork();
+    device.networkUp.addListener(followNetwork);
     // Settings > Native Dashboards' UI scale and Text scale, as fractions.
     void followScales() {
       nativeDashboards.uiScale.value =
@@ -971,6 +977,7 @@ class AppContainer {
       }
       if (e.key == haUrl.key || e.key == haToken.key) {
         plugins.haSocket?.restart();
+        nativeDashboards.socket.reconnect();
       }
       if (e.key == startUrl.key) {
         nativeDashboards.setHomeLink('${e.value ?? ''}');

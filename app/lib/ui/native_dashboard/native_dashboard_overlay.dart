@@ -9,7 +9,9 @@ import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
+import '../../l10n/messages.dart';
 import '../theme.dart';
+import '../toast.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_editor.dart';
 import 'dashboard_layout.dart';
@@ -544,6 +546,14 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
               own: widget.manager.background.value,
             ),
             page,
+            if (widget.editor == null)
+              HaUnreachablePill(
+                manager: widget.manager,
+                // Opened over the kiosk, it covers the kiosk's own network
+                // pill, so it says when the network is gone too.
+                network:
+                    widget.manager.current.value?.id == widget.dashboard.id,
+              ),
           ],
         );
         // Glass's switches take their dark look so they read
@@ -558,6 +568,85 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
       },
     );
   }
+}
+
+/// A pill over the bottom of a native dashboard while Home Assistant
+/// cannot be reached, as Home Assistant's own dashboards show one: the
+/// states on screen are the last ones it sent and taps reach nothing. With
+/// [network], it also says when the network itself is gone, for a
+/// dashboard that covers the kiosk's own network pill. Both follow
+/// Settings' Network status toasts.
+class HaUnreachablePill extends StatelessWidget {
+  const HaUnreachablePill({
+    super.key,
+    required this.manager,
+    this.network = false,
+  });
+
+  final NativeDashboardManager manager;
+  final bool network;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([manager.haUnreachable, manager.networkUp]),
+    builder: (context, _) {
+      final offline = !manager.networkUp.value;
+      final shown =
+          toastShown('network') &&
+          (offline ? network : manager.haUnreachable.value);
+      final colors = Theme.of(context).colorScheme;
+      return IgnorePointer(
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: AnimatedSlide(
+            offset: shown ? Offset.zero : const Offset(0, 1.6),
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeOutCubic,
+            child: AnimatedOpacity(
+              opacity: shown ? 1 : 0,
+              duration: const Duration(milliseconds: 250),
+              child: Padding(
+                padding: const EdgeInsets.all(Ks.inset),
+                child: Material(
+                  color: colors.inverseSurface,
+                  elevation: 6,
+                  borderRadius: BorderRadius.circular(Ks.radiusControl),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 14,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          offline ? Icons.wifi_off : Icons.cloud_off_outlined,
+                          size: 18,
+                          color: colors.onInverseSurface,
+                        ),
+                        const SizedBox(width: 12),
+                        Flexible(
+                          child: Text(
+                            offline
+                                ? l10n(context).offlineLost
+                                : l10n(context).nativeDashboardsHaUnreachable,
+                            style: TextStyle(
+                              fontSize: 15,
+                              color: colors.onInverseSurface,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }
 
 /// The close button of a one view dashboard opened over the kiosk, on a

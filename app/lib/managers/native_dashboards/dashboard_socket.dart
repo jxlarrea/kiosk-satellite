@@ -26,7 +26,9 @@ class DashboardHaSocket {
            channelFactory ??
            ((uri) => IOWebSocketChannel.connect(
              uri,
-             pingInterval: const Duration(seconds: 20),
+             // A network that goes quiet, as when the access point dies,
+             // closes the connection within two pings: about 20 seconds.
+             pingInterval: const Duration(seconds: 10),
              connectTimeout: const Duration(seconds: 10),
            ));
 
@@ -157,6 +159,32 @@ class DashboardHaSocket {
     _drop();
   }
 
+  /// Whether a connection is wanted, open or not.
+  bool get running => _running;
+
+  /// Tries again now rather than after the wait between attempts, as when
+  /// the network comes back.
+  void retryNow() {
+    if (!_running || connected.value) return;
+    _retry?.cancel();
+    _retrySeconds = 1;
+    _drop();
+    unawaited(_connect());
+  }
+
+  /// Connects again from scratch, as after the Home Assistant address or
+  /// token changed, when something is wanted. The connection open with the
+  /// old ones goes, and a connection that could not start for want of
+  /// them starts now.
+  void reconnect() {
+    if (_wanted.isEmpty && _subs.isEmpty) return;
+    _retry?.cancel();
+    _drop();
+    _retrySeconds = 1;
+    _running = true;
+    unawaited(_connect());
+  }
+
   /// Sends [message] and answers with its `result` frame, or null when the
   /// connection is not open or the call times out.
   Future<Map?> call(
@@ -195,7 +223,9 @@ class DashboardHaSocket {
     if (!ok) {
       log.warn(
         'dashboards',
-        'Home Assistant refused $domain.$service: ${result?['error'] ?? 'no answer'}',
+        result == null || result['error'] == 'disconnected'
+            ? 'Home Assistant could not be reached for $domain.$service'
+            : 'Home Assistant refused $domain.$service: ${result['error']}',
       );
     }
     return ok;
@@ -226,6 +256,12 @@ class DashboardHaSocket {
     _channel = channel;
     void lost() {
       if (generation != _generation) return;
+      if (connected.value) {
+        log.warn(
+          'dashboards',
+          'Home Assistant connection for native dashboards lost, reconnecting',
+        );
+      }
       _drop();
       _reconnectSoon();
     }
@@ -451,7 +487,9 @@ class DashboardHaSocket {
       Duration(seconds: _retrySeconds),
       () => unawaited(_connect()),
     );
-    _retrySeconds = (_retrySeconds * 2).clamp(1, 30);
+    // At most 10 seconds apart: a Home Assistant that restarts is back
+    // within a minute, and its dashboards should follow it at once.
+    _retrySeconds = (_retrySeconds * 2).clamp(1, 10);
   }
 
   void dispose() {
