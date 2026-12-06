@@ -21,6 +21,7 @@ import 'dashboard_media.dart';
 import 'dashboard_model.dart';
 import 'dashboard_socket.dart';
 import 'entity_store.dart';
+import 'plugin_cards.dart';
 
 /// What a touch on a native dashboard gave: a press or a hold that ran
 /// something, or a drag crossing a step.
@@ -1702,6 +1703,19 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
               return CommandResult.fail(e.message);
             }
           },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'dashboardPluginCards',
+          description:
+              'The native dashboard cards the enabled plugins bring, with '
+              'their names, descriptions, icons and picker groups, for the '
+              "remote editor's Add card picker.",
+          quiet: true,
+          handler: (_) async => CommandResult.ok([
+            for (final card in dashboardPluginCards.all) card.toJson(),
+          ]),
         ),
       )
       ..register(

@@ -38,6 +38,7 @@ class TemplateCardView extends StatefulWidget {
     required this.scope,
     this.helpers = const {},
     this.asset,
+    this.config,
   });
 
   final Map<String, Object?> template;
@@ -47,6 +48,10 @@ class TemplateCardView extends StatefulWidget {
 
   /// The registry key of an image under the template's plugin assets.
   final String Function(String name)? asset;
+
+  /// The card's settings as the template reads them, the card's own by
+  /// default: a plugin card's with its defaults filled in.
+  final Map<String, Object?>? config;
 
   @override
   State<TemplateCardView> createState() => _TemplateCardViewState();
@@ -130,11 +135,15 @@ class _TemplateCardViewState extends State<TemplateCardView> {
   Widget build(BuildContext context) {
     final scope = widget.scope;
     final card = widget.card;
+    final config = widget.config ?? card.config;
+    final entity = config['entity'] is String
+        ? config['entity'] as String
+        : card.entity;
     final s = _Scope(
       context: context,
       card: scope,
-      config: card.config,
-      entityId: card.entity,
+      config: config,
+      entityId: entity,
       helpers: widget.helpers,
       forecast: _forecast?.value,
     );
@@ -144,7 +153,6 @@ class _TemplateCardViewState extends State<TemplateCardView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _follow(s);
     });
-    final entity = card.entity;
     Widget out = body;
     // The card's own tap and hold where the template sets none.
     if (root['tap'] == null && root['hold'] == null) {

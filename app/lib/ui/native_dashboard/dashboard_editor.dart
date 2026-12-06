@@ -10,6 +10,7 @@ import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
+import '../../managers/native_dashboards/plugin_cards.dart';
 import '../color_picker.dart';
 import '../entity_picker.dart';
 import '../ground_control_tag.dart';
@@ -53,7 +54,8 @@ String cardTypeName(BuildContext context, String type) {
     'mini-media-player' => l.nativeDashboardsMiniMediaPlayer,
     'markdown' => l.nativeDashboardsMarkdown,
     'template' => l.nativeDashboardsTemplateCard,
-    _ => type,
+    // A plugin's card by the name it gives.
+    _ => dashboardPluginCards[type]?.name ?? type,
   };
 }
 
@@ -79,9 +81,15 @@ String _cardTypeHint(BuildContext context, String type) {
     'mini-media-player' => l.nativeDashboardsMiniMediaPlayerHint,
     'markdown' => l.nativeDashboardsMarkdownHint,
     'template' => l.nativeDashboardsTemplateCardHint,
-    _ => '',
+    _ => dashboardPluginCards[type]?.description ?? '',
   };
 }
+
+/// A card type's icon in the Add card picker.
+String _cardTypeIcon(String type) =>
+    _cardTypeIcons[type] ??
+    dashboardPluginCards[type]?.icon ??
+    'mdi:puzzle-outline';
 
 const _cardTypeIcons = {
   'tile': 'mdi:card-outline',
@@ -225,7 +233,12 @@ class _CardPickerState extends State<_CardPicker> {
     final shown = [
       for (final MapEntry(key: group, value: types) in cardTypeGroups.entries)
         if (_group == null || _group == group)
-          for (final type in types)
+          for (final type in [
+            ...types,
+            // The cards plugins bring, after the app's own of their kind.
+            for (final card in dashboardPluginCards.all)
+              if (card.group == group) card.type,
+          ])
             if (_query.isEmpty ||
                 cardTypeName(context, type).toLowerCase().contains(_query) ||
                 _cardTypeHint(context, type).toLowerCase().contains(_query))
@@ -346,7 +359,7 @@ class _CardTypeTile extends StatelessWidget {
                 ),
                 alignment: Alignment.center,
                 child: MdiIcon(
-                  name: _cardTypeIcons[type]!,
+                  name: _cardTypeIcon(type),
                   size: 22,
                   color: scheme.onPrimaryContainer,
                   fallback: Icons.dashboard_outlined,

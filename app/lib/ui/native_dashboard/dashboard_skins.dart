@@ -7,6 +7,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../managers/native_dashboards/plugin_cards.dart';
+
 export '../../managers/settings/definitions.dart' show isPluginDashboardSkin;
 
 /// Native dashboard skins that plugins bring, by the Skin setting's value
@@ -666,19 +668,56 @@ ui.Image? skinImage(String key) {
   return null;
 }
 
-/// Reads every skin the plugins in [plugins] bring and puts them in
-/// [dashboardSkins]. [asset] reads a file of a plugin. Fonts load under a
-/// family of their own per plugin, and images decode once.
+/// Reads every skin and card the plugins in [plugins] bring and puts them
+/// in [dashboardSkins] and [dashboardPluginCards]. [asset] reads a file of
+/// a plugin. Fonts load under a family of their own per plugin, and images
+/// decode once.
 Future<void> loadPluginSkins(
   List<Map<String, Object?>> plugins,
   Future<Uint8List?> Function(String pluginId, String name) asset, {
   void Function(String message)? warn,
 }) async {
   final skins = <String, DashboardSkin>{};
+  final cards = <String, PluginCard>{};
   final keep = <String>{};
+  // An image under a plugin's assets, read once, decoded when first drawn.
+  Future<void> image(Map plugin, String name) async {
+    final id = '${plugin['id']}';
+    final k = '$id/$name@${plugin['sha256']}';
+    keep.add(k);
+    if (_skinImageFiles.containsKey(k)) return;
+    final data = await asset(id, name);
+    if (data != null) _skinImageFiles[k] = data;
+  }
+
   for (final plugin in plugins) {
     final id = '${plugin['id']}';
     final dashboard = plugin['dashboard'];
+    String key(String name) => '$id/$name@${plugin['sha256']}';
+    // The cards it brings, each drawn from its template.
+    final cardList = dashboard is Map ? dashboard['cards'] : null;
+    for (final entry in cardList is List ? cardList : const []) {
+      if (entry is! Map) continue;
+      try {
+        final bytes = await asset(id, '${entry['template']}');
+        if (bytes == null) continue;
+        final template = jsonDecode(utf8.decode(bytes));
+        if (template is! Map) continue;
+        final card = PluginCard.fromManifest(
+          id,
+          entry,
+          template.cast<String, Object?>(),
+          asset: key,
+        );
+        if (card == null) continue;
+        for (final name in templateImages(template)) {
+          await image(plugin, name);
+        }
+        cards[card.type] = card;
+      } catch (e) {
+        warn?.call('Card ${entry['key']} of $id could not be read: $e');
+      }
+    }
     final list = dashboard is Map ? dashboard['skins'] : null;
     if (list is! List) continue;
     for (final entry in list.whereType<Map>()) {
@@ -722,11 +761,7 @@ Future<void> loadPluginSkins(
           for (final t in cards.values) ...templateImages(t),
         };
         for (final name in images) {
-          final k = '$id/$name@${plugin['sha256']}';
-          keep.add(k);
-          if (_skinImageFiles.containsKey(k)) continue;
-          final data = await asset(id, name);
-          if (data != null) _skinImageFiles[k] = data;
+          await image(plugin, name);
         }
         skins[skinId] = parseSkin(
           '${entry['name'] ?? key}',
@@ -745,7 +780,11 @@ Future<void> loadPluginSkins(
     _skinImageFiles.remove(k);
     _skinImagesDecoded.remove(k)?.dispose();
   }
+  final cardsChanged = cards.isNotEmpty || dashboardPluginCards.all.isNotEmpty;
+  dashboardPluginCards.replaceAll(cards);
   dashboardSkins.replaceAll(skins);
+  // What draws a plugin card draws again with its new template.
+  if (cardsChanged) dashboardSkins._touch();
 }
 
 final _loadedFonts = <String>{};

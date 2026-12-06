@@ -369,6 +369,57 @@ class PluginPackageTest {
         }
     }
 
+    @Test fun dashboardCardsAreDataWithTemplatesAndSettings() {
+        fun carded(cards: org.json.JSONArray) = manifest().also {
+            it.remove("entryClass")
+            it.remove("commands")
+            it.put("capabilities", org.json.JSONArray(listOf("dashboard.card")))
+            it.put("dashboard", JSONObject().put("cards", cards))
+        }
+        fun setting(key: String, type: String) = JSONObject().put("key", key).put("type", type).put("name", key)
+        fun card(key: String = "fan", vararg settings: JSONObject) = JSONObject().put("key", key).put("name", "Fan")
+            .put("description", "A fan that spins").put("icon", "mdi:fan").put("group", "controls")
+            .put("template", "cards/fan.json").put("size", JSONObject().put("columns", 6).put("rows", 2))
+            .put("settings", org.json.JSONArray(settings.toList()))
+        val value = PluginManifest(carded(org.json.JSONArray().put(card("fan",
+            setting("entity", "entity").put("domains", org.json.JSONArray(listOf("fan"))),
+            setting("speed", "number").put("min", 0).put("max", 720).put("step", 30).put("default", 240),
+            setting("look", "select").put("options", org.json.JSONArray().put(JSONObject().put("value", "ring").put("label", "Ring"))),
+            setting("glow", "switch").put("default", true),
+        ))))
+        assertTrue(value.dataOnly)
+        assertEquals(1, value.dashboardCards.size)
+        // Skins and cards together, from one plugin.
+        PluginManifest(carded(org.json.JSONArray().put(card())).also {
+            it.put("capabilities", org.json.JSONArray(listOf("dashboard.card", "dashboard.skin")))
+            it.getJSONObject("dashboard").put("skins", org.json.JSONArray().put(JSONObject().put("key", "neon").put("name", "Neon").put("skin", "skins/neon.json")))
+        })
+        // The capability and the list go together, and what the editors draw is checked.
+        rejects { PluginManifest(carded(org.json.JSONArray())) }
+        rejects { PluginManifest(manifest().put("dashboard", JSONObject().put("cards", org.json.JSONArray().put(card())))) }
+        rejects { PluginManifest(carded(org.json.JSONArray().put(card()).put(card()))) }
+        rejects { PluginManifest(carded(org.json.JSONArray().put(card().put("template", "cards/fan.js")))) }
+        rejects { PluginManifest(carded(org.json.JSONArray().put(card().put("icon", "fan")))) }
+        rejects { PluginManifest(carded(org.json.JSONArray().put(card().put("group", "plugins")))) }
+        rejects { PluginManifest(carded(org.json.JSONArray().put(card().put("size", JSONObject().put("columns", 13))))) }
+        rejects { PluginManifest(carded(org.json.JSONArray().put(card().put("code", "x")))) }
+        rejects { PluginManifest(carded(org.json.JSONArray().put(card("fan", setting("visibility", "text"))))) }
+        rejects { PluginManifest(carded(org.json.JSONArray().put(card("fan", setting("a", "text"), setting("a", "switch"))))) }
+        rejects { PluginManifest(carded(org.json.JSONArray().put(card("fan", setting("a", "script"))))) }
+        rejects { PluginManifest(carded(org.json.JSONArray().put(card("fan", setting("a", "select"))))) }
+        rejects { PluginManifest(carded(org.json.JSONArray().put(card("fan", setting("a", "text").put("min", 1))))) }
+        rejects { PluginManifest(carded(org.json.JSONArray().put(card("fan", setting("a", "switch").put("default", "yes"))))) }
+        // The package carries the template, a JSON object.
+        fun pack(template: String?) = zip(
+            "kiosk-satellite-plugin.json" to carded(org.json.JSONArray().put(card())).toString().toByteArray(),
+            "LICENSE" to "MIT".toByteArray(),
+            *listOfNotNull(template?.let { "assets/cards/fan.json" to it.toByteArray() }).toTypedArray(),
+        )
+        inTemp { dir -> assertTrue(PluginPackage.extract(pack("""{"type":"icon","icon":"=card.icon"}"""), dir).dataOnly) }
+        inTemp { dir -> rejects { PluginPackage.extract(pack("[]"), dir) } }
+        inTemp { dir -> rejects { PluginPackage.extract(pack(null), dir) } }
+    }
+
     @Test fun deviceOwnerIsItsOwnCapability() {
         val owner = PluginManifest(manifest().put("capabilities", org.json.JSONArray(listOf("device.owner"))))
         assertTrue("device.owner" in owner.capabilities)

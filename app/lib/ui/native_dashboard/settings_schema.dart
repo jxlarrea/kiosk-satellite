@@ -7,6 +7,7 @@ import '../../managers/camera/kiosk_cameras.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
+import '../../managers/native_dashboards/plugin_cards.dart';
 import '../entity_picker.dart';
 import 'cover_card.dart';
 import 'dashboard_layout.dart';
@@ -363,7 +364,8 @@ List<SettingGroup> cardSettings(
           'mini-media-player',
           'markdown',
         }.contains(type) &&
-        !(type == 'picture-entity' && kioskCamera))
+        !(type == 'picture-entity' && kioskCamera) &&
+        !isPluginCardType(type))
       SettingRow(
         id: 'entity',
         kind: 'entity',
@@ -374,18 +376,19 @@ List<SettingGroup> cardSettings(
         apply: (v) => withCardEntity(card, v as String?),
       ),
     if (!const {
-      'heading',
-      'entities',
-      'clock-weather',
-      'navigation',
-      'glance',
-      'picture',
-      'badges',
-      'clock',
-      'mini-media-player',
-      'markdown',
-      'template',
-    }.contains(type))
+          'heading',
+          'entities',
+          'clock-weather',
+          'navigation',
+          'glance',
+          'picture',
+          'badges',
+          'clock',
+          'mini-media-player',
+          'markdown',
+          'template',
+        }.contains(type) &&
+        !isPluginCardType(type))
       SettingRow(
         id: 'name',
         kind: 'text',
@@ -1356,17 +1359,25 @@ List<SettingGroup> cardSettings(
     ];
   }
 
-  final hasActions = const {
-    'tile',
-    'button',
-    'light',
-    'sensor',
-    'thermostat',
-    'picture-entity',
-    'picture',
-    'cover',
-    'template',
-  }.contains(type);
+  // A plugin card's own settings, each under its key on the card.
+  final plugin = isPluginCardType(type) ? dashboardPluginCards[type] : null;
+  final pluginRows = [
+    for (final setting in plugin?.settings ?? const <PluginCardSetting>[])
+      _pluginRow(setting, card, entityNames),
+  ];
+  final hasActions =
+      isPluginCardType(type) ||
+      const {
+        'tile',
+        'button',
+        'light',
+        'sensor',
+        'thermostat',
+        'picture-entity',
+        'picture',
+        'cover',
+        'template',
+      }.contains(type);
   final parsed = DashboardCard.fromJson(card, '');
   final grid = parsed.grid;
   // A card that can size itself to its content keeps doing so until Fit
@@ -1375,6 +1386,7 @@ List<SettingGroup> cardSettings(
   final auto = parsed.autoHeight;
   return [
     if (general.isNotEmpty) SettingGroup('general', l.voiceGeneral, general),
+    if (pluginRows.isNotEmpty) SettingGroup('plugin', plugin!.name, pluginRows),
     if (type == 'navigation')
       SettingGroup('buttons', l.nativeDashboardsCoverButtons, [
         navigationButtonsRow(context, card, views),
@@ -1443,6 +1455,86 @@ List<SettingGroup> cardSettings(
         ),
     ]),
   ];
+}
+
+/// The row the card editors draw for [setting] of a plugin card: its value
+/// is the card's, or the setting's default while the card has none.
+SettingRow _pluginRow(
+  PluginCardSetting setting,
+  Map<String, Object?> card,
+  List<(String, String)> Function(Object? rows) entityNames,
+) {
+  final key = setting.key;
+  final value = card[key] ?? setting.defaultValue;
+  Map<String, Object?> set(Object? v) => withField(card, key, v);
+  return switch (setting.type) {
+    'number' => SettingRow(
+      id: key,
+      kind: 'step',
+      title: setting.name,
+      value: value is num ? value.round() : setting.min ?? 0,
+      min: setting.min,
+      max: setting.max,
+      step: setting.step,
+      apply: (v) => set(v is num ? v.round() : null),
+    ),
+    'switch' => SettingRow(
+      id: key,
+      kind: 'switch',
+      title: setting.name,
+      value: value == true,
+      apply: (v) => set(v == true),
+    ),
+    'entity' => SettingRow(
+      id: key,
+      kind: 'entity',
+      title: setting.name,
+      value: value as String?,
+      domains: setting.domains,
+      placeholder: setting.placeholder,
+      allowClear: true,
+      apply: (v) => key == 'entity'
+          ? withCardEntity(card, v as String?)
+          : set(v is String && v.isNotEmpty ? v : null),
+    ),
+    'entities' => SettingRow(
+      id: key,
+      kind: 'entities',
+      title: setting.name,
+      value: [
+        for (final row in (value is List ? value : const []))
+          if (row is Map) row.cast<String, Object?>() else {'entity': '$row'},
+      ],
+      domains: setting.domains,
+      options: entityNames(value),
+      apply: (v) => set(v is List ? v : const []),
+    ),
+    'select' => SettingRow(
+      id: key,
+      kind: 'select',
+      title: setting.name,
+      value: value is String ? value : setting.options.firstOrNull?.$1,
+      options: setting.options,
+      apply: set,
+    ),
+    'color' || 'icon' => SettingRow(
+      id: key,
+      kind: setting.type,
+      title: setting.name,
+      value: value as String?,
+      placeholder: setting.placeholder,
+      apply: set,
+    ),
+    _ => SettingRow(
+      id: key,
+      kind: setting.type == 'template' ? 'template' : 'text',
+      title: setting.name,
+      value: '${value ?? ''}',
+      placeholder: setting.placeholder,
+      merge: true,
+      apply: (v) => set('${v ?? ''}'.trim().isEmpty ? null : '$v'),
+    ),
+  };
 }
 
 SettingRow _visibility(BuildContext context, Map<String, Object?> part) =>

@@ -18,6 +18,7 @@ import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart'
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/entity_store.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/plugin_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/template_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/camera_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/clock_card.dart';
@@ -2843,6 +2844,143 @@ void main() {
         expect(tester.takeException(), isNull, reason: '$size');
       }
       tester.view.reset();
+    });
+
+    testWidgets('a plugin card is picked, set and drawn from its template', (
+      tester,
+    ) async {
+      final card = PluginCard.fromManifest(
+        'fans',
+        {
+          'key': 'fan',
+          'name': 'Fan',
+          'description': 'A fan that spins',
+          'icon': 'mdi:fan',
+          'group': 'controls',
+          'size': {'columns': 6, 'rows': 2},
+          'settings': [
+            {
+              'key': 'entity',
+              'type': 'entity',
+              'name': 'Fan entity',
+              'domains': ['fan'],
+            },
+            {
+              'key': 'label',
+              'type': 'text',
+              'name': 'Label',
+              'default': 'Breeze',
+            },
+            {
+              'key': 'speed',
+              'type': 'number',
+              'name': 'Speed',
+              'min': 0,
+              'max': 720,
+              'step': 30,
+              'default': 240,
+            },
+          ],
+        },
+        {
+          'type': 'column',
+          'children': [
+            {'type': 'text', 'text': '=config.label + " " + config.speed'},
+            {'type': 'text', 'text': '=card.name + ": " + card.state'},
+          ],
+        },
+      )!;
+      dashboardPluginCards.replaceAll({card.type: card});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      expect(card.type, 'plugin:fans/fan');
+      // Added at the size it asks for, and through the remote's edit too.
+      final added = newCard(card.type);
+      expect(added['grid_options'], {'columns': 6, 'rows': 2});
+      final doc = officeDoc();
+      final r = applyDashboardOp(doc, 'card.add', {
+        'view': 0,
+        'section': 0,
+        'type': card.type,
+      });
+      expect(r.doc['views'], isNotNull);
+      expect(
+        () => applyDashboardOp(doc, 'card.add', {
+          'view': 0,
+          'section': 0,
+          'type': 'plugin:fans/gone',
+        }),
+        throwsFormatException,
+      );
+      manager.entities.applyCompressed({
+        'a': {
+          'fan.desk': {
+            's': 'on',
+            'a': {'friendly_name': 'Desk Fan', 'percentage': 50},
+          },
+        },
+      });
+      late BuildContext context;
+      Future<void> draw(Map<String, Object?> config) => tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Builder(
+            builder: (c) {
+              context = c;
+              return Center(
+                child: SizedBox(
+                  width: 300,
+                  height: 200,
+                  child: DashboardCardView(
+                    card: DashboardCard.fromJson(config, 'card'),
+                    scope: CardScope(
+                      manager,
+                      DashboardTheme.of(c),
+                      DashboardMetrics.of(ScreenClass.regular),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+      await draw(added);
+      await tester.pump();
+      // Its settings at their defaults until set.
+      expect(find.text('Breeze 240'), findsOneWidget);
+      final groups = cardSettings(context, added, h24: false, manager: manager);
+      final group = groups.firstWhere((g) => g.key == 'plugin');
+      expect(group.title, 'Fan');
+      expect([for (final r in group.rows) r.kind], ['entity', 'text', 'step']);
+      expect(group.rows[2].step, 30);
+      // Plugin cards get the actions, visibility and size every card has.
+      expect(
+        groups.map((g) => g.key),
+        containsAll(['actions', 'visibility', 'size']),
+      );
+      expect(
+        groups.expand((g) => g.rows).where((r) => r.id == 'name'),
+        isEmpty,
+      );
+      var set = group.rows[0].apply!('fan.desk');
+      set = cardSettings(
+        context,
+        set,
+        h24: false,
+        manager: manager,
+      ).firstWhere((g) => g.key == 'plugin').rows[2].apply!(480);
+      expect(set['entity'], 'fan.desk');
+      expect(set['speed'], 480);
+      await draw(set);
+      await tester.pump();
+      expect(find.text('Breeze 480'), findsOneWidget);
+      expect(find.text('Desk Fan: On'), findsOneWidget);
+      expect(socket.watched, contains('fan.desk'));
+      // A card whose plugin is gone shows its type, as an unknown card does.
+      dashboardPluginCards.replaceAll(const {});
+      await draw(set);
+      expect(find.text('plugin:fans/fan'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('a skin draws a built-in card from its template', (

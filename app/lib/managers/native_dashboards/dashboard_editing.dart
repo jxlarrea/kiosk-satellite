@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import 'dashboard_model.dart';
+import 'plugin_cards.dart';
 
 /// Editing a native dashboard: pure operations over its document, and the
 /// editor that keeps the working copy, its history and the selection while
@@ -613,8 +614,16 @@ Map<String, Object?> newCard(String type) => switch (type) {
   // A cover card shows its buttons to begin with.
   'cover' => {'type': 'cover', 'show_buttons_control': true},
   'heading' => {'type': 'heading', 'heading': ''},
-  _ => {'type': type},
+  _ => _pluginCard(type) ?? {'type': type},
 };
+
+/// A plugin's card of [type] at the size it asks for, or null when no
+/// plugin brings that type or it asks for none.
+Map<String, Object?>? _pluginCard(String type) {
+  final card = dashboardPluginCards[type];
+  if (card == null || (card.columns == null && card.rows == null)) return null;
+  return withGrid({'type': type}, card.columns ?? 12, card.rows ?? 2);
+}
 
 /// The feature types a tile of [entity] offers in its settings.
 List<String> tileFeaturesFor(String? entity) =>
@@ -861,7 +870,8 @@ class DashboardEditor extends ChangeNotifier {
         return (doc: r.doc, landed: {'dock': r.dock});
       case 'card.add':
         final type = '${args['type'] ?? ''}';
-        if (!editableCardTypes.contains(type)) {
+        if (!editableCardTypes.contains(type) &&
+            dashboardPluginCards[type] == null) {
           throw FormatException('unknown card type $type');
         }
         final r = addCard(

@@ -2,6 +2,7 @@ import { haText, t } from './localization.js';
 import { cmd } from './core.js';
 import { messageBox, modalShell, showToast } from './widgets.js';
 import { settingsPanel } from './native_dashboard_settings.js';
+import { iconPaths } from './plugin_lists.js';
 import { watchUpdates } from './live.js';
 
 /* The native dashboard editor in the browser. The kiosk draws the view in
@@ -283,7 +284,12 @@ function askSize(w, h) {
 /// The Add card picker, in the frame and look of the entity and dashboard
 /// pickers: a search, chips for each kind of card and a tile for each
 /// type. The type, or null when dismissed.
-export function pickCardType() {
+export async function pickCardType() {
+  // The cards the kiosk's plugins bring join their kinds, after the app's.
+  const r = await cmd('dashboardPluginCards').catch(() => null);
+  const plugin = r?.ok && Array.isArray(r.data) ? r.data : [];
+  const glyphs = await iconPaths(plugin.map((c) => c.icon || 'mdi:puzzle-outline'));
+  const own = new Map(plugin.map((c, i) => [c.type, { ...c, path: glyphs[i] }]));
   return new Promise((resolve) => {
     const shell = modalShell({ title: '', width: 760, onDismiss: () => done(null) });
     shell.card.classList.add('dash-picker-card');
@@ -322,14 +328,16 @@ export function pickCardType() {
       const tiles = [];
       for (const [group, , types] of CARD_GROUPS) {
         if (st.group && st.group !== group) continue;
-        for (const type of types) {
-          const [nameId, hintId] = CARD_TEXT[type];
-          const name = t(nameId), hint = t(hintId);
+        for (const type of [...types, ...plugin.filter((c) => c.group === group).map((c) => c.type)]) {
+          const mine = own.get(type);
+          const [nameId, hintId] = CARD_TEXT[type] || [];
+          const name = mine ? mine.name : t(nameId), hint = mine ? mine.description || '' : t(hintId);
           if (st.query && !name.toLowerCase().includes(st.query) && !hint.toLowerCase().includes(st.query)) continue;
           const b = el('button', 'dp-tile cp-tile');
           b.type = 'button';
           const square = el('span', 'cp-square');
-          square.appendChild(icon(CARD_ICONS[type]));
+          const glyph = mine ? mine.path : CARD_ICONS[type];
+          if (glyph) square.appendChild(icon(glyph));
           const text = el('span', 'dp-text');
           text.append(el('span', 'dp-title', name), el('span', 'cp-hint', hint));
           b.append(square, text);

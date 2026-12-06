@@ -8,6 +8,7 @@ import '../compass/compass_touch_claims.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
+import '../../managers/native_dashboards/plugin_cards.dart';
 import '../mdi_icon.dart';
 import 'camera_card.dart';
 import 'clock_card.dart';
@@ -184,6 +185,19 @@ class DashboardCardView extends StatelessWidget {
         scope: scope,
         asset: skin!.asset,
       );
+    }
+    // A card a plugin brings, drawn from its template.
+    if (isPluginCardType(card.type)) {
+      final plugin = dashboardPluginCards[card.type];
+      if (plugin != null) {
+        return TemplateCardView(
+          template: plugin.template,
+          card: card,
+          scope: scope,
+          asset: plugin.asset,
+          config: plugin.withDefaults(card.config),
+        );
+      }
     }
     return _builtIn(scope);
   }
