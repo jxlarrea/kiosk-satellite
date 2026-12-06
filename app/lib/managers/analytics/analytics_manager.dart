@@ -1023,6 +1023,13 @@ class AnalyticsManager extends Manager {
       // template and lose Home Assistant. Never a dashboard's name, path
       // or entities.
       'native_dashboards': nativeCount,
+      // In use: one is the kiosk's own screen, or one was opened since
+      // the last report. Having some is not the same as using them, as
+      // on a fleet member that only receives the shared ones.
+      'native_dashboard_in_use':
+          nativeCount > 0 &&
+          (_nativeDefault(compassLayout) != 'none' ||
+              (_reportedCounts['native_dashboard_opens'] ?? 0) > 0),
       if (nativeCount > 0) ...{
         'native_dashboard_views': nativeUsage['views'],
         'native_dashboard_cards': nativeUsage['cards'],
