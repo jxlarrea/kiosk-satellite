@@ -211,6 +211,7 @@ class CompassController {
     for (final l in _watched) {
       l.addListener(_onOverlayChanged);
     }
+    stage.addListener(_onStageChanged);
     c.voiceTimers.timers.addListener(_onTimersChanged);
     c.voiceTimers.alerts.addListener(_onTimersChanged);
     menuVisible.addListener(() {
@@ -285,6 +286,7 @@ class CompassController {
     for (final l in _watched) {
       l.removeListener(_onOverlayChanged);
     }
+    stage.removeListener(_onStageChanged);
     c.voiceTimers.timers.removeListener(_onTimersChanged);
     c.voiceTimers.alerts.removeListener(_onTimersChanged);
     _clearShots();
@@ -786,6 +788,13 @@ class CompassController {
     }
     _settleTimer?.cancel();
     _settleTimer = Timer(const Duration(milliseconds: 300), _settle);
+  }
+
+  /// A swipe ended. A view that opened or closed while it moved was left
+  /// alone then, and is looked at now: the center closed under a swipe
+  /// that went back stayed closed, with nothing on the screen.
+  void _onStageChanged() {
+    if (stage.value == null) _onOverlayChanged();
   }
 
   /// The screensaver runs over the view in hand. Nothing under it moves

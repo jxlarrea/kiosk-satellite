@@ -170,6 +170,75 @@ void main() {
     expect(compass.closeToCenter('alarms'), isFalse);
   });
 
+  // The center closed while a swipe moved, as by a command from the remote
+  // admin: once the swipe ends, the center opens again instead of leaving
+  // nothing on the screen.
+  test('the center closed under a swipe opens once the swipe ends', () async {
+    SharedPreferences.setMockInitialValues({});
+    final c = AppContainer();
+    await c.settings.init();
+    c.device.appVersion = 'test';
+    void stand(String name, ValueNotifier<bool> page, bool up) {
+      c.commands.register(
+        Command(
+          name: name,
+          description: name,
+          handler: (_) async {
+            page.value = up;
+            return const CommandResult.ok();
+          },
+        ),
+      );
+    }
+
+    stand('openAlarms', c.alarms.visible, true);
+    stand('hideAlarms', c.alarms.visible, false);
+    stand('openCalendar', c.calendar.visible, true);
+    stand('hideCalendar', c.calendar.visible, false);
+    final compass = CompassController(c)..start();
+    addTearDown(() async {
+      compass.dispose();
+      await c.settings.dispose();
+      await c.bus.dispose();
+      await c.log.dispose();
+    });
+    await c.settings.setFromJson(
+      defs.navCompassLayout.key,
+      jsonEncode({
+        'center': {'kind': 'alarms'},
+        'right': [
+          {'kind': 'calendar'},
+        ],
+        'left': [
+          {'kind': 'menu'},
+        ],
+      }),
+    );
+    await c.settings.setFromJson(defs.navStyle.key, 'compass');
+    await compass.show(CompassSlot.center);
+    expect(c.alarms.visible.value, isTrue);
+
+    final swipe = CompassStageModel(
+      from: CompassSlot.center,
+      move: CompassMove.left,
+      target: const CompassSlot(CompassArm.right),
+      travel: const Offset(1, 0),
+      tiles: const [],
+      zoom: false,
+    );
+    compass.stage.value = swipe;
+    c.alarms.visible.value = false;
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    // Nothing moves under the swipe.
+    expect(c.alarms.visible.value, isFalse);
+    // It went back.
+    compass.stage.value = null;
+    swipe.dispose();
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    expect(compass.current.value, CompassSlot.center);
+    expect(c.alarms.visible.value, isTrue);
+  });
+
   // Close overlays from Home Assistant under Compass: the floating page
   // goes and the kiosk lands on the center, which stays up.
   test('close overlays keeps the center and drops the rest', () async {
