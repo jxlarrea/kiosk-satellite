@@ -12484,6 +12484,17 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsHomeTemplate => 'Головна';
 
   @override
+  String get nativeDashboardsTemplatesBuiltIn => 'Вбудовані';
+
+  @override
+  String get nativeDashboardsTemplatesPlugins => 'Плагіни';
+
+  @override
+  String nativeDashboardsTemplateFromPlugin(String plugin) {
+    return 'З плагіна $plugin';
+  }
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

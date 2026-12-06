@@ -323,5 +323,8 @@
   "nativeDashboardsUseTemplateSkin": "Użyć skórki {skin}?",
   "nativeDashboardsUseTemplateSkinText": "Ten pulpit jest do niej przygotowany. Skórka dotyczy wszystkich natywnych pulpitów.",
   "nativeDashboardsUseSkin": "Użyj skórki",
-  "nativeDashboardsHomeTemplate": "Start"
+  "nativeDashboardsHomeTemplate": "Start",
+  "nativeDashboardsTemplatesBuiltIn": "Wbudowane",
+  "nativeDashboardsTemplatesPlugins": "Wtyczki",
+  "nativeDashboardsTemplateFromPlugin": "Z wtyczki {plugin}"
 }

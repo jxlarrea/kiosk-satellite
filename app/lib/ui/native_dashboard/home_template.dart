@@ -14,6 +14,9 @@ typedef DashboardTemplateChoice = ({
   /// The Skin setting's value for the skin it is made for, or null.
   String? skin,
   Map<String, Object?> template,
+
+  /// The name of the plugin that offers it, or null for the built-in one.
+  String? plugin,
 });
 
 /// The templates Start from template offers: the built-in Home, then those
@@ -28,6 +31,7 @@ List<DashboardTemplateChoice> dashboardTemplateChoices(BuildContext context) {
       preview: null,
       skin: null,
       template: homeTemplate,
+      plugin: null,
     ),
     for (final t in pluginDashboardTemplates.value.values)
       (
@@ -37,6 +41,7 @@ List<DashboardTemplateChoice> dashboardTemplateChoices(BuildContext context) {
         preview: t.preview,
         skin: t.skin,
         template: t.template,
+        plugin: t.plugin,
       ),
   ];
 }

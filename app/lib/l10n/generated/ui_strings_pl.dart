@@ -12493,6 +12493,17 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsHomeTemplate => 'Start';
 
   @override
+  String get nativeDashboardsTemplatesBuiltIn => 'Wbudowane';
+
+  @override
+  String get nativeDashboardsTemplatesPlugins => 'Wtyczki';
+
+  @override
+  String nativeDashboardsTemplateFromPlugin(String plugin) {
+    return 'Z wtyczki $plugin';
+  }
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override

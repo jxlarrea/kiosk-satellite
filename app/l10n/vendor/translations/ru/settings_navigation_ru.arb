@@ -323,5 +323,8 @@
   "nativeDashboardsUseTemplateSkin": "Использовать облик {skin}?",
   "nativeDashboardsUseTemplateSkinText": "Эта панель создана для него. Облик применяется ко всем нативным панелям.",
   "nativeDashboardsUseSkin": "Использовать облик",
-  "nativeDashboardsHomeTemplate": "Главная"
+  "nativeDashboardsHomeTemplate": "Главная",
+  "nativeDashboardsTemplatesBuiltIn": "Встроенные",
+  "nativeDashboardsTemplatesPlugins": "Плагины",
+  "nativeDashboardsTemplateFromPlugin": "Из плагина {plugin}"
 }

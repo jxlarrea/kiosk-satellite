@@ -12502,6 +12502,17 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsHomeTemplate => 'Thuis';
 
   @override
+  String get nativeDashboardsTemplatesBuiltIn => 'Ingebouwd';
+
+  @override
+  String get nativeDashboardsTemplatesPlugins => 'Plug-ins';
+
+  @override
+  String nativeDashboardsTemplateFromPlugin(String plugin) {
+    return 'Van $plugin';
+  }
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override

@@ -12461,6 +12461,17 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsHomeTemplate => 'Главная';
 
   @override
+  String get nativeDashboardsTemplatesBuiltIn => 'Встроенные';
+
+  @override
+  String get nativeDashboardsTemplatesPlugins => 'Плагины';
+
+  @override
+  String nativeDashboardsTemplateFromPlugin(String plugin) {
+    return 'Из плагина $plugin';
+  }
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

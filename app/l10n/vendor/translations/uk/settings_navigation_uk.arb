@@ -323,5 +323,8 @@
   "nativeDashboardsUseTemplateSkin": "Використати оформлення {skin}?",
   "nativeDashboardsUseTemplateSkinText": "Цю панель керування створено для нього. Оформлення застосовується до всіх нативних панелей керування.",
   "nativeDashboardsUseSkin": "Використати оформлення",
-  "nativeDashboardsHomeTemplate": "Головна"
+  "nativeDashboardsHomeTemplate": "Головна",
+  "nativeDashboardsTemplatesBuiltIn": "Вбудовані",
+  "nativeDashboardsTemplatesPlugins": "Плагіни",
+  "nativeDashboardsTemplateFromPlugin": "З плагіна {plugin}"
 }

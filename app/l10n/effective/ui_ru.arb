@@ -46717,6 +46717,51 @@
       ]
     }
   },
+  "nativeDashboardsTemplatesBuiltIn": "Встроенные",
+  "@nativeDashboardsTemplatesBuiltIn": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Heading over the templates that come with the app in the Start from template picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTemplatesPlugins": "Плагины",
+  "@nativeDashboardsTemplatesPlugins": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Heading over the templates plugins offer in the Start from template picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTemplateFromPlugin": "Из плагина {plugin}",
+  "@nativeDashboardsTemplateFromPlugin": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Line under a template in the Start from template picker naming the plugin that offers it. {plugin} is the plugin's name, such as Skin Lab.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    },
+    "placeholders": {
+      "plugin": {
+        "type": "String",
+        "example": "Skin Lab"
+      }
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Адаптивная яркость",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

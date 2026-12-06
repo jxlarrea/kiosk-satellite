@@ -248,10 +248,14 @@ class PluginDashboardTemplate {
     this.description = '',
     this.preview,
     this.skin,
+    this.plugin = '',
   });
 
   /// `plugin:<plugin id>/<key>`.
   final String id;
+
+  /// The name of the plugin that offers it.
+  final String plugin;
   final String name;
   final String description;
   final Map<String, Object?> template;

@@ -323,5 +323,8 @@
   "nativeDashboardsUseTemplateSkin": "Usare lo stile {skin}?",
   "nativeDashboardsUseTemplateSkinText": "Questa plancia è fatta per questo stile. Lo stile vale per tutte le plance native.",
   "nativeDashboardsUseSkin": "Usa lo stile",
-  "nativeDashboardsHomeTemplate": "Home"
+  "nativeDashboardsHomeTemplate": "Home",
+  "nativeDashboardsTemplatesBuiltIn": "Integrati",
+  "nativeDashboardsTemplatesPlugins": "Plugin",
+  "nativeDashboardsTemplateFromPlugin": "Da {plugin}"
 }

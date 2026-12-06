@@ -2253,6 +2253,12 @@ button.nd-template:hover { background: var(--hover, rgba(127, 127, 127, .08)); }
   background: var(--primary-container, rgba(127, 127, 127, .12)); color: var(--primary); }
 .nd-template-pic img { width: 100%; height: 100%; object-fit: cover; }
 .nd-template-pic svg { width: 26px; height: 26px; }
+.nd-template-heading { color: var(--primary); font-size: 13px; font-weight: 600;
+  letter-spacing: .02em; margin: 14px 0 4px; }
+.nd-template-heading:first-child { margin-top: 2px; }
+.nd-template-plugin { display: flex; align-items: center; gap: 4px; margin-top: 2px;
+  color: var(--primary); font-size: 12.5px; }
+.nd-template-plugin svg { width: 14px; height: 14px; flex: none; }
 .nd-empty-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
 .nd-note { color: var(--muted); font-size: 13px; line-height: 1.45; }
 .nd-input { width: 100%; box-sizing: border-box; height: 44px; padding: 0 12px;

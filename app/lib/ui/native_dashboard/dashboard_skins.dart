@@ -721,6 +721,7 @@ Future<void> loadPluginSkins(
           template: template.cast<String, Object?>(),
           preview: preview,
           skin: entry['skin'] is String ? 'plugin:$id/${entry['skin']}' : null,
+          plugin: '${plugin['name'] ?? id}',
         );
         templates[t.id] = t;
       } catch (e) {

@@ -323,5 +323,8 @@
   "nativeDashboardsUseTemplateSkin": "Utiliser l'habillage {skin} ?",
   "nativeDashboardsUseTemplateSkinText": "Ce tableau de bord est conçu pour lui. L'habillage s'applique à tous les tableaux de bord natifs.",
   "nativeDashboardsUseSkin": "Utiliser l'habillage",
-  "nativeDashboardsHomeTemplate": "Accueil"
+  "nativeDashboardsHomeTemplate": "Accueil",
+  "nativeDashboardsTemplatesBuiltIn": "Intégrés",
+  "nativeDashboardsTemplatesPlugins": "Plugins",
+  "nativeDashboardsTemplateFromPlugin": "De {plugin}"
 }

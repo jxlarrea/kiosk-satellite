@@ -1,10 +1,10 @@
-import 'dart:ui';
-
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_layout.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_template.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/dashboards_settings.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/home_template.dart';
 
 void main() {
@@ -245,5 +245,54 @@ void main() {
     expect(cards[5]['entities'], [
       {'entity': 'light.bed_1'},
     ]);
+  });
+
+  testWidgets('the picker puts Built-in and Plugins apart and names plugins', (
+    tester,
+  ) async {
+    String? picked = 'none';
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async =>
+                picked = await pickDashboardTemplate(context, [
+                  (
+                    id: 'home',
+                    name: 'Home',
+                    description: 'Overview, lights by room and climate.',
+                    preview: null,
+                    skin: null,
+                    template: homeTemplate,
+                    plugin: null,
+                  ),
+                  (
+                    id: 'plugin:skin-lab/neon-panel',
+                    name: 'Neon Panel',
+                    description: 'Rings.',
+                    preview: null,
+                    skin: 'plugin:skin-lab/neon',
+                    template: const {},
+                    plugin: 'Skin Lab',
+                  ),
+                ]),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Built-in'), findsOneWidget);
+    expect(find.text('Plugins'), findsOneWidget);
+    expect(find.text('From Skin Lab'), findsOneWidget);
+    // Headings sit over their own templates.
+    final y = (String t) => tester.getTopLeft(find.text(t)).dy;
+    expect(y('Built-in'), lessThan(y('Home')));
+    expect(y('Home'), lessThan(y('Plugins')));
+    expect(y('Plugins'), lessThan(y('Neon Panel')));
+    await tester.tap(find.text('Neon Panel'));
+    await tester.pumpAndSettle();
+    expect(picked, 'plugin:skin-lab/neon-panel');
   });
 }

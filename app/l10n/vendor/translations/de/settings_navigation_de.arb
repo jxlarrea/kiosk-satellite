@@ -323,5 +323,8 @@
   "nativeDashboardsUseTemplateSkin": "Design {skin} verwenden?",
   "nativeDashboardsUseTemplateSkinText": "Dieses Dashboard ist dafür gemacht. Das Design gilt für alle nativen Dashboards.",
   "nativeDashboardsUseSkin": "Design verwenden",
-  "nativeDashboardsHomeTemplate": "Start"
+  "nativeDashboardsHomeTemplate": "Start",
+  "nativeDashboardsTemplatesBuiltIn": "Integriert",
+  "nativeDashboardsTemplatesPlugins": "Plugins",
+  "nativeDashboardsTemplateFromPlugin": "Von {plugin}"
 }

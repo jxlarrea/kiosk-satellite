@@ -3768,6 +3768,8 @@ final _messages = <String, String Function(UiStrings)>{
       s.nativeDashboardsUseTemplateSkinText,
   'nativeDashboardsUseSkin': (s) => s.nativeDashboardsUseSkin,
   'nativeDashboardsHomeTemplate': (s) => s.nativeDashboardsHomeTemplate,
+  'nativeDashboardsTemplatesBuiltIn': (s) => s.nativeDashboardsTemplatesBuiltIn,
+  'nativeDashboardsTemplatesPlugins': (s) => s.nativeDashboardsTemplatesPlugins,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

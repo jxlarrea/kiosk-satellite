@@ -323,5 +323,8 @@
   "nativeDashboardsUseTemplateSkin": "¿Usar el estilo {skin}?",
   "nativeDashboardsUseTemplateSkinText": "Este panel está hecho para él. El estilo se aplica a todos los paneles nativos.",
   "nativeDashboardsUseSkin": "Usar estilo",
-  "nativeDashboardsHomeTemplate": "Inicio"
+  "nativeDashboardsHomeTemplate": "Inicio",
+  "nativeDashboardsTemplatesBuiltIn": "Integradas",
+  "nativeDashboardsTemplatesPlugins": "Plugins",
+  "nativeDashboardsTemplateFromPlugin": "De {plugin}"
 }

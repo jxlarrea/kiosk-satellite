@@ -323,5 +323,8 @@
   "nativeDashboardsUseTemplateSkin": "Vormgeving {skin} gebruiken?",
   "nativeDashboardsUseTemplateSkinText": "Dit dashboard is ervoor gemaakt. De vormgeving geldt voor alle native dashboards.",
   "nativeDashboardsUseSkin": "Vormgeving gebruiken",
-  "nativeDashboardsHomeTemplate": "Thuis"
+  "nativeDashboardsHomeTemplate": "Thuis",
+  "nativeDashboardsTemplatesBuiltIn": "Ingebouwd",
+  "nativeDashboardsTemplatesPlugins": "Plug-ins",
+  "nativeDashboardsTemplateFromPlugin": "Van {plugin}"
 }

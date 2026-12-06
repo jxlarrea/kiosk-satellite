@@ -323,5 +323,8 @@
   "nativeDashboardsUseTemplateSkin": "使用“{skin}”皮肤？",
   "nativeDashboardsUseTemplateSkinText": "此仪表盘为它而设计。皮肤会应用到所有原生仪表盘。",
   "nativeDashboardsUseSkin": "使用皮肤",
-  "nativeDashboardsHomeTemplate": "首页"
+  "nativeDashboardsHomeTemplate": "首页",
+  "nativeDashboardsTemplatesBuiltIn": "内置",
+  "nativeDashboardsTemplatesPlugins": "插件",
+  "nativeDashboardsTemplateFromPlugin": "来自 {plugin}"
 }

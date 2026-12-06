@@ -21753,6 +21753,24 @@ abstract class UiStrings {
   /// **'Home'**
   String get nativeDashboardsHomeTemplate;
 
+  /// Heading over the templates that come with the app in the Start from template picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in'**
+  String get nativeDashboardsTemplatesBuiltIn;
+
+  /// Heading over the templates plugins offer in the Start from template picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugins'**
+  String get nativeDashboardsTemplatesPlugins;
+
+  /// Line under a template in the Start from template picker naming the plugin that offers it. {plugin} is the plugin's name, such as Skin Lab.
+  ///
+  /// In en, this message translates to:
+  /// **'From {plugin}'**
+  String nativeDashboardsTemplateFromPlugin(String plugin);
+
   /// Setting label.
   ///
   /// In en, this message translates to:

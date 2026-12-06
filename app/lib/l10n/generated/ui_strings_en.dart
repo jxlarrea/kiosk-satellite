@@ -12352,6 +12352,17 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsHomeTemplate => 'Home';
 
   @override
+  String get nativeDashboardsTemplatesBuiltIn => 'Built-in';
+
+  @override
+  String get nativeDashboardsTemplatesPlugins => 'Plugins';
+
+  @override
+  String nativeDashboardsTemplateFromPlugin(String plugin) {
+    return 'From $plugin';
+  }
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
 
   @override

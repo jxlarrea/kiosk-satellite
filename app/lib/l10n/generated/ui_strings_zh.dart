@@ -11823,6 +11823,17 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsHomeTemplate => '首页';
 
   @override
+  String get nativeDashboardsTemplatesBuiltIn => '内置';
+
+  @override
+  String get nativeDashboardsTemplatesPlugins => '插件';
+
+  @override
+  String nativeDashboardsTemplateFromPlugin(String plugin) {
+    return '来自 $plugin';
+  }
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -29672,6 +29683,17 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsHomeTemplate => '首页';
+
+  @override
+  String get nativeDashboardsTemplatesBuiltIn => '内置';
+
+  @override
+  String get nativeDashboardsTemplatesPlugins => '插件';
+
+  @override
+  String nativeDashboardsTemplateFromPlugin(String plugin) {
+    return '来自 $plugin';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

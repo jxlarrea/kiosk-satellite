@@ -150,7 +150,7 @@ class NativeDashboardsPanel extends StatelessWidget {
     if (template) {
       final choices = dashboardTemplateChoices(context);
       if (choices.length > 1) {
-        final picked = await _pickTemplate(context, choices);
+        final picked = await pickDashboardTemplate(context, choices);
         if (picked == null || !context.mounted) return;
         choice = picked;
       }
@@ -195,92 +195,6 @@ class NativeDashboardsPanel extends StatelessWidget {
         );
       }
     }
-  }
-
-  /// The template to start from, among [choices], or null when dismissed.
-  Future<String?> _pickTemplate(
-    BuildContext context,
-    List<DashboardTemplateChoice> choices,
-  ) {
-    final l = l10n(context);
-    final scheme = Theme.of(context).colorScheme;
-    return showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l.nativeDashboardsChooseTemplate),
-        contentPadding: const EdgeInsets.symmetric(vertical: 12),
-        content: SizedBox(
-          width: 480,
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              for (final t in choices)
-                InkWell(
-                  onTap: () => Navigator.of(context).pop(t.id),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 10,
-                    ),
-                    child: Row(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: SizedBox(
-                            width: 96,
-                            height: 60,
-                            child: t.preview == null
-                                ? ColoredBox(
-                                    color: scheme.primaryContainer,
-                                    child: Icon(
-                                      Icons.auto_awesome_mosaic_outlined,
-                                      color: scheme.onPrimaryContainer,
-                                    ),
-                                  )
-                                : Image.memory(
-                                    t.preview!,
-                                    fit: BoxFit.cover,
-                                    cacheWidth: 288,
-                                    errorBuilder: (_, _, _) => ColoredBox(
-                                      color: scheme.surfaceContainerHighest,
-                                    ),
-                                  ),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                t.name,
-                                style: Theme.of(context).textTheme.titleMedium,
-                              ),
-                              if (t.description.isNotEmpty)
-                                Text(
-                                  t.description,
-                                  style: TextStyle(
-                                    color: scheme.onSurfaceVariant,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l.commonCancel),
-          ),
-        ],
-      ),
-    );
   }
 
   /// Says why a command failed, when it did.
@@ -403,4 +317,127 @@ class NativeDashboardsPanel extends StatelessWidget {
     controller.dispose();
     return name == null || name.isEmpty ? null : name;
   }
+}
+
+/// The template to start from, among [choices], or null when dismissed.
+Future<String?> pickDashboardTemplate(
+  BuildContext context,
+  List<DashboardTemplateChoice> choices,
+) {
+  final l = l10n(context);
+  final scheme = Theme.of(context).colorScheme;
+  return showDialog<String>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l.nativeDashboardsChooseTemplate),
+      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+      content: SizedBox(
+        width: 480,
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            for (final (i, t) in choices.indexed) ...[
+              // Built-in first, then what plugins offer, each under its heading.
+              if (i == 0 ||
+                  (choices[i - 1].plugin == null) != (t.plugin == null))
+                Padding(
+                  padding: EdgeInsets.fromLTRB(24, i == 0 ? 4 : 14, 24, 4),
+                  child: Text(
+                    t.plugin == null
+                        ? l.nativeDashboardsTemplatesBuiltIn
+                        : l.nativeDashboardsTemplatesPlugins,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.labelLarge?.copyWith(color: scheme.primary),
+                  ),
+                ),
+              _templateRow(context, t),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l.commonCancel),
+        ),
+      ],
+    ),
+  );
+}
+
+/// One template in the picker: its picture, name, what it has and the
+/// plugin that offers it.
+Widget _templateRow(BuildContext context, DashboardTemplateChoice t) {
+  final l = l10n(context);
+  final scheme = Theme.of(context).colorScheme;
+  return InkWell(
+    onTap: () => Navigator.of(context).pop(t.id),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: SizedBox(
+              width: 96,
+              height: 60,
+              child: t.preview == null
+                  ? ColoredBox(
+                      color: scheme.primaryContainer,
+                      child: Icon(
+                        Icons.auto_awesome_mosaic_outlined,
+                        color: scheme.onPrimaryContainer,
+                      ),
+                    )
+                  : Image.memory(
+                      t.preview!,
+                      fit: BoxFit.cover,
+                      cacheWidth: 288,
+                      errorBuilder: (_, _, _) =>
+                          ColoredBox(color: scheme.surfaceContainerHighest),
+                    ),
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(t.name, style: Theme.of(context).textTheme.titleMedium),
+                if (t.description.isNotEmpty)
+                  Text(
+                    t.description,
+                    style: TextStyle(color: scheme.onSurfaceVariant),
+                  ),
+                if (t.plugin case final plugin?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.extension_outlined,
+                          size: 14,
+                          color: scheme.primary,
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            l.nativeDashboardsTemplateFromPlugin(plugin),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: scheme.primary),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

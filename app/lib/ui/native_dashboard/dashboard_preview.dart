@@ -327,6 +327,7 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
                   if (t.preview case final bytes?)
                     'preview': base64Encode(bytes),
                   'skin': ?t.skin,
+                  'plugin': ?t.plugin,
                 },
             ]);
           },
