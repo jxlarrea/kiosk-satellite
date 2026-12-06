@@ -272,20 +272,23 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
     final l = l10n(context);
     final choice = dashboardTemplateChoices(
       context,
-    ).where((t) => t.id == (p['template'] ?? 'home')).firstOrNull;
+    ).where((t) => t.id == (p['template'] ?? 'tablet')).firstOrNull;
     if (choice == null) return const CommandResult.fail('no such template');
     final entities = await manager.templateEntities();
     if (!mounted) return const CommandResult.fail('the kiosk screen is not up');
     if (entities == null) return CommandResult.fail(l.dashboardPickerOffline);
+    // The screen the template is made for, else this kiosk's.
+    final screen =
+        templateScreen(choice.template) ?? MediaQuery.sizeOf(context);
     final doc = fillDashboardTemplate(
       choice.template,
       title: title,
       path: manager.newPath(title),
       entities: entities,
-      screen: MediaQuery.sizeOf(context),
+      screen: screen,
     );
     try {
-      final d = await manager.put(createdOn(doc, MediaQuery.sizeOf(context)));
+      final d = await manager.put(createdOn(doc, screen));
       // The skin the template is made for, while it is not the one worn.
       final skin = choice.skin;
       final offer =
@@ -342,7 +345,9 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
               'skin the template is made for when it is not the one worn.',
           params: const {
             'title': 'its name',
-            'template': 'optional: the template id, home by default',
+            'template':
+                'optional: the template id, tablet, small, extra-small or a '
+                "plugin's, tablet by default",
           },
           handler: (p) async {
             final host = _host;

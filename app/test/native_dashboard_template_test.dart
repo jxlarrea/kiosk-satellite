@@ -31,65 +31,125 @@ void main() {
     e('sensor.damp', '61', a: {'device_class': 'humidity'}),
     // Scenes never run are `unknown` until then, and still count.
     for (var i = 0; i < 3; i++) e('scene.s$i', 'unknown'),
+    e('scene.movie', '2026-12-06T10:00:00+00:00'),
+    e(
+      'script.dim',
+      'off',
+      a: {
+        'friendly_name': 'Dim',
+        'last_triggered': '2026-12-06T12:00:00+00:00',
+      },
+    ),
     for (var i = 0; i < 4; i++) e('light.kitchen_$i', 'off', area: 'Kitchen'),
     for (var i = 0; i < 3; i++) e('light.bed_$i', 'on', area: 'Bedroom'),
     e('light.porch', 'off'),
     e('light.gone', 'unavailable', area: 'Kitchen'),
+    // A kiosk's own screen, which Home Assistant can show as a light.
+    e('light.kiosk_screen', 'on', area: 'Hall'),
     e('cover.curtains', 'closed'),
-    e('camera.door', 'idle'),
+    e('camera.attic', 'idle'),
+    e('camera.front_door', 'idle'),
     e('lock.front', 'locked'),
     e('person.ana', 'home'),
     e('person.leo', 'not_home'),
     e('fan.ceiling', 'off'),
   ];
 
-  Map<String, Object?> home(Size screen, [List<TemplateEntity>? from]) =>
-      fillDashboardTemplate(
-        homeTemplate,
-        title: 'Living room',
-        path: 'living-room',
-        entities: from ?? entities,
-        screen: screen,
-      );
+  final templates = {
+    'tablet': tabletTemplate,
+    'small': smallTemplate,
+    'extra-small': extraSmallTemplate,
+  };
 
-  test('Home has an Overview, Lights and Climate, in English', () {
-    final d = NativeDashboard.fromJson(home(const Size(1280, 800)));
-    expect(d.views.map((v) => v.title), ['Overview', 'Lights', 'Climate']);
-    expect(d.docks.single.cards.single.type, 'navigation');
-    final badges = d.views.first.header!.cards.single;
-    expect(badges.entityIds, {'person.ana', 'person.leo', 'sensor.inside'});
+  NativeDashboard fill(
+    Map<String, Object?> template, [
+    List<TemplateEntity>? from,
+  ]) => NativeDashboard.fromJson(
+    fillDashboardTemplate(
+      template,
+      title: 'Living room',
+      path: 'living-room',
+      entities: from ?? entities,
+      screen: templateScreen(template)!,
+    ),
+  );
+
+  test('each template has an Overview, Lights and Climate, in English', () {
+    for (final template in templates.values) {
+      final d = fill(template);
+      expect(d.views.map((v) => v.title), ['Overview', 'Lights', 'Climate']);
+      expect(d.docks.single.cards.single.type, 'navigation');
+    }
+    // The Echo Show 5's little height goes to cards, the navigation beside
+    // them.
+    expect(fill(extraSmallTemplate).docks.single.edge, 'left');
+    expect(templateScreen(tabletTemplate), const Size(1280, 720));
+    expect(templateScreen(smallTemplate), const Size(961, 601));
+    expect(templateScreen(extraSmallTemplate), const Size(788, 394));
   });
 
-  test('a small screen takes two columns and a tablet three', () {
-    int columns(Size s) =>
-        NativeDashboard.fromJson(home(s)).views.first.maxColumns;
-    expect(columns(const Size(961, 600)), 2);
-    expect(columns(const Size(1280, 800)), 3);
-  });
-
-  test('the Overview keeps only what fits on the screen', () {
-    for (final screen in const [Size(961, 600), Size(1280, 800)]) {
-      final doc = home(screen);
-      final d = NativeDashboard.fromJson(doc);
+  test('every view fits the screen its template is made for', () {
+    for (final MapEntry(key: name, value: template) in templates.entries) {
+      final screen = templateScreen(template)!;
+      final d = fill(template);
       final m = DashboardMetrics.of(screenClassOf(screen));
       final room = layoutDocks(d.docks, screen, screenClassOf(screen), m).free;
-      expect(
-        layoutView(d.views.first, room.width, m).height,
-        lessThanOrEqualTo(room.height),
-      );
+      for (final view in d.views) {
+        expect(
+          layoutView(view, room.width, m).height,
+          lessThanOrEqualTo(room.height),
+          reason: '$name ${view.path}',
+        );
+      }
     }
   });
 
-  test('Lights groups lights by area, those without one last', () {
-    final d = NativeDashboard.fromJson(home(const Size(1280, 800)));
-    final lights = d.view('lights');
+  test('one camera, at a door, on the tablet Overview only', () {
+    List<String> cameras(NativeDashboard d, [String? view]) => [
+      for (final v in d.views)
+        if (view == null || v.path == view)
+          for (final s in v.sections)
+            for (final c in s.cards)
+              if (c.type == 'picture-entity') c.entity!,
+    ];
+    final tablet = fill(tabletTemplate);
+    expect(cameras(tablet), ['camera.front_door']);
+    expect(cameras(tablet, 'overview'), ['camera.front_door']);
+    expect(cameras(fill(smallTemplate)), isEmpty);
+    expect(cameras(fill(extraSmallTemplate)), isEmpty);
+  });
+
+  test('the tablet Overview has people and a temperature in its header', () {
+    final badges = fill(tabletTemplate).views.first.header!.cards.single;
+    expect(badges.entityIds, {'person.ana', 'person.leo', 'sensor.inside'});
+  });
+
+  test('scenes used last come first, screens are not lights', () {
+    final d = fill(tabletTemplate);
+    final scenes = [
+      for (final c in d.views.first.sections.expand((s) => s.cards))
+        if (c.type == 'button') c.entity,
+    ];
+    expect(scenes.take(2), ['script.dim', 'scene.movie']);
+    final lights = {
+      for (final v in templates.values)
+        for (final view in fill(v).views)
+          for (final s in view.sections)
+            for (final c in s.cards)
+              if (c.entity?.startsWith('light.') ?? false) c.entity,
+    };
+    expect(lights, isNot(contains('light.kiosk_screen')));
+  });
+
+  test('tablet Lights groups lights by area, those without one last', () {
+    final lights = fill(tabletTemplate).view('lights');
     final headings = [
       for (final s in lights.sections) s.cards.first.config['heading'],
     ];
-    expect(headings, ['Scenes', 'Bedroom', 'Kitchen', 'Other']);
+    expect(headings, ['Bedroom', 'Kitchen', 'Other']);
     // The unreachable light is left out.
-    expect(lights.sections[2].cards.length, 1 + 4);
-    expect(lights.sections[3].cards.last.entity, 'light.porch');
+    expect(lights.sections[1].cards.length, 1 + 4);
+    expect(lights.sections[2].cards.last.entity, 'light.porch');
   });
 
   test('lights in a room come before those in none', () {
@@ -122,28 +182,26 @@ void main() {
     );
     final view = (doc['views'] as List).single as Map;
     final card = ((view['sections'] as List).single as Map)['cards'] as List;
-    expect((card.single as Map)['entities'], ['light.desk', 'light.zebra']);
+    // In a room first, room by room: the Hall's, then the Office's.
+    expect((card.single as Map)['entities'], ['light.zebra', 'light.desk']);
   });
 
   test('Climate has a thermostat for each climate and the sensors', () {
-    final d = NativeDashboard.fromJson(home(const Size(1280, 800)));
-    final climate = d.view('climate');
-    final types = [
-      for (final s in climate.sections)
-        for (final c in s.cards) c.type,
-    ];
-    expect(types.where((t) => t == 'thermostat'), hasLength(2));
-    final graph = climate.sections
-        .expand((s) => s.cards)
-        .firstWhere((c) => c.type == 'mini-graph');
+    final climate = fill(tabletTemplate).view('climate');
+    final cards = [for (final s in climate.sections) ...s.cards];
+    expect(cards.where((c) => c.type == 'thermostat'), hasLength(2));
     // Usable temperatures only, the preferred first.
-    expect(graph.entityIds, {'sensor.inside', 'sensor.outside', 'sensor.bath'});
+    expect(
+      [
+        for (final c in cards)
+          if (c.type == 'sensor') c.entity,
+      ],
+      ['sensor.inside', 'sensor.outside', 'sensor.damp'],
+    );
   });
 
   test('what a home does not have leaves no empty parts', () {
-    final d = NativeDashboard.fromJson(
-      home(const Size(1280, 800), [e('light.desk', 'on', area: 'Office')]),
-    );
+    final d = fill(tabletTemplate, [e('light.desk', 'on', area: 'Office')]);
     expect(d.views.map((v) => v.path), ['overview', 'lights']);
     // The Overview keeps the player, which needs no entity.
     expect(
@@ -263,7 +321,7 @@ void main() {
                     description: 'Overview, lights by room and climate.',
                     preview: null,
                     skin: null,
-                    template: homeTemplate,
+                    template: tabletTemplate,
                     plugin: null,
                   ),
                   (

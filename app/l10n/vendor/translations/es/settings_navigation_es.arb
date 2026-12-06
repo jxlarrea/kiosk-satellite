@@ -319,12 +319,16 @@
   "nativeDashboardsShowCardBackground": "Mostrar fondo de la tarjeta",
   "nativeDashboardsWrapSecondaryInfo": "Ajustar la información secundaria",
   "nativeDashboardsChooseTemplate": "Elige una plantilla",
-  "nativeDashboardsHomeTemplateHint": "Resumen, luces por habitación y clima.",
   "nativeDashboardsUseTemplateSkin": "¿Usar el estilo {skin}?",
   "nativeDashboardsUseTemplateSkinText": "Este panel está hecho para él. El estilo se aplica a todos los paneles nativos.",
   "nativeDashboardsUseSkin": "Usar estilo",
-  "nativeDashboardsHomeTemplate": "Inicio",
   "nativeDashboardsTemplatesBuiltIn": "Integradas",
   "nativeDashboardsTemplatesPlugins": "Plugins",
-  "nativeDashboardsTemplateFromPlugin": "De {plugin}"
+  "nativeDashboardsTemplateFromPlugin": "De {plugin}",
+  "nativeDashboardsTemplateTablet": "Tableta (1920x1080)",
+  "nativeDashboardsTemplateTabletHint": "Un resumen con una cámara, luces por habitación y clima.",
+  "nativeDashboardsTemplateSmall": "Pantalla pequeña (1280x800)",
+  "nativeDashboardsTemplateSmallHint": "Menos tarjetas y más grandes para una pantalla de 8 pulgadas.",
+  "nativeDashboardsTemplateExtraSmall": "Pantalla muy pequeña (960x480)",
+  "nativeDashboardsTemplateExtraSmallHint": "Lo esencial en unas pocas tarjetas grandes para una pantalla de 5 pulgadas."
 }

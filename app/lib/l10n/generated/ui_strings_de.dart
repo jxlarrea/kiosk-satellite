@@ -12595,10 +12595,6 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsChooseTemplate => 'Vorlage wählen';
 
   @override
-  String get nativeDashboardsHomeTemplateHint =>
-      'Übersicht, Licht nach Raum und Klima.';
-
-  @override
   String nativeDashboardsUseTemplateSkin(String skin) {
     return 'Design $skin verwenden?';
   }
@@ -12611,9 +12607,6 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsUseSkin => 'Design verwenden';
 
   @override
-  String get nativeDashboardsHomeTemplate => 'Start';
-
-  @override
   String get nativeDashboardsTemplatesBuiltIn => 'Integriert';
 
   @override
@@ -12623,6 +12616,28 @@ class UiStringsDe extends UiStrings {
   String nativeDashboardsTemplateFromPlugin(String plugin) {
     return 'Von $plugin';
   }
+
+  @override
+  String get nativeDashboardsTemplateTablet => 'Tablet (1920x1080)';
+
+  @override
+  String get nativeDashboardsTemplateTabletHint =>
+      'Eine Übersicht mit einer Kamera, Licht nach Raum und Klima.';
+
+  @override
+  String get nativeDashboardsTemplateSmall => 'Kleiner Bildschirm (1280x800)';
+
+  @override
+  String get nativeDashboardsTemplateSmallHint =>
+      'Weniger, größere Karten für einen 8-Zoll-Bildschirm.';
+
+  @override
+  String get nativeDashboardsTemplateExtraSmall =>
+      'Sehr kleiner Bildschirm (960x480)';
+
+  @override
+  String get nativeDashboardsTemplateExtraSmallHint =>
+      'Das Wichtigste in wenigen großen Karten für einen 5-Zoll-Bildschirm.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';

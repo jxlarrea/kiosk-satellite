@@ -319,12 +319,16 @@
   "nativeDashboardsShowCardBackground": "Pokaż tło karty",
   "nativeDashboardsWrapSecondaryInfo": "Zawijaj informację dodatkową",
   "nativeDashboardsChooseTemplate": "Wybierz szablon",
-  "nativeDashboardsHomeTemplateHint": "Przegląd, światła według pomieszczeń i klimat.",
   "nativeDashboardsUseTemplateSkin": "Użyć skórki {skin}?",
   "nativeDashboardsUseTemplateSkinText": "Ten pulpit jest do niej przygotowany. Skórka dotyczy wszystkich natywnych pulpitów.",
   "nativeDashboardsUseSkin": "Użyj skórki",
-  "nativeDashboardsHomeTemplate": "Start",
   "nativeDashboardsTemplatesBuiltIn": "Wbudowane",
   "nativeDashboardsTemplatesPlugins": "Wtyczki",
-  "nativeDashboardsTemplateFromPlugin": "Z wtyczki {plugin}"
+  "nativeDashboardsTemplateFromPlugin": "Z wtyczki {plugin}",
+  "nativeDashboardsTemplateTablet": "Tablet (1920x1080)",
+  "nativeDashboardsTemplateTabletHint": "Przegląd z kamerą, światła według pomieszczeń i klimat.",
+  "nativeDashboardsTemplateSmall": "Mały ekran (1280x800)",
+  "nativeDashboardsTemplateSmallHint": "Mniej, ale większych kart dla ekranu 8-calowego.",
+  "nativeDashboardsTemplateExtraSmall": "Bardzo mały ekran (960x480)",
+  "nativeDashboardsTemplateExtraSmallHint": "To, co najważniejsze, w kilku dużych kartach dla ekranu 5-calowego."
 }

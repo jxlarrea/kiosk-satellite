@@ -12333,10 +12333,6 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsChooseTemplate => 'Choose a template';
 
   @override
-  String get nativeDashboardsHomeTemplateHint =>
-      'Overview, lights by room and climate.';
-
-  @override
   String nativeDashboardsUseTemplateSkin(String skin) {
     return 'Use the $skin skin?';
   }
@@ -12349,9 +12345,6 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsUseSkin => 'Use skin';
 
   @override
-  String get nativeDashboardsHomeTemplate => 'Home';
-
-  @override
   String get nativeDashboardsTemplatesBuiltIn => 'Built-in';
 
   @override
@@ -12361,6 +12354,28 @@ class UiStringsEn extends UiStrings {
   String nativeDashboardsTemplateFromPlugin(String plugin) {
     return 'From $plugin';
   }
+
+  @override
+  String get nativeDashboardsTemplateTablet => 'Tablet (1920x1080)';
+
+  @override
+  String get nativeDashboardsTemplateTabletHint =>
+      'An overview with a camera, lights by room and climate.';
+
+  @override
+  String get nativeDashboardsTemplateSmall => 'Small screen (1280x800)';
+
+  @override
+  String get nativeDashboardsTemplateSmallHint =>
+      'Fewer, larger cards for an 8 inch screen.';
+
+  @override
+  String get nativeDashboardsTemplateExtraSmall =>
+      'Extra small screen (960x480)';
+
+  @override
+  String get nativeDashboardsTemplateExtraSmallHint =>
+      'The essentials in a few large cards for a 5 inch screen.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';

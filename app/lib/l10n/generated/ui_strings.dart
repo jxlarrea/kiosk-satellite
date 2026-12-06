@@ -21723,12 +21723,6 @@ abstract class UiStrings {
   /// **'Choose a template'**
   String get nativeDashboardsChooseTemplate;
 
-  /// What the built-in Home template has, under its name in the Start from template picker.
-  ///
-  /// In en, this message translates to:
-  /// **'Overview, lights by room and climate.'**
-  String get nativeDashboardsHomeTemplateHint;
-
   /// Title of the question after a dashboard is made from a plugin's template that comes with a skin of its own. {skin} is the skin's name, such as Neon.
   ///
   /// In en, this message translates to:
@@ -21747,12 +21741,6 @@ abstract class UiStrings {
   /// **'Use skin'**
   String get nativeDashboardsUseSkin;
 
-  /// Name of the built-in template in the Start from template picker, on the device and in the remote admin.
-  ///
-  /// In en, this message translates to:
-  /// **'Home'**
-  String get nativeDashboardsHomeTemplate;
-
   /// Heading over the templates that come with the app in the Start from template picker.
   ///
   /// In en, this message translates to:
@@ -21770,6 +21758,42 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'From {plugin}'**
   String nativeDashboardsTemplateFromPlugin(String plugin);
+
+  /// Name of the built-in template for tablets in the Start from template picker. Keep 1920x1080, the screen's size in pixels.
+  ///
+  /// In en, this message translates to:
+  /// **'Tablet (1920x1080)'**
+  String get nativeDashboardsTemplateTablet;
+
+  /// What the built-in tablet template has, under its name in the Start from template picker.
+  ///
+  /// In en, this message translates to:
+  /// **'An overview with a camera, lights by room and climate.'**
+  String get nativeDashboardsTemplateTabletHint;
+
+  /// Name of the built-in template for 8 inch screens such as the Echo Show 8 in the Start from template picker. Keep 1280x800, the screen's size in pixels.
+  ///
+  /// In en, this message translates to:
+  /// **'Small screen (1280x800)'**
+  String get nativeDashboardsTemplateSmall;
+
+  /// What the built-in template for 8 inch screens has, under its name in the Start from template picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer, larger cards for an 8 inch screen.'**
+  String get nativeDashboardsTemplateSmallHint;
+
+  /// Name of the built-in template for 5 inch screens such as the Echo Show 5 in the Start from template picker. Keep 960x480, the screen's size in pixels.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra small screen (960x480)'**
+  String get nativeDashboardsTemplateExtraSmall;
+
+  /// What the built-in template for 5 inch screens has, under its name in the Start from template picker.
+  ///
+  /// In en, this message translates to:
+  /// **'The essentials in a few large cards for a 5 inch screen.'**
+  String get nativeDashboardsTemplateExtraSmallHint;
 
   /// Setting label.
   ///

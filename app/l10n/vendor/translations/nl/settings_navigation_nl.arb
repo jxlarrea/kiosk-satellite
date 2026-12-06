@@ -319,12 +319,16 @@
   "nativeDashboardsShowCardBackground": "Kaartachtergrond tonen",
   "nativeDashboardsWrapSecondaryInfo": "Secundaire informatie afbreken",
   "nativeDashboardsChooseTemplate": "Kies een sjabloon",
-  "nativeDashboardsHomeTemplateHint": "Overzicht, lampen per ruimte en klimaat.",
   "nativeDashboardsUseTemplateSkin": "Vormgeving {skin} gebruiken?",
   "nativeDashboardsUseTemplateSkinText": "Dit dashboard is ervoor gemaakt. De vormgeving geldt voor alle native dashboards.",
   "nativeDashboardsUseSkin": "Vormgeving gebruiken",
-  "nativeDashboardsHomeTemplate": "Thuis",
   "nativeDashboardsTemplatesBuiltIn": "Ingebouwd",
   "nativeDashboardsTemplatesPlugins": "Plug-ins",
-  "nativeDashboardsTemplateFromPlugin": "Van {plugin}"
+  "nativeDashboardsTemplateFromPlugin": "Van {plugin}",
+  "nativeDashboardsTemplateTablet": "Tablet (1920x1080)",
+  "nativeDashboardsTemplateTabletHint": "Een overzicht met een camera, lampen per ruimte en klimaat.",
+  "nativeDashboardsTemplateSmall": "Klein scherm (1280x800)",
+  "nativeDashboardsTemplateSmallHint": "Minder, grotere kaarten voor een scherm van 8 inch.",
+  "nativeDashboardsTemplateExtraSmall": "Zeer klein scherm (960x480)",
+  "nativeDashboardsTemplateExtraSmallHint": "Het belangrijkste in een paar grote kaarten voor een scherm van 5 inch."
 }

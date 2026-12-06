@@ -46646,19 +46646,6 @@
       ]
     }
   },
-  "nativeDashboardsHomeTemplateHint": "概览、按房间分组的灯光和气候。",
-  "@nativeDashboardsHomeTemplateHint": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "What the built-in Home template has, under its name in the Start from template picker.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
   "nativeDashboardsUseTemplateSkin": "使用“{skin}”皮肤？",
   "@nativeDashboardsUseTemplateSkin": {
     "context": "Native Dashboards:Dashboards",
@@ -46695,19 +46682,6 @@
   "@nativeDashboardsUseSkin": {
     "context": "Native Dashboards:Dashboards",
     "description": "Button that switches the Skin setting to the skin a new dashboard's template is made for.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsHomeTemplate": "首页",
-  "@nativeDashboardsHomeTemplate": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "Name of the built-in template in the Start from template picker, on the device and in the remote admin.",
     "x-locations": {
       "device": [
         "Settings > Native Dashboards"
@@ -46760,6 +46734,84 @@
         "type": "String",
         "example": "Skin Lab"
       }
+    }
+  },
+  "nativeDashboardsTemplateTablet": "平板 (1920x1080)",
+  "@nativeDashboardsTemplateTablet": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Name of the built-in template for tablets in the Start from template picker. Keep 1920x1080, the screen's size in pixels.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTemplateTabletHint": "带一个摄像头的概览、按房间分组的灯光和气候。",
+  "@nativeDashboardsTemplateTabletHint": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "What the built-in tablet template has, under its name in the Start from template picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTemplateSmall": "小屏幕 (1280x800)",
+  "@nativeDashboardsTemplateSmall": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Name of the built-in template for 8 inch screens such as the Echo Show 8 in the Start from template picker. Keep 1280x800, the screen's size in pixels.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTemplateSmallHint": "为 8 英寸屏幕准备的更少、更大的卡片。",
+  "@nativeDashboardsTemplateSmallHint": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "What the built-in template for 8 inch screens has, under its name in the Start from template picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTemplateExtraSmall": "超小屏幕 (960x480)",
+  "@nativeDashboardsTemplateExtraSmall": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Name of the built-in template for 5 inch screens such as the Echo Show 5 in the Start from template picker. Keep 960x480, the screen's size in pixels.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTemplateExtraSmallHint": "为 5 英寸屏幕准备的几张大卡片，只放最常用的内容。",
+  "@nativeDashboardsTemplateExtraSmallHint": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "What the built-in template for 5 inch screens has, under its name in the Start from template picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
     }
   },
   "settingAdaptiveBrightnessTitle": "自适应亮度",

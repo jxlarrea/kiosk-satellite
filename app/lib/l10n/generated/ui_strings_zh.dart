@@ -11806,9 +11806,6 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsChooseTemplate => '选择模板';
 
   @override
-  String get nativeDashboardsHomeTemplateHint => '概览、按房间分组的灯光和气候。';
-
-  @override
   String nativeDashboardsUseTemplateSkin(String skin) {
     return '使用“$skin”皮肤？';
   }
@@ -11820,9 +11817,6 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsUseSkin => '使用皮肤';
 
   @override
-  String get nativeDashboardsHomeTemplate => '首页';
-
-  @override
   String get nativeDashboardsTemplatesBuiltIn => '内置';
 
   @override
@@ -11832,6 +11826,25 @@ class UiStringsZh extends UiStrings {
   String nativeDashboardsTemplateFromPlugin(String plugin) {
     return '来自 $plugin';
   }
+
+  @override
+  String get nativeDashboardsTemplateTablet => '平板 (1920x1080)';
+
+  @override
+  String get nativeDashboardsTemplateTabletHint => '带一个摄像头的概览、按房间分组的灯光和气候。';
+
+  @override
+  String get nativeDashboardsTemplateSmall => '小屏幕 (1280x800)';
+
+  @override
+  String get nativeDashboardsTemplateSmallHint => '为 8 英寸屏幕准备的更少、更大的卡片。';
+
+  @override
+  String get nativeDashboardsTemplateExtraSmall => '超小屏幕 (960x480)';
+
+  @override
+  String get nativeDashboardsTemplateExtraSmallHint =>
+      '为 5 英寸屏幕准备的几张大卡片，只放最常用的内容。';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
@@ -29668,9 +29681,6 @@ class UiStringsZhCn extends UiStringsZh {
   String get nativeDashboardsChooseTemplate => '选择模板';
 
   @override
-  String get nativeDashboardsHomeTemplateHint => '概览、按房间分组的灯光和气候。';
-
-  @override
   String nativeDashboardsUseTemplateSkin(String skin) {
     return '使用“$skin”皮肤？';
   }
@@ -29682,9 +29692,6 @@ class UiStringsZhCn extends UiStringsZh {
   String get nativeDashboardsUseSkin => '使用皮肤';
 
   @override
-  String get nativeDashboardsHomeTemplate => '首页';
-
-  @override
   String get nativeDashboardsTemplatesBuiltIn => '内置';
 
   @override
@@ -29694,6 +29701,25 @@ class UiStringsZhCn extends UiStringsZh {
   String nativeDashboardsTemplateFromPlugin(String plugin) {
     return '来自 $plugin';
   }
+
+  @override
+  String get nativeDashboardsTemplateTablet => '平板 (1920x1080)';
+
+  @override
+  String get nativeDashboardsTemplateTabletHint => '带一个摄像头的概览、按房间分组的灯光和气候。';
+
+  @override
+  String get nativeDashboardsTemplateSmall => '小屏幕 (1280x800)';
+
+  @override
+  String get nativeDashboardsTemplateSmallHint => '为 8 英寸屏幕准备的更少、更大的卡片。';
+
+  @override
+  String get nativeDashboardsTemplateExtraSmall => '超小屏幕 (960x480)';
+
+  @override
+  String get nativeDashboardsTemplateExtraSmallHint =>
+      '为 5 英寸屏幕准备的几张大卡片，只放最常用的内容。';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

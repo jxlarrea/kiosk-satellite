@@ -319,12 +319,16 @@
   "nativeDashboardsShowCardBackground": "Mostra lo sfondo della scheda",
   "nativeDashboardsWrapSecondaryInfo": "Manda a capo l'informazione secondaria",
   "nativeDashboardsChooseTemplate": "Scegli un modello",
-  "nativeDashboardsHomeTemplateHint": "Panoramica, luci per stanza e clima.",
   "nativeDashboardsUseTemplateSkin": "Usare lo stile {skin}?",
   "nativeDashboardsUseTemplateSkinText": "Questa plancia è fatta per questo stile. Lo stile vale per tutte le plance native.",
   "nativeDashboardsUseSkin": "Usa lo stile",
-  "nativeDashboardsHomeTemplate": "Home",
   "nativeDashboardsTemplatesBuiltIn": "Integrati",
   "nativeDashboardsTemplatesPlugins": "Plugin",
-  "nativeDashboardsTemplateFromPlugin": "Da {plugin}"
+  "nativeDashboardsTemplateFromPlugin": "Da {plugin}",
+  "nativeDashboardsTemplateTablet": "Tablet (1920x1080)",
+  "nativeDashboardsTemplateTabletHint": "Una panoramica con una telecamera, luci per stanza e clima.",
+  "nativeDashboardsTemplateSmall": "Schermo piccolo (1280x800)",
+  "nativeDashboardsTemplateSmallHint": "Meno schede, più grandi, per uno schermo da 8 pollici.",
+  "nativeDashboardsTemplateExtraSmall": "Schermo molto piccolo (960x480)",
+  "nativeDashboardsTemplateExtraSmallHint": "L'essenziale in poche schede grandi per uno schermo da 5 pollici."
 }

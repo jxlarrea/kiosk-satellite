@@ -3763,13 +3763,21 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsWrapSecondaryInfo': (s) =>
       s.nativeDashboardsWrapSecondaryInfo,
   'nativeDashboardsChooseTemplate': (s) => s.nativeDashboardsChooseTemplate,
-  'nativeDashboardsHomeTemplateHint': (s) => s.nativeDashboardsHomeTemplateHint,
   'nativeDashboardsUseTemplateSkinText': (s) =>
       s.nativeDashboardsUseTemplateSkinText,
   'nativeDashboardsUseSkin': (s) => s.nativeDashboardsUseSkin,
-  'nativeDashboardsHomeTemplate': (s) => s.nativeDashboardsHomeTemplate,
   'nativeDashboardsTemplatesBuiltIn': (s) => s.nativeDashboardsTemplatesBuiltIn,
   'nativeDashboardsTemplatesPlugins': (s) => s.nativeDashboardsTemplatesPlugins,
+  'nativeDashboardsTemplateTablet': (s) => s.nativeDashboardsTemplateTablet,
+  'nativeDashboardsTemplateTabletHint': (s) =>
+      s.nativeDashboardsTemplateTabletHint,
+  'nativeDashboardsTemplateSmall': (s) => s.nativeDashboardsTemplateSmall,
+  'nativeDashboardsTemplateSmallHint': (s) =>
+      s.nativeDashboardsTemplateSmallHint,
+  'nativeDashboardsTemplateExtraSmall': (s) =>
+      s.nativeDashboardsTemplateExtraSmall,
+  'nativeDashboardsTemplateExtraSmallHint': (s) =>
+      s.nativeDashboardsTemplateExtraSmallHint,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

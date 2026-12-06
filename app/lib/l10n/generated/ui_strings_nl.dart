@@ -12483,10 +12483,6 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsChooseTemplate => 'Kies een sjabloon';
 
   @override
-  String get nativeDashboardsHomeTemplateHint =>
-      'Overzicht, lampen per ruimte en klimaat.';
-
-  @override
   String nativeDashboardsUseTemplateSkin(String skin) {
     return 'Vormgeving $skin gebruiken?';
   }
@@ -12499,9 +12495,6 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsUseSkin => 'Vormgeving gebruiken';
 
   @override
-  String get nativeDashboardsHomeTemplate => 'Thuis';
-
-  @override
   String get nativeDashboardsTemplatesBuiltIn => 'Ingebouwd';
 
   @override
@@ -12511,6 +12504,28 @@ class UiStringsNl extends UiStrings {
   String nativeDashboardsTemplateFromPlugin(String plugin) {
     return 'Van $plugin';
   }
+
+  @override
+  String get nativeDashboardsTemplateTablet => 'Tablet (1920x1080)';
+
+  @override
+  String get nativeDashboardsTemplateTabletHint =>
+      'Een overzicht met een camera, lampen per ruimte en klimaat.';
+
+  @override
+  String get nativeDashboardsTemplateSmall => 'Klein scherm (1280x800)';
+
+  @override
+  String get nativeDashboardsTemplateSmallHint =>
+      'Minder, grotere kaarten voor een scherm van 8 inch.';
+
+  @override
+  String get nativeDashboardsTemplateExtraSmall =>
+      'Zeer klein scherm (960x480)';
+
+  @override
+  String get nativeDashboardsTemplateExtraSmallHint =>
+      'Het belangrijkste in een paar grote kaarten voor een scherm van 5 inch.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';

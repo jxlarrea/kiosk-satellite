@@ -23,8 +23,9 @@ import 'dashboard_theme.dart';
 ///
 /// A slot takes `domain` (one or a list), `device_class` (one or a list),
 /// `numeric` (states that are numbers), `count` (1 by default, at most 48)
-/// and `prefer`: words in names, ids or areas that put an entity first.
-/// Entities in an area come before those in none.
+/// `prefer`: words in names, ids or areas that put an entity first, `avoid`:
+/// words in names or ids that leave one out, and `recent`: the scenes and
+/// scripts used last first. Entities in an area come before those in none.
 ///
 /// Values in the document refer to slots. `"@temps"` is every entity the
 /// slot picked, as a list, `"@temps.0"` the first and `"@temps.1"` the
@@ -40,6 +41,17 @@ import 'dashboard_theme.dart';
 /// `"fit": true` keeps only what fits on the screen, and `"max_columns":
 /// "auto"` takes two columns up to [templateTwoColumnWidth] and three on a
 /// wider screen.
+
+/// The logical screen [template] is made for, its `screen` of `[width,
+/// height]`, or null for one that fits the kiosk it is made on. A template
+/// made for a 5 inch screen fits that screen whichever kiosk makes it.
+Size? templateScreen(Map<String, Object?> template) =>
+    switch (template['screen']) {
+      [final num w, final num h]
+          when w >= 240 && h >= 240 && w <= 3840 && h <= 2160 =>
+        Size(w.toDouble(), h.toDouble()),
+      _ => null,
+    };
 
 /// One entity Home Assistant has, as `get_states` gives it, with the name
 /// of its area, its own or its device's.
@@ -131,7 +143,7 @@ Map<String, Object?> fillDashboardTemplate(
 }
 
 /// The entities [slot] asks for, the preferred first, then those in an
-/// area, then by name.
+/// area, then by area and name.
 List<TemplateEntity> _pick(Map slot, List<TemplateEntity> entities) {
   Set<String> words(Object? v) => {
     if (v is String) v,
@@ -140,15 +152,18 @@ List<TemplateEntity> _pick(Map slot, List<TemplateEntity> entities) {
   final domains = words(slot['domain']);
   final classes = words(slot['device_class']);
   final prefer = [for (final w in words(slot['prefer'])) w.toLowerCase()];
+  final avoid = [for (final w in words(slot['avoid'])) w.toLowerCase()];
   final count = (slot['count'] is int ? slot['count'] as int : 1).clamp(1, 48);
   final found = [
     for (final e in entities)
       if (_usable(e) &&
           domains.contains(e.id.split('.').first) &&
           (classes.isEmpty || classes.contains(e.attributes['device_class'])) &&
-          (slot['numeric'] != true || double.tryParse(e.state) != null))
+          (slot['numeric'] != true || double.tryParse(e.state) != null) &&
+          !avoid.any('${e.id} ${_name(e)}'.toLowerCase().contains))
         e,
   ];
+  final recent = slot['recent'] == true;
   // A preferred word first, then entities in a room, which are what the
   // home is made of, over those in none, such as a computer's lights.
   int score(TemplateEntity e) {
@@ -160,13 +175,33 @@ List<TemplateEntity> _pick(Map slot, List<TemplateEntity> entities) {
     return room;
   }
 
+  // Then by room and by name in it, so what a handful takes reads room by
+  // room, as a light named Channel 1 in each of two rooms would not.
   found.sort((a, b) {
     final s = score(b).compareTo(score(a));
-    return s != 0
-        ? s
+    if (s != 0) return s;
+    if (recent) {
+      final u = _lastUsed(b).compareTo(_lastUsed(a));
+      if (u != 0) return u;
+    }
+    final r = (a.area ?? '').toLowerCase().compareTo(
+      (b.area ?? '').toLowerCase(),
+    );
+    return r != 0
+        ? r
         : _name(a).toLowerCase().compareTo(_name(b).toLowerCase());
   });
   return found.take(count).toList();
+}
+
+/// When [e] was last used, in milliseconds since the epoch, 0 for never: a
+/// scene's state is when it was last turned on, a script or automation
+/// has `last_triggered`.
+int _lastUsed(TemplateEntity e) {
+  final at = DateTime.tryParse(
+    e.id.startsWith('scene.') ? e.state : '${e.attributes['last_triggered']}',
+  );
+  return at?.millisecondsSinceEpoch ?? 0;
 }
 
 /// An entity worth showing: one that can be reached. Scenes, scripts and

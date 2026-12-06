@@ -319,12 +319,16 @@
   "nativeDashboardsShowCardBackground": "Kartenhintergrund anzeigen",
   "nativeDashboardsWrapSecondaryInfo": "Zusatzinformation umbrechen",
   "nativeDashboardsChooseTemplate": "Vorlage wählen",
-  "nativeDashboardsHomeTemplateHint": "Übersicht, Licht nach Raum und Klima.",
   "nativeDashboardsUseTemplateSkin": "Design {skin} verwenden?",
   "nativeDashboardsUseTemplateSkinText": "Dieses Dashboard ist dafür gemacht. Das Design gilt für alle nativen Dashboards.",
   "nativeDashboardsUseSkin": "Design verwenden",
-  "nativeDashboardsHomeTemplate": "Start",
   "nativeDashboardsTemplatesBuiltIn": "Integriert",
   "nativeDashboardsTemplatesPlugins": "Plugins",
-  "nativeDashboardsTemplateFromPlugin": "Von {plugin}"
+  "nativeDashboardsTemplateFromPlugin": "Von {plugin}",
+  "nativeDashboardsTemplateTablet": "Tablet (1920x1080)",
+  "nativeDashboardsTemplateTabletHint": "Eine Übersicht mit einer Kamera, Licht nach Raum und Klima.",
+  "nativeDashboardsTemplateSmall": "Kleiner Bildschirm (1280x800)",
+  "nativeDashboardsTemplateSmallHint": "Weniger, größere Karten für einen 8-Zoll-Bildschirm.",
+  "nativeDashboardsTemplateExtraSmall": "Sehr kleiner Bildschirm (960x480)",
+  "nativeDashboardsTemplateExtraSmallHint": "Das Wichtigste in wenigen großen Karten für einen 5-Zoll-Bildschirm."
 }

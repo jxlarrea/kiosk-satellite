@@ -319,12 +319,16 @@
   "nativeDashboardsShowCardBackground": "Показывать фон карточки",
   "nativeDashboardsWrapSecondaryInfo": "Переносить дополнительную информацию",
   "nativeDashboardsChooseTemplate": "Выберите шаблон",
-  "nativeDashboardsHomeTemplateHint": "Обзор, свет по комнатам и климат.",
   "nativeDashboardsUseTemplateSkin": "Использовать облик {skin}?",
   "nativeDashboardsUseTemplateSkinText": "Эта панель создана для него. Облик применяется ко всем нативным панелям.",
   "nativeDashboardsUseSkin": "Использовать облик",
-  "nativeDashboardsHomeTemplate": "Главная",
   "nativeDashboardsTemplatesBuiltIn": "Встроенные",
   "nativeDashboardsTemplatesPlugins": "Плагины",
-  "nativeDashboardsTemplateFromPlugin": "Из плагина {plugin}"
+  "nativeDashboardsTemplateFromPlugin": "Из плагина {plugin}",
+  "nativeDashboardsTemplateTablet": "Планшет (1920x1080)",
+  "nativeDashboardsTemplateTabletHint": "Обзор с камерой, свет по комнатам и климат.",
+  "nativeDashboardsTemplateSmall": "Маленький экран (1280x800)",
+  "nativeDashboardsTemplateSmallHint": "Меньше карточек, но крупнее, для 8-дюймового экрана.",
+  "nativeDashboardsTemplateExtraSmall": "Очень маленький экран (960x480)",
+  "nativeDashboardsTemplateExtraSmallHint": "Самое важное в нескольких крупных карточках для 5-дюймового экрана."
 }

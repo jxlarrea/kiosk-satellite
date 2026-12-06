@@ -266,11 +266,11 @@ export function renderDashboardList(root) {
     tplLabel.append(el('div', 'name', t('nativeDashboardsFromTemplate')), el('div', 'desc', t('nativeDashboardsFromTemplateHint')));
     tpl.append(tplIcon, tplLabel);
     tpl.addEventListener('click', async () => {
-      // With plugins offering templates of their own, which one first.
+      // Which template: one for each size of screen, and plugins' own.
       const list = await cmd('dashboardTemplates');
       const choices = list?.ok && Array.isArray(list.data) ? list.data : [];
-      let template = 'home';
-      if (choices.length > 1) {
+      let template = 'tablet';
+      if (choices.length) {
         template = await pickTemplate(choices);
         if (!template) return;
       }

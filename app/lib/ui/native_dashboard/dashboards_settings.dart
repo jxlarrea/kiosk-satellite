@@ -145,15 +145,15 @@ class NativeDashboardsPanel extends StatelessWidget {
 
   Future<void> _create(BuildContext context, {bool template = false}) async {
     final l = l10n(context);
-    // With plugins offering templates of their own, which one first.
-    var choice = 'home';
+    // Which template: one for each size of screen, and plugins' own.
+    var choice = 'tablet';
     if (template) {
-      final choices = dashboardTemplateChoices(context);
-      if (choices.length > 1) {
-        final picked = await pickDashboardTemplate(context, choices);
-        if (picked == null || !context.mounted) return;
-        choice = picked;
-      }
+      final picked = await pickDashboardTemplate(
+        context,
+        dashboardTemplateChoices(context),
+      );
+      if (picked == null || !context.mounted) return;
+      choice = picked;
     }
     final name = await _askName(
       context,

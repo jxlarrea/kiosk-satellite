@@ -12465,10 +12465,6 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsChooseTemplate => 'Виберіть шаблон';
 
   @override
-  String get nativeDashboardsHomeTemplateHint =>
-      'Огляд, світло за кімнатами та клімат.';
-
-  @override
   String nativeDashboardsUseTemplateSkin(String skin) {
     return 'Використати оформлення $skin?';
   }
@@ -12481,9 +12477,6 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsUseSkin => 'Використати оформлення';
 
   @override
-  String get nativeDashboardsHomeTemplate => 'Головна';
-
-  @override
   String get nativeDashboardsTemplatesBuiltIn => 'Вбудовані';
 
   @override
@@ -12493,6 +12486,27 @@ class UiStringsUk extends UiStrings {
   String nativeDashboardsTemplateFromPlugin(String plugin) {
     return 'З плагіна $plugin';
   }
+
+  @override
+  String get nativeDashboardsTemplateTablet => 'Планшет (1920x1080)';
+
+  @override
+  String get nativeDashboardsTemplateTabletHint =>
+      'Огляд із камерою, світло за кімнатами та клімат.';
+
+  @override
+  String get nativeDashboardsTemplateSmall => 'Малий екран (1280x800)';
+
+  @override
+  String get nativeDashboardsTemplateSmallHint =>
+      'Менше карток, але більших, для 8-дюймового екрана.';
+
+  @override
+  String get nativeDashboardsTemplateExtraSmall => 'Дуже малий екран (960x480)';
+
+  @override
+  String get nativeDashboardsTemplateExtraSmallHint =>
+      'Найважливіше в кількох великих картках для 5-дюймового екрана.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';

@@ -319,12 +319,16 @@
   "nativeDashboardsShowCardBackground": "Afficher le fond de la carte",
   "nativeDashboardsWrapSecondaryInfo": "Renvoyer l'information secondaire à la ligne",
   "nativeDashboardsChooseTemplate": "Choisir un modèle",
-  "nativeDashboardsHomeTemplateHint": "Vue d'ensemble, éclairage par pièce et climat.",
   "nativeDashboardsUseTemplateSkin": "Utiliser l'habillage {skin} ?",
   "nativeDashboardsUseTemplateSkinText": "Ce tableau de bord est conçu pour lui. L'habillage s'applique à tous les tableaux de bord natifs.",
   "nativeDashboardsUseSkin": "Utiliser l'habillage",
-  "nativeDashboardsHomeTemplate": "Accueil",
   "nativeDashboardsTemplatesBuiltIn": "Intégrés",
   "nativeDashboardsTemplatesPlugins": "Plugins",
-  "nativeDashboardsTemplateFromPlugin": "De {plugin}"
+  "nativeDashboardsTemplateFromPlugin": "De {plugin}",
+  "nativeDashboardsTemplateTablet": "Tablette (1920x1080)",
+  "nativeDashboardsTemplateTabletHint": "Une vue d'ensemble avec une caméra, l'éclairage par pièce et le climat.",
+  "nativeDashboardsTemplateSmall": "Petit écran (1280x800)",
+  "nativeDashboardsTemplateSmallHint": "Moins de cartes, plus grandes, pour un écran de 8 pouces.",
+  "nativeDashboardsTemplateExtraSmall": "Très petit écran (960x480)",
+  "nativeDashboardsTemplateExtraSmallHint": "L'essentiel en quelques grandes cartes pour un écran de 5 pouces."
 }

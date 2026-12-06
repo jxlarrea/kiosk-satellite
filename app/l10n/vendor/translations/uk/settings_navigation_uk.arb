@@ -319,12 +319,16 @@
   "nativeDashboardsShowCardBackground": "Показувати тло картки",
   "nativeDashboardsWrapSecondaryInfo": "Переносити додаткову інформацію",
   "nativeDashboardsChooseTemplate": "Виберіть шаблон",
-  "nativeDashboardsHomeTemplateHint": "Огляд, світло за кімнатами та клімат.",
   "nativeDashboardsUseTemplateSkin": "Використати оформлення {skin}?",
   "nativeDashboardsUseTemplateSkinText": "Цю панель керування створено для нього. Оформлення застосовується до всіх нативних панелей керування.",
   "nativeDashboardsUseSkin": "Використати оформлення",
-  "nativeDashboardsHomeTemplate": "Головна",
   "nativeDashboardsTemplatesBuiltIn": "Вбудовані",
   "nativeDashboardsTemplatesPlugins": "Плагіни",
-  "nativeDashboardsTemplateFromPlugin": "З плагіна {plugin}"
+  "nativeDashboardsTemplateFromPlugin": "З плагіна {plugin}",
+  "nativeDashboardsTemplateTablet": "Планшет (1920x1080)",
+  "nativeDashboardsTemplateTabletHint": "Огляд із камерою, світло за кімнатами та клімат.",
+  "nativeDashboardsTemplateSmall": "Малий екран (1280x800)",
+  "nativeDashboardsTemplateSmallHint": "Менше карток, але більших, для 8-дюймового екрана.",
+  "nativeDashboardsTemplateExtraSmall": "Дуже малий екран (960x480)",
+  "nativeDashboardsTemplateExtraSmallHint": "Найважливіше в кількох великих картках для 5-дюймового екрана."
 }

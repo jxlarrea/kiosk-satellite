@@ -319,12 +319,16 @@
   "nativeDashboardsShowCardBackground": "显示卡片背景",
   "nativeDashboardsWrapSecondaryInfo": "次要信息自动换行",
   "nativeDashboardsChooseTemplate": "选择模板",
-  "nativeDashboardsHomeTemplateHint": "概览、按房间分组的灯光和气候。",
   "nativeDashboardsUseTemplateSkin": "使用“{skin}”皮肤？",
   "nativeDashboardsUseTemplateSkinText": "此仪表盘为它而设计。皮肤会应用到所有原生仪表盘。",
   "nativeDashboardsUseSkin": "使用皮肤",
-  "nativeDashboardsHomeTemplate": "首页",
   "nativeDashboardsTemplatesBuiltIn": "内置",
   "nativeDashboardsTemplatesPlugins": "插件",
-  "nativeDashboardsTemplateFromPlugin": "来自 {plugin}"
+  "nativeDashboardsTemplateFromPlugin": "来自 {plugin}",
+  "nativeDashboardsTemplateTablet": "平板 (1920x1080)",
+  "nativeDashboardsTemplateTabletHint": "带一个摄像头的概览、按房间分组的灯光和气候。",
+  "nativeDashboardsTemplateSmall": "小屏幕 (1280x800)",
+  "nativeDashboardsTemplateSmallHint": "为 8 英寸屏幕准备的更少、更大的卡片。",
+  "nativeDashboardsTemplateExtraSmall": "超小屏幕 (960x480)",
+  "nativeDashboardsTemplateExtraSmallHint": "为 5 英寸屏幕准备的几张大卡片，只放最常用的内容。"
 }

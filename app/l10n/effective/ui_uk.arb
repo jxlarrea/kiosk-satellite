@@ -46646,19 +46646,6 @@
       ]
     }
   },
-  "nativeDashboardsHomeTemplateHint": "Огляд, світло за кімнатами та клімат.",
-  "@nativeDashboardsHomeTemplateHint": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "What the built-in Home template has, under its name in the Start from template picker.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
   "nativeDashboardsUseTemplateSkin": "Використати оформлення {skin}?",
   "@nativeDashboardsUseTemplateSkin": {
     "context": "Native Dashboards:Dashboards",
@@ -46695,19 +46682,6 @@
   "@nativeDashboardsUseSkin": {
     "context": "Native Dashboards:Dashboards",
     "description": "Button that switches the Skin setting to the skin a new dashboard's template is made for.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsHomeTemplate": "Головна",
-  "@nativeDashboardsHomeTemplate": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "Name of the built-in template in the Start from template picker, on the device and in the remote admin.",
     "x-locations": {
       "device": [
         "Settings > Native Dashboards"
@@ -46760,6 +46734,84 @@
         "type": "String",
         "example": "Skin Lab"
       }
+    }
+  },
+  "nativeDashboardsTemplateTablet": "Планшет (1920x1080)",
+  "@nativeDashboardsTemplateTablet": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Name of the built-in template for tablets in the Start from template picker. Keep 1920x1080, the screen's size in pixels.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTemplateTabletHint": "Огляд із камерою, світло за кімнатами та клімат.",
+  "@nativeDashboardsTemplateTabletHint": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "What the built-in tablet template has, under its name in the Start from template picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTemplateSmall": "Малий екран (1280x800)",
+  "@nativeDashboardsTemplateSmall": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Name of the built-in template for 8 inch screens such as the Echo Show 8 in the Start from template picker. Keep 1280x800, the screen's size in pixels.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTemplateSmallHint": "Менше карток, але більших, для 8-дюймового екрана.",
+  "@nativeDashboardsTemplateSmallHint": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "What the built-in template for 8 inch screens has, under its name in the Start from template picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTemplateExtraSmall": "Дуже малий екран (960x480)",
+  "@nativeDashboardsTemplateExtraSmall": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Name of the built-in template for 5 inch screens such as the Echo Show 5 in the Start from template picker. Keep 960x480, the screen's size in pixels.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTemplateExtraSmallHint": "Найважливіше в кількох великих картках для 5-дюймового екрана.",
+  "@nativeDashboardsTemplateExtraSmallHint": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "What the built-in template for 5 inch screens has, under its name in the Start from template picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
     }
   },
   "settingAdaptiveBrightnessTitle": "Адаптивна яскравість",
