@@ -310,9 +310,7 @@
   "nativeDashboardsOpensUp": "Nach oben",
   "nativeDashboardsOpensDown": "Nach unten",
   "nativeDashboardsCreatedOn": "Erstellt auf",
-  "nativeDashboardsDiscardChanges": "Änderungen verwerfen",
   "nativeDashboardsDiscardTitle": "Änderungen verwerfen?",
-  "nativeDashboardsDiscardMessage": "Das Dashboard wird wieder so, wie es zu Beginn der Bearbeitung war.",
-  "nativeDashboardsDiscard": "Verwerfen",
-  "nativeDashboardsSaved": "Gespeichert"
+  "nativeDashboardsDiscardRevertMessage": "Macht alle Änderungen am Dashboard aus dieser Bearbeitungssitzung rückgängig.",
+  "nativeDashboardsDiscard": "Verwerfen"
 }

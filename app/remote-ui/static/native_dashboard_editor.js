@@ -393,16 +393,6 @@ export async function openDashboardEditor(d, { onClose } = {}) {
   document.body.appendChild(root);
   document.body.classList.add('nde-open');
 
-  // A moment of Saved in the bar after each change reaches the kiosk.
-  const savedNote = el('span', 'nde-saved', t('nativeDashboardsSaved'));
-  savedNote.setAttribute('role', 'status');
-  let savedTimer = null;
-  const flashSaved = () => {
-    savedNote.classList.add('show');
-    clearTimeout(savedTimer);
-    savedTimer = setTimeout(() => savedNote.classList.remove('show'), 1600);
-  };
-
   // Saves on their way to the kiosk.
   const saving = new Set();
   const track = (promise) => {
@@ -516,7 +506,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     ]);
     // Every change is saved as it is made: Discard changes puts the
     // dashboard back as it was when the editor opened.
-    const discardBtn = el('button', 'btn-text nde-discard', t('nativeDashboardsDiscardChanges'));
+    const discardBtn = el('button', 'btn-text nde-discard', t('nativeDashboardsDiscard'));
     discardBtn.type = 'button';
     discardBtn.disabled = !s.start || JSON.stringify(s.doc) === JSON.stringify(s.start);
     discardBtn.addEventListener('click', () => discard());
@@ -527,7 +517,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     left.append(closeBtn, title, viewSel, viewSettings, el('span', 'nde-rule'),
       labeled(t('nativeDashboardsViewport'), sizeSel), labeled(t('settingsMenuTheme'), themeSel), el('span', 'nde-spinner'));
     const right = el('div', 'nde-bar-group');
-    right.append(undoBtn, redoBtn, el('span', 'nde-rule'), addBtn, el('span', 'nde-rule'), savedNote, discardBtn, done);
+    right.append(undoBtn, redoBtn, el('span', 'nde-rule'), addBtn, el('span', 'nde-rule'), discardBtn, done);
     bar.replaceChildren(left, right);
   }
 
@@ -917,7 +907,6 @@ export async function openDashboardEditor(d, { onClose } = {}) {
       s.doc = r.data.doc;
       s.rev = r.data.rev;
       s.reveal = true;
-      flashSaved();
       if (r.data.at) s.selected = { kind: 'card', at: r.data.at };
       else if (r.data.dock != null) s.selected = { kind: 'dock', dock: r.data.dock };
       else if (r.data.section != null) s.selected = { kind: 'section', view: viewIndex(), section: r.data.section };
@@ -941,7 +930,6 @@ export async function openDashboardEditor(d, { onClose } = {}) {
       s.doc = r.data.doc;
       s.rev = r.data.rev;
       s.selected = null;
-      flashSaved();
       await render();
       afterEdit();
     } finally {
@@ -956,7 +944,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
   async function discard() {
     const yes = await messageBox({
       title: t('nativeDashboardsDiscardTitle'),
-      message: t('nativeDashboardsDiscardMessage'),
+      message: t('nativeDashboardsDiscardRevertMessage'),
       buttons: [t('commonCancel'), t('nativeDashboardsDiscard')],
       buttonText: (x) => x,
     });
@@ -1113,7 +1101,6 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     s.lastSetting = { row: row.id, at: now };
     s.doc = r.data.doc;
     s.rev = r.data.rev;
-    flashSaved();
     clearTimeout(s.drawTimer);
     s.drawTimer = setTimeout(() => render(), 120);
     paintBar();

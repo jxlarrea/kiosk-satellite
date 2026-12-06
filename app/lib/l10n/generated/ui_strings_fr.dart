@@ -12540,20 +12540,14 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsCreatedOn => 'Créé sur';
 
   @override
-  String get nativeDashboardsDiscardChanges => 'Abandonner les modifications';
-
-  @override
   String get nativeDashboardsDiscardTitle => 'Abandonner les modifications ?';
 
   @override
-  String get nativeDashboardsDiscardMessage =>
-      'Le tableau de bord revient à son état du début de la modification.';
+  String get nativeDashboardsDiscardRevertMessage =>
+      'Annule toutes les modifications apportées au tableau de bord pendant cette session de modification.';
 
   @override
   String get nativeDashboardsDiscard => 'Abandonner';
-
-  @override
-  String get nativeDashboardsSaved => 'Enregistré';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';

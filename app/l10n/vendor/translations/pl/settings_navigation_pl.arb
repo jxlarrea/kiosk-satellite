@@ -310,9 +310,7 @@
   "nativeDashboardsOpensUp": "W górę",
   "nativeDashboardsOpensDown": "W dół",
   "nativeDashboardsCreatedOn": "Utworzono na",
-  "nativeDashboardsDiscardChanges": "Odrzuć zmiany",
   "nativeDashboardsDiscardTitle": "Odrzucić zmiany?",
-  "nativeDashboardsDiscardMessage": "Pulpit wróci do stanu z początku edycji.",
-  "nativeDashboardsDiscard": "Odrzuć",
-  "nativeDashboardsSaved": "Zapisano"
+  "nativeDashboardsDiscardRevertMessage": "Cofa wszystkie zmiany wprowadzone w pulpicie podczas tej sesji edycji.",
+  "nativeDashboardsDiscard": "Odrzuć"
 }

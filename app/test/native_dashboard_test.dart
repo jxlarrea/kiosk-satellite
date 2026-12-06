@@ -1300,10 +1300,6 @@ void main() {
         saved.expand((s) => s.cards).any((c) => c.config['heading'] == 'Desk'),
         isTrue,
       );
-      // Saved shows for a moment.
-      expect(find.text('Saved'), findsOneWidget);
-      await tester.pump(const Duration(seconds: 3));
-      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });
 
@@ -1315,7 +1311,7 @@ void main() {
         await pumpEditor(tester);
         Finder discard() => find.descendant(
           of: find.byType(DashboardEditBar),
-          matching: find.text('Discard changes'),
+          matching: find.text('Discard'),
         );
         // Nothing to discard yet.
         expect(
@@ -1339,7 +1335,14 @@ void main() {
         await tester.tap(discard());
         await tester.pumpAndSettle();
         expect(find.text('Discard changes?'), findsOneWidget);
-        await tester.tap(find.text('Discard'));
+        expect(
+          find.text(
+            'Reverts all changes done to the dashboard on this edit '
+            'session.',
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('Discard').last);
         await tester.pumpAndSettle();
         expect(manager.editor.value, isNull);
         expect(manager.byPath('office')!.toJson(), before);

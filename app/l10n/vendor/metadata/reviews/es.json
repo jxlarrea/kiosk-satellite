@@ -28478,5 +28478,10 @@
     "source": "13b6059f93174bee59c226886f45a2182db8848ece722597336f8fcba05caac0",
     "translation": "1a878a55c594b0f72cfeb04a09946e9571edd22d31279df43f8834a69f67d2fc",
     "author": "Xavier Larrea"
+  },
+  "nativeDashboardsDiscardRevertMessage": {
+    "source": "50327848fcf3395d1534cd8e5a447d0482cfb19805654ba9eb4ad1e5103b2311",
+    "translation": "fe60c467b2b1e555000bd2f70049929f43e46b871c2a28bf9bae039e65d8811f",
+    "author": "Xavier Larrea"
   }
 }

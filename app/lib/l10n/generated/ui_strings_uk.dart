@@ -12449,20 +12449,14 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsCreatedOn => 'Створено на';
 
   @override
-  String get nativeDashboardsDiscardChanges => 'Скинути зміни';
-
-  @override
   String get nativeDashboardsDiscardTitle => 'Скинути зміни?';
 
   @override
-  String get nativeDashboardsDiscardMessage =>
-      'Панель повернеться до стану, у якому була на початку редагування.';
+  String get nativeDashboardsDiscardRevertMessage =>
+      'Скасовує всі зміни панелі, зроблені за цей сеанс редагування.';
 
   @override
   String get nativeDashboardsDiscard => 'Скинути';
-
-  @override
-  String get nativeDashboardsSaved => 'Збережено';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';

@@ -310,9 +310,7 @@
   "nativeDashboardsOpensUp": "Omhoog",
   "nativeDashboardsOpensDown": "Omlaag",
   "nativeDashboardsCreatedOn": "Gemaakt op",
-  "nativeDashboardsDiscardChanges": "Wijzigingen negeren",
   "nativeDashboardsDiscardTitle": "Wijzigingen negeren?",
-  "nativeDashboardsDiscardMessage": "Het dashboard wordt weer zoals het was toen het bewerken begon.",
-  "nativeDashboardsDiscard": "Negeren",
-  "nativeDashboardsSaved": "Opgeslagen"
+  "nativeDashboardsDiscardRevertMessage": "Draait alle wijzigingen aan het dashboard uit deze bewerkingssessie terug.",
+  "nativeDashboardsDiscard": "Negeren"
 }

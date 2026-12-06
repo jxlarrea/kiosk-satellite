@@ -310,9 +310,7 @@
   "nativeDashboardsOpensUp": "Verso l'alto",
   "nativeDashboardsOpensDown": "Verso il basso",
   "nativeDashboardsCreatedOn": "Creata su",
-  "nativeDashboardsDiscardChanges": "Scarta modifiche",
   "nativeDashboardsDiscardTitle": "Scartare le modifiche?",
-  "nativeDashboardsDiscardMessage": "La plancia torna com'era all'inizio della modifica.",
-  "nativeDashboardsDiscard": "Scarta",
-  "nativeDashboardsSaved": "Salvato"
+  "nativeDashboardsDiscardRevertMessage": "Annulla tutte le modifiche apportate alla plancia in questa sessione di modifica.",
+  "nativeDashboardsDiscard": "Scarta"
 }

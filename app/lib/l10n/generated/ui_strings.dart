@@ -21699,12 +21699,6 @@ abstract class UiStrings {
   /// **'Created on'**
   String get nativeDashboardsCreatedOn;
 
-  /// A button beside Done in the native dashboard editor: undoes every change made since editing started.
-  ///
-  /// In en, this message translates to:
-  /// **'Discard changes'**
-  String get nativeDashboardsDiscardChanges;
-
   /// Title of the dialog that confirms discarding every change made in the native dashboard editor.
   ///
   /// In en, this message translates to:
@@ -21714,20 +21708,14 @@ abstract class UiStrings {
   /// Message of the dialog that confirms discarding every change made in the native dashboard editor.
   ///
   /// In en, this message translates to:
-  /// **'The dashboard goes back to how it was when editing started.'**
-  String get nativeDashboardsDiscardMessage;
+  /// **'Reverts all changes done to the dashboard on this edit session.'**
+  String get nativeDashboardsDiscardRevertMessage;
 
   /// The confirming button of the dialog that discards every change made in the native dashboard editor.
   ///
   /// In en, this message translates to:
   /// **'Discard'**
   String get nativeDashboardsDiscard;
-
-  /// Shown for a moment in the native dashboard editor after a change is saved.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved'**
-  String get nativeDashboardsSaved;
 
   /// Setting label.
   ///

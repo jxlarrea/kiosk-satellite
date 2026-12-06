@@ -310,9 +310,7 @@
   "nativeDashboardsOpensUp": "Hacia arriba",
   "nativeDashboardsOpensDown": "Hacia abajo",
   "nativeDashboardsCreatedOn": "Creado en",
-  "nativeDashboardsDiscardChanges": "Descartar cambios",
   "nativeDashboardsDiscardTitle": "¿Descartar los cambios?",
-  "nativeDashboardsDiscardMessage": "El panel vuelve a como estaba al empezar a editarlo.",
-  "nativeDashboardsDiscard": "Descartar",
-  "nativeDashboardsSaved": "Guardado"
+  "nativeDashboardsDiscardRevertMessage": "Revierte todos los cambios hechos al panel en esta sesión de edición.",
+  "nativeDashboardsDiscard": "Descartar"
 }

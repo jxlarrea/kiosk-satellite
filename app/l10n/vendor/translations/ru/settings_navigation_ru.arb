@@ -310,9 +310,7 @@
   "nativeDashboardsOpensUp": "Вверх",
   "nativeDashboardsOpensDown": "Вниз",
   "nativeDashboardsCreatedOn": "Создано на",
-  "nativeDashboardsDiscardChanges": "Сбросить изменения",
   "nativeDashboardsDiscardTitle": "Сбросить изменения?",
-  "nativeDashboardsDiscardMessage": "Панель вернётся к виду, который был в начале редактирования.",
-  "nativeDashboardsDiscard": "Сбросить",
-  "nativeDashboardsSaved": "Сохранено"
+  "nativeDashboardsDiscardRevertMessage": "Отменяет все изменения панели, сделанные за этот сеанс редактирования.",
+  "nativeDashboardsDiscard": "Сбросить"
 }

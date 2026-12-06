@@ -12513,20 +12513,14 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsCreatedOn => 'Creata su';
 
   @override
-  String get nativeDashboardsDiscardChanges => 'Scarta modifiche';
-
-  @override
   String get nativeDashboardsDiscardTitle => 'Scartare le modifiche?';
 
   @override
-  String get nativeDashboardsDiscardMessage =>
-      'La plancia torna com\'era all\'inizio della modifica.';
+  String get nativeDashboardsDiscardRevertMessage =>
+      'Annulla tutte le modifiche apportate alla plancia in questa sessione di modifica.';
 
   @override
   String get nativeDashboardsDiscard => 'Scarta';
-
-  @override
-  String get nativeDashboardsSaved => 'Salvato';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';

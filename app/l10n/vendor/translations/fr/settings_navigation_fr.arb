@@ -310,9 +310,7 @@
   "nativeDashboardsOpensUp": "Vers le haut",
   "nativeDashboardsOpensDown": "Vers le bas",
   "nativeDashboardsCreatedOn": "Créé sur",
-  "nativeDashboardsDiscardChanges": "Abandonner les modifications",
   "nativeDashboardsDiscardTitle": "Abandonner les modifications ?",
-  "nativeDashboardsDiscardMessage": "Le tableau de bord revient à son état du début de la modification.",
-  "nativeDashboardsDiscard": "Abandonner",
-  "nativeDashboardsSaved": "Enregistré"
+  "nativeDashboardsDiscardRevertMessage": "Annule toutes les modifications apportées au tableau de bord pendant cette session de modification.",
+  "nativeDashboardsDiscard": "Abandonner"
 }

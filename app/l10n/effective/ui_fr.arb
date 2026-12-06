@@ -46592,19 +46592,6 @@
       ]
     }
   },
-  "nativeDashboardsDiscardChanges": "Abandonner les modifications",
-  "@nativeDashboardsDiscardChanges": {
-    "context": "Native Dashboards:Editor",
-    "description": "A button beside Done in the native dashboard editor: undoes every change made since editing started.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
   "nativeDashboardsDiscardTitle": "Abandonner les modifications ?",
   "@nativeDashboardsDiscardTitle": {
     "context": "Native Dashboards:Editor",
@@ -46618,8 +46605,8 @@
       ]
     }
   },
-  "nativeDashboardsDiscardMessage": "Le tableau de bord revient à son état du début de la modification.",
-  "@nativeDashboardsDiscardMessage": {
+  "nativeDashboardsDiscardRevertMessage": "Annule toutes les modifications apportées au tableau de bord pendant cette session de modification.",
+  "@nativeDashboardsDiscardRevertMessage": {
     "context": "Native Dashboards:Editor",
     "description": "Message of the dialog that confirms discarding every change made in the native dashboard editor.",
     "x-locations": {
@@ -46635,19 +46622,6 @@
   "@nativeDashboardsDiscard": {
     "context": "Native Dashboards:Editor",
     "description": "The confirming button of the dialog that discards every change made in the native dashboard editor.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsSaved": "Enregistré",
-  "@nativeDashboardsSaved": {
-    "context": "Native Dashboards:Editor",
-    "description": "Shown for a moment in the native dashboard editor after a change is saved.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"
