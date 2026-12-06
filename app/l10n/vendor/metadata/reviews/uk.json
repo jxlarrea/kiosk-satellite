@@ -34277,5 +34277,11 @@
     "translation": "73055bcd6d193bda10b1070894a42971d24b7cdbf74cc9bf3d658511fcd0dccd",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "settingCameraPreferHlsGo2RtcDescription": {
+    "source": "b5fb03e8085c4d3ac9ccc06473a72108b80688297dae0bb516fe8b576c3423f1",
+    "translation": "62fbfd3cc75ad51ba17807a2efc02081bfaeadc686a6d75c8de166476e92ab26",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

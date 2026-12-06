@@ -28493,5 +28493,10 @@
     "source": "7e6cfabc780c6c24b438ff04f22709f2cc702a5eb66d1ebe8ec8e771aa23e212",
     "translation": "23306e0f9078d0a5b93275663ee1c2091429f79a66b111f55fb439fffda1f0b3",
     "author": "Xavier Larrea"
+  },
+  "settingCameraPreferHlsGo2RtcDescription": {
+    "source": "b5fb03e8085c4d3ac9ccc06473a72108b80688297dae0bb516fe8b576c3423f1",
+    "translation": "0063a32a7b45e3e8a46a84c4328f9f0cbd685bd5cbaf6ea6ff637a29fd601173",
+    "author": "Xavier Larrea"
   }
 }

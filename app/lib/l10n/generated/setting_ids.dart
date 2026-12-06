@@ -1152,13 +1152,9 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingCameraAllowH265Title",
     "description": "settingCameraAllowH265Description",
   },
-  "camera.prefer_mse": {
-    "title": "settingCameraPreferMseTitle",
-    "description": "settingCameraPreferMseDescription",
-  },
   "camera.prefer_hls": {
     "title": "settingCameraPreferHlsTitle",
-    "description": "settingCameraPreferHlsDescription",
+    "description": "settingCameraPreferHlsGo2RtcDescription",
   },
   "camera.snapshot_while_connecting": {
     "title": "settingCameraSnapshotWhileConnectingTitle",

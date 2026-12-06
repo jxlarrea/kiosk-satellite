@@ -26,32 +26,6 @@
       ]
     }
   },
-  "settingCameraPreferMseTitle": "Prefer MSE over WebRTC",
-  "@settingCameraPreferMseTitle": {
-    "context": "Settings > Camera Streams > Playback",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Camera Streams > Playback"
-      ],
-      "remoteAdmin": [
-        "Camera Streams > Playback"
-      ]
-    }
-  },
-  "settingCameraPreferMseDescription": "Stream Go2RTC cameras over MSE first. For devices that cannot play WebRTC; adds a second or two of delay.",
-  "@settingCameraPreferMseDescription": {
-    "context": "Settings > Camera Streams > Playback",
-    "description": "Help below this setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Camera Streams > Playback"
-      ],
-      "remoteAdmin": [
-        "Camera Streams > Playback"
-      ]
-    }
-  },
   "settingCameraPreferHlsTitle": "Prefer HLS over WebRTC",
   "@settingCameraPreferHlsTitle": {
     "context": "Settings > Camera Streams > Playback",
@@ -65,8 +39,8 @@
       ]
     }
   },
-  "settingCameraPreferHlsDescription": "Stream Home Assistant cameras over HLS first. For devices that cannot play WebRTC; adds a few seconds of delay.",
-  "@settingCameraPreferHlsDescription": {
+  "settingCameraPreferHlsGo2RtcDescription": "Stream Go2RTC and Home Assistant cameras over HLS first, for devices that cannot play WebRTC. Adds a few seconds of delay.",
+  "@settingCameraPreferHlsGo2RtcDescription": {
     "context": "Settings > Camera Streams > Playback",
     "description": "Help below this setting.",
     "x-locations": {

@@ -23370,32 +23370,6 @@
       ]
     }
   },
-  "settingCameraPreferMseTitle": "MSE verkiezen boven WebRTC",
-  "@settingCameraPreferMseTitle": {
-    "context": "Settings > Camera Streams > Playback",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Camera Streams > Playback"
-      ],
-      "remoteAdmin": [
-        "Camera Streams > Playback"
-      ]
-    }
-  },
-  "settingCameraPreferMseDescription": "Stream Go2RTC-camera's bij voorkeur via MSE. Bedoeld voor apparaten die WebRTC niet kunnen afspelen; dit voegt één of twee seconden vertraging toe.",
-  "@settingCameraPreferMseDescription": {
-    "context": "Settings > Camera Streams > Playback",
-    "description": "Help below this setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Camera Streams > Playback"
-      ],
-      "remoteAdmin": [
-        "Camera Streams > Playback"
-      ]
-    }
-  },
   "settingCameraPreferHlsTitle": "HLS verkiezen boven WebRTC",
   "@settingCameraPreferHlsTitle": {
     "context": "Settings > Camera Streams > Playback",
@@ -23409,8 +23383,8 @@
       ]
     }
   },
-  "settingCameraPreferHlsDescription": "Stream Home Assistant-camera's bij voorkeur via HLS. Bedoeld voor apparaten die WebRTC niet kunnen afspelen; dit voegt enkele seconden vertraging toe.",
-  "@settingCameraPreferHlsDescription": {
+  "settingCameraPreferHlsGo2RtcDescription": "Stream Go2RTC- en Home Assistant-camera's bij voorkeur via HLS. Bedoeld voor apparaten die WebRTC niet kunnen afspelen; dit voegt enkele seconden vertraging toe.",
+  "@settingCameraPreferHlsGo2RtcDescription": {
     "context": "Settings > Camera Streams > Playback",
     "description": "Help below this setting.",
     "x-locations": {

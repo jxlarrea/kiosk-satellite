@@ -266,23 +266,6 @@ class _CameraSettingsPanelState extends State<CameraSettingsPanel> {
               ),
             ),
             SearchLandingTarget(
-              id: defs.cameraPreferMse.key,
-              child: SwitchListTile(
-                title: Text(defs.cameraPreferMse.localizedTitle(context)),
-                subtitle: Text(
-                  defs.cameraPreferMse.localizedDescription(context),
-                ),
-                value: widget.container.settings.get(defs.cameraPreferMse),
-                onChanged: (value) async {
-                  await widget.container.settings.setFromJson(
-                    defs.cameraPreferMse.key,
-                    value,
-                  );
-                  if (mounted) setState(() {});
-                },
-              ),
-            ),
-            SearchLandingTarget(
               id: defs.cameraPreferHls.key,
               child: SwitchListTile(
                 title: Text(defs.cameraPreferHls.localizedTitle(context)),

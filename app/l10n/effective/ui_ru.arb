@@ -23370,32 +23370,6 @@
       ]
     }
   },
-  "settingCameraPreferMseTitle": "Предпочитать MSE, а не WebRTC",
-  "@settingCameraPreferMseTitle": {
-    "context": "Settings > Camera Streams > Playback",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Camera Streams > Playback"
-      ],
-      "remoteAdmin": [
-        "Camera Streams > Playback"
-      ]
-    }
-  },
-  "settingCameraPreferMseDescription": "Стримить камеры Go2RTC сначала через MSE. Для устройств, не играющих WebRTC; добавляет секунду-две задержки.",
-  "@settingCameraPreferMseDescription": {
-    "context": "Settings > Camera Streams > Playback",
-    "description": "Help below this setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Camera Streams > Playback"
-      ],
-      "remoteAdmin": [
-        "Camera Streams > Playback"
-      ]
-    }
-  },
   "settingCameraPreferHlsTitle": "Предпочитать HLS, а не WebRTC",
   "@settingCameraPreferHlsTitle": {
     "context": "Settings > Camera Streams > Playback",
@@ -23409,8 +23383,8 @@
       ]
     }
   },
-  "settingCameraPreferHlsDescription": "Стримить камеры Home Assistant сначала через HLS. Для устройств, не играющих WebRTC; добавляет несколько секунд задержки.",
-  "@settingCameraPreferHlsDescription": {
+  "settingCameraPreferHlsGo2RtcDescription": "Стримить камеры Go2RTC и Home Assistant сначала через HLS. Для устройств, не играющих WebRTC; добавляет несколько секунд задержки.",
+  "@settingCameraPreferHlsGo2RtcDescription": {
     "context": "Settings > Camera Streams > Playback",
     "description": "Help below this setting.",
     "x-locations": {

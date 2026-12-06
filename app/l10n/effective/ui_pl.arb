@@ -23370,32 +23370,6 @@
       ]
     }
   },
-  "settingCameraPreferMseTitle": "Preferuj MSE zamiast WebRTC",
-  "@settingCameraPreferMseTitle": {
-    "context": "Settings > Camera Streams > Playback",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Camera Streams > Playback"
-      ],
-      "remoteAdmin": [
-        "Camera Streams > Playback"
-      ]
-    }
-  },
-  "settingCameraPreferMseDescription": "Strumienie kamer Go2RTC są najpierw przesyłane przez MSE. Dla urządzeń, które nie odtwarzają WebRTC; opóźnienie wzrasta o sekundę lub dwie.",
-  "@settingCameraPreferMseDescription": {
-    "context": "Settings > Camera Streams > Playback",
-    "description": "Help below this setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Camera Streams > Playback"
-      ],
-      "remoteAdmin": [
-        "Camera Streams > Playback"
-      ]
-    }
-  },
   "settingCameraPreferHlsTitle": "Preferuj HLS zamiast WebRTC",
   "@settingCameraPreferHlsTitle": {
     "context": "Settings > Camera Streams > Playback",
@@ -23409,8 +23383,8 @@
       ]
     }
   },
-  "settingCameraPreferHlsDescription": "Strumienie kamer Home Assistant są najpierw przesyłane przez HLS. Dla urządzeń, które nie odtwarzają WebRTC; opóźnienie wzrasta o kilka sekund.",
-  "@settingCameraPreferHlsDescription": {
+  "settingCameraPreferHlsGo2RtcDescription": "Strumienie kamer Go2RTC i Home Assistant są najpierw przesyłane przez HLS. Dla urządzeń, które nie odtwarzają WebRTC; opóźnienie wzrasta o kilka sekund.",
+  "@settingCameraPreferHlsGo2RtcDescription": {
     "context": "Settings > Camera Streams > Playback",
     "description": "Help below this setting.",
     "x-locations": {

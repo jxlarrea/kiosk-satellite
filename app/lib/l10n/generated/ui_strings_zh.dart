@@ -5969,18 +5969,11 @@ class UiStringsZh extends UiStrings {
       '直接播放 H.265 摄像头视频流。无法解码 H.265 的设备会显示空白画面。';
 
   @override
-  String get settingCameraPreferMseTitle => '优先使用 MSE 而非 WebRTC';
-
-  @override
-  String get settingCameraPreferMseDescription =>
-      '优先通过 MSE 播放 Go2RTC 摄像头视频流，适用于无法播放 WebRTC 的设备，会增加一至两秒延迟。';
-
-  @override
   String get settingCameraPreferHlsTitle => '优先使用 HLS 而非 WebRTC';
 
   @override
-  String get settingCameraPreferHlsDescription =>
-      '优先通过 HLS 播放 Home Assistant 摄像头视频流，适用于无法播放 WebRTC 的设备，会增加数秒延迟。';
+  String get settingCameraPreferHlsGo2RtcDescription =>
+      '优先通过 HLS 播放 Go2RTC 和 Home Assistant 摄像头视频流，适用于无法播放 WebRTC 的设备，会增加数秒延迟。';
 
   @override
   String get settingCameraSnapshotWhileConnectingTitle => '连接时显示快照';
@@ -23805,18 +23798,11 @@ class UiStringsZhCn extends UiStringsZh {
       '直接播放 H.265 摄像头视频流。无法解码 H.265 的设备会显示空白画面。';
 
   @override
-  String get settingCameraPreferMseTitle => '优先使用 MSE 而非 WebRTC';
-
-  @override
-  String get settingCameraPreferMseDescription =>
-      '优先通过 MSE 播放 Go2RTC 摄像头视频流，适用于无法播放 WebRTC 的设备，会增加一至两秒延迟。';
-
-  @override
   String get settingCameraPreferHlsTitle => '优先使用 HLS 而非 WebRTC';
 
   @override
-  String get settingCameraPreferHlsDescription =>
-      '优先通过 HLS 播放 Home Assistant 摄像头视频流，适用于无法播放 WebRTC 的设备，会增加数秒延迟。';
+  String get settingCameraPreferHlsGo2RtcDescription =>
+      '优先通过 HLS 播放 Go2RTC 和 Home Assistant 摄像头视频流，适用于无法播放 WebRTC 的设备，会增加数秒延迟。';
 
   @override
   String get settingCameraSnapshotWhileConnectingTitle => '连接时显示快照';

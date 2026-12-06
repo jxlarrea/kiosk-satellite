@@ -6265,18 +6265,11 @@ class UiStringsIt extends UiStrings {
       'Riproduce i flussi H.265 delle telecamere così come sono. Un dispositivo che non può decodificare H.265 mostra invece un\'immagine vuota.';
 
   @override
-  String get settingCameraPreferMseTitle => 'Preferisci MSE a WebRTC';
-
-  @override
-  String get settingCameraPreferMseDescription =>
-      'Usa prima MSE per le telecamere Go2RTC. Per i dispositivi che non riproducono WebRTC; aggiunge uno o due secondi di ritardo.';
-
-  @override
   String get settingCameraPreferHlsTitle => 'Preferisci HLS a WebRTC';
 
   @override
-  String get settingCameraPreferHlsDescription =>
-      'Usa prima HLS per le telecamere di Home Assistant. Per i dispositivi che non riproducono WebRTC; aggiunge qualche secondo di ritardo.';
+  String get settingCameraPreferHlsGo2RtcDescription =>
+      'Usa prima HLS per le telecamere Go2RTC e di Home Assistant. Per i dispositivi che non riproducono WebRTC; aggiunge qualche secondo di ritardo.';
 
   @override
   String get settingCameraSnapshotWhileConnectingTitle =>

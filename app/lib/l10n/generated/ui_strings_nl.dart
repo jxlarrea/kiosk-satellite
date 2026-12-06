@@ -6258,18 +6258,11 @@ class UiStringsNl extends UiStrings {
       'Speel H.265-camerastreams ongewijzigd af. Een apparaat dat H.265 niet kan decoderen, toont in plaats daarvan een leeg beeld.';
 
   @override
-  String get settingCameraPreferMseTitle => 'MSE verkiezen boven WebRTC';
-
-  @override
-  String get settingCameraPreferMseDescription =>
-      'Stream Go2RTC-camera\'s bij voorkeur via MSE. Bedoeld voor apparaten die WebRTC niet kunnen afspelen; dit voegt één of twee seconden vertraging toe.';
-
-  @override
   String get settingCameraPreferHlsTitle => 'HLS verkiezen boven WebRTC';
 
   @override
-  String get settingCameraPreferHlsDescription =>
-      'Stream Home Assistant-camera\'s bij voorkeur via HLS. Bedoeld voor apparaten die WebRTC niet kunnen afspelen; dit voegt enkele seconden vertraging toe.';
+  String get settingCameraPreferHlsGo2RtcDescription =>
+      'Stream Go2RTC- en Home Assistant-camera\'s bij voorkeur via HLS. Bedoeld voor apparaten die WebRTC niet kunnen afspelen; dit voegt enkele seconden vertraging toe.';
 
   @override
   String get settingCameraSnapshotWhileConnectingTitle =>

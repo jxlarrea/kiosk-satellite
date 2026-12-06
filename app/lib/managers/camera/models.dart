@@ -153,13 +153,13 @@ class CameraSource {
 
   /// Available playback protocols in preference order. Auto follows the
   /// global preference. An explicit choice leads only when supported.
-  List<String> playbackTransports({
-    bool preferMse = false,
-    bool preferHls = false,
-  }) {
+  /// [preferHls] puts HLS first for Go2RTC cameras as well, where `mse` is
+  /// Go2RTC's own stream: its HLS in the native camera view, MSE in the
+  /// WebView player.
+  List<String> playbackTransports({bool preferHls = false}) {
     if (kind == 'go2rtc') {
       if (missing) return const ['webrtc'];
-      return preferMse ? const ['mse', 'webrtc'] : const ['webrtc', 'mse'];
+      return preferHls ? const ['mse', 'webrtc'] : const ['webrtc', 'mse'];
     }
     if (kind != 'ha') return const ['webrtc'];
     final types = streamTypes;

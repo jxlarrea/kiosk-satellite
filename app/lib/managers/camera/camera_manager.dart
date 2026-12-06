@@ -1099,7 +1099,6 @@ class CameraManager extends Manager {
         .firstOrNull;
     if (camera == null) return const [];
     return camera.playbackTransports(
-      preferMse: _settings.get(defs.cameraPreferMse),
       preferHls: _settings.get(defs.cameraPreferHls),
     );
   }

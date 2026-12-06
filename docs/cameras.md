@@ -141,7 +141,7 @@ Go2RTC cameras always attempt to stream over WebRTC first to take advantage of i
 
 A WebRTC answer from Go2RTC includes any addresses listed under `candidates:` in its configuration. Go2RTC copies those entries into the answer without checking them, so an entry written like a TURN URL, such as `192.168.1.10:8555?transport=tcp`, produces a candidate with an invalid port that WebRTC refuses along with the whole answer. Kiosk Satellite drops such candidates before using the answer and writes a warning to the App Logs naming the line. Keep those entries as `host:port`, with an optional `/tcp` or `/udp` suffix.
 
-If you are using a device you know struggles with WebRTC, you can enable **Prefer MSE over WebRTC** (**Settings** > **Camera Streams** > **Playback**). This reverses the priority, making Go2RTC's HLS stream the default and WebRTC the fallback. It is also a great tool for testing. Note that this setting does not affect WHEP cameras (which are strictly WebRTC) or Home Assistant cameras (which use [their own fallback method](#home-assistant-cameras-and-hls)).
+If you are using a device you know struggles with WebRTC, you can enable **Prefer HLS over WebRTC** (**Settings** > **Camera Streams** > **Playback**). This reverses the priority, making Go2RTC's HLS stream the default and WebRTC the fallback. It is also a great tool for testing. The same setting puts HLS first for [Home Assistant cameras](#home-assistant-cameras-and-hls). WHEP cameras are strictly WebRTC and ignore it.
 
 ## Home Assistant Cameras and HLS
 
@@ -149,7 +149,7 @@ Most Home Assistant cameras lack a native WebRTC path unless you have specifical
 
 Because the app plays whatever stream Home Assistant provides, the H.265 decoding rules mentioned earlier still apply. If the device cannot decode the format, the camera tile will display a clear error message instead of sitting silently blank.
 
-You can toggle **Prefer HLS over WebRTC** (**Settings** > **Camera Streams** > **Playback**) to reverse the default priority for Home Assistant cameras that support both. This is the exact counterpart to the Go2RTC toggle, useful for testing or for older devices that struggle with WebRTC feeds.
+You can toggle **Prefer HLS over WebRTC** (**Settings** > **Camera Streams** > **Playback**) to reverse the default priority for Home Assistant cameras that support both. It does the same for [Go2RTC cameras](#go2rtc-cameras-webrtc-and-hls), and it is useful for testing or for older devices that struggle with WebRTC feeds.
 
 To make things easy, every camera listed in your settings menu will clearly display which formats it supports, letting you verify its transport options at a glance.
 

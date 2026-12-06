@@ -413,7 +413,6 @@ class _CameraPlayerState extends State<CameraPlayer> {
   }
 
   List<String> _transportsFor(CameraSource camera) => camera.playbackTransports(
-    preferMse: widget.container.settings.get(defs.cameraPreferMse),
     preferHls: widget.container.settings.get(defs.cameraPreferHls),
   );
 

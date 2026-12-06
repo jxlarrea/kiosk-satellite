@@ -1700,12 +1700,9 @@ final _messages = <String, String Function(UiStrings)>{
   'settingCameraAllowH265Title': (s) => s.settingCameraAllowH265Title,
   'settingCameraAllowH265Description': (s) =>
       s.settingCameraAllowH265Description,
-  'settingCameraPreferMseTitle': (s) => s.settingCameraPreferMseTitle,
-  'settingCameraPreferMseDescription': (s) =>
-      s.settingCameraPreferMseDescription,
   'settingCameraPreferHlsTitle': (s) => s.settingCameraPreferHlsTitle,
-  'settingCameraPreferHlsDescription': (s) =>
-      s.settingCameraPreferHlsDescription,
+  'settingCameraPreferHlsGo2RtcDescription': (s) =>
+      s.settingCameraPreferHlsGo2RtcDescription,
   'settingCameraSnapshotWhileConnectingTitle': (s) =>
       s.settingCameraSnapshotWhileConnectingTitle,
   'settingCameraSnapshotWhileConnectingDescription': (s) =>

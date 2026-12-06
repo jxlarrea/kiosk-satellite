@@ -1173,8 +1173,8 @@ export async function loadCameras() {
   ));
 
   // Mirrors the device's Playback section (ui/camera_settings.dart).
-  const playbackKeys = ['camera.allow_h265', 'camera.prefer_mse',
-    'camera.prefer_hls', 'camera.snapshot_while_connecting',
+  const playbackKeys = ['camera.allow_h265', 'camera.prefer_hls',
+    'camera.snapshot_while_connecting',
     'camera.single_audio', 'camera.pinch_zoom', 'camera.auto_dismiss_seconds'];
   const playback = playbackKeys
     .map((key) => settings.find((setting) => setting.key === key))

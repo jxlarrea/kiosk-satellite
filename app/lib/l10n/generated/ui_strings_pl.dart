@@ -6244,18 +6244,11 @@ class UiStringsPl extends UiStrings {
       'Strumienie z kamer w standardzie kompresji H.265 są odtwarzane bez konwersji. Urządzenie, które nie potrafi dekodować H.265, pokazuje zamiast nich pusty obraz.';
 
   @override
-  String get settingCameraPreferMseTitle => 'Preferuj MSE zamiast WebRTC';
-
-  @override
-  String get settingCameraPreferMseDescription =>
-      'Strumienie kamer Go2RTC są najpierw przesyłane przez MSE. Dla urządzeń, które nie odtwarzają WebRTC; opóźnienie wzrasta o sekundę lub dwie.';
-
-  @override
   String get settingCameraPreferHlsTitle => 'Preferuj HLS zamiast WebRTC';
 
   @override
-  String get settingCameraPreferHlsDescription =>
-      'Strumienie kamer Home Assistant są najpierw przesyłane przez HLS. Dla urządzeń, które nie odtwarzają WebRTC; opóźnienie wzrasta o kilka sekund.';
+  String get settingCameraPreferHlsGo2RtcDescription =>
+      'Strumienie kamer Go2RTC i Home Assistant są najpierw przesyłane przez HLS. Dla urządzeń, które nie odtwarzają WebRTC; opóźnienie wzrasta o kilka sekund.';
 
   @override
   String get settingCameraSnapshotWhileConnectingTitle =>

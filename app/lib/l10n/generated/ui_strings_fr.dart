@@ -6278,18 +6278,11 @@ class UiStringsFr extends UiStrings {
       'Lire les flux caméra H.265 tels quels. Un appareil incapable de décoder le H.265 affiche une image vide à la place.';
 
   @override
-  String get settingCameraPreferMseTitle => 'Préférer MSE à WebRTC';
-
-  @override
-  String get settingCameraPreferMseDescription =>
-      'Diffuser d\'abord les caméras Go2RTC via MSE. Pour les appareils incapables de lire le WebRTC ; ajoute une ou deux secondes de délai.';
-
-  @override
   String get settingCameraPreferHlsTitle => 'Préférer HLS à WebRTC';
 
   @override
-  String get settingCameraPreferHlsDescription =>
-      'Diffuser d\'abord les caméras Home Assistant via HLS. Pour les appareils incapables de lire le WebRTC ; ajoute quelques secondes de délai.';
+  String get settingCameraPreferHlsGo2RtcDescription =>
+      'Diffuser d\'abord les caméras Go2RTC et Home Assistant via HLS. Pour les appareils incapables de lire le WebRTC ; ajoute quelques secondes de délai.';
 
   @override
   String get settingCameraSnapshotWhileConnectingTitle =>

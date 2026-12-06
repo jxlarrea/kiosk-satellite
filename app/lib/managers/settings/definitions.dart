@@ -10906,33 +10906,21 @@ const cameraAllowH265 = SettingDef<bool>(
   category: 'Cameras',
 );
 
-// Off by default: WebRTC is near-realtime and stays the first choice, with
-// MSE as the automatic fallback when a stream connects and decodes nothing
-// (issue #160). On, the order flips — for devices whose browser cannot do
-// WebRTC at all (Fire tablets), and for forcing MSE to test it.
-const cameraPreferMse = SettingDef<bool>(
-  key: 'camera.prefer_mse',
-  type: SettingType.boolean,
-  defaultValue: false,
-  title: 'Prefer MSE over WebRTC',
-  description:
-      'Stream Go2RTC cameras over MSE first. For devices that cannot play '
-      'WebRTC; adds a second or two of delay.',
-  category: 'Cameras',
-);
-
-// The HLS twin of the toggle above, for Home Assistant cameras that offer
-// both transports: WebRTC leads for latency, HLS is the automatic fallback.
-// On, the order flips — for devices whose WebRTC cannot play these streams,
-// and for forcing HLS to test it.
+// Off by default: WebRTC is near realtime and stays the first choice, with
+// HLS as the automatic fallback when a stream connects and decodes nothing
+// (issue #160). On, the order flips for Go2RTC cameras (Go2RTC's own HLS
+// stream) and Home Assistant cameras that offer both, for devices whose
+// WebRTC cannot play these streams and for forcing HLS to test it. It took
+// over Prefer MSE over WebRTC (camera.prefer_mse), which the settings
+// migration carries into it.
 const cameraPreferHls = SettingDef<bool>(
   key: 'camera.prefer_hls',
   type: SettingType.boolean,
   defaultValue: false,
   title: 'Prefer HLS over WebRTC',
   description:
-      'Stream Home Assistant cameras over HLS first. For devices that '
-      'cannot play WebRTC; adds a few seconds of delay.',
+      'Stream Go2RTC and Home Assistant cameras over HLS first, for devices '
+      'that cannot play WebRTC. Adds a few seconds of delay.',
   category: 'Cameras',
 );
 
@@ -16816,7 +16804,6 @@ const List<SettingDef<Object>> allSettings = [
   pauseDashboardCameras,
   wsFilter,
   cameraAllowH265,
-  cameraPreferMse,
   cameraPreferHls,
   cameraSnapshotWhileConnecting,
   cameraSingleAudio,

@@ -6190,18 +6190,11 @@ class UiStringsEn extends UiStrings {
       'Play H.265 camera streams as they are. A device that cannot decode H.265 shows a blank image instead.';
 
   @override
-  String get settingCameraPreferMseTitle => 'Prefer MSE over WebRTC';
-
-  @override
-  String get settingCameraPreferMseDescription =>
-      'Stream Go2RTC cameras over MSE first. For devices that cannot play WebRTC; adds a second or two of delay.';
-
-  @override
   String get settingCameraPreferHlsTitle => 'Prefer HLS over WebRTC';
 
   @override
-  String get settingCameraPreferHlsDescription =>
-      'Stream Home Assistant cameras over HLS first. For devices that cannot play WebRTC; adds a few seconds of delay.';
+  String get settingCameraPreferHlsGo2RtcDescription =>
+      'Stream Go2RTC and Home Assistant cameras over HLS first, for devices that cannot play WebRTC. Adds a few seconds of delay.';
 
   @override
   String get settingCameraSnapshotWhileConnectingTitle =>

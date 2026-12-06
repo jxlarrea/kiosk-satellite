@@ -10865,26 +10865,14 @@ abstract class UiStrings {
   /// Setting label.
   ///
   /// In en, this message translates to:
-  /// **'Prefer MSE over WebRTC'**
-  String get settingCameraPreferMseTitle;
-
-  /// Help below this setting.
-  ///
-  /// In en, this message translates to:
-  /// **'Stream Go2RTC cameras over MSE first. For devices that cannot play WebRTC; adds a second or two of delay.'**
-  String get settingCameraPreferMseDescription;
-
-  /// Setting label.
-  ///
-  /// In en, this message translates to:
   /// **'Prefer HLS over WebRTC'**
   String get settingCameraPreferHlsTitle;
 
   /// Help below this setting.
   ///
   /// In en, this message translates to:
-  /// **'Stream Home Assistant cameras over HLS first. For devices that cannot play WebRTC; adds a few seconds of delay.'**
-  String get settingCameraPreferHlsDescription;
+  /// **'Stream Go2RTC and Home Assistant cameras over HLS first, for devices that cannot play WebRTC. Adds a few seconds of delay.'**
+  String get settingCameraPreferHlsGo2RtcDescription;
 
   /// Setting label.
   ///

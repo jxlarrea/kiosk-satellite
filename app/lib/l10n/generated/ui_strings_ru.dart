@@ -6222,18 +6222,11 @@ class UiStringsRu extends UiStrings {
       'Проигрывать потоки камер H.265 как есть. Устройство без декодирования H.265 покажет пустое изображение.';
 
   @override
-  String get settingCameraPreferMseTitle => 'Предпочитать MSE, а не WebRTC';
-
-  @override
-  String get settingCameraPreferMseDescription =>
-      'Стримить камеры Go2RTC сначала через MSE. Для устройств, не играющих WebRTC; добавляет секунду-две задержки.';
-
-  @override
   String get settingCameraPreferHlsTitle => 'Предпочитать HLS, а не WebRTC';
 
   @override
-  String get settingCameraPreferHlsDescription =>
-      'Стримить камеры Home Assistant сначала через HLS. Для устройств, не играющих WebRTC; добавляет несколько секунд задержки.';
+  String get settingCameraPreferHlsGo2RtcDescription =>
+      'Стримить камеры Go2RTC и Home Assistant сначала через HLS. Для устройств, не играющих WebRTC; добавляет несколько секунд задержки.';
 
   @override
   String get settingCameraSnapshotWhileConnectingTitle =>
