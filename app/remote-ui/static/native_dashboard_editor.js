@@ -35,8 +35,8 @@ const ICONS = {
 // their names, what they show and their icons.
 const CARD_GROUPS = [
   ['controls', 'nativeDashboardsControls', ['tile', 'light', 'thermostat', 'cover', 'button', 'mini-media-player']],
-  ['information', 'nativeDashboardsInformation', ['sensor', 'entities', 'mini-graph', 'clock-weather', 'clock', 'picture-entity', 'glance', 'badges']],
-  ['layout', 'nativeDashboardsLayout', ['heading', 'navigation', 'picture']],
+  ['information', 'nativeDashboardsInformation', ['sensor', 'entities', 'mini-graph', 'clock-weather', 'clock', 'picture-entity', 'glance', 'badges', 'template']],
+  ['layout', 'nativeDashboardsLayout', ['heading', 'navigation', 'picture', 'markdown']],
 ];
 const CARD_TEXT = {
   tile: ['nativeDashboardsTile', 'nativeDashboardsTileHint'],
@@ -56,6 +56,8 @@ const CARD_TEXT = {
   glance: ['nativeDashboardsGlance', 'nativeDashboardsGlanceHint'],
   picture: ['nativeDashboardsPicture', 'nativeDashboardsPictureHint'],
   badges: ['nativeDashboardsBadges', 'nativeDashboardsBadgesHint'],
+  markdown: ['nativeDashboardsMarkdown', 'nativeDashboardsMarkdownHint'],
+  template: ['nativeDashboardsTemplateCard', 'nativeDashboardsTemplateCardHint'],
 };
 const CARD_ICONS = {
   'tile': 'M20,20H4A2,2 0 0,1 2,18V6A2,2 0 0,1 4,4H20A2,2 0 0,1 22,6V18A2,2 0 0,1 20,20M4,6V18H20V6H4Z',
@@ -75,6 +77,8 @@ const CARD_ICONS = {
   'glance': 'M3 11H11V3H3M5 5H9V9H5M13 21H21V13H13M15 15H19V19H15M3 21H11V13H3M5 15H9V19H5M13 3V11H21V3M19 9H15V5H19Z',
   'picture': 'M19,19H5V5H19M19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M13.96,12.29L11.21,15.83L9.25,13.47L6.5,17H17.5L13.96,12.29Z',
   'badges': 'M6.5 10C7.3 10 8 9.3 8 8.5S7.3 7 6.5 7 5 7.7 5 8.5 5.7 10 6.5 10M9 6L16 13L11 18L4 11V6H9M9 4H4C2.9 4 2 4.9 2 6V11C2 11.6 2.2 12.1 2.6 12.4L9.6 19.4C9.9 19.8 10.4 20 11 20S12.1 19.8 12.4 19.4L17.4 14.4C17.8 14 18 13.5 18 13C18 12.4 17.8 11.9 17.4 11.6L10.4 4.6C10.1 4.2 9.6 4 9 4M13.5 5.7L14.5 4.7L21.4 11.6C21.8 12 22 12.5 22 13S21.8 14.1 21.4 14.4L16 19.8L15 18.8L20.7 13L13.5 5.7Z',
+  'markdown': 'M20.56 18H3.44C2.65 18 2 17.37 2 16.59V7.41C2 6.63 2.65 6 3.44 6H20.56C21.35 6 22 6.63 22 7.41V16.59C22 17.37 21.35 18 20.56 18M3.44 6.94C3.18 6.94 2.96 7.15 2.96 7.41V16.6C2.96 16.85 3.18 17.06 3.44 17.06H20.56C20.82 17.06 21.04 16.85 21.04 16.6V7.41C21.04 7.15 20.82 6.94 20.56 6.94H3.44M4.89 15.19V8.81H6.81L8.73 11.16L10.65 8.81H12.58V15.19H10.65V11.53L8.73 13.88L6.81 11.53V15.19H4.89M16.9 15.19L14 12.09H15.94V8.81H17.86V12.09H19.79L16.9 15.19',
+  'template': 'M8,3A2,2 0 0,0 6,5V9A2,2 0 0,1 4,11H3V13H4A2,2 0 0,1 6,15V19A2,2 0 0,0 8,21H10V19H8V14A2,2 0 0,0 6,12A2,2 0 0,0 8,10V5H10V3M16,3A2,2 0 0,1 18,5V9A2,2 0 0,0 20,11H21V13H20A2,2 0 0,0 18,15V19A2,2 0 0,1 16,21H14V19H16V14A2,2 0 0,1 18,12A2,2 0 0,1 16,10V5H14V3H16Z',
 };
 
 // Sizes to edit at, in logical pixels. This kiosk asks the kiosk for its own.

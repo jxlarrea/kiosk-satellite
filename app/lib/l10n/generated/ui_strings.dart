@@ -21705,6 +21705,66 @@ abstract class UiStrings {
   /// **'What lies behind the cards: the skin\'s own, a color or an image.'**
   String get settingNativeDashboardsBackgroundSkinDescription;
 
+  /// The name of Home Assistant's Markdown card in the native dashboard card picker and its settings title: text written in Markdown, with Home Assistant templates in it. Markdown is a product name and usually stays as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Markdown'**
+  String get nativeDashboardsMarkdown;
+
+  /// What the Markdown card shows, under its name in the native dashboard card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Text with Markdown and Home Assistant templates.'**
+  String get nativeDashboardsMarkdownHint;
+
+  /// The name of the Template card in the native dashboard card picker and its settings title: a card whose icon and lines come from Home Assistant templates, as the Mushroom template card. Use the word Home Assistant uses for templates.
+  ///
+  /// In en, this message translates to:
+  /// **'Template'**
+  String get nativeDashboardsTemplateCard;
+
+  /// What the Template card shows, under its name in the native dashboard card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'An icon and two lines from Home Assistant templates.'**
+  String get nativeDashboardsTemplateCardHint;
+
+  /// A field in the Markdown card's settings: the text the card shows, in Markdown with Home Assistant templates.
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get nativeDashboardsContent;
+
+  /// A field in the Template card's settings: the template for the card's first, larger line. Pairs with Secondary info.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary info'**
+  String get nativeDashboardsPrimaryInfo;
+
+  /// A field in the Template card's settings: the icon of the small badge on the corner of the card's icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Badge icon'**
+  String get nativeDashboardsBadgeIcon;
+
+  /// A field in the Template card's settings: the color of the small badge on the corner of the card's icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Badge color'**
+  String get nativeDashboardsBadgeColor;
+
+  /// A switch in the Markdown card's settings, on by default. Off, the text shows on the dashboard with no card behind it.
+  ///
+  /// In en, this message translates to:
+  /// **'Show card background'**
+  String get nativeDashboardsShowCardBackground;
+
+  /// A switch in the Template card's settings: lets the second line run over several lines instead of being cut short.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap secondary info'**
+  String get nativeDashboardsWrapSecondaryInfo;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

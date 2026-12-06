@@ -882,6 +882,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
 
   void _follow() {
     _dropOldForecasts();
+    _dropOldTemplates();
     final ids = _visibleIds;
     entities.seed({
       for (final id in ids)
@@ -907,8 +908,24 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     _cacheWrite = null;
     final dir = _dir;
     final ids = _visibleIds;
-    if (dir == null || ids.isEmpty) return;
-    _stateCache = {..._stateCache, ...entities.snapshot(ids)};
+    if (dir == null) return;
+    if (ids.isNotEmpty) {
+      _stateCache = {..._stateCache, ...entities.snapshot(ids)};
+    }
+    // Every template typed in the editor leaves a result: past 100, only
+    // the ones watched now stay.
+    final cached = [
+      for (final k in _stateCache.keys)
+        if (k.startsWith('template:')) k,
+    ];
+    if (cached.length > 100) {
+      _stateCache = {
+        for (final e in _stateCache.entries)
+          if (!e.key.startsWith('template:') ||
+              _templates.containsKey(e.key.substring(9)))
+            e.key: e.value,
+      };
+    }
     try {
       final file = File('${dir.path}/state_cache.json');
       final temp = File('${file.path}.tmp');
@@ -1049,6 +1066,114 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// two minutes, so a card drawn again shows its days at once, and
   /// dropped by [_dropOldForecasts].
   final _forecastLetGo = <String, DateTime>{};
+
+  /// The Home Assistant templates cards watch, by [templateKey]: the last
+  /// result, the subscription and how many cards watch it.
+  final _templates =
+      <
+        String,
+        ({ValueNotifier<TemplateResult?> value, int handle, int refs})
+      >{};
+
+  /// When each template no card watches any more was let go. Kept two
+  /// minutes, as a forecast is.
+  final _templateLetGo = <String, DateTime>{};
+
+  /// The key a template is watched and cached by: the template and the
+  /// variables it renders with.
+  static String templateKey(String template, Map<String, Object?> variables) =>
+      sha1
+          .convert(utf8.encode(jsonEncode([template, variables])))
+          .toString()
+          .substring(0, 16);
+
+  /// [template] rendered by Home Assistant with [variables], as its
+  /// `render_template` sends it, kept current while watched: Home
+  /// Assistant renders it again when an entity it reads changes, or each
+  /// minute for one that reads the time. The last result shows at once
+  /// from the state cache while the first one is on its way. Each watch
+  /// is ended with [releaseTemplate] and the same key.
+  ValueListenable<TemplateResult?> watchTemplate(
+    String template,
+    Map<String, Object?> variables,
+  ) {
+    final key = templateKey(template, variables);
+    _templateLetGo.remove(key);
+    final kept = _templates[key];
+    if (kept != null) {
+      _templates[key] = (
+        value: kept.value,
+        handle: kept.handle,
+        refs: kept.refs + 1,
+      );
+      return kept.value;
+    }
+    final cached = _stateCache['template:$key'];
+    final value = ValueNotifier<TemplateResult?>(
+      cached is String ? TemplateResult(cached) : null,
+    );
+    void set(TemplateResult r) {
+      if (value.value == r) return;
+      value.value = r;
+      // Saved with the next write of the entities' states.
+      if (r.error == null) {
+        _stateCache = {..._stateCache, 'template:$key': r.text};
+      }
+    }
+
+    final handle = socket.subscribe(
+      {
+        'type': 'render_template',
+        'template': template,
+        'variables': variables,
+        'strict': false,
+        'report_errors': true,
+      },
+      (event) {
+        if (event.containsKey('result')) {
+          set(TemplateResult(templateText(event['result'])));
+        } else if (event['error'] != null &&
+            '${event['level'] ?? 'ERROR'}' == 'ERROR') {
+          set(
+            TemplateResult(value.value?.text ?? '', error: '${event['error']}'),
+          );
+        }
+      },
+      onError: (error) =>
+          set(TemplateResult(value.value?.text ?? '', error: error)),
+    );
+    _templates[key] = (value: value, handle: handle, refs: 1);
+    return value;
+  }
+
+  /// Ends one watch of the template [watchTemplate] keyed [key].
+  void releaseTemplate(String key) {
+    final kept = _templates[key];
+    if (kept == null) return;
+    if (kept.refs > 1) {
+      _templates[key] = (
+        value: kept.value,
+        handle: kept.handle,
+        refs: kept.refs - 1,
+      );
+      return;
+    }
+    // The last watch: kept two minutes, swept with the forecasts.
+    _templates[key] = (value: kept.value, handle: kept.handle, refs: 0);
+    _templateLetGo[key] = DateTime.now();
+  }
+
+  void _dropOldTemplates() {
+    final now = DateTime.now();
+    for (final MapEntry(key: key, value: at) in [..._templateLetGo.entries]) {
+      if (now.difference(at) < const Duration(minutes: 2)) continue;
+      _templateLetGo.remove(key);
+      final kept = _templates.remove(key);
+      if (kept == null) continue;
+      socket.unsubscribe(kept.handle);
+      kept.value.dispose();
+    }
+  }
 
   void _dropOldForecasts() {
     final now = DateTime.now();
@@ -1739,3 +1864,33 @@ Map<String, Object?>? withoutRetiredFields(Map<String, Object?> doc) {
   final out = clean(doc) as Map<String, Object?>;
   return changed ? out : null;
 }
+
+/// A template's result as Home Assistant rendered it, and the error it
+/// reported, if any. The last good text stays with an error.
+@immutable
+class TemplateResult {
+  const TemplateResult(this.text, {this.error});
+  final String text;
+  final String? error;
+
+  @override
+  bool operator ==(Object other) =>
+      other is TemplateResult && other.text == text && other.error == error;
+
+  @override
+  int get hashCode => Object.hash(text, error);
+}
+
+/// A rendered result as text: Home Assistant answers a number, a boolean,
+/// a list or an object where the template's output reads as one.
+String templateText(Object? result) => switch (result) {
+  null => '',
+  String s => s,
+  num() || bool() => '$result',
+  _ => jsonEncode(result),
+};
+
+/// Whether [text] holds a Jinja template, rather than plain words that
+/// need no Home Assistant to show.
+bool isTemplate(String text) =>
+    text.contains('{{') || text.contains('{%') || text.contains('{#');

@@ -51,6 +51,8 @@ String cardTypeName(BuildContext context, String type) {
     'badges' => l.nativeDashboardsBadges,
     'clock' => l.nativeDashboardsDigitalClock,
     'mini-media-player' => l.nativeDashboardsMiniMediaPlayer,
+    'markdown' => l.nativeDashboardsMarkdown,
+    'template' => l.nativeDashboardsTemplateCard,
     _ => type,
   };
 }
@@ -75,6 +77,8 @@ String _cardTypeHint(BuildContext context, String type) {
     'badges' => l.nativeDashboardsBadgesHint,
     'clock' => l.nativeDashboardsDigitalClockHint,
     'mini-media-player' => l.nativeDashboardsMiniMediaPlayerHint,
+    'markdown' => l.nativeDashboardsMarkdownHint,
+    'template' => l.nativeDashboardsTemplateCardHint,
     _ => '',
   };
 }
@@ -97,6 +101,8 @@ const _cardTypeIcons = {
   'badges': 'mdi:tag-multiple-outline',
   'clock': 'mdi:clock-digital',
   'mini-media-player': 'mdi:music-box-outline',
+  'markdown': 'mdi:language-markdown-outline',
+  'template': 'mdi:code-braces',
 };
 
 /// The card types by kind, as the Add card picker groups them.
@@ -118,8 +124,9 @@ const cardTypeGroups = {
     'picture-entity',
     'glance',
     'badges',
+    'template',
   ],
-  'layout': ['heading', 'navigation', 'picture'],
+  'layout': ['heading', 'navigation', 'picture', 'markdown'],
 };
 
 /// The Add card picker, in the frame and look of the entity and dashboard
@@ -1157,7 +1164,20 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    measuredCardHeights.addListener(_measured);
+  }
+
+  /// A card sized by what it shows measured a new height: the canvas lays
+  /// out again around it.
+  void _measured() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   void dispose() {
+    measuredCardHeights.removeListener(_measured);
     _scroll.dispose();
     _sideways.dispose();
     super.dispose();
@@ -2955,6 +2975,23 @@ class _SchemaRowState extends State<_SchemaRow> {
           title: row.title,
           child: TextField(
             controller: _text,
+            decoration: InputDecoration(hintText: row.placeholder),
+            onChanged: (v) => widget.onChanged(v, merge: row.merge),
+          ),
+        );
+      // A Home Assistant template: several lines in a typewriter face,
+      // with no autocorrect to change its words.
+      case 'template':
+        return _Row(
+          title: row.title,
+          child: TextField(
+            controller: _text,
+            minLines: 1,
+            maxLines: 8,
+            autocorrect: false,
+            enableSuggestions: false,
+            keyboardType: TextInputType.multiline,
+            style: const TextStyle(fontFamily: 'monospace', fontSize: 14),
             decoration: InputDecoration(hintText: row.placeholder),
             onChanged: (v) => widget.onChanged(v, merge: row.merge),
           ),

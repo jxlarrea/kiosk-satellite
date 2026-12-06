@@ -3760,6 +3760,18 @@ final _messages = <String, String Function(UiStrings)>{
       s.settingNativeDashboardsTapSoundSkinDescription,
   'settingNativeDashboardsBackgroundSkinDescription': (s) =>
       s.settingNativeDashboardsBackgroundSkinDescription,
+  'nativeDashboardsMarkdown': (s) => s.nativeDashboardsMarkdown,
+  'nativeDashboardsMarkdownHint': (s) => s.nativeDashboardsMarkdownHint,
+  'nativeDashboardsTemplateCard': (s) => s.nativeDashboardsTemplateCard,
+  'nativeDashboardsTemplateCardHint': (s) => s.nativeDashboardsTemplateCardHint,
+  'nativeDashboardsContent': (s) => s.nativeDashboardsContent,
+  'nativeDashboardsPrimaryInfo': (s) => s.nativeDashboardsPrimaryInfo,
+  'nativeDashboardsBadgeIcon': (s) => s.nativeDashboardsBadgeIcon,
+  'nativeDashboardsBadgeColor': (s) => s.nativeDashboardsBadgeColor,
+  'nativeDashboardsShowCardBackground': (s) =>
+      s.nativeDashboardsShowCardBackground,
+  'nativeDashboardsWrapSecondaryInfo': (s) =>
+      s.nativeDashboardsWrapSecondaryInfo,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

@@ -12429,6 +12429,39 @@ class UiStringsRu extends UiStrings {
       'Что находится под карточками: фон облика, цвет или изображение.';
 
   @override
+  String get nativeDashboardsMarkdown => 'Markdown';
+
+  @override
+  String get nativeDashboardsMarkdownHint =>
+      'Текст с Markdown и шаблонами Home Assistant.';
+
+  @override
+  String get nativeDashboardsTemplateCard => 'Шаблон';
+
+  @override
+  String get nativeDashboardsTemplateCardHint =>
+      'Значок и две строки из шаблонов Home Assistant.';
+
+  @override
+  String get nativeDashboardsContent => 'Содержимое';
+
+  @override
+  String get nativeDashboardsPrimaryInfo => 'Основная информация';
+
+  @override
+  String get nativeDashboardsBadgeIcon => 'Значок метки';
+
+  @override
+  String get nativeDashboardsBadgeColor => 'Цвет метки';
+
+  @override
+  String get nativeDashboardsShowCardBackground => 'Показывать фон карточки';
+
+  @override
+  String get nativeDashboardsWrapSecondaryInfo =>
+      'Переносить дополнительную информацию';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

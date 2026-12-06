@@ -12516,6 +12516,40 @@ class UiStringsIt extends UiStrings {
       'Cosa c\'è dietro le schede: lo sfondo dello stile, un colore o un\'immagine.';
 
   @override
+  String get nativeDashboardsMarkdown => 'Markdown';
+
+  @override
+  String get nativeDashboardsMarkdownHint =>
+      'Testo con Markdown e modelli di Home Assistant.';
+
+  @override
+  String get nativeDashboardsTemplateCard => 'Modello';
+
+  @override
+  String get nativeDashboardsTemplateCardHint =>
+      'Un\'icona e due righe da modelli di Home Assistant.';
+
+  @override
+  String get nativeDashboardsContent => 'Contenuto';
+
+  @override
+  String get nativeDashboardsPrimaryInfo => 'Informazione principale';
+
+  @override
+  String get nativeDashboardsBadgeIcon => 'Icona del badge';
+
+  @override
+  String get nativeDashboardsBadgeColor => 'Colore del badge';
+
+  @override
+  String get nativeDashboardsShowCardBackground =>
+      'Mostra lo sfondo della scheda';
+
+  @override
+  String get nativeDashboardsWrapSecondaryInfo =>
+      'Manda a capo l\'informazione secondaria';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';
 
   @override

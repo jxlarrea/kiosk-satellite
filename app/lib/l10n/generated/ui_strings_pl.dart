@@ -12461,6 +12461,39 @@ class UiStringsPl extends UiStrings {
       'Co znajduje się pod kartami: tło skórki, kolor lub obraz.';
 
   @override
+  String get nativeDashboardsMarkdown => 'Markdown';
+
+  @override
+  String get nativeDashboardsMarkdownHint =>
+      'Tekst z Markdown i szablonami Home Assistant.';
+
+  @override
+  String get nativeDashboardsTemplateCard => 'Szablon';
+
+  @override
+  String get nativeDashboardsTemplateCardHint =>
+      'Ikona i dwa wiersze z szablonów Home Assistant.';
+
+  @override
+  String get nativeDashboardsContent => 'Treść';
+
+  @override
+  String get nativeDashboardsPrimaryInfo => 'Informacja główna';
+
+  @override
+  String get nativeDashboardsBadgeIcon => 'Ikona plakietki';
+
+  @override
+  String get nativeDashboardsBadgeColor => 'Kolor plakietki';
+
+  @override
+  String get nativeDashboardsShowCardBackground => 'Pokaż tło karty';
+
+  @override
+  String get nativeDashboardsWrapSecondaryInfo =>
+      'Zawijaj informację dodatkową';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override

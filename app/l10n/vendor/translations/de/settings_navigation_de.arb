@@ -316,5 +316,15 @@
   "settingsMenuNativeDashboardsSkinSummary": "Design, Vibration und Tastentöne",
   "nativeDashboardsUserInterfaceSkinHint": "Design, Größe, Vibration und Tippgeräusche",
   "settingNativeDashboardsTapSoundSkinDescription": "Spielt den Tastenton des Designs bei der Verwendung von Schaltflächen, Schiebereglern und Reglern in nativen Dashboards ab.",
-  "settingNativeDashboardsBackgroundSkinDescription": "Was hinter den Karten liegt: der Hintergrund des Designs, eine Farbe oder ein Bild."
+  "settingNativeDashboardsBackgroundSkinDescription": "Was hinter den Karten liegt: der Hintergrund des Designs, eine Farbe oder ein Bild.",
+  "nativeDashboardsMarkdown": "Markdown",
+  "nativeDashboardsMarkdownHint": "Text mit Markdown und Home-Assistant-Vorlagen.",
+  "nativeDashboardsTemplateCard": "Vorlage",
+  "nativeDashboardsTemplateCardHint": "Ein Symbol und zwei Zeilen aus Home-Assistant-Vorlagen.",
+  "nativeDashboardsContent": "Inhalt",
+  "nativeDashboardsPrimaryInfo": "Hauptinformation",
+  "nativeDashboardsBadgeIcon": "Abzeichensymbol",
+  "nativeDashboardsBadgeColor": "Abzeichenfarbe",
+  "nativeDashboardsShowCardBackground": "Kartenhintergrund anzeigen",
+  "nativeDashboardsWrapSecondaryInfo": "Zusatzinformation umbrechen"
 }

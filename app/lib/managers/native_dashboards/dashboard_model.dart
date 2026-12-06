@@ -35,6 +35,8 @@ const nativeCardTypes = {
   'badges',
   'clock',
   'mini-media-player',
+  'markdown',
+  'template',
 };
 
 final dashboardPathPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
@@ -385,6 +387,7 @@ class DashboardCard {
     'entities',
     'clock',
     'mini-media-player',
+    'markdown',
   };
 
   ({int columns, int rows}) get grid {
@@ -432,6 +435,11 @@ class DashboardCard {
     'glance' => (12, 2),
     'picture' => (12, 4),
     'badges' => (12, 1),
+    // Text across the section, as tall as it is.
+    'markdown' => (12, 2),
+    // Mushroom's template card is a tile's size, its icon over its lines
+    // when vertical.
+    'template' => (6, config['layout'] == 'vertical' ? 2 : 1),
     // A tile is one row, plus one for each feature row it shows.
     // A vertical tile takes a second row for its icon over its name.
     _ => (
@@ -482,6 +490,8 @@ String? _string(Object? v) => v is String && v.isNotEmpty ? v : null;
 /// never part.
 String? defaultTapKind(String type, String? entity) {
   if (type == 'picture' || entity == null || entity.isEmpty) return null;
+  if (type == 'markdown') return null;
+  if (type == 'template') return 'more-info';
   // A Cover card's own buttons move it: a tap opens its more info.
   if (type == 'light' || type == 'thermostat' || type == 'cover') {
     return 'more-info';

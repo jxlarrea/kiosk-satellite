@@ -195,6 +195,21 @@ List<SettingGroup> cardSettings(
       if ((r is Map ? r['entity'] : r) case final String id)
         (id, manager?.entities[id]?.friendlyName ?? id),
   ];
+  // A field Home Assistant renders as a template: several lines, in a
+  // typewriter face, one undo step while typed.
+  SettingRow template(String key, String title, {String? placeholder}) =>
+      SettingRow(
+        id: key,
+        kind: 'template',
+        title: title,
+        value: '${card[key] ?? ''}',
+        placeholder: placeholder,
+        merge: true,
+        apply: (v) {
+          final text = '${v ?? ''}';
+          return set(key, text.trim().isEmpty ? null : text);
+        },
+      );
   SettingRow toggle(
     String key,
     String title, {
@@ -268,6 +283,23 @@ List<SettingGroup> cardSettings(
         merge: true,
         apply: (v) => set('title', '${v ?? ''}'.trim()),
       ),
+    // Home Assistant's Markdown card: a title over Markdown whose Jinja
+    // templates Home Assistant renders.
+    if (type == 'markdown') ...[
+      SettingRow(
+        id: 'title',
+        kind: 'text',
+        title: l.nativeDashboardsHeadingStyleTitle,
+        value: '${card['title'] ?? ''}',
+        merge: true,
+        apply: (v) => set('title', '${v ?? ''}'.trim()),
+      ),
+      template(
+        'content',
+        l.nativeDashboardsContent,
+        placeholder: '## {{ now().strftime("%A") }}',
+      ),
+    ],
     if (type == 'picture') ...[
       SettingRow(
         id: 'image',
@@ -329,6 +361,7 @@ List<SettingGroup> cardSettings(
           'badges',
           'clock',
           'mini-media-player',
+          'markdown',
         }.contains(type) &&
         !(type == 'picture-entity' && kioskCamera))
       SettingRow(
@@ -350,6 +383,8 @@ List<SettingGroup> cardSettings(
       'badges',
       'clock',
       'mini-media-player',
+      'markdown',
+      'template',
     }.contains(type))
       SettingRow(
         id: 'name',
@@ -360,6 +395,16 @@ List<SettingGroup> cardSettings(
         merge: true,
         apply: (v) => set('name', '${v ?? ''}'.trim()),
       ),
+    // Mushroom's template card: its lines are templates, about the
+    // entity picked above them.
+    if (type == 'template') ...[
+      template(
+        'primary',
+        l.nativeDashboardsPrimaryInfo,
+        placeholder: "{{ states('sensor.temperature') }} °C",
+      ),
+      template('secondary', l.nativeDashboardsSecondaryInfo),
+    ],
   ];
 
   final appearance = <SettingRow>[
@@ -417,7 +462,46 @@ List<SettingGroup> cardSettings(
             ),
         ];
       }()
-    else if (type == 'clock') ...[
+    else if (type == 'markdown') ...[
+      // Home Assistant's text_only: the text alone, on no card.
+      toggle(
+        'text_only',
+        l.nativeDashboardsShowCardBackground,
+        on: card['text_only'] != true,
+        store: (v) => v ? null : true,
+      ),
+    ] else if (type == 'template') ...[
+      template('icon', l.intercomCallButtonIcon, placeholder: 'mdi:home'),
+      template('icon_color', l.nativeDashboardsIconColor, placeholder: 'amber'),
+      template(
+        'picture',
+        l.nativeDashboardsPicture,
+        placeholder: "{{ state_attr('person.you', 'entity_picture') }}",
+      ),
+      template(
+        'badge_icon',
+        l.nativeDashboardsBadgeIcon,
+        placeholder: 'mdi:alert',
+      ),
+      template('badge_color', l.nativeDashboardsBadgeColor, placeholder: 'red'),
+      SettingRow(
+        id: 'layout',
+        kind: 'choice',
+        title: l.nativeDashboardsLayout,
+        value: card['layout'] == 'vertical' ? 'vertical' : 'horizontal',
+        options: [
+          ('horizontal', l.nativeDashboardsHorizontal),
+          ('vertical', l.nativeDashboardsVertical),
+        ],
+        apply: (v) => set('layout', v == 'vertical' ? 'vertical' : null),
+      ),
+      toggle(
+        'multiline_secondary',
+        l.nativeDashboardsWrapSecondaryInfo,
+        on: card['multiline_secondary'] == true,
+        store: (v) => v ? true : null,
+      ),
+    ] else if (type == 'clock') ...[
       // Home Assistant's Clock card: clock_size, show_seconds and
       // time_format, and the date under it.
       SettingRow(
@@ -1281,6 +1365,7 @@ List<SettingGroup> cardSettings(
     'picture-entity',
     'picture',
     'cover',
+    'template',
   }.contains(type);
   final parsed = DashboardCard.fromJson(card, '');
   final grid = parsed.grid;

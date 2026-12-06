@@ -12543,6 +12543,40 @@ class UiStringsFr extends UiStrings {
       'Ce qui se trouve derrière les cartes : le fond de l\'habillage, une couleur ou une image.';
 
   @override
+  String get nativeDashboardsMarkdown => 'Markdown';
+
+  @override
+  String get nativeDashboardsMarkdownHint =>
+      'Du texte en Markdown avec des modèles Home Assistant.';
+
+  @override
+  String get nativeDashboardsTemplateCard => 'Modèle';
+
+  @override
+  String get nativeDashboardsTemplateCardHint =>
+      'Une icône et deux lignes issues de modèles Home Assistant.';
+
+  @override
+  String get nativeDashboardsContent => 'Contenu';
+
+  @override
+  String get nativeDashboardsPrimaryInfo => 'Information principale';
+
+  @override
+  String get nativeDashboardsBadgeIcon => 'Icône du badge';
+
+  @override
+  String get nativeDashboardsBadgeColor => 'Couleur du badge';
+
+  @override
+  String get nativeDashboardsShowCardBackground =>
+      'Afficher le fond de la carte';
+
+  @override
+  String get nativeDashboardsWrapSecondaryInfo =>
+      'Renvoyer l\'information secondaire à la ligne';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
 
   @override

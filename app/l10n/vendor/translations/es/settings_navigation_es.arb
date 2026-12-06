@@ -316,5 +316,15 @@
   "settingsMenuNativeDashboardsSkinSummary": "Estilo, vibración y sonidos al tocar",
   "nativeDashboardsUserInterfaceSkinHint": "Estilo, tamaño, vibración y sonidos al tocar",
   "settingNativeDashboardsTapSoundSkinDescription": "Reproduce el sonido de toque del estilo al usar botones, controles deslizantes y diales en los paneles nativos.",
-  "settingNativeDashboardsBackgroundSkinDescription": "Lo que hay detrás de las tarjetas: el fondo del estilo, un color o una imagen."
+  "settingNativeDashboardsBackgroundSkinDescription": "Lo que hay detrás de las tarjetas: el fondo del estilo, un color o una imagen.",
+  "nativeDashboardsMarkdown": "Markdown",
+  "nativeDashboardsMarkdownHint": "Texto con Markdown y plantillas de Home Assistant.",
+  "nativeDashboardsTemplateCard": "Plantilla",
+  "nativeDashboardsTemplateCardHint": "Un icono y dos líneas a partir de plantillas de Home Assistant.",
+  "nativeDashboardsContent": "Contenido",
+  "nativeDashboardsPrimaryInfo": "Información principal",
+  "nativeDashboardsBadgeIcon": "Icono de la insignia",
+  "nativeDashboardsBadgeColor": "Color de la insignia",
+  "nativeDashboardsShowCardBackground": "Mostrar fondo de la tarjeta",
+  "nativeDashboardsWrapSecondaryInfo": "Ajustar la información secundaria"
 }

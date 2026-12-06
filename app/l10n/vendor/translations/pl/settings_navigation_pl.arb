@@ -316,5 +316,15 @@
   "settingsMenuNativeDashboardsSkinSummary": "Skórka, haptyka i dźwięki dotknięcia",
   "nativeDashboardsUserInterfaceSkinHint": "Skórka, rozmiar, wibracje i dźwięki dotknięć",
   "settingNativeDashboardsTapSoundSkinDescription": "Odtwarzaj dźwięk dotknięcia skórki przy używaniu przycisków, suwaków i pokręteł na natywnych pulpitach.",
-  "settingNativeDashboardsBackgroundSkinDescription": "Co znajduje się pod kartami: tło skórki, kolor lub obraz."
+  "settingNativeDashboardsBackgroundSkinDescription": "Co znajduje się pod kartami: tło skórki, kolor lub obraz.",
+  "nativeDashboardsMarkdown": "Markdown",
+  "nativeDashboardsMarkdownHint": "Tekst z Markdown i szablonami Home Assistant.",
+  "nativeDashboardsTemplateCard": "Szablon",
+  "nativeDashboardsTemplateCardHint": "Ikona i dwa wiersze z szablonów Home Assistant.",
+  "nativeDashboardsContent": "Treść",
+  "nativeDashboardsPrimaryInfo": "Informacja główna",
+  "nativeDashboardsBadgeIcon": "Ikona plakietki",
+  "nativeDashboardsBadgeColor": "Kolor plakietki",
+  "nativeDashboardsShowCardBackground": "Pokaż tło karty",
+  "nativeDashboardsWrapSecondaryInfo": "Zawijaj informację dodatkową"
 }

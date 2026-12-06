@@ -11794,6 +11794,38 @@ class UiStringsZh extends UiStrings {
       '卡片后面显示的内容：皮肤自带的背景、颜色或图片。';
 
   @override
+  String get nativeDashboardsMarkdown => 'Markdown';
+
+  @override
+  String get nativeDashboardsMarkdownHint =>
+      '带有 Markdown 和 Home Assistant 模板的文本。';
+
+  @override
+  String get nativeDashboardsTemplateCard => '模板';
+
+  @override
+  String get nativeDashboardsTemplateCardHint =>
+      '由 Home Assistant 模板生成的图标和两行文字。';
+
+  @override
+  String get nativeDashboardsContent => '内容';
+
+  @override
+  String get nativeDashboardsPrimaryInfo => '主要信息';
+
+  @override
+  String get nativeDashboardsBadgeIcon => '徽章图标';
+
+  @override
+  String get nativeDashboardsBadgeColor => '徽章颜色';
+
+  @override
+  String get nativeDashboardsShowCardBackground => '显示卡片背景';
+
+  @override
+  String get nativeDashboardsWrapSecondaryInfo => '次要信息自动换行';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -29614,6 +29646,38 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get settingNativeDashboardsBackgroundSkinDescription =>
       '卡片后面显示的内容：皮肤自带的背景、颜色或图片。';
+
+  @override
+  String get nativeDashboardsMarkdown => 'Markdown';
+
+  @override
+  String get nativeDashboardsMarkdownHint =>
+      '带有 Markdown 和 Home Assistant 模板的文本。';
+
+  @override
+  String get nativeDashboardsTemplateCard => '模板';
+
+  @override
+  String get nativeDashboardsTemplateCardHint =>
+      '由 Home Assistant 模板生成的图标和两行文字。';
+
+  @override
+  String get nativeDashboardsContent => '内容';
+
+  @override
+  String get nativeDashboardsPrimaryInfo => '主要信息';
+
+  @override
+  String get nativeDashboardsBadgeIcon => '徽章图标';
+
+  @override
+  String get nativeDashboardsBadgeColor => '徽章颜色';
+
+  @override
+  String get nativeDashboardsShowCardBackground => '显示卡片背景';
+
+  @override
+  String get nativeDashboardsWrapSecondaryInfo => '次要信息自动换行';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

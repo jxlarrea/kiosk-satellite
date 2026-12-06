@@ -316,5 +316,15 @@
   "settingsMenuNativeDashboardsSkinSummary": "Оформлення, тактильний відгук і звуки дотику",
   "nativeDashboardsUserInterfaceSkinHint": "Оформлення, розміри, вібрація та звуки дотику",
   "settingNativeDashboardsTapSoundSkinDescription": "Відтворювати звук дотику оформлення при використанні кнопок, повзунків та регуляторів на нативних панелях керування.",
-  "settingNativeDashboardsBackgroundSkinDescription": "Що під картками: фон оформлення, колір або зображення."
+  "settingNativeDashboardsBackgroundSkinDescription": "Що під картками: фон оформлення, колір або зображення.",
+  "nativeDashboardsMarkdown": "Markdown",
+  "nativeDashboardsMarkdownHint": "Текст із Markdown і шаблонами Home Assistant.",
+  "nativeDashboardsTemplateCard": "Шаблон",
+  "nativeDashboardsTemplateCardHint": "Значок і два рядки із шаблонів Home Assistant.",
+  "nativeDashboardsContent": "Вміст",
+  "nativeDashboardsPrimaryInfo": "Основна інформація",
+  "nativeDashboardsBadgeIcon": "Значок позначки",
+  "nativeDashboardsBadgeColor": "Колір позначки",
+  "nativeDashboardsShowCardBackground": "Показувати тло картки",
+  "nativeDashboardsWrapSecondaryInfo": "Переносити додаткову інформацію"
 }

@@ -20,6 +20,7 @@ import 'dial_cards.dart';
 import 'extra_cards.dart';
 import 'light_card.dart';
 import 'media_card.dart';
+import 'template_cards.dart';
 
 /// What a card needs from around it.
 class CardScope {
@@ -187,6 +188,8 @@ class DashboardCardView extends StatelessWidget {
     'badges' => BadgesCard(card: card, scope: scope),
     'clock' => DigitalClockCard(card: card, scope: scope),
     'mini-media-player' => MiniMediaPlayerCard(card: card, scope: scope),
+    'markdown' => MarkdownCard(card: card, scope: scope),
+    'template' => TemplateCard(card: card, scope: scope),
     _ => CardShell(
       scope: scope,
       child: Center(

@@ -436,6 +436,22 @@ export function settingsPanel({ load, change, onClose, actions = [] }) {
         });
         return rowShell(row.title, { child: input });
       }
+      // A Home Assistant template: several lines in a typewriter face.
+      case 'template': {
+        const area = el('textarea', 'field nds-json nds-template');
+        area.rows = Math.min(8, Math.max(2, String(row.value ?? '').split('\n').length));
+        area.spellcheck = false;
+        area.value = row.value ?? '';
+        if (row.placeholder) area.placeholder = row.placeholder;
+        let timer = null;
+        const now = () => { clearTimeout(timer); typing.delete(row.id); return send(area.value); };
+        area.addEventListener('input', () => {
+          clearTimeout(timer);
+          typing.set(row.id, now);
+          timer = setTimeout(now, 600);
+        });
+        return rowShell(row.title, { child: area });
+      }
       case 'entity':
         return rowShell(row.title, {
           child: entityField({ value: row.value, placeholder: row.placeholder, domains: row.domains, title: row.title, allowClear: row.allowClear, onPick: send }),

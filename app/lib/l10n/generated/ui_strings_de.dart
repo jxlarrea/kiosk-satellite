@@ -12583,6 +12583,38 @@ class UiStringsDe extends UiStrings {
       'Was hinter den Karten liegt: der Hintergrund des Designs, eine Farbe oder ein Bild.';
 
   @override
+  String get nativeDashboardsMarkdown => 'Markdown';
+
+  @override
+  String get nativeDashboardsMarkdownHint =>
+      'Text mit Markdown und Home-Assistant-Vorlagen.';
+
+  @override
+  String get nativeDashboardsTemplateCard => 'Vorlage';
+
+  @override
+  String get nativeDashboardsTemplateCardHint =>
+      'Ein Symbol und zwei Zeilen aus Home-Assistant-Vorlagen.';
+
+  @override
+  String get nativeDashboardsContent => 'Inhalt';
+
+  @override
+  String get nativeDashboardsPrimaryInfo => 'Hauptinformation';
+
+  @override
+  String get nativeDashboardsBadgeIcon => 'Abzeichensymbol';
+
+  @override
+  String get nativeDashboardsBadgeColor => 'Abzeichenfarbe';
+
+  @override
+  String get nativeDashboardsShowCardBackground => 'Kartenhintergrund anzeigen';
+
+  @override
+  String get nativeDashboardsWrapSecondaryInfo => 'Zusatzinformation umbrechen';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';
 
   @override

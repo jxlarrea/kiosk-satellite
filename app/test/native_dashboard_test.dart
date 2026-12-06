@@ -18,6 +18,7 @@ import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart'
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/entity_store.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/template_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/camera_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/clock_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_cards.dart';
@@ -175,16 +176,38 @@ class _FakeSocket extends DashboardHaSocket {
   /// The forecast subscription's events go here.
   void Function(Map event)? forecastEvents;
 
+  /// The templates cards subscribed to, by template, with where their
+  /// results and errors go.
+  final templates =
+      <String, (void Function(Map) onEvent, void Function(String)? onError)>{};
+  final unsubscribed = <int>[];
+  int _handles = 1;
+  final _templateOf = <int, String>{};
+
   @override
-  int subscribe(Map<String, Object?> message, void Function(Map) onEvent) {
+  int subscribe(
+    Map<String, Object?> message,
+    void Function(Map) onEvent, {
+    void Function(String error)? onError,
+  }) {
     if (message['type'] == 'weather/subscribe_forecast') {
       forecastEvents = onEvent;
     }
-    return 1;
+    final handle = ++_handles;
+    if (message['type'] == 'render_template') {
+      final template = '${message['template']}';
+      templates[template] = (onEvent, onError);
+      _templateOf[handle] = template;
+    }
+    return handle;
   }
 
   @override
-  void unsubscribe(int handle) {}
+  void unsubscribe(int handle) {
+    unsubscribed.add(handle);
+    final template = _templateOf.remove(handle);
+    if (template != null) templates.remove(template);
+  }
 
   @override
   Future<bool> callService(
@@ -1635,6 +1658,89 @@ void main() {
       expect(media.muted, isFalse);
       media.nowPlaying.value = null;
       await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+      'a Markdown card shows what Home Assistant renders and sizes to it',
+      (tester) async {
+        final doc = officeDoc();
+        final view = (doc['views'] as List).first as Map;
+        ((view['sections'] as List).first as Map)['cards'] = [
+          {
+            'type': 'markdown',
+            'title': 'Today',
+            'content': "Lights are {{ states('light.office_cove_lights') }}",
+          },
+          // Plain words need no Home Assistant.
+          {'type': 'markdown', 'content': 'Just **words**', 'text_only': true},
+        ];
+        await tester.runAsync(() => manager.put(doc));
+        expect(manager.open('office'), isTrue);
+        await pumpScreen(tester, const Size(1280, 800));
+        expect(socket.templates.keys, [
+          "Lights are {{ states('light.office_cove_lights') }}",
+        ]);
+        expect(find.text('Today'), findsOneWidget);
+        bool shows(String words) => find
+            .byWidgetPredicate(
+              (w) => w is RichText && w.text.toPlainText().contains(words),
+            )
+            .evaluate()
+            .isNotEmpty;
+        expect(shows('Just words'), isTrue);
+        final before = tester.getSize(find.byType(MarkdownCard).first).height;
+        socket.templates.values.single.$1({
+          'result': 'Lights are **on**\n\n- Desk\n- Cove\n- Shelf\n- Floor',
+        });
+        await tester.pump();
+        await tester.pump();
+        expect(shows('Lights are on'), isTrue);
+        expect(shows('Shelf'), isTrue);
+        // Measured once drawn: the card grew to its lines.
+        final after = tester.getSize(find.byType(MarkdownCard).first).height;
+        expect(after, greaterThan(before));
+        // An error leaves the last text, and says nothing out of edit mode.
+        socket.templates.values.single.$1({
+          'error': "UndefinedError: 'x' is undefined",
+          'level': 'ERROR',
+        });
+        await tester.pump();
+        expect(shows('Lights are on'), isTrue);
+        expect(find.textContaining('UndefinedError'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('a Template card draws its templates and opens more info', (
+      tester,
+    ) async {
+      final doc = officeDoc();
+      final view = (doc['views'] as List).first as Map;
+      ((view['sections'] as List).first as Map)['cards'] = [
+        {
+          'type': 'template',
+          'entity': 'light.office_cove_lights',
+          'icon': 'mdi:sofa',
+          'icon_color': "{{ 'amber' if is_state(entity, 'on') else 'grey' }}",
+          'primary': 'Cove',
+          'secondary': "{{ states(entity) }}",
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      seedStates();
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(socket.templates.length, 2);
+      expect(find.text('Cove'), findsOneWidget);
+      socket.templates["{{ states(entity) }}"]!.$1({'result': 'on'});
+      socket.templates["{{ 'amber' if is_state(entity, 'on') else 'grey' }}"]!
+          .$1({'result': 'amber'});
+      await tester.pump();
+      expect(find.text('on'), findsOneWidget);
+      await tester.tap(find.text('Cove'));
+      await tester.pump();
+      expect(manager.moreInfo.value, 'light.office_cove_lights');
       expect(tester.takeException(), isNull);
     });
 

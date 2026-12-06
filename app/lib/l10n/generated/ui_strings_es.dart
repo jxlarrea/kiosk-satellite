@@ -12539,6 +12539,40 @@ class UiStringsEs extends UiStrings {
       'Lo que hay detrás de las tarjetas: el fondo del estilo, un color o una imagen.';
 
   @override
+  String get nativeDashboardsMarkdown => 'Markdown';
+
+  @override
+  String get nativeDashboardsMarkdownHint =>
+      'Texto con Markdown y plantillas de Home Assistant.';
+
+  @override
+  String get nativeDashboardsTemplateCard => 'Plantilla';
+
+  @override
+  String get nativeDashboardsTemplateCardHint =>
+      'Un icono y dos líneas a partir de plantillas de Home Assistant.';
+
+  @override
+  String get nativeDashboardsContent => 'Contenido';
+
+  @override
+  String get nativeDashboardsPrimaryInfo => 'Información principal';
+
+  @override
+  String get nativeDashboardsBadgeIcon => 'Icono de la insignia';
+
+  @override
+  String get nativeDashboardsBadgeColor => 'Color de la insignia';
+
+  @override
+  String get nativeDashboardsShowCardBackground =>
+      'Mostrar fondo de la tarjeta';
+
+  @override
+  String get nativeDashboardsWrapSecondaryInfo =>
+      'Ajustar la información secundaria';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override

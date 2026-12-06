@@ -12321,6 +12321,38 @@ class UiStringsEn extends UiStrings {
       'What lies behind the cards: the skin\'s own, a color or an image.';
 
   @override
+  String get nativeDashboardsMarkdown => 'Markdown';
+
+  @override
+  String get nativeDashboardsMarkdownHint =>
+      'Text with Markdown and Home Assistant templates.';
+
+  @override
+  String get nativeDashboardsTemplateCard => 'Template';
+
+  @override
+  String get nativeDashboardsTemplateCardHint =>
+      'An icon and two lines from Home Assistant templates.';
+
+  @override
+  String get nativeDashboardsContent => 'Content';
+
+  @override
+  String get nativeDashboardsPrimaryInfo => 'Primary info';
+
+  @override
+  String get nativeDashboardsBadgeIcon => 'Badge icon';
+
+  @override
+  String get nativeDashboardsBadgeColor => 'Badge color';
+
+  @override
+  String get nativeDashboardsShowCardBackground => 'Show card background';
+
+  @override
+  String get nativeDashboardsWrapSecondaryInfo => 'Wrap secondary info';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
 
   @override

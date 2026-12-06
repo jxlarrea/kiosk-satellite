@@ -1,5 +1,9 @@
+import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../../managers/native_dashboards/dashboard_model.dart';
 import 'camera_card.dart';
@@ -11,6 +15,7 @@ import 'extra_cards.dart';
 import 'light_card.dart';
 import 'media_card.dart';
 import 'graph_cards.dart';
+import 'template_cards.dart';
 
 /// Where one card sits, in its view's coordinates.
 class CardPlacement {
@@ -239,8 +244,53 @@ double cardAutoHeight(DashboardCard card, double width, DashboardMetrics m) =>
       'clock' => clockHeight(card, m),
       'mini-media-player' => miniPlayerHeight(card, m),
       'badges' => badgesHeight(card, width, m),
+      'markdown' => markdownCardHeight(card, width, m),
       _ => m.rowHeight,
     };
+
+/// The heights cards whose content only shows once drawn measured
+/// themselves at, by their settings and width: a Markdown card's text
+/// comes from Home Assistant, so no rule can tell how tall it is before.
+/// A card reports its height after it lays out, and the views listening
+/// lay out again only when a height really changed.
+class MeasuredHeights extends ChangeNotifier {
+  final _heights = <(int, int), double>{};
+  bool _scheduled = false;
+
+  /// [card]'s measured height at [width], or null before it reported one.
+  double? of(DashboardCard card, double width) =>
+      _heights[(measureKey(card), width.round())];
+
+  void report(DashboardCard card, double width, double height) {
+    final key = (measureKey(card), width.round());
+    final old = _heights[key];
+    if (old != null && (old - height).abs() < 1) return;
+    _heights.remove(key);
+    _heights[key] = height;
+    // The oldest go once there are many, as after editing a card's text.
+    while (_heights.length > 300) {
+      _heights.remove(_heights.keys.first);
+    }
+    if (_scheduled) return;
+    _scheduled = true;
+    // Reported while a frame lays out: the views lay out again after it.
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _scheduled = false;
+      notifyListeners();
+    });
+    SchedulerBinding.instance.ensureVisualUpdate();
+  }
+}
+
+/// The measured heights of every dashboard on the kiosk.
+final measuredCardHeights = MeasuredHeights();
+
+final _measureKeys = Expando<int>();
+
+/// A card's settings as a key: the same card measures the same after a
+/// move, and anew once its settings change.
+int measureKey(DashboardCard card) =>
+    _measureKeys[card.config] ??= jsonEncode(card.config).hashCode;
 
 /// The cards of [section] at [sectionWidth], from its top left corner, and
 /// the height they take.

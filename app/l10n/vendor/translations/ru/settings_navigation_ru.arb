@@ -316,5 +316,15 @@
   "settingsMenuNativeDashboardsSkinSummary": "Облик, виброотклик и звук касаний",
   "nativeDashboardsUserInterfaceSkinHint": "Облик, размеры, вибрация и звуки нажатий",
   "settingNativeDashboardsTapSoundSkinDescription": "Проигрывать звук касания облика при использовании кнопок, ползунков и регуляторов на нативных панелях.",
-  "settingNativeDashboardsBackgroundSkinDescription": "Что находится под карточками: фон облика, цвет или изображение."
+  "settingNativeDashboardsBackgroundSkinDescription": "Что находится под карточками: фон облика, цвет или изображение.",
+  "nativeDashboardsMarkdown": "Markdown",
+  "nativeDashboardsMarkdownHint": "Текст с Markdown и шаблонами Home Assistant.",
+  "nativeDashboardsTemplateCard": "Шаблон",
+  "nativeDashboardsTemplateCardHint": "Значок и две строки из шаблонов Home Assistant.",
+  "nativeDashboardsContent": "Содержимое",
+  "nativeDashboardsPrimaryInfo": "Основная информация",
+  "nativeDashboardsBadgeIcon": "Значок метки",
+  "nativeDashboardsBadgeColor": "Цвет метки",
+  "nativeDashboardsShowCardBackground": "Показывать фон карточки",
+  "nativeDashboardsWrapSecondaryInfo": "Переносить дополнительную информацию"
 }

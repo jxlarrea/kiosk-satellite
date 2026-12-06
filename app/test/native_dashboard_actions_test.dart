@@ -369,6 +369,52 @@ void main() {
     expect(rows(card).any((r) => r.id == 'camera'), isFalse);
   });
 
+  testWidgets('Markdown and Template cards take templates in their settings', (
+    tester,
+  ) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    List<SettingRow> group(Map<String, Object?> card, String key) =>
+        cardSettings(
+          context,
+          card,
+          h24: false,
+          manager: manager,
+        ).firstWhere((g) => g.key == key).rows;
+    // A Template card: the entity first, then its lines, each a template.
+    var card = <String, Object?>{'type': 'template'};
+    final general = group(card, 'general');
+    expect(general.map((r) => r.id), ['entity', 'primary', 'secondary']);
+    expect(general.skip(1).every((r) => r.kind == 'template'), isTrue);
+    card = general[1].apply!("{{ states('sun.sun') }}");
+    expect(card['primary'], "{{ states('sun.sun') }}");
+    card = group(card, 'general')[1].apply!('  ');
+    expect(card.containsKey('primary'), isFalse);
+    expect(
+      group(card, 'appearance').map((r) => r.id),
+      containsAll(['icon', 'icon_color', 'picture', 'badge_icon', 'layout']),
+    );
+    // A Markdown card: a title over its content, on a card unless text
+    // only.
+    card = {'type': 'markdown'};
+    expect(group(card, 'general').map((r) => r.id), ['title', 'content']);
+    final background = group(
+      card,
+      'appearance',
+    ).firstWhere((r) => r.id == 'text_only');
+    expect(background.value, isTrue);
+    expect(background.apply!(false)['text_only'], isTrue);
+  });
+
   test('a Camera card finds its camera by id, then by what it plays', () {
     final cameras = _Cameras();
     expect(pickedCamera(cameras, 'yard', 'ha:camera.front_door'), 'yard');

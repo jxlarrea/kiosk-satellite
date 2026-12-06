@@ -571,6 +571,8 @@ const editableCardTypes = [
   'glance',
   'picture',
   'badges',
+  'markdown',
+  'template',
 ];
 
 /// The entity domains a card type takes, empty for any.

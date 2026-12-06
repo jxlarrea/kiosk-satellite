@@ -316,5 +316,15 @@
   "settingsMenuNativeDashboardsSkinSummary": "皮肤、触觉反馈和点击音效",
   "nativeDashboardsUserInterfaceSkinHint": "皮肤、尺寸、振动和点按音",
   "settingNativeDashboardsTapSoundSkinDescription": "操作原生仪表盘上的按钮、滑块和旋钮时播放皮肤的点击音效。",
-  "settingNativeDashboardsBackgroundSkinDescription": "卡片后面显示的内容：皮肤自带的背景、颜色或图片。"
+  "settingNativeDashboardsBackgroundSkinDescription": "卡片后面显示的内容：皮肤自带的背景、颜色或图片。",
+  "nativeDashboardsMarkdown": "Markdown",
+  "nativeDashboardsMarkdownHint": "带有 Markdown 和 Home Assistant 模板的文本。",
+  "nativeDashboardsTemplateCard": "模板",
+  "nativeDashboardsTemplateCardHint": "由 Home Assistant 模板生成的图标和两行文字。",
+  "nativeDashboardsContent": "内容",
+  "nativeDashboardsPrimaryInfo": "主要信息",
+  "nativeDashboardsBadgeIcon": "徽章图标",
+  "nativeDashboardsBadgeColor": "徽章颜色",
+  "nativeDashboardsShowCardBackground": "显示卡片背景",
+  "nativeDashboardsWrapSecondaryInfo": "次要信息自动换行"
 }

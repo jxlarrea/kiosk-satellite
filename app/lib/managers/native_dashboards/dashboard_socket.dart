@@ -94,18 +94,22 @@ class DashboardHaSocket {
   /// opens each and what its events go to. Sent again on every connect.
   final _subs = <int, (Map<String, Object?>, void Function(Map event))>{};
 
+  /// What a subscription does when Home Assistant refuses it, as for a
+  /// template with a syntax error, by handle.
+  final _subErrors = <int, void Function(String error)>{};
+
   /// The id each open subscription has on this connection, by handle.
   final _subIds = <int, int>{};
   int _nextHandle = 1;
 
   /// Keeps the connection open and subscribed to [ids]. An empty set
-  /// closes it.
+  /// closes it, unless a subscription such as a card's template is open.
   void watch(Set<String> ids) {
     // The same entities as now: the subscription stands, and Home
     // Assistant is not asked to send every state again.
     if (_running && setEquals(_wanted, ids)) return;
     _wanted = Set.unmodifiable(ids);
-    if (_wanted.isEmpty) {
+    if (_wanted.isEmpty && _subs.isEmpty) {
       stop();
       return;
     }
@@ -272,6 +276,18 @@ class DashboardHaSocket {
       case 'result':
         final id = frame['id'];
         if (id is int) _pending.remove(id)?.complete(frame);
+        // A subscription Home Assistant refused, as a template that does
+        // not parse.
+        if (id is int && frame['success'] == false) {
+          for (final e in _subIds.entries) {
+            if (e.value != id) continue;
+            final error = frame['error'];
+            _subErrors[e.key]?.call(
+              error is Map ? '${error['message'] ?? error['code']}' : '$error',
+            );
+            break;
+          }
+        }
       case 'event':
         if (frame['id'] == _entitySub && frame['event'] is Map) {
           onEntities(frame['event'] as Map);
@@ -317,31 +333,43 @@ class DashboardHaSocket {
 
   /// Opens a subscription with [message], such as
   /// `weather/subscribe_forecast`, whose events go to [onEvent], now when
-  /// connected and again on every reconnect. Answers a handle for
-  /// [unsubscribe].
+  /// connected and again on every reconnect. [onError] hears why Home
+  /// Assistant refused it. Answers a handle for [unsubscribe]. The
+  /// connection opens for it when nothing else holds it open.
   int subscribe(
     Map<String, Object?> message,
-    void Function(Map event) onEvent,
-  ) {
+    void Function(Map event) onEvent, {
+    void Function(String error)? onError,
+  }) {
     final handle = _nextHandle++;
     _subs[handle] = (message, onEvent);
-    if (connected.value) _open(handle);
+    if (onError != null) _subErrors[handle] = onError;
+    if (connected.value) {
+      _open(handle);
+    } else if (!_running) {
+      _running = true;
+      unawaited(_connect());
+    }
     return handle;
   }
 
-  /// Closes the subscription [subscribe] answered [handle] for.
+  /// Closes the subscription [subscribe] answered [handle] for, and the
+  /// connection with the last one when no entities are watched.
   void unsubscribe(int handle) {
     _subs.remove(handle);
+    _subErrors.remove(handle);
     final id = _subIds.remove(handle);
     final channel = _channel;
-    if (id == null || channel == null || !connected.value) return;
-    channel.sink.add(
-      jsonEncode({
-        'id': _nextId++,
-        'type': 'unsubscribe_events',
-        'subscription': id,
-      }),
-    );
+    if (id != null && channel != null && connected.value) {
+      channel.sink.add(
+        jsonEncode({
+          'id': _nextId++,
+          'type': 'unsubscribe_events',
+          'subscription': id,
+        }),
+      );
+    }
+    if (_subs.isEmpty && _wanted.isEmpty && _running) stop();
   }
 
   void _open(int handle) {

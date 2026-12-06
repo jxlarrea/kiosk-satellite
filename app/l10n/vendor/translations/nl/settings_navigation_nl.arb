@@ -316,5 +316,15 @@
   "settingsMenuNativeDashboardsSkinSummary": "Vormgeving, haptische feedback en tikgeluiden",
   "nativeDashboardsUserInterfaceSkinHint": "Vormgeving, grootte, trillen en tikgeluiden",
   "settingNativeDashboardsTapSoundSkinDescription": "Speel het tikgeluid van de vormgeving af bij het gebruik van knoppen, schuifregelaars en draaiknoppen op native dashboards.",
-  "settingNativeDashboardsBackgroundSkinDescription": "Wat achter de kaarten ligt: de achtergrond van de vormgeving, een kleur of een afbeelding."
+  "settingNativeDashboardsBackgroundSkinDescription": "Wat achter de kaarten ligt: de achtergrond van de vormgeving, een kleur of een afbeelding.",
+  "nativeDashboardsMarkdown": "Markdown",
+  "nativeDashboardsMarkdownHint": "Tekst met Markdown en Home Assistant-sjablonen.",
+  "nativeDashboardsTemplateCard": "Sjabloon",
+  "nativeDashboardsTemplateCardHint": "Een pictogram en twee regels uit Home Assistant-sjablonen.",
+  "nativeDashboardsContent": "Inhoud",
+  "nativeDashboardsPrimaryInfo": "Primaire informatie",
+  "nativeDashboardsBadgeIcon": "Badgepictogram",
+  "nativeDashboardsBadgeColor": "Badgekleur",
+  "nativeDashboardsShowCardBackground": "Kaartachtergrond tonen",
+  "nativeDashboardsWrapSecondaryInfo": "Secundaire informatie afbreken"
 }

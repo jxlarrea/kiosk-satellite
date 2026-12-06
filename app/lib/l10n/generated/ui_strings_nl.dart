@@ -12470,6 +12470,39 @@ class UiStringsNl extends UiStrings {
       'Wat achter de kaarten ligt: de achtergrond van de vormgeving, een kleur of een afbeelding.';
 
   @override
+  String get nativeDashboardsMarkdown => 'Markdown';
+
+  @override
+  String get nativeDashboardsMarkdownHint =>
+      'Tekst met Markdown en Home Assistant-sjablonen.';
+
+  @override
+  String get nativeDashboardsTemplateCard => 'Sjabloon';
+
+  @override
+  String get nativeDashboardsTemplateCardHint =>
+      'Een pictogram en twee regels uit Home Assistant-sjablonen.';
+
+  @override
+  String get nativeDashboardsContent => 'Inhoud';
+
+  @override
+  String get nativeDashboardsPrimaryInfo => 'Primaire informatie';
+
+  @override
+  String get nativeDashboardsBadgeIcon => 'Badgepictogram';
+
+  @override
+  String get nativeDashboardsBadgeColor => 'Badgekleur';
+
+  @override
+  String get nativeDashboardsShowCardBackground => 'Kaartachtergrond tonen';
+
+  @override
+  String get nativeDashboardsWrapSecondaryInfo =>
+      'Secundaire informatie afbreken';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override

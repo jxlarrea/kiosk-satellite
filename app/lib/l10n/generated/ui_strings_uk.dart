@@ -12452,6 +12452,39 @@ class UiStringsUk extends UiStrings {
       'Що під картками: фон оформлення, колір або зображення.';
 
   @override
+  String get nativeDashboardsMarkdown => 'Markdown';
+
+  @override
+  String get nativeDashboardsMarkdownHint =>
+      'Текст із Markdown і шаблонами Home Assistant.';
+
+  @override
+  String get nativeDashboardsTemplateCard => 'Шаблон';
+
+  @override
+  String get nativeDashboardsTemplateCardHint =>
+      'Значок і два рядки із шаблонів Home Assistant.';
+
+  @override
+  String get nativeDashboardsContent => 'Вміст';
+
+  @override
+  String get nativeDashboardsPrimaryInfo => 'Основна інформація';
+
+  @override
+  String get nativeDashboardsBadgeIcon => 'Значок позначки';
+
+  @override
+  String get nativeDashboardsBadgeColor => 'Колір позначки';
+
+  @override
+  String get nativeDashboardsShowCardBackground => 'Показувати тло картки';
+
+  @override
+  String get nativeDashboardsWrapSecondaryInfo =>
+      'Переносити додаткову інформацію';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

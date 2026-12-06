@@ -236,13 +236,21 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
 
   @override
   void dispose() {
+    measuredCardHeights.removeListener(_measured);
     widget.manager.forgetViews(widget.dashboard.id);
     super.dispose();
+  }
+
+  /// A card sized by what it shows measured a new height: the views lay
+  /// out again around it.
+  void _measured() {
+    if (mounted) setState(() {});
   }
 
   @override
   void initState() {
     super.initState();
+    measuredCardHeights.addListener(_measured);
     // How long the open took to reach the screen, for the baseline.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final opened = widget.manager.openedAt;

@@ -316,5 +316,15 @@
   "settingsMenuNativeDashboardsSkinSummary": "Habillage, vibrations et sons d'appui",
   "nativeDashboardsUserInterfaceSkinHint": "Habillage, dimensions, vibrations et sons des appuis",
   "settingNativeDashboardsTapSoundSkinDescription": "Émettre le son d'appui de l'habillage lors de l'utilisation des boutons, curseurs et cadrans des tableaux de bord natifs.",
-  "settingNativeDashboardsBackgroundSkinDescription": "Ce qui se trouve derrière les cartes : le fond de l'habillage, une couleur ou une image."
+  "settingNativeDashboardsBackgroundSkinDescription": "Ce qui se trouve derrière les cartes : le fond de l'habillage, une couleur ou une image.",
+  "nativeDashboardsMarkdown": "Markdown",
+  "nativeDashboardsMarkdownHint": "Du texte en Markdown avec des modèles Home Assistant.",
+  "nativeDashboardsTemplateCard": "Modèle",
+  "nativeDashboardsTemplateCardHint": "Une icône et deux lignes issues de modèles Home Assistant.",
+  "nativeDashboardsContent": "Contenu",
+  "nativeDashboardsPrimaryInfo": "Information principale",
+  "nativeDashboardsBadgeIcon": "Icône du badge",
+  "nativeDashboardsBadgeColor": "Couleur du badge",
+  "nativeDashboardsShowCardBackground": "Afficher le fond de la carte",
+  "nativeDashboardsWrapSecondaryInfo": "Renvoyer l'information secondaire à la ligne"
 }
