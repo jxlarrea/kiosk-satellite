@@ -460,12 +460,17 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     resize.disconnect();
     onClose?.();
   }
+  // No key removes a card: a field the panel draws again loses its focus to
+  // the page, and a Backspace typed into it would take the card away.
+  const typing = (target) => target instanceof HTMLInputElement
+    || target instanceof HTMLSelectElement
+    || target instanceof HTMLTextAreaElement
+    || target?.isContentEditable;
   const onKey = (e) => {
     if (document.querySelector('.modal-back')) return;
-    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+    if (typing(e.target)) return;
     if (e.key === 'Escape') { if (s.selected) { s.selected = null; paintLayer(); } else close(); }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
-    if ((e.key === 'Delete' || e.key === 'Backspace') && s.selected?.kind === 'card') { e.preventDefault(); removeSelected(); }
   };
   window.addEventListener('keydown', onKey);
 
