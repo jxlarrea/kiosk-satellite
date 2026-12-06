@@ -28,7 +28,10 @@ class MiniPlayerSizes {
   /// than a control on other cards.
   double get controls => (m.featureHeight * .8).roundToDouble();
 
-  double get height => 2 * pad + art + m.gap + controls;
+  /// The room between the track and the controls under it.
+  double get controlsGap => (m.gap * 1.75).roundToDouble();
+
+  double get height => 2 * pad + art + controlsGap + controls;
 }
 
 /// The height a Mini media player card takes sized to its content.
@@ -36,13 +39,14 @@ double miniPlayerHeight(DashboardCard card, DashboardMetrics m) =>
     MiniPlayerSizes(m).height;
 
 /// The kiosk's own player as a card, as the floating player shows it: the
-/// artwork beside the title, the artist and the speaker it plays on, or
-/// over the whole card with mini-media-player's `artwork: cover`, the
-/// progress along its bottom edge, previous, play or pause and next, the
-/// volume where the player takes one (`show_volume`) and a button into
-/// the Music Library (`show_library`). A tap on the artwork or the title opens the full
-/// screen Now Playing view. With nothing playing it says so and keeps the
-/// way into the library.
+/// square artwork beside the title, the artist and the speaker it plays
+/// on, and with mini-media-player's `artwork: cover` the artwork over the
+/// whole card behind them as well, the progress along its bottom edge,
+/// previous, play or pause and next, the volume with a mute button where
+/// the player takes one (`show_volume`) and a button into the Music
+/// Library (`show_library`). A tap on the artwork or the title opens the
+/// full screen Now Playing view. With nothing playing it says so and
+/// keeps the way into the library.
 class MiniMediaPlayerCard extends StatefulWidget {
   const MiniMediaPlayerCard({
     super.key,
@@ -181,8 +185,8 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
         (media?.volumeAvailable ?? false);
     final ctl = t.controls;
     final art = _art;
-    // mini-media-player's artwork: cover lays it over the whole card,
-    // under a shade the words and controls read on in white.
+    // mini-media-player's artwork: cover lays it over the whole card as
+    // well, under a shade the words and controls read on in white.
     final behind = config['artwork'] == 'cover' && art != null && now != null;
     final text = behind ? Colors.white : t.text;
     final muted = behind ? Colors.white.withValues(alpha: .75) : t.muted;
@@ -235,32 +239,30 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
               onTap: open,
               child: Row(
                 children: [
-                  if (!behind) ...[
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(
-                        (m.radius * .6).clamp(4, 14),
-                      ),
-                      child: SizedBox.square(
-                        dimension: z.art,
-                        child: art != null
-                            ? Image.memory(
-                                art,
-                                fit: BoxFit.cover,
-                                gaplessPlayback: true,
-                                cacheWidth: cache,
-                              )
-                            : ColoredBox(
-                                color: t.box,
-                                child: Icon(
-                                  Icons.music_note,
-                                  size: z.art * .45,
-                                  color: t.muted,
-                                ),
-                              ),
-                      ),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(
+                      (m.radius * .6).clamp(4, 14),
                     ),
-                    SizedBox(width: m.inset),
-                  ],
+                    child: SizedBox.square(
+                      dimension: z.art,
+                      child: art != null
+                          ? Image.memory(
+                              art,
+                              fit: BoxFit.cover,
+                              gaplessPlayback: true,
+                              cacheWidth: cache,
+                            )
+                          : ColoredBox(
+                              color: t.box,
+                              child: Icon(
+                                Icons.music_note,
+                                size: z.art * .45,
+                                color: t.muted,
+                              ),
+                            ),
+                    ),
+                  ),
+                  SizedBox(width: m.inset),
                   Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -313,7 +315,7 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
               ),
             ),
           ),
-          SizedBox(height: m.gap),
+          SizedBox(height: z.controlsGap),
           SizedBox(
             height: z.controls,
             child: Row(
@@ -341,7 +343,34 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                   l.mediaNextTrack,
                   has('next') ? () => unawaited(media!.control('next')) : null,
                 ),
-                SizedBox(width: m.inset),
+                SizedBox(width: volume ? m.gap : m.inset),
+                // The speaker mutes and unmutes, as the one beside the
+                // Now Playing view's volume.
+                if (volume)
+                  Semantics(
+                    button: true,
+                    label: media!.muted ? l.mediaUnmute : l.mediaMute,
+                    child: InkResponse(
+                      onTap: scope.tapped(
+                        () => unawaited(
+                          media.toggleMute().then((_) {
+                            if (mounted) setState(() {});
+                          }),
+                        ),
+                      ),
+                      radius: z.controls * .55,
+                      child: SizedBox.square(
+                        dimension: z.controls,
+                        child: Icon(
+                          media.muted
+                              ? Icons.volume_off_rounded
+                              : Icons.volume_up_rounded,
+                          size: z.controls * .6,
+                          color: muted,
+                        ),
+                      ),
+                    ),
+                  ),
                 Expanded(
                   child: volume
                       ? _VolumeSlider(

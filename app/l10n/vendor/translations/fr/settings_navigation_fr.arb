@@ -276,9 +276,6 @@
   "nativeDashboardsMiniMediaPlayer": "Mini lecteur multimédia",
   "nativeDashboardsMiniMediaPlayerHint": "Ce que lit ce kiosque, avec ses commandes",
   "nativeDashboardsLibraryButton": "Bouton de la bibliothèque musicale",
-  "nativeDashboardsArtwork": "Pochette",
-  "nativeDashboardsArtworkSquare": "Carrée",
-  "nativeDashboardsArtworkBackground": "Arrière-plan",
   "nativeDashboardsFitContent": "Ajuster au contenu",
   "nativeDashboardsPerformAction": "Effectuer une action",
   "nativeDashboardsNavigate": "Naviguer",
@@ -317,5 +314,6 @@
   "nativeDashboardsSnapshot": "Instantané",
   "nativeDashboardsShowFullScreenButton": "Afficher le bouton plein écran",
   "nativeDashboardsFullScreen": "Plein écran",
-  "nativeDashboardsDiscardChangedElsewhere": "Abandonner n'est pas disponible, car ce tableau de bord a aussi été modifié ailleurs pendant cette session de modification."
+  "nativeDashboardsDiscardChangedElsewhere": "Abandonner n'est pas disponible, car ce tableau de bord a aussi été modifié ailleurs pendant cette session de modification.",
+  "nativeDashboardsShowArtworkBackground": "Afficher la pochette en arrière-plan"
 }

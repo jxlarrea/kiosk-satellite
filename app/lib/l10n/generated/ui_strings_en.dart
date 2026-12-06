@@ -12183,15 +12183,6 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsLibraryButton => 'Music Library button';
 
   @override
-  String get nativeDashboardsArtwork => 'Artwork';
-
-  @override
-  String get nativeDashboardsArtworkSquare => 'Square';
-
-  @override
-  String get nativeDashboardsArtworkBackground => 'Background';
-
-  @override
   String get nativeDashboardsFitContent => 'Fit to content';
 
   @override
@@ -12321,6 +12312,10 @@ class UiStringsEn extends UiStrings {
   @override
   String get nativeDashboardsDiscardChangedElsewhere =>
       'Discard is not available because this dashboard was also changed elsewhere during this edit session.';
+
+  @override
+  String get nativeDashboardsShowArtworkBackground =>
+      'Show artwork as background';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';

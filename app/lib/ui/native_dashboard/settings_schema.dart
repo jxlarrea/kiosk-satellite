@@ -459,18 +459,13 @@ List<SettingGroup> cardSettings(
         store: (v) => v ? true : null,
       ),
     ] else if (type == 'mini-media-player') ...[
-      // mini-media-player's artwork: beside the track, or cover for the
-      // whole card.
-      SettingRow(
-        id: 'artwork',
-        kind: 'choice',
-        title: l.nativeDashboardsArtwork,
-        value: card['artwork'] == 'cover' ? 'cover' : 'default',
-        options: [
-          ('default', l.nativeDashboardsArtworkSquare),
-          ('cover', l.nativeDashboardsArtworkBackground),
-        ],
-        apply: (v) => set('artwork', v == 'cover' ? 'cover' : null),
+      // The artwork always shows beside the track. mini-media-player's
+      // artwork: cover lays it behind the whole card as well.
+      toggle(
+        'artwork',
+        l.nativeDashboardsShowArtworkBackground,
+        on: card['artwork'] == 'cover',
+        store: (v) => v ? 'cover' : null,
       ),
       toggle(
         'show_volume',

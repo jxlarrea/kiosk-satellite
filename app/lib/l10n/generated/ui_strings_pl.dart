@@ -12323,15 +12323,6 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsLibraryButton => 'Przycisk biblioteki muzycznej';
 
   @override
-  String get nativeDashboardsArtwork => 'Okładka';
-
-  @override
-  String get nativeDashboardsArtworkSquare => 'Kwadratowa';
-
-  @override
-  String get nativeDashboardsArtworkBackground => 'Tło';
-
-  @override
   String get nativeDashboardsFitContent => 'Dopasuj do zawartości';
 
   @override
@@ -12462,6 +12453,9 @@ class UiStringsPl extends UiStrings {
   @override
   String get nativeDashboardsDiscardChangedElsewhere =>
       'Odrzucenie jest niedostępne, ponieważ ten pulpit został też zmieniony w innym miejscu podczas tej sesji edycji.';
+
+  @override
+  String get nativeDashboardsShowArtworkBackground => 'Pokaż okładkę jako tło';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';

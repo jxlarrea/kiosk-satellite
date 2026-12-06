@@ -21459,24 +21459,6 @@ abstract class UiStrings {
   /// **'Music Library button'**
   String get nativeDashboardsLibraryButton;
 
-  /// Setting of the Mini media player card: how it shows the playing track's artwork, Square or Background.
-  ///
-  /// In en, this message translates to:
-  /// **'Artwork'**
-  String get nativeDashboardsArtwork;
-
-  /// Value of the Mini media player card's Artwork: a square picture beside the track's title.
-  ///
-  /// In en, this message translates to:
-  /// **'Square'**
-  String get nativeDashboardsArtworkSquare;
-
-  /// Value of the Mini media player card's Artwork: the picture fills the whole card behind its words and controls.
-  ///
-  /// In en, this message translates to:
-  /// **'Background'**
-  String get nativeDashboardsArtworkBackground;
-
   /// Setting in a card's Size group: the card is as tall as what it shows. Off, its height follows Rows.
   ///
   /// In en, this message translates to:
@@ -21710,6 +21692,12 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Discard is not available because this dashboard was also changed elsewhere during this edit session.'**
   String get nativeDashboardsDiscardChangedElsewhere;
+
+  /// A switch in a native dashboard Mini media player card's settings, off by default: shows the playing track's artwork across the whole card behind the title and controls, as well as the small square artwork beside the title.
+  ///
+  /// In en, this message translates to:
+  /// **'Show artwork as background'**
+  String get nativeDashboardsShowArtworkBackground;
 
   /// Setting label.
   ///

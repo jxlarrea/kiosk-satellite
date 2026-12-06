@@ -11664,15 +11664,6 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsLibraryButton => '音乐库按钮';
 
   @override
-  String get nativeDashboardsArtwork => '封面';
-
-  @override
-  String get nativeDashboardsArtworkSquare => '方形';
-
-  @override
-  String get nativeDashboardsArtworkBackground => '背景';
-
-  @override
   String get nativeDashboardsFitContent => '适应内容';
 
   @override
@@ -11795,6 +11786,9 @@ class UiStringsZh extends UiStrings {
   @override
   String get nativeDashboardsDiscardChangedElsewhere =>
       '本次编辑期间此仪表盘也在别处被更改，因此无法放弃。';
+
+  @override
+  String get nativeDashboardsShowArtworkBackground => '将封面显示为背景';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
@@ -29489,15 +29483,6 @@ class UiStringsZhCn extends UiStringsZh {
   String get nativeDashboardsLibraryButton => '音乐库按钮';
 
   @override
-  String get nativeDashboardsArtwork => '封面';
-
-  @override
-  String get nativeDashboardsArtworkSquare => '方形';
-
-  @override
-  String get nativeDashboardsArtworkBackground => '背景';
-
-  @override
   String get nativeDashboardsFitContent => '适应内容';
 
   @override
@@ -29620,6 +29605,9 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get nativeDashboardsDiscardChangedElsewhere =>
       '本次编辑期间此仪表盘也在别处被更改，因此无法放弃。';
+
+  @override
+  String get nativeDashboardsShowArtworkBackground => '将封面显示为背景';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

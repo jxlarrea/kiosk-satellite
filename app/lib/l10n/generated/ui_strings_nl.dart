@@ -12330,15 +12330,6 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsLibraryButton => 'Knop voor muziekbibliotheek';
 
   @override
-  String get nativeDashboardsArtwork => 'Albumhoes';
-
-  @override
-  String get nativeDashboardsArtworkSquare => 'Vierkant';
-
-  @override
-  String get nativeDashboardsArtworkBackground => 'Achtergrond';
-
-  @override
   String get nativeDashboardsFitContent => 'Passend bij inhoud';
 
   @override
@@ -12470,6 +12461,10 @@ class UiStringsNl extends UiStrings {
   @override
   String get nativeDashboardsDiscardChangedElsewhere =>
       'Negeren is niet beschikbaar omdat dit dashboard tijdens deze bewerkingssessie ook elders is gewijzigd.';
+
+  @override
+  String get nativeDashboardsShowArtworkBackground =>
+      'Albumhoes als achtergrond tonen';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';

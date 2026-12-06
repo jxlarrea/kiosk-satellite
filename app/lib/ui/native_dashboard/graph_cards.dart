@@ -11,6 +11,7 @@ import '../../managers/native_dashboards/entity_store.dart';
 import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
+import 'weather_glyphs.dart';
 
 /// The cards that draw readings over time: a Mini graph of sensors' history
 /// as the mini-graph-card draws it, and a Clock and weather card with the
@@ -674,6 +675,7 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
       listenable: Listenable.merge([
         if (_entity != null) store.watch(_entity!),
         if (sensor != null) store.watch(sensor),
+        store.watch('sun.sun'),
         ?_forecast,
       ]),
       builder: (context, _) {
@@ -724,6 +726,24 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
             ? (double f) => (f - 32) * 5 / 9
             : (double c) => c;
         String deg(double? v) => v == null ? '' : '${v.round()}$unit';
+        // The weather drawn as clock-weather-card draws it: a warm sun,
+        // soft clouds, blue rain. Notebook keeps its ink icons. A partly
+        // cloudy sky shows the moon while the sun is down.
+        final night = store['sun.sun']?.state == 'below_horizon';
+        Widget glyph(String? condition, double size, {bool night = false}) =>
+            t.sketch
+            ? MdiIcon(
+                name: weatherConditionIcon(condition),
+                size: size,
+                color: weatherConditionColor(condition),
+                fallback: Icons.cloud_outlined,
+              )
+            : WeatherGlyph(
+                condition: condition,
+                size: size,
+                night: night,
+                dark: t.dark,
+              );
         final style = TextStyle(fontSize: z.rowFont, color: t.text);
         return CardShell(
           scope: scope,
@@ -743,11 +763,10 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
                           SizedBox(
                             width: z.iconSize * 1.15,
                             child: Center(
-                              child: MdiIcon(
-                                name: weatherConditionIcon(condition),
-                                size: z.iconSize,
-                                color: weatherConditionColor(condition),
-                                fallback: Icons.cloud_outlined,
+                              child: glyph(
+                                condition,
+                                z.iconSize * 1.1,
+                                night: night,
                               ),
                             ),
                           ),
@@ -853,12 +872,7 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
                               SizedBox(
                                 width: z.rowFont * 1.9,
                                 child: Center(
-                                  child: MdiIcon(
-                                    name: weatherConditionIcon(d.condition),
-                                    size: z.rowFont * 1.35,
-                                    color: weatherConditionColor(d.condition),
-                                    fallback: Icons.cloud_outlined,
-                                  ),
+                                  child: glyph(d.condition, z.rowFont * 1.6),
                                 ),
                               ),
                             SizedBox(

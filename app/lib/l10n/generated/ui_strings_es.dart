@@ -12399,15 +12399,6 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsLibraryButton => 'Botón de la biblioteca musical';
 
   @override
-  String get nativeDashboardsArtwork => 'Carátula';
-
-  @override
-  String get nativeDashboardsArtworkSquare => 'Cuadrada';
-
-  @override
-  String get nativeDashboardsArtworkBackground => 'Fondo';
-
-  @override
   String get nativeDashboardsFitContent => 'Ajustar al contenido';
 
   @override
@@ -12539,6 +12530,10 @@ class UiStringsEs extends UiStrings {
   @override
   String get nativeDashboardsDiscardChangedElsewhere =>
       'Descartar no está disponible porque este panel también se cambió en otro lugar durante esta sesión de edición.';
+
+  @override
+  String get nativeDashboardsShowArtworkBackground =>
+      'Mostrar la carátula como fondo';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';

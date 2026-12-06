@@ -457,6 +457,12 @@ class DashboardCard {
     ?entity,
     ?_string(config['image_entity']),
     ?_string(config['toggle_entity']),
+    // A Clock and weather card's temperature now, and the sun, which
+    // tells day from night for its weather now.
+    if (type == 'clock-weather') ...[
+      ?_string(config['temperature_sensor']),
+      'sun.sun',
+    ],
     if (config['scenes'] case final List list)
       for (final row in list)
         if (row is String)

@@ -28513,5 +28513,10 @@
     "source": "04824ef5989aca637a6ac3925cbee6ff8a2f220bbf3cd41b7e57b21fb49bc393",
     "translation": "f775449d4599eff39931a83b85a1849cad84092c76d20da61e27aa93de66f3b4",
     "author": "Xavier Larrea"
+  },
+  "nativeDashboardsShowArtworkBackground": {
+    "source": "a66f063bcec140b41140ff57efa19e6b780cb5acd316e3b2391704995b0beb06",
+    "translation": "94ed95ec938134e36721f0280424aed5b4425e449a70152abe3f3fb52a805015",
+    "author": "Xavier Larrea"
   }
 }

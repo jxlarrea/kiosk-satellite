@@ -12376,15 +12376,6 @@ class UiStringsIt extends UiStrings {
       'Pulsante della libreria musicale';
 
   @override
-  String get nativeDashboardsArtwork => 'Copertina';
-
-  @override
-  String get nativeDashboardsArtworkSquare => 'Quadrata';
-
-  @override
-  String get nativeDashboardsArtworkBackground => 'Sfondo';
-
-  @override
   String get nativeDashboardsFitContent => 'Adatta al contenuto';
 
   @override
@@ -12516,6 +12507,10 @@ class UiStringsIt extends UiStrings {
   @override
   String get nativeDashboardsDiscardChangedElsewhere =>
       'Scarta non è disponibile perché questa plancia è stata modificata anche altrove durante questa sessione di modifica.';
+
+  @override
+  String get nativeDashboardsShowArtworkBackground =>
+      'Mostra la copertina come sfondo';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';

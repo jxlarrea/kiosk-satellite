@@ -12403,15 +12403,6 @@ class UiStringsFr extends UiStrings {
       'Bouton de la bibliothèque musicale';
 
   @override
-  String get nativeDashboardsArtwork => 'Pochette';
-
-  @override
-  String get nativeDashboardsArtworkSquare => 'Carrée';
-
-  @override
-  String get nativeDashboardsArtworkBackground => 'Arrière-plan';
-
-  @override
   String get nativeDashboardsFitContent => 'Ajuster au contenu';
 
   @override
@@ -12543,6 +12534,10 @@ class UiStringsFr extends UiStrings {
   @override
   String get nativeDashboardsDiscardChangedElsewhere =>
       'Abandonner n\'est pas disponible, car ce tableau de bord a aussi été modifié ailleurs pendant cette session de modification.';
+
+  @override
+  String get nativeDashboardsShowArtworkBackground =>
+      'Afficher la pochette en arrière-plan';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';

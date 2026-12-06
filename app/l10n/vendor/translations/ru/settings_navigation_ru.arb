@@ -276,9 +276,6 @@
   "nativeDashboardsMiniMediaPlayer": "Мини-медиаплеер",
   "nativeDashboardsMiniMediaPlayerHint": "Что воспроизводит этот киоск, с управлением",
   "nativeDashboardsLibraryButton": "Кнопка музыкальной библиотеки",
-  "nativeDashboardsArtwork": "Обложка",
-  "nativeDashboardsArtworkSquare": "Квадратная",
-  "nativeDashboardsArtworkBackground": "Фон",
   "nativeDashboardsFitContent": "По содержимому",
   "nativeDashboardsPerformAction": "Выполнить действие",
   "nativeDashboardsNavigate": "Перейти",
@@ -317,5 +314,6 @@
   "nativeDashboardsSnapshot": "Снимок",
   "nativeDashboardsShowFullScreenButton": "Показывать кнопку полноэкранного режима",
   "nativeDashboardsFullScreen": "Во весь экран",
-  "nativeDashboardsDiscardChangedElsewhere": "Сбросить нельзя: эту панель также изменили в другом месте во время этого сеанса редактирования."
+  "nativeDashboardsDiscardChangedElsewhere": "Сбросить нельзя: эту панель также изменили в другом месте во время этого сеанса редактирования.",
+  "nativeDashboardsShowArtworkBackground": "Показывать обложку как фон"
 }

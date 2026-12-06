@@ -18,6 +18,11 @@ abstract class DashboardMedia {
   bool get volumeAvailable;
   int? get volumeLevel;
 
+  /// Whether the player is muted, and mutes or unmutes it, as the speaker
+  /// button beside the Now Playing view's volume does.
+  bool get muted;
+  Future<void> toggleMute();
+
   /// previous, play, pause or next.
   Future<void> control(String command);
   Future<void> setVolume(int percent);

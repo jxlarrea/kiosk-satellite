@@ -1623,8 +1623,16 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Next track'));
       await tester.pump();
       expect(media.commands, ['pause', 'next']);
-      // The volume where the player takes one.
+      // The volume where the player takes one, and the speaker beside it
+      // mutes and unmutes.
       expect(find.bySemanticsLabel('Volume'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Mute'));
+      await tester.pump();
+      expect(media.muted, isTrue);
+      expect(find.bySemanticsLabel('Unmute'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Unmute'));
+      await tester.pump();
+      expect(media.muted, isFalse);
       media.nowPlaying.value = null;
       await tester.pump();
       expect(tester.takeException(), isNull);
@@ -2747,6 +2755,10 @@ class _FakeMedia implements DashboardMedia {
   Future<void> control(String command) async => commands.add(command);
   @override
   Future<void> setVolume(int percent) async {}
+  @override
+  bool muted = false;
+  @override
+  Future<void> toggleMute() async => muted = !muted;
   @override
   Future<Uint8List?> artwork(String url) async => null;
   @override

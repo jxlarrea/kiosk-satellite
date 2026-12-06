@@ -1049,6 +1049,12 @@ class _KioskDashboardMedia implements DashboardMedia {
   Future<void> setVolume(int percent) => c.sendspin.setVolume(percent);
 
   @override
+  bool get muted => c.sendspin.muted;
+
+  @override
+  Future<void> toggleMute() => c.sendspin.toggleMute();
+
+  @override
   Future<Uint8List?> artwork(String url) => c.sendspin.loadArtwork(url);
 
   @override

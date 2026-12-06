@@ -3713,10 +3713,6 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsMiniMediaPlayerHint': (s) =>
       s.nativeDashboardsMiniMediaPlayerHint,
   'nativeDashboardsLibraryButton': (s) => s.nativeDashboardsLibraryButton,
-  'nativeDashboardsArtwork': (s) => s.nativeDashboardsArtwork,
-  'nativeDashboardsArtworkSquare': (s) => s.nativeDashboardsArtworkSquare,
-  'nativeDashboardsArtworkBackground': (s) =>
-      s.nativeDashboardsArtworkBackground,
   'nativeDashboardsFitContent': (s) => s.nativeDashboardsFitContent,
   'nativeDashboardsPerformAction': (s) => s.nativeDashboardsPerformAction,
   'nativeDashboardsNavigate': (s) => s.nativeDashboardsNavigate,
@@ -3761,6 +3757,8 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsFullScreen': (s) => s.nativeDashboardsFullScreen,
   'nativeDashboardsDiscardChangedElsewhere': (s) =>
       s.nativeDashboardsDiscardChangedElsewhere,
+  'nativeDashboardsShowArtworkBackground': (s) =>
+      s.nativeDashboardsShowArtworkBackground,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

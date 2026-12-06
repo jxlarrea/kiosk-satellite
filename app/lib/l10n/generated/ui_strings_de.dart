@@ -12443,15 +12443,6 @@ class UiStringsDe extends UiStrings {
       'Schaltfläche für die Musikbibliothek';
 
   @override
-  String get nativeDashboardsArtwork => 'Albumcover';
-
-  @override
-  String get nativeDashboardsArtworkSquare => 'Quadratisch';
-
-  @override
-  String get nativeDashboardsArtworkBackground => 'Hintergrund';
-
-  @override
   String get nativeDashboardsFitContent => 'An Inhalt anpassen';
 
   @override
@@ -12583,6 +12574,10 @@ class UiStringsDe extends UiStrings {
   @override
   String get nativeDashboardsDiscardChangedElsewhere =>
       'Verwerfen ist nicht verfügbar, weil dieses Dashboard während dieser Bearbeitungssitzung auch an anderer Stelle geändert wurde.';
+
+  @override
+  String get nativeDashboardsShowArtworkBackground =>
+      'Albumcover als Hintergrund anzeigen';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';

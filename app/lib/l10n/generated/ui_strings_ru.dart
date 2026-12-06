@@ -12289,15 +12289,6 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsLibraryButton => 'Кнопка музыкальной библиотеки';
 
   @override
-  String get nativeDashboardsArtwork => 'Обложка';
-
-  @override
-  String get nativeDashboardsArtworkSquare => 'Квадратная';
-
-  @override
-  String get nativeDashboardsArtworkBackground => 'Фон';
-
-  @override
   String get nativeDashboardsFitContent => 'По содержимому';
 
   @override
@@ -12429,6 +12420,10 @@ class UiStringsRu extends UiStrings {
   @override
   String get nativeDashboardsDiscardChangedElsewhere =>
       'Сбросить нельзя: эту панель также изменили в другом месте во время этого сеанса редактирования.';
+
+  @override
+  String get nativeDashboardsShowArtworkBackground =>
+      'Показывать обложку как фон';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';

@@ -46043,45 +46043,6 @@
       ]
     }
   },
-  "nativeDashboardsArtwork": "封面",
-  "@nativeDashboardsArtwork": {
-    "context": "Native Dashboards:Editor",
-    "description": "Setting of the Mini media player card: how it shows the playing track's artwork, Square or Background.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsArtworkSquare": "方形",
-  "@nativeDashboardsArtworkSquare": {
-    "context": "Native Dashboards:Editor",
-    "description": "Value of the Mini media player card's Artwork: a square picture beside the track's title.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsArtworkBackground": "背景",
-  "@nativeDashboardsArtworkBackground": {
-    "context": "Native Dashboards:Editor",
-    "description": "Value of the Mini media player card's Artwork: the picture fills the whole card behind its words and controls.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
   "nativeDashboardsFitContent": "适应内容",
   "@nativeDashboardsFitContent": {
     "context": "Native Dashboards:Editor",
@@ -46597,6 +46558,19 @@
     "context": "Native Dashboards:Editor",
     "description": "Shown when someone taps Discard in the native dashboard editor after the dashboard was also changed on the kiosk or on another kiosk of the fleet during the same edit session. Discard would undo those other changes too, so it does nothing.",
     "x-locations": {
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsShowArtworkBackground": "将封面显示为背景",
+  "@nativeDashboardsShowArtworkBackground": {
+    "context": "Native Dashboards:Editor",
+    "description": "A switch in a native dashboard Mini media player card's settings, off by default: shows the playing track's artwork across the whole card behind the title and controls, as well as the small square artwork beside the title.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
       "remoteAdmin": [
         "Native dashboard editor"
       ]

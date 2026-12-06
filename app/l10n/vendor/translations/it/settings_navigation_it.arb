@@ -276,9 +276,6 @@
   "nativeDashboardsMiniMediaPlayer": "Mini lettore multimediale",
   "nativeDashboardsMiniMediaPlayerHint": "Ciò che riproduce questo kiosk, con i suoi controlli",
   "nativeDashboardsLibraryButton": "Pulsante della libreria musicale",
-  "nativeDashboardsArtwork": "Copertina",
-  "nativeDashboardsArtworkSquare": "Quadrata",
-  "nativeDashboardsArtworkBackground": "Sfondo",
   "nativeDashboardsFitContent": "Adatta al contenuto",
   "nativeDashboardsPerformAction": "Esegui azione",
   "nativeDashboardsNavigate": "Naviga",
@@ -317,5 +314,6 @@
   "nativeDashboardsSnapshot": "Istantanea",
   "nativeDashboardsShowFullScreenButton": "Mostra pulsante schermo intero",
   "nativeDashboardsFullScreen": "Schermo intero",
-  "nativeDashboardsDiscardChangedElsewhere": "Scarta non è disponibile perché questa plancia è stata modificata anche altrove durante questa sessione di modifica."
+  "nativeDashboardsDiscardChangedElsewhere": "Scarta non è disponibile perché questa plancia è stata modificata anche altrove durante questa sessione di modifica.",
+  "nativeDashboardsShowArtworkBackground": "Mostra la copertina come sfondo"
 }

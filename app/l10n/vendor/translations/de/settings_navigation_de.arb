@@ -276,9 +276,6 @@
   "nativeDashboardsMiniMediaPlayer": "Mini-Mediaplayer",
   "nativeDashboardsMiniMediaPlayerHint": "Was dieser Kiosk abspielt, mit Steuerung",
   "nativeDashboardsLibraryButton": "Schaltfläche für die Musikbibliothek",
-  "nativeDashboardsArtwork": "Albumcover",
-  "nativeDashboardsArtworkSquare": "Quadratisch",
-  "nativeDashboardsArtworkBackground": "Hintergrund",
   "nativeDashboardsFitContent": "An Inhalt anpassen",
   "nativeDashboardsPerformAction": "Aktion ausführen",
   "nativeDashboardsNavigate": "Navigieren",
@@ -317,5 +314,6 @@
   "nativeDashboardsSnapshot": "Aufnahme",
   "nativeDashboardsShowFullScreenButton": "Vollbild-Schaltfläche anzeigen",
   "nativeDashboardsFullScreen": "Vollbild",
-  "nativeDashboardsDiscardChangedElsewhere": "Verwerfen ist nicht verfügbar, weil dieses Dashboard während dieser Bearbeitungssitzung auch an anderer Stelle geändert wurde."
+  "nativeDashboardsDiscardChangedElsewhere": "Verwerfen ist nicht verfügbar, weil dieses Dashboard während dieser Bearbeitungssitzung auch an anderer Stelle geändert wurde.",
+  "nativeDashboardsShowArtworkBackground": "Albumcover als Hintergrund anzeigen"
 }
