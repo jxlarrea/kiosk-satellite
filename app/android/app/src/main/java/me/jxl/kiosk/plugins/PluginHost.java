@@ -133,6 +133,13 @@ public interface PluginHost {
     default void publishCardData(String key, Map<String, Object> data) { throw new UnsupportedOperationException("Dashboard card data is unavailable"); }
     /** SDK 1, dashboard.card or dashboard.skin. Removes the card data published under {@code key}. */
     default void removeCardData(String key) { throw new UnsupportedOperationException("Dashboard card data is unavailable"); }
+    /**
+     * SDK 1, dashboard.card. Publishes a renderer that draws texture cards: a card template's {@code texture} block
+     * naming {@code key} shows a surface the renderer draws into. At most eight renderers.
+     */
+    default void publishCardRenderer(String key, CardRenderer.Factory factory) { throw new UnsupportedOperationException("Texture cards are unavailable"); }
+    /** SDK 1, dashboard.card. Removes the renderer published under {@code key}. Its cards show nothing until it is published again. */
+    default void removeCardRenderer(String key) { throw new UnsupportedOperationException("Texture cards are unavailable"); }
 
     /** SDK 1. Publish or update a tile on the Remote Admin Overview Status panel. Level is "on", "warn", "off" or "". */
     default void publishStatusTile(String key, String title, String level, String text) { throw new UnsupportedOperationException("Status tiles are unavailable"); }

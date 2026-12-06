@@ -208,6 +208,8 @@ class KioskApplication : Application(), CameraXConfig.Provider {
         Flashlight.register(applicationContext, messenger)
         SystemUpdateBridge(applicationContext, messenger)
         plugins = me.jxl.kiosk_satellite.plugins.PluginBridge(applicationContext, messenger)
+        // Texture cards draw into surfaces Flutter shows.
+        plugins.textures = engine.renderer
         // Plugin overlays are platform views on the cached engine, built
         // with the Activity's context whenever one is attached.
         engine.platformViewsController.registry.registerViewFactory(

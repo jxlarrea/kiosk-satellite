@@ -199,3 +199,40 @@ String? pluginOf(String type) {
   final slash = type.indexOf('/');
   return slash < 0 ? null : type.substring(7, slash);
 }
+
+/// The renderers each plugin publishes for texture cards, by plugin id:
+/// a `texture` block shows its surface while its renderer is published.
+final pluginCardRenderers = ValueNotifier<Map<String, Set<String>>>(const {});
+
+/// Sets the renderers plugin [id] publishes now, none when it stops.
+void setPluginCardRenderers(String id, Iterable<String> keys) {
+  final next = keys.toSet();
+  final now = pluginCardRenderers.value;
+  if (setEquals(now[id] ?? const {}, next)) return;
+  pluginCardRenderers.value = {...now}
+    ..remove(id)
+    ..addAll(next.isEmpty ? const {} : {id: next});
+}
+
+/// The plugin side of texture cards: a surface for each card, which a
+/// plugin's renderer draws into on Android.
+abstract class CardTextureHost {
+  /// A texture for renderer [key] of plugin [plugin], [width] by [height]
+  /// pixels, or null when the plugin cannot show one.
+  Future<int?> create(
+    String plugin,
+    String key,
+    int width,
+    int height,
+    double density,
+    Map<String, Object?> args,
+  );
+  void resize(int texture, int width, int height);
+  void args(int texture, Map<String, Object?> args);
+  void visible(int texture, bool visible);
+  void touch(int texture, int action, double x, double y);
+  void dispose(int texture);
+}
+
+/// Where texture cards get their surfaces, set by the plugins manager.
+CardTextureHost? cardTextureHost;

@@ -3059,6 +3059,117 @@ void main() {
       },
     );
 
+    testWidgets('a texture card shows its renderer surface and feeds it', (
+      tester,
+    ) async {
+      final host = _FakeTextures();
+      cardTextureHost = host;
+      addTearDown(() => cardTextureHost = null);
+      final card = PluginCard.fromManifest(
+        'clocks',
+        {'key': 'clock', 'name': 'Clock'},
+        {
+          'type': 'texture',
+          'renderer': 'face',
+          'touch': true,
+          'args': {'level': '=card.level', 'accent': '=skin.primary'},
+        },
+      )!;
+      dashboardPluginCards.replaceAll({card.type: card});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      addTearDown(() => setPluginCardRenderers('clocks', const []));
+      manager.entities.applyCompressed({
+        'a': {
+          'light.desk': {
+            's': 'on',
+            'a': {'brightness': 255},
+          },
+        },
+      });
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      var shown = true;
+      late StateSetter setShown;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: StatefulBuilder(
+            builder: (c, set) {
+              setShown = set;
+              return TickerMode(
+                enabled: shown,
+                child: Center(
+                  child: SizedBox(
+                    width: 200,
+                    height: 100,
+                    child: DashboardCardView(
+                      card: DashboardCard.fromJson({
+                        'type': card.type,
+                        'entity': 'light.desk',
+                      }, 'card'),
+                      scope: CardScope(
+                        manager,
+                        DashboardTheme.of(c),
+                        DashboardMetrics.of(ScreenClass.regular),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+      // Nothing until the plugin publishes the renderer.
+      expect(host.calls, isEmpty);
+      setPluginCardRenderers('clocks', ['face']);
+      await tester.pump();
+      await tester.pump();
+      final create = host.calls.single;
+      expect(create, startsWith('create clocks face '));
+      expect(create, contains('{level: 1.0, accent: #'));
+      expect(find.byType(Texture), findsOneWidget);
+      // The card's size in pixels, at the screen's density.
+      final px = RegExp(r'face (\d+)x(\d+) ').firstMatch(create)!;
+      final box = tester.getSize(find.byType(Texture));
+      expect(int.parse(px[1]!), (box.width * 2).round());
+      expect(int.parse(px[2]!), (box.height * 2).round());
+      // State the args read reaches the renderer.
+      manager.entities.applyCompressed({
+        'c': {
+          'light.desk': {
+            '+': {
+              'a': {'brightness': 0},
+              's': 'off',
+            },
+          },
+        },
+      });
+      await tester.pump();
+      expect(host.calls.last, startsWith('args 7 {level: 0'));
+      await tester.tapAt(tester.getCenter(find.byType(Texture)));
+      expect(host.calls.where((c) => c.startsWith('touch 7 ')), hasLength(2));
+      setShown(() => shown = false);
+      await tester.pump();
+      expect(host.calls.last, 'visible 7 false');
+      setShown(() => shown = true);
+      await tester.pump();
+      expect(host.calls.last, 'visible 7 true');
+      // The renderer goes away: so does the surface.
+      setPluginCardRenderers('clocks', const []);
+      await tester.pump();
+      expect(host.calls.last, 'dispose 7');
+      expect(find.byType(Texture), findsNothing);
+      setPluginCardRenderers('clocks', ['face']);
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(Texture), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      expect(host.calls.last, 'dispose 8');
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a plugin card is picked, set and drawn from its template', (
       tester,
     ) async {
@@ -3333,4 +3444,37 @@ class _FakeMedia implements DashboardMedia {
   bool get libraryAvailable => true;
   @override
   Future<void> showNowPlaying() async {}
+}
+
+class _FakeTextures implements CardTextureHost {
+  final calls = <String>[];
+  int _next = 7;
+
+  @override
+  Future<int?> create(
+    String plugin,
+    String key,
+    int width,
+    int height,
+    double density,
+    Map<String, Object?> args,
+  ) async {
+    calls.add('create $plugin $key ${width}x$height $density $args');
+    return _next++;
+  }
+
+  @override
+  void resize(int texture, int width, int height) =>
+      calls.add('resize $texture ${width}x$height');
+  @override
+  void args(int texture, Map<String, Object?> args) =>
+      calls.add('args $texture $args');
+  @override
+  void visible(int texture, bool visible) =>
+      calls.add('visible $texture $visible');
+  @override
+  void touch(int texture, int action, double x, double y) =>
+      calls.add('touch $texture $action');
+  @override
+  void dispose(int texture) => calls.add('dispose $texture');
 }

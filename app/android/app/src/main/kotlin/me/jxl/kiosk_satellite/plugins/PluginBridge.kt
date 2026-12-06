@@ -590,6 +590,16 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                 cardData.remove(key)
                 notifyCardData()
             }
+            override fun publishCardRenderer(key: String, factory: me.jxl.kiosk.plugins.CardRenderer.Factory) {
+                check(alive.get() && "dashboard.card" in manifest.capabilities) { "Dashboard card access is required" }
+                cardTextures.publish(token, key, factory)
+                emit("cardRenderers", mapOf("id" to id, "session" to token, "keys" to cardTextures.keys(token)), alive)
+            }
+            override fun removeCardRenderer(key: String) {
+                check(alive.get() && "dashboard.card" in manifest.capabilities) { "Dashboard card access is required" }
+                cardTextures.remove(token, key)
+                emit("cardRenderers", mapOf("id" to id, "session" to token, "keys" to cardTextures.keys(token)), alive)
+            }
             override fun publishSeries(key: String, chart: Map<String, Any>) {
                 charts.publish(key, chart)
                 notifyCharts()
@@ -927,10 +937,73 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         measured = { size -> emit("overlaySize", size) },
     )
 
+    /** Flutter's textures, set by the application once its engine is up. */
+    @Volatile var textures: io.flutter.view.TextureRegistry? = null
+
+    /** A device with about 1 GB of memory, whose texture cards get a smaller CPU share. */
+    private val smallDevice: Boolean by lazy {
+        val info = android.app.ActivityManager.MemoryInfo()
+        (context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager).getMemoryInfo(info)
+        info.totalMem < 1_610_612_736L
+    }
+
+    internal val cardTextures = PluginCardTextures(
+        textures = { textures },
+        failed = { id, token, error ->
+            worker.execute {
+                val session = sessions[id]
+                if (session != null && session.alive.get() && session.token == token) {
+                    fail(id, error)
+                    emit("changed", snapshot())
+                }
+            }
+        },
+        small = { smallDevice },
+    )
+
+    /** Texture card calls from Dart, on the main thread, where surfaces are made. */
+    private fun cardTextureCall(method: String, args: Map<String, Any?>): Any? {
+        val texture = (args["texture"] as? Number)?.toLong() ?: -1L
+        fun number(key: String) = (args[key] as? Number)?.toDouble() ?: throw IllegalArgumentException("Missing $key")
+        return when (method) {
+            "cardTextureCreate" -> {
+                val id = id(args)
+                val session = sessions[id]?.takeIf { it.alive.get() } ?: throw IllegalStateException("The plugin is not running")
+                check("dashboard.card" in session.manifest.capabilities) { "The plugin brings no dashboard cards" }
+                @Suppress("UNCHECKED_CAST")
+                cardTextures.create(
+                    id, session.token, args["key"] as? String ?: throw IllegalArgumentException("Missing renderer key"),
+                    number("width").toInt(), number("height").toInt(), number("density").toFloat(),
+                    args["args"] as? Map<String, Any?> ?: emptyMap(),
+                )
+            }
+            "cardTextureResize" -> { cardTextures.resize(texture, number("width").toInt(), number("height").toInt()); null }
+            "cardTextureArgs" -> {
+                @Suppress("UNCHECKED_CAST")
+                cardTextures.args(texture, args["args"] as? Map<String, Any?> ?: emptyMap())
+                null
+            }
+            "cardTextureVisible" -> { cardTextures.visible(texture, args["visible"] == true); null }
+            "cardTextureTouch" -> { cardTextures.touch(texture, number("action").toInt(), number("x").toFloat(), number("y").toFloat()); null }
+            "cardTextureDispose" -> { cardTextures.dispose(texture); null }
+            "cardTextureStats" -> cardTextures.stats()
+            else -> throw IllegalArgumentException("Unknown plugin method")
+        }
+    }
+
     init {
         current = this
         installCrashGuard()
         channel.setMethodCallHandler { call, result ->
+            if (call.method.startsWith("cardTexture")) {
+                try {
+                    @Suppress("UNCHECKED_CAST")
+                    result.success(cardTextureCall(call.method, call.arguments as? Map<String, Any?> ?: emptyMap()))
+                } catch (error: Throwable) {
+                    result.error("plugin_error", error.message ?: error.javaClass.simpleName, null)
+                }
+                return@setMethodCallHandler
+            }
             worker.execute {
                 try {
                     @Suppress("UNCHECKED_CAST")
@@ -1254,6 +1327,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                 .put("screensavers", org.json.JSONArray(sessions[id]?.screensaverSnapshot() ?: emptyList<Any>()))
                 .put("charts", org.json.JSONArray(sessions[id]?.charts?.snapshot() ?: emptyList<Any>()))
                 .put("cardData", org.json.JSONObject(sessions[id]?.cardData?.snapshot() ?: emptyMap<String, Any?>()))
+                .put("cardRenderers", org.json.JSONArray(sessions[id]?.let { cardTextures.keys(it.token) } ?: emptyList<String>()))
                 .put("statusTiles", org.json.JSONArray(sessions[id]?.statusTiles?.snapshot() ?: emptyList<Any>()))
                 .put("lights", org.json.JSONArray(sessions[id]?.lights?.values?.toList() ?: emptyList<Any>()))
                 .put("values", manifest.masked(record.optJSONObject("config") ?: JSONObject()))
@@ -1337,7 +1411,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
             // Shizuku stays for stopSession, which opens it to each plugin's stop() and then drains it.
             sessions.forEach { (id, session) ->
                 session.alive.set(false)
-                session.closeCharts(); session.closeCardData(); session.closeStatusTiles(); session.triggers.close(); session.actionBudget.close(); session.closeEntities(); session.closeScreensavers(); session.closePlayers(); session.overlays.close(); session.closeSetup()
+                session.closeCharts(); session.closeCardData(); cardTextures.close(session.token); session.closeStatusTiles(); session.triggers.close(); session.actionBudget.close(); session.closeEntities(); session.closeScreensavers(); session.closePlayers(); session.overlays.close(); session.closeSetup()
                 emit("hideWindow", mapOf("id" to id))
             }
             for (id in sessions.keys.toList()) {
@@ -1546,7 +1620,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         val session = sessions.remove(id) ?: return
         session.alive.set(false)
         session.stopping = true
-        session.closeCharts(); session.closeCardData(); session.closeStatusTiles(); session.triggers.close(); session.actionBudget.close(); session.closeEntities(); session.closeScreensavers(); session.closePlayers(); session.overlays.close(); session.closeSetup()
+        session.closeCharts(); session.closeCardData(); cardTextures.close(session.token); session.closeStatusTiles(); session.triggers.close(); session.actionBudget.close(); session.closeEntities(); session.closeScreensavers(); session.closePlayers(); session.overlays.close(); session.closeSetup()
         session.subscriptions.clear()
         endCamera(session, null, "closed", notifyApp = true)
         session.scan?.let { scan ->

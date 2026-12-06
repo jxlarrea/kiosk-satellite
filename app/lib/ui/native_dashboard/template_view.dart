@@ -18,6 +18,7 @@ import 'dashboard_theme.dart';
 import 'more_info.dart' show changedAgo;
 import 'template_cards.dart';
 import 'template_expr.dart';
+import 'texture_view.dart';
 import 'vector_view.dart';
 
 /// A card drawn from a template: a tree of building blocks whose values
@@ -179,6 +180,7 @@ class _TemplateCardViewState extends State<TemplateCardView> {
       helpers: widget.helpers,
       forecast: _forecast?.value,
       data: _data?.value ?? const {},
+      plugin: widget.plugin,
     );
     final root = widget.template;
     final body = _Block(s, widget.asset).build(root);
@@ -222,6 +224,7 @@ class _Scope implements TemplateScope {
     required this.helpers,
     required this.forecast,
     this.data = const {},
+    this.plugin,
     Map<String, Object?>? locals,
   }) : locals = locals ?? const {};
 
@@ -232,6 +235,10 @@ class _Scope implements TemplateScope {
   final Map<String, Object?> helpers;
   final List<Map>? forecast;
   final Map<String, Object?> data;
+
+  /// The plugin that brings the template, whose renderers its `texture`
+  /// blocks show.
+  final String? plugin;
   final Map<String, Object?> locals;
 
   final entities = <String>{};
@@ -248,6 +255,7 @@ class _Scope implements TemplateScope {
       helpers: helpers,
       forecast: forecast,
       data: data,
+      plugin: plugin,
       locals: {...locals, ...more},
     );
     // What the child reads, the parent follows.
@@ -660,6 +668,7 @@ class _Block {
       'spacer' => SizedBox(width: n(block, 'size'), height: n(block, 'size')),
       'repeat' => _repeat(block),
       'vector' => _vector(block),
+      'texture' => _texture(block),
       _ => const SizedBox.shrink(),
     };
     final opacity = n(block, 'opacity');
@@ -1109,6 +1118,25 @@ class _Block {
       },
     ),
   );
+
+  /// A surface a plugin's renderer draws into: see [PluginTextureView].
+  Widget _texture(Map b) {
+    final plugin = s.plugin;
+    final renderer = b['renderer'];
+    if (plugin == null || renderer is! String) return const SizedBox.shrink();
+    final args = b['args'];
+    return SizedBox(
+      width: n(b, 'width'),
+      height: n(b, 'height'),
+      child: PluginTextureView(
+        plugin: plugin,
+        renderer: renderer,
+        args: args is Map ? _resolve(args).cast<String, Object?>() : const {},
+        touch: b['touch'] == true,
+        scale: s.card.manager.uiScale.value,
+      ),
+    );
+  }
 
   Widget _repeat(Map b) {
     final items = v(b, 'items');

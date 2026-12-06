@@ -441,6 +441,7 @@ class PluginManager extends Manager implements FleetPluginHost {
 
   @override
   Future<void> init() async {
+    cardTextureHost = _ChannelCardTextures();
     for (final listenable in [
       installed,
       readings,
@@ -549,6 +550,7 @@ class PluginManager extends Manager implements FleetPluginHost {
             _setScreensavers(data['id'] as String, const []);
             _setCharts(data['id'] as String, const []);
             pluginCardData.set(data['id'] as String, const {});
+            setPluginCardRenderers(data['id'] as String, const []);
             _setStatusTiles(data['id'] as String, const []);
             _setEntities(data['id'] as String, const []);
             _setOverlays(data['id'] as String, const []);
@@ -594,6 +596,15 @@ class PluginManager extends Manager implements FleetPluginHost {
           if (_runtimeSessions[data['id']] == data['session'] &&
               data['session'] != null) {
             _setCharts(data['id'] as String, data['charts'] as List);
+          }
+        case 'cardRenderers':
+          final data = call.arguments as Map;
+          if (_runtimeSessions[data['id']] == data['session'] &&
+              data['session'] != null) {
+            setPluginCardRenderers(
+              data['id'] as String,
+              (data['keys'] as List? ?? const []).whereType<String>(),
+            );
           }
         case 'cardData':
           final data = call.arguments as Map;
@@ -772,6 +783,13 @@ class PluginManager extends Manager implements FleetPluginHost {
       );
     }
 
+    register(
+      'dashboardTextureStats',
+      'How each texture card draws: its plugin and renderer, size, frames '
+          'in the last second, frame time and the CPU share it keeps to.',
+      (_) async => await channel.invokeMethod('cardTextureStats'),
+      const {},
+    );
     register(
       'getPluginVoiceSkinThumbnail',
       'Read the picture a plugin voice skin shows in the Skin picker.',
@@ -1785,6 +1803,13 @@ class PluginManager extends Manager implements FleetPluginHost {
       item.remove('screensavers');
       final data = item.remove('charts');
       final cardData = item.remove('cardData');
+      final renderers = item.remove('cardRenderers');
+      setPluginCardRenderers(
+        item['id'] as String,
+        enabled.value && item['running'] == true && renderers is List
+            ? renderers.whereType<String>()
+            : const [],
+      );
       pluginCardData.set(
         item['id'] as String,
         enabled.value && item['running'] == true && cardData is Map
@@ -2119,4 +2144,60 @@ class PluginManager extends Manager implements FleetPluginHost {
     enabled.dispose();
     updates.dispose();
   }
+}
+
+/// Texture cards over the plugins channel.
+class _ChannelCardTextures implements CardTextureHost {
+  static const _channel = PluginManager.channel;
+
+  void _send(String method, Map<String, Object?> args) =>
+      unawaited(_channel.invokeMethod(method, args).catchError((_) => null));
+
+  @override
+  Future<int?> create(
+    String plugin,
+    String key,
+    int width,
+    int height,
+    double density,
+    Map<String, Object?> args,
+  ) async {
+    try {
+      final id = await _channel.invokeMethod<int>('cardTextureCreate', {
+        'id': plugin,
+        'key': key,
+        'width': width,
+        'height': height,
+        'density': density,
+        'args': args,
+      });
+      return id;
+    } on PlatformException {
+      return null;
+    }
+  }
+
+  @override
+  void resize(int texture, int width, int height) => _send(
+    'cardTextureResize',
+    {'texture': texture, 'width': width, 'height': height},
+  );
+
+  @override
+  void args(int texture, Map<String, Object?> args) =>
+      _send('cardTextureArgs', {'texture': texture, 'args': args});
+
+  @override
+  void visible(int texture, bool visible) =>
+      _send('cardTextureVisible', {'texture': texture, 'visible': visible});
+
+  @override
+  void touch(int texture, int action, double x, double y) => _send(
+    'cardTextureTouch',
+    {'texture': texture, 'action': action, 'x': x, 'y': y},
+  );
+
+  @override
+  void dispose(int texture) =>
+      _send('cardTextureDispose', {'texture': texture});
 }
