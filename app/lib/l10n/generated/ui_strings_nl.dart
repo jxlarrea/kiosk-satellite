@@ -12205,10 +12205,6 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsFromTemplate => 'Beginnen met een sjabloon';
 
   @override
-  String get nativeDashboardsFromTemplateHint =>
-      'Gevuld met je entiteiten uit Home Assistant, ingedeeld voor dit scherm.';
-
-  @override
   String get nativeDashboardsTemplateScenes => 'Scènes';
 
   @override
@@ -12560,6 +12556,63 @@ class UiStringsNl extends UiStrings {
   String nativeDashboardsOpenedText(String name) {
     return '$name staat nu op de kiosk.';
   }
+
+  @override
+  String get nativeDashboardsImport => 'Importeren uit bestand';
+
+  @override
+  String get nativeDashboardsExport => 'Exporteren als bestand';
+
+  @override
+  String get nativeDashboardsExportTitle => 'Entiteit-ID\'s meenemen?';
+
+  @override
+  String get nativeDashboardsExportText =>
+      'Neem ze mee om dit dashboard terug te halen zoals het is, op je eigen kiosks of uit een back-up. Laat ze weg om het te delen. Elke kaart zegt dan alleen welk soort entiteit hij nodig heeft, en wie het importeert vult hem met het eigen huis. Namen en kopjes die je hebt getypt blijven hoe dan ook in het bestand.';
+
+  @override
+  String get nativeDashboardsExportInclude => 'Meenemen';
+
+  @override
+  String get nativeDashboardsExportLeaveOut => 'Weglaten';
+
+  @override
+  String get nativeDashboardsExported => 'Dashboard geëxporteerd';
+
+  @override
+  String get nativeDashboardsImportTitle =>
+      'De entiteit-ID\'s uit het bestand gebruiken?';
+
+  @override
+  String get nativeDashboardsImportText =>
+      'Gebruik ze voor een dashboard uit dit huis. Kies uit dit huis om de kaarten met je eigen entiteiten te vullen.';
+
+  @override
+  String get nativeDashboardsImportUse => 'Gebruiken';
+
+  @override
+  String get nativeDashboardsImportPick => 'Kiezen uit dit huis';
+
+  @override
+  String get nativeDashboardsImportBadFile =>
+      'Dit bestand is geen Kiosk Satellite dashboard.';
+
+  @override
+  String get nativeDashboardsImportNewerFile =>
+      'Dit dashboard komt uit een nieuwere versie van Kiosk Satellite. Werk de app bij om het te importeren.';
+
+  @override
+  String nativeDashboardsImportMissingPlugins(String plugins) {
+    return 'Sommige kaarten hebben plug-ins nodig die niet zijn geïnstalleerd: $plugins';
+  }
+
+  @override
+  String get nativeDashboardsFromTemplateEntitiesHint =>
+      'Met je entiteiten uit Home Assistant en aangepast aan het scherm.';
+
+  @override
+  String get nativeDashboardsImportFileHint =>
+      'Upload een eerder geëxporteerd dashboard.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';

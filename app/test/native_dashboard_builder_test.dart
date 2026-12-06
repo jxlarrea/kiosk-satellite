@@ -6,7 +6,15 @@ import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart'
 void main() {
   test('a path comes from the name and stays free', () {
     expect(dashboardSlug('Living Room!'), 'living-room');
-    expect(dashboardSlug('  Café 2 '), 'caf-2');
+    expect(dashboardSlug('  Café 2 '), 'cafe-2');
+    // Marks and Cyrillic keep a path that reads as the name.
+    expect(dashboardSlug('Salón Ñandú'), 'salon-nandu');
+    expect(dashboardSlug('Küche Straße'), 'kueche-strasse');
+    expect(dashboardSlug('Łazienka żółta'), 'lazienka-zolta');
+    expect(dashboardSlug('Гостиная'), 'gostinaya');
+    expect(dashboardSlug('Вітальня'), 'vitalnya');
+    // A script with no Latin spelling leaves the caller its default.
+    expect(dashboardSlug('客厅'), '');
     expect(dashboardSlug('***'), '');
     expect(uniqueDashboardPath('home', {'office'}), 'home');
     expect(uniqueDashboardPath('home', {'home', 'home-2'}), 'home-3');

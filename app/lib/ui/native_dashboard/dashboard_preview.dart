@@ -8,12 +8,15 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/command_registry.dart';
-import '../../managers/native_dashboards/dashboard_builder.dart' show createdOn;
+import '../../managers/native_dashboards/dashboard_builder.dart'
+    show createdOn, duplicateDashboard;
 import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
+import '../../managers/native_dashboards/dashboard_share.dart';
+import '../../managers/native_dashboards/plugin_cards.dart';
 import '../theme.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_editor.dart';
@@ -306,8 +309,166 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
     }
   }
 
+  /// The file Export as file writes for the dashboard `id`, with or
+  /// without its entity IDs, and the name to save it under.
+  Future<CommandResult> _export(Map<String, Object?> p) async {
+    final manager = widget.manager;
+    final d = manager.dashboards.value['${p['id'] ?? ''}'];
+    if (d == null) return const CommandResult.fail('no such dashboard');
+    final entityIds = p['entityIds'] == true;
+    // What kind each entity is, from Home Assistant, so a home that picks
+    // its own finds the same kinds. Without Home Assistant, the domain.
+    final states = await manager.templateEntities();
+    final info = await widget.commands.execute('getDeviceInfo', const {});
+    final version = info.ok && info.data is Map
+        ? '${(info.data as Map)['appVersion'] ?? ''}'
+        : '';
+    final file = exportDashboard(
+      d.toJson(),
+      entityIds: entityIds,
+      appVersion: version,
+      skin: manager.themeId.value,
+      kinds: {
+        for (final e in states ?? const <TemplateEntity>[])
+          e.id: (
+            deviceClass: e.attributes['device_class'] is String
+                ? e.attributes['device_class'] as String
+                : null,
+            numeric: double.tryParse(e.state) != null,
+          ),
+      },
+    );
+    manager.onActivity?.call('native_dashboard_exports');
+    return CommandResult.ok({
+      'file': file,
+      'name': '${d.path}.ksdashboard.json',
+    });
+  }
+
+  /// A new dashboard called `title` from a dashboard `file`: as it was,
+  /// with `entityIds` and a file that has them, else filled with this
+  /// home's entities as a template is.
+  Future<CommandResult> _import(Map<String, Object?> p) async {
+    final manager = widget.manager;
+    final title = '${p['title'] ?? ''}'.trim();
+    if (title.isEmpty) return const CommandResult.fail('name required');
+    final DashboardFile file;
+    try {
+      file = readDashboardFile(p['file']);
+    } on FormatException catch (e) {
+      return CommandResult.fail(
+        e.message == 'newer dashboard file' ? 'newer_file' : 'bad_file',
+      );
+    }
+    final l = l10n(context);
+    final screen = MediaQuery.sizeOf(context);
+    final path = manager.newPath(title);
+    final Map<String, Object?> doc;
+    if (p['entityIds'] == true && file.entityIds) {
+      doc = duplicateDashboard(file.dashboard, path: path, title: title);
+    } else {
+      final entities = await manager.templateEntities();
+      if (!mounted) {
+        return const CommandResult.fail('the kiosk screen is not up');
+      }
+      if (entities == null) return CommandResult.fail(l.dashboardPickerOffline);
+      final template = templateOf(file);
+      doc = {
+        // The dashboard's own settings, which filling leaves out.
+        for (final e in template.entries)
+          if (!const {
+            'slots',
+            'views',
+            'docks',
+            'id',
+            'path',
+            'title',
+          }.contains(e.key))
+            e.key: e.value,
+        ...fillDashboardTemplate(
+          template,
+          title: title,
+          path: path,
+          entities: entities,
+          screen: screen,
+        ),
+      };
+    }
+    try {
+      final d = await manager.put(createdOn(doc, screen));
+      manager.onActivity?.call('native_dashboard_imports');
+      // The plugins its cards and skin need that this kiosk lacks.
+      final here = {
+        for (final c in dashboardPluginCards.all) ?pluginOf(c.type),
+        for (final id in dashboardSkins.names.keys) ?pluginOf(id),
+      };
+      final missing = [
+        for (final id in file.plugins)
+          if (!here.contains(id)) id,
+      ];
+      final skin = file.skin;
+      final offer =
+          skin != null &&
+          dashboardSkins[skin] != null &&
+          manager.themeId.value != skin;
+      return CommandResult.ok({
+        'id': d.id,
+        'path': d.path,
+        if (missing.isNotEmpty) 'missingPlugins': missing,
+        if (offer) 'skin': skin,
+        if (offer) 'skinName': dashboardSkins[skin]!.name,
+      });
+    } on FormatException catch (e) {
+      return CommandResult.fail(e.message);
+    }
+  }
+
   void _registerSettings() {
     widget.commands
+      ..register(
+        Command(
+          name: 'dashboardExport',
+          description:
+              'A native dashboard as a file to share, with or without its '
+              'entity IDs. Without them each entity is a slot another home '
+              'fills.',
+          params: const {
+            'id': 'the dashboard id',
+            'entityIds': 'true to keep the entity IDs',
+          },
+          quiet: true,
+          handler: (p) async {
+            final host = _host;
+            if (host == null || !host.mounted) {
+              return const CommandResult.fail('the kiosk screen is not up');
+            }
+            return host._export(p);
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'dashboardImport',
+          description:
+              'Create a native dashboard from a file Export as file wrote: '
+              'as it was with its entity IDs, or filled with this home\'s '
+              'entities. Answers with the plugins it needs that are not '
+              'installed and the skin it was made with when that is not the '
+              'one worn.',
+          params: const {
+            'file': 'the file, as JSON',
+            'title': 'the new dashboard name',
+            'entityIds': 'true to use the entity IDs in the file',
+          },
+          handler: (p) async {
+            final host = _host;
+            if (host == null || !host.mounted) {
+              return const CommandResult.fail('the kiosk screen is not up');
+            }
+            return host._import(p);
+          },
+        ),
+      )
       ..register(
         Command(
           name: 'dashboardTemplates',

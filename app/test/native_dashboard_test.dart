@@ -743,6 +743,7 @@ void main() {
     late Directory dir;
     late NativeDashboardManager manager;
     late _FakeSocket socket;
+    late CommandRegistry commands;
 
     setUpAll(() async {
       final font = FontLoader('Rubik')
@@ -754,9 +755,10 @@ void main() {
       dir = await Directory.systemTemp.createTemp('native-dashboards');
       final log = Logger();
       socket = _FakeSocket(log);
+      commands = CommandRegistry(log);
       manager = NativeDashboardManager(
         EventBus(),
-        CommandRegistry(log),
+        commands,
         log,
         baseUrl: () => '',
         token: () => '',
@@ -3515,6 +3517,34 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('Desk'), findsOneWidget);
       expect(tester.getSize(find.byType(Stack).last), const Size(42, 42));
+    });
+
+    test('names with marks or in other scripts keep working', () async {
+      final made = <String, String>{};
+      for (final name in [
+        'Salón',
+        'Küche',
+        'Гостиная',
+        'Вітальня',
+        '客厅',
+        '客厅',
+      ]) {
+        final r = await commands.execute('dashboardCreate', {'title': name});
+        expect(r.ok, isTrue, reason: name);
+        made['${(r.data as Map)['path']}'] = name;
+      }
+      expect(
+        made.keys,
+        containsAll(['salon', 'kueche', 'gostinaya', 'vitalnya']),
+      );
+      // Two Chinese names, two free paths.
+      expect(made.keys.where((p) => p.startsWith('dashboard')), hasLength(2));
+      for (final MapEntry(key: path, value: name) in made.entries) {
+        final d = manager.byPath(path)!;
+        expect(d.title, name);
+        expect(dashboardPathPattern.hasMatch(path), isTrue);
+        expect(manager.open(path), isTrue);
+      }
     });
 
     test('usage counts the dashboards and their card kinds', () {

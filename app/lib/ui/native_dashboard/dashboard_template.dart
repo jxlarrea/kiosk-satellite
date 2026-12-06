@@ -26,8 +26,10 @@ import 'dashboard_theme.dart';
 /// `prefer`: words in names, ids, areas or states that put an entity first,
 /// `avoid`: words in names or ids that leave one out, `match`: words of
 /// which a name, id or area must hold one, `recent`: the scenes and scripts
-/// used last first, and `diagnostic`: entities Home Assistant files under
-/// diagnostics or settings, which are left out otherwise. Entities in an
+/// used last first, `diagnostic`: entities Home Assistant files under
+/// diagnostics or settings, which are left out otherwise, and `unique`:
+/// none another `unique` slot took, as three light tiles from a shared
+/// dashboard want three lights. Entities in an
 /// area come before those in none.
 ///
 /// Values in the document refer to slots. `"@temps"` is every entity the
@@ -96,10 +98,24 @@ Map<String, Object?> fillDashboardTemplate(
   final picks = <String, List<TemplateEntity>>{};
   final slots = template['slots'];
   final at = now ?? DateTime.now();
+  // What `unique` slots took already, so the next one picks another.
+  final taken = <String>{};
   if (slots is Map) {
     for (final MapEntry(:key, :value) in slots.entries) {
       if (key is String && value is Map) {
-        picks[key] = _pick(value, entities, at);
+        final unique = value['unique'] == true;
+        final picked = _pick(
+          value,
+          unique
+              ? [
+                  for (final e in entities)
+                    if (!taken.contains(e.id)) e,
+                ]
+              : entities,
+          at,
+        );
+        if (unique) taken.addAll(picked.map((e) => e.id));
+        picks[key] = picked;
       }
     }
   }

@@ -1198,12 +1198,15 @@ class AnalyticsManager extends Manager {
 
   /// Native dashboard use counted since the last snapshot: dashboards
   /// opened, edit sessions on the kiosk and in the remote admin, dashboards
-  /// made from a template and outages of Home Assistant seen on one.
+  /// made from a template, exported or imported as files and outages of
+  /// Home Assistant seen on one.
   static const nativeDashboardActivity = [
     'native_dashboard_opens',
     'native_dashboard_edits_kiosk',
     'native_dashboard_edits_remote',
     'native_dashboard_from_template',
+    'native_dashboard_exports',
+    'native_dashboard_imports',
     'native_dashboard_unreachable',
   ];
 

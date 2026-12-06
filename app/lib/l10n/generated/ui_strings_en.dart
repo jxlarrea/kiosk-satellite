@@ -12059,10 +12059,6 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsFromTemplate => 'Start from template';
 
   @override
-  String get nativeDashboardsFromTemplateHint =>
-      'Filled with your Home Assistant entities, laid out for this screen.';
-
-  @override
   String get nativeDashboardsTemplateScenes => 'Scenes';
 
   @override
@@ -12409,6 +12405,62 @@ class UiStringsEn extends UiStrings {
   String nativeDashboardsOpenedText(String name) {
     return '$name is showing on the kiosk now.';
   }
+
+  @override
+  String get nativeDashboardsImport => 'Import from file';
+
+  @override
+  String get nativeDashboardsExport => 'Export as file';
+
+  @override
+  String get nativeDashboardsExportTitle => 'Include entity IDs?';
+
+  @override
+  String get nativeDashboardsExportText =>
+      'Include them to bring this dashboard back as it is, on your own kiosks or from a backup. Leave them out to share it. Each card then only says what kind of entity it needs, so whoever imports it fills it from their own home. Names and headings you typed stay in the file either way.';
+
+  @override
+  String get nativeDashboardsExportInclude => 'Include';
+
+  @override
+  String get nativeDashboardsExportLeaveOut => 'Leave out';
+
+  @override
+  String get nativeDashboardsExported => 'Dashboard exported';
+
+  @override
+  String get nativeDashboardsImportTitle => 'Use the entity IDs in the file?';
+
+  @override
+  String get nativeDashboardsImportText =>
+      'Use them for a dashboard from this home. Pick from this home to fill its cards with your own entities instead.';
+
+  @override
+  String get nativeDashboardsImportUse => 'Use them';
+
+  @override
+  String get nativeDashboardsImportPick => 'Pick from this home';
+
+  @override
+  String get nativeDashboardsImportBadFile =>
+      'This file is not a Kiosk Satellite dashboard.';
+
+  @override
+  String get nativeDashboardsImportNewerFile =>
+      'This dashboard comes from a newer Kiosk Satellite. Update the app to import it.';
+
+  @override
+  String nativeDashboardsImportMissingPlugins(String plugins) {
+    return 'Some cards need plugins that are not installed: $plugins';
+  }
+
+  @override
+  String get nativeDashboardsFromTemplateEntitiesHint =>
+      'Using your Home Assistant entities and adapted to the screen.';
+
+  @override
+  String get nativeDashboardsImportFileHint =>
+      'Upload a previously exported dashboard.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';

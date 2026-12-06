@@ -12249,10 +12249,6 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsFromTemplate => 'Inizia da un modello';
 
   @override
-  String get nativeDashboardsFromTemplateHint =>
-      'Con le tue entità di Home Assistant, disposte per questo schermo.';
-
-  @override
   String get nativeDashboardsTemplateScenes => 'Scene';
 
   @override
@@ -12607,6 +12603,63 @@ class UiStringsIt extends UiStrings {
   String nativeDashboardsOpenedText(String name) {
     return '$name ora è visualizzata sul kiosk.';
   }
+
+  @override
+  String get nativeDashboardsImport => 'Importa da file';
+
+  @override
+  String get nativeDashboardsExport => 'Esporta come file';
+
+  @override
+  String get nativeDashboardsExportTitle => 'Includere gli ID delle entità?';
+
+  @override
+  String get nativeDashboardsExportText =>
+      'Includili per riavere questa plancia così com\'è, sui tuoi kiosk o da un backup. Lasciali fuori per condividerla. Ogni scheda indica allora solo il tipo di entità che le serve e chi la importa la completa con la propria casa. I nomi e i titoli che hai scritto restano comunque nel file.';
+
+  @override
+  String get nativeDashboardsExportInclude => 'Includi';
+
+  @override
+  String get nativeDashboardsExportLeaveOut => 'Lascia fuori';
+
+  @override
+  String get nativeDashboardsExported => 'Plancia esportata';
+
+  @override
+  String get nativeDashboardsImportTitle =>
+      'Usare gli ID delle entità del file?';
+
+  @override
+  String get nativeDashboardsImportText =>
+      'Usali per una plancia di questa casa. Scegli da questa casa per completare le sue schede con le tue entità.';
+
+  @override
+  String get nativeDashboardsImportUse => 'Usali';
+
+  @override
+  String get nativeDashboardsImportPick => 'Scegli da questa casa';
+
+  @override
+  String get nativeDashboardsImportBadFile =>
+      'Questo file non è una plancia di Kiosk Satellite.';
+
+  @override
+  String get nativeDashboardsImportNewerFile =>
+      'Questa plancia viene da una versione più recente di Kiosk Satellite. Aggiorna l\'app per importarla.';
+
+  @override
+  String nativeDashboardsImportMissingPlugins(String plugins) {
+    return 'Alcune schede richiedono plugin non installati: $plugins';
+  }
+
+  @override
+  String get nativeDashboardsFromTemplateEntitiesHint =>
+      'Con le tue entità di Home Assistant e adattato allo schermo.';
+
+  @override
+  String get nativeDashboardsImportFileHint =>
+      'Carica una plancia esportata in precedenza.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';

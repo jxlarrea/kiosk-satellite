@@ -1,4 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -87,8 +91,17 @@ class NativeDashboardsPanel extends StatelessWidget {
                     color: scheme.primary,
                   ),
                   title: Text(l.nativeDashboardsFromTemplate),
-                  subtitle: Text(l.nativeDashboardsFromTemplateHint),
+                  subtitle: Text(l.nativeDashboardsFromTemplateEntitiesHint),
                   onTap: () => _fromTemplate(context),
+                ),
+                SettingsRow(
+                  leading: Icon(
+                    Icons.file_open_outlined,
+                    color: scheme.primary,
+                  ),
+                  title: Text(l.nativeDashboardsImport),
+                  subtitle: Text(l.nativeDashboardsImportFileHint),
+                  onTap: () => _importFile(context),
                 ),
               ],
             ),
@@ -125,25 +138,216 @@ class NativeDashboardsPanel extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
       ),
       onTap: () => _open(context, d),
-      trailing: PopupMenuButton<String>(
-        tooltip: MaterialLocalizations.of(context).showMenuTooltip,
-        onSelected: (action) => _act(context, d, action),
-        itemBuilder: (context) => [
-          PopupMenuItem(value: 'edit', child: Text(l.commonEdit)),
-          PopupMenuItem(
-            value: 'default',
-            child: Text(l.nativeDashboardsSetAsDefault),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Edits here, on the kiosk.
+          IconButton(
+            tooltip: l.commonEdit,
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () => _act(context, d, 'edit'),
           ),
-          PopupMenuItem(value: 'link', child: Text(l.nativeDashboardsCopyLink)),
-          PopupMenuItem(value: 'duplicate', child: Text(l.fleetDuplicate)),
-          PopupMenuItem(value: 'rename', child: Text(l.fleetRename)),
-          PopupMenuItem(
-            value: 'delete',
-            child: Text(l.commonDelete, style: TextStyle(color: scheme.error)),
+          PopupMenuButton<String>(
+            tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+            onSelected: (action) => _act(context, d, action),
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: 'default',
+                child: Text(l.nativeDashboardsSetAsDefault),
+              ),
+              PopupMenuItem(
+                value: 'link',
+                child: Text(l.nativeDashboardsCopyLink),
+              ),
+              PopupMenuItem(
+                value: 'export',
+                child: Text(l.nativeDashboardsExport),
+              ),
+              PopupMenuItem(value: 'duplicate', child: Text(l.fleetDuplicate)),
+              PopupMenuItem(value: 'rename', child: Text(l.fleetRename)),
+              PopupMenuItem(
+                value: 'delete',
+                child: Text(
+                  l.commonDelete,
+                  style: TextStyle(color: scheme.error),
+                ),
+              ),
+            ],
           ),
         ],
       ),
     );
+  }
+
+  /// Export as file: asks whether the entity IDs go along, then saves the
+  /// file where the system's save screen says.
+  Future<void> _export(BuildContext context, NativeDashboard d) async {
+    final l = l10n(context);
+    final include = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.nativeDashboardsExportTitle),
+        content: Text(l.nativeDashboardsExportText),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l.commonCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l.nativeDashboardsExportLeaveOut),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l.nativeDashboardsExportInclude),
+          ),
+        ],
+      ),
+    );
+    if (include == null || !context.mounted) return;
+    final r = await c.commands.execute('dashboardExport', {
+      'id': d.id,
+      'entityIds': include,
+    });
+    if (!context.mounted) return;
+    _failed(context, r);
+    final data = r.data;
+    if (!r.ok || data is! Map) return;
+    final bytes = utf8.encode(
+      const JsonEncoder.withIndent('  ').convert(data['file']),
+    );
+    // saveFile with bytes writes the file itself on Android.
+    final saved = await FilePicker.platform.saveFile(
+      fileName: '${data['name']}',
+      type: FileType.custom,
+      allowedExtensions: const ['json'],
+      bytes: Uint8List.fromList(bytes),
+    );
+    if (saved != null && context.mounted) {
+      showToast(context, title: l.nativeDashboardsExported);
+    }
+  }
+
+  /// Import from file: the file, whether to keep its entity IDs when it
+  /// has them, the name, then the skin it was made with and the plugins it
+  /// needs.
+  Future<void> _importFile(BuildContext context) async {
+    final l = l10n(context);
+    final picked = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['json'],
+      withData: true,
+    );
+    final bytes = picked?.files.single.bytes;
+    if (bytes == null || !context.mounted) return;
+    Object? file;
+    try {
+      file = jsonDecode(utf8.decode(bytes));
+    } catch (_) {
+      file = null;
+    }
+    if (file is! Map || file['format'] != 'kiosk-satellite-dashboard') {
+      showToast(
+        context,
+        title: l.nativeDashboardsImportBadFile,
+        kind: ToastKind.error,
+      );
+      return;
+    }
+    var entityIds = false;
+    if (file['entities'] == true) {
+      final use = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l.nativeDashboardsImportTitle),
+          content: Text(l.nativeDashboardsImportText),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l.commonCancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l.nativeDashboardsImportPick),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l.nativeDashboardsImportUse),
+            ),
+          ],
+        ),
+      );
+      if (use == null || !context.mounted) return;
+      entityIds = use;
+    }
+    final dashboard = file['dashboard'];
+    final name = await _askName(
+      context,
+      l.nativeDashboardsImport,
+      dashboard is Map ? '${dashboard['title'] ?? ''}' : '',
+      l.nativeDashboardsCreate,
+    );
+    if (name == null || !context.mounted) return;
+    final r = await c.commands.execute('dashboardImport', {
+      'file': file,
+      'title': name,
+      'entityIds': entityIds,
+    });
+    if (!context.mounted) return;
+    if (!r.ok) {
+      showToast(
+        context,
+        title: switch (r.error) {
+          'bad_file' => l.nativeDashboardsImportBadFile,
+          'newer_file' => l.nativeDashboardsImportNewerFile,
+          _ => dashboardErrorText(
+            context,
+            r.error,
+            c.nativeDashboards.fleetLeader ?? '',
+          ),
+        },
+        kind: ToastKind.error,
+      );
+      return;
+    }
+    final data = r.data;
+    if (data is! Map) return;
+    if (data['missingPlugins'] case final List missing
+        when missing.isNotEmpty) {
+      showToast(
+        context,
+        title: l.nativeDashboardsImportMissingPlugins(missing.join(', ')),
+        kind: ToastKind.warning,
+        duration: const Duration(seconds: 8),
+      );
+    }
+    await _offerSkin(context, data);
+  }
+
+  /// Offers the skin a new dashboard was made with, when another is worn.
+  Future<void> _offerSkin(BuildContext context, Map data) async {
+    final l = l10n(context);
+    if (data['skin'] is! String || !context.mounted) return;
+    final use = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.nativeDashboardsUseTemplateSkin('${data['skinName']}')),
+        content: Text(l.nativeDashboardsUseTemplateSkinText),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l.nativeDashboardsUseSkin),
+          ),
+        ],
+      ),
+    );
+    if (use == true) {
+      await c.settings.set(defs.nativeDashboardsTheme, data['skin'] as String);
+    }
   }
 
   void _open(BuildContext context, NativeDashboard d) {
@@ -261,6 +465,8 @@ class NativeDashboardsPanel extends StatelessWidget {
   ) async {
     final l = l10n(context);
     switch (action) {
+      case 'export':
+        await _export(context, d);
       case 'default':
         await _setDefault(context, d);
       case 'edit':

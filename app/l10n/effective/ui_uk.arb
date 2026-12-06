@@ -45575,17 +45575,6 @@
       "remoteAdmin": []
     }
   },
-  "nativeDashboardsFromTemplateHint": "З вашими сутностями Home Assistant, розташованими для цього екрана.",
-  "@nativeDashboardsFromTemplateHint": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "Second line of the Start from template row.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": []
-    }
-  },
   "nativeDashboardsTemplateScenes": "Сцени",
   "@nativeDashboardsTemplateScenes": {
     "context": "Native Dashboards:Dashboards",
@@ -46937,6 +46926,218 @@
         "type": "String",
         "example": "Living Room"
       }
+    }
+  },
+  "nativeDashboardsImport": "Імпортувати з файлу",
+  "@nativeDashboardsImport": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Row after Start from template that makes a native dashboard from a file someone exported. Also the title of the name dialog that follows.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsExport": "Експортувати у файл",
+  "@nativeDashboardsExport": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Item of a native dashboard's menu that saves it as a file to share or keep.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsExportTitle": "Додати ID сутностей?",
+  "@nativeDashboardsExportTitle": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Title of the question before a native dashboard is exported as a file.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsExportText": "Додайте їх, щоб повернути цю панель керування такою, як є, на власних кіосках або з резервної копії. Залиште їх, щоб поділитися нею. Тоді кожна картка лише вказує, який тип сутності їй потрібен, і той, хто її імпортує, заповнює її своїм домом. Назви й заголовки, які ви ввели, залишаються у файлі в будь-якому разі.",
+  "@nativeDashboardsExportText": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Text of the question before a native dashboard is exported: whether the file keeps the Home Assistant entity IDs.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsExportInclude": "Додати",
+  "@nativeDashboardsExportInclude": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Button of the export question that keeps the entity IDs in the file.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsExportLeaveOut": "Не додавати",
+  "@nativeDashboardsExportLeaveOut": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Button of the export question that leaves the entity IDs out of the file, for sharing.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsExported": "Панель керування експортовано",
+  "@nativeDashboardsExported": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Message after a native dashboard was saved as a file.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsImportTitle": "Використати ID сутностей із файлу?",
+  "@nativeDashboardsImportTitle": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Title of the question when an imported dashboard file has Home Assistant entity IDs.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsImportText": "Використайте їх для панелі керування з цього дому. Виберіть із цього дому, щоб заповнити її картки власними сутностями.",
+  "@nativeDashboardsImportText": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Text of the question whether an imported dashboard keeps the entity IDs in its file or is filled with this home's entities.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsImportUse": "Використати",
+  "@nativeDashboardsImportUse": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Button that imports a dashboard with the entity IDs in its file.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsImportPick": "Вибрати з цього дому",
+  "@nativeDashboardsImportPick": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Button that imports a dashboard and fills its cards with this home's entities, as Start from template does.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsImportBadFile": "Цей файл не є панеллю керування Kiosk Satellite.",
+  "@nativeDashboardsImportBadFile": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Error when the picked file is not a dashboard exported by Kiosk Satellite.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsImportNewerFile": "Ця панель керування з новішої версії Kiosk Satellite. Оновіть застосунок, щоб імпортувати її.",
+  "@nativeDashboardsImportNewerFile": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Error when a dashboard file was written by a newer version of the app.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsImportMissingPlugins": "Деяким карткам потрібні плагіни, які не встановлено: {plugins}",
+  "@nativeDashboardsImportMissingPlugins": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Warning after importing a dashboard whose cards or skin come from plugins this kiosk does not have. {plugins} is a comma separated list of plugin IDs.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    },
+    "placeholders": {
+      "plugins": {
+        "type": "String",
+        "example": "wall-panels"
+      }
+    }
+  },
+  "nativeDashboardsFromTemplateEntitiesHint": "З вашими сутностями Home Assistant та адаптовано до екрана.",
+  "@nativeDashboardsFromTemplateEntitiesHint": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Second line of the Start from template row.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsImportFileHint": "Завантажте раніше експортовану панель керування.",
+  "@nativeDashboardsImportFileHint": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Second line of the Import from file row.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
     }
   },
   "settingAdaptiveBrightnessTitle": "Адаптивна яскравість",

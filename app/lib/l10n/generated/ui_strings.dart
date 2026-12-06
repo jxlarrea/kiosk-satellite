@@ -21219,12 +21219,6 @@ abstract class UiStrings {
   /// **'Start from template'**
   String get nativeDashboardsFromTemplate;
 
-  /// Second line of the Start from template row.
-  ///
-  /// In en, this message translates to:
-  /// **'Filled with your Home Assistant entities, laid out for this screen.'**
-  String get nativeDashboardsFromTemplateHint;
-
   /// Heading of the template's section with Home Assistant scenes as buttons.
   ///
   /// In en, this message translates to:
@@ -21848,6 +21842,102 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'{name} is showing on the kiosk now.'**
   String nativeDashboardsOpenedText(String name);
+
+  /// Row after Start from template that makes a native dashboard from a file someone exported. Also the title of the name dialog that follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from file'**
+  String get nativeDashboardsImport;
+
+  /// Item of a native dashboard's menu that saves it as a file to share or keep.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as file'**
+  String get nativeDashboardsExport;
+
+  /// Title of the question before a native dashboard is exported as a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Include entity IDs?'**
+  String get nativeDashboardsExportTitle;
+
+  /// Text of the question before a native dashboard is exported: whether the file keeps the Home Assistant entity IDs.
+  ///
+  /// In en, this message translates to:
+  /// **'Include them to bring this dashboard back as it is, on your own kiosks or from a backup. Leave them out to share it. Each card then only says what kind of entity it needs, so whoever imports it fills it from their own home. Names and headings you typed stay in the file either way.'**
+  String get nativeDashboardsExportText;
+
+  /// Button of the export question that keeps the entity IDs in the file.
+  ///
+  /// In en, this message translates to:
+  /// **'Include'**
+  String get nativeDashboardsExportInclude;
+
+  /// Button of the export question that leaves the entity IDs out of the file, for sharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out'**
+  String get nativeDashboardsExportLeaveOut;
+
+  /// Message after a native dashboard was saved as a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard exported'**
+  String get nativeDashboardsExported;
+
+  /// Title of the question when an imported dashboard file has Home Assistant entity IDs.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the entity IDs in the file?'**
+  String get nativeDashboardsImportTitle;
+
+  /// Text of the question whether an imported dashboard keeps the entity IDs in its file or is filled with this home's entities.
+  ///
+  /// In en, this message translates to:
+  /// **'Use them for a dashboard from this home. Pick from this home to fill its cards with your own entities instead.'**
+  String get nativeDashboardsImportText;
+
+  /// Button that imports a dashboard with the entity IDs in its file.
+  ///
+  /// In en, this message translates to:
+  /// **'Use them'**
+  String get nativeDashboardsImportUse;
+
+  /// Button that imports a dashboard and fills its cards with this home's entities, as Start from template does.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick from this home'**
+  String get nativeDashboardsImportPick;
+
+  /// Error when the picked file is not a dashboard exported by Kiosk Satellite.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a Kiosk Satellite dashboard.'**
+  String get nativeDashboardsImportBadFile;
+
+  /// Error when a dashboard file was written by a newer version of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'This dashboard comes from a newer Kiosk Satellite. Update the app to import it.'**
+  String get nativeDashboardsImportNewerFile;
+
+  /// Warning after importing a dashboard whose cards or skin come from plugins this kiosk does not have. {plugins} is a comma separated list of plugin IDs.
+  ///
+  /// In en, this message translates to:
+  /// **'Some cards need plugins that are not installed: {plugins}'**
+  String nativeDashboardsImportMissingPlugins(String plugins);
+
+  /// Second line of the Start from template row.
+  ///
+  /// In en, this message translates to:
+  /// **'Using your Home Assistant entities and adapted to the screen.'**
+  String get nativeDashboardsFromTemplateEntitiesHint;
+
+  /// Second line of the Import from file row.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a previously exported dashboard.'**
+  String get nativeDashboardsImportFileHint;
 
   /// Setting label.
   ///

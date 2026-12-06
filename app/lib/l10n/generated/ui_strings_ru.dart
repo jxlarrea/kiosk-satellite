@@ -12164,10 +12164,6 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsFromTemplate => 'Начать с шаблона';
 
   @override
-  String get nativeDashboardsFromTemplateHint =>
-      'С вашими сущностями Home Assistant, расположенными для этого экрана.';
-
-  @override
   String get nativeDashboardsTemplateScenes => 'Сцены';
 
   @override
@@ -12518,6 +12514,63 @@ class UiStringsRu extends UiStrings {
   String nativeDashboardsOpenedText(String name) {
     return '$name сейчас показывается на киоске.';
   }
+
+  @override
+  String get nativeDashboardsImport => 'Импортировать из файла';
+
+  @override
+  String get nativeDashboardsExport => 'Экспортировать в файл';
+
+  @override
+  String get nativeDashboardsExportTitle => 'Включить ID сущностей?';
+
+  @override
+  String get nativeDashboardsExportText =>
+      'Включите их, чтобы вернуть эту панель как есть, на своих киосках или из резервной копии. Не включайте их, чтобы поделиться ею. Тогда каждая карточка указывает только, какой тип сущности ей нужен, а тот, кто её импортирует, заполняет её своим домом. Введённые вами названия и заголовки в любом случае остаются в файле.';
+
+  @override
+  String get nativeDashboardsExportInclude => 'Включить';
+
+  @override
+  String get nativeDashboardsExportLeaveOut => 'Не включать';
+
+  @override
+  String get nativeDashboardsExported => 'Панель экспортирована';
+
+  @override
+  String get nativeDashboardsImportTitle =>
+      'Использовать ID сущностей из файла?';
+
+  @override
+  String get nativeDashboardsImportText =>
+      'Используйте их для панели из этого дома. Выберите из этого дома, чтобы заполнить её карточки своими сущностями.';
+
+  @override
+  String get nativeDashboardsImportUse => 'Использовать';
+
+  @override
+  String get nativeDashboardsImportPick => 'Выбрать из этого дома';
+
+  @override
+  String get nativeDashboardsImportBadFile =>
+      'Этот файл не является панелью Kiosk Satellite.';
+
+  @override
+  String get nativeDashboardsImportNewerFile =>
+      'Эта панель из более новой версии Kiosk Satellite. Обновите приложение, чтобы импортировать её.';
+
+  @override
+  String nativeDashboardsImportMissingPlugins(String plugins) {
+    return 'Некоторым карточкам нужны плагины, которые не установлены: $plugins';
+  }
+
+  @override
+  String get nativeDashboardsFromTemplateEntitiesHint =>
+      'С вашими сущностями Home Assistant и с адаптацией к экрану.';
+
+  @override
+  String get nativeDashboardsImportFileHint =>
+      'Загрузите ранее экспортированную панель.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';

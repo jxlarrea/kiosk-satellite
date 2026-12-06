@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import 'dashboard_builder.dart' show dashboardSlug;
 import 'dashboard_model.dart';
 import 'plugin_cards.dart';
 
@@ -498,10 +499,7 @@ Map<String, Object?> replaceView(
   final taken = {
     for (final (i, v) in views.indexed) '${(v as Map)['path'] ?? i}',
   };
-  final base = title
-      .toLowerCase()
-      .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
-      .replaceAll(RegExp(r'^-+|-+$'), '');
+  final base = dashboardSlug(title);
   var path = base.isEmpty ? 'view' : base;
   for (var i = 2; taken.contains(path); i++) {
     path = '${base.isEmpty ? 'view' : base}-$i';

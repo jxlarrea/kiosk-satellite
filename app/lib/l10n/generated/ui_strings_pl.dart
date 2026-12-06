@@ -12199,10 +12199,6 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsFromTemplate => 'Zacznij od szablonu';
 
   @override
-  String get nativeDashboardsFromTemplateHint =>
-      'Z twoimi encjami z Home Assistant, ułożony dla tego ekranu.';
-
-  @override
   String get nativeDashboardsTemplateScenes => 'Sceny';
 
   @override
@@ -12550,6 +12546,63 @@ class UiStringsPl extends UiStrings {
   String nativeDashboardsOpenedText(String name) {
     return '$name jest teraz wyświetlany na kiosku.';
   }
+
+  @override
+  String get nativeDashboardsImport => 'Importuj z pliku';
+
+  @override
+  String get nativeDashboardsExport => 'Eksportuj do pliku';
+
+  @override
+  String get nativeDashboardsExportTitle => 'Dołączyć identyfikatory encji?';
+
+  @override
+  String get nativeDashboardsExportText =>
+      'Dołącz je, aby przywrócić ten pulpit bez zmian, na własnych kioskach lub z kopii zapasowej. Pomiń je, aby go udostępnić. Każda karta podaje wtedy tylko, jakiego rodzaju encji potrzebuje, a osoba, która go importuje, uzupełnia ją encjami ze swojego domu. Wpisane przez ciebie nazwy i nagłówki zostają w pliku w obu przypadkach.';
+
+  @override
+  String get nativeDashboardsExportInclude => 'Dołącz';
+
+  @override
+  String get nativeDashboardsExportLeaveOut => 'Pomiń';
+
+  @override
+  String get nativeDashboardsExported => 'Pulpit wyeksportowany';
+
+  @override
+  String get nativeDashboardsImportTitle =>
+      'Użyć identyfikatorów encji z pliku?';
+
+  @override
+  String get nativeDashboardsImportText =>
+      'Użyj ich dla pulpitu z tego domu. Wybierz z tego domu, aby uzupełnić jego karty własnymi encjami.';
+
+  @override
+  String get nativeDashboardsImportUse => 'Użyj ich';
+
+  @override
+  String get nativeDashboardsImportPick => 'Wybierz z tego domu';
+
+  @override
+  String get nativeDashboardsImportBadFile =>
+      'Ten plik nie jest pulpitem Kiosk Satellite.';
+
+  @override
+  String get nativeDashboardsImportNewerFile =>
+      'Ten pulpit pochodzi z nowszej wersji Kiosk Satellite. Zaktualizuj aplikację, aby go zaimportować.';
+
+  @override
+  String nativeDashboardsImportMissingPlugins(String plugins) {
+    return 'Niektóre karty wymagają niezainstalowanych wtyczek: $plugins';
+  }
+
+  @override
+  String get nativeDashboardsFromTemplateEntitiesHint =>
+      'Z twoimi encjami z Home Assistant i dopasowany do ekranu.';
+
+  @override
+  String get nativeDashboardsImportFileHint =>
+      'Prześlij wcześniej wyeksportowany pulpit.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';

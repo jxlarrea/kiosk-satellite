@@ -12274,10 +12274,6 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsFromTemplate => 'Empezar desde una plantilla';
 
   @override
-  String get nativeDashboardsFromTemplateHint =>
-      'Con tus entidades de Home Assistant, organizado para esta pantalla.';
-
-  @override
   String get nativeDashboardsTemplateScenes => 'Escenas';
 
   @override
@@ -12630,6 +12626,63 @@ class UiStringsEs extends UiStrings {
   String nativeDashboardsOpenedText(String name) {
     return '$name se muestra ahora en el kiosko.';
   }
+
+  @override
+  String get nativeDashboardsImport => 'Importar desde un archivo';
+
+  @override
+  String get nativeDashboardsExport => 'Exportar como archivo';
+
+  @override
+  String get nativeDashboardsExportTitle => '¿Incluir los ID de entidad?';
+
+  @override
+  String get nativeDashboardsExportText =>
+      'Inclúyelos para recuperar este panel tal como está, en tus propios kioscos o desde una copia de seguridad. Déjalos fuera para compartirlo. Así cada tarjeta solo indica qué tipo de entidad necesita y quien lo importe la completa con su propia casa. Los nombres y títulos que escribiste quedan en el archivo en ambos casos.';
+
+  @override
+  String get nativeDashboardsExportInclude => 'Incluir';
+
+  @override
+  String get nativeDashboardsExportLeaveOut => 'Dejar fuera';
+
+  @override
+  String get nativeDashboardsExported => 'Panel exportado';
+
+  @override
+  String get nativeDashboardsImportTitle =>
+      '¿Usar los ID de entidad del archivo?';
+
+  @override
+  String get nativeDashboardsImportText =>
+      'Úsalos para un panel de esta casa. Elige desde esta casa para completar sus tarjetas con tus propias entidades.';
+
+  @override
+  String get nativeDashboardsImportUse => 'Usarlos';
+
+  @override
+  String get nativeDashboardsImportPick => 'Elegir desde esta casa';
+
+  @override
+  String get nativeDashboardsImportBadFile =>
+      'Este archivo no es un panel de Kiosk Satellite.';
+
+  @override
+  String get nativeDashboardsImportNewerFile =>
+      'Este panel viene de una versión más nueva de Kiosk Satellite. Actualiza la aplicación para importarlo.';
+
+  @override
+  String nativeDashboardsImportMissingPlugins(String plugins) {
+    return 'Algunas tarjetas necesitan complementos que no están instalados: $plugins';
+  }
+
+  @override
+  String get nativeDashboardsFromTemplateEntitiesHint =>
+      'Con tus entidades de Home Assistant y adaptado a la pantalla.';
+
+  @override
+  String get nativeDashboardsImportFileHint =>
+      'Sube un panel exportado anteriormente.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';

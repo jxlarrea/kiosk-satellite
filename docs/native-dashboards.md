@@ -24,6 +24,8 @@ Each template has an Overview, a Lights view and a Climate view, filled with ent
 
 A template made for a plugin's skin offers to switch **Skin** to it once the dashboard is made. The skin applies to every native dashboard.
 
+**Import from file** makes a dashboard from a file exported with **Export as file**. See [Sharing a dashboard](#sharing-a-dashboard).
+
 ## Opening a dashboard
 
 - Tap a dashboard in the list on the kiosk to open it. In the remote admin, a click opens it on the kiosk and a message confirms it, in case you are away from the screen.
@@ -41,12 +43,14 @@ Back closes a dashboard opened over a Home Assistant page.
 
 ## The dashboard menu
 
+The pencil beside a dashboard opens the editor where you are: on the kiosk's screen or over the page in the remote admin. The menu beside it has the rest.
+
 | Item | What it does |
 | --- | --- |
-| Edit | Opens the editor. |
 | Set as default | See [Set as default](#set-as-default). |
 | Edit on the kiosk | Remote admin only. Opens the editor on the kiosk's own screen. |
 | Copy link | Copies the dashboard's `ks://dashboard/` link. |
+| Export as file | Saves the dashboard as a file. See [Sharing a dashboard](#sharing-a-dashboard). |
 | Duplicate | Makes a copy with its own name. |
 | Rename | Changes its name. |
 | Delete | Asks first. Links that open it stop working. |
@@ -115,6 +119,22 @@ A card or section can show only when every condition is met:
 ### Docks
 
 A dock holds cards on an edge of the screen, the same on every view, such as a navigation bar at the bottom or a rail on the left. **Add dock** adds one with a Navigation card for the dashboard's views. In its settings pick the **Edge**, its size and its style: **Floating** cards sit apart, **Flat** cards fill the dock edge to edge.
+
+## Sharing a dashboard
+
+**Export as file** asks whether to include entity IDs:
+
+- **Include** keeps every entity as it is. The file brings the dashboard back unchanged, on your other kiosks or from a backup.
+- **Leave out** is for sharing. Each card then only says what kind of entity it needs, such as a light, a temperature sensor or a camera. An entity used on two cards stays one. Cards on one of this kiosk's camera views and the **Kiosk** visibility condition are left out, as they name things only this home has. Names and headings you typed stay in the file either way.
+
+The file also names the skin the dashboard was made with and the plugins its cards and skin need.
+
+**Import from file** reads such a file. When it has entity IDs, it asks whether to use them:
+
+- **Use them** brings the dashboard back as it was, for a dashboard from this home.
+- **Pick from this home** fills its cards with your own entities, as [Start from template](#creating-a-dashboard) does: a light card gets one of your lights, a temperature card one of your temperature sensors. Two cards that showed the same entity show the same one again. Two light cards get two different lights. Cards whose kind of entity this home does not have are left out. The result is a starting point to adjust in the editor.
+
+A file without entity IDs is always filled from this home. Either way the import asks for a name. It then names any plugin the dashboard needs that is not installed. When the skin it was made with is installed and another is worn, it offers to switch.
 
 ## When Home Assistant cannot be reached
 

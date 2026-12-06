@@ -12276,10 +12276,6 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsFromTemplate => 'Partir d\'un modèle';
 
   @override
-  String get nativeDashboardsFromTemplateHint =>
-      'Rempli avec vos entités Home Assistant, disposé pour cet écran.';
-
-  @override
   String get nativeDashboardsTemplateScenes => 'Scènes';
 
   @override
@@ -12634,6 +12630,63 @@ class UiStringsFr extends UiStrings {
   String nativeDashboardsOpenedText(String name) {
     return '$name s\'affiche maintenant sur le kiosque.';
   }
+
+  @override
+  String get nativeDashboardsImport => 'Importer depuis un fichier';
+
+  @override
+  String get nativeDashboardsExport => 'Exporter en fichier';
+
+  @override
+  String get nativeDashboardsExportTitle => 'Inclure les ID d\'entité ?';
+
+  @override
+  String get nativeDashboardsExportText =>
+      'Incluez-les pour retrouver ce tableau de bord tel quel, sur vos propres kiosques ou depuis une sauvegarde. Laissez-les de côté pour le partager. Chaque carte indique alors seulement le type d\'entité dont elle a besoin, et la personne qui l\'importe la remplit avec sa propre maison. Les noms et titres que vous avez saisis restent dans le fichier dans les deux cas.';
+
+  @override
+  String get nativeDashboardsExportInclude => 'Inclure';
+
+  @override
+  String get nativeDashboardsExportLeaveOut => 'Laisser de côté';
+
+  @override
+  String get nativeDashboardsExported => 'Tableau de bord exporté';
+
+  @override
+  String get nativeDashboardsImportTitle =>
+      'Utiliser les ID d\'entité du fichier ?';
+
+  @override
+  String get nativeDashboardsImportText =>
+      'Utilisez-les pour un tableau de bord de cette maison. Choisissez depuis cette maison pour remplir ses cartes avec vos propres entités.';
+
+  @override
+  String get nativeDashboardsImportUse => 'Les utiliser';
+
+  @override
+  String get nativeDashboardsImportPick => 'Choisir depuis cette maison';
+
+  @override
+  String get nativeDashboardsImportBadFile =>
+      'Ce fichier n\'est pas un tableau de bord Kiosk Satellite.';
+
+  @override
+  String get nativeDashboardsImportNewerFile =>
+      'Ce tableau de bord vient d\'une version plus récente de Kiosk Satellite. Mettez l\'application à jour pour l\'importer.';
+
+  @override
+  String nativeDashboardsImportMissingPlugins(String plugins) {
+    return 'Certaines cartes ont besoin de plugins qui ne sont pas installés : $plugins';
+  }
+
+  @override
+  String get nativeDashboardsFromTemplateEntitiesHint =>
+      'Avec vos entités Home Assistant et adapté à l\'écran.';
+
+  @override
+  String get nativeDashboardsImportFileHint =>
+      'Téléverser un tableau de bord exporté auparavant.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';

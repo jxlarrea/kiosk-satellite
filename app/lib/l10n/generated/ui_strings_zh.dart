@@ -11542,10 +11542,6 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsFromTemplate => '从模板开始';
 
   @override
-  String get nativeDashboardsFromTemplateHint =>
-      '用你的 Home Assistant 实体填充，并按此屏幕排布。';
-
-  @override
   String get nativeDashboardsTemplateScenes => '场景';
 
   @override
@@ -11877,6 +11873,60 @@ class UiStringsZh extends UiStrings {
   String nativeDashboardsOpenedText(String name) {
     return '$name 现在显示在 Kiosk 设备上。';
   }
+
+  @override
+  String get nativeDashboardsImport => '从文件导入';
+
+  @override
+  String get nativeDashboardsExport => '导出为文件';
+
+  @override
+  String get nativeDashboardsExportTitle => '包含实体 ID？';
+
+  @override
+  String get nativeDashboardsExportText =>
+      '包含实体 ID 可在你自己的信息亭上或从备份中原样恢复此仪表盘。不包含则用于分享：每张卡片只说明它需要哪类实体，导入的人会用自己家的实体填充。你输入的名称和标题在两种情况下都会保留在文件中。';
+
+  @override
+  String get nativeDashboardsExportInclude => '包含';
+
+  @override
+  String get nativeDashboardsExportLeaveOut => '不包含';
+
+  @override
+  String get nativeDashboardsExported => '仪表盘已导出';
+
+  @override
+  String get nativeDashboardsImportTitle => '使用文件中的实体 ID？';
+
+  @override
+  String get nativeDashboardsImportText =>
+      '用于来自此家的仪表盘时请使用它们。选择从此家挑选，则会用你自己的实体填充卡片。';
+
+  @override
+  String get nativeDashboardsImportUse => '使用';
+
+  @override
+  String get nativeDashboardsImportPick => '从此家挑选';
+
+  @override
+  String get nativeDashboardsImportBadFile => '此文件不是 Kiosk Satellite 仪表盘。';
+
+  @override
+  String get nativeDashboardsImportNewerFile =>
+      '此仪表盘来自更新版本的 Kiosk Satellite。请更新应用后再导入。';
+
+  @override
+  String nativeDashboardsImportMissingPlugins(String plugins) {
+    return '部分卡片需要未安装的插件：$plugins';
+  }
+
+  @override
+  String get nativeDashboardsFromTemplateEntitiesHint =>
+      '使用你的 Home Assistant 实体，并适配屏幕。';
+
+  @override
+  String get nativeDashboardsImportFileHint => '上传之前导出的仪表盘。';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
@@ -29449,10 +29499,6 @@ class UiStringsZhCn extends UiStringsZh {
   String get nativeDashboardsFromTemplate => '从模板开始';
 
   @override
-  String get nativeDashboardsFromTemplateHint =>
-      '用你的 Home Assistant 实体填充，并按此屏幕排布。';
-
-  @override
   String get nativeDashboardsTemplateScenes => '场景';
 
   @override
@@ -29784,6 +29830,60 @@ class UiStringsZhCn extends UiStringsZh {
   String nativeDashboardsOpenedText(String name) {
     return '$name 现在显示在 Kiosk 设备上。';
   }
+
+  @override
+  String get nativeDashboardsImport => '从文件导入';
+
+  @override
+  String get nativeDashboardsExport => '导出为文件';
+
+  @override
+  String get nativeDashboardsExportTitle => '包含实体 ID？';
+
+  @override
+  String get nativeDashboardsExportText =>
+      '包含实体 ID 可在你自己的信息亭上或从备份中原样恢复此仪表盘。不包含则用于分享：每张卡片只说明它需要哪类实体，导入的人会用自己家的实体填充。你输入的名称和标题在两种情况下都会保留在文件中。';
+
+  @override
+  String get nativeDashboardsExportInclude => '包含';
+
+  @override
+  String get nativeDashboardsExportLeaveOut => '不包含';
+
+  @override
+  String get nativeDashboardsExported => '仪表盘已导出';
+
+  @override
+  String get nativeDashboardsImportTitle => '使用文件中的实体 ID？';
+
+  @override
+  String get nativeDashboardsImportText =>
+      '用于来自此家的仪表盘时请使用它们。选择从此家挑选，则会用你自己的实体填充卡片。';
+
+  @override
+  String get nativeDashboardsImportUse => '使用';
+
+  @override
+  String get nativeDashboardsImportPick => '从此家挑选';
+
+  @override
+  String get nativeDashboardsImportBadFile => '此文件不是 Kiosk Satellite 仪表盘。';
+
+  @override
+  String get nativeDashboardsImportNewerFile =>
+      '此仪表盘来自更新版本的 Kiosk Satellite。请更新应用后再导入。';
+
+  @override
+  String nativeDashboardsImportMissingPlugins(String plugins) {
+    return '部分卡片需要未安装的插件：$plugins';
+  }
+
+  @override
+  String get nativeDashboardsFromTemplateEntitiesHint =>
+      '使用你的 Home Assistant 实体，并适配屏幕。';
+
+  @override
+  String get nativeDashboardsImportFileHint => '上传之前导出的仪表盘。';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
