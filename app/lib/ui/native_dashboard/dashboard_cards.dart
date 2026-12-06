@@ -482,17 +482,27 @@ class _TileCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: scope.secondaryText,
           );
-    // A vertical tile stacks its icon over its name, as Home
-    // Assistant's tile with `vertical`.
+    // A vertical tile stacks its icon over its name, centered across
+    // the card, as Home Assistant's tile with `vertical`.
     final Widget top = card.config['vertical'] == true
-        ? Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              disc,
-              SizedBox(height: m.gap),
-              DefaultTextStyle.merge(textAlign: TextAlign.center, child: name),
-              ?info,
-            ],
+        ? SizedBox(
+            width: double.infinity,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                disc,
+                SizedBox(height: m.gap),
+                DefaultTextStyle.merge(
+                  textAlign: TextAlign.center,
+                  child: name,
+                ),
+                if (info != null)
+                  DefaultTextStyle.merge(
+                    textAlign: TextAlign.center,
+                    child: info,
+                  ),
+              ],
+            ),
           )
         : Row(
             children: [

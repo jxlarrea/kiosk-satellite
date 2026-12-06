@@ -2377,6 +2377,10 @@ void main() {
       final disc = tester.getRect(find.byType(CardDisc));
       expect(name.top, greaterThan(disc.bottom));
       expect(find.text('On'), findsNothing);
+      // Centered across the card, not on its widest line at the left.
+      final card = tester.getRect(find.byType(DashboardCardView));
+      expect(disc.center.dx, moreOrLessEquals(card.center.dx, epsilon: 1));
+      expect(name.center.dx, moreOrLessEquals(card.center.dx, epsilon: 1));
       expect(tester.takeException(), isNull);
     });
 
