@@ -23,9 +23,12 @@ import 'dashboard_theme.dart';
 ///
 /// A slot takes `domain` (one or a list), `device_class` (one or a list),
 /// `numeric` (states that are numbers), `count` (1 by default, at most 48)
-/// `prefer`: words in names, ids or areas that put an entity first, `avoid`:
-/// words in names or ids that leave one out, and `recent`: the scenes and
-/// scripts used last first. Entities in an area come before those in none.
+/// `prefer`: words in names, ids, areas or states that put an entity first,
+/// `avoid`: words in names or ids that leave one out, `match`: words of
+/// which a name, id or area must hold one, `recent`: the scenes and scripts
+/// used last first, and `diagnostic`: entities Home Assistant files under
+/// diagnostics or settings, which are left out otherwise. Entities in an
+/// area come before those in none.
 ///
 /// Values in the document refer to slots. `"@temps"` is every entity the
 /// slot picked, as a list, `"@temps.0"` the first and `"@temps.1"` the
@@ -60,6 +63,10 @@ typedef TemplateEntity = ({
   String state,
   Map<String, Object?> attributes,
   String? area,
+
+  /// `diagnostic` or `config` for an entity Home Assistant files under
+  /// diagnostics or settings, null for any other.
+  String? category,
 });
 
 /// The width up to which a template takes two columns: the Echo Show 8's
@@ -153,6 +160,8 @@ List<TemplateEntity> _pick(Map slot, List<TemplateEntity> entities) {
   final classes = words(slot['device_class']);
   final prefer = [for (final w in words(slot['prefer'])) w.toLowerCase()];
   final avoid = [for (final w in words(slot['avoid'])) w.toLowerCase()];
+  final match = [for (final w in words(slot['match'])) w.toLowerCase()];
+  final diagnostic = slot['diagnostic'] == true;
   final count = (slot['count'] is int ? slot['count'] as int : 1).clamp(1, 48);
   final found = [
     for (final e in entities)
@@ -160,14 +169,19 @@ List<TemplateEntity> _pick(Map slot, List<TemplateEntity> entities) {
           domains.contains(e.id.split('.').first) &&
           (classes.isEmpty || classes.contains(e.attributes['device_class'])) &&
           (slot['numeric'] != true || double.tryParse(e.state) != null) &&
-          !avoid.any('${e.id} ${_name(e)}'.toLowerCase().contains))
+          (e.category == null || diagnostic) &&
+          !avoid.any('${e.id} ${_name(e)}'.toLowerCase().contains) &&
+          (match.isEmpty ||
+              match.any(
+                '${e.id} ${_name(e)} ${e.area ?? ''}'.toLowerCase().contains,
+              )))
         e,
   ];
   final recent = slot['recent'] == true;
   // A preferred word first, then entities in a room, which are what the
   // home is made of, over those in none, such as a computer's lights.
   int score(TemplateEntity e) {
-    final text = '${e.id} ${_name(e)} ${e.area ?? ''}'.toLowerCase();
+    final text = '${e.id} ${_name(e)} ${e.area ?? ''} ${e.state}'.toLowerCase();
     final room = e.area == null ? 0 : 1;
     for (final (i, w) in prefer.indexed) {
       if (text.contains(w)) return (prefer.length - i) * 2 + room;

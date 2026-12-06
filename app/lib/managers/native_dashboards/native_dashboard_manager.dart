@@ -996,12 +996,19 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   }
 
   /// Every entity Home Assistant has, for Start from template, leaving out
-  /// the hidden ones and those Home Assistant files under settings or
-  /// diagnostics, each with the name of its area: its own, or its
-  /// device's. Null when Home Assistant cannot be reached.
+  /// the hidden ones, each with the name of its area (its own, or its
+  /// device's) and its category: `diagnostic` or `config` for those Home
+  /// Assistant files under diagnostics or settings. Null when Home
+  /// Assistant cannot be reached.
   Future<
     List<
-      ({String id, String state, Map<String, Object?> attributes, String? area})
+      ({
+        String id,
+        String state,
+        Map<String, Object?> attributes,
+        String? area,
+        String? category,
+      })
     >?
   >
   templateEntities() async {
@@ -1019,10 +1026,14 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       final left = <String>{
         if (registry?['result'] case {'entities': final List rows})
           for (final r in rows)
-            if (r is Map &&
-                r['ei'] is String &&
-                (r['ec'] != null || r['hb'] == true))
+            if (r is Map && r['ei'] is String && r['hb'] == true)
               r['ei'] as String,
+      };
+      final categoryOf = <String, String>{
+        if (registry?['result'] case {'entities': final List rows})
+          for (final r in rows)
+            if (r is Map && r['ei'] is String && r['ec'] != null)
+              r['ei'] as String: r['ec'] == 1 ? 'diagnostic' : 'config',
       };
       // Areas by entity: the entity's own, else its device's.
       final areas = await socket.call({'type': 'config/area_registry/list'});
@@ -1059,6 +1070,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
                   ? (e['attributes'] as Map).cast<String, Object?>()
                   : const <String, Object?>{},
               area: areaOf[e['entity_id']],
+              category: categoryOf[e['entity_id']],
             ),
       ];
     } finally {

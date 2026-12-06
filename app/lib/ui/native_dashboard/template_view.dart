@@ -74,6 +74,10 @@ class _TemplateCardViewState extends State<TemplateCardView> {
   String? _forecastOf;
   ValueListenable<List<Map>?>? _forecast;
 
+  /// The dashboard's open view, followed while the template reads `views`
+  /// or `view`.
+  ValueListenable<String?>? _view;
+
   /// What the template's plugin publishes for it.
   ValueListenable<Map<String, Object?>>? _data;
 
@@ -101,6 +105,7 @@ class _TemplateCardViewState extends State<TemplateCardView> {
   @override
   void dispose() {
     _data?.removeListener(_changed);
+    _view?.removeListener(_changed);
     _tick?.cancel();
     for (final w in _watched.values) {
       w.removeListener(_changed);
@@ -137,6 +142,11 @@ class _TemplateCardViewState extends State<TemplateCardView> {
       _tick?.cancel();
       _tick = null;
       if (_seconds || _minutes) _schedule();
+    }
+    final view = s.views ? widget.scope.viewPath : null;
+    if (view != _view) {
+      _view?.removeListener(_changed);
+      _view = view?..addListener(_changed);
     }
     final weather = s.forecastOf;
     if (weather != _forecastOf) {
@@ -244,6 +254,7 @@ class _Scope implements TemplateScope {
   final entities = <String>{};
   bool seconds = false;
   bool minutes = false;
+  bool views = false;
   String? forecastOf;
 
   _Scope with_(Map<String, Object?> more) {
@@ -346,8 +357,9 @@ class _Scope implements TemplateScope {
         _root.minutes = true;
         return _NowMap(this);
       case 'views':
+        _root.views = true;
         final d = card.dashboard;
-        final current = card.viewPath?.value;
+        final current = card.viewPath?.value ?? d?.views.firstOrNull?.path;
         return [
           if (d != null)
             for (final v in d.views)
@@ -359,6 +371,7 @@ class _Scope implements TemplateScope {
               },
         ];
       case 'view':
+        _root.views = true;
         final d = card.dashboard;
         final path = card.viewPath?.value;
         final v = d?.view(path);
@@ -850,27 +863,40 @@ class _Block {
           );
   }
 
-  Widget _stack(Map b) => Stack(
-    fit: StackFit.expand,
-    children: [
-      for (final child in (b['children'] as List? ?? const []))
-        if (child is Map)
-          child['position'] is Map
-              ? Positioned(
-                  left: toNum((child['position'] as Map)['left'])?.toDouble(),
-                  top: toNum((child['position'] as Map)['top'])?.toDouble(),
-                  right: toNum((child['position'] as Map)['right'])?.toDouble(),
-                  bottom: toNum(
-                    (child['position'] as Map)['bottom'],
-                  )?.toDouble(),
-                  child: build(child),
-                )
-              : Align(
-                  alignment: align(child['align']) ?? Alignment.center,
-                  child: build(child),
-                ),
-    ],
-  );
+  // A stack fills its space. Where that has no end, as in a row, it takes
+  // the size of its largest child instead, and `width` and `height` size it.
+  Widget _stack(Map b) {
+    final width = n(b, 'width');
+    final height = n(b, 'height');
+    final stack = LayoutBuilder(
+      builder: (context, box) => Stack(
+        fit: box.hasBoundedWidth && box.hasBoundedHeight
+            ? StackFit.expand
+            : StackFit.loose,
+        children: _stacked(b),
+      ),
+    );
+    return width == null && height == null
+        ? stack
+        : SizedBox(width: width, height: height, child: stack);
+  }
+
+  List<Widget> _stacked(Map b) => [
+    for (final child in (b['children'] as List? ?? const []))
+      if (child is Map)
+        child['position'] is Map
+            ? Positioned(
+                left: toNum((child['position'] as Map)['left'])?.toDouble(),
+                top: toNum((child['position'] as Map)['top'])?.toDouble(),
+                right: toNum((child['position'] as Map)['right'])?.toDouble(),
+                bottom: toNum((child['position'] as Map)['bottom'])?.toDouble(),
+                child: build(child),
+              )
+            : Align(
+                alignment: align(child['align']) ?? Alignment.center,
+                child: build(child),
+              ),
+  ];
 
   Widget _text(Map b) {
     final raw = b['text'];

@@ -13,11 +13,13 @@ void main() {
     String state, {
     Map<String, Object?>? a,
     String? area,
+    String? category,
   }) => (
     id: id,
     state: state,
     attributes: a ?? {'friendly_name': id},
     area: area,
+    category: category,
   );
 
   final entities = [
@@ -378,5 +380,64 @@ void main() {
       name: 'Wall',
       setDefault: true,
     ));
+  });
+
+  test('a slot matches words, prefers states and opts in to diagnostics', () {
+    List<String> picked(Map<String, Object?> slot, List<TemplateEntity> from) {
+      final d = fill({
+        'screen': [1280, 800],
+        'slots': {'s': slot},
+        'views': [
+          {
+            'path': 'one',
+            'title': 'One',
+            'sections': [
+              {
+                'cards': [
+                  {'for_each': 's', 'type': 'tile', 'entity': '@item'},
+                ],
+              },
+            ],
+          },
+        ],
+      }, from);
+      return [
+        for (final v in d.views)
+          for (final s in v.sections)
+            for (final c in s.cards) '${c.config['entity']}',
+      ];
+    }
+
+    final sensors = [
+      e('sensor.lux', '2', area: 'Hall'),
+      e('sensor.processor_use', '4', category: 'diagnostic'),
+    ];
+    // Diagnostics stay out unless the slot asks for them.
+    expect(
+      picked({'domain': 'sensor', 'match': 'processor'}, sensors),
+      isEmpty,
+    );
+    expect(
+      picked({
+        'domain': 'sensor',
+        'match': ['processor'],
+        'diagnostic': true,
+      }, sensors),
+      ['sensor.processor_use'],
+    );
+    // A preferred state puts the player that plays first.
+    expect(
+      picked(
+        {
+          'domain': 'media_player',
+          'prefer': ['playing'],
+        },
+        [
+          e('media_player.a_tv', 'off', area: 'Hall'),
+          e('media_player.shield', 'playing'),
+        ],
+      ),
+      ['media_player.shield'],
+    );
   });
 }

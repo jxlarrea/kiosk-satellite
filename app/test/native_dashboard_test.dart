@@ -3416,6 +3416,134 @@ void main() {
       expect(socket.watched, isNot(contains('sensor.outside')));
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('a stack in a row takes its size and lays out', (tester) async {
+      dashboardSkins.replaceAll({
+        'plugin:lab/disc': parseSkin(
+          'Disc',
+          const {},
+          image: (name) => name,
+          font: (_) => null,
+          cards: {
+            'tile': {
+              'type': 'row',
+              'children': [
+                {
+                  'type': 'stack',
+                  'width': 42,
+                  'height': 42,
+                  'children': [
+                    {'type': 'icon', 'icon': '=card.icon'},
+                  ],
+                },
+                {'type': 'text', 'text': '=card.name'},
+              ],
+            },
+          },
+        ),
+      });
+      addTearDown(() => dashboardSkins.replaceAll(const {}));
+      manager.entities.applyCompressed({
+        'a': {
+          'light.desk': {
+            's': 'on',
+            'a': {'friendly_name': 'Desk'},
+          },
+        },
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Builder(
+            builder: (context) => Center(
+              child: SizedBox(
+                width: 300,
+                height: 100,
+                child: DashboardCardView(
+                  card: DashboardCard.fromJson({
+                    'type': 'tile',
+                    'entity': 'light.desk',
+                  }, 'card'),
+                  scope: CardScope(
+                    manager,
+                    DashboardTheme.of(context, id: 'plugin:lab/disc'),
+                    DashboardMetrics.of(ScreenClass.regular),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Desk'), findsOneWidget);
+      expect(tester.getSize(find.byType(Stack).last), const Size(42, 42));
+    });
+
+    testWidgets('a template that reads views follows the open view', (
+      tester,
+    ) async {
+      dashboardSkins.replaceAll({
+        'plugin:lab/tabs': parseSkin(
+          'Tabs',
+          const {},
+          image: (name) => name,
+          font: (_) => null,
+          cards: {
+            'tile': {
+              'type': 'repeat',
+              'items': '=views',
+              'direction': 'row',
+              'template': {
+                'type': 'text',
+                'text': "=item.current ? '[' + item.title + ']' : item.title",
+              },
+            },
+          },
+        ),
+      });
+      addTearDown(() => dashboardSkins.replaceAll(const {}));
+      final dashboard = NativeDashboard.fromJson({
+        'schema': 1,
+        'id': 'home',
+        'title': 'Home',
+        'path': 'home',
+        'views': [
+          {'path': 'one', 'title': 'One', 'sections': <Object>[]},
+          {'path': 'two', 'title': 'Two', 'sections': <Object>[]},
+        ],
+      });
+      final view = ValueNotifier<String?>(null);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Builder(
+            builder: (context) => Center(
+              child: SizedBox(
+                width: 300,
+                height: 100,
+                child: DashboardCardView(
+                  card: DashboardCard.fromJson({'type': 'tile'}, 'card'),
+                  scope: CardScope(
+                    manager,
+                    DashboardTheme.of(context, id: 'plugin:lab/tabs'),
+                    DashboardMetrics.of(ScreenClass.regular),
+                  ).on(dashboard, view),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      // No view picked yet is the first.
+      expect(find.text('[One]'), findsOneWidget);
+      view.value = 'two';
+      await tester.pump();
+      expect(find.text('One'), findsOneWidget);
+      expect(find.text('[Two]'), findsOneWidget);
+    });
   });
 }
 
