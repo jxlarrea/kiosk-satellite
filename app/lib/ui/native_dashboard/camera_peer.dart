@@ -24,14 +24,22 @@ class CameraPeer {
     required this.cameras,
     required this.cameraId,
     required this.onFailed,
+    this.fullscreen = false,
+    this.trace,
   });
 
   final DashboardCameras cameras;
   final String cameraId;
 
+  /// Asks for the camera's full screen stream, where it has one.
+  final bool fullscreen;
+
+  /// Told how long each step of the connection took, for the log.
+  final void Function(String steps)? trace;
+
   /// Runs once when the connection fails or shows no picture in time,
   /// with why. The owner closes it and tries again.
-  final void Function(String why) onFailed;
+  final void Function(CameraPeerFailure failure) onFailed;
 
   final renderer = RTCVideoRenderer();
 
@@ -46,19 +54,22 @@ class CameraPeer {
   bool _failed = false;
 
   Future<void> start() async {
+    final clock = Stopwatch()..start();
+    final steps = <String>[];
+    void step(String name) => steps.add('$name ${clock.elapsedMilliseconds}');
     await renderer.initialize();
     if (_closed) return;
     renderer.onFirstFrameRendered = () {
       if (_closed) return;
       _startup?.cancel();
+      step('first frame');
+      trace?.call(steps.join(', '));
       showing.value = true;
     };
-    _startup = Timer(
-      cameraPeerStartup,
-      () => _fail('no picture after ${cameraPeerStartup.inSeconds} s'),
-    );
+    _startup = Timer(cameraPeerStartup, () => unawaited(_timedOut()));
     try {
       final config = await cameras.rtcConfig(cameraId);
+      step('config');
       if (_closed) return;
       final pc = await createPeerConnection({
         'sdpSemantics': 'unified-plan',
@@ -82,19 +93,40 @@ class CameraPeer {
         if (event.streams.isNotEmpty) renderer.srcObject = event.streams.first;
       };
       pc.onConnectionState = _onState;
+      final gathered = <String>[];
+      final kinds = <String>{};
+      final more = StreamController<void>.broadcast();
+      pc.onIceCandidate = (candidate) {
+        final kind = RegExp(
+          r' typ (\w+)',
+        ).firstMatch(candidate.candidate ?? '')?.group(1);
+        if (kind == null) return;
+        gathered.add('$kind@${clock.elapsedMilliseconds}');
+        kinds.add(kind);
+        more.add(null);
+      };
       final offer = await pc.createOffer({});
       await pc.setLocalDescription(offer);
-      await _gathered(pc);
+      await _gathered(pc, iceWants(config?['iceServers']), kinds, more.stream);
+      unawaited(more.close());
+      step('candidates [${gathered.join(' ')}]');
       if (_closed) return;
       final local = await pc.getLocalDescription();
       final sdp = local?.sdp ?? offer.sdp ?? '';
       final mids = offerMids(sdp);
-      final signal = await cameras.offer(cameraId, sdp, (candidate) {
-        if (_closed) return;
-        final ice = candidateFor(candidate, mids);
-        if (ice == null) return;
-        unawaited(pc.addCandidate(ice).catchError((Object _) {}));
-      });
+      final ({String answer, Future<void> Function() close}) signal;
+      try {
+        signal = await cameras.offer(cameraId, sdp, (candidate) {
+          if (_closed) return;
+          final ice = candidateFor(candidate, mids);
+          if (ice == null) return;
+          unawaited(pc.addCandidate(ice).catchError((Object _) {}));
+        }, fullscreen: fullscreen);
+      } catch (e) {
+        _fail(CameraPeerFailure('signaling failed: $e', signaling: e));
+        return;
+      }
+      step('answer');
       _closeSignal = signal.close;
       if (_closed) {
         await signal.close();
@@ -103,9 +135,62 @@ class CameraPeer {
       await pc.setRemoteDescription(
         RTCSessionDescription(cleanAnswer(signal.answer), 'answer'),
       );
+      pc.onIceConnectionState = (state) {
+        if (state == RTCIceConnectionState.RTCIceConnectionStateConnected &&
+            !steps.any((s) => s.startsWith('connected'))) {
+          step('connected');
+        }
+      };
     } catch (e) {
-      _fail('$e');
+      _fail(CameraPeerFailure('$e'));
     }
+  }
+
+  /// No picture in time. A stream that delivered packets and decoded no
+  /// frame is one this device cannot play, which is worth saying: another
+  /// way to play it is the fix, not another try.
+  Future<void> _timedOut() async {
+    final inbound = await inboundVideo();
+    if (_closed || showing.value) return;
+    final seconds = cameraPeerStartup.inSeconds;
+    if (inbound != null && inbound.packets > 0 && inbound.frames == 0) {
+      _fail(
+        CameraPeerFailure(
+          '${inbound.codec} stream connected (${inbound.packets} packets) '
+          'but decoded 0 frames',
+          undecodable: inbound.codec,
+        ),
+      );
+    } else {
+      _fail(CameraPeerFailure('no picture after $seconds s'));
+    }
+  }
+
+  /// What the video receiver has taken so far: packets, frames decoded and
+  /// its codec as a person writes it (`H.264`). Null before there is one.
+  Future<({int packets, int frames, String codec})?> inboundVideo() async {
+    final pc = _pc;
+    if (pc == null) return null;
+    try {
+      final reports = await pc.getStats();
+      final codecs = {
+        for (final r in reports)
+          if (r.type == 'codec') r.id: '${r.values['mimeType'] ?? ''}',
+      };
+      for (final r in reports) {
+        final v = r.values;
+        if (r.type != 'inbound-rtp' ||
+            (v['kind'] ?? v['mediaType']) != 'video') {
+          continue;
+        }
+        return (
+          packets: (v['packetsReceived'] as num?)?.toInt() ?? 0,
+          frames: (v['framesDecoded'] as num?)?.toInt() ?? 0,
+          codec: codecLabel(codecs[v['codecId']]),
+        );
+      }
+    } catch (_) {}
+    return null;
   }
 
   Future<void> _withoutH265(RTCRtpTransceiver video) async {
@@ -126,24 +211,45 @@ class CameraPeer {
     }
   }
 
-  /// Waits for the ICE candidates to be gathered, at most 2.5 s, as the
-  /// camera view does: the servers take the whole offer at once.
-  Future<void> _gathered(RTCPeerConnection pc) async {
+  /// Waits for the ICE candidates to be gathered, at most 2.5 s: the
+  /// servers take the whole offer at once. Gathering often never reports
+  /// itself complete where a STUN server cannot be reached one way (over
+  /// IPv6, say), so it also ends once every kind of candidate the ICE
+  /// servers can give ([wants]) has come, a host one included, and no
+  /// other has come for a quarter of a second.
+  Future<void> _gathered(
+    RTCPeerConnection pc,
+    Set<String> wants,
+    Set<String> kinds,
+    Stream<void> more,
+  ) async {
     if (pc.iceGatheringState ==
         RTCIceGatheringState.RTCIceGatheringStateComplete) {
       return;
     }
     final done = Completer<void>();
+    void finish() {
+      if (!done.isCompleted) done.complete();
+    }
+
     pc.onIceGatheringState = (state) {
-      if (state == RTCIceGatheringState.RTCIceGatheringStateComplete &&
-          !done.isCompleted) {
-        done.complete();
+      if (state == RTCIceGatheringState.RTCIceGatheringStateComplete) {
+        finish();
       }
     };
+    Timer? quiet;
+    final sub = more.listen((_) {
+      quiet?.cancel();
+      if (kinds.contains('host') && kinds.containsAll(wants)) {
+        quiet = Timer(const Duration(milliseconds: 250), finish);
+      }
+    });
     await done.future.timeout(
       const Duration(milliseconds: 2500),
       onTimeout: () {},
     );
+    quiet?.cancel();
+    await sub.cancel();
   }
 
   void _onState(RTCPeerConnectionState state) {
@@ -151,13 +257,13 @@ class CameraPeer {
     switch (state) {
       case RTCPeerConnectionState.RTCPeerConnectionStateFailed:
       case RTCPeerConnectionState.RTCPeerConnectionStateClosed:
-        _fail('connection $state');
+        _fail(CameraPeerFailure('connection $state'));
       case RTCPeerConnectionState.RTCPeerConnectionStateDisconnected:
         _grace ??= Timer(_disconnectGrace, () {
           _grace = null;
           if (_pc?.connectionState ==
               RTCPeerConnectionState.RTCPeerConnectionStateDisconnected) {
-            _fail('disconnected');
+            _fail(CameraPeerFailure('disconnected'));
           }
         });
       case RTCPeerConnectionState.RTCPeerConnectionStateConnected:
@@ -167,7 +273,7 @@ class CameraPeer {
     }
   }
 
-  void _fail(String why) {
+  void _fail(CameraPeerFailure why) {
     if (_closed || _failed) return;
     _failed = true;
     onFailed(why);
@@ -189,6 +295,50 @@ class CameraPeer {
     await renderer.dispose().catchError((Object _) {});
     showing.dispose();
   }
+}
+
+/// The kinds of ICE candidate beyond `host` that [iceServers] (an
+/// RTCConfiguration's list) can give: `srflx` from a STUN or TURN server,
+/// and `relay` from a TURN one.
+Set<String> iceWants(Object? iceServers) {
+  final wants = <String>{};
+  if (iceServers is! List) return wants;
+  for (final server in iceServers) {
+    final urls = server is Map ? server['urls'] ?? server['url'] : null;
+    for (final url in urls is List ? urls : [urls]) {
+      final text = '$url'.toLowerCase();
+      if (text.startsWith('stun:') || text.startsWith('stuns:')) {
+        wants.add('srflx');
+      } else if (text.startsWith('turn:') || text.startsWith('turns:')) {
+        wants.addAll(['srflx', 'relay']);
+      }
+    }
+  }
+  return wants;
+}
+
+/// Why a [CameraPeer] gave up.
+class CameraPeerFailure {
+  const CameraPeerFailure(this.why, {this.signaling, this.undecodable});
+
+  final String why;
+
+  /// What the offer failed with, when the camera never answered it.
+  final Object? signaling;
+
+  /// The codec of a stream that took packets and decoded no frame.
+  final String? undecodable;
+
+  @override
+  String toString() => why;
+}
+
+/// A codec's mime type as a person writes it: `video/H265` is `H.265`.
+String codecLabel(String? mimeType) {
+  final raw = (mimeType == null || mimeType.isEmpty) ? 'unknown' : mimeType;
+  return raw
+      .replaceFirst(RegExp('^(video|audio)/'), '')
+      .replaceFirstMapped(RegExp('^h26', caseSensitive: false), (_) => 'H.26');
 }
 
 /// [sdp] without the ICE candidates whose port is not a number up to

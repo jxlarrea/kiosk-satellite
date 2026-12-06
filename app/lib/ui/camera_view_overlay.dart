@@ -14,6 +14,7 @@ import '../managers/camera/camera_manager.dart';
 import '../managers/camera/models.dart';
 import '../managers/settings/definitions.dart' as defs;
 import 'ui_scale.dart' show UiScaleExempt;
+import 'camera_player/native_camera_player.dart';
 import 'compass/compass_center.dart';
 import '../managers/device/webview_freeze.dart';
 
@@ -41,8 +42,9 @@ class CameraViewOverlay extends StatelessWidget {
 /// Renders [view], and when it goes away keeps the player alive offstage
 /// just long enough to shut its streams down.
 ///
-/// Dropping the player the instant the view closes looks right and is
-/// wrong: the teardown calls it makes on the way out are asynchronous
+/// The native player stops its streams the moment it is told the view is
+/// closing. A WebView tile in it (a camera with sound) is another matter:
+/// the teardown calls it makes on the way out are asynchronous
 /// platform-channel messages, and a platform view destroyed in the same
 /// frame never receives them. The page then survives the widget with every
 /// peer connection and decoder still running (measured on an Echo Show:
@@ -64,13 +66,13 @@ class ClosingCameraPlayer extends StatefulWidget {
   final AppContainer container;
   final CameraViewConfig? view;
 
-  /// While true the page is paused; see [CameraPlayer.paused].
+  /// While true the player pauses; see [NativeCameraPlayer.paused].
   final ValueListenable<bool>? paused;
   final bool interactive;
   final VoidCallback? onDismiss;
 
   /// Called each time a camera in the mounted view starts decoding; see
-  /// [CameraPlayer.onPlaying].
+  /// [NativeCameraPlayer.onPlaying].
   final VoidCallback? onPlaying;
 
   /// How long a closing player stays mounted offstage for its streams to
@@ -233,7 +235,7 @@ class _ClosingCameraPlayerState extends State<ClosingCameraPlayer>
         ignoring: widget.interactive && widget.view == null,
         child: SlideTransition(
           position: _slideOffset,
-          child: CameraPlayer(
+          child: NativeCameraPlayer(
             key: ValueKey('${view.id}-${widget.interactive}-$_generation'),
             container: widget.container,
             view: view,
@@ -249,12 +251,12 @@ class _ClosingCameraPlayerState extends State<ClosingCameraPlayer>
   }
 }
 
-/// The WebRTC grid itself: one WebView playing every camera in [view].
+/// The WebView camera player: one WebView playing every camera in [view].
 ///
-/// Interactive by default (tap to focus, double tap or edge swipe to close),
-/// which is what an opened camera view is. The screensaver builds the same
-/// player with [interactive] off, where the grid is scenery and any touch
-/// wakes the kiosk instead.
+/// The camera view and the camera screensaver play natively
+/// ([NativeCameraPlayer]), and this player is left for one tile of it
+/// ([tileAudio]): a camera with its sound on, or one no native way to play
+/// decodes on this device.
 class CameraPlayer extends StatefulWidget {
   const CameraPlayer({
     super.key,
@@ -265,11 +267,17 @@ class CameraPlayer extends StatefulWidget {
     this.onPlaying,
     this.closing = false,
     this.paused,
+    this.tileAudio,
   });
 
   final AppContainer container;
   final CameraViewConfig view;
   final bool interactive;
+
+  /// Set when the player is one tile of the native camera view, with
+  /// whether its camera plays sound: the page then shows its one camera
+  /// and takes no touches, which the native view handles.
+  final bool? tileAudio;
 
   /// Called for a touch while [interactive] is false.
   final VoidCallback? onDismiss;
@@ -310,10 +318,12 @@ class _CameraPlayerState extends State<CameraPlayer> {
   /// down; a rebuilt WebView just renegotiates its streams.
   int _epoch = 0;
 
+  bool get _followsFocus => widget.interactive && widget.tileAudio == null;
+
   @override
   void initState() {
     super.initState();
-    if (widget.interactive) {
+    if (_followsFocus) {
       widget.container.camera.focusedCameraId.addListener(_syncFocus);
     }
     widget.paused?.addListener(_syncPaused);
@@ -387,7 +397,7 @@ class _CameraPlayerState extends State<CameraPlayer> {
 
   @override
   void dispose() {
-    if (widget.interactive) {
+    if (_followsFocus) {
       widget.container.camera.focusedCameraId.removeListener(_syncFocus);
     }
     widget.paused?.removeListener(_syncPaused);
@@ -415,6 +425,7 @@ class _CameraPlayerState extends State<CameraPlayer> {
     final snapshots = widget.container.settings.get(
       defs.cameraSnapshotWhileConnecting,
     );
+    final tile = widget.tileAudio != null;
     return jsonEncode({
       'messages': jsonDecode(_messagesJson),
       'language': _language,
@@ -426,12 +437,13 @@ class _CameraPlayerState extends State<CameraPlayer> {
       // The screensaver's grid is scenery and has its own mute over the
       // single-camera sound switch; an opened view keeps the switch as is.
       'singleAudio':
-          widget.container.settings.get(defs.cameraSingleAudio) &&
-          (widget.interactive ||
-              !widget.container.settings.get(defs.screensaverCameraMute)),
-      'pinchZoom': widget.container.settings.get(defs.cameraPinchZoom),
-      'interactive': widget.interactive,
-      'focusedCameraId': widget.interactive
+          widget.tileAudio ??
+          (widget.container.settings.get(defs.cameraSingleAudio) &&
+              (widget.interactive ||
+                  !widget.container.settings.get(defs.screensaverCameraMute))),
+      'pinchZoom': !tile && widget.container.settings.get(defs.cameraPinchZoom),
+      'interactive': !tile && widget.interactive,
+      'focusedCameraId': _followsFocus
           ? widget.container.camera.focusedCameraId.value
           : null,
       'cameras': [

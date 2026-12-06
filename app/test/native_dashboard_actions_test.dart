@@ -406,8 +406,9 @@ class _Cameras implements DashboardCameras {
   Future<({String answer, Future<void> Function() close})> offer(
     String id,
     String offer,
-    void Function(Map<String, Object?> candidate) onCandidate,
-  ) async => (answer: '', close: () async {});
+    void Function(Map<String, Object?> candidate) onCandidate, {
+    bool fullscreen = false,
+  }) async => (answer: '', close: () async {});
 
   @override
   Future<String?> hlsUrl(String id) async => null;

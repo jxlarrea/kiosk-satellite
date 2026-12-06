@@ -47,6 +47,23 @@ void main() {
     expect(tile, contains('focusId'));
   });
 
+  test('the native camera view zooms one camera, never the screensaver', () {
+    // The camera view plays natively now. _zoomId is its single gate: the
+    // setting, an interactive view, and the expanded or only camera.
+    final player = File(
+      'lib/ui/camera_player/native_camera_player.dart',
+    ).readAsStringSync();
+    final gate = RegExp(
+      r'String\? get _zoomId \{(.*?)\n  \}',
+      dotAll: true,
+    ).firstMatch(player)?.group(1);
+    expect(gate, isNotNull);
+    expect(gate, contains('!widget.interactive'));
+    expect(gate, contains('defs.cameraPinchZoom'));
+    expect(gate, contains('cameras.length == 1'));
+    expect(gate, contains('_focus'));
+  });
+
   test('the remote admin shows the row with the other playback settings', () {
     final remote = File(
       'remote-ui/static/cameras.js',

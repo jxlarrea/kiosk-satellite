@@ -17,12 +17,14 @@ abstract interface class DashboardCameras {
 
   /// Sends the WebRTC [offer] for [id] and answers with the camera's SDP
   /// answer. Candidates that come after it go to [onCandidate] until
-  /// `close` runs.
+  /// `close` runs. [fullscreen] asks for the camera's full screen stream,
+  /// where it has one.
   Future<({String answer, Future<void> Function() close})> offer(
     String id,
     String offer,
-    void Function(Map<String, Object?> candidate) onCandidate,
-  );
+    void Function(Map<String, Object?> candidate) onCandidate, {
+    bool fullscreen = false,
+  });
 
   /// An HLS playlist for [id], or null.
   Future<String?> hlsUrl(String id);

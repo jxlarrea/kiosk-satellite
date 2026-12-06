@@ -318,7 +318,7 @@ class AppContainer {
           ..onFeedback = _nativeDashboardFeedback
           ..cameraStream = homeAssistant.cameraStreamUrl
           ..cameraSnapshot = homeAssistant.cameraSnapshotTarget
-          ..cameras = _KioskDashboardCameras(this);
+          ..cameras = kioskCameras;
     // Native dashboards in Fleet Management: the leader pushes them, a
     // follower's changes go to the leader first.
     fleetSync.dashboards = nativeDashboards;
@@ -432,6 +432,10 @@ class AppContainer {
   late final ProxyManager proxy;
   late final BrowserManager browser;
   late final CameraManager camera;
+
+  /// The cameras of Settings > Cameras as native players reach them: the
+  /// camera view and a native dashboard's camera card.
+  late final DashboardCameras kioskCameras = _KioskDashboardCameras(this);
   late final KioskManager kiosk;
   late final AppLauncherManager launcher;
   late final HomeLauncherManager homeLauncher;
@@ -971,11 +975,13 @@ class _KioskDashboardCameras implements DashboardCameras {
   Future<({String answer, Future<void> Function() close})> offer(
     String id,
     String offer,
-    void Function(Map<String, Object?> candidate) onCandidate,
-  ) => c.camera.nativeOffer(
+    void Function(Map<String, Object?> candidate) onCandidate, {
+    bool fullscreen = false,
+  }) => c.camera.nativeOffer(
     cameraId: id,
     offer: offer,
     onCandidate: onCandidate,
+    fullscreen: fullscreen,
   );
 
   @override

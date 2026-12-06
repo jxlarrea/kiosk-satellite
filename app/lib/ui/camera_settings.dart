@@ -9,6 +9,7 @@ import '../l10n/messages.dart';
 import '../core/events.dart';
 import '../managers/camera/models.dart';
 import '../managers/settings/definitions.dart' as defs;
+import 'camera_grid_layout.dart';
 import 'entity_picker.dart';
 import 'kit.dart';
 import 'toast.dart';
@@ -1320,8 +1321,8 @@ class _CameraSettingsPanelState extends State<CameraSettingsPanel> {
 /// slots, numbered in view order up to [filled]. Cameras fill the largest
 /// tiles first, matching the live view, so number one always sits on the
 /// biggest tile and unfilled slots are the smallest. Small sizes drop the
-/// numbers and serve as the dropdown's layout icons. The layout tables
-/// mirror assets/camera-view/camera-view.js and the remote UI preview.
+/// numbers and serve as the dropdown's layout icons. The layout is
+/// [CameraGridLayout], the live view's own.
 class CameraGridPreview extends StatelessWidget {
   const CameraGridPreview({
     super.key,
@@ -1340,90 +1341,22 @@ class CameraGridPreview extends StatelessWidget {
   final double width;
   final double height;
 
-  /// [columns, rows] in layout units per grid size.
-  static const _grids = <int, List<int>>{
-    1: [1, 1],
-    2: [2, 1],
-    3: [2, 2],
-    4: [2, 2],
-    5: [4, 2],
-    6: [3, 3],
-    7: [4, 4],
-    8: [3, 4],
-    9: [3, 3],
-    10: [4, 4],
-    11: [5, 4],
-    12: [6, 6],
-  };
-
-  /// [columnSpan, rowSpan] of the leading tiles that cover several units;
-  /// every other tile is a single unit placed in reading order.
-  static const _spans = <int, List<List<int>>>{
-    3: [
-      [1, 2],
-    ],
-    5: [
-      [2, 2],
-    ],
-    6: [
-      [2, 2],
-    ],
-    7: [
-      [2, 2],
-      [2, 2],
-      [2, 2],
-    ],
-    8: [
-      [1, 2],
-      [1, 2],
-      [1, 1],
-      [1, 1],
-      [1, 2],
-      [1, 2],
-    ],
-    10: [
-      [2, 2],
-      [1, 1],
-      [1, 1],
-      [1, 1],
-      [1, 1],
-      [2, 2],
-    ],
-    11: [
-      [2, 2],
-      [2, 2],
-      [1, 1],
-      [1, 1],
-      [2, 2],
-    ],
-    12: [
-      [3, 3],
-      [3, 3],
-      [3, 3],
-    ],
-  };
-
   @override
   Widget build(BuildContext context) {
-    final grid = _grids[count];
-    if (grid == null) return const SizedBox.shrink();
+    if (!CameraGridLayout.grids.containsKey(count)) {
+      return const SizedBox.shrink();
+    }
     final scheme = Theme.of(context).colorScheme;
-    final columns = grid[0];
-    final rows = grid[1];
+    final layout = CameraGridLayout(count);
+    final columns = layout.columns;
+    final rows = layout.rows;
     final cameras = filled ?? count;
     final numbered = height >= 60;
     final inset = height >= 60 ? 1.5 : 0.7;
-    final spans = _spans[count] ?? const <List<int>>[];
-    final tiles = _place(count, columns, rows, spans);
+    final tiles = layout.tiles;
     // Cameras take the largest tiles first, exactly like the live view:
     // rank[slot] is which camera (by view order) sits in that slot.
-    int area(int slot) =>
-        slot < spans.length ? spans[slot][0] * spans[slot][1] : 1;
-    final priority = [for (var slot = 0; slot < count; slot++) slot]
-      ..sort((a, b) {
-        final byArea = area(b) - area(a);
-        return byArea != 0 ? byArea : a - b;
-      });
+    final priority = layout.priority;
     final rank = List<int>.filled(count, 0);
     for (var position = 0; position < count; position++) {
       rank[priority[position]] = position;
@@ -1440,10 +1373,10 @@ class CameraGridPreview extends StatelessWidget {
               children: [
                 for (final (index, tile) in tiles.indexed)
                   Positioned(
-                    left: tile[0] * cellWidth,
-                    top: tile[1] * cellHeight,
-                    width: tile[2] * cellWidth,
-                    height: tile[3] * cellHeight,
+                    left: tile.$1 * cellWidth,
+                    top: tile.$2 * cellHeight,
+                    width: tile.$3 * cellWidth,
+                    height: tile.$4 * cellHeight,
                     child: Padding(
                       padding: EdgeInsets.all(inset),
                       child: DecoratedBox(
@@ -1480,45 +1413,5 @@ class CameraGridPreview extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  /// Reading-order auto-placement, the rule CSS grid auto-flow applies in
-  /// the live view. Returns [column, row, columnSpan, rowSpan] per tile.
-  static List<List<int>> _place(
-    int count,
-    int columns,
-    int rows,
-    List<List<int>> spans,
-  ) {
-    final occupied = [
-      for (var row = 0; row < rows; row++) List.filled(columns, false),
-    ];
-    final tiles = <List<int>>[];
-    for (var index = 0; index < count; index++) {
-      final span = index < spans.length ? spans[index] : const [1, 1];
-      search:
-      for (var row = 0; row + span[1] <= rows; row++) {
-        for (var col = 0; col + span[0] <= columns; col++) {
-          var free = true;
-          for (var r = row; r < row + span[1] && free; r++) {
-            for (var c = col; c < col + span[0]; c++) {
-              if (occupied[r][c]) {
-                free = false;
-                break;
-              }
-            }
-          }
-          if (!free) continue;
-          for (var r = row; r < row + span[1]; r++) {
-            for (var c = col; c < col + span[0]; c++) {
-              occupied[r][c] = true;
-            }
-          }
-          tiles.add([col, row, span[0], span[1]]);
-          break search;
-        }
-      }
-    }
-    return tiles;
   }
 }

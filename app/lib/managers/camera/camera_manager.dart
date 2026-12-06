@@ -336,6 +336,11 @@ class CameraManager extends Manager {
     await _voiceSub?.cancel();
     closeHaSessions();
     closeRelaySessions();
+    _nativeHls.clear();
+    for (final client in _nativeClients.values) {
+      client.close(force: true);
+    }
+    _nativeClients.clear();
     await _relayServer?.close(force: true);
     _relayServer = null;
     compassView.removeListener(_armAutoDismiss);
@@ -1052,11 +1057,13 @@ class CameraManager extends Manager {
   /// answer. A Home Assistant camera trickles its ICE candidates to
   /// [onCandidate] over a session the caller closes with `close` when its
   /// peer connection goes. These sessions are the caller's own, apart from
-  /// the camera view's, so neither closes the other's.
+  /// the WebView player's, so neither closes the other's. [fullscreen]
+  /// asks a Go2RTC camera for its full screen stream, when it has one.
   Future<({String answer, Future<void> Function() close})> nativeOffer({
     required String cameraId,
     required String offer,
     required void Function(Map<String, Object?> candidate) onCandidate,
+    bool fullscreen = false,
   }) async {
     final camera = _config.cameras
         .where((item) => item.id == cameraId)
@@ -1077,9 +1084,75 @@ class CameraManager extends Manager {
     final answer = await negotiate(
       cameraId: cameraId,
       offer: offer,
-      fullscreen: false,
+      fullscreen: fullscreen,
     );
     return (answer: answer, close: () async {});
+  }
+
+  /// The ways the camera view plays [cameraId], best first, as Settings >
+  /// Cameras orders them: `webrtc`, `mse` (a Go2RTC camera's own stream,
+  /// which the native view plays over Go2RTC's HLS), `hls` and `mjpeg`.
+  /// Empty for a camera that is not set up anymore.
+  List<String> viewTransports(String cameraId) {
+    final camera = _config.cameras
+        .where((item) => item.id == cameraId)
+        .firstOrNull;
+    if (camera == null) return const [];
+    return camera.playbackTransports(
+      preferMse: _settings.get(defs.cameraPreferMse),
+      preferHls: _settings.get(defs.cameraPreferHls),
+    );
+  }
+
+  /// Home Assistant's MJPEG stream of [cameraId] and the token that opens
+  /// it, for a native player, or null for a camera that has none.
+  ({Uri uri, String token})? nativeMjpegTarget(String cameraId) {
+    final camera = _config.cameras
+        .where((item) => item.id == cameraId)
+        .firstOrNull;
+    final entityId = camera?.entityId ?? '';
+    if (camera?.kind != 'ha' || entityId.isEmpty) return null;
+    return _homeAssistant.cameraMjpegTarget(entityId);
+  }
+
+  /// A loopback URL serving a Go2RTC camera's stream as HLS (fragmented
+  /// MP4) for the platform's own player, or null for a camera that is not
+  /// a Go2RTC one. It plays what MSE plays in the WebView player. The
+  /// relay adds the server's login and honors its certificate setting,
+  /// which the player cannot. [releaseNativeHls] ends it.
+  Future<String?> nativeGo2RtcHls(
+    String cameraId, {
+    bool fullscreen = false,
+  }) async {
+    final camera = _config.cameras
+        .where((item) => item.id == cameraId)
+        .firstOrNull;
+    if (camera == null || camera.kind != 'go2rtc') return null;
+    final server = _config.servers
+        .where((item) => item.id == camera.serverId)
+        .firstOrNull;
+    if (server == null) return null;
+    final full = camera.fullscreenStreamName;
+    final stream = fullscreen && full != null && full.isNotEmpty
+        ? full
+        : camera.streamName;
+    if (stream == null || stream.isEmpty) return null;
+    // `mp4` asks for fragmented MP4 segments, which carry H.265 as well.
+    final playlist = _serverUri(server, 'api/stream.m3u8', {
+      'src': stream,
+      'mp4': '',
+    });
+    final port = await _ensureRelay();
+    final token = _relayToken();
+    _nativeHls[token] = (playlist: playlist, server: server);
+    return 'http://127.0.0.1:$port/hls/$token/r?u='
+        '${Uri.encodeQueryComponent(playlist.toString())}';
+  }
+
+  /// Ends a stream [nativeGo2RtcHls] handed out.
+  void releaseNativeHls(String url) {
+    final segments = Uri.tryParse(url)?.pathSegments ?? const [];
+    if (segments.length == 3) _nativeHls.remove(segments[1]);
   }
 
   /// The ways a native player can play [cameraId], best first: `webrtc`,
@@ -1342,6 +1415,32 @@ class CameraManager extends Manager {
   final _hlsByCamera = <String, String>{};
   HttpClient? _relayClient;
 
+  /// Go2RTC HLS streams handed to native players by token: apart from the
+  /// WebView player's, so its teardown leaves them playing.
+  final _nativeHls = <String, ({Uri playlist, CameraServer server})>{};
+  final _nativeClients = <String, HttpClient>{};
+
+  HttpClient _nativeClient(CameraServer server) => _nativeClients.putIfAbsent(
+    '${server.id} ${server.allowInvalidCertificate}',
+    () {
+      final client = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 15);
+      if (server.allowInvalidCertificate) {
+        final host = Uri.tryParse(server.baseUrl)?.host;
+        client.badCertificateCallback = (certificate, h, port) =>
+            CertificateLog.dart(
+              'camera',
+              h,
+              certificate,
+              h == host
+                  ? 'the camera server allows invalid certificates'
+                  : null,
+            );
+      }
+      return client;
+    },
+  );
+
   String _relayToken() {
     final random = Random.secure();
     return List.generate(
@@ -1490,7 +1589,8 @@ class CameraManager extends Manager {
     // The page's fetches come from a file:// origin; without this header
     // every one of them fails CORS.
     response.headers.set('Access-Control-Allow-Origin', '*');
-    final session = _hlsSessions[token];
+    final native = _nativeHls[token];
+    final session = _hlsSessions[token] ?? native?.playlist;
     final upstream = Uri.tryParse(request.uri.queryParameters['u'] ?? '');
     // Pinned to the origin HA handed out: the relay proxies one stream,
     // it is not a general fetcher. (The scheme check also keeps .origin
@@ -1506,9 +1606,23 @@ class CameraManager extends Manager {
       return;
     }
     try {
-      final client = _relayClient ??= HttpClient()
-        ..connectionTimeout = const Duration(seconds: 15);
+      // A native player's Go2RTC stream goes through a client of its own,
+      // with the server's certificate setting, which the WebView's
+      // teardown never closes.
+      final client =
+          native != null
+                ? _nativeClient(native.server)
+                : _relayClient ??= HttpClient()
+            ..connectionTimeout = const Duration(seconds: 15);
       final upstreamRequest = await client.getUrl(upstream);
+      final server = native?.server;
+      if (server != null &&
+          (server.username.isNotEmpty || server.password.isNotEmpty)) {
+        upstreamRequest.headers.set(
+          HttpHeaders.authorizationHeader,
+          'Basic ${base64Encode(utf8.encode('${server.username}:${server.password}'))}',
+        );
+      }
       final range = request.headers.value(HttpHeaders.rangeHeader);
       if (range != null) {
         upstreamRequest.headers.set(HttpHeaders.rangeHeader, range);
