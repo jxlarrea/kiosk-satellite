@@ -45,9 +45,11 @@ A kiosk that was switched off or restarted through the whole Silence after windo
 
 If you wake up before your alarm, skip it from the screensaver. Shortly before an alarm, the **Clock** and **Weather Mood** screensavers show a **Skip** button with the alarm's time under the clock. Tap it and that one ring does not happen. A repeating alarm rings again on its next day and a one time alarm turns off. The screensaver stays up and the button goes away.
 
-**Skip button** under **Settings > Alarms** sets how early the button shows, 10 minutes before the alarm by default. Set it to Off to never show it. Two alarms set to the same minute are skipped together. During a sunrise, Skip also ends the sunrise. Editing a skipped alarm brings its next ring back.
+**Skip button** under **Settings > Alarms** sets how early the button shows, 10 minutes before the alarm by default. Set it to Off to never show it. Two alarms set to the same minute are skipped together. During a sunrise, Skip also ends the sunrise. Editing a skipped alarm or turning it off and on brings its next ring back.
 
-To skip from Home Assistant, press the **Skip next alarm** button the kiosk has in [ESPHome](esphome.md). It skips the next ring at any time, not only while the Skip button shows.
+To skip from Home Assistant, press the **Skip next alarm** button the kiosk has in [ESPHome](esphome.md). It skips the next ring at any time, not only while the Skip button shows. Pressing it again skips the ring after that one.
+
+To skip one alarm and leave the others alone, use the `alarm_skip` action with that alarm's `alarm_id`. See [Alarm actions](#alarm-actions).
 
 ## Waking up to music
 
@@ -158,7 +160,7 @@ Nothing new appears in ESPHome.
 - **Countdowns.** "Set an alarm in 20 minutes called Pizza" works as a kitchen countdown. The agent turns it into a clock time, and the alarm rings once, full screen and on the alarm stream, with the label on screen. It is accurate to the minute. For a countdown accurate to the second that you can pause, ask for a timer instead: "set a timer for 20 minutes". [Voice Satellite](voice-satellite.md#timers-announcements-and-conversations) shows it as a pill, and timers work with the built-in Home Assistant agent too.
 - **Another room.** Name a kiosk to set its alarm from anywhere: tell the kitchen kiosk "set an alarm on the bedroom kiosk for 6:30 tomorrow" and the bedroom kiosk takes it.
 - **One specific day.** A one time alarm rings the next time the clock reads its time, so "set an alarm for Friday at 7" usually becomes an alarm that repeats every Friday. Turn it off or delete it after it rings if you only needed it once.
-- **Skipping a morning.** Turning off a repeating alarm stops it on every day until you turn it back on, with "turn my 6:30 alarm back on". There is no skip for one day only.
+- **Skipping a morning.** Turning off a repeating alarm stops it on every day until you turn it back on, with "turn my 6:30 alarm back on". There is no skip for one day only by voice. The screensaver and Home Assistant have one, see [Skipping the next alarm](#skipping-the-next-alarm).
 - **Moving an alarm.** There is no edit, so ask for both steps in one sentence: "delete my 6:30 alarm and set one for 7".
 - **Automations.** The script works outside Assist too. Call it from an automation or a script with `kiosk` set, for example to set tomorrow's wake up from a calendar event. With a response variable, `action: list` returns the kiosk's alarms and when each rings next.
 
@@ -194,6 +196,45 @@ The kiosk's alarms reach Home Assistant through [ESPHome](esphome.md):
 | **Skip next alarm** | button | Skips the next ring, the same as the **Skip** button on the screensaver. It works at any time before the alarm, not only while the Skip button shows. Does nothing while an alarm rings or is snoozed. |
 
 A morning routine is an automation that triggers when **Alarm ringing** turns off.
+
+### Alarm actions
+
+Two actions work on one alarm from an automation, a script or a dashboard button. Both come with **Expose kiosk entities** under **Settings > ESPHome**.
+
+`esphome.<node name>_alarm_list` takes no arguments and answers with every alarm on the kiosk, read through `response_variable`. Each alarm has its `alarm_id`, `label`, `time`, `days` and whether it is `enabled`. `next_ring` is when it rings next and `skipped_ring` is the skipped ring before that. Both are in UTC and empty when there is none. The `alarm_id` is the one the [alarm events](#alarm-events) carry. It stays the same when the alarm is edited. To read an id by hand, run the action under **Developer tools > Actions**.
+
+`esphome.<node name>_alarm_skip` takes an `alarm_id` and skips the next ring of that alarm only. A repeating alarm stays on and rings again on its next day. A one time alarm turns off. Every other alarm still rings, even one that is earlier or set to the same minute. The action answers with the alarm as `alarm_list` shows it.
+
+```yaml
+# A dashboard button that skips the next Wake-up alarm.
+type: button
+name: Skip Wake-up
+icon: mdi:alarm-off
+tap_action:
+  action: perform-action
+  perform_action: esphome.bedroom_kiosk_alarm_skip
+  data:
+    alarm_id: k3v9x2qa
+```
+
+A script can find the alarm by its label instead:
+
+```yaml
+sequence:
+  - action: esphome.bedroom_kiosk_alarm_list
+    response_variable: result
+  - action: esphome.bedroom_kiosk_alarm_skip
+    data:
+      alarm_id: >-
+        {{ (result.alarms | selectattr('label', 'eq', 'Wake-up') | first).alarm_id }}
+```
+
+Good to know:
+
+- Running the action again before the skipped ring's time changes nothing, so a button pressed twice skips one ring.
+- The action fails when no alarm has that id, when the alarm is off or while it rings or is snoozed. An empty `alarm_id` fails too and never skips the next alarm instead.
+- If the alarm's sunrise has started, the sunrise ends. It carries on when another alarm set to the same minute has a sunrise of its own.
+- Editing the alarm or turning it off and on brings the skipped ring back.
 
 ### Alarm events
 

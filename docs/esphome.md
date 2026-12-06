@@ -93,7 +93,7 @@ Use **Settings > ESPHome > Excluded entities** to pick entities that should stay
 | **Alarm ringing** | binary sensor | On while one of the kiosk's [alarms](alarms.md) rings. |
 | **Alarm snoozed until** | timestamp | When a snoozed alarm rings again. Reads unknown when nothing is snoozed. |
 | **Stop alarm**, **Snooze alarm** | button | Stop the ringing, snoozed or sunrise alarm, or snooze a ringing one. |
-| **Skip next alarm** | button | Skips the next ring of the kiosk's [alarms](alarms.md#skipping-the-next-alarm), however far away it is. A repeating alarm rings again on its next day and a one time alarm turns off. Does nothing while an alarm rings or is snoozed. |
+| **Skip next alarm** | button | Skips the next ring of the kiosk's [alarms](alarms.md#skipping-the-next-alarm), however far away it is. A repeating alarm rings again on its next day and a one time alarm turns off. Does nothing while an alarm rings or is snoozed. To skip one alarm by its id, see [Alarm actions](#alarm-actions). |
 | **Last interaction** | timestamp | Records the timestamp of the last touch, spoken voice turn, or gesture based wake. The value is saved across restarts. |
 | **Next screensaver** | timestamp | Indicates exactly when the idle clock will trigger the screensaver. This updates on every touch, dismissal, or timeout change, allowing an automation to trigger off it directly, or a template to count down to it without the device needing to push a new value every single second. It reads "unknown" when nothing is actively counting down (e.g., if the screensaver is off, already showing, during a voice turn, in a camera view, in hold mode, or if another app is in front). Under a rapid stream of touches, it republishes at most once a minute, and always before the previously reported moment passes. |
 
@@ -394,6 +394,22 @@ Two actions follow a player from an automation, the way the Media Player page's 
 A name that two players share goes to the available one. On the [remote API](remote-api.md) the same two are the `mediaPlayers` and `mediaPlayerSet` commands.
 
 The followed player's buttons and sensors (see [Controls](#controls)) have remote API twins too: `sendspinControl` with a `command` of `play`, `pause`, `toggle`, `next` or `previous`, and `mediaPlayerState` for the state, title, artist and source.
+
+## Alarm actions
+
+Two actions work on one of the kiosk's [alarms](alarms.md). Both come with **Expose kiosk entities**.
+
+`esphome.<node name>_alarm_list` takes no arguments and answers with every alarm on the kiosk, each with its `alarm_id`, read through `response_variable`.
+
+`esphome.<node name>_alarm_skip` takes an `alarm_id` and skips the next ring of that alarm only. The **Skip next alarm** button skips whichever alarm rings next instead.
+
+```yaml
+- action: esphome.bedroom_kiosk_alarm_skip
+  data:
+    alarm_id: k3v9x2qa
+```
+
+See [Alarm actions](alarms.md#alarm-actions) for what the list holds and when a skip fails.
 
 ## Announcements
 

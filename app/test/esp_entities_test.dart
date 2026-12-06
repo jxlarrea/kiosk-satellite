@@ -1063,6 +1063,111 @@ void main() {
     });
   });
 
+  group('Alarm actions (#1726)', () {
+    const wake = {
+      'id': 'k3v9x2qa',
+      'time': '07:00',
+      'days': [1, 2, 3, 4, 5],
+      'label': 'Wake-up',
+      'tone': '',
+      'sunrise': false,
+      'on': true,
+      'speak': false,
+      'phrase': '',
+      'next': '2026-10-05T12:00:00.000Z',
+      'skipped': '2026-10-02T12:00:00.000Z',
+    };
+    const wakeAnswer = {
+      'alarm_id': 'k3v9x2qa',
+      'label': 'Wake-up',
+      'time': '07:00',
+      'days': ['mon', 'tue', 'wed', 'thu', 'fri'],
+      'enabled': true,
+      'next_ring': '2026-10-05T12:00:00.000Z',
+      'skipped_ring': '2026-10-02T12:00:00.000Z',
+    };
+
+    Map<String, Object?> action(String name) =>
+        surface.buildServices().singleWhere((s) => s['name'] == name);
+
+    test('alarm_list answers with every alarm and its alarm_id', () async {
+      expect(action('alarm_list')['supportsResponse'], isTrue);
+      expect(action('alarm_list')['args'], isEmpty);
+      commands.register(
+        Command(
+          name: 'alarmsStatus',
+          description: 'stub',
+          handler: (_) async => CommandResult.ok({
+            'phase': 'idle',
+            'alarms': [
+              wake,
+              {
+                'id': 'once',
+                'time': '18:30',
+                'days': <int>[],
+                'label': '',
+                'on': false,
+                'next': null,
+              },
+            ],
+          }),
+        ),
+      );
+      expect(await surface.handleService('alarm_list', const {}), {
+        'alarms': [
+          wakeAnswer,
+          {
+            'alarm_id': 'once',
+            'label': '',
+            'time': '18:30',
+            'days': <String>[],
+            'enabled': false,
+            'next_ring': null,
+            'skipped_ring': null,
+          },
+        ],
+      });
+    });
+
+    test('alarm_skip skips the alarm it names and no other', () async {
+      expect(action('alarm_skip')['supportsResponse'], isTrue);
+      expect(action('alarm_skip')['args'], [
+        {'name': 'alarm_id', 'type': 'string'},
+      ]);
+      String? refuse;
+      commands.register(
+        Command(
+          name: 'alarmSkip',
+          description: 'stub',
+          handler: (p) async {
+            executed.add(('alarmSkip', Map<String, Object?>.from(p)));
+            return refuse != null
+                ? CommandResult.fail(refuse)
+                : const CommandResult.ok(wake);
+          },
+        ),
+      );
+      expect(
+        await surface.handleService('alarm_skip', {'alarm_id': ' k3v9x2qa '}),
+        wakeAnswer,
+      );
+      expect(executed.last.$1, 'alarmSkip');
+      expect(executed.last.$2, {'id': 'k3v9x2qa', 'source': 'esphome'});
+      // An empty id is an error, never the next alarm.
+      executed.clear();
+      await expectLater(
+        surface.handleService('alarm_skip', {'alarm_id': ''}),
+        throwsA(isA<StateError>()),
+      );
+      expect(executed, isEmpty);
+      refuse = 'no such alarm';
+      await expectLater(
+        surface.handleService('alarm_skip', {'alarm_id': 'nope'}),
+        throwsA(isA<StateError>().having((e) => e.message, 'message', refuse)),
+      );
+    });
+  });
+
   test('the catalog carries the full entity set', () async {
     final catalog = await surface.build();
     final ids = [for (final d in catalog) '${d['objectId']}'];

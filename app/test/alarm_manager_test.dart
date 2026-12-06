@@ -449,6 +449,240 @@ void main() {
     });
   });
 
+  group('Skips keep their own mark', () {
+    test('a skip just after a stopped ring does not ring it again', () async {
+      now = DateTime(2026, 10, 2, 6, 55);
+      await build([daily('07:00')]);
+      now = DateTime(2026, 10, 2, 7, 0, 1);
+      await alarms.check();
+      expect(alarms.status.value.phase, AlarmPhase.ringing);
+      now = DateTime(2026, 10, 2, 7, 1);
+      await alarms.stop();
+      // Inside Silence after, where the 7:00 ring still counts as due.
+      now = DateTime(2026, 10, 2, 7, 2);
+      expect(await alarms.skip(), isTrue);
+      await alarms.check();
+      expect(alarms.status.value.phase, AlarmPhase.idle);
+      expect(alarms.status.value.next?.at, DateTime(2026, 10, 4, 7));
+      now = DateTime(2026, 10, 3, 7, 0, 1);
+      await alarms.check();
+      expect(alarms.status.value.phase, AlarmPhase.idle);
+      now = DateTime(2026, 10, 4, 7, 0, 1);
+      await alarms.check();
+      expect(alarms.status.value.phase, AlarmPhase.ringing);
+    });
+
+    test('a second skip takes the ring after and keeps the first', () async {
+      now = DateTime(2026, 10, 2, 6, 55);
+      await build([daily('07:00')]);
+      expect(await alarms.skip(), isTrue);
+      expect(await alarms.skip(), isTrue);
+      expect(alarms.status.value.next?.at, DateTime(2026, 10, 4, 7));
+      now = DateTime(2026, 10, 2, 7, 0, 1);
+      await alarms.check();
+      expect(alarms.status.value.phase, AlarmPhase.idle);
+      now = DateTime(2026, 10, 3, 7, 0, 1);
+      await alarms.check();
+      expect(alarms.status.value.phase, AlarmPhase.idle);
+    });
+
+    test('a skip saved by an older version still holds', () async {
+      // Before the skipped rings had their own list, a skip was a
+      // handled mark on a ring still ahead.
+      now = DateTime(2026, 10, 2, 6, 58);
+      await build(
+        [daily('07:00')],
+        extra: {
+          'ks.alarms.runtime': jsonEncode({
+            'handled': {'a': DateTime(2026, 10, 2, 7).millisecondsSinceEpoch},
+          }),
+        },
+      );
+      expect(alarms.status.value.next?.at, DateTime(2026, 10, 3, 7));
+      now = DateTime(2026, 10, 2, 7, 0, 1);
+      await alarms.check();
+      expect(alarms.status.value.phase, AlarmPhase.idle);
+    });
+  });
+
+  group('Skip one alarm by its id (#1726)', () {
+    Map<String, Object?> once(String time, String date, {String id = 'o'}) => {
+      'id': id,
+      'time': time,
+      'date': date,
+      'label': 'Once',
+      'on': true,
+    };
+
+    Map<String, Object?> listed(String id) =>
+        (alarms.statusJson['alarms'] as List)
+            .cast<Map<String, Object?>>()
+            .singleWhere((a) => a['id'] == id);
+
+    test('a one time alarm at the same minute still rings', () async {
+      now = DateTime(2026, 10, 1, 21);
+      await build([
+        daily('07:00', id: 'wake', label: 'Wake-up'),
+        once('07:00', '2026-10-02'),
+      ]);
+      haEvents.clear();
+      expect(await alarms.skipAlarm('wake', source: 'test'), isNull);
+      expect(
+        [for (final e in haEvents) (e.data['event_type'], e.data['alarm_id'])],
+        [('skipped', 'wake')],
+      );
+      // Still on, with its repeat days.
+      final wake = alarms.alarms.value.singleWhere((a) => a.id == 'wake');
+      expect(wake.on, isTrue);
+      expect(wake.days, hasLength(7));
+      expect(
+        listed('wake')['next'],
+        DateTime(2026, 10, 3, 7).toUtc().toIso8601String(),
+      );
+      expect(
+        listed('wake')['skipped'],
+        DateTime(2026, 10, 2, 7).toUtc().toIso8601String(),
+      );
+      expect(listed('o').containsKey('skipped'), isFalse);
+      now = DateTime(2026, 10, 2, 7, 0, 1);
+      await alarms.check();
+      expect(alarms.status.value.phase, AlarmPhase.ringing);
+      expect(alarms.status.value.ids, ['o']);
+      await alarms.stop();
+      // Past the ring, nothing is skipped any more.
+      expect(listed('wake').containsKey('skipped'), isFalse);
+      now = DateTime(2026, 10, 3, 7, 0, 1);
+      await alarms.check();
+      expect(alarms.status.value.ids, ['wake']);
+    });
+
+    test('an earlier alarm still rings and is still the next one', () async {
+      now = DateTime(2026, 10, 1, 21);
+      await build([daily('07:00', id: 'wake'), once('06:00', '2026-10-02')]);
+      expect(await alarms.skipAlarm('wake'), isNull);
+      expect(alarms.status.value.next?.id, 'o');
+      now = DateTime(2026, 10, 2, 6, 0, 1);
+      await alarms.check();
+      expect(alarms.status.value.ids, ['o']);
+      await alarms.stop();
+      now = DateTime(2026, 10, 2, 7, 0, 1);
+      await alarms.check();
+      expect(alarms.status.value.phase, AlarmPhase.idle);
+    });
+
+    test('asking twice skips one ring', () async {
+      now = DateTime(2026, 10, 1, 21);
+      await build([daily('07:00', id: 'wake')]);
+      expect(await alarms.skipAlarm('wake'), isNull);
+      haEvents.clear();
+      expect(await alarms.skipAlarm('wake'), isNull);
+      expect(haEvents, isEmpty);
+      expect(alarms.status.value.next?.at, DateTime(2026, 10, 3, 7));
+    });
+
+    test('says why nothing was skipped', () async {
+      now = DateTime(2026, 10, 2, 7, 0, 5);
+      await build([
+        daily('07:00', id: 'wake'),
+        {...daily('09:00', id: 'off'), 'on': false},
+        daily('10:00', id: 'later'),
+      ]);
+      expect(alarms.status.value.phase, AlarmPhase.ringing);
+      expect(await alarms.skipAlarm('nope'), 'no such alarm');
+      expect(await alarms.skipAlarm('off'), 'that alarm is off');
+      expect(await alarms.skipAlarm('wake'), contains('ringing or snoozed'));
+      // Another alarm ringing does not stand in the way.
+      expect(await alarms.skipAlarm('later'), isNull);
+      expect(alarms.status.value.phase, AlarmPhase.ringing);
+    });
+
+    test('turns a one time alarm off', () async {
+      now = DateTime(2026, 10, 1, 21);
+      await build([once('07:00', '2026-10-02')]);
+      expect(await alarms.skipAlarm('o'), isNull);
+      expect(decodeAlarms(settings.get(defs.alarmsList)).single.on, isFalse);
+      expect(alarms.status.value.next, isNull);
+    });
+
+    test('ends the sunrise of an alarm alone on it', () async {
+      now = DateTime(2026, 10, 2, 6, 52);
+      await build([daily('07:00', id: 'wake', sunrise: true)]);
+      expect(alarms.status.value.phase, AlarmPhase.sunrise);
+      expect(await alarms.skipAlarm('wake'), isNull);
+      expect(alarms.status.value.phase, AlarmPhase.idle);
+      await alarms.check();
+      expect(alarms.status.value.phase, AlarmPhase.idle);
+      now = DateTime(2026, 10, 2, 7, 0, 1);
+      await alarms.check();
+      expect(alarms.status.value.phase, AlarmPhase.idle);
+    });
+
+    test('a shared sunrise goes on for the alarm left on it', () async {
+      now = DateTime(2026, 10, 2, 6, 52);
+      await build([
+        daily('07:00', id: 'wake', sunrise: true),
+        {...once('07:00', '2026-10-02'), 'sunrise': true},
+      ]);
+      expect(alarms.status.value.ids, unorderedEquals(['wake', 'o']));
+      expect(await alarms.skipAlarm('wake'), isNull);
+      expect(alarms.status.value.phase, AlarmPhase.sunrise);
+      expect(alarms.status.value.ids, ['o']);
+      now = DateTime(2026, 10, 2, 7, 0, 1);
+      await alarms.check();
+      expect(alarms.status.value.phase, AlarmPhase.ringing);
+      expect(alarms.status.value.ids, ['o']);
+    });
+
+    test('a shared sunrise ends when no alarm left asks for one', () async {
+      now = DateTime(2026, 10, 2, 6, 52);
+      await build([
+        daily('07:00', id: 'wake', sunrise: true),
+        once('07:00', '2026-10-02'),
+      ]);
+      expect(alarms.status.value.phase, AlarmPhase.sunrise);
+      expect(await alarms.skipAlarm('wake'), isNull);
+      expect(alarms.status.value.phase, AlarmPhase.idle);
+      expect(
+        calls.lastWhere((c) => c.$1 == 'alarmBrightness').$2['level'],
+        isNull,
+      );
+      await alarms.check();
+      expect(alarms.status.value.phase, AlarmPhase.idle);
+      now = DateTime(2026, 10, 2, 7, 0, 1);
+      await alarms.check();
+      expect(alarms.status.value.ids, ['o']);
+    });
+
+    test('survives a restart and comes back with an edit', () async {
+      now = DateTime(2026, 10, 1, 21);
+      final list = [daily('07:00', id: 'wake'), daily('08:00', id: 'b')];
+      await build(list);
+      final answer = await registry.execute('alarmSkip', const {
+        'id': 'wake',
+        'source': 'test',
+      });
+      expect(answer.ok, isTrue);
+      expect(
+        (answer.data as Map)['skipped'],
+        DateTime(2026, 10, 2, 7).toUtc().toIso8601String(),
+      );
+      expect(
+        (await registry.execute('alarmSkip', const {'id': 'nope'})).error,
+        'no such alarm',
+      );
+      await pumpEventQueue();
+      final runtime = settings.get(defs.alarmsRuntime);
+      await alarms.dispose();
+      now = DateTime(2026, 10, 2, 6);
+      await build(list, extra: {'ks.alarms.runtime': runtime});
+      expect(alarms.status.value.next?.id, 'b');
+      final wake = alarms.alarms.value.singleWhere((a) => a.id == 'wake');
+      await alarms.save(wake.copyWith(label: 'Gym'), allowDuplicate: true);
+      expect(alarms.status.value.next?.id, 'wake');
+      expect(listed('wake').containsKey('skipped'), isFalse);
+    });
+  });
+
   test('a snooze survives a restart', () async {
     now = DateTime(2026, 10, 2, 7, 5);
     await build(

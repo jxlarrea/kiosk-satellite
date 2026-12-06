@@ -202,6 +202,12 @@ class AlarmManager extends Manager {
   /// sunrise) for, in milliseconds, so a restart or a second check never
   /// rings the same one twice.
   final _handled = <String, int>{};
+
+  /// The rings each alarm is skipped for, in milliseconds. Kept apart from
+  /// [_handled], which holds one ring: a skip made just after a ring must
+  /// not take that ring's mark away, or the check rings it a second time,
+  /// and a second skip must not bring the first one's ring back.
+  final _skipped = <String, Set<int>>{};
   DateTime? _ringStarted;
   bool _held = false;
   String? _heldSource;
@@ -441,6 +447,7 @@ class AlarmManager extends Manager {
     } else {
       _handled.remove(stored.id);
     }
+    _skipped.remove(stored.id);
     await _write(list);
     log.info(name, 'saved ${stored.time} (${stored.id})');
     return stored;
@@ -450,6 +457,7 @@ class AlarmManager extends Manager {
     final list = [...alarms.value]..removeWhere((a) => a.id == id);
     if (list.length == alarms.value.length) return false;
     _handled.remove(id);
+    _skipped.remove(id);
     await _write(list);
     if (_s.ids.contains(id)) await stop(source: 'delete');
     log.info(name, 'deleted $id');
@@ -491,6 +499,12 @@ class AlarmManager extends Manager {
         await _ring(_s.ids, _s.at ?? now, snoozed: true);
       }
     }
+    // A skipped ring a day behind is long past its Silence after window.
+    final stale = now.millisecondsSinceEpoch - Duration.millisecondsPerDay;
+    _skipped.removeWhere((_, rings) {
+      rings.removeWhere((at) => at < stale);
+      return rings.isEmpty;
+    });
     if (_s.phase != AlarmPhase.ringing) {
       final due = <Alarm>[];
       DateTime? dueAt;
@@ -498,7 +512,7 @@ class AlarmManager extends Manager {
         final at = lastRing(alarm, now);
         if (at == null) continue;
         if (!now.isBefore(at.add(_grace))) continue;
-        if (_handled[alarm.id] == at.millisecondsSinceEpoch) continue;
+        if (_done(alarm.id, at)) continue;
         if (dueAt == null || at.isAfter(dueAt)) {
           due
             ..clear()
@@ -518,14 +532,21 @@ class AlarmManager extends Manager {
     await _schedule(now);
   }
 
-  /// The next ring of [alarm] that is still to come: one already stopped
-  /// during its sunrise is skipped for the one after.
+  /// The next ring of [alarm] that is still to come: one skipped, or
+  /// stopped during its sunrise, gives way to the one after.
   DateTime? upcoming(Alarm alarm, DateTime now) {
-    final at = nextRing(alarm, now);
-    if (at == null || _handled[alarm.id] != at.millisecondsSinceEpoch) {
-      return at;
+    var at = nextRing(alarm, now);
+    while (at != null && _done(alarm.id, at)) {
+      at = nextRing(alarm, at);
     }
-    return nextRing(alarm, at);
+    return at;
+  }
+
+  /// Whether the ring of alarm [id] at [at] is dealt with: it rang, its
+  /// sunrise was stopped or it was skipped.
+  bool _done(String id, DateTime at) {
+    final ms = at.millisecondsSinceEpoch;
+    return _handled[id] == ms || (_skipped[id]?.contains(ms) ?? false);
   }
 
   ({Alarm alarm, DateTime at})? _nextOf(Iterable<Alarm> list, DateTime now) {
@@ -551,7 +572,7 @@ class AlarmManager extends Manager {
     if (next == null) return;
     final start = next.at.subtract(_sunriseLength);
     if (now.isBefore(start)) return;
-    if (_handled[next.alarm.id] == next.at.millisecondsSinceEpoch) return;
+    if (_done(next.alarm.id, next.at)) return;
     // Every alarm set to that same minute rides the same sunrise.
     final ids = [
       for (final a in alarms.value)
@@ -1179,7 +1200,7 @@ class AlarmManager extends Manager {
       return false;
     }
     for (final id in ids) {
-      _handled[id] = at.millisecondsSinceEpoch;
+      (_skipped[id] ??= {}).add(at.millisecondsSinceEpoch);
     }
     await _spend(ids);
     if (_s.phase == AlarmPhase.sunrise) {
@@ -1192,6 +1213,90 @@ class AlarmManager extends Manager {
     _publish();
     await _schedule(_clock());
     return true;
+  }
+
+  /// Skip the next ring of the alarm [id] and of no other, one set to the
+  /// same minute included (issue #1726). A repeating alarm rings again on
+  /// its next day, a one time alarm turns off. An alarm whose next ring is
+  /// already skipped stays as it is, so asking twice skips one ring.
+  /// Returns why it did not happen, or null once the ring is skipped.
+  Future<String?> skipAlarm(String id, {String source = 'command'}) async {
+    final now = _clock();
+    final alarm = alarms.value.where((a) => a.id == id).firstOrNull;
+    if (alarm == null) return 'no such alarm';
+    final s = _s;
+    final going = s.ids.contains(id);
+    if (going &&
+        (s.phase == AlarmPhase.ringing || s.phase == AlarmPhase.snoozed)) {
+      return 'that alarm is ringing or snoozed, stop it instead';
+    }
+    final at = upcoming(alarm, now);
+    if (at == null) return 'that alarm is off';
+    if (_skippedRing(alarm, now) != null) return null;
+    (_skipped[id] ??= {}).add(at.millisecondsSinceEpoch);
+    final label = _describe([id]);
+    final inSunrise = going && s.phase == AlarmPhase.sunrise && s.at == at;
+    final rest = [
+      for (final other in s.ids)
+        if (other != id) other,
+    ];
+    if (inSunrise && rest.isEmpty) {
+      await _spend([id]);
+      await _finish('skipped ($source)', event: 'skipped');
+      return null;
+    }
+    await _spend([id]);
+    log.info(name, '$label: skipped the ${_hm(at)} ring ($source)');
+    _alarmEvent('skipped', [id]);
+    if (inSunrise) {
+      // The sunrise carries on for the alarms left on it, as long as one
+      // of them asks for a sunrise. Their ring comes at its time either
+      // way.
+      final keeps = alarms.value.any((a) => rest.contains(a.id) && a.sunrise);
+      if (keeps) {
+        status.value = AlarmStatus(
+          phase: AlarmPhase.sunrise,
+          ids: rest,
+          labels: _labels(rest),
+          at: s.at,
+          takeover: s.takeover,
+          sunriseStart: s.sunriseStart,
+          next: s.next,
+        );
+      } else {
+        await _quiet();
+        status.value = AlarmStatus(next: s.next);
+      }
+    }
+    _persist();
+    _publish();
+    await _schedule(_clock());
+    return null;
+  }
+
+  /// The soonest ring of [alarm] that a skip took out and that is still
+  /// ahead, or null.
+  DateTime? _skippedRing(Alarm alarm, DateTime now) {
+    if (!alarm.on) return null;
+    final ahead = [
+      for (final at in _skipped[alarm.id] ?? const <int>{})
+        if (at > now.millisecondsSinceEpoch) at,
+    ];
+    if (ahead.isEmpty) return null;
+    return DateTime.fromMillisecondsSinceEpoch(
+      ahead.reduce((a, b) => a < b ? a : b),
+    );
+  }
+
+  /// One alarm as the status lists it: its next ring, and the skipped
+  /// ring before it while that one is still ahead.
+  Map<String, Object?> alarmJson(Alarm alarm, [DateTime? at]) {
+    final now = at ?? _clock();
+    return {
+      ...alarm.toJson(),
+      'next': upcoming(alarm, now)?.toUtc().toIso8601String(),
+      'skipped': ?_skippedRing(alarm, now)?.toUtc().toIso8601String(),
+    };
   }
 
   /// The alarms whose next ring is [at].
@@ -1430,10 +1535,7 @@ class AlarmManager extends Manager {
     final now = _clock();
     return {
       ..._s.toJson(),
-      'alarms': [
-        for (final a in alarms.value)
-          {...a.toJson(), 'next': upcoming(a, now)?.toUtc().toIso8601String()},
-      ],
+      'alarms': [for (final a in alarms.value) alarmJson(a, now)],
       'visible': visible.value,
     };
   }
@@ -1466,6 +1568,10 @@ class AlarmManager extends Manager {
         defs.alarmsRuntime,
         jsonEncode({
           'handled': _handled,
+          if (_skipped.isNotEmpty)
+            'skipped': {
+              for (final e in _skipped.entries) e.key: e.value.toList(),
+            },
           if (s.phase == AlarmPhase.ringing && s.at != null)
             'ring': {
               'ids': s.ids,
@@ -1483,9 +1589,9 @@ class AlarmManager extends Manager {
     );
   }
 
-  /// Back from a restart: the handled marks, and a snooze in progress. A
-  /// ring that was going when the app died rings again from the start if
-  /// it is still inside its Silence after window.
+  /// Back from a restart: the handled marks, the skipped rings and a
+  /// snooze in progress. A ring that was going when the app died rings
+  /// again from the start if it is still inside its Silence after window.
   void _restore() {
     try {
       final raw = jsonDecode(_settings.get(defs.alarmsRuntime));
@@ -1494,6 +1600,17 @@ class AlarmManager extends Manager {
       if (handled is Map) {
         for (final e in handled.entries) {
           if (e.value is num) _handled['${e.key}'] = (e.value as num).toInt();
+        }
+      }
+      final skipped = raw['skipped'];
+      if (skipped is Map) {
+        for (final e in skipped.entries) {
+          final rings = e.value;
+          if (rings is! List) continue;
+          _skipped['${e.key}'] = {
+            for (final at in rings)
+              if (at is num) at.toInt(),
+          };
         }
       }
       final now = _clock();
@@ -1565,7 +1682,9 @@ class AlarmManager extends Manager {
               'Every alarm with its next ring, and what is going on: '
               '{phase: idle|sunrise|ringing|snoozed, ids, labels, at, '
               'snoozedUntil, takeover, next, skip: {ids, at} while the '
-              'screensavers offer Skip, alarms: [...]}.',
+              'screensavers offer Skip, alarms: [...]}. Each alarm carries '
+              'next, its next ring, and skipped, the skipped ring before '
+              'it.',
           quiet: true,
           handler: (_) async => CommandResult.ok(statusJson),
         ),
@@ -1664,11 +1783,23 @@ class AlarmManager extends Manager {
               'Skip the next ring, and every alarm set to the same minute: '
               'a repeating alarm rings again on its next day, a one time '
               'alarm turns off. Ends a sunrise going for that ring. Fails '
-              'while an alarm rings or is snoozed.',
-          handler: (p) async =>
-              await skip(source: '${p['source'] ?? 'command'}')
-              ? const CommandResult.ok()
-              : const CommandResult.fail('no alarm to skip'),
+              'while an alarm rings or is snoozed. With an id, skips the '
+              'next ring of that alarm only and answers with the alarm as '
+              'alarmsStatus lists it.',
+          params: const {'id': 'An alarm id, to skip that alarm only'},
+          handler: (p) async {
+            final source = '${p['source'] ?? 'command'}';
+            final id = '${p['id'] ?? ''}'.trim();
+            if (id.isEmpty) {
+              return await skip(source: source)
+                  ? const CommandResult.ok()
+                  : const CommandResult.fail('no alarm to skip');
+            }
+            final error = await skipAlarm(id, source: source);
+            if (error != null) return CommandResult.fail(error);
+            final alarm = alarms.value.where((a) => a.id == id).firstOrNull;
+            return CommandResult.ok(alarm == null ? null : alarmJson(alarm));
+          },
         ),
       )
       ..register(

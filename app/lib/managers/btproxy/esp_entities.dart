@@ -1747,6 +1747,19 @@ class EspEntitySurface {
         {'name': 'player', 'type': 'string'},
       ],
     },
+    // The kiosk's alarms, as an automation reads them through
+    // response_variable: each with the alarm_id that alarm_skip takes.
+    {'name': 'alarm_list', 'supportsResponse': true, 'args': []},
+    // Skips the next ring of one alarm by its alarm_id and of no other,
+    // one set to the same minute included (issue #1726). The Skip next
+    // alarm button skips whichever alarm rings next.
+    {
+      'name': 'alarm_skip',
+      'supportsResponse': true,
+      'args': [
+        {'name': 'alarm_id', 'type': 'string'},
+      ],
+    },
     {
       'name': 'launch_app',
       // Acknowledge the launch so failures reach the calling automation.
@@ -1849,6 +1862,25 @@ class EspEntitySurface {
   /// An action call from Home Assistant landed (via the native hub). The
   /// map returned is the action's response data (an action declared with
   /// supportsResponse), null for none.
+  /// An alarm as the alarm actions answer with it, named the way the
+  /// `esphome.kiosk_satellite_alarm` event names it. `next_ring` is its
+  /// next ring and `skipped_ring` the skipped one before it, both in UTC.
+  static Map<String, Object?> _alarmAnswer(Map<Object?, Object?> alarm) => {
+    'alarm_id': '${alarm['id'] ?? ''}',
+    'label': '${alarm['label'] ?? ''}',
+    'time': '${alarm['time'] ?? ''}',
+    'days': [
+      for (final d in alarm['days'] as List? ?? const [])
+        if (d is int && d >= 0 && d < 7) _alarmDays[d],
+    ],
+    'enabled': alarm['on'] == true,
+    'next_ring': alarm['next'],
+    'skipped_ring': alarm['skipped'],
+  };
+
+  /// Weekdays as the alarm event names them, 0 = Sunday.
+  static const _alarmDays = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
   Future<Map<String, Object?>?> handleService(
     String name,
     Map<String, Object?> args,
@@ -1907,6 +1939,29 @@ class EspEntitySurface {
         final result = await commands.execute('voiceTimers', const {});
         if (!result.ok) throw StateError(result.error ?? 'refused');
         return {'timers': (result.data as Map?)?['timers'] ?? const []};
+      case 'alarm_list':
+        final result = await commands.execute('alarmsStatus', const {});
+        if (!result.ok) throw StateError(result.error ?? 'refused');
+        return {
+          'alarms': [
+            for (final a in (result.data as Map?)?['alarms'] as List? ?? [])
+              if (a is Map) _alarmAnswer(a),
+          ],
+        };
+      case 'alarm_skip':
+        // An empty id never falls back to the next alarm: a template that
+        // came out empty would skip an alarm nobody named.
+        final id = '${args['alarm_id'] ?? ''}'.trim();
+        if (id.isEmpty) {
+          throw StateError('alarm_id is required, alarm_list has it');
+        }
+        final result = await commands.execute('alarmSkip', {
+          'id': id,
+          'source': 'esphome',
+        });
+        if (!result.ok) throw StateError(result.error ?? 'not skipped');
+        final alarm = result.data;
+        return alarm is Map ? _alarmAnswer(alarm) : const {};
       case 'set_brightness':
       case 'set_screensaver_brightness':
         final brightness = args['brightness'];
