@@ -44,6 +44,18 @@ class TemplateValue {
     return TemplateValue._(null, raw, null);
   }
 
+  /// [raw] parsed, from the last 512 expressions parsed this way: for
+  /// values met again and again, such as those inside a drawing's data.
+  static TemplateValue cached(Object? raw) {
+    if (raw is! String || !raw.startsWith('=')) return TemplateValue(raw);
+    final kept = _cache.remove(raw);
+    if (kept != null) return _cache[raw] = kept;
+    if (_cache.length >= 512) _cache.remove(_cache.keys.first);
+    return _cache[raw] = TemplateValue(raw);
+  }
+
+  static final _cache = <String, TemplateValue>{};
+
   final Expr? expr;
   final Object? literal;
 
@@ -465,6 +477,28 @@ Object? basicTemplateFunction(String fn, List<Object?> a) {
       final x = n(0), lo = n(1), hi = n(2);
       if (x == null || lo == null || hi == null || lo > hi) return null;
       return x.clamp(lo, hi);
+    // Angles in degrees, as the arcs and turns of drawings take them.
+    case 'sin' || 'cos' || 'tan':
+      final x = n(0);
+      if (x == null) return null;
+      final r = x * math.pi / 180;
+      return switch (fn) {
+        'sin' => math.sin(r),
+        'cos' => math.cos(r),
+        _ => math.tan(r),
+      };
+    case 'atan2':
+      final y = n(0), x = n(1);
+      if (y == null || x == null) return null;
+      return math.atan2(y, x) * 180 / math.pi;
+    case 'sqrt':
+      final x = n(0);
+      return x == null || x < 0 ? null : math.sqrt(x);
+    case 'pow':
+      final x = n(0), y = n(1);
+      if (x == null || y == null) return null;
+      final r = math.pow(x, y);
+      return r.isFinite ? r : null;
     case 'num':
       return n(0);
     case 'str':

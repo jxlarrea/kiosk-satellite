@@ -184,6 +184,7 @@ class DashboardCardView extends StatelessWidget {
         card: card,
         scope: scope,
         asset: skin!.asset,
+        plugin: skin.plugin,
       );
     }
     // A card a plugin brings, drawn from its template.
@@ -196,6 +197,7 @@ class DashboardCardView extends StatelessWidget {
           scope: scope,
           asset: plugin.asset,
           config: plugin.withDefaults(card.config),
+          plugin: pluginOf(card.type),
         );
       }
     }

@@ -16,6 +16,7 @@ import 'plugin_directory.dart';
 import 'plugin_players.dart';
 import 'plugin_repository.dart';
 import '../home_assistant/plugin_ha_socket.dart';
+import '../native_dashboards/plugin_cards.dart';
 import '../sendspin/plugin_ma_socket.dart';
 import '../settings/definitions.dart' as defs;
 import 'plugin_camera.dart';
@@ -547,6 +548,7 @@ class PluginManager extends Manager implements FleetPluginHost {
             _runtimeSessions.remove(data['id']);
             _setScreensavers(data['id'] as String, const []);
             _setCharts(data['id'] as String, const []);
+            pluginCardData.set(data['id'] as String, const {});
             _setStatusTiles(data['id'] as String, const []);
             _setEntities(data['id'] as String, const []);
             _setOverlays(data['id'] as String, const []);
@@ -592,6 +594,15 @@ class PluginManager extends Manager implements FleetPluginHost {
           if (_runtimeSessions[data['id']] == data['session'] &&
               data['session'] != null) {
             _setCharts(data['id'] as String, data['charts'] as List);
+          }
+        case 'cardData':
+          final data = call.arguments as Map;
+          if (_runtimeSessions[data['id']] == data['session'] &&
+              data['session'] != null) {
+            pluginCardData.set(
+              data['id'] as String,
+              (data['data'] as Map? ?? const {}).cast<String, Object?>(),
+            );
           }
         case 'statusTiles':
           final data = call.arguments as Map;
@@ -1773,6 +1784,13 @@ class PluginManager extends Manager implements FleetPluginHost {
       );
       item.remove('screensavers');
       final data = item.remove('charts');
+      final cardData = item.remove('cardData');
+      pluginCardData.set(
+        item['id'] as String,
+        enabled.value && item['running'] == true && cardData is Map
+            ? cardData.cast<String, Object?>()
+            : const {},
+      );
       final tiles = item.remove('statusTiles');
       final entities = item.remove('entities') as List? ?? const [];
       _runtimeEntities[item['id']

@@ -20,6 +20,7 @@ import 'package:kiosk_satellite/managers/native_dashboards/entity_store.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/plugin_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/template_cards.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/vector_view.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/camera_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/clock_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_cards.dart';
@@ -2845,6 +2846,218 @@ void main() {
       }
       tester.view.reset();
     });
+
+    testWidgets(
+      'a vector card draws, eases, reads plugin data and takes touches',
+      (tester) async {
+        const red = Color(0xFFFF0000), green = Color(0xFF00FF00);
+        final card = PluginCard.fromManifest(
+          'fans',
+          {'key': 'dial', 'name': 'Dial'},
+          {
+            'type': 'vector',
+            'view_box': [100, 100],
+            'channels': {
+              'lvl': {'follow': '=card.level', 'duration': 400},
+              'spin': {
+                'period': 1000,
+                'from': 0,
+                'to': 360,
+                'while': '=card.active',
+              },
+            },
+            'ops': [
+              {
+                'type': 'group',
+                'rotate': '=anim.spin',
+                'origin': [50, 50],
+                'ops': [
+                  {
+                    'type': 'circle',
+                    'cx': 50,
+                    'cy': 50,
+                    'r': '=10 + anim.lvl * 30',
+                    'fill': '#ff0000',
+                  },
+                ],
+              },
+              {
+                'type': 'repeat',
+                'items': '=data.dots',
+                'as': 'd',
+                'ops': [
+                  {
+                    'type': 'circle',
+                    'cx': '=d.x',
+                    'cy': 10,
+                    // Drawn each frame, as it reads a channel.
+                    'r': '=2 + anim.lvl * 0',
+                    'fill': '#00ff00',
+                  },
+                ],
+              },
+              // Still: recorded once and played back each frame.
+              {
+                'type': 'rect',
+                'x': 0,
+                'y': 0,
+                'w': 100,
+                'h': 4,
+                'fill': '#0000ff',
+              },
+              {
+                'type': 'hit',
+                'x': 0,
+                'y': 0,
+                'w': 20,
+                'h': 20,
+                'tap': {
+                  'action': 'perform-action',
+                  'perform_action': 'light.turn_off',
+                  'target': {'entity_id': '=entity.id'},
+                },
+              },
+              {
+                'type': 'hit',
+                'name': 'level',
+                'x': 0,
+                'y': 80,
+                'w': 100,
+                'h': 20,
+                'drag': {
+                  'axis': 'x',
+                  'min': 0,
+                  'max': 100,
+                  'step': 10,
+                  'on_change': {
+                    'action': 'perform-action',
+                    'perform_action': 'light.turn_on',
+                    'target': {'entity_id': '=entity.id'},
+                    'data': {'brightness_pct': '=value'},
+                  },
+                },
+              },
+            ],
+          },
+        )!;
+        dashboardPluginCards.replaceAll({card.type: card});
+        addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+        pluginCardData.set('fans', {
+          'dots': [
+            {'x': 20},
+            {'x': 80},
+          ],
+        });
+        addTearDown(() => pluginCardData.set('fans', const {}));
+        manager.entities.applyCompressed({
+          'a': {
+            'light.desk': {
+              's': 'on',
+              'a': {'brightness': 128},
+            },
+          },
+        });
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            home: Builder(
+              builder: (c) => Center(
+                child: SizedBox(
+                  width: 300,
+                  height: 300,
+                  child: DashboardCardView(
+                    card: DashboardCard.fromJson({
+                      'type': card.type,
+                      'entity': 'light.desk',
+                    }, 'card'),
+                    scope: CardScope(
+                      manager,
+                      DashboardTheme.of(c),
+                      DashboardMetrics.of(ScreenClass.regular),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        final drawing = find.descendant(
+          of: find.byType(VectorView),
+          matching: find.byType(CustomPaint),
+        );
+        // Half way, a radius of 25, and the plugin's two dots.
+        expect(
+          tester.renderObject(drawing),
+          paints
+            ..path(
+              color: red,
+              includes: [const Offset(50, 74)],
+              excludes: [const Offset(50, 76)],
+            )
+            ..path(color: green, includes: [const Offset(20, 10)])
+            ..path(color: green, includes: [const Offset(80, 10)])
+            ..something((method, _) => method == #drawPicture),
+        );
+        // Full brightness eases the ring out to 40.
+        manager.entities.applyCompressed({
+          'c': {
+            'light.desk': {
+              '+': {
+                'a': {'brightness': 255},
+              },
+            },
+          },
+        });
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(
+          tester.renderObject(drawing),
+          paints..path(color: red, excludes: [const Offset(50, 89)]),
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(
+          tester.renderObject(drawing),
+          paints..path(color: red, includes: [const Offset(50, 89)]),
+        );
+        // New data from the plugin draws at once.
+        pluginCardData.set('fans', {
+          'dots': [
+            {'x': 50},
+          ],
+        });
+        await tester.pump();
+        expect(
+          tester.renderObject(drawing),
+          paints
+            ..path(color: red)
+            ..path(color: green, includes: [const Offset(50, 10)]),
+        );
+        // The view box is 300 pixels wide here: 3 to a unit.
+        final box = tester.getRect(drawing);
+        final scale = math.min(box.width, box.height) / 100;
+        Offset at(double x, double y) => Offset(
+          box.left + (box.width - 100 * scale) / 2 + x * scale,
+          box.top + (box.height - 100 * scale) / 2 + y * scale,
+        );
+        await tester.tapAt(at(10, 10));
+        expect(socket.calls.last, 'light.turn_off light.desk');
+        await tester.dragFrom(at(5, 90), Offset(66 * scale, 0));
+        await tester.pump();
+        expect(
+          socket.calls.last,
+          'light.turn_on light.desk {brightness_pct: 70.0}',
+        );
+        // Where the drawing has no hit, the card takes the tap.
+        final before = socket.calls.length;
+        await tester.tapAt(at(50, 50));
+        expect(socket.calls.length, before + 1);
+        expect(socket.calls.last, 'homeassistant.toggle light.desk');
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 3));
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('a plugin card is picked, set and drawn from its template', (
       tester,

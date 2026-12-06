@@ -82,6 +82,7 @@ class SkinMode {
     this.tapSound,
     this.cards = const {},
     this.asset,
+    this.plugin,
   });
 
   /// Light text on a dark page, whatever the app's mode, as Glass is.
@@ -117,6 +118,10 @@ class SkinMode {
   /// The registry key of an image under the plugin's assets, for the
   /// images its templates show.
   final String Function(String name)? asset;
+
+  /// The plugin that brings the skin, whose published data its card
+  /// templates read as `data`.
+  final String? plugin;
 }
 
 /// How a skin draws the buttons and sliders inside its cards.
@@ -363,6 +368,7 @@ DashboardSkin parseSkin(
   required String Function(String asset) image,
   required String? Function(String font) font,
   Map<String, Map<String, Object?>> cards = const {},
+  String? plugin,
 }) {
   Map<String, Object?> part(String mode) {
     final own = json[mode];
@@ -407,6 +413,7 @@ DashboardSkin parseSkin(
       tapSound: j['tapSound'] == 'tock' ? 'tock' : null,
       cards: cards,
       asset: image,
+      plugin: plugin,
     );
   }
 
@@ -769,6 +776,7 @@ Future<void> loadPluginSkins(
           image: (name) => '$id/$name@${plugin['sha256']}',
           font: (name) => fonts[name],
           cards: cards,
+          plugin: id,
         );
       } catch (e) {
         warn?.call('Skin $skinId could not be read: $e');

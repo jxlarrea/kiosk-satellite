@@ -218,6 +218,17 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
             if (chartPending.compareAndSet(false, true)) main.postDelayed(chartUpdate, 1000)
         }
         fun closeCharts() { charts.close(); main.removeCallbacks(chartUpdate) }
+        val cardData = PluginCardData()
+        private val cardDataPending = AtomicBoolean(false)
+        private val cardDataUpdate = Runnable {
+            cardDataPending.set(false)
+            if (alive.get()) emit("cardData", mapOf("id" to id, "session" to token, "data" to cardData.snapshot()), alive)
+        }
+        // Soon after a change, and once for the changes close together.
+        fun notifyCardData() {
+            if (cardDataPending.compareAndSet(false, true)) main.postDelayed(cardDataUpdate, 50)
+        }
+        fun closeCardData() { cardData.close(); main.removeCallbacks(cardDataUpdate) }
         val statusTiles = PluginStatusTiles()
         private val statusTilePending = AtomicBoolean(false)
         private val statusTileUpdate = Runnable {
@@ -568,6 +579,16 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                 check(alive.get() && "player" in manifest.capabilities) { "SDK 1 player access is required" }
                 players.remove(key)?.let { deactivatePlayer(it) }
                 notifyPlayers()
+            }
+            override fun publishCardData(key: String, data: Map<String, Any>) {
+                check(alive.get() && manifest.capabilities.any { it == "dashboard.card" || it == "dashboard.skin" }) { "Dashboard card or skin access is required" }
+                cardData.publish(key, data)
+                notifyCardData()
+            }
+            override fun removeCardData(key: String) {
+                check(alive.get() && manifest.capabilities.any { it == "dashboard.card" || it == "dashboard.skin" }) { "Dashboard card or skin access is required" }
+                cardData.remove(key)
+                notifyCardData()
             }
             override fun publishSeries(key: String, chart: Map<String, Any>) {
                 charts.publish(key, chart)
@@ -1232,6 +1253,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                 .put("entities", org.json.JSONArray(sessions[id]?.entities?.snapshot() ?: emptyList<Any>()))
                 .put("screensavers", org.json.JSONArray(sessions[id]?.screensaverSnapshot() ?: emptyList<Any>()))
                 .put("charts", org.json.JSONArray(sessions[id]?.charts?.snapshot() ?: emptyList<Any>()))
+                .put("cardData", org.json.JSONObject(sessions[id]?.cardData?.snapshot() ?: emptyMap<String, Any?>()))
                 .put("statusTiles", org.json.JSONArray(sessions[id]?.statusTiles?.snapshot() ?: emptyList<Any>()))
                 .put("lights", org.json.JSONArray(sessions[id]?.lights?.values?.toList() ?: emptyList<Any>()))
                 .put("values", manifest.masked(record.optJSONObject("config") ?: JSONObject()))
@@ -1315,7 +1337,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
             // Shizuku stays for stopSession, which opens it to each plugin's stop() and then drains it.
             sessions.forEach { (id, session) ->
                 session.alive.set(false)
-                session.closeCharts(); session.closeStatusTiles(); session.triggers.close(); session.actionBudget.close(); session.closeEntities(); session.closeScreensavers(); session.closePlayers(); session.overlays.close(); session.closeSetup()
+                session.closeCharts(); session.closeCardData(); session.closeStatusTiles(); session.triggers.close(); session.actionBudget.close(); session.closeEntities(); session.closeScreensavers(); session.closePlayers(); session.overlays.close(); session.closeSetup()
                 emit("hideWindow", mapOf("id" to id))
             }
             for (id in sessions.keys.toList()) {
@@ -1524,7 +1546,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         val session = sessions.remove(id) ?: return
         session.alive.set(false)
         session.stopping = true
-        session.closeCharts(); session.closeStatusTiles(); session.triggers.close(); session.actionBudget.close(); session.closeEntities(); session.closeScreensavers(); session.closePlayers(); session.overlays.close(); session.closeSetup()
+        session.closeCharts(); session.closeCardData(); session.closeStatusTiles(); session.triggers.close(); session.actionBudget.close(); session.closeEntities(); session.closeScreensavers(); session.closePlayers(); session.overlays.close(); session.closeSetup()
         session.subscriptions.clear()
         endCamera(session, null, "closed", notifyApp = true)
         session.scan?.let { scan ->

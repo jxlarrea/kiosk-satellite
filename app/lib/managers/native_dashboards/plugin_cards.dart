@@ -171,3 +171,31 @@ class PluginCardRegistry extends ChangeNotifier {
 
 /// The cards plugins bring.
 final dashboardPluginCards = PluginCardRegistry();
+
+/// The data each plugin publishes for its cards and skins, read in their
+/// templates as `data`, by plugin id.
+class PluginCardData {
+  final _byPlugin = <String, ValueNotifier<Map<String, Object?>>>{};
+
+  /// The data plugin [id] publishes, empty until it publishes some.
+  ValueListenable<Map<String, Object?>> of(String id) =>
+      _byPlugin[id] ??= ValueNotifier(const {});
+
+  /// Sets what plugin [id] publishes now, or none when its session ends.
+  void set(String id, Map<String, Object?> data) {
+    final notifier = _byPlugin[id];
+    if (notifier == null && data.isEmpty) return;
+    (notifier ?? (_byPlugin[id] = ValueNotifier(const {}))).value =
+        Map.unmodifiable(data);
+  }
+}
+
+/// What plugins publish for their cards.
+final pluginCardData = PluginCardData();
+
+/// The plugin a card type or skin id names: `plugin:<id>/<key>`.
+String? pluginOf(String type) {
+  if (!type.startsWith('plugin:')) return null;
+  final slash = type.indexOf('/');
+  return slash < 0 ? null : type.substring(7, slash);
+}

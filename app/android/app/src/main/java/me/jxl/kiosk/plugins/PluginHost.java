@@ -124,6 +124,16 @@ public interface PluginHost {
     default void publishSeries(String key, Map<String, Object> chart) { throw new UnsupportedOperationException("Charts are unavailable"); }
     /** Remove this session's chart with the given key. */
     default void removeSeries(String key) { throw new UnsupportedOperationException("Charts are unavailable"); }
+    /**
+     * SDK 1, dashboard.card or dashboard.skin. Publishes {@code data} that the plugin's native dashboard cards and skin card
+     * templates read as {@code data.<key>}, such as the operations of a vector drawing or values to show. Data is maps, lists,
+     * strings, numbers, booleans and null: at most 16 keys and 64 KB in all, and ten changes per second. Publish changes of
+     * state, not frames: a drawing's animation channels run in the app. The data ends with the session.
+     */
+    default void publishCardData(String key, Map<String, Object> data) { throw new UnsupportedOperationException("Dashboard card data is unavailable"); }
+    /** SDK 1, dashboard.card or dashboard.skin. Removes the card data published under {@code key}. */
+    default void removeCardData(String key) { throw new UnsupportedOperationException("Dashboard card data is unavailable"); }
+
     /** SDK 1. Publish or update a tile on the Remote Admin Overview Status panel. Level is "on", "warn", "off" or "". */
     default void publishStatusTile(String key, String title, String level, String text) { throw new UnsupportedOperationException("Status tiles are unavailable"); }
     /** Remove this session's status tile with the given key. */

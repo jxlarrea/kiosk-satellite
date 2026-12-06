@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
+import '../../managers/native_dashboards/plugin_cards.dart';
 import '../compass/compass_touch_claims.dart';
 import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
@@ -17,6 +18,7 @@ import 'dashboard_theme.dart';
 import 'more_info.dart' show changedAgo;
 import 'template_cards.dart';
 import 'template_expr.dart';
+import 'vector_view.dart';
 
 /// A card drawn from a template: a tree of building blocks whose values
 /// bind to the card's entity, its settings, the skin, the time and the
@@ -39,6 +41,7 @@ class TemplateCardView extends StatefulWidget {
     this.helpers = const {},
     this.asset,
     this.config,
+    this.plugin,
   });
 
   final Map<String, Object?> template;
@@ -53,6 +56,10 @@ class TemplateCardView extends StatefulWidget {
   /// default: a plugin card's with its defaults filled in.
   final Map<String, Object?>? config;
 
+  /// The plugin that brings the template, whose published data it reads
+  /// as `data`.
+  final String? plugin;
+
   @override
   State<TemplateCardView> createState() => _TemplateCardViewState();
 }
@@ -66,8 +73,33 @@ class _TemplateCardViewState extends State<TemplateCardView> {
   String? _forecastOf;
   ValueListenable<List<Map>?>? _forecast;
 
+  /// What the template's plugin publishes for it.
+  ValueListenable<Map<String, Object?>>? _data;
+
+  @override
+  void initState() {
+    super.initState();
+    _listenData();
+  }
+
+  @override
+  void didUpdateWidget(TemplateCardView old) {
+    super.didUpdateWidget(old);
+    if (old.plugin != widget.plugin) {
+      _data?.removeListener(_changed);
+      _listenData();
+    }
+  }
+
+  void _listenData() {
+    final plugin = widget.plugin;
+    _data = plugin == null ? null : pluginCardData.of(plugin);
+    _data?.addListener(_changed);
+  }
+
   @override
   void dispose() {
+    _data?.removeListener(_changed);
     _tick?.cancel();
     for (final w in _watched.values) {
       w.removeListener(_changed);
@@ -146,6 +178,7 @@ class _TemplateCardViewState extends State<TemplateCardView> {
       entityId: entity,
       helpers: widget.helpers,
       forecast: _forecast?.value,
+      data: _data?.value ?? const {},
     );
     final root = widget.template;
     final body = _Block(s, widget.asset).build(root);
@@ -188,6 +221,7 @@ class _Scope implements TemplateScope {
     required this.entityId,
     required this.helpers,
     required this.forecast,
+    this.data = const {},
     Map<String, Object?>? locals,
   }) : locals = locals ?? const {};
 
@@ -197,6 +231,7 @@ class _Scope implements TemplateScope {
   final String? entityId;
   final Map<String, Object?> helpers;
   final List<Map>? forecast;
+  final Map<String, Object?> data;
   final Map<String, Object?> locals;
 
   final entities = <String>{};
@@ -212,6 +247,7 @@ class _Scope implements TemplateScope {
       entityId: entityId,
       helpers: helpers,
       forecast: forecast,
+      data: data,
       locals: {...locals, ...more},
     );
     // What the child reads, the parent follows.
@@ -326,7 +362,7 @@ class _Scope implements TemplateScope {
         }
         return forecast ?? const [];
       case 'data':
-        return const {};
+        return data;
     }
     return null;
   }
@@ -623,6 +659,7 @@ class _Block {
       'toggle' => _toggle(block),
       'spacer' => SizedBox(width: n(block, 'size'), height: n(block, 'size')),
       'repeat' => _repeat(block),
+      'vector' => _vector(block),
       _ => const SizedBox.shrink(),
     };
     final opacity = n(block, 'opacity');
@@ -1055,6 +1092,23 @@ class _Block {
       ),
     );
   }
+
+  /// A drawing the app paints and animates itself: see [VectorView].
+  Widget _vector(Map b) => SizedBox(
+    width: n(b, 'width'),
+    height: n(b, 'height'),
+    child: VectorView(
+      block: b,
+      scope: s,
+      asset: asset,
+      small: s.card.manager.smallDevice,
+      fontFamily: s.card.theme.fontFamily,
+      run: (action) {
+        s.card.feedback(TouchFeedback.tap);
+        unawaited(s.card.manager.runAction(action, entity: s.entityId));
+      },
+    ),
+  );
 
   Widget _repeat(Map b) {
     final items = v(b, 'items');
