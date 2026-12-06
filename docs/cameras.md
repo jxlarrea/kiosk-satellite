@@ -157,11 +157,13 @@ To make things easy, every camera listed in your settings menu will clearly disp
 
 Every camera entity in Home Assistant is capable of serving its picture as an MJPEG stream, regardless of whether it supports true video streaming. Kiosk Satellite uses this as a fallback by default. If a camera fails on both WebRTC and HLS, it will automatically switch to MJPEG. For cameras that cannot stream video at all, like UniFi package cameras or other stills only entities, the app will use MJPEG right from the start.
 
-With MJPEG, the frame rate depends entirely on what the camera can push, and there is absolutely no audio support. Kiosk Satellite tries WebRTC and HLS first by default. Set **Preferred protocol** to **MJPEG** in the camera editor to start with MJPEG instead.
+With MJPEG, the frame rate depends entirely on what the camera can push, and there is absolutely no audio support. Each picture arrives at the camera's full resolution. The app decodes it at the size of its tile, so a 4K camera in a grid does not take the memory of a full 4K picture. Kiosk Satellite tries WebRTC and HLS first by default. Set **Preferred protocol** to **MJPEG** in the camera editor to start with MJPEG instead.
 
 ## Performance
 
 To optimize resources, the camera player is only created when a view is actually visible on screen. Cameras play natively through the device's own decoders, with no WebView, which saves hundreds of megabytes of memory on a grid. Camera audio is completely ignored during negotiation unless [sound is explicitly enabled](#sound) for a single camera, and any hidden cameras in a grid are immediately disconnected when you tap to focus on one. If the camera view is hidden for more than ten seconds (like when the screen turns off), the app releases the streams entirely to save power. They will instantly reconnect the moment the screen turns back on.
+
+While a camera view is open, the dashboard under it is paused. The app stops drawing it and a native dashboard's own Camera cards stop playing, so the device only works on the cameras you are looking at. The dashboard picks up where it was when the view closes.
 
 If the network connection drops briefly, the app gives it a few seconds to heal before trying to renegotiate the session. This means a spotty network connection might cause a quick stutter instead of a completely black tile.
 

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' show Size;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/ui/camera_grid_layout.dart';
@@ -99,6 +100,39 @@ void main() {
       expect(got, jpeg);
     });
 
+    test('pictures larger than the buffer arrive whole, chunk after chunk', () {
+      // Coded data long enough to make the buffer grow and move what it
+      // holds, with every byte that needs care in it: stuffed 0xFF, restart
+      // markers and fill bytes.
+      final coded = <int>[
+        for (var i = 0; i < 90000; i++)
+          ...switch (i % 7) {
+            0 => [0xFF, 0x00],
+            3 => [0xFF, 0xD0 + i % 8],
+            5 => [0xFF, 0xFF, 0x00],
+            _ => [i & 0x7F],
+          },
+      ];
+      final picture = Uint8List.fromList([
+        0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x04, 0x01, 0x02, //
+        0xFF, 0xDA, 0x00, 0x02, ...coded, 0xFF, 0xD9,
+      ]);
+      final stream = [...part(picture), ...part(picture), ...part(jpeg)];
+      for (final size in [1, 7, 4096, 65536, 100000]) {
+        final buffer = MjpegBuffer();
+        final got = <Uint8List>[];
+        for (var at = 0; at < stream.length; at += size) {
+          buffer.add(stream.sublist(at, (at + size).clamp(0, stream.length)));
+          while (true) {
+            final next = takeJpeg(buffer);
+            if (next == null) break;
+            got.add(next);
+          }
+        }
+        expect(got, [picture, picture, jpeg], reason: 'chunks of $size');
+      }
+    });
+
     test('a thumbnail inside a picture is not its end', () {
       // A picture whose APP1 segment carries a whole small JPEG.
       final inner = [0xFF, 0xD8, 0xFF, 0xD9];
@@ -110,6 +144,45 @@ void main() {
       ];
       final buffer = MjpegBuffer()..add(part(picture));
       expect(takeJpeg(buffer), picture);
+    });
+  });
+
+  group('MJPEG decode size', () {
+    test('a picture is decoded whole where it shows at its own size', () {
+      expect(mjpegDecodeSize(640, 360, null, cover: false), isNull);
+      expect(
+        mjpegDecodeSize(640, 360, const Size(640, 360), cover: false),
+        isNull,
+      );
+      expect(
+        mjpegDecodeSize(640, 360, const Size(1280, 800), cover: false),
+        isNull,
+      );
+      expect(mjpegDecodeSize(640, 360, Size.infinite, cover: false), isNull);
+      expect(mjpegDecodeSize(640, 360, Size.zero, cover: false), isNull);
+    });
+
+    test('a large picture is decoded at the eighth that fills its tile', () {
+      // 4K in a 640 by 400 tile: 640 / 3840 is a sixth, so two eighths.
+      expect(mjpegDecodeSize(3840, 2160, const Size(640, 400), cover: false), (
+        width: 960,
+        height: 540,
+      ));
+      // Covering the tile takes the larger of the two scales.
+      expect(mjpegDecodeSize(3840, 2160, const Size(640, 400), cover: true), (
+        width: 960,
+        height: 540,
+      ));
+      expect(mjpegDecodeSize(3840, 2160, const Size(400, 640), cover: true), (
+        width: 1440,
+        height: 810,
+      ));
+      // Never smaller than an eighth, and odd sizes round up as the
+      // decoder does.
+      expect(mjpegDecodeSize(3841, 2161, const Size(10, 10), cover: false), (
+        width: 481,
+        height: 271,
+      ));
     });
   });
 
@@ -203,8 +276,55 @@ void main() {
       expect(token, 'Bearer abc');
       expect(stream.frame.value!.width, greaterThan(0));
       expect(failed, isEmpty);
+      // The camera's own size is known whatever size it is decoded at.
+      expect(stream.sourceSize!.width, greaterThan(0));
     },
   );
+
+  test('an answer without video for this device is told apart', () {
+    String answer(String video, {String audio = 'a=sendonly'}) => [
+      'v=0',
+      'o=- 1 1 IN IP4 0.0.0.0',
+      's=go2rtc',
+      't=0 0',
+      video,
+      'c=IN IP4 0.0.0.0',
+      'a=mid:0',
+      'm=audio 9 UDP/TLS/RTP/SAVPF 111',
+      'a=mid:1',
+      audio,
+      '',
+    ].join('\r\n');
+    expect(
+      answerSendsVideo(answer('m=video 9 UDP/TLS/RTP/SAVPF 100\r\na=sendonly')),
+      isTrue,
+    );
+    // Go2RTC, asked for H.264 of an H.265 camera along with its sound.
+    expect(
+      answerSendsVideo(answer('m=video 9 UDP/TLS/RTP/SAVPF 100\r\na=inactive')),
+      isFalse,
+    );
+    expect(
+      answerSendsVideo(answer('m=video 0 UDP/TLS/RTP/SAVPF 100')),
+      isFalse,
+    );
+    expect(answerSendsVideo('v=0\r\nm=audio 9 RTP/AVP 0\r\n'), isFalse);
+    // Sound that is inactive says nothing about the video before it.
+    expect(
+      answerSendsVideo(
+        answer(
+          'm=video 9 UDP/TLS/RTP/SAVPF 100\r\na=sendonly',
+          audio: 'a=inactive',
+        ),
+      ),
+      isTrue,
+    );
+    // Video as the last section.
+    expect(
+      answerSendsVideo('v=0\nm=audio 9 RTP/AVP 0\nm=video 9 RTP/AVP 96\n'),
+      isTrue,
+    );
+  });
 
   test('codec names read as a person writes them', () {
     expect(codecLabel('video/H264'), 'H.264');

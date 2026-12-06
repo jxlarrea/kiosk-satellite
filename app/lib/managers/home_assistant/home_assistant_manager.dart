@@ -17,6 +17,7 @@ import '../../core/manager.dart';
 import '../browser/rotation_fade_script.dart';
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
+import 'camera_signaling.dart';
 import 'custom_pages.dart';
 import 'dashboard_list.dart';
 import 'entity_list.dart';
@@ -3344,6 +3345,13 @@ class HomeAssistantManager extends Manager {
     }
   }
 
+  /// Camera signaling, over one websocket every camera connection shares.
+  late final _cameraSignaling = HaCameraSignaling(
+    baseUrl: () => baseUrl,
+    token: () => _settings.get(defs.haToken),
+    log: log,
+  );
+
   /// The RTCConfiguration Home Assistant asks WebRTC clients to use for
   /// [entityId] (`camera/webrtc/get_client_config`): ICE servers, which
   /// matter beyond the LAN (cloud TURN). Null when unavailable — the
@@ -3351,14 +3359,7 @@ class HomeAssistantManager extends Manager {
   Future<Map<String, Object?>?> webRtcClientConfig(String entityId) async {
     if (!configured) return null;
     try {
-      final result = await _wsCommand({
-        'type': 'camera/webrtc/get_client_config',
-        'entity_id': entityId,
-      });
-      final configuration = result is Map ? result['configuration'] : null;
-      return configuration is Map
-          ? configuration.cast<String, Object?>()
-          : null;
+      return await _cameraSignaling.clientConfig(entityId);
     } catch (e) {
       log.debug(name, 'webrtc client config($entityId) failed: $e');
       return null;
@@ -3368,103 +3369,23 @@ class HomeAssistantManager extends Manager {
   /// Negotiate a WebRTC stream for a camera entity over Home Assistant's
   /// own signaling (`camera/webrtc/offer`, HA 2024.11+, issue #124).
   ///
-  /// The offer should carry its ICE candidates (the camera page waits for
-  /// gathering before sending), so no client-side trickle is needed. HA's
-  /// side IS trickled: the answer arrives as an event and the backend's
-  /// candidates keep arriving after it, so the returned session stays open
-  /// for the stream's lifetime relaying them through [onCandidate], and
-  /// the caller MUST [HaWebRtcSession.close] it when the stream ends.
+  /// The offer should carry its ICE candidates, so no client-side trickle
+  /// is needed. HA's side IS trickled: the answer arrives as an event and
+  /// the backend's candidates keep arriving after it, so the returned
+  /// session stays open for the stream's lifetime relaying them through
+  /// [onCandidate], and the caller MUST [HaWebRtcSession.close] it when the
+  /// stream ends.
   Future<({HaWebRtcSession session, String answer})> cameraWebRtcOffer({
     required String entityId,
     required String offer,
     required void Function(Map<String, Object?> candidate) onCandidate,
-  }) async {
+  }) {
     if (!configured) throw StateError('Home Assistant not configured');
-    final wsBase = baseUrl
-        .replaceFirst('https://', 'wss://')
-        .replaceFirst('http://', 'ws://');
-    final channel = WebSocketChannel.connect(
-      Uri.parse('$wsBase/api/websocket'),
+    return _cameraSignaling.offer(
+      entityId: entityId,
+      offer: offer,
+      onCandidate: onCandidate,
     );
-    final session = HaWebRtcSession._(channel);
-    final answer = Completer<String>();
-    channel.stream.listen(
-      (raw) {
-        try {
-          final msg = jsonDecode(raw as String) as Map<String, dynamic>;
-          switch (msg['type']) {
-            case 'auth_required':
-              channel.sink.add(
-                jsonEncode({
-                  'type': 'auth',
-                  'access_token': _settings.get(defs.haToken),
-                }),
-              );
-            case 'auth_ok':
-              channel.sink.add(
-                jsonEncode({
-                  'id': 1,
-                  'type': 'camera/webrtc/offer',
-                  'entity_id': entityId,
-                  'offer': offer,
-                }),
-              );
-            case 'auth_invalid':
-              if (!answer.isCompleted) {
-                answer.completeError(StateError('auth invalid'));
-              }
-            case 'result':
-              if (msg['success'] != true && !answer.isCompleted) {
-                answer.completeError(StateError('${msg['error']}'));
-              }
-            case 'event':
-              final event = msg['event'];
-              if (event is! Map) return;
-              switch ('${event['type']}') {
-                case 'answer':
-                  if (!answer.isCompleted) {
-                    answer.complete('${event['answer']}');
-                  }
-                case 'candidate':
-                  final candidate = event['candidate'];
-                  if (candidate is Map && !session.isClosed) {
-                    onCandidate(candidate.cast<String, Object?>());
-                  }
-                case 'error':
-                  if (!answer.isCompleted) {
-                    answer.completeError(
-                      StateError('${event['code']}: ${event['message']}'),
-                    );
-                  } else {
-                    log.warn(
-                      name,
-                      'webrtc $entityId: ${event['code']} ${event['message']}',
-                    );
-                  }
-              }
-          }
-        } catch (e) {
-          log.warn(name, 'webrtc frame ignored: $e');
-        }
-      },
-      onError: (Object e) {
-        if (!answer.isCompleted) answer.completeError(e);
-      },
-      onDone: () {
-        if (!answer.isCompleted) {
-          answer.completeError(StateError('signaling socket closed'));
-        }
-        session._markClosed();
-      },
-      cancelOnError: true,
-    );
-    try {
-      final sdp = await answer.future.timeout(const Duration(seconds: 15));
-      return (session: session, answer: sdp);
-    } catch (_) {
-      await session.close();
-      rethrow;
-    }
   }
 
   /// The language Home Assistant speaks to this token's user ("it",
@@ -3579,6 +3500,7 @@ class HomeAssistantManager extends Manager {
     _voiceSafetyTimer?.cancel();
     _returnHomeTimer?.cancel();
     _holdReleaseTimer?.cancel();
+    _cameraSignaling.close();
     WidgetsBinding.instance.removeObserver(_brightnessWatch);
   }
 }
@@ -3677,29 +3599,6 @@ class EntityStateLabels {
 /// rendering for logs and substring checks.
 class HaWsError extends StateError {
   HaWsError(super.message);
-}
-
-/// A live Home Assistant WebRTC signaling session (issue #124): the socket
-/// stays open for the stream's lifetime so the backend's trickled ICE
-/// candidates keep arriving. Closed by whoever opened it when the stream
-/// ends; closing tells HA to tear the backend session down.
-class HaWebRtcSession {
-  HaWebRtcSession._(this._channel);
-
-  final WebSocketChannel _channel;
-  bool _closed = false;
-
-  bool get isClosed => _closed;
-
-  void _markClosed() => _closed = true;
-
-  Future<void> close() async {
-    if (_closed) return;
-    _closed = true;
-    try {
-      await _channel.sink.close();
-    } catch (_) {}
-  }
 }
 
 /// A live entity subscription, closed by whoever opened it.

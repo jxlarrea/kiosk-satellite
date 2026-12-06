@@ -12,9 +12,15 @@ import '../../managers/camera/kiosk_cameras.dart';
 /// word, echo cancellation and the music playing stay as they are. Runs
 /// before anything else reaches the library, which sets itself up on the
 /// first call it gets.
+///
+/// Loopback is left out of the networks ICE gathers on: the plugin clears
+/// the library's own default, and every camera then carried candidates
+/// on 127.0.0.1 that no server can reach, each one pinged and failing for
+/// as long as the stream plays.
 Future<void> cameraWebRtcReady() => _webRtcReady ??= WebRTC.initialize(
   options: {
     'logSeverity': 'none',
+    'networkIgnoreMask': ['adapterTypeLoopback'],
     'androidAudioConfiguration': {
       'androidAudioAttributesUsageType': 'media',
       'androidAudioAttributesContentType': 'movie',
@@ -78,8 +84,17 @@ class CameraPeer {
     final clock = Stopwatch()..start();
     final steps = <String>[];
     void step(String name) => steps.add('$name ${clock.elapsedMilliseconds}');
+    // Home Assistant is asked for the ICE servers while the library and
+    // the renderer set themselves up.
+    final configuring = cameras
+        .rtcConfig(cameraId)
+        .then<Map<String, Object?>?>(
+          (config) => config,
+          onError: (Object _) => null,
+        );
     await cameraWebRtcReady();
     await renderer.initialize();
+    step('renderer');
     if (_closed) return;
     renderer.onFirstFrameRendered = () {
       if (_closed) return;
@@ -90,7 +105,7 @@ class CameraPeer {
     };
     _startup = Timer(cameraPeerStartup, () => unawaited(_timedOut()));
     try {
-      final config = await cameras.rtcConfig(cameraId);
+      final config = await configuring;
       step('config');
       if (_closed) return;
       final pc = await createPeerConnection({
@@ -103,6 +118,7 @@ class CameraPeer {
         return;
       }
       _pc = pc;
+      step('peer');
       final video = await pc.addTransceiver(
         kind: RTCRtpMediaType.RTCRtpMediaTypeVideo,
         init: RTCRtpTransceiverInit(direction: TransceiverDirection.RecvOnly),
@@ -135,6 +151,7 @@ class CameraPeer {
       };
       final offer = await pc.createOffer({});
       await pc.setLocalDescription(offer);
+      step('offer');
       await _gathered(pc, iceWants(config?['iceServers']), kinds, more.stream);
       unawaited(more.close());
       step('candidates [${gathered.join(' ')}]');
@@ -160,9 +177,23 @@ class CameraPeer {
         await signal.close();
         return;
       }
+      // Asked for the picture and the sound, a server that has the sound
+      // in a codec this device takes and the picture in one it does not
+      // (H.265 left out of the offer) answers with the sound alone. That
+      // connects, plays the sound and never shows a frame.
+      if (!answerSendsVideo(signal.answer)) {
+        _fail(
+          CameraPeerFailure(
+            'the answer carries no video this device asked for',
+            noVideo: true,
+          ),
+        );
+        return;
+      }
       await pc.setRemoteDescription(
         RTCSessionDescription(cleanAnswer(signal.answer), 'answer'),
       );
+      step('remote');
       pc.onIceConnectionState = (state) {
         if (state == RTCIceConnectionState.RTCIceConnectionStateConnected &&
             !steps.any((s) => s.startsWith('connected'))) {
@@ -230,9 +261,11 @@ class CameraPeer {
     return null;
   }
 
-  /// What the video receiver has taken so far: packets, frames decoded and
-  /// its codec as a person writes it (`H.264`). Null before there is one.
-  Future<({int packets, int frames, String codec})?> inboundVideo() async {
+  /// What the video receiver has taken so far: packets, frames decoded,
+  /// its codec as a person writes it (`H.264`), the decoder in use and the
+  /// frames it shows a second. Null before there is one.
+  Future<({int packets, int frames, String codec, String decoder, double fps})?>
+  inboundVideo() async {
     final pc = _pc;
     if (pc == null) return null;
     try {
@@ -251,6 +284,8 @@ class CameraPeer {
           packets: (v['packetsReceived'] as num?)?.toInt() ?? 0,
           frames: (v['framesDecoded'] as num?)?.toInt() ?? 0,
           codec: codecLabel(codecs[v['codecId']]),
+          decoder: '${v['decoderImplementation'] ?? ''}',
+          fps: (v['framesPerSecond'] as num?)?.toDouble() ?? 0,
         );
       }
     } catch (_) {}
@@ -259,20 +294,27 @@ class CameraPeer {
 
   Future<void> _withoutH265(RTCRtpTransceiver video) async {
     try {
-      final capabilities = await getRtpReceiverCapabilities('video');
-      final usable = <RTCRtpCodecCapability>[
-        for (final codec
-            in capabilities.codecs ?? const <RTCRtpCodecCapability>[])
-          if (!RegExp(
-            'h265|hevc',
-            caseSensitive: false,
-          ).hasMatch(codec.mimeType))
-            codec,
-      ];
+      final usable = await (_withoutH265Codecs ??= _listWithoutH265());
       if (usable.isNotEmpty) await video.setCodecPreferences(usable);
     } catch (_) {
       // Older decoders list no capabilities: the offer goes as it is.
+      _withoutH265Codecs = null;
     }
+  }
+
+  /// The video codecs this device receives, H.265 left out. Asked once:
+  /// the answer is the device's decoders, and listing them takes the
+  /// platform a while on a slow kiosk.
+  static Future<List<RTCRtpCodecCapability>>? _withoutH265Codecs;
+
+  static Future<List<RTCRtpCodecCapability>> _listWithoutH265() async {
+    final capabilities = await getRtpReceiverCapabilities('video');
+    return [
+      for (final codec
+          in capabilities.codecs ?? const <RTCRtpCodecCapability>[])
+        if (!RegExp('h265|hevc', caseSensitive: false).hasMatch(codec.mimeType))
+          codec,
+    ];
   }
 
   /// Waits for the ICE candidates to be gathered, at most 2.5 s: the
@@ -281,30 +323,37 @@ class CameraPeer {
   /// IPv6, say), so it also ends once every kind of candidate the ICE
   /// servers can give ([wants]) has come, a host one included, and no
   /// other has come for a quarter of a second.
+  ///
+  /// Gathering reported complete counts only once a host candidate has
+  /// come. The first connection after the app starts can find the list
+  /// of networks still empty, and it then reports itself complete with
+  /// nothing gathered, a moment before the candidates arrive.
   Future<void> _gathered(
     RTCPeerConnection pc,
     Set<String> wants,
     Set<String> kinds,
     Stream<void> more,
   ) async {
-    if (pc.iceGatheringState ==
-        RTCIceGatheringState.RTCIceGatheringStateComplete) {
-      return;
-    }
+    bool complete() =>
+        pc.iceGatheringState ==
+            RTCIceGatheringState.RTCIceGatheringStateComplete &&
+        kinds.contains('host');
+    if (complete()) return;
     final done = Completer<void>();
     void finish() {
       if (!done.isCompleted) done.complete();
     }
 
-    pc.onIceGatheringState = (state) {
-      if (state == RTCIceGatheringState.RTCIceGatheringStateComplete) {
-        finish();
-      }
+    pc.onIceGatheringState = (_) {
+      if (complete()) finish();
     };
     Timer? quiet;
     final sub = more.listen((_) {
       quiet?.cancel();
-      if (kinds.contains('host') && kinds.containsAll(wants)) {
+      // Candidates that come after an early "complete" get the same quiet
+      // quarter of a second, so the ones a STUN server gives are not left
+      // behind the host ones.
+      if (kinds.contains('host') && (kinds.containsAll(wants) || complete())) {
         quiet = Timer(const Duration(milliseconds: 250), finish);
       }
     });
@@ -383,9 +432,17 @@ Set<String> iceWants(Object? iceServers) {
 
 /// Why a [CameraPeer] gave up.
 class CameraPeerFailure {
-  const CameraPeerFailure(this.why, {this.signaling, this.undecodable});
+  const CameraPeerFailure(
+    this.why, {
+    this.signaling,
+    this.undecodable,
+    this.noVideo = false,
+  });
 
   final String why;
+
+  /// The camera answered the offer without any video in it.
+  final bool noVideo;
 
   /// What the offer failed with, when the camera never answered it.
   final Object? signaling;
@@ -418,6 +475,25 @@ String cleanAnswer(String sdp) => sdp
       return port != null && port <= 65535;
     })
     .join('\r\n');
+
+/// Whether [sdp], a camera's answer, sends video: it has a video section
+/// that is neither rejected (port 0) nor without a direction towards this
+/// device (`inactive` or `recvonly`).
+bool answerSendsVideo(String sdp) {
+  var video = false, sends = false;
+  for (final line in sdp.split(RegExp(r'\r?\n'))) {
+    if (line.startsWith('m=')) {
+      if (video && sends) return true;
+      final parts = line.split(' ');
+      video = parts.first == 'm=video';
+      sends = video && parts.length > 1 && parts[1] != '0';
+    } else if (video) {
+      final text = line.trim();
+      if (text == 'a=inactive' || text == 'a=recvonly') sends = false;
+    }
+  }
+  return video && sends;
+}
 
 /// The `a=mid` of each media section of [sdp], in order.
 List<String> offerMids(String sdp) => [

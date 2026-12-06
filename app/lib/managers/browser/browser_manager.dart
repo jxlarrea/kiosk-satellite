@@ -1427,6 +1427,18 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
     }
   }
 
+  /// A surface that reported itself with [setCovered] now hides the whole
+  /// dashboard, drawn: the freeze it asked for need not wait out its beat.
+  /// An opened camera view says so once it has slid all the way in. The
+  /// dashboard then leaves the frame while the view's tiles are still
+  /// connecting, and not a second later with every picture up, when the
+  /// change of surface that goes with it shows as a blink.
+  void coverPainted() {
+    if (!(_freezeDelay?.isActive ?? false)) return;
+    _freezeDelay?.cancel();
+    if (_wantFrozen && !_frozen) unawaited(_syncFreeze());
+  }
+
   /// Keepalive while frozen: a hidden page's timers are throttled (hard,
   /// after ~5 minutes), which can starve the HA websocket's own keepalive
   /// until the server drops it — the same failure the backgrounded-app

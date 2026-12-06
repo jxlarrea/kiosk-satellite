@@ -207,6 +207,11 @@ class AppContainer {
         covered: camera.activeViewId.value != null,
       ),
     );
+    // Slid all the way in, the view hides the dashboard already: it can
+    // stop compositing now.
+    camera.viewCovers.addListener(() {
+      if (camera.viewCovers.value) browser.coverPainted();
+    });
     void syncDlnaCover() =>
         browser.setCovered('dlna', covered: dlna.coversScreen);
     dlna.media.addListener(syncDlnaCover);

@@ -48,6 +48,13 @@ class CameraManager extends Manager {
   final compassView = ValueNotifier<bool>(false);
   final focusedCameraId = ValueNotifier<String?>(null);
 
+  /// True while the opened view fills the screen: slid all the way in and
+  /// not on its way out. The kiosk screen stops drawing what lies under
+  /// it, so the dashboard is not drawn again with every frame a camera
+  /// delivers, and a dashboard's own camera cards stop playing for nobody.
+  /// The view's overlay sets it.
+  final viewCovers = ValueNotifier<bool>(false);
+
   bool _saving = false;
   bool _voiceActive = false;
   final _interactions = ActiveInteractions();
@@ -332,6 +339,7 @@ class CameraManager extends Manager {
     _relayServer = null;
     compassView.removeListener(_armAutoDismiss);
     compassView.dispose();
+    viewCovers.dispose();
     activeViewId.dispose();
     focusedCameraId.dispose();
   }

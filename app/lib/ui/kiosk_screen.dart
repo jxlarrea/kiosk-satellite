@@ -159,15 +159,16 @@ class _KioskScreenState extends State<KioskScreen>
     _compass.menuVisible,
     _compass.planeCovered,
     c.screensaver.dashboardShowing,
+    c.camera.viewCovers,
   ]);
 
   /// The kiosk plane leaves the frame under something that hides the whole
   /// screen, once the browser has frozen the page: the screensavers that
   /// draw every frame and the Calendar one, a voice turn whose backdrop
-  /// hides the screen, the music library, the calendar and Now Playing on
-  /// its own. A platform view anywhere in the frame keeps Flutter drawing
-  /// through an image view, which on an Echo Show costs a bitmap and a
-  /// garbage collection every few frames.
+  /// hides the screen, the music library, the calendar, Now Playing on
+  /// its own and an opened camera view. A platform view anywhere in the
+  /// frame keeps Flutter drawing through an image view, which on an Echo
+  /// Show costs a bitmap and a garbage collection every few frames.
   bool get _planeHidden {
     // The Home Assistant Dashboard screensaver shows the page itself.
     if (c.screensaver.dashboardShowing.value) return false;
@@ -183,7 +184,8 @@ class _KioskScreenState extends State<KioskScreen>
         c.calendar.visible.value ||
         c.nativeDashboards.current.value != null ||
         _compass.menuVisible.value ||
-        _nowPlayingCovers;
+        _nowPlayingCovers ||
+        c.camera.viewCovers.value;
   }
 
   /// What [_pagesHidden] reads.
@@ -192,6 +194,7 @@ class _KioskScreenState extends State<KioskScreen>
     c.screensaver.nowPlayingCovers,
     c.sendspin.fullscreenActive,
     c.screensaver.dashboardShowing,
+    c.camera.viewCovers,
   ]);
 
   /// What the native dashboard's [_HiddenUnder] reads: the pages' covers
@@ -204,9 +207,24 @@ class _KioskScreenState extends State<KioskScreen>
   /// The calendar and the music library are drawn under a voice turn whose
   /// backdrop hides the screen, and the library under Now Playing, which
   /// it stays open beneath. Impeller keeps no raster cache, so each frame
-  /// would draw them again for nothing.
+  /// would draw them again for nothing. An opened camera view covers them
+  /// the same way, and every frame of its cameras is a frame.
   bool _pagesHidden() =>
-      c.voice.covers.value || _nowPlayingCovers || _underDashboardSaver();
+      c.voice.covers.value ||
+      _nowPlayingCovers ||
+      _underDashboardSaver() ||
+      c.camera.viewCovers.value;
+
+  /// What [_underCover] reads.
+  late final Listenable _coverAbove = Listenable.merge([
+    c.screensaver.dashboardShowing,
+    c.camera.viewCovers,
+  ]);
+
+  /// The pages that step aside under the Home Assistant Dashboard
+  /// screensaver also leave the frame under an opened camera view, which
+  /// hides them whole.
+  bool _underCover() => _underDashboardSaver() || c.camera.viewCovers.value;
 
   /// The Home Assistant Dashboard screensaver is a clear layer over the
   /// page: the full-screen pages over the page step aside while it shows,
@@ -1944,20 +1962,22 @@ class _KioskScreenState extends State<KioskScreen>
           ),
         // A native start dashboard (a ks://dashboard start URL) takes the
         // page's place, so no WebView is made for it. It stops drawing
-        // under a screensaver that covers it, and under another native
-        // dashboard opened over it.
+        // under a screensaver that covers it, under another native
+        // dashboard opened over it and under an opened camera view.
         if (!c.browser.pageNeeded.value)
           Positioned.fill(
             child: ListenableBuilder(
               listenable: Listenable.merge([
                 c.screensaver.activeView,
                 c.nativeDashboards.current,
+                c.camera.viewCovers,
               ]),
               child: NativeDashboardHome(manager: c.nativeDashboards),
               builder: (context, home) {
                 final off =
                     screensaverHidesDashboard(c.screensaver.activeView.value) ||
-                    c.nativeDashboards.current.value != null;
+                    c.nativeDashboards.current.value != null ||
+                    c.camera.viewCovers.value;
                 return Offstage(
                   offstage: off,
                   child: TickerMode(enabled: !off, child: home!),
@@ -2156,8 +2176,8 @@ class _KioskScreenState extends State<KioskScreen>
                     // Compass's Menu view, in the drawer's place: under every
                     // page it opens, so they come up over it.
                     _HiddenUnder(
-                      listenable: c.screensaver.dashboardShowing,
-                      hidden: _underDashboardSaver,
+                      listenable: _coverAbove,
+                      hidden: _underCover,
                       child: _CompassMenu(
                         compass: _compass,
                         onSettings: _openSettings,
@@ -2182,23 +2202,23 @@ class _KioskScreenState extends State<KioskScreen>
                     // Below the screensaver: an abandoned launcher gives way
                     // to it (the manager also closes on screensaver start).
                     _HiddenUnder(
-                      listenable: c.screensaver.dashboardShowing,
-                      hidden: _underDashboardSaver,
+                      listenable: _coverAbove,
+                      hidden: _underCover,
                       child: AppLauncherOverlay(container: c),
                     ),
                     // The intercom's Call a kiosk screen, the launcher's
                     // twin: full screen, below the screensaver, closed by
                     // the manager when a call starts.
                     _HiddenUnder(
-                      listenable: c.screensaver.dashboardShowing,
-                      hidden: _underDashboardSaver,
+                      listenable: _coverAbove,
+                      hidden: _underCover,
                       child: IntercomRosterOverlay(container: c),
                     ),
                     // The alarm list, the launcher's twin again: full
                     // screen, below the screensaver.
                     _HiddenUnder(
-                      listenable: c.screensaver.dashboardShowing,
-                      hidden: _underDashboardSaver,
+                      listenable: _coverAbove,
+                      hidden: _underCover,
                       child: AlarmsOverlay(container: c),
                     ),
                     // The timers view, the alarm list's twin: full screen,
@@ -2206,8 +2226,8 @@ class _KioskScreenState extends State<KioskScreen>
                     // finished dismisses the screensaver and holds it
                     // instead of showing over it (VoiceTimerManager).
                     _HiddenUnder(
-                      listenable: c.screensaver.dashboardShowing,
-                      hidden: _underDashboardSaver,
+                      listenable: _coverAbove,
+                      hidden: _underCover,
                       child: TimersOverlay(container: c),
                     ),
                     // The family calendar, the launcher's twin as well:

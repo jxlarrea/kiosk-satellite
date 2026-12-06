@@ -251,6 +251,33 @@ void main() {
       expect(calls.last.arguments['hidden'], isFalse);
     });
 
+    test('a cover that says it has painted freezes the page at once', () async {
+      await build({'ks.browser.freeze_on_screensaver': true});
+      browser.onPageLoaded('http://ha.local:8123/lovelace/0');
+      // Nothing covers the page: there is nothing to bring forward.
+      browser.coverPainted();
+      await pumpEventQueue();
+      expect(browser.renderingFrozen, isFalse);
+
+      // A camera view opens and slides in: the freeze waits its beat.
+      browser.setCovered('camera view', covered: true);
+      await pumpEventQueue();
+      expect(browser.renderingFrozen, isFalse);
+      // All the way in, it hides the page already.
+      browser.coverPainted();
+      await pumpEventQueue();
+      expect(browser.renderingFrozen, isTrue);
+      expect(calls.last.arguments['hidden'], isTrue);
+
+      browser.setCovered('camera view', covered: false);
+      await pumpEventQueue();
+      expect(browser.renderingFrozen, isFalse);
+      // Said again with the view gone, it freezes nothing.
+      browser.coverPainted();
+      await pumpEventQueue();
+      expect(browser.renderingFrozen, isFalse);
+    });
+
     test('the Home Assistant Dashboard screensaver thaws the page under a '
         'Compass page, not under a camera view', () async {
       await build({'ks.browser.freeze_on_screensaver': true});

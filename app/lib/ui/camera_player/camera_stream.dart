@@ -75,16 +75,13 @@ class CameraStream extends ChangeNotifier {
 
   /// The picture's own size, null before it is known.
   Size? get mediaSize {
-    final peer = _peer, video = _video, image = _mjpeg?.frame.value;
+    final peer = _peer, video = _video;
     if (peer != null) {
       final v = peer.renderer.value;
       return v.width > 0 ? Size(v.width, v.height) : null;
     }
     if (video != null && video.value.isInitialized) return video.value.size;
-    if (image != null) {
-      return Size(image.width.toDouble(), image.height.toDouble());
-    }
-    return null;
+    return _mjpeg?.sourceSize;
   }
 
   /// The still picture until then, a link good for one fetch.
@@ -215,6 +212,20 @@ class CameraStream extends ChangeNotifier {
 
       peer.renderer.addListener(sized);
       sized();
+      // What decodes it and how fast, once it has run a moment: a software
+      // decoder standing in for the hardware one is the first thing to
+      // rule out on a kiosk that runs hot.
+      Timer(const Duration(seconds: 3), () async {
+        if (_generation != generation) return;
+        final video = await peer.inboundVideo();
+        if (video == null || _generation != generation) return;
+        log.debug(
+          'camera',
+          '$cameraId: ${video.codec} decoded by '
+              '${video.decoder.isEmpty ? 'an unnamed decoder' : video.decoder} '
+              'at ${video.fps.round()} fps',
+        );
+      });
       if (audio) {
         if (_soundMuted) unawaited(peer.muteSound(true));
         // "No sound received" answers the first question a silent baby
@@ -248,6 +259,16 @@ class CameraStream extends ChangeNotifier {
       return;
     }
     log.debug('camera', '$cameraId: WebRTC failed: $failure');
+    if (failure.noVideo) {
+      // The server answered and left the picture out: its word on this
+      // way to play, as much as a refused offer is. Another one is tried
+      // at once.
+      _again(
+        (s, seconds) => s.cameraViewerConnectionRetry(seconds),
+        switchMode: modes.length > 1,
+      );
+      return;
+    }
     final error = failure.signaling;
     if (error == null) {
       if (failure.why.startsWith('no picture')) {
@@ -361,12 +382,19 @@ class CameraStream extends ChangeNotifier {
     );
     _ready();
     // Playlists that keep answering while the picture stops are a silent
-    // failure without this.
-    var last = video.value.position;
+    // failure without this. The position is asked of the player itself:
+    // the controller's own stops at the length a live stream had when it
+    // started, a few seconds in, and a stream playing fine then read as
+    // stalled and was started over every twenty seconds.
+    Duration? last;
     var still = DateTime.now();
-    _stallWatch = Timer.periodic(_stallPoll, (_) {
+    _stallWatch = Timer.periodic(_stallPoll, (_) async {
       if (_video != video) return;
-      final position = video.value.position;
+      Duration? position;
+      try {
+        position = await video.position;
+      } catch (_) {}
+      if (_video != video || position == null) return;
       if (position != last) {
         last = position;
         still = DateTime.now();
@@ -419,12 +447,13 @@ class CameraStream extends ChangeNotifier {
       },
     );
     void first() {
-      final image = mjpeg.frame.value;
-      if (image == null || _generation != generation) return;
+      if (mjpeg.frame.value == null || _generation != generation) return;
       mjpeg.frame.removeListener(first);
+      final size = mjpeg.sourceSize ?? Size.zero;
       log.info(
         'camera',
-        '$cameraId: playing over MJPEG (${image.width}x${image.height})',
+        '$cameraId: playing over MJPEG '
+            '(${size.width.round()}x${size.height.round()})',
       );
       _ready();
     }

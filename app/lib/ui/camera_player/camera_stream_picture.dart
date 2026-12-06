@@ -12,10 +12,15 @@ class CameraStreamPicture extends StatelessWidget {
     super.key,
     required this.stream,
     this.fit = BoxFit.contain,
+    this.zoom = 1,
   });
 
   final CameraStream stream;
   final BoxFit fit;
+
+  /// How far the picture is enlarged beyond its box, a pinch in the
+  /// camera view: an MJPEG picture is decoded with the detail to match.
+  final double zoom;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -46,15 +51,24 @@ class CameraStreamPicture extends StatelessWidget {
     }
     final mjpeg = stream.mjpeg;
     if (mjpeg != null) {
-      return ValueListenableBuilder(
-        valueListenable: mjpeg.frame,
-        builder: (context, image, _) => image == null
-            ? const SizedBox.shrink()
-            : RawImage(
-                image: image,
-                fit: fit,
-                filterQuality: FilterQuality.medium,
-              ),
+      return LayoutBuilder(
+        builder: (context, box) {
+          // Decoded no larger than it shows here.
+          mjpeg.showAt(
+            box.biggest * (MediaQuery.devicePixelRatioOf(context) * zoom),
+            cover: fit != BoxFit.contain,
+          );
+          return ValueListenableBuilder(
+            valueListenable: mjpeg.frame,
+            builder: (context, image, _) => image == null
+                ? const SizedBox.shrink()
+                : RawImage(
+                    image: image,
+                    fit: fit,
+                    filterQuality: FilterQuality.medium,
+                  ),
+          );
+        },
       );
     }
     return null;

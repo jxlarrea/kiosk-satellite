@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../app_container.dart';
 import '../managers/camera/models.dart';
@@ -187,10 +188,42 @@ class _ClosingCameraPlayerState extends State<ClosingCameraPlayer>
   /// The exit finished: shut the streams down from a still-mounted widget
   /// (the whole point of this wrapper) and let the grace period run.
   void _onSlideStatus(AnimationStatus status) {
+    _syncCover();
     if (status != AnimationStatus.dismissed || !mounted) return;
     if (widget.view != null || _mounted == null) return;
     setState(() => _closing = true);
     _startDropTimer();
+  }
+
+  /// Whether the opened view fills the screen right now: all the way in,
+  /// playing, and not asked to leave.
+  bool get _covers =>
+      widget.interactive &&
+      widget.view != null &&
+      _mounted != null &&
+      !_closing &&
+      _slide.status == AnimationStatus.completed;
+
+  /// Tells the kiosk screen whether the view covers it
+  /// ([CameraManager.viewCovers]). What listens rebuilds, and this runs
+  /// from builds and from the slide's ticks alike, so the word goes out
+  /// between frames. Coming back is asked for the moment the view starts
+  /// to leave: the dashboard is drawn again before the slide uncovers any
+  /// of it.
+  void _syncCover() {
+    if (!widget.interactive) return;
+    final covers = widget.container.camera.viewCovers;
+    if (covers.value == _covers) return;
+    void apply() {
+      if (!mounted) return;
+      covers.value = _covers;
+    }
+
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.idle) {
+      apply();
+    } else {
+      scheduleMicrotask(apply);
+    }
   }
 
   void _startDropTimer() {
@@ -204,11 +237,18 @@ class _ClosingCameraPlayerState extends State<ClosingCameraPlayer>
   void dispose() {
     _drop?.cancel();
     _slide.dispose();
+    if (widget.interactive) {
+      // Between frames, like [_syncCover]: this runs while the tree is
+      // being torn down.
+      final covers = widget.container.camera.viewCovers;
+      scheduleMicrotask(() => covers.value = false);
+    }
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    _syncCover();
     final view = _mounted;
     if (view == null) return const SizedBox.shrink();
     return Offstage(

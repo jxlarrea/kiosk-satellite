@@ -631,6 +631,7 @@ class _NativeCameraPlayerState extends State<NativeCameraPlayer>
             key: ObjectKey(stream),
             stream: stream,
             transform: transform,
+            zoom: zoomed ? _scale : 1,
           );
     return ClipRect(
       child: Stack(
@@ -668,10 +669,16 @@ class _NativeCameraPlayerState extends State<NativeCameraPlayer>
 /// One camera played natively: its still picture until the first frame,
 /// the picture itself and what it is doing.
 class _StreamTile extends StatelessWidget {
-  const _StreamTile({super.key, required this.stream, this.transform});
+  const _StreamTile({
+    super.key,
+    required this.stream,
+    this.transform,
+    this.zoom = 1,
+  });
 
   final CameraStream stream;
   final Matrix4? transform;
+  final double zoom;
 
   Widget _zoomed(Widget child) {
     final t = transform;
@@ -690,7 +697,7 @@ class _StreamTile extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           const ColoredBox(color: Colors.black),
-          _zoomed(CameraStreamPicture(stream: stream)),
+          _zoomed(CameraStreamPicture(stream: stream, zoom: zoom)),
           // Over the video, framed the same way, so the live picture
           // replaces it in place (issue #1663).
           if (snapshot != null)
