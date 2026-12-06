@@ -34,7 +34,8 @@ import 'dashboard_theme.dart';
 /// slot picked, as a list, `"@temps.0"` the first and `"@temps.1"` the
 /// second. A card or section with `for_each` repeats for each entity of a
 /// slot (`skip` and `limit` take part of them), with `"@item"` the entity
-/// at hand. A section with `"for_each": "lights", "by": "area"` repeats for
+/// at hand and `"@name"` its name without its area's, for a card under a
+/// heading that names the area. A section with `"for_each": "lights", "by": "area"` repeats for
 /// each area of the slot's entities instead, with `"@area"` its name and
 /// `"@group"` its entities, for a card inside to repeat over.
 ///
@@ -231,6 +232,20 @@ bool _usable(TemplateEntity e) {
   }.contains(e.id.split('.').first);
 }
 
+/// [name] without [area]'s name in it, such as Main Light for Balcony Main
+/// Light in the Balcony, or [name] itself when nothing would be left.
+String shortName(String name, String? area) {
+  if (area == null || area.trim().isEmpty) return name;
+  final short = name
+      .replaceAll(
+        RegExp('\\b${RegExp.escape(area.trim())}\\b', caseSensitive: false),
+        ' ',
+      )
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  return short.isEmpty ? name : short;
+}
+
 String _name(TemplateEntity e) => switch (e.attributes['friendly_name']) {
   final String n when n.isNotEmpty => n,
   _ => e.id,
@@ -311,6 +326,9 @@ class _Filler {
     switch (name) {
       case 'item':
         return ctx.item?.id ?? _missing;
+      case 'name':
+        final e = ctx.item;
+        return e == null ? _missing : shortName(_name(e), ctx.area ?? e.area);
       case 'area':
         return ctx.area ?? _missing;
       case 'group':

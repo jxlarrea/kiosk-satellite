@@ -440,4 +440,57 @@ void main() {
       ['media_player.shield'],
     );
   });
+
+  test('@name leaves out the area the card sits under', () {
+    expect(shortName('Balcony Main Light', 'Balcony'), 'Main Light');
+    expect(shortName('Shelly Dining Room Rail', 'Dining Room'), 'Shelly Rail');
+    expect(shortName('Balcony', 'Balcony'), 'Balcony');
+    expect(shortName('Desk', null), 'Desk');
+    final d = fill(
+      {
+        'screen': [1280, 800],
+        'slots': {
+          'lights': {'domain': 'light', 'count': 2},
+        },
+        'views': [
+          {
+            'path': 'one',
+            'title': 'One',
+            'sections': [
+              {
+                'for_each': 'lights',
+                'by': 'area',
+                'cards': [
+                  {'type': 'heading', 'heading': '@area'},
+                  {
+                    'for_each': '@group',
+                    'type': 'tile',
+                    'entity': '@item',
+                    'name': '@name',
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      [
+        e(
+          'light.a',
+          'on',
+          a: {'friendly_name': 'Balcony Main Light'},
+          area: 'Balcony',
+        ),
+        e('light.b', 'off', a: {'friendly_name': 'Hall Lamp'}, area: 'Hall'),
+      ],
+    );
+    expect(
+      [
+        for (final s in d.views.single.sections)
+          for (final c in s.cards)
+            if (c.type == 'tile') c.config['name'],
+      ],
+      ['Main Light', 'Lamp'],
+    );
+  });
 }
