@@ -816,6 +816,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     // The more info dialog's entity, which need not be on the view.
     ?moreInfo.value,
     ..._previewIds,
+    // Entities a template card reads besides its own.
+    for (final held in _heldIds.values) ...held,
     // Cards added in edit mode, live before they are saved.
     if (editor.value case final e?)
       ...e.dashboard
@@ -874,6 +876,35 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     _previewIds = Set.unmodifiable(ids);
     _follow();
   }
+
+  /// The entities each template card reads besides its own, by the card.
+  final _heldIds = <Object, Set<String>>{};
+
+  /// Keeps the entities [ids] subscribed for [owner], a template card that
+  /// reads them, until [releaseEntities].
+  void holdEntities(Object owner, Set<String> ids) {
+    if (setEquals(_heldIds[owner], ids)) return;
+    final before = _heldIds.values.expand((s) => s).toSet();
+    if (ids.isEmpty) {
+      _heldIds.remove(owner);
+    } else {
+      _heldIds[owner] = Set.unmodifiable(ids);
+    }
+    final after = _heldIds.values.expand((s) => s).toSet();
+    if (setEquals(before, after) || _holdPending) return;
+    // Once for all the cards of a frame, and outside it, since a card lets
+    // go as it is disposed.
+    _holdPending = true;
+    scheduleMicrotask(() {
+      _holdPending = false;
+      _follow();
+    });
+  }
+
+  bool _holdPending = false;
+
+  /// Lets go of what [owner] held with [holdEntities].
+  void releaseEntities(Object owner) => holdEntities(owner, const {});
 
   /// Stops keeping the views of the dashboard [id].
   void forgetViews(String id) {

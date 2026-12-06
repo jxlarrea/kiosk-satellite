@@ -24,6 +24,7 @@ import 'package:kiosk_satellite/ui/native_dashboard/clock_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_editor.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_layout.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/dashboard_skins.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dial_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/graph_cards.dart';
@@ -2842,6 +2843,116 @@ void main() {
         expect(tester.takeException(), isNull, reason: '$size');
       }
       tester.view.reset();
+    });
+
+    testWidgets('a skin draws a built-in card from its template', (
+      tester,
+    ) async {
+      final template = <String, Object?>{
+        'type': 'column',
+        'children': [
+          {'type': 'text', 'text': '=card.name'},
+          {'type': 'text', 'text': '="Level " + round(card.level * 100) + "%"'},
+          {
+            'type': 'text',
+            'text': '="Outside " + state("sensor.outside") + "°"',
+            'visible': '=state("sensor.outside") != null',
+          },
+          {
+            'type': 'text',
+            'text': 'Warm',
+            'tap': {
+              'action': 'perform-action',
+              'perform_action': 'light.turn_on',
+              'target': {'entity_id': '=entity.id'},
+              'data': {'kelvin': '=200 * 10 + 700'},
+            },
+          },
+          {
+            'type': 'progress',
+            'value': '=card.level',
+            'width': 120,
+            'animate': 200,
+          },
+          {
+            'type': 'icon',
+            'icon': '=card.icon',
+            'spin': {'speed': 180, 'while': '=card.active'},
+          },
+        ],
+      };
+      dashboardSkins.replaceAll({
+        'plugin:lab/neon': parseSkin(
+          'Neon',
+          const {},
+          image: (name) => name,
+          font: (_) => null,
+          cards: {'tile': template},
+        ),
+      });
+      addTearDown(() => dashboardSkins.replaceAll(const {}));
+      manager.entities.applyCompressed({
+        'a': {
+          'light.desk': {
+            's': 'on',
+            'a': {'brightness': 128, 'friendly_name': 'Desk'},
+          },
+        },
+      });
+      final card = DashboardCard.fromJson({
+        'type': 'tile',
+        'entity': 'light.desk',
+      }, 'card');
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Builder(
+            builder: (context) => Center(
+              child: SizedBox(
+                width: 300,
+                height: 280,
+                child: DashboardCardView(
+                  card: card,
+                  scope: CardScope(
+                    manager,
+                    DashboardTheme.of(context, id: 'plugin:lab/neon'),
+                    DashboardMetrics.of(ScreenClass.regular),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Desk'), findsOneWidget);
+      expect(find.text('Level 50%'), findsOneWidget);
+      expect(find.text('Outside 12°'), findsNothing);
+      // An entity the template reads is subscribed while the card shows.
+      await tester.pump();
+      expect(socket.watched, contains('sensor.outside'));
+      manager.entities.applyCompressed({
+        'a': {
+          'sensor.outside': {'s': '12', 'a': <String, Object?>{}},
+          'light.desk': {
+            's': 'on',
+            'a': {'brightness': 255, 'friendly_name': 'Desk'},
+          },
+        },
+      });
+      await tester.pump();
+      expect(find.text('Outside 12°'), findsOneWidget);
+      expect(find.text('Level 100%'), findsOneWidget);
+      // Its actions work their expressions out first.
+      await tester.tap(find.text('Warm'));
+      expect(socket.calls.last, 'light.turn_on light.desk {kelvin: 2700}');
+      // The card's own tap stays where the template sets none.
+      await tester.tap(find.text('Desk'));
+      expect(socket.calls.last, 'homeassistant.toggle light.desk');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+      expect(socket.watched, isNot(contains('sensor.outside')));
+      expect(tester.takeException(), isNull);
     });
   });
 }

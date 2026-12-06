@@ -128,7 +128,21 @@ object PluginPackage {
             for (skin in manifest.dashboardSkins) {
                 val file = assetFile(destination, skin.getString("skin"))
                 require(file.length() <= 65536) { "Dashboard skin file exceeds 64 KB" }
-                require(runCatching { JSONObject(file.readText()) }.isSuccess) { "Dashboard skin file is not a JSON object" }
+                val json = runCatching { JSONObject(file.readText()) }.getOrNull()
+                requireNotNull(json) { "Dashboard skin file is not a JSON object" }
+                // The looks it gives built-in cards: templates, each a JSON object of at most 64 KB.
+                if (json.has("cards")) {
+                    val cards = json.optJSONObject("cards")
+                    require(cards != null && cards.length() <= 32) { "Dashboard skin cards must be an object of at most 32 card types" }
+                    for (type in cards.keys()) {
+                        require(type.matches(Regex("[a-z][a-z0-9_-]{0,31}"))) { "Dashboard skin card type is invalid" }
+                        val path = cards.optString(type)
+                        require(path.endsWith(".json")) { "Dashboard skin card template must be a .json file" }
+                        val template = assetFile(destination, path)
+                        require(template.length() <= 65536) { "Dashboard skin card template exceeds 64 KB" }
+                        require(runCatching { JSONObject(template.readText()) }.isSuccess) { "Dashboard skin card template is not a JSON object" }
+                    }
+                }
                 val fonts = skin.optJSONArray("fonts")
                 if (fonts != null) for (i in 0 until fonts.length()) assetFile(destination, fonts.getString(i))
             }

@@ -22,6 +22,7 @@ import 'light_card.dart';
 import 'media_card.dart';
 import 'skin_material.dart';
 import 'template_cards.dart';
+import 'template_view.dart';
 
 /// What a card needs from around it.
 class CardScope {
@@ -171,7 +172,23 @@ class DashboardCardView extends StatelessWidget {
     );
   }
 
-  Widget _byType(CardScope scope) => switch (card.type) {
+  Widget _byType(CardScope scope) {
+    // A plugin skin's own look for this type of card, drawn from its
+    // template with the card's tap and hold kept.
+    final skin = scope.theme.skin;
+    final template = skin?.cards[card.type];
+    if (template != null) {
+      return TemplateCardView(
+        template: template,
+        card: card,
+        scope: scope,
+        asset: skin!.asset,
+      );
+    }
+    return _builtIn(scope);
+  }
+
+  Widget _builtIn(CardScope scope) => switch (card.type) {
     'heading' => _HeadingCard(card, scope),
     'button' => _ButtonCard(card, scope),
     'sensor' => _SensorCard(card, scope),

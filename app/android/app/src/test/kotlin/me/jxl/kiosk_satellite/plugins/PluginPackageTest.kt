@@ -340,16 +340,24 @@ class PluginPackageTest {
         rejects { PluginManifest(skinned(org.json.JSONArray().put(skin().put("skin", "../neon.json")))) }
         rejects { PluginManifest(skinned(org.json.JSONArray().put(skin().put("skin", "skins/neon.txt")))) }
         rejects { PluginManifest(skinned(org.json.JSONArray().put(skin().put("fonts", org.json.JSONArray(listOf("fonts/x.woff")))))) }
-        // Card looks come in a later step: unknown entries are refused, never ignored.
+        // A skin's card looks are named in its skin file: unknown manifest entries are refused, never ignored.
         rejects { PluginManifest(skinned(org.json.JSONArray().put(skin().put("cards", JSONObject())))) }
         rejects { PluginManifest(skinned(org.json.JSONArray().put(skin())).also { it.getJSONObject("dashboard").put("cards", org.json.JSONArray()) }) }
         // The package carries what the skin names, its skin file a JSON object.
-        fun pack(skinFile: String) = zip(
+        fun pack(skinFile: String, vararg more: Pair<String, ByteArray>) = zip(
             "kiosk-satellite-plugin.json" to skinned(org.json.JSONArray().put(skin())).toString().toByteArray(),
             "LICENSE" to "MIT".toByteArray(),
             "assets/skins/neon.json" to skinFile.toByteArray(),
             "assets/fonts/Display.ttf" to byteArrayOf(0, 1, 0, 0),
+            *more,
         )
+        // Card templates the skin file names are JSON objects the package carries.
+        val tile = "assets/cards/tile.json" to """{"type":"box"}""".toByteArray()
+        inTemp { dir -> PluginPackage.extract(pack("""{"cards":{"tile":"cards/tile.json"}}""", tile), dir) }
+        inTemp { dir -> rejects { PluginPackage.extract(pack("""{"cards":{"tile":"cards/tile.json"}}"""), dir) } }
+        inTemp { dir -> rejects { PluginPackage.extract(pack("""{"cards":{"Tile":"cards/tile.json"}}""", tile), dir) } }
+        inTemp { dir -> rejects { PluginPackage.extract(pack("""{"cards":["cards/tile.json"]}""", tile), dir) } }
+        inTemp { dir -> rejects { PluginPackage.extract(pack("""{"cards":{"tile":"cards/tile.json"}}""", "assets/cards/tile.json" to "[]".toByteArray()), dir) } }
         inTemp { dir -> assertTrue(PluginPackage.extract(pack("""{"colors":{"card":"#101820"}}"""), dir).dataOnly) }
         inTemp { dir -> rejects { PluginPackage.extract(pack("not json"), dir) } }
         inTemp { dir ->

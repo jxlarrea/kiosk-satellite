@@ -78,6 +78,8 @@ class SkinMode {
     this.background,
     this.textShadow,
     this.tapSound,
+    this.cards = const {},
+    this.asset,
   });
 
   /// Light text on a dark page, whatever the app's mode, as Glass is.
@@ -105,6 +107,14 @@ class SkinMode {
 
   /// `tock`, the At a Glance sound, or null for it.
   final String? tapSound;
+
+  /// The looks the skin gives built-in cards, by card type: templates the
+  /// app draws in place of its own, keeping the card's behavior.
+  final Map<String, Map<String, Object?>> cards;
+
+  /// The registry key of an image under the plugin's assets, for the
+  /// images its templates show.
+  final String Function(String name)? asset;
 }
 
 /// How a skin draws the buttons and sliders inside its cards.
@@ -319,6 +329,28 @@ class SkinBackground {
   return (images: images, fonts: const {});
 }
 
+/// The images a card template shows from the plugin's assets: each
+/// `src` that starts with `asset:`.
+Set<String> templateImages(Object? template) {
+  final images = <String>{};
+  void walk(Object? node) {
+    if (node is Map) {
+      for (final e in node.entries) {
+        final v = e.value;
+        if (e.key == 'src' && v is String && v.startsWith('asset:')) {
+          images.add(v.substring(6));
+        }
+        walk(v);
+      }
+    } else if (node is List) {
+      node.forEach(walk);
+    }
+  }
+
+  walk(template);
+  return images;
+}
+
 /// [json], a skin file, read: `light` and `dark` looks, each over what the
 /// file sets for both. [image] keys an asset name for the registry, and
 /// [font] names the family a font the plugin brings was loaded under.
@@ -328,6 +360,7 @@ DashboardSkin parseSkin(
   Map<String, Object?> json, {
   required String Function(String asset) image,
   required String? Function(String font) font,
+  Map<String, Map<String, Object?>> cards = const {},
 }) {
   Map<String, Object?> part(String mode) {
     final own = json[mode];
@@ -370,6 +403,8 @@ DashboardSkin parseSkin(
           ? _textShadow((j['textShadow'] as Map).cast<String, Object?>())
           : null,
       tapSound: j['tapSound'] == 'tock' ? 'tock' : null,
+      cards: cards,
+      asset: image,
     );
   }
 
@@ -670,7 +705,22 @@ Future<void> loadPluginSkins(
             }
           }
         }
-        final images = skinFiles(json).images;
+        // The looks it gives built-in cards, each template its own file.
+        final cards = <String, Map<String, Object?>>{};
+        if (json['cards'] case final Map named) {
+          for (final e in named.entries) {
+            final data = await asset(id, '${e.value}');
+            if (data == null) continue;
+            final template = jsonDecode(utf8.decode(data));
+            if (template is Map) {
+              cards['${e.key}'] = template.cast<String, Object?>();
+            }
+          }
+        }
+        final images = {
+          ...skinFiles(json).images,
+          for (final t in cards.values) ...templateImages(t),
+        };
         for (final name in images) {
           final k = '$id/$name@${plugin['sha256']}';
           keep.add(k);
@@ -683,6 +733,7 @@ Future<void> loadPluginSkins(
           json,
           image: (name) => '$id/$name@${plugin['sha256']}',
           font: (name) => fonts[name],
+          cards: cards,
         );
       } catch (e) {
         warn?.call('Skin $skinId could not be read: $e');

@@ -1,0 +1,1340 @@
+import 'dart:async';
+import 'dart:collection';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../../managers/native_dashboards/dashboard_model.dart';
+import '../../managers/native_dashboards/entity_store.dart';
+import '../../managers/native_dashboards/native_dashboard_manager.dart';
+import '../compass/compass_touch_claims.dart';
+import '../mdi_icon.dart';
+import 'dashboard_cards.dart';
+import 'dashboard_skins.dart';
+import 'dashboard_theme.dart';
+import 'more_info.dart' show changedAgo;
+import 'template_cards.dart';
+import 'template_expr.dart';
+
+/// A card drawn from a template: a tree of building blocks whose values
+/// bind to the card's entity, its settings, the skin, the time and the
+/// dashboard with the expression language of [TemplateValue]. Flutter
+/// draws it at the display's frame rate, its animations included, and no
+/// plugin code runs. A skin that replaces a built-in card's look and a
+/// plugin card both draw through it.
+///
+/// [helpers] is `card` in the template: what the built-in card would show,
+/// such as its name, icon, color and state, so a skin's look for it reads
+/// as the card does. The card keeps its own tap and hold where the
+/// template sets none, and its material comes from the skin's card shell
+/// unless the template's root sets `"shell": false`.
+class TemplateCardView extends StatefulWidget {
+  const TemplateCardView({
+    super.key,
+    required this.template,
+    required this.card,
+    required this.scope,
+    this.helpers = const {},
+    this.asset,
+  });
+
+  final Map<String, Object?> template;
+  final DashboardCard card;
+  final CardScope scope;
+  final Map<String, Object?> helpers;
+
+  /// The registry key of an image under the template's plugin assets.
+  final String Function(String name)? asset;
+
+  @override
+  State<TemplateCardView> createState() => _TemplateCardViewState();
+}
+
+class _TemplateCardViewState extends State<TemplateCardView> {
+  /// The entities the last build read, listened to and kept subscribed.
+  final _watched = <String, ValueListenable<EntityState?>>{};
+  Timer? _tick;
+  bool _seconds = false;
+  bool _minutes = false;
+  String? _forecastOf;
+  ValueListenable<List<Map>?>? _forecast;
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    for (final w in _watched.values) {
+      w.removeListener(_changed);
+    }
+    widget.scope.manager.releaseEntities(this);
+    if (_forecastOf != null) {
+      _forecast?.removeListener(_changed);
+      widget.scope.manager.releaseForecast(_forecastOf!);
+    }
+    super.dispose();
+  }
+
+  void _changed() {
+    if (mounted) setState(() {});
+  }
+
+  /// Follows what the build just read: its entities, the time and the
+  /// forecast, and lets go of what it no longer reads.
+  void _follow(_Scope s) {
+    final ids = s.entities;
+    for (final id in [..._watched.keys]) {
+      if (!ids.contains(id)) _watched.remove(id)!.removeListener(_changed);
+    }
+    for (final id in ids) {
+      if (_watched.containsKey(id)) continue;
+      final w = widget.scope.manager.entities.watch(id);
+      w.addListener(_changed);
+      _watched[id] = w;
+    }
+    widget.scope.manager.holdEntities(this, ids);
+    if (s.seconds != _seconds || s.minutes != _minutes) {
+      _seconds = s.seconds;
+      _minutes = s.minutes;
+      _tick?.cancel();
+      _tick = null;
+      if (_seconds || _minutes) _schedule();
+    }
+    final weather = s.forecastOf;
+    if (weather != _forecastOf) {
+      if (_forecastOf != null) {
+        _forecast?.removeListener(_changed);
+        widget.scope.manager.releaseForecast(_forecastOf!);
+      }
+      _forecastOf = weather;
+      _forecast = weather == null
+          ? null
+          : widget.scope.manager.watchForecast(weather);
+      _forecast?.addListener(_changed);
+    }
+  }
+
+  void _schedule() {
+    final now = DateTime.now();
+    final wait = _seconds
+        ? Duration(milliseconds: 1000 - now.millisecond)
+        : Duration(seconds: 60 - now.second, milliseconds: -now.millisecond);
+    _tick = Timer(wait + const Duration(milliseconds: 5), () {
+      if (!mounted) return;
+      setState(() {});
+      _schedule();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = widget.scope;
+    final card = widget.card;
+    final s = _Scope(
+      context: context,
+      card: scope,
+      config: card.config,
+      entityId: card.entity,
+      helpers: widget.helpers,
+      forecast: _forecast?.value,
+    );
+    final root = widget.template;
+    final body = _Block(s, widget.asset).build(root);
+    // Read after the build, which is when the scope learned what it reads.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _follow(s);
+    });
+    final entity = card.entity;
+    Widget out = body;
+    // The card's own tap and hold where the template sets none.
+    if (root['tap'] == null && root['hold'] == null) {
+      out = Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: runCardAction(scope, tapAction(card, entity), entity),
+          onLongPress: runCardAction(scope, holdAction(card, entity), entity),
+          child: out,
+        ),
+      );
+    }
+    if (root['shell'] == false) return out;
+    final state = entity == null ? null : scope.manager.entities[entity];
+    return CardShell(
+      scope: scope,
+      on: entityIsActive(state),
+      unavailable: state?.unavailable ?? false,
+      child: out,
+    );
+  }
+}
+
+// ── Scope ──────────────────────────────────────────────────────────
+
+/// What a template's expressions read, recording what they read so the
+/// card follows it: entities, the time and the forecast.
+class _Scope implements TemplateScope {
+  _Scope({
+    required this.context,
+    required this.card,
+    required this.config,
+    required this.entityId,
+    required this.helpers,
+    required this.forecast,
+    Map<String, Object?>? locals,
+  }) : locals = locals ?? const {};
+
+  final BuildContext context;
+  final CardScope card;
+  final Map<String, Object?> config;
+  final String? entityId;
+  final Map<String, Object?> helpers;
+  final List<Map>? forecast;
+  final Map<String, Object?> locals;
+
+  final entities = <String>{};
+  bool seconds = false;
+  bool minutes = false;
+  String? forecastOf;
+
+  _Scope with_(Map<String, Object?> more) {
+    final child = _Scope(
+      context: context,
+      card: card,
+      config: config,
+      entityId: entityId,
+      helpers: helpers,
+      forecast: forecast,
+      locals: {...locals, ...more},
+    );
+    // What the child reads, the parent follows.
+    child._parent = this;
+    return child;
+  }
+
+  _Scope? _parent;
+  _Scope get _root => _parent?._root ?? this;
+
+  EntityState? _state(String? id) {
+    if (id == null || id.isEmpty || !id.contains('.')) return null;
+    _root.entities.add(id);
+    return card.manager.entities[id];
+  }
+
+  Map<String, Object?>? _entityMap(EntityState? st) => st == null
+      ? null
+      : {
+          'id': st.entityId,
+          'state': st.state,
+          'attributes': st.attributes,
+          'domain': st.domain,
+          'name': st.friendlyName,
+          'icon': st.icon ?? domainIcon(st),
+          'active': entityIsActive(st),
+          'unavailable': st.unavailable,
+          'text': stateText(card, st),
+          'last_changed': st.lastChanged?.toIso8601String(),
+        };
+
+  Color _skin(String key) {
+    final t = card.theme;
+    return switch (key) {
+      'text' => t.text,
+      'muted' => t.muted,
+      'primary' => t.primary,
+      'card' => t.card,
+      'box' => t.box,
+      'background' => t.background,
+      'border' => t.cardBorder,
+      'fill' => t.fill,
+      'inactive' => t.inactive ?? t.muted,
+      _ => t.text,
+    };
+  }
+
+  @override
+  Object? name(String name) {
+    if (locals.containsKey(name)) return locals[name];
+    switch (name) {
+      case 'entity':
+        return _entityMap(_state(entityId));
+      case 'card':
+        return _card ??= _cardHelpers();
+      case 'config':
+        return config;
+      case 'skin':
+        return {
+          for (final k in const [
+            'text',
+            'muted',
+            'primary',
+            'card',
+            'box',
+            'background',
+            'border',
+            'fill',
+            'inactive',
+          ])
+            k: _skin(k),
+          'dark': card.theme.dark,
+        };
+      case 'size':
+        final m = card.metrics;
+        return {
+          'title': m.title,
+          'name': m.name,
+          'state': m.state,
+          'disc': m.disc,
+          'inset': m.inset,
+          'gap': m.gap,
+          'radius': m.radius,
+          'row': m.rowHeight,
+          'feature': m.featureHeight,
+        };
+      case 'now':
+        _root.minutes = true;
+        return _NowMap(this);
+      case 'views':
+        final d = card.dashboard;
+        final current = card.viewPath?.value;
+        return [
+          if (d != null)
+            for (final v in d.views)
+              {
+                'path': v.path,
+                'title': v.title,
+                'icon': v.icon,
+                'current': v.path == current,
+              },
+        ];
+      case 'view':
+        final d = card.dashboard;
+        final path = card.viewPath?.value;
+        final v = d?.view(path);
+        return v == null ? null : {'path': v.path, 'title': v.title};
+      case 'forecast':
+        final weather = config['forecast_entity'] as String? ?? entityId;
+        if (weather != null && weather.startsWith('weather.')) {
+          _root.forecastOf = weather;
+        }
+        return forecast ?? const [];
+      case 'data':
+        return const {};
+    }
+    return null;
+  }
+
+  @override
+  Object? call(String fn, List<Object?> a) {
+    String? id(int i) => i < a.length && a[i] is String ? a[i] as String : null;
+    switch (fn) {
+      case 'state':
+        return _state(id(0))?.state;
+      case 'attr':
+        return _state(id(0))?.attributes[id(1)];
+      case 'entity':
+        return _entityMap(_state(id(0)));
+      case 'active':
+        return entityIsActive(_state(id(0)));
+      case 'name':
+        return _state(id(0))?.friendlyName;
+      case 'icon':
+        final st = _state(id(0));
+        return st?.icon ??
+            domainIcon(st, fallbackDomain: id(0)?.split('.').first);
+      case 'text':
+        final st = _state(id(0));
+        return st == null ? '' : stateText(card, st);
+      case 'color':
+        // A color by its Home Assistant name, a skin color or CSS.
+        final v = a.isEmpty ? null : a[0];
+        if (v is Color) return v;
+        return card.theme.namedColor(v) ?? parseSkinColor(v);
+      case 'domain_color':
+        return card.theme.domainColor(_state(id(0)));
+      case 'mix':
+        final x = _color(a.isEmpty ? null : a[0]);
+        final y = _color(a.length > 1 ? a[1] : null);
+        final t = (a.length > 2 ? toNum(a[2]) : .5) ?? .5;
+        if (x == null || y == null) return x ?? y;
+        return Color.lerp(x, y, t.toDouble().clamp(0, 1));
+      case 'alpha':
+        final c = _color(a.isEmpty ? null : a[0]);
+        final v = (a.length > 1 ? toNum(a[1]) : 1) ?? 1;
+        return c?.withValues(alpha: v.toDouble().clamp(0, 1));
+      case 'date':
+        final t = _time(a.isEmpty ? null : a[0]);
+        final pattern = a.length > 1 ? toText(a[1]) : 'yMMMd';
+        if (t == null) return '';
+        return DateFormat(pattern, _locale()).format(t);
+      case 'time':
+        final t = _time(a.isEmpty ? null : a[0]);
+        if (t == null) return '';
+        final h24 = MediaQuery.alwaysUse24HourFormatOf(context);
+        return DateFormat(h24 ? 'HH:mm' : 'h:mm a', _locale()).format(t);
+      case 'ago':
+        final t = _time(a.isEmpty ? null : a[0]);
+        _root.minutes = true;
+        return t == null ? '' : changedAgo(context, t);
+      case 'minutes_until' || 'hours_until' || 'days_until':
+        final t = _time(a.isEmpty ? null : a[0]);
+        if (t == null) return null;
+        _root.minutes = true;
+        final d = t.difference(DateTime.now());
+        return switch (fn) {
+          'minutes_until' => d.inMinutes,
+          'hours_until' => d.inHours,
+          _ => DateTime(t.year, t.month, t.day).difference(_today()).inDays,
+        };
+    }
+    return basicTemplateFunction(fn, a);
+  }
+
+  Map<String, Object?>? _card;
+
+  /// What the built-in card would show for its entity: its name, icon and
+  /// color, whether it is on, its state in words and a value from 0 to 1
+  /// for a slider or fill, such as a light's brightness.
+  Map<String, Object?> _cardHelpers() {
+    final st = _state(entityId);
+    final t = card.theme;
+    final own = t.namedColor(config['color']);
+    final attrs = st?.attributes ?? const {};
+    double? level;
+    if (st != null && !st.unavailable) {
+      switch (st.domain) {
+        case 'light':
+          final b = toNum(attrs['brightness']);
+          level = st.state == 'on' ? (b == null ? 1 : b / 255) : 0;
+        case 'cover':
+          final p = toNum(attrs['current_position']);
+          if (p != null) level = p / 100;
+        case 'fan':
+          final p = toNum(attrs['percentage']);
+          level = st.state == 'on' ? (p == null ? 1 : p / 100) : 0;
+        case 'media_player':
+          final v = toNum(attrs['volume_level']);
+          if (v != null) level = v.toDouble();
+        case 'input_number' || 'number':
+          final x = toNum(st.state), lo = toNum(attrs['min']);
+          final hi = toNum(attrs['max']);
+          if (x != null && lo != null && hi != null && hi > lo) {
+            level = (x - lo) / (hi - lo);
+          }
+        default:
+          level = entityIsActive(st) ? 1 : 0;
+      }
+    }
+    return {
+      ...helpers,
+      'name': config['name'] ?? st?.friendlyName ?? entityId ?? '',
+      'icon':
+          config['icon'] ??
+          st?.icon ??
+          domainIcon(st, fallbackDomain: entityId?.split('.').first),
+      'color': own ?? t.domainColor(st),
+      'active': entityIsActive(st),
+      'unavailable': st?.unavailable ?? false,
+      'state': st == null ? '' : stateText(card, st),
+      'level': level?.clamp(0.0, 1.0),
+    };
+  }
+
+  DateTime _today() {
+    final n = DateTime.now();
+    return DateTime(n.year, n.month, n.day);
+  }
+
+  String _locale() => Localizations.localeOf(context).toLanguageTag();
+
+  DateTime? _time(Object? v) {
+    if (v is DateTime) return v;
+    if (v is Map && v['iso'] is String) {
+      return DateTime.tryParse(v['iso'] as String);
+    }
+    if (v is num) {
+      return DateTime.fromMillisecondsSinceEpoch(
+        (v < 1e11 ? v * 1000 : v).round(),
+      );
+    }
+    if (v is String) return DateTime.tryParse(v)?.toLocal();
+    return null;
+  }
+}
+
+/// `now` in a template: its parts, and reading `second` ticks the card
+/// each second rather than each minute.
+class _NowMap extends MapBase<String, Object?> {
+  _NowMap(this.scope) : at = DateTime.now();
+
+  final _Scope scope;
+  final DateTime at;
+
+  @override
+  Object? operator [](Object? key) {
+    switch (key) {
+      case 'second':
+        scope._root.seconds = true;
+        return at.second;
+      case 'minute':
+        return at.minute;
+      case 'hour':
+        return at.hour;
+      case 'day':
+        return at.day;
+      case 'month':
+        return at.month;
+      case 'year':
+        return at.year;
+      case 'weekday':
+        return at.weekday;
+      case 'iso':
+        return at.toIso8601String();
+      case 'ms':
+        return at.millisecondsSinceEpoch;
+    }
+    return null;
+  }
+
+  @override
+  void operator []=(String key, Object? value) {}
+  @override
+  void clear() {}
+  @override
+  Iterable<String> get keys => const [
+    'second',
+    'minute',
+    'hour',
+    'day',
+    'month',
+    'year',
+    'weekday',
+    'iso',
+    'ms',
+  ];
+  @override
+  Object? remove(Object? key) => null;
+}
+
+Color? _color(Object? v) {
+  if (v is Color) return v;
+  return parseSkinColor(v);
+}
+
+// ── Blocks ─────────────────────────────────────────────────────────
+
+/// Parsed values, per block map and key, so a card drawn again parses
+/// nothing again.
+final _parsed = Expando<Map<String, TemplateValue>>();
+
+class _Block {
+  _Block(this.s, this.asset);
+
+  final _Scope s;
+  final String Function(String name)? asset;
+
+  Object? v(Map block, String key) {
+    final cache = _parsed[block] ??= {};
+    return (cache[key] ??= TemplateValue(block[key])).of(s);
+  }
+
+  double? n(Map block, String key) => toNum(v(block, key))?.toDouble();
+  String? t(Map block, String key) {
+    final x = v(block, key);
+    return x == null ? null : toText(x);
+  }
+
+  Color? c(Map block, String key) {
+    final x = v(block, key);
+    if (x is Color) return x;
+    if (x is String && x.startsWith('skin.')) return s._skin(x.substring(5));
+    return s.card.theme.namedColor(x) ?? parseSkinColor(x);
+  }
+
+  Alignment? align(Object? x) => switch (x) {
+    'top-left' => Alignment.topLeft,
+    'top' => Alignment.topCenter,
+    'top-right' => Alignment.topRight,
+    'left' => Alignment.centerLeft,
+    'center' => Alignment.center,
+    'right' => Alignment.centerRight,
+    'bottom-left' => Alignment.bottomLeft,
+    'bottom' => Alignment.bottomCenter,
+    'bottom-right' => Alignment.bottomRight,
+    _ => null,
+  };
+
+  EdgeInsets? insets(Object? x) {
+    if (x is num) return EdgeInsets.all(x.toDouble());
+    if (x is List && x.length == 2) {
+      return EdgeInsets.symmetric(
+        vertical: toNum(x[0])?.toDouble() ?? 0,
+        horizontal: toNum(x[1])?.toDouble() ?? 0,
+      );
+    }
+    if (x is List && x.length == 4) {
+      double e(int i) => toNum(x[i])?.toDouble() ?? 0;
+      return EdgeInsets.fromLTRB(e(3), e(0), e(1), e(2));
+    }
+    return null;
+  }
+
+  Duration? duration(Map block) {
+    final a = block['animate'];
+    if (a == null || a == false) return null;
+    if (a is num) return Duration(milliseconds: a.toInt().clamp(0, 5000));
+    if (a is Map) {
+      return Duration(
+        milliseconds: (toNum(a['duration']) ?? 250).toInt().clamp(0, 5000),
+      );
+    }
+    return const Duration(milliseconds: 250);
+  }
+
+  List<Widget> children(Map block) => [
+    for (final child in (block['children'] as List? ?? const []))
+      if (child is Map) build(child),
+  ];
+
+  /// [block] drawn, with what every block has: visibility, opacity, its
+  /// own actions and a spin.
+  Widget build(Map block) {
+    if (block.containsKey('visible') && !truthy(v(block, 'visible'))) {
+      return const SizedBox.shrink();
+    }
+    Widget w = switch (block['type']) {
+      'box' => _box(block),
+      'row' || 'column' => _flex(block),
+      'stack' => _stack(block),
+      'text' => _text(block),
+      'icon' => _icon(block),
+      'image' => _image(block),
+      'path' => _path(block),
+      'arc' => _arc(block),
+      'progress' => _progress(block),
+      'slider' => _slider(block),
+      'toggle' => _toggle(block),
+      'spacer' => SizedBox(width: n(block, 'size'), height: n(block, 'size')),
+      'repeat' => _repeat(block),
+      _ => const SizedBox.shrink(),
+    };
+    final opacity = n(block, 'opacity');
+    if (opacity != null && opacity < 1) {
+      final d = duration(block);
+      w = d == null
+          ? Opacity(opacity: opacity.clamp(0, 1), child: w)
+          : AnimatedOpacity(
+              opacity: opacity.clamp(0, 1),
+              duration: d,
+              child: w,
+            );
+    }
+    final spin = block['spin'];
+    if (spin is Map && truthy(TemplateValue(spin['while'] ?? true).of(s))) {
+      final speed = toNum(TemplateValue(spin['speed'] ?? 90).of(s)) ?? 90;
+      w = _Spin(degreesPerSecond: speed.toDouble(), child: w);
+    }
+    w = _actions(block, w);
+    return w;
+  }
+
+  Widget _actions(Map block, Widget w) {
+    Map<String, Object?>? action(String key) {
+      final a = block[key];
+      return a is Map ? _resolve(a).cast<String, Object?>() : null;
+    }
+
+    final tap = action('tap'), hold = action('hold');
+    final doubleTap = action('double_tap');
+    if (tap == null && hold == null && doubleTap == null) return w;
+    final entity = s.entityId;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: runCardAction(s.card, tap, entity),
+      onLongPress: runCardAction(s.card, hold, entity),
+      onDoubleTap: runCardAction(s.card, doubleTap, entity),
+      child: w,
+    );
+  }
+
+  /// An action with its expressions worked out, such as a target
+  /// temperature of `=entity.attributes.temperature + 0.5`.
+  Map _resolve(Map a) => {
+    for (final e in a.entries)
+      e.key: e.value is Map
+          ? _resolve(e.value as Map)
+          : e.value is List
+          ? [
+              for (final x in e.value as List)
+                x is Map ? _resolve(x) : TemplateValue(x).of(s),
+            ]
+          : TemplateValue(e.value).of(s),
+  };
+
+  Widget _box(Map b) {
+    final fill = v(b, 'fill');
+    Gradient? gradient;
+    Color? color;
+    if (fill is Map && fill['gradient'] is Map) {
+      gradient = _gradient(fill['gradient'] as Map);
+    } else {
+      color = c(b, 'fill');
+    }
+    final radius = n(b, 'radius');
+    final borderWidth = n(b, 'border_width');
+    final borderColor = c(b, 'border');
+    final decoration = BoxDecoration(
+      color: color,
+      gradient: gradient,
+      borderRadius: radius == null ? null : BorderRadius.circular(radius),
+      border: borderColor == null
+          ? null
+          : Border.all(color: borderColor, width: borderWidth ?? 1),
+    );
+    final kids = children(b);
+    final child = b['child'] is Map
+        ? build(b['child'] as Map)
+        : kids.isEmpty
+        ? null
+        : kids.length == 1
+        ? kids.first
+        : Column(mainAxisSize: MainAxisSize.min, children: kids);
+    final d = duration(b);
+    final clip = radius != null && b['clip'] == true
+        ? Clip.antiAlias
+        : Clip.none;
+    if (d != null) {
+      return AnimatedContainer(
+        duration: d,
+        curve: Curves.easeOutCubic,
+        width: n(b, 'width'),
+        height: n(b, 'height'),
+        padding: insets(v(b, 'padding')),
+        margin: insets(v(b, 'margin')),
+        alignment: align(v(b, 'align')),
+        decoration: decoration,
+        clipBehavior: clip,
+        child: child,
+      );
+    }
+    return Container(
+      width: n(b, 'width'),
+      height: n(b, 'height'),
+      padding: insets(v(b, 'padding')),
+      margin: insets(v(b, 'margin')),
+      alignment: align(v(b, 'align')),
+      decoration: decoration,
+      clipBehavior: clip,
+      child: child,
+    );
+  }
+
+  Gradient? _gradient(Map g) {
+    final colors = [
+      for (final x in (g['colors'] as List? ?? const []))
+        ?(x is Color ? x : _color(TemplateValue(x).of(s))),
+    ];
+    if (colors.length < 2) return null;
+    Alignment at(Object? x, Alignment d) => align(x) ?? d;
+    return g['type'] == 'radial'
+        ? RadialGradient(
+            center: at(g['center'], Alignment.center),
+            radius: toNum(g['radius'])?.toDouble() ?? .5,
+            colors: colors,
+          )
+        : LinearGradient(
+            begin: at(g['begin'], Alignment.topCenter),
+            end: at(g['end'], Alignment.bottomCenter),
+            colors: colors,
+          );
+  }
+
+  Widget _flex(Map b) {
+    final row = b['type'] == 'row';
+    final gap = n(b, 'gap') ?? 0;
+    final items = <Widget>[];
+    for (final child in (b['children'] as List? ?? const [])) {
+      if (child is! Map) continue;
+      if (items.isNotEmpty && gap > 0) {
+        items.add(SizedBox(width: row ? gap : 0, height: row ? 0 : gap));
+      }
+      final w = build(child);
+      final flex = toNum(child['flex'])?.toInt();
+      items.add(
+        flex != null && flex > 0
+            ? Expanded(flex: flex, child: w)
+            : child['type'] == 'spacer' && child['size'] == null
+            ? const Spacer()
+            : w,
+      );
+    }
+    final main = switch (v(b, 'justify')) {
+      'center' => MainAxisAlignment.center,
+      'end' => MainAxisAlignment.end,
+      'between' => MainAxisAlignment.spaceBetween,
+      'around' => MainAxisAlignment.spaceAround,
+      _ => MainAxisAlignment.start,
+    };
+    final cross = switch (v(b, 'align')) {
+      'start' => CrossAxisAlignment.start,
+      'end' => CrossAxisAlignment.end,
+      'stretch' => CrossAxisAlignment.stretch,
+      _ => CrossAxisAlignment.center,
+    };
+    final fill = b['fill'] == true;
+    return row
+        ? Row(
+            mainAxisAlignment: main,
+            crossAxisAlignment: cross,
+            mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
+            children: items,
+          )
+        : Column(
+            mainAxisAlignment: main,
+            crossAxisAlignment: cross,
+            mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
+            children: items,
+          );
+  }
+
+  Widget _stack(Map b) => Stack(
+    fit: StackFit.expand,
+    children: [
+      for (final child in (b['children'] as List? ?? const []))
+        if (child is Map)
+          child['position'] is Map
+              ? Positioned(
+                  left: toNum((child['position'] as Map)['left'])?.toDouble(),
+                  top: toNum((child['position'] as Map)['top'])?.toDouble(),
+                  right: toNum((child['position'] as Map)['right'])?.toDouble(),
+                  bottom: toNum(
+                    (child['position'] as Map)['bottom'],
+                  )?.toDouble(),
+                  child: build(child),
+                )
+              : Align(
+                  alignment: align(child['align']) ?? Alignment.center,
+                  child: build(child),
+                ),
+    ],
+  );
+
+  Widget _text(Map b) {
+    final raw = b['text'];
+    final style = TextStyle(
+      fontSize: n(b, 'size') ?? s.card.metrics.name,
+      fontWeight: switch (v(b, 'weight')) {
+        'light' => FontWeight.w300,
+        'medium' => FontWeight.w500,
+        'semibold' => FontWeight.w600,
+        'bold' => FontWeight.w700,
+        _ => FontWeight.w400,
+      },
+      color: c(b, 'color') ?? s.card.theme.text,
+      height: n(b, 'line_height'),
+      letterSpacing: n(b, 'spacing'),
+      fontFamily: s.card.theme.fontFamily,
+      shadows: s.card.theme.textShadows,
+    );
+    final textAlign = switch (v(b, 'align')) {
+      'center' => TextAlign.center,
+      'end' || 'right' => TextAlign.end,
+      _ => TextAlign.start,
+    };
+    final lines = n(b, 'max_lines')?.toInt() ?? 1;
+    Text text(String words) => Text(
+      words,
+      style: style,
+      textAlign: textAlign,
+      maxLines: lines,
+      overflow: TextOverflow.ellipsis,
+    );
+    // Words Home Assistant renders, as the Markdown and Template cards'.
+    if (raw is String && !raw.startsWith('=') && isTemplate(raw)) {
+      return TemplatedBuilder(
+        manager: s.card.manager,
+        fields: {'text': raw},
+        variables: {'config': s.config, 'entity': ?s.entityId},
+        builder: (context, values, _) => text(values['text'] ?? ''),
+      );
+    }
+    return text(t(b, 'text') ?? '');
+  }
+
+  Widget _icon(Map b) => MdiIcon(
+    name: t(b, 'icon') ?? 'mdi:help-circle-outline',
+    size: n(b, 'size') ?? s.card.metrics.disc * .6,
+    color: c(b, 'color') ?? s.card.theme.text,
+    fallback: Icons.circle_outlined,
+  );
+
+  Widget _image(Map b) {
+    final src = t(b, 'src') ?? '';
+    final fit = switch (v(b, 'fit')) {
+      'contain' => BoxFit.contain,
+      'fill' => BoxFit.fill,
+      _ => BoxFit.cover,
+    };
+    Widget image;
+    if (src.startsWith('asset:') && asset != null) {
+      image = _AssetImage(key: asset!(src.substring(6)), fit: fit);
+    } else {
+      final at = s.card.manager.haImage(src);
+      image = at == null
+          ? const SizedBox.shrink()
+          : Image.network(
+              at.uri.toString(),
+              headers: at.headers,
+              fit: fit,
+              gaplessPlayback: true,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            );
+    }
+    final radius = n(b, 'radius');
+    if (radius != null) {
+      image = ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: image,
+      );
+    }
+    return SizedBox(width: n(b, 'width'), height: n(b, 'height'), child: image);
+  }
+
+  Widget _path(Map b) {
+    final d = t(b, 'd') ?? '';
+    final box = b['view_box'];
+    final w = box is List && box.length == 2 ? toNum(box[0])!.toDouble() : 24.0;
+    final h = box is List && box.length == 2 ? toNum(box[1])!.toDouble() : 24.0;
+    return SizedBox(
+      width: n(b, 'width'),
+      height: n(b, 'height'),
+      child: CustomPaint(
+        painter: _PathPainter(
+          path: MdiIcons.parsed(d),
+          viewBox: Size(w, h),
+          fill: c(b, 'fill'),
+          stroke: c(b, 'stroke'),
+          strokeWidth: n(b, 'stroke_width') ?? 1,
+        ),
+      ),
+    );
+  }
+
+  /// A value from 0 to 1 that eases to each new value when the block
+  /// animates.
+  Widget _eased(Map b, double value, Widget Function(double v) draw) {
+    final d = duration(b);
+    if (d == null) return draw(value);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: value),
+      duration: d,
+      curve: Curves.easeOutCubic,
+      builder: (_, x, _) => draw(x),
+    );
+  }
+
+  Widget _arc(Map b) {
+    final value = (n(b, 'value') ?? 0).clamp(0.0, 1.0);
+    final color = c(b, 'color') ?? s.card.theme.primary;
+    final track = c(b, 'track') ?? s.card.theme.box;
+    final start = n(b, 'start') ?? 135;
+    final sweep = n(b, 'sweep') ?? 270;
+    final width = n(b, 'width') ?? 8;
+    final size = n(b, 'size');
+    return SizedBox(
+      width: size,
+      height: size,
+      child: _eased(
+        b,
+        value,
+        (x) => CustomPaint(
+          painter: _ArcPainter(
+            value: x,
+            color: color,
+            track: track,
+            start: start,
+            sweep: sweep,
+            width: width,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _progress(Map b) {
+    final value = (n(b, 'value') ?? 0).clamp(0.0, 1.0);
+    final vertical = v(b, 'direction') == 'up';
+    final color = c(b, 'color') ?? s.card.theme.primary;
+    final track = c(b, 'track') ?? s.card.theme.box;
+    final radius = n(b, 'radius') ?? 999;
+    final thickness = n(b, 'height') ?? 6;
+    return SizedBox(
+      width: vertical ? thickness : n(b, 'width'),
+      height: vertical ? n(b, 'width') : thickness,
+      child: _eased(
+        b,
+        value,
+        (x) => ClipRRect(
+          borderRadius: BorderRadius.circular(radius),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              ColoredBox(color: track),
+              FractionallySizedBox(
+                alignment: vertical
+                    ? Alignment.bottomCenter
+                    : AlignmentDirectional.centerStart,
+                widthFactor: vertical ? 1 : x,
+                heightFactor: vertical ? x : 1,
+                child: ColoredBox(color: color),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _slider(Map b) {
+    final min = n(b, 'min') ?? 0, max = n(b, 'max') ?? 100;
+    final value = (n(b, 'value') ?? min).clamp(min, max);
+    final change = b['on_change'];
+    return CompassClaimTouches(
+      child: _TemplateSlider(
+        value: value,
+        min: min,
+        max: max,
+        step: n(b, 'step'),
+        color: c(b, 'color') ?? s.card.theme.primary,
+        track: c(b, 'track') ?? s.card.theme.box,
+        height: n(b, 'height') ?? s.card.metrics.featureHeight,
+        radius: n(b, 'radius') ?? 12,
+        vertical: v(b, 'direction') == 'up',
+        onEnd: change is! Map
+            ? null
+            : (x) {
+                final action = _Block(
+                  s.with_({'value': x}),
+                  asset,
+                )._resolve(change).cast<String, Object?>();
+                s.card.feedback(TouchFeedback.tap);
+                unawaited(s.card.manager.runAction(action, entity: s.entityId));
+              },
+      ),
+    );
+  }
+
+  Widget _toggle(Map b) {
+    final on = truthy(v(b, 'value'));
+    final change = b['on_change'];
+    return GestureDetector(
+      onTap: () {
+        s.card.feedback(TouchFeedback.tap);
+        final action = change is Map
+            ? _Block(
+                s.with_({'value': !on}),
+                asset,
+              )._resolve(change).cast<String, Object?>()
+            : const {'action': 'toggle'};
+        unawaited(s.card.manager.runAction(action, entity: s.entityId));
+      },
+      child: IgnorePointer(
+        child: DashboardSwitch(
+          scope: s.card,
+          value: on,
+          onChanged: (_) {},
+          accent: c(b, 'color'),
+        ),
+      ),
+    );
+  }
+
+  Widget _repeat(Map b) {
+    final items = v(b, 'items');
+    final name = b['as'] is String ? b['as'] as String : 'item';
+    final template = b['template'];
+    if (items is! List || template is! Map) return const SizedBox.shrink();
+    final kids = [
+      for (final (i, item) in items.take(50).indexed)
+        _Block(s.with_({name: item, 'index': i}), asset).build(template),
+    ];
+    final gap = n(b, 'gap') ?? 0;
+    return switch (v(b, 'direction')) {
+      'wrap' => Wrap(spacing: gap, runSpacing: gap, children: kids),
+      'row' => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (i, k) in kids.indexed) ...[
+            if (i > 0) SizedBox(width: gap),
+            b['fill'] == true ? Expanded(child: k) : k,
+          ],
+        ],
+      ),
+      _ => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, k) in kids.indexed) ...[
+            if (i > 0) SizedBox(height: gap),
+            k,
+          ],
+        ],
+      ),
+    };
+  }
+}
+
+/// An image under the plugin's assets, decoded once by the skins.
+class _AssetImage extends StatelessWidget {
+  const _AssetImage({required String key, required this.fit}) : name = key;
+  final String name;
+  final BoxFit fit;
+
+  @override
+  Widget build(BuildContext context) {
+    final image = skinImage(name);
+    if (image == null) return const SizedBox.shrink();
+    return RawImage(
+      image: image,
+      fit: fit,
+      filterQuality: FilterQuality.medium,
+    );
+  }
+}
+
+/// Turns its child at a steady speed, as a fan's blades while it is on.
+class _Spin extends StatefulWidget {
+  const _Spin({required this.degreesPerSecond, required this.child});
+  final double degreesPerSecond;
+  final Widget child;
+
+  @override
+  State<_Spin> createState() => _SpinState();
+}
+
+class _SpinState extends State<_Spin> with SingleTickerProviderStateMixin {
+  late final AnimationController _turn = AnimationController(
+    vsync: this,
+    duration: _period,
+  )..repeat();
+
+  Duration get _period => Duration(
+    milliseconds: (360000 / widget.degreesPerSecond.abs().clamp(1, 3600))
+        .round(),
+  );
+
+  @override
+  void didUpdateWidget(_Spin old) {
+    super.didUpdateWidget(old);
+    if (old.degreesPerSecond != widget.degreesPerSecond) {
+      _turn
+        ..duration = _period
+        ..repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _turn.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RotationTransition(
+    turns: widget.degreesPerSecond < 0 ? ReverseAnimation(_turn) : _turn,
+    child: widget.child,
+  );
+}
+
+class _PathPainter extends CustomPainter {
+  const _PathPainter({
+    required this.path,
+    required this.viewBox,
+    required this.fill,
+    required this.stroke,
+    required this.strokeWidth,
+  });
+  final Path path;
+  final Size viewBox;
+  final Color? fill;
+  final Color? stroke;
+  final double strokeWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final k = math.min(
+      size.width / viewBox.width,
+      size.height / viewBox.height,
+    );
+    canvas
+      ..save()
+      ..translate(
+        (size.width - viewBox.width * k) / 2,
+        (size.height - viewBox.height * k) / 2,
+      )
+      ..scale(k);
+    if (fill != null) canvas.drawPath(path, Paint()..color = fill!);
+    if (stroke != null) {
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = stroke!
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = strokeWidth / k
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_PathPainter old) =>
+      old.path != path ||
+      old.fill != fill ||
+      old.stroke != stroke ||
+      old.strokeWidth != strokeWidth ||
+      old.viewBox != viewBox;
+}
+
+class _ArcPainter extends CustomPainter {
+  const _ArcPainter({
+    required this.value,
+    required this.color,
+    required this.track,
+    required this.start,
+    required this.sweep,
+    required this.width,
+  });
+  final double value;
+  final Color color;
+  final Color track;
+  final double start;
+  final double sweep;
+  final double width;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = math.min(size.width, size.height) / 2 - width / 2;
+    final rect = Rect.fromCircle(center: size.center(Offset.zero), radius: r);
+    final a0 = start * math.pi / 180, a = sweep * math.pi / 180;
+    final p = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(rect, a0, a, false, p..color = track);
+    if (value > 0) canvas.drawArc(rect, a0, a * value, false, p..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_ArcPainter old) =>
+      old.value != value ||
+      old.color != color ||
+      old.track != track ||
+      old.start != start ||
+      old.sweep != sweep ||
+      old.width != width;
+}
+
+/// A template's slider: the value follows the finger, and the action runs
+/// with `value` when it lifts, as the dashboard's own sliders do.
+class _TemplateSlider extends StatefulWidget {
+  const _TemplateSlider({
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.step,
+    required this.color,
+    required this.track,
+    required this.height,
+    required this.radius,
+    required this.vertical,
+    required this.onEnd,
+  });
+
+  final double value;
+  final double min;
+  final double max;
+  final double? step;
+  final Color color;
+  final Color track;
+  final double height;
+  final double radius;
+  final bool vertical;
+  final ValueChanged<double>? onEnd;
+
+  @override
+  State<_TemplateSlider> createState() => _TemplateSliderState();
+}
+
+class _TemplateSliderState extends State<_TemplateSlider> {
+  double? _dragging;
+
+  double _at(Offset p, Size size) {
+    final f = widget.vertical ? 1 - (p.dy / size.height) : p.dx / size.width;
+    var x = widget.min + (widget.max - widget.min) * f.clamp(0.0, 1.0);
+    final step = widget.step;
+    if (step != null && step > 0) x = (x / step).round() * step;
+    return x.clamp(widget.min, widget.max);
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final size = Size(
+        box.maxWidth.isFinite ? box.maxWidth : 200,
+        widget.vertical
+            ? (box.maxHeight.isFinite ? box.maxHeight : 120)
+            : widget.height,
+      );
+      final shown = _dragging ?? widget.value;
+      final range = widget.max - widget.min;
+      final f = range <= 0
+          ? 0.0
+          : ((shown - widget.min) / range).clamp(0.0, 1.0);
+      void move(Offset p) => setState(() => _dragging = _at(p, size));
+      void end() {
+        final x = _dragging;
+        if (x != null) widget.onEnd?.call(x);
+        Future<void>.delayed(const Duration(seconds: 2), () {
+          if (mounted) setState(() => _dragging = null);
+        });
+      }
+
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapUp: (d) {
+          move(d.localPosition);
+          end();
+        },
+        onHorizontalDragUpdate: widget.vertical
+            ? null
+            : (d) => move(d.localPosition),
+        onHorizontalDragEnd: widget.vertical ? null : (_) => end(),
+        onVerticalDragUpdate: widget.vertical
+            ? (d) => move(d.localPosition)
+            : null,
+        onVerticalDragEnd: widget.vertical ? (_) => end() : null,
+        child: SizedBox.fromSize(
+          size: size,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(widget.radius),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ColoredBox(color: widget.track),
+                FractionallySizedBox(
+                  alignment: widget.vertical
+                      ? Alignment.bottomCenter
+                      : AlignmentDirectional.centerStart,
+                  widthFactor: widget.vertical ? 1 : f,
+                  heightFactor: widget.vertical ? f : 1,
+                  child: ColoredBox(color: widget.color),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
