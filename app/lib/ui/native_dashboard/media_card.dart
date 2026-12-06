@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -66,6 +67,11 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
 
   Uint8List? _art;
   String _artUrl = '';
+
+  /// The artwork behind the card, small and blurred once for each track
+  /// (see [blurredArtwork]), and the artwork it was made from.
+  ui.Image? _backdrop;
+  Uint8List? _backdropOf;
   Timer? _tick;
   bool _shown = true;
 
@@ -94,7 +100,26 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     _media?.nowPlaying.removeListener(_follow);
     _tick?.cancel();
     _volumeSettle?.cancel();
+    _backdrop?.dispose();
     super.dispose();
+  }
+
+  /// Blurs [art] for the background, once. The last backdrop stays until
+  /// the new one is ready, so a track change never flashes.
+  void _blurBackdrop(Uint8List art) {
+    _backdropOf = art;
+    unawaited(
+      blurredArtwork(art).then((image) {
+        if (!mounted || _backdropOf != art) {
+          image?.dispose();
+          return;
+        }
+        setState(() {
+          _backdrop?.dispose();
+          _backdrop = image;
+        });
+      }),
+    );
   }
 
   /// Fetches new artwork and moves the progress each second while it
@@ -186,8 +211,10 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     final ctl = t.controls;
     final art = _art;
     // mini-media-player's artwork: cover lays it over the whole card as
-    // well, under a shade the words and controls read on in white.
+    // well, blurred under a shade the words and controls read on in white.
     final behind = config['artwork'] == 'cover' && art != null && now != null;
+    if (behind && !identical(_backdropOf, art)) _blurBackdrop(art);
+    final backdrop = _backdrop;
     final text = behind ? Colors.white : t.text;
     final muted = behind ? Colors.white.withValues(alpha: .75) : t.muted;
     final buttonFill = behind ? Colors.white.withValues(alpha: .16) : ctl.fill;
@@ -413,15 +440,18 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
       child: Stack(
         children: [
           if (behind) ...[
-            Positioned.fill(
-              child: Image.memory(
-                art,
-                fit: BoxFit.cover,
-                gaplessPlayback: true,
-                cacheWidth: (z.art * 4 * MediaQuery.devicePixelRatioOf(context))
-                    .round(),
+            // The small blurred picture stretched across the card: a plain
+            // picture to draw, with no filter run per frame.
+            if (backdrop != null)
+              Positioned.fill(
+                child: RepaintBoundary(
+                  child: RawImage(
+                    image: backdrop,
+                    fit: BoxFit.cover,
+                    filterQuality: FilterQuality.medium,
+                  ),
+                ),
               ),
-            ),
             // Darker where the words are.
             const Positioned.fill(
               child: DecoratedBox(
@@ -454,6 +484,38 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
         ],
       ),
     );
+  }
+}
+
+/// [art] as a Mini media player's background: decoded 96 pixels wide and
+/// blurred once into a picture of that size, which the card stretches
+/// across itself. The stretch softens it further, and drawing it costs
+/// no more than any picture, where a blur filter on the card would run
+/// again with every frame it draws. Null when the artwork does not decode.
+Future<ui.Image?> blurredArtwork(Uint8List art) async {
+  try {
+    final codec = await ui.instantiateImageCodec(art, targetWidth: 96);
+    final frame = await codec.getNextFrame();
+    codec.dispose();
+    final source = frame.image;
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder).drawImage(
+      source,
+      Offset.zero,
+      Paint()
+        ..imageFilter = ui.ImageFilter.blur(
+          sigmaX: 2.5,
+          sigmaY: 2.5,
+          tileMode: TileMode.clamp,
+        ),
+    );
+    final picture = recorder.endRecording();
+    final blurred = await picture.toImage(source.width, source.height);
+    picture.dispose();
+    source.dispose();
+    return blurred;
+  } catch (_) {
+    return null;
   }
 }
 
