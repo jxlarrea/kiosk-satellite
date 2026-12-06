@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
@@ -33,6 +34,67 @@ Future<void>? _webRtcReady;
 /// failed, as the camera view waits.
 const cameraPeerStartup = Duration(seconds: 10);
 
+/// How long a connection that takes packets may go on waiting for a
+/// picture it can start from. A camera sends a whole picture (a keyframe)
+/// only every so often, every ten seconds and more on some, and the
+/// pictures between build on it. A stream joined in between has nothing to
+/// show until the next one, and neither Go2RTC nor Home Assistant can make
+/// a camera send it sooner.
+const cameraPeerKeyframeWait = Duration(seconds: 30);
+
+/// How often a connection waiting for a keyframe is looked at again.
+const _keyframePoll = Duration(seconds: 5);
+
+/// What a connection that showed no picture in time is short of.
+enum CameraStartupVerdict {
+  /// Whole frames reached the decoder and none came out: this device
+  /// cannot decode the stream.
+  undecodable,
+
+  /// Packets arrive and no frame could be put together from them yet:
+  /// the stream waits for the camera's next keyframe.
+  awaitingKeyframe,
+
+  /// Packets arrive with enough of them lost on the way that no keyframe
+  /// came through whole. Waiting does not help: the next one is as likely
+  /// to arrive with a hole in it.
+  losingPackets,
+
+  /// Nothing arrives.
+  noPicture,
+}
+
+/// Reads the receiver's counts after [cameraPeerStartup]: the [packets]
+/// received and the ones [lost] on the way, the frames put together from
+/// them ([received]) and the frames decoded ([frames]).
+///
+/// Packets with no frame decoded used to read as a codec the device cannot
+/// decode, whatever the reason. A stream still waiting for its first
+/// keyframe looks the same from the decoder's end, and that sent a camera
+/// with a long gap between keyframes to HLS as "cannot be played" when it
+/// only had to wait. The frames put together tell the two apart: a frame
+/// counts once it has a keyframe to stand on, so none received means none
+/// was offered to the decoder.
+///
+/// A stream that loses packets is told apart from one that only waits. A
+/// keyframe is the largest burst a camera sends and Go2RTC sends nothing
+/// twice, so on a path that drops one packet in two hundred or more, every
+/// keyframe is likely to arrive with a hole in it and take the pictures
+/// after it along. A tester's 4 Mbps stream at 2% loss decoded one frame a
+/// second and froze for nine seconds at a time.
+CameraStartupVerdict cameraStartupVerdict({
+  required int packets,
+  required int received,
+  required int frames,
+  int lost = 0,
+}) {
+  if (packets <= 0 || frames > 0) return CameraStartupVerdict.noPicture;
+  if (received > 0) return CameraStartupVerdict.undecodable;
+  return lost * 200 >= packets
+      ? CameraStartupVerdict.losingPackets
+      : CameraStartupVerdict.awaitingKeyframe;
+}
+
 /// How long a dropped connection gets to come back by itself before it
 /// counts as failed: WebRTC recovers most of these on its own.
 const _disconnectGrace = Duration(seconds: 4);
@@ -50,6 +112,7 @@ class CameraPeer {
     this.fullscreen = false,
     this.audio = false,
     this.trace,
+    this.note,
   });
 
   final KioskCameras cameras;
@@ -63,6 +126,10 @@ class CameraPeer {
 
   /// Told how long each step of the connection took, for the log.
   final void Function(String steps)? trace;
+
+  /// Told what the connection is waiting on when it takes longer than
+  /// usual, for the log.
+  final void Function(String message)? note;
 
   /// Runs once when the connection fails or shows no picture in time,
   /// with why. The owner closes it and tries again.
@@ -79,8 +146,12 @@ class CameraPeer {
   Timer? _grace;
   bool _closed = false;
   bool _failed = false;
+  final _since = Stopwatch();
+  int _packetsSeen = 0;
+  bool _awaitingKeyframe = false;
 
   Future<void> start() async {
+    _since.start();
     final clock = Stopwatch()..start();
     final steps = <String>[];
     void step(String name) => steps.add('$name ${clock.elapsedMilliseconds}');
@@ -205,23 +276,64 @@ class CameraPeer {
     }
   }
 
-  /// No picture in time. A stream that delivered packets and decoded no
-  /// frame is one this device cannot play, which is worth saying: another
-  /// way to play it is the fix, not another try.
+  /// No picture in time. A stream whose frames reached the decoder and
+  /// came to nothing is one this device cannot play, which is worth
+  /// saying: another way to play it is the fix, not another try. One that
+  /// takes packets and has no keyframe to start from yet gets longer, for
+  /// as long as packets keep coming, up to [cameraPeerKeyframeWait]. One
+  /// that loses packets on the way does not: it fails here, and its owner
+  /// moves to the next way to play.
   Future<void> _timedOut() async {
     final inbound = await inboundVideo();
     if (_closed || showing.value) return;
-    final seconds = cameraPeerStartup.inSeconds;
-    if (inbound != null && inbound.packets > 0 && inbound.frames == 0) {
-      _fail(
-        CameraPeerFailure(
-          '${inbound.codec} stream connected (${inbound.packets} packets) '
-          'but decoded 0 frames',
-          undecodable: inbound.codec,
-        ),
-      );
-    } else {
-      _fail(CameraPeerFailure('no picture after $seconds s'));
+    final seconds = _since.elapsed.inSeconds;
+    final verdict = inbound == null
+        ? CameraStartupVerdict.noPicture
+        : cameraStartupVerdict(
+            packets: inbound.packets,
+            received: inbound.received,
+            frames: inbound.frames,
+            lost: inbound.lost,
+          );
+    switch (verdict) {
+      case CameraStartupVerdict.undecodable:
+        _fail(
+          CameraPeerFailure(
+            '${inbound!.codec} stream connected (${inbound.packets} packets) '
+            'but decoded 0 frames',
+            undecodable: inbound.codec,
+          ),
+        );
+      case CameraStartupVerdict.awaitingKeyframe:
+        final more = inbound!.packets > _packetsSeen;
+        _packetsSeen = inbound.packets;
+        if (more && _since.elapsed < cameraPeerKeyframeWait) {
+          if (!_awaitingKeyframe) {
+            _awaitingKeyframe = true;
+            note?.call(
+              'connected (${inbound.packets} packets) and no keyframe after '
+              '$seconds s: waiting for the camera to send one',
+            );
+          }
+          _startup = Timer(_keyframePoll, () => unawaited(_timedOut()));
+          return;
+        }
+        _fail(
+          CameraPeerFailure(
+            '${inbound.packets} packets and no keyframe after $seconds s',
+            noKeyframe: true,
+          ),
+        );
+      case CameraStartupVerdict.losingPackets:
+        _fail(
+          CameraPeerFailure(
+            '${inbound!.packets} packets, ${inbound.lost} lost on the way and '
+            'no whole keyframe after $seconds s',
+            noKeyframe: true,
+          ),
+        );
+      case CameraStartupVerdict.noPicture:
+        _fail(CameraPeerFailure('no picture after $seconds s'));
     }
   }
 
@@ -261,10 +373,21 @@ class CameraPeer {
     return null;
   }
 
-  /// What the video receiver has taken so far: packets, frames decoded,
-  /// its codec as a person writes it (`H.264`), the decoder in use and the
-  /// frames it shows a second. Null before there is one.
-  Future<({int packets, int frames, String codec, String decoder, double fps})?>
+  /// What the video receiver has taken so far: packets, the ones lost on
+  /// the way, the frames put together from them, frames decoded, its codec
+  /// as a person writes it (`H.264`), the decoder in use and the frames it
+  /// shows a second. Null before there is one.
+  Future<
+    ({
+      int packets,
+      int lost,
+      int received,
+      int frames,
+      String codec,
+      String decoder,
+      double fps,
+    })?
+  >
   inboundVideo() async {
     final pc = _pc;
     if (pc == null) return null;
@@ -282,6 +405,8 @@ class CameraPeer {
         }
         return (
           packets: (v['packetsReceived'] as num?)?.toInt() ?? 0,
+          lost: math.max(0, (v['packetsLost'] as num?)?.toInt() ?? 0),
+          received: (v['framesReceived'] as num?)?.toInt() ?? 0,
           frames: (v['framesDecoded'] as num?)?.toInt() ?? 0,
           codec: codecLabel(codecs[v['codecId']]),
           decoder: '${v['decoderImplementation'] ?? ''}',
@@ -437,12 +562,17 @@ class CameraPeerFailure {
     this.signaling,
     this.undecodable,
     this.noVideo = false,
+    this.noKeyframe = false,
   });
 
   final String why;
 
   /// The camera answered the offer without any video in it.
   final bool noVideo;
+
+  /// Packets came and no keyframe among them: for
+  /// [cameraPeerKeyframeWait], or with packets lost on the way.
+  final bool noKeyframe;
 
   /// What the offer failed with, when the camera never answered it.
   final Object? signaling;

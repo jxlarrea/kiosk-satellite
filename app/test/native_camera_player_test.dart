@@ -5,7 +5,9 @@ import 'dart:typed_data';
 import 'dart:ui' show Size;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kiosk_satellite/managers/camera/camera_manager.dart';
 import 'package:kiosk_satellite/ui/camera_grid_layout.dart';
+import 'package:kiosk_satellite/ui/camera_player/native_camera_player.dart';
 import 'package:kiosk_satellite/ui/camera_player/mjpeg_stream.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/camera_peer.dart';
 
@@ -324,6 +326,100 @@ void main() {
       answerSendsVideo('v=0\nm=audio 9 RTP/AVP 0\nm=video 9 RTP/AVP 96\n'),
       isTrue,
     );
+  });
+
+  group('a connection with no picture in time', () {
+    test('is waiting for a keyframe while no frame could be put together', () {
+      // What a tester's log showed: 4098 packets in ten seconds and
+      // libwebrtc dropping every frame for want of a keyframe.
+      expect(
+        cameraStartupVerdict(packets: 4098, received: 0, frames: 0),
+        CameraStartupVerdict.awaitingKeyframe,
+      );
+    });
+
+    test('is not waited out when packets are lost on the way', () {
+      // The same tester's stream: 2% of its packets lost, so no keyframe
+      // came through whole.
+      expect(
+        cameraStartupVerdict(packets: 4098, lost: 82, received: 0, frames: 0),
+        CameraStartupVerdict.losingPackets,
+      );
+      // One in two hundred is the line. A stray lost packet is not it.
+      expect(
+        cameraStartupVerdict(packets: 4000, lost: 20, received: 0, frames: 0),
+        CameraStartupVerdict.losingPackets,
+      );
+      expect(
+        cameraStartupVerdict(packets: 4000, lost: 3, received: 0, frames: 0),
+        CameraStartupVerdict.awaitingKeyframe,
+      );
+      // Frames the decoder took and could not decode say more than loss.
+      expect(
+        cameraStartupVerdict(packets: 4098, lost: 82, received: 9, frames: 0),
+        CameraStartupVerdict.undecodable,
+      );
+    });
+
+    test('cannot be decoded when whole frames reached the decoder', () {
+      expect(
+        cameraStartupVerdict(packets: 4098, received: 120, frames: 0),
+        CameraStartupVerdict.undecodable,
+      );
+    });
+
+    test('has no picture when nothing arrives', () {
+      expect(
+        cameraStartupVerdict(packets: 0, received: 0, frames: 0),
+        CameraStartupVerdict.noPicture,
+      );
+    });
+
+    test('waits longer for a keyframe than for a first packet', () {
+      expect(cameraPeerKeyframeWait, greaterThan(cameraPeerStartup));
+    });
+  });
+
+  group('the full screen stream', () {
+    const single = '${CameraManager.singleViewPrefix}cam1';
+
+    test('plays for the camera expanded from a grid', () {
+      expect(
+        NativeCameraPlayer.playsFullscreen(
+          viewId: 'default',
+          cameraId: 'cam1',
+          focus: 'cam1',
+        ),
+        isTrue,
+      );
+      expect(
+        NativeCameraPlayer.playsFullscreen(
+          viewId: 'default',
+          cameraId: 'cam2',
+          focus: 'cam1',
+        ),
+        isFalse,
+      );
+      expect(
+        NativeCameraPlayer.playsFullscreen(
+          viewId: 'default',
+          cameraId: 'cam1',
+          focus: null,
+        ),
+        isFalse,
+      );
+    });
+
+    test('plays for the camera a dashboard card opened full screen', () {
+      expect(
+        NativeCameraPlayer.playsFullscreen(
+          viewId: single,
+          cameraId: 'cam1',
+          focus: null,
+        ),
+        isTrue,
+      );
+    });
   });
 
   test('codec names read as a person writes them', () {

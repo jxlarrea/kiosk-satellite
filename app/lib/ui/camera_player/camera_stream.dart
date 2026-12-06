@@ -190,6 +190,7 @@ class CameraStream extends ChangeNotifier {
       audio: audio,
       trace: (steps) =>
           log.debug('camera', '$cameraId: WebRTC steps in ms: $steps'),
+      note: (message) => log.info('camera', '$cameraId: $message'),
       onFailed: (failure) {
         if (_generation != generation || _peer != peer) return;
         _peerFailed(failure);
@@ -259,10 +260,12 @@ class CameraStream extends ChangeNotifier {
       return;
     }
     log.debug('camera', '$cameraId: WebRTC failed: $failure');
-    if (failure.noVideo) {
-      // The server answered and left the picture out: its word on this
-      // way to play, as much as a refused offer is. Another one is tried
-      // at once.
+    if (failure.noVideo || failure.noKeyframe) {
+      // The server answered and left the picture out, or its packets
+      // brought nothing to start a picture from, for half a minute or with
+      // packets lost on the way: this way to play does not work here, as
+      // much as a refused offer says so. Another one is tried at once, and
+      // nothing says the device cannot decode it.
       _again(
         (s, seconds) => s.cameraViewerConnectionRetry(seconds),
         switchMode: modes.length > 1,

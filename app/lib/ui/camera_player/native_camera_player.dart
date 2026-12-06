@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../app_container.dart';
 import '../../l10n/messages.dart';
+import '../../managers/camera/camera_manager.dart' show CameraManager;
 import '../../managers/camera/models.dart';
 import '../../managers/settings/definitions.dart' as defs;
 import '../camera_grid_layout.dart';
@@ -55,6 +56,16 @@ class NativeCameraPlayer extends StatefulWidget {
   /// stop: the camera screensaver under the native voice overlay, which
   /// shows a still of it.
   final ValueListenable<bool>? paused;
+
+  /// Whether [cameraId] plays its full screen stream in view [viewId]: the
+  /// camera expanded from a grid ([focus]), and the one a native dashboard
+  /// Camera card opened alone with its full screen button
+  /// ([CameraManager.showCamera]), which fills the screen the same way.
+  static bool playsFullscreen({
+    required String viewId,
+    required String cameraId,
+    required String? focus,
+  }) => focus == cameraId || viewId.startsWith(CameraManager.singleViewPrefix);
 
   @override
   State<NativeCameraPlayer> createState() => _NativeCameraPlayerState();
@@ -186,7 +197,11 @@ class _NativeCameraPlayerState extends State<NativeCameraPlayer>
         _streams.remove(id)?.dispose();
         continue;
       }
-      final fullscreen = _focus == id;
+      final fullscreen = NativeCameraPlayer.playsFullscreen(
+        viewId: widget.view.id,
+        cameraId: id,
+        focus: _focus,
+      );
       final audio = _audioFor(id, cameras.length);
       // Expanding a camera, or going back to the grid, changes whether its
       // sound is negotiated, which takes a new connection.
