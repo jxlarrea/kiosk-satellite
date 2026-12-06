@@ -1,6 +1,28 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
+import 'package:http/http.dart' as http;
 
 import 'logging.dart';
+
+/// Whether [details] is a picture from the network that could not be
+/// fetched: the network or the server is gone, as during an outage. The
+/// app shows such a picture's error look, so it is not a fault of the app,
+/// unlike a picture that came but could not be decoded.
+@visibleForTesting
+bool isNetworkImageFailure(FlutterErrorDetails details) {
+  if (details.library != 'image resource service') return false;
+  final e = details.exception;
+  return e is SocketException ||
+      e is HttpException ||
+      e is HandshakeException ||
+      e is TlsException ||
+      e is TimeoutException ||
+      e is NetworkImageLoadException ||
+      e is http.ClientException;
+}
 
 /// Routes Flutter framework errors and uncaught Dart errors into the app's
 /// own log, where the Logs screen, the remote admin and the watchdog's
@@ -47,6 +69,19 @@ void installErrorLog(
   }
 
   FlutterError.onError = (details) {
+    // A picture the network could not bring: one quiet line, no stack and
+    // no dump to logcat, as every camera and artwork on screen reports it
+    // when the network drops.
+    if (isNetworkImageFailure(details)) {
+      // Home Assistant's picture links carry a short lived token.
+      final line = details
+          .exceptionAsString()
+          .split('\n')
+          .first
+          .replaceAll(RegExp(r'token=[^&\s,]+'), 'token=…');
+      log.debug('images', line);
+      return;
+    }
     previous?.call(details);
     final frames = details.stack
         ?.toString()
