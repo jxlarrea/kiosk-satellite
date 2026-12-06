@@ -312,5 +312,7 @@
   "nativeDashboardsCreatedOn": "Gemaakt op",
   "nativeDashboardsDiscardTitle": "Wijzigingen negeren?",
   "nativeDashboardsDiscardRevertMessage": "Draait alle wijzigingen aan het dashboard uit deze bewerkingssessie terug.",
-  "nativeDashboardsDiscard": "Negeren"
+  "nativeDashboardsDiscard": "Negeren",
+  "nativeDashboardsShowProtocol": "Protocol tonen",
+  "nativeDashboardsSnapshot": "Momentopname"
 }

@@ -46631,6 +46631,32 @@
       ]
     }
   },
+  "nativeDashboardsShowProtocol": "Показувати протокол",
+  "@nativeDashboardsShowProtocol": {
+    "context": "Native Dashboards:Editor",
+    "description": "A switch in a native dashboard Camera card's settings: shows what the video plays over, such as WebRTC or HLS, in the card's top right corner.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsSnapshot": "Знімок",
+  "@nativeDashboardsSnapshot": {
+    "context": "Native Dashboards:Editor",
+    "description": "Shown in a native dashboard Camera card's top right corner while it shows the camera's still picture instead of its video. The other values there are protocol names such as WebRTC and HLS.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Адаптивна яскравість",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

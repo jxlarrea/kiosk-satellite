@@ -12550,6 +12550,12 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsDiscard => 'Abandonner';
 
   @override
+  String get nativeDashboardsShowProtocol => 'Afficher le protocole';
+
+  @override
+  String get nativeDashboardsSnapshot => 'Instantané';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
 
   @override

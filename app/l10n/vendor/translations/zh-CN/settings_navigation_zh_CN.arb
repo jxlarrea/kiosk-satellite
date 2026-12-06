@@ -312,5 +312,7 @@
   "nativeDashboardsCreatedOn": "创建时的尺寸",
   "nativeDashboardsDiscardTitle": "要放弃更改吗？",
   "nativeDashboardsDiscardRevertMessage": "撤销本次编辑中对仪表板所做的全部更改。",
-  "nativeDashboardsDiscard": "放弃"
+  "nativeDashboardsDiscard": "放弃",
+  "nativeDashboardsShowProtocol": "显示协议",
+  "nativeDashboardsSnapshot": "快照"
 }

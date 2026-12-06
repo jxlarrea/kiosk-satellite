@@ -12469,6 +12469,12 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsDiscard => 'Odrzuć';
 
   @override
+  String get nativeDashboardsShowProtocol => 'Pokaż protokół';
+
+  @override
+  String get nativeDashboardsSnapshot => 'Zdjęcie';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override

@@ -312,5 +312,7 @@
   "nativeDashboardsCreatedOn": "Erstellt auf",
   "nativeDashboardsDiscardTitle": "Änderungen verwerfen?",
   "nativeDashboardsDiscardRevertMessage": "Macht alle Änderungen am Dashboard aus dieser Bearbeitungssitzung rückgängig.",
-  "nativeDashboardsDiscard": "Verwerfen"
+  "nativeDashboardsDiscard": "Verwerfen",
+  "nativeDashboardsShowProtocol": "Protokoll anzeigen",
+  "nativeDashboardsSnapshot": "Aufnahme"
 }

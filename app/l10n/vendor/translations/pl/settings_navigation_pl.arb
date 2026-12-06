@@ -312,5 +312,7 @@
   "nativeDashboardsCreatedOn": "Utworzono na",
   "nativeDashboardsDiscardTitle": "Odrzucić zmiany?",
   "nativeDashboardsDiscardRevertMessage": "Cofa wszystkie zmiany wprowadzone w pulpicie podczas tej sesji edycji.",
-  "nativeDashboardsDiscard": "Odrzuć"
+  "nativeDashboardsDiscard": "Odrzuć",
+  "nativeDashboardsShowProtocol": "Pokaż protokół",
+  "nativeDashboardsSnapshot": "Zdjęcie"
 }

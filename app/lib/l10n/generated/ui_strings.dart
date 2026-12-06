@@ -21717,6 +21717,18 @@ abstract class UiStrings {
   /// **'Discard'**
   String get nativeDashboardsDiscard;
 
+  /// A switch in a native dashboard Camera card's settings: shows what the video plays over, such as WebRTC or HLS, in the card's top right corner.
+  ///
+  /// In en, this message translates to:
+  /// **'Show protocol'**
+  String get nativeDashboardsShowProtocol;
+
+  /// Shown in a native dashboard Camera card's top right corner while it shows the camera's still picture instead of its video. The other values there are protocol names such as WebRTC and HLS.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapshot'**
+  String get nativeDashboardsSnapshot;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

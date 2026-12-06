@@ -11802,6 +11802,12 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsDiscard => '放弃';
 
   @override
+  String get nativeDashboardsShowProtocol => '显示协议';
+
+  @override
+  String get nativeDashboardsSnapshot => '快照';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -29630,6 +29636,12 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsDiscard => '放弃';
+
+  @override
+  String get nativeDashboardsShowProtocol => '显示协议';
+
+  @override
+  String get nativeDashboardsSnapshot => '快照';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

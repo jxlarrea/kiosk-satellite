@@ -13,6 +13,7 @@ import '../../core/events.dart';
 import '../../core/manager.dart';
 import '../fleet/fleet_dashboards.dart';
 import '../kiosk/kiosk_link.dart';
+import 'dashboard_cameras.dart';
 import 'dashboard_builder.dart';
 import 'dashboard_conditions.dart';
 import 'dashboard_editing.dart';
@@ -155,6 +156,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// container, for the Camera card.
   Future<String?> Function(String entityId)? cameraStream;
   ({Uri uri, String token})? Function(String entityId)? cameraSnapshot;
+
+  /// The kiosk's own cameras, which a Camera card plays natively. Set by
+  /// the container.
+  DashboardCameras? cameras;
 
   /// The Ground Control people at the kiosk now, by id, for visibility
   /// conditions. Set by the container from Face Recognition's arrivals.

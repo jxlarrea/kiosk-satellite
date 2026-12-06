@@ -12436,6 +12436,12 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsDiscard => 'Сбросить';
 
   @override
+  String get nativeDashboardsShowProtocol => 'Показывать протокол';
+
+  @override
+  String get nativeDashboardsSnapshot => 'Снимок';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

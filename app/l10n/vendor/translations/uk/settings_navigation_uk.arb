@@ -312,5 +312,7 @@
   "nativeDashboardsCreatedOn": "Створено на",
   "nativeDashboardsDiscardTitle": "Скинути зміни?",
   "nativeDashboardsDiscardRevertMessage": "Скасовує всі зміни панелі, зроблені за цей сеанс редагування.",
-  "nativeDashboardsDiscard": "Скинути"
+  "nativeDashboardsDiscard": "Скинути",
+  "nativeDashboardsShowProtocol": "Показувати протокол",
+  "nativeDashboardsSnapshot": "Знімок"
 }

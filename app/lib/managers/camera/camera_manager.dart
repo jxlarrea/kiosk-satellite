@@ -1047,6 +1047,72 @@ class CameraManager extends Manager {
     return answer;
   }
 
+  /// Signaling for a native player, such as a native dashboard's camera
+  /// card: sends [offer] for [cameraId] and answers with the camera's SDP
+  /// answer. A Home Assistant camera trickles its ICE candidates to
+  /// [onCandidate] over a session the caller closes with `close` when its
+  /// peer connection goes. These sessions are the caller's own, apart from
+  /// the camera view's, so neither closes the other's.
+  Future<({String answer, Future<void> Function() close})> nativeOffer({
+    required String cameraId,
+    required String offer,
+    required void Function(Map<String, Object?> candidate) onCandidate,
+  }) async {
+    final camera = _config.cameras
+        .where((item) => item.id == cameraId)
+        .firstOrNull;
+    if (camera == null) throw StateError('camera not found');
+    if (camera.kind == 'ha') {
+      final entityId = camera.entityId;
+      if (entityId == null || entityId.isEmpty) {
+        throw StateError('camera has no entity id');
+      }
+      final result = await _homeAssistant.cameraWebRtcOffer(
+        entityId: entityId,
+        offer: offer,
+        onCandidate: onCandidate,
+      );
+      return (answer: result.answer, close: result.session.close);
+    }
+    final answer = await negotiate(
+      cameraId: cameraId,
+      offer: offer,
+      fullscreen: false,
+    );
+    return (answer: answer, close: () async {});
+  }
+
+  /// The ways a native player can play [cameraId], best first: `webrtc`,
+  /// and `hls` for a Home Assistant camera whose stream offers it. Empty
+  /// for an unknown camera.
+  List<String> nativeTransports(String cameraId) {
+    final camera = _config.cameras
+        .where((item) => item.id == cameraId)
+        .firstOrNull;
+    if (camera == null) return const [];
+    if (camera.kind != 'ha') return const ['webrtc'];
+    final types = camera.streamTypes;
+    final transports = [
+      if (types == null || types.contains('web_rtc')) 'webrtc',
+      if (types == null || types.contains('hls')) 'hls',
+    ];
+    if (camera.preferredProtocol == 'hls' && transports.remove('hls')) {
+      transports.insert(0, 'hls');
+    }
+    return transports;
+  }
+
+  /// Home Assistant's HLS playlist for a Home Assistant camera, for the
+  /// platform's own player, or null.
+  Future<String?> nativeHlsUrl(String cameraId) async {
+    final camera = _config.cameras
+        .where((item) => item.id == cameraId)
+        .firstOrNull;
+    final entityId = camera?.entityId ?? '';
+    if (camera?.kind != 'ha' || entityId.isEmpty) return null;
+    return _homeAssistant.cameraStreamUrl(entityId);
+  }
+
   /// A loopback WebSocket endpoint relaying Go2RTC's MSE stream for
   /// [cameraId] (issue #160: devices whose WebView cannot play WebRTC at
   /// all — Fire tablets — stream over MSE instead).

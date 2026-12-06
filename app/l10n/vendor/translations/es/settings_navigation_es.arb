@@ -312,5 +312,7 @@
   "nativeDashboardsCreatedOn": "Creado en",
   "nativeDashboardsDiscardTitle": "¿Descartar los cambios?",
   "nativeDashboardsDiscardRevertMessage": "Revierte todos los cambios hechos al panel en esta sesión de edición.",
-  "nativeDashboardsDiscard": "Descartar"
+  "nativeDashboardsDiscard": "Descartar",
+  "nativeDashboardsShowProtocol": "Mostrar protocolo",
+  "nativeDashboardsSnapshot": "Captura"
 }

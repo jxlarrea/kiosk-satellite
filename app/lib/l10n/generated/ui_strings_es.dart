@@ -12546,6 +12546,12 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsDiscard => 'Descartar';
 
   @override
+  String get nativeDashboardsShowProtocol => 'Mostrar protocolo';
+
+  @override
+  String get nativeDashboardsSnapshot => 'Captura';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override

@@ -210,6 +210,8 @@ List<SettingGroup> cardSettings(
   );
   int number(String key, int fallback) =>
       card[key] is int ? card[key] as int : fallback;
+  final kioskCameras = manager?.cameras?.list ?? const [];
+  final kioskCamera = card['camera'] is String;
 
   final general = <SettingRow>[
     if (type == 'heading') ...[
@@ -282,17 +284,42 @@ List<SettingGroup> cardSettings(
         apply: (v) => set('image_entity', v),
       ),
     ],
+    // A camera card plays one of the kiosk's own cameras, from Settings >
+    // Cameras, or a Home Assistant camera entity.
+    if (type == 'picture-entity' && (kioskCameras.isNotEmpty || kioskCamera))
+      SettingRow(
+        id: 'camera',
+        kind: 'select',
+        title: l.nativeDashboardsCamera,
+        value: kioskCamera ? card['camera'] : '',
+        options: [
+          for (final c in kioskCameras) (c.id, c.name),
+          // A camera removed from Settings stays picked until another is.
+          if (kioskCamera && !kioskCameras.any((c) => c.id == card['camera']))
+            ('${card['camera']}', '${card['camera']}'),
+          ('', l.cameraStreamsHaCamera),
+        ],
+        apply: (v) => v == ''
+            ? set('camera', null)
+            // A kiosk camera plays live, and has no entity of its own.
+            : withField(
+                withField(set('camera', v), 'camera_view', 'live'),
+                'entity',
+                null,
+              ),
+      ),
     if (!const {
-      'heading',
-      'entities',
-      'mini-graph',
-      'navigation',
-      'glance',
-      'picture',
-      'badges',
-      'clock',
-      'mini-media-player',
-    }.contains(type))
+          'heading',
+          'entities',
+          'mini-graph',
+          'navigation',
+          'glance',
+          'picture',
+          'badges',
+          'clock',
+          'mini-media-player',
+        }.contains(type) &&
+        !(type == 'picture-entity' && kioskCamera))
       SettingRow(
         id: 'entity',
         kind: 'entity',
@@ -573,11 +600,20 @@ List<SettingGroup> cardSettings(
         on: card['show_name'] != false,
         store: (v) => v ? null : false,
       ),
+      if (!kioskCamera)
+        toggle(
+          'show_state',
+          l.nativeDashboardsShowState,
+          on: card['show_state'] != false,
+          store: (v) => v ? null : false,
+        ),
+      // What the picture plays over, WebRTC or HLS, or Snapshot for the
+      // still picture, in the top right corner.
       toggle(
-        'show_state',
-        l.nativeDashboardsShowState,
-        on: card['show_state'] != false,
-        store: (v) => v ? null : false,
+        'show_protocol',
+        l.nativeDashboardsShowProtocol,
+        on: card['show_protocol'] == true,
+        store: (v) => v ? true : null,
       ),
     ] else if (type == 'light') ...[
       SettingRow(

@@ -12523,6 +12523,12 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsDiscard => 'Scarta';
 
   @override
+  String get nativeDashboardsShowProtocol => 'Mostra protocollo';
+
+  @override
+  String get nativeDashboardsSnapshot => 'Istantanea';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';
 
   @override

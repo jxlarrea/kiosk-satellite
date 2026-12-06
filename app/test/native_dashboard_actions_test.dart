@@ -6,9 +6,11 @@ import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/core/event_bus.dart';
 import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_builder.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_cameras.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
 import 'package:kiosk_satellite/managers/navigation/compass_layout.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/camera_peer.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/cover_card.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
@@ -298,6 +300,123 @@ void main() {
     expect(manager.knownStates('sensor.temperature'), isEmpty);
     expect(manager.knownStates('climate.office'), isEmpty);
   });
+
+  testWidgets('a Camera card picks one of the kiosk cameras', (tester) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    manager.cameras = _Cameras();
+    List<SettingRow> rows(Map<String, Object?> card) => cardSettings(
+      context,
+      card,
+      h24: false,
+      manager: manager,
+    ).expand((g) => g.rows).toList();
+    SettingRow row(Map<String, Object?> card, String id) =>
+        rows(card).firstWhere((r) => r.id == id);
+    var card = <String, Object?>{
+      'type': 'picture-entity',
+      'entity': 'camera.porch',
+    };
+    // A Home Assistant camera until a kiosk camera is picked.
+    expect(row(card, 'camera').value, '');
+    expect(row(card, 'camera').options.map((o) => o.$1), ['door', 'yard', '']);
+    expect(rows(card).any((r) => r.id == 'entity'), isTrue);
+    expect(rows(card).any((r) => r.id == 'show_state'), isTrue);
+    // A kiosk camera plays live and has no entity or state.
+    card = row(card, 'camera').apply!('door');
+    expect(card['camera'], 'door');
+    expect(card['camera_view'], 'live');
+    expect(card.containsKey('entity'), isFalse);
+    expect(rows(card).any((r) => r.id == 'entity'), isFalse);
+    expect(rows(card).any((r) => r.id == 'show_state'), isFalse);
+    // The protocol label is off until turned on.
+    expect(row(card, 'show_protocol').value, isFalse);
+    card = row(card, 'show_protocol').apply!(true);
+    expect(card['show_protocol'], isTrue);
+    // Back to a Home Assistant camera.
+    card = row(card, 'camera').apply!('');
+    expect(card.containsKey('camera'), isFalse);
+    expect(rows(card).any((r) => r.id == 'entity'), isTrue);
+    // Without kiosk cameras there is nothing to pick.
+    manager.cameras = null;
+    expect(rows(card).any((r) => r.id == 'camera'), isFalse);
+  });
+
+  test('a trickled candidate always carries a mid', () {
+    final mids = offerMids('v=0\r\nm=video 9 UDP\r\na=mid:0\r\na=recvonly');
+    expect(mids, ['0']);
+    // Home Assistant sends the line index without the mid.
+    final ice = candidateFor({
+      'candidate': 'candidate:1 1 udp 1 192.168.1.20 8555 typ host',
+      'sdpMLineIndex': 0,
+    }, mids);
+    expect(ice?.sdpMid, '0');
+    expect(ice?.sdpMLineIndex, 0);
+    expect(candidateFor({'candidate': '', 'sdpMLineIndex': 0}, mids), isNull);
+    expect(
+      candidateFor({'candidate': 'candidate:1', 'sdpMLineIndex': 3}, mids),
+      isNull,
+    );
+    expect(
+      candidateFor({'candidate': 'candidate:1', 'sdpMid': 'v'}, mids)?.sdpMid,
+      'v',
+    );
+  });
+
+  test('an answer loses candidates with a port out of range', () {
+    const answer =
+        'v=0\r\n'
+        'a=candidate:1 1 udp 2130706431 192.168.1.20 8555 typ host\r\n'
+        'a=candidate:2 1 udp 2130706431 192.168.1.20 99999 typ host\r\n'
+        'a=candidate:3 1 udp 2130706431 192.168.1.20 port typ host\r\n'
+        'a=end-of-candidates';
+    expect(
+      cleanAnswer(answer),
+      'v=0\r\n'
+      'a=candidate:1 1 udp 2130706431 192.168.1.20 8555 typ host\r\n'
+      'a=end-of-candidates',
+    );
+  });
+}
+
+/// Two kiosk cameras, from Settings > Cameras.
+class _Cameras implements DashboardCameras {
+  @override
+  List<({String id, String name})> get list => const [
+    (id: 'door', name: 'Front door'),
+    (id: 'yard', name: 'Yard'),
+  ];
+
+  @override
+  List<String> transports(String id) => const ['webrtc'];
+
+  @override
+  Future<Map<String, Object?>?> rtcConfig(String id) async => null;
+
+  @override
+  Future<({String answer, Future<void> Function() close})> offer(
+    String id,
+    String offer,
+    void Function(Map<String, Object?> candidate) onCandidate,
+  ) async => (answer: '', close: () async {});
+
+  @override
+  Future<String?> hlsUrl(String id) async => null;
+
+  @override
+  Future<String?> snapshotUrl(String id) async => null;
+
+  @override
+  bool get allowH265 => false;
 }
 
 /// A Home Assistant socket that never connects.

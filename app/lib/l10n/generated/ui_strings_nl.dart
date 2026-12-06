@@ -12477,6 +12477,12 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsDiscard => 'Negeren';
 
   @override
+  String get nativeDashboardsShowProtocol => 'Protocol tonen';
+
+  @override
+  String get nativeDashboardsSnapshot => 'Momentopname';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override

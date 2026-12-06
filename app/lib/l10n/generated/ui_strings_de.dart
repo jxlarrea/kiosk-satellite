@@ -12590,6 +12590,12 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsDiscard => 'Verwerfen';
 
   @override
+  String get nativeDashboardsShowProtocol => 'Protokoll anzeigen';
+
+  @override
+  String get nativeDashboardsSnapshot => 'Aufnahme';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';
 
   @override

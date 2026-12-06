@@ -312,5 +312,7 @@
   "nativeDashboardsCreatedOn": "Créé sur",
   "nativeDashboardsDiscardTitle": "Abandonner les modifications ?",
   "nativeDashboardsDiscardRevertMessage": "Annule toutes les modifications apportées au tableau de bord pendant cette session de modification.",
-  "nativeDashboardsDiscard": "Abandonner"
+  "nativeDashboardsDiscard": "Abandonner",
+  "nativeDashboardsShowProtocol": "Afficher le protocole",
+  "nativeDashboardsSnapshot": "Instantané"
 }

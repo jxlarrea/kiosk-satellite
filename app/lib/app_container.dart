@@ -57,6 +57,7 @@ import 'managers/fleet/fleet_sync_manager.dart';
 import 'managers/intercom/intercom_manager.dart';
 import 'managers/alarms/alarm_manager.dart';
 import 'managers/calendar/calendar_manager.dart';
+import 'managers/native_dashboards/dashboard_cameras.dart';
 import 'managers/native_dashboards/dashboard_media.dart';
 import 'managers/native_dashboards/native_dashboard_manager.dart';
 import 'managers/music_library/music_library_manager.dart';
@@ -316,7 +317,8 @@ class AppContainer {
           ..media = _KioskDashboardMedia(this)
           ..onFeedback = _nativeDashboardFeedback
           ..cameraStream = homeAssistant.cameraStreamUrl
-          ..cameraSnapshot = homeAssistant.cameraSnapshotTarget;
+          ..cameraSnapshot = homeAssistant.cameraSnapshotTarget
+          ..cameras = _KioskDashboardCameras(this);
     // Native dashboards in Fleet Management: the leader pushes them, a
     // follower's changes go to the leader first.
     fleetSync.dashboards = nativeDashboards;
@@ -944,6 +946,49 @@ class _PlayerTrack extends ValueNotifier<Map<String, Object?>?> {
   final ValueListenable<Map<String, Object?>?> queued;
 
   void _follow() => value = now.value ?? queued.value;
+}
+
+/// The kiosk's cameras for native dashboards, from Settings > Cameras.
+class _KioskDashboardCameras implements DashboardCameras {
+  _KioskDashboardCameras(this.c);
+
+  final AppContainer c;
+
+  @override
+  List<({String id, String name})> get list => [
+    for (final camera in c.camera.config.cameras)
+      (id: camera.id, name: camera.name),
+  ];
+
+  @override
+  List<String> transports(String id) => c.camera.nativeTransports(id);
+
+  @override
+  Future<Map<String, Object?>?> rtcConfig(String id) =>
+      c.camera.rtcConfigFor(id);
+
+  @override
+  Future<({String answer, Future<void> Function() close})> offer(
+    String id,
+    String offer,
+    void Function(Map<String, Object?> candidate) onCandidate,
+  ) => c.camera.nativeOffer(
+    cameraId: id,
+    offer: offer,
+    onCandidate: onCandidate,
+  );
+
+  @override
+  Future<String?> hlsUrl(String id) => c.camera.nativeHlsUrl(id);
+
+  @override
+  Future<String?> snapshotUrl(String id) async {
+    final r = await c.camera.snapshotEndpoint(cameraId: id);
+    return r['ok'] == true ? r['url'] as String? : null;
+  }
+
+  @override
+  bool get allowH265 => c.settings.get(cameraAllowH265);
 }
 
 class _KioskDashboardMedia implements DashboardMedia {

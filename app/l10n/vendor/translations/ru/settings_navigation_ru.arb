@@ -312,5 +312,7 @@
   "nativeDashboardsCreatedOn": "Создано на",
   "nativeDashboardsDiscardTitle": "Сбросить изменения?",
   "nativeDashboardsDiscardRevertMessage": "Отменяет все изменения панели, сделанные за этот сеанс редактирования.",
-  "nativeDashboardsDiscard": "Сбросить"
+  "nativeDashboardsDiscard": "Сбросить",
+  "nativeDashboardsShowProtocol": "Показывать протокол",
+  "nativeDashboardsSnapshot": "Снимок"
 }

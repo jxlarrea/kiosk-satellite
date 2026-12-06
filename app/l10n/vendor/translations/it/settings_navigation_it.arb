@@ -312,5 +312,7 @@
   "nativeDashboardsCreatedOn": "Creata su",
   "nativeDashboardsDiscardTitle": "Scartare le modifiche?",
   "nativeDashboardsDiscardRevertMessage": "Annulla tutte le modifiche apportate alla plancia in questa sessione di modifica.",
-  "nativeDashboardsDiscard": "Scarta"
+  "nativeDashboardsDiscard": "Scarta",
+  "nativeDashboardsShowProtocol": "Mostra protocollo",
+  "nativeDashboardsSnapshot": "Istantanea"
 }

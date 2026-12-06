@@ -12459,6 +12459,12 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsDiscard => 'Скинути';
 
   @override
+  String get nativeDashboardsShowProtocol => 'Показувати протокол';
+
+  @override
+  String get nativeDashboardsSnapshot => 'Знімок';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override
