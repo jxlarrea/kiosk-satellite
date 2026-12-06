@@ -3,8 +3,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
-import 'package:flutter_webrtc/flutter_webrtc.dart';
-import 'package:video_player/video_player.dart';
 
 import '../../app_container.dart';
 import '../../l10n/messages.dart';
@@ -14,6 +12,7 @@ import '../camera_grid_layout.dart';
 import '../compass/compass_center.dart';
 import '../compass/compass_touch_claims.dart';
 import 'camera_stream.dart';
+import 'camera_stream_picture.dart';
 
 /// The cameras of a camera view, played natively with no WebView: one
 /// [CameraStream] per tile, laid out on the view's grid.
@@ -201,7 +200,6 @@ class _NativeCameraPlayerState extends State<NativeCameraPlayer>
       }
       existing?.dispose();
       final stream = CameraStream(
-        manager: c.camera,
         cameras: c.kioskCameras,
         log: c.log,
         cameraId: id,
@@ -686,14 +684,13 @@ class _StreamTile extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: stream,
     builder: (context, _) {
-      final media = _media();
       final snapshot = stream.live ? null : stream.snapshot;
       final status = stream.status?.call(l10n(context));
       return Stack(
         fit: StackFit.expand,
         children: [
           const ColoredBox(color: Colors.black),
-          if (media != null) _zoomed(media),
+          _zoomed(CameraStreamPicture(stream: stream)),
           // Over the video, framed the same way, so the live picture
           // replaces it in place (issue #1663).
           if (snapshot != null)
@@ -736,40 +733,6 @@ class _StreamTile extends StatelessWidget {
       );
     },
   );
-
-  Widget? _media() {
-    final peer = stream.peer;
-    if (peer != null && peer.showing.value) {
-      return RTCVideoView(peer.renderer, filterQuality: FilterQuality.medium);
-    }
-    final video = stream.video;
-    if (video != null && video.value.isInitialized) {
-      final size = video.value.size;
-      return FittedBox(
-        fit: BoxFit.contain,
-        clipBehavior: Clip.hardEdge,
-        child: SizedBox(
-          width: size.width > 0 ? size.width : 16,
-          height: size.height > 0 ? size.height : 9,
-          child: VideoPlayer(video),
-        ),
-      );
-    }
-    final mjpeg = stream.mjpeg;
-    if (mjpeg != null) {
-      return ValueListenableBuilder(
-        valueListenable: mjpeg.frame,
-        builder: (context, image, _) => image == null
-            ? const SizedBox.shrink()
-            : RawImage(
-                image: image,
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.medium,
-              ),
-      );
-    }
-    return null;
-  }
 }
 
 /// Text on a dark rounded backing, readable over any picture.

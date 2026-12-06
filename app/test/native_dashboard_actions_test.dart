@@ -6,7 +6,7 @@ import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/core/event_bus.dart';
 import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_builder.dart';
-import 'package:kiosk_satellite/managers/native_dashboards/dashboard_cameras.dart';
+import 'package:kiosk_satellite/managers/camera/kiosk_cameras.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
 import 'package:kiosk_satellite/managers/navigation/compass_layout.dart';
@@ -389,7 +389,7 @@ void main() {
 }
 
 /// Two kiosk cameras, from Settings > Cameras.
-class _Cameras implements DashboardCameras {
+class _Cameras implements KioskCameras {
   @override
   List<({String id, String name})> get list => const [
     (id: 'door', name: 'Front door'),
@@ -414,7 +414,18 @@ class _Cameras implements DashboardCameras {
   Future<String?> hlsUrl(String id) async => null;
 
   @override
-  Future<String?> snapshotUrl(String id) async => null;
+  Future<String?> go2rtcHlsUrl(String id, {bool fullscreen = false}) async =>
+      null;
+
+  @override
+  void releaseGo2rtcHls(String url) {}
+
+  @override
+  ({Uri uri, String token})? mjpegTarget(String id) => null;
+
+  @override
+  Future<String?> snapshotUrl(String id, {bool fullscreen = false}) async =>
+      null;
 
   @override
   bool get allowH265 => false;

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 
-import '../../managers/native_dashboards/dashboard_cameras.dart';
+import '../../managers/camera/kiosk_cameras.dart';
 
 /// Readies the WebRTC library for camera streams, once: a camera's sound
 /// plays as media, at the media volume and on the media route, rather than
@@ -46,7 +46,7 @@ class CameraPeer {
     this.trace,
   });
 
-  final DashboardCameras cameras;
+  final KioskCameras cameras;
   final String cameraId;
 
   /// Asks for the camera's full screen stream, where it has one.

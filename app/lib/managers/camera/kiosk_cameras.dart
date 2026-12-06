@@ -1,0 +1,50 @@
+/// The kiosk's own cameras, as Settings > Cameras lists them, as the native
+/// players reach them: the camera view, the camera screensaver and a native
+/// dashboard's Camera card, through [CameraStream]. The app implements it on
+/// top of the camera manager.
+abstract interface class KioskCameras {
+  /// Every camera, by id and name, in the order Settings lists them.
+  List<({String id, String name})> get list;
+
+  /// The ways [id] plays, best first, as Settings > Cameras orders them:
+  /// `webrtc`, `go2rtc-hls` (Go2RTC's own HLS stream), `hls` (Home
+  /// Assistant's) and `mjpeg`. Empty for a camera that is not set up
+  /// anymore.
+  List<String> transports(String id);
+
+  /// The peer connection's configuration (ICE servers), or null for the
+  /// defaults a camera on the local network needs.
+  Future<Map<String, Object?>?> rtcConfig(String id);
+
+  /// Sends the WebRTC [offer] for [id] and answers with the camera's SDP
+  /// answer. Candidates that come after it go to [onCandidate] until
+  /// `close` runs. [fullscreen] asks for the camera's full screen stream,
+  /// where it has one.
+  Future<({String answer, Future<void> Function() close})> offer(
+    String id,
+    String offer,
+    void Function(Map<String, Object?> candidate) onCandidate, {
+    bool fullscreen = false,
+  });
+
+  /// Home Assistant's HLS playlist for [id], or null.
+  Future<String?> hlsUrl(String id);
+
+  /// Go2RTC's HLS playlist for [id] through the app's relay, or null.
+  /// [releaseGo2rtcHls] ends it.
+  Future<String?> go2rtcHlsUrl(String id, {bool fullscreen = false});
+
+  /// Ends a stream [go2rtcHlsUrl] handed out.
+  void releaseGo2rtcHls(String url);
+
+  /// Home Assistant's MJPEG stream of [id] and the token that opens it, or
+  /// null for a camera that has none.
+  ({Uri uri, String token})? mjpegTarget(String id);
+
+  /// A link to a fresh still picture of [id], good for one fetch, or null
+  /// when the camera has none.
+  Future<String?> snapshotUrl(String id, {bool fullscreen = false});
+
+  /// Whether H.265 may be offered, as Settings > Cameras allows.
+  bool get allowH265;
+}

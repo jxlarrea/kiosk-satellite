@@ -1103,26 +1103,6 @@ class CameraManager extends Manager {
     if (segments.length == 3) _nativeHls.remove(segments[1]);
   }
 
-  /// The ways a native player can play [cameraId], best first: `webrtc`,
-  /// and `hls` for a Home Assistant camera whose stream offers it. Empty
-  /// for an unknown camera.
-  List<String> nativeTransports(String cameraId) {
-    final camera = _config.cameras
-        .where((item) => item.id == cameraId)
-        .firstOrNull;
-    if (camera == null) return const [];
-    if (camera.kind != 'ha') return const ['webrtc'];
-    final types = camera.streamTypes;
-    final transports = [
-      if (types == null || types.contains('web_rtc')) 'webrtc',
-      if (types == null || types.contains('hls')) 'hls',
-    ];
-    if (camera.preferredProtocol == 'hls' && transports.remove('hls')) {
-      transports.insert(0, 'hls');
-    }
-    return transports;
-  }
-
   /// Home Assistant's HLS playlist for a Home Assistant camera, for the
   /// platform's own player, or null.
   Future<String?> nativeHlsUrl(String cameraId) async {

@@ -57,7 +57,7 @@ import 'managers/fleet/fleet_sync_manager.dart';
 import 'managers/intercom/intercom_manager.dart';
 import 'managers/alarms/alarm_manager.dart';
 import 'managers/calendar/calendar_manager.dart';
-import 'managers/native_dashboards/dashboard_cameras.dart';
+import 'managers/camera/kiosk_cameras.dart';
 import 'managers/native_dashboards/dashboard_media.dart';
 import 'managers/native_dashboards/native_dashboard_manager.dart';
 import 'managers/music_library/music_library_manager.dart';
@@ -435,7 +435,7 @@ class AppContainer {
 
   /// The cameras of Settings > Cameras as native players reach them: the
   /// camera view and a native dashboard's camera card.
-  late final DashboardCameras kioskCameras = _KioskDashboardCameras(this);
+  late final KioskCameras kioskCameras = _KioskCameras(this);
   late final KioskManager kiosk;
   late final AppLauncherManager launcher;
   late final HomeLauncherManager homeLauncher;
@@ -952,9 +952,9 @@ class _PlayerTrack extends ValueNotifier<Map<String, Object?>?> {
   void _follow() => value = now.value ?? queued.value;
 }
 
-/// The kiosk's cameras for native dashboards, from Settings > Cameras.
-class _KioskDashboardCameras implements DashboardCameras {
-  _KioskDashboardCameras(this.c);
+/// The kiosk's cameras for the native players, from Settings > Cameras.
+class _KioskCameras implements KioskCameras {
+  _KioskCameras(this.c);
 
   final AppContainer c;
 
@@ -965,7 +965,7 @@ class _KioskDashboardCameras implements DashboardCameras {
   ];
 
   @override
-  List<String> transports(String id) => c.camera.nativeTransports(id);
+  List<String> transports(String id) => c.camera.viewTransports(id);
 
   @override
   Future<Map<String, Object?>?> rtcConfig(String id) =>
@@ -988,8 +988,22 @@ class _KioskDashboardCameras implements DashboardCameras {
   Future<String?> hlsUrl(String id) => c.camera.nativeHlsUrl(id);
 
   @override
-  Future<String?> snapshotUrl(String id) async {
-    final r = await c.camera.snapshotEndpoint(cameraId: id);
+  Future<String?> go2rtcHlsUrl(String id, {bool fullscreen = false}) =>
+      c.camera.nativeGo2RtcHls(id, fullscreen: fullscreen);
+
+  @override
+  void releaseGo2rtcHls(String url) => c.camera.releaseNativeHls(url);
+
+  @override
+  ({Uri uri, String token})? mjpegTarget(String id) =>
+      c.camera.nativeMjpegTarget(id);
+
+  @override
+  Future<String?> snapshotUrl(String id, {bool fullscreen = false}) async {
+    final r = await c.camera.snapshotEndpoint(
+      cameraId: id,
+      fullscreen: fullscreen,
+    );
     return r['ok'] == true ? r['url'] as String? : null;
   }
 

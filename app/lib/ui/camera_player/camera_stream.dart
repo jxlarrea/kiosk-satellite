@@ -7,8 +7,9 @@ import 'package:video_player/video_player.dart';
 
 import '../../core/logging.dart';
 import '../../l10n/generated/ui_strings.dart';
-import '../../managers/camera/camera_manager.dart';
-import '../../managers/native_dashboards/dashboard_cameras.dart';
+import '../../managers/camera/camera_manager.dart'
+    show CameraSignalingException;
+import '../../managers/camera/kiosk_cameras.dart';
 import '../native_dashboard/camera_peer.dart';
 import '../video_surface.dart';
 import 'mjpeg_stream.dart';
@@ -35,7 +36,6 @@ const cameraTransportLabels = {
 /// it reconnects.
 class CameraStream extends ChangeNotifier {
   CameraStream({
-    required this.manager,
     required this.cameras,
     required this.log,
     required this.cameraId,
@@ -43,10 +43,9 @@ class CameraStream extends ChangeNotifier {
     required this.snapshots,
     this.audio = false,
     this.onPlaying,
-  }) : modes = manager.viewTransports(cameraId);
+  }) : modes = cameras.transports(cameraId);
 
-  final CameraManager manager;
-  final DashboardCameras cameras;
+  final KioskCameras cameras;
   final Logger log;
   final String cameraId;
 
@@ -284,12 +283,12 @@ class CameraStream extends ChangeNotifier {
     _setStatus((s) => s.cameraViewerConnecting);
     String? url;
     try {
-      url = await manager.nativeGo2RtcHls(cameraId, fullscreen: fullscreen);
+      url = await cameras.go2rtcHlsUrl(cameraId, fullscreen: fullscreen);
     } catch (e) {
       log.debug('camera', '$cameraId: Go2RTC HLS failed: $e');
     }
     if (_generation != generation) {
-      if (url != null) manager.releaseNativeHls(url);
+      if (url != null) cameras.releaseGo2rtcHls(url);
       return;
     }
     if (url == null) {
@@ -402,7 +401,7 @@ class CameraStream extends ChangeNotifier {
   Future<void> _connectMjpeg() async {
     final generation = ++_generation;
     _setStatus((s) => s.cameraViewerConnecting);
-    final target = manager.nativeMjpegTarget(cameraId);
+    final target = cameras.mjpegTarget(cameraId);
     if (target == null) {
       _again(
         (s, seconds) => s.cameraViewerHaRetry(seconds),
@@ -524,7 +523,7 @@ class CameraStream extends ChangeNotifier {
       unawaited(video.dispose());
     }
     mjpeg?.close();
-    if (hls != null) manager.releaseNativeHls(hls);
+    if (hls != null) cameras.releaseGo2rtcHls(hls);
     _notify();
   }
 
@@ -541,18 +540,16 @@ class CameraStream extends ChangeNotifier {
     _snapshotAsked = now;
     final fetch = ++_snapshotFetch;
     unawaited(
-      manager.snapshotEndpoint(cameraId: cameraId, fullscreen: fullscreen).then(
-        (info) {
-          if (fetch != _snapshotFetch || !_wanted || _live) return;
-          if (info['ok'] != true) {
-            log.debug('camera', '$cameraId: no snapshot: ${info['error']}');
-            return;
-          }
-          _dropSnapshot();
-          _snapshot = info['url'] as String?;
-          _notify();
-        },
-      ),
+      cameras.snapshotUrl(cameraId, fullscreen: fullscreen).then((url) {
+        if (fetch != _snapshotFetch || !_wanted || _live) return;
+        if (url == null) {
+          log.debug('camera', '$cameraId: no snapshot');
+          return;
+        }
+        _dropSnapshot();
+        _snapshot = url;
+        _notify();
+      }),
     );
   }
 

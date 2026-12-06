@@ -1,15 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_webrtc/flutter_webrtc.dart' show RTCVideoValue;
 import 'package:video_player/video_player.dart';
 
 import '../../l10n/messages.dart';
-import '../../managers/native_dashboards/dashboard_cameras.dart';
+import '../../managers/camera/kiosk_cameras.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
+import '../camera_player/camera_stream.dart';
+import '../camera_player/camera_stream_picture.dart';
 import '../video_surface.dart';
-import 'camera_peer.dart';
 import 'dashboard_cards.dart';
 
 /// The width over the height a Picture entity card keeps, from Home
@@ -31,9 +31,10 @@ double pictureAspectRatio(DashboardCard card) {
 
 /// A Picture entity card of a camera, as Home Assistant's, or of one of
 /// the kiosk's own cameras from Settings > Cameras (`camera`, the camera's
-/// id there). A kiosk camera plays natively over WebRTC, or over Home
-/// Assistant's HLS for a Home Assistant camera whose stream has no WebRTC,
-/// with its still picture until the first frame and while it is stopped.
+/// id there). A kiosk camera plays through a [CameraStream], as in the
+/// camera view: over WebRTC, Go2RTC's or Home Assistant's HLS, or Home
+/// Assistant's MJPEG, in the order Settings > Cameras gives, with its still
+/// picture until the first frame and while it is stopped.
 /// A Home Assistant camera entity shows its picture, refreshed every ten
 /// seconds, or with `camera_view: live` its video from Home Assistant's
 /// HLS stream. `fit_mode` (cover, contain or fill) fits it to the card, a
@@ -52,11 +53,13 @@ class CameraCard extends StatefulWidget {
 }
 
 class _CameraCardState extends State<CameraCard> {
+  /// A Home Assistant camera entity's HLS video.
   VideoPlayerController? _video;
-  CameraPeer? _peer;
 
-  /// What the video in hand plays over: `webrtc` or `hls`.
-  String? _protocol;
+  /// A kiosk camera playing.
+  CameraStream? _stream;
+  bool _streamLive = false;
+  String? _streamProtocol;
   Timer? _refresh;
   Timer? _retry;
   int _frame = 0;
@@ -66,10 +69,6 @@ class _CameraCardState extends State<CameraCard> {
   /// A kiosk camera's still picture, a link good for one fetch.
   String? _snapshot;
 
-  /// The kiosk camera's ways to play tried since it last played, so a
-  /// failed one hands over to the next before the card waits.
-  final _tried = <String>{};
-
   // Scrolled into the view's viewport. A card out of it stops its video
   // a little after it leaves, so scrolling past does not restart it.
   bool _inView = true;
@@ -77,7 +76,7 @@ class _CameraCardState extends State<CameraCard> {
   Timer? _leave;
 
   String? get _entity => widget.card.entity;
-  DashboardCameras? get _cameras => widget.scope.manager.cameras;
+  KioskCameras? get _cameras => widget.scope.manager.cameras;
 
   /// The kiosk camera picked, while Settings > Cameras still has it.
   String? get _cameraId {
@@ -91,7 +90,7 @@ class _CameraCardState extends State<CameraCard> {
   bool get _editing =>
       widget.scope.preview || widget.scope.manager.editor.value != null;
   bool get _playing =>
-      (_peer?.showing.value ?? false) || (_video?.value.isInitialized ?? false);
+      (_stream?.live ?? false) || (_video?.value.isInitialized ?? false);
 
   @override
   void initState() {
@@ -170,7 +169,6 @@ class _CameraCardState extends State<CameraCard> {
     if (old.card.config != widget.card.config) {
       final picked = old.card.config['camera'] != widget.card.config['camera'];
       _stop();
-      _tried.clear();
       if (picked) {
         _snapshot = null;
         _freshPicture();
@@ -198,7 +196,7 @@ class _CameraCardState extends State<CameraCard> {
       _stop();
       return;
     }
-    if (_video == null && _peer == null && !_starting) unawaited(_start());
+    if (_video == null && _stream == null && !_starting) unawaited(_start());
   }
 
   Future<void> _start() async {
@@ -221,68 +219,31 @@ class _CameraCardState extends State<CameraCard> {
     }
   }
 
-  /// The kiosk camera over the first of its ways to play not tried yet.
-  Future<void> _startKiosk(String id) async {
-    final cameras = _cameras!;
-    final ways = cameras.transports(id);
-    final next = ways.where((w) => !_tried.contains(w)).firstOrNull;
-    if (next == null) {
-      // Every way failed: the picture stays, and a while later they are
-      // tried again from the first.
-      _tried.clear();
-      _again(const Duration(seconds: 15));
-      return;
-    }
-    _tried.add(next);
-    _starting = true;
-    try {
-      if (next == 'hls') {
-        final url = await cameras.hlsUrl(id);
-        if (url == null) {
-          _log('got no HLS stream for camera $id');
-          _starting = false;
-          return _startKiosk(id);
-        }
-        await _playHls(url, 'camera $id');
+  /// The kiosk camera, through the camera view's own stream: it walks the
+  /// camera's ways to play and tries again by itself.
+  void _startKiosk(String id) {
+    final stream = CameraStream(
+      cameras: _cameras!,
+      log: widget.scope.manager.log,
+      cameraId: id,
+      fullscreen: false,
+      // The card keeps its own picture under the video.
+      snapshots: false,
+    );
+    stream.addListener(() {
+      if (!mounted || _stream != stream) return;
+      // The picture follows the stream by itself. The card only redraws
+      // for what it shows around it: playing or not, and over what.
+      if (stream.live == _streamLive && stream.protocol == _streamProtocol) {
         return;
       }
-      final peer = CameraPeer(
-        cameras: cameras,
-        cameraId: id,
-        onFailed: (why) {
-          _log('WebRTC for camera $id failed: $why');
-          if (!mounted || _peer == null) return;
-          _stop();
-          unawaited(_startKiosk(id));
-        },
-      );
-      peer.showing.addListener(() {
-        if (!mounted || !peer.showing.value || _peer != peer) return;
-        _tried.clear();
-        setState(() {});
-      });
-      // Logged once the video's size is known, a moment after its first
-      // frame.
-      void sized() {
-        final v = peer.renderer.value;
-        if (v.width <= 0) return;
-        peer.renderer.removeListener(sized);
-        _log(
-          'playing camera $id over WebRTC, '
-          '${v.width.round()}x${v.height.round()}',
-        );
-      }
-
-      peer.renderer.addListener(sized);
       setState(() {
-        _peer = peer;
-        _protocol = 'webrtc';
+        _streamLive = stream.live;
+        _streamProtocol = stream.protocol;
       });
-      _starting = false;
-      await peer.start();
-    } finally {
-      _starting = false;
-    }
+    });
+    setState(() => _stream = stream);
+    stream.start();
   }
 
   Future<void> _playHls(String url, String what) async {
@@ -313,11 +274,7 @@ class _CameraCardState extends State<CameraCard> {
         'playing $what over HLS, '
         '${video.value.size.width.round()}x${video.value.size.height.round()}',
       );
-      _tried.clear();
-      setState(() {
-        _video = video;
-        _protocol = 'hls';
-      });
+      setState(() => _video = video);
     } catch (e) {
       _log('could not play $what: $e');
       // The picture stays, and the video is tried again in a while.
@@ -337,25 +294,21 @@ class _CameraCardState extends State<CameraCard> {
     final video = _video;
     if (video == null || !video.value.hasError) return;
     _stop();
-    final id = _cameraId;
-    if (id != null && !_starting) {
-      unawaited(_startKiosk(id));
-    } else {
-      _again(const Duration(seconds: 10));
-    }
+    _again(const Duration(seconds: 10));
   }
 
   void _stop() {
-    final video = _video, peer = _peer;
+    final video = _video, stream = _stream;
     _video = null;
-    _peer = null;
-    _protocol = null;
+    _stream = null;
+    _streamLive = false;
+    _streamProtocol = null;
     if (video != null) {
       video.removeListener(_onVideo);
       unawaited(video.dispose());
     }
-    if (peer != null) unawaited(peer.close());
-    if ((video != null || peer != null) && mounted) {
+    stream?.dispose();
+    if ((video != null || stream != null) && mounted) {
       // A fresh picture under the next try.
       _freshPicture();
       setState(() {});
@@ -401,24 +354,10 @@ class _CameraCardState extends State<CameraCard> {
               errorBuilder: (_, _, _) => off,
             );
     }
-    final video = _video, peer = _peer;
+    final video = _video, stream = _stream;
     final Widget? moving;
-    if (peer != null && peer.showing.value) {
-      moving = ValueListenableBuilder<RTCVideoValue>(
-        valueListenable: peer.renderer,
-        builder: (context, v, _) => FittedBox(
-          fit: fit,
-          clipBehavior: Clip.hardEdge,
-          child: SizedBox(
-            width: 1000 * (v.aspectRatio > 0 ? v.aspectRatio : 16 / 9),
-            height: 1000,
-            child: Texture(
-              textureId: peer.renderer.textureId!,
-              filterQuality: FilterQuality.medium,
-            ),
-          ),
-        ),
-      );
+    if (stream != null && _streamLive) {
+      moving = CameraStreamPicture(stream: stream, fit: fit);
     } else if (video != null && video.value.isInitialized) {
       moving = FittedBox(
         fit: fit,
@@ -479,8 +418,8 @@ class _CameraCardState extends State<CameraCard> {
                     child: _ProtocolLabel(
                       text: moving == null
                           ? l10n(context).nativeDashboardsSnapshot
-                          : _protocol == 'webrtc'
-                          ? 'WebRTC'
+                          : stream != null
+                          ? _streamProtocol ?? ''
                           : 'HLS',
                     ),
                   ),
