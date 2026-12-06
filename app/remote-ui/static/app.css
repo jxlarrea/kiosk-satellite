@@ -1450,6 +1450,7 @@
   font-size: 13px; line-height: 1.4; }
 .plugin-review-notice svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
 .plugin-review-notice.warn { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+.plugin-review-notice.info { background: var(--surface-high); color: var(--text); }
 .plugin-review-notice.error { background: var(--error-container); color: var(--on-error-container); }
 @media (max-width: 640px) {
   /* A phone gives the README the room: the header scrolls away with it and

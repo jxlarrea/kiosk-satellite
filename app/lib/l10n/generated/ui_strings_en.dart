@@ -4189,6 +4189,10 @@ class UiStringsEn extends UiStrings {
   String get pluginReleaseNotes => 'Release notes';
 
   @override
+  String get pluginNoCodeNotice =>
+      'This plugin has no code and runs nothing on its own. It only adds files to Kiosk Satellite, such as dashboard skins and cards.';
+
+  @override
   String get pluginCharts => 'Charts';
 
   @override

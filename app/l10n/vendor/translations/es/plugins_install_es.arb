@@ -48,5 +48,6 @@
   "pluginByAuthor": "de {author}",
   "pluginListedChip": "En Plugins de la comunidad",
   "pluginNotListedChip": "No está en Plugins de la comunidad",
-  "pluginReleaseNotes": "Notas de la versión"
+  "pluginReleaseNotes": "Notas de la versión",
+  "pluginNoCodeNotice": "Este plugin no tiene código y no ejecuta nada por sí solo. Solo añade archivos a Kiosk Satellite, como estilos y tarjetas para los paneles."
 }

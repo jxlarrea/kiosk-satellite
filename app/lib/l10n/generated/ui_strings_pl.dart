@@ -4213,6 +4213,10 @@ class UiStringsPl extends UiStrings {
   String get pluginReleaseNotes => 'Informacje o zmianach';
 
   @override
+  String get pluginNoCodeNotice =>
+      'Ta wtyczka nie zawiera kodu i sama niczego nie uruchamia. Dodaje do Kiosk Satellite tylko pliki, takie jak skórki i karty pulpitów.';
+
+  @override
   String get pluginCharts => 'Wykresy';
 
   @override

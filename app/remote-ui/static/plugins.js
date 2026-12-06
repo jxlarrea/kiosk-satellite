@@ -17,6 +17,8 @@ import DOMPurify from './vendor-purify.js';
 
 const introText = 'Plugins add additional community developed features to Kiosk Satellite.';
 // Shown on the review of a plugin that declares device.owner. Mirrors pluginDeviceOwnerNotice in plugin_settings.dart.
+// A plugin without an entry class has no code to trust.
+const noCodeNotice = 'This plugin has no code and runs nothing on its own. It only adds files to Kiosk Satellite, such as dashboard skins and cards.';
 const deviceOwnerNotice = "This plugin can change Android settings through Kiosk Satellite's device owner access.";
 const trustNotice = 'Plugins run code inside Kiosk Satellite and can access app data and granted Android permissions. A faulty or malicious plugin can expose private information or stop the app from working. Only install plugins from authors you trust.';
 let busy = false;
@@ -145,6 +147,7 @@ const REVIEW_ICONS = {
   warn: 'M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
   error: 'M12 8v4M12 16h.01M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z',
   owner: 'M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6zM9.5 12l1.8 1.8 3.5-3.6',
+  files: 'M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10',
 };
 
 function reviewChip(icon, text, { tone, title } = {}) {
@@ -218,7 +221,8 @@ function confirmPreview(preview) {
       document.addEventListener('ks-settings-cached', renderError);
     }
     if (plugin.capabilities?.includes('device.owner')) footer.append(reviewNotice('owner', pluginText(deviceOwnerNotice), 'warn device-owner'));
-    footer.append(reviewNotice('warn', pluginText(trustNotice), 'warn'));
+    if (preview.dataOnly === true) footer.append(reviewNotice('files', pluginText(noCodeNotice), 'info no-code'));
+    else footer.append(reviewNotice('warn', pluginText(trustNotice), 'warn'));
     modal.card.insertBefore(footer, modal.foot);
     footer.append(modal.foot);
 

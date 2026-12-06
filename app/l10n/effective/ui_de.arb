@@ -15937,6 +15937,19 @@
       ]
     }
   },
+  "pluginNoCodeNotice": "Dieses Plugin enthält keinen Code und führt selbst nichts aus. Es fügt Kiosk Satellite nur Dateien hinzu, etwa Designs und Karten für Dashboards.",
+  "@pluginNoCodeNotice": {
+    "context": "Settings > Plugin Manager > Add plugin",
+    "description": "Notice on the review before installing a plugin that has no code, only files such as native dashboard skins and cards. It replaces the warning that plugins run code. Skins are the looks of native dashboards, the same word as for Voice Satellite skins.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > Add plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > Add plugin"
+      ]
+    }
+  },
   "pluginCharts": "Diagramme",
   "@pluginCharts": {
     "context": "Settings > Plugin Manager > a plugin > Charts and Readings",

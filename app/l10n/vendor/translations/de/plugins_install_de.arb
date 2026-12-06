@@ -48,5 +48,6 @@
   "pluginByAuthor": "von {author}",
   "pluginListedChip": "In Community-Plugins gelistet",
   "pluginNotListedChip": "Nicht in Community-Plugins gelistet",
-  "pluginReleaseNotes": "Versionshinweise"
+  "pluginReleaseNotes": "Versionshinweise",
+  "pluginNoCodeNotice": "Dieses Plugin enthält keinen Code und führt selbst nichts aus. Es fügt Kiosk Satellite nur Dateien hinzu, etwa Designs und Karten für Dashboards."
 }

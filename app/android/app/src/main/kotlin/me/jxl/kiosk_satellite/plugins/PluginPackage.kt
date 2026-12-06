@@ -18,6 +18,8 @@ object PluginPackage {
     }
 
     private val allowed = setOf("kiosk-satellite-plugin.json", "plugin.jar", "LICENSE")
+    /** What every package carries. plugin.jar comes with an entry class, and a data-only plugin has neither. */
+    private val required = setOf("kiosk-satellite-plugin.json", "LICENSE")
 
     private val nativePath = Regex("native/(arm64-v8a|armeabi-v7a|x86_64)/lib[a-zA-Z0-9_]+\\.so")
     fun nativeFiles(directory: File): List<File> = File(directory, "native").walkTopDown().filter { it.isFile }.toList()
@@ -112,9 +114,14 @@ object PluginPackage {
                     }
                 }
             }
-            require(seen.containsAll(allowed)) { "Package needs kiosk-satellite-plugin.json, plugin.jar and LICENSE" }
-            validateDex(File(destination, "plugin.jar"))
+            require(seen.containsAll(required)) { "Package needs kiosk-satellite-plugin.json and LICENSE" }
             val manifest = PluginManifest(JSONObject(File(destination, MANIFEST_NAME).readText()))
+            if (manifest.dataOnly) {
+                require("plugin.jar" !in seen) { "A plugin without entryClass cannot carry plugin.jar" }
+            } else {
+                require("plugin.jar" in seen) { "Package needs plugin.jar for its entryClass" }
+                validateDex(File(destination, "plugin.jar"))
+            }
             val native = nativeFiles(destination)
             require(native.size <= 12 && (native.isEmpty() || ("native" in manifest.capabilities))) { "Native libraries require native capability" }
             for (file in native) {

@@ -40,6 +40,12 @@ const pluginTrustNotice =
     'app data and granted Android permissions. A faulty or malicious plugin can '
     'expose private information or stop the app from working. Only install plugins from authors you trust.';
 
+/// Shown on the review of a data-only plugin, in place of the trust notice:
+/// it has no entry class, so nothing of it runs.
+const pluginNoCodeNotice =
+    'This plugin has no code and runs nothing on its own. It only adds files '
+    'to Kiosk Satellite, such as dashboard skins and cards.';
+
 /// Shown on the review of a plugin that declares device.owner.
 const pluginDeviceOwnerNotice =
     "This plugin can change Android settings through Kiosk Satellite's device owner access.";
@@ -300,12 +306,22 @@ class _PluginReviewDialog extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                   ],
-                  _ReviewNotice(
-                    icon: Icons.warning_amber_rounded,
-                    text: pluginText(context, pluginTrustNotice),
-                    background: scheme.tertiaryContainer,
-                    foreground: scheme.onTertiaryContainer,
-                  ),
+                  // A plugin without an entry class has no code to trust.
+                  if (preview['dataOnly'] == true)
+                    _ReviewNotice(
+                      key: const ValueKey('plugin-no-code-notice'),
+                      icon: Icons.inventory_2_outlined,
+                      text: pluginText(context, pluginNoCodeNotice),
+                      background: scheme.surfaceContainerHighest,
+                      foreground: scheme.onSurface,
+                    )
+                  else
+                    _ReviewNotice(
+                      icon: Icons.warning_amber_rounded,
+                      text: pluginText(context, pluginTrustNotice),
+                      background: scheme.tertiaryContainer,
+                      foreground: scheme.onTertiaryContainer,
+                    ),
                   const SizedBox(height: 16),
                   // The buttons stack when a long label does not fit beside
                   // Cancel.

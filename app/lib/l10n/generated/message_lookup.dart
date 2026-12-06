@@ -1137,6 +1137,7 @@ final _messages = <String, String Function(UiStrings)>{
   'pluginListedChip': (s) => s.pluginListedChip,
   'pluginNotListedChip': (s) => s.pluginNotListedChip,
   'pluginReleaseNotes': (s) => s.pluginReleaseNotes,
+  'pluginNoCodeNotice': (s) => s.pluginNoCodeNotice,
   'pluginCharts': (s) => s.pluginCharts,
   'pluginReadings': (s) => s.pluginReadings,
   'pluginWaitingForSamples': (s) => s.pluginWaitingForSamples,

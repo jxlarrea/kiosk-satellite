@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "7ad4f317157daae2e2dd1a6a483e6803e56a9471",
+  "revision": "d18512c894089c578d20722be716cbdbeded88b2",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
@@ -53,7 +53,7 @@
     "plugin_windows_en.arb": "eb2b36bf76190943bd227c2de0348e0a69329951183130ee94ce88c443d9fa22",
     "plugins_actions_en.arb": "37d92b2a737a07be3d73fde3a8ed94ae2069230accc36c06a1aed76b2039fcc8",
     "plugins_general_en.arb": "6652c76838c1b306d17f9e94fc28d576bc952e785b338422093eab6cd0ca970a",
-    "plugins_install_en.arb": "ca2b3eb134433b24829b2ad83a786b8a5b3833a6bb064fa22d9da093aaf0abbf",
+    "plugins_install_en.arb": "ee58519fa3efacd52cf0071aae61c06d81306c34cc8db9ec90743a9ef11431c1",
     "plugins_output_en.arb": "fa74c2b8021e30b18fabb8b4de82228d59c1685751bd72573e395c8584a45009",
     "plugins_package_errors_en.arb": "1a06ffa480aca3187961c649b84bb6eced8d7323ea3e44e506de55db100c144f",
     "plugins_repository_errors_en.arb": "ae00df8581aa941287245bbfc5d3c1105fd0d96ca43070245b369bf569a251a4",

@@ -48,5 +48,6 @@
   "pluginByAuthor": "door {author}",
   "pluginListedChip": "Staat in Communityplug-ins",
   "pluginNotListedChip": "Staat niet in Communityplug-ins",
-  "pluginReleaseNotes": "Releaseopmerkingen"
+  "pluginReleaseNotes": "Releaseopmerkingen",
+  "pluginNoCodeNotice": "Deze plugin bevat geen code en voert zelf niets uit. Hij voegt alleen bestanden toe aan Kiosk Satellite, zoals vormgevingen en kaarten voor dashboards."
 }

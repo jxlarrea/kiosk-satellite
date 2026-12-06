@@ -435,5 +435,16 @@ void main() {
     expect(find.text(pluginTrustNotice), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await settle(tester);
+
+    // A plugin with no code says so in place of the trust notice.
+    unawaited(
+      showPluginPreview(context, {...preview(const []), 'dataOnly': true}),
+    );
+    await settle(tester);
+    expect(find.byKey(const ValueKey('plugin-no-code-notice')), findsOneWidget);
+    expect(find.text(pluginNoCodeNotice), findsOneWidget);
+    expect(find.text(pluginTrustNotice), findsNothing);
+    await tester.tap(find.text('Cancel'));
+    await settle(tester);
   });
 }

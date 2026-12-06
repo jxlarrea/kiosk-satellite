@@ -48,5 +48,6 @@
   "pluginByAuthor": "di {author}",
   "pluginListedChip": "Presente in Plugin della community",
   "pluginNotListedChip": "Non presente in Plugin della community",
-  "pluginReleaseNotes": "Note di rilascio"
+  "pluginReleaseNotes": "Note di rilascio",
+  "pluginNoCodeNotice": "Questo plugin non contiene codice e non esegue nulla da solo. Aggiunge a Kiosk Satellite solo file, come stili e schede per le plance."
 }

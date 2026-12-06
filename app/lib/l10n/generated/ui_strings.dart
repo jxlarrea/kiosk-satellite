@@ -7478,6 +7478,12 @@ abstract class UiStrings {
   /// **'Release notes'**
   String get pluginReleaseNotes;
 
+  /// Notice on the review before installing a plugin that has no code, only files such as native dashboard skins and cards. It replaces the warning that plugins run code. Skins are the looks of native dashboards, the same word as for Voice Satellite skins.
+  ///
+  /// In en, this message translates to:
+  /// **'This plugin has no code and runs nothing on its own. It only adds files to Kiosk Satellite, such as dashboard skins and cards.'**
+  String get pluginNoCodeNotice;
+
   /// Visible label, help or status in this section.
   ///
   /// In en, this message translates to:

@@ -241,5 +241,6 @@
   "This deletes the plugin's files. A running plugin restarts without them.": "pluginStorageClearMessage",
   "Could not read storage.": "pluginStorageReadError",
   "Could not clear the files.": "pluginStorageClearError",
-  "Files the plugin downloaded or saved on this kiosk. Uninstalling the plugin deletes them.": "pluginStorageNote"
+  "Files the plugin downloaded or saved on this kiosk. Uninstalling the plugin deletes them.": "pluginStorageNote",
+  "This plugin has no code and runs nothing on its own. It only adds files to Kiosk Satellite, such as dashboard skins and cards.": "pluginNoCodeNotice"
 }

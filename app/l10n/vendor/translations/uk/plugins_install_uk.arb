@@ -48,5 +48,6 @@
   "pluginByAuthor": "від {author}",
   "pluginListedChip": "Є в Плагінах спільноти",
   "pluginNotListedChip": "Немає в Плагінах спільноти",
-  "pluginReleaseNotes": "Примітки до випуску"
+  "pluginReleaseNotes": "Примітки до випуску",
+  "pluginNoCodeNotice": "Цей плагін не містить коду й нічого не запускає сам. Він лише додає файли до Kiosk Satellite, як-от оформлення та картки для панелей."
 }

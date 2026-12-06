@@ -940,7 +940,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                                 require(manifest.minAndroidSdk <= Build.VERSION.SDK_INT) { "Plugin needs Android API ${manifest.minAndroidSdk}" }
                                 requireScreen(manifest)
                                 requireAppVersion(manifest)
-                                mapOf("compatible" to true, "compatibilityError" to "")
+                                mapOf("compatible" to true, "compatibilityError" to "", "dataOnly" to manifest.dataOnly)
                             } catch (error: Exception) {
                                 mapOf("compatible" to false, "compatibilityError" to (error.message ?: "Invalid plugin manifest"))
                             }
@@ -1206,7 +1206,9 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
             val manifest = manifest(id)
             val value = JSONObject(manifest.json.toString())
                 .put("enabled", record.optBoolean("enabled"))
-                .put("running", sessions.containsKey(id))
+                // A data-only plugin has no session: enabled, its files are in use.
+                .put("running", sessions.containsKey(id) || (manifest.dataOnly && pluginsEnabled && record.optBoolean("enabled")))
+                .put("dataOnly", manifest.dataOnly)
                 .put("loaded", id in loadedIds)
                 .put("sha256", record.getString("hash"))
                 .put("source", record.optJSONObject("source"))
@@ -1364,7 +1366,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
             val record = JSONObject().put("hash", hash).put("enabled", wasEnabled)
                 .put("config", JSONObject(config)).put("error", "").put("source", source)
                 .put("actionOptions", PluginActionOptions.retain(manifest, previous?.optJSONObject("actionOptions")))
-                .put("jarSha256", PluginPackage.sha256(File(target, "plugin.jar").readBytes()))
+                .put("jarSha256", File(target, "plugin.jar").let { if (it.isFile) PluginPackage.sha256(it.readBytes()) else "" })
                 .put("manifestSha256", PluginPackage.sha256(File(target, PluginPackage.MANIFEST_NAME).readBytes()))
             val nativeDigests = JSONObject()
             for (file in PluginPackage.nativeFiles(target)) nativeDigests.put(file.relativeTo(target).invariantSeparatorsPath, PluginPackage.sha256(file.readBytes()))
@@ -1432,12 +1434,19 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         try {
             val dir = directory(id)
             val jar = File(dir, "plugin.jar")
-            require(PluginPackage.sha256(jar.readBytes()) == record.getString("jarSha256") &&
-                PluginPackage.sha256(PluginPackage.installedManifest(dir).readBytes()) == record.getString("manifestSha256")) { "Installed plugin failed its integrity check. Reinstall it." }
             val manifest = manifest(id)
+            require((manifest.dataOnly || PluginPackage.sha256(jar.readBytes()) == record.getString("jarSha256")) &&
+                PluginPackage.sha256(PluginPackage.installedManifest(dir).readBytes()) == record.getString("manifestSha256")) { "Installed plugin failed its integrity check. Reinstall it." }
             require(manifest.minAndroidSdk <= Build.VERSION.SDK_INT) { "Android version is too old" }
             requireScreen(manifest)
             requireAppVersion(manifest)
+            // A data-only plugin runs nothing: its checked files are all it brings.
+            if (manifest.dataOnly) {
+                PluginPackage.verifyAssets(dir, record.optJSONObject("assetSha256") ?: JSONObject())
+                record.put("enabled", true).put("error", "")
+                save()
+                return
+            }
             val config = manifest.config(record.optJSONObject("config") ?: JSONObject())
             check(jar.setReadOnly())
             val digests = record.optJSONObject("nativeSha256") ?: JSONObject()

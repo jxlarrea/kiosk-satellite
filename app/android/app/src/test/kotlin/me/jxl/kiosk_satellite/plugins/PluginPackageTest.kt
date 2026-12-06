@@ -274,6 +274,49 @@ class PluginPackageTest {
         }
     }
 
+    @Test fun aPluginWithoutCodeCarriesOnlyFiles() {
+        // No entryClass: no plugin.jar, no commands, triggers or buttons, and only data capabilities.
+        fun dataOnly() = manifest().also {
+            it.remove("entryClass")
+            it.put("capabilities", org.json.JSONArray())
+            it.remove("commands")
+        }
+        val value = PluginManifest(dataOnly())
+        assertTrue(value.dataOnly)
+        assertNull(value.entryClass)
+        assertFalse(PluginManifest(manifest()).dataOnly)
+        rejects { PluginManifest(dataOnly().put("capabilities", org.json.JSONArray(listOf("overlay")))) }
+        rejects { PluginManifest(dataOnly().put("commands", org.json.JSONArray().put(JSONObject().put("id", "show").put("title", "Show")))) }
+        rejects { PluginManifest(dataOnly().put("triggers", org.json.JSONArray().put(JSONObject().put("id", "tap").put("title", "Tap")))) }
+        inTemp { dir ->
+            val extracted = PluginPackage.extract(zip(
+                "kiosk-satellite-plugin.json" to dataOnly().toString().toByteArray(),
+                "LICENSE" to "Apache-2.0".toByteArray(),
+                "assets/skins/neon.json" to "{}".toByteArray(),
+                "assets/fonts/Display.ttf" to byteArrayOf(0, 1, 0, 0),
+            ), dir)
+            assertTrue(extracted.dataOnly)
+            assertTrue(File(dir, "assets/skins/neon.json").isFile)
+            assertFalse(File(dir, "plugin.jar").exists())
+        }
+        // A jar without the class that loads it, or a class without its jar.
+        inTemp { dir -> rejects { PluginPackage.extract(packageBytes(dataOnly()), dir) } }
+        inTemp { dir ->
+            rejects { PluginPackage.extract(zip(
+                "kiosk-satellite-plugin.json" to manifest().toString().toByteArray(),
+                "LICENSE" to "Apache-2.0".toByteArray(),
+            ), dir) }
+        }
+        // Native libraries are code too.
+        inTemp { dir ->
+            rejects { PluginPackage.extract(zip(
+                "kiosk-satellite-plugin.json" to dataOnly().toString().toByteArray(),
+                "LICENSE" to "Apache-2.0".toByteArray(),
+                "native/arm64-v8a/libx.so" to byteArrayOf(127, 69, 76, 70),
+            ), dir) }
+        }
+    }
+
     @Test fun deviceOwnerIsItsOwnCapability() {
         val owner = PluginManifest(manifest().put("capabilities", org.json.JSONArray(listOf("device.owner"))))
         assertTrue("device.owner" in owner.capabilities)

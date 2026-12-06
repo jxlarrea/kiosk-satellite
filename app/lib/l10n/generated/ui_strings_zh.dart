@@ -4081,6 +4081,10 @@ class UiStringsZh extends UiStrings {
   String get pluginReleaseNotes => '更新说明';
 
   @override
+  String get pluginNoCodeNotice =>
+      '此插件不含代码，自身不会运行任何内容。它只会向 Kiosk Satellite 添加文件，例如仪表盘皮肤和卡片。';
+
+  @override
   String get pluginCharts => '图表';
 
   @override
@@ -21933,6 +21937,10 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get pluginReleaseNotes => '更新说明';
+
+  @override
+  String get pluginNoCodeNotice =>
+      '此插件不含代码，自身不会运行任何内容。它只会向 Kiosk Satellite 添加文件，例如仪表盘皮肤和卡片。';
 
   @override
   String get pluginCharts => '图表';

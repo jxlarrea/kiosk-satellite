@@ -4203,6 +4203,10 @@ class UiStringsUk extends UiStrings {
   String get pluginReleaseNotes => 'Примітки до випуску';
 
   @override
+  String get pluginNoCodeNotice =>
+      'Цей плагін не містить коду й нічого не запускає сам. Він лише додає файли до Kiosk Satellite, як-от оформлення та картки для панелей.';
+
+  @override
   String get pluginCharts => 'Графіки';
 
   @override

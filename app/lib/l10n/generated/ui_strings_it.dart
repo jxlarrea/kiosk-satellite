@@ -4215,6 +4215,10 @@ class UiStringsIt extends UiStrings {
   String get pluginReleaseNotes => 'Note di rilascio';
 
   @override
+  String get pluginNoCodeNotice =>
+      'Questo plugin non contiene codice e non esegue nulla da solo. Aggiunge a Kiosk Satellite solo file, come stili e schede per le plance.';
+
+  @override
   String get pluginCharts => 'Grafici';
 
   @override

@@ -4225,6 +4225,10 @@ class UiStringsFr extends UiStrings {
   String get pluginReleaseNotes => 'Notes de version';
 
   @override
+  String get pluginNoCodeNotice =>
+      'Ce plugin ne contient aucun code et n\'exécute rien par lui-même. Il ajoute seulement des fichiers à Kiosk Satellite, comme des habillages et des cartes de tableau de bord.';
+
+  @override
   String get pluginCharts => 'Graphiques';
 
   @override

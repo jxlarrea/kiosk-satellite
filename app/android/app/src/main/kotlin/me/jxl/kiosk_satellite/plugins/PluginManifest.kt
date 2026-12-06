@@ -13,9 +13,12 @@ class PluginManifest(val json: JSONObject) {
     val version = text(json, "version", 40).also {
         require(it.matches(Regex("[0-9]+\\.[0-9]+\\.[0-9]+(?:-[a-zA-Z0-9.-]+)?"))) { "Invalid version" }
     }
-    val entryClass = text(json, "entryClass", 200).also {
+    /** The plugin's Java class, or null for a data-only plugin: files such as dashboard skins and cards, and no code. */
+    val entryClass: String? = if (!json.has("entryClass")) null else text(json, "entryClass", 200).also {
         require(it.matches(Regex("[a-zA-Z_$][a-zA-Z0-9_$]*(?:\\.[a-zA-Z_$][a-zA-Z0-9_$]*)+"))) { "Invalid entry class" }
     }
+    /** No code to load: enabling it makes its files available and starts nothing. */
+    val dataOnly get() = entryClass == null
     val minAndroidSdk = json.getInt("minAndroidSdk")
     val settings = json.optJSONArray("settings") ?: JSONArray()
     val commands = json.optJSONArray("commands") ?: JSONArray()
@@ -64,6 +67,11 @@ class PluginManifest(val json: JSONObject) {
         require("face.recognition" !in capabilities || "host.read" in capabilities) { "Unsupported plugin capability" }
         // A voice skin draws overlays and follows the turn it draws.
         require("voice.skin" !in capabilities || ("overlay" in capabilities && "host.read" in capabilities)) { "Unsupported plugin capability" }
+        // With no code, a plugin declares only what Kiosk Satellite reads from its files, and nothing a plugin runs.
+        if (dataOnly) {
+            require(capabilities.all { it in DATA_CAPABILITIES }) { "A plugin without code cannot declare this capability" }
+            require(commands.length() == 0 && triggers.length() == 0 && buttons.length() == 0) { "A plugin without code cannot declare commands, triggers or buttons" }
+        }
         text(json, "description", 1000)
         text(json, "author", 120)
         text(json, "license", 120)
@@ -526,6 +534,9 @@ class PluginManifest(val json: JSONObject) {
     private data class GroupReferences(val kind: String, val used: MutableSet<String>, val pattern: String, val maximum: Int)
 
     companion object {
+        /** The capabilities a data-only plugin can declare: those Kiosk Satellite serves from the plugin's files. */
+        val DATA_CAPABILITIES: Set<String> = emptySet()
+
         /** Settings per plugin. Display groups keep a long list navigable. */
         const val MAX_SETTINGS = 50
         const val MAX_BUTTONS = 20

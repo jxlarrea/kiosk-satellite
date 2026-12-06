@@ -48,5 +48,6 @@
   "pluginByAuthor": "Autor: {author}",
   "pluginListedChip": "W katalogu „Wtyczki społeczności”",
   "pluginNotListedChip": "Brak w katalogu „Wtyczki społeczności”",
-  "pluginReleaseNotes": "Informacje o zmianach"
+  "pluginReleaseNotes": "Informacje o zmianach",
+  "pluginNoCodeNotice": "Ta wtyczka nie zawiera kodu i sama niczego nie uruchamia. Dodaje do Kiosk Satellite tylko pliki, takie jak skórki i karty pulpitów."
 }
