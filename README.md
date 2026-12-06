@@ -42,12 +42,6 @@
 
 &bull; **[Native dashboards](https://kiosksatellite.com/docs/native-dashboards/):** Dashboards drawn directly by Kiosk Satellite with no WebView in between, so they open fast and scroll smoothly, even on an Echo Show 5. Start from a template filled with your own entities, then change it in the editor on the kiosk or in the remote admin. Skins and cards from [plugins](https://kiosksatellite.com/docs/plugins/) give them a look of their own.
 
-<p align="center">
-  <a href="assets/screenshots/native/home-small.png"><img src="assets/screenshots/native/home-small.png" alt="A native dashboard in Kiosk Satellite" width="650" /></a>
-  <a href="assets/screenshots/native/evening.png"><img src="assets/screenshots/native/evening.png" alt="A native dashboard with the Evening skin" width="320" /></a>
-  <a href="assets/screenshots/native/vivid.png"><img src="assets/screenshots/native/vivid.png" alt="A native dashboard with the Vivid skin" width="320" /></a>
-</p>
-
 &bull; **[Music playback](https://kiosksatellite.com/docs/sendspin/):** Synchronized Music Assistant audio through Sendspin, AirPlay from an iPhone, iPad or Mac and the option to follow a Home Assistant or Sonos player. The full-screen Now Playing view shows album art, playback controls and supported lyrics, and the [Music Library](https://kiosksatellite.com/docs/music-library/) browses Music Assistant, Home Assistant or Sonos and plays on any speaker.
 
 <p align="center">
