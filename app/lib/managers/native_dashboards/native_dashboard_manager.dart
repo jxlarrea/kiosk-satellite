@@ -1008,6 +1008,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         Map<String, Object?> attributes,
         String? area,
         String? category,
+        DateTime? changed,
       })
     >?
   >
@@ -1071,6 +1072,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
                   : const <String, Object?>{},
               area: areaOf[e['entity_id']],
               category: categoryOf[e['entity_id']],
+              changed: DateTime.tryParse('${e['last_changed'] ?? ''}'),
             ),
       ];
     } finally {

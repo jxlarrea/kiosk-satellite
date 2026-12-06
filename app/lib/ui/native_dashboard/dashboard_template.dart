@@ -68,6 +68,9 @@ typedef TemplateEntity = ({
   /// `diagnostic` or `config` for an entity Home Assistant files under
   /// diagnostics or settings, null for any other.
   String? category,
+
+  /// When its state last changed, as Home Assistant's `last_changed`.
+  DateTime? changed,
 });
 
 /// The width up to which a template takes two columns: the Echo Show 8's
@@ -88,12 +91,16 @@ Map<String, Object?> fillDashboardTemplate(
   required String path,
   required List<TemplateEntity> entities,
   required Size screen,
+  DateTime? now,
 }) {
   final picks = <String, List<TemplateEntity>>{};
   final slots = template['slots'];
+  final at = now ?? DateTime.now();
   if (slots is Map) {
     for (final MapEntry(:key, :value) in slots.entries) {
-      if (key is String && value is Map) picks[key] = _pick(value, entities);
+      if (key is String && value is Map) {
+        picks[key] = _pick(value, entities, at);
+      }
     }
   }
   final fill = _Filler(picks);
@@ -150,9 +157,14 @@ Map<String, Object?> fillDashboardTemplate(
   return doc;
 }
 
-/// The entities [slot] asks for, the preferred first, then those in an
-/// area, then by area and name.
-List<TemplateEntity> _pick(Map slot, List<TemplateEntity> entities) {
+/// The entities [slot] asks for: those that can be reached first, then
+/// any out of reach for [templateBlip] or less. Each lot puts the
+/// preferred first, then those in an area, then by area and name.
+List<TemplateEntity> _pick(
+  Map slot,
+  List<TemplateEntity> entities,
+  DateTime now,
+) {
   Set<String> words(Object? v) => {
     if (v is String) v,
     if (v is List) ...v.whereType<String>(),
@@ -166,7 +178,7 @@ List<TemplateEntity> _pick(Map slot, List<TemplateEntity> entities) {
   final count = (slot['count'] is int ? slot['count'] as int : 1).clamp(1, 48);
   final found = [
     for (final e in entities)
-      if (_usable(e) &&
+      if ((_usable(e) || _blip(e, now)) &&
           domains.contains(e.id.split('.').first) &&
           (classes.isEmpty || classes.contains(e.attributes['device_class'])) &&
           (slot['numeric'] != true || double.tryParse(e.state) != null) &&
@@ -193,6 +205,10 @@ List<TemplateEntity> _pick(Map slot, List<TemplateEntity> entities) {
   // Then by room and by name in it, so what a handful takes reads room by
   // room, as a light named Channel 1 in each of two rooms would not.
   found.sort((a, b) {
+    // One that dropped out a moment ago fills a place only after those
+    // that can be reached.
+    final u = (_usable(a) ? 0 : 1).compareTo(_usable(b) ? 0 : 1);
+    if (u != 0) return u;
     final s = score(b).compareTo(score(a));
     if (s != 0) return s;
     if (recent) {
@@ -217,6 +233,18 @@ int _lastUsed(TemplateEntity e) {
     e.id.startsWith('scene.') ? e.state : '${e.attributes['last_triggered']}',
   );
   return at?.millisecondsSinceEpoch ?? 0;
+}
+
+/// How long an entity may have been out of reach and still be picked: a
+/// camera or a speaker that reconnects is gone for a moment, a device that
+/// is no more for good.
+const templateBlip = Duration(minutes: 15);
+
+/// [e] could not be reached when the template was filled, but only for
+/// [templateBlip] or less.
+bool _blip(TemplateEntity e, DateTime now) {
+  final changed = e.changed;
+  return changed != null && now.difference(changed) <= templateBlip;
 }
 
 /// An entity worth showing: one that can be reached. Scenes, scripts and

@@ -14,12 +14,14 @@ void main() {
     Map<String, Object?>? a,
     String? area,
     String? category,
+    DateTime? changed,
   }) => (
     id: id,
     state: state,
     attributes: a ?? {'friendly_name': id},
     area: area,
     category: category,
+    changed: changed,
   );
 
   final entities = [
@@ -491,6 +493,72 @@ void main() {
             if (c.type == 'tile') c.config['name'],
       ],
       ['Main Light', 'Lamp'],
+    );
+  });
+
+  test('an entity out of reach for a moment is picked after the others', () {
+    final now = DateTime(2026, 12, 6, 15, 0);
+    List<String> cameras(List<TemplateEntity> from) {
+      final doc = fillDashboardTemplate(
+        {
+          'slots': {
+            'cameras': {'domain': 'camera', 'count': 3},
+          },
+          'views': [
+            {
+              'path': 'one',
+              'title': 'One',
+              'sections': [
+                {
+                  'cards': [
+                    {
+                      'for_each': 'cameras',
+                      'type': 'picture-entity',
+                      'entity': '@item',
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        title: 'Test',
+        path: 'test',
+        entities: from,
+        screen: const Size(1280, 800),
+        now: now,
+      );
+      final sections = (doc['views'] as List).single['sections'] as List;
+      return [
+        for (final s in sections)
+          for (final c in (s as Map)['cards'] as List)
+            '${(c as Map)['entity']}',
+      ];
+    }
+
+    expect(
+      cameras([
+        // Reconnecting: out of reach for two minutes.
+        e(
+          'camera.door',
+          'unavailable',
+          area: 'Entry',
+          changed: now.subtract(const Duration(minutes: 2)),
+        ),
+        // Gone for a day.
+        e(
+          'camera.old',
+          'unavailable',
+          area: 'Attic',
+          changed: now.subtract(const Duration(days: 1)),
+        ),
+        e(
+          'camera.yard',
+          'idle',
+          changed: now.subtract(const Duration(days: 3)),
+        ),
+      ]),
+      ['camera.yard', 'camera.door'],
     );
   });
 }
