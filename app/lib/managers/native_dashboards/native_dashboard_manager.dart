@@ -354,6 +354,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       await _dir!.create(recursive: true);
       await _load();
       await _loadFleet();
+      await _dropRetiredFields();
       _resolveHome();
       final cache = File('${_dir!.path}/state_cache.json');
       if (await cache.exists()) {
@@ -363,6 +364,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     } catch (e) {
       log.warn(name, 'Could not read the stored dashboards: $e');
     }
+    // A remote editor open on a dashboard follows changes made elsewhere.
+    _changes.addListener(
+      () => bus.publish(const RemoteStatusChanged('dashboards')),
+    );
     current.addListener(_follow);
     viewPath.addListener(_follow);
     home.addListener(_follow);
@@ -390,6 +395,25 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       }
     }
     dashboards.value = Map.unmodifiable(found);
+  }
+
+  /// Saves once, without them, the dashboards whose cards still carry the
+  /// per-kiosk values of the retired "Each kiosk picks" (`per_kiosk` and
+  /// `kiosk_values`): nothing reads them, and they went to every kiosk of
+  /// a fleet. A follower leaves its copies to the leader, whose cleaned
+  /// copy reaches it with the next push.
+  Future<void> _dropRetiredFields() async {
+    for (final d in dashboards.value.values.toList()) {
+      if (fromFleet(d.id)) continue;
+      final doc = withoutRetiredFields(d.toJson());
+      if (doc == null) continue;
+      try {
+        await _store(NativeDashboard.fromJson(doc));
+        log.info(name, 'Dropped the retired per-kiosk values of ${d.path}');
+      } catch (e) {
+        log.warn(name, 'Could not drop the per-kiosk values of ${d.path}: $e');
+      }
+    }
   }
 
   NativeDashboard? byPath(String path) {
@@ -1442,6 +1466,22 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       )
       ..register(
         Command(
+          name: 'dashboardRev',
+          description:
+              "One native dashboard's revision, or null when it is gone: "
+              'the remote editor asks it when dashboards change, to tell a '
+              'change of its own from one made elsewhere.',
+          params: const {'id': 'the dashboard id'},
+          handler: (p) async {
+            final d = dashboards.value['${p['id']}'];
+            return CommandResult.ok({
+              'rev': d == null ? null : dashboardRev(d),
+            });
+          },
+        ),
+      )
+      ..register(
+        Command(
           name: 'dashboardGet',
           description: 'One native dashboard, by id or path.',
           params: const {'id': 'the dashboard id', 'path': 'or its path'},
@@ -1674,4 +1714,28 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     themeId.dispose();
     background.dispose();
   }
+}
+
+/// [doc] without the per-kiosk values of the retired "Each kiosk picks"
+/// (`per_kiosk` and `kiosk_values` on its cards), or null when it has none.
+Map<String, Object?>? withoutRetiredFields(Map<String, Object?> doc) {
+  var changed = false;
+  Object? clean(Object? node) {
+    if (node is Map) {
+      final out = <String, Object?>{};
+      for (final MapEntry(:key, :value) in node.entries) {
+        if (key == 'per_kiosk' || key == 'kiosk_values') {
+          changed = true;
+          continue;
+        }
+        out['$key'] = clean(value);
+      }
+      return out;
+    }
+    if (node is List) return [for (final v in node) clean(v)];
+    return node;
+  }
+
+  final out = clean(doc) as Map<String, Object?>;
+  return changed ? out : null;
 }

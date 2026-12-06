@@ -2,6 +2,7 @@ import { haText, t } from './localization.js';
 import { cmd } from './core.js';
 import { messageBox, modalShell, showToast } from './widgets.js';
 import { settingsPanel } from './native_dashboard_settings.js';
+import { watchUpdates } from './live.js';
 
 /* The native dashboard editor in the browser. The kiosk draws the view in
    edit mode offscreen (dashboardPreview), the same canvas its own editor
@@ -207,6 +208,15 @@ function select(options, value, onChange, label) {
 const dockOf = (section) => (section <= -10 ? -10 - section : null);
 
 const sameAt = (a, b) => a && b && a.view === b.view && a.section === b.section && a.card === b.card;
+
+// The card of [doc] at [at], or undefined.
+function cardAt(doc, at) {
+  const dock = dockOf(at.section);
+  if (dock != null) return doc?.docks?.[dock]?.cards?.[at.card];
+  const view = doc?.views?.[at.view];
+  if (at.section < 0) return view?.[at.section === -1 ? 'header' : 'footer']?.cards?.[at.card];
+  return view?.sections?.[at.section]?.cards?.[at.card];
+}
 
 // One of the docks that do not fit, as the kiosk's list behind More
 // names them, or null when dismissed.
@@ -432,6 +442,9 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     root.remove();
     document.body.classList.remove('nde-open');
     window.removeEventListener('keydown', onKey);
+    window.removeEventListener('pointerup', released);
+    window.removeEventListener('pointercancel', released);
+    stopFollow?.();
     resize.disconnect();
     onClose?.();
   }
@@ -1201,6 +1214,67 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     }
     await render();
   }
+
+  // Live follow: the kiosk says when a dashboard is saved, and a change
+  // made elsewhere, on the kiosk or another kiosk of the fleet, is drawn
+  // here at once. Each word asks only the revision, so a change of this
+  // page, already drawn, costs one small command and no picture. A press
+  // held down, as in a drag, and a change of this page on its way are
+  // waited out first.
+  // Hoisted, as close() may run before this point is reached.
+  var pressed = false, waiting = false;
+  function released() {
+    if (!pressed) return;
+    pressed = false;
+    if (waiting) follow();
+  }
+  root.addEventListener('pointerdown', () => { pressed = true; }, true);
+  window.addEventListener('pointerup', released);
+  window.addEventListener('pointercancel', released);
+  const later = () => {
+    waiting = true;
+    if (!pressed) setTimeout(() => { if (waiting) follow(); }, 300);
+  };
+  async function follow() {
+    waiting = false;
+    if (closing || s.rev == null) return;
+    if (pressed || s.busy || saving.size) { later(); return; }
+    const r = await cmd('dashboardRev', { id: s.id }).catch(() => null);
+    const rev = r?.ok ? r.data.rev : null;
+    if (closing || rev == null || rev === s.rev || s.mine.has(rev)) return;
+    if (pressed || s.busy || saving.size) { later(); return; }
+    const before = s.doc;
+    // The picture comes with the revision it shows, and a copy saved
+    // elsewhere is taken with it.
+    await render();
+    if (closing || s.doc === before) return;
+    // The pick stays while the card in its place is the same card, of the
+    // same type for the same entity, as when only its settings changed.
+    // The open panel reads its part again, or closes when the part is gone.
+    const pick = s.selected;
+    const was = pick?.kind === 'card' ? cardAt(before, pick.at) : null;
+    const now = pick?.kind === 'card' ? cardAt(s.doc, pick.at) : null;
+    if (was && (!now || now.type !== was.type || now.entity !== was.entity)) {
+      // Moved, as when a card was added before it: the pick and its panel
+      // go with it when one card of the picture is exactly it.
+      const same = (s.preview?.cards || [])
+        .map((c) => ({ view: c.view, section: c.section, card: c.card }))
+        .filter((at) => JSON.stringify(cardAt(s.doc, at)) === JSON.stringify(was));
+      const panelOnPick = s.panel?.kind === 'card' && sameAt(s.panel.at, pick.at);
+      if (same.length === 1) {
+        s.selected = { kind: 'card', at: same[0] };
+        if (panelOnPick) openPanel({ kind: 'card', at: same[0] });
+      } else {
+        s.selected = null;
+        if (panelOnPick) closePanel();
+      }
+      paintLayer();
+      if (same.length === 1) return;
+    }
+    afterEdit();
+  }
+  // Declared before any close can run: close() ends the watch.
+  var stopFollow = watchUpdates(['dashboards'], follow, { owner: root });
 
   // A click on the page away from the parts lets the pick go.
   body.addEventListener('click', () => { if (s.selected) { s.selected = null; paintLayer(); } });
