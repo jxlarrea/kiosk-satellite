@@ -330,7 +330,7 @@
   "nativeDashboardsTemplateSmallHint": "Minder, grotere kaarten voor een scherm van 8 inch.",
   "nativeDashboardsTemplateExtraSmall": "Zeer klein scherm (960x480)",
   "nativeDashboardsTemplateExtraSmallHint": "Het belangrijkste in een paar grote kaarten voor een scherm van 5 inch.",
-  "nativeDashboardsIntro": "Native dashboards worden rechtstreeks door Android getekend, zonder WebView ertussen. Daardoor openen ze snel en scrollen ze soepel, ook op tragere apparaten.",
+  "nativeDashboardsIntro": "Native dashboards worden rechtstreeks door Kiosk Satellite getekend, zonder WebView ertussen. Daardoor openen ze snel en scrollen ze soepel, ook op tragere apparaten.",
   "nativeDashboardsNameStep": "Geef het dashboard een naam",
   "nativeDashboardsAfterCreating": "Na het maken van het dashboard:",
   "nativeDashboardsSetDefaultCheck": "Instellen als standaarddashboard",

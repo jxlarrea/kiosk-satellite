@@ -46803,7 +46803,7 @@
       ]
     }
   },
-  "nativeDashboardsIntro": "Native dashboards worden rechtstreeks door Android getekend, zonder WebView ertussen. Daardoor openen ze snel en scrollen ze soepel, ook op tragere apparaten.",
+  "nativeDashboardsIntro": "Native dashboards worden rechtstreeks door Kiosk Satellite getekend, zonder WebView ertussen. Daardoor openen ze snel en scrollen ze soepel, ook op tragere apparaten.",
   "@nativeDashboardsIntro": {
     "context": "Native Dashboards:Dashboards",
     "description": "Introduction at the top of the Native Dashboards page, on the device and in the remote admin.",

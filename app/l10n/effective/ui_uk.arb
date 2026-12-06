@@ -46803,7 +46803,7 @@
       ]
     }
   },
-  "nativeDashboardsIntro": "Нативні панелі керування малюються безпосередньо в Android, без WebView, тож швидко відкриваються та плавно прокручуються навіть на повільніших пристроях.",
+  "nativeDashboardsIntro": "Нативні панелі керування малює безпосередньо Kiosk Satellite, без WebView, тож вони швидко відкриваються та плавно прокручуються навіть на повільніших пристроях.",
   "@nativeDashboardsIntro": {
     "context": "Native Dashboards:Dashboards",
     "description": "Introduction at the top of the Native Dashboards page, on the device and in the remote admin.",

@@ -18,6 +18,8 @@ import 'mdi_icon.dart';
 /// would flatten the hierarchy.
 const Map<String, Object> subpageIcons = {
   'Localization Credits': Icons.translate_outlined,
+  // Native Dashboards: the skin, sizes, haptics and tap sounds.
+  'Native Dashboards/User Interface': Icons.tune_outlined,
   // Home Assistant.
   'User Interface': Icons.dashboard_customize_outlined,
   'Theme': Icons.palette_outlined,

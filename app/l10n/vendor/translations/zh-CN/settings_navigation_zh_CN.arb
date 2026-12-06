@@ -330,7 +330,7 @@
   "nativeDashboardsTemplateSmallHint": "为 8 英寸屏幕准备的更少、更大的卡片。",
   "nativeDashboardsTemplateExtraSmall": "超小屏幕 (960x480)",
   "nativeDashboardsTemplateExtraSmallHint": "为 5 英寸屏幕准备的几张大卡片，只放最常用的内容。",
-  "nativeDashboardsIntro": "原生仪表盘直接由 Android 绘制，中间没有 WebView，因此即使在较慢的设备上也能快速打开、流畅滚动。",
+  "nativeDashboardsIntro": "原生仪表盘直接由 Kiosk Satellite 绘制，中间没有 WebView，因此即使在较慢的设备上也能快速打开、流畅滚动。",
   "nativeDashboardsNameStep": "为仪表盘命名",
   "nativeDashboardsAfterCreating": "创建仪表盘后：",
   "nativeDashboardsSetDefaultCheck": "设为默认仪表盘",

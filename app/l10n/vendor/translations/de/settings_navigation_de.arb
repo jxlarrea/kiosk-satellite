@@ -330,7 +330,7 @@
   "nativeDashboardsTemplateSmallHint": "Weniger, größere Karten für einen 8-Zoll-Bildschirm.",
   "nativeDashboardsTemplateExtraSmall": "Sehr kleiner Bildschirm (960x480)",
   "nativeDashboardsTemplateExtraSmallHint": "Das Wichtigste in wenigen großen Karten für einen 5-Zoll-Bildschirm.",
-  "nativeDashboardsIntro": "Native Dashboards werden direkt von Android gezeichnet, ohne WebView dazwischen. Deshalb öffnen sie schnell und scrollen flüssig, auch auf langsameren Geräten.",
+  "nativeDashboardsIntro": "Native Dashboards werden direkt von Kiosk Satellite gezeichnet, ohne WebView dazwischen. Deshalb öffnen sie schnell und scrollen flüssig, auch auf langsameren Geräten.",
   "nativeDashboardsNameStep": "Dashboard benennen",
   "nativeDashboardsAfterCreating": "Nach dem Erstellen des Dashboards:",
   "nativeDashboardsSetDefaultCheck": "Als Standard-Dashboard festlegen",

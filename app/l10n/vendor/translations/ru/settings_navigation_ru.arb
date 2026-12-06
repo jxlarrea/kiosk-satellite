@@ -330,7 +330,7 @@
   "nativeDashboardsTemplateSmallHint": "Меньше карточек, но крупнее, для 8-дюймового экрана.",
   "nativeDashboardsTemplateExtraSmall": "Очень маленький экран (960x480)",
   "nativeDashboardsTemplateExtraSmallHint": "Самое важное в нескольких крупных карточках для 5-дюймового экрана.",
-  "nativeDashboardsIntro": "Нативные панели отрисовываются прямо в Android, без WebView, поэтому быстро открываются и плавно прокручиваются даже на медленных устройствах.",
+  "nativeDashboardsIntro": "Нативные панели отрисовывает прямо Kiosk Satellite, без WebView, поэтому они быстро открываются и плавно прокручиваются даже на медленных устройствах.",
   "nativeDashboardsNameStep": "Назовите панель",
   "nativeDashboardsAfterCreating": "После создания панели:",
   "nativeDashboardsSetDefaultCheck": "Сделать панелью по умолчанию",

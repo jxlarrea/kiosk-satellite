@@ -330,7 +330,7 @@
   "nativeDashboardsTemplateSmallHint": "Mniej, ale większych kart dla ekranu 8-calowego.",
   "nativeDashboardsTemplateExtraSmall": "Bardzo mały ekran (960x480)",
   "nativeDashboardsTemplateExtraSmallHint": "To, co najważniejsze, w kilku dużych kartach dla ekranu 5-calowego.",
-  "nativeDashboardsIntro": "Natywne pulpity są rysowane bezpośrednio przez Androida, bez WebView pośrodku, więc otwierają się szybko i płynnie przewijają, nawet na wolniejszych urządzeniach.",
+  "nativeDashboardsIntro": "Natywne pulpity są rysowane bezpośrednio przez Kiosk Satellite, bez WebView pośrodku, więc otwierają się szybko i płynnie przewijają, nawet na wolniejszych urządzeniach.",
   "nativeDashboardsNameStep": "Nazwij pulpit",
   "nativeDashboardsAfterCreating": "Po utworzeniu pulpitu:",
   "nativeDashboardsSetDefaultCheck": "Ustaw jako domyślny pulpit",

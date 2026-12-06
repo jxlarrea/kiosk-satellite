@@ -46803,7 +46803,7 @@
       ]
     }
   },
-  "nativeDashboardsIntro": "Нативные панели отрисовываются прямо в Android, без WebView, поэтому быстро открываются и плавно прокручиваются даже на медленных устройствах.",
+  "nativeDashboardsIntro": "Нативные панели отрисовывает прямо Kiosk Satellite, без WebView, поэтому они быстро открываются и плавно прокручиваются даже на медленных устройствах.",
   "@nativeDashboardsIntro": {
     "context": "Native Dashboards:Dashboards",
     "description": "Introduction at the top of the Native Dashboards page, on the device and in the remote admin.",

@@ -4001,7 +4001,7 @@
       ]
     }
   },
-  "nativeDashboardsIntro": "Native dashboards are drawn directly by Android with no WebView in between, so they open fast and scroll smoothly, even on slower devices.",
+  "nativeDashboardsIntro": "Native dashboards are drawn directly by Kiosk Satellite with no WebView in between, so they open fast and scroll smoothly, even on slower devices.",
   "@nativeDashboardsIntro": {
     "context": "Native Dashboards:Dashboards",
     "description": "Introduction at the top of the Native Dashboards page, on the device and in the remote admin.",

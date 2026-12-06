@@ -12599,7 +12599,7 @@ class UiStringsFr extends UiStrings {
 
   @override
   String get nativeDashboardsIntro =>
-      'Les tableaux de bord natifs sont dessinés directement par Android, sans WebView entre les deux. Ils s\'ouvrent donc vite et défilent de façon fluide, même sur les appareils plus lents.';
+      'Les tableaux de bord natifs sont dessinés directement par Kiosk Satellite, sans WebView entre les deux. Ils s\'ouvrent donc vite et défilent de façon fluide, même sur les appareils plus lents.';
 
   @override
   String get nativeDashboardsNameStep => 'Nommer le tableau de bord';

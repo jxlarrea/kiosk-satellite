@@ -12526,7 +12526,7 @@ class UiStringsNl extends UiStrings {
 
   @override
   String get nativeDashboardsIntro =>
-      'Native dashboards worden rechtstreeks door Android getekend, zonder WebView ertussen. Daardoor openen ze snel en scrollen ze soepel, ook op tragere apparaten.';
+      'Native dashboards worden rechtstreeks door Kiosk Satellite getekend, zonder WebView ertussen. Daardoor openen ze snel en scrollen ze soepel, ook op tragere apparaten.';
 
   @override
   String get nativeDashboardsNameStep => 'Geef het dashboard een naam';

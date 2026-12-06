@@ -11845,7 +11845,7 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get nativeDashboardsIntro =>
-      '原生仪表盘直接由 Android 绘制，中间没有 WebView，因此即使在较慢的设备上也能快速打开、流畅滚动。';
+      '原生仪表盘直接由 Kiosk Satellite 绘制，中间没有 WebView，因此即使在较慢的设备上也能快速打开、流畅滚动。';
 
   @override
   String get nativeDashboardsNameStep => '为仪表盘命名';
@@ -29752,7 +29752,7 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsIntro =>
-      '原生仪表盘直接由 Android 绘制，中间没有 WebView，因此即使在较慢的设备上也能快速打开、流畅滚动。';
+      '原生仪表盘直接由 Kiosk Satellite 绘制，中间没有 WebView，因此即使在较慢的设备上也能快速打开、流畅滚动。';
 
   @override
   String get nativeDashboardsNameStep => '为仪表盘命名';

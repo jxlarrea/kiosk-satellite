@@ -330,7 +330,7 @@
   "nativeDashboardsTemplateSmallHint": "Meno schede, più grandi, per uno schermo da 8 pollici.",
   "nativeDashboardsTemplateExtraSmall": "Schermo molto piccolo (960x480)",
   "nativeDashboardsTemplateExtraSmallHint": "L'essenziale in poche schede grandi per uno schermo da 5 pollici.",
-  "nativeDashboardsIntro": "Le plance native sono disegnate direttamente da Android, senza una WebView in mezzo, quindi si aprono in fretta e scorrono in modo fluido, anche sui dispositivi più lenti.",
+  "nativeDashboardsIntro": "Le plance native sono disegnate direttamente da Kiosk Satellite, senza una WebView in mezzo, quindi si aprono in fretta e scorrono in modo fluido, anche sui dispositivi più lenti.",
   "nativeDashboardsNameStep": "Dai un nome alla plancia",
   "nativeDashboardsAfterCreating": "Dopo aver creato la plancia:",
   "nativeDashboardsSetDefaultCheck": "Imposta come plancia predefinita",

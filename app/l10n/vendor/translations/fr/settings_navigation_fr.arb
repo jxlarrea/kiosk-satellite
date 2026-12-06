@@ -330,7 +330,7 @@
   "nativeDashboardsTemplateSmallHint": "Moins de cartes, plus grandes, pour un écran de 8 pouces.",
   "nativeDashboardsTemplateExtraSmall": "Très petit écran (960x480)",
   "nativeDashboardsTemplateExtraSmallHint": "L'essentiel en quelques grandes cartes pour un écran de 5 pouces.",
-  "nativeDashboardsIntro": "Les tableaux de bord natifs sont dessinés directement par Android, sans WebView entre les deux. Ils s'ouvrent donc vite et défilent de façon fluide, même sur les appareils plus lents.",
+  "nativeDashboardsIntro": "Les tableaux de bord natifs sont dessinés directement par Kiosk Satellite, sans WebView entre les deux. Ils s'ouvrent donc vite et défilent de façon fluide, même sur les appareils plus lents.",
   "nativeDashboardsNameStep": "Nommer le tableau de bord",
   "nativeDashboardsAfterCreating": "Après la création du tableau de bord :",
   "nativeDashboardsSetDefaultCheck": "Définir comme tableau de bord par défaut",

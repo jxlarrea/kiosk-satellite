@@ -12517,7 +12517,7 @@ class UiStringsPl extends UiStrings {
 
   @override
   String get nativeDashboardsIntro =>
-      'Natywne pulpity są rysowane bezpośrednio przez Androida, bez WebView pośrodku, więc otwierają się szybko i płynnie przewijają, nawet na wolniejszych urządzeniach.';
+      'Natywne pulpity są rysowane bezpośrednio przez Kiosk Satellite, bez WebView pośrodku, więc otwierają się szybko i płynnie przewijają, nawet na wolniejszych urządzeniach.';
 
   @override
   String get nativeDashboardsNameStep => 'Nazwij pulpit';

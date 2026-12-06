@@ -371,6 +371,17 @@ class AppContainer {
     calendar.visible.addListener(
       () => browser.setCovered('calendar', covered: calendar.visible.value),
     );
+    // A native dashboard opened over the page hides it too. With the page
+    // left drawing under it, Flutter composites through an image view on
+    // older Android, and a dashboard that animates, such as a spinning
+    // icon or a texture card, then costs a bitmap and a garbage collection
+    // every few frames: 140% of a core on the Echo Show 5.
+    nativeDashboards.current.addListener(
+      () => browser.setCovered(
+        'native dashboard',
+        covered: nativeDashboards.current.value != null,
+      ),
+    );
     screensaver.nowPlayingCovers.addListener(
       () => browser.setCovered(
         'now playing',

@@ -46803,7 +46803,7 @@
       ]
     }
   },
-  "nativeDashboardsIntro": "原生仪表盘直接由 Android 绘制，中间没有 WebView，因此即使在较慢的设备上也能快速打开、流畅滚动。",
+  "nativeDashboardsIntro": "原生仪表盘直接由 Kiosk Satellite 绘制，中间没有 WebView，因此即使在较慢的设备上也能快速打开、流畅滚动。",
   "@nativeDashboardsIntro": {
     "context": "Native Dashboards:Dashboards",
     "description": "Introduction at the top of the Native Dashboards page, on the device and in the remote admin.",

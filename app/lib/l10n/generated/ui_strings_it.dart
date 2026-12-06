@@ -12573,7 +12573,7 @@ class UiStringsIt extends UiStrings {
 
   @override
   String get nativeDashboardsIntro =>
-      'Le plance native sono disegnate direttamente da Android, senza una WebView in mezzo, quindi si aprono in fretta e scorrono in modo fluido, anche sui dispositivi più lenti.';
+      'Le plance native sono disegnate direttamente da Kiosk Satellite, senza una WebView in mezzo, quindi si aprono in fretta e scorrono in modo fluido, anche sui dispositivi più lenti.';
 
   @override
   String get nativeDashboardsNameStep => 'Dai un nome alla plancia';

@@ -12638,7 +12638,7 @@ class UiStringsDe extends UiStrings {
 
   @override
   String get nativeDashboardsIntro =>
-      'Native Dashboards werden direkt von Android gezeichnet, ohne WebView dazwischen. Deshalb öffnen sie schnell und scrollen flüssig, auch auf langsameren Geräten.';
+      'Native Dashboards werden direkt von Kiosk Satellite gezeichnet, ohne WebView dazwischen. Deshalb öffnen sie schnell und scrollen flüssig, auch auf langsameren Geräten.';
 
   @override
   String get nativeDashboardsNameStep => 'Dashboard benennen';

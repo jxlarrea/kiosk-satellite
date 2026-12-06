@@ -311,7 +311,10 @@ with sync_playwright() as playwright:
     assert not [f for f in frames if f.get('type') == 'command'], frames
     change('ha.url', 'http://ha.example/')
     page.wait_for_timeout(1500)
-    assert [f.get('name') for f in frames if f.get('type') == 'command'] == ['haStatus'], frames
+    # The Home Assistant tile reads a native start dashboard's status
+    # beside haStatus.
+    assert sorted(f.get('name') for f in frames if f.get('type') == 'command') == [
+        'haStatus', 'nativeDashboardStatus'], frames
 
     # TLS has its own Device page and uses the shared copy control and dialog.
     page.locator('#tabs button[data-tab="device"]').click()

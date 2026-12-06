@@ -12596,7 +12596,7 @@ class UiStringsEs extends UiStrings {
 
   @override
   String get nativeDashboardsIntro =>
-      'Los paneles nativos se dibujan directamente en Android, sin un WebView de por medio, así que se abren rápido y se desplazan con fluidez, incluso en dispositivos más lentos.';
+      'Kiosk Satellite dibuja los paneles nativos directamente, sin un WebView de por medio, así que se abren rápido y se desplazan con fluidez, incluso en dispositivos más lentos.';
 
   @override
   String get nativeDashboardsNameStep => 'Ponle nombre al panel';

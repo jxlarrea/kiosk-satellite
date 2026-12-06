@@ -330,7 +330,7 @@
   "nativeDashboardsTemplateSmallHint": "Менше карток, але більших, для 8-дюймового екрана.",
   "nativeDashboardsTemplateExtraSmall": "Дуже малий екран (960x480)",
   "nativeDashboardsTemplateExtraSmallHint": "Найважливіше в кількох великих картках для 5-дюймового екрана.",
-  "nativeDashboardsIntro": "Нативні панелі керування малюються безпосередньо в Android, без WebView, тож швидко відкриваються та плавно прокручуються навіть на повільніших пристроях.",
+  "nativeDashboardsIntro": "Нативні панелі керування малює безпосередньо Kiosk Satellite, без WebView, тож вони швидко відкриваються та плавно прокручуються навіть на повільніших пристроях.",
   "nativeDashboardsNameStep": "Назвіть панель керування",
   "nativeDashboardsAfterCreating": "Після створення панелі керування:",
   "nativeDashboardsSetDefaultCheck": "Зробити панеллю керування за замовчуванням",

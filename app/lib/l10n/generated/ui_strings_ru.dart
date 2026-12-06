@@ -12485,7 +12485,7 @@ class UiStringsRu extends UiStrings {
 
   @override
   String get nativeDashboardsIntro =>
-      'Нативные панели отрисовываются прямо в Android, без WebView, поэтому быстро открываются и плавно прокручиваются даже на медленных устройствах.';
+      'Нативные панели отрисовывает прямо Kiosk Satellite, без WebView, поэтому они быстро открываются и плавно прокручиваются даже на медленных устройствах.';
 
   @override
   String get nativeDashboardsNameStep => 'Назовите панель';

@@ -330,7 +330,7 @@
   "nativeDashboardsTemplateSmallHint": "Menos tarjetas y más grandes para una pantalla de 8 pulgadas.",
   "nativeDashboardsTemplateExtraSmall": "Pantalla muy pequeña (960x480)",
   "nativeDashboardsTemplateExtraSmallHint": "Lo esencial en unas pocas tarjetas grandes para una pantalla de 5 pulgadas.",
-  "nativeDashboardsIntro": "Los paneles nativos se dibujan directamente en Android, sin un WebView de por medio, así que se abren rápido y se desplazan con fluidez, incluso en dispositivos más lentos.",
+  "nativeDashboardsIntro": "Kiosk Satellite dibuja los paneles nativos directamente, sin un WebView de por medio, así que se abren rápido y se desplazan con fluidez, incluso en dispositivos más lentos.",
   "nativeDashboardsNameStep": "Ponle nombre al panel",
   "nativeDashboardsAfterCreating": "Después de crear el panel:",
   "nativeDashboardsSetDefaultCheck": "Establecer como panel predeterminado",

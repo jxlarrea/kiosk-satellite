@@ -21792,7 +21792,7 @@ abstract class UiStrings {
   /// Introduction at the top of the Native Dashboards page, on the device and in the remote admin.
   ///
   /// In en, this message translates to:
-  /// **'Native dashboards are drawn directly by Android with no WebView in between, so they open fast and scroll smoothly, even on slower devices.'**
+  /// **'Native dashboards are drawn directly by Kiosk Satellite with no WebView in between, so they open fast and scroll smoothly, even on slower devices.'**
   String get nativeDashboardsIntro;
 
   /// Title of the second step of the Start from template wizard, where the new dashboard gets its name.

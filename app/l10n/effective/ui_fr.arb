@@ -46803,7 +46803,7 @@
       ]
     }
   },
-  "nativeDashboardsIntro": "Les tableaux de bord natifs sont dessinés directement par Android, sans WebView entre les deux. Ils s'ouvrent donc vite et défilent de façon fluide, même sur les appareils plus lents.",
+  "nativeDashboardsIntro": "Les tableaux de bord natifs sont dessinés directement par Kiosk Satellite, sans WebView entre les deux. Ils s'ouvrent donc vite et défilent de façon fluide, même sur les appareils plus lents.",
   "@nativeDashboardsIntro": {
     "context": "Native Dashboards:Dashboards",
     "description": "Introduction at the top of the Native Dashboards page, on the device and in the remote admin.",
