@@ -8,6 +8,8 @@ import '../../managers/settings/definitions.dart' show isClockBackgroundUrl;
 
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
+import 'dashboard_skins.dart';
+import 'skin_material.dart';
 
 /// The three screen classes layouts and conditions use, measured in logical
 /// pixels after Scale UI: a phone in portrait, a short panel like the Echo
@@ -216,13 +218,90 @@ class DashboardTheme {
     this.inactive,
     this.haColors = false,
     this.cardRadius,
+    this.skin,
+    this.ownFill,
   });
+
+  /// A plugin skin [skin] in one of the app's modes: its colors over the
+  /// Default skin's of that mode, its font, corners, controls, material and
+  /// background.
+  factory DashboardTheme._fromSkin(
+    String id,
+    SkinMode skin,
+    DashboardTheme base,
+  ) {
+    Color c(String key, Color fallback) => skin.colors[key] ?? fallback;
+    final primary = c('primary', base.primary);
+    final theme = DashboardTheme._(
+      id: id,
+      dark: skin.dark,
+      background: c('background', base.background),
+      card: c('card', base.card),
+      cardBorder: c('border', base.cardBorder),
+      box: c('box', base.box),
+      text: c('text', base.text),
+      muted: c('muted', base.muted),
+      primary: primary,
+      fill: c('fill', primary),
+      inactive:
+          skin.colors['inactive'] ?? (skin.stateColors ? base.inactive : null),
+      dialog: skin.colors['dialog'],
+      haColors: skin.stateColors,
+      cardRadius: skin.radius ?? base.cardRadius,
+      fontFamily: skin.fontFamily,
+      tapSound: skin.tapSound ?? base.tapSound,
+      skin: skin,
+    );
+    final own = skin.controls;
+    if (own == null) return theme;
+    return theme._copyControls(
+      theme.controls.copyWith(
+        roundness: own.roundness,
+        maxRadius: own.maxRadius,
+        rim: own.rim,
+        rimWidth: own.rimWidth,
+      ),
+    );
+  }
+
+  DashboardTheme _copyControls(DashboardControls controls) => DashboardTheme._(
+    id: id,
+    dark: dark,
+    background: background,
+    card: card,
+    cardBorder: cardBorder,
+    box: box,
+    text: text,
+    muted: muted,
+    primary: primary,
+    fill: fill,
+    tapSound: tapSound,
+    glass: glass,
+    daylight: daylight,
+    dialog: dialog,
+    sketch: sketch,
+    fontFamily: fontFamily,
+    ownControls: controls,
+    inactive: inactive,
+    haColors: haColors,
+    cardRadius: cardRadius,
+    skin: skin,
+    ownFill: ownFill,
+  );
 
   /// The theme [id] names, in the app's light or dark: `default` or
   /// `glass`. An unknown id is the Default theme.
   factory DashboardTheme.of(BuildContext context, {String id = 'default'}) {
     final scheme = Theme.of(context).colorScheme;
     final dark = scheme.brightness == Brightness.dark;
+    // A plugin's skin, while the plugin is on. Without it, the Default.
+    if (isPluginDashboardSkin(id)) {
+      final skin = dashboardSkins[id];
+      final base = DashboardTheme.of(context);
+      return skin == null
+          ? base
+          : DashboardTheme._fromSkin(id, skin.of(dark: dark), base);
+    }
     if (id == 'notebook') {
       // Ink on a notebook page: cream paper and deep blue ink by day, a
       // graphite page and pale ink at night.
@@ -355,6 +434,13 @@ class DashboardTheme {
   /// The corner radius of the theme's cards, or null for the metrics' own.
   final double? cardRadius;
 
+  /// The plugin skin this theme comes from, in the app's mode, or null for
+  /// a built-in skin.
+  final SkinMode? skin;
+
+  /// A card's own background color over a plugin skin's material fill.
+  final Color? ownFill;
+
   /// How the buttons and sliders inside cards and the more info dialog
   /// look: their corners, fill, rim and icon at rest and when on, and a
   /// slider's track, fill and knob. A theme sets its own, so a plugin theme
@@ -399,7 +485,9 @@ class DashboardTheme {
       ? const [
           Shadow(color: Color(0x59000000), offset: Offset(0, 1), blurRadius: 3),
         ]
-      : null;
+      : skin?.textShadow == null
+      ? null
+      : [skin!.textShadow!];
 
   /// A card's box: the surface and its hairline, or on glass the tint with
   /// a soft sheen from the top and a white rim.
@@ -460,6 +548,8 @@ class DashboardTheme {
       box: Color.lerp(color, ink, .14)!,
       inactive: inactive == null ? null : ink.withValues(alpha: .5),
       cardBorder: sketch ? ink.withValues(alpha: .85) : cardBorder,
+      // A plugin skin's material takes the color as its fill.
+      ownFill: skin?.material == null ? null : color,
     );
   }
 
@@ -471,6 +561,7 @@ class DashboardTheme {
     Color? text,
     Color? muted,
     Color? inactive,
+    Color? ownFill,
   }) => DashboardTheme._(
     id: id,
     dark: dark ?? this.dark,
@@ -492,6 +583,8 @@ class DashboardTheme {
     inactive: inactive ?? this.inactive,
     haColors: haColors,
     cardRadius: cardRadius,
+    skin: skin,
+    ownFill: ownFill ?? this.ownFill,
   );
 
   /// A Heading card's text: the title in the text color, a subtitle in the
@@ -644,6 +737,28 @@ class DashboardControls {
   }
 
   Color fillFor(bool on, Color accent) => on ? onFill(accent) : fill;
+
+  /// These controls with a skin's corners and rim.
+  DashboardControls copyWith({
+    double? roundness,
+    double? maxRadius,
+    Color? rim,
+    double? rimWidth,
+  }) => DashboardControls(
+    roundness: roundness ?? this.roundness,
+    maxRadius: maxRadius ?? this.maxRadius,
+    fill: fill,
+    icon: icon,
+    mutedIcon: mutedIcon,
+    onFill: onFill,
+    onIcon: onIcon,
+    track: track,
+    sliderFill: sliderFill,
+    knob: knob,
+    rim: rim ?? this.rim,
+    onRim: onRim,
+    rimWidth: rimWidth ?? this.rimWidth,
+  );
 }
 
 /// What lies behind the cards: the person's own color or image when one
@@ -660,7 +775,10 @@ class DashboardBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fallback = theme.glass
+    final skinned = theme.skin?.background;
+    final fallback = skinned != null
+        ? SkinBackdrop(background: skinned)
+        : theme.glass
         ? GlassBackground(daylight: theme.daylight)
         : theme.sketch
         ? NotebookBackground(paper: theme.background, dark: theme.dark)

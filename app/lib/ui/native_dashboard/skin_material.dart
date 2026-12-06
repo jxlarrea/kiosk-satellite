@@ -1,0 +1,490 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+
+import 'dashboard_skins.dart';
+
+/// A card drawn in a skin's material: its shadows, the blur behind it,
+/// its fill, highlights and inner shadows, and its border, all in one
+/// painter, with [child] clipped to its shape. The card's state, on,
+/// pressed or unavailable, picks the layers the skin sets for it. Blur is
+/// left out where [blur] is false, as on a slow device.
+class SkinCardShell extends StatefulWidget {
+  const SkinCardShell({
+    super.key,
+    required this.material,
+    required this.radius,
+    required this.child,
+    this.on = false,
+    this.unavailable = false,
+    this.blur = true,
+    this.smooth = true,
+    this.fill,
+  });
+
+  final SkinMaterial material;
+  final double radius;
+  final Widget child;
+  final bool on;
+  final bool unavailable;
+  final bool blur;
+
+  /// Superellipse corners where the skin asks for them. False draws round
+  /// corners instead, cheaper on a slow GPU.
+  final bool smooth;
+
+  /// A card's own background color, in place of the skin's fill.
+  final Color? fill;
+
+  @override
+  State<SkinCardShell> createState() => _SkinCardShellState();
+}
+
+class _SkinCardShellState extends State<SkinCardShell> {
+  bool _pressed = false;
+
+  void _press(bool down) {
+    if (_pressed != down) setState(() => _pressed = down);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    var m = widget.material.forState(
+      on: widget.on,
+      pressed: _pressed,
+      unavailable: widget.unavailable,
+    );
+    final own = widget.fill;
+    if (own != null) m = m.merge(SkinMaterial(fill: SkinPaint(color: own)));
+    if (!widget.smooth && m.squircle) m = m.rounded();
+    final radii = m.radii(widget.radius);
+    // Flutter's own clips for these shapes: a general path clip costs a
+    // frame of its own on a slow GPU, as on the Echo Show 5.
+    Widget clip(Widget child) => m.squircle
+        ? ClipRSuperellipse(borderRadius: radii, child: child)
+        : ClipRRect(borderRadius: radii, child: child);
+    final blur = widget.blur ? m.blur : null;
+    // What makes this card's material differ from another's of the same
+    // skin and size: its state and own color. The layers under the
+    // content are baked once per key and size.
+    final key =
+        '${identityHashCode(widget.material)}|${widget.on}|$_pressed|'
+        '${widget.unavailable}|${own?.toARGB32()}|${widget.smooth}|'
+        // An image that finished decoding bakes the material again.
+        '${dashboardSkins.version}';
+    Widget card = CustomPaint(
+      painter: SkinMaterialPainter(
+        m,
+        radii,
+        under: true,
+        bakeKey: key,
+        ratio: MediaQuery.devicePixelRatioOf(context),
+      ),
+      foregroundPainter: SkinMaterialPainter(m, radii, under: false),
+      child: clip(widget.child),
+    );
+    if (blur != null && blur > 0) {
+      card = Stack(
+        fit: StackFit.passthrough,
+        children: [
+          Positioned.fill(
+            child: clip(
+              BackdropFilter(
+                filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ),
+          card,
+        ],
+      );
+    }
+    if (m.opacity < 1) card = Opacity(opacity: m.opacity, child: card);
+    if (!widget.material.reactsToPress) return card;
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (_) => _press(true),
+      onPointerUp: (_) => _press(false),
+      onPointerCancel: (_) => _press(false),
+      child: card,
+    );
+  }
+}
+
+/// Paints a [SkinMaterial]: [under] the card's content its outer shadows,
+/// tint, fill, highlights and inner shadows, and over it its border, so
+/// the border stays crisp over a picture that fills the card.
+class SkinMaterialPainter extends CustomPainter {
+  const SkinMaterialPainter(
+    this.m,
+    this.radii, {
+    required this.under,
+    this.bakeKey,
+    this.ratio = 1,
+  });
+
+  final SkinMaterial m;
+  final BorderRadius radii;
+  final bool under;
+
+  /// With a key, the layers under the content are drawn once into an
+  /// image, per key, size and pixel ratio, and each frame after only
+  /// copies it: blurred shadows cost a frame of their own on a slow GPU,
+  /// and an image costs next to nothing.
+  final String? bakeKey;
+  final double ratio;
+
+  /// The baked materials, newest last. The oldest go past [_bakeLimit].
+  static final _bakes = <String, ui.Image>{};
+
+  /// Bytes the baked materials may take together, newest kept: less on a
+  /// device with little memory ([small]).
+  static int get _bakeBudget => (small ? 12 : 32) * 1024 * 1024;
+
+  /// Set by the cards from the dashboards' manager.
+  static bool small = false;
+
+  /// Lets go of every baked material, as when the dashboards change skin.
+  static void forgetBakes() {
+    for (final image in _bakes.values) {
+      image.dispose();
+    }
+    _bakes.clear();
+    _bakeBytes = 0;
+  }
+
+  static var _bakeBytes = 0;
+
+  static int _bytes(ui.Image i) => i.width * i.height * 4;
+
+  /// How far the outer shadows reach past the card.
+  double get _reach => m.shadows
+      .where((s) => !s.inset)
+      .fold(
+        0.0,
+        (r, s) => math.max(r, s.blur * 2 + s.spread + s.offset.distance),
+      );
+
+  Path _shape(Rect rect) => m.squircle
+      ? (Path()..addRSuperellipse(radii.toRSuperellipse(rect)))
+      : (Path()..addRRect(radii.toRRect(rect)));
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (under) {
+      final key = bakeKey;
+      final outer = m.shadows.where((s) => !s.inset).toList();
+      if (key != null &&
+          outer.isNotEmpty &&
+          size.width > 0 &&
+          size.height > 0) {
+        _bakedShadows(canvas, size, key, outer);
+      } else {
+        _drawShadows(canvas, size, outer);
+      }
+      _drawBody(canvas, size);
+      return;
+    }
+    final rect = Offset.zero & size;
+    final b = m.border;
+    if (b != null && b.width > 0) {
+      final inner = rect.deflate(b.width / 2);
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = b.width;
+      if (b.gradient != null) {
+        paint.shader = b.gradient!.createShader(rect);
+      } else {
+        paint.color = b.color ?? const Color(0x00000000);
+      }
+      // The shape's own stroke rather than a path's: cheaper to draw.
+      if (m.squircle) {
+        canvas.drawRSuperellipse(radii.toRSuperellipse(inner), paint);
+      } else {
+        canvas.drawRRect(radii.toRRect(inner), paint);
+      }
+    }
+  }
+
+  /// The outer shadows from an image drawn once per key and size: a soft
+  /// shadow loses nothing at half the screen's resolution, so the image is
+  /// that size, a quarter of the memory. A sharp one keeps full resolution.
+  void _bakedShadows(
+    Canvas canvas,
+    Size size,
+    String key,
+    List<SkinShadow> outer,
+  ) {
+    final reach = _reach.ceilToDouble();
+    final scale = ratio * (outer.every((s) => s.blur >= 4) ? .5 : 1);
+    final id =
+        '$key|${size.width.toStringAsFixed(1)}x'
+        '${size.height.toStringAsFixed(1)}|$scale|${radii.hashCode}';
+    var image = _bakes.remove(id);
+    if (image == null) {
+      final recorder = ui.PictureRecorder();
+      final c = Canvas(recorder)
+        ..scale(scale)
+        ..translate(reach, reach);
+      _drawShadows(c, size, outer);
+      final picture = recorder.endRecording();
+      image = picture.toImageSync(
+        ((size.width + reach * 2) * scale).ceil(),
+        ((size.height + reach * 2) * scale).ceil(),
+      );
+      picture.dispose();
+      _bakeBytes += _bytes(image);
+      while (_bakeBytes > _bakeBudget && _bakes.isNotEmpty) {
+        final old = _bakes.remove(_bakes.keys.first)!;
+        _bakeBytes -= _bytes(old);
+        old.dispose();
+      }
+    }
+    _bakes[id] = image;
+    canvas.drawImageRect(
+      image,
+      Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
+      Rect.fromLTWH(-reach, -reach, image.width / scale, image.height / scale),
+      Paint()..filterQuality = FilterQuality.medium,
+    );
+  }
+
+  void _drawShadows(Canvas canvas, Size size, List<SkinShadow> outer) {
+    final rect = Offset.zero & size;
+    for (final s in outer) {
+      final path = _shape(rect.inflate(s.spread)).shift(s.offset);
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = s.color
+          ..maskFilter = s.blur > 0
+              ? MaskFilter.blur(BlurStyle.normal, _sigma(s.blur))
+              : null,
+      );
+    }
+  }
+
+  /// The layers inside the card: tint, fill, highlights and inner shadows.
+  void _drawBody(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final shape = _shape(rect);
+    canvas.save();
+    canvas.clipPath(shape);
+    if (m.tint != null) canvas.drawRect(rect, Paint()..color = m.tint!);
+    final fill = m.fill;
+    if (fill != null) _layer(canvas, rect, fill);
+    for (final h in m.highlights) {
+      _layer(canvas, rect, h);
+    }
+    for (final s in m.shadows.where((s) => s.inset)) {
+      // A blurred ring around the outside of the card, pushed in by its
+      // offset and spread, seen through the card's own shape.
+      final ring = Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(rect.inflate(s.blur * 2 + 40))
+        ..addPath(_shape(rect.deflate(s.spread)).shift(s.offset), Offset.zero);
+      canvas.drawPath(
+        ring,
+        Paint()
+          ..color = s.color
+          ..maskFilter = s.blur > 0
+              ? MaskFilter.blur(BlurStyle.normal, _sigma(s.blur))
+              : null,
+      );
+    }
+    canvas.restore();
+  }
+
+  void _layer(Canvas canvas, Rect rect, SkinPaint p) {
+    final paint = Paint()..blendMode = p.blend ?? BlendMode.srcOver;
+    if (p.image != null) {
+      final image = skinImage(p.image!);
+      if (image == null) return;
+      paint.color = Color.fromRGBO(0, 0, 0, p.opacity);
+      if (p.tile) {
+        paint.shader = ImageShader(
+          image,
+          TileMode.repeated,
+          TileMode.repeated,
+          Matrix4.identity().storage,
+          filterQuality: FilterQuality.low,
+        );
+        canvas.drawRect(rect, paint);
+      } else {
+        paintImage(
+          canvas: canvas,
+          rect: rect,
+          image: image,
+          fit: BoxFit.cover,
+          opacity: p.opacity,
+          blendMode: paint.blendMode,
+          filterQuality: FilterQuality.medium,
+        );
+      }
+      return;
+    }
+    if (p.gradient != null) {
+      paint.shader = p.gradient!.createShader(rect);
+      if (p.opacity < 1) {
+        canvas.saveLayer(
+          rect,
+          Paint()..color = Color.fromRGBO(0, 0, 0, p.opacity),
+        );
+        canvas.drawRect(rect, paint);
+        canvas.restore();
+      } else {
+        canvas.drawRect(rect, paint);
+      }
+      return;
+    }
+    if (p.color != null) {
+      paint.color = p.color!.withValues(alpha: p.color!.a * p.opacity);
+      canvas.drawRect(rect, paint);
+    }
+  }
+
+  // CSS blurs by radius, Flutter by sigma.
+  static double _sigma(double radius) => radius * .57735 + .5;
+
+  @override
+  bool shouldRepaint(SkinMaterialPainter old) =>
+      old.bakeKey != bakeKey ||
+      old.radii != radii ||
+      old.under != under ||
+      old.ratio != ratio ||
+      (bakeKey == null && old.m != m);
+}
+
+/// A skin's background: its fill, a blurred image baked once at a quarter
+/// of the screen's size and stretched, glows over it and a tint over all.
+/// Nothing in it is drawn again per frame.
+class SkinBackdrop extends StatefulWidget {
+  const SkinBackdrop({super.key, required this.background});
+
+  final SkinBackground background;
+
+  @override
+  State<SkinBackdrop> createState() => _SkinBackdropState();
+}
+
+class _SkinBackdropState extends State<SkinBackdrop> {
+  ui.Image? _blurred;
+  String? _blurredOf;
+
+  @override
+  void dispose() {
+    _blurred?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _bake(ui.Image source, String key, double blur) async {
+    _blurredOf = key;
+    // A quarter of the screen is plenty for a blur, and cheap to stretch.
+    final scale = math.min(1.0, 480 / math.max(source.width, source.height));
+    final w = math.max(1, (source.width * scale).round());
+    final h = math.max(1, (source.height * scale).round());
+    final recorder = ui.PictureRecorder();
+    // Drawn straight at the small size and blurred there: half the blur
+    // asked for at this size reads as about the blur asked for on screen.
+    Canvas(recorder).drawImageRect(
+      source,
+      Offset.zero & Size(source.width.toDouble(), source.height.toDouble()),
+      Offset.zero & Size(w.toDouble(), h.toDouble()),
+      Paint()
+        ..filterQuality = FilterQuality.medium
+        ..imageFilter = ui.ImageFilter.blur(
+          sigmaX: blur / 2,
+          sigmaY: blur / 2,
+          tileMode: TileMode.clamp,
+        ),
+    );
+    final picture = recorder.endRecording();
+    final image = await picture.toImage(w, h);
+    picture.dispose();
+    if (!mounted || _blurredOf != key) {
+      image.dispose();
+      return;
+    }
+    setState(() {
+      _blurred?.dispose();
+      _blurred = image;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final b = widget.background;
+    final source = b.fill.image == null ? null : skinImage(b.fill.image!);
+    if (source != null && b.blur > 0) {
+      final key = '${b.fill.image}|${b.blur}';
+      if (_blurredOf != key) unawaited(_bake(source, key, b.blur));
+    }
+    final blurred = _blurred;
+    return RepaintBoundary(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (source != null)
+            RawImage(
+              image: b.blur > 0 ? blurred : source,
+              fit: BoxFit.cover,
+              filterQuality: FilterQuality.medium,
+            )
+          else
+            CustomPaint(painter: _BackgroundPainter(b)),
+          if (b.glows.isNotEmpty || b.tint != null)
+            CustomPaint(painter: _GlowPainter(b)),
+        ],
+      ),
+    );
+  }
+}
+
+class _BackgroundPainter extends CustomPainter {
+  const _BackgroundPainter(this.b);
+  final SkinBackground b;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final p = Paint();
+    if (b.fill.gradient != null) {
+      p.shader = b.fill.gradient!.createShader(rect);
+    } else {
+      p.color = b.fill.color ?? const Color(0xFF000000);
+    }
+    canvas.drawRect(rect, p);
+  }
+
+  @override
+  bool shouldRepaint(_BackgroundPainter old) => old.b != b;
+}
+
+class _GlowPainter extends CustomPainter {
+  const _GlowPainter(this.b);
+  final SkinBackground b;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final g in b.glows) {
+      final r = size.longestSide * g.radius;
+      final c = g.at.alongSize(size);
+      canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [g.color, g.color.withValues(alpha: 0)],
+          ).createShader(Rect.fromCircle(center: c, radius: r)),
+      );
+    }
+    if (b.tint != null) {
+      canvas.drawRect(Offset.zero & size, Paint()..color = b.tint!);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GlowPainter old) => old.b != b;
+}

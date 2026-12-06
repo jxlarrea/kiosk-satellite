@@ -317,6 +317,50 @@ class PluginPackageTest {
         }
     }
 
+    @Test fun dashboardSkinsAreDataAndNameTheirFiles() {
+        fun skinned(skins: org.json.JSONArray) = manifest().also {
+            it.remove("entryClass")
+            it.remove("commands")
+            it.put("capabilities", org.json.JSONArray(listOf("dashboard.skin")))
+            it.put("dashboard", JSONObject().put("skins", skins))
+        }
+        fun skin(key: String = "neon") = JSONObject().put("key", key).put("name", "Neon")
+            .put("skin", "skins/neon.json").put("fonts", org.json.JSONArray(listOf("fonts/Display.ttf")))
+        val value = PluginManifest(skinned(org.json.JSONArray().put(skin())))
+        assertTrue(value.dataOnly)
+        assertEquals(1, value.dashboardSkins.size)
+        // A code plugin can bring skins too.
+        PluginManifest(manifest().put("capabilities", org.json.JSONArray(listOf("overlay", "dashboard.skin")))
+            .put("dashboard", JSONObject().put("skins", org.json.JSONArray().put(skin()))))
+        // The capability and the list go together, keys are unique, files live under assets.
+        rejects { PluginManifest(skinned(org.json.JSONArray())) }
+        rejects { PluginManifest(manifest().put("dashboard", JSONObject().put("skins", org.json.JSONArray().put(skin())))) }
+        rejects { PluginManifest(skinned(org.json.JSONArray().put(skin()).put(skin()))) }
+        rejects { PluginManifest(skinned(org.json.JSONArray().put(skin("Bad Key")))) }
+        rejects { PluginManifest(skinned(org.json.JSONArray().put(skin().put("skin", "../neon.json")))) }
+        rejects { PluginManifest(skinned(org.json.JSONArray().put(skin().put("skin", "skins/neon.txt")))) }
+        rejects { PluginManifest(skinned(org.json.JSONArray().put(skin().put("fonts", org.json.JSONArray(listOf("fonts/x.woff")))))) }
+        // Card looks come in a later step: unknown entries are refused, never ignored.
+        rejects { PluginManifest(skinned(org.json.JSONArray().put(skin().put("cards", JSONObject())))) }
+        rejects { PluginManifest(skinned(org.json.JSONArray().put(skin())).also { it.getJSONObject("dashboard").put("cards", org.json.JSONArray()) }) }
+        // The package carries what the skin names, its skin file a JSON object.
+        fun pack(skinFile: String) = zip(
+            "kiosk-satellite-plugin.json" to skinned(org.json.JSONArray().put(skin())).toString().toByteArray(),
+            "LICENSE" to "MIT".toByteArray(),
+            "assets/skins/neon.json" to skinFile.toByteArray(),
+            "assets/fonts/Display.ttf" to byteArrayOf(0, 1, 0, 0),
+        )
+        inTemp { dir -> assertTrue(PluginPackage.extract(pack("""{"colors":{"card":"#101820"}}"""), dir).dataOnly) }
+        inTemp { dir -> rejects { PluginPackage.extract(pack("not json"), dir) } }
+        inTemp { dir ->
+            rejects { PluginPackage.extract(zip(
+                "kiosk-satellite-plugin.json" to skinned(org.json.JSONArray().put(skin())).toString().toByteArray(),
+                "LICENSE" to "MIT".toByteArray(),
+                "assets/skins/neon.json" to "{}".toByteArray(),
+            ), dir) }
+        }
+    }
+
     @Test fun deviceOwnerIsItsOwnCapability() {
         val owner = PluginManifest(manifest().put("capabilities", org.json.JSONArray(listOf("device.owner"))))
         assertTrue("device.owner" in owner.capabilities)

@@ -923,6 +923,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                         "list" -> snapshot()
                         "voiceSkinThumbnail" -> voiceSkinThumbnail(id(args))
                         "icon" -> icon(id(args))
+                        "dashboardAsset" -> dashboardAsset(id(args), args["name"] as? String ?: throw IllegalArgumentException("Missing asset name"))
                         "shizukuState" -> shizuku.state()
                         "requestShizukuPermission" -> {
                             check(pluginsEnabled && "shizuku" in manifest(id(args)).capabilities) { "Enable Plugins and select a plugin that declares Shizuku access" }
@@ -1185,6 +1186,20 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
 
     /** An installed plugin's icon, or null when it names none. Running or not. */
     private fun icon(id: String): ByteArray? = manifest(id).icon?.let { picture(id, it, "icon") }
+
+    /**
+     * A file a dashboard skin reads, such as its skin JSON, a font or an image, from a plugin that is on and
+     * declares dashboard.skin, checked against the digest it was installed with.
+     */
+    private fun dashboardAsset(id: String, name: String): ByteArray {
+        check(pluginsEnabled && records.getJSONObject(id).optBoolean("enabled")) { "The plugin is off" }
+        check("dashboard.skin" in manifest(id).capabilities) { "The plugin brings no dashboard skins" }
+        val file = PluginPackage.assetFile(directory(id), name)
+        val bytes = file.readBytes()
+        val expected = records.getJSONObject(id).optJSONObject("assetSha256")?.optString("assets/$name")
+        require(!expected.isNullOrEmpty() && expected == PluginPackage.sha256(bytes)) { "$name changed after install" }
+        return bytes
+    }
 
     /** A picture from an installed plugin's assets, checked against the digest it was installed with. */
     private fun picture(id: String, name: String, field: String): ByteArray {

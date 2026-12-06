@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'ui/native_dashboard/dashboard_skins.dart';
+import 'ui/native_dashboard/skin_material.dart';
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
@@ -277,6 +279,11 @@ class AppContainer {
     screensaver.dashboardPageInUse = () => browser.pageNeeded.value;
     homeAssistant.pageInUse = () => browser.pageNeeded.value;
     settings.pluginVoiceSkins = () => plugins.voiceSkinOptions;
+    settings.pluginDashboardSkins = () => dashboardSkins.names;
+    // Native dashboard skins from the plugins that are on, read again when
+    // a plugin is installed, updated, turned on or off.
+    plugins.installed.addListener(_loadDashboardSkins);
+    plugins.enabled.addListener(_loadDashboardSkins);
     remote = RemoteManager(bus, commands, log, settings);
     fleet = FleetManager(bus, commands, log, settings);
     fleetSync = FleetSyncManager(bus, commands, log, settings)
@@ -552,6 +559,26 @@ class AppContainer {
         ...known,
       ];
     };
+  }
+
+  /// The plugins' skins as last read, so a list that did not change for
+  /// them reads nothing again.
+  String _skinPlugins = '';
+  Future<void>? _skinsLoading;
+
+  void _loadDashboardSkins() {
+    final found = plugins.dashboardSkinPlugins;
+    final key = [for (final p in found) '${p['id']}@${p['sha256']}'].join(',');
+    if (key == _skinPlugins) return;
+    _skinPlugins = key;
+    final previous = _skinsLoading ?? Future<void>.value();
+    _skinsLoading = previous.then(
+      (_) => loadPluginSkins(
+        found,
+        plugins.dashboardAsset,
+        warn: (message) => log.warn('dashboards', message),
+      ),
+    );
   }
 
   void _followDashboardBackground() {
@@ -898,6 +925,9 @@ class AppContainer {
       if (e.key == navStyle.key) nativeDashboards.placeHome();
       if (e.key == nativeDashboardsTheme.key) {
         nativeDashboards.themeId.value = settings.get(nativeDashboardsTheme);
+        // Only the skin worn keeps its images and baked cards in memory.
+        forgetSkinImages();
+        SkinMaterialPainter.forgetBakes();
       }
       if (e.key.startsWith('dashboards.background')) {
         _followDashboardBackground();

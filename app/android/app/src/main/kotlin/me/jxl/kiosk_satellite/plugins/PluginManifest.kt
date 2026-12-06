@@ -59,7 +59,8 @@ class PluginManifest(val json: JSONObject) {
         require(json.getInt("schemaVersion") == 1) { "Unsupported manifest schema" }
         require(apiVersion == 1) { "This plugin needs a different SDK version" }
         require(minAndroidSdk >= 24) { "Minimum Android SDK must be at least 24" }
-        require(capabilities.all { it in setOf("overlay", "native", "entities", "host.read", "host.control", "shizuku", "screensaver", "noise", "ha", "voice.skin", "voice.text", "face.recognition", "camera", "barcode", "ma", "screensaver.mode", "player", "device.owner") }) { "Unsupported plugin capability" }
+        require(capabilities.all { it in setOf("overlay", "native", "entities", "host.read", "host.control", "shizuku", "screensaver", "noise", "ha", "voice.skin", "voice.text", "face.recognition", "camera", "barcode", "ma", "screensaver.mode", "player", "device.owner", "dashboard.skin") }) { "Unsupported plugin capability" }
+        validateDashboard()
         // The room's noise level and the conversation's words are host reads, opted into on their own.
         require("noise" !in capabilities || "host.read" in capabilities) { "Unsupported plugin capability" }
         require("voice.text" !in capabilities || "host.read" in capabilities) { "Unsupported plugin capability" }
@@ -333,6 +334,42 @@ class PluginManifest(val json: JSONObject) {
      * A button runs plugin code from the settings page. Its condition may name
      * any top-level setting, since buttons sit apart from the settings list.
      */
+    /**
+     * The native dashboard skins the plugin brings, under `dashboard.skins`: each a key, a name, a skin file and
+     * the fonts it writes in, all under assets/. A plugin declares `dashboard.skin` exactly when it lists skins.
+     */
+    val dashboardSkins: List<JSONObject> get() =
+        json.optJSONObject("dashboard")?.optJSONArray("skins")?.let { array -> (0 until array.length()).map { array.getJSONObject(it) } } ?: emptyList()
+
+    private fun validateDashboard() {
+        val dashboard = json.opt("dashboard") ?: run {
+            require("dashboard.skin" !in capabilities) { "dashboard.skin needs dashboard.skins" }
+            return
+        }
+        require(dashboard is JSONObject) { "Invalid dashboard" }
+        require(dashboard.keys().asSequence().all { it == "skins" }) { "Unsupported dashboard entry" }
+        val skins = dashboard.optJSONArray("skins")
+        require((skins != null && skins.length() > 0) == ("dashboard.skin" in capabilities)) { "dashboard.skins needs the dashboard.skin capability" }
+        if (skins == null) return
+        require(skins.length() <= 8) { "Too many dashboard skins" }
+        val keys = mutableSetOf<String>()
+        for (i in 0 until skins.length()) {
+            val skin = skins.getJSONObject(i)
+            require(skin.keys().asSequence().all { it in setOf("key", "name", "skin", "fonts") }) { "Unsupported dashboard skin entry" }
+            val key = text(skin, "key", 40)
+            require(key.matches(Regex("[a-z][a-z0-9-]*")) && keys.add(key)) { "Invalid or duplicate dashboard skin key" }
+            text(skin, "name", 40)
+            val file = text(skin, "skin", 240)
+            require(PluginPackage.validAssetPath(file) && file.endsWith(".json")) { "Invalid dashboard skin file" }
+            val fonts = skin.optJSONArray("fonts") ?: JSONArray()
+            require(fonts.length() <= 4) { "Too many dashboard skin fonts" }
+            for (j in 0 until fonts.length()) {
+                val font = fonts.getString(j)
+                require(PluginPackage.validAssetPath(font) && font.lowercase().substringAfterLast('.') in setOf("ttf", "otf")) { "Invalid dashboard skin font" }
+            }
+        }
+    }
+
     private fun validateButtons() {
         val ids = mutableSetOf<String>()
         for (i in 0 until buttons.length()) {
@@ -535,7 +572,7 @@ class PluginManifest(val json: JSONObject) {
 
     companion object {
         /** The capabilities a data-only plugin can declare: those Kiosk Satellite serves from the plugin's files. */
-        val DATA_CAPABILITIES: Set<String> = emptySet()
+        val DATA_CAPABILITIES: Set<String> = setOf("dashboard.skin")
 
         /** Settings per plugin. Display groups keep a long list navigable. */
         const val MAX_SETTINGS = 50

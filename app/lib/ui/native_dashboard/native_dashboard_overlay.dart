@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'dashboard_skins.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
@@ -270,6 +271,8 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
     return ListenableBuilder(
       listenable: Listenable.merge([
         widget.manager.themeId,
+        // A plugin skin that loads, changes or goes.
+        dashboardSkins,
         widget.manager.background,
         widget.manager.textScale,
       ]),
@@ -419,6 +422,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                       final made = (
                                         dashboard,
                                         widget.manager.themeId.value,
+                                        dashboardSkins.version,
                                         Theme.of(context).brightness,
                                         cardRadius,
                                         m.name,

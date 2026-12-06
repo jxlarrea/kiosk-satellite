@@ -33,6 +33,9 @@ class SettingsManager extends Manager {
   /// Installed plugins that offer a voice skin: `plugin:ID` to the plugin's
   /// name. Supplied by the plugin runtime.
   Map<String, String> Function() pluginVoiceSkins = () => const {};
+
+  /// The native dashboard skins plugins bring, by the Skin setting's value.
+  Map<String, String> Function() pluginDashboardSkins = () => const {};
   List<String>? _cameraStreamResolutions;
   List<String>? get cameraStreamResolutions => _cameraStreamResolutions;
   CameraStreamingCapabilities? _cameraStreamingCapabilities;
@@ -157,6 +160,10 @@ class SettingsManager extends Manager {
                 ...pluginVoiceSkins().keys,
                 if (isPluginVoiceSkin(get(def))) get(def) as String,
               },
+              if (def.key == nativeDashboardsTheme.key) ...{
+                ...pluginDashboardSkins().keys,
+                if (isPluginDashboardSkin(get(def))) get(def) as String,
+              },
               if (def.key == librarySource.key) ...{
                 ...pluginLibraries().keys,
                 if (PluginPlayers.isPick(get(def) as String))
@@ -189,6 +196,11 @@ class SettingsManager extends Manager {
                 : isVoiceSkinSetting(def.key)
                 ? pluginVoiceSkins()[value] ??
                       (isPluginVoiceSkin(value)
+                          ? 'Unavailable plugin skin'
+                          : null)
+                : def.key == nativeDashboardsTheme.key
+                ? pluginDashboardSkins()[value] ??
+                      (isPluginDashboardSkin(value)
                           ? 'Unavailable plugin skin'
                           : null)
                 : def.key == librarySource.key
@@ -1019,6 +1031,8 @@ class SettingsManager extends Manager {
                   (def.key == screensaverMode.key &&
                       isPluginScreensaver(value)) ||
                   (isVoiceSkinSetting(def.key) && isPluginVoiceSkin(value)) ||
+                  (def.key == nativeDashboardsTheme.key &&
+                      isPluginDashboardSkin(value)) ||
                   (def.key == librarySource.key &&
                       PluginPlayers.isPick(value))):
         await set(def, value, source: source);
@@ -1106,6 +1120,7 @@ class SettingsManager extends Manager {
                 !pluginScreensavers().containsKey(get(def)))
               get(def) as String: 'Unavailable plugin screensaver',
             if (isVoiceSkinSetting(def.key)) ...pluginVoiceSkins(),
+            if (def.key == nativeDashboardsTheme.key) ...pluginDashboardSkins(),
             if (def.key == librarySource.key) ...pluginLibraries(),
             if (def.key == voiceAmazonLocale.key)
               for (final locale in PryonCatalog.locales)
@@ -1113,6 +1128,10 @@ class SettingsManager extends Manager {
             if (isVoiceSkinSetting(def.key) &&
                 isPluginVoiceSkin(get(def)) &&
                 !pluginVoiceSkins().containsKey(get(def)))
+              get(def) as String: 'Unavailable plugin skin',
+            if (def.key == nativeDashboardsTheme.key &&
+                isPluginDashboardSkin(get(def)) &&
+                !pluginDashboardSkins().containsKey(get(def)))
               get(def) as String: 'Unavailable plugin skin',
           },
         // Number ranges: with min+max present the remote renders a

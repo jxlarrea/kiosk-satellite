@@ -124,6 +124,14 @@ object PluginPackage {
             }
             val native = nativeFiles(destination)
             require(native.size <= 12 && (native.isEmpty() || ("native" in manifest.capabilities))) { "Native libraries require native capability" }
+            // Each dashboard skin names files the package carries, its skin a JSON object of at most 64 KB.
+            for (skin in manifest.dashboardSkins) {
+                val file = assetFile(destination, skin.getString("skin"))
+                require(file.length() <= 65536) { "Dashboard skin file exceeds 64 KB" }
+                require(runCatching { JSONObject(file.readText()) }.isSuccess) { "Dashboard skin file is not a JSON object" }
+                val fonts = skin.optJSONArray("fonts")
+                if (fonts != null) for (i in 0 until fonts.length()) assetFile(destination, fonts.getString(i))
+            }
             for (file in native) {
                 val header = file.readBytes().take(20).toByteArray()
                 require(header.size == 20 && header.take(4) == listOf<Byte>(127, 69, 76, 70) && header[5] == 1.toByte()) { "Invalid native ELF library" }

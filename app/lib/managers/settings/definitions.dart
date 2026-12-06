@@ -16001,6 +16001,15 @@ const nativeDashboardsBackground = SettingDef<String>(
   },
 );
 
+/// A plugin's native dashboard skin as the Skin setting stores it:
+/// `plugin:`, the plugin's id, `/` and the skin's key. While that plugin is
+/// on, the dashboards wear it, and without it the Default skin.
+bool isPluginDashboardSkin(Object? value) =>
+    value is String &&
+    RegExp(
+      r'^plugin:[a-z][a-z0-9_-]{0,63}/[a-z][a-z0-9-]{0,39}$',
+    ).hasMatch(value);
+
 /// Stored as "r,g,b" like every color setting, so both UIs draw their
 /// color picker for it.
 const nativeDashboardsBackgroundColor = SettingDef<String>(

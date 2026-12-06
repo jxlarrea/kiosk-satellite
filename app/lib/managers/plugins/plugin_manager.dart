@@ -221,6 +221,24 @@ class PluginManager extends Manager implements FleetPluginHost {
   Future<Uint8List?> voiceSkinThumbnail(String id) =>
       _picture('voiceSkinThumbnail', id);
 
+  /// A file of plugin [id]'s package that its dashboard skins read: the
+  /// skin file, a font or an image. The plugin must be on.
+  Future<Uint8List?> dashboardAsset(String id, String name) => channel
+      .invokeMethod<Uint8List>('dashboardAsset', {'id': id, 'name': name})
+      .timeout(const Duration(seconds: 10));
+
+  /// Plugins that are on and bring native dashboard skins, as installed
+  /// lists them with their manifests.
+  List<Map<String, Object?>> get dashboardSkinPlugins => [
+    for (final plugin in installed.value)
+      if (enabled.value &&
+          plugin['enabled'] == true &&
+          (plugin['capabilities'] as List? ?? const []).contains(
+            'dashboard.skin',
+          ))
+        plugin.cast<String, Object?>(),
+  ];
+
   /// The icon an installed plugin names in its manifest, or null for none.
   /// It need not be running.
   Future<Uint8List?> pluginIcon(String id) => _picture('icon', id);

@@ -249,6 +249,8 @@ class _LightCardState extends State<LightCard> {
           opacity: unavailable ? .5 : 1,
           child: CardShell(
             scope: scope,
+            on: on,
+            unavailable: unavailable,
             child: Padding(
               padding: EdgeInsets.all(m.inset),
               child: Column(

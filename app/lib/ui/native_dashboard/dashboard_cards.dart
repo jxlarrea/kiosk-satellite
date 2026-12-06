@@ -20,6 +20,7 @@ import 'dial_cards.dart';
 import 'extra_cards.dart';
 import 'light_card.dart';
 import 'media_card.dart';
+import 'skin_material.dart';
 import 'template_cards.dart';
 
 /// What a card needs from around it.
@@ -201,12 +202,38 @@ class DashboardCardView extends StatelessWidget {
 
 /// The card's box: the theme's surface, hairline and corners.
 class CardShell extends StatelessWidget {
-  const CardShell({super.key, required this.scope, required this.child});
+  const CardShell({
+    super.key,
+    required this.scope,
+    required this.child,
+    this.on = false,
+    this.unavailable = false,
+  });
   final CardScope scope;
   final Widget child;
 
+  /// What the card is about is on, or cannot be reached: a plugin skin's
+  /// material can look different then.
+  final bool on;
+  final bool unavailable;
+
   @override
   Widget build(BuildContext context) {
+    // A plugin skin draws the card in its own material.
+    final material = scope.theme.skin?.material;
+    if (material != null) {
+      SkinMaterialPainter.small = scope.manager.smallDevice;
+      return SkinCardShell(
+        material: material,
+        radius: scope.metrics.radius,
+        on: on,
+        unavailable: unavailable,
+        blur: !scope.manager.smallDevice,
+        smooth: !scope.manager.smallDevice,
+        fill: scope.theme.ownFill,
+        child: child,
+      );
+    }
     final box = DecoratedBox(
       decoration: scope.theme.cardDecoration(scope.metrics.radius),
       child: ClipRRect(
@@ -449,6 +476,8 @@ class _TileCard extends StatelessWidget {
           );
     return CardShell(
       scope: scope,
+      on: active,
+      unavailable: s?.unavailable ?? false,
       child: Opacity(
         opacity: s == null || s.unavailable ? .5 : 1,
         child: Material(
@@ -794,6 +823,8 @@ class _ButtonCard extends StatelessWidget {
         : null;
     return CardShell(
       scope: scope,
+      on: entityIsActive(s),
+      unavailable: s?.unavailable ?? false,
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dashboard_skins.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -410,7 +411,7 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
     };
     final key =
         '${d.id}|$width|$screen|$ratio|$dark|${manager.themeId.value}|'
-        '${manager.textScale.value}';
+        '${dashboardSkins.version}|${manager.textScale.value}';
     var session = _session;
     final fresh = session == null || session.key != key;
     if (fresh) {
