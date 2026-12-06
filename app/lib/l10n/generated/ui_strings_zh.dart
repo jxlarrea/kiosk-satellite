@@ -11546,34 +11546,7 @@ class UiStringsZh extends UiStrings {
       '用你的 Home Assistant 实体填充，并按此屏幕排布。';
 
   @override
-  String get nativeDashboardsTemplateHome => '首页';
-
-  @override
-  String get nativeDashboardsTemplateDevices => '设备';
-
-  @override
-  String get nativeDashboardsTemplateClimate => '空调';
-
-  @override
   String get nativeDashboardsTemplateScenes => '场景';
-
-  @override
-  String get nativeDashboardsTemplateLights => '灯光';
-
-  @override
-  String get nativeDashboardsTemplateCovers => '窗帘';
-
-  @override
-  String get nativeDashboardsTemplateEntrances => '入口';
-
-  @override
-  String get nativeDashboardsTemplateSwitches => '开关';
-
-  @override
-  String get nativeDashboardsTemplateSensors => '传感器';
-
-  @override
-  String get nativeDashboardsTemplateTemperature => '温度';
 
   @override
   String get nativeDashboardsNewHint => '新建一个空的原生仪表盘。';
@@ -11828,6 +11801,26 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get nativeDashboardsWrapSecondaryInfo => '次要信息自动换行';
+
+  @override
+  String get nativeDashboardsChooseTemplate => '选择模板';
+
+  @override
+  String get nativeDashboardsHomeTemplateHint => '概览、按房间分组的灯光和气候。';
+
+  @override
+  String nativeDashboardsUseTemplateSkin(String skin) {
+    return '使用“$skin”皮肤？';
+  }
+
+  @override
+  String get nativeDashboardsUseTemplateSkinText => '此仪表盘为它而设计。皮肤会应用到所有原生仪表盘。';
+
+  @override
+  String get nativeDashboardsUseSkin => '使用皮肤';
+
+  @override
+  String get nativeDashboardsHomeTemplate => '首页';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
@@ -29404,34 +29397,7 @@ class UiStringsZhCn extends UiStringsZh {
       '用你的 Home Assistant 实体填充，并按此屏幕排布。';
 
   @override
-  String get nativeDashboardsTemplateHome => '首页';
-
-  @override
-  String get nativeDashboardsTemplateDevices => '设备';
-
-  @override
-  String get nativeDashboardsTemplateClimate => '空调';
-
-  @override
   String get nativeDashboardsTemplateScenes => '场景';
-
-  @override
-  String get nativeDashboardsTemplateLights => '灯光';
-
-  @override
-  String get nativeDashboardsTemplateCovers => '窗帘';
-
-  @override
-  String get nativeDashboardsTemplateEntrances => '入口';
-
-  @override
-  String get nativeDashboardsTemplateSwitches => '开关';
-
-  @override
-  String get nativeDashboardsTemplateSensors => '传感器';
-
-  @override
-  String get nativeDashboardsTemplateTemperature => '温度';
 
   @override
   String get nativeDashboardsNewHint => '新建一个空的原生仪表盘。';
@@ -29686,6 +29652,26 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsWrapSecondaryInfo => '次要信息自动换行';
+
+  @override
+  String get nativeDashboardsChooseTemplate => '选择模板';
+
+  @override
+  String get nativeDashboardsHomeTemplateHint => '概览、按房间分组的灯光和气候。';
+
+  @override
+  String nativeDashboardsUseTemplateSkin(String skin) {
+    return '使用“$skin”皮肤？';
+  }
+
+  @override
+  String get nativeDashboardsUseTemplateSkinText => '此仪表盘为它而设计。皮肤会应用到所有原生仪表盘。';
+
+  @override
+  String get nativeDashboardsUseSkin => '使用皮肤';
+
+  @override
+  String get nativeDashboardsHomeTemplate => '首页';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

@@ -8,10 +8,12 @@ import '../../app_container.dart';
 import '../../core/command_registry.dart';
 import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
+import '../../managers/settings/definitions.dart' as defs;
 import '../kit.dart';
 import '../mdi_icon.dart';
 import '../toast.dart';
 import 'fleet_errors.dart';
+import 'home_template.dart';
 
 /// Settings > Native Dashboards: the dashboards on this kiosk, each with
 /// its link and a menu, and a row at the end that makes a new one. Mirrored
@@ -143,18 +145,142 @@ class NativeDashboardsPanel extends StatelessWidget {
 
   Future<void> _create(BuildContext context, {bool template = false}) async {
     final l = l10n(context);
+    // With plugins offering templates of their own, which one first.
+    var choice = 'home';
+    if (template) {
+      final choices = dashboardTemplateChoices(context);
+      if (choices.length > 1) {
+        final picked = await _pickTemplate(context, choices);
+        if (picked == null || !context.mounted) return;
+        choice = picked;
+      }
+    }
     final name = await _askName(
       context,
       template ? l.nativeDashboardsFromTemplate : l.nativeDashboardsNew,
       '',
       l.nativeDashboardsCreate,
     );
-    if (name == null) return;
+    if (name == null || !context.mounted) return;
     final r = await c.commands.execute(
       template ? 'dashboardFromTemplate' : 'dashboardCreate',
-      {'title': name},
+      {'title': name, if (template) 'template': choice},
     );
-    if (context.mounted) _failed(context, r);
+    if (!context.mounted) return;
+    _failed(context, r);
+    // The skin the template is made for, when another one is worn.
+    final data = r.data;
+    if (r.ok && data is Map && data['skin'] is String) {
+      final use = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l.nativeDashboardsUseTemplateSkin('${data['skinName']}')),
+          content: Text(l.nativeDashboardsUseTemplateSkinText),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l.commonCancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l.nativeDashboardsUseSkin),
+            ),
+          ],
+        ),
+      );
+      if (use == true) {
+        await c.settings.set(
+          defs.nativeDashboardsTheme,
+          data['skin'] as String,
+        );
+      }
+    }
+  }
+
+  /// The template to start from, among [choices], or null when dismissed.
+  Future<String?> _pickTemplate(
+    BuildContext context,
+    List<DashboardTemplateChoice> choices,
+  ) {
+    final l = l10n(context);
+    final scheme = Theme.of(context).colorScheme;
+    return showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.nativeDashboardsChooseTemplate),
+        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+        content: SizedBox(
+          width: 480,
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              for (final t in choices)
+                InkWell(
+                  onTap: () => Navigator.of(context).pop(t.id),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 10,
+                    ),
+                    child: Row(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: SizedBox(
+                            width: 96,
+                            height: 60,
+                            child: t.preview == null
+                                ? ColoredBox(
+                                    color: scheme.primaryContainer,
+                                    child: Icon(
+                                      Icons.auto_awesome_mosaic_outlined,
+                                      color: scheme.onPrimaryContainer,
+                                    ),
+                                  )
+                                : Image.memory(
+                                    t.preview!,
+                                    fit: BoxFit.cover,
+                                    cacheWidth: 288,
+                                    errorBuilder: (_, _, _) => ColoredBox(
+                                      color: scheme.surfaceContainerHighest,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                t.name,
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                              if (t.description.isNotEmpty)
+                                Text(
+                                  t.description,
+                                  style: TextStyle(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l.commonCancel),
+          ),
+        ],
+      ),
+    );
   }
 
   /// Says why a command failed, when it did.

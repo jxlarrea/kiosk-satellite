@@ -12190,34 +12190,7 @@ class UiStringsUk extends UiStrings {
       'З вашими сутностями Home Assistant, розташованими для цього екрана.';
 
   @override
-  String get nativeDashboardsTemplateHome => 'Головна';
-
-  @override
-  String get nativeDashboardsTemplateDevices => 'Пристрої';
-
-  @override
-  String get nativeDashboardsTemplateClimate => 'Клімат';
-
-  @override
   String get nativeDashboardsTemplateScenes => 'Сцени';
-
-  @override
-  String get nativeDashboardsTemplateLights => 'Освітлення';
-
-  @override
-  String get nativeDashboardsTemplateCovers => 'Штори';
-
-  @override
-  String get nativeDashboardsTemplateEntrances => 'Входи';
-
-  @override
-  String get nativeDashboardsTemplateSwitches => 'Перемикачі';
-
-  @override
-  String get nativeDashboardsTemplateSensors => 'Датчики';
-
-  @override
-  String get nativeDashboardsTemplateTemperature => 'Температура';
 
   @override
   String get nativeDashboardsNewHint =>
@@ -12487,6 +12460,28 @@ class UiStringsUk extends UiStrings {
   @override
   String get nativeDashboardsWrapSecondaryInfo =>
       'Переносити додаткову інформацію';
+
+  @override
+  String get nativeDashboardsChooseTemplate => 'Виберіть шаблон';
+
+  @override
+  String get nativeDashboardsHomeTemplateHint =>
+      'Огляд, світло за кімнатами та клімат.';
+
+  @override
+  String nativeDashboardsUseTemplateSkin(String skin) {
+    return 'Використати оформлення $skin?';
+  }
+
+  @override
+  String get nativeDashboardsUseTemplateSkinText =>
+      'Цю панель керування створено для нього. Оформлення застосовується до всіх нативних панелей керування.';
+
+  @override
+  String get nativeDashboardsUseSkin => 'Використати оформлення';
+
+  @override
+  String get nativeDashboardsHomeTemplate => 'Головна';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';

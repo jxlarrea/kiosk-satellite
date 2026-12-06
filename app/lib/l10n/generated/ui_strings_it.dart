@@ -12253,34 +12253,7 @@ class UiStringsIt extends UiStrings {
       'Con le tue entità di Home Assistant, disposte per questo schermo.';
 
   @override
-  String get nativeDashboardsTemplateHome => 'Home';
-
-  @override
-  String get nativeDashboardsTemplateDevices => 'Dispositivi';
-
-  @override
-  String get nativeDashboardsTemplateClimate => 'Clima';
-
-  @override
   String get nativeDashboardsTemplateScenes => 'Scene';
-
-  @override
-  String get nativeDashboardsTemplateLights => 'Luci';
-
-  @override
-  String get nativeDashboardsTemplateCovers => 'Tapparelle';
-
-  @override
-  String get nativeDashboardsTemplateEntrances => 'Ingressi';
-
-  @override
-  String get nativeDashboardsTemplateSwitches => 'Interruttori';
-
-  @override
-  String get nativeDashboardsTemplateSensors => 'Sensori';
-
-  @override
-  String get nativeDashboardsTemplateTemperature => 'Temperatura';
 
   @override
   String get nativeDashboardsNewHint => 'Crea una nuova plancia nativa vuota.';
@@ -12552,6 +12525,28 @@ class UiStringsIt extends UiStrings {
   @override
   String get nativeDashboardsWrapSecondaryInfo =>
       'Manda a capo l\'informazione secondaria';
+
+  @override
+  String get nativeDashboardsChooseTemplate => 'Scegli un modello';
+
+  @override
+  String get nativeDashboardsHomeTemplateHint =>
+      'Panoramica, luci per stanza e clima.';
+
+  @override
+  String nativeDashboardsUseTemplateSkin(String skin) {
+    return 'Usare lo stile $skin?';
+  }
+
+  @override
+  String get nativeDashboardsUseTemplateSkinText =>
+      'Questa plancia è fatta per questo stile. Lo stile vale per tutte le plance native.';
+
+  @override
+  String get nativeDashboardsUseSkin => 'Usa lo stile';
+
+  @override
+  String get nativeDashboardsHomeTemplate => 'Home';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';

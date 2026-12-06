@@ -45586,109 +45586,10 @@
       "remoteAdmin": []
     }
   },
-  "nativeDashboardsTemplateHome": "Home",
-  "@nativeDashboardsTemplateHome": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "Title of the first view of a dashboard made from the template.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsTemplateDevices": "Devices",
-  "@nativeDashboardsTemplateDevices": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "Title of the second view of a dashboard made from the template, with lights, switches, media players and sensors.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsTemplateClimate": "Climate",
-  "@nativeDashboardsTemplateClimate": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "Heading of the template's section with thermostats and a temperature graph.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": []
-    }
-  },
   "nativeDashboardsTemplateScenes": "Scenes",
   "@nativeDashboardsTemplateScenes": {
     "context": "Native Dashboards:Dashboards",
     "description": "Heading of the template's section with Home Assistant scenes as buttons.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsTemplateLights": "Lights",
-  "@nativeDashboardsTemplateLights": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "Heading of the template's section with lights.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsTemplateCovers": "Covers",
-  "@nativeDashboardsTemplateCovers": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "Heading of the template's section with covers such as blinds, curtains and garage doors.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsTemplateEntrances": "Entrances",
-  "@nativeDashboardsTemplateEntrances": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "Heading of the template's section with a camera and the locks.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsTemplateSwitches": "Switches",
-  "@nativeDashboardsTemplateSwitches": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "Heading of the template's section with switches, fans and toggles.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsTemplateSensors": "Sensors",
-  "@nativeDashboardsTemplateSensors": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "Heading of the template's section with doors, windows, motion and other sensors.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsTemplateTemperature": "Temperature",
-  "@nativeDashboardsTemplateTemperature": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "Name of the temperature graph in a dashboard made from the template.",
     "x-locations": {
       "device": [
         "Settings > Native Dashboards"
@@ -46729,6 +46630,90 @@
       ],
       "remoteAdmin": [
         "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsChooseTemplate": "Choose a template",
+  "@nativeDashboardsChooseTemplate": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Title of the picker Start from template opens when plugins offer templates besides the built-in Home.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsHomeTemplateHint": "Overview, lights by room and climate.",
+  "@nativeDashboardsHomeTemplateHint": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "What the built-in Home template has, under its name in the Start from template picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsUseTemplateSkin": "Use the {skin} skin?",
+  "@nativeDashboardsUseTemplateSkin": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Title of the question after a dashboard is made from a plugin's template that comes with a skin of its own. {skin} is the skin's name, such as Neon.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    },
+    "placeholders": {
+      "skin": {
+        "type": "String",
+        "example": "Neon"
+      }
+    }
+  },
+  "nativeDashboardsUseTemplateSkinText": "This dashboard is made for it. The skin applies to all native dashboards.",
+  "@nativeDashboardsUseTemplateSkinText": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Text of the question whether to switch the Skin setting to the skin a new dashboard's template is made for.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsUseSkin": "Use skin",
+  "@nativeDashboardsUseSkin": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Button that switches the Skin setting to the skin a new dashboard's template is made for.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsHomeTemplate": "Home",
+  "@nativeDashboardsHomeTemplate": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Name of the built-in template in the Start from template picker, on the device and in the remote admin.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
       ]
     }
   },

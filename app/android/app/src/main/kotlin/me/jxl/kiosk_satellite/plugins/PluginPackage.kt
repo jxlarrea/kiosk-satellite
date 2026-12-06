@@ -152,6 +152,13 @@ object PluginPackage {
                 require(template.length() <= 65536) { "Dashboard card template exceeds 64 KB" }
                 require(runCatching { JSONObject(template.readText()) }.isSuccess) { "Dashboard card template is not a JSON object" }
             }
+            // Each dashboard template is a JSON object of at most 128 KB, its preview an image of at most 512 KB.
+            for (template in manifest.dashboardTemplates) {
+                val file = assetFile(destination, template.getString("template"))
+                require(file.length() <= 131072) { "Dashboard template exceeds 128 KB" }
+                require(runCatching { JSONObject(file.readText()) }.isSuccess) { "Dashboard template is not a JSON object" }
+                if (template.has("preview")) require(assetFile(destination, template.getString("preview")).length() <= 524288) { "Dashboard template preview exceeds 512 KB" }
+            }
             for (file in native) {
                 val header = file.readBytes().take(20).toByteArray()
                 require(header.size == 20 && header.take(4) == listOf<Byte>(127, 69, 76, 70) && header[5] == 1.toByte()) { "Invalid native ELF library" }

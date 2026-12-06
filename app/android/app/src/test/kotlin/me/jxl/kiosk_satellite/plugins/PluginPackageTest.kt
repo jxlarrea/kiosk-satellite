@@ -420,6 +420,45 @@ class PluginPackageTest {
         inTemp { dir -> rejects { PluginPackage.extract(pack(null), dir) } }
     }
 
+    @Test fun dashboardTemplatesAreDataWithTheirFilesAndOwnSkin() {
+        fun templated(templates: org.json.JSONArray, skins: Boolean = true) = manifest().also {
+            it.remove("entryClass")
+            it.remove("commands")
+            it.put("capabilities", org.json.JSONArray(if (skins) listOf("dashboard.template", "dashboard.skin") else listOf("dashboard.template")))
+            it.put("dashboard", JSONObject().put("templates", templates).also { d ->
+                if (skins) d.put("skins", org.json.JSONArray().put(JSONObject().put("key", "neon").put("name", "Neon").put("skin", "skins/neon.json")))
+            })
+        }
+        fun template(key: String = "panel") = JSONObject().put("key", key).put("name", "Wall panel")
+            .put("description", "Rooms and climate").put("template", "templates/panel.json")
+            .put("preview", "templates/panel.webp").put("skin", "neon")
+        val value = PluginManifest(templated(org.json.JSONArray().put(template())))
+        assertTrue(value.dataOnly)
+        assertEquals(1, value.dashboardTemplates.size)
+        PluginManifest(templated(org.json.JSONArray().put(template().also { it.remove("skin") }), skins = false))
+        rejects { PluginManifest(templated(org.json.JSONArray())) }
+        rejects { PluginManifest(manifest().put("dashboard", JSONObject().put("templates", org.json.JSONArray().put(template())))) }
+        rejects { PluginManifest(templated(org.json.JSONArray().put(template()).put(template()))) }
+        rejects { PluginManifest(templated(org.json.JSONArray().put(template().put("skin", "paper")))) }
+        rejects { PluginManifest(templated(org.json.JSONArray().put(template()), skins = false)) }
+        rejects { PluginManifest(templated(org.json.JSONArray().put(template().put("template", "templates/panel.yaml")))) }
+        rejects { PluginManifest(templated(org.json.JSONArray().put(template().put("preview", "templates/panel.gif")))) }
+        rejects { PluginManifest(templated(org.json.JSONArray().put(template().put("views", 1)))) }
+        fun pack(template: String?, preview: Boolean = true) = zip(
+            "kiosk-satellite-plugin.json" to templated(org.json.JSONArray().put(template())).toString().toByteArray(),
+            "LICENSE" to "MIT".toByteArray(),
+            "assets/skins/neon.json" to "{}".toByteArray(),
+            *listOfNotNull(
+                template?.let { "assets/templates/panel.json" to it.toByteArray() },
+                if (preview) "assets/templates/panel.webp" to byteArrayOf(1, 2, 3) else null,
+            ).toTypedArray(),
+        )
+        inTemp { dir -> assertTrue(PluginPackage.extract(pack("""{"views":[]}"""), dir).dataOnly) }
+        inTemp { dir -> rejects { PluginPackage.extract(pack("[]"), dir) } }
+        inTemp { dir -> rejects { PluginPackage.extract(pack(null), dir) } }
+        inTemp { dir -> rejects { PluginPackage.extract(pack("""{"views":[]}""", preview = false), dir) } }
+    }
+
     @Test fun deviceOwnerIsItsOwnCapability() {
         val owner = PluginManifest(manifest().put("capabilities", org.json.JSONArray(listOf("device.owner"))))
         assertTrue("device.owner" in owner.capabilities)

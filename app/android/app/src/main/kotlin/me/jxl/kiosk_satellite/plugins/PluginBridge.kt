@@ -1287,7 +1287,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
      */
     private fun dashboardAsset(id: String, name: String): ByteArray {
         check(pluginsEnabled && records.getJSONObject(id).optBoolean("enabled")) { "The plugin is off" }
-        check(manifest(id).capabilities.any { it == "dashboard.skin" || it == "dashboard.card" }) { "The plugin brings no dashboard skins or cards" }
+        check(manifest(id).capabilities.any { it == "dashboard.skin" || it == "dashboard.card" || it == "dashboard.template" }) { "The plugin brings no dashboard skins, cards or templates" }
         val file = PluginPackage.assetFile(directory(id), name)
         val bytes = file.readBytes()
         val expected = records.getJSONObject(id).optJSONObject("assetSha256")?.optString("assets/$name")

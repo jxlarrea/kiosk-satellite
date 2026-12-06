@@ -228,14 +228,17 @@ class PluginManager extends Manager implements FleetPluginHost {
       .invokeMethod<Uint8List>('dashboardAsset', {'id': id, 'name': name})
       .timeout(const Duration(seconds: 10));
 
-  /// Plugins that are on and bring native dashboard skins or cards, as
-  /// installed lists them with their manifests.
+  /// Plugins that are on and bring native dashboard skins, cards or
+  /// templates, as installed lists them with their manifests.
   List<Map<String, Object?>> get dashboardSkinPlugins => [
     for (final plugin in installed.value)
       if (enabled.value &&
           plugin['enabled'] == true &&
           (plugin['capabilities'] as List? ?? const []).any(
-            (c) => c == 'dashboard.skin' || c == 'dashboard.card',
+            (c) =>
+                c == 'dashboard.skin' ||
+                c == 'dashboard.card' ||
+                c == 'dashboard.template',
           ))
         plugin.cast<String, Object?>(),
   ];

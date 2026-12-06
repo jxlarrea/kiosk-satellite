@@ -12203,34 +12203,7 @@ class UiStringsPl extends UiStrings {
       'Z twoimi encjami z Home Assistant, ułożony dla tego ekranu.';
 
   @override
-  String get nativeDashboardsTemplateHome => 'Start';
-
-  @override
-  String get nativeDashboardsTemplateDevices => 'Urządzenia';
-
-  @override
-  String get nativeDashboardsTemplateClimate => 'Klimat';
-
-  @override
   String get nativeDashboardsTemplateScenes => 'Sceny';
-
-  @override
-  String get nativeDashboardsTemplateLights => 'Światła';
-
-  @override
-  String get nativeDashboardsTemplateCovers => 'Rolety';
-
-  @override
-  String get nativeDashboardsTemplateEntrances => 'Wejścia';
-
-  @override
-  String get nativeDashboardsTemplateSwitches => 'Przełączniki';
-
-  @override
-  String get nativeDashboardsTemplateSensors => 'Czujniki';
-
-  @override
-  String get nativeDashboardsTemplateTemperature => 'Temperatura';
 
   @override
   String get nativeDashboardsNewHint => 'Utwórz nowy, pusty natywny pulpit.';
@@ -12496,6 +12469,28 @@ class UiStringsPl extends UiStrings {
   @override
   String get nativeDashboardsWrapSecondaryInfo =>
       'Zawijaj informację dodatkową';
+
+  @override
+  String get nativeDashboardsChooseTemplate => 'Wybierz szablon';
+
+  @override
+  String get nativeDashboardsHomeTemplateHint =>
+      'Przegląd, światła według pomieszczeń i klimat.';
+
+  @override
+  String nativeDashboardsUseTemplateSkin(String skin) {
+    return 'Użyć skórki $skin?';
+  }
+
+  @override
+  String get nativeDashboardsUseTemplateSkinText =>
+      'Ten pulpit jest do niej przygotowany. Skórka dotyczy wszystkich natywnych pulpitów.';
+
+  @override
+  String get nativeDashboardsUseSkin => 'Użyj skórki';
+
+  @override
+  String get nativeDashboardsHomeTemplate => 'Start';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';

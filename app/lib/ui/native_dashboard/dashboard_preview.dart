@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dashboard_skins.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -18,8 +17,10 @@ import '../../managers/native_dashboards/dashboard_model.dart';
 import '../theme.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_editor.dart';
+import 'dashboard_skins.dart';
 import 'dashboard_template.dart';
 import 'dashboard_theme.dart';
+import 'home_template.dart';
 import 'settings_schema.dart';
 
 /// The tallest picture drawn, in logical pixels, so a long view cannot ask
@@ -269,32 +270,34 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
     final title = '${p['title'] ?? ''}'.trim();
     if (title.isEmpty) return const CommandResult.fail('name required');
     final l = l10n(context);
+    final choice = dashboardTemplateChoices(
+      context,
+    ).where((t) => t.id == (p['template'] ?? 'home')).firstOrNull;
+    if (choice == null) return const CommandResult.fail('no such template');
     final entities = await manager.templateEntities();
     if (!mounted) return const CommandResult.fail('the kiosk screen is not up');
     if (entities == null) return CommandResult.fail(l.dashboardPickerOffline);
-    final doc = templateDashboard(
+    final doc = fillDashboardTemplate(
+      choice.template,
       title: title,
       path: manager.newPath(title),
       entities: entities,
       screen: MediaQuery.sizeOf(context),
-      words: (
-        home: l.nativeDashboardsTemplateHome,
-        devices: l.nativeDashboardsTemplateDevices,
-        weather: l.screensaverOverlayWeather,
-        climate: l.nativeDashboardsTemplateClimate,
-        scenes: l.nativeDashboardsTemplateScenes,
-        lights: l.nativeDashboardsTemplateLights,
-        covers: l.nativeDashboardsTemplateCovers,
-        entrances: l.nativeDashboardsTemplateEntrances,
-        switches: l.nativeDashboardsTemplateSwitches,
-        media: l.settingsGroupMedia,
-        sensors: l.nativeDashboardsTemplateSensors,
-        temperature: l.nativeDashboardsTemplateTemperature,
-      ),
     );
     try {
       final d = await manager.put(createdOn(doc, MediaQuery.sizeOf(context)));
-      return CommandResult.ok({'id': d.id, 'path': d.path});
+      // The skin the template is made for, while it is not the one worn.
+      final skin = choice.skin;
+      final offer =
+          skin != null &&
+          dashboardSkins[skin] != null &&
+          manager.themeId.value != skin;
+      return CommandResult.ok({
+        'id': d.id,
+        'path': d.path,
+        if (offer) 'skin': skin,
+        if (offer) 'skinName': dashboardSkins[skin]!.name,
+      });
     } on FormatException catch (e) {
       return CommandResult.fail(e.message);
     }
@@ -304,12 +307,42 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
     widget.commands
       ..register(
         Command(
+          name: 'dashboardTemplates',
+          description:
+              'The templates Start from template offers: the built-in Home, '
+              "then the enabled plugins', with names, descriptions, previews "
+              'and the skins they are made for.',
+          quiet: true,
+          handler: (_) async {
+            final host = _host;
+            if (host == null || !host.mounted) {
+              return const CommandResult.fail('the kiosk screen is not up');
+            }
+            return CommandResult.ok([
+              for (final t in dashboardTemplateChoices(host.context))
+                {
+                  'id': t.id,
+                  'name': t.name,
+                  'description': t.description,
+                  if (t.preview case final bytes?)
+                    'preview': base64Encode(bytes),
+                  'skin': ?t.skin,
+                },
+            ]);
+          },
+        ),
+      )
+      ..register(
+        Command(
           name: 'dashboardFromTemplate',
           description:
-              'Create a native dashboard from the template: two views filled '
-              "with Home Assistant's entities for this kiosk's screen, with a "
-              'Navigation dock.',
-          params: const {'title': 'its name'},
+              'Create a native dashboard from a template, filled with Home '
+              "Assistant's entities for this kiosk's screen. Answers with the "
+              'skin the template is made for when it is not the one worn.',
+          params: const {
+            'title': 'its name',
+            'template': 'optional: the template id, home by default',
+          },
           handler: (p) async {
             final host = _host;
             if (host == null || !host.mounted) {

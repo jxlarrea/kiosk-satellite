@@ -12168,34 +12168,7 @@ class UiStringsRu extends UiStrings {
       'С вашими сущностями Home Assistant, расположенными для этого экрана.';
 
   @override
-  String get nativeDashboardsTemplateHome => 'Главная';
-
-  @override
-  String get nativeDashboardsTemplateDevices => 'Устройства';
-
-  @override
-  String get nativeDashboardsTemplateClimate => 'Климат';
-
-  @override
   String get nativeDashboardsTemplateScenes => 'Сцены';
-
-  @override
-  String get nativeDashboardsTemplateLights => 'Освещение';
-
-  @override
-  String get nativeDashboardsTemplateCovers => 'Шторы';
-
-  @override
-  String get nativeDashboardsTemplateEntrances => 'Входы';
-
-  @override
-  String get nativeDashboardsTemplateSwitches => 'Выключатели';
-
-  @override
-  String get nativeDashboardsTemplateSensors => 'Датчики';
-
-  @override
-  String get nativeDashboardsTemplateTemperature => 'Температура';
 
   @override
   String get nativeDashboardsNewHint => 'Создать новую пустую нативную панель.';
@@ -12464,6 +12437,28 @@ class UiStringsRu extends UiStrings {
   @override
   String get nativeDashboardsWrapSecondaryInfo =>
       'Переносить дополнительную информацию';
+
+  @override
+  String get nativeDashboardsChooseTemplate => 'Выберите шаблон';
+
+  @override
+  String get nativeDashboardsHomeTemplateHint =>
+      'Обзор, свет по комнатам и климат.';
+
+  @override
+  String nativeDashboardsUseTemplateSkin(String skin) {
+    return 'Использовать облик $skin?';
+  }
+
+  @override
+  String get nativeDashboardsUseTemplateSkinText =>
+      'Эта панель создана для него. Облик применяется ко всем нативным панелям.';
+
+  @override
+  String get nativeDashboardsUseSkin => 'Использовать облик';
+
+  @override
+  String get nativeDashboardsHomeTemplate => 'Главная';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';

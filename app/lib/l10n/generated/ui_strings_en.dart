@@ -12063,34 +12063,7 @@ class UiStringsEn extends UiStrings {
       'Filled with your Home Assistant entities, laid out for this screen.';
 
   @override
-  String get nativeDashboardsTemplateHome => 'Home';
-
-  @override
-  String get nativeDashboardsTemplateDevices => 'Devices';
-
-  @override
-  String get nativeDashboardsTemplateClimate => 'Climate';
-
-  @override
   String get nativeDashboardsTemplateScenes => 'Scenes';
-
-  @override
-  String get nativeDashboardsTemplateLights => 'Lights';
-
-  @override
-  String get nativeDashboardsTemplateCovers => 'Covers';
-
-  @override
-  String get nativeDashboardsTemplateEntrances => 'Entrances';
-
-  @override
-  String get nativeDashboardsTemplateSwitches => 'Switches';
-
-  @override
-  String get nativeDashboardsTemplateSensors => 'Sensors';
-
-  @override
-  String get nativeDashboardsTemplateTemperature => 'Temperature';
 
   @override
   String get nativeDashboardsNewHint => 'Create a new empty native dashboard.';
@@ -12355,6 +12328,28 @@ class UiStringsEn extends UiStrings {
 
   @override
   String get nativeDashboardsWrapSecondaryInfo => 'Wrap secondary info';
+
+  @override
+  String get nativeDashboardsChooseTemplate => 'Choose a template';
+
+  @override
+  String get nativeDashboardsHomeTemplateHint =>
+      'Overview, lights by room and climate.';
+
+  @override
+  String nativeDashboardsUseTemplateSkin(String skin) {
+    return 'Use the $skin skin?';
+  }
+
+  @override
+  String get nativeDashboardsUseTemplateSkinText =>
+      'This dashboard is made for it. The skin applies to all native dashboards.';
+
+  @override
+  String get nativeDashboardsUseSkin => 'Use skin';
+
+  @override
+  String get nativeDashboardsHomeTemplate => 'Home';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';

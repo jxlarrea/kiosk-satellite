@@ -697,10 +697,36 @@ Future<void> loadPluginSkins(
     if (data != null) _skinImageFiles[k] = data;
   }
 
+  final templates = <String, PluginDashboardTemplate>{};
   for (final plugin in plugins) {
     final id = '${plugin['id']}';
     final dashboard = plugin['dashboard'];
     String key(String name) => '$id/$name@${plugin['sha256']}';
+    // The dashboards it offers to start from.
+    final templateList = dashboard is Map ? dashboard['templates'] : null;
+    for (final entry in templateList is List ? templateList : const []) {
+      if (entry is! Map || entry['key'] is! String) continue;
+      try {
+        final bytes = await asset(id, '${entry['template']}');
+        if (bytes == null) continue;
+        final template = jsonDecode(utf8.decode(bytes));
+        if (template is! Map) continue;
+        final preview = entry['preview'] is String
+            ? await asset(id, entry['preview'] as String)
+            : null;
+        final t = PluginDashboardTemplate(
+          id: 'plugin:$id/${entry['key']}',
+          name: '${entry['name'] ?? entry['key']}',
+          description: '${entry['description'] ?? ''}',
+          template: template.cast<String, Object?>(),
+          preview: preview,
+          skin: entry['skin'] is String ? 'plugin:$id/${entry['skin']}' : null,
+        );
+        templates[t.id] = t;
+      } catch (e) {
+        warn?.call('Template ${entry['key']} of $id could not be read: $e');
+      }
+    }
     // The cards it brings, each drawn from its template.
     final cardList = dashboard is Map ? dashboard['cards'] : null;
     for (final entry in cardList is List ? cardList : const []) {
@@ -788,6 +814,7 @@ Future<void> loadPluginSkins(
     _skinImageFiles.remove(k);
     _skinImagesDecoded.remove(k)?.dispose();
   }
+  pluginDashboardTemplates.value = Map.unmodifiable(templates);
   final cardsChanged = cards.isNotEmpty || dashboardPluginCards.all.isNotEmpty;
   dashboardPluginCards.replaceAll(cards);
   dashboardSkins.replaceAll(skins);

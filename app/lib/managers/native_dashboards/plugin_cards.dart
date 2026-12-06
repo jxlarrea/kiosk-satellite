@@ -236,3 +236,34 @@ abstract class CardTextureHost {
 
 /// Where texture cards get their surfaces, set by the plugins manager.
 CardTextureHost? cardTextureHost;
+
+/// A dashboard a plugin offers to start from: a template filled with the
+/// person's entities, see `fillDashboardTemplate`.
+@immutable
+class PluginDashboardTemplate {
+  const PluginDashboardTemplate({
+    required this.id,
+    required this.name,
+    required this.template,
+    this.description = '',
+    this.preview,
+    this.skin,
+  });
+
+  /// `plugin:<plugin id>/<key>`.
+  final String id;
+  final String name;
+  final String description;
+  final Map<String, Object?> template;
+
+  /// A picture of the dashboard, as the plugin's file has it.
+  final Uint8List? preview;
+
+  /// The Skin setting's value for the plugin's skin the template is made
+  /// for, `plugin:<plugin id>/<skin key>`, or null.
+  final String? skin;
+}
+
+/// The templates the enabled plugins offer, by id.
+final pluginDashboardTemplates =
+    ValueNotifier<Map<String, PluginDashboardTemplate>>(const {});

@@ -12278,34 +12278,7 @@ class UiStringsEs extends UiStrings {
       'Con tus entidades de Home Assistant, organizado para esta pantalla.';
 
   @override
-  String get nativeDashboardsTemplateHome => 'Inicio';
-
-  @override
-  String get nativeDashboardsTemplateDevices => 'Dispositivos';
-
-  @override
-  String get nativeDashboardsTemplateClimate => 'Clima';
-
-  @override
   String get nativeDashboardsTemplateScenes => 'Escenas';
-
-  @override
-  String get nativeDashboardsTemplateLights => 'Luces';
-
-  @override
-  String get nativeDashboardsTemplateCovers => 'Cortinas';
-
-  @override
-  String get nativeDashboardsTemplateEntrances => 'Entradas';
-
-  @override
-  String get nativeDashboardsTemplateSwitches => 'Interruptores';
-
-  @override
-  String get nativeDashboardsTemplateSensors => 'Sensores';
-
-  @override
-  String get nativeDashboardsTemplateTemperature => 'Temperatura';
 
   @override
   String get nativeDashboardsNewHint => 'Crea un panel nativo nuevo y vacío.';
@@ -12575,6 +12548,28 @@ class UiStringsEs extends UiStrings {
   @override
   String get nativeDashboardsWrapSecondaryInfo =>
       'Ajustar la información secundaria';
+
+  @override
+  String get nativeDashboardsChooseTemplate => 'Elige una plantilla';
+
+  @override
+  String get nativeDashboardsHomeTemplateHint =>
+      'Resumen, luces por habitación y clima.';
+
+  @override
+  String nativeDashboardsUseTemplateSkin(String skin) {
+    return '¿Usar el estilo $skin?';
+  }
+
+  @override
+  String get nativeDashboardsUseTemplateSkinText =>
+      'Este panel está hecho para él. El estilo se aplica a todos los paneles nativos.';
+
+  @override
+  String get nativeDashboardsUseSkin => 'Usar estilo';
+
+  @override
+  String get nativeDashboardsHomeTemplate => 'Inicio';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';

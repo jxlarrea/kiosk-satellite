@@ -1,5 +1,5 @@
 import { haText, t } from './localization.js';
-import { cmd } from './core.js';
+import { api, cmd } from './core.js';
 import { messageBox, modalShell, showToast } from './widgets.js';
 import { dashboardError, openDashboardEditor } from './native_dashboard_editor.js';
 
@@ -81,6 +81,34 @@ function askName(title, initial, confirm) {
       button(confirm, 'btn-primary', () => done(field.value)));
     field.addEventListener('keydown', (e) => { if (e.key === 'Enter') done(field.value); });
     setTimeout(() => field.focus(), 0);
+  });
+}
+
+// The template to start from, among [choices] ({id, name, description,
+// preview}), or null when dismissed.
+function pickTemplate(choices) {
+  return new Promise((resolve) => {
+    const shell = modalShell({ title: t('nativeDashboardsChooseTemplate'), width: 520, onDismiss: () => done(null) });
+    const done = (v) => { shell.close(); resolve(v); };
+    for (const c of choices) {
+      const row = el('button', 'row nd-row nd-template');
+      row.type = 'button';
+      const pic = el('span', 'nd-template-pic');
+      if (c.preview) {
+        const img = el('img');
+        img.src = `data:image;base64,${c.preview}`;
+        img.alt = '';
+        pic.appendChild(img);
+      } else {
+        pic.appendChild(icon(TEMPLATE));
+      }
+      const info = el('div', 'info');
+      info.append(el('div', 'name', c.name), el('div', 'desc', c.description || ''));
+      row.append(pic, info);
+      row.addEventListener('click', () => done(c.id));
+      shell.body.appendChild(row);
+    }
+    shell.foot.append(button(t('commonCancel'), 'btn-text', () => done(null)));
   });
 }
 
@@ -226,10 +254,30 @@ export function renderDashboardList(root) {
     tplLabel.append(el('div', 'name', t('nativeDashboardsFromTemplate')), el('div', 'desc', t('nativeDashboardsFromTemplateHint')));
     tpl.append(tplIcon, tplLabel);
     tpl.addEventListener('click', async () => {
+      // With plugins offering templates of their own, which one first.
+      const list = await cmd('dashboardTemplates');
+      const choices = list?.ok && Array.isArray(list.data) ? list.data : [];
+      let template = 'home';
+      if (choices.length > 1) {
+        template = await pickTemplate(choices);
+        if (!template) return;
+      }
       const title = await askName(t('nativeDashboardsFromTemplate'), '', t('nativeDashboardsCreate'));
       if (!title) return;
-      const r = await cmd('dashboardFromTemplate', { title });
+      const r = await cmd('dashboardFromTemplate', { title, template });
       failed(r, leader);
+      // The skin the template is made for, when another one is worn.
+      if (r?.ok && r.data?.skin) {
+        const yes = await messageBox({
+          title: t('nativeDashboardsUseTemplateSkin', { skin: r.data.skinName || '' }),
+          message: t('nativeDashboardsUseTemplateSkinText'),
+          buttons: [t('commonCancel'), t('nativeDashboardsUseSkin')],
+          buttonText: (x) => x,
+        });
+        if (yes === t('nativeDashboardsUseSkin')) {
+          await api('/api/settings', { method: 'PATCH', body: JSON.stringify({ 'dashboards.theme': r.data.skin }) });
+        }
+      }
       paint();
     });
     card.appendChild(tpl);

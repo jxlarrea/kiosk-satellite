@@ -12209,34 +12209,7 @@ class UiStringsNl extends UiStrings {
       'Gevuld met je entiteiten uit Home Assistant, ingedeeld voor dit scherm.';
 
   @override
-  String get nativeDashboardsTemplateHome => 'Thuis';
-
-  @override
-  String get nativeDashboardsTemplateDevices => 'Apparaten';
-
-  @override
-  String get nativeDashboardsTemplateClimate => 'Klimaat';
-
-  @override
   String get nativeDashboardsTemplateScenes => 'Scènes';
-
-  @override
-  String get nativeDashboardsTemplateLights => 'Lampen';
-
-  @override
-  String get nativeDashboardsTemplateCovers => 'Raambekleding';
-
-  @override
-  String get nativeDashboardsTemplateEntrances => 'Ingangen';
-
-  @override
-  String get nativeDashboardsTemplateSwitches => 'Schakelaars';
-
-  @override
-  String get nativeDashboardsTemplateSensors => 'Sensoren';
-
-  @override
-  String get nativeDashboardsTemplateTemperature => 'Temperatuur';
 
   @override
   String get nativeDashboardsNewHint =>
@@ -12505,6 +12478,28 @@ class UiStringsNl extends UiStrings {
   @override
   String get nativeDashboardsWrapSecondaryInfo =>
       'Secundaire informatie afbreken';
+
+  @override
+  String get nativeDashboardsChooseTemplate => 'Kies een sjabloon';
+
+  @override
+  String get nativeDashboardsHomeTemplateHint =>
+      'Overzicht, lampen per ruimte en klimaat.';
+
+  @override
+  String nativeDashboardsUseTemplateSkin(String skin) {
+    return 'Vormgeving $skin gebruiken?';
+  }
+
+  @override
+  String get nativeDashboardsUseTemplateSkinText =>
+      'Dit dashboard is ervoor gemaakt. De vormgeving geldt voor alle native dashboards.';
+
+  @override
+  String get nativeDashboardsUseSkin => 'Vormgeving gebruiken';
+
+  @override
+  String get nativeDashboardsHomeTemplate => 'Thuis';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';

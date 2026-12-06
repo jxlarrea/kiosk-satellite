@@ -21225,65 +21225,11 @@ abstract class UiStrings {
   /// **'Filled with your Home Assistant entities, laid out for this screen.'**
   String get nativeDashboardsFromTemplateHint;
 
-  /// Title of the first view of a dashboard made from the template.
-  ///
-  /// In en, this message translates to:
-  /// **'Home'**
-  String get nativeDashboardsTemplateHome;
-
-  /// Title of the second view of a dashboard made from the template, with lights, switches, media players and sensors.
-  ///
-  /// In en, this message translates to:
-  /// **'Devices'**
-  String get nativeDashboardsTemplateDevices;
-
-  /// Heading of the template's section with thermostats and a temperature graph.
-  ///
-  /// In en, this message translates to:
-  /// **'Climate'**
-  String get nativeDashboardsTemplateClimate;
-
   /// Heading of the template's section with Home Assistant scenes as buttons.
   ///
   /// In en, this message translates to:
   /// **'Scenes'**
   String get nativeDashboardsTemplateScenes;
-
-  /// Heading of the template's section with lights.
-  ///
-  /// In en, this message translates to:
-  /// **'Lights'**
-  String get nativeDashboardsTemplateLights;
-
-  /// Heading of the template's section with covers such as blinds, curtains and garage doors.
-  ///
-  /// In en, this message translates to:
-  /// **'Covers'**
-  String get nativeDashboardsTemplateCovers;
-
-  /// Heading of the template's section with a camera and the locks.
-  ///
-  /// In en, this message translates to:
-  /// **'Entrances'**
-  String get nativeDashboardsTemplateEntrances;
-
-  /// Heading of the template's section with switches, fans and toggles.
-  ///
-  /// In en, this message translates to:
-  /// **'Switches'**
-  String get nativeDashboardsTemplateSwitches;
-
-  /// Heading of the template's section with doors, windows, motion and other sensors.
-  ///
-  /// In en, this message translates to:
-  /// **'Sensors'**
-  String get nativeDashboardsTemplateSensors;
-
-  /// Name of the temperature graph in a dashboard made from the template.
-  ///
-  /// In en, this message translates to:
-  /// **'Temperature'**
-  String get nativeDashboardsTemplateTemperature;
 
   /// Second line of the New dashboard row in the list of native dashboards, above Start from template.
   ///
@@ -21770,6 +21716,42 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Wrap secondary info'**
   String get nativeDashboardsWrapSecondaryInfo;
+
+  /// Title of the picker Start from template opens when plugins offer templates besides the built-in Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a template'**
+  String get nativeDashboardsChooseTemplate;
+
+  /// What the built-in Home template has, under its name in the Start from template picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview, lights by room and climate.'**
+  String get nativeDashboardsHomeTemplateHint;
+
+  /// Title of the question after a dashboard is made from a plugin's template that comes with a skin of its own. {skin} is the skin's name, such as Neon.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the {skin} skin?'**
+  String nativeDashboardsUseTemplateSkin(String skin);
+
+  /// Text of the question whether to switch the Skin setting to the skin a new dashboard's template is made for.
+  ///
+  /// In en, this message translates to:
+  /// **'This dashboard is made for it. The skin applies to all native dashboards.'**
+  String get nativeDashboardsUseTemplateSkinText;
+
+  /// Button that switches the Skin setting to the skin a new dashboard's template is made for.
+  ///
+  /// In en, this message translates to:
+  /// **'Use skin'**
+  String get nativeDashboardsUseSkin;
+
+  /// Name of the built-in template in the Start from template picker, on the device and in the remote admin.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get nativeDashboardsHomeTemplate;
 
   /// Setting label.
   ///

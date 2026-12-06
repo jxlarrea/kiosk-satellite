@@ -8,271 +8,178 @@ import 'dashboard_theme.dart';
 /// Start from template: a dashboard filled with the person's own entities
 /// from Home Assistant, laid out for this kiosk's screen, to change from
 /// there rather than build from nothing.
+///
+/// A template is a dashboard document with `slots`: what to pick from Home
+/// Assistant, by name.
+///
+/// ```json
+/// "slots": {
+///   "weather": {"domain": "weather"},
+///   "temps": {"domain": "sensor", "device_class": "temperature",
+///             "numeric": true, "count": 2, "prefer": ["living", "indoor"]},
+///   "lights": {"domain": "light", "count": 24}
+/// }
+/// ```
+///
+/// A slot takes `domain` (one or a list), `device_class` (one or a list),
+/// `numeric` (states that are numbers), `count` (1 by default, at most 48)
+/// and `prefer`: words in names, ids or areas that put an entity first.
+/// Entities in an area come before those in none.
+///
+/// Values in the document refer to slots. `"@temps"` is every entity the
+/// slot picked, as a list, `"@temps.0"` the first and `"@temps.1"` the
+/// second. A card or section with `for_each` repeats for each entity of a
+/// slot (`skip` and `limit` take part of them), with `"@item"` the entity
+/// at hand. A section with `"for_each": "lights", "by": "area"` repeats for
+/// each area of the slot's entities instead, with `"@area"` its name and
+/// `"@group"` its entities, for a card inside to repeat over.
+///
+/// What refers to nothing goes: an entity missing from a list leaves the
+/// list, a card or other part missing one leaves the dashboard, then a
+/// section left with headings only and a view left empty. A view with
+/// `"fit": true` keeps only what fits on the screen, and `"max_columns":
+/// "auto"` takes two columns up to [templateTwoColumnWidth] and three on a
+/// wider screen.
 
-/// One entity Home Assistant has, as `get_states` gives it.
+/// One entity Home Assistant has, as `get_states` gives it, with the name
+/// of its area, its own or its device's.
 typedef TemplateEntity = ({
   String id,
   String state,
   Map<String, Object?> attributes,
-});
-
-/// The words a template writes into the dashboard, in the app's language.
-typedef TemplateWords = ({
-  String home,
-  String devices,
-  String weather,
-  String climate,
-  String scenes,
-  String lights,
-  String covers,
-  String entrances,
-  String switches,
-  String media,
-  String sensors,
-  String temperature,
+  String? area,
 });
 
 /// The width up to which a template takes two columns: the Echo Show 8's
 /// screen (961 by 600) and smaller. Wider screens take three.
 const templateTwoColumnWidth = 1024.0;
 
-/// A dashboard named [title] at [path] built from [entities] for a screen
-/// of [screen] logical pixels, as the Home view of a living room panel
-/// looks: the clock and weather, climate with a temperature graph, scenes
-/// (or lights), covers, and a camera with the locks, then a Devices view
-/// with lights, switches, media players and sensors. People and a
-/// temperature ride in the header as badges, a Navigation card docked to
-/// the left switches between the views, and each view keeps only what
-/// fits on the screen.
-Map<String, Object?> templateDashboard({
+/// What refers to nothing, while a template is filled.
+const _missing = Object();
+
+/// The heading of the area for entities that have none.
+const _noArea = 'Other';
+
+/// A dashboard named [title] at [path] from [template], with its slots
+/// filled from [entities], for a screen of [screen] logical pixels.
+Map<String, Object?> fillDashboardTemplate(
+  Map<String, Object?> template, {
   required String title,
   required String path,
   required List<TemplateEntity> entities,
   required Size screen,
-  required TemplateWords words,
 }) {
-  final usable =
-      entities
-          .where((e) => e.state != 'unavailable' && e.state != 'unknown')
-          .toList()
-        ..sort(
-          (a, b) => _name(a).toLowerCase().compareTo(_name(b).toLowerCase()),
-        );
-  List<TemplateEntity> of(
-    String domain, {
-    bool Function(TemplateEntity e)? where,
-  }) => [
-    for (final e in usable)
-      if (e.id.startsWith('$domain.') && (where == null || where(e))) e,
-  ];
-  bool deviceClass(TemplateEntity e, Set<String> classes) =>
-      classes.contains(e.attributes['device_class']);
-  // Temperatures, the ones named for the living room, indoors or outdoors
-  // first, as a living room panel graphs them.
-  final temperatures = of(
-    'sensor',
-    where: (e) =>
-        deviceClass(e, {'temperature'}) && double.tryParse(e.state) != null,
-  )..sort((a, b) => _roomScore(b).compareTo(_roomScore(a)));
-  final weather = of('weather');
-  final climates = of('climate');
-  final scenes = of('scene');
-  final lights = of('light');
-  final covers = of('cover');
-  final cameras = of('camera');
-  final locks = of('lock');
-  final people = of('person');
-  final switches = [...of('switch'), ...of('fan'), ...of('input_boolean')];
-  final players = of('media_player');
-  final openings = of(
-    'binary_sensor',
-    where: (e) => deviceClass(e, {
-      'door',
-      'window',
-      'garage_door',
-      'opening',
-      'motion',
-      'occupancy',
-    }),
-  );
-  final readings = of(
-    'sensor',
-    where: (e) =>
-        deviceClass(e, {'humidity', 'power', 'energy', 'battery'}) &&
-        double.tryParse(e.state) != null,
-  );
-
-  Map<String, Object?> heading(String text) => {
-    'type': 'heading',
-    'heading': text,
-  };
-  Map<String, Object?> tile(
-    TemplateEntity e, {
-    List<String> features = const [],
-  }) => {
-    'type': 'tile',
-    'entity': e.id,
-    if (features.isNotEmpty)
-      'features': [
-        for (final f in features) {'type': f},
-      ],
-  };
-  Map<String, Object?> section(List<Map<String, Object?>> cards) => {
-    'cards': cards,
-  };
-
-  final home = <Map<String, Object?>>[
-    if (weather.isNotEmpty)
-      section([
-        heading(words.weather),
-        {'type': 'clock-weather', 'entity': weather.first.id},
-      ]),
-    if (climates.isNotEmpty || temperatures.isNotEmpty)
-      section([
-        heading(words.climate),
-        for (final c in climates.take(4)) tile(c),
-        if (temperatures.isNotEmpty)
-          {
-            'type': 'mini-graph',
-            'name': words.temperature,
-            'entities': [
-              for (final t in temperatures.take(2)) {'entity': t.id},
-            ],
-          },
-      ]),
-    if (scenes.isNotEmpty)
-      section([
-        heading(words.scenes),
-        for (final (i, s) in scenes.take(5).indexed)
-          {
-            'type': 'button',
-            'entity': s.id,
-            // The first scene across the section, the others in pairs.
-            'grid_options': {'columns': i == 0 ? 12 : 6},
-          },
-      ])
-    else if (lights.isNotEmpty)
-      section([
-        heading(words.lights),
-        for (final light in lights.take(6))
-          tile(light, features: const ['light-brightness']),
-      ]),
-    if (covers.isNotEmpty)
-      section([
-        heading(words.covers),
-        for (final c in covers.take(2))
-          {'type': 'cover', 'entity': c.id, 'show_buttons_control': true},
-      ]),
-    if (cameras.isNotEmpty || locks.isNotEmpty)
-      section([
-        heading(words.entrances),
-        if (cameras.isNotEmpty)
-          {'type': 'picture-entity', 'entity': cameras.first.id},
-        for (final l in locks.take(2)) tile(l),
-      ]),
-  ];
-  final devices = <Map<String, Object?>>[
-    if (scenes.isNotEmpty && lights.isNotEmpty)
-      section([
-        heading(words.lights),
-        for (final light in lights.take(8))
-          tile(light, features: const ['light-brightness']),
-      ]),
-    if (switches.isNotEmpty)
-      section([
-        heading(words.switches),
-        for (final s in switches.take(8)) tile(s),
-      ]),
-    if (players.isNotEmpty)
-      section([heading(words.media), for (final p in players.take(4)) tile(p)]),
-    if (openings.isNotEmpty || readings.isNotEmpty)
-      section([
-        heading(words.sensors),
-        if (openings.isNotEmpty)
-          {
-            'type': 'glance',
-            'columns': 4,
-            'entities': [
-              for (final o in openings.take(8)) {'entity': o.id},
-            ],
-          },
-        for (final r in readings.take(4)) {'type': 'sensor', 'entity': r.id},
-      ]),
-  ];
-  final badges = [
-    for (final p in people.take(4)) p.id,
-    if (temperatures.isNotEmpty) temperatures.first.id,
-  ];
-
+  final picks = <String, List<TemplateEntity>>{};
+  final slots = template['slots'];
+  if (slots is Map) {
+    for (final MapEntry(:key, :value) in slots.entries) {
+      if (key is String && value is Map) picks[key] = _pick(value, entities);
+    }
+  }
+  final fill = _Filler(picks);
   final columns = screen.width <= templateTwoColumnWidth ? 2 : 3;
-  final views = <Map<String, Object?>>[
-    {
-      'path': 'home',
-      'title': words.home,
-      'icon': 'mdi:home',
-      'max_columns': columns,
-      if (badges.isNotEmpty)
-        'header': {
-          'cards': [
-            {
-              'type': 'badges',
-              'show_name': true,
-              'entities': [
-                for (final b in badges) {'entity': b},
-              ],
-            },
-          ],
+  final fitted = <String>{};
+  final views = <Map<String, Object?>>[];
+  for (final raw in (template['views'] as List? ?? const [])) {
+    if (raw is! Map) continue;
+    final view = <String, Object?>{};
+    for (final MapEntry(:key, :value) in raw.entries) {
+      if (key == 'sections' || key == 'header' || key == 'footer') continue;
+      if (key == 'fit') continue;
+      final v = fill.value(value, const _Ctx());
+      if (!identical(v, _missing)) view['$key'] = v;
+    }
+    if (raw['max_columns'] == 'auto') view['max_columns'] = columns;
+    final sections = fill.sections(raw['sections'], const _Ctx());
+    for (final band in const ['header', 'footer']) {
+      final part = raw[band];
+      if (part is Map) {
+        final cards = fill.cards(part['cards'], const _Ctx());
+        if (cards.isNotEmpty) view[band] = {...part, 'cards': cards};
+      }
+    }
+    if (sections.isEmpty && !view.containsKey('header')) continue;
+    view['sections'] = sections;
+    if (raw['fit'] == true && view['path'] is String) {
+      fitted.add(view['path'] as String);
+    }
+    views.add(view);
+  }
+  final docks = [
+    for (final dock in (template['docks'] as List? ?? const []))
+      if (dock is Map)
+        {
+          ...dock.cast<String, Object?>(),
+          'cards': fill.cards(dock['cards'], const _Ctx()),
         },
-      'sections': home,
-    },
-    if (devices.isNotEmpty)
-      {
-        'path': 'devices',
-        'title': words.devices,
-        'icon': 'mdi:devices',
-        'max_columns': columns,
-        'sections': devices,
-      },
   ];
   final doc = <String, Object?>{
     'schema': nativeDashboardSchema,
     'id': path,
     'path': path,
     'title': title,
-    'views': views,
-    'docks': [
-      {
-        'id': 'navigation',
-        'edge': 'left',
-        'cards': [
-          {'type': 'navigation'},
-        ],
-      },
-    ],
+    if (template['icon'] is String) 'icon': template['icon'],
+    'views': views.isEmpty
+        ? [
+            {'path': 'home', 'title': 'Home', 'sections': <Object?>[]},
+          ]
+        : views,
+    if (docks.isNotEmpty) 'docks': docks,
   };
-  _fit(doc, screen);
+  _fit(doc, screen, fitted);
   return doc;
 }
 
-/// How much a temperature sensor's name sounds like the living room,
-/// indoors or outdoors, in a few languages: higher first.
-int _roomScore(TemplateEntity e) {
-  final text = '${e.id} ${_name(e)}'.toLowerCase();
-  const room = [
-    'living',
-    'indoor',
-    'inside',
-    'interior',
-    'sala',
-    'wohnzimmer',
-    'salon',
-    'woonkamer',
-    'soggiorno',
+/// The entities [slot] asks for, the preferred first, then those in an
+/// area, then by name.
+List<TemplateEntity> _pick(Map slot, List<TemplateEntity> entities) {
+  Set<String> words(Object? v) => {
+    if (v is String) v,
+    if (v is List) ...v.whereType<String>(),
+  };
+  final domains = words(slot['domain']);
+  final classes = words(slot['device_class']);
+  final prefer = [for (final w in words(slot['prefer'])) w.toLowerCase()];
+  final count = (slot['count'] is int ? slot['count'] as int : 1).clamp(1, 48);
+  final found = [
+    for (final e in entities)
+      if (_usable(e) &&
+          domains.contains(e.id.split('.').first) &&
+          (classes.isEmpty || classes.contains(e.attributes['device_class'])) &&
+          (slot['numeric'] != true || double.tryParse(e.state) != null))
+        e,
   ];
-  const out = ['outdoor', 'outside', 'exterior', 'aussen', 'buiten', 'esterno'];
-  if (room.any(text.contains)) return 2;
-  if (out.any(text.contains)) return 1;
-  return 0;
+  // A preferred word first, then entities in a room, which are what the
+  // home is made of, over those in none, such as a computer's lights.
+  int score(TemplateEntity e) {
+    final text = '${e.id} ${_name(e)} ${e.area ?? ''}'.toLowerCase();
+    final room = e.area == null ? 0 : 1;
+    for (final (i, w) in prefer.indexed) {
+      if (text.contains(w)) return (prefer.length - i) * 2 + room;
+    }
+    return room;
+  }
+
+  found.sort((a, b) {
+    final s = score(b).compareTo(score(a));
+    return s != 0
+        ? s
+        : _name(a).toLowerCase().compareTo(_name(b).toLowerCase());
+  });
+  return found.take(count).toList();
+}
+
+/// An entity worth showing: one that can be reached. Scenes, scripts and
+/// buttons never run yet count, as their state is `unknown` until then.
+bool _usable(TemplateEntity e) {
+  if (e.state == 'unavailable') return false;
+  if (e.state != 'unknown') return true;
+  return const {
+    'scene',
+    'script',
+    'button',
+    'input_button',
+  }.contains(e.id.split('.').first);
 }
 
 String _name(TemplateEntity e) => switch (e.attributes['friendly_name']) {
@@ -280,10 +187,158 @@ String _name(TemplateEntity e) => switch (e.attributes['friendly_name']) {
   _ => e.id,
 };
 
-/// Takes cards away from each view of [doc] until it fits on [screen]
-/// without scrolling: the last card of the section reaching lowest, or
-/// that whole section once only its heading and one card are left.
-void _fit(Map<String, Object?> doc, Size screen) {
+/// Where in a template a value is filled: the entity a `for_each` is at,
+/// and the area and its entities a section by area is at.
+class _Ctx {
+  const _Ctx({this.item, this.area, this.group});
+  final TemplateEntity? item;
+  final String? area;
+  final List<TemplateEntity>? group;
+}
+
+class _Filler {
+  _Filler(this.picks);
+  final Map<String, List<TemplateEntity>> picks;
+
+  /// The entities a `for_each` names: a slot, or `@group`.
+  List<TemplateEntity> source(Map part, _Ctx ctx) {
+    final name = part['for_each'];
+    final all = name == '@group'
+        ? ctx.group ?? const <TemplateEntity>[]
+        : picks['$name'] ?? const <TemplateEntity>[];
+    final skip = part['skip'] is int ? part['skip'] as int : 0;
+    final limit = part['limit'] is int ? part['limit'] as int : 48;
+    return all.skip(skip).take(limit).toList();
+  }
+
+  static const _repeatKeys = {'for_each', 'skip', 'limit', 'by'};
+
+  Map<String, Object?> _bare(Map part) => {
+    for (final MapEntry(:key, :value) in part.entries)
+      if (!_repeatKeys.contains(key)) '$key': value,
+  };
+
+  /// [raw] with its references filled, or [_missing].
+  Object? value(Object? raw, _Ctx ctx) {
+    if (raw is String) return raw.startsWith('@') ? ref(raw, ctx) : raw;
+    if (raw is Map) {
+      final out = <String, Object?>{};
+      for (final MapEntry(:key, :value) in raw.entries) {
+        final v = this.value(value, ctx);
+        if (identical(v, _missing)) return _missing;
+        out['$key'] = v;
+      }
+      return out;
+    }
+    if (raw is List) {
+      final out = <Object?>[];
+      var refs = false;
+      for (final item in raw) {
+        if (item is Map && item.containsKey('for_each')) {
+          refs = true;
+          for (final e in source(item, ctx)) {
+            final v = value(
+              _bare(item),
+              _Ctx(item: e, area: ctx.area, group: ctx.group),
+            );
+            if (!identical(v, _missing)) out.add(v);
+          }
+          continue;
+        }
+        final v = value(item, ctx);
+        if (identical(v, _missing)) {
+          refs = true;
+          continue;
+        }
+        out.add(v);
+      }
+      return refs && out.isEmpty ? _missing : out;
+    }
+    return raw;
+  }
+
+  Object? ref(String raw, _Ctx ctx) {
+    final name = raw.substring(1);
+    switch (name) {
+      case 'item':
+        return ctx.item?.id ?? _missing;
+      case 'area':
+        return ctx.area ?? _missing;
+      case 'group':
+        final g = ctx.group;
+        return g == null || g.isEmpty ? _missing : [for (final e in g) e.id];
+    }
+    final dot = name.lastIndexOf('.');
+    final index = dot < 0 ? null : int.tryParse(name.substring(dot + 1));
+    final slot = picks[index == null ? name : name.substring(0, dot)];
+    // Not a slot: the text as written, such as an `@` in a name.
+    if (slot == null) return raw;
+    if (index == null) {
+      return slot.isEmpty ? _missing : [for (final e in slot) e.id];
+    }
+    return index >= 0 && index < slot.length ? slot[index].id : _missing;
+  }
+
+  /// A list of cards, filled, each one missing something left out.
+  List<Object?> cards(Object? raw, _Ctx ctx) {
+    final v = value(raw is List ? raw : const [], ctx);
+    return identical(v, _missing) ? const [] : (v as List);
+  }
+
+  /// The sections, filled and repeated, those left with headings only left
+  /// out.
+  List<Map<String, Object?>> sections(Object? raw, _Ctx ctx) {
+    final out = <Map<String, Object?>>[];
+    void add(Map part, _Ctx at) {
+      final cards = this.cards(part['cards'], at);
+      if (!cards.any((c) => c is Map && c['type'] != 'heading')) return;
+      final section = <String, Object?>{};
+      for (final MapEntry(:key, :value) in _bare(part).entries) {
+        if (key == 'cards') continue;
+        final v = this.value(value, at);
+        if (!identical(v, _missing)) section[key] = v;
+      }
+      section['cards'] = cards;
+      out.add(section);
+    }
+
+    for (final part in (raw is List ? raw : const [])) {
+      if (part is! Map) continue;
+      if (!part.containsKey('for_each')) {
+        add(part, ctx);
+        continue;
+      }
+      final entities = source(part, ctx);
+      if (part['by'] == 'area') {
+        final areas = <String, List<TemplateEntity>>{};
+        for (final e in entities) {
+          (areas[e.area ?? _noArea] ??= []).add(e);
+        }
+        final names = areas.keys.toList()
+          ..sort((a, b) {
+            if (a == _noArea) return 1;
+            if (b == _noArea) return -1;
+            return a.toLowerCase().compareTo(b.toLowerCase());
+          });
+        for (final name in names) {
+          add(part, _Ctx(area: name, group: areas[name]));
+        }
+      } else {
+        for (final e in entities) {
+          add(part, _Ctx(item: e));
+        }
+      }
+    }
+    return out;
+  }
+}
+
+/// Takes cards away from each view of [doc] whose path is in [fitted]
+/// until it fits on [screen] without scrolling: the last card of the
+/// section reaching lowest, or that whole section once only its heading
+/// and one card are left.
+void _fit(Map<String, Object?> doc, Size screen, Set<String> fitted) {
+  if (fitted.isEmpty) return;
   final m = DashboardMetrics.of(screenClassOf(screen));
   final docks = layoutDocks(
     NativeDashboard.fromJson(doc).docks,
@@ -293,6 +348,7 @@ void _fit(Map<String, Object?> doc, Size screen) {
   );
   final room = docks.free;
   for (final raw in (doc['views'] as List).cast<Map<String, Object?>>()) {
+    if (!fitted.contains(raw['path'])) continue;
     final sections = (raw['sections'] as List).cast<Map<String, Object?>>();
     for (var guard = 0; guard < 200 && sections.isNotEmpty; guard++) {
       final view = NativeDashboard.fromJson(doc).view(raw['path'] as String?);

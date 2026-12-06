@@ -997,8 +997,13 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
 
   /// Every entity Home Assistant has, for Start from template, leaving out
   /// the hidden ones and those Home Assistant files under settings or
-  /// diagnostics. Null when Home Assistant cannot be reached.
-  Future<List<({String id, String state, Map<String, Object?> attributes})>?>
+  /// diagnostics, each with the name of its area: its own, or its
+  /// device's. Null when Home Assistant cannot be reached.
+  Future<
+    List<
+      ({String id, String state, Map<String, Object?> attributes, String? area})
+    >?
+  >
   templateEntities() async {
     if (!await socket.open()) {
       socket.close();
@@ -1019,6 +1024,29 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
                 (r['ec'] != null || r['hb'] == true))
               r['ei'] as String,
       };
+      // Areas by entity: the entity's own, else its device's.
+      final areas = await socket.call({'type': 'config/area_registry/list'});
+      final areaName = <String, String>{
+        if (areas?['result'] case final List rows)
+          for (final a in rows)
+            if (a is Map && a['area_id'] is String && a['name'] is String)
+              a['area_id'] as String: a['name'] as String,
+      };
+      final devices = await socket.call({
+        'type': 'config/device_registry/list',
+      });
+      final deviceArea = <String, String>{
+        if (devices?['result'] case final List rows)
+          for (final d in rows)
+            if (d is Map && d['id'] is String && d['area_id'] is String)
+              d['id'] as String: d['area_id'] as String,
+      };
+      final areaOf = <String, String>{
+        if (registry?['result'] case {'entities': final List rows})
+          for (final r in rows)
+            if (r is Map && r['ei'] is String)
+              r['ei'] as String: ?areaName[r['ai'] ?? deviceArea[r['di']]],
+      };
       return [
         for (final e in list)
           if (e is Map &&
@@ -1030,6 +1058,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
               attributes: e['attributes'] is Map
                   ? (e['attributes'] as Map).cast<String, Object?>()
                   : const <String, Object?>{},
+              area: areaOf[e['entity_id']],
             ),
       ];
     } finally {

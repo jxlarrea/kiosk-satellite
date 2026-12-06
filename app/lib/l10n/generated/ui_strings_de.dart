@@ -12320,34 +12320,7 @@ class UiStringsDe extends UiStrings {
       'Mit deinen Entitäten aus Home Assistant, für diesen Bildschirm angeordnet.';
 
   @override
-  String get nativeDashboardsTemplateHome => 'Start';
-
-  @override
-  String get nativeDashboardsTemplateDevices => 'Geräte';
-
-  @override
-  String get nativeDashboardsTemplateClimate => 'Klima';
-
-  @override
   String get nativeDashboardsTemplateScenes => 'Szenen';
-
-  @override
-  String get nativeDashboardsTemplateLights => 'Lichter';
-
-  @override
-  String get nativeDashboardsTemplateCovers => 'Abdeckungen';
-
-  @override
-  String get nativeDashboardsTemplateEntrances => 'Eingänge';
-
-  @override
-  String get nativeDashboardsTemplateSwitches => 'Schalter';
-
-  @override
-  String get nativeDashboardsTemplateSensors => 'Sensoren';
-
-  @override
-  String get nativeDashboardsTemplateTemperature => 'Temperatur';
 
   @override
   String get nativeDashboardsNewHint =>
@@ -12617,6 +12590,28 @@ class UiStringsDe extends UiStrings {
 
   @override
   String get nativeDashboardsWrapSecondaryInfo => 'Zusatzinformation umbrechen';
+
+  @override
+  String get nativeDashboardsChooseTemplate => 'Vorlage wählen';
+
+  @override
+  String get nativeDashboardsHomeTemplateHint =>
+      'Übersicht, Licht nach Raum und Klima.';
+
+  @override
+  String nativeDashboardsUseTemplateSkin(String skin) {
+    return 'Design $skin verwenden?';
+  }
+
+  @override
+  String get nativeDashboardsUseTemplateSkinText =>
+      'Dieses Dashboard ist dafür gemacht. Das Design gilt für alle nativen Dashboards.';
+
+  @override
+  String get nativeDashboardsUseSkin => 'Design verwenden';
+
+  @override
+  String get nativeDashboardsHomeTemplate => 'Start';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';

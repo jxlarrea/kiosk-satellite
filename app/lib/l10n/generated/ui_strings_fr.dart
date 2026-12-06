@@ -12280,34 +12280,7 @@ class UiStringsFr extends UiStrings {
       'Rempli avec vos entités Home Assistant, disposé pour cet écran.';
 
   @override
-  String get nativeDashboardsTemplateHome => 'Accueil';
-
-  @override
-  String get nativeDashboardsTemplateDevices => 'Appareils';
-
-  @override
-  String get nativeDashboardsTemplateClimate => 'Climat';
-
-  @override
   String get nativeDashboardsTemplateScenes => 'Scènes';
-
-  @override
-  String get nativeDashboardsTemplateLights => 'Lumières';
-
-  @override
-  String get nativeDashboardsTemplateCovers => 'Volets';
-
-  @override
-  String get nativeDashboardsTemplateEntrances => 'Entrées';
-
-  @override
-  String get nativeDashboardsTemplateSwitches => 'Interrupteurs';
-
-  @override
-  String get nativeDashboardsTemplateSensors => 'Capteurs';
-
-  @override
-  String get nativeDashboardsTemplateTemperature => 'Température';
 
   @override
   String get nativeDashboardsNewHint => 'Créer un tableau de bord natif vide.';
@@ -12579,6 +12552,28 @@ class UiStringsFr extends UiStrings {
   @override
   String get nativeDashboardsWrapSecondaryInfo =>
       'Renvoyer l\'information secondaire à la ligne';
+
+  @override
+  String get nativeDashboardsChooseTemplate => 'Choisir un modèle';
+
+  @override
+  String get nativeDashboardsHomeTemplateHint =>
+      'Vue d\'ensemble, éclairage par pièce et climat.';
+
+  @override
+  String nativeDashboardsUseTemplateSkin(String skin) {
+    return 'Utiliser l\'habillage $skin ?';
+  }
+
+  @override
+  String get nativeDashboardsUseTemplateSkinText =>
+      'Ce tableau de bord est conçu pour lui. L\'habillage s\'applique à tous les tableaux de bord natifs.';
+
+  @override
+  String get nativeDashboardsUseSkin => 'Utiliser l\'habillage';
+
+  @override
+  String get nativeDashboardsHomeTemplate => 'Accueil';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';

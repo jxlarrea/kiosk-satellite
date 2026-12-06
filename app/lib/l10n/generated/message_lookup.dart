@@ -3667,18 +3667,7 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsColumns': (s) => s.nativeDashboardsColumns,
   'nativeDashboardsFromTemplate': (s) => s.nativeDashboardsFromTemplate,
   'nativeDashboardsFromTemplateHint': (s) => s.nativeDashboardsFromTemplateHint,
-  'nativeDashboardsTemplateHome': (s) => s.nativeDashboardsTemplateHome,
-  'nativeDashboardsTemplateDevices': (s) => s.nativeDashboardsTemplateDevices,
-  'nativeDashboardsTemplateClimate': (s) => s.nativeDashboardsTemplateClimate,
   'nativeDashboardsTemplateScenes': (s) => s.nativeDashboardsTemplateScenes,
-  'nativeDashboardsTemplateLights': (s) => s.nativeDashboardsTemplateLights,
-  'nativeDashboardsTemplateCovers': (s) => s.nativeDashboardsTemplateCovers,
-  'nativeDashboardsTemplateEntrances': (s) =>
-      s.nativeDashboardsTemplateEntrances,
-  'nativeDashboardsTemplateSwitches': (s) => s.nativeDashboardsTemplateSwitches,
-  'nativeDashboardsTemplateSensors': (s) => s.nativeDashboardsTemplateSensors,
-  'nativeDashboardsTemplateTemperature': (s) =>
-      s.nativeDashboardsTemplateTemperature,
   'nativeDashboardsNewHint': (s) => s.nativeDashboardsNewHint,
   'nativeDashboardsLightExtraButton': (s) => s.nativeDashboardsLightExtraButton,
   'nativeDashboardsLightExtraIcon': (s) => s.nativeDashboardsLightExtraIcon,
@@ -3773,6 +3762,12 @@ final _messages = <String, String Function(UiStrings)>{
       s.nativeDashboardsShowCardBackground,
   'nativeDashboardsWrapSecondaryInfo': (s) =>
       s.nativeDashboardsWrapSecondaryInfo,
+  'nativeDashboardsChooseTemplate': (s) => s.nativeDashboardsChooseTemplate,
+  'nativeDashboardsHomeTemplateHint': (s) => s.nativeDashboardsHomeTemplateHint,
+  'nativeDashboardsUseTemplateSkinText': (s) =>
+      s.nativeDashboardsUseTemplateSkinText,
+  'nativeDashboardsUseSkin': (s) => s.nativeDashboardsUseSkin,
+  'nativeDashboardsHomeTemplate': (s) => s.nativeDashboardsHomeTemplate,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,
