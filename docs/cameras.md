@@ -133,7 +133,7 @@ By purposefully blocking H.265, a Go2RTC server that has an H.264 version of the
 
 If you are running the app on a newer, high end device that legitimately supports H.265 decoding, you can toggle **Allow H.265 streams** (found under **Settings** > **Camera Streams** > **Playback**). Just be aware that if your device cannot actually handle it, you will get a blank image.
 
-Regardless of your settings, if a stream connects but fails to decode any frames, over WebRTC or HLS, the app will display a warning directly on the camera tile and write a detailed log entry naming the problematic codec. When a Go2RTC camera has both transports and neither one decodes the same codec, the tile stops switching between them and shows the warning. This makes diagnosing blank cameras incredibly straightforward. A camera that no transport decodes then gets one more try in the WebView player.
+Regardless of your settings, if a stream connects but fails to decode any frames, over WebRTC or HLS, the app will display a warning directly on the camera tile and write a detailed log entry naming the problematic codec. When a Go2RTC camera has both transports and neither one decodes the same codec, the tile stops switching between them and shows the warning. This makes diagnosing blank cameras incredibly straightforward.
 
 ## Go2RTC Cameras: WebRTC and HLS
 

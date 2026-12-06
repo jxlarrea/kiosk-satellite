@@ -782,122 +782,6 @@ void main() {
     await bus.dispose();
   });
 
-  test('the MSE relay pipes the Go2RTC socket with the server login, both '
-      'directions (issue #160)', () async {
-    HttpOverrides.global = _RealHttpOverrides();
-    addTearDown(() => HttpOverrides.global = null);
-    // A fake Go2RTC: records the Authorization header and the stream asked
-    // for, answers the MSE handshake, then sends one binary segment.
-    String? sawAuth;
-    String? sawSrc;
-    final go2rtc = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    addTearDown(() => go2rtc.close(force: true));
-    go2rtc.listen((request) async {
-      sawAuth = request.headers.value(HttpHeaders.authorizationHeader);
-      sawSrc = request.uri.queryParameters['src'];
-      final socket = await WebSocketTransformer.upgrade(request);
-      socket.listen((message) {
-        if (message is! String) return;
-        socket.add(
-          jsonEncode({
-            'type': 'mse',
-            'value': 'video/mp4; codecs="avc1.64001f"',
-          }),
-        );
-        socket.add(<int>[1, 2, 3, 4]);
-      });
-    });
-
-    final config = CameraConfiguration(
-      servers: [
-        CameraServer(
-          id: 'server',
-          name: 'Local',
-          baseUrl: 'http://127.0.0.1:${go2rtc.port}',
-          username: 'user',
-          password: 'secret',
-        ),
-      ],
-      cameras: const [
-        CameraSource(
-          id: 'cam',
-          name: 'Front',
-          kind: 'go2rtc',
-          serverId: 'server',
-          streamName: 'front_sub',
-          fullscreenStreamName: 'front_main',
-        ),
-        CameraSource(
-          id: 'door',
-          name: 'Door',
-          kind: 'ha',
-          entityId: 'camera.door',
-          imported: true,
-        ),
-      ],
-    );
-    SharedPreferences.setMockInitialValues({
-      'ks.camera.config': config.encode(),
-    });
-    final bus = EventBus();
-    final logger = Logger();
-    final commands = CommandRegistry(logger);
-    final settings = SettingsManager(bus, commands, logger);
-    await settings.init();
-    final cameras = CameraManager(
-      bus,
-      commands,
-      logger,
-      settings,
-      HomeAssistantManager(bus, commands, logger, settings),
-    );
-    await cameras.init();
-    addTearDown(cameras.dispose);
-
-    // WebRTC-only kinds have no MSE endpoint to hand out.
-    final refused = await cameras.mseEndpoint(
-      cameraId: 'door',
-      fullscreen: false,
-    );
-    expect(refused['ok'], isFalse);
-
-    final endpoint = await cameras.mseEndpoint(
-      cameraId: 'cam',
-      fullscreen: false,
-    );
-    expect(endpoint['ok'], isTrue, reason: '${endpoint['error']}');
-    final url = '${endpoint['url']}';
-    expect(url, startsWith('ws://127.0.0.1:'));
-
-    final client = await WebSocket.connect(url);
-    client.add(jsonEncode({'type': 'mse', 'value': 'avc1.640029'}));
-    final received = <Object?>[];
-    await for (final message in client.timeout(const Duration(seconds: 5))) {
-      received.add(message);
-      if (received.length == 2) break;
-    }
-    expect(
-      sawAuth,
-      'Basic ${base64Encode(utf8.encode('user:secret'))}',
-      reason: 'the relay must carry the server login the page cannot',
-    );
-    expect(sawSrc, 'front_sub');
-    expect(received.first, contains('avc1.64001f'));
-    expect(received.last, [1, 2, 3, 4]);
-    await client.close();
-
-    // A token is single use: replaying the same url is refused.
-    await expectLater(WebSocket.connect(url), throwsA(anything));
-
-    // Fullscreen rides the fullscreen stream, exactly like WebRTC signaling.
-    final full = await cameras.mseEndpoint(cameraId: 'cam', fullscreen: true);
-    final fullSocket = await WebSocket.connect('${full['url']}');
-    fullSocket.add('{"type":"mse"}');
-    await fullSocket.timeout(const Duration(seconds: 5)).first;
-    expect(sawSrc, 'front_main');
-    await fullSocket.close();
-  });
-
   test('ha camera stream types round trip', () {
     const source = CameraSource(
       id: 'x',
@@ -1061,126 +945,38 @@ void main() {
     },
   );
 
-  test('the MJPEG relay streams the camera proxy with the bearer token, '
-      'single use', () async {
+  test('the Go2RTC HLS relay proxies playlists and segments with the server '
+      'login, pinned to the server', () async {
     HttpOverrides.global = _RealHttpOverrides();
     addTearDown(() => HttpOverrides.global = null);
-    // A fake Home Assistant camera proxy: records the Authorization
-    // header, answers a short multipart stream.
-    String? sawAuth;
-    final haServer = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    addTearDown(() => haServer.close(force: true));
-    haServer.listen((request) async {
-      sawAuth = request.headers.value(HttpHeaders.authorizationHeader);
-      final response = request.response;
-      if (request.uri.path == '/api/camera_proxy_stream/camera.package') {
-        response.headers.contentType = ContentType.parse(
-          'multipart/x-mixed-replace; boundary=frame',
-        );
-        response.add(const [1, 2, 3, 4, 5]);
-      } else {
-        response.statusCode = HttpStatus.notFound;
-      }
-      await response.close();
-    });
-
-    const config = CameraConfiguration(
-      cameras: [
-        CameraSource(
-          id: 'package',
-          name: 'Package',
-          kind: 'ha',
-          entityId: 'camera.package',
-          streamTypes: [],
-        ),
-        CameraSource(
-          id: 'street',
-          name: 'Street',
-          kind: 'whep',
-          whepUrl: 'https://example.net/whep',
-        ),
-      ],
-    );
-    SharedPreferences.setMockInitialValues({
-      'ks.camera.config': config.encode(),
-    });
-    final bus = EventBus();
-    final logger = Logger();
-    final commands = CommandRegistry(logger);
-    final settings = SettingsManager(bus, commands, logger);
-    await settings.init();
-    final ha = _FakeHaManager(bus, commands, logger, settings)
-      ..mjpegTarget = (
-        uri: Uri.parse(
-          'http://127.0.0.1:${haServer.port}'
-          '/api/camera_proxy_stream/camera.package',
-        ),
-        token: 'secret-token',
-      );
-    final cameras = CameraManager(bus, commands, logger, settings, ha);
-    await cameras.init();
-    addTearDown(cameras.dispose);
-
-    // Only ha cameras have an MJPEG endpoint to hand out.
-    final refused = await cameras.mjpegEndpoint(cameraId: 'street');
-    expect(refused['ok'], isFalse);
-
-    final endpoint = await cameras.mjpegEndpoint(cameraId: 'package');
-    expect(endpoint['ok'], isTrue, reason: '${endpoint['error']}');
-    final url = Uri.parse('${endpoint['url']}');
-
-    final client = HttpClient();
-    addTearDown(() => client.close(force: true));
-    final response = await (await client.getUrl(url)).close();
-    expect(response.statusCode, HttpStatus.ok);
-    expect(response.headers.contentType?.mimeType, 'multipart/x-mixed-replace');
-    expect(response.headers.contentType?.parameters['boundary'], 'frame');
-    final bytes = await response.fold<List<int>>(
-      [],
-      (all, chunk) => all..addAll(chunk),
-    );
-    expect(bytes, const [1, 2, 3, 4, 5]);
-    expect(
-      sawAuth,
-      'Bearer secret-token',
-      reason: 'the relay must carry the login the page img cannot',
-    );
-
-    // A token is single use: replaying the same url is refused.
-    final replay = await (await client.getUrl(url)).close();
-    expect(replay.statusCode, HttpStatus.notFound);
-    await replay.drain<void>();
-  });
-
-  test('the HLS relay proxies playlists and segments with CORS, pinned to '
-      'the stream origin', () async {
-    HttpOverrides.global = _RealHttpOverrides();
-    addTearDown(() => HttpOverrides.global = null);
-    // A fake Home Assistant HLS endpoint: master playlist referencing the
-    // variant by absolute path, variant referencing its init section and
-    // segment relatively, one binary "segment".
-    final haServer = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    addTearDown(() => haServer.close(force: true));
+    // A fake Go2RTC: the master playlist references its variant relatively,
+    // the variant its init section, and every request needs the login.
+    final go2rtc = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => go2rtc.close(force: true));
+    final logins = <String?>[];
+    final queries = <Map<String, String>>[];
     final mpegUrl = ContentType.parse('application/vnd.apple.mpegurl');
-    haServer.listen((request) async {
+    go2rtc.listen((request) async {
       final response = request.response;
+      logins.add(request.headers.value(HttpHeaders.authorizationHeader));
       switch (request.uri.path) {
-        case '/api/hls/tok/master_playlist.m3u8':
+        case '/api/stream.m3u8':
+          queries.add(request.uri.queryParameters);
           response.headers.contentType = mpegUrl;
           response.write(
             '#EXTM3U\n'
-            '#EXT-X-STREAM-INF:BANDWIDTH=100\n'
-            '/api/hls/tok/playlist.m3u8\n',
+            '#EXT-X-STREAM-INF:BANDWIDTH=192000\n'
+            'hls/playlist.m3u8?id=abc\n',
           );
-        case '/api/hls/tok/playlist.m3u8':
+        case '/api/hls/playlist.m3u8':
           response.headers.contentType = mpegUrl;
           response.write(
             '#EXTM3U\n'
-            '#EXT-X-MAP:URI="init.mp4"\n'
-            '#EXTINF:2.000,\n'
-            'segment/1.m4s\n',
+            '#EXT-X-MAP:URI="init.mp4?id=abc"\n'
+            '#EXTINF:0.500,\n'
+            'segment.m4s?id=abc&n=0\n',
           );
-        case '/api/hls/tok/init.mp4':
+        case '/api/hls/init.mp4':
           response.add(const [1, 2, 3, 4]);
         default:
           response.statusCode = HttpStatus.notFound;
@@ -1188,14 +984,24 @@ void main() {
       await response.close();
     });
 
-    const config = CameraConfiguration(
-      cameras: [
+    final config = CameraConfiguration(
+      servers: [
+        CameraServer(
+          id: 'srv',
+          name: 'Go2RTC',
+          baseUrl: 'http://127.0.0.1:${go2rtc.port}',
+          username: 'viewer',
+          password: 'secret',
+        ),
+      ],
+      cameras: const [
         CameraSource(
           id: 'door',
           name: 'Door',
-          kind: 'ha',
-          entityId: 'camera.door',
-          streamTypes: ['hls'],
+          kind: 'go2rtc',
+          serverId: 'srv',
+          streamName: 'door_main',
+          fullscreenStreamName: 'door_4k',
         ),
         CameraSource(
           id: 'street',
@@ -1213,63 +1019,63 @@ void main() {
     final commands = CommandRegistry(logger);
     final settings = SettingsManager(bus, commands, logger);
     await settings.init();
-    final ha = _FakeHaManager(bus, commands, logger, settings)
-      ..streamUrl =
-          'http://127.0.0.1:${haServer.port}/api/hls/tok/master_playlist.m3u8';
+    final ha = _FakeHaManager(bus, commands, logger, settings);
     final cameras = CameraManager(bus, commands, logger, settings, ha);
     await cameras.init();
     addTearDown(cameras.dispose);
 
-    // Only ha cameras have an HLS endpoint to hand out.
-    final refused = await cameras.hlsEndpoint(cameraId: 'street');
-    expect(refused['ok'], isFalse);
+    // Only Go2RTC cameras have one.
+    expect(await cameras.nativeGo2RtcHls('street'), isNull);
 
-    final endpoint = await cameras.hlsEndpoint(cameraId: 'door');
-    expect(endpoint['ok'], isTrue, reason: '${endpoint['error']}');
-    final entry = Uri.parse('${endpoint['url']}');
+    final url = await cameras.nativeGo2RtcHls('door');
+    expect(url, isNotNull);
+    final entry = Uri.parse(url!);
     expect('$entry', startsWith('http://127.0.0.1:'));
 
     final client = HttpClient();
     addTearDown(() => client.close(force: true));
-    Future<(HttpClientResponse, String)> fetch(Uri uri) async {
+    Future<(int, String)> fetch(Uri uri) async {
       final response = await (await client.getUrl(uri)).close();
-      final body = await utf8.decoder.bind(response).join();
-      return (response, body);
+      return (response.statusCode, await utf8.decoder.bind(response).join());
     }
 
-    final (masterResponse, master) = await fetch(entry);
-    expect(masterResponse.statusCode, HttpStatus.ok);
-    expect(
-      masterResponse.headers.value('access-control-allow-origin'),
-      '*',
-      reason: 'the page is a file:// origin; without CORS nothing plays',
-    );
+    final (masterStatus, master) = await fetch(entry);
+    expect(masterStatus, HttpStatus.ok);
+    // Fragmented MP4 segments, which carry H.265 as well.
+    expect(queries.single, {'src': 'door_main', 'mp4': ''});
     final variantRef = master
         .split('\n')
         .firstWhere((line) => line.isNotEmpty && !line.startsWith('#'));
     expect(variantRef, startsWith('r?u='));
-
     final (_, variant) = await fetch(entry.resolve(variantRef));
     final initRef = RegExp(r'URI="([^"]+)"').firstMatch(variant)![1]!;
     expect(initRef, startsWith('r?u='));
-
-    final initResponse = await (await client.getUrl(
-      entry.resolve(initRef),
-    )).close();
-    final bytes = await initResponse.fold<List<int>>(
-      [],
-      (all, chunk) => all..addAll(chunk),
+    final init = await (await client.getUrl(entry.resolve(initRef))).close();
+    expect(
+      await init.fold<List<int>>([], (all, chunk) => all..addAll(chunk)),
+      const [1, 2, 3, 4],
     );
-    expect(bytes, const [1, 2, 3, 4]);
-    expect(initResponse.headers.value('access-control-allow-origin'), '*');
+    // Every fetch carried the server's login, which the player cannot send.
+    final login = 'Basic ${base64Encode(utf8.encode('viewer:secret'))}';
+    expect(logins, everyElement(login));
 
     // The relay is not an open proxy: another origin is refused.
-    final foreign = entry.replace(
-      queryParameters: {'u': 'http://127.0.0.1:1/etc/passwd'},
+    final (foreignStatus, _) = await fetch(
+      entry.replace(queryParameters: {'u': 'http://127.0.0.1:1/etc/passwd'}),
     );
-    final foreignResponse = await (await client.getUrl(foreign)).close();
-    expect(foreignResponse.statusCode, HttpStatus.notFound);
-    await foreignResponse.drain<void>();
+    expect(foreignStatus, HttpStatus.notFound);
+
+    // The full screen stream for an expanded camera.
+    final full = Uri.parse(
+      (await cameras.nativeGo2RtcHls('door', fullscreen: true))!,
+    );
+    await fetch(full);
+    expect(queries.last['src'], 'door_4k');
+
+    // Released, the stream is gone.
+    cameras.releaseNativeHls(url);
+    final (releasedStatus, _) = await fetch(entry);
+    expect(releasedStatus, HttpStatus.notFound);
   });
 }
 

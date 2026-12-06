@@ -689,9 +689,6 @@ class UiStringsZh extends UiStrings {
   }
 
   @override
-  String get cameraViewerTitle => '摄像头画面';
-
-  @override
   String get cameraViewerConnecting => '正在连接…';
 
   @override
@@ -705,11 +702,6 @@ class UiStringsZh extends UiStrings {
   @override
   String cameraViewerCannotDecode(String codec) {
     return '此设备无法解码 $codec';
-  }
-
-  @override
-  String cameraViewerCannotPlay(String transport) {
-    return '此设备无法播放 $transport 视频流';
   }
 
   @override
@@ -731,9 +723,6 @@ class UiStringsZh extends UiStrings {
   }
 
   @override
-  String get cameraViewerStartRetry => '摄像头服务器无法启动此视频流。正在重试…';
-
-  @override
   String cameraViewerStartDelayedRetry(String seconds) {
     return '摄像头服务器无法启动此视频流。将在 $seconds 秒后重试';
   }
@@ -747,9 +736,6 @@ class UiStringsZh extends UiStrings {
   String cameraViewerLoginRetry(String seconds) {
     return '摄像头服务器拒绝了登录请求。将在 $seconds 秒后重试';
   }
-
-  @override
-  String get cameraViewerMissing => 'Go2RTC 中缺少此视频流';
 
   @override
   String get cameraViewerDoubleTapHint => '双击关闭';
@@ -18518,9 +18504,6 @@ class UiStringsZhCn extends UiStringsZh {
   }
 
   @override
-  String get cameraViewerTitle => '摄像头画面';
-
-  @override
   String get cameraViewerConnecting => '正在连接…';
 
   @override
@@ -18534,11 +18517,6 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String cameraViewerCannotDecode(String codec) {
     return '此设备无法解码 $codec';
-  }
-
-  @override
-  String cameraViewerCannotPlay(String transport) {
-    return '此设备无法播放 $transport 视频流';
   }
 
   @override
@@ -18560,9 +18538,6 @@ class UiStringsZhCn extends UiStringsZh {
   }
 
   @override
-  String get cameraViewerStartRetry => '摄像头服务器无法启动此视频流。正在重试…';
-
-  @override
   String cameraViewerStartDelayedRetry(String seconds) {
     return '摄像头服务器无法启动此视频流。将在 $seconds 秒后重试';
   }
@@ -18576,9 +18551,6 @@ class UiStringsZhCn extends UiStringsZh {
   String cameraViewerLoginRetry(String seconds) {
     return '摄像头服务器拒绝了登录请求。将在 $seconds 秒后重试';
   }
-
-  @override
-  String get cameraViewerMissing => 'Go2RTC 中缺少此视频流';
 
   @override
   String get cameraViewerDoubleTapHint => '双击关闭';

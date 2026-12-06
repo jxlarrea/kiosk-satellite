@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -10,6 +11,8 @@ import 'package:kiosk_satellite/ui/native_dashboard/camera_peer.dart';
 /// The native camera view: the grid it lays tiles on, the MJPEG pictures
 /// it cuts out of Home Assistant's stream and the codec names it logs.
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('grid layout', () {
     test('every grid size places every slot, without overlap', () {
       for (var slots = 1; slots <= 12; slots++) {
@@ -157,6 +160,51 @@ void main() {
       lessThan(start.indexOf('await renderer.initialize();')),
     );
   });
+
+  test(
+    'the MJPEG stream shows pictures fetched with the bearer token',
+    () async {
+      HttpOverrides.global = null;
+      final jpeg = File(
+        'test/fixtures/photo-orientation-6.jpg',
+      ).readAsBytesSync();
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      String? token;
+      server.listen((request) async {
+        token = request.headers.value(HttpHeaders.authorizationHeader);
+        final response = request.response
+          ..bufferOutput = false
+          ..headers.contentType = ContentType.parse(
+            'multipart/x-mixed-replace;boundary=frame',
+          );
+        response.add(
+          ascii.encode('--frame\r\nContent-Type: image/jpeg\r\n\r\n'),
+        );
+        response.add(jpeg);
+        response.add(ascii.encode('\r\n'));
+        await response.flush();
+      });
+      final failed = <String>[];
+      final stream = MjpegStream(
+        uri: Uri.parse(
+          'http://127.0.0.1:${server.port}/api/camera_proxy_stream/x',
+        ),
+        token: 'abc',
+        onFailed: failed.add,
+      );
+      addTearDown(stream.close);
+      final first = Completer<void>();
+      stream.frame.addListener(() {
+        if (stream.frame.value != null && !first.isCompleted) first.complete();
+      });
+      await stream.start();
+      await first.future.timeout(const Duration(seconds: 10));
+      expect(token, 'Bearer abc');
+      expect(stream.frame.value!.width, greaterThan(0));
+      expect(failed, isEmpty);
+    },
+  );
 
   test('codec names read as a person writes them', () {
     expect(codecLabel('video/H264'), 'H.264');

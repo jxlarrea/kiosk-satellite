@@ -7269,8 +7269,8 @@ class _CameraScreensaverState extends State<CameraScreensaver>
   }
 
   /// Two steps, never one. The grid on screen is taken down first, which
-  /// runs [ClosingCameraPlayer]'s exit: the page stops its streams from a
-  /// mounted widget and is dropped after the shutdown grace. Only then is
+  /// runs [ClosingCameraPlayer]'s exit: the player stops its streams while
+  /// still mounted and is dropped after the shutdown grace. Only then is
   /// the next view mounted, so two grids never run at once (a second set
   /// of peer connections and decoders on top of one still winding down is
   /// exactly what a low-RAM tablet cannot take) and no player is disposed

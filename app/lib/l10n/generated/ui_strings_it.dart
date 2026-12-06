@@ -704,9 +704,6 @@ class UiStringsIt extends UiStrings {
   }
 
   @override
-  String get cameraViewerTitle => 'Vista telecamere';
-
-  @override
   String get cameraViewerConnecting => 'Connessione...';
 
   @override
@@ -720,11 +717,6 @@ class UiStringsIt extends UiStrings {
   @override
   String cameraViewerCannotDecode(String codec) {
     return 'Questo dispositivo non può decodificare $codec';
-  }
-
-  @override
-  String cameraViewerCannotPlay(String transport) {
-    return 'Questo dispositivo non può riprodurre flussi $transport';
   }
 
   @override
@@ -747,10 +739,6 @@ class UiStringsIt extends UiStrings {
   }
 
   @override
-  String get cameraViewerStartRetry =>
-      'Il server delle telecamere non è riuscito ad avviare questo flusso. Nuovo tentativo...';
-
-  @override
   String cameraViewerStartDelayedRetry(String seconds) {
     return 'Il server delle telecamere non è riuscito ad avviare questo flusso. Nuovo tentativo tra $seconds s';
   }
@@ -764,9 +752,6 @@ class UiStringsIt extends UiStrings {
   String cameraViewerLoginRetry(String seconds) {
     return 'Il server delle telecamere ha rifiutato l\'accesso. Nuovo tentativo tra $seconds s';
   }
-
-  @override
-  String get cameraViewerMissing => 'Flusso mancante in Go2RTC';
 
   @override
   String get cameraViewerDoubleTapHint => 'Tocca due volte per chiudere';

@@ -2563,20 +2563,6 @@
       }
     }
   },
-  "cameraViewerTitle": "Widok kamery",
-  "@cameraViewerTitle": {
-    "context": "Live camera view and camera screensaver",
-    "description": "Page title.",
-    "x-locations": {
-      "device": [
-        "Drawer > Camera view",
-        "Settings > Camera Streams > Views > Show view",
-        "Settings > Screensaver > Camera Streams"
-      ],
-      "remoteAdmin": []
-    },
-    "x-notes": "Shown on the kiosk, including views opened by commands or gestures. Keep product, protocol and codec names unchanged."
-  },
   "cameraViewerConnecting": "Łączenie…",
   "@cameraViewerConnecting": {
     "context": "Live camera view and camera screensaver",
@@ -2642,26 +2628,6 @@
       "codec": {
         "type": "String",
         "description": "Codec name such as H.264 or H.265."
-      }
-    }
-  },
-  "cameraViewerCannotPlay": "To urządzenie nie może odtwarzać strumieni {transport}",
-  "@cameraViewerCannotPlay": {
-    "context": "Live camera view and camera screensaver",
-    "description": "Status shown over a camera tile.",
-    "x-locations": {
-      "device": [
-        "Drawer > Camera view",
-        "Settings > Camera Streams > Views > Show view",
-        "Settings > Screensaver > Camera Streams"
-      ],
-      "remoteAdmin": []
-    },
-    "x-notes": "Shown on the kiosk, including views opened by commands or gestures. Keep product, protocol and codec names unchanged.",
-    "placeholders": {
-      "transport": {
-        "type": "String",
-        "description": "Protocol name such as WebRTC or HLS."
       }
     }
   },
@@ -2739,20 +2705,6 @@
       }
     }
   },
-  "cameraViewerStartRetry": "Serwer kamer nie mógł uruchomić tego strumienia. Ponowna próba…",
-  "@cameraViewerStartRetry": {
-    "context": "Live camera view and camera screensaver",
-    "description": "Status shown over a camera tile.",
-    "x-locations": {
-      "device": [
-        "Drawer > Camera view",
-        "Settings > Camera Streams > Views > Show view",
-        "Settings > Screensaver > Camera Streams"
-      ],
-      "remoteAdmin": []
-    },
-    "x-notes": "Shown on the kiosk, including views opened by commands or gestures. Keep product, protocol and codec names unchanged."
-  },
   "cameraViewerStartDelayedRetry": "Serwer kamer nie mógł uruchomić tego strumienia. Ponowna próba za {seconds} s",
   "@cameraViewerStartDelayedRetry": {
     "context": "Live camera view and camera screensaver",
@@ -2812,20 +2764,6 @@
         "description": "Number of seconds before the next connection attempt."
       }
     }
-  },
-  "cameraViewerMissing": "Brak strumienia w Go2RTC",
-  "@cameraViewerMissing": {
-    "context": "Live camera view and camera screensaver",
-    "description": "Status shown over a camera tile.",
-    "x-locations": {
-      "device": [
-        "Drawer > Camera view",
-        "Settings > Camera Streams > Views > Show view",
-        "Settings > Screensaver > Camera Streams"
-      ],
-      "remoteAdmin": []
-    },
-    "x-notes": "Shown on the kiosk, including views opened by commands or gestures. Keep product, protocol and codec names unchanged."
   },
   "cameraViewerDoubleTapHint": "Dotknij dwukrotnie, aby zamknąć",
   "@cameraViewerDoubleTapHint": {

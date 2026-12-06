@@ -455,64 +455,52 @@ void main() {
   });
 
   group('wiring', () {
-    final page = File('assets/camera-view/camera-view.js').readAsStringSync();
-
     test('the setting is registered and on by default', () {
       expect(defs.cameraSnapshotWhileConnecting.defaultValue, isTrue);
       expect(defs.cameraSnapshotWhileConnecting.category, 'Cameras');
       expect(defs.allSettings, contains(defs.cameraSnapshotWhileConnecting));
     });
 
-    test('the overlay tells the page which cameras have a snapshot', () {
-      final overlay = File(
-        'lib/ui/camera_view_overlay.dart',
+    test('the camera view shows it until the first frame, and again while '
+        'it reconnects', () {
+      final player = File(
+        'lib/ui/camera_player/native_camera_player.dart',
       ).readAsStringSync();
-      expect(overlay, contains('defs.cameraSnapshotWhileConnecting'));
-      expect(overlay, contains("'snapshot': snapshots && camera.hasSnapshot"));
-      expect(overlay, contains("handlerName: 'cameraSnapshot'"));
-      expect(page, contains("camera.snapshot !== true"));
-    });
-
-    test('the page shows it at start and on reconnect, and drops it at the '
-        'first frame of every transport', () {
+      expect(
+        player,
+        contains(
+          'c.settings.get(defs.cameraSnapshotWhileConnecting) &&\n'
+          '            camera.hasSnapshot',
+        ),
+      );
+      // Over the picture only while the stream is not live.
+      expect(
+        player,
+        contains('final snapshot = stream.live ? null : stream.snapshot;'),
+      );
+      final stream = File(
+        'lib/ui/camera_player/camera_stream.dart',
+      ).readAsStringSync();
       String body(String pattern) =>
-          RegExp(pattern, dotAll: true).firstMatch(page)?.group(1) ?? '';
+          RegExp(pattern, dotAll: true).firstMatch(stream)?.group(1) ?? '';
+      // At start and on every retry, never over a live stream.
       expect(
-        body(r'async function start\(.*?\) \{(.*?)const markLive'),
-        contains('showSnapshot(cameraId, session);'),
+        body(r'void start\(\) \{(.*?)\n  \}'),
+        contains('_showSnapshot();'),
       );
       expect(
-        body(r'const retry = \(message, switchMode\) => \{(.*?)\n  \};'),
-        contains('showSnapshot(cameraId, session);'),
+        body(r'void _again\(.*?\}\) \{(.*?)\n  \}'),
+        contains('_live = false;\n    _showSnapshot();'),
       );
       expect(
-        body(r'function stop\(cameraId\) \{(.*?)\n\}'),
-        contains('hideSnapshot(session);'),
+        body(r'void _showSnapshot\(\) \{(.*?)\n  \}'),
+        contains('if (!snapshots || _live || !_wanted) return;'),
       );
-      // WebRTC, MSE and HLS through the video element and their own ready
-      // points, MJPEG through its first decoded frame.
+      // The first frame of every way to play goes through _ready, which
+      // lets the picture go.
       expect(
-        body(r'const videoReady = \(startup\) => \{(.*?)\n  \};'),
-        contains('markLive();'),
-      );
-      expect(page, contains("video.addEventListener('playing', shown);"));
-      expect(
-        body(r'if \(img\.naturalWidth > 0\) \{(.*?)\n      \}'),
-        contains('markLive();'),
-      );
-      expect(body(r'if \(decoding\) \{(.*?)return;'), contains('markLive();'));
-    });
-
-    test('a snapshot never comes back over a live stream', () {
-      final show = RegExp(
-        r'function showSnapshot\(cameraId, session\) \{(.*?)\n\}',
-        dotAll: true,
-      ).firstMatch(page)?.group(1);
-      expect(show, isNotNull);
-      expect(show, contains('session.live) return;'));
-      expect(
-        show,
-        contains('!session.live && session.snapshotFetch === fetchId'),
+        body(r'void _ready\(\) \{(.*?)\n  \}'),
+        contains('_dropSnapshot();'),
       );
     });
 

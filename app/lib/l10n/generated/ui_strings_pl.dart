@@ -705,9 +705,6 @@ class UiStringsPl extends UiStrings {
   }
 
   @override
-  String get cameraViewerTitle => 'Widok kamery';
-
-  @override
   String get cameraViewerConnecting => 'Łączenie…';
 
   @override
@@ -721,11 +718,6 @@ class UiStringsPl extends UiStrings {
   @override
   String cameraViewerCannotDecode(String codec) {
     return 'To urządzenie nie obsługuje dekodowania $codec';
-  }
-
-  @override
-  String cameraViewerCannotPlay(String transport) {
-    return 'To urządzenie nie może odtwarzać strumieni $transport';
   }
 
   @override
@@ -748,10 +740,6 @@ class UiStringsPl extends UiStrings {
   }
 
   @override
-  String get cameraViewerStartRetry =>
-      'Serwer kamer nie mógł uruchomić tego strumienia. Ponowna próba…';
-
-  @override
   String cameraViewerStartDelayedRetry(String seconds) {
     return 'Serwer kamer nie mógł uruchomić tego strumienia. Ponowna próba za $seconds s';
   }
@@ -765,9 +753,6 @@ class UiStringsPl extends UiStrings {
   String cameraViewerLoginRetry(String seconds) {
     return 'Serwer kamer odrzucił logowanie. Ponowna próba za $seconds s';
   }
-
-  @override
-  String get cameraViewerMissing => 'Brak strumienia w Go2RTC';
 
   @override
   String get cameraViewerDoubleTapHint => 'Dotknij dwukrotnie, aby zamknąć';

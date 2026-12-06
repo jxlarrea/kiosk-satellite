@@ -1332,12 +1332,6 @@ abstract class UiStrings {
   /// **'Up next for {name}'**
   String calendarUpNextFor(String name);
 
-  /// Page title.
-  ///
-  /// In en, this message translates to:
-  /// **'Camera view'**
-  String get cameraViewerTitle;
-
   /// Status shown over a camera tile.
   ///
   /// In en, this message translates to:
@@ -1361,12 +1355,6 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'This device cannot decode {codec}'**
   String cameraViewerCannotDecode(String codec);
-
-  /// Status shown over a camera tile.
-  ///
-  /// In en, this message translates to:
-  /// **'This device cannot play {transport} streams'**
-  String cameraViewerCannotPlay(String transport);
 
   /// Status shown over a camera tile.
   ///
@@ -1395,12 +1383,6 @@ abstract class UiStrings {
   /// Status shown over a camera tile.
   ///
   /// In en, this message translates to:
-  /// **'The camera server could not start this stream. Retrying...'**
-  String get cameraViewerStartRetry;
-
-  /// Status shown over a camera tile.
-  ///
-  /// In en, this message translates to:
   /// **'The camera server could not start this stream. Retrying in {seconds}s'**
   String cameraViewerStartDelayedRetry(String seconds);
 
@@ -1415,12 +1397,6 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'The camera server rejected the login. Retrying in {seconds}s'**
   String cameraViewerLoginRetry(String seconds);
-
-  /// Status shown over a camera tile.
-  ///
-  /// In en, this message translates to:
-  /// **'Stream missing from Go2RTC'**
-  String get cameraViewerMissing;
 
   /// Hint shown for 3 seconds after a single tap on a camera view that a double tap closes.
   ///

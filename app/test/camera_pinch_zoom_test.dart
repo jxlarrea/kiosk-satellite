@@ -3,53 +3,20 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 
-/// Pinch to zoom a single camera (issue #286). The gesture itself lives in
-/// the camera view page, so what a Dart test can hold onto is the wiring:
-/// the setting, the three places that carry it, and the two rules the page
-/// applies it under.
+/// Pinch to zoom a single camera (issue #286). The gesture lives in the
+/// native camera view, so what a Dart test holds onto is the wiring: the
+/// setting and the one gate the view applies it under.
 void main() {
-  final page = File('assets/camera-view/camera-view.js').readAsStringSync();
-
   test('the setting is registered and on by default', () {
     expect(defs.cameraPinchZoom.defaultValue, isTrue);
     expect(defs.cameraPinchZoom.category, 'Cameras');
     expect(defs.allSettings, contains(defs.cameraPinchZoom));
   });
 
-  test('the camera view overlay hands the setting to the page', () {
-    final overlay = File('lib/ui/camera_view_overlay.dart').readAsStringSync();
-    expect(overlay, contains("'pinchZoom': "));
-    expect(overlay, contains('defs.cameraPinchZoom'));
-    // The page defaults to zooming when the app says nothing, which keeps a
-    // config written by an older build behaving like the new default.
-    expect(page, contains('CFG.pinchZoom !== false'));
-  });
-
-  test('zooming is off for the screensaver grid', () {
-    // The screensaver's cameras are scenery: any touch there wakes the
-    // kiosk, so the page must not spend a two-finger gesture on zooming.
-    expect(
-      page,
-      contains('CFG.pinchZoom !== false && CFG.interactive !== false'),
-    );
-  });
-
-  test('only one camera filling the view can zoom', () {
-    // zoomTile() is the single gate: the focused tile, or the sole camera
-    // of a one-camera view, and null for every grid.
-    final tile = RegExp(
-      r'function zoomTile\(\) \{(.*?)\n\}',
-      dotAll: true,
-    ).firstMatch(page)?.group(1);
-    expect(tile, isNotNull);
-    expect(tile, contains('if (!PINCH_ZOOM) return null;'));
-    expect(tile, contains('CFG.cameras.length === 1'));
-    expect(tile, contains('focusId'));
-  });
-
   test('the native camera view zooms one camera, never the screensaver', () {
-    // The camera view plays natively now. _zoomId is its single gate: the
-    // setting, an interactive view, and the expanded or only camera.
+    // _zoomId is the single gate: the setting, an interactive view (never
+    // the screensaver, whose touches wake the kiosk), and the expanded or
+    // only camera.
     final player = File(
       'lib/ui/camera_player/native_camera_player.dart',
     ).readAsStringSync();
@@ -65,9 +32,7 @@ void main() {
   });
 
   test('the remote admin shows the row with the other playback settings', () {
-    final remote = File(
-      'remote-ui/static/cameras.js',
-    ).readAsStringSync();
+    final remote = File('remote-ui/static/cameras.js').readAsStringSync();
     final keys = RegExp(
       r'const playbackKeys = \[(.*?)\];',
       dotAll: true,

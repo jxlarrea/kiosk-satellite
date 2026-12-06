@@ -702,9 +702,6 @@ class UiStringsUk extends UiStrings {
   }
 
   @override
-  String get cameraViewerTitle => 'Перегляд камери';
-
-  @override
   String get cameraViewerConnecting => 'З\'єднання...';
 
   @override
@@ -718,11 +715,6 @@ class UiStringsUk extends UiStrings {
   @override
   String cameraViewerCannotDecode(String codec) {
     return 'Цей пристрій не може декодувати $codec';
-  }
-
-  @override
-  String cameraViewerCannotPlay(String transport) {
-    return 'Цей пристрій не підтримує відтворення потоків $transport';
   }
 
   @override
@@ -745,10 +737,6 @@ class UiStringsUk extends UiStrings {
   }
 
   @override
-  String get cameraViewerStartRetry =>
-      'Сервер камери не зміг запустити цей потік. Повторна спроба...';
-
-  @override
   String cameraViewerStartDelayedRetry(String seconds) {
     return 'Сервер камери не зміг запустити цей потік. Повторна спроба через $seconds с';
   }
@@ -762,9 +750,6 @@ class UiStringsUk extends UiStrings {
   String cameraViewerLoginRetry(String seconds) {
     return 'Сервер камери відхилив вхід. Повторна спроба через $seconds с';
   }
-
-  @override
-  String get cameraViewerMissing => 'Потік відсутній у Go2RTC';
 
   @override
   String get cameraViewerDoubleTapHint => 'Торкніться двічі, щоб закрити';

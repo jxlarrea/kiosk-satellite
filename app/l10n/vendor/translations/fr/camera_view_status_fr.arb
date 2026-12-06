@@ -1,19 +1,15 @@
 {
   "@@locale": "fr",
-  "cameraViewerTitle": "Vue caméra",
   "cameraViewerConnecting": "Connexion...",
   "cameraViewerReconnecting": "Reconnexion...",
   "cameraViewerTrying": "Tentative via {transport}...",
   "cameraViewerCannotDecode": "Cet appareil ne peut pas décoder le {codec}",
-  "cameraViewerCannotPlay": "Cet appareil ne peut pas lire les flux {transport}",
   "cameraViewerCannotDecodeStream": "Cet appareil ne peut pas décoder ce flux",
   "cameraViewerHaRetry": "Impossible de joindre Home Assistant. Nouvel essai dans {seconds} s",
   "cameraViewerServerRetry": "Impossible de joindre le serveur de caméra. Nouvel essai dans {seconds} s",
   "cameraViewerConnectionRetry": "Échec de la connexion. Nouvel essai dans {seconds} s",
-  "cameraViewerStartRetry": "Le serveur de caméra n'a pas pu démarrer ce flux. Nouvel essai...",
   "cameraViewerStartDelayedRetry": "Le serveur de caméra n'a pas pu démarrer ce flux. Nouvel essai dans {seconds} s",
   "cameraViewerMissingRetry": "Flux introuvable sur le serveur de caméra. Nouvel essai dans {seconds} s",
   "cameraViewerLoginRetry": "Le serveur de caméra a rejeté l'authentification. Nouvel essai dans {seconds} s",
-  "cameraViewerMissing": "Flux absent de Go2RTC",
   "cameraViewerDoubleTapHint": "Touchez deux fois pour fermer"
 }

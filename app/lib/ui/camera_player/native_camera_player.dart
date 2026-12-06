@@ -11,7 +11,6 @@ import '../../l10n/messages.dart';
 import '../../managers/camera/models.dart';
 import '../../managers/settings/definitions.dart' as defs;
 import '../camera_grid_layout.dart';
-import '../camera_view_overlay.dart' show CameraPlayer;
 import '../compass/compass_center.dart';
 import '../compass/compass_touch_claims.dart';
 import 'camera_stream.dart';
@@ -26,9 +25,7 @@ import 'camera_stream.dart';
 /// with [interactive] off, where the grid is scenery and any touch wakes
 /// the kiosk instead.
 ///
-/// A camera's sound plays natively too (Settings > Cameras, one camera on
-/// screen). A camera the device cannot decode natively plays in the WebView
-/// player, in its own tile.
+/// A camera's sound plays too (Settings > Cameras, one camera on screen).
 class NativeCameraPlayer extends StatefulWidget {
   const NativeCameraPlayer({
     super.key,
@@ -80,18 +77,10 @@ class _NativeCameraPlayerState extends State<NativeCameraPlayer>
 
   final _streams = <String, CameraStream>{};
 
-  /// Cameras played by the WebView player because every native way to
-  /// play them decoded nothing.
-  final _webView = <String>{};
-
   String? _focus;
   bool _background = false;
   bool _away = false;
   bool _stopped = false;
-
-  /// Bumped when the streams start again after stopping, for a fresh
-  /// WebView tile.
-  int _webEpoch = 0;
   Timer? _awayTimer;
 
   // Pinch to zoom (issue #286).
@@ -182,8 +171,6 @@ class _NativeCameraPlayerState extends State<NativeCameraPlayer>
     return sound && (count == 1 || _focus == id);
   }
 
-  bool _inWebView(String id) => _webView.contains(id);
-
   bool get _playing => !widget.closing && !_stopped;
 
   bool _wanted(String id) => _playing && (_focus == null || _focus == id);
@@ -198,9 +185,8 @@ class _NativeCameraPlayerState extends State<NativeCameraPlayer>
     }
     for (final camera in cameras) {
       final id = camera.id;
-      final native = _wanted(id) && !_inWebView(id);
       final existing = _streams[id];
-      if (!native) {
+      if (!_wanted(id)) {
         _streams.remove(id)?.dispose();
         continue;
       }
@@ -227,7 +213,6 @@ class _NativeCameraPlayerState extends State<NativeCameraPlayer>
         onPlaying: widget.onPlaying,
       );
       stream.muteSound(widget.paused?.value ?? false);
-      stream.addListener(() => _onStream(stream));
       _streams[id] = stream;
       stream.start();
     }
@@ -237,20 +222,6 @@ class _NativeCameraPlayerState extends State<NativeCameraPlayer>
   bool _hasFullscreen(CameraSource camera) {
     final full = camera.fullscreenStreamName;
     return full != null && full.isNotEmpty && full != camera.streamName;
-  }
-
-  /// A camera no native way decodes goes to the WebView player.
-  void _onStream(CameraStream stream) {
-    if (!stream.undecodable || _streams[stream.cameraId] != stream) return;
-    c.log.info(
-      'camera',
-      '${stream.cameraId}: nothing decoded natively, '
-          'playing it in the WebView player',
-    );
-    _webView.add(stream.cameraId);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _sync();
-    });
   }
 
   // ── Away: behind another app, the screen off, under the voice overlay ─
@@ -267,8 +238,7 @@ class _NativeCameraPlayerState extends State<NativeCameraPlayer>
   /// running for nothing. The streams stop once it has been away long
   /// enough to mean it, and start again on the way back.
   void _syncAway() {
-    // Under the voice overlay the camera's sound goes quiet at once, as the
-    // paused WebView player's did.
+    // Under the voice overlay the camera's sound goes quiet at once.
     final paused = widget.paused?.value ?? false;
     for (final stream in _streams.values) {
       stream.muteSound(paused);
@@ -293,7 +263,6 @@ class _NativeCameraPlayerState extends State<NativeCameraPlayer>
       _awayTimer = null;
       if (_stopped) {
         _stopped = false;
-        _webEpoch++;
         _sync();
       }
     }
@@ -657,29 +626,14 @@ class _NativeCameraPlayerState extends State<NativeCameraPlayer>
         ? (Matrix4.translationValues(_offset.dx, _offset.dy, 0)
             ..scaleByDouble(_scale, _scale, 1, 1))
         : null;
-    final Widget body;
-    if (_inWebView(camera.id)) {
-      // Told to stop rather than dropped, which its teardown needs (see
-      // ClosingCameraPlayer). Coming back takes a fresh one.
-      body = _WebViewTile(
-        key: ValueKey('web-${camera.id}-$_webEpoch'),
-        container: c,
-        camera: camera,
-        audio: _audioFor(camera.id, count),
-        closing: !_playing,
-        onPlaying: widget.onPlaying,
-        transform: transform,
-      );
-    } else {
-      final stream = _streams[camera.id];
-      body = stream == null
-          ? const ColoredBox(color: Colors.black)
-          : _StreamTile(
-              key: ObjectKey(stream),
-              stream: stream,
-              transform: transform,
-            );
-    }
+    final stream = _streams[camera.id];
+    final body = stream == null
+        ? const ColoredBox(color: Colors.black)
+        : _StreamTile(
+            key: ObjectKey(stream),
+            stream: stream,
+            transform: transform,
+          );
     return ClipRect(
       child: Stack(
         fit: StackFit.expand,
@@ -815,52 +769,6 @@ class _StreamTile extends StatelessWidget {
       );
     }
     return null;
-  }
-}
-
-/// One camera in the WebView player: for its sound, or for a stream no
-/// native way decodes. The tile takes no touches; the view handles them.
-class _WebViewTile extends StatelessWidget {
-  const _WebViewTile({
-    super.key,
-    required this.container,
-    required this.camera,
-    required this.audio,
-    required this.closing,
-    this.onPlaying,
-    this.transform,
-  });
-
-  final AppContainer container;
-  final CameraSource camera;
-  final bool audio;
-  final bool closing;
-  final VoidCallback? onPlaying;
-  final Matrix4? transform;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = transform;
-    final Widget player = IgnorePointer(
-      child: CameraPlayer(
-        key: ValueKey('${camera.id}-$audio'),
-        container: container,
-        view: CameraViewConfig(
-          id: 'tile-${camera.id}',
-          name: camera.name,
-          cameraIds: [camera.id],
-          showCameraNames: false,
-          grid: 1,
-        ),
-        interactive: false,
-        tileAudio: audio,
-        closing: closing,
-        onPlaying: onPlaying,
-      ),
-    );
-    return t == null
-        ? player
-        : Transform(transform: t, alignment: Alignment.center, child: player);
   }
 }
 

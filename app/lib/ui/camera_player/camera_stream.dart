@@ -19,9 +19,7 @@ typedef CameraStatus = String Function(UiStrings s);
 /// How each way to play is named in a status line and in the log.
 const cameraTransportLabels = {
   'webrtc': 'WebRTC',
-  // A Go2RTC camera's own stream, which the WebView player takes over
-  // MSE, plays here over Go2RTC's HLS.
-  'mse': 'HLS',
+  'go2rtc-hls': 'HLS',
   'hls': 'HLS',
   'mjpeg': 'MJPEG',
 };
@@ -114,8 +112,8 @@ class CameraStream extends ChangeNotifier {
   /// The way to play in use, as [cameraTransportLabels] names it.
   String get protocol => cameraTransportLabels[_mode] ?? _mode;
 
-  /// Gave up: every way to play decoded nothing on this device. The
-  /// camera view then hands the camera to the WebView player.
+  /// Gave up: every way to play decoded nothing on this device, and the
+  /// tile says so.
   bool get undecodable => _undecodableHere;
 
   static const _strikeLimit = 3;
@@ -163,7 +161,7 @@ class CameraStream extends ChangeNotifier {
     _connecting.start();
     _retry?.cancel();
     switch (_mode) {
-      case 'mse':
+      case 'go2rtc-hls':
         unawaited(_connectGo2RtcHls());
       case 'hls':
         unawaited(_connectHomeAssistantHls());
