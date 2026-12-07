@@ -177,6 +177,7 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
               context,
               view,
               edges: (side) => m.edge(view, side).round(),
+              views: d.views,
             ),
             part: view.raw,
             title: l.nativeDashboardsViewSettings,
@@ -235,28 +236,39 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
     final row = [
       for (final g in found.groups) ...g.rows,
     ].where((r) => r.id == p['row']).firstOrNull;
-    if (row?.apply == null) {
+    if (row?.apply == null && row?.applyDoc == null) {
       return const CommandResult.fail('no such setting');
     }
-    final part = row!.apply!(p['value']);
     final doc = d.toJson();
     int at(String key) => (p[key] as num?)?.toInt() ?? 0;
-    final next = switch (p['target']) {
-      'card' => () {
-        final a = p['at'] as Map;
-        return replaceCard(doc, (
-          view: (a['view'] as num).toInt(),
-          section: (a['section'] as num).toInt(),
-          card: (a['card'] as num).toInt(),
-        ), part);
-      }(),
-      'section' => replaceSection(doc, at('view'), at('section'), part),
-      'dock' => replaceDock(doc, at('dock'), part),
-      _ => replaceView(doc, at('view'), part),
-    };
+    // A setting of the whole dashboard, as the order of the views.
+    final whole = row!.applyDoc;
+    final part = whole == null ? row.apply!(p['value']) : null;
+    final next = whole != null
+        ? whole(doc, p['value'])
+        : switch (p['target']) {
+            'card' => () {
+              final a = p['at'] as Map;
+              return replaceCard(doc, (
+                view: (a['view'] as num).toInt(),
+                section: (a['section'] as num).toInt(),
+                card: (a['card'] as num).toInt(),
+              ), part!);
+            }(),
+            'section' => replaceSection(doc, at('view'), at('section'), part!),
+            'dock' => replaceDock(doc, at('dock'), part!),
+            _ => replaceView(doc, at('view'), part!),
+          };
     try {
       final saved = await manager.put(next);
-      final again = mounted ? _describe(p, saved) : null;
+      // The same view after the views moved, found by its path.
+      var asked = p;
+      if (p['target'] == 'view' && at('view') < d.views.length) {
+        final path = d.views[at('view')].path;
+        final now = saved.views.indexWhere((v) => v.path == path);
+        if (now >= 0) asked = {...p, 'view': now};
+      }
+      final again = mounted ? _describe(asked, saved) : null;
       return CommandResult.ok({
         'rev': NativeDashboardManager.dashboardRev(saved),
         'doc': saved.toJson(),

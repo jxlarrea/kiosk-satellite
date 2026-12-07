@@ -11102,6 +11102,9 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsCoverTilt => '倾斜滑块';
 
   @override
+  String get nativeDashboardsViewOrder => '视图顺序';
+
+  @override
   String get nativeDashboardsMargins => '边距';
 
   @override
@@ -11273,12 +11276,6 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get nativeDashboardsMaxSections => '最大横向分区数';
-
-  @override
-  String get nativeDashboardsMoveViewLeft => '向左移动视图';
-
-  @override
-  String get nativeDashboardsMoveViewRight => '向右移动视图';
 
   @override
   String get nativeDashboardsIconColor => '图标颜色';
@@ -29062,6 +29059,9 @@ class UiStringsZhCn extends UiStringsZh {
   String get nativeDashboardsCoverTilt => '倾斜滑块';
 
   @override
+  String get nativeDashboardsViewOrder => '视图顺序';
+
+  @override
   String get nativeDashboardsMargins => '边距';
 
   @override
@@ -29233,12 +29233,6 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsMaxSections => '最大横向分区数';
-
-  @override
-  String get nativeDashboardsMoveViewLeft => '向左移动视图';
-
-  @override
-  String get nativeDashboardsMoveViewRight => '向右移动视图';
 
   @override
   String get nativeDashboardsIconColor => '图标颜色';

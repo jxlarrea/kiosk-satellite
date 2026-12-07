@@ -43968,6 +43968,17 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsViewOrder": "Порядок видов",
+  "@nativeDashboardsViewOrder": {
+    "context": "Native Dashboards:Editor",
+    "description": "View settings group: a list of the dashboard's views, dragged into the order of the view tabs.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsMargins": "Отступы",
   "@nativeDashboardsMargins": {
     "context": "Native Dashboards:Editor",
@@ -44594,28 +44605,6 @@
   "@nativeDashboardsMaxSections": {
     "context": "Native Dashboards:Editor",
     "description": "View setting for how many sections sit side by side at most, as Home Assistant's view editor names it.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsMoveViewLeft": "Переместить вид влево",
-  "@nativeDashboardsMoveViewLeft": {
-    "context": "Native Dashboards:Editor",
-    "description": "Button in View settings that moves the view one place earlier among the view tabs.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsMoveViewRight": "Переместить вид вправо",
-  "@nativeDashboardsMoveViewRight": {
-    "context": "Native Dashboards:Editor",
-    "description": "Button in View settings that moves the view one place later among the view tabs.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"

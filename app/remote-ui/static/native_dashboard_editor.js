@@ -1072,7 +1072,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
   }
 
   // The buttons under a panel's groups: a section's Duplicate and Remove,
-  // a view's Move view left, Move view right and Remove beside other views.
+  // and a view's Remove beside other views.
   function panelActions(p) {
     const button = (label, onClick, danger = false) => () => {
       const b = el('button', 'btn-ghost' + (danger ? ' danger' : ''), label);
@@ -1097,8 +1097,6 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     if (p.kind === 'view' && (s.doc?.views?.length || 0) > 1) {
       const v = viewIndex();
       return [
-        button(t('nativeDashboardsMoveViewLeft'), () => edit('view.move', { view: v, by: -1 })),
-        button(t('nativeDashboardsMoveViewRight'), () => edit('view.move', { view: v, by: 1 })),
         button(t('commonRemove'), async () => {
           const yes = await messageBox({
             title: t('nativeDashboardsRemoveViewTitle'),

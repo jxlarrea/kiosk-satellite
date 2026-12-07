@@ -537,6 +537,58 @@ Map<String, Object?>? moveView(Map<String, Object?> doc, int view, int by) {
   return next;
 }
 
+/// [doc] with its views in the order of [paths]. A view [paths] leaves out
+/// keeps its place after the others. A Navigation card with buttons of its
+/// own takes the new order too: its buttons for views trade places among
+/// themselves, and a button for anything else, as a link, keeps its place.
+Map<String, Object?> orderViews(Map<String, Object?> doc, List<String> paths) {
+  final next = copyDashboardDoc(doc);
+  final views = _views(next);
+  final order = [
+    ...paths,
+    for (final v in views)
+      if (v is Map && !paths.contains('${v['path'] ?? ''}'))
+        '${v['path'] ?? ''}',
+  ];
+  List<T> sorted<T>(List<T> items, String Function(T) path) {
+    int rank(T x) => order.indexOf(path(x));
+    final indexed = [...items.indexed]
+      ..sort((a, b) {
+        final by = rank(a.$2).compareTo(rank(b.$2));
+        return by != 0 ? by : a.$1.compareTo(b.$1);
+      });
+    return [for (final (_, x) in indexed) x];
+  }
+
+  final ordered = sorted(views, (v) => v is Map ? '${v['path'] ?? ''}' : '');
+  views
+    ..clear()
+    ..addAll(ordered);
+  void walk(Object? node) {
+    if (node is List) {
+      node.forEach(walk);
+    } else if (node is Map) {
+      final buttons = node['buttons'];
+      if (node['type'] == 'navigation' && buttons is List) {
+        String path(Object? b) => b is Map ? '${b['navigation_path']}' : '';
+        final slots = [
+          for (final (i, b) in buttons.indexed)
+            if (order.contains(path(b))) i,
+        ];
+        final moved = sorted([for (final i in slots) buttons[i]], path);
+        for (final (k, i) in slots.indexed) {
+          buttons[i] = moved[k];
+        }
+      }
+      node.values.forEach(walk);
+    }
+  }
+
+  walk(next['views']);
+  walk(next['docks']);
+  return next;
+}
+
 /// [doc] with the view at [view] holding [key] set to [value], or without
 /// it when [value] is null or empty.
 Map<String, Object?> withViewField(

@@ -36,7 +36,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 - **Vertical tiles are centered.** A Tile card with **Vertical** on stacked its icon, name and state in a column as wide as its longest line, pinned to the left of the card. They are now centered across the card, as in Home Assistant.
 
 ### Changed
-- **View settings name its move buttons Move view left and Move view right.** They were Move left and Move right, which did not say what moves.
+- **View order in View settings.** A new group lists the dashboard's views with the one being edited marked, and a drag by the handle puts them in another order, on the kiosk and in the remote admin. It takes the place of the Move left and Move right buttons. A Navigation card with buttons of its own follows the new order, and its buttons that link elsewhere keep their places.
 - **The popup of an on and off light works like the one in Home Assistant.** It shows one switch with a lightbulb in its lit half and no power button under it. A tap anywhere on the switch turns the light the other way and a swipe up or down turns it on or off. Every other on and off switch in a native dashboard popup works the same way.
 - **A screen part that fails to load shows its error.** Instead of a blank gray box, it shows the first line of the error, so a screenshot of it tells what went wrong.
 - **Pictures that cannot load during an outage stay out of the error log.** Each camera, artwork or entity picture on screen that could not be fetched while the network or Home Assistant was gone logged an error with a stack trace. It is now one debug line under **images**, with Home Assistant's picture tokens masked. A picture that arrives but cannot be shown is still logged as an error.

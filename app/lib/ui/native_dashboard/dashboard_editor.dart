@@ -844,11 +844,6 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
     setState(() => _viewSettings = false);
   }
 
-  void _moveView(int by) {
-    final next = moveView(editor.doc, _viewIndex, by);
-    if (next != null) editor.apply(next);
-  }
-
   /// The column each section stands in on screen and how many columns
   /// there are, to pin them when a section is placed by hand.
   ({List<int?> columns, int count}) _pins() {
@@ -1971,7 +1966,6 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                         editor: editor,
                         view: v,
                         onClose: () => setState(() => _viewSettings = false),
-                        onMove: _moveView,
                         onRemove: () => unawaited(_removeView()),
                         manager: widget.manager,
                       )
@@ -3136,6 +3130,8 @@ class _SchemaRowState extends State<_SchemaRow> {
         );
       case 'buttons':
         return _NavButtons(row: row, onChanged: changed);
+      case 'views':
+        return _ViewOrder(row: row, onChanged: changed);
       case 'entities':
         // An Entities card's rows or a Mini graph's lines, each with a
         // remove button, a graph's with its color, and Add entity.
@@ -3789,9 +3785,8 @@ class _SectionSettingsPanelState extends State<SectionSettingsPanel> {
 }
 
 /// The settings of the view at [view]: its name, icon and how many
-/// sections it lays side by side at most, and its column widths. Move
-/// view left and Move view right, which change its place among the view
-/// tabs, and
+/// sections it lays side by side at most, its column widths, the order of
+/// the view tabs, and
 /// Remove at the end when there are other views. Each change goes to the working copy at once.
 class ViewSettingsPanel extends StatefulWidget {
   const ViewSettingsPanel({
@@ -3799,7 +3794,6 @@ class ViewSettingsPanel extends StatefulWidget {
     required this.editor,
     required this.view,
     required this.onClose,
-    required this.onMove,
     required this.onRemove,
     required this.manager,
   });
@@ -3807,7 +3801,6 @@ class ViewSettingsPanel extends StatefulWidget {
   final DashboardEditor editor;
   final int view;
   final VoidCallback onClose;
-  final ValueChanged<int> onMove;
   final VoidCallback onRemove;
   final NativeDashboardManager manager;
 
@@ -3840,46 +3833,31 @@ class _ViewSettingsPanelState extends State<ViewSettingsPanel> {
               context,
               view,
               edges: (side) => m.edge(view, side).round(),
+              views: views,
             ),
             open: _open,
             onToggle: (key) => setState(() => _open = _open == key ? '' : key),
             manager: widget.manager,
             onChanged: (row, value, merge) => editor.apply(
-              replaceView(editor.doc, widget.view, row.apply!(value)),
+              row.applyDoc != null
+                  ? row.applyDoc!(editor.doc, value)
+                  : replaceView(editor.doc, widget.view, row.apply!(value)),
               merge: merge ? 'view${widget.view}:${row.id}' : null,
             ),
             trailing: [
-              // Moving and removing a view only mean something beside
-              // other views.
+              // Removing a view only means something beside other views.
               if (views.length > 1) ...[
                 const SizedBox(height: 8),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: widget.view > 0
-                          ? () => widget.onMove(-1)
-                          : null,
-                      icon: const Icon(Icons.arrow_back),
-                      label: Text(l.nativeDashboardsMoveViewLeft),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: scheme.error,
                     ),
-                    OutlinedButton.icon(
-                      onPressed: widget.view < views.length - 1
-                          ? () => widget.onMove(1)
-                          : null,
-                      icon: const Icon(Icons.arrow_forward),
-                      label: Text(l.nativeDashboardsMoveViewRight),
-                    ),
-                    OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: scheme.error,
-                      ),
-                      onPressed: widget.onRemove,
-                      icon: const Icon(Icons.delete_outline),
-                      label: Text(l.commonRemove),
-                    ),
-                  ],
+                    onPressed: widget.onRemove,
+                    icon: const Icon(Icons.delete_outline),
+                    label: Text(l.commonRemove),
+                  ),
                 ),
               ],
             ],
@@ -3921,6 +3899,81 @@ class IconField extends StatelessWidget {
           onChanged(picked.isEmpty ? null : picked);
         },
       ),
+    );
+  }
+}
+
+/// The views of a dashboard in the order of their tabs, each with its icon
+/// and name, dragged by the handle into another place. The view whose
+/// settings are open is marked.
+class _ViewOrder extends StatelessWidget {
+  const _ViewOrder({required this.row, required this.onChanged});
+
+  final SettingRow row;
+  final ValueChanged<Object?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final list = [
+      for (final v in row.value as List? ?? const [])
+        (v as Map).cast<String, Object?>(),
+    ];
+    return ReorderableListView(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      buildDefaultDragHandles: false,
+      // The index arrives adjusted for the removal.
+      onReorderItem: (from, to) {
+        final next = [...list];
+        next.insert(to, next.removeAt(from));
+        onChanged(next);
+      },
+      children: [
+        for (final (i, v) in list.indexed)
+          Material(
+            key: ValueKey(v['path']),
+            color: v['path'] == row.shown
+                ? scheme.secondaryContainer
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(12),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+              child: Row(
+                children: [
+                  ReorderableDragStartListener(
+                    index: i,
+                    child: Icon(
+                      Icons.drag_indicator,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  MdiIcon(
+                    name: '${v['icon'] ?? 'mdi:view-dashboard-outline'}',
+                    size: 22,
+                    color: scheme.onSurface,
+                    fallback: Icons.dashboard_outlined,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      '${v['title'] ?? ''}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: v['path'] == row.shown
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

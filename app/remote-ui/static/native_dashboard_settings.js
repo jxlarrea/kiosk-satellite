@@ -604,6 +604,8 @@ export function settingsPanel({ load, change, onClose, actions = [] }) {
       }
       case 'buttons':
         return navButtons(row, send);
+      case 'views':
+        return viewOrder(row, send);
       case 'visibility':
         return conditionsEditor(row.value || [], data, send);
       case 'columns':
@@ -681,6 +683,35 @@ function navButtons(row, send) {
     reset.addEventListener('click', () => send(null));
     wrap.appendChild(reset);
   }
+  return wrap;
+}
+
+// A dashboard's views in the order of their tabs, as the kiosk's panel
+// lists them: each with its icon and name, dragged into another place. The
+// view whose settings are open is marked.
+function viewOrder(row, send) {
+  const list = row.value || [];
+  const wrap = el('div', 'nds-entities');
+  list.forEach((v, i) => {
+    const handle = el('span', 'nds-nav-handle order-handle');
+    handle.appendChild(icon(DRAG));
+    const glyph = el('span', 'nds-nav-icon');
+    iconPaths([v.icon]).then(([path]) => { if (path) glyph.replaceChildren(icon(path, 22)); });
+    const lead = el('span', 'nds-nav-lead');
+    lead.append(handle, glyph);
+    const shell = el('div', 'nds-row nds-view-row' + (v.path === row.shown ? ' here' : ''));
+    const head = el('div', 'nds-row-head');
+    const text = el('span', 'nds-nav-text');
+    text.append(el('span', null, v.title || ''));
+    head.append(lead, text);
+    shell.appendChild(head);
+    orderable(shell, handle, i, (from, to) => {
+      const next = [...list];
+      next.splice(to, 0, next.splice(from, 1)[0]);
+      send(next);
+    });
+    wrap.appendChild(shell);
+  });
   return wrap;
 }
 

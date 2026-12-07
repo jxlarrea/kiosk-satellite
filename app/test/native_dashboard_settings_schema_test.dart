@@ -114,6 +114,68 @@ void main() {
       row(viewGroups, 'column_widths').apply!(<int>[])['column_widths'],
       isNull,
     );
+    // One view has no order to set. Beside others, View order lists them
+    // with this one marked, and sets their order in the dashboard.
+    expect(viewGroups.any((g) => g.key == 'order'), isFalse);
+    final views = [
+      view,
+      DashboardView.fromJson({'path': 'lights', 'title': 'Lights'}, 1),
+      DashboardView.fromJson({'path': 'climate', 'title': 'Climate'}, 2),
+    ];
+    final ordered = viewSettings(
+      context,
+      views[1],
+      edges: (_) => 16,
+      views: views,
+    );
+    final order = row(ordered, 'view_order');
+    expect(order.shown, 'lights');
+    expect(
+      [for (final v in order.value as List) (v as Map)['path']],
+      ['home', 'lights', 'climate'],
+    );
+    final doc = order.applyDoc!(
+      {
+        'views': [
+          for (final v in views) {'path': v.path},
+        ],
+        'docks': [
+          {
+            'edge': 'left',
+            'cards': [
+              {
+                'type': 'navigation',
+                'buttons': [
+                  {'navigation_path': 'home'},
+                  {'navigation_path': 'ks://calendar'},
+                  {'navigation_path': 'lights'},
+                  {'navigation_path': 'climate'},
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      [
+        {'path': 'climate'},
+        {'path': 'home'},
+        {'path': 'lights'},
+      ],
+    );
+    expect(
+      [for (final v in doc['views'] as List) (v as Map)['path']],
+      ['climate', 'home', 'lights'],
+    );
+    // A Navigation card's own buttons for views follow, and its link keeps
+    // its place.
+    final nav = ((doc['docks'] as List).single as Map)['cards'] as List;
+    expect(
+      [
+        for (final b in (nav.single as Map)['buttons'] as List)
+          (b as Map)['navigation_path'],
+      ],
+      ['climate', 'ks://calendar', 'home', 'lights'],
+    );
   });
 
   testWidgets('a dock and a Navigation card describe their settings', (

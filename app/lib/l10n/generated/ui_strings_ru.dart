@@ -11709,6 +11709,9 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsCoverTilt => 'Ползунок наклона';
 
   @override
+  String get nativeDashboardsViewOrder => 'Порядок видов';
+
+  @override
   String get nativeDashboardsMargins => 'Отступы';
 
   @override
@@ -11884,12 +11887,6 @@ class UiStringsRu extends UiStrings {
   @override
   String get nativeDashboardsMaxSections =>
       'Максимальное число разделов в ширину';
-
-  @override
-  String get nativeDashboardsMoveViewLeft => 'Переместить вид влево';
-
-  @override
-  String get nativeDashboardsMoveViewRight => 'Переместить вид вправо';
 
   @override
   String get nativeDashboardsIconColor => 'Цвет значка';

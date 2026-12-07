@@ -11857,6 +11857,9 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsCoverTilt => 'Neigungsregler';
 
   @override
+  String get nativeDashboardsViewOrder => 'Reihenfolge der Ansichten';
+
+  @override
   String get nativeDashboardsMargins => 'Ränder';
 
   @override
@@ -12033,12 +12036,6 @@ class UiStringsDe extends UiStrings {
   @override
   String get nativeDashboardsMaxSections =>
       'Maximale Anzahl von Abschnitten nebeneinander';
-
-  @override
-  String get nativeDashboardsMoveViewLeft => 'Ansicht nach links verschieben';
-
-  @override
-  String get nativeDashboardsMoveViewRight => 'Ansicht nach rechts verschieben';
 
   @override
   String get nativeDashboardsIconColor => 'Symbolfarbe';

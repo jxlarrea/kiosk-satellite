@@ -2228,10 +2228,35 @@ void main() {
       );
       await tester.pump();
       expect(views().last.maxColumns, 3);
-      // Move view left puts it first, Remove takes it away.
-      await tester.tap(find.text('Move view left'));
-      await tester.pump();
+      // View order lists the views, this one marked. Dragged by its
+      // handle above the first, it goes first and its settings stay open.
+      await tester.tap(find.text('View order'));
+      await tester.pumpAndSettle();
+      final order = find.ancestor(
+        of: find.text('View order'),
+        matching: find.byType(ListView),
+      );
+      final handles = find.descendant(
+        of: order,
+        matching: find.byIcon(Icons.drag_indicator),
+      );
+      expect(handles, findsNWidgets(2));
+      final drag = await tester.startGesture(tester.getCenter(handles.last));
+      for (var i = 0; i < 8; i++) {
+        await drag.moveBy(const Offset(0, -12));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await drag.up();
+      await tester.pumpAndSettle();
       expect(views().first.title, 'Living');
+      expect(find.text('View settings'), findsOneWidget);
+      await tester.tap(find.text('General'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(find.byType(TextField).first).controller?.text,
+        'Living',
+      );
+      // Remove takes it away.
       await tester.tap(find.text('Remove'));
       await tester.pumpAndSettle();
       expect(find.text('Remove this view?'), findsOneWidget);

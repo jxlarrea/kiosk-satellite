@@ -11792,6 +11792,9 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsCoverTilt => 'Cursore dell\'inclinazione';
 
   @override
+  String get nativeDashboardsViewOrder => 'Ordine delle viste';
+
+  @override
   String get nativeDashboardsMargins => 'Margini';
 
   @override
@@ -11968,12 +11971,6 @@ class UiStringsIt extends UiStrings {
   @override
   String get nativeDashboardsMaxSections =>
       'Numero massimo di sezioni in larghezza';
-
-  @override
-  String get nativeDashboardsMoveViewLeft => 'Sposta la vista a sinistra';
-
-  @override
-  String get nativeDashboardsMoveViewRight => 'Sposta la vista a destra';
 
   @override
   String get nativeDashboardsIconColor => 'Colore dell\'icona';

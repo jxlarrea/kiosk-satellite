@@ -11731,6 +11731,9 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsCoverTilt => 'Повзунок нахилу';
 
   @override
+  String get nativeDashboardsViewOrder => 'Порядок виглядів';
+
+  @override
   String get nativeDashboardsMargins => 'Відступи';
 
   @override
@@ -11906,12 +11909,6 @@ class UiStringsUk extends UiStrings {
   @override
   String get nativeDashboardsMaxSections =>
       'Максимальна кількість розділів у ширину';
-
-  @override
-  String get nativeDashboardsMoveViewLeft => 'Перемістити вигляд ліворуч';
-
-  @override
-  String get nativeDashboardsMoveViewRight => 'Перемістити вигляд праворуч';
 
   @override
   String get nativeDashboardsIconColor => 'Колір значка';

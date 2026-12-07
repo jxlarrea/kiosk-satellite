@@ -58,6 +58,7 @@ class SettingRow {
     this.parent,
     this.rowIcons = true,
     this.apply,
+    this.applyDoc,
   });
 
   final String id;
@@ -94,6 +95,12 @@ class SettingRow {
   /// Glance card's do and a Mini graph's lines do not.
   final bool rowIcons;
   final Map<String, Object?> Function(Object? value)? apply;
+
+  /// For a setting of the whole dashboard shown with a part, such as the
+  /// order of the views in View settings: the dashboard document with the
+  /// value set, in place of [apply]'s part.
+  final Map<String, Object?> Function(Map<String, Object?> doc, Object? value)?
+  applyDoc;
 
   Map<String, Object?> toJson() => {
     'id': id,
@@ -1595,6 +1602,7 @@ List<SettingGroup> viewSettings(
   BuildContext context,
   DashboardView view, {
   required int Function(String side) edges,
+  List<DashboardView> views = const [],
 }) {
   final l = l10n(context);
   final raw = view.raw;
@@ -1670,6 +1678,29 @@ List<SettingGroup> viewSettings(
     SettingGroup('visibility', l.screensaverOverlayVisibility, [
       _visibility(context, raw),
     ]),
+    // The order of the view tabs, dragged in a list, with the view whose
+    // settings these are marked.
+    if (views.length > 1)
+      SettingGroup('order', l.nativeDashboardsViewOrder, [
+        SettingRow(
+          id: 'view_order',
+          kind: 'views',
+          title: l.nativeDashboardsViewOrder,
+          value: [
+            for (final v in views)
+              {
+                'path': v.path,
+                'title': v.title,
+                'icon': v.icon ?? 'mdi:view-dashboard-outline',
+              },
+          ],
+          shown: view.path,
+          applyDoc: (doc, v) => orderViews(doc, [
+            if (v is List)
+              for (final x in v) x is Map ? '${x['path'] ?? ''}' : '$x',
+          ]),
+        ),
+      ]),
   ];
 }
 

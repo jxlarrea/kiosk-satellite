@@ -11746,6 +11746,9 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsCoverTilt => 'Kantelschuif';
 
   @override
+  String get nativeDashboardsViewOrder => 'Volgorde van weergaven';
+
+  @override
   String get nativeDashboardsMargins => 'Marges';
 
   @override
@@ -11921,13 +11924,6 @@ class UiStringsNl extends UiStrings {
   @override
   String get nativeDashboardsMaxSections =>
       'Maximaal aantal secties naast elkaar';
-
-  @override
-  String get nativeDashboardsMoveViewLeft => 'Weergave naar links verplaatsen';
-
-  @override
-  String get nativeDashboardsMoveViewRight =>
-      'Weergave naar rechts verplaatsen';
 
   @override
   String get nativeDashboardsIconColor => 'Pictogramkleur';

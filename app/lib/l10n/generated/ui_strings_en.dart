@@ -11607,6 +11607,9 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsCoverTilt => 'Tilt slider';
 
   @override
+  String get nativeDashboardsViewOrder => 'View order';
+
+  @override
   String get nativeDashboardsMargins => 'Margins';
 
   @override
@@ -11781,12 +11784,6 @@ class UiStringsEn extends UiStrings {
 
   @override
   String get nativeDashboardsMaxSections => 'Max number of sections wide';
-
-  @override
-  String get nativeDashboardsMoveViewLeft => 'Move view left';
-
-  @override
-  String get nativeDashboardsMoveViewRight => 'Move view right';
 
   @override
   String get nativeDashboardsIconColor => 'Icon color';

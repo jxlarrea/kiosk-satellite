@@ -20349,6 +20349,12 @@ abstract class UiStrings {
   /// **'Tilt slider'**
   String get nativeDashboardsCoverTilt;
 
+  /// View settings group: a list of the dashboard's views, dragged into the order of the view tabs.
+  ///
+  /// In en, this message translates to:
+  /// **'View order'**
+  String get nativeDashboardsViewOrder;
+
   /// View settings group: the room the view keeps from each edge of the screen.
   ///
   /// In en, this message translates to:
@@ -20690,18 +20696,6 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Max number of sections wide'**
   String get nativeDashboardsMaxSections;
-
-  /// Button in View settings that moves the view one place earlier among the view tabs.
-  ///
-  /// In en, this message translates to:
-  /// **'Move view left'**
-  String get nativeDashboardsMoveViewLeft;
-
-  /// Button in View settings that moves the view one place later among the view tabs.
-  ///
-  /// In en, this message translates to:
-  /// **'Move view right'**
-  String get nativeDashboardsMoveViewRight;
 
   /// Label of a card's setting for the color of its icon, as Home Assistant's tile color.
   ///

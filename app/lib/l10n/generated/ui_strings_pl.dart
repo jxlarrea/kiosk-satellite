@@ -11744,6 +11744,9 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsCoverTilt => 'Suwak nachylenia';
 
   @override
+  String get nativeDashboardsViewOrder => 'Kolejność widoków';
+
+  @override
   String get nativeDashboardsMargins => 'Marginesy';
 
   @override
@@ -11919,12 +11922,6 @@ class UiStringsPl extends UiStrings {
   @override
   String get nativeDashboardsMaxSections =>
       'Maksymalna liczba sekcji obok siebie';
-
-  @override
-  String get nativeDashboardsMoveViewLeft => 'Przesuń widok w lewo';
-
-  @override
-  String get nativeDashboardsMoveViewRight => 'Przesuń widok w prawo';
 
   @override
   String get nativeDashboardsIconColor => 'Kolor ikony';
