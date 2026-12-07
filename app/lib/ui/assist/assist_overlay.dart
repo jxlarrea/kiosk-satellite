@@ -1213,6 +1213,9 @@ class _AssistOverlayState extends State<AssistOverlay>
                   transparentBackground: true,
                   supportZoom: false,
                 ),
+                // A renderer that ends leaves an empty frame rather than
+                // taking the app down with it.
+                onRenderProcessGone: (_, _) {},
               ),
             ),
           ),

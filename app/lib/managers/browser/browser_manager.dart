@@ -94,12 +94,19 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
   final pageNeeded = ValueNotifier<bool>(true);
 
   /// The WebView left on purpose, [pageNeeded] gone false. Nothing reaches
-  /// the page anymore, so every call into it returns early.
-  void detach() {
+  /// the page anymore, so every call into it returns early. Its renderer
+  /// goes with it: Chromium keeps a renderer process alive after its last
+  /// WebView is gone, about 100 MB on an Echo Show 8 that nothing would use
+  /// again, as when a kiosk moves from a Home Assistant page to a native
+  /// start dashboard. Chromium may start an empty spare renderer in its
+  /// place, about 18 MB of its own memory with no page and no CPU, which
+  /// the app cannot stop. Answers once the view is ready to be removed.
+  Future<void> detach() async {
     // Also with no controller yet: a WebView built a moment ago, before
     // the page was dropped again, attaches or loads late, and those
     // calls are turned away below.
     final had = _controller != null || _currentUrl.isNotEmpty;
+    final viewId = _controller?.getViewId();
     _controller = null;
     _webViewGeneration++;
     _freezeDelay?.cancel();
@@ -112,6 +119,10 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
     if (!had) return;
     bus.publish(const UrlChanged(url: ''));
     log.info(name, 'no dashboard view in use: the dashboard page is closed');
+    // The renderer ends and the view is destroyed once Flutter lets go of
+    // it. Every WebView of the app answers a renderer's end, so one that
+    // shared it is not taken down with the page.
+    if (viewId is int) await WebViewRecovery.prepare(viewId);
   }
 
   /// Whether this device has no WebView provider at all. A ROM without
@@ -1342,6 +1353,13 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
       ),
       onLoadStop: (controller, _) {
         if (!loaded.isCompleted) loaded.complete(controller);
+      },
+      // A renderer that ends, as when the dashboard page lets go of the
+      // one they share, ends this script and not the app.
+      onRenderProcessGone: (_, _) {
+        if (!loaded.isCompleted) {
+          loaded.completeError(StateError('the renderer ended'));
+        }
       },
     );
     try {

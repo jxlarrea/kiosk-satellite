@@ -2479,11 +2479,17 @@ class _KioskScreenState extends State<KioskScreen>
       _rebuildFromStart = true;
       _pageReturning = true;
       _webViewEpoch++;
-    } else {
-      c.jsApi.detach();
-      c.browser.detach();
+      setState(() {});
+      return;
     }
-    setState(() {});
+    c.jsApi.detach();
+    // The WebView leaves the screen once its renderer is let go, so the
+    // view is still there to be found.
+    unawaited(
+      c.browser.detach().whenComplete(() {
+        if (mounted) setState(() {});
+      }),
+    );
   }
 
   Widget _webView() {
