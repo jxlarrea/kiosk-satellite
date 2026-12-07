@@ -1953,6 +1953,46 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a word wider than a narrow rail stays whole', (tester) async {
+      final doc = officeDoc();
+      (doc['views'] as List).add({
+        'path': 'fun',
+        'title': 'Entertainment',
+        'icon': 'mdi:television',
+        'sections': <Object?>[],
+      });
+      doc['docks'] = [
+        {
+          'id': 'k1',
+          'edge': 'left',
+          'size': 60,
+          'cards': [
+            {'type': 'navigation'},
+          ],
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      await pumpScreen(tester, const Size(787, 393));
+      // One line, made smaller to fit, rather than broken in two.
+      final word = tester.getRect(find.text('Entertainment'));
+      final style = tester.widget<Text>(find.text('Entertainment')).style!;
+      expect(
+        word.height,
+        lessThanOrEqualTo(style.fontSize! * style.height! + .5),
+      );
+      final rail = tester.getRect(
+        find
+            .ancestor(
+              of: find.text('Entertainment'),
+              matching: find.byType(InkWell),
+            )
+            .first,
+      );
+      expect(word.width, lessThanOrEqualTo(rail.width));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('Notebook marks the view on screen with a highlighter', (
       tester,
     ) async {

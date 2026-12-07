@@ -146,7 +146,7 @@ class NavigationCard extends StatelessWidget {
                           ),
                     child: Padding(
                       padding: EdgeInsets.symmetric(
-                        horizontal: 4,
+                        horizontal: 2,
                         vertical: tight ? 0 : 4,
                       ),
                       child: Column(
@@ -165,11 +165,9 @@ class NavigationCard extends StatelessWidget {
                           if (named) ...[
                             SizedBox(height: gap),
                             mark(
-                              Text(
-                                b.name,
-                                maxLines: lines,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.center,
+                              _Name(
+                                text: b.name,
+                                lines: lines,
                                 style: TextStyle(
                                   fontSize: fontSize,
                                   height: lineHeight,
@@ -236,6 +234,53 @@ class NavigationCard extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// A button's name, wrapped between its words onto up to [lines] lines at
+/// full size. A word wider than the button would break in the middle, so
+/// a name with one smaller instead, the name alone and only that much.
+class _Name extends StatelessWidget {
+  const _Name({required this.text, required this.lines, required this.style});
+
+  final String text;
+  final int lines;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = Text(
+      text,
+      maxLines: lines,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
+      style: style,
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        final scaler = MediaQuery.textScalerOf(context);
+        final style = DefaultTextStyle.of(context).style.merge(this.style);
+        final widest = text.split(RegExp(r'\s+')).fold<double>(0, (w, word) {
+          final p = TextPainter(
+            text: TextSpan(text: word, style: style),
+            textDirection: Directionality.of(context),
+            textScaler: scaler,
+            maxLines: 1,
+          )..layout();
+          final width = p.width;
+          p.dispose();
+          return width > w ? width : w;
+        });
+        if (!box.hasBoundedWidth || widest <= box.maxWidth) return label;
+        return SizedBox(
+          width: box.maxWidth,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: SizedBox(width: widest, child: label),
+          ),
+        );
+      },
     );
   }
 }
