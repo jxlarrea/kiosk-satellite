@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -398,4 +400,125 @@ class _CpuResizedImage extends ImageProvider<_CpuResizedImage> {
     policy,
     allowUpscaling,
   );
+}
+
+/// A picture from the network or from a file decoded no larger than it is
+/// drawn: scaled down to cover [width] x [height] pixels with [cover] or to
+/// fit inside them without it. It is never scaled up. A camera's 4K still
+/// shown on a small card then takes the memory of the card, not of the
+/// camera. Where [GpuResize.risky], the scaling stays off the GPU.
+@immutable
+class SizedImage extends ImageProvider<SizedImage> {
+  /// The picture at the address [source], fetched with [headers].
+  const SizedImage.network(
+    this.source, {
+    this.headers = const {},
+    required this.width,
+    required this.height,
+    this.cover = true,
+  }) : file = false;
+
+  /// The picture in the file at the path [source].
+  const SizedImage.file(
+    this.source, {
+    required this.width,
+    required this.height,
+    this.cover = true,
+  }) : file = true,
+       headers = const {};
+
+  final String source;
+  final bool file;
+  final Map<String, String> headers;
+  final int width;
+  final int height;
+  final bool cover;
+
+  /// Made on first use, so it follows the app's own trust rules
+  /// ([HttpOverrides]).
+  static final HttpClient _client = HttpClient()..autoUncompress = false;
+
+  /// Fetches an address's bytes. Swapped in tests, which have no network.
+  @visibleForTesting
+  static Future<Uint8List> Function(String url, Map<String, String> headers)
+  fetch = _fetch;
+
+  static Future<Uint8List> _fetch(
+    String url,
+    Map<String, String> headers,
+  ) async {
+    final uri = Uri.parse(url);
+    final request = await _client.getUrl(uri);
+    headers.forEach(request.headers.add);
+    final response = await request.close();
+    if (response.statusCode != HttpStatus.ok) {
+      await response.drain<List<int>>(<int>[]);
+      throw NetworkImageLoadException(
+        statusCode: response.statusCode,
+        uri: uri,
+      );
+    }
+    final bytes = await consolidateHttpClientResponseBytes(response);
+    if (bytes.isEmpty) throw StateError('$uri is an empty file');
+    return bytes;
+  }
+
+  /// The size to decode a [sourceWidth] x [sourceHeight] picture at, or
+  /// nulls for its own size.
+  @visibleForTesting
+  (int?, int?) target(int sourceWidth, int sourceHeight) {
+    final across = width / sourceWidth, down = height / sourceHeight;
+    final scale = cover ? math.max(across, down) : math.min(across, down);
+    if (scale >= 1 || scale <= 0) return (null, null);
+    return (
+      (sourceWidth * scale).ceil().clamp(1, sourceWidth),
+      (sourceHeight * scale).ceil().clamp(1, sourceHeight),
+    );
+  }
+
+  @override
+  Future<SizedImage> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture<SizedImage>(this);
+
+  @override
+  ImageStreamCompleter loadImage(SizedImage key, ImageDecoderCallback decode) =>
+      MultiFrameImageStreamCompleter(
+        codec: _load(key),
+        scale: 1.0,
+        debugLabel: kReleaseMode ? null : 'SizedImage($source)',
+      );
+
+  Future<ui.Codec> _load(SizedImage key) async {
+    try {
+      final bytes = file
+          ? await File(source).readAsBytes()
+          : await fetch(source, headers);
+      if (GpuResize.risky) return await _decode(bytes, target);
+      final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+      final ui.ImageDescriptor descriptor;
+      try {
+        descriptor = await ui.ImageDescriptor.encoded(buffer);
+      } finally {
+        buffer.dispose();
+      }
+      final (w, h) = target(descriptor.width, descriptor.height);
+      return await descriptor.instantiateCodec(targetWidth: w, targetHeight: h);
+    } catch (_) {
+      // A failed load is asked for again the next time, not kept.
+      scheduleMicrotask(() => PaintingBinding.instance.imageCache.evict(key));
+      rethrow;
+    }
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is SizedImage &&
+      other.source == source &&
+      other.file == file &&
+      other.width == width &&
+      other.height == height &&
+      other.cover == cover;
+
+  @override
+  int get hashCode => Object.hash(source, file, width, height, cover);
 }

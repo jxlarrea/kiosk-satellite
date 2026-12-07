@@ -11,6 +11,7 @@ import '../camera_player/camera_stream.dart';
 import '../camera_player/camera_stream_picture.dart';
 import '../video_surface.dart';
 import 'dashboard_cards.dart';
+import 'card_picture.dart';
 
 /// The width over the height a Picture entity card keeps, from Home
 /// Assistant's `aspect_ratio` ("16:9", "16x9", "4:3", or a height in
@@ -338,24 +339,18 @@ class _CameraCardState extends State<CameraCard> {
       final url = _snapshot;
       picture = url == null || _cameraId == null
           ? off
-          : Image.network(
-              url,
-              fit: fit,
-              gaplessPlayback: true,
-              errorBuilder: (_, _, _) => off,
-            );
+          : CardPicture(url: url, fit: fit, errorBuilder: (_, _, _) => off);
     } else {
       final target = entity == null
           ? null
           : scope.manager.cameraSnapshot?.call(entity);
       picture = target == null
           ? off
-          : Image.network(
+          : CardPicture(
               // A new address each refresh, so the picture is fetched anew.
-              '${target.uri}?ks=$_frame',
+              url: '${target.uri}?ks=$_frame',
               headers: {'Authorization': 'Bearer ${target.token}'},
               fit: fit,
-              gaplessPlayback: true,
               errorBuilder: (_, _, _) => off,
             );
     }

@@ -10,6 +10,7 @@ import '../../managers/native_dashboards/dashboard_media.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
+import '../resized_image.dart';
 
 /// A Mini media player card's measures, which it draws by and the layout
 /// sizes it with: the artwork beside the track, the progress under them
@@ -282,11 +283,10 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                     child: SizedBox.square(
                       dimension: z.art,
                       child: art != null
-                          ? Image.memory(
-                              art,
+                          ? Image(
+                              image: resizedMemoryImage(art, width: cache),
                               fit: BoxFit.cover,
                               gaplessPlayback: true,
-                              cacheWidth: cache,
                             )
                           : ColoredBox(
                               color: t.box,
@@ -497,14 +497,14 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
   }
 }
 
-/// [art] as a Mini media player's background: decoded 96 pixels wide and
+/// [art] as a Mini media player's background: decoded about 96 pixels wide and
 /// blurred once into a picture of that size, which the card stretches
 /// across itself. The stretch softens it further, and drawing it costs
 /// no more than any picture, where a blur filter on the card would run
 /// again with every frame it draws. Null when the artwork does not decode.
 Future<ui.Image?> blurredArtwork(Uint8List art) async {
   try {
-    final codec = await ui.instantiateImageCodec(art, targetWidth: 96);
+    final codec = await instantiateResizedCodec(art, targetWidth: 96);
     final frame = await codec.getNextFrame();
     codec.dispose();
     final source = frame.image;

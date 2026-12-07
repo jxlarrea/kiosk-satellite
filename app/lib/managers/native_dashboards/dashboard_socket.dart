@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
 import 'package:web_socket_channel/io.dart';
@@ -84,6 +85,18 @@ class DashboardHaSocket {
 
   /// True while authenticated.
   final connected = ValueNotifier<bool>(false);
+
+  /// From this many characters on, a frame is decoded off the UI thread.
+  @visibleForTesting
+  static int offThreadFrom = 64 * 1024;
+
+  /// The large frame being decoded and the frames waiting behind it.
+  Future<void>? _decoding;
+
+  // Apart from the listener, so the isolate is sent the text and nothing
+  // else of the socket.
+  static Future<Object?> _decodeOffThread(String raw) =>
+      Isolate.run(() => jsonDecode(raw));
 
   WebSocketChannel? _channel;
   StreamSubscription<Object?>? _listener;
@@ -277,18 +290,46 @@ class DashboardHaSocket {
       _reconnectSoon();
     }
 
+    void handle(Object? decoded) {
+      for (final frame in decoded is List ? decoded : [decoded]) {
+        if (frame is Map) _onFrame(channel, frame, key);
+      }
+    }
+
     _listener = channel.stream.listen(
       (raw) {
         if (generation != _generation || raw is! String) return;
-        Object? decoded;
-        try {
-          decoded = jsonDecode(raw);
-        } catch (_) {
+        if (raw.length < offThreadFrom && _decoding == null) {
+          Object? decoded;
+          try {
+            decoded = jsonDecode(raw);
+          } catch (_) {
+            return;
+          }
+          handle(decoded);
           return;
         }
-        for (final frame in decoded is List ? decoded : [decoded]) {
-          if (frame is Map) _onFrame(channel, frame, key);
-        }
+        // A large answer, as the entity registry of a big Home Assistant
+        // or a day of a busy sensor's history, is decoded on a background
+        // isolate: here it would hold up the frame on screen. The frames
+        // that come after it wait their turn, so all of them are still
+        // handled in the order they came.
+        late final Future<void> mine;
+        mine = _decoding = (_decoding ?? Future<void>.value())
+            .then((_) async {
+              Object? decoded;
+              try {
+                decoded = raw.length < offThreadFrom
+                    ? jsonDecode(raw)
+                    : await _decodeOffThread(raw);
+              } catch (_) {
+                return;
+              }
+              if (generation == _generation) handle(decoded);
+            })
+            .whenComplete(() {
+              if (identical(_decoding, mine)) _decoding = null;
+            });
       },
       onError: (Object _) => lost(),
       onDone: lost,

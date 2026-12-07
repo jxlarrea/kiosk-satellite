@@ -28,6 +28,9 @@ uniform float uFrost;
 uniform float uFlip;
 // 1 draws the sharp picture as it is, to find out whether it is flipped.
 uniform float uProbe;
+// How far from the card's center, each way, the pane is flat whatever its
+// corners: half its size less the widest its bevel gets.
+uniform vec2 uFlat;
 uniform sampler2D uSharp;
 uniform sampler2D uSoft;
 out vec4 fragColor;
@@ -68,6 +71,17 @@ void main() {
   }
   vec2 halfSize = uSize * .5;
   vec2 p = local - halfSize;
+  // Well inside the pane nothing of its edge shows: it is the blurred
+  // picture under the tint and the gloss, with no distance to the rim to
+  // work out. That is most of what a screen of cards draws, so a slow GPU
+  // spends as little as it can on it.
+  vec2 inside = uFlat - abs(p);
+  if (uFrost >= 1. && inside.x >= 0. && inside.y >= 0.) {
+    vec3 middle = texture(uSoft, place(uPlace.xy + local * uPlace.zw)).rgb;
+    float brightness = dot(middle, vec3(.2126, .7152, .0722));
+    fragColor = vec4(dress(middle, brightness, brightness, local), 1.);
+    return;
+  }
   vec2 side = vec2(p.x < 0. ? -1. : 1., p.y < 0. ? -1. : 1.);
   float limit = min(halfSize.x, halfSize.y);
   // Away from a corner a rounded box does not depend on its radius, so the
@@ -90,12 +104,8 @@ void main() {
   float curve = min(max(radius, bevel), limit);
   vec2 q = abs(p) - (halfSize - curve);
   float depth = max(-box(q, curve), 0.);
-  vec2 normal = side * (q.x > 0. && q.y > 0.
-      ? normalize(q)
-      : (q.x > q.y ? vec2(1., 0.) : vec2(0., 1.)));
-  // Most of a pane is its flat middle, which is the blurred picture under
-  // the tint and the gloss and nothing else, so it is done with here: one
-  // reading of one picture. A slow GPU draws a screen of cards with this.
+  // The flat middle near a corner, past the bevel: the same one reading
+  // of one picture.
   if (depth >= bevel && uFrost >= 1.) {
     vec3 middle = texture(uSoft, place(uPlace.xy + local * uPlace.zw)).rgb;
     float brightness = dot(middle, vec3(.2126, .7152, .0722));
@@ -103,6 +113,9 @@ void main() {
         dress(middle, brightness, brightness, local) * cover, cover);
     return;
   }
+  vec2 normal = side * (q.x > 0. && q.y > 0.
+      ? normalize(q)
+      : (q.x > q.y ? vec2(1., 0.) : vec2(0., 1.)));
   float along = clamp(depth / bevel, 0., 1.);
   float lens = 1. - sqrt(along * (2. - along));
   float pull = bevel * .9 * lens;

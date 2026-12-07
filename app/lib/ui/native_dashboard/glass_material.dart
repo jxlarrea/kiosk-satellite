@@ -558,10 +558,82 @@ class _RenderGlassPane extends RenderBox {
 
   set scroll(ScrollPosition? value) {
     if (value == _scroll) return;
-    if (attached) _scroll?.removeListener(markNeedsPaint);
+    if (attached) _unfollow();
     _scroll = value;
-    if (attached) _scroll?.addListener(markNeedsPaint);
+    if (attached) _follow();
     markNeedsPaint();
+  }
+
+  void _follow() {
+    _scroll?.addListener(_scrolled);
+    _scroll?.isScrollingNotifier.addListener(_scrollEnded);
+  }
+
+  void _unfollow() {
+    _scroll?.removeListener(_scrolled);
+    _scroll?.isScrollingNotifier.removeListener(_scrollEnded);
+  }
+
+  /// Where the pane was found in the pictures by its place on screen and
+  /// how far its view was scrolled then. While only the view scrolls, the
+  /// pane's place follows from these with no walk up the tree.
+  Rect? _found;
+  double _foundAt = 0;
+
+  /// Whether the pane has only been scrolled since it last painted and
+  /// whether it has painted since anything asked it to.
+  bool _onlyScrolled = false;
+  bool _clean = false;
+
+  @override
+  void markNeedsPaint() {
+    _clean = false;
+    _onlyScrolled = false;
+    super.markNeedsPaint();
+  }
+
+  /// The view came to rest: the pane's place is found again by where it
+  /// is on screen, in case anything but the scroll moved it meanwhile.
+  void _scrollEnded() {
+    final scroll = _scroll, source = _plate.source, placed = _placed;
+    if (scroll == null || scroll.isScrollingNotifier.value) return;
+    if (source == null || placed == null) return;
+    if ((Offset.zero & source.size).overlaps(placed)) markNeedsPaint();
+  }
+
+  /// The pane's place now, when all that happened since [_found] is that
+  /// its view scrolled. Null when it has to be found again.
+  Rect? _scrolledPlace() {
+    final found = _found, scroll = _scroll;
+    if (found == null || scroll == null || size.isEmpty) return null;
+    if (!scroll.hasPixels) return null;
+    // How many of the pictures' units one of the pane's pixels covers.
+    final moved =
+        (scroll.pixels - _foundAt) *
+        (scroll.axis == Axis.vertical
+            ? found.height / size.height
+            : found.width / size.width);
+    return scroll.axis == Axis.vertical
+        ? found.translate(0, -moved)
+        : found.translate(-moved, 0);
+  }
+
+  /// The view scrolled: the pane draws again at its new place, unless it
+  /// was out of the pictures before and still is. A view has more cards
+  /// below the screen than on it. Each one out of sight would paint with
+  /// every frame of the scroll for nothing.
+  void _scrolled() {
+    final source = _plate.source;
+    final was = _placed, now = _scrolledPlace();
+    if (source == null || was == null || now == null) {
+      markNeedsPaint();
+      return;
+    }
+    final seen = Offset.zero & source.size;
+    if (!seen.overlaps(was) && !seen.overlaps(now)) return;
+    final onlyScrolled = _clean || _onlyScrolled;
+    markNeedsPaint();
+    _onlyScrolled = onlyScrolled;
   }
 
   set shader(ui.FragmentShader value) {
@@ -624,13 +696,13 @@ class _RenderGlassPane extends RenderBox {
   void attach(PipelineOwner owner) {
     super.attach(owner);
     _plate.addListener(markNeedsPaint);
-    _scroll?.addListener(markNeedsPaint);
+    _follow();
   }
 
   @override
   void detach() {
     _plate.removeListener(markNeedsPaint);
-    _scroll?.removeListener(markNeedsPaint);
+    _unfollow();
     super.detach();
   }
 
@@ -671,10 +743,22 @@ class _RenderGlassPane extends RenderBox {
   void paint(PaintingContext context, Offset offset) {
     final rect = offset & size;
     final sharp = _plate.sharp, soft = _plate.soft;
-    final place = sharp == null || soft == null ? null : _place();
+    final onlyScrolled = _onlyScrolled;
+    _clean = true;
+    _onlyScrolled = false;
+    Rect? place;
+    if (sharp != null && soft != null) {
+      place = onlyScrolled ? _scrolledPlace() : null;
+      if (place == null) {
+        place = _place();
+        _found = place;
+        _foundAt = (_scroll?.hasPixels ?? false) ? _scroll!.pixels : 0;
+      }
+    }
     final source = _plate.source;
     if (place == null || source == null || size.isEmpty) {
       _placed = null;
+      _found = null;
       (_fallbackPainter ??= _fallback.createBoxPainter(
         markNeedsPaint,
       )).paint(context.canvas, offset, ImageConfiguration(size: size));
@@ -682,6 +766,20 @@ class _RenderGlassPane extends RenderBox {
     }
     _placed = place;
     final scale = place.width / size.width;
+    // Where the pane is flat whatever its corners, as the shader works
+    // its bevel out: half its size less the widest the bevel gets.
+    final limit = size.shortestSide / 2;
+    final bevel = math.min(14.0, limit * .5);
+    final widest = math.min(
+      math.max(
+        math.max(
+          math.max(_radius.topLeft.x, _radius.topRight.x),
+          math.max(_radius.bottomRight.x, _radius.bottomLeft.x),
+        ),
+        bevel,
+      ),
+      limit,
+    );
     _shader
       ..setFloat(0, size.width)
       ..setFloat(1, size.height)
@@ -703,6 +801,8 @@ class _RenderGlassPane extends RenderBox {
       ..setFloat(17, _frost)
       ..setFloat(18, _flipped ? 1 : 0)
       ..setFloat(19, 0)
+      ..setFloat(20, size.width / 2 - widest)
+      ..setFloat(21, size.height / 2 - widest)
       // Smoothed between their pixels: both pictures are smaller than
       // the screen.
       ..setImageSampler(0, sharp!, filterQuality: FilterQuality.low)

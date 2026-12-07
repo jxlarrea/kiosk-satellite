@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'app_container.dart';
 import 'core/app_identity.dart';
@@ -20,6 +21,7 @@ import 'managers/settings/definitions.dart' as defs;
 import 'managers/settings/settings_manager.dart';
 import 'managers/wake_word/pryon/pryon_catalog.dart';
 import 'ui/key_nav.dart';
+import 'ui/mdi_icon.dart';
 import 'ui/kiosk_screen.dart';
 import 'ui/resized_image.dart';
 import 'ui/ui_scale.dart';
@@ -47,6 +49,17 @@ Future<void> main() async {
   await Headless.detect();
 
   final container = AppContainer();
+  // The icons drawn in earlier runs, so a dashboard draws its icons in
+  // the first frame with no icon file to read.
+  if (!Headless.active) {
+    try {
+      final support = await getApplicationSupportDirectory();
+      final kept = await MdiIcons.restore(
+        File('${support.path}/mdi_icons.json'),
+      );
+      container.log.debug('icons', '$kept icons kept from earlier runs');
+    } catch (_) {}
+  }
   // Self-signed certificates are the norm for LAN Home Assistant servers;
   // accept them for the configured HA host (and only that host) across
   // every HTTP and websocket client in the app. This has to come before

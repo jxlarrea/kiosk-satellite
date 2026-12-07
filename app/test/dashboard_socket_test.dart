@@ -182,4 +182,65 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(got.last, {'sensor.soil': 2});
   });
+
+  test(
+    'a large answer decoded off the UI thread keeps the frames in order',
+    () async {
+      final ha = _FakeChannel();
+      final events = <Map>[];
+      final socket = DashboardHaSocket(
+        baseUrl: () => 'http://ha.local:8123',
+        token: () => 't',
+        log: Logger(),
+        onEntities: events.add,
+        channelFactory: (_) => ha,
+      );
+      final usual = DashboardHaSocket.offThreadFrom;
+      addTearDown(() {
+        DashboardHaSocket.offThreadFrom = usual;
+        socket.dispose();
+      });
+      socket.watch({'light.desk'});
+      ha.reply({'type': 'auth_required'});
+      await Future<void>.delayed(Duration.zero);
+      ha.reply({'type': 'auth_ok'});
+      await Future<void>.delayed(Duration.zero);
+      final sub = ha.sent.firstWhere((m) => m['type'] == 'subscribe_entities');
+
+      // The states arrive as one large frame with a change right behind it.
+      DashboardHaSocket.offThreadFrom = 200;
+      ha.reply({
+        'id': sub['id'],
+        'type': 'event',
+        'event': {
+          'a': {
+            'light.desk': {
+              's': 'on',
+              'a': {
+                'friendly_name': 'Desk',
+                'effect_list': List.filled(60, 'x'),
+              },
+            },
+          },
+        },
+      });
+      ha.reply({
+        'id': sub['id'],
+        'type': 'event',
+        'event': {
+          'c': {
+            'light.desk': {
+              '+': {'s': 'off'},
+            },
+          },
+        },
+      });
+      for (var i = 0; i < 200 && events.length < 2; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      expect(events, hasLength(2));
+      expect(events.first.keys, ['a']);
+      expect(events.last.keys, ['c']);
+    },
+  );
 }

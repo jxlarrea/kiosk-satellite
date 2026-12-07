@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -11,6 +10,7 @@ import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import 'dashboard_skins.dart';
 import 'skin_material.dart';
+import '../resized_image.dart';
 
 /// The three screen classes layouts and conditions use, measured in logical
 /// pixels after Scale UI: a phone in portrait, a short panel like the Echo
@@ -481,11 +481,14 @@ class DashboardTheme {
   final String tapSound;
 
   /// The shadow under text on glass, so it reads on every part of the
-  /// gradient. None on the Default theme.
+  /// gradient: the words again a pixel lower, with no blur. Impeller keeps
+  /// no picture of what it drew, so a blurred shadow goes through blur
+  /// passes of its own each time a frame is drawn, for every line of text
+  /// on screen. That made opening a dialog or switching views on Glass take
+  /// frames of 70 to 140 ms, on a Galaxy Tab S8 as on an Echo Show. At this
+  /// size the two look alike. None on the Default theme.
   List<Shadow>? get textShadows => glass
-      ? const [
-          Shadow(color: Color(0x59000000), offset: Offset(0, 1), blurRadius: 3),
-        ]
+      ? const [Shadow(color: Color(0x59000000), offset: Offset(0, 1))]
       : skin?.textShadow == null
       ? null
       : [skin!.textShadow!];
@@ -792,19 +795,20 @@ class DashboardBackdrop extends StatelessWidget {
           ? fallback
           : ColoredBox(color: Color.fromARGB(255, rgb.$1, rgb.$2, rgb.$3));
     }
-    final size = MediaQuery.sizeOf(context);
-    final px = (size.longestSide * MediaQuery.devicePixelRatioOf(context))
-        .round();
+    // Decoded to cover the screen and no larger.
+    final size =
+        MediaQuery.sizeOf(context) * MediaQuery.devicePixelRatioOf(context);
+    final width = size.width.ceil(), height = size.height.ceil();
     final ImageProvider source = isClockBackgroundUrl(o.value)
-        ? NetworkImage(o.value)
-        : FileImage(File(o.value));
+        ? SizedImage.network(o.value, width: width, height: height)
+        : SizedImage.file(o.value, width: width, height: height);
     return RepaintBoundary(
       child: Stack(
         fit: StackFit.expand,
         children: [
           fallback,
           Image(
-            image: ResizeImage(source, width: px),
+            image: source,
             fit: BoxFit.cover,
             gaplessPlayback: true,
             errorBuilder: (_, _, _) => const SizedBox.shrink(),

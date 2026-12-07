@@ -46,7 +46,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     DashboardHaSocket? socket,
   }) : _directory = directory ?? _defaultDirectory,
        _baseUrl = baseUrl,
-       _token = token {
+       _token = token,
+       _language = language {
     this.socket =
         socket ??
         DashboardHaSocket(
@@ -55,10 +56,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
           log: log,
           language: language,
           onEntities: _onEntities,
-          onTranslations: (words) => this.words.value = words,
-          onPrecisions: (p) {
-            if (!mapEquals(p, precisions.value)) precisions.value = p;
-          },
+          onTranslations: _onWords,
+          onPrecisions: _onPrecisions,
         );
   }
 
@@ -68,7 +67,91 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   final Future<Directory> Function() _directory;
   final String Function() _baseUrl;
   final String Function() _token;
+  final String Function() _language;
   late final DashboardHaSocket socket;
+
+  /// Home Assistant's words as it sent them now. The same words as the
+  /// ones kept from the last run change nothing, so no card draws again.
+  void _onWords(Map<String, String> fresh) {
+    final language = _language();
+    if (_wordsLanguage == language && mapEquals(fresh, words.value)) return;
+    _wordsLanguage = language;
+    words.value = fresh;
+    unawaited(_writeWords());
+  }
+
+  void _onPrecisions(Map<String, int> fresh) {
+    if (mapEquals(fresh, precisions.value)) return;
+    precisions.value = fresh;
+    unawaited(_writeWords());
+  }
+
+  /// The language [words] are in.
+  String? _wordsLanguage;
+
+  /// Home Assistant's words and display precisions as last fetched, kept
+  /// in `ha_words.json` so the first frame after a restart is drawn with
+  /// them. Without them a state reads "on" until Home Assistant answers.
+  /// Every card is then built again for the words and once more for the
+  /// precisions.
+  Future<void> _readWords() async {
+    final file = File('${_dir!.path}/ha_words.json');
+    if (!await file.exists()) return;
+    final raw = jsonDecode(await file.readAsString());
+    if (raw is! Map) return;
+    final kept = raw['words'];
+    if (raw['language'] == _language() && kept is Map) {
+      _wordsLanguage = _language();
+      words.value = {
+        for (final MapEntry(:key, :value) in kept.entries)
+          if (key is String && value is String) key: value,
+      };
+    }
+    final digits = raw['precisions'];
+    if (digits is Map) {
+      precisions.value = {
+        for (final MapEntry(:key, :value) in digits.entries)
+          if (key is String && value is int) key: value,
+      };
+    }
+    log.debug(
+      name,
+      'Kept from the last run: ${words.value.length} Home Assistant words '
+      'and ${precisions.value.length} display precisions',
+    );
+  }
+
+  /// One write at a time: the words and the precisions arrive together
+  /// and two writes would trip over the same temporary file.
+  bool _wordsWriting = false;
+  bool _wordsUnwritten = false;
+
+  Future<void> _writeWords() async {
+    final dir = _dir;
+    if (dir == null) return;
+    _wordsUnwritten = true;
+    if (_wordsWriting) return;
+    _wordsWriting = true;
+    try {
+      while (_wordsUnwritten) {
+        _wordsUnwritten = false;
+        final file = File('${dir.path}/ha_words.json');
+        final temp = File('${file.path}.tmp');
+        await temp.writeAsString(
+          jsonEncode({
+            'language': _wordsLanguage,
+            'words': words.value,
+            'precisions': precisions.value,
+          }),
+        );
+        await temp.rename(file.path);
+      }
+    } catch (e) {
+      log.warn(name, 'Could not save Home Assistant\'s words: $e');
+    } finally {
+      _wordsWriting = false;
+    }
+  }
 
   /// Where a picture [src] is and what to send with it: a full URL as it
   /// is, a path such as `/local/plan.png` or an entity's
@@ -380,6 +463,11 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       }
     } catch (e) {
       log.warn(name, 'Could not read the stored dashboards: $e');
+    }
+    try {
+      await _readWords();
+    } catch (e) {
+      log.warn(name, 'Could not read Home Assistant\'s kept words: $e');
     }
     // A remote editor open on a dashboard follows changes made elsewhere.
     _changes.addListener(
@@ -966,10 +1054,36 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         'Live states for ${(current.value ?? home.value)?.title} arrived ${opened.elapsedMilliseconds} ms after it opened',
       );
     }
-    _cacheWrite ??= Timer(const Duration(seconds: 5), _writeCache);
+    // The cache only paints the first frame after a restart. States that
+    // are new to it are saved soon. Changes to states it has can wait: a
+    // power meter reports every few seconds, which is not worth a write
+    // to the kiosk's flash each time.
+    final soon = event['a'] is Map;
+    if (soon && !_cacheWriteSoon) {
+      _cacheWrite?.cancel();
+      _cacheWrite = null;
+    }
+    if (_cacheWrite == null) {
+      _cacheWriteSoon = soon;
+      _cacheWrite = Timer(
+        soon ? const Duration(seconds: 5) : const Duration(minutes: 2),
+        _writeCache,
+      );
+    }
   }
 
+  /// Whether the pending cache write is the one due in a few seconds.
+  bool _cacheWriteSoon = false;
+
+  /// The cache as last written, so the same states are not written again.
+  String? _cacheWritten;
+
+  /// Writes the state cache now rather than when it is next due.
+  @visibleForTesting
+  Future<void> saveStateCache() => _writeCache();
+
   Future<void> _writeCache() async {
+    _cacheWrite?.cancel();
     _cacheWrite = null;
     final dir = _dir;
     final ids = _visibleIds;
@@ -977,6 +1091,19 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     if (ids.isNotEmpty) {
       _stateCache = {..._stateCache, ...entities.snapshot(ids)};
     }
+    // Only what a stored dashboard still shows stays. Entities of cards
+    // and dashboards removed since would otherwise be kept and written
+    // for good.
+    final shown = {
+      ...ids,
+      for (final d in dashboards.value.values) ...[
+        ...d.dockEntityIds,
+        for (final v in d.views) ...v.entityIds,
+      ],
+    };
+    _stateCache.removeWhere(
+      (key, _) => !key.startsWith('template:') && !shown.contains(key),
+    );
     // Every template typed in the editor leaves a result: past 100, only
     // the ones watched now stay.
     final cached = [
@@ -992,10 +1119,13 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       };
     }
     try {
+      final encoded = jsonEncode(_stateCache);
+      if (encoded == _cacheWritten) return;
       final file = File('${dir.path}/state_cache.json');
       final temp = File('${file.path}.tmp');
-      await temp.writeAsString(jsonEncode(_stateCache));
+      await temp.writeAsString(encoded);
       await temp.rename(file.path);
+      _cacheWritten = encoded;
     } catch (e) {
       log.warn(name, 'Could not save the dashboard state cache: $e');
     }
@@ -1154,15 +1284,12 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       for (final id in ids)
         id: [
           for (final row in (result[id] as List?) ?? const [])
-            if (row is Map &&
-                double.tryParse('${row['s']}') != null &&
-                row['lu'] is num)
-              (
-                at: DateTime.fromMillisecondsSinceEpoch(
-                  ((row['lu'] as num) * 1000).round(),
+            if (row case {'s': final Object s, 'lu': final num at})
+              if (double.tryParse('$s') case final value?)
+                (
+                  at: DateTime.fromMillisecondsSinceEpoch((at * 1000).round()),
+                  value: value,
                 ),
-                value: double.parse('${row['s']}'),
-              ),
         ],
     };
   }

@@ -20,6 +20,7 @@ import 'template_cards.dart';
 import 'template_expr.dart';
 import 'texture_view.dart';
 import 'vector_view.dart';
+import 'card_picture.dart';
 
 /// A card drawn from a template: a tree of building blocks whose values
 /// bind to the card's entity, its settings, the skin, the time and the
@@ -961,11 +962,10 @@ class _Block {
       final at = s.card.manager.haImage(src);
       image = at == null
           ? const SizedBox.shrink()
-          : Image.network(
-              at.uri.toString(),
+          : CardPicture(
+              url: at.uri.toString(),
               headers: at.headers,
               fit: fit,
-              gaplessPlayback: true,
               errorBuilder: (_, _, _) => const SizedBox.shrink(),
             );
     }

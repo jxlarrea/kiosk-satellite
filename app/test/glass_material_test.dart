@@ -144,4 +144,76 @@ void main() {
     expect(fallbackShown(tester), isFalse);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('only the panes in or entering the picture draw as the view '
+      'scrolls', (tester) async {
+    tester.view.physicalSize = const Size(800, 480);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: GlassScene(
+          enabled: true,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              const GlassSource(child: ColoredBox(color: Color(0xFF204060))),
+              SingleChildScrollView(
+                controller: scroll,
+                child: Column(
+                  children: [
+                    // Six cards of 300, so two of them are on screen.
+                    for (var i = 0; i < 6; i++)
+                      SizedBox(
+                        height: 300,
+                        child: GlassBody(
+                          radius: BorderRadius.circular(20),
+                          tint: const Color(0x6B1C1C1E),
+                          fallback: const BoxDecoration(
+                            color: Color(0xFF123456),
+                          ),
+                          child: const SizedBox.expand(),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+    final panes = tester
+        .renderObjectList(
+          find.byWidgetPredicate((w) => '${w.runtimeType}' == '_GlassPane'),
+        )
+        .toList();
+    expect(panes, hasLength(6));
+    expect(panes.any((p) => p.debugNeedsPaint), isFalse);
+
+    // A small scroll: the cards on screen draw at their new place. The
+    // ones far below it are left alone.
+    scroll.jumpTo(40);
+    expect(panes[0].debugNeedsPaint, isTrue);
+    expect(panes[1].debugNeedsPaint, isTrue);
+    expect(panes[4].debugNeedsPaint, isFalse);
+    expect(panes[5].debugNeedsPaint, isFalse);
+    await tester.pump();
+
+    // Down to the last cards: they come into the picture and draw. The
+    // first one draws once more as it leaves.
+    scroll.jumpTo(1300);
+    expect(panes[5].debugNeedsPaint, isTrue);
+    expect(panes[0].debugNeedsPaint, isTrue);
+    await tester.pump();
+    scroll.jumpTo(1320);
+    expect(panes[5].debugNeedsPaint, isTrue);
+    expect(panes[0].debugNeedsPaint, isFalse);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
 }

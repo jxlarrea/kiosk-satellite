@@ -70,9 +70,27 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
     // Lines fetched a moment ago draw in the first frame.
     _history = widget.scope.manager.historyNow(_ids, _span) ?? const {};
     unawaited(_load());
-    // Fresh history now and then, and the newest state in between.
-    _refresh = Timer.periodic(const Duration(minutes: 5), (_) => _load());
+    // Fresh history now and then with the newest state in between. Not
+    // while the card is out of sight, on a view kept built or under a
+    // screensaver: it catches up when it shows again.
+    _refresh = Timer.periodic(_every, (_) {
+      if (_shown) unawaited(_load());
+    });
     widget.scope.manager.socket.connected.addListener(_onConnected);
+  }
+
+  static const _every = Duration(minutes: 5);
+  bool _shown = true;
+  DateTime _loaded = DateTime.fromMillisecondsSinceEpoch(0);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final shown = TickerMode.valuesOf(context).enabled;
+    if (shown && !_shown && DateTime.now().difference(_loaded) >= _every) {
+      unawaited(_load());
+    }
+    _shown = shown;
   }
 
   @override
@@ -97,6 +115,7 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
 
   Future<void> _load() async {
     if (_ids.isEmpty) return;
+    _loaded = DateTime.now();
     final data = await widget.scope.manager.history(_ids, _span);
     if (mounted && data.isNotEmpty) setState(() => _history = data);
   }

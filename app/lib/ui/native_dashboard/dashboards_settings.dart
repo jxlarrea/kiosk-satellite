@@ -18,6 +18,7 @@ import '../mdi_icon.dart';
 import '../toast.dart';
 import 'fleet_errors.dart';
 import 'home_template.dart';
+import '../resized_image.dart';
 
 /// Settings > Native Dashboards: the dashboards on this kiosk, each with
 /// its link and a menu, and a row at the end that makes a new one. Mirrored
@@ -753,10 +754,9 @@ Widget _templateRow(
                           color: scheme.onPrimaryContainer,
                         ),
                       )
-                    : Image.memory(
-                        t.preview!,
+                    : Image(
+                        image: resizedMemoryImage(t.preview!, width: 288),
                         fit: BoxFit.cover,
-                        cacheWidth: 288,
                         errorBuilder: (_, _, _) =>
                             ColoredBox(color: scheme.surfaceContainerHighest),
                       ),

@@ -8,6 +8,7 @@ import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 import 'settings_schema.dart';
+import 'card_picture.dart';
 
 /// Home Assistant's Glance, Picture and entity badge cards.
 
@@ -251,15 +252,14 @@ class PictureCard extends StatelessWidget {
           child: Icon(Icons.image_outlined, size: 40, color: t.muted),
         );
       }
-      return Image.network(
-        at.uri.toString(),
+      return CardPicture(
+        url: at.uri.toString(),
         headers: at.headers,
         fit: switch (card.config['fit_mode']) {
           'contain' => BoxFit.contain,
           'fill' => BoxFit.fill,
           _ => BoxFit.cover,
         },
-        gaplessPlayback: true,
         errorBuilder: (_, _, _) => Center(
           child: Icon(Icons.broken_image_outlined, size: 40, color: t.muted),
         ),

@@ -11,6 +11,8 @@ import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
+import '../resized_image.dart';
+import 'card_picture.dart';
 
 /// Builds with [fields] rendered: each one that holds a Jinja template as
 /// Home Assistant renders it with [variables], kept current, and the rest
@@ -210,10 +212,22 @@ class MarkdownCard extends StatelessWidget {
     }
     final at = scope.manager.haImage(uri.toString());
     if (at == null) return Text(alt ?? '');
-    return Image.network(
-      at.uri.toString(),
-      headers: at.headers,
-      errorBuilder: (_, _, _) => Text(alt ?? ''),
+    // Decoded no larger than the screen, whatever its own size.
+    return Builder(
+      builder: (context) {
+        final ratio = MediaQuery.devicePixelRatioOf(context);
+        final screen = MediaQuery.sizeOf(context) * ratio;
+        return Image(
+          image: SizedImage.network(
+            at.uri.toString(),
+            headers: at.headers,
+            width: screen.width.ceil(),
+            height: screen.height.ceil(),
+            cover: false,
+          ),
+          errorBuilder: (_, _, _) => Text(alt ?? ''),
+        );
+      },
     );
   }
 }
@@ -375,10 +389,9 @@ class TemplateCard extends StatelessWidget {
               dimension: m.disc,
               child: at == null
                   ? ColoredBox(color: t.box)
-                  : Image.network(
-                      at.uri.toString(),
+                  : CardPicture(
+                      url: at.uri.toString(),
                       headers: at.headers,
-                      fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => ColoredBox(color: t.box),
                     ),
             ),

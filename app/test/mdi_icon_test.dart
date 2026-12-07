@@ -152,4 +152,66 @@ void main() {
     expect(reads, 0);
     MdiIcons.release();
   });
+
+  test('icons asked for together share one read per letter', () async {
+    var reads = 0;
+    final read = MdiIcons.readShard;
+    MdiIcons.forget();
+    MdiIcons.readShard = (key) {
+      reads++;
+      return read(key);
+    };
+    addTearDown(() {
+      MdiIcons.readShard = read;
+      MdiIcons.forget();
+    });
+    // As the cards of a dashboard ask in the frame it is first drawn.
+    final found = await Future.wait([
+      MdiIcons.path('mdi:garage'),
+      MdiIcons.path('garage-open'),
+      MdiIcons.path('gate'),
+      MdiIcons.path('mdi:lightbulb'),
+      MdiIcons.path('mdi:garage'),
+    ]);
+    expect(found, everyElement(isNotNull));
+    expect(found.first, found.last);
+    // One for the three under g and one for the one under l.
+    expect(reads, 2);
+  });
+
+  test('icons looked up before a restart are known at once after it', () async {
+    final dir = await Directory.systemTemp.createTemp('mdi-store');
+    final file = File('${dir.path}/mdi_icons.json');
+    final read = MdiIcons.readShard;
+    addTearDown(() async {
+      MdiIcons.readShard = read;
+      MdiIcons.forget();
+      await dir.delete(recursive: true);
+    });
+    MdiIcons.forget();
+    await MdiIcons.restore(file, stamp: '1');
+    final garage = await MdiIcons.path('garage');
+    expect(await MdiIcons.path('no-such-icon-anywhere'), isNull);
+    await MdiIcons.save();
+
+    // The next run: nothing is read and both answers are there.
+    MdiIcons.forget();
+    MdiIcons.readShard = (key) => throw StateError('read $key');
+    expect(await MdiIcons.restore(file, stamp: '1'), 2);
+    expect(MdiIcons.known('mdi:garage')?.path, garage);
+    expect(MdiIcons.known('no-such-icon-anywhere'), isNotNull);
+    expect(MdiIcons.known('no-such-icon-anywhere')?.path, isNull);
+    expect(MdiIcons.known('gate'), isNull);
+
+    // Icons kept from another icon set are looked up again.
+    MdiIcons.forget();
+    expect(await MdiIcons.restore(file, stamp: '2'), 0);
+    expect(MdiIcons.known('garage'), isNull);
+
+    // A file that cannot be read is no reason to stop.
+    MdiIcons.forget();
+    await file.writeAsString('{not json');
+    await MdiIcons.restore(file, stamp: '1');
+    expect(MdiIcons.known('garage'), isNull);
+  });
 }

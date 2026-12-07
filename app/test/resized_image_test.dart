@@ -257,4 +257,113 @@ void main() {
       expect(await cpuRgba(bytes, 8, 8), isNull);
     });
   });
+
+  group('a sized picture', () {
+    tearDown(() => SizedImage.fetch = (url, headers) => throw StateError(url));
+
+    test('scales to cover its box or to fit inside it, never up', () {
+      const cover = SizedImage.network('x', width: 100, height: 100);
+      expect(cover.target(400, 200), (200, 100));
+      expect(cover.target(200, 400), (100, 200));
+      const fit = SizedImage.network(
+        'x',
+        width: 100,
+        height: 100,
+        cover: false,
+      );
+      expect(fit.target(400, 200), (100, 50));
+      // A picture smaller than its box stays as it is stored.
+      expect(cover.target(80, 40), (null, null));
+      expect(fit.target(80, 40), (null, null));
+      // A 4K still on a small card.
+      const card = SizedImage.network('x', width: 464, height: 261);
+      expect(card.target(3840, 2160), (464, 261));
+    });
+
+    testWidgets('is fetched once and decoded at the size it is drawn', (
+      tester,
+    ) async {
+      await tester.runAsync(() async {
+        final bytes = await _png(400, 200);
+        final asked = <String, Map<String, String>>{};
+        SizedImage.fetch = (url, headers) async {
+          asked[url] = headers;
+          return bytes;
+        };
+        expect(
+          await _decodedSize(
+            const SizedImage.network(
+              'http://ha.local/a.png',
+              headers: {'Authorization': 'Bearer t'},
+              width: 100,
+              height: 100,
+            ),
+          ),
+          (200, 100),
+        );
+        expect(asked, {
+          'http://ha.local/a.png': {'Authorization': 'Bearer t'},
+        });
+        expect(
+          await _decodedSize(
+            const SizedImage.network(
+              'http://ha.local/b.png',
+              width: 100,
+              height: 100,
+              cover: false,
+            ),
+          ),
+          (100, 50),
+        );
+        expect(
+          await _decodedSize(
+            const SizedImage.network(
+              'http://ha.local/c.png',
+              width: 2000,
+              height: 2000,
+            ),
+          ),
+          (400, 200),
+        );
+      });
+    });
+
+    testWidgets('with the risk never hands the scaling to the GPU', (
+      tester,
+    ) async {
+      await tester.runAsync(() async {
+        final bytes = await _png(400, 200);
+        SizedImage.fetch = (url, headers) async => bytes;
+        // Android declines, as for a format it cannot read: the picture
+        // then decodes at its stored size rather than through the GPU.
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(_channel, (call) async => null);
+        GpuResize.risky = true;
+        expect(
+          await _decodedSize(
+            const SizedImage.network('http://x/a.png', width: 100, height: 50),
+          ),
+          (400, 200),
+        );
+      });
+    });
+
+    testWidgets('that fails to load is not kept, so it is asked for again', (
+      tester,
+    ) async {
+      await tester.runAsync(() async {
+        var asks = 0;
+        SizedImage.fetch = (url, headers) async {
+          asks++;
+          throw StateError('offline');
+        };
+        const image = SizedImage.network('http://x/a.png', width: 9, height: 9);
+        await expectLater(_decodedSize(image), throwsStateError);
+        await Future<void>.delayed(Duration.zero);
+        expect(PaintingBinding.instance.imageCache.containsKey(image), isFalse);
+        await expectLater(_decodedSize(image), throwsStateError);
+        expect(asks, 2);
+      });
+    });
+  });
 }

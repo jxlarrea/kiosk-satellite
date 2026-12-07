@@ -22,6 +22,8 @@ import 'package:kiosk_satellite/managers/native_dashboards/plugin_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/template_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/vector_view.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/camera_card.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/card_picture.dart';
+import 'package:kiosk_satellite/ui/resized_image.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/clock_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_editor.dart';
@@ -2657,12 +2659,21 @@ void main() {
         'show_state': false,
       });
       final image = tester.widget<Image>(find.byType(Image));
-      final provider = image.image as NetworkImage;
+      final provider = image.image as SizedImage;
       expect(
-        provider.url,
+        provider.source,
         startsWith('http://ha.local/api/camera_proxy/camera.door'),
       );
       expect(provider.headers, {'Authorization': 'Bearer t'});
+      // Decoded at the size it is drawn. Home Assistant is asked for a
+      // still of that size, not the camera's own.
+      final box = tester.getSize(find.byType(CardPicture));
+      final ratio = tester.view.devicePixelRatio;
+      expect(provider.width, (box.width * ratio).ceil());
+      expect(provider.height, (box.height * ratio).ceil());
+      final asked = Uri.parse(provider.source).queryParameters;
+      expect(asked['width'], '${provider.width}');
+      expect(asked['height'], '${provider.height}');
       expect(find.text('Door'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

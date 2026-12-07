@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:isolate';
 import 'dart:ui' as ui;
 
@@ -93,28 +94,7 @@ abstract final class MdiIcons {
     // The shards decode on a background isolate, which hands back only the
     // asked-for values: a search touches many letters, and decoding them
     // here stalled the kiosk while someone typed in the remote admin.
-    final raw = <String, String>{};
-    for (final letter in byLetter.keys) {
-      try {
-        raw[letter] = await readShard('assets/mdi/$letter.json');
-      } catch (_) {}
-    }
-    final values = await Isolate.run(() {
-      final out = <String, String?>{};
-      for (final MapEntry(key: letter, value: names) in byLetter.entries) {
-        final text = raw[letter];
-        Map<String, dynamic>? shard;
-        try {
-          shard = text == null
-              ? null
-              : jsonDecode(text) as Map<String, dynamic>;
-        } catch (_) {}
-        for (final name in names) {
-          out[name] = shard?[name] as String?;
-        }
-      }
-      return out;
-    });
+    final values = await _shardValues(byLetter);
     for (final MapEntry(key: name, :value) in values.entries) {
       // A renamed icon resolves on its own, under its new name's letter.
       final path = value != null && value.startsWith('@')
@@ -171,6 +151,10 @@ abstract final class MdiIcons {
     _holds = 0;
     _resolved.clear();
     _pending.clear();
+    _asked = null;
+    _saving?.cancel();
+    _saving = null;
+    _store = null;
   }
 
   /// One scan at a time: the names and a hold opened together share it.
@@ -220,18 +204,7 @@ abstract final class MdiIcons {
     if (!looksLikeIcon(key)) return _remember(key, null);
     final held = _all?[key];
     if (held != null) return held;
-    final letter = _letter(key);
-    Map<String, dynamic> shard;
-    try {
-      // The read is uncached because the shard is up to half a megabyte
-      // of JSON and this is the only look at it; the resolved paths below
-      // are the part worth keeping.
-      final raw = await readShard('assets/mdi/$letter.json');
-      shard = jsonDecode(raw) as Map<String, dynamic>;
-    } catch (_) {
-      return _remember(key, null);
-    }
-    final value = shard[key] as String?;
+    final value = await _fromShard(key);
     if (value == null) return _remember(key, null);
     // Renamed icons point at their current name rather than carrying a
     // second copy of the path, and the target can be under any letter.
@@ -243,9 +216,153 @@ abstract final class MdiIcons {
     return _remember(key, value);
   }
 
+  /// The icons asked for since the last read, by letter, each waiting for
+  /// what its shard holds under its name.
+  static Map<String, Map<String, Completer<String?>>>? _asked;
+
+  /// What the shard of [key]'s letter holds under [key]: a path, an alias
+  /// (`@name`) or nothing. Every icon asked for in the same turn, a whole
+  /// dashboard's when it is first drawn, shares one read per letter and one
+  /// decode off the UI thread, where each icon used to read and decode its
+  /// letter's shard by itself, on the UI thread.
+  static Future<String?> _fromShard(String key) {
+    var asked = _asked;
+    if (asked == null) {
+      final batch = asked = _asked = {};
+      scheduleMicrotask(() {
+        _asked = null;
+        unawaited(_read(batch));
+      });
+    }
+    final waiting = asked.putIfAbsent(_letter(key), () => {});
+    return (waiting[key] ??= Completer<String?>()).future;
+  }
+
+  static Future<void> _read(
+    Map<String, Map<String, Completer<String?>>> batch,
+  ) async {
+    var values = const <String, String?>{};
+    try {
+      values = await _shardValues({
+        for (final MapEntry(key: letter, value: names) in batch.entries)
+          letter: names.keys.toList(),
+      });
+    } catch (_) {}
+    for (final names in batch.values) {
+      for (final MapEntry(key: name, value: done) in names.entries) {
+        done.complete(values[name]);
+      }
+    }
+  }
+
+  /// What the shards hold under the names in [byLetter], read once per
+  /// letter. The read is uncached because a shard is up to half a megabyte
+  /// of JSON and this is the only look at it. Shards of any size decode on
+  /// a background isolate, which hands back only the asked-for values.
+  static Future<Map<String, String?>> _shardValues(
+    Map<String, List<String>> byLetter,
+  ) async {
+    final raw = <String, String>{};
+    await Future.wait([
+      for (final letter in byLetter.keys)
+        () async {
+          try {
+            raw[letter] = await readShard('assets/mdi/$letter.json');
+          } catch (_) {}
+        }(),
+    ]);
+    Map<String, String?> decode() {
+      final out = <String, String?>{};
+      for (final MapEntry(key: letter, value: names) in byLetter.entries) {
+        final text = raw[letter];
+        Map<String, dynamic>? shard;
+        try {
+          shard = text == null
+              ? null
+              : jsonDecode(text) as Map<String, dynamic>;
+        } catch (_) {}
+        for (final name in names) {
+          out[name] = shard?[name] as String?;
+        }
+      }
+      return out;
+    }
+
+    // A few kilobytes decode faster here than an isolate starts.
+    final size = raw.values.fold(0, (sum, text) => sum + text.length);
+    return size < _inlineDecodeLimit ? decode() : Isolate.run(decode);
+  }
+
+  static const _inlineDecodeLimit = 16 * 1024;
+
   static String? _remember(String key, String? path) {
-    _resolved[key] = path;
+    if (!_resolved.containsKey(key) || _resolved[key] != path) {
+      _resolved[key] = path;
+      _saveSoon();
+    }
     return path;
+  }
+
+  /// Where the icons looked up are kept between runs and the icon set
+  /// they were read from ([restore]).
+  static File? _store;
+  static String _stamp = '';
+  static Timer? _saving;
+
+  /// The most icons kept between runs: a kiosk draws a few dozen.
+  static const _storeLimit = 600;
+
+  /// Reads the icons looked up in earlier runs from [file], so a dashboard
+  /// draws its icons in the first frame after a restart with no shard to
+  /// read. The ones looked up from here on are kept in it. [stamp] names
+  /// the icon set the paths come from, the bundled one's version unless
+  /// given: a file written from another set is left unread, since its
+  /// icons may have changed. Answers how many icons were read.
+  static Future<int> restore(File file, {String? stamp}) async {
+    var kept = 0;
+    try {
+      final from =
+          stamp ?? (await rootBundle.loadString('assets/mdi/VERSION')).trim();
+      _stamp = from;
+      _store = file;
+      if (!await file.exists()) return 0;
+      final raw = jsonDecode(await file.readAsString());
+      if (raw is! Map || raw['stamp'] != from || raw['icons'] is! Map) return 0;
+      for (final MapEntry(:key, :value) in (raw['icons'] as Map).entries) {
+        if (key is String && (value == null || value is String)) {
+          _resolved.putIfAbsent(key, () => value as String?);
+          kept++;
+        }
+      }
+    } catch (_) {
+      // Unreadable: the icons are looked up again and the file rewritten.
+    }
+    return kept;
+  }
+
+  static void _saveSoon() {
+    if (_store == null || _saving != null) return;
+    _saving = Timer(const Duration(seconds: 3), () => unawaited(save()));
+  }
+
+  /// Writes the icons looked up to the file [restore] was given, now
+  /// rather than a moment after the last one was looked up.
+  @visibleForTesting
+  static Future<void> save() async {
+    _saving?.cancel();
+    _saving = null;
+    final file = _store;
+    if (file == null) return;
+    final icons = <String, String?>{};
+    for (final MapEntry(:key, :value) in _resolved.entries) {
+      if (icons.length >= _storeLimit) break;
+      icons[key] = value;
+    }
+    try {
+      await file.writeAsString(jsonEncode({'stamp': _stamp, 'icons': icons}));
+    } catch (_) {
+      // Not kept this time: the icons are looked up again after a restart.
+    }
   }
 
   /// Whether [name] was looked up already, and its path then (null for
