@@ -12469,6 +12469,15 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsCreatedOn => 'Створено на';
 
   @override
+  String get nativeDashboardsSizeHint =>
+      'Розміри вказано в логічних пікселях, тобто пікселях екрана, поділених на його масштаб.';
+
+  @override
+  String nativeDashboardsSizeThisKiosk(String size, String pixels) {
+    return 'Розмір цього кіоску $size ($pixels).';
+  }
+
+  @override
   String get nativeDashboardsDiscardTitle => 'Скинути зміни?';
 
   @override

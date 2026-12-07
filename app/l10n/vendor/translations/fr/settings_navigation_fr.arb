@@ -387,5 +387,7 @@
   "nativeDashboardsImportMissingPlugins": "Certaines cartes ont besoin de plugins qui ne sont pas installés : {plugins}",
   "nativeDashboardsFromTemplateEntitiesHint": "Avec vos entités Home Assistant et adapté à l'écran.",
   "nativeDashboardsImportFileHint": "Téléverser un tableau de bord exporté auparavant.",
-  "nativeDashboardMoreInfoFailed": "Impossible d'afficher ceci. Touchez pour fermer."
+  "nativeDashboardMoreInfoFailed": "Impossible d'afficher ceci. Touchez pour fermer.",
+  "nativeDashboardsSizeHint": "Les tailles sont en pixels logiques, soit les pixels de l'écran divisés par son échelle.",
+  "nativeDashboardsSizeThisKiosk": "Ce kiosque mesure {size} ({pixels})."
 }

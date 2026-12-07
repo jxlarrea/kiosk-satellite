@@ -12479,6 +12479,15 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsCreatedOn => 'Utworzono na';
 
   @override
+  String get nativeDashboardsSizeHint =>
+      'Rozmiary są w pikselach logicznych, czyli pikselach ekranu podzielonych przez jego skalę.';
+
+  @override
+  String nativeDashboardsSizeThisKiosk(String size, String pixels) {
+    return 'Ten kiosk ma $size ($pixels).';
+  }
+
+  @override
   String get nativeDashboardsDiscardTitle => 'Odrzucić zmiany?';
 
   @override

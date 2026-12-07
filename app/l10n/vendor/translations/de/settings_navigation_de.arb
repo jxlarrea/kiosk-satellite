@@ -387,5 +387,7 @@
   "nativeDashboardsImportMissingPlugins": "Einige Karten brauchen Plugins, die nicht installiert sind: {plugins}",
   "nativeDashboardsFromTemplateEntitiesHint": "Mit deinen Entitäten aus Home Assistant und an den Bildschirm angepasst.",
   "nativeDashboardsImportFileHint": "Ein zuvor exportiertes Dashboard hochladen.",
-  "nativeDashboardMoreInfoFailed": "Das konnte nicht angezeigt werden. Zum Schließen tippen."
+  "nativeDashboardMoreInfoFailed": "Das konnte nicht angezeigt werden. Zum Schließen tippen.",
+  "nativeDashboardsSizeHint": "Größen sind in logischen Pixeln angegeben, also den Pixeln des Bildschirms geteilt durch seine Skalierung.",
+  "nativeDashboardsSizeThisKiosk": "Dieser Kiosk hat {size} ({pixels})."
 }

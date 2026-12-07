@@ -387,5 +387,7 @@
   "nativeDashboardsImportMissingPlugins": "Деяким карткам потрібні плагіни, які не встановлено: {plugins}",
   "nativeDashboardsFromTemplateEntitiesHint": "З вашими сутностями Home Assistant та адаптовано до екрана.",
   "nativeDashboardsImportFileHint": "Завантажте раніше експортовану панель керування.",
-  "nativeDashboardMoreInfoFailed": "Не вдалося показати. Торкніться, щоб закрити."
+  "nativeDashboardMoreInfoFailed": "Не вдалося показати. Торкніться, щоб закрити.",
+  "nativeDashboardsSizeHint": "Розміри вказано в логічних пікселях, тобто пікселях екрана, поділених на його масштаб.",
+  "nativeDashboardsSizeThisKiosk": "Розмір цього кіоску {size} ({pixels})."
 }

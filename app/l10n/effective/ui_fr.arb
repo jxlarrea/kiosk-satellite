@@ -46672,6 +46672,38 @@
       ]
     }
   },
+  "nativeDashboardsSizeHint": "Les tailles sont en pixels logiques, soit les pixels de l'écran divisés par son échelle.",
+  "@nativeDashboardsSizeHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under the Width and Height fields of the remote editor's Custom viewport size.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsSizeThisKiosk": "Ce kiosque mesure {size} ({pixels}).",
+  "@nativeDashboardsSizeThisKiosk": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under the Custom viewport size fields: the kiosk's logical size, then its screen pixels and scale.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    },
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "533 × 320"
+      },
+      "pixels": {
+        "type": "String",
+        "example": "800 × 480 px @1.5x"
+      }
+    }
+  },
   "nativeDashboardsDiscardTitle": "Abandonner les modifications ?",
   "@nativeDashboardsDiscardTitle": {
     "context": "Native Dashboards:Editor",

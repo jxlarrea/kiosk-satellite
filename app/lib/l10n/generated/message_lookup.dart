@@ -3760,6 +3760,7 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsOpensUp': (s) => s.nativeDashboardsOpensUp,
   'nativeDashboardsOpensDown': (s) => s.nativeDashboardsOpensDown,
   'nativeDashboardsCreatedOn': (s) => s.nativeDashboardsCreatedOn,
+  'nativeDashboardsSizeHint': (s) => s.nativeDashboardsSizeHint,
   'nativeDashboardsDiscardTitle': (s) => s.nativeDashboardsDiscardTitle,
   'nativeDashboardsDiscardRevertMessage': (s) =>
       s.nativeDashboardsDiscardRevertMessage,

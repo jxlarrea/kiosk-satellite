@@ -21747,6 +21747,18 @@ abstract class UiStrings {
   /// **'Created on'**
   String get nativeDashboardsCreatedOn;
 
+  /// Under the Width and Height fields of the remote editor's Custom viewport size.
+  ///
+  /// In en, this message translates to:
+  /// **'Sizes are in logical pixels, the screen\'s pixels divided by its scale.'**
+  String get nativeDashboardsSizeHint;
+
+  /// Under the Custom viewport size fields: the kiosk's logical size, then its screen pixels and scale.
+  ///
+  /// In en, this message translates to:
+  /// **'This kiosk is {size} ({pixels}).'**
+  String nativeDashboardsSizeThisKiosk(String size, String pixels);
+
   /// Title of the dialog that confirms discarding every change made in the native dashboard editor.
   ///
   /// In en, this message translates to:

@@ -2343,6 +2343,7 @@ select.field.nde-select { width: auto; height: 38px; margin: 0; font-size: 14px;
 .nde-tools { position: absolute; z-index: 2; display: flex; padding: 4px; border-radius: 22px; background: var(--surface); box-shadow: 0 2px 10px var(--shadow); }
 .nde-status { margin-top: 16px; color: var(--muted); }
 .nde-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 4px; color: var(--muted); font-size: 13px; }
+.nde-size-note { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
 /* The editor's settings panel, beside the picture. */
 .nde-main { flex: 1; min-height: 0; display: flex; }
 .nde-main .nde-body { flex: 1 1 auto; min-width: 0; }

@@ -11813,6 +11813,14 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsCreatedOn => '创建时的尺寸';
 
   @override
+  String get nativeDashboardsSizeHint => '尺寸以逻辑像素为单位，即屏幕像素除以其缩放比例。';
+
+  @override
+  String nativeDashboardsSizeThisKiosk(String size, String pixels) {
+    return '此 Kiosk 设备为 $size（$pixels）。';
+  }
+
+  @override
   String get nativeDashboardsDiscardTitle => '要放弃更改吗？';
 
   @override
@@ -29870,6 +29878,14 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsCreatedOn => '创建时的尺寸';
+
+  @override
+  String get nativeDashboardsSizeHint => '尺寸以逻辑像素为单位，即屏幕像素除以其缩放比例。';
+
+  @override
+  String nativeDashboardsSizeThisKiosk(String size, String pixels) {
+    return '此 Kiosk 设备为 $size（$pixels）。';
+  }
 
   @override
   String get nativeDashboardsDiscardTitle => '要放弃更改吗？';

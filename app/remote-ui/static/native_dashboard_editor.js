@@ -270,6 +270,18 @@ function askSize(w, h) {
     };
     const width = field(t('nativeDashboardsWidth'), w);
     const height = field(t('nativeDashboardsHeight'), h);
+    // Sizes are logical, which a screen's pixel count is not: the kiosk's
+    // own size in both, so a Smart Clock's 800 × 480 reads as 533 × 320.
+    const note = el('p', 'nde-size-note', t('nativeDashboardsSizeHint'));
+    shell.body.appendChild(note);
+    cmd('getDeviceDetails').then((r) => {
+      const sc = r?.data?.screen;
+      if (!(sc?.width > 0 && sc?.height > 0 && sc?.density > 0)) return;
+      note.textContent += ` ${t('nativeDashboardsSizeThisKiosk', {
+        size: `${Math.round(sc.width / sc.density)} × ${Math.round(sc.height / sc.density)}`,
+        pixels: `${sc.width} × ${sc.height} px @${+sc.density.toFixed(2)}x`,
+      })}`;
+    }).catch(() => {});
     const done = (v) => { shell.close(); resolve(v); };
     const cancel = el('button', 'btn-text', t('commonCancel'));
     cancel.type = 'button';

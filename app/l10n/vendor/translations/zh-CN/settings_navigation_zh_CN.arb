@@ -387,5 +387,7 @@
   "nativeDashboardsImportMissingPlugins": "部分卡片需要未安装的插件：{plugins}",
   "nativeDashboardsFromTemplateEntitiesHint": "使用你的 Home Assistant 实体，并适配屏幕。",
   "nativeDashboardsImportFileHint": "上传之前导出的仪表盘。",
-  "nativeDashboardMoreInfoFailed": "无法显示。轻触关闭。"
+  "nativeDashboardMoreInfoFailed": "无法显示。轻触关闭。",
+  "nativeDashboardsSizeHint": "尺寸以逻辑像素为单位，即屏幕像素除以其缩放比例。",
+  "nativeDashboardsSizeThisKiosk": "此 Kiosk 设备为 {size}（{pixels}）。"
 }

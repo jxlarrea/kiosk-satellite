@@ -387,5 +387,7 @@
   "nativeDashboardsImportMissingPlugins": "Algunas tarjetas necesitan complementos que no están instalados: {plugins}",
   "nativeDashboardsFromTemplateEntitiesHint": "Con tus entidades de Home Assistant y adaptado a la pantalla.",
   "nativeDashboardsImportFileHint": "Sube un panel exportado anteriormente.",
-  "nativeDashboardMoreInfoFailed": "No se pudo mostrar. Toca para cerrar."
+  "nativeDashboardMoreInfoFailed": "No se pudo mostrar. Toca para cerrar.",
+  "nativeDashboardsSizeHint": "Los tamaños están en píxeles lógicos, los píxeles de la pantalla divididos por su escala.",
+  "nativeDashboardsSizeThisKiosk": "Este kiosko mide {size} ({pixels})."
 }

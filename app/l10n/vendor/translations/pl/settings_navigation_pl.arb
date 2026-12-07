@@ -387,5 +387,7 @@
   "nativeDashboardsImportMissingPlugins": "Niektóre karty wymagają niezainstalowanych wtyczek: {plugins}",
   "nativeDashboardsFromTemplateEntitiesHint": "Z twoimi encjami z Home Assistant i dopasowany do ekranu.",
   "nativeDashboardsImportFileHint": "Prześlij wcześniej wyeksportowany pulpit.",
-  "nativeDashboardMoreInfoFailed": "Nie udało się tego pokazać. Dotknij, aby zamknąć."
+  "nativeDashboardMoreInfoFailed": "Nie udało się tego pokazać. Dotknij, aby zamknąć.",
+  "nativeDashboardsSizeHint": "Rozmiary są w pikselach logicznych, czyli pikselach ekranu podzielonych przez jego skalę.",
+  "nativeDashboardsSizeThisKiosk": "Ten kiosk ma {size} ({pixels})."
 }

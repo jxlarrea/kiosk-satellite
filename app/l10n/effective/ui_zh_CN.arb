@@ -46672,6 +46672,38 @@
       ]
     }
   },
+  "nativeDashboardsSizeHint": "尺寸以逻辑像素为单位，即屏幕像素除以其缩放比例。",
+  "@nativeDashboardsSizeHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under the Width and Height fields of the remote editor's Custom viewport size.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsSizeThisKiosk": "此 Kiosk 设备为 {size}（{pixels}）。",
+  "@nativeDashboardsSizeThisKiosk": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under the Custom viewport size fields: the kiosk's logical size, then its screen pixels and scale.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    },
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "533 × 320"
+      },
+      "pixels": {
+        "type": "String",
+        "example": "800 × 480 px @1.5x"
+      }
+    }
+  },
   "nativeDashboardsDiscardTitle": "要放弃更改吗？",
   "@nativeDashboardsDiscardTitle": {
     "context": "Native Dashboards:Editor",

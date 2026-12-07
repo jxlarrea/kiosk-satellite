@@ -387,5 +387,7 @@
   "nativeDashboardsImportMissingPlugins": "Sommige kaarten hebben plug-ins nodig die niet zijn geïnstalleerd: {plugins}",
   "nativeDashboardsFromTemplateEntitiesHint": "Met je entiteiten uit Home Assistant en aangepast aan het scherm.",
   "nativeDashboardsImportFileHint": "Upload een eerder geëxporteerd dashboard.",
-  "nativeDashboardMoreInfoFailed": "Dit kon niet worden getoond. Tik om te sluiten."
+  "nativeDashboardMoreInfoFailed": "Dit kon niet worden getoond. Tik om te sluiten.",
+  "nativeDashboardsSizeHint": "Formaten zijn in logische pixels, de pixels van het scherm gedeeld door de schaal.",
+  "nativeDashboardsSizeThisKiosk": "Deze kiosk is {size} ({pixels})."
 }

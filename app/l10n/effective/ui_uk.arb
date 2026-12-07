@@ -46672,6 +46672,38 @@
       ]
     }
   },
+  "nativeDashboardsSizeHint": "Розміри вказано в логічних пікселях, тобто пікселях екрана, поділених на його масштаб.",
+  "@nativeDashboardsSizeHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under the Width and Height fields of the remote editor's Custom viewport size.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsSizeThisKiosk": "Розмір цього кіоску {size} ({pixels}).",
+  "@nativeDashboardsSizeThisKiosk": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under the Custom viewport size fields: the kiosk's logical size, then its screen pixels and scale.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    },
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "533 × 320"
+      },
+      "pixels": {
+        "type": "String",
+        "example": "800 × 480 px @1.5x"
+      }
+    }
+  },
   "nativeDashboardsDiscardTitle": "Скинути зміни?",
   "@nativeDashboardsDiscardTitle": {
     "context": "Native Dashboards:Editor",

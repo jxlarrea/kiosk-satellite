@@ -12487,6 +12487,15 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsCreatedOn => 'Gemaakt op';
 
   @override
+  String get nativeDashboardsSizeHint =>
+      'Formaten zijn in logische pixels, de pixels van het scherm gedeeld door de schaal.';
+
+  @override
+  String nativeDashboardsSizeThisKiosk(String size, String pixels) {
+    return 'Deze kiosk is $size ($pixels).';
+  }
+
+  @override
   String get nativeDashboardsDiscardTitle => 'Wijzigingen negeren?';
 
   @override

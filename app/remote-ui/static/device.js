@@ -308,9 +308,14 @@ export async function loadDeviceInfo() {
     [deviceText('Screen brightness'), info?.brightness == null ? '-'
       : `${Math.round(info.brightness * 100)}% (${Math.round(info.brightness * 255)}/255)`],
     [deviceText('Screen status'), yn(screenOn)],
+    // The logical size first, as native dashboards and their editor give
+    // it, then the panel's pixels and scale.
     [deviceText('Screen size'), det?.screen?.width == null ? '-'
-      : `${det.screen.width}x${det.screen.height} px` +
-        (det.screen.density ? ` @${det.screen.density}x` : '')],
+      : det.screen.density
+        ? `${Math.round(det.screen.width / det.screen.density)} × ` +
+          `${Math.round(det.screen.height / det.screen.density)} ` +
+          `(${det.screen.width} × ${det.screen.height} px @${+det.screen.density.toFixed(2)}x)`
+        : `${det.screen.width} × ${det.screen.height} px`],
     [deviceText('RAM (free/total)'), pair(mb(det?.ram?.free), mb(det?.ram?.total), 'MB') +
       (det?.ram?.low ? `, ${deviceText('low')}` : '')],
     [deviceText('Internal storage (free/total)'),
