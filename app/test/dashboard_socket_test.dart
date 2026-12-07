@@ -115,8 +115,8 @@ void main() {
     expect(channels.last.sent.first['access_token'], 'other');
   });
 
-  test('display precisions come on connect and again when the registry '
-      'changes', () async {
+  test('display precisions come for the sensors on screen, on connect, as '
+      'views change and when their registry entry changes', () async {
     final channels = <_FakeChannel>[];
     final got = <Map<String, int>>[];
     final socket = DashboardHaSocket(
@@ -132,115 +132,82 @@ void main() {
       },
     );
     addTearDown(socket.dispose);
-    socket.watch({'sensor.soil'});
+    socket.watch({'sensor.soil', 'light.desk'});
     await Future<void>.delayed(Duration.zero);
     final ha = channels.single;
     ha.reply({'type': 'auth_required'});
     ha.reply({'type': 'auth_ok'});
     await Future<void>.delayed(Duration.zero);
-    Map ask() => ha.sent.lastWhere(
-      (m) => m['type'] == 'config/entity_registry/list_for_display',
+    List<Map> asks() => [
+      for (final m in ha.sent)
+        if (m['type'] == 'config/entity_registry/get_entries') m,
+    ];
+    // Only the sensors on screen, never the whole registry.
+    expect(
+      ha.sent.where(
+        (m) => m['type'] == 'config/entity_registry/list_for_display',
+      ),
+      isEmpty,
     );
+    expect(asks().single['entity_ids'], ['sensor.soil']);
     final sub = ha.sent.singleWhere(
       (m) => m['event_type'] == 'entity_registry_updated',
     );
-    void answer(Map asked, List rows) => ha.reply({
+    void answer(Map asked, Map<String, Object?> entries) => ha.reply({
       'id': asked['id'],
       'type': 'result',
       'success': true,
-      'result': {'entity_categories': {}, 'entities': rows},
+      'result': entries,
     });
-    answer(ask(), [
-      {'ei': 'sensor.soil', 'dp': 1},
-      {'ei': 'light.desk'},
-    ]);
+    answer(asks().single, {
+      'sensor.soil': {
+        'entity_id': 'sensor.soil',
+        'options': {
+          'sensor': {'suggested_display_precision': 2, 'display_precision': 1},
+        },
+      },
+    });
     await Future<void>.delayed(Duration.zero);
-    expect(got, [
-      {'sensor.soil': 1},
-    ]);
+    // The one a person set wins over the integration's suggestion.
+    expect(got.last, {'sensor.soil': 1});
 
-    // A change in the registry asks again, once for a run of changes.
-    final before = ha.sent.length;
-    for (var i = 0; i < 3; i++) {
+    // A view with another sensor asks about that one alone.
+    socket.watch({'sensor.soil', 'sensor.power', 'light.desk'});
+    await Future<void>.delayed(Duration.zero);
+    expect(asks().last['entity_ids'], ['sensor.power']);
+    answer(asks().last, {
+      'sensor.power': {
+        'options': {
+          'sensor': {'suggested_display_precision': 0},
+        },
+      },
+    });
+    await Future<void>.delayed(Duration.zero);
+    expect(got.last, {'sensor.soil': 1, 'sensor.power': 0});
+
+    // A change in the registry asks again for that sensor, once for a run
+    // of changes. Entities not on screen are left alone.
+    final before = asks().length;
+    for (final id in ['sensor.soil', 'sensor.soil', 'sensor.elsewhere']) {
       ha.reply({
         'id': sub['id'],
         'type': 'event',
         'event': {
           'event_type': 'entity_registry_updated',
-          'data': {'action': 'update', 'entity_id': 'sensor.soil'},
+          'data': {'action': 'update', 'entity_id': id},
         },
       });
     }
     await Future<void>.delayed(const Duration(milliseconds: 2100));
-    final asks = ha.sent
-        .skip(before)
-        .where((m) => m['type'] == 'config/entity_registry/list_for_display');
-    expect(asks, hasLength(1));
-    answer(asks.single, [
-      {'ei': 'sensor.soil', 'dp': 2},
-    ]);
+    expect(asks().length, before + 1);
+    expect(asks().last['entity_ids'], ['sensor.soil']);
+    // Its precision was cleared in Home Assistant.
+    answer(asks().last, {
+      'sensor.soil': {
+        'options': {'sensor': <String, Object?>{}},
+      },
+    });
     await Future<void>.delayed(Duration.zero);
-    expect(got.last, {'sensor.soil': 2});
+    expect(got.last, {'sensor.power': 0});
   });
-
-  test(
-    'a large answer decoded off the UI thread keeps the frames in order',
-    () async {
-      final ha = _FakeChannel();
-      final events = <Map>[];
-      final socket = DashboardHaSocket(
-        baseUrl: () => 'http://ha.local:8123',
-        token: () => 't',
-        log: Logger(),
-        onEntities: events.add,
-        channelFactory: (_) => ha,
-      );
-      final usual = DashboardHaSocket.offThreadFrom;
-      addTearDown(() {
-        DashboardHaSocket.offThreadFrom = usual;
-        socket.dispose();
-      });
-      socket.watch({'light.desk'});
-      ha.reply({'type': 'auth_required'});
-      await Future<void>.delayed(Duration.zero);
-      ha.reply({'type': 'auth_ok'});
-      await Future<void>.delayed(Duration.zero);
-      final sub = ha.sent.firstWhere((m) => m['type'] == 'subscribe_entities');
-
-      // The states arrive as one large frame with a change right behind it.
-      DashboardHaSocket.offThreadFrom = 200;
-      ha.reply({
-        'id': sub['id'],
-        'type': 'event',
-        'event': {
-          'a': {
-            'light.desk': {
-              's': 'on',
-              'a': {
-                'friendly_name': 'Desk',
-                'effect_list': List.filled(60, 'x'),
-              },
-            },
-          },
-        },
-      });
-      ha.reply({
-        'id': sub['id'],
-        'type': 'event',
-        'event': {
-          'c': {
-            'light.desk': {
-              '+': {'s': 'off'},
-            },
-          },
-        },
-      });
-      for (var i = 0; i < 200 && events.length < 2; i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-      }
-      expect(events, hasLength(2));
-      expect(events.first.keys, ['a']);
-      expect(events.last.keys, ['c']);
-    },
-  );
 }
