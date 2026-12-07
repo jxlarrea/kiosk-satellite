@@ -759,7 +759,7 @@ function thresholds(row, send) {
       send(list.map((x, j) => (j === i ? { ...x, value: n } : x)));
     });
     line.append(
-      colorDot(th.color, (color) => send(list.map((x, j) => (j === i ? withKey(x, 'color', color) : x)))),
+      colorDot(th.color, (color) => send(list.map((x, j) => (j === i ? withKey(x, 'color', color) : x))), row.rgbs?.[th.color]),
       value,
       iconButton(CLOSE, t('commonRemove'), () => send(list.filter((_, j) => j !== i))),
     );
@@ -919,12 +919,13 @@ function editEntityRow(entry, { own, icons, colors }) {
 }
 
 // A Mini graph line's color: a swatch that opens the color picker.
-function colorDot(value, onChange) {
+// A color the kiosk names, such as amber, comes with its RGB in [named].
+function colorDot(value, onChange, named) {
   const b = el('button', 'nds-color');
   b.type = 'button';
   b.title = t('nativeDashboardsIconColor');
   const dot = el('span', 'nds-dot');
-  const rgb = rgbOf(value);
+  const rgb = rgbOf(value) || named || null;
   // No color of its own: a plain dot with a palette, as on the kiosk.
   if (rgb) dot.style.background = `rgb(${rgb})`;
   else { dot.classList.add('unset'); dot.appendChild(icon(PALETTE, 15)); }

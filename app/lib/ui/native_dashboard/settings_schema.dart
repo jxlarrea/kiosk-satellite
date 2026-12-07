@@ -127,11 +127,25 @@ class SettingRow {
     if (!rowIcons) 'rowIcons': false,
     // A named color resolves on the kiosk, so the browser gets its RGB.
     if (kind == 'color')
-      if (settingColor(value) case final c?)
-        'rgb':
-            '${(c.r * 255).round()},${(c.g * 255).round()},${(c.b * 255).round()}',
+      if (settingColor(value) case final c?) 'rgb': _rgbText(c),
+    // The same for each named color of a list of colors by value, such as
+    // a Gauge's green, amber and red, so its swatches show them.
+    if (kind == 'thresholds')
+      if (_namedRgbs(value) case final rgbs when rgbs.isNotEmpty) 'rgbs': rgbs,
   };
 }
+
+String _rgbText(Color c) =>
+    '${(c.r * 255).round()},${(c.g * 255).round()},${(c.b * 255).round()}';
+
+/// The RGB of each color [list]'s entries name rather than give as hex.
+Map<String, String> _namedRgbs(Object? list) => {
+  if (list is List)
+    for (final e in list)
+      if (e is Map && e['color'] is String && !'${e['color']}'.startsWith('#'))
+        if (settingColor(e['color']) case final c?)
+          '${e['color']}': _rgbText(c),
+};
 
 /// A `color` row's value as a color to draw: a named Home Assistant color
 /// or `#rrggbb`, null for Default.

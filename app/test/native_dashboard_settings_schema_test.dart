@@ -363,6 +363,10 @@ void main() {
       {'from': 95, 'color': 'purple', 'label': 'Peak'},
     ]);
     expect(segments.apply!(const []).containsKey('segments'), isFalse);
+    // The remote admin draws a named color's swatch from its RGB.
+    final rgbs = segments.toJson()['rgbs'] as Map?;
+    expect(rgbs?.keys, unorderedEquals(['green', 'amber', 'red']));
+    expect(rgbs?['red'], matches(RegExp(r'^\d+,\d+,\d+$')));
   });
 
   testWidgets('a dock and a Navigation card describe their settings', (
