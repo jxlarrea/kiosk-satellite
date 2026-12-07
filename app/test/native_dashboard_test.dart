@@ -334,6 +334,32 @@ void main() {
       expect(layoutView(view, 390, m).columns, 1);
     });
 
+    test('equal widths and the same widths set by hand lay out alike', () {
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      DashboardView two([Object? widths]) => DashboardView.fromJson({
+        'path': 'w',
+        'max_columns': 2,
+        'column_widths': ?widths,
+        'sections': [
+          {'cards': <Object?>[]},
+          {'cards': <Object?>[]},
+        ],
+      }, 0);
+      // About what is left of a 788 wide screen beside a navigation rail:
+      // two columns narrower than 300 each, wide enough for two asked for.
+      expect(layoutView(two(), 640, m).columns, 2);
+      expect(layoutView(two([50, 50]), 640, m).columns, 2);
+      // A view left at Home Assistant's four keeps its fitting.
+      final auto = DashboardView.fromJson({
+        'path': 'a',
+        'sections': [
+          {'cards': <Object?>[]},
+          {'cards': <Object?>[]},
+        ],
+      }, 0);
+      expect(layoutView(auto, 640, m).columns, 1);
+    });
+
     test('places cards inside their section without overlap', () {
       final layout = layoutView(
         view,

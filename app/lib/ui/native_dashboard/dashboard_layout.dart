@@ -75,8 +75,9 @@ class ViewLayout {
   }
 }
 
-/// The narrowest a column of widths the view sets may be. Narrower, the
-/// view falls back to equal columns, as many as fit. Equal columns keep
+/// The narrowest a column may be when the view sets its columns, their
+/// number or their widths. Narrower, the view falls back to equal columns,
+/// as many as fit. A view left at Home Assistant's default of four keeps
 /// [DashboardMetrics.minSectionWidth].
 const minOwnColumnWidth = 240.0;
 
@@ -118,7 +119,10 @@ ViewLayout layoutView(
       view.raw['column_widths'] is List ||
       view.sections.any((s) => s.column != null);
   final usable = inner - (shares.length - 1) * m.columnGap;
-  final narrowest = view.raw['column_widths'] is List
+  // Equal widths and the same widths typed in lay out alike: what counts
+  // is that the columns were asked for.
+  final narrowest =
+      view.raw['column_widths'] is List || view.raw['max_columns'] != null
       ? minOwnColumnWidth
       : m.minSectionWidth;
   final own =
