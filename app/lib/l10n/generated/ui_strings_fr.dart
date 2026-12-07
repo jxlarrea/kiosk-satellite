@@ -11873,6 +11873,19 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsIconSize => 'Taille des icônes';
 
   @override
+  String get nativeDashboardsStack => 'Pile';
+
+  @override
+  String get nativeDashboardsStackHint =>
+      'Des cartes les unes sous les autres ou côte à côte, réunies en une seule carte.';
+
+  @override
+  String get nativeDashboardsStackFrame => 'Afficher comme une seule carte';
+
+  @override
+  String get nativeDashboardsStackCards => 'Cartes';
+
+  @override
   String get nativeDashboardsGraphMin => 'Min';
 
   @override

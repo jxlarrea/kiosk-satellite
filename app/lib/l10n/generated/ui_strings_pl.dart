@@ -11798,6 +11798,19 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsIconSize => 'Rozmiar ikon';
 
   @override
+  String get nativeDashboardsStack => 'Stos';
+
+  @override
+  String get nativeDashboardsStackHint =>
+      'Karty jedna pod drugą lub obok siebie, połączone w jedną kartę.';
+
+  @override
+  String get nativeDashboardsStackFrame => 'Pokaż jako jedną kartę';
+
+  @override
+  String get nativeDashboardsStackCards => 'Karty';
+
+  @override
   String get nativeDashboardsGraphMin => 'Min';
 
   @override

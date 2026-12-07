@@ -11846,6 +11846,19 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsIconSize => 'Dimensione icone';
 
   @override
+  String get nativeDashboardsStack => 'Pila';
+
+  @override
+  String get nativeDashboardsStackHint =>
+      'Schede una sotto l\'altra o affiancate, riunite in un\'unica scheda.';
+
+  @override
+  String get nativeDashboardsStackFrame => 'Mostra come un\'unica scheda';
+
+  @override
+  String get nativeDashboardsStackCards => 'Schede';
+
+  @override
   String get nativeDashboardsGraphMin => 'Min';
 
   @override

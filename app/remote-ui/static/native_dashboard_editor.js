@@ -37,9 +37,10 @@ const ICONS = {
 const CARD_GROUPS = [
   ['controls', 'nativeDashboardsControls', ['tile', 'light', 'thermostat', 'cover', 'button', 'mini-media-player']],
   ['information', 'nativeDashboardsInformation', ['sensor', 'entities', 'mini-graph', 'clock-weather', 'clock', 'picture-entity', 'glance', 'badges', 'template']],
-  ['layout', 'nativeDashboardsLayout', ['heading', 'navigation', 'picture', 'markdown']],
+  ['layout', 'nativeDashboardsLayout', ['heading', 'navigation', 'picture', 'markdown', 'vertical-stack']],
 ];
 const CARD_TEXT = {
+  'vertical-stack': ['nativeDashboardsStack', 'nativeDashboardsStackHint'],
   tile: ['nativeDashboardsTile', 'nativeDashboardsTileHint'],
   light: ['nativeDashboardsLightCard', 'nativeDashboardsLightHint'],
   thermostat: ['nativeDashboardsThermostat', 'nativeDashboardsThermostatHint'],
@@ -61,6 +62,7 @@ const CARD_TEXT = {
   template: ['nativeDashboardsTemplateCard', 'nativeDashboardsTemplateCardHint'],
 };
 const CARD_ICONS = {
+  'vertical-stack': 'M21 13H3A1 1 0 0 0 2 14V20A1 1 0 0 0 3 21H21A1 1 0 0 0 22 20V14A1 1 0 0 0 21 13M20 19H4V15H20M21 3H3A1 1 0 0 0 2 4V10A1 1 0 0 0 3 11H21A1 1 0 0 0 22 10V4A1 1 0 0 0 21 3M20 9H4V5H20Z',
   'tile': 'M20,20H4A2,2 0 0,1 2,18V6A2,2 0 0,1 4,4H20A2,2 0 0,1 22,6V18A2,2 0 0,1 20,20M4,6V18H20V6H4Z',
   'light': 'M12,2A7,7 0 0,0 5,9C5,11.38 6.19,13.47 8,14.74V17A1,1 0 0,0 9,18H15A1,1 0 0,0 16,17V14.74C17.81,13.47 19,11.38 19,9A7,7 0 0,0 12,2M9,21A1,1 0 0,0 10,22H14A1,1 0 0,0 15,21V20H9V21Z',
   'thermostat': 'M16.95,16.95L14.83,14.83C15.55,14.1 16,13.1 16,12C16,11.26 15.79,10.57 15.43,10L17.6,7.81C18.5,9 19,10.43 19,12C19,13.93 18.22,15.68 16.95,16.95M12,5C13.57,5 15,5.5 16.19,6.4L14,8.56C13.43,8.21 12.74,8 12,8A4,4 0 0,0 8,12C8,13.1 8.45,14.1 9.17,14.83L7.05,16.95C5.78,15.68 5,13.93 5,12A7,7 0 0,1 12,5M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z',
@@ -284,7 +286,8 @@ function askSize(w, h) {
 /// The Add card picker, in the frame and look of the entity and dashboard
 /// pickers: a search, chips for each kind of card and a tile for each
 /// type. The type, or null when dismissed.
-export async function pickCardType() {
+// [inStack] leaves out the Stack, as a stack holds no stack.
+export async function pickCardType({ inStack = false } = {}) {
   // The cards the kiosk's plugins bring join their kinds, after the app's.
   const r = await cmd('dashboardPluginCards').catch(() => null);
   const plugin = r?.ok && Array.isArray(r.data) ? r.data : [];
@@ -329,6 +332,7 @@ export async function pickCardType() {
       for (const [group, , types] of CARD_GROUPS) {
         if (st.group && st.group !== group) continue;
         for (const type of [...types, ...plugin.filter((c) => c.group === group).map((c) => c.type)]) {
+          if (inStack && type === 'vertical-stack') continue;
           const mine = own.get(type);
           const [nameId, hintId] = CARD_TEXT[type] || [];
           const name = mine ? mine.name : t(nameId), hint = mine ? mine.description || '' : t(hintId);
@@ -1020,7 +1024,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
 
   // The part a panel is about, as the kiosk's commands name it.
   function target(p) {
-    if (p.kind === 'card') return { target: 'card', at: p.at };
+    if (p.kind === 'card') return { target: 'card', at: p.at, ...(p.child != null ? { child: p.child } : {}) };
     if (p.kind === 'section') return { target: 'section', view: p.view, section: p.section };
     const size = sizeAsked();
     if (p.kind === 'dock') return { target: 'dock', dock: p.dock, ...(size ? { width: size[0], height: size[1] } : {}) };
@@ -1039,6 +1043,11 @@ export async function openDashboardEditor(d, { onClose } = {}) {
       change: (row, value) => setting(p, row, value),
       onClose: closePanel,
       actions: panelActions(p),
+      // A stack's cards open in the same panel, with a way back to it.
+      onOpenCard: (i) => openPanel({ ...p, child: i }),
+      onBack: p.child != null ? () => openPanel({ ...p, child: null, open: 'cards' }) : null,
+      pickCard: () => pickCardType({ inStack: true }),
+      open: p.open ?? null,
     });
     s.panel = { ...p, root: panel.root, refresh: panel.refresh, flush: panel.flush };
     side.replaceChildren(panel.root);

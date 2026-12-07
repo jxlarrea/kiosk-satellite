@@ -1364,6 +1364,58 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsStack": "Stack",
+  "@nativeDashboardsStack": {
+    "context": "Native Dashboards:Editor",
+    "description": "The Stack card in Add card, as Home Assistant's vertical and horizontal stack: several cards kept together as one card, one above the other or side by side.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsStackHint": "Cards one above the other or side by side, kept together as one card.",
+  "@nativeDashboardsStackHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Stack card does, under its name in Add card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsStackFrame": "Show as one card",
+  "@nativeDashboardsStackFrame": {
+    "context": "Native Dashboards:Editor",
+    "description": "Stack card setting: draws the stack's cards inside one card with no gaps between them, instead of each with its own card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsStackCards": "Cards",
+  "@nativeDashboardsStackCards": {
+    "context": "Native Dashboards:Editor",
+    "description": "Stack card settings: the group and list of the cards inside the stack, each opened by a tap to change its own settings.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "nativeDashboardsGraphMin": "Min",
   "@nativeDashboardsGraphMin": {
     "context": "Native Dashboards:Cards",

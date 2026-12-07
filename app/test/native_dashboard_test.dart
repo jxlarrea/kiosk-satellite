@@ -2118,6 +2118,50 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a stack opens its cards in the editor and goes back', (
+      tester,
+    ) async {
+      final doc = officeDoc();
+      final first = ((doc['views'] as List).first as Map)['sections'] as List;
+      final cards = (first.first as Map)['cards'] as List;
+      cards.add({
+        'type': 'vertical-stack',
+        'cards': [
+          {'type': 'heading', 'heading': 'Inside'},
+        ],
+      });
+      await tester.runAsync(() => manager.put(doc));
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      final editor = manager.editor.value!;
+      editor.select((view: 0, section: 0, card: cards.length - 1));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Card settings'));
+      await tester.pumpAndSettle();
+      expect(find.text('Show as one card'), findsOneWidget);
+      await tester.tap(find.text('Cards').last);
+      await tester.pumpAndSettle();
+      // The stack's heading opens in the panel, its own text editable.
+      await tester.tap(find.text('Heading · Inside'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'Renamed');
+      await tester.pump();
+      Map<String, Object?> stack() {
+        final views = manager.editor.value!.doc['views'] as List;
+        final sections = (views.first as Map)['sections'] as List;
+        return ((sections.first as Map)['cards'] as List).last
+            as Map<String, Object?>;
+      }
+
+      expect(((stack()['cards'] as List).single as Map)['heading'], 'Renamed');
+      // Back to the stack.
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Heading · Renamed'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a Mini graph sets its colors by value in the editor', (
       tester,
     ) async {
@@ -2656,6 +2700,65 @@ void main() {
         isEmpty,
       );
       expect(find.text('Min'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a stack lays its cards out and can frame them as one', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'light.desk': {
+            's': 'on',
+            'a': {'friendly_name': 'Desk'},
+          },
+          'light.hall': {
+            's': 'off',
+            'a': {'friendly_name': 'Hall'},
+          },
+        },
+      });
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      Map<String, Object?> stack(String type, {bool frame = false}) => {
+        'type': type,
+        if (frame) 'frame': true,
+        'cards': [
+          {'type': 'tile', 'entity': 'light.desk'},
+          {'type': 'tile', 'entity': 'light.hall'},
+          // A stack in a stack is left out.
+          {'type': 'vertical-stack', 'cards': <Object?>[]},
+        ],
+      };
+      final vertical = DashboardCard.fromJson(stack('vertical-stack'), 's');
+      expect(vertical.stackCards, hasLength(2));
+      expect(vertical.entityIds, {'light.desk', 'light.hall'});
+      expect(vertical.autoHeight, isTrue);
+      // One under the other with a gap, or with none as one card.
+      final tile = m.rowHeight;
+      expect(cardAutoHeight(vertical, 600, m), tile * 2 + m.gap);
+      expect(
+        cardAutoHeight(
+          DashboardCard.fromJson(stack('vertical-stack', frame: true), 's'),
+          600,
+          m,
+        ),
+        tile * 2,
+      );
+      // Side by side in equal widths, as tall as one.
+      final across = stackLayout(
+        DashboardCard.fromJson(stack('horizontal-stack'), 's'),
+        600,
+        m,
+      );
+      expect(across.height, tile);
+      expect(across.cards[1].$2.left, (600 - m.gap) / 2 + m.gap);
+      await pumpCard(tester, stack('horizontal-stack', frame: true));
+      expect(find.text('Desk'), findsOneWidget);
+      expect(find.text('Hall'), findsOneWidget);
+      expect(
+        tester.getRect(find.text('Hall')).left,
+        greaterThan(tester.getRect(find.text('Desk')).right),
+      );
       expect(tester.takeException(), isNull);
     });
 

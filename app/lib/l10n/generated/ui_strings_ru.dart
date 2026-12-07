@@ -11763,6 +11763,19 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsIconSize => 'Размер значков';
 
   @override
+  String get nativeDashboardsStack => 'Стопка';
+
+  @override
+  String get nativeDashboardsStackHint =>
+      'Карточки одна под другой или рядом, собранные в одну карточку.';
+
+  @override
+  String get nativeDashboardsStackFrame => 'Показывать как одну карточку';
+
+  @override
+  String get nativeDashboardsStackCards => 'Карточки';
+
+  @override
   String get nativeDashboardsGraphMin => 'Мин';
 
   @override

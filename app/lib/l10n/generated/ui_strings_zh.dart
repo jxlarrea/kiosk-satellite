@@ -11156,6 +11156,18 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsIconSize => '图标大小';
 
   @override
+  String get nativeDashboardsStack => '堆叠';
+
+  @override
+  String get nativeDashboardsStackHint => '上下或并排排列的卡片，组合成一张卡片。';
+
+  @override
+  String get nativeDashboardsStackFrame => '显示为一张卡片';
+
+  @override
+  String get nativeDashboardsStackCards => '卡片';
+
+  @override
   String get nativeDashboardsGraphMin => '最低';
 
   @override
@@ -29173,6 +29185,18 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsIconSize => '图标大小';
+
+  @override
+  String get nativeDashboardsStack => '堆叠';
+
+  @override
+  String get nativeDashboardsStackHint => '上下或并排排列的卡片，组合成一张卡片。';
+
+  @override
+  String get nativeDashboardsStackFrame => '显示为一张卡片';
+
+  @override
+  String get nativeDashboardsStackCards => '卡片';
 
   @override
   String get nativeDashboardsGraphMin => '最低';

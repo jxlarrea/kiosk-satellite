@@ -11872,6 +11872,19 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsIconSize => 'Tamaño del icono';
 
   @override
+  String get nativeDashboardsStack => 'Pila';
+
+  @override
+  String get nativeDashboardsStackHint =>
+      'Tarjetas una sobre otra o una al lado de otra, juntas como una sola tarjeta.';
+
+  @override
+  String get nativeDashboardsStackFrame => 'Mostrar como una sola tarjeta';
+
+  @override
+  String get nativeDashboardsStackCards => 'Tarjetas';
+
+  @override
   String get nativeDashboardsGraphMin => 'Mín';
 
   @override

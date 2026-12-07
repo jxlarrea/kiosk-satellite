@@ -11800,6 +11800,19 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsIconSize => 'Pictogramgrootte';
 
   @override
+  String get nativeDashboardsStack => 'Stapel';
+
+  @override
+  String get nativeDashboardsStackHint =>
+      'Kaarten onder of naast elkaar, samen als één kaart.';
+
+  @override
+  String get nativeDashboardsStackFrame => 'Als één kaart tonen';
+
+  @override
+  String get nativeDashboardsStackCards => 'Kaarten';
+
+  @override
   String get nativeDashboardsGraphMin => 'Min';
 
   @override

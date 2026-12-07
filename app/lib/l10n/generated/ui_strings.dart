@@ -20457,6 +20457,30 @@ abstract class UiStrings {
   /// **'Icon size'**
   String get nativeDashboardsIconSize;
 
+  /// The Stack card in Add card, as Home Assistant's vertical and horizontal stack: several cards kept together as one card, one above the other or side by side.
+  ///
+  /// In en, this message translates to:
+  /// **'Stack'**
+  String get nativeDashboardsStack;
+
+  /// What the Stack card does, under its name in Add card.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards one above the other or side by side, kept together as one card.'**
+  String get nativeDashboardsStackHint;
+
+  /// Stack card setting: draws the stack's cards inside one card with no gaps between them, instead of each with its own card.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as one card'**
+  String get nativeDashboardsStackFrame;
+
+  /// Stack card settings: the group and list of the cards inside the stack, each opened by a tap to change its own settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get nativeDashboardsStackCards;
+
   /// Mini graph card: label over the lowest reading of the hours shown, as mini-graph-card's extrema. Keep it short, an abbreviation is fine.
   ///
   /// In en, this message translates to:

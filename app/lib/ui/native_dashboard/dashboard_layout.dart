@@ -154,7 +154,7 @@ ViewLayout layoutView(
   if (header != null &&
       !hidden(header.raw['visibility']) &&
       shown(header).isNotEmpty) {
-    final packed = _packSection(shown(header), inner, m);
+    final packed = _packSection(shown(header), inner, m, shows: shows);
     for (final p in packed.cards) {
       cards.add(CardPlacement(p.card, p.rect.shift(Offset(left, 0))));
     }
@@ -189,7 +189,7 @@ ViewLayout layoutView(
     final sectionWidth =
         lefts[target + span - 1] + widths[target + span - 1] - lefts[target];
     final origin = Offset(lefts[target], best + (best > 0 ? m.sectionGap : 0));
-    final packed = _packSection(sectionCards, sectionWidth, m);
+    final packed = _packSection(sectionCards, sectionWidth, m, shows: shows);
     for (final p in packed.cards) {
       cards.add(CardPlacement(p.card, p.rect.shift(origin)));
     }
@@ -210,7 +210,7 @@ ViewLayout layoutView(
       !hidden(footer.raw['visibility']) &&
       shown(footer).isNotEmpty) {
     final y = bottom + belowColumns + (bottom > 0 ? m.sectionGap : 0);
-    final packed = _packSection(shown(footer), inner, m);
+    final packed = _packSection(shown(footer), inner, m, shows: shows);
     for (final p in packed.cards) {
       cards.add(CardPlacement(p.card, p.rect.shift(Offset(left, y))));
     }
@@ -235,22 +235,76 @@ ViewLayout layoutView(
 /// The height of a card sized to its content at [width]: a Button's icon
 /// and name, a Mini graph's states over a graph as tall as its `height`
 /// asks at that width, and a Clock and weather card's time over its rows.
-double cardAutoHeight(DashboardCard card, double width, DashboardMetrics m) =>
-    switch (card.type) {
-      'button' => buttonHeight(card, m),
-      'mini-graph' => miniGraphHeight(card, width, m),
-      'clock-weather' => clockWeatherHeight(card, m),
-      'picture-entity' || 'picture' => width / pictureAspectRatio(card),
-      'cover' => coverHeight(card, m),
-      'glance' => glanceHeight(card, width, m),
-      'light' => lightCardHeight(card, m),
-      'entities' => entitiesHeight(card, m),
-      'clock' => clockHeight(card, m),
-      'mini-media-player' => miniPlayerHeight(card, m),
-      'badges' => badgesHeight(card, width, m),
-      'markdown' => markdownCardHeight(card, width, m),
-      _ => m.rowHeight,
-    };
+double cardAutoHeight(
+  DashboardCard card,
+  double width,
+  DashboardMetrics m, {
+  bool Function(Object? visibility)? shows,
+}) => switch (card.type) {
+  'vertical-stack' ||
+  'horizontal-stack' => stackLayout(card, width, m, shows: shows).height,
+  'button' => buttonHeight(card, m),
+  'mini-graph' => miniGraphHeight(card, width, m),
+  'clock-weather' => clockWeatherHeight(card, m),
+  'picture-entity' || 'picture' => width / pictureAspectRatio(card),
+  'cover' => coverHeight(card, m),
+  'glance' => glanceHeight(card, width, m),
+  'light' => lightCardHeight(card, m),
+  'entities' => entitiesHeight(card, m),
+  'clock' => clockHeight(card, m),
+  'mini-media-player' => miniPlayerHeight(card, m),
+  'badges' => badgesHeight(card, width, m),
+  'markdown' => markdownCardHeight(card, width, m),
+  _ => m.rowHeight,
+};
+
+/// A card's height at [width] as it stands in a stack: its content's, a
+/// heading's row, or the rows it sets.
+double _stackedHeight(DashboardCard card, double width, DashboardMetrics m) {
+  if (card.type == 'heading') {
+    return card.config['heading_style'] == 'subtitle'
+        ? m.headingHeight * .8
+        : m.headingHeight;
+  }
+  if (card.autoHeight) return cardAutoHeight(card, width, m);
+  final rows = card.grid.rows;
+  return rows * m.rowHeight + (rows - 1) * m.gap;
+}
+
+/// Where the cards of [stack] stand at [width], from its top left corner,
+/// and its height. A vertical stack puts them one under the other, a
+/// horizontal one side by side in equal widths, as tall as the tallest.
+/// Drawn as one card, they meet with no gap. [shows] leaves out the cards
+/// whose visibility conditions are not met, none when null.
+({List<(DashboardCard, Rect)> cards, double height}) stackLayout(
+  DashboardCard stack,
+  double width,
+  DashboardMetrics m, {
+  bool Function(Object? visibility)? shows,
+}) {
+  final cards = [
+    for (final c in stack.stackCards)
+      if (shows == null || shows(c.config['visibility'])) c,
+  ];
+  if (cards.isEmpty) return (cards: const [], height: m.rowHeight);
+  final gap = stack.framed ? 0.0 : m.gap;
+  final out = <(DashboardCard, Rect)>[];
+  if (stack.type == 'horizontal-stack') {
+    final w = (width - gap * (cards.length - 1)) / cards.length;
+    final tall = cards.map((c) => _stackedHeight(c, w, m)).reduce(math.max);
+    for (final (i, c) in cards.indexed) {
+      out.add((c, Rect.fromLTWH(i * (w + gap), 0, w, tall)));
+    }
+    return (cards: out, height: tall);
+  }
+  var y = 0.0;
+  for (final c in cards) {
+    final h = _stackedHeight(c, width, m);
+    out.add((c, Rect.fromLTWH(0, y, width, h)));
+    y += h + gap;
+  }
+  return (cards: out, height: y - gap);
+}
 
 /// The heights cards whose content only shows once drawn measured
 /// themselves at, by their settings and width: a Markdown card's text
@@ -301,8 +355,9 @@ int measureKey(DashboardCard card) =>
 ({List<CardPlacement> cards, double height}) _packSection(
   List<DashboardCard> sectionCards,
   double sectionWidth,
-  DashboardMetrics m,
-) {
+  DashboardMetrics m, {
+  bool Function(Object? visibility)? shows,
+}) {
   final cell = (sectionWidth - 11 * m.gap) / 12;
   // Rows: each track's height, heading rows shorter, and a row of cards
   // sized to their content as tall as the tallest of them.
@@ -336,7 +391,7 @@ int measureKey(DashboardCard card) =>
         final width = w * cell + (w - 1) * m.gap;
         autoTall[r] = math.max(
           autoTall[r] ?? 0,
-          cardAutoHeight(card, width, m),
+          cardAutoHeight(card, width, m, shows: shows),
         );
       } else {
         fixed.add(r);

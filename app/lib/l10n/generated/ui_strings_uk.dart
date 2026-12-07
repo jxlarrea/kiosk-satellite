@@ -11785,6 +11785,19 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsIconSize => 'Розмір значків';
 
   @override
+  String get nativeDashboardsStack => 'Стос';
+
+  @override
+  String get nativeDashboardsStackHint =>
+      'Картки одна під одною або поруч, зібрані в одну картку.';
+
+  @override
+  String get nativeDashboardsStackFrame => 'Показувати як одну картку';
+
+  @override
+  String get nativeDashboardsStackCards => 'Картки';
+
+  @override
   String get nativeDashboardsGraphMin => 'Мін';
 
   @override

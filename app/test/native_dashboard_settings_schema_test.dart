@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_editing.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
@@ -281,6 +282,41 @@ void main() {
     expect(nav.value, 24);
     expect(nav.apply!(32)['icon_size'], 32);
     expect(nav.apply!(24).containsKey('icon_size'), isFalse);
+  });
+
+  testWidgets('a stack sets its layout, its frame and its cards', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    final card = <String, Object?>{
+      'type': 'vertical-stack',
+      'cards': [
+        {'type': 'tile', 'entity': 'light.desk', 'name': 'Desk'},
+      ],
+    };
+    final groups = cardSettings(context, card, h24: false);
+    expect(groups.map((g) => g.key), contains('cards'));
+    expect(groups.map((g) => g.key), [
+      'general',
+      'cards',
+      'visibility',
+      'size',
+    ]);
+    expect(groups.expand((g) => g.rows).any((r) => r.id == 'entity'), isFalse);
+    expect(
+      row(groups, 'stack_layout').apply!('horizontal')['type'],
+      'horizontal-stack',
+    );
+    expect(row(groups, 'frame').apply!(true)['frame'], true);
+    expect(row(groups, 'frame').apply!(false).containsKey('frame'), isFalse);
+    final cards = row(groups, 'cards');
+    expect(cards.options.single.$2, 'Tile · Desk');
+    // A card added by its kind alone starts as Add card starts it.
+    final added = cards.apply!([
+      ...card['cards'] as List,
+      {'type': 'thermostat'},
+    ]);
+    expect((added['cards'] as List).last, newCard('thermostat'));
   });
 
   testWidgets('a dock and a Navigation card describe their settings', (

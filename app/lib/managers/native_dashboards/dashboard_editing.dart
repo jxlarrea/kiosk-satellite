@@ -624,6 +624,8 @@ const editableCardTypes = [
   'badges',
   'markdown',
   'template',
+  'vertical-stack',
+  'horizontal-stack',
 ];
 
 /// The entity domains a card type takes, empty for any.
@@ -664,6 +666,8 @@ Map<String, Object?> newCard(String type) => switch (type) {
   // A cover card shows its buttons to begin with.
   'cover' => {'type': 'cover', 'show_buttons_control': true},
   'heading' => {'type': 'heading', 'heading': ''},
+  'vertical-stack' ||
+  'horizontal-stack' => {'type': type, 'cards': <Object?>[]},
   _ => _pluginCard(type) ?? {'type': type},
 };
 

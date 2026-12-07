@@ -10,6 +10,7 @@ import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
 import '../entity_picker.dart';
 import 'cover_card.dart';
+import 'dashboard_editor.dart' show cardTypeName;
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
 
@@ -242,7 +243,33 @@ List<SettingGroup> cardSettings(
       ? pickedCamera(manager?.cameras, card['camera'], card['camera_source'])
       : null;
 
+  final stack = type == 'vertical-stack' || type == 'horizontal-stack';
   final general = <SettingRow>[
+    // Home Assistant's two stacks are one card here: its Layout picks
+    // which, and a frame draws its cards as one.
+    if (stack) ...[
+      SettingRow(
+        id: 'stack_layout',
+        kind: 'choice',
+        title: l.nativeDashboardsLayout,
+        value: type == 'horizontal-stack' ? 'horizontal' : 'vertical',
+        options: [
+          ('vertical', l.nativeDashboardsVertical),
+          ('horizontal', l.nativeDashboardsHorizontal),
+        ],
+        apply: (v) => set(
+          'type',
+          v == 'horizontal' ? 'horizontal-stack' : 'vertical-stack',
+        ),
+      ),
+      SettingRow(
+        id: 'frame',
+        kind: 'switch',
+        title: l.nativeDashboardsStackFrame,
+        value: card['frame'] == true,
+        apply: (v) => set('frame', v == true ? true : null),
+      ),
+    ],
     if (type == 'heading') ...[
       SettingRow(
         id: 'heading',
@@ -370,6 +397,8 @@ List<SettingGroup> cardSettings(
           'clock',
           'mini-media-player',
           'markdown',
+          'vertical-stack',
+          'horizontal-stack',
         }.contains(type) &&
         !(type == 'picture-entity' && kioskCamera) &&
         !isPluginCardType(type))
@@ -394,6 +423,8 @@ List<SettingGroup> cardSettings(
           'mini-media-player',
           'markdown',
           'template',
+          'vertical-stack',
+          'horizontal-stack',
         }.contains(type) &&
         !isPluginCardType(type))
       SettingRow(
@@ -1533,14 +1564,58 @@ List<SettingGroup> cardSettings(
   // to content goes off, which hands the height to Rows.
   final fits = DashboardCard.contentHeightTypes.contains(type);
   final auto = parsed.autoHeight;
+  // A stack's cards, each named by its kind and what it shows. One added
+  // by its kind alone, as the remote admin adds it, starts as Add card
+  // starts it.
+  final stackCards = [
+    if (card['cards'] case final List list)
+      for (final c in list)
+        if (c is Map) c.cast<String, Object?>(),
+  ];
+  String cardLabel(Map<String, Object?> c) {
+    final kind = cardTypeName(context, '${c['type'] ?? 'tile'}');
+    final entity = c['entity'] is String ? c['entity'] as String : null;
+    final what =
+        [
+          c['name'],
+          c['heading'],
+          c['title'],
+        ].whereType<String>().where((x) => x.trim().isNotEmpty).firstOrNull ??
+        (entity == null
+            ? null
+            : manager?.entities[entity]?.friendlyName ?? entity);
+    return what == null ? kind : '$kind · $what';
+  }
+
   return [
     if (general.isNotEmpty) SettingGroup('general', l.voiceGeneral, general),
+    if (stack)
+      SettingGroup('cards', l.nativeDashboardsStackCards, [
+        SettingRow(
+          id: 'cards',
+          kind: 'cards',
+          title: l.nativeDashboardsStackCards,
+          value: stackCards,
+          options: [
+            for (final (i, c) in stackCards.indexed) ('$i', cardLabel(c)),
+          ],
+          apply: (v) => set('cards', [
+            if (v is List)
+              for (final c in v)
+                if (c is Map)
+                  c.length == 1 && c['type'] is String
+                      ? newCard(c['type'] as String)
+                      : c.cast<String, Object?>(),
+          ]),
+        ),
+      ]),
     if (pluginRows.isNotEmpty) SettingGroup('plugin', plugin!.name, pluginRows),
     if (type == 'navigation')
       SettingGroup('buttons', l.nativeDashboardsCoverButtons, [
         navigationButtonsRow(context, card, views),
       ]),
-    if (appearance.isNotEmpty)
+    // A stack's look is its cards' own.
+    if (appearance.isNotEmpty && !stack)
       SettingGroup('appearance', l.esphomeAppearance, appearance),
     if (type == 'cover')
       SettingGroup('controls', l.nativeDashboardsControls, controls),

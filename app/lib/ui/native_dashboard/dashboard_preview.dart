@@ -126,11 +126,19 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
       switch (p['target']) {
         case 'card':
           final a = p['at'] as Map;
-          final card = cardAt(doc, (
+          final picked = cardAt(doc, (
             view: (a['view'] as num).toInt(),
             section: (a['section'] as num).toInt(),
             card: (a['card'] as num).toInt(),
           ));
+          // One of a stack's cards, by its place in the stack.
+          final card = switch ((p['child'], picked['cards'])) {
+            (final num i, final List list)
+                when i >= 0 && i < list.length && list[i.toInt()] is Map =>
+              (list[i.toInt()] as Map).cast<String, Object?>(),
+            (num _, _) => throw RangeError('no such card in the stack'),
+            _ => picked,
+          };
           return (
             groups: cardSettings(
               context,
@@ -249,11 +257,26 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
         : switch (p['target']) {
             'card' => () {
               final a = p['at'] as Map;
-              return replaceCard(doc, (
+              final at = (
                 view: (a['view'] as num).toInt(),
                 section: (a['section'] as num).toInt(),
                 card: (a['card'] as num).toInt(),
-              ), part!);
+              );
+              // One of a stack's cards goes back into its place in it.
+              final child = p['child'];
+              if (child is num) {
+                final stack = cardAt(doc, at);
+                final cards = stack['cards'] as List;
+                return replaceCard(
+                  doc,
+                  at,
+                  withField(stack, 'cards', [
+                    for (final (i, c) in cards.indexed)
+                      i == child.toInt() ? part! : c,
+                  ]),
+                );
+              }
+              return replaceCard(doc, at, part!);
             }(),
             'section' => replaceSection(doc, at('view'), at('section'), part!),
             'dock' => replaceDock(doc, at('dock'), part!),
@@ -548,6 +571,7 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
             'id': 'the dashboard id',
             'target': 'card, section or view',
             'at': 'a card: {view, section, card}',
+            'child': 'optional: one of the stack card\'s cards, by its place',
             'view': 'a section or view: the view index',
             'section': 'a section: its index',
           },
@@ -571,6 +595,7 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
             'id': 'the dashboard id',
             'rev': 'the revision the change was made on',
             'target': 'card, section or view',
+            'child': 'optional: one of the stack card\'s cards, by its place',
             'row': 'the setting row id',
             'value': 'its new value',
           },

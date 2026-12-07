@@ -11911,6 +11911,19 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsIconSize => 'Symbolgröße';
 
   @override
+  String get nativeDashboardsStack => 'Stapel';
+
+  @override
+  String get nativeDashboardsStackHint =>
+      'Karten unter- oder nebeneinander, zusammengehalten als eine Karte.';
+
+  @override
+  String get nativeDashboardsStackFrame => 'Als eine Karte zeigen';
+
+  @override
+  String get nativeDashboardsStackCards => 'Karten';
+
+  @override
   String get nativeDashboardsGraphMin => 'Min';
 
   @override

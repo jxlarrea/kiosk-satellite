@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../compass/compass_touch_claims.dart';
+import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
@@ -14,6 +15,7 @@ import '../mdi_icon.dart';
 import 'camera_card.dart';
 import 'clock_card.dart';
 import 'cover_card.dart';
+import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
 import 'graph_cards.dart';
 import 'more_info.dart';
@@ -207,6 +209,8 @@ class DashboardCardView extends StatelessWidget {
   }
 
   Widget _builtIn(CardScope scope) => switch (card.type) {
+    'vertical-stack' ||
+    'horizontal-stack' => StackCard(card: card, scope: scope),
     'heading' => _HeadingCard(card, scope),
     'button' => _ButtonCard(card, scope),
     'sensor' => _SensorCard(card, scope),
@@ -254,6 +258,10 @@ class CardShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Inside a stack drawn as one card, the stack's card is behind it.
+    if (context.getInheritedWidgetOfExactType<_InFrame>() != null) {
+      return child;
+    }
     // A plugin skin draws the card in its own material.
     final material = scope.theme.skin?.material;
     if (material != null) {
@@ -302,6 +310,66 @@ class CardShell extends StatelessWidget {
           )
         : box;
   }
+}
+
+/// Marks the cards of a stack drawn as one card: each leaves out the card
+/// behind it, as the stack's frame is.
+class _InFrame extends InheritedWidget {
+  const _InFrame({required super.child});
+
+  @override
+  bool updateShouldNotify(_InFrame oldWidget) => false;
+}
+
+/// Home Assistant's vertical-stack and horizontal-stack: its cards one
+/// under the other or side by side, where [stackLayout] puts them. With
+/// `frame`, they stand inside one card with no gaps, as the popular
+/// stack-in-card draws them. The editor shows every card of it, a
+/// dashboard only those whose visibility conditions are met.
+class StackCard extends StatelessWidget {
+  const StackCard({super.key, required this.card, required this.scope});
+
+  final DashboardCard card;
+  final CardScope scope;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final editing = scope.preview || scope.manager.editor.value != null;
+      final inputs = scope.manager.visibilityInputs(
+        MediaQuery.sizeOf(context).width,
+      );
+      final laid = stackLayout(
+        card,
+        box.maxWidth,
+        scope.metrics,
+        shows: editing ? null : (v) => visibilityMet(v, inputs),
+      );
+      final body = Stack(
+        children: [
+          for (final (c, at) in laid.cards)
+            Positioned.fromRect(
+              rect: at,
+              // Inside one card a heading lines up with the cards'
+              // contents, not with the frame's edge.
+              child: card.framed && c.type == 'heading'
+                  ? Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: scope.metrics.inset,
+                      ),
+                      child: DashboardCardView(card: c, scope: scope),
+                    )
+                  : DashboardCardView(card: c, scope: scope),
+            ),
+        ],
+      );
+      if (!card.framed) return body;
+      return CardShell(
+        scope: scope,
+        child: _InFrame(child: body),
+      );
+    },
+  );
 }
 
 /// Rebuilds [builder] when [entity] changes, and only then.

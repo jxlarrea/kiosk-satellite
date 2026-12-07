@@ -350,14 +350,20 @@ function conditionRows(c, set, extras, depth) {
 /// kiosk for the description, [change](row, value) applies one change and
 /// resolves to the new description (or null). [actions] are buttons under
 /// the groups, such as a section's Duplicate and Remove.
-export function settingsPanel({ load, change, onClose, actions = [] }) {
+// [onOpenCard] opens one of a stack's cards by its place, [onBack] goes back
+// from one to its stack, [pickCard] picks a card to add to a stack, and
+// [open] is the group to open first.
+export function settingsPanel({
+  load, change, onClose, actions = [], onOpenCard = null, onBack = null, pickCard = null, open = null,
+}) {
   const root = el('aside', 'nds');
   const head = el('div', 'nds-head');
   const title = el('div', 'nds-title');
+  if (onBack) head.append(iconButton(BACK, t('commonBack'), () => onBack()));
   head.append(title, iconButton(CLOSE, t('commonClose'), () => onClose()));
   const body = el('div', 'nds-body');
   root.append(head, body);
-  const st = { data: null, open: null };
+  const st = { data: null, open };
   // Names typed but not sent yet, by row, so closing sends them first.
   const typing = new Map();
   // A JSON field's own text, by row, kept while it still says the same.
@@ -608,6 +614,8 @@ export function settingsPanel({ load, change, onClose, actions = [] }) {
         return viewOrder(row, send);
       case 'thresholds':
         return rowShell(row.title, { child: thresholds(row, send) });
+      case 'cards':
+        return stackCards(row, send, onOpenCard, pickCard);
       case 'visibility':
         return conditionsEditor(row.value || [], data, send);
       case 'columns':
@@ -629,6 +637,7 @@ export function settingsPanel({ load, change, onClose, actions = [] }) {
 
 /* ------------------------------------------------------------ navigation */
 
+const BACK = 'M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z';
 const DRAG = 'M7,19V17H9V19H7M11,19V17H13V19H11M15,19V17H17V19H15M7,15V13H9V15H7M11,15V13H13V15H11M15,15V13H17V15H15M7,11V9H9V11H7M11,11V9H13V11H11M15,11V9H17V11H15M7,7V5H9V7H7M11,7V5H13V7H11M15,7V5H17V7H15Z';
 const RESET = 'M12,4C14.1,4 16.1,4.8 17.6,6.3C20.7,9.4 20.7,14.5 17.6,17.6C15.8,19.5 13.3,20.2 10.9,19.9L11.4,17.9C13.1,18.1 14.9,17.5 16.2,16.2C18.5,13.9 18.5,10.1 16.2,7.7C15.1,6.6 13.5,6 12,6V10.6L7,5.6L12,0.6V4M6.3,17.6C3.7,15 3.3,11 5.1,7.9L6.6,9.4C5.5,11.6 5.9,14.4 7.8,16.2C8.3,16.7 8.9,17.1 9.6,17.4L9,19.4C8,19 7.1,18.4 6.3,17.6Z';
 
@@ -684,6 +693,51 @@ function navButtons(row, send) {
     reset.append(icon(RESET), el('span', null, t('nativeDashboardsUseViews')));
     reset.addEventListener('click', () => send(null));
     wrap.appendChild(reset);
+  }
+  return wrap;
+}
+
+// A stack's cards, as the kiosk's panel lists them: each named by its kind
+// and what it shows, dragged to reorder, a click to open its settings, a
+// remove button, then Add card, which sends the new card by its kind.
+function stackCards(row, send, onOpen, pickCard) {
+  const list = row.value || [];
+  const labels = new Map((row.options || []).map(([k, v]) => [k, v]));
+  const wrap = el('div', 'nds-entities');
+  list.forEach((c, i) => {
+    const handle = el('span', 'nds-nav-handle order-handle');
+    handle.appendChild(icon(DRAG));
+    const lead = el('span', 'nds-nav-lead');
+    lead.append(handle);
+    const shell = el('div', 'nds-row nds-nav-row');
+    const head = el('div', 'nds-row-head');
+    const text = el('span', 'nds-nav-text');
+    text.append(el('span', null, labels.get(String(i)) || c.type || ''));
+    head.append(lead, text, iconButton(CLOSE, t('commonRemove'), () => send(list.filter((_, j) => j !== i))));
+    shell.appendChild(head);
+    // A click opens it, not the release of a drag.
+    let down = null;
+    shell.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+    shell.addEventListener('click', (e) => {
+      const moved = down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4;
+      if (!moved && !e.target.closest('button, .order-handle') && onOpen) onOpen(i);
+    });
+    orderable(shell, handle, i, (from, to) => {
+      const next = [...list];
+      next.splice(to, 0, next.splice(from, 1)[0]);
+      send(next);
+    });
+    wrap.appendChild(shell);
+  });
+  if (pickCard) {
+    const add = el('button', 'btn-text nds-add-btn');
+    add.type = 'button';
+    add.append(icon(PLUS), el('span', null, t('nativeDashboardsAddCard')));
+    add.addEventListener('click', async () => {
+      const type = await pickCard();
+      if (type) send([...list, { type }]);
+    });
+    wrap.appendChild(add);
   }
   return wrap;
 }
