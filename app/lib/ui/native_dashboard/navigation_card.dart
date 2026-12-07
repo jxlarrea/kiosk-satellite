@@ -84,14 +84,25 @@ class NavigationCard extends StatelessWidget {
             builder: (context, box) {
               final vertical = box.maxHeight > box.maxWidth;
               final pad = m.gap * .75;
-              Widget button(NavigationButton b) {
+              // The name keeps its size and wraps to a second line, as
+              // the icon keeps its size. A bar too short for a line shows
+              // the icon alone.
+              final fontSize = m.state - 1;
+              final iconSize = m.rowHeight < 56 ? 22.0 : 24.0;
+              const lineHeight = 1.2;
+              Widget button(NavigationButton b, {double? room}) {
                 final on = b.path == current;
                 final color = on ? t.text : t.muted;
                 final own = settingColor(b.color);
                 // Notebook marks the view on screen as it marks what is
                 // on: a highlighter stroke, not a tinted pill.
                 final marked = on && t.sketch;
-                final named = names && b.name.isNotEmpty;
+                final lines = room == null
+                    ? 2
+                    : ((room - 8 - iconSize - 3) / (fontSize * lineHeight))
+                          .floor()
+                          .clamp(0, 2);
+                final named = names && b.name.isNotEmpty && lines > 0;
                 // The stroke goes over the name, as a pen marks a word,
                 // or over the icon when names are off.
                 Widget mark(Widget child, bool on) => on
@@ -130,42 +141,40 @@ class NavigationCard extends StatelessWidget {
                         horizontal: 4,
                         vertical: 4,
                       ),
-                      // Smaller rather than cut in a short bar.
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            mark(
-                              MdiIcon(
-                                name: b.icon,
-                                size: m.rowHeight < 56 ? 22 : 24,
-                                color: own ?? (on ? t.primary : color),
-                                fallback: Icons.circle_outlined,
-                              ),
-                              marked && !named,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          mark(
+                            MdiIcon(
+                              name: b.icon,
+                              size: iconSize,
+                              color: own ?? (on ? t.primary : color),
+                              fallback: Icons.circle_outlined,
                             ),
-                            if (named) ...[
-                              const SizedBox(height: 3),
-                              mark(
-                                Text(
-                                  b.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: m.state - 1,
-                                    fontWeight: on
-                                        ? FontWeight.w600
-                                        : FontWeight.w500,
-                                    color: color,
-                                  ),
+                            marked && !named,
+                          ),
+                          if (named) ...[
+                            const SizedBox(height: 3),
+                            mark(
+                              Text(
+                                b.name,
+                                maxLines: lines,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: fontSize,
+                                  height: lineHeight,
+                                  fontWeight: on
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
+                                  color: color,
                                 ),
-                                marked,
                               ),
-                            ],
+                              marked,
+                            ),
                           ],
-                        ),
+                        ],
                       ),
                     ),
                   ),
@@ -178,10 +187,14 @@ class NavigationCard extends StatelessWidget {
                 return ListView(
                   padding: EdgeInsets.all(pad),
                   children: [
+                    // A name on two lines makes its button taller.
                     for (final b in buttons)
                       Padding(
                         padding: EdgeInsets.only(bottom: pad / 2),
-                        child: SizedBox(height: each, child: button(b)),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(minHeight: each),
+                          child: button(b),
+                        ),
                       ),
                   ],
                 );
@@ -198,7 +211,13 @@ class NavigationCard extends StatelessWidget {
                           child: SizedBox(
                             height: double.infinity,
                             width: double.infinity,
-                            child: button(b),
+                            child: button(
+                              b,
+                              room: (box.maxHeight - pad * 2).clamp(
+                                0,
+                                double.infinity,
+                              ),
+                            ),
                           ),
                         ),
                       ),

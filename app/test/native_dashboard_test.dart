@@ -1884,6 +1884,52 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a long view name wraps in a Navigation rail at full size', (
+      tester,
+    ) async {
+      final doc = officeDoc();
+      (doc['views'] as List).add({
+        'path': 'garden',
+        'title': 'Lawn and garden',
+        'icon': 'mdi:flower',
+        'sections': <Object?>[],
+      });
+      doc['docks'] = [
+        {
+          'id': 'k1',
+          'edge': 'left',
+          'cards': [
+            {'type': 'navigation'},
+          ],
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      await pumpScreen(tester, const Size(1280, 800));
+      // Nothing scales the button down: the name keeps the size of the
+      // others and takes a second line.
+      expect(
+        find.byType(FittedBox).evaluate().where((e) {
+          return find
+              .descendant(
+                of: find.byWidget(e.widget),
+                matching: find.text('Lawn and garden'),
+              )
+              .evaluate()
+              .isNotEmpty;
+        }),
+        isEmpty,
+      );
+      final long = tester.getRect(find.text('Lawn and garden'));
+      final short = tester.getRect(find.text('Office').first);
+      expect(long.height, greaterThan(short.height * 1.8));
+      // The button below the long one is not overlapped.
+      expect(tester.takeException(), isNull);
+      // Along a bottom bar on a phone it fits too.
+      await pumpScreen(tester, const Size(390, 844));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('Notebook marks the view on screen with a highlighter', (
       tester,
     ) async {
