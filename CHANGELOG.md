@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.4 - 2026-12-07
 
 ### Added
 - **A Gauge card for native dashboards.** **Gauge** under **Information** in **Add card** shows a sensor's value between a **Min** and a **Max**. Its **Style** is **Classic** (Home Assistant's half circle), **Ring** (open at the bottom, like the Thermostat card's dial) or **Bar**. **Colors by value** colors the gauge by the range the value is in, and **Needle** shows every range along the gauge with a needle at the value. **Unit** replaces the entity's own unit. Dashboards with Home Assistant's `gauge` card show it too, with its `segments` or `severity` colors, and a segment's label in place of the value.
