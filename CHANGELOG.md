@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.3 - 2026-12-07
 
 ### Added
 - **Skip one alarm from Home Assistant.** A new `esphome.<node name>_alarm_skip` action skips the next ring of one alarm by its `alarm_id` and leaves every other alarm alone, even one that is earlier or set to the same minute (#1726). A repeating alarm stays on and rings again on its next day. A new `esphome.<node name>_alarm_list` action answers with every alarm on the kiosk, each with its `alarm_id`, its next ring and its skipped ring. On the remote API, `alarmSkip` takes an `id` and `alarmsStatus` lists the skipped ring of each alarm. See [Alarm actions](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/alarms.md#alarm-actions).
