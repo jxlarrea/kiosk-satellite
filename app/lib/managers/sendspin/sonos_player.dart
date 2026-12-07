@@ -463,6 +463,28 @@ class SonosPlayer implements RemotePlayer {
     return text.isEmpty || _streamPlumbing(text) ? '' : text;
   }
 
+  /// The fields of a stream's song text in the tagged shape some services
+  /// send, as "BR P|TYPE=SNG|TITLE Song|ARTIST Artist|ALBUM Album": each
+  /// tag by its name. Null when the text is not in that shape.
+  @visibleForTesting
+  static Map<String, String>? streamTags(String text) {
+    final parts = text.split('|');
+    if (!parts.any((p) => p.trim().startsWith('TYPE='))) return null;
+    final tags = <String, String>{};
+    for (final part in parts) {
+      final p = part.trim();
+      final eq = p.indexOf('=');
+      final space = p.indexOf(' ');
+      final cut = eq > 0 && (space < 0 || eq < space) ? eq : space;
+      if (cut <= 0) {
+        if (p.isNotEmpty) tags[p] = '';
+        continue;
+      }
+      tags[p.substring(0, cut)] = p.substring(cut + 1).trim();
+    }
+    return tags;
+  }
+
   /// The station in a GetMediaInfo answer: the name and logo of the item
   /// the speaker was given to play, the logo made absolute on the
   /// speaker when it is a path. Null when the item carries neither.
@@ -675,13 +697,28 @@ class SonosPlayer implements RemotePlayer {
       title = service.isEmpty ? 'Radio' : service;
     }
     if (stream.isNotEmpty) {
-      // "Artist - Title" is the common shape; anything else is the title.
-      final dash = stream.indexOf(' - ');
-      final song = dash > 0 ? displayText(stream.substring(dash + 3)) : stream;
+      // SiriusXM and Apple Music radio tag each field (#1728). Otherwise
+      // "Artist - Title" is the common shape and anything else is the title.
+      final tags = streamTags(stream);
+      final dash = tags == null ? stream.indexOf(' - ') : -1;
+      final song = tags != null
+          ? displayText(tags['TITLE'])
+          : dash > 0
+          ? displayText(stream.substring(dash + 3))
+          : stream;
       if (song.isNotEmpty) {
+        final record = displayText(tags?['ALBUM']);
         // A station that idents itself between songs is named once.
-        album = song == title ? '' : title;
-        artist = dash > 0 ? displayText(stream.substring(0, dash)) : '';
+        album = record.isNotEmpty
+            ? record
+            : song == title
+            ? ''
+            : title;
+        artist = tags != null
+            ? displayText(tags['ARTIST'])
+            : dash > 0
+            ? displayText(stream.substring(0, dash))
+            : '';
         title = song;
       }
     }

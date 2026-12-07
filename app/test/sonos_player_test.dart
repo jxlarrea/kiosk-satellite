@@ -294,6 +294,36 @@ void main() {
       expect(sung['title'], 'Spice Up Your Life');
       expect(sung['artist'], 'Spice Girls');
       expect(sung['album'], 'BBC Radio 1');
+      // Issue #1728: SiriusXM tags each field, with no album here.
+      Map<String, Object?> tagged(String content) => SonosPlayer.snapshotFrom(
+        transport: {'CurrentTransportState': 'PLAYING'},
+        position: {
+          'Track': '1',
+          'TrackDuration': 'NOT_IMPLEMENTED',
+          'TrackMetaData': meta.replaceFirst(
+            '<r:streamContent></r:streamContent>',
+            '<r:streamContent>$content</r:streamContent>',
+          ),
+          'RelTime': '0:00:10',
+        },
+        host: 'h',
+        station: station,
+      )!;
+      final sxm = tagged(
+        'BR P|TYPE=SNG|TITLE Hotel California|ARTIST Eagles|ALBUM ',
+      );
+      expect(sxm['title'], 'Hotel California');
+      expect(sxm['artist'], 'Eagles');
+      expect(sxm['album'], 'BBC Radio 1');
+      // Apple Music radio names the album too.
+      final apple = tagged(
+        'TYPE=SNG|TITLE Couleurs|ARTIST M83|ALBUM Saturdays = Youth',
+      );
+      expect(apple['title'], 'Couleurs');
+      expect(apple['artist'], 'M83');
+      expect(apple['album'], 'Saturdays = Youth');
+      // A tagged break with no song keeps the station.
+      expect(tagged('TYPE=SPOT|TITLE |ARTIST ')['title'], 'BBC Radio 1');
       // A track with art of its own keeps it.
       final own = SonosPlayer.snapshotFrom(
         transport: {'CurrentTransportState': 'PLAYING'},
