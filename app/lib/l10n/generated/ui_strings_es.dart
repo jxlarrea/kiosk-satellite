@@ -11830,6 +11830,15 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsMarginLeft => 'Izquierdo';
 
   @override
+  String get nativeDashboardsGraphMin => 'Mín';
+
+  @override
+  String get nativeDashboardsGraphAverage => 'Prom';
+
+  @override
+  String get nativeDashboardsGraphMax => 'Máx';
+
+  @override
   String get nativeDashboardsFeaturesPosition => 'Posición de las funciones';
 
   @override

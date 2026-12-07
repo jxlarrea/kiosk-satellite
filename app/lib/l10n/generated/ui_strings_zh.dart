@@ -11114,6 +11114,15 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsMarginLeft => '左';
 
   @override
+  String get nativeDashboardsGraphMin => '最低';
+
+  @override
+  String get nativeDashboardsGraphAverage => '平均';
+
+  @override
+  String get nativeDashboardsGraphMax => '最高';
+
+  @override
   String get nativeDashboardsFeaturesPosition => '功能位置';
 
   @override
@@ -29080,6 +29089,15 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsMarginLeft => '左';
+
+  @override
+  String get nativeDashboardsGraphMin => '最低';
+
+  @override
+  String get nativeDashboardsGraphAverage => '平均';
+
+  @override
+  String get nativeDashboardsGraphMax => '最高';
 
   @override
   String get nativeDashboardsFeaturesPosition => '功能位置';

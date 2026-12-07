@@ -20373,6 +20373,24 @@ abstract class UiStrings {
   /// **'Left'**
   String get nativeDashboardsMarginLeft;
 
+  /// Mini graph card: label over the lowest reading of the hours shown, as mini-graph-card's extrema. Keep it short, an abbreviation is fine.
+  ///
+  /// In en, this message translates to:
+  /// **'Min'**
+  String get nativeDashboardsGraphMin;
+
+  /// Mini graph card: label over the average of the hours shown, as mini-graph-card's average. Keep it short, an abbreviation is fine.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg'**
+  String get nativeDashboardsGraphAverage;
+
+  /// Mini graph card: label over the highest reading of the hours shown, as mini-graph-card's extrema. Keep it short, an abbreviation is fine.
+  ///
+  /// In en, this message translates to:
+  /// **'Max'**
+  String get nativeDashboardsGraphMax;
+
   /// Tile card setting, shown once a feature such as Brightness is on: whether the features sit under the tile's name (Bottom) or the first one beside it (Inline), as Home Assistant's tile card offers.
   ///
   /// In en, this message translates to:

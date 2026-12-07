@@ -11743,6 +11743,15 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsMarginLeft => 'Зліва';
 
   @override
+  String get nativeDashboardsGraphMin => 'Мін';
+
+  @override
+  String get nativeDashboardsGraphAverage => 'Сер';
+
+  @override
+  String get nativeDashboardsGraphMax => 'Макс';
+
+  @override
   String get nativeDashboardsFeaturesPosition => 'Розташування функцій';
 
   @override

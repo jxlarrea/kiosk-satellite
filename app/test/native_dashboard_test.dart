@@ -2520,6 +2520,71 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a mini graph shows min, average and max and colors its '
+        'line by value', (tester) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'sensor.grid': {
+            's': '2311',
+            'a': {'unit_of_measurement': 'W'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'mini-graph',
+        'entities': [
+          {'entity': 'sensor.grid'},
+        ],
+        'show': {
+          'name': false,
+          'icon': false,
+          'extrema': true,
+          'average': true,
+        },
+        'color_thresholds': [
+          {'value': 2800, 'color': '#4caf50'},
+          {'value': 0, 'color': '#95a5a6'},
+          {'value': 6500, 'color': '#e74c3c'},
+        ],
+      });
+      expect(find.text('Min'), findsOneWidget);
+      expect(find.text('Avg'), findsOneWidget);
+      expect(find.text('Max'), findsOneWidget);
+      final graph = tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((w) => w.painter)
+          .whereType<GraphPainter>()
+          .single;
+      // The thresholds, lowest first, color the line by value.
+      expect(
+        [for (final (v, _) in graph.lines.single.thresholds) v],
+        [0, 2800, 6500],
+      );
+      // A line of its own color is not colored by value.
+      await pumpCard(tester, {
+        'type': 'mini-graph',
+        'entities': [
+          {'entity': 'sensor.grid', 'color': '#3498db'},
+        ],
+        'color_thresholds': [
+          {'value': 0, 'color': '#95a5a6'},
+        ],
+      });
+      expect(
+        tester
+            .widgetList<CustomPaint>(find.byType(CustomPaint))
+            .map((w) => w.painter)
+            .whereType<GraphPainter>()
+            .single
+            .lines
+            .single
+            .thresholds,
+        isEmpty,
+      );
+      expect(find.text('Min'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a clock and weather card lists the days ahead', (
       tester,
     ) async {

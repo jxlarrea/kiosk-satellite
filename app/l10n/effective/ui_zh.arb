@@ -44012,6 +44012,39 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsGraphMin": "最低",
+  "@nativeDashboardsGraphMin": {
+    "context": "Native Dashboards:Cards",
+    "description": "Mini graph card: label over the lowest reading of the hours shown, as mini-graph-card's extrema. Keep it short, an abbreviation is fine.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsGraphAverage": "平均",
+  "@nativeDashboardsGraphAverage": {
+    "context": "Native Dashboards:Cards",
+    "description": "Mini graph card: label over the average of the hours shown, as mini-graph-card's average. Keep it short, an abbreviation is fine.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsGraphMax": "最高",
+  "@nativeDashboardsGraphMax": {
+    "context": "Native Dashboards:Cards",
+    "description": "Mini graph card: label over the highest reading of the hours shown, as mini-graph-card's extrema. Keep it short, an abbreviation is fine.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsFeaturesPosition": "功能位置",
   "@nativeDashboardsFeaturesPosition": {
     "context": "Native Dashboards:Editor",

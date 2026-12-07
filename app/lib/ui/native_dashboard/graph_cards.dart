@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/locale_dates.dart';
+import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../mdi_icon.dart';
@@ -37,7 +39,8 @@ Color? _cardColor(DashboardTheme t, Object? value) => t.namedColor(value);
 /// with `name`, `color` and `show_state`), `name`, `icon`, `hours_to_show`,
 /// `points_per_hour`, `aggregate_func`, `decimals`, `line_width`,
 /// `line_color`, `color_thresholds`, `font_size`, `align_state`,
-/// `smoothing` and `show` (`name`, `icon`, `state`, `legend`, `fill`).
+/// `smoothing` and `show` (`name`, `icon`, `state`, `legend`, `fill`,
+/// `extrema` and `average`).
 class MiniGraphCard extends StatefulWidget {
   const MiniGraphCard({super.key, required this.card, required this.scope});
 
@@ -165,6 +168,151 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
     return out;
   }
 
+  /// The lowest and highest reading of [points] over the hours shown, each
+  /// with when it was read, and the mean of the readings, as
+  /// mini-graph-card's extrema and average. [now] is the state at present.
+  /// Null without a reading.
+  ({double min, DateTime minAt, double max, DateTime maxAt, double avg})?
+  _extrema(List<HistoryPoint> points, double? now) {
+    final end = DateTime.now();
+    final start = end.subtract(_span);
+    final sorted = [...points]..sort((a, b) => a.at.compareTo(b.at));
+    double? held;
+    var sum = 0.0;
+    var count = 0;
+    double? lo, hi;
+    DateTime? loAt, hiAt;
+    void read(double v, DateTime at) {
+      if (lo == null || v < lo!) (lo, loAt) = (v, at);
+      if (hi == null || v > hi!) (hi, hiAt) = (v, at);
+    }
+
+    for (final p in sorted) {
+      if (p.at.isBefore(start)) continue;
+      read(p.value, p.at);
+      sum += p.value;
+      count++;
+      held = p.value;
+    }
+    if (now != null) {
+      read(now, end);
+      held ??= now;
+    }
+    if (lo == null || hi == null || held == null) return null;
+    return (
+      min: lo!,
+      minAt: loAt!,
+      max: hi!,
+      maxAt: hiAt!,
+      avg: count > 0 ? sum / count : held,
+    );
+  }
+
+  /// mini-graph-card's info row under the state: Min, Avg and Max, each
+  /// as it is shown, min and max with the time they were read.
+  List<Widget> _info(BuildContext context, MiniGraphSizes z, int? decimals) {
+    final scope = widget.scope, t = scope.theme;
+    final l = l10n(context);
+    final id = _ids.first;
+    final s = scope.manager.entities[id];
+    final read = _extrema(
+      _history[id] ?? const [],
+      double.tryParse(s?.state ?? ''),
+    );
+    if (read == null) return [SizedBox(height: z.infoRow)];
+    final unit = '${s?.attributes['unit_of_measurement'] ?? ''}';
+    // As mini-graph-card writes them: its `decimals` when set, else the
+    // readings as they came and the average to two places.
+    String number(double v, {bool average = false}) {
+      final f = decimals != null
+          ? NumberFormat.decimalPatternDigits(decimalDigits: decimals)
+          : NumberFormat(average ? '#,##0.00' : '#,##0.##');
+      final text = f.format(v);
+      return unit.isEmpty ? text : '$text $unit';
+    }
+
+    final clock = MediaQuery.alwaysUse24HourFormatOf(context)
+        ? DateFormat('HH:mm')
+        : twelveHourFormat();
+    final label = TextStyle(
+      fontSize: z.infoFont,
+      fontWeight: FontWeight.w600,
+      color: t.text,
+      height: z.infoLine,
+    );
+    final value = TextStyle(
+      fontSize: z.infoFont,
+      color: t.text.withValues(alpha: .8),
+      height: z.infoLine,
+    );
+    final when = TextStyle(
+      fontSize: z.infoFont,
+      color: t.muted,
+      height: z.infoLine,
+    );
+    // Min at the left, Avg in the middle and Max at the right, each
+    // smaller rather than cut on a narrow card.
+    Widget item(String name, String v, DateTime? at, CrossAxisAlignment a) =>
+        Expanded(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: switch (a) {
+              CrossAxisAlignment.end => Alignment.topRight,
+              CrossAxisAlignment.center => Alignment.topCenter,
+              _ => Alignment.topLeft,
+            },
+            child: Column(
+              crossAxisAlignment: a,
+              children: [
+                Text(name, style: label, maxLines: 1),
+                Text(v, style: value, maxLines: 1),
+                if (at != null)
+                  Text(clock.format(at), style: when, maxLines: 1),
+              ],
+            ),
+          ),
+        );
+    final show = _config['show'] as Map? ?? const {};
+    return [
+      SizedBox(
+        height: z.infoRow,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: z.side),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (show['extrema'] == true)
+                item(
+                  l.nativeDashboardsGraphMin,
+                  number(read.min),
+                  read.minAt,
+                  CrossAxisAlignment.start,
+                )
+              else
+                const Spacer(),
+              if (show['average'] == true)
+                item(
+                  l.nativeDashboardsGraphAverage,
+                  number(read.avg, average: true),
+                  null,
+                  CrossAxisAlignment.center,
+                )
+              else
+                const Spacer(),
+              if (show['extrema'] == true)
+                item(
+                  l.nativeDashboardsGraphMax,
+                  number(read.max),
+                  read.maxAt,
+                  CrossAxisAlignment.end,
+                ),
+            ],
+          ),
+        ),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final scope = widget.scope, t = scope.theme, m = scope.metrics;
@@ -233,6 +381,14 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
           for (var i = 0; i < _rows.length; i++)
             if (_rows[i]['show_state'] != false) i,
         ];
+        // mini-graph-card's color_thresholds color the line itself by
+        // value, for the first entity when it has no color of its own.
+        final thresholds = <(double, Color)>[
+          if (_config['color_thresholds'] case final List list)
+            for (final th in list)
+              if (th case {'value': final num v, 'color': final Object c})
+                if (_cardColor(t, c) case final color?) (v.toDouble(), color),
+        ]..sort((a, b) => a.$1.compareTo(b.$1));
         final lines = [
           for (var i = 0; i < _ids.length; i++)
             (
@@ -241,6 +397,9 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
                 _history[_ids[i]] ?? const [],
                 double.tryParse(states[i]?.state ?? ''),
               ),
+              thresholds: i == 0 && _cardColor(t, _rows[0]['color']) == null
+                  ? thresholds
+                  : const <(double, Color)>[],
             ),
         ];
         final z = MiniGraphSizes(widget.card, m);
@@ -376,6 +535,7 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
                     ],
                   ),
                 ),
+              if (z.infoShown) ..._info(context, z, decimals),
               SizedBox(height: z.beforeGraph),
               if (show['graph'] != false)
                 Expanded(
@@ -390,8 +550,7 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
                             (_config['line_width'] is num
                                     ? (_config['line_width'] as num).toDouble()
                                     : 5.0)
-                                .clamp(1.0, 10.0) *
-                            .6,
+                                .clamp(1.0, 10.0),
                         smooth: _config['smoothing'] != false,
                         fill: shows('fill'),
                       ),
@@ -427,6 +586,14 @@ class MiniGraphSizes {
       stateShown =
           !(card.config['show'] is Map &&
               (card.config['show'] as Map)['state'] == false),
+      titleShown =
+          !(card.config['show'] is Map &&
+              (card.config['show'] as Map)['name'] == false &&
+              (card.config['show'] as Map)['icon'] == false),
+      infoShown =
+          card.config['show'] is Map &&
+          ((card.config['show'] as Map)['extrema'] == true ||
+              (card.config['show'] as Map)['average'] == true),
       graphHeight = card.config['height'] is num
           ? (card.config['height'] as num).toDouble()
           : 150;
@@ -436,22 +603,36 @@ class MiniGraphSizes {
   final int entities;
   final bool legendShown;
   final bool stateShown;
+
+  /// Whether the name or the icon shows: without either the state starts
+  /// at the top, as in mini-graph-card.
+  final bool titleShown;
+
+  /// mini-graph-card's `show.extrema` or `show.average`: a row of Min,
+  /// Avg and Max under the state.
+  final bool infoShown;
   final double graphHeight;
 
   double get side => m.inset + 2;
   double get top => m.inset;
   double get titleFont => m.name + 1;
   double get iconSize => m.disc * .66;
-  double get titleRow => iconSize + 12;
+  double get titleRow => titleShown ? iconSize + 12 : 0;
   double get valueFont => m.title * 1.7 * scale;
   double get unitFont => valueFont * .48;
   double get stateRow => stateShown ? valueFont * 1.6 : 0;
   double get legendFont => m.name + 1;
   double get legendRow => legendShown ? legendFont * 2.6 : 0;
   double get beforeGraph => m.gap * 1.5;
+  double get infoFont => m.name + 1;
+  double get infoLine => 1.4;
+
+  /// Three lines: the label, the value and when it was read.
+  double get infoRow => infoShown ? infoFont * infoLine * 3 + m.gap : 0;
 
   /// The height above the graph.
-  double get head => top + titleRow + stateRow + legendRow + beforeGraph;
+  double get head =>
+      top + titleRow + stateRow + legendRow + infoRow + beforeGraph;
 
   /// The graph's height at [width].
   double graph(double width) =>
@@ -474,7 +655,15 @@ class GraphPainter extends CustomPainter {
     required this.fill,
   });
 
-  final List<({Color color, List<HistoryPoint> points})> lines;
+  /// Each line's color and readings, and the color_thresholds that color
+  /// it by value instead, lowest first, empty for one color.
+  final List<
+    ({Color color, List<HistoryPoint> points, List<(double, Color)> thresholds})
+  >
+  lines;
+
+  /// mini-graph-card's `line_width`, in its drawing's units: it draws 500
+  /// wide and scales to the card, so the line grows with the card.
   final double width;
   final bool smooth;
   final bool fill;
@@ -493,13 +682,33 @@ class GraphPainter extends CustomPainter {
     final t1 = all.map((p) => p.at.millisecondsSinceEpoch).reduce(math.max);
     final span = math.max(1, t1 - t0);
     // Room for the stroke at the top and a little under the lowest value.
-    final top = width + 2, bottom = size.height * .12;
+    final stroke = math.max(1.0, width * size.width / 500);
+    final top = stroke + 2, bottom = size.height * .12;
     Offset at(HistoryPoint p) => Offset(
       (p.at.millisecondsSinceEpoch - t0) / span * size.width,
       top + (1 - (p.value - lo) / (hi - lo)) * (size.height - top - bottom),
     );
+    // A line colored by value: each threshold's color at the height its
+    // value stands on the graph, blending between them, the lowest below
+    // and the highest above, as mini-graph-card's smooth transition.
+    Shader? byValue(List<(double, Color)> thresholds, {double alpha = 1}) {
+      if (thresholds.isEmpty) return null;
+      final usable = size.height - top - bottom;
+      double fromBottom(double v) =>
+          ((size.height - (top + (1 - (v - lo) / (hi - lo)) * usable)) /
+                  size.height)
+              .clamp(0.0, 1.0);
+      final stops = [for (final (v, _) in thresholds) fromBottom(v)];
+      for (var i = 1; i < stops.length; i++) {
+        if (stops[i] < stops[i - 1]) stops[i] = stops[i - 1];
+      }
+      return ui.Gradient.linear(Offset(0, size.height), Offset.zero, [
+        for (final (_, c) in thresholds) c.withValues(alpha: alpha),
+      ], stops);
+    }
+
     // Fills first, so every line draws over them.
-    final paths = <(Color, Path)>[];
+    final paths = <(Color, Shader?, Path)>[];
     for (final l in lines) {
       if (l.points.length < 2) continue;
       final pts = [for (final p in l.points) at(p)];
@@ -521,12 +730,30 @@ class GraphPainter extends CustomPainter {
           p2.dy,
         );
       }
-      paths.add((l.color, path));
+      paths.add((l.color, byValue(l.thresholds), path));
       if (fill) {
         final area = Path.from(path)
           ..lineTo(pts.last.dx, size.height)
           ..lineTo(pts.first.dx, size.height)
           ..close();
+        final colored = byValue(l.thresholds, alpha: .3);
+        if (colored != null) {
+          // The value's colors, fading to the bottom.
+          canvas.saveLayer(Offset.zero & size, Paint());
+          canvas.drawPath(area, Paint()..shader = colored);
+          canvas.drawRect(
+            Offset.zero & size,
+            Paint()
+              ..blendMode = BlendMode.dstIn
+              ..shader = const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFFFFFFFF), Color(0x22FFFFFF)],
+              ).createShader(Offset.zero & size),
+          );
+          canvas.restore();
+          continue;
+        }
         canvas.drawPath(
           area,
           Paint()
@@ -541,13 +768,14 @@ class GraphPainter extends CustomPainter {
         );
       }
     }
-    for (final (color, path) in paths) {
+    for (final (color, shader, path) in paths) {
       canvas.drawPath(
         path,
         Paint()
           ..color = color
+          ..shader = shader
           ..style = PaintingStyle.stroke
-          ..strokeWidth = width
+          ..strokeWidth = stroke
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round,
       );

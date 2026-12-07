@@ -11721,6 +11721,15 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsMarginLeft => 'Слева';
 
   @override
+  String get nativeDashboardsGraphMin => 'Мин';
+
+  @override
+  String get nativeDashboardsGraphAverage => 'Сред';
+
+  @override
+  String get nativeDashboardsGraphMax => 'Макс';
+
+  @override
   String get nativeDashboardsFeaturesPosition => 'Расположение функций';
 
   @override

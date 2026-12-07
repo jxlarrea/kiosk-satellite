@@ -11869,6 +11869,15 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsMarginLeft => 'Links';
 
   @override
+  String get nativeDashboardsGraphMin => 'Min';
+
+  @override
+  String get nativeDashboardsGraphAverage => 'Mittel';
+
+  @override
+  String get nativeDashboardsGraphMax => 'Max';
+
+  @override
   String get nativeDashboardsFeaturesPosition => 'Position der Funktionen';
 
   @override

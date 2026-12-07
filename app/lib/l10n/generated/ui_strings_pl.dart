@@ -11756,6 +11756,15 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsMarginLeft => 'Lewy';
 
   @override
+  String get nativeDashboardsGraphMin => 'Min';
+
+  @override
+  String get nativeDashboardsGraphAverage => 'Śr.';
+
+  @override
+  String get nativeDashboardsGraphMax => 'Maks';
+
+  @override
   String get nativeDashboardsFeaturesPosition => 'Położenie funkcji';
 
   @override
