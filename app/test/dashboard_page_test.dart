@@ -50,13 +50,21 @@ void main() {
     expect(dashboardPageNeeded(c.settings), isFalse);
     expect(c.browser.pageNeeded.value, isFalse);
 
-    // View rotation moves through Home Assistant views.
+    // View rotation moves through Home Assistant views. Turned on with
+    // nothing to rotate through it never moves and needs no page.
     await c.settings.setFromJson(defs.haRotationEnabled.key, true);
     await Future<void>.delayed(Duration.zero);
+    expect(c.browser.pageNeeded.value, isFalse);
+    await set(defs.haRotationDashboards.key, jsonEncode(['lovelace/0']));
+    expect(c.browser.pageNeeded.value, isTrue);
+    await set(defs.haRotationDashboards.key, '[]');
+    expect(c.browser.pageNeeded.value, isFalse);
+    await set(defs.haRotationUrls.key, jsonEncode(['https://example.com']));
     expect(c.browser.pageNeeded.value, isTrue);
     await c.settings.setFromJson(defs.haRotationEnabled.key, false);
     await Future<void>.delayed(Duration.zero);
     expect(c.browser.pageNeeded.value, isFalse);
+    await set(defs.haRotationUrls.key, '[]');
 
     // So does the Home Assistant Dashboard screensaver.
     await set(defs.screensaverMode.key, 'dashboard');

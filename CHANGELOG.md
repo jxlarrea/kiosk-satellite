@@ -7,6 +7,9 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ### Added
 - **A tile's brightness can sit beside its name.** **Features position** in a Tile card's settings, shown once a feature such as **Brightness** is on, picks **Bottom** or **Inline**, as Home Assistant's tile card does. Inline puts the first feature in the same row as the name, so a list of lights takes one row each, as Mushroom's light card with its brightness bar. A vertical tile keeps its features under it.
 
+### Fixed
+- **View rotation with nothing to rotate keeps no WebView.** With a native start dashboard and **View rotation** on but no views or pages picked, the Home Assistant page still loaded and covered the native dashboard. Rotation now counts only when it lists something to show.
+
 ## v2026.12.3 - 2026-12-07
 
 ### Added

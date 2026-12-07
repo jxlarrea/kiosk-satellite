@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
@@ -20,6 +21,8 @@ final dashboardPageKeys = {
   defs.voiceRuntime.key,
   defs.startUrl.key,
   defs.haRotationEnabled.key,
+  defs.haRotationDashboards.key,
+  defs.haRotationUrls.key,
 };
 
 /// Whether [url] is a `ks://dashboard` link to a native dashboard.
@@ -33,8 +36,26 @@ String? nativeDashboardPath(String url) {
   return action?['type'] == 'native_dashboard' ? '${action!['path']}' : null;
 }
 
+/// Whether view rotation has anything to show: it is on and lists at least
+/// one view or page. Turned on with empty lists it never moves.
+bool rotationHasSlots(SettingsManager settings) {
+  if (!settings.get(defs.haRotationEnabled)) return false;
+  bool listed(String raw) {
+    try {
+      final list = jsonDecode(raw);
+      return list is List && list.any((e) => e is String && e.isNotEmpty);
+    } on FormatException {
+      return false;
+    }
+  }
+
+  return listed(settings.get(defs.haRotationDashboards)) ||
+      listed(settings.get(defs.haRotationUrls));
+}
+
 /// Whether the kiosk has a use for the dashboard page. Classic shows it
-/// unless its start dashboard is a native one with no view rotation.
+/// unless its start dashboard is a native one with no view rotation that
+/// has anything to rotate through.
 /// Compass needs it only for a dashboard view in its layout. Both need it
 /// for the Home Assistant Dashboard screensaver (set, or on the schedule)
 /// and Voice Satellite running in the dashboard. Without any of them the
@@ -42,7 +63,7 @@ String? nativeDashboardPath(String url) {
 bool dashboardPageNeeded(SettingsManager settings) {
   if (settings.get(defs.navStyle) != 'compass') {
     if (!isNativeDashboardLink(settings.get(defs.startUrl))) return true;
-    if (settings.get(defs.haRotationEnabled)) return true;
+    if (rotationHasSlots(settings)) return true;
   } else {
     // A native start dashboard is drawn by the app, so the view that
     // stands for the start dashboard needs no page.
