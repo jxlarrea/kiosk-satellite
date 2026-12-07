@@ -368,6 +368,20 @@ test('tracks existence and property descriptor reads including entities created 
   assert.equal(p.host.hass.states['sensor.future'], undefined);
 });
 
+test('a number read from the states is not an entity (issue #1741)', async () => {
+  const p = await page();
+  for (const value of ['0.75em', '1.5rem', '0.3s', '12.5']) {
+    assert.equal(p.root.hass.states[value], undefined);
+    assert.equal(value in p.root.hass.states, false);
+  }
+  await p.drain();
+  assert.deepEqual([...p.api.allow], ['sun.sun']);
+  assert.equal(p.api.stats().runtimeEntities, 0);
+  // A domain that only starts with a digit is still an entity.
+  assert.equal('3d_printer.future' in p.root.hass.states, false);
+  assert.equal(p.api.allow.has('3d_printer.future'), true);
+});
+
 test('retains runtime dependencies when config is rebuilt', async () => {
   const p = await page();
   void p.root.hass.states['media_player.dynamic'];

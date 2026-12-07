@@ -261,9 +261,15 @@ const wsFilterScript = r'''
     runtimeLift();
   }
 
+  // A card that takes an entity or a plain value for the same option looks
+  // the value up in hass.states to tell which it has, so a CSS length such as
+  // "0.75em" arrives here as a read (issue #1741). No entity domain is a bare
+  // number, and a read cannot be checked against hass.states the way the
+  // config scan is, because an entity that does not exist yet must stay.
+  var RUNTIME_ID = /^(?!\d+\.)[a-z_0-9]+\.[a-z0-9_]+$/;
   function runtimeRead(id, scope) {
     if (!runtimeCurrent(scope) || R.all || R.failed || typeof id !== 'string' ||
-        !/^[a-z_0-9]+\.[a-z0-9_]+$/.test(id) || R.ids.has(id)) return;
+        !RUNTIME_ID.test(id) || R.ids.has(id)) return;
     R.ids.add(id);
     if (runtimeMost()) return;
     if (S.allow && !S.allow.has(id)) {
