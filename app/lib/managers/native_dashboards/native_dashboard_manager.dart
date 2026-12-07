@@ -238,6 +238,22 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// Reads [homeInPlace] again, after what it depends on changed.
   void placeHome() => _resolveHome();
 
+  /// Moves the start URL off a native dashboard that is gone. Set by the
+  /// app, which puts it on Home Assistant's default dashboard.
+  Future<void> Function() onHomeGone = () async {};
+
+  /// The start URL links to a dashboard that is not stored, as after it
+  /// was deleted: the start URL moves to Home Assistant's default
+  /// dashboard, which the kiosk then shows in place of a blank screen.
+  Future<void> _dropMissingHome() async {
+    final link = kioskLinkAction(_homeLink);
+    if (link?['type'] != 'native_dashboard') return;
+    final path = '${link!['path']}';
+    if (byPath(path) != null) return;
+    log.info(name, 'the start dashboard $path is gone: back to Home Assistant');
+    await onHomeGone();
+  }
+
   final entities = EntityStore();
 
   /// Home Assistant's words in the app's language: its `entity_component`
@@ -512,6 +528,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         log.warn(name, 'Could not read the kept states: $e');
       }
       _resolveHome();
+      // A fleet that shares dashboards may still bring it.
+      if (_fleetToken == null) await _dropMissingHome();
     } catch (e) {
       log.warn(name, 'Could not read the stored dashboards: $e');
     }
@@ -819,7 +837,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       await transport.delete(token, id, dashboardRev(d));
       await _markFleet({..._fleetIds}..remove(id));
     }
-    return _remove(id);
+    final removed = await _remove(id);
+    await _dropMissingHome();
+    return removed;
   }
 
   Future<bool> _remove(String id) async {
@@ -934,6 +954,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       );
     }
     await _remove(id);
+    await _dropMissingHome();
   }
 
   @override
@@ -978,6 +999,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       }
     }
     await _markFleet(incoming.keys.toSet(), token: token);
+    await _dropMissingHome();
     return [
       for (final d in dashboards.value.values)
         if (!incoming.containsKey(d.id)) d.toJson(),

@@ -869,6 +869,14 @@ class AppContainer {
     browser.pageNeeded.addListener(nativeDashboards.placeHome);
     browser.pageNeeded.addListener(nativeDashboards.statusMoved);
     nativeDashboards.setHomeLink(settings.get(startUrl));
+    // A start dashboard that is gone gives way to Home Assistant's default
+    // dashboard, the page a native start URL keeps under it.
+    nativeDashboards.onHomeGone = () async {
+      final page = browser.pageStartUrl;
+      if (page.isNotEmpty) {
+        await settings.set(startUrl, page, source: 'native_dashboards');
+      }
+    };
     nativeDashboards.themeId.value = settings.get(nativeDashboardsTheme);
     // Followed rather than read once: the platform seeds it after start,
     // and a kiosk that starts with no network hears no change of it.

@@ -881,6 +881,19 @@ void main() {
       expect(socket.watched, isEmpty);
     });
 
+    test('deleting the start dashboard hands the start URL back', () async {
+      var gone = 0;
+      manager.onHomeGone = () async => gone++;
+      manager.setHomeLink('ks://dashboard/office/main');
+      await manager.put({...officeDoc(), 'id': 'other', 'path': 'other'});
+      // Another dashboard going leaves the start dashboard in place.
+      expect(await manager.delete('other'), isTrue);
+      expect(gone, 0);
+      expect(await manager.delete('office'), isTrue);
+      expect(gone, 1);
+      manager.setHomeLink('');
+    });
+
     testWidgets('the start dashboard opens and edits where it is', (
       tester,
     ) async {
