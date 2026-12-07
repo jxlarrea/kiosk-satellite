@@ -3132,6 +3132,11 @@ class _SchemaRowState extends State<_SchemaRow> {
         return _NavButtons(row: row, onChanged: changed);
       case 'views':
         return _ViewOrder(row: row, onChanged: changed);
+      case 'thresholds':
+        return _Row(
+          title: row.title,
+          child: _Thresholds(row: row, onChanged: changed),
+        );
       case 'entities':
         // An Entities card's rows or a Mini graph's lines, each with a
         // remove button, a graph's with its color, and Add entity.
@@ -3899,6 +3904,92 @@ class IconField extends StatelessWidget {
           onChanged(picked.isEmpty ? null : picked);
         },
       ),
+    );
+  }
+}
+
+/// A Mini graph's colors by value: each a color and the value it starts
+/// at, with a remove button, then Add color. The value is typed in.
+class _Thresholds extends StatelessWidget {
+  const _Thresholds({required this.row, required this.onChanged});
+
+  final SettingRow row;
+  final ValueChanged<Object?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10n(context);
+    final list = [
+      for (final th in row.value as List? ?? const [])
+        (th as Map).cast<String, Object?>(),
+    ];
+    String text(Object? v) => switch (v) {
+      final num n when n == n.roundToDouble() => '${n.round()}',
+      final num n => '$n',
+      _ => '',
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, th) in list.indexed)
+          Padding(
+            key: ValueKey(i),
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              children: [
+                _RowColor(
+                  value: th['color'] as String?,
+                  onChanged: (c) => onChanged([
+                    for (final (j, x) in list.indexed)
+                      j == i ? withField(x, 'color', c) : x,
+                  ]),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextFormField(
+                    initialValue: text(th['value']),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                      signed: true,
+                    ),
+                    decoration: const InputDecoration(isDense: true),
+                    onChanged: (v) {
+                      final n = num.tryParse(v.trim());
+                      if (n == null) return;
+                      onChanged([
+                        for (final (j, x) in list.indexed)
+                          j == i ? withField(x, 'value', n) : x,
+                      ]);
+                    },
+                  ),
+                ),
+                IconButton(
+                  tooltip: l.commonRemove,
+                  icon: const Icon(Icons.close),
+                  onPressed: () => onChanged([...list]..removeAt(i)),
+                ),
+              ],
+            ),
+          ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            onPressed: () {
+              // The next color starts above the highest so far.
+              final top = list
+                  .map((th) => th['value'])
+                  .whereType<num>()
+                  .fold<num>(0, (a, b) => b > a ? b : a);
+              onChanged([
+                ...list,
+                {'value': list.isEmpty ? 0 : top + 1, 'color': '#3498db'},
+              ]);
+            },
+            icon: const Icon(Icons.add),
+            label: Text(l.nativeDashboardsAddColor),
+          ),
+        ),
+      ],
     );
   }
 }

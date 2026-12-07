@@ -90,7 +90,11 @@ class NavigationCard extends StatelessWidget {
               // goes and the icon gives up the few pixels the line needs.
               // Shorter still, the icon shows alone.
               final fontSize = m.state - 1;
-              final iconSize = m.rowHeight < 56 ? 22.0 : 24.0;
+              // Its own Icon size, else the screen's usual.
+              final iconSize = switch (card.config['icon_size']) {
+                final num n when n > 0 => n.toDouble().clamp(12.0, 64.0),
+                _ => m.rowHeight < 56 ? 22.0 : 24.0,
+              };
               const lineHeight = 1.2;
               final line = fontSize * lineHeight;
               Widget button(NavigationButton b, {double? room}) {

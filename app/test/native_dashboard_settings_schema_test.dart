@@ -194,6 +194,95 @@ void main() {
     );
   });
 
+  testWidgets('a Mini graph turns min, max and average on under Show', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    final card = <String, Object?>{
+      'type': 'mini-graph',
+      'entities': [
+        {'entity': 'sensor.grid'},
+      ],
+    };
+    final show = row(cardSettings(context, card, h24: false), 'show');
+    // On by default but these two, as in mini-graph-card.
+    expect(show.value, ['name', 'icon', 'state', 'legend', 'fill']);
+    final on = show.apply!([
+      'name',
+      'icon',
+      'state',
+      'legend',
+      'fill',
+      'extrema',
+      'average',
+    ]);
+    expect(on['show'], {'extrema': true, 'average': true});
+    final again = row(cardSettings(context, on, h24: false), 'show');
+    expect(again.value, contains('extrema'));
+    // Name off and min and max off again: only what differs is kept.
+    final off = again.apply!(['icon', 'state', 'legend', 'fill', 'average']);
+    expect(off['show'], {'name': false, 'average': true});
+    // Its look: line color, colors by value, points, state size.
+    final groups = cardSettings(context, card, h24: false);
+    expect(
+      row(groups, 'line_color').apply!('#ff9800')['line_color'],
+      '#ff9800',
+    );
+    final colored = row(groups, 'color_thresholds').apply!([
+      {'value': 2800, 'color': '#4caf50'},
+      {'value': 0, 'color': '#95a5a6'},
+    ]);
+    expect(colored['color_thresholds'], [
+      {'value': 2800, 'color': '#4caf50'},
+      {'value': 0, 'color': '#95a5a6'},
+    ]);
+    expect(
+      row(
+        groups,
+        'color_thresholds',
+      ).apply!(<Object?>[]).containsKey('color_thresholds'),
+      isFalse,
+    );
+    expect(row(groups, 'points_per_hour').value, '0.5');
+    expect(row(groups, 'points_per_hour').apply!('30')['points_per_hour'], 30);
+    expect(
+      row(
+        groups,
+        'points_per_hour',
+      ).apply!('0.5').containsKey('points_per_hour'),
+      isFalse,
+    );
+    expect(row(groups, 'aggregate_func').value, 'avg');
+    expect(
+      row(groups, 'aggregate_func').apply!('max')['aggregate_func'],
+      'max',
+    );
+    expect(row(groups, 'font_size').apply!(130)['font_size'], 130);
+    expect(
+      row(groups, 'font_size').apply!(100).containsKey('font_size'),
+      isFalse,
+    );
+  });
+
+  testWidgets('a camera takes an aspect ratio and a Navigation card an icon '
+      'size', (tester) async {
+    final context = await contextOf(tester);
+    final camera = row(
+      cardSettings(context, {'type': 'picture-entity'}, h24: false),
+      'aspect_ratio',
+    );
+    expect(camera.value, 'auto');
+    expect(camera.apply!('4:3')['aspect_ratio'], '4:3');
+    expect(camera.apply!('auto').containsKey('aspect_ratio'), isFalse);
+    final nav = row(
+      cardSettings(context, {'type': 'navigation'}, h24: false),
+      'icon_size',
+    );
+    expect(nav.value, 24);
+    expect(nav.apply!(32)['icon_size'], 32);
+    expect(nav.apply!(24).containsKey('icon_size'), isFalse);
+  });
+
   testWidgets('a dock and a Navigation card describe their settings', (
     tester,
   ) async {

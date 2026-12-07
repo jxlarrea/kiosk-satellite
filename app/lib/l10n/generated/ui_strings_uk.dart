@@ -11743,6 +11743,48 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsMarginLeft => 'Зліва';
 
   @override
+  String get nativeDashboardsGraphExtrema => 'Мін. і макс.';
+
+  @override
+  String get nativeDashboardsGraphAverageShown => 'Середнє';
+
+  @override
+  String get nativeDashboardsLineColor => 'Колір лінії';
+
+  @override
+  String get nativeDashboardsColorThresholds => 'Кольори за значенням';
+
+  @override
+  String get nativeDashboardsAddColor => 'Додати колір';
+
+  @override
+  String get nativeDashboardsPointsPerHour => 'Точок на годину';
+
+  @override
+  String get nativeDashboardsPointValue => 'Кожна точка показує';
+
+  @override
+  String get nativeDashboardsPointHighest => 'Найвище';
+
+  @override
+  String get nativeDashboardsPointLowest => 'Найнижче';
+
+  @override
+  String get nativeDashboardsPointFirst => 'Перше';
+
+  @override
+  String get nativeDashboardsPointLast => 'Останнє';
+
+  @override
+  String get nativeDashboardsStateSize => 'Розмір значення';
+
+  @override
+  String get nativeDashboardsAspectRatio => 'Співвідношення сторін';
+
+  @override
+  String get nativeDashboardsIconSize => 'Розмір значків';
+
+  @override
   String get nativeDashboardsGraphMin => 'Мін';
 
   @override

@@ -2336,6 +2336,7 @@ select.field.nde-select { width: auto; height: 38px; margin: 0; font-size: 14px;
 .nds-nav-text > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nds-nav-where { color: var(--muted); font-size: 12.5px; }
 .nds-view-row { padding: 0 8px; border-radius: 12px; }
+.nds-threshold .field { flex: 1; min-width: 0; }
 .nds-view-row.here { background: var(--secondary-container); color: var(--on-secondary-container); }
 .nds-view-row.here .nds-nav-text { font-weight: 600; }
 .nde-mark { position: absolute; background: var(--primary); border-radius: 2px; pointer-events: none; z-index: 3; }

@@ -11831,6 +11831,48 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsMarginLeft => 'Gauche';
 
   @override
+  String get nativeDashboardsGraphExtrema => 'Min. et max.';
+
+  @override
+  String get nativeDashboardsGraphAverageShown => 'Moyenne';
+
+  @override
+  String get nativeDashboardsLineColor => 'Couleur de la ligne';
+
+  @override
+  String get nativeDashboardsColorThresholds => 'Couleurs selon la valeur';
+
+  @override
+  String get nativeDashboardsAddColor => 'Ajouter une couleur';
+
+  @override
+  String get nativeDashboardsPointsPerHour => 'Points par heure';
+
+  @override
+  String get nativeDashboardsPointValue => 'Chaque point montre';
+
+  @override
+  String get nativeDashboardsPointHighest => 'Plus haut';
+
+  @override
+  String get nativeDashboardsPointLowest => 'Plus bas';
+
+  @override
+  String get nativeDashboardsPointFirst => 'Premier';
+
+  @override
+  String get nativeDashboardsPointLast => 'Dernier';
+
+  @override
+  String get nativeDashboardsStateSize => 'Taille de la valeur';
+
+  @override
+  String get nativeDashboardsAspectRatio => 'Format d\'image';
+
+  @override
+  String get nativeDashboardsIconSize => 'Taille des icônes';
+
+  @override
   String get nativeDashboardsGraphMin => 'Min';
 
   @override

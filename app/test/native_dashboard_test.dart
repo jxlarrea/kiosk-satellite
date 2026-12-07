@@ -1995,6 +1995,29 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a Navigation card draws its icons at the size it sets', (
+      tester,
+    ) async {
+      final doc = officeDoc();
+      doc['docks'] = [
+        {
+          'id': 'k1',
+          'edge': 'left',
+          'cards': [
+            {'type': 'navigation', 'icon_size': 40},
+          ],
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      await pumpScreen(tester, const Size(1280, 800));
+      final icon = tester
+          .widgetList<MdiIcon>(find.byType(MdiIcon))
+          .firstWhere((i) => i.name == 'mdi:view-dashboard-outline');
+      expect(icon.size, 40);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a word wider than a narrow rail stays whole', (tester) async {
       final doc = officeDoc();
       (doc['views'] as List).add({
@@ -2092,6 +2115,57 @@ void main() {
       await tester.tap(find.byTooltip('Undo'));
       await tester.pump();
       expect(manager.editor.value!.dashboard.docks, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Mini graph sets its colors by value in the editor', (
+      tester,
+    ) async {
+      final doc = officeDoc();
+      final first = ((doc['views'] as List).first as Map)['sections'] as List;
+      final cards = (first.first as Map)['cards'] as List;
+      cards.add({
+        'type': 'mini-graph',
+        'entities': [
+          {'entity': 'light.office_cove_lights'},
+        ],
+        'color_thresholds': [
+          {'value': 0, 'color': '#95a5a6'},
+          {'value': 2800, 'color': '#4caf50'},
+        ],
+      });
+      await tester.runAsync(() => manager.put(doc));
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      final editor = manager.editor.value!;
+      editor.select((view: 0, section: 0, card: cards.length - 1));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Card settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Graph'));
+      await tester.pumpAndSettle();
+      expect(find.text('Colors by value'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, '2800'), findsOneWidget);
+      List thresholds() {
+        final views = manager.editor.value!.doc['views'] as List;
+        final sections = (views.first as Map)['sections'] as List;
+        final cards = (sections.first as Map)['cards'] as List;
+        return (cards.last as Map)['color_thresholds'] as List;
+      }
+
+      // A value typed in, then another color added above the highest.
+      await tester.enterText(
+        find.widgetWithText(TextFormField, '2800'),
+        '3000',
+      );
+      await tester.pump();
+      expect((thresholds()[1] as Map)['value'], 3000);
+      await tester.ensureVisible(find.text('Add color'));
+      await tester.tap(find.text('Add color'));
+      await tester.pumpAndSettle();
+      expect(thresholds(), hasLength(3));
+      expect((thresholds()[2] as Map)['value'], 3001);
       expect(tester.takeException(), isNull);
     });
 

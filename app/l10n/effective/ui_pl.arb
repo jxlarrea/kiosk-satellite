@@ -44012,6 +44012,160 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsGraphExtrema": "Min. i maks.",
+  "@nativeDashboardsGraphExtrema": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card settings, a chip under Show beside Name, Icon, State, Legend and Fill: shows the lowest and highest reading of the hours shown, with when each was read, under the state. Off by default, as mini-graph-card's extrema.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsGraphAverageShown": "Średnia",
+  "@nativeDashboardsGraphAverageShown": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card settings, a chip under Show beside Name, Icon, State, Legend and Fill: shows the average of the hours shown under the state. Off by default, as mini-graph-card's average.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsLineColor": "Kolor linii",
+  "@nativeDashboardsLineColor": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card setting: the color of the graph's line, used when the entity has no color of its own and no colors by value apply.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsColorThresholds": "Kolory według wartości",
+  "@nativeDashboardsColorThresholds": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card setting, a list of colors each with the value it starts at: the line and its fill take the color of the value they show, blending between them, as mini-graph-card's color_thresholds.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAddColor": "Dodaj kolor",
+  "@nativeDashboardsAddColor": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button under Colors by value in Mini graph card settings that adds another color and the value it starts at.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsPointsPerHour": "Punkty na godzinę",
+  "@nativeDashboardsPointsPerHour": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card setting: how many points the graph draws for each hour, each combining the readings of its time.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsPointValue": "Każdy punkt pokazuje",
+  "@nativeDashboardsPointValue": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card setting: what a point of the graph shows of the readings it combines. Choices: Average, Highest, Lowest, First, Last.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsPointHighest": "Najwyższa",
+  "@nativeDashboardsPointHighest": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Each point shows in Mini graph card settings: the highest reading of the point's time.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsPointLowest": "Najniższa",
+  "@nativeDashboardsPointLowest": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Each point shows in Mini graph card settings: the lowest reading of the point's time.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsPointFirst": "Pierwsza",
+  "@nativeDashboardsPointFirst": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Each point shows in Mini graph card settings: the first reading of the point's time.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsPointLast": "Ostatnia",
+  "@nativeDashboardsPointLast": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Each point shows in Mini graph card settings: the last reading of the point's time.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStateSize": "Rozmiar wartości",
+  "@nativeDashboardsStateSize": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card setting: the size of the value shown above the graph, in percent of its usual size.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAspectRatio": "Proporcje obrazu",
+  "@nativeDashboardsAspectRatio": {
+    "context": "Native Dashboards:Editor",
+    "description": "Camera card setting: the shape of the card, such as 16:9 or 4:3. Auto follows the video.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsIconSize": "Rozmiar ikon",
+  "@nativeDashboardsIconSize": {
+    "context": "Native Dashboards:Editor",
+    "description": "Navigation card setting: the size of the icons on its buttons, in pixels.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsGraphMin": "Min",
   "@nativeDashboardsGraphMin": {
     "context": "Native Dashboards:Cards",

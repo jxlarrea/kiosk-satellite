@@ -11756,6 +11756,48 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsMarginLeft => 'Lewy';
 
   @override
+  String get nativeDashboardsGraphExtrema => 'Min. i maks.';
+
+  @override
+  String get nativeDashboardsGraphAverageShown => 'Średnia';
+
+  @override
+  String get nativeDashboardsLineColor => 'Kolor linii';
+
+  @override
+  String get nativeDashboardsColorThresholds => 'Kolory według wartości';
+
+  @override
+  String get nativeDashboardsAddColor => 'Dodaj kolor';
+
+  @override
+  String get nativeDashboardsPointsPerHour => 'Punkty na godzinę';
+
+  @override
+  String get nativeDashboardsPointValue => 'Każdy punkt pokazuje';
+
+  @override
+  String get nativeDashboardsPointHighest => 'Najwyższa';
+
+  @override
+  String get nativeDashboardsPointLowest => 'Najniższa';
+
+  @override
+  String get nativeDashboardsPointFirst => 'Pierwsza';
+
+  @override
+  String get nativeDashboardsPointLast => 'Ostatnia';
+
+  @override
+  String get nativeDashboardsStateSize => 'Rozmiar wartości';
+
+  @override
+  String get nativeDashboardsAspectRatio => 'Proporcje obrazu';
+
+  @override
+  String get nativeDashboardsIconSize => 'Rozmiar ikon';
+
+  @override
   String get nativeDashboardsGraphMin => 'Min';
 
   @override

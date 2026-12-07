@@ -11721,6 +11721,48 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsMarginLeft => 'Слева';
 
   @override
+  String get nativeDashboardsGraphExtrema => 'Мин. и макс.';
+
+  @override
+  String get nativeDashboardsGraphAverageShown => 'Среднее';
+
+  @override
+  String get nativeDashboardsLineColor => 'Цвет линии';
+
+  @override
+  String get nativeDashboardsColorThresholds => 'Цвета по значению';
+
+  @override
+  String get nativeDashboardsAddColor => 'Добавить цвет';
+
+  @override
+  String get nativeDashboardsPointsPerHour => 'Точек в час';
+
+  @override
+  String get nativeDashboardsPointValue => 'Каждая точка показывает';
+
+  @override
+  String get nativeDashboardsPointHighest => 'Наибольшее';
+
+  @override
+  String get nativeDashboardsPointLowest => 'Наименьшее';
+
+  @override
+  String get nativeDashboardsPointFirst => 'Первое';
+
+  @override
+  String get nativeDashboardsPointLast => 'Последнее';
+
+  @override
+  String get nativeDashboardsStateSize => 'Размер значения';
+
+  @override
+  String get nativeDashboardsAspectRatio => 'Соотношение сторон';
+
+  @override
+  String get nativeDashboardsIconSize => 'Размер значков';
+
+  @override
   String get nativeDashboardsGraphMin => 'Мин';
 
   @override

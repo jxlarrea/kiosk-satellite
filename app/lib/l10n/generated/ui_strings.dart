@@ -20373,6 +20373,90 @@ abstract class UiStrings {
   /// **'Left'**
   String get nativeDashboardsMarginLeft;
 
+  /// Mini graph card settings, a chip under Show beside Name, Icon, State, Legend and Fill: shows the lowest and highest reading of the hours shown, with when each was read, under the state. Off by default, as mini-graph-card's extrema.
+  ///
+  /// In en, this message translates to:
+  /// **'Min and max'**
+  String get nativeDashboardsGraphExtrema;
+
+  /// Mini graph card settings, a chip under Show beside Name, Icon, State, Legend and Fill: shows the average of the hours shown under the state. Off by default, as mini-graph-card's average.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get nativeDashboardsGraphAverageShown;
+
+  /// Mini graph card setting: the color of the graph's line, used when the entity has no color of its own and no colors by value apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Line color'**
+  String get nativeDashboardsLineColor;
+
+  /// Mini graph card setting, a list of colors each with the value it starts at: the line and its fill take the color of the value they show, blending between them, as mini-graph-card's color_thresholds.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors by value'**
+  String get nativeDashboardsColorThresholds;
+
+  /// Button under Colors by value in Mini graph card settings that adds another color and the value it starts at.
+  ///
+  /// In en, this message translates to:
+  /// **'Add color'**
+  String get nativeDashboardsAddColor;
+
+  /// Mini graph card setting: how many points the graph draws for each hour, each combining the readings of its time.
+  ///
+  /// In en, this message translates to:
+  /// **'Points per hour'**
+  String get nativeDashboardsPointsPerHour;
+
+  /// Mini graph card setting: what a point of the graph shows of the readings it combines. Choices: Average, Highest, Lowest, First, Last.
+  ///
+  /// In en, this message translates to:
+  /// **'Each point shows'**
+  String get nativeDashboardsPointValue;
+
+  /// Choice of Each point shows in Mini graph card settings: the highest reading of the point's time.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest'**
+  String get nativeDashboardsPointHighest;
+
+  /// Choice of Each point shows in Mini graph card settings: the lowest reading of the point's time.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest'**
+  String get nativeDashboardsPointLowest;
+
+  /// Choice of Each point shows in Mini graph card settings: the first reading of the point's time.
+  ///
+  /// In en, this message translates to:
+  /// **'First'**
+  String get nativeDashboardsPointFirst;
+
+  /// Choice of Each point shows in Mini graph card settings: the last reading of the point's time.
+  ///
+  /// In en, this message translates to:
+  /// **'Last'**
+  String get nativeDashboardsPointLast;
+
+  /// Mini graph card setting: the size of the value shown above the graph, in percent of its usual size.
+  ///
+  /// In en, this message translates to:
+  /// **'State size'**
+  String get nativeDashboardsStateSize;
+
+  /// Camera card setting: the shape of the card, such as 16:9 or 4:3. Auto follows the video.
+  ///
+  /// In en, this message translates to:
+  /// **'Aspect ratio'**
+  String get nativeDashboardsAspectRatio;
+
+  /// Navigation card setting: the size of the icons on its buttons, in pixels.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon size'**
+  String get nativeDashboardsIconSize;
+
   /// Mini graph card: label over the lowest reading of the hours shown, as mini-graph-card's extrema. Keep it short, an abbreviation is fine.
   ///
   /// In en, this message translates to:

@@ -11114,6 +11114,48 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsMarginLeft => '左';
 
   @override
+  String get nativeDashboardsGraphExtrema => '最低和最高';
+
+  @override
+  String get nativeDashboardsGraphAverageShown => '平均值';
+
+  @override
+  String get nativeDashboardsLineColor => '线条颜色';
+
+  @override
+  String get nativeDashboardsColorThresholds => '按数值着色';
+
+  @override
+  String get nativeDashboardsAddColor => '添加颜色';
+
+  @override
+  String get nativeDashboardsPointsPerHour => '每小时点数';
+
+  @override
+  String get nativeDashboardsPointValue => '每个点显示';
+
+  @override
+  String get nativeDashboardsPointHighest => '最高';
+
+  @override
+  String get nativeDashboardsPointLowest => '最低';
+
+  @override
+  String get nativeDashboardsPointFirst => '第一个';
+
+  @override
+  String get nativeDashboardsPointLast => '最后一个';
+
+  @override
+  String get nativeDashboardsStateSize => '数值大小';
+
+  @override
+  String get nativeDashboardsAspectRatio => '宽高比';
+
+  @override
+  String get nativeDashboardsIconSize => '图标大小';
+
+  @override
   String get nativeDashboardsGraphMin => '最低';
 
   @override
@@ -29089,6 +29131,48 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsMarginLeft => '左';
+
+  @override
+  String get nativeDashboardsGraphExtrema => '最低和最高';
+
+  @override
+  String get nativeDashboardsGraphAverageShown => '平均值';
+
+  @override
+  String get nativeDashboardsLineColor => '线条颜色';
+
+  @override
+  String get nativeDashboardsColorThresholds => '按数值着色';
+
+  @override
+  String get nativeDashboardsAddColor => '添加颜色';
+
+  @override
+  String get nativeDashboardsPointsPerHour => '每小时点数';
+
+  @override
+  String get nativeDashboardsPointValue => '每个点显示';
+
+  @override
+  String get nativeDashboardsPointHighest => '最高';
+
+  @override
+  String get nativeDashboardsPointLowest => '最低';
+
+  @override
+  String get nativeDashboardsPointFirst => '第一个';
+
+  @override
+  String get nativeDashboardsPointLast => '最后一个';
+
+  @override
+  String get nativeDashboardsStateSize => '数值大小';
+
+  @override
+  String get nativeDashboardsAspectRatio => '宽高比';
+
+  @override
+  String get nativeDashboardsIconSize => '图标大小';
 
   @override
   String get nativeDashboardsGraphMin => '最低';

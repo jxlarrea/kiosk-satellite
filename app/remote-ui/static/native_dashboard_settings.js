@@ -606,6 +606,8 @@ export function settingsPanel({ load, change, onClose, actions = [] }) {
         return navButtons(row, send);
       case 'views':
         return viewOrder(row, send);
+      case 'thresholds':
+        return rowShell(row.title, { child: thresholds(row, send) });
       case 'visibility':
         return conditionsEditor(row.value || [], data, send);
       case 'columns':
@@ -683,6 +685,41 @@ function navButtons(row, send) {
     reset.addEventListener('click', () => send(null));
     wrap.appendChild(reset);
   }
+  return wrap;
+}
+
+// A Mini graph's colors by value, as the kiosk's panel lists them: each a
+// color and the value it starts at, with a remove button, then Add color.
+function thresholds(row, send) {
+  const list = row.value || [];
+  const wrap = el('div', 'nds-entities');
+  list.forEach((th, i) => {
+    const line = el('div', 'nds-row-head nds-threshold');
+    const value = el('input', 'field');
+    value.type = 'number';
+    value.step = 'any';
+    value.value = th.value ?? '';
+    value.addEventListener('change', () => {
+      const n = Number(value.value);
+      if (value.value.trim() === '' || !Number.isFinite(n)) { value.value = th.value ?? ''; return; }
+      send(list.map((x, j) => (j === i ? { ...x, value: n } : x)));
+    });
+    line.append(
+      colorDot(th.color, (color) => send(list.map((x, j) => (j === i ? withKey(x, 'color', color) : x)))),
+      value,
+      iconButton(CLOSE, t('commonRemove'), () => send(list.filter((_, j) => j !== i))),
+    );
+    wrap.appendChild(line);
+  });
+  const add = el('button', 'btn-text nds-add-btn');
+  add.type = 'button';
+  add.append(icon(PLUS), el('span', null, t('nativeDashboardsAddColor')));
+  // The next color starts above the highest so far.
+  add.addEventListener('click', () => {
+    const top = list.reduce((a, th) => (typeof th.value === 'number' && th.value > a ? th.value : a), 0);
+    send([...list, { value: list.length ? top + 1 : 0, color: '#3498db' }]);
+  });
+  wrap.appendChild(add);
   return wrap;
 }
 

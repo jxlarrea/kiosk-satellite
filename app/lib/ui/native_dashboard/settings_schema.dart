@@ -671,12 +671,44 @@ List<SettingGroup> cardSettings(
         on: card['show_name'] != false,
         store: (v) => v ? null : false,
       ),
+      SettingRow(
+        id: 'icon_size',
+        kind: 'step',
+        title: l.nativeDashboardsIconSize,
+        value: number('icon_size', 24),
+        shown: '${number('icon_size', 24)} px',
+        min: 12,
+        max: 64,
+        step: 2,
+        apply: (v) => set('icon_size', v == 24 ? null : v),
+      ),
     ] else if (type == 'picture-entity') ...[
       toggle(
         'camera_view',
         l.nativeDashboardsLiveVideo,
         on: card['camera_view'] == 'live',
         store: (v) => v ? 'live' : null,
+      ),
+      // Home Assistant's aspect_ratio: the card's shape, else the video's.
+      SettingRow(
+        id: 'aspect_ratio',
+        kind: 'select',
+        title: l.nativeDashboardsAspectRatio,
+        value: switch ('${card['aspect_ratio'] ?? ''}') {
+          '16:9' ||
+          '4:3' ||
+          '3:2' ||
+          '1:1' ||
+          '21:9' ||
+          '9:16' => '${card['aspect_ratio']}',
+          _ => 'auto',
+        },
+        options: [
+          ('auto', l.nativeDashboardsAuto),
+          for (final r in const ['16:9', '4:3', '3:2', '1:1', '21:9', '9:16'])
+            (r, r),
+        ],
+        apply: (v) => set('aspect_ratio', v == 'auto' ? null : v),
       ),
       SettingRow(
         id: 'fit_mode',
@@ -964,6 +996,94 @@ List<SettingGroup> cardSettings(
       max: 10,
       apply: (v) => set('line_width', v == 5 ? null : v),
     ),
+    // The first line's color when it has none of its own and no colors
+    // by value apply.
+    SettingRow(
+      id: 'line_color',
+      kind: 'color',
+      title: l.nativeDashboardsLineColor,
+      value: switch (card['line_color']) {
+        final List list when list.isNotEmpty => '${list.first}',
+        final String c => c,
+        _ => null,
+      },
+      apply: (v) => set('line_color', v),
+    ),
+    // mini-graph-card's color_thresholds: the line and its fill take each
+    // color from its value up, blending between them.
+    SettingRow(
+      id: 'color_thresholds',
+      kind: 'thresholds',
+      title: l.nativeDashboardsColorThresholds,
+      value: [
+        if (card['color_thresholds'] case final List list)
+          for (final th in list)
+            if (th is Map) th.cast<String, Object?>(),
+      ],
+      apply: (v) => set(
+        'color_thresholds',
+        v is List && v.isNotEmpty
+            ? [
+                for (final th in v)
+                  if (th is Map)
+                    {
+                      'value': th['value'] is num ? th['value'] : 0,
+                      'color': ?th['color'],
+                    },
+              ]
+            : null,
+      ),
+    ),
+    SettingRow(
+      id: 'points_per_hour',
+      kind: 'select',
+      title: l.nativeDashboardsPointsPerHour,
+      value: switch (card['points_per_hour']) {
+        final num n when n == n.roundToDouble() => '${n.round()}',
+        final num n => '$n',
+        _ => '0.5',
+      },
+      options: [
+        for (final n in const ['0.5', '1', '2', '4', '6', '12', '30', '60'])
+          (n, n),
+      ],
+      // mini-graph-card's default, one point each two hours, left out.
+      apply: (v) {
+        final n = num.tryParse('$v');
+        return set(
+          'points_per_hour',
+          n == null || n == 0.5 ? null : (n == n.round() ? n.round() : n),
+        );
+      },
+    ),
+    SettingRow(
+      id: 'aggregate_func',
+      kind: 'select',
+      title: l.nativeDashboardsPointValue,
+      value: switch (card['aggregate_func']) {
+        'max' || 'min' || 'first' || 'last' => '${card['aggregate_func']}',
+        _ => 'avg',
+      },
+      options: [
+        ('avg', l.nativeDashboardsGraphAverageShown),
+        ('max', l.nativeDashboardsPointHighest),
+        ('min', l.nativeDashboardsPointLowest),
+        ('first', l.nativeDashboardsPointFirst),
+        ('last', l.nativeDashboardsPointLast),
+      ],
+      apply: (v) => set('aggregate_func', v == 'avg' ? null : v),
+    ),
+    SettingRow(
+      id: 'font_size',
+      kind: 'step',
+      title: l.nativeDashboardsStateSize,
+      value: number('font_size', 100),
+      shown: '${number('font_size', 100)} %',
+      min: 50,
+      max: 200,
+      step: 5,
+      apply: (v) => set('font_size', v == 100 ? null : v),
+    ),
     SettingRow(
       id: 'decimals',
       kind: 'step',
@@ -990,7 +1110,8 @@ List<SettingGroup> cardSettings(
       ],
       apply: (v) => set('align_state', v == 'left' ? null : v),
     ),
-    // mini-graph-card's `show` switches.
+    // mini-graph-card's `show` switches: name to fill on unless turned
+    // off, extrema and average off unless turned on, as there.
     SettingRow(
       id: 'show',
       kind: 'chips',
@@ -998,6 +1119,8 @@ List<SettingGroup> cardSettings(
       value: [
         for (final key in const ['name', 'icon', 'state', 'legend', 'fill'])
           if (show[key] != false) key,
+        for (final key in const ['extrema', 'average'])
+          if (show[key] == true) key,
       ],
       options: [
         ('name', l.calendarEditName),
@@ -1005,6 +1128,8 @@ List<SettingGroup> cardSettings(
         ('state', l.nativeDashboardsInfoState),
         ('legend', l.nativeDashboardsLegend),
         ('fill', l.nativeDashboardsFill),
+        ('extrema', l.nativeDashboardsGraphExtrema),
+        ('average', l.nativeDashboardsGraphAverageShown),
       ],
       apply: (v) {
         final on = {if (v is List) ...v.map((e) => '$e')};
@@ -1012,6 +1137,8 @@ List<SettingGroup> cardSettings(
           ...show,
           for (final key in const ['name', 'icon', 'state', 'legend', 'fill'])
             key: on.contains(key) ? null : false,
+          for (final key in const ['extrema', 'average'])
+            key: on.contains(key) ? true : null,
         }..removeWhere((_, x) => x == null);
         return set('show', next.isEmpty ? null : next);
       },
@@ -1806,7 +1933,8 @@ List<SettingGroup> dockSettings(
         title: side ? l.nativeDashboardsWidth : l.nativeDashboardsHeight,
         value: size,
         shown: '$size px',
-        min: 48,
+        // Down to a slim bar of icons.
+        min: 32,
         max: 320,
         step: 4,
         apply: (v) => set('size', v == usual ? null : v),

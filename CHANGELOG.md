@@ -5,6 +5,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ## Unreleased
 
 ### Added
+- **More card settings in the dashboard editor.** On the kiosk and in the remote admin, a Mini graph card now sets **Colors by value** (each color and the value it starts at, with **Add color**), **Line color**, **Points per hour**, **Each point shows** (Average, Highest, Lowest, First or Last), **State size** and, under **Show**, **Min and max** and **Average**. A Camera card sets its **Aspect ratio**, and a Navigation card the **Icon size** of its buttons. A dock can now be as slim as 32 px.
 - **The Mini graph card looks like mini-graph-card.** `color_thresholds` now color the line and its fill by value, blending from one threshold's color to the next, where the whole line took the color of the latest value. `show: extrema` and `show: average` add the row of **Min**, **Avg** and **Max** under the state, min and max with the time they were read. `line_width` grows with the card as in mini-graph-card, and with the name and icon hidden the state starts at the top.
 - **A tile's brightness can sit beside its name.** **Features position** in a Tile card's settings, shown once a feature such as **Brightness** is on, picks **Bottom** or **Inline**, as Home Assistant's tile card does. Inline puts the first feature in the same row as the name, so a list of lights takes one row each, as Mushroom's light card with its brightness bar. A vertical tile keeps its features under it.
 
