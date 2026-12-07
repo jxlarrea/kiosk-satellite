@@ -89,6 +89,8 @@
   "nativeDashboardsMargins": "边距",
   "nativeDashboardsMarginTop": "上",
   "nativeDashboardsMarginLeft": "左",
+  "nativeDashboardsFeaturesPosition": "功能位置",
+  "nativeDashboardsFeaturesInline": "同一行",
   "nativeDashboardsMarginBottom": "下",
   "nativeDashboardsMarginRight": "右",
   "nativeDashboardsVisibilityHint": "满足所有条件时显示。",

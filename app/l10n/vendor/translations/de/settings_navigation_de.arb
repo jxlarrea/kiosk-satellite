@@ -89,6 +89,8 @@
   "nativeDashboardsMargins": "Ränder",
   "nativeDashboardsMarginTop": "Oben",
   "nativeDashboardsMarginLeft": "Links",
+  "nativeDashboardsFeaturesPosition": "Position der Funktionen",
+  "nativeDashboardsFeaturesInline": "In einer Zeile",
   "nativeDashboardsMarginBottom": "Unten",
   "nativeDashboardsMarginRight": "Rechts",
   "nativeDashboardsVisibilityHint": "Wird angezeigt, wenn alle Bedingungen erfüllt sind.",

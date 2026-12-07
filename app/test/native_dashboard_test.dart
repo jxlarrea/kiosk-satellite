@@ -2443,6 +2443,51 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a tile can show its brightness beside its name', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'light.hall': {
+            's': 'on',
+            'a': {
+              'friendly_name': 'Hall',
+              'brightness': 128,
+              'supported_color_modes': ['brightness'],
+            },
+          },
+        },
+      });
+      final tile = {
+        'type': 'tile',
+        'entity': 'light.hall',
+        'features': [
+          {'type': 'light-brightness'},
+        ],
+        'features_position': 'inline',
+      };
+      // One row, as Home Assistant's tile with features_position: inline.
+      expect(DashboardCard.fromJson(tile, 'card').grid.rows, 1);
+      expect(
+        DashboardCard.fromJson({...tile, 'vertical': true}, 'card').grid.rows,
+        3,
+      );
+      await pumpCard(tester, {
+        ...tile,
+        'grid_options': {'columns': 12},
+      });
+      final name = tester.getRect(find.text('Hall'));
+      final bar = tester.getRect(
+        find.byWidgetPredicate(
+          (w) => w.runtimeType.toString() == '_BrightnessFeature',
+        ),
+      );
+      // The bar sits to the right of the name, on the same line.
+      expect(bar.left, greaterThan(name.right));
+      expect((bar.center.dy - name.center.dy).abs(), lessThan(20));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a sensor shows the decimals Home Assistant sets for it', (
       tester,
     ) async {

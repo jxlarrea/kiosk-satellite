@@ -360,6 +360,14 @@ class DashboardCard {
         if (f is Map && f['type'] is String) f['type'] as String,
   ];
 
+  /// Whether a tile shows its first feature beside its name, as Home
+  /// Assistant's `features_position: inline`, rather than in rows under
+  /// it. A vertical tile keeps them under it, as in Home Assistant.
+  bool get featuresInline =>
+      config['features_position'] == 'inline' &&
+      config['vertical'] != true &&
+      features.isNotEmpty;
+
   /// The card's size on its section's 12 column grid: `grid_options` when
   /// set, else the size Home Assistant gives the type.
   /// Whether the card's height comes from its content, as Home Assistant's
@@ -440,11 +448,14 @@ class DashboardCard {
     // Mushroom's template card is a tile's size, its icon over its lines
     // when vertical.
     'template' => (6, config['layout'] == 'vertical' ? 2 : 1),
-    // A tile is one row, plus one for each feature row it shows.
-    // A vertical tile takes a second row for its icon over its name.
+    // A tile is one row, plus one for each feature row it shows, none
+    // when its feature sits beside the name. A vertical tile takes a
+    // second row for its icon over its name.
     _ => (
       6,
-      (config['vertical'] == true ? 2 : 1) + features.length.clamp(0, 2),
+      featuresInline
+          ? 1
+          : (config['vertical'] == true ? 2 : 1) + features.length.clamp(0, 2),
     ),
   };
 

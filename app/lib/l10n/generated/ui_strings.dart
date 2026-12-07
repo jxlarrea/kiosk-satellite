@@ -20373,6 +20373,18 @@ abstract class UiStrings {
   /// **'Left'**
   String get nativeDashboardsMarginLeft;
 
+  /// Tile card setting, shown once a feature such as Brightness is on: whether the features sit under the tile's name (Bottom) or the first one beside it (Inline), as Home Assistant's tile card offers.
+  ///
+  /// In en, this message translates to:
+  /// **'Features position'**
+  String get nativeDashboardsFeaturesPosition;
+
+  /// Choice of Features position on a Tile card: the first feature, such as a brightness slider, sits beside the tile's name in the same row. The other choice is Bottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Inline'**
+  String get nativeDashboardsFeaturesInline;
+
   /// View settings margins row: the room under the last cards.
   ///
   /// In en, this message translates to:

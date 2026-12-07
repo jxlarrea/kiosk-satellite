@@ -11114,6 +11114,12 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsMarginLeft => '左';
 
   @override
+  String get nativeDashboardsFeaturesPosition => '功能位置';
+
+  @override
+  String get nativeDashboardsFeaturesInline => '同一行';
+
+  @override
   String get nativeDashboardsMarginBottom => '下';
 
   @override
@@ -29074,6 +29080,12 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsMarginLeft => '左';
+
+  @override
+  String get nativeDashboardsFeaturesPosition => '功能位置';
+
+  @override
+  String get nativeDashboardsFeaturesInline => '同一行';
 
   @override
   String get nativeDashboardsMarginBottom => '下';

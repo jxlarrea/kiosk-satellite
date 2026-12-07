@@ -53,6 +53,22 @@ void main() {
       'entity',
     ).apply!('cover.blind');
     expect(cover['features'], isNull);
+    // With a feature on, it can sit beside the name. Not on a vertical
+    // tile, nor before a feature is on.
+    final position = row(
+      cardSettings(context, withFeature, h24: false),
+      'features_position',
+    );
+    expect(position.value, 'bottom');
+    expect(position.apply!('inline')['features_position'], 'inline');
+    expect(position.apply!('bottom').containsKey('features_position'), isFalse);
+    bool offers(Map<String, Object?> c) => cardSettings(
+      context,
+      c,
+      h24: false,
+    ).expand((g) => g.rows).any((r) => r.id == 'features_position');
+    expect(offers(card), isFalse);
+    expect(offers({...withFeature, 'vertical': true}), isFalse);
     // The size as grid_options.
     final wide = row(groups, 'columns').apply!(12);
     expect((wide['grid_options'] as Map)['columns'], 12);

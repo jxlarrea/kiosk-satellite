@@ -486,6 +486,9 @@ class _TileCard extends StatelessWidget {
     final locked = s?.domain == 'lock' && !(s?.unavailable ?? true);
     final active = entityIsActive(s) || (runs && own != null) || locked;
     final features = card.features.where(_drawn.contains).take(2).toList();
+    // The first feature beside the name, as Home Assistant's
+    // features_position: inline, the others left out as it does.
+    final inline = card.featuresInline && features.isNotEmpty;
     // What shows under the name, as Home Assistant's tile `hide_state`
     // and `state_content`: the state, when it last changed, or nothing.
     final secondary = runs || card.config['hide_state'] == true
@@ -578,31 +581,59 @@ class _TileCard extends StatelessWidget {
                   ),
                 ),
               ),
-              Column(
-                children: [
-                  Expanded(
-                    child: IgnorePointer(
+              if (inline)
+                // The name keeps three fifths of the row, so a longer
+                // one still reads beside the bar.
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: IgnorePointer(
+                        child: Padding(
+                          padding: EdgeInsets.only(left: m.inset),
+                          child: top,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: m.gap),
+                    Expanded(
+                      flex: 2,
                       child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: m.inset),
-                        child: top,
+                        padding: EdgeInsets.only(right: m.inset),
+                        child: SizedBox(
+                          height: m.featureHeight,
+                          child: _feature(features.first, s, color),
+                        ),
                       ),
                     ),
-                  ),
-                  for (final f in features)
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        m.inset,
-                        0,
-                        m.inset,
-                        m.inset - 4,
-                      ),
-                      child: SizedBox(
-                        height: m.featureHeight,
-                        child: _feature(f, s, color),
+                  ],
+                )
+              else
+                Column(
+                  children: [
+                    Expanded(
+                      child: IgnorePointer(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: m.inset),
+                          child: top,
+                        ),
                       ),
                     ),
-                ],
-              ),
+                    for (final f in features)
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          m.inset,
+                          0,
+                          m.inset,
+                          m.inset - 4,
+                        ),
+                        child: SizedBox(
+                          height: m.featureHeight,
+                          child: _feature(f, s, color),
+                        ),
+                      ),
+                  ],
+                ),
             ],
           ),
         ),

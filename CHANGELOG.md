@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Added
+- **A tile's brightness can sit beside its name.** **Features position** in a Tile card's settings, shown once a feature such as **Brightness** is on, picks **Bottom** or **Inline**, as Home Assistant's tile card does. Inline puts the first feature in the same row as the name, so a list of lights takes one row each, as Mushroom's light card with its brightness bar. A vertical tile keeps its features under it.
+
 ## v2026.12.3 - 2026-12-07
 
 ### Added

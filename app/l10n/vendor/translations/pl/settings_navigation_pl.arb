@@ -89,6 +89,8 @@
   "nativeDashboardsMargins": "Marginesy",
   "nativeDashboardsMarginTop": "Górny",
   "nativeDashboardsMarginLeft": "Lewy",
+  "nativeDashboardsFeaturesPosition": "Położenie funkcji",
+  "nativeDashboardsFeaturesInline": "W jednym wierszu",
   "nativeDashboardsMarginBottom": "Dolny",
   "nativeDashboardsMarginRight": "Prawy",
   "nativeDashboardsVisibilityHint": "Wyświetlane, gdy spełnione są wszystkie warunki.",

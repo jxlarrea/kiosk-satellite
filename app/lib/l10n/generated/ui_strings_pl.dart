@@ -11756,6 +11756,12 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsMarginLeft => 'Lewy';
 
   @override
+  String get nativeDashboardsFeaturesPosition => 'Położenie funkcji';
+
+  @override
+  String get nativeDashboardsFeaturesInline => 'W jednym wierszu';
+
+  @override
   String get nativeDashboardsMarginBottom => 'Dolny';
 
   @override

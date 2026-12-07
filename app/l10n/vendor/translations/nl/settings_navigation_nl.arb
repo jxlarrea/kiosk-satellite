@@ -89,6 +89,8 @@
   "nativeDashboardsMargins": "Marges",
   "nativeDashboardsMarginTop": "Boven",
   "nativeDashboardsMarginLeft": "Links",
+  "nativeDashboardsFeaturesPosition": "Positie van functies",
+  "nativeDashboardsFeaturesInline": "Op één regel",
   "nativeDashboardsMarginBottom": "Onder",
   "nativeDashboardsMarginRight": "Rechts",
   "nativeDashboardsVisibilityHint": "Getoond als aan alle voorwaarden is voldaan.",

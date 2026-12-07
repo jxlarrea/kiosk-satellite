@@ -11743,6 +11743,12 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsMarginLeft => 'Зліва';
 
   @override
+  String get nativeDashboardsFeaturesPosition => 'Розташування функцій';
+
+  @override
+  String get nativeDashboardsFeaturesInline => 'В один рядок';
+
+  @override
   String get nativeDashboardsMarginBottom => 'Знизу';
 
   @override

@@ -44012,6 +44012,28 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsFeaturesPosition": "Posición de las funciones",
+  "@nativeDashboardsFeaturesPosition": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile card setting, shown once a feature such as Brightness is on: whether the features sit under the tile's name (Bottom) or the first one beside it (Inline), as Home Assistant's tile card offers.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsFeaturesInline": "En línea",
+  "@nativeDashboardsFeaturesInline": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Features position on a Tile card: the first feature, such as a brightness slider, sits beside the tile's name in the same row. The other choice is Bottom.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsMarginBottom": "Inferior",
   "@nativeDashboardsMarginBottom": {
     "context": "Native Dashboards:Editor",

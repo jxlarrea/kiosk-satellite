@@ -1156,6 +1156,21 @@ List<SettingGroup> cardSettings(
           ];
         }(),
     ],
+    // Where a tile's features sit: under its name or the first beside
+    // it, as Home Assistant's features_position. A vertical tile has them
+    // under it only.
+    if (type == 'tile' && featureOn.isNotEmpty && card['vertical'] != true)
+      SettingRow(
+        id: 'features_position',
+        kind: 'choice',
+        title: l.nativeDashboardsFeaturesPosition,
+        value: card['features_position'] == 'inline' ? 'inline' : 'bottom',
+        options: [
+          ('bottom', l.nativeDashboardsMarginBottom),
+          ('inline', l.nativeDashboardsFeaturesInline),
+        ],
+        apply: (v) => set('features_position', v == 'inline' ? 'inline' : null),
+      ),
   ];
 
   /// A Tap or Hold action's rows: the kind, then what it needs under it.

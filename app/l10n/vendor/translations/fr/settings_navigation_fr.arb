@@ -89,6 +89,8 @@
   "nativeDashboardsMargins": "Marges",
   "nativeDashboardsMarginTop": "Haut",
   "nativeDashboardsMarginLeft": "Gauche",
+  "nativeDashboardsFeaturesPosition": "Position des fonctionnalités",
+  "nativeDashboardsFeaturesInline": "En ligne",
   "nativeDashboardsMarginBottom": "Bas",
   "nativeDashboardsMarginRight": "Droite",
   "nativeDashboardsVisibilityHint": "Affiché lorsque toutes les conditions sont remplies.",

@@ -11831,6 +11831,12 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsMarginLeft => 'Gauche';
 
   @override
+  String get nativeDashboardsFeaturesPosition => 'Position des fonctionnalités';
+
+  @override
+  String get nativeDashboardsFeaturesInline => 'En ligne';
+
+  @override
   String get nativeDashboardsMarginBottom => 'Bas';
 
   @override

@@ -11758,6 +11758,12 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsMarginLeft => 'Links';
 
   @override
+  String get nativeDashboardsFeaturesPosition => 'Positie van functies';
+
+  @override
+  String get nativeDashboardsFeaturesInline => 'Op één regel';
+
+  @override
   String get nativeDashboardsMarginBottom => 'Onder';
 
   @override

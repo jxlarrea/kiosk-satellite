@@ -89,6 +89,8 @@
   "nativeDashboardsMargins": "Відступи",
   "nativeDashboardsMarginTop": "Зверху",
   "nativeDashboardsMarginLeft": "Зліва",
+  "nativeDashboardsFeaturesPosition": "Розташування функцій",
+  "nativeDashboardsFeaturesInline": "В один рядок",
   "nativeDashboardsMarginBottom": "Знизу",
   "nativeDashboardsMarginRight": "Справа",
   "nativeDashboardsVisibilityHint": "Показується, коли виконано всі умови.",
