@@ -19,6 +19,11 @@
 ///   with a few sub-pixels of tolerance for post-fling remainders), and
 ///   re-evaluates during the drag so catching a moving list and riding it to
 ///   the top still counts. Scrolling away from the top disarms.
+/// * A drag that starts on something that takes downward drags itself is
+///   never a pull: a map or chart canvas, a slider, a color wheel. Nothing
+///   scrolls under such a drag, so the scroll positions alone read it as a
+///   pull at the top of the page (issue #1732). `touch-action` tells them
+///   apart, see `ownsDrag`.
 ///
 /// Capture-phase, passive listeners: the page cannot swallow them and they
 /// cannot slow its scrolling. Whether a report acts is the app's decision
@@ -47,6 +52,31 @@ const pullToRefreshProbeScript = '''
     }
     var doc = document.scrollingElement || document.documentElement;
     return !doc || doc.scrollTop <= 4;
+  }
+
+  // Whether the touched element keeps downward drags for itself, by the
+  // browser's own rule: touch-action counts from the touched element up to
+  // the first scroller, and a scroller pans whatever its ancestors say. A
+  // downward drag scrolls up, so pan-y and pan-up leave it to the browser.
+  // Under the app's scroll lock every element carries touch-action, so it
+  // tells nothing apart there. Called on touchstart only: a style read per
+  // move would cost what the carousel note below describes.
+  function ownsDrag(e) {
+    var lock = window.__ksScrollLockState;
+    if (lock && lock.on) return false;
+    var path = e.composedPath ? e.composedPath() : [];
+    for (var i = 0; i < path.length; i++) {
+      var n = path[i];
+      if (!(n instanceof Element)) continue;
+      var cs = getComputedStyle(n);
+      var ta = cs.touchAction;
+      if (ta && ta !== 'auto' && ta !== 'manipulation' &&
+          !/pan-(y|up)/.test(ta)) {
+        return true;
+      }
+      if (/auto|scroll/.test(cs.overflowY + ' ' + cs.overflowX)) return false;
+    }
+    return false;
   }
 
   function indicator() {
@@ -111,6 +141,7 @@ const pullToRefreshProbeScript = '''
     travel = 0;
     tracking = e.touches.length === 1;
     if (!tracking) return;
+    if (ownsDrag(e)) { tracking = false; return; }
     x0 = e.touches[0].clientX;
     armY = pathAtTop(e) ? e.touches[0].clientY : null;
   }, { passive: true, capture: true });

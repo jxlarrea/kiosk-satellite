@@ -7,6 +7,9 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ### Added
 - **An Image URL background for native dashboards can refresh.** **Refresh image** under **Image URL** in **Settings > Native Dashboards > User Interface** fetches the image again every few minutes, so a service like Picsum that returns a new photo at the same address shows a new one. The picture before stays on screen until the new one has loaded. Nothing is fetched while no native dashboard is on screen or the screensaver is up, and a refresh missed meanwhile happens once the dashboard shows again. Saving the address fetches the image again too, the same address included, so Home Assistant can ask for a new picture. The default, 0, keeps the image until the address is saved.
 
+### Fixed
+- **Panning a map reloaded the dashboard (#1732).** A downward drag on Home Assistant's map card counted as a pull to refresh, so the page reloaded when the finger lifted. With **Clear cache when pulling to refresh** on, the web cache was emptied each time too. A map moves under the finger without scrolling the page, so the drag looked like a pull at the top of the page. A drag that starts on something that takes downward drags itself, such as a map, now stays with it. Pull to refresh works as before on the rest of the page. With **Disable scrolling** on, a drag on a map still counts as a pull.
+
 ## v2026.12.4 - 2026-12-07
 
 ### Added
