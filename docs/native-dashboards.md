@@ -80,9 +80,17 @@ Tap a card to select it and open its settings beside the picture. Drag a selecte
 | --- | --- |
 | Controls | Tile, Light, Thermostat, Cover, Button and Mini media player |
 | Information | Sensor, Entities, Mini graph, Clock and weather, Digital clock, Camera, Glance, Badges and Template |
-| Layout | Heading, Navigation, Picture and Markdown |
+| Layout | Heading, Navigation, Picture, Markdown and Stack |
 
 Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout.
+
+### Stacks
+
+A **Stack** keeps several cards together as one card, which moves, sizes and copies as one. Its **Layout** puts them one under the other (**Vertical**) or side by side in equal widths (**Horizontal**). **Show as one card** draws them inside a single card with no gaps between them, such as a graph and a list of entities in one panel.
+
+The stack's **Cards** list adds, orders and removes its cards. Tap one to open its own settings, then **Back** to return to the stack. Each card keeps its own tap and hold actions and its visibility conditions. A stack cannot hold another stack.
+
+A dashboard with Home Assistant's `vertical-stack` and `horizontal-stack` cards shows them as stacks.
 
 ### Tap and hold
 
