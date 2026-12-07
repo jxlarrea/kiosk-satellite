@@ -138,6 +138,14 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// Voice Satellite in the dashboard) takes that place. Set by the app.
   bool Function() homeInPlace = () => true;
 
+  /// Whether the dashboard page, the WebView with Home Assistant's
+  /// dashboard, is in use. Set by the app.
+  bool Function() pageInUse = () => false;
+
+  /// Tells the remote admin the Home Assistant status moved, as when the
+  /// dashboard page comes or goes.
+  void statusMoved() => _statusMoved();
+
   /// Whether the start URL names a dashboard that is not stored, where
   /// the start dashboard would be drawn.
   bool get homeMissing => homeLinked && homeInPlace() && home.value == null;
@@ -383,6 +391,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     // The Overview's Home Assistant chip says how the start dashboard
     // connects when it is a native one.
     home.addListener(_statusMoved);
+    current.addListener(_statusMoved);
     socket.connected.addListener(_statusMoved);
     socket.connected.addListener(_reachMoved);
     // Each time the pill comes up counts as one outage seen on a dashboard.
@@ -1896,18 +1905,20 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         Command(
           name: 'nativeDashboardStatus',
           description:
-              'The native start dashboard, when the start URL is one: its '
-              'title, whether its Home Assistant connection is open and how '
-              'many entities it watches.',
+              "The native dashboards' Home Assistant connection while no "
+              'dashboard page is in use, as with a native start dashboard or '
+              'Compass views that are all native: the dashboard on screen, '
+              'if any, whether the connection is open and how many entities '
+              'it watches. Null while the dashboard page is in use.',
           quiet: true,
           handler: (_) async {
-            final d = home.value;
+            final d = home.value ?? current.value;
             return CommandResult.ok({
-              'home': d == null
+              'home': home.value == null && pageInUse()
                   ? null
                   : {
-                      'title': d.title,
-                      'path': d.path,
+                      'title': d?.title,
+                      'path': d?.path,
                       'connected': socket.connected.value,
                       'entities': _visibleIds.length,
                     },
@@ -2050,6 +2061,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   @override
   Future<void> dispose() async {
     home.removeListener(_statusMoved);
+    current.removeListener(_statusMoved);
     socket.connected.removeListener(_statusMoved);
     socket.connected.removeListener(_reachMoved);
     _unreachableGrace?.cancel();

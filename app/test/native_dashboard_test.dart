@@ -923,6 +923,29 @@ void main() {
       },
     });
 
+    test('the Home Assistant status speaks for native dashboards while no '
+        'dashboard page is in use', () async {
+      Future<Object?> status() async =>
+          ((await commands.execute('nativeDashboardStatus', {})).data
+              as Map)['home'];
+      // A Home Assistant page in use: its own filter check answers.
+      manager.pageInUse = () => true;
+      expect(await status(), isNull);
+      // No page, as in Compass with only native views: the dashboard on
+      // screen, or none between views.
+      manager.pageInUse = () => false;
+      expect(await status(), {
+        'title': null,
+        'path': null,
+        'connected': false,
+        'entities': 0,
+      });
+      expect(manager.open('office'), isTrue);
+      final open = await status() as Map;
+      expect(open['path'], 'office');
+      expect(open['entities'], greaterThan(0));
+    });
+
     testWidgets('more info opens at a dashboard UI scale other than 100%', (
       tester,
     ) async {

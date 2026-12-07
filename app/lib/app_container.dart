@@ -850,7 +850,9 @@ class AppContainer {
     // page in use. Compass opens it as one of its native dashboard views.
     nativeDashboards.homeInPlace = () =>
         !browser.pageNeeded.value && settings.get(navStyle) != 'compass';
+    nativeDashboards.pageInUse = () => browser.pageNeeded.value;
     browser.pageNeeded.addListener(nativeDashboards.placeHome);
+    browser.pageNeeded.addListener(nativeDashboards.statusMoved);
     nativeDashboards.setHomeLink(settings.get(startUrl));
     nativeDashboards.themeId.value = settings.get(nativeDashboardsTheme);
     // Followed rather than read once: the platform seeds it after start,

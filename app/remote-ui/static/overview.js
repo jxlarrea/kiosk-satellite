@@ -72,9 +72,9 @@ function buildTiles() {
       + '<span class="s-name"></span><span class="s-sub"></span></span>';
     overviewLabel(b.querySelector('.s-name'), name);
     overviewLabel(b.querySelector('.s-sub'), 'Checking…');
-    // Home Assistant opens Native Dashboards when the start dashboard is
-    // a native one, the page that sets it up.
-    b.addEventListener('click', () => showTab(id === 'ha' && health.native?.home ? 'nativedashboards' : tab));
+    // Home Assistant opens Native Dashboards when a native dashboard is
+    // on screen in place of the dashboard page, the page that sets it up.
+    b.addEventListener('click', () => showTab(id === 'ha' && health.native?.home?.path ? 'nativedashboards' : tab));
     grid.insertBefore(b, grid.querySelector('.status.plugin'));
   }
 }
@@ -472,8 +472,12 @@ async function paintHaStatus(ha, { filter = true } = {}) {
     paintTile('ha', 'on', overviewText('Headless mode'));
     return;
   } else if (health.native?.home) {
+    // No dashboard page: native dashboards are what watch Home Assistant,
+    // the start dashboard or Compass views. With none on screen there is
+    // nothing to watch and the validation stands.
     const home = health.native.home;
-    paintTile('ha', home.connected ? 'on' : 'warn', !home.connected
+    if (!home.path && !home.entities) paintTile('ha', 'on', overviewText('Validated'));
+    else paintTile('ha', home.connected ? 'on' : 'warn', !home.connected
       ? t('overviewConnecting')
       : home.entities === 1 ? overviewText('Watching 1 entity')
       : overviewStatus(`Watching ${home.entities} entities`));
