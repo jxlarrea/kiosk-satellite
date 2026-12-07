@@ -186,9 +186,11 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// kiosk screen.
   Size? screenSize;
 
-  /// Whether Compass holds the dashboard opened over the kiosk as its view
-  /// in hand: it drops its close button, as a swipe leaves it.
-  final compassView = ValueNotifier<bool>(false);
+  /// The path of the dashboard Compass holds as its view in hand, or null
+  /// when the view in hand is not a native dashboard. That dashboard drops
+  /// its close button, as a swipe leaves it. Another one opened over it,
+  /// from the remote admin or a link, keeps its close button.
+  final compassPath = ValueNotifier<String?>(null);
 
   /// Every stored dashboard, by id.
   final dashboards = ValueNotifier<Map<String, NativeDashboard>>(const {});

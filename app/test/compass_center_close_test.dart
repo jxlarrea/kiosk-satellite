@@ -95,6 +95,50 @@ void main() {
     expect(c.compassCenter.value, '');
   });
 
+  // Only the native dashboard Compass holds drops its close button. Another
+  // one opened over it, from the remote admin, blocks the swipe and must
+  // keep its button, or nothing could close it.
+  test('the controller names the native dashboard it holds', () async {
+    SharedPreferences.setMockInitialValues({});
+    final c = AppContainer();
+    await c.settings.init();
+    c.device.appVersion = 'test';
+    final compass = CompassController(c)..start();
+    addTearDown(() async {
+      compass.dispose();
+      await c.settings.dispose();
+      await c.bus.dispose();
+      await c.log.dispose();
+    });
+    Future<void> set(String key, String value) async {
+      await c.settings.setFromJson(key, value);
+      await Future<void>.delayed(Duration.zero);
+    }
+
+    await set(
+      defs.navCompassLayout.key,
+      jsonEncode({
+        'center': {'kind': 'native_dashboard', 'path': 'home-small'},
+        'right': [
+          {'kind': 'native_dashboard', 'path': 'office'},
+        ],
+        'left': [
+          {'kind': 'calendar'},
+        ],
+      }),
+    );
+    expect(c.nativeDashboards.compassPath.value, isNull);
+    await set(defs.navStyle.key, 'compass');
+    expect(c.nativeDashboards.compassPath.value, 'home-small');
+    compass.current.value = const CompassSlot(CompassArm.right);
+    expect(c.nativeDashboards.compassPath.value, 'office');
+    compass.current.value = const CompassSlot(CompassArm.left);
+    expect(c.nativeDashboards.compassPath.value, isNull);
+    compass.current.value = CompassSlot.center;
+    await set(defs.navStyle.key, 'classic');
+    expect(c.nativeDashboards.compassPath.value, isNull);
+  });
+
   // The close button on a side goes to the center as back does: the center
   // opens before the side view closes, so nothing flashes between them.
   test('a side view closes to the center, the center first', () async {

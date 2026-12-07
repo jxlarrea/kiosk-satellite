@@ -240,7 +240,9 @@ class CompassController {
     c.launcher.compassView.value = kind == 'app_launcher';
     c.intercom.compassView.value = kind == 'intercom';
     c.camera.compassView.value = kind == 'camera';
-    c.nativeDashboards.compassView.value = kind == 'native_dashboard';
+    c.nativeDashboards.compassPath.value = kind == 'native_dashboard'
+        ? currentView.path
+        : null;
     c.compassCenter.value = current.value.isCenter ? kind : '';
   }
 
