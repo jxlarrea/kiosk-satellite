@@ -222,16 +222,26 @@ class CameraMotion(
         private const val PALM_BACKDATE_NS = 3_000_000_000L
 
 
-        // Adaptive exposure while hands are wanted: a front camera meters
-        // the whole room and left the analysis frames at a tenth of full
-        // scale in a lit bedroom, while a fixed two stops over-exposed
-        // them (and the snapshots) once every light was on. The frame's
-        // own mean luminance (the grid's average) steers the camera's
-        // exposure compensation a step at a time, between no
+        // Adaptive exposure while faces or hands are wanted: a front
+        // camera meters the whole room and left the analysis frames at a
+        // tenth of full scale in a lit bedroom, while a fixed two stops
+        // over-exposed them (and the snapshots) once every light was on.
+        // The frame's own mean luminance (the grid's average) steers the
+        // camera's exposure compensation a step at a time, between no
         // compensation and what the camera offers, checked this often.
+        // Faces need it as much as hands do (issue #1739): a tablet whose
+        // auto exposure settles on a frame near black in a lit room gives
+        // the face model nothing to find. Motion alone is left at the
+        // camera's own exposure, since the grid's noise model already
+        // works on dark frames.
         private const val EXPOSURE_CHECK_NS = 2_000_000_000L
         private const val EXPOSURE_DARK = 60
         private const val EXPOSURE_BRIGHT = 150
+
+        // Exposure steps written to App Logs per session. A light that
+        // keeps crossing the thresholds must not fill the journal.
+        private const val EXPOSURE_RECORD_LIMIT = 8
+        private const val EXPOSURE_LIMIT_CHECKS = 3
 
         // A hand coming up changes 11 to 46 of the grid's 192 cells in
         // one frame (measured on an Echo Show 8, arm's length to a few
@@ -584,6 +594,12 @@ class CameraMotion(
     @Volatile private var boundCamera: androidx.camera.core.Camera? = null
     private var exposureIndex = 0
     private var lastExposureCheckNs = 0L
+
+    /** Exposure steps recorded for this session (see
+     *  [EXPOSURE_RECORD_LIMIT]) and the checks in a row that found a dark
+     *  frame at the top of the range. Analyzer state, reset at bind. */
+    private var exposureRecords = 0
+    private var exposureDarkAtTop = 0
 
     /** A different count seen on the last run(s), and since when (see
      *  [PALM_COUNT_RUNS]). Analyzer state. */
@@ -1501,6 +1517,8 @@ class CameraMotion(
                 }
                 exposureIndex = 0
                 lastExposureCheckNs = 0L
+                exposureRecords = 0
+                exposureDarkAtTop = 0
                 deviceCamera?.motionSessionActive = true
                 owner.resume()
                 // The OS revokes a running camera the moment the app stops
@@ -1728,7 +1746,7 @@ class CameraMotion(
             var sumDelta = 0
             for (i in 0 until CELLS) sumDelta += grid[i] - prev[i]
             val meanDelta = sumDelta / CELLS.toFloat()
-            if (palmsWanted) steerExposure(grid, now)
+            if (palmsWanted || facesWanted) steerExposure(grid, now)
 
             var changed = 0
             var rawChanged = 0
@@ -2283,9 +2301,31 @@ class CameraMotion(
         var wanted = exposureIndex
         if (mean < EXPOSURE_DARK && exposureIndex < range.upper) wanted = minOf(range.upper, exposureIndex + perEv)
         if (mean > EXPOSURE_BRIGHT && exposureIndex > 0) wanted = maxOf(0, exposureIndex - perEv)
-        if (wanted == exposureIndex) return
+        if (wanted == exposureIndex) {
+            // Still dark with nothing left to add: the one line that says
+            // compensation was not enough on this camera. Written on the
+            // third check, once auto exposure has had time to settle on
+            // the last step.
+            if (mean < EXPOSURE_DARK && exposureIndex > 0) {
+                if (++exposureDarkAtTop == EXPOSURE_LIMIT_CHECKS) {
+                    CameraDiagnostics.record(diagnosticSession, "exposure limit",
+                        "frame mean $mean of 255 at the highest compensation, index $exposureIndex " +
+                            "(step $step EV)")
+                }
+            } else {
+                exposureDarkAtTop = 0
+            }
+            return
+        }
+        exposureDarkAtTop = 0
         exposureIndex = wanted
         Log.i(TAG, "exposure: frame mean $mean, compensation index $wanted of ${range.lower}..${range.upper}")
+        if (exposureRecords < EXPOSURE_RECORD_LIMIT) {
+            exposureRecords++
+            CameraDiagnostics.record(diagnosticSession, "exposure",
+                "frame mean $mean of 255, compensation index $wanted of ${range.lower}..${range.upper} " +
+                    "(step $step EV)")
+        }
         mainHandler.post {
             try {
                 camera.cameraControl.setExposureCompensationIndex(wanted)
