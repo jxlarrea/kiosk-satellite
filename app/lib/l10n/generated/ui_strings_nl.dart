@@ -11923,10 +11923,11 @@ class UiStringsNl extends UiStrings {
       'Maximaal aantal secties naast elkaar';
 
   @override
-  String get nativeDashboardsMoveLeft => 'Naar links';
+  String get nativeDashboardsMoveViewLeft => 'Weergave naar links verplaatsen';
 
   @override
-  String get nativeDashboardsMoveRight => 'Naar rechts';
+  String get nativeDashboardsMoveViewRight =>
+      'Weergave naar rechts verplaatsen';
 
   @override
   String get nativeDashboardsIconColor => 'Pictogramkleur';

@@ -510,7 +510,13 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     const viewSel = select([...views, ['\u0000rule', '──────────'], [ADD_VIEW, `+ ${t('compassAddView')}`]],
       s.view || '', (v) => {
         if (v === ADD_VIEW) { viewSel.value = s.view || ''; newView(); return; }
-        s.view = v; s.selected = null; render();
+        s.view = v; s.selected = null;
+        // The view's settings follow to the new view. A card's or a
+        // section's belong to the view left behind and close. A dock's
+        // stay, as docks are on every view.
+        if (s.panel?.kind === 'view') openPanel({ kind: 'view' });
+        else if (s.panel && s.panel.kind !== 'dock') closePanel();
+        render();
       }, t('libraryView'));
     [...viewSel.options].find((o) => o.value === '\u0000rule').disabled = true;
     const viewSettings = iconButton(ICONS.tune, t('nativeDashboardsViewSettings'), () => openPanel({ kind: 'view' }));
@@ -1066,7 +1072,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
   }
 
   // The buttons under a panel's groups: a section's Duplicate and Remove,
-  // a view's Move left, Move right and Remove beside other views.
+  // a view's Move view left, Move view right and Remove beside other views.
   function panelActions(p) {
     const button = (label, onClick, danger = false) => () => {
       const b = el('button', 'btn-ghost' + (danger ? ' danger' : ''), label);
@@ -1091,8 +1097,8 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     if (p.kind === 'view' && (s.doc?.views?.length || 0) > 1) {
       const v = viewIndex();
       return [
-        button(t('nativeDashboardsMoveLeft'), () => edit('view.move', { view: v, by: -1 })),
-        button(t('nativeDashboardsMoveRight'), () => edit('view.move', { view: v, by: 1 })),
+        button(t('nativeDashboardsMoveViewLeft'), () => edit('view.move', { view: v, by: -1 })),
+        button(t('nativeDashboardsMoveViewRight'), () => edit('view.move', { view: v, by: 1 })),
         button(t('commonRemove'), async () => {
           const yes = await messageBox({
             title: t('nativeDashboardsRemoveViewTitle'),

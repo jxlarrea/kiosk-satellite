@@ -11970,10 +11970,10 @@ class UiStringsIt extends UiStrings {
       'Numero massimo di sezioni in larghezza';
 
   @override
-  String get nativeDashboardsMoveLeft => 'Sposta a sinistra';
+  String get nativeDashboardsMoveViewLeft => 'Sposta la vista a sinistra';
 
   @override
-  String get nativeDashboardsMoveRight => 'Sposta a destra';
+  String get nativeDashboardsMoveViewRight => 'Sposta la vista a destra';
 
   @override
   String get nativeDashboardsIconColor => 'Colore dell\'icona';

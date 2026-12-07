@@ -11996,10 +11996,10 @@ class UiStringsFr extends UiStrings {
       'Nombre maximal de sections en largeur';
 
   @override
-  String get nativeDashboardsMoveLeft => 'Déplacer à gauche';
+  String get nativeDashboardsMoveViewLeft => 'Déplacer la vue vers la gauche';
 
   @override
-  String get nativeDashboardsMoveRight => 'Déplacer à droite';
+  String get nativeDashboardsMoveViewRight => 'Déplacer la vue vers la droite';
 
   @override
   String get nativeDashboardsIconColor => 'Couleur de l\'icône';

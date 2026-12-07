@@ -44601,8 +44601,8 @@
       "remoteAdmin": []
     }
   },
-  "nativeDashboardsMoveLeft": "Mover a la izquierda",
-  "@nativeDashboardsMoveLeft": {
+  "nativeDashboardsMoveViewLeft": "Mover vista a la izquierda",
+  "@nativeDashboardsMoveViewLeft": {
     "context": "Native Dashboards:Editor",
     "description": "Button in View settings that moves the view one place earlier among the view tabs.",
     "x-locations": {
@@ -44612,8 +44612,8 @@
       "remoteAdmin": []
     }
   },
-  "nativeDashboardsMoveRight": "Mover a la derecha",
-  "@nativeDashboardsMoveRight": {
+  "nativeDashboardsMoveViewRight": "Mover vista a la derecha",
+  "@nativeDashboardsMoveViewRight": {
     "context": "Native Dashboards:Editor",
     "description": "Button in View settings that moves the view one place later among the view tabs.",
     "x-locations": {

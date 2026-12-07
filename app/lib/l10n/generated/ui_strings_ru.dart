@@ -11886,10 +11886,10 @@ class UiStringsRu extends UiStrings {
       'Максимальное число разделов в ширину';
 
   @override
-  String get nativeDashboardsMoveLeft => 'Переместить влево';
+  String get nativeDashboardsMoveViewLeft => 'Переместить вид влево';
 
   @override
-  String get nativeDashboardsMoveRight => 'Переместить вправо';
+  String get nativeDashboardsMoveViewRight => 'Переместить вид вправо';
 
   @override
   String get nativeDashboardsIconColor => 'Цвет значка';

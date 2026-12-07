@@ -2182,8 +2182,8 @@ void main() {
       );
       await tester.pump();
       expect(views().last.maxColumns, 3);
-      // Move left puts it first, Remove takes it away.
-      await tester.tap(find.text('Move left'));
+      // Move view left puts it first, Remove takes it away.
+      await tester.tap(find.text('Move view left'));
       await tester.pump();
       expect(views().first.title, 'Living');
       await tester.tap(find.text('Remove'));

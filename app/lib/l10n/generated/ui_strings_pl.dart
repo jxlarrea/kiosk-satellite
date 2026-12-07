@@ -11921,10 +11921,10 @@ class UiStringsPl extends UiStrings {
       'Maksymalna liczba sekcji obok siebie';
 
   @override
-  String get nativeDashboardsMoveLeft => 'Przesuń w lewo';
+  String get nativeDashboardsMoveViewLeft => 'Przesuń widok w lewo';
 
   @override
-  String get nativeDashboardsMoveRight => 'Przesuń w prawo';
+  String get nativeDashboardsMoveViewRight => 'Przesuń widok w prawo';
 
   @override
   String get nativeDashboardsIconColor => 'Kolor ikony';

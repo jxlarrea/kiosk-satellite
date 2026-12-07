@@ -44601,8 +44601,8 @@
       "remoteAdmin": []
     }
   },
-  "nativeDashboardsMoveLeft": "左移",
-  "@nativeDashboardsMoveLeft": {
+  "nativeDashboardsMoveViewLeft": "向左移动视图",
+  "@nativeDashboardsMoveViewLeft": {
     "context": "Native Dashboards:Editor",
     "description": "Button in View settings that moves the view one place earlier among the view tabs.",
     "x-locations": {
@@ -44612,8 +44612,8 @@
       "remoteAdmin": []
     }
   },
-  "nativeDashboardsMoveRight": "右移",
-  "@nativeDashboardsMoveRight": {
+  "nativeDashboardsMoveViewRight": "向右移动视图",
+  "@nativeDashboardsMoveViewRight": {
     "context": "Native Dashboards:Editor",
     "description": "Button in View settings that moves the view one place later among the view tabs.",
     "x-locations": {

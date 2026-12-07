@@ -11908,10 +11908,10 @@ class UiStringsUk extends UiStrings {
       'Максимальна кількість розділів у ширину';
 
   @override
-  String get nativeDashboardsMoveLeft => 'Перемістити ліворуч';
+  String get nativeDashboardsMoveViewLeft => 'Перемістити вигляд ліворуч';
 
   @override
-  String get nativeDashboardsMoveRight => 'Перемістити праворуч';
+  String get nativeDashboardsMoveViewRight => 'Перемістити вигляд праворуч';
 
   @override
   String get nativeDashboardsIconColor => 'Колір значка';

@@ -3790,7 +3790,8 @@ class _SectionSettingsPanelState extends State<SectionSettingsPanel> {
 
 /// The settings of the view at [view]: its name, icon and how many
 /// sections it lays side by side at most, and its column widths. Move
-/// left and Move right, which change its place among the view tabs, and
+/// view left and Move view right, which change its place among the view
+/// tabs, and
 /// Remove at the end when there are other views. Each change goes to the working copy at once.
 class ViewSettingsPanel extends StatefulWidget {
   const ViewSettingsPanel({
@@ -3861,14 +3862,14 @@ class _ViewSettingsPanelState extends State<ViewSettingsPanel> {
                           ? () => widget.onMove(-1)
                           : null,
                       icon: const Icon(Icons.arrow_back),
-                      label: Text(l.nativeDashboardsMoveLeft),
+                      label: Text(l.nativeDashboardsMoveViewLeft),
                     ),
                     OutlinedButton.icon(
                       onPressed: widget.view < views.length - 1
                           ? () => widget.onMove(1)
                           : null,
                       icon: const Icon(Icons.arrow_forward),
-                      label: Text(l.nativeDashboardsMoveRight),
+                      label: Text(l.nativeDashboardsMoveViewRight),
                     ),
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(

@@ -34800,5 +34800,17 @@
     "translation": "1e53610b68071a433f5587f10e6b5061f6e5a0799815718de165bfe8d2df9b6c",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "nativeDashboardsMoveViewLeft": {
+    "source": "4d17b3edeb8ef37101c6b381730b032b4b8a775cc5854347febe71dabbb089f2",
+    "translation": "738472ad7e939d9c954fd8e6605437b8cf492aed29a1cc504e81e50fe379f12c",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsMoveViewRight": {
+    "source": "d33ad3d208d887ab899cba99d88602846dd359cf8d0515feadd4008b9239f006",
+    "translation": "5ebfc084003c748bd46b4d16fb7831710576bf3fb2c5c10a1f8e3163d9013ba9",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

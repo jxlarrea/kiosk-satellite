@@ -11783,10 +11783,10 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsMaxSections => 'Max number of sections wide';
 
   @override
-  String get nativeDashboardsMoveLeft => 'Move left';
+  String get nativeDashboardsMoveViewLeft => 'Move view left';
 
   @override
-  String get nativeDashboardsMoveRight => 'Move right';
+  String get nativeDashboardsMoveViewRight => 'Move view right';
 
   @override
   String get nativeDashboardsIconColor => 'Icon color';

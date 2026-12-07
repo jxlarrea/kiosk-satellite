@@ -20694,14 +20694,14 @@ abstract class UiStrings {
   /// Button in View settings that moves the view one place earlier among the view tabs.
   ///
   /// In en, this message translates to:
-  /// **'Move left'**
-  String get nativeDashboardsMoveLeft;
+  /// **'Move view left'**
+  String get nativeDashboardsMoveViewLeft;
 
   /// Button in View settings that moves the view one place later among the view tabs.
   ///
   /// In en, this message translates to:
-  /// **'Move right'**
-  String get nativeDashboardsMoveRight;
+  /// **'Move view right'**
+  String get nativeDashboardsMoveViewRight;
 
   /// Label of a card's setting for the color of its icon, as Home Assistant's tile color.
   ///

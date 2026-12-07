@@ -11275,10 +11275,10 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsMaxSections => '最大横向分区数';
 
   @override
-  String get nativeDashboardsMoveLeft => '左移';
+  String get nativeDashboardsMoveViewLeft => '向左移动视图';
 
   @override
-  String get nativeDashboardsMoveRight => '右移';
+  String get nativeDashboardsMoveViewRight => '向右移动视图';
 
   @override
   String get nativeDashboardsIconColor => '图标颜色';
@@ -29235,10 +29235,10 @@ class UiStringsZhCn extends UiStringsZh {
   String get nativeDashboardsMaxSections => '最大横向分区数';
 
   @override
-  String get nativeDashboardsMoveLeft => '左移';
+  String get nativeDashboardsMoveViewLeft => '向左移动视图';
 
   @override
-  String get nativeDashboardsMoveRight => '右移';
+  String get nativeDashboardsMoveViewRight => '向右移动视图';
 
   @override
   String get nativeDashboardsIconColor => '图标颜色';

@@ -11995,10 +11995,10 @@ class UiStringsEs extends UiStrings {
       'Número máximo de secciones de ancho';
 
   @override
-  String get nativeDashboardsMoveLeft => 'Mover a la izquierda';
+  String get nativeDashboardsMoveViewLeft => 'Mover vista a la izquierda';
 
   @override
-  String get nativeDashboardsMoveRight => 'Mover a la derecha';
+  String get nativeDashboardsMoveViewRight => 'Mover vista a la derecha';
 
   @override
   String get nativeDashboardsIconColor => 'Color del icono';

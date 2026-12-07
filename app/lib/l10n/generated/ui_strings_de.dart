@@ -12035,10 +12035,10 @@ class UiStringsDe extends UiStrings {
       'Maximale Anzahl von Abschnitten nebeneinander';
 
   @override
-  String get nativeDashboardsMoveLeft => 'Nach links';
+  String get nativeDashboardsMoveViewLeft => 'Ansicht nach links verschieben';
 
   @override
-  String get nativeDashboardsMoveRight => 'Nach rechts';
+  String get nativeDashboardsMoveViewRight => 'Ansicht nach rechts verschieben';
 
   @override
   String get nativeDashboardsIconColor => 'Symbolfarbe';
