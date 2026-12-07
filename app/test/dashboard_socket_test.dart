@@ -114,4 +114,72 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(channels.last.sent.first['access_token'], 'other');
   });
+
+  test('display precisions come on connect and again when the registry '
+      'changes', () async {
+    final channels = <_FakeChannel>[];
+    final got = <Map<String, int>>[];
+    final socket = DashboardHaSocket(
+      baseUrl: () => 'http://ha.local:8123',
+      token: () => 'secret',
+      log: Logger(),
+      onEntities: (_) {},
+      onPrecisions: got.add,
+      channelFactory: (_) {
+        final c = _FakeChannel();
+        channels.add(c);
+        return c;
+      },
+    );
+    addTearDown(socket.dispose);
+    socket.watch({'sensor.soil'});
+    await Future<void>.delayed(Duration.zero);
+    final ha = channels.single;
+    ha.reply({'type': 'auth_required'});
+    ha.reply({'type': 'auth_ok'});
+    await Future<void>.delayed(Duration.zero);
+    Map ask() => ha.sent.lastWhere(
+      (m) => m['type'] == 'config/entity_registry/list_for_display',
+    );
+    final sub = ha.sent.singleWhere(
+      (m) => m['event_type'] == 'entity_registry_updated',
+    );
+    void answer(Map asked, List rows) => ha.reply({
+      'id': asked['id'],
+      'type': 'result',
+      'success': true,
+      'result': {'entity_categories': {}, 'entities': rows},
+    });
+    answer(ask(), [
+      {'ei': 'sensor.soil', 'dp': 1},
+      {'ei': 'light.desk'},
+    ]);
+    await Future<void>.delayed(Duration.zero);
+    expect(got, [
+      {'sensor.soil': 1},
+    ]);
+
+    // A change in the registry asks again, once for a run of changes.
+    final before = ha.sent.length;
+    for (var i = 0; i < 3; i++) {
+      ha.reply({
+        'id': sub['id'],
+        'type': 'event',
+        'event': {
+          'event_type': 'entity_registry_updated',
+          'data': {'action': 'update', 'entity_id': 'sensor.soil'},
+        },
+      });
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 2100));
+    final asks = ha.sent
+        .skip(before)
+        .where((m) => m['type'] == 'config/entity_registry/list_for_display');
+    expect(asks, hasLength(1));
+    answer(asks.single, [
+      {'ei': 'sensor.soil', 'dp': 2},
+    ]);
+    await Future<void>.delayed(Duration.zero);
+    expect(got.last, {'sensor.soil': 2});
+  });
 }

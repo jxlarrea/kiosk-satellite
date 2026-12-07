@@ -199,11 +199,8 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
             ? _config['decimals'] as int
             : null;
         String value(EntityState? s) {
-          final v = double.tryParse(s?.state ?? '');
-          if (v == null) return s?.state ?? '–';
-          return decimals == null
-              ? NumberFormat.decimalPattern().format(v)
-              : v.toStringAsFixed(decimals);
+          if (s == null) return '–';
+          return stateNumber(scope, s, decimals: decimals);
         }
 
         final name = _config['name'] as String? ?? first?.friendlyName ?? '';

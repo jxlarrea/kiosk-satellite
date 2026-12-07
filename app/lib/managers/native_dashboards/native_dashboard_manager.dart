@@ -56,6 +56,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
           language: language,
           onEntities: _onEntities,
           onTranslations: (words) => this.words.value = words,
+          onPrecisions: (p) {
+            if (!mapEquals(p, precisions.value)) precisions.value = p;
+          },
         );
   }
 
@@ -147,6 +150,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// Home Assistant's words in the app's language: its `entity_component`
   /// state and attribute names and its `services` names.
   final words = ValueNotifier<Map<String, String>>(const {});
+
+  /// Each entity's display precision from Home Assistant, the number of
+  /// decimals its state shows with.
+  final precisions = ValueNotifier<Map<String, int>>(const {});
 
   /// The theme native dashboards wear, from Settings > Native Dashboards >
   /// Theme: `default` or `glass`. Set by the container.
@@ -2058,6 +2065,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     home.dispose();
     homeViewPath.dispose();
     words.dispose();
+    precisions.dispose();
     moreInfo.dispose();
     editor.value?.dispose();
     editor.dispose();

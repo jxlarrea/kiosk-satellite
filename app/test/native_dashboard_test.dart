@@ -2267,6 +2267,38 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a sensor shows the decimals Home Assistant sets for it', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'sensor.soil': {
+            's': '41.45',
+            'a': {'friendly_name': 'Soil', 'unit_of_measurement': '°F'},
+          },
+          'sensor.power': {
+            's': '1234.5',
+            'a': {'friendly_name': 'Power', 'unit_of_measurement': 'W'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'entities',
+        'entities': ['sensor.soil', 'sensor.power'],
+      });
+      // Without a precision, as the state came.
+      expect(find.text('41.45 °F'), findsOneWidget);
+      expect(find.text('1,234.5 W'), findsOneWidget);
+      manager.precisions.value = {'sensor.soil': 1, 'sensor.power': 0};
+      await pumpCard(tester, {
+        'type': 'entities',
+        'entities': ['sensor.soil', 'sensor.power'],
+      });
+      expect(find.text('41.5 °F'), findsOneWidget);
+      expect(find.text('1,235 W'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a clock and weather card lists the days ahead', (
       tester,
     ) async {

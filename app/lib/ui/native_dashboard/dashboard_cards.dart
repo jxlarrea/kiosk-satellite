@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../compass/compass_touch_claims.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
@@ -341,8 +342,30 @@ String stateText(CardScope scope, EntityState? s) {
       s.state == 'open') {
     return '$word, ${s.attributes['current_position']}%';
   }
-  if (unit is String && unit.isNotEmpty) return '${s.state} $unit';
+  if (unit is String && unit.isNotEmpty) {
+    return '${stateNumber(scope, s)} $unit';
+  }
   return word;
+}
+
+/// A numeric state as Home Assistant shows it: with the entity's display
+/// precision when it has one, else as many decimals as it came with, in
+/// the app's number format. A state that is not a number comes back as
+/// it is.
+String stateNumber(CardScope scope, EntityState s, {int? decimals}) {
+  final v = double.tryParse(s.state);
+  if (v == null || !v.isFinite) return s.state;
+  final digits = decimals ?? scope.manager.precisions.value[s.entityId];
+  if (digits != null) {
+    return NumberFormat.decimalPatternDigits(
+      decimalDigits: digits.clamp(0, 10),
+    ).format(v);
+  }
+  final dot = s.state.indexOf('.');
+  final given = dot < 0 ? 0 : s.state.length - dot - 1;
+  return NumberFormat.decimalPatternDigits(
+    decimalDigits: given.clamp(0, 10),
+  ).format(v);
 }
 
 /// The action a tap runs: the card's `tap_action`, else a toggle for what
@@ -1008,7 +1031,7 @@ class _SensorCard extends StatelessWidget {
                   TextSpan(
                     children: [
                       TextSpan(
-                        text: s?.state ?? '',
+                        text: s == null ? '' : stateNumber(scope, s),
                         style: TextStyle(
                           fontSize: m.title * 1.3,
                           fontWeight: FontWeight.w500,

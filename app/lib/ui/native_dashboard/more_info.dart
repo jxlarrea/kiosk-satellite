@@ -107,6 +107,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
           listenable: Listenable.merge([
             m.entities.watch(widget.entityId),
             m.words,
+            m.precisions,
           ]),
           builder: (context, _) {
             final s = m.entities.watch(widget.entityId).value;

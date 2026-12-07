@@ -306,12 +306,14 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
             fontFamily: theme.fontFamily,
           ),
           child: SafeArea(
-            // Home Assistant's words come after the states and change with the
-            // app's language: every card reads them.
+            // Home Assistant's words and display precisions come after the
+            // states, and the words change with the app's language: every
+            // card reads them.
             child: ListenableBuilder(
               listenable: Listenable.merge([
                 widget.viewPath,
                 widget.manager.words,
+                widget.manager.precisions,
                 ?widget.editor,
               ]),
               builder: (context, _) {
@@ -430,6 +432,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                         cardRadius,
                                         m.name,
                                         widget.manager.words.value,
+                                        widget.manager.precisions.value,
                                         box.maxWidth,
                                         layout.height,
                                         _Placements(layout.cards),

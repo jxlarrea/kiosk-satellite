@@ -20,6 +20,7 @@ class DashboardHaSocket {
     required this.log,
     required this.onEntities,
     this.onTranslations,
+    this.onPrecisions,
     this.language,
     WebSocketChannel Function(Uri uri)? channelFactory,
   }) : _channelFactory =
@@ -71,6 +72,11 @@ class DashboardHaSocket {
   /// (`component.light.entity_component._.state.on`).
   final void Function(Map<String, String> words)? onTranslations;
 
+  /// Each entity's display precision from Home Assistant's entity
+  /// registry: the one set on the entity, else the integration's
+  /// suggestion. Entities with neither are absent.
+  final void Function(Map<String, int> precisions)? onPrecisions;
+
   /// The app's language, for the state words.
   final String Function()? language;
 
@@ -86,6 +92,11 @@ class DashboardHaSocket {
   final _pending = <int, Completer<Map>>{};
   Set<String> _wanted = const {};
   int? _entitySub;
+
+  /// The subscription to entity registry changes, which can change a
+  /// display precision.
+  int? _registrySub;
+  Timer? _precisionsSoon;
   Set<String> _subscribed = const {};
   bool _running = false;
   Timer? _retry;
@@ -299,6 +310,7 @@ class DashboardHaSocket {
         );
         _subscribe();
         unawaited(_fetchWords());
+        _watchPrecisions();
         for (final handle in _subs.keys) {
           _open(handle);
         }
@@ -327,6 +339,14 @@ class DashboardHaSocket {
       case 'event':
         if (frame['id'] == _entitySub && frame['event'] is Map) {
           onEntities(frame['event'] as Map);
+        } else if (frame['id'] == _registrySub) {
+          // A run of registry changes, as while an integration loads,
+          // asks once.
+          _precisionsSoon?.cancel();
+          _precisionsSoon = Timer(
+            const Duration(seconds: 2),
+            () => unawaited(_fetchPrecisions()),
+          );
         } else if (frame['event'] is Map) {
           for (final e in _subIds.entries) {
             if (e.value == frame['id']) {
@@ -462,8 +482,39 @@ class DashboardHaSocket {
     onTranslations!(words);
   }
 
+  /// Fetches the display precisions now and again when the entity registry
+  /// changes.
+  void _watchPrecisions() {
+    final channel = _channel;
+    if (onPrecisions == null || channel == null) return;
+    unawaited(_fetchPrecisions());
+    final id = _nextId++;
+    _registrySub = id;
+    channel.sink.add(
+      jsonEncode({
+        'id': id,
+        'type': 'subscribe_events',
+        'event_type': 'entity_registry_updated',
+      }),
+    );
+  }
+
+  Future<void> _fetchPrecisions() async {
+    final result = await call({
+      'type': 'config/entity_registry/list_for_display',
+    });
+    if (result?['result'] case {'entities': final List rows}) {
+      onPrecisions!({
+        for (final r in rows)
+          if (r case {'ei': final String id, 'dp': final int dp}) id: dp,
+      });
+    }
+  }
+
   void _drop() {
     _generation++;
+    _precisionsSoon?.cancel();
+    _registrySub = null;
     unawaited(_listener?.cancel());
     _listener = null;
     unawaited(_channel?.sink.close());
