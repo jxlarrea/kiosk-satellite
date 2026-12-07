@@ -36,6 +36,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 - **Vertical tiles are centered.** A Tile card with **Vertical** on stacked its icon, name and state in a column as wide as its longest line, pinned to the left of the card. They are now centered across the card, as in Home Assistant.
 
 ### Changed
+- **A softer blue for the Mini media player's volume and track position on the Default theme's light cards.** The volume slider and the position bar along the bottom edge were Home Assistant's full blue, which was loud on a white card.
 - **View order in View settings.** A new group lists the dashboard's views with the one being edited marked, and a drag by the handle puts them in another order, on the kiosk and in the remote admin. It takes the place of the Move left and Move right buttons. A Navigation card with buttons of its own follows the new order, and its buttons that link elsewhere keep their places.
 - **The popup of an on and off light works like the one in Home Assistant.** It shows one switch with a lightbulb in its lit half and no power button under it. A tap anywhere on the switch turns the light the other way and a swipe up or down turns it on or off. Every other on and off switch in a native dashboard popup works the same way.
 - **A screen part that fails to load shows its error.** Instead of a blank gray box, it shows the first line of the error, so a screenshot of it tells what went wrong.

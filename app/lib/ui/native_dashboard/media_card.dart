@@ -220,7 +220,16 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     final buttonFill = behind ? Colors.white.withValues(alpha: .16) : ctl.fill;
     final icon = behind ? Colors.white : ctl.icon;
     final track = behind ? Colors.white.withValues(alpha: .28) : ctl.track;
-    final fill = behind ? Colors.white : ctl.sliderFill(t.primary);
+    // On the Default theme's light cards Home Assistant's full blue is
+    // loud for a volume and a track position, so they take it half
+    // blended into the card, the knob a little stronger to stay found.
+    final quiet = t.id == 'default' && t.haColors && !t.dark;
+    final fill = behind
+        ? Colors.white
+        : quiet
+        ? Color.lerp(t.card, t.primary, .5)!
+        : ctl.sliderFill(t.primary);
+    final knob = quiet ? Color.lerp(t.card, t.primary, .7)! : fill;
     // The artwork and the track open the full screen player.
     final open = now == null
         ? null
@@ -409,6 +418,7 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                               ),
                           track: track,
                           fill: fill,
+                          knob: knob,
                           label: l.mediaVolume,
                           onChanged: _setVolume,
                           onEnd: (v) => _setVolume(v, last: true),
@@ -477,7 +487,7 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
               painter: _ProgressBar(
                 value: now == null ? 0 : _progress(now),
                 track: now == null ? const Color(0x00000000) : track,
-                fill: behind ? Colors.white : ctl.sliderFill(t.primary),
+                fill: fill,
               ),
             ),
           ),
@@ -553,6 +563,7 @@ class _VolumeSlider extends StatelessWidget {
     required this.value,
     required this.track,
     required this.fill,
+    required this.knob,
     required this.label,
     required this.onChanged,
     required this.onEnd,
@@ -561,6 +572,7 @@ class _VolumeSlider extends StatelessWidget {
   final double value;
   final Color track;
   final Color fill;
+  final Color knob;
   final String label;
   final ValueChanged<double> onChanged;
   final ValueChanged<double> onEnd;
@@ -584,13 +596,13 @@ class _VolumeSlider extends StatelessWidget {
             onHorizontalDragEnd: (_) => onEnd(last),
             child: CustomPaint(
               size: Size(box.maxWidth, box.maxHeight),
-              // The knob in the fill's color: a white one was lost on a
-              // light card.
+              // The knob in the fill's color or a stronger one: a white
+              // one was lost on a light card.
               painter: _VolumePainter(
                 value: value / 100,
                 track: track,
                 fill: fill,
-                knob: fill,
+                knob: knob,
               ),
             ),
           ),
