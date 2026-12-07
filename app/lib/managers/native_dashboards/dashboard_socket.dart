@@ -86,6 +86,26 @@ class DashboardHaSocket {
   /// True while authenticated.
   final connected = ValueNotifier<bool>(false);
 
+  /// Why the last attempt to connect failed, as the error said it, or null
+  /// once a connection opens. The Overview shows it beside Connecting.
+  final failure = ValueNotifier<String?>(null);
+
+  /// Notes why an attempt to reach [at] failed: in the log once and again
+  /// only when the reason changes, so a connection that keeps failing the
+  /// same way says so once, not on every retry.
+  void _failed(String at, Object error) {
+    var reason = '$error'.split('\n').first.trim();
+    // The channel wraps the socket's own error.
+    reason = reason.replaceFirst(RegExp(r'^WebSocketChannelException:\s*'), '');
+    if (reason.isEmpty) reason = error.runtimeType.toString();
+    if (failure.value == reason) return;
+    failure.value = reason;
+    log.warn(
+      'dashboards',
+      'Native dashboards could not connect to Home Assistant at $at: $reason',
+    );
+  }
+
   /// From this many characters on, a frame is decoded off the UI thread.
   @visibleForTesting
   static int offThreadFrom = 64 * 1024;
@@ -278,19 +298,33 @@ class DashboardHaSocket {
         .replaceFirst(RegExp('^https://'), 'wss://')
         .replaceFirst(RegExp('^http://'), 'ws://');
     final WebSocketChannel channel;
+    final at = '$ws/api/websocket';
     try {
-      channel = _channelFactory(Uri.parse('$ws/api/websocket'));
-    } catch (_) {
+      channel = _channelFactory(Uri.parse(at));
+    } catch (e) {
+      _failed(at, e);
       _reconnectSoon();
       return;
     }
     _channel = channel;
-    void lost() {
+    void lost([Object? error]) {
       if (generation != _generation) return;
       if (connected.value) {
         log.warn(
           'dashboards',
           'Home Assistant connection for native dashboards lost, reconnecting',
+        );
+      } else {
+        // Closed before Home Assistant let it in: the handshake failed, or
+        // the server hung up, as a proxy that does not pass WebSockets on.
+        final code = channel.closeCode;
+        _failed(
+          at,
+          error ??
+              (code == null
+                  ? 'closed before signing in'
+                  : 'closed before signing in, code $code'
+                        '${channel.closeReason == null || channel.closeReason!.isEmpty ? '' : ' (${channel.closeReason})'}'),
         );
       }
       _drop();
@@ -338,11 +372,11 @@ class DashboardHaSocket {
               if (identical(_decoding, mine)) _decoding = null;
             });
       },
-      onError: (Object _) => lost(),
+      onError: (Object e) => lost(e),
       onDone: lost,
       cancelOnError: true,
     );
-    unawaited(channel.ready.then<void>((_) {}, onError: (Object _) => lost()));
+    unawaited(channel.ready.then<void>((_) {}, onError: (Object e) => lost(e)));
   }
 
   void _onFrame(WebSocketChannel channel, Map frame, String key) {
@@ -351,6 +385,7 @@ class DashboardHaSocket {
         channel.sink.add(jsonEncode({'type': 'auth', 'access_token': key}));
       case 'auth_ok':
         connected.value = true;
+        failure.value = null;
         _retrySeconds = 1;
         log.info(
           'dashboards',
@@ -367,6 +402,7 @@ class DashboardHaSocket {
           'dashboards',
           'Home Assistant refused the token for native dashboards',
         );
+        failure.value = 'auth_invalid: Home Assistant refused the token';
         _running = false;
         _drop();
       case 'result':
@@ -642,5 +678,6 @@ class DashboardHaSocket {
   void dispose() {
     stop();
     connected.dispose();
+    failure.dispose();
   }
 }

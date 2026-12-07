@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/core/logging.dart';
@@ -20,6 +21,9 @@ class _FakeChannel extends StreamChannelMixin<dynamic>
   }
 
   void reply(Map frame) => _in.add(jsonEncode(frame));
+
+  /// The server hangs up.
+  void closeNow() => unawaited(_in.close());
 
   @override
   Stream<dynamic> get stream => _in.stream;
@@ -210,4 +214,58 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(got.last, {'sensor.power': 0});
   });
+
+  test(
+    'a connection that fails says why in the log, once per reason',
+    () async {
+      final log = Logger();
+      final channels = <_FakeChannel>[];
+      var refuse = true;
+      final socket = DashboardHaSocket(
+        baseUrl: () => 'http://ha.local:8123',
+        token: () => 'secret',
+        log: log,
+        onEntities: (_) {},
+        channelFactory: (_) {
+          if (refuse) {
+            throw const SocketException(
+              'Connection refused (OS Error: Connection refused, errno = 111)',
+            );
+          }
+          final c = _FakeChannel();
+          channels.add(c);
+          return c;
+        },
+      );
+      addTearDown(socket.dispose);
+      List<String> warnings() => [
+        for (final e in log.recent)
+          if (e.level == LogLevel.warn &&
+              e.message.contains('could not connect'))
+            e.message,
+      ];
+      socket.watch({'light.desk'});
+      await Future<void>.delayed(Duration.zero);
+      expect(socket.failure.value, contains('Connection refused'));
+      expect(warnings().single, contains('ws://ha.local:8123/api/websocket'));
+      // The same reason on the next try is not logged again.
+      await Future<void>.delayed(const Duration(milliseconds: 1100));
+      expect(warnings(), hasLength(1));
+      // A server that hangs up before signing in, as a proxy that passes no
+      // WebSockets on, is another reason.
+      refuse = false;
+      await Future<void>.delayed(const Duration(milliseconds: 2100));
+      channels.last.closeNow();
+      await Future<void>.delayed(Duration.zero);
+      expect(socket.failure.value, 'closed before signing in');
+      expect(warnings(), hasLength(2));
+      // Once in, nothing is wrong any more.
+      await Future<void>.delayed(const Duration(milliseconds: 4100));
+      channels.last.reply({'type': 'auth_required'});
+      channels.last.reply({'type': 'auth_ok'});
+      await Future<void>.delayed(Duration.zero);
+      expect(socket.connected.value, isTrue);
+      expect(socket.failure.value, isNull);
+    },
+  );
 }

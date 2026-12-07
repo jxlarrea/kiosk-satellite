@@ -460,6 +460,8 @@ let cachedFilterStatus;
 async function paintHaStatus(ha, { filter = true } = {}) {
   const revision = filter ? ++haStatusRevision : haStatusRevision;
   const filtering = settingOn('browser.ws_filter');
+  const chip = document.querySelector('[data-status="ha"]');
+  if (chip) chip.title = '';
   if (!filtering || !ha?.configured || !ha?.connected) cachedFilterStatus = undefined;
   if (!ha) paintTile('ha', '', overviewText('Status unavailable'));
   else if (!ha.configured) paintTile('ha', 'warn', overviewText('Not set up'));
@@ -481,6 +483,8 @@ async function paintHaStatus(ha, { filter = true } = {}) {
       ? t('overviewConnecting')
       : home.entities === 1 ? overviewText('Watching 1 entity')
       : overviewStatus(`Watching ${home.entities} entities`));
+    // Why the native dashboards cannot connect, as the error said it.
+    if (chip) chip.title = !home.connected && home.error ? home.error : '';
     return;
   }
   else paintTile('ha', filtering && cachedFilterStatus?.unfiltered ? 'warn' : 'on', filtering

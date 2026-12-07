@@ -11,6 +11,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 - **A tile's brightness can sit beside its name.** **Features position** in a Tile card's settings, shown once a feature such as **Brightness** is on, picks **Bottom** or **Inline**, as Home Assistant's tile card does. Inline puts the first feature in the same row as the name, so a list of lights takes one row each, as Mushroom's light card with its brightness bar. A vertical tile keeps its features under it.
 
 ### Changed
+- **Native dashboards say why they cannot connect to Home Assistant.** When the connection keeps failing before it signs in, the app log now says so under **dashboards** with the address and the reason, such as a refused connection, an HTTP error on `/api/websocket` or a server that hangs up, once and again only when the reason changes. Before, the attempts failed without a word. On the remote admin's Overview, holding the pointer over the Home Assistant status while it says **Connecting** shows the same reason.
 - **Native dashboards fetch display precisions for the sensors on screen only.** They read the whole entity registry for display, more than a megabyte in a big home, on every connection and after every registry change. They now ask Home Assistant for the registry entries of the sensors on screen, a few KB, as views change and when one of those entries changes.
 
 ### Fixed

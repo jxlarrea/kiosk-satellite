@@ -481,6 +481,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     home.addListener(_statusMoved);
     current.addListener(_statusMoved);
     socket.connected.addListener(_statusMoved);
+    socket.failure.addListener(_statusMoved);
     socket.connected.addListener(_reachMoved);
     // Each time the pill comes up counts as one outage seen on a dashboard.
     haUnreachable.addListener(() {
@@ -2053,6 +2054,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
                       'path': d?.path,
                       'connected': socket.connected.value,
                       'entities': _visibleIds.length,
+                      // Why it is not connected, as the error said it.
+                      'error': ?socket.failure.value,
                     },
             });
           },
@@ -2194,6 +2197,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   Future<void> dispose() async {
     home.removeListener(_statusMoved);
     current.removeListener(_statusMoved);
+    socket.failure.removeListener(_statusMoved);
     socket.connected.removeListener(_statusMoved);
     socket.connected.removeListener(_reachMoved);
     _unreachableGrace?.cancel();
