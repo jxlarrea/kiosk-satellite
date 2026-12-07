@@ -433,6 +433,7 @@ class _WeatherMoodScreensaverState extends State<WeatherMoodScreensaver>
             translations: _translations,
             // Day and dawn overcast: bright cloud from edge to edge.
             brightSky: scene.condition == 'cloudy' && !scene.night,
+            night: scene.night,
           ),
         ),
       ],

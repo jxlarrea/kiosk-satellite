@@ -96,16 +96,15 @@ void main() {
       expect(r.available, false);
     },
   );
-  test('the glass blurs the scene except on low-power devices', () async {
+  test('the glass takes its tint from Background opacity', () async {
     final c = await container({'ks.screensaver.weather_bar_opacity': 40});
     c.device.abis = const ['arm64-v8a', 'armeabi-v7a'];
     expect(weatherMoodLowPower(c), false);
-    expect(weatherMoodGlass(c).blur, 20);
     expect(weatherMoodGlass(c).opacity, closeTo(.4, 1e-9));
-    // A 32-bit device like the Echo Show 8 keeps the shader's frosting.
+    // A 32-bit device like the Echo Show 8 wears the same glass.
     c.device.abis = const ['armeabi-v7a', 'armeabi'];
     expect(weatherMoodLowPower(c), true);
-    expect(weatherMoodGlass(c).blur, 0);
+    expect(weatherMoodGlass(c).opacity, closeTo(.4, 1e-9));
   });
   testWidgets('rain uses a rain cloud icon with the text shadow', (
     tester,

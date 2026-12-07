@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -16,7 +17,7 @@ final Future<ui.FragmentProgram?> _glassProgram =
 /// fill follows the opacity, and the edge and icon circles fade with it, so
 /// a fully transparent chip leaves only its content.
 class GlassPalette {
-  GlassPalette(this.opacity, {this.blur = 0})
+  GlassPalette(this.opacity, {this.light = 1})
     : fill = const Color(0xFF1C1C1E).withValues(alpha: opacity),
       edge = Colors.white.withValues(alpha: .16 * opacity),
       circle = Colors.white.withValues(
@@ -29,12 +30,10 @@ class GlassPalette {
   final double opacity;
   final Color fill, edge, circle;
 
-  /// How much the glass blurs the scene behind it, as a blur sigma in
-  /// logical pixels. The engine's blur runs before the glass shader, which
-  /// costs a fast device next to nothing and a slow one a quarter of its
-  /// frames, so it stays 0 there and the shader's own light frosting is
-  /// all.
-  final double blur;
+  /// How bright the light on the tinted chip is, from 0 to 1: full under a
+  /// day sky and low under a night one, where it would glare. The glass
+  /// measures the scene behind it instead.
+  final double light;
 
   /// The thin light ring around an icon's disc, like the chip's own rim.
   final Color ring;
@@ -53,25 +52,192 @@ class GlassPalette {
     fill,
   );
 
-  /// The tinted chip. A StadiumBorder keeps the radius at half the chip's
-  /// own height; an oversized corner radius once froze Impeller's raster
-  /// thread.
+  /// The tinted chip, lit like the glass. A StadiumBorder keeps the radius
+  /// at half the chip's own height; an oversized corner radius once froze
+  /// Impeller's raster thread.
   ShapeDecoration get decoration => ShapeDecoration(
+    // The sheen comes from the upper left, as the light does.
     gradient: LinearGradient(
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
+      begin: const Alignment(-.45, -1),
+      end: const Alignment(.45, 1),
       colors: [sheen, fill],
       stops: const [0, .6],
     ),
-    shape: StadiumBorder(side: BorderSide(color: edge)),
+    shape: GlassRim(
+      side: BorderSide(color: edge),
+      strength: (opacity / .5).clamp(0.0, 1.0),
+      light: light,
+    ),
   );
 }
 
-/// A chip of frosted glass over the scene under a thin light rim.
+/// The outline of a tinted chip with the light the shader gives the glass,
+/// for renderers that cannot run the shader: light from the upper left as a
+/// bright line on the rim with an echo across from it and warm light
+/// pooled inside the far rim. The chip cannot see the scene behind it, so
+/// nothing bends and [light] says how bright the scene is. It is all
+/// strokes and fills with gradients, which cost next to nothing to draw.
+class GlassRim extends StadiumBorder {
+  const GlassRim({super.side, this.strength = 1, this.light = 1});
+
+  /// How much of the light shows, from 0 to 1. It fades with Background
+  /// opacity, as the fill and the edge do.
+  final double strength;
+
+  /// How bright the light is, from 0 to 1.
+  final double light;
+
+  /// Toward the light.
+  static const _light = Offset(-.7071, -.7071);
+
+  /// How much the rim faces the light at nine points around a cap, from
+  /// straight at it to straight away, and where a gradient across the cap
+  /// puts them.
+  static const _facings = [1.0, .75, .5, .25, 0.0, -.25, -.5, -.75, -1.0];
+  static const _stops = [0.0, .125, .25, .375, .5, .625, .75, .875, 1.0];
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    super.paint(canvas, rect, textDirection: textDirection);
+    if (strength <= 0 || rect.height <= 0 || rect.width < rect.height) return;
+    // The shader's sizes, on a chip 54 logical pixels tall at 100%.
+    final unit = rect.height / 54;
+    final light = this.light * strength;
+    double lit(double facing) => math.max(facing, 0);
+    double far(double facing) => math.max(-facing, 0);
+    // Light that crossed the pane pools warm toward the far end.
+    final pool = Offset(rect.right - rect.height * .5, rect.bottom);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, Radius.circular(rect.height / 2)),
+      Paint()
+        ..shader = ui.Gradient.radial(pool, rect.height * 1.3, [
+          _warm.withValues(alpha: .14 * light),
+          _warm.withValues(alpha: 0),
+        ]),
+    );
+    // Warm light inside the far rim, brightest at the rim itself.
+    for (final (inset, width, share) in const [
+      (.5, 1.0, .55),
+      (1.75, 3.5, .15),
+    ]) {
+      _band(
+        canvas,
+        rect,
+        inset * unit,
+        width * unit,
+        _warm,
+        (facing) => .2 * light * share * far(facing),
+      );
+    }
+    // The line of light on the rim and its echo.
+    _band(
+      canvas,
+      rect,
+      .65 * unit,
+      1.3 * unit,
+      const Color(0xFFFFFFFF),
+      (facing) =>
+          .5 *
+          light *
+          (.78 * math.pow(lit(facing), 1.5) + .4 * math.pow(far(facing), 1.5)),
+    );
+  }
+
+  static const _warm = Color(0xFFFFF2E0);
+
+  /// A stroke [width] wide along the stadium [inset] from the outline, in
+  /// [color] at the opacity [alpha] gives for how much each part of the rim
+  /// faces the light. Across a cap that follows from where a point is, so a
+  /// gradient through the cap's center draws it. The straight edges face
+  /// one way each. Each part is cut off where the next begins, on a hard
+  /// line, so no seam and no overlap shows between them.
+  void _band(
+    Canvas canvas,
+    Rect rect,
+    double inset,
+    double width,
+    Color color,
+    double Function(double facing) alpha,
+  ) {
+    final box = rect.deflate(inset);
+    final radius = box.height / 2;
+    if (radius <= 0) return;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width;
+    Color at(double facing) =>
+        color.withValues(alpha: alpha(facing).clamp(0.0, 1.0));
+    final left = box.left + radius, right = box.right - radius;
+    void part(double from, double to, VoidCallback draw) {
+      canvas.save();
+      canvas.clipRect(
+        Rect.fromLTRB(from, rect.top - 1, to, rect.bottom + 1),
+        doAntiAlias: false,
+      );
+      draw();
+      canvas.restore();
+    }
+
+    part(left, right, () {
+      for (final (y, facing) in [(box.top, .7071), (box.bottom, -.7071)]) {
+        final edge = at(facing);
+        if (edge.a <= 0) continue;
+        canvas.drawLine(
+          Offset(left - width, y),
+          Offset(right + width, y),
+          paint..color = edge,
+        );
+      }
+    });
+    paint.color = const Color(0xFFFFFFFF);
+    for (final (x, from, to) in [
+      (left, rect.left - 1, left),
+      (right, right, rect.right + 1),
+    ]) {
+      final center = Offset(x, box.center.dy);
+      part(from, to, () {
+        canvas.drawCircle(
+          center,
+          radius,
+          paint
+            ..shader = ui.Gradient.linear(
+              center + _light * radius,
+              center - _light * radius,
+              [for (final facing in _facings) at(facing)],
+              _stops,
+            ),
+        );
+      });
+    }
+  }
+
+  @override
+  GlassRim copyWith({BorderSide? side}) =>
+      GlassRim(side: side ?? this.side, strength: strength, light: light);
+
+  @override
+  ShapeBorder scale(double t) =>
+      GlassRim(side: side.scale(t), strength: strength, light: light);
+
+  @override
+  bool operator ==(Object other) =>
+      other is GlassRim &&
+      other.side == side &&
+      other.strength == strength &&
+      other.light == light;
+
+  @override
+  int get hashCode => Object.hash(side, strength, light);
+}
+
+/// A chip of thick glass over the scene: it bends the scene along its rim,
+/// frosts it lightly and catches light on its edge. The shader does all of
+/// it from the scene alone. A blur ahead of it would wash the bend out.
 /// Renderers without backdrop shaders, the moments before the shader loads
-/// and a fully transparent [palette] show [fallback] instead. A blurred copy of the scene behind every chip would
-/// cost the legacy renderer a backdrop read and blur per chip on every
-/// frame. Chips under one [BackdropGroup] share a single read of the scene.
+/// and a fully transparent [palette] show [fallback] instead. A blurred copy
+/// of the scene behind every chip would cost the legacy renderer a backdrop
+/// read and blur per chip on every frame. Chips under one [BackdropGroup]
+/// share a single read of the scene.
 class GlassChip extends StatelessWidget {
   const GlassChip({
     super.key,
@@ -99,7 +265,6 @@ class GlassChip extends StatelessWidget {
           child: _GlassBackdrop(
             program: program,
             tint: palette.opacity,
-            blur: palette.blur,
             backdropKey: BackdropGroup.of(context)?.backdropKey,
             child: child,
           ),
@@ -113,17 +278,16 @@ class _GlassBackdrop extends SingleChildRenderObjectWidget {
   const _GlassBackdrop({
     required this.program,
     required this.tint,
-    required this.blur,
     required this.backdropKey,
     super.child,
   });
   final ui.FragmentProgram program;
-  final double tint, blur;
+  final double tint;
   final BackdropKey? backdropKey;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderGlassBackdrop(program.fragmentShader(), tint, blur, backdropKey);
+      _RenderGlassBackdrop(program.fragmentShader(), tint, backdropKey);
 
   @override
   void updateRenderObject(
@@ -131,23 +295,16 @@ class _GlassBackdrop extends SingleChildRenderObjectWidget {
     _RenderGlassBackdrop renderObject,
   ) => renderObject
     ..tint = tint
-    ..blur = blur
     ..backdropKey = backdropKey;
 }
 
 /// Paints its child over the glass. The shader needs the chip's place on
 /// screen, which is only known once it paints.
 class _RenderGlassBackdrop extends RenderProxyBox {
-  _RenderGlassBackdrop(this._shader, this._tint, this._blur, this._backdropKey);
+  _RenderGlassBackdrop(this._shader, this._tint, this._backdropKey);
   final ui.FragmentShader _shader;
-  double _tint, _blur;
+  double _tint;
   BackdropKey? _backdropKey;
-
-  set blur(double value) {
-    if (value == _blur) return;
-    _blur = value;
-    markNeedsPaint();
-  }
 
   set backdropKey(BackdropKey? value) {
     if (value == _backdropKey) return;
@@ -189,16 +346,7 @@ class _RenderGlassBackdrop extends RenderProxyBox {
       ..setFloat(7, rect.height / size.height * ratio);
     final layer = (this.layer as BackdropFilterLayer?) ?? BackdropFilterLayer();
     layer
-      ..filter = _blur > 0
-          ? ui.ImageFilter.compose(
-              outer: ui.ImageFilter.shader(_shader),
-              inner: ui.ImageFilter.blur(
-                sigmaX: _blur,
-                sigmaY: _blur,
-                tileMode: TileMode.clamp,
-              ),
-            )
-          : ui.ImageFilter.shader(_shader)
+      ..filter = ui.ImageFilter.shader(_shader)
       ..backdropKey = _backdropKey;
     this.layer = layer;
     context.pushLayer(layer, super.paint, offset);
