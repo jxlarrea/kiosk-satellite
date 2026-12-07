@@ -280,6 +280,19 @@ void main() {
       expect(card.target(3840, 2160), (464, 261));
     });
 
+    test('is kept apart in the image cache by its fetch count', () {
+      const first = SizedImage.network('x', width: 10, height: 10);
+      const again = SizedImage.network(
+        'x',
+        width: 10,
+        height: 10,
+        fetchCount: 1,
+      );
+      expect(first, const SizedImage.network('x', width: 10, height: 10));
+      expect(first == again, isFalse);
+      expect(first.hashCode == again.hashCode, isFalse);
+    });
+
     testWidgets('is fetched once and decoded at the size it is drawn', (
       tester,
     ) async {

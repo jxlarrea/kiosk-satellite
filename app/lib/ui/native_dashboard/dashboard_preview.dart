@@ -1022,6 +1022,7 @@ class _EditPicture extends StatelessWidget {
               child: DashboardBackdrop(
                 theme: theme,
                 own: manager.background.value,
+                fetch: manager.backgroundFetch.value,
               ),
             ),
             Material(

@@ -73,6 +73,8 @@
   "settingNativeDashboardsBackgroundImageDescription": "Una foto dalla galleria del dispositivo.",
   "nativeDashboardsBackgroundImage": "Immagine",
   "settingNativeDashboardsBackgroundUrlDescription": "L'indirizzo di un'immagine che il dispositivo scarica.",
+  "settingNativeDashboardsBackgroundRefreshTitle": "Aggiorna immagine",
+  "settingNativeDashboardsBackgroundRefreshDescription": "Minuti tra un download e l'altro dell'immagine. Con 0 viene scaricata solo quando l'indirizzo viene salvato.",
   "nativeDashboardsNew": "Nuova plancia",
   "nativeDashboardsEmptyTitle": "Ancora nessuna plancia nativa",
   "nativeDashboardsEmptyText": "Le plance native sono disegnate senza browser, quindi si aprono più velocemente e usano meno memoria di una plancia di Home Assistant.",

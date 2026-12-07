@@ -11675,6 +11675,14 @@ class UiStringsUk extends UiStrings {
       'Адреса зображення, яке завантажує пристрій.';
 
   @override
+  String get settingNativeDashboardsBackgroundRefreshTitle =>
+      'Оновлення зображення';
+
+  @override
+  String get settingNativeDashboardsBackgroundRefreshDescription =>
+      'Інтервал у хвилинах між завантаженнями зображення. Значення 0 завантажує його лише під час збереження адреси.';
+
+  @override
   String get nativeDashboardsNew => 'Нова панель керування';
 
   @override

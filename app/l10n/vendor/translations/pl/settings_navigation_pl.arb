@@ -73,6 +73,8 @@
   "settingNativeDashboardsBackgroundImageDescription": "Zdjęcie z galerii urządzenia.",
   "nativeDashboardsBackgroundImage": "Obraz",
   "settingNativeDashboardsBackgroundUrlDescription": "Adres obrazu, który pobiera urządzenie.",
+  "settingNativeDashboardsBackgroundRefreshTitle": "Ponowne pobieranie obrazu",
+  "settingNativeDashboardsBackgroundRefreshDescription": "Odstęp w minutach między pobraniami obrazu. 0 oznacza pobranie tylko przy zapisie adresu.",
   "nativeDashboardsNew": "Nowy pulpit",
   "nativeDashboardsEmptyTitle": "Nie ma jeszcze natywnych pulpitów",
   "nativeDashboardsEmptyText": "Natywne pulpity są rysowane bez przeglądarki, więc otwierają się szybciej i zużywają mniej pamięci niż pulpit Home Assistant.",

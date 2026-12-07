@@ -11048,6 +11048,13 @@ class UiStringsZh extends UiStrings {
   String get settingNativeDashboardsBackgroundUrlDescription => '设备获取的图片地址。';
 
   @override
+  String get settingNativeDashboardsBackgroundRefreshTitle => '刷新图片';
+
+  @override
+  String get settingNativeDashboardsBackgroundRefreshDescription =>
+      '重新下载图片的间隔，单位为分钟。设为 0 时，只在保存地址时下载。';
+
+  @override
   String get nativeDashboardsNew => '新建仪表盘';
 
   @override
@@ -29098,6 +29105,13 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get settingNativeDashboardsBackgroundUrlDescription => '设备获取的图片地址。';
+
+  @override
+  String get settingNativeDashboardsBackgroundRefreshTitle => '刷新图片';
+
+  @override
+  String get settingNativeDashboardsBackgroundRefreshDescription =>
+      '重新下载图片的间隔，单位为分钟。设为 0 时，只在保存地址时下载。';
 
   @override
   String get nativeDashboardsNew => '新建仪表盘';

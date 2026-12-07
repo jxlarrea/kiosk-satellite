@@ -73,6 +73,8 @@
   "settingNativeDashboardsBackgroundImageDescription": "Une photo de la galerie de l'appareil.",
   "nativeDashboardsBackgroundImage": "Image",
   "settingNativeDashboardsBackgroundUrlDescription": "L'adresse d'une image que l'appareil télécharge.",
+  "settingNativeDashboardsBackgroundRefreshTitle": "Actualiser l'image",
+  "settingNativeDashboardsBackgroundRefreshDescription": "Minutes entre deux récupérations de l'image. 0 ne la récupère qu'à l'enregistrement de l'adresse.",
   "nativeDashboardsNew": "Nouveau tableau de bord",
   "nativeDashboardsEmptyTitle": "Aucun tableau de bord natif pour l'instant",
   "nativeDashboardsEmptyText": "Les tableaux de bord natifs sont dessinés sans navigateur : ils s'ouvrent plus vite et utilisent moins de mémoire qu'un tableau de bord Home Assistant.",

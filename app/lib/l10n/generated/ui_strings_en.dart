@@ -11552,6 +11552,13 @@ class UiStringsEn extends UiStrings {
       'The address of an image the device fetches.';
 
   @override
+  String get settingNativeDashboardsBackgroundRefreshTitle => 'Refresh image';
+
+  @override
+  String get settingNativeDashboardsBackgroundRefreshDescription =>
+      'Minutes between fetches of the image. 0 fetches it only when the address is saved.';
+
+  @override
   String get nativeDashboardsNew => 'New dashboard';
 
   @override

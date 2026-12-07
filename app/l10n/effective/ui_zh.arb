@@ -43758,6 +43758,32 @@
       ]
     }
   },
+  "settingNativeDashboardsBackgroundRefreshTitle": "刷新图片",
+  "@settingNativeDashboardsBackgroundRefreshTitle": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "Setting under Image URL for the native dashboards' background: how often, in minutes, the image at the address is downloaded again, for services such as Picsum that return a new picture each time.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "settingNativeDashboardsBackgroundRefreshDescription": "重新下载图片的间隔，单位为分钟。设为 0 时，只在保存地址时下载。",
+  "@settingNativeDashboardsBackgroundRefreshDescription": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "Help below the Refresh image setting of native dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
   "nativeDashboardsNew": "新建仪表盘",
   "@nativeDashboardsNew": {
     "context": "Settings:Native Dashboards",

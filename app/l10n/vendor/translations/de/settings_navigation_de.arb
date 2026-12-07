@@ -73,6 +73,8 @@
   "settingNativeDashboardsBackgroundImageDescription": "Ein Foto aus der Galerie des Geräts.",
   "nativeDashboardsBackgroundImage": "Bild",
   "settingNativeDashboardsBackgroundUrlDescription": "Die Adresse eines Bildes, das das Gerät abruft.",
+  "settingNativeDashboardsBackgroundRefreshTitle": "Bild aktualisieren",
+  "settingNativeDashboardsBackgroundRefreshDescription": "Minuten zwischen den Abrufen des Bildes. Bei 0 wird es nur beim Speichern der Adresse abgerufen.",
   "nativeDashboardsNew": "Neues Dashboard",
   "nativeDashboardsEmptyTitle": "Noch keine nativen Dashboards",
   "nativeDashboardsEmptyText": "Native Dashboards werden ohne Browser gezeichnet, daher öffnen sie schneller und brauchen weniger Speicher als ein Home Assistant-Dashboard.",

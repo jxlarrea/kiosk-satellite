@@ -11801,6 +11801,14 @@ class UiStringsDe extends UiStrings {
       'Die Adresse eines Bildes, das das Gerät abruft.';
 
   @override
+  String get settingNativeDashboardsBackgroundRefreshTitle =>
+      'Bild aktualisieren';
+
+  @override
+  String get settingNativeDashboardsBackgroundRefreshDescription =>
+      'Minuten zwischen den Abrufen des Bildes. Bei 0 wird es nur beim Speichern der Adresse abgerufen.';
+
+  @override
   String get nativeDashboardsNew => 'Neues Dashboard';
 
   @override

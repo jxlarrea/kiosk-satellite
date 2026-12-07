@@ -2522,6 +2522,49 @@ void main() {
       await tester.pump();
     }
 
+    testWidgets('an Image URL background is fetched again on its interval', (
+      tester,
+    ) async {
+      var seen = false;
+      manager.refreshBackgroundEvery(5, seen: () => seen);
+      addTearDown(() => manager.refreshBackgroundEvery(0, seen: () => false));
+      // Nobody sees the background: nothing is downloaded.
+      await tester.pump(const Duration(minutes: 5));
+      expect(manager.backgroundFetch.value, 0);
+      // The refresh missed runs once a dashboard opens, and only once.
+      seen = true;
+      expect(manager.open('office'), isTrue);
+      expect(manager.backgroundFetch.value, 1);
+      manager.backgroundShown();
+      expect(manager.backgroundFetch.value, 1);
+      await tester.pump(const Duration(minutes: 5));
+      expect(manager.backgroundFetch.value, 2);
+      // 0 stops it.
+      manager.refreshBackgroundEvery(0, seen: () => true);
+      await tester.pump(const Duration(minutes: 15));
+      manager.backgroundShown();
+      expect(manager.backgroundFetch.value, 2);
+      manager.close();
+
+      // Each fetch asks for the address again, under a new cache key.
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Builder(
+            builder: (context) => DashboardBackdrop(
+              theme: DashboardTheme.of(context),
+              own: (kind: 'image', value: 'https://picsum.photos/1280/800'),
+              fetch: 3,
+            ),
+          ),
+        ),
+      );
+      final image = tester.widget<Image>(find.byType(Image)).image;
+      expect(image, isA<SizedImage>());
+      expect((image as SizedImage).fetchCount, 3);
+      expect(image.source, 'https://picsum.photos/1280/800');
+    });
+
     testWidgets('a gauge draws its value in each style', (tester) async {
       manager.entities.applyCompressed({
         'a': {

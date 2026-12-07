@@ -11689,6 +11689,14 @@ class UiStringsPl extends UiStrings {
       'Adres obrazu, który pobiera urządzenie.';
 
   @override
+  String get settingNativeDashboardsBackgroundRefreshTitle =>
+      'Ponowne pobieranie obrazu';
+
+  @override
+  String get settingNativeDashboardsBackgroundRefreshDescription =>
+      'Odstęp w minutach między pobraniami obrazu. 0 oznacza pobranie tylko przy zapisie adresu.';
+
+  @override
   String get nativeDashboardsNew => 'Nowy pulpit';
 
   @override

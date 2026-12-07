@@ -11762,6 +11762,14 @@ class UiStringsFr extends UiStrings {
       'L\'adresse d\'une image que l\'appareil télécharge.';
 
   @override
+  String get settingNativeDashboardsBackgroundRefreshTitle =>
+      'Actualiser l\'image';
+
+  @override
+  String get settingNativeDashboardsBackgroundRefreshDescription =>
+      'Minutes entre deux récupérations de l\'image. 0 ne la récupère qu\'à l\'enregistrement de l\'adresse.';
+
+  @override
   String get nativeDashboardsNew => 'Nouveau tableau de bord';
 
   @override

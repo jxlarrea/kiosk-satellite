@@ -73,6 +73,8 @@
   "settingNativeDashboardsBackgroundImageDescription": "Фото з галереї пристрою.",
   "nativeDashboardsBackgroundImage": "Зображення",
   "settingNativeDashboardsBackgroundUrlDescription": "Адреса зображення, яке завантажує пристрій.",
+  "settingNativeDashboardsBackgroundRefreshTitle": "Оновлення зображення",
+  "settingNativeDashboardsBackgroundRefreshDescription": "Інтервал у хвилинах між завантаженнями зображення. Значення 0 завантажує його лише під час збереження адреси.",
   "nativeDashboardsNew": "Нова панель керування",
   "nativeDashboardsEmptyTitle": "Нативних панелей керування ще немає",
   "nativeDashboardsEmptyText": "Нативні панелі керування малюються без браузера, тому відкриваються швидше й використовують менше пам'яті, ніж панель Home Assistant.",

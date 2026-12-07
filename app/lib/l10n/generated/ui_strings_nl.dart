@@ -11690,6 +11690,14 @@ class UiStringsNl extends UiStrings {
       'Het adres van een afbeelding die het apparaat ophaalt.';
 
   @override
+  String get settingNativeDashboardsBackgroundRefreshTitle =>
+      'Afbeelding vernieuwen';
+
+  @override
+  String get settingNativeDashboardsBackgroundRefreshDescription =>
+      'Aantal minuten tussen het ophalen van de afbeelding. Bij 0 wordt deze alleen opgehaald wanneer het adres wordt opgeslagen.';
+
+  @override
   String get nativeDashboardsNew => 'Nieuw dashboard';
 
   @override

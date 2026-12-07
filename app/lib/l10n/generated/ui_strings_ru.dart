@@ -11654,6 +11654,14 @@ class UiStringsRu extends UiStrings {
       'Адрес изображения, которое загружает устройство.';
 
   @override
+  String get settingNativeDashboardsBackgroundRefreshTitle =>
+      'Обновлять изображение';
+
+  @override
+  String get settingNativeDashboardsBackgroundRefreshDescription =>
+      'Минуты между загрузками изображения. 0: загружать только при сохранении адреса.';
+
+  @override
   String get nativeDashboardsNew => 'Новая панель';
 
   @override

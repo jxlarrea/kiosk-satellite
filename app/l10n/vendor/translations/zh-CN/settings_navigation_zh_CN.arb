@@ -73,6 +73,8 @@
   "settingNativeDashboardsBackgroundImageDescription": "设备图库中的照片。",
   "nativeDashboardsBackgroundImage": "图片",
   "settingNativeDashboardsBackgroundUrlDescription": "设备获取的图片地址。",
+  "settingNativeDashboardsBackgroundRefreshTitle": "刷新图片",
+  "settingNativeDashboardsBackgroundRefreshDescription": "重新下载图片的间隔，单位为分钟。设为 0 时，只在保存地址时下载。",
   "nativeDashboardsNew": "新建仪表盘",
   "nativeDashboardsEmptyTitle": "还没有原生仪表盘",
   "nativeDashboardsEmptyText": "原生仪表盘无需浏览器即可绘制，因此比 Home Assistant 仪表盘打开更快、占用内存更少。",

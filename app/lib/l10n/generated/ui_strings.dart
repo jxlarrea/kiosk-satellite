@@ -20247,6 +20247,18 @@ abstract class UiStrings {
   /// **'The address of an image the device fetches.'**
   String get settingNativeDashboardsBackgroundUrlDescription;
 
+  /// Setting under Image URL for the native dashboards' background: how often, in minutes, the image at the address is downloaded again, for services such as Picsum that return a new picture each time.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh image'**
+  String get settingNativeDashboardsBackgroundRefreshTitle;
+
+  /// Help below the Refresh image setting of native dashboards.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes between fetches of the image. 0 fetches it only when the address is saved.'**
+  String get settingNativeDashboardsBackgroundRefreshDescription;
+
   /// Button that makes a new native dashboard, and the title of its dialog.
   ///
   /// In en, this message translates to:

@@ -11762,6 +11762,14 @@ class UiStringsEs extends UiStrings {
       'La dirección de una imagen que el dispositivo descarga.';
 
   @override
+  String get settingNativeDashboardsBackgroundRefreshTitle =>
+      'Actualizar imagen';
+
+  @override
+  String get settingNativeDashboardsBackgroundRefreshDescription =>
+      'Minutos entre descargas de la imagen. Con 0, solo se descarga al guardar la dirección.';
+
+  @override
   String get nativeDashboardsNew => 'Nuevo panel';
 
   @override

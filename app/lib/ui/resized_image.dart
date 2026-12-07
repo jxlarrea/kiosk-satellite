@@ -416,6 +416,7 @@ class SizedImage extends ImageProvider<SizedImage> {
     required this.width,
     required this.height,
     this.cover = true,
+    this.fetchCount = 0,
   }) : file = false;
 
   /// The picture in the file at the path [source].
@@ -425,7 +426,8 @@ class SizedImage extends ImageProvider<SizedImage> {
     required this.height,
     this.cover = true,
   }) : file = true,
-       headers = const {};
+       headers = const {},
+       fetchCount = 0;
 
   final String source;
   final bool file;
@@ -433,6 +435,11 @@ class SizedImage extends ImageProvider<SizedImage> {
   final int width;
   final int height;
   final bool cover;
+
+  /// A new number fetches the address again: the image cache keeps a
+  /// picture by its address, so the same address would come back from it
+  /// unchanged, such as an image that changes on the server.
+  final int fetchCount;
 
   /// Made on first use, so it follows the app's own trust rules
   /// ([HttpOverrides]).
@@ -517,8 +524,10 @@ class SizedImage extends ImageProvider<SizedImage> {
       other.file == file &&
       other.width == width &&
       other.height == height &&
-      other.cover == cover;
+      other.cover == cover &&
+      other.fetchCount == fetchCount;
 
   @override
-  int get hashCode => Object.hash(source, file, width, height, cover);
+  int get hashCode =>
+      Object.hash(source, file, width, height, cover, fetchCount);
 }

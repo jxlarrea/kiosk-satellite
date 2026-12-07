@@ -770,12 +770,21 @@ class DashboardControls {
 /// theme's background. An image is decoded at the screen's size, and the
 /// theme's background shows until it loads or when it cannot be read.
 class DashboardBackdrop extends StatelessWidget {
-  const DashboardBackdrop({super.key, required this.theme, this.own});
+  const DashboardBackdrop({
+    super.key,
+    required this.theme,
+    this.own,
+    this.fetch = 0,
+  });
 
   final DashboardTheme theme;
 
   /// The person's background, or null for the theme's.
   final ({String kind, String value})? own;
+
+  /// A new number fetches an image from the web again. The picture before
+  /// stays on screen until the new one has loaded.
+  final int fetch;
 
   @override
   Widget build(BuildContext context) {
@@ -800,8 +809,25 @@ class DashboardBackdrop extends StatelessWidget {
         MediaQuery.sizeOf(context) * MediaQuery.devicePixelRatioOf(context);
     final width = size.width.ceil(), height = size.height.ceil();
     final ImageProvider source = isClockBackgroundUrl(o.value)
-        ? SizedImage.network(o.value, width: width, height: height)
+        ? SizedImage.network(
+            o.value,
+            width: width,
+            height: height,
+            fetchCount: fetch,
+          )
         : SizedImage.file(o.value, width: width, height: height);
+    // The fetch before is no longer drawn once this one shows.
+    if (fetch > 0 && isClockBackgroundUrl(o.value)) {
+      PaintingBinding.instance.imageCache.evict(
+        SizedImage.network(
+          o.value,
+          width: width,
+          height: height,
+          fetchCount: fetch - 1,
+        ),
+        includeLive: false,
+      );
+    }
     return RepaintBoundary(
       child: Stack(
         fit: StackFit.expand,

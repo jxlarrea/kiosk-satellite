@@ -73,6 +73,8 @@
   "settingNativeDashboardsBackgroundImageDescription": "Фото из галереи устройства.",
   "nativeDashboardsBackgroundImage": "Изображение",
   "settingNativeDashboardsBackgroundUrlDescription": "Адрес изображения, которое загружает устройство.",
+  "settingNativeDashboardsBackgroundRefreshTitle": "Обновлять изображение",
+  "settingNativeDashboardsBackgroundRefreshDescription": "Минуты между загрузками изображения. 0: загружать только при сохранении адреса.",
   "nativeDashboardsNew": "Новая панель",
   "nativeDashboardsEmptyTitle": "Нативных панелей пока нет",
   "nativeDashboardsEmptyText": "Нативные панели рисуются без браузера, поэтому открываются быстрее и используют меньше памяти, чем панель Home Assistant.",

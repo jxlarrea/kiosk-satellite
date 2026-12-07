@@ -73,6 +73,8 @@
   "settingNativeDashboardsBackgroundImageDescription": "Een foto uit de galerij van het apparaat.",
   "nativeDashboardsBackgroundImage": "Afbeelding",
   "settingNativeDashboardsBackgroundUrlDescription": "Het adres van een afbeelding die het apparaat ophaalt.",
+  "settingNativeDashboardsBackgroundRefreshTitle": "Afbeelding vernieuwen",
+  "settingNativeDashboardsBackgroundRefreshDescription": "Aantal minuten tussen het ophalen van de afbeelding. Bij 0 wordt deze alleen opgehaald wanneer het adres wordt opgeslagen.",
   "nativeDashboardsNew": "Nieuw dashboard",
   "nativeDashboardsEmptyTitle": "Nog geen native dashboards",
   "nativeDashboardsEmptyText": "Native dashboards worden zonder browser getekend, daardoor openen ze sneller en gebruiken ze minder geheugen dan een Home Assistant-dashboard.",

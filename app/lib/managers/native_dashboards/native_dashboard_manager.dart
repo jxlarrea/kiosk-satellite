@@ -351,6 +351,49 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// keeps the theme's. Set by the container.
   final background = ValueNotifier<({String kind, String value})?>(null);
 
+  /// Counts up each time an Image URL background is to be fetched again,
+  /// on its Refresh image interval or when its address is written. Set by
+  /// the container.
+  final backgroundFetch = ValueNotifier<int>(0);
+
+  Timer? _backgroundTimer;
+
+  /// A refresh came while nothing showed the background: it is fetched
+  /// once [backgroundShown] says something does.
+  bool _backgroundDue = false;
+  bool Function() _backgroundSeen = () => false;
+
+  /// Fetches an Image URL background again every [minutes], 0 for never.
+  /// Only while [seen] says a native dashboard is on screen, as a screen
+  /// nobody sees should download nothing. A refresh missed meanwhile runs
+  /// when a dashboard opens or [backgroundShown] is called.
+  void refreshBackgroundEvery(int minutes, {required bool Function() seen}) {
+    _backgroundTimer?.cancel();
+    _backgroundTimer = null;
+    _backgroundDue = false;
+    _backgroundSeen = seen;
+    if (minutes <= 0) return;
+    _backgroundTimer = Timer.periodic(
+      Duration(minutes: minutes),
+      (_) => _refreshBackground(),
+    );
+  }
+
+  /// Something now shows the background, such as the screensaver ending
+  /// over a dashboard.
+  void backgroundShown() {
+    if (_backgroundDue) _refreshBackground();
+  }
+
+  void _refreshBackground() {
+    if (!_backgroundSeen()) {
+      _backgroundDue = _backgroundTimer != null;
+      return;
+    }
+    _backgroundDue = false;
+    backgroundFetch.value++;
+  }
+
   /// The working copy of the dashboard on screen while it is in edit mode,
   /// or null when none is being edited.
   final editor = ValueNotifier<DashboardEditor?>(null);
@@ -482,6 +525,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     // connects when it is a native one.
     home.addListener(_statusMoved);
     current.addListener(_statusMoved);
+    // A background refresh missed while no dashboard showed.
+    current.addListener(backgroundShown);
     socket.connected.addListener(_statusMoved);
     socket.failure.addListener(_statusMoved);
     socket.connected.addListener(_reachMoved);
@@ -2197,6 +2242,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
 
   @override
   Future<void> dispose() async {
+    _backgroundTimer?.cancel();
+    current.removeListener(backgroundShown);
     home.removeListener(_statusMoved);
     current.removeListener(_statusMoved);
     socket.failure.removeListener(_statusMoved);

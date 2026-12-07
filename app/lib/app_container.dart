@@ -623,6 +623,21 @@ class AppContainer {
     );
   }
 
+  /// Fetches an Image URL background again every Refresh image minutes,
+  /// while a native dashboard is on screen with no screensaver over it.
+  /// Nothing with 0, another kind of background or no address.
+  void _armDashboardBackgroundRefresh() {
+    final minutes = settings.get(nativeDashboardsBackgroundRefresh).round();
+    final on =
+        settings.get(nativeDashboardsBackground) == 'image_url' &&
+        settings.get(nativeDashboardsBackgroundUrl).trim().isNotEmpty;
+    nativeDashboards.refreshBackgroundEvery(
+      on ? minutes : 0,
+      seen: () =>
+          nativeDashboards.current.value != null && !screensaver.isActive,
+    );
+  }
+
   void _followDashboardBackground() {
     final image = settings.get(nativeDashboardsBackgroundImage).trim();
     final url = settings.get(nativeDashboardsBackgroundUrl).trim();
@@ -877,6 +892,11 @@ class AppContainer {
       }
     });
     _followDashboardBackground();
+    _armDashboardBackgroundRefresh();
+    // A refresh missed under the screensaver happens once it ends.
+    bus.on<ScreensaverStateChanged>().listen((e) {
+      if (!e.active) nativeDashboards.backgroundShown();
+    });
     _followDashboardConditions();
     _holdScreensaverWhileEditing();
     commands.register(
@@ -995,6 +1015,13 @@ class AppContainer {
       }
       if (e.key.startsWith('dashboards.background')) {
         _followDashboardBackground();
+        // Writing the address fetches it again, the same address included,
+        // as the clock screensaver's URL background: how Home Assistant
+        // asks for a new picture.
+        if (e.key == nativeDashboardsBackgroundUrl.key) {
+          nativeDashboards.backgroundFetch.value++;
+        }
+        _armDashboardBackgroundRefresh();
       }
       // Home Assistant's words on the native dashboards follow the app's
       // language.

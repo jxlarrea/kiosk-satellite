@@ -172,6 +172,7 @@ A file without entity IDs is always filled from this home. Either way the import
 | --- | --- |
 | Skin | The look of the cards: **Default**, **Glass**, **Notebook** or a skin from a plugin. |
 | Background | The skin's own background, a color, an image on the kiosk or an image URL. |
+| Refresh image | For an image URL, the minutes between fetches of the image, such as a new photo from a service like Picsum. 0 fetches it only when the address is saved. |
 | UI scale | The size of the cards and everything in them. |
 | Text scale | The size of the text. |
 | Enable haptics | A short vibration on a tap, with its strength. |

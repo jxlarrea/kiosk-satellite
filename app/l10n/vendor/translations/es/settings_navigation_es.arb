@@ -73,6 +73,8 @@
   "settingNativeDashboardsBackgroundImageDescription": "Una foto de la galería del dispositivo.",
   "nativeDashboardsBackgroundImage": "Imagen",
   "settingNativeDashboardsBackgroundUrlDescription": "La dirección de una imagen que el dispositivo descarga.",
+  "settingNativeDashboardsBackgroundRefreshTitle": "Actualizar imagen",
+  "settingNativeDashboardsBackgroundRefreshDescription": "Minutos entre descargas de la imagen. Con 0, solo se descarga al guardar la dirección.",
   "nativeDashboardsNew": "Nuevo panel",
   "nativeDashboardsEmptyTitle": "Aún no hay paneles nativos",
   "nativeDashboardsEmptyText": "Los paneles nativos se dibujan sin navegador, por lo que abren más rápido y usan menos memoria que un panel de Home Assistant.",

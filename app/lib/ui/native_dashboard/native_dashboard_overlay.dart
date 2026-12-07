@@ -280,6 +280,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
         // A plugin skin that loads, changes or goes.
         dashboardSkins,
         widget.manager.background,
+        widget.manager.backgroundFetch,
         widget.manager.textScale,
       ]),
       builder: (context, _) {
@@ -557,6 +558,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                   child: DashboardBackdrop(
                     theme: theme,
                     own: widget.manager.background.value,
+                    fetch: widget.manager.backgroundFetch.value,
                   ),
                 ),
                 page,

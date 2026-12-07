@@ -16059,6 +16059,27 @@ const nativeDashboardsBackgroundUrl = SettingDef<String>(
   validator: validateImageUrl,
 );
 
+/// How often an Image URL background is fetched again on its own: a photo
+/// service such as Picsum keeps the same address for a new picture each
+/// time, so nothing else would ever load another. Writing the address
+/// fetches at once whatever this says. Whole minutes typed in, as the
+/// clock screensaver's Refresh URL background.
+const nativeDashboardsBackgroundRefresh = SettingDef<num>(
+  key: 'dashboards.background_refresh',
+  type: SettingType.number,
+  defaultValue: 0,
+  title: 'Refresh image',
+  description:
+      'Minutes between fetches of the image. 0 fetches it only when the '
+      'address is saved.',
+  category: 'Native Dashboards',
+  section: 'Skin',
+  subpage: 'User Interface',
+  dependsOn: 'dashboards.background',
+  dependsOnValue: 'image_url',
+  validator: validateClockBackgroundRefresh,
+);
+
 /// An http or https address with a host, or nothing.
 String? validateImageUrl(Object? value) {
   final text = '${value ?? ''}'.trim();
@@ -16177,6 +16198,7 @@ const List<SettingDef<Object>> allSettings = [
   nativeDashboardsBackgroundColor,
   nativeDashboardsBackgroundImage,
   nativeDashboardsBackgroundUrl,
+  nativeDashboardsBackgroundRefresh,
   nativeDashboardsUiScale,
   nativeDashboardsTextScale,
   nativeDashboardsHaptics,

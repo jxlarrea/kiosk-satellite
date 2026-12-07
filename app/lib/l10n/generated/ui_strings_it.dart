@@ -11736,6 +11736,14 @@ class UiStringsIt extends UiStrings {
       'L\'indirizzo di un\'immagine che il dispositivo scarica.';
 
   @override
+  String get settingNativeDashboardsBackgroundRefreshTitle =>
+      'Aggiorna immagine';
+
+  @override
+  String get settingNativeDashboardsBackgroundRefreshDescription =>
+      'Minuti tra un download e l\'altro dell\'immagine. Con 0 viene scaricata solo quando l\'indirizzo viene salvato.';
+
+  @override
   String get nativeDashboardsNew => 'Nuova plancia';
 
   @override

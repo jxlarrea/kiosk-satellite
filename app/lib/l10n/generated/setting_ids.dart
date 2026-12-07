@@ -20,6 +20,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "screensaverModeUrl",
     "description": "settingNativeDashboardsBackgroundUrlDescription",
   },
+  "dashboards.background_refresh": {
+    "title": "settingNativeDashboardsBackgroundRefreshTitle",
+    "description": "settingNativeDashboardsBackgroundRefreshDescription",
+  },
   "dashboards.ui_scale": {
     "title": "settingNativeDashboardsUiScaleTitle",
     "description": "settingNativeDashboardsUiScaleDescription",
