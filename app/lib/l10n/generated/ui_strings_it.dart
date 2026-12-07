@@ -11859,6 +11859,28 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsStackCards => 'Schede';
 
   @override
+  String get nativeDashboardsGauge => 'Indicatore';
+
+  @override
+  String get nativeDashboardsGaugeHint =>
+      'Il valore di un sensore su un quadrante o una barra.';
+
+  @override
+  String get nativeDashboardsGaugeClassic => 'Classico';
+
+  @override
+  String get nativeDashboardsGaugeRing => 'Anello';
+
+  @override
+  String get nativeDashboardsGaugeBar => 'Barra';
+
+  @override
+  String get nativeDashboardsGaugeNeedle => 'Lancetta';
+
+  @override
+  String get nativeDashboardsUnit => 'Unità';
+
+  @override
   String get nativeDashboardsGraphMin => 'Min';
 
   @override

@@ -11885,6 +11885,28 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsStackCards => 'Tarjetas';
 
   @override
+  String get nativeDashboardsGauge => 'Indicador';
+
+  @override
+  String get nativeDashboardsGaugeHint =>
+      'El valor de un sensor en un dial o una barra.';
+
+  @override
+  String get nativeDashboardsGaugeClassic => 'Clásico';
+
+  @override
+  String get nativeDashboardsGaugeRing => 'Anillo';
+
+  @override
+  String get nativeDashboardsGaugeBar => 'Barra';
+
+  @override
+  String get nativeDashboardsGaugeNeedle => 'Aguja';
+
+  @override
+  String get nativeDashboardsUnit => 'Unidad';
+
+  @override
   String get nativeDashboardsGraphMin => 'Mín';
 
   @override

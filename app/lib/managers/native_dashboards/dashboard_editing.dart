@@ -626,6 +626,7 @@ const editableCardTypes = [
   'template',
   'vertical-stack',
   'horizontal-stack',
+  'gauge',
 ];
 
 /// The entity domains a card type takes, empty for any.
@@ -634,6 +635,7 @@ List<String> cardEntityDomains(String type) => switch (type) {
   'thermostat' => const ['climate'],
   'sensor' => const ['sensor', 'binary_sensor'],
   'mini-graph' => const ['sensor'],
+  'gauge' => const ['sensor', 'number', 'input_number', 'counter'],
   'clock-weather' => const ['weather'],
   'picture-entity' => const ['camera'],
   'cover' => const ['cover'],
@@ -646,6 +648,7 @@ bool cardNeedsEntity(String type) => const {
   'light',
   'thermostat',
   'sensor',
+  'gauge',
   'clock-weather',
   'picture-entity',
   'cover',

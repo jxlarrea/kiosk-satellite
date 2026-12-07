@@ -277,7 +277,7 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
       SizedBox(
         height: z.infoRow,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: z.side),
+          padding: EdgeInsets.fromLTRB(z.side, z.m.gap, z.side, 0),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -627,8 +627,9 @@ class MiniGraphSizes {
   double get infoFont => m.name + 1;
   double get infoLine => 1.4;
 
-  /// Three lines: the label, the value and when it was read.
-  double get infoRow => infoShown ? infoFont * infoLine * 3 + m.gap : 0;
+  /// Three lines: the label, the value and when it was read, with a gap
+  /// over them that keeps them off the state.
+  double get infoRow => infoShown ? infoFont * infoLine * 3 + m.gap * 2 : 0;
 
   /// The height above the graph.
   double get head =>

@@ -319,6 +319,52 @@ void main() {
     expect((added['cards'] as List).last, newCard('thermostat'));
   });
 
+  testWidgets('a gauge sets its style, needle, range, unit and segments', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    final card = <String, Object?>{
+      'type': 'gauge',
+      'entity': 'sensor.power',
+      'severity': {'green': 0, 'yellow': 40, 'red': 80},
+    };
+    final groups = cardSettings(context, card, h24: false);
+    expect(groups.map((g) => g.key), contains('actions'));
+    expect(row(groups, 'entity').domains, contains('sensor'));
+    final style = row(groups, 'gauge_style');
+    expect(style.value, 'classic');
+    expect(style.apply!('ring')['gauge_style'], 'ring');
+    expect(style.apply!('classic').containsKey('gauge_style'), isFalse);
+    expect(row(groups, 'needle').apply!(true)['needle'], true);
+    expect(row(groups, 'needle').apply!(false).containsKey('needle'), isFalse);
+    expect(row(groups, 'min').apply!('-20')['min'], -20);
+    expect(row(groups, 'max').value, '');
+    expect(row(groups, 'max').apply!('1.5')['max'], 1.5);
+    // What is not a number leaves the default.
+    expect(row(groups, 'max').apply!('-').containsKey('max'), isFalse);
+    expect(row(groups, 'unit').apply!(' kWh ')['unit'], 'kWh');
+    expect(row(groups, 'unit').apply!(' ').containsKey('unit'), isFalse);
+    // An older severity shows as segments, and turns into them once changed.
+    final segments = row(groups, 'segments');
+    expect(segments.value, [
+      {'value': 0, 'color': 'green'},
+      {'value': 40, 'color': 'amber'},
+      {'value': 80, 'color': 'red'},
+    ]);
+    final next = segments.apply!([
+      ...segments.value! as List,
+      {'value': 95, 'color': 'purple', 'label': 'Peak'},
+    ]);
+    expect(next.containsKey('severity'), isFalse);
+    expect(next['segments'], [
+      {'from': 0, 'color': 'green'},
+      {'from': 40, 'color': 'amber'},
+      {'from': 80, 'color': 'red'},
+      {'from': 95, 'color': 'purple', 'label': 'Peak'},
+    ]);
+    expect(segments.apply!(const []).containsKey('segments'), isFalse);
+  });
+
   testWidgets('a dock and a Navigation card describe their settings', (
     tester,
   ) async {

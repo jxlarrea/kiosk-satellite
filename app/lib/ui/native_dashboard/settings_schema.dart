@@ -13,6 +13,7 @@ import 'cover_card.dart';
 import 'dashboard_editor.dart' show cardTypeName;
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
+import 'gauge_card.dart' show gaugeSegments, gaugeStyle;
 
 /// The settings of a card, a section or a view, described once: the groups
 /// of rows the kiosk's settings panels draw and the remote admin's editor
@@ -235,6 +236,22 @@ List<SettingGroup> cardSettings(
   );
   int number(String key, int fallback) =>
       card[key] is int ? card[key] as int : fallback;
+  // A number typed in, such as a Gauge's Min and Max. What does not read
+  // as a number leaves the default.
+  SettingRow numberField(String key, String title, {String? placeholder}) =>
+      SettingRow(
+        id: key,
+        kind: 'text',
+        title: title,
+        value: switch (card[key]) {
+          final num n when n == n.roundToDouble() => '${n.round()}',
+          final num n => '$n',
+          _ => '',
+        },
+        placeholder: placeholder,
+        merge: true,
+        apply: (v) => set(key, num.tryParse('${v ?? ''}'.trim())),
+      );
   final kioskCameras = manager?.cameras?.list ?? const [];
   final kioskCamera = card['camera'] is String;
   // The camera picked, as this kiosk knows it: another kiosk of the fleet
@@ -712,6 +729,66 @@ List<SettingGroup> cardSettings(
         max: 64,
         step: 2,
         apply: (v) => set('icon_size', v == 24 ? null : v),
+      ),
+    ] else if (type == 'gauge') ...[
+      // Home Assistant's half circle, or the kiosk's ring or bar.
+      SettingRow(
+        id: 'gauge_style',
+        kind: 'choice',
+        title: l.nativeDashboardsHeadingStyle,
+        value: gaugeStyle(card['gauge_style']),
+        options: [
+          ('classic', l.nativeDashboardsGaugeClassic),
+          ('ring', l.nativeDashboardsGaugeRing),
+          ('bar', l.nativeDashboardsGaugeBar),
+        ],
+        apply: (v) => set('gauge_style', v == 'classic' ? null : v),
+      ),
+      toggle(
+        'needle',
+        l.nativeDashboardsGaugeNeedle,
+        on: card['needle'] == true,
+        store: (v) => v ? true : null,
+      ),
+      numberField('min', l.nativeDashboardsGraphMin, placeholder: '0'),
+      numberField('max', l.nativeDashboardsGraphMax, placeholder: '100'),
+      SettingRow(
+        id: 'unit',
+        kind: 'text',
+        title: l.nativeDashboardsUnit,
+        value: '${card['unit'] ?? ''}',
+        placeholder: l.nativeDashboardsFromEntity,
+        merge: true,
+        apply: (v) => set('unit', '${v ?? ''}'.trim()),
+      ),
+      // Home Assistant's segments: the gauge takes each color from its
+      // value up. An older severity turns into segments once changed here.
+      SettingRow(
+        id: 'segments',
+        kind: 'thresholds',
+        title: l.nativeDashboardsColorThresholds,
+        value: [
+          for (final seg in gaugeSegments(card))
+            {'value': seg.from, 'color': seg.color, 'label': ?seg.label},
+        ],
+        apply: (v) => withField(
+          set('segments', [
+            if (v is List)
+              for (final th in v)
+                if (th is Map)
+                  {
+                    'from': switch (th['value']) {
+                      final num n when n == n.roundToDouble() => n.round(),
+                      final num n => n,
+                      _ => 0,
+                    },
+                    'color': th['color'] is String ? th['color'] : 'primary',
+                    'label': ?th['label'],
+                  },
+          ]),
+          'severity',
+          null,
+        ),
       ),
     ] else if (type == 'picture-entity') ...[
       toggle(
@@ -1557,6 +1634,7 @@ List<SettingGroup> cardSettings(
         'picture',
         'cover',
         'template',
+        'gauge',
       }.contains(type);
   final parsed = DashboardCard.fromJson(card, '');
   final grid = parsed.grid;

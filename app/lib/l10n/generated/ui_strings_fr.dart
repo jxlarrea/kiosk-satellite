@@ -11886,6 +11886,28 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsStackCards => 'Cartes';
 
   @override
+  String get nativeDashboardsGauge => 'Jauge';
+
+  @override
+  String get nativeDashboardsGaugeHint =>
+      'La valeur d\'un capteur sur un cadran ou une barre.';
+
+  @override
+  String get nativeDashboardsGaugeClassic => 'Classique';
+
+  @override
+  String get nativeDashboardsGaugeRing => 'Anneau';
+
+  @override
+  String get nativeDashboardsGaugeBar => 'Barre';
+
+  @override
+  String get nativeDashboardsGaugeNeedle => 'Aiguille';
+
+  @override
+  String get nativeDashboardsUnit => 'Unité';
+
+  @override
   String get nativeDashboardsGraphMin => 'Min';
 
   @override

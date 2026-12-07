@@ -37,6 +37,7 @@ const nativeCardTypes = {
   'mini-media-player',
   'markdown',
   'template',
+  'gauge',
 };
 
 final dashboardPathPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
@@ -440,6 +441,9 @@ class DashboardCard {
     'vertical-stack' || 'horizontal-stack' => (12, 2),
     'button' => (3, 2),
     'sensor' => (6, 2),
+    // Half a section, as Home Assistant's gauge, and a bar as tall as a
+    // sensor's card.
+    'gauge' => (6, config['gauge_style'] == 'bar' ? 2 : 3),
     'entities' => (12, 1 + _entityRows.length),
     // A light's card across the section, sized to its rows, and a
     // thermostat's ring with a row under it for each feature, such as its

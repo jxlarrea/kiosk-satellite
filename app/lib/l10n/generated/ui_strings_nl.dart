@@ -11813,6 +11813,28 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsStackCards => 'Kaarten';
 
   @override
+  String get nativeDashboardsGauge => 'Meter';
+
+  @override
+  String get nativeDashboardsGaugeHint =>
+      'De waarde van een sensor op een wijzerplaat of balk.';
+
+  @override
+  String get nativeDashboardsGaugeClassic => 'Klassiek';
+
+  @override
+  String get nativeDashboardsGaugeRing => 'Ring';
+
+  @override
+  String get nativeDashboardsGaugeBar => 'Balk';
+
+  @override
+  String get nativeDashboardsGaugeNeedle => 'Naald';
+
+  @override
+  String get nativeDashboardsUnit => 'Eenheid';
+
+  @override
   String get nativeDashboardsGraphMin => 'Min';
 
   @override

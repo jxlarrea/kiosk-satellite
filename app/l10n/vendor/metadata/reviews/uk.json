@@ -34817,5 +34817,47 @@
     "translation": "1024662f74b215bbf2dd2bd1418339617bde49190303d10b9daed38ac5083a11",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "nativeDashboardsGaugeClassic": {
+    "source": "4168ce1508429a4624a9eeac16247818267d18605c1ec83ffaf050867674e070",
+    "translation": "b2988c3c28e86343c9cf34f157a3f393e12975bfa935506049187b4da338b3e1",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsGaugeBar": {
+    "source": "d6b10662d261565efe3815a019ed080f718914211e463066506ab2f6c577d82b",
+    "translation": "9eb2c7fb674fe728c5e111c5c4dc6c360f626c27a978c0057e511f8ca5ed5dff",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsGauge": {
+    "source": "3966972d10887d99c211beae365e0461f7c03eb3106157c22fff9f51c22a91a6",
+    "translation": "56d55a44bb8f46c58dd5c5957f27ff03d8f0cba40a984e3feff0e3d6d4bf32b7",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsGaugeRing": {
+    "source": "5333f145a41496fe50a3f558c24d3399146f0139cdcab3a4dcb0cee4ed70fc5e",
+    "translation": "dfc3e192c820c0a96991ac52c5b742146e6775d09189370ee42d6b991b633a57",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsGaugeHint": {
+    "source": "32ef4fa81bfa82d0149ad50bb6e39214badcd5b130ec88a52ac62a8523199e4f",
+    "translation": "c896ff4a7a409ee8e3e9276fb0c2b6fb0eb7b5acb4c0bb92aabecfc63efe7b73",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsUnit": {
+    "source": "f726554b449ca563080d8356bdc6f9d30676d2590170464a54e164d5107c40e6",
+    "translation": "071185087711d4611e4bf2f1bbfe28130276382006da318472c5065a1e310ca9",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsGaugeNeedle": {
+    "source": "dc9758eb6231978a38b51b5ac42bf8d572c4bbf1c39a664d2184cba7f5bd008b",
+    "translation": "2a74067d6f4afcfabd3eef5f6fac8ea19db11894b7774c86c8ec6a647a0084c4",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

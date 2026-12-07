@@ -11776,6 +11776,28 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsStackCards => 'Карточки';
 
   @override
+  String get nativeDashboardsGauge => 'Шкала';
+
+  @override
+  String get nativeDashboardsGaugeHint =>
+      'Значение датчика на шкале или полосе.';
+
+  @override
+  String get nativeDashboardsGaugeClassic => 'Классический';
+
+  @override
+  String get nativeDashboardsGaugeRing => 'Кольцо';
+
+  @override
+  String get nativeDashboardsGaugeBar => 'Полоса';
+
+  @override
+  String get nativeDashboardsGaugeNeedle => 'Стрелка';
+
+  @override
+  String get nativeDashboardsUnit => 'Единица';
+
+  @override
   String get nativeDashboardsGraphMin => 'Мин';
 
   @override

@@ -44218,6 +44218,97 @@
       ]
     }
   },
+  "nativeDashboardsGauge": "Gauge",
+  "@nativeDashboardsGauge": {
+    "context": "Native Dashboards:Editor",
+    "description": "The Gauge card in Add card, as Home Assistant's gauge card: a sensor's value drawn on a dial or a bar.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsGaugeHint": "A sensor's value on a dial or a bar.",
+  "@nativeDashboardsGaugeHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Gauge card does, under its name in Add card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsGaugeClassic": "Classic",
+  "@nativeDashboardsGaugeClassic": {
+    "context": "Native Dashboards:Editor",
+    "description": "Gauge card Style choice: Home Assistant's half circle gauge.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsGaugeRing": "Ring",
+  "@nativeDashboardsGaugeRing": {
+    "context": "Native Dashboards:Editor",
+    "description": "Gauge card Style choice: a ring open at the bottom, as a thermostat's dial. A noun, the shape, not the verb.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsGaugeBar": "Bar",
+  "@nativeDashboardsGaugeBar": {
+    "context": "Native Dashboards:Editor",
+    "description": "Gauge card Style choice: a straight horizontal bar filled up to the value. A noun, the shape.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsGaugeNeedle": "Needle",
+  "@nativeDashboardsGaugeNeedle": {
+    "context": "Native Dashboards:Editor",
+    "description": "Gauge card setting: shows every color range along the gauge with a needle pointing at the value, as Home Assistant's gauge needle option.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsUnit": "Unit",
+  "@nativeDashboardsUnit": {
+    "context": "Native Dashboards:Editor",
+    "description": "Gauge card setting: the unit shown after the value, such as kWh. Left empty, the entity's own unit shows.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "nativeDashboardsGraphMin": "Min",
   "@nativeDashboardsGraphMin": {
     "context": "Native Dashboards:Cards",

@@ -11811,6 +11811,28 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsStackCards => 'Karty';
 
   @override
+  String get nativeDashboardsGauge => 'Wskaźnik';
+
+  @override
+  String get nativeDashboardsGaugeHint =>
+      'Wartość czujnika na tarczy lub pasku.';
+
+  @override
+  String get nativeDashboardsGaugeClassic => 'Klasyczny';
+
+  @override
+  String get nativeDashboardsGaugeRing => 'Pierścień';
+
+  @override
+  String get nativeDashboardsGaugeBar => 'Pasek';
+
+  @override
+  String get nativeDashboardsGaugeNeedle => 'Wskazówka';
+
+  @override
+  String get nativeDashboardsUnit => 'Jednostka';
+
+  @override
   String get nativeDashboardsGraphMin => 'Min';
 
   @override

@@ -20481,6 +20481,48 @@ abstract class UiStrings {
   /// **'Cards'**
   String get nativeDashboardsStackCards;
 
+  /// The Gauge card in Add card, as Home Assistant's gauge card: a sensor's value drawn on a dial or a bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Gauge'**
+  String get nativeDashboardsGauge;
+
+  /// What the Gauge card does, under its name in Add card.
+  ///
+  /// In en, this message translates to:
+  /// **'A sensor\'s value on a dial or a bar.'**
+  String get nativeDashboardsGaugeHint;
+
+  /// Gauge card Style choice: Home Assistant's half circle gauge.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get nativeDashboardsGaugeClassic;
+
+  /// Gauge card Style choice: a ring open at the bottom, as a thermostat's dial. A noun, the shape, not the verb.
+  ///
+  /// In en, this message translates to:
+  /// **'Ring'**
+  String get nativeDashboardsGaugeRing;
+
+  /// Gauge card Style choice: a straight horizontal bar filled up to the value. A noun, the shape.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar'**
+  String get nativeDashboardsGaugeBar;
+
+  /// Gauge card setting: shows every color range along the gauge with a needle pointing at the value, as Home Assistant's gauge needle option.
+  ///
+  /// In en, this message translates to:
+  /// **'Needle'**
+  String get nativeDashboardsGaugeNeedle;
+
+  /// Gauge card setting: the unit shown after the value, such as kWh. Left empty, the entity's own unit shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get nativeDashboardsUnit;
+
   /// Mini graph card: label over the lowest reading of the hours shown, as mini-graph-card's extrema. Keep it short, an abbreviation is fine.
   ///
   /// In en, this message translates to:

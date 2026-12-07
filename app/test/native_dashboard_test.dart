@@ -32,6 +32,7 @@ import 'package:kiosk_satellite/ui/native_dashboard/dashboard_skins.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/glass_material.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dial_cards.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/gauge_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/graph_cards.dart';
 import 'package:kiosk_satellite/ui/mdi_icon.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/more_info.dart';
@@ -2520,6 +2521,89 @@ void main() {
       await tester.pump();
       await tester.pump();
     }
+
+    testWidgets('a gauge draws its value in each style', (tester) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'sensor.power': {
+            's': '750',
+            'a': {'unit_of_measurement': 'W', 'friendly_name': 'Power'},
+          },
+        },
+      });
+      GaugePainter painter() => tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((w) => w.painter)
+          .whereType<GaugePainter>()
+          .single;
+      final segments = [
+        {'from': 0, 'color': 'green'},
+        {'from': 500, 'color': 'red'},
+      ];
+      for (final style in gaugeStyles) {
+        final config = {
+          'type': 'gauge',
+          'entity': 'sensor.power',
+          'gauge_style': style,
+          'min': 0,
+          'max': 1000,
+          'segments': segments,
+        };
+        await pumpCard(tester, config);
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining('750 W', findRichText: true),
+          findsOneWidget,
+        );
+        expect(find.text('Power'), findsOneWidget);
+        final p = painter();
+        expect(p.style, style);
+        expect(p.fraction, closeTo(.75, 1e-9));
+        final theme = DashboardTheme.of(tester.element(find.byType(GaugeCard)));
+        // The value takes the color of the segment it is in.
+        expect(p.color, cardColor(theme, 'red'));
+        expect(p.bands, isEmpty);
+        expect(tester.takeException(), isNull);
+        // Half a section, and a bar as tall as a sensor's card.
+        expect(DashboardCard.fromJson(config, 'g').grid, (
+          columns: 6,
+          rows: style == 'bar' ? 2 : 3,
+        ));
+      }
+      // With a needle the whole track shows its segments.
+      await pumpCard(tester, {
+        'type': 'gauge',
+        'entity': 'sensor.power',
+        'needle': true,
+        'max': 1000,
+        'segments': segments,
+      });
+      await tester.pumpAndSettle();
+      expect(painter().needle, isTrue);
+      expect(painter().bands.map((b) => (b.from, b.to)), [(0, .5), (.5, 1)]);
+      // A segment's label stands for the value.
+      await pumpCard(tester, {
+        'type': 'gauge',
+        'entity': 'sensor.power',
+        'name': 'Load',
+        'max': 1000,
+        'segments': [
+          {'from': 700, 'color': 'red', 'label': 'High'},
+        ],
+      });
+      await tester.pumpAndSettle();
+      expect(find.textContaining('High', findRichText: true), findsOneWidget);
+      expect(find.textContaining('750', findRichText: true), findsNothing);
+      expect(find.text('Load'), findsOneWidget);
+      // Home Assistant's older severity reads as segments.
+      expect(
+        gaugeSegments({
+          'severity': {'red': 80, 'green': 0, 'yellow': 40},
+        }).map((s) => (s.from, s.color)),
+        [(0, 'green'), (40, 'amber'), (80, 'red')],
+      );
+      expect(gaugeRange({'min': 10, 'max': 5}), (10, 11));
+    });
 
     testWidgets('a mini graph draws its states, legend and history', (
       tester,

@@ -11168,6 +11168,27 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsStackCards => '卡片';
 
   @override
+  String get nativeDashboardsGauge => '仪表';
+
+  @override
+  String get nativeDashboardsGaugeHint => '以表盘或条形显示传感器的数值。';
+
+  @override
+  String get nativeDashboardsGaugeClassic => '经典';
+
+  @override
+  String get nativeDashboardsGaugeRing => '圆环';
+
+  @override
+  String get nativeDashboardsGaugeBar => '条形';
+
+  @override
+  String get nativeDashboardsGaugeNeedle => '指针';
+
+  @override
+  String get nativeDashboardsUnit => '单位';
+
+  @override
   String get nativeDashboardsGraphMin => '最低';
 
   @override
@@ -29197,6 +29218,27 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsStackCards => '卡片';
+
+  @override
+  String get nativeDashboardsGauge => '仪表';
+
+  @override
+  String get nativeDashboardsGaugeHint => '以表盘或条形显示传感器的数值。';
+
+  @override
+  String get nativeDashboardsGaugeClassic => '经典';
+
+  @override
+  String get nativeDashboardsGaugeRing => '圆环';
+
+  @override
+  String get nativeDashboardsGaugeBar => '条形';
+
+  @override
+  String get nativeDashboardsGaugeNeedle => '指针';
+
+  @override
+  String get nativeDashboardsUnit => '单位';
 
   @override
   String get nativeDashboardsGraphMin => '最低';

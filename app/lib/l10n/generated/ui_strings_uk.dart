@@ -11798,6 +11798,28 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsStackCards => 'Картки';
 
   @override
+  String get nativeDashboardsGauge => 'Шкала';
+
+  @override
+  String get nativeDashboardsGaugeHint =>
+      'Значення сенсора на шкалі або смузі.';
+
+  @override
+  String get nativeDashboardsGaugeClassic => 'Класичний';
+
+  @override
+  String get nativeDashboardsGaugeRing => 'Кільце';
+
+  @override
+  String get nativeDashboardsGaugeBar => 'Смуга';
+
+  @override
+  String get nativeDashboardsGaugeNeedle => 'Стрілка';
+
+  @override
+  String get nativeDashboardsUnit => 'Одиниця';
+
+  @override
   String get nativeDashboardsGraphMin => 'Мін';
 
   @override

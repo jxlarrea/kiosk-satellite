@@ -79,10 +79,22 @@ Tap a card to select it and open its settings beside the picture. Drag a selecte
 | Group | Cards |
 | --- | --- |
 | Controls | Tile, Light, Thermostat, Cover, Button and Mini media player |
-| Information | Sensor, Entities, Mini graph, Clock and weather, Digital clock, Camera, Glance, Badges and Template |
+| Information | Sensor, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Camera, Glance, Badges and Template |
 | Layout | Heading, Navigation, Picture, Markdown and Stack |
 
 Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout.
+
+### Gauges
+
+A **Gauge** shows a sensor's value between **Min** and **Max**, 0 to 100 unless you set them. Its **Style** picks how:
+
+- **Classic** is Home Assistant's half circle, with the value inside it.
+- **Ring** is a ring open at the bottom, like the Thermostat card's dial.
+- **Bar** is a straight bar with the name and value above it.
+
+**Colors by value** colors the gauge by the range the value is in. Each color applies from its value up to the next one. **Needle** shows every color range along the gauge and points a needle at the value. **Unit** replaces the entity's own unit.
+
+A dashboard with Home Assistant's `gauge` card shows it as a Classic gauge, with its `segments` or its older `severity` colors. A segment's `label` shows in place of the value while the value is in that segment.
 
 ### Stacks
 
