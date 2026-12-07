@@ -19,6 +19,7 @@ import 'more_info.dart';
 import 'navigation_card.dart';
 import 'dial_cards.dart';
 import 'extra_cards.dart';
+import 'glass_material.dart';
 import 'light_card.dart';
 import 'media_card.dart';
 import 'skin_material.dart';
@@ -264,6 +265,16 @@ class CardShell extends StatelessWidget {
         blur: !scope.manager.smallDevice,
         smooth: !scope.manager.smallDevice,
         fill: scope.theme.ownFill,
+        child: child,
+      );
+    }
+    // Glass cards bend and frost what lies behind them. Where they cannot,
+    // they are the tinted card below.
+    if (scope.theme.glass) {
+      return GlassBody(
+        radius: BorderRadius.circular(scope.metrics.radius),
+        tint: scope.theme.card,
+        fallback: scope.theme.cardDecoration(scope.metrics.radius),
         child: child,
       );
     }

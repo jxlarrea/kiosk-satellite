@@ -28,6 +28,7 @@ import 'package:kiosk_satellite/ui/native_dashboard/dashboard_editor.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_layout.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_skins.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/glass_material.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dial_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/graph_cards.dart';
 import 'package:kiosk_satellite/ui/mdi_icon.dart';
@@ -1088,10 +1089,18 @@ void main() {
       );
       final name = tester.widget<Text>(find.text('Curtains'));
       expect(name.style?.color, Colors.white);
-      // The dialog frosts what lies under it.
+      // The dialog is glass over a picture of the dashboard, as the cards
+      // are over one of the background: nothing reads the screen behind.
       manager.showMoreInfo('cover.office_curtains');
       await tester.pumpAndSettle();
-      expect(find.byType(BackdropFilter), findsOneWidget);
+      expect(find.byType(BackdropFilter), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(MoreInfoDialog),
+          matching: find.byType(GlassBody),
+        ),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     });
 

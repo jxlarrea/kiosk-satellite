@@ -23,6 +23,7 @@ import 'dashboard_editor.dart';
 import 'dashboard_skins.dart';
 import 'dashboard_template.dart';
 import 'dashboard_theme.dart';
+import 'glass_material.dart';
 import 'home_template.dart';
 import 'settings_schema.dart';
 
@@ -974,32 +975,41 @@ class _EditPicture extends StatelessWidget {
         theme.glass ? buildTheme(Brightness.dark) : Theme.of(context),
         theme,
       ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          DashboardBackdrop(theme: theme, own: manager.background.value),
-          Material(
-            color: Colors.transparent,
-            textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: theme.text,
-              shadows: theme.textShadows,
-              fontFamily: theme.fontFamily,
-            ),
-            child: Padding(
-              padding: EdgeInsets.only(left: inset),
-              child: DashboardEditCanvas(
-                editor: editor,
-                manager: manager,
-                view: view,
-                viewPath: ValueNotifier(view.path),
-                scope: scope,
-                shows: (v) => visibilityMet(v, inputs),
-                onReport: (r) =>
-                    onReport(inset == 0 ? r : r.shifted(Offset(inset, 0))),
+      // Glass cards look through pictures of the backdrop, as on screen.
+      child: GlassScene(
+        enabled: theme.glass,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            GlassSource(
+              child: DashboardBackdrop(
+                theme: theme,
+                own: manager.background.value,
               ),
             ),
-          ),
-        ],
+            Material(
+              color: Colors.transparent,
+              textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: theme.text,
+                shadows: theme.textShadows,
+                fontFamily: theme.fontFamily,
+              ),
+              child: Padding(
+                padding: EdgeInsets.only(left: inset),
+                child: DashboardEditCanvas(
+                  editor: editor,
+                  manager: manager,
+                  view: view,
+                  viewPath: ValueNotifier(view.path),
+                  scope: scope,
+                  shows: (v) => visibilityMet(v, inputs),
+                  onReport: (r) =>
+                      onReport(inset == 0 ? r : r.shifted(Offset(inset, 0))),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

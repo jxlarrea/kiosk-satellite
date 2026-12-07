@@ -157,6 +157,8 @@ A file without entity IDs is always filled from this home. Either way the import
 | Enable haptics | A short vibration on a tap, with its strength. |
 | Play tap sounds | A sound on a tap, with its volume. |
 
+The **Glass** skin draws its cards and the more info dialog as thick glass. A card frosts what lies behind it, bends it along its rim and catches light from the upper left. Its own background is graphite with ribbons of silk, lighter in the app's light theme and darker in its dark one. Pick a color or an image under **Background** and the glass frosts and bends that instead. It works the same on every device, with **Legacy renderer** on or off.
+
 ## Plugins
 
 [Plugins](plugins.md) can bring skins, cards and dashboards to start from. A skin can also give built-in cards a look of its own, such as a Tile card that fills with a light's brightness. Install the plugin, then pick its skin under **Skin**, its cards under **Add card** and its dashboards under **Start from template**. Turning a plugin off brings back the Default skin and shows its cards as their type name until it is on again.

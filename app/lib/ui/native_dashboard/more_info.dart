@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -14,6 +13,7 @@ import 'cover_card.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 import 'dial_cards.dart';
+import 'glass_material.dart';
 
 /// The more info dialog of the entity in
 /// [NativeDashboardManager.moreInfo], over the native dashboards. A hold on
@@ -118,13 +118,9 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                 ? BorderRadius.vertical(top: Radius.circular(round))
                 : BorderRadius.circular(round);
             Widget panel = Material(
-              color: panelColor,
-              shape: RoundedRectangleBorder(
-                borderRadius: radius,
-                side: t.glass
-                    ? BorderSide(color: Colors.white.withValues(alpha: .22))
-                    : BorderSide.none,
-              ),
+              // On glass the pane under it carries the color and the rim.
+              color: t.glass ? Colors.transparent : panelColor,
+              shape: RoundedRectangleBorder(borderRadius: radius),
               textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: t.text,
                 shadows: t.textShadows,
@@ -167,15 +163,21 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                 ],
               ),
             );
-            // Glass frosts what lies under the dialog: the dashboard, held
-            // still while the dialog is up.
+            // Glass bends and frosts what lies under the dialog, as the
+            // cards do with what lies under them: the dashboard, held still
+            // while the dialog is up, so one picture of it is enough.
             if (t.glass) {
-              panel = ClipRRect(
-                borderRadius: radius,
-                child: BackdropFilter(
-                  filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                  child: panel,
+              panel = GlassBody(
+                radius: radius,
+                tint: panelColor,
+                fallback: BoxDecoration(
+                  color: panelColor,
+                  borderRadius: radius,
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: .22),
+                  ),
                 ),
+                child: panel,
               );
             }
             // Notebook draws its frame by hand, like its cards.
@@ -221,7 +223,9 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
               ),
         t,
       ),
-      child: dialog,
+      // The picture the dialog's glass looks through is taken once, when
+      // the dialog comes up.
+      child: t.glass ? GlassStill(child: dialog) : dialog,
     );
   }
 

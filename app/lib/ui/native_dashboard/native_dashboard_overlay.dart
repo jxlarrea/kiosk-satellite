@@ -17,6 +17,7 @@ import 'dashboard_editor.dart';
 import 'dashboard_layout.dart';
 import 'dock_widgets.dart';
 import 'dashboard_theme.dart';
+import 'glass_material.dart';
 
 /// Whether the screensaver's view [view] covers a native dashboard, which
 /// then stops drawing and animating until it ends. Dim only lowers the
@@ -538,23 +539,32 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
             ),
           ),
         );
-        final layers = Stack(
-          fit: StackFit.expand,
-          children: [
-            DashboardBackdrop(
-              theme: theme,
-              own: widget.manager.background.value,
+        // Glass cards look through pictures of the backdrop, and the more
+        // info dialog's glass through a picture of all of it.
+        final layers = GlassStillSource(
+          child: GlassScene(
+            enabled: theme.glass,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                GlassSource(
+                  child: DashboardBackdrop(
+                    theme: theme,
+                    own: widget.manager.background.value,
+                  ),
+                ),
+                page,
+                if (widget.editor == null)
+                  HaUnreachablePill(
+                    manager: widget.manager,
+                    // Opened over the kiosk, it covers the kiosk's own network
+                    // pill, so it says when the network is gone too.
+                    network:
+                        widget.manager.current.value?.id == widget.dashboard.id,
+                  ),
+              ],
             ),
-            page,
-            if (widget.editor == null)
-              HaUnreachablePill(
-                manager: widget.manager,
-                // Opened over the kiosk, it covers the kiosk's own network
-                // pill, so it says when the network is gone too.
-                network:
-                    widget.manager.current.value?.id == widget.dashboard.id,
-              ),
-          ],
+          ),
         );
         // Glass's switches take their dark look so they read
         // on its background.

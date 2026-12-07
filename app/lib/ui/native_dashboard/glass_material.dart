@@ -1,0 +1,712 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
+
+/// The glass shader, the one that blurs the picture it frosts with, and
+/// whether offscreen pictures reach them upside down, which Impeller does
+/// on OpenGL ES.
+typedef _Glass = ({
+  ui.FragmentProgram program,
+  ui.FragmentProgram frost,
+  bool flipped,
+});
+
+/// The shaders once they are loaded: the plates need them without waiting.
+_Glass? _glassLoaded;
+
+/// Null where the shaders cannot load.
+final Future<_Glass?> _glass = () async {
+  try {
+    final program = await ui.FragmentProgram.fromAsset(
+      'shaders/dashboard_glass.frag',
+    );
+    final frost = await ui.FragmentProgram.fromAsset(
+      'shaders/dashboard_frost.frag',
+    );
+    return _glassLoaded = (
+      program: program,
+      frost: frost,
+      flipped: await _samplesFlipped(program),
+    );
+  } catch (_) {
+    return null;
+  }
+}();
+
+/// Draws a picture that is red above and blue below through the shader and
+/// looks at which color comes out on top.
+Future<bool> _samplesFlipped(ui.FragmentProgram program) async {
+  ui.Image picture(void Function(Canvas) draw) {
+    final recorder = ui.PictureRecorder();
+    draw(Canvas(recorder));
+    final p = recorder.endRecording();
+    final image = p.toImageSync(4, 4);
+    p.dispose();
+    return image;
+  }
+
+  final source = picture((canvas) {
+    canvas.drawRect(
+      const Rect.fromLTWH(0, 0, 4, 2),
+      Paint()..color = const Color(0xFFFF0000),
+    );
+    canvas.drawRect(
+      const Rect.fromLTWH(0, 2, 4, 2),
+      Paint()..color = const Color(0xFF0000FF),
+    );
+  });
+  final shader = program.fragmentShader()
+    ..setFloat(0, 4)
+    ..setFloat(1, 4)
+    ..setFloat(19, 1)
+    ..setImageSampler(0, source)
+    ..setImageSampler(1, source);
+  final recorder = ui.PictureRecorder();
+  Canvas(
+    recorder,
+  ).drawRect(const Rect.fromLTWH(0, 0, 4, 4), Paint()..shader = shader);
+  final drawn = recorder.endRecording();
+  final result = await drawn.toImage(4, 4);
+  drawn.dispose();
+  try {
+    final bytes = await result.toByteData(format: ui.ImageByteFormat.rawRgba);
+    return bytes != null && bytes.getUint8(2) > bytes.getUint8(0);
+  } finally {
+    result.dispose();
+    source.dispose();
+    shader.dispose();
+  }
+}
+
+/// What a dashboard's glass cards look through: a sharp picture and a
+/// blurred one of what lies behind the cards, taken each time that changes,
+/// and where it is on screen. The cards draw again when new pictures are in.
+class GlassPlate extends ChangeNotifier {
+  ui.Image? _sharp, _small, _soft;
+  ui.FragmentShader? _frost;
+  RenderBox? _source;
+  bool _scheduled = false;
+  bool _disposed = false;
+
+  /// How blurred the blurred picture is, as a deviation in logical pixels.
+  static const blur = 48.0;
+
+  /// The blurred picture is this many times smaller each way: nothing of
+  /// a blur that wide is lost, and it takes next to no memory.
+  static const _shrink = 8;
+
+  ui.Image? get sharp => _sharp;
+  ui.Image? get soft => _soft;
+
+  /// What the pictures show, for the cards to find their place in it.
+  RenderBox? get source => _source;
+
+  /// Takes the pictures once what painted [source] is done painting. Not
+  /// after the frame: the remote admin's editor preview paints outside the
+  /// app's frames.
+  void _painted(RenderRepaintBoundary source) {
+    _source = source;
+    if (_scheduled || _disposed) return;
+    _scheduled = true;
+    scheduleMicrotask(() {
+      _scheduled = false;
+      if (_disposed || !source.attached) return;
+      _take(source);
+    });
+  }
+
+  /// Takes the pictures of [source] as it was last painted, to keep: for
+  /// glass over something that holds still under it.
+  void takeStill(RenderRepaintBoundary source) {
+    if (_disposed || !source.attached) return;
+    _source = source;
+    _take(source);
+  }
+
+  void _take(RenderRepaintBoundary source) {
+    final size = source.size;
+    if (size.isEmpty) return;
+    final glass = _glassLoaded;
+    if (glass == null) {
+      // The cards wait for the shaders too. Taken once they are in.
+      unawaited(
+        _glass.then((loaded) {
+          if (loaded != null && !_disposed && source.attached) _take(source);
+        }),
+      );
+      return;
+    }
+    final ui.Image sharp;
+    try {
+      // One pixel per logical pixel: the bevel is the only place the sharp
+      // picture shows, and it is bent there. A source that has not been
+      // drawn yet has no picture to take, and paints again when it has.
+      sharp = source.toImageSync();
+    } catch (_) {
+      return;
+    }
+    final w = math.max(1, (sharp.width / _shrink).round());
+    final h = math.max(1, (sharp.height / _shrink).round());
+    final area = Offset.zero & Size(w.toDouble(), h.toDouble());
+    ui.Image draw(void Function(Canvas) paint) {
+      final recorder = ui.PictureRecorder();
+      paint(Canvas(recorder));
+      final picture = recorder.endRecording();
+      final image = picture.toImageSync(w, h);
+      picture.dispose();
+      return image;
+    }
+
+    // A small copy first, then the blur over it in one pass of its own
+    // shader. The engine's blur takes several passes, which cost a slow GPU
+    // on OpenGL ES a frame each, and came out far weaker there.
+    final small = draw(
+      (canvas) => canvas.drawImageRect(
+        sharp,
+        Offset.zero & Size(sharp.width.toDouble(), sharp.height.toDouble()),
+        area,
+        Paint()..filterQuality = FilterQuality.medium,
+      ),
+    );
+    final frost = _frost ??= glass.frost.fragmentShader();
+    frost
+      ..setFloat(0, w.toDouble())
+      ..setFloat(1, h.toDouble())
+      ..setFloat(2, blur / _shrink)
+      ..setFloat(3, glass.flipped ? 1 : 0)
+      ..setImageSampler(0, small, filterQuality: FilterQuality.low);
+    final soft = draw(
+      (canvas) => canvas.drawRect(area, Paint()..shader = frost),
+    );
+    _sharp?.dispose();
+    _small?.dispose();
+    _soft?.dispose();
+    _sharp = sharp;
+    _small = small;
+    _soft = soft;
+    notifyListeners();
+  }
+
+  void _left(RenderBox source) {
+    if (_source == source) _source = null;
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _sharp?.dispose();
+    _small?.dispose();
+    _soft?.dispose();
+    _frost?.dispose();
+    _sharp = _small = _soft = null;
+    super.dispose();
+  }
+}
+
+/// Holds the [GlassPlate] of a dashboard whose cards are glass, for the
+/// [GlassSource] and the [GlassBody]s under it. With [enabled] false there
+/// is none, and both draw as if this were not here.
+class GlassScene extends StatefulWidget {
+  const GlassScene({super.key, required this.enabled, required this.child});
+
+  final bool enabled;
+  final Widget child;
+
+  static GlassPlate? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_GlassScope>()?.plate;
+
+  @override
+  State<GlassScene> createState() => _GlassSceneState();
+}
+
+class _GlassSceneState extends State<GlassScene> {
+  GlassPlate? _plate;
+
+  @override
+  void dispose() {
+    _plate?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.enabled) {
+      _plate?.dispose();
+      _plate = null;
+      return widget.child;
+    }
+    return _GlassScope(plate: _plate ??= GlassPlate(), child: widget.child);
+  }
+}
+
+class _GlassScope extends InheritedWidget {
+  const _GlassScope({required this.plate, required super.child});
+  final GlassPlate plate;
+
+  @override
+  bool updateShouldNotify(_GlassScope old) => old.plate != plate;
+}
+
+/// Something glass can come up over, such as a whole dashboard: a
+/// [GlassStill] above it looks through a picture of the one drawn last.
+/// It takes no pictures itself.
+class GlassStillSource extends SingleChildRenderObjectWidget {
+  const GlassStillSource({super.key, super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderGlassStill();
+}
+
+class _RenderGlassStill extends RenderRepaintBoundary {
+  /// The sources on screen, the one mounted last at the end.
+  static final _mounted = <_RenderGlassStill>[];
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _mounted.add(this);
+  }
+
+  @override
+  void detach() {
+    _mounted.remove(this);
+    super.detach();
+  }
+}
+
+/// Glass over what is on screen already, such as a dialog over a
+/// dashboard: the [GlassBody]s under it look through one picture of the
+/// [GlassStillSource] mounted last, taken when this comes up. What lies
+/// under a dialog holds still, so the picture is never taken again.
+/// Without a source there is no glass, and the bodies draw their fallback.
+class GlassStill extends StatefulWidget {
+  const GlassStill({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<GlassStill> createState() => _GlassStillState();
+}
+
+class _GlassStillState extends State<GlassStill> {
+  final _plate = GlassPlate();
+
+  @override
+  void initState() {
+    super.initState();
+    // After this frame's painting: the source is in its layer by then.
+    scheduleMicrotask(() {
+      if (!mounted || _RenderGlassStill._mounted.isEmpty) return;
+      _plate.takeStill(_RenderGlassStill._mounted.last);
+    });
+  }
+
+  @override
+  void dispose() {
+    _plate.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _GlassScope(plate: _plate, child: widget.child);
+}
+
+/// What lies behind the cards of a [GlassScene]: its pictures are taken
+/// from [child] each time it paints.
+class GlassSource extends StatelessWidget {
+  const GlassSource({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final plate = GlassScene.maybeOf(context);
+    return plate == null ? child : _GlassSource(plate: plate, child: child);
+  }
+}
+
+class _GlassSource extends SingleChildRenderObjectWidget {
+  const _GlassSource({required this.plate, super.child});
+  final GlassPlate plate;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderGlassSource(plate);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderGlassSource renderObject,
+  ) => renderObject.plate = plate;
+}
+
+class _RenderGlassSource extends RenderRepaintBoundary {
+  _RenderGlassSource(this.plate);
+  GlassPlate plate;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    super.paint(context, offset);
+    plate._painted(this);
+  }
+
+  @override
+  void detach() {
+    plate._left(this);
+    super.detach();
+  }
+}
+
+/// A card's body in glass, under [child]: it bends and frosts the pictures
+/// of the [GlassScene] or [GlassStill] above it, [tint]ed, with corners of
+/// [radius]. Until
+/// the pictures are in, and where there is no scene or the shader cannot
+/// load, it is [fallback].
+class GlassBody extends StatefulWidget {
+  const GlassBody({
+    super.key,
+    required this.radius,
+    required this.tint,
+    required this.fallback,
+    required this.child,
+    this.frost = 1,
+  });
+
+  final BorderRadius radius;
+  final Color tint;
+  final Decoration fallback;
+  final Widget child;
+
+  /// How much of the pane's middle is the blurred picture, 0 to 1.
+  final double frost;
+
+  @override
+  State<GlassBody> createState() => _GlassBodyState();
+}
+
+class _GlassBodyState extends State<GlassBody> {
+  _Glass? _loaded;
+  ui.FragmentShader? _shader;
+
+  @override
+  void initState() {
+    super.initState();
+    // Loaded already for every card but the first few: glass from the
+    // first frame on.
+    final loaded = _glassLoaded;
+    if (loaded != null) {
+      _loaded = loaded;
+      _shader = loaded.program.fragmentShader();
+      return;
+    }
+    unawaited(
+      _glass.then((loaded) {
+        if (!mounted || loaded == null) return;
+        setState(() {
+          _loaded = loaded;
+          _shader = loaded.program.fragmentShader();
+        });
+      }),
+    );
+  }
+
+  @override
+  void dispose() {
+    _shader?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final plate = GlassScene.maybeOf(context);
+    final shader = _shader;
+    final content = ClipRRect(borderRadius: widget.radius, child: widget.child);
+    if (plate == null || shader == null) {
+      return DecoratedBox(decoration: widget.fallback, child: content);
+    }
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        Positioned.fill(
+          child: _GlassAnchor(
+            child: _GlassPane(
+              plate: plate,
+              shader: shader,
+              flipped: _loaded!.flipped,
+              // The view the card scrolls in: the glass follows it.
+              scroll: Scrollable.maybeOf(context)?.position,
+              radius: widget.radius,
+              tint: widget.tint,
+              frost: widget.frost,
+              fallback: widget.fallback,
+              ratio: MediaQuery.devicePixelRatioOf(context),
+            ),
+          ),
+        ),
+        content,
+      ],
+    );
+  }
+}
+
+/// Paints with its parent, so it notices when the card was moved without
+/// the pane itself painting again, and has the pane draw at its new place.
+class _GlassAnchor extends SingleChildRenderObjectWidget {
+  const _GlassAnchor({super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderGlassAnchor();
+}
+
+class _RenderGlassAnchor extends RenderProxyBox {
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    super.paint(context, offset);
+    final pane = child;
+    if (pane is _RenderGlassPane) pane.movedMaybe();
+  }
+}
+
+class _GlassPane extends LeafRenderObjectWidget {
+  const _GlassPane({
+    required this.plate,
+    required this.shader,
+    required this.flipped,
+    required this.scroll,
+    required this.radius,
+    required this.tint,
+    required this.frost,
+    required this.fallback,
+    required this.ratio,
+  });
+
+  final GlassPlate plate;
+  final ui.FragmentShader shader;
+  final bool flipped;
+  final ScrollPosition? scroll;
+  final BorderRadius radius;
+  final double frost, ratio;
+  final Color tint;
+  final Decoration fallback;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderGlassPane(
+    plate,
+    shader,
+    flipped,
+    scroll,
+    radius,
+    tint,
+    frost,
+    fallback,
+    ratio,
+  );
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderGlassPane o) => o
+    ..plate = plate
+    ..shader = shader
+    ..flipped = flipped
+    ..scroll = scroll
+    ..radius = radius
+    ..tint = tint
+    ..frost = frost
+    ..fallback = fallback
+    ..ratio = ratio;
+}
+
+/// The pane itself, in a layer of its own: when the view scrolls, only the
+/// panes draw again, each one rectangle, and what is written on the cards
+/// moves as the painted layer it was.
+class _RenderGlassPane extends RenderBox {
+  _RenderGlassPane(
+    this._plate,
+    this._shader,
+    this._flipped,
+    this._scroll,
+    this._radius,
+    this._tint,
+    this._frost,
+    this._fallback,
+    this._ratio,
+  );
+
+  GlassPlate _plate;
+  ui.FragmentShader _shader;
+  bool _flipped;
+  ScrollPosition? _scroll;
+  BorderRadius _radius;
+  double _frost, _ratio;
+  Color _tint;
+  Decoration _fallback;
+  BoxPainter? _fallbackPainter;
+
+  /// Where the pane was in the pictures when it last painted.
+  Rect? _placed;
+  bool _checking = false;
+
+  set plate(GlassPlate value) {
+    if (value == _plate) return;
+    if (attached) _plate.removeListener(markNeedsPaint);
+    _plate = value;
+    if (attached) _plate.addListener(markNeedsPaint);
+    markNeedsPaint();
+  }
+
+  set scroll(ScrollPosition? value) {
+    if (value == _scroll) return;
+    if (attached) _scroll?.removeListener(markNeedsPaint);
+    _scroll = value;
+    if (attached) _scroll?.addListener(markNeedsPaint);
+    markNeedsPaint();
+  }
+
+  set shader(ui.FragmentShader value) {
+    if (value == _shader) return;
+    _shader = value;
+    markNeedsPaint();
+  }
+
+  set flipped(bool value) {
+    if (value == _flipped) return;
+    _flipped = value;
+    markNeedsPaint();
+  }
+
+  set radius(BorderRadius value) {
+    if (value == _radius) return;
+    _radius = value;
+    markNeedsPaint();
+  }
+
+  set frost(double value) {
+    if (value == _frost) return;
+    _frost = value;
+    markNeedsPaint();
+  }
+
+  set ratio(double value) {
+    if (value == _ratio) return;
+    _ratio = value;
+    markNeedsPaint();
+  }
+
+  set tint(Color value) {
+    if (value == _tint) return;
+    _tint = value;
+    markNeedsPaint();
+  }
+
+  set fallback(Decoration value) {
+    if (value == _fallback) return;
+    _fallback = value;
+    _fallbackPainter?.dispose();
+    _fallbackPainter = null;
+    markNeedsPaint();
+  }
+
+  @override
+  bool get isRepaintBoundary => true;
+
+  @override
+  bool get sizedByParent => true;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.biggest;
+
+  @override
+  bool hitTestSelf(Offset position) => false;
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _plate.addListener(markNeedsPaint);
+    _scroll?.addListener(markNeedsPaint);
+  }
+
+  @override
+  void detach() {
+    _plate.removeListener(markNeedsPaint);
+    _scroll?.removeListener(markNeedsPaint);
+    super.detach();
+  }
+
+  @override
+  void dispose() {
+    _fallbackPainter?.dispose();
+    super.dispose();
+  }
+
+  /// The pane's place in what the pictures show, or null while that is
+  /// not on screen.
+  Rect? _place() {
+    final source = _plate.source;
+    if (source == null || !source.attached || !attached) return null;
+    final theirs = source.getTransformTo(null);
+    if (theirs.invert() == 0) return null;
+    return MatrixUtils.transformRect(
+      theirs..multiply(getTransformTo(null)),
+      Offset.zero & size,
+    );
+  }
+
+  /// Called when the pane's parent painted: a move the pane did not paint
+  /// for is drawn on the next frame.
+  void movedMaybe() {
+    if (_checking || _placed == null) return;
+    final now = _place();
+    if (now == null || now == _placed) return;
+    _checking = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _checking = false;
+      if (attached) markNeedsPaint();
+    });
+    SchedulerBinding.instance.scheduleFrame();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final rect = offset & size;
+    final sharp = _plate.sharp, soft = _plate.soft;
+    final place = sharp == null || soft == null ? null : _place();
+    final source = _plate.source;
+    if (place == null || source == null || size.isEmpty) {
+      _placed = null;
+      (_fallbackPainter ??= _fallback.createBoxPainter(
+        markNeedsPaint,
+      )).paint(context.canvas, offset, ImageConfiguration(size: size));
+      return;
+    }
+    _placed = place;
+    final scale = place.width / size.width;
+    _shader
+      ..setFloat(0, size.width)
+      ..setFloat(1, size.height)
+      ..setFloat(2, place.left)
+      ..setFloat(3, place.top)
+      ..setFloat(4, scale)
+      ..setFloat(5, place.height / size.height)
+      ..setFloat(6, source.size.width)
+      ..setFloat(7, source.size.height)
+      ..setFloat(8, _radius.topLeft.x)
+      ..setFloat(9, _radius.topRight.x)
+      ..setFloat(10, _radius.bottomRight.x)
+      ..setFloat(11, _radius.bottomLeft.x)
+      ..setFloat(12, _ratio * scale)
+      ..setFloat(13, _tint.r)
+      ..setFloat(14, _tint.g)
+      ..setFloat(15, _tint.b)
+      ..setFloat(16, _tint.a)
+      ..setFloat(17, _frost)
+      ..setFloat(18, _flipped ? 1 : 0)
+      ..setFloat(19, 0)
+      // Smoothed between their pixels: both pictures are smaller than
+      // the screen.
+      ..setImageSampler(0, sharp!, filterQuality: FilterQuality.low)
+      ..setImageSampler(1, soft!, filterQuality: FilterQuality.low);
+    context.canvas.drawRect(rect, Paint()..shader = _shader);
+  }
+}
