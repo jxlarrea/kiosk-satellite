@@ -953,6 +953,65 @@ void main() {
       expect(find.text('Cove lights'), findsOneWidget);
     });
 
+    testWidgets('an on and off light shows one toggle, as Home Assistant '
+        'does', (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      manager.open('office');
+      manager.entities.applyCompressed({
+        'a': {
+          'light.hall_lamp': {
+            's': 'off',
+            'a': {
+              'friendly_name': 'Hall lamp',
+              'supported_color_modes': ['onoff'],
+              'color_mode': null,
+            },
+          },
+        },
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Stack(
+            fit: StackFit.expand,
+            children: [NativeMoreInfoLayer(manager: manager)],
+          ),
+        ),
+      );
+      manager.moreInfo.value = 'light.hall_lamp';
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      // The toggle alone: no power button under it.
+      final toggle = find.bySemanticsLabel('Turn on');
+      expect(toggle, findsOneWidget);
+      final box = tester.getRect(toggle);
+      expect(box.height, greaterThan(box.width));
+      // A tap on either half turns it the other way.
+      await tester.tapAt(box.topCenter + const Offset(0, 20));
+      await tester.tapAt(box.bottomCenter - const Offset(0, 20));
+      // A swipe down turns it off, a swipe up on.
+      await tester.flingFrom(box.center, const Offset(0, 120), 800);
+      await tester.flingFrom(box.center, const Offset(0, -120), 800);
+      expect(socket.calls, [
+        'homeassistant.turn_on light.hall_lamp',
+        'homeassistant.turn_on light.hall_lamp',
+        'homeassistant.turn_on light.hall_lamp',
+      ]);
+      manager.entities.applyCompressed({
+        'c': {
+          'light.hall_lamp': {
+            '+': {'s': 'on'},
+          },
+        },
+      });
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Turn off'), findsOneWidget);
+      await tester.flingFrom(box.center, const Offset(0, 120), 800);
+      expect(socket.calls.last, 'homeassistant.turn_off light.hall_lamp');
+    });
+
     testWidgets('a hold opens more info, with Home Assistant words', (
       tester,
     ) async {

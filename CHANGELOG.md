@@ -36,6 +36,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 - **Vertical tiles are centered.** A Tile card with **Vertical** on stacked its icon, name and state in a column as wide as its longest line, pinned to the left of the card. They are now centered across the card, as in Home Assistant.
 
 ### Changed
+- **The popup of an on and off light works like the one in Home Assistant.** It shows one switch with a lightbulb in its lit half and no power button under it. A tap anywhere on the switch turns the light the other way and a swipe up or down turns it on or off. Every other on and off switch in a native dashboard popup works the same way.
 - **A screen part that fails to load shows its error.** Instead of a blank gray box, it shows the first line of the error, so a screenshot of it tells what went wrong.
 - **Pictures that cannot load during an outage stay out of the error log.** Each camera, artwork or entity picture on screen that could not be fetched while the network or Home Assistant was gone logged an error with a stack trace. It is now one debug line under **images**, with Home Assistant's picture tokens masked. A picture that arrives but cannot be shown is still logged as an error.
 - **Prefer HLS over WebRTC covers Go2RTC cameras.** The setting puts Go2RTC's HLS stream first as well as Home Assistant's, and replaces **Prefer MSE over WebRTC** on the device and in the remote admin. A kiosk that had Prefer MSE over WebRTC on gets Prefer HLS over WebRTC on, and so does a restored backup that had it on.

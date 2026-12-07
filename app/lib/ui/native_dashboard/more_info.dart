@@ -462,10 +462,18 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
         across: across,
         on: entityIsActive(s),
         enabled: !off,
-        onIcon: domain == 'lock'
-            ? 'mdi:lock-open-variant'
-            : s?.icon ?? domainIcon(s, fallbackDomain: domain),
-        offIcon: domain == 'lock' ? 'mdi:lock' : 'mdi:power',
+        // Home Assistant's two buttons when it cannot tell the state.
+        split: s?.state == 'unknown' || s?.attributes['assumed_state'] == true,
+        onIcon: switch (domain) {
+          'lock' => 'mdi:lock-open-variant',
+          'light' => 'mdi:lightbulb-on',
+          _ => s?.icon ?? domainIcon(s, fallbackDomain: domain),
+        },
+        offIcon: switch (domain) {
+          'lock' => 'mdi:lock',
+          'light' => 'mdi:lightbulb-off',
+          _ => 'mdi:power',
+        },
         onLabel: domain == 'lock'
             ? m.serviceName('lock', 'unlock', 'Unlock')
             : m.serviceName(_serviceDomain(domain), 'turn_on', 'Turn on'),
@@ -528,30 +536,35 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
         final colors = modes.any(_colorModes.contains);
         final on = s?.state == 'on';
         final tab = !temps ? 'color' : (!colors ? 'temp' : _lightTab);
+        // An on and off light has only the big toggle, as in Home
+        // Assistant. The power button stands in for it under a slider.
+        final dims = lightHasBrightness(s);
+        if (!dims && !temps && !colors) return const [];
         return [
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _CtrlButton(
-                feel: scope.feedback,
-                theme: t,
-                icon: 'mdi:power',
-                label: m.serviceName(
-                  'light',
-                  on ? 'turn_off' : 'turn_on',
-                  on ? 'Turn off' : 'Turn on',
-                ),
-                fill: on ? t.controls.onFill(color) : null,
-                onTap: off
-                    ? null
-                    : () => unawaited(
-                        m.runAction(
-                          call(on ? 'light.turn_off' : 'light.turn_on'),
+              if (dims)
+                _CtrlButton(
+                  feel: scope.feedback,
+                  theme: t,
+                  icon: 'mdi:power',
+                  label: m.serviceName(
+                    'light',
+                    on ? 'turn_off' : 'turn_on',
+                    on ? 'Turn off' : 'Turn on',
+                  ),
+                  fill: on ? t.controls.onFill(color) : null,
+                  onTap: off
+                      ? null
+                      : () => unawaited(
+                          m.runAction(
+                            call(on ? 'light.turn_off' : 'light.turn_on'),
+                          ),
                         ),
-                      ),
-              ),
+                ),
               if (temps) ...[
-                const SizedBox(width: 12),
+                if (dims) const SizedBox(width: 12),
                 _CtrlButton(
                   feel: scope.feedback,
                   theme: t,
@@ -562,7 +575,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                 ),
               ],
               if (colors) ...[
-                const SizedBox(width: 12),
+                if (dims || temps) const SizedBox(width: 12),
                 _CtrlButton(
                   feel: scope.feedback,
                   theme: t,
@@ -1394,10 +1407,13 @@ class _CoverPainter extends CustomPainter {
       old.line != line;
 }
 
-/// A two-part toggle: the upper half turns it on and the lower half off,
-/// or across on a short screen, off left and on right. The lit half shows
-/// which it is.
-class _BigToggle extends StatelessWidget {
+/// Home Assistant's toggle: a tall switch whose lit half shows the state
+/// and its icon, upper for on and lower for off, or across on a short
+/// screen with on to the right. A tap anywhere turns it the other way and
+/// a swipe turns it on or off. When [split], each half is its own button
+/// that shows its icon, as Home Assistant draws it when it cannot tell the
+/// state.
+class _BigToggle extends StatefulWidget {
   const _BigToggle({
     required this.feel,
     required this.across,
@@ -1406,6 +1422,7 @@ class _BigToggle extends StatelessWidget {
     required this.height,
     required this.on,
     required this.enabled,
+    required this.split,
     required this.onIcon,
     required this.offIcon,
     required this.onLabel,
@@ -1421,6 +1438,7 @@ class _BigToggle extends StatelessWidget {
   final double height;
   final bool on;
   final bool enabled;
+  final bool split;
   final String onIcon;
   final String offIcon;
   final String onLabel;
@@ -1429,54 +1447,111 @@ class _BigToggle extends StatelessWidget {
   final bool across;
 
   @override
+  State<_BigToggle> createState() => _BigToggleState();
+}
+
+class _BigToggleState extends State<_BigToggle> {
+  /// How far the current swipe has gone, toward on when positive.
+  double _drag = 0;
+
+  void _set(bool on) {
+    widget.feel(TouchFeedback.tap);
+    widget.onSet(on);
+  }
+
+  void _dragged(double delta) => _drag += widget.across ? delta : -delta;
+
+  void _dragEnd(DragEndDetails d) {
+    final v = d.primaryVelocity ?? 0;
+    final toward = v.abs() > 200 ? (widget.across ? v : -v) : _drag;
+    _drag = 0;
+    if (toward.abs() < 16) return;
+    final on = toward > 0;
+    if (on != widget.on) _set(on);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final ctl = theme.controls;
+    final w = widget;
+    final ctl = w.theme.controls;
     Widget half(bool forOn) {
-      final lit = on == forOn;
-      return Expanded(
-        child: Semantics(
-          button: true,
-          selected: lit,
-          label: forOn ? onLabel : offLabel,
-          child: Material(
-            color: lit
-                ? (forOn ? ctl.onFill(color) : ctl.fill)
-                : Colors.transparent,
-            child: InkWell(
-              onTap: enabled
-                  ? () {
-                      feel(TouchFeedback.tap);
-                      onSet(forOn);
-                    }
-                  : null,
-              child: Center(
-                child: MdiIcon(
-                  name: forOn ? onIcon : offIcon,
+      final lit = w.on == forOn;
+      final face = ColoredBox(
+        color: lit
+            ? (forOn ? ctl.onFill(w.color) : ctl.fill)
+            : Colors.transparent,
+        child: Center(
+          child: lit || w.split
+              ? MdiIcon(
+                  name: forOn ? w.onIcon : w.offIcon,
                   size: 30,
                   color: lit ? ctl.icon : ctl.mutedIcon,
                   fallback: Icons.power_settings_new,
-                ),
-              ),
-            ),
-          ),
+                )
+              : null,
         ),
+      );
+      return Expanded(
+        child: w.split
+            ? Semantics(
+                button: true,
+                selected: lit,
+                label: forOn ? w.onLabel : w.offLabel,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    onTap: w.enabled ? () => _set(forOn) : null,
+                    child: face,
+                  ),
+                ),
+              )
+            : face,
       );
     }
 
-    final size = across
+    final size = w.across
         ? const Size(400, 72)
-        : Size(120, math.min(height, 260));
+        : Size(120, math.min(w.height, 260));
+    final halves = w.across
+        ? Row(children: [half(false), half(true)])
+        : Column(children: [half(true), half(false)]);
     return Container(
-      width: across ? double.infinity : 120,
+      width: w.across ? double.infinity : 120,
       height: size.height,
       foregroundDecoration: ShapeDecoration(shape: ctl.shape(size)),
       child: ClipRRect(
         borderRadius: ctl.corners(size),
         child: ColoredBox(
           color: ctl.track,
-          child: across
-              ? Row(children: [half(false), half(true)])
-              : Column(children: [half(true), half(false)]),
+          child: w.split
+              ? halves
+              : Semantics(
+                  button: true,
+                  toggled: w.on,
+                  label: w.on ? w.offLabel : w.onLabel,
+                  excludeSemantics: true,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      onTap: w.enabled ? () => _set(!w.on) : null,
+                      child: GestureDetector(
+                        onVerticalDragUpdate: !w.enabled || w.across
+                            ? null
+                            : (d) => _dragged(d.delta.dy),
+                        onVerticalDragEnd: !w.enabled || w.across
+                            ? null
+                            : _dragEnd,
+                        onHorizontalDragUpdate: !w.enabled || !w.across
+                            ? null
+                            : (d) => _dragged(d.delta.dx),
+                        onHorizontalDragEnd: !w.enabled || !w.across
+                            ? null
+                            : _dragEnd,
+                        child: halves,
+                      ),
+                    ),
+                  ),
+                ),
         ),
       ),
     );
