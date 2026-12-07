@@ -110,6 +110,13 @@ class NativeDashboard {
     ],
   };
 
+  /// Every entity the views' own conditions read, whichever view is on
+  /// screen: they decide the view the dashboard opens on and the views a
+  /// Navigation card offers.
+  Set<String> get viewVisibilityEntityIds => {
+    for (final view in views) ...conditionEntities(view.raw['visibility']),
+  };
+
   /// The `visibility` lists of the docks and their cards.
   Iterable<Object?> get dockVisibilityLists sync* {
     for (final dock in docks) {

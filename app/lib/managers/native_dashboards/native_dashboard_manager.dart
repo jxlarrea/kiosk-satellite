@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:ui' show FramePhase, Size;
+import 'dart:ui' show FramePhase, PlatformDispatcher, Size;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
@@ -500,12 +500,18 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       await _load();
       await _loadFleet();
       await _dropRetiredFields();
-      _resolveHome();
-      final cache = File('${_dir!.path}/state_cache.json');
-      if (await cache.exists()) {
-        final raw = jsonDecode(await cache.readAsString());
-        if (raw is Map) _stateCache = raw.cast<String, Object?>();
+      // Before the start dashboard resolves: the states kept from the last
+      // run help pick the view it opens on.
+      try {
+        final cache = File('${_dir!.path}/state_cache.json');
+        if (await cache.exists()) {
+          final raw = jsonDecode(await cache.readAsString());
+          if (raw is Map) _stateCache = raw.cast<String, Object?>();
+        }
+      } catch (e) {
+        log.warn(name, 'Could not read the kept states: $e');
       }
+      _resolveHome();
     } catch (e) {
       log.warn(name, 'Could not read the stored dashboards: $e');
     }
@@ -610,13 +616,98 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     }
     final d = byPath('${link!['path']}');
     if (d != null) {
+      // The same start dashboard stays on the view it is on.
       final keep = home.value?.id == d.id ? homeViewPath.value : null;
-      homeViewPath.value = d.view(keep ?? link['view'] as String?).path;
+      if (keep == null || !d.views.any((v) => v.path == keep)) {
+        _show(d, keep ?? link['view'] as String?, homeViewPath);
+      }
     }
     home.value = d;
   }
 
-  /// Shows [path] over the kiosk, on [view] or its first view. The start
+  /// The view [d] opens on when nothing names one: its first view whose
+  /// conditions are met, as they read now. Its first view when its
+  /// conditions hide every view.
+  DashboardView startView(NativeDashboard d) {
+    final inputs = _ownInputs(_screenWidth);
+    for (final view in d.views) {
+      if (visibilityMet(view.raw['visibility'], inputs)) return view;
+    }
+    return d.views.first;
+  }
+
+  /// The screen's width in logical pixels, for a `screen` condition read
+  /// before a dashboard is drawn.
+  double get _screenWidth {
+    if (screenSize case final size?) return size.width;
+    final view = PlatformDispatcher.instance.views.firstOrNull;
+    if (view == null) return 0;
+    return view.physicalSize.width / view.devicePixelRatio / uiScale.value;
+  }
+
+  /// The places still on the view their dashboard opened on by itself
+  /// while Home Assistant has yet to send the states its views' conditions
+  /// read: the start dashboard's view path or the opened dashboard's, with
+  /// the dashboard and the view picked.
+  final _startPicks = <ValueNotifier<String?>, ({String id, String view})>{};
+
+  /// The entities the socket was last asked to watch.
+  Set<String> _watching = const {};
+
+  /// Puts [path] on [d]'s view [named]. With no name, or a name none of
+  /// its views has, the dashboard opens on [startView].
+  void _show(NativeDashboard d, String? named, ValueNotifier<String?> path) {
+    _startPicks.remove(path);
+    if (d.views.any((v) => v.path == named)) {
+      path.value = named;
+      return;
+    }
+    // A state kept from the last run is better than none for the first
+    // frame.
+    final ids = d.viewVisibilityEntityIds;
+    entities.seed({
+      for (final id in ids)
+        if (_stateCache[id] != null) id: _stateCache[id],
+    });
+    final view = startView(d).path;
+    // States no one watched since the dashboard last closed may be old:
+    // Home Assistant's answer settles the pick.
+    final live =
+        socket.connected.value &&
+        _watching.containsAll(ids) &&
+        ids.every((id) => entities[id]?.confirmed ?? false);
+    if (ids.isNotEmpty && !live) _startPicks[path] = (id: d.id, view: view);
+    path.value = view;
+  }
+
+  /// Picks the start view again for each dashboard that opened before Home
+  /// Assistant sent the states its views' conditions read. A pick is final
+  /// once [answered] says Home Assistant sent the states asked for, or
+  /// someone went to another view.
+  void _settleStartPicks({required bool answered}) {
+    for (final MapEntry(key: path, value: pick)
+        in _startPicks.entries.toList()) {
+      final shown = identical(path, homeViewPath) ? home.value : current.value;
+      final d = dashboards.value[pick.id];
+      if (d == null ||
+          shown?.id != pick.id ||
+          path.value != pick.view ||
+          editor.value != null) {
+        _startPicks.remove(path);
+        continue;
+      }
+      final view = startView(d).path;
+      if (answered) {
+        _startPicks.remove(path);
+      } else {
+        _startPicks[path] = (id: pick.id, view: view);
+      }
+      path.value = view;
+    }
+  }
+
+  /// Shows [path] over the kiosk, on [view] or the view it starts on
+  /// ([startView]). The start
   /// dashboard is already on screen under everything: it moves to [view]
   /// and any dashboard over it closes, rather than a second copy opening.
   bool open(String path, {String? view}) {
@@ -629,12 +720,12 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         current.value = null;
         openedAt = null;
       }
-      if (view != null) homeViewPath.value = d.view(view).path;
+      if (view != null) _show(d, view, homeViewPath);
       return true;
     }
     openedAt = Stopwatch()..start();
     _firstStateLogged = false;
-    viewPath.value = d.view(view).path;
+    _show(d, view, viewPath);
     current.value = d;
     return true;
   }
@@ -710,7 +801,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     if (current.value?.id == d.id) {
       current.value = d;
       if (!d.views.any((v) => v.path == viewPath.value)) {
-        viewPath.value = d.views.first.path;
+        _show(d, null, viewPath);
       }
     }
     _changes.value++;
@@ -971,12 +1062,14 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     if (current.value case final d?) ...[
       ...d.view(viewPath.value).entityIds,
       ...d.dockEntityIds,
+      ...d.viewVisibilityEntityIds,
       for (final p in _keptViews[d.id] ?? const <String>{})
         ...d.view(p).entityIds,
     ],
     if (home.value case final d?) ...[
       ...d.view(homeViewPath.value).entityIds,
       ...d.dockEntityIds,
+      ...d.viewVisibilityEntityIds,
       for (final p in _keptViews[d.id] ?? const <String>{})
         ...d.view(p).entityIds,
     ],
@@ -1086,14 +1179,22 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       for (final id in ids)
         if (_stateCache[id] != null) id: _stateCache[id],
     });
+    _watching = ids;
     socket.watch(ids);
     // A dashboard that opens with no connection, as on a kiosk that starts
     // offline, counts toward the pill too, not only a connection that drops.
     _reachMoved();
   }
 
+  /// Takes a `subscribe_entities` message as the socket hands it over.
+  @visibleForTesting
+  void applyEntities(Map event) => _onEntities(event);
+
   void _onEntities(Map event) {
     entities.applyCompressed(event);
+    if (_startPicks.isNotEmpty) {
+      _settleStartPicks(answered: event['a'] is Map);
+    }
     final opened = openedAt;
     if (!_firstStateLogged && opened != null && event['a'] is Map) {
       _firstStateLogged = true;
@@ -1146,6 +1247,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       ...ids,
       for (final d in dashboards.value.values) ...[
         ...d.dockEntityIds,
+        ...d.viewVisibilityEntityIds,
         for (final v in d.views) ...v.entityIds,
       ],
     };
@@ -1730,9 +1832,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         } else if (path.isNotEmpty) {
           // A bare view path of the dashboard on screen.
           if (current.value case final d?) {
-            viewPath.value = d.view(path).path;
+            _show(d, path, viewPath);
           } else if (home.value case final d?) {
-            homeViewPath.value = d.view(path).path;
+            _show(d, path, homeViewPath);
           }
         }
       default:

@@ -132,6 +132,8 @@ A card or section can show only when every condition is met:
 | Kiosk state | An alarm rings, a timer runs or Home Assistant cannot be reached. |
 | All of, Any of | A group of conditions, all or any of them met. |
 
+A view takes the same conditions in **View settings**. While they are not met, Navigation cards leave the view out and a dashboard opened without naming a view starts on the first view whose conditions are met. A link or button that names the view still opens it.
+
 ### Views
 
 **View settings** has the view's name and icon, **Max number of sections wide**, the column widths and the margins around the view. Each view also has a **Header** and a **Footer**, full width rows of cards above and below its sections.
