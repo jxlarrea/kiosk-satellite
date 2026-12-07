@@ -12335,6 +12335,10 @@ class UiStringsEn extends UiStrings {
       'This dashboard is made for it. The skin applies to all native dashboards.';
 
   @override
+  String get nativeDashboardMoreInfoFailed =>
+      'This could not be shown. Tap to close.';
+
+  @override
   String get nativeDashboardsUseSkin => 'Use skin';
 
   @override

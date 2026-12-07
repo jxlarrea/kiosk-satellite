@@ -354,5 +354,6 @@
   "nativeDashboardsImportNewerFile": "Este panel viene de una versión más nueva de Kiosk Satellite. Actualiza la aplicación para importarlo.",
   "nativeDashboardsImportMissingPlugins": "Algunas tarjetas necesitan complementos que no están instalados: {plugins}",
   "nativeDashboardsFromTemplateEntitiesHint": "Con tus entidades de Home Assistant y adaptado a la pantalla.",
-  "nativeDashboardsImportFileHint": "Sube un panel exportado anteriormente."
+  "nativeDashboardsImportFileHint": "Sube un panel exportado anteriormente.",
+  "nativeDashboardMoreInfoFailed": "No se pudo mostrar. Toca para cerrar."
 }

@@ -21723,6 +21723,12 @@ abstract class UiStrings {
   /// **'This dashboard is made for it. The skin applies to all native dashboards.'**
   String get nativeDashboardsUseTemplateSkinText;
 
+  /// Shown in place of a native dashboard card's more info dialog when the dialog could not be drawn. A tap anywhere closes it.
+  ///
+  /// In en, this message translates to:
+  /// **'This could not be shown. Tap to close.'**
+  String get nativeDashboardMoreInfoFailed;
+
   /// Button that switches the Skin setting to the skin a new dashboard's template is made for.
   ///
   /// In en, this message translates to:

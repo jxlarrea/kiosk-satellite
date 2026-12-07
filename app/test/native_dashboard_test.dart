@@ -922,6 +922,36 @@ void main() {
       },
     });
 
+    testWidgets('more info opens at a dashboard UI scale other than 100%', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      manager.open('office');
+      seedStates();
+      manager.uiScale.value = 1.25;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          // As the kiosk screen sets it: the scale over the layer.
+          home: Stack(
+            fit: StackFit.expand,
+            children: [
+              DashboardUiScale(
+                manager: manager,
+                child: NativeMoreInfoLayer(manager: manager),
+              ),
+            ],
+          ),
+        ),
+      );
+      manager.moreInfo.value = 'light.office_cove_lights';
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Cove lights'), findsOneWidget);
+    });
+
     testWidgets('a hold opens more info, with Home Assistant words', (
       tester,
     ) async {

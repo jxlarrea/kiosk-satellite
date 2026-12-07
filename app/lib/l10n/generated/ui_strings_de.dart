@@ -12597,6 +12597,10 @@ class UiStringsDe extends UiStrings {
       'Dieses Dashboard ist dafür gemacht. Das Design gilt für alle nativen Dashboards.';
 
   @override
+  String get nativeDashboardMoreInfoFailed =>
+      'Das konnte nicht angezeigt werden. Zum Schließen tippen.';
+
+  @override
   String get nativeDashboardsUseSkin => 'Design verwenden';
 
   @override

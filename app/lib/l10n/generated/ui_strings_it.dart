@@ -12532,6 +12532,10 @@ class UiStringsIt extends UiStrings {
       'Questa plancia è fatta per questo stile. Lo stile vale per tutte le plance native.';
 
   @override
+  String get nativeDashboardMoreInfoFailed =>
+      'Impossibile mostrarlo. Tocca per chiudere.';
+
+  @override
   String get nativeDashboardsUseSkin => 'Usa lo stile';
 
   @override

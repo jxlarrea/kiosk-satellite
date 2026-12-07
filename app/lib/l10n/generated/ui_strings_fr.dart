@@ -12559,6 +12559,10 @@ class UiStringsFr extends UiStrings {
       'Ce tableau de bord est conçu pour lui. L\'habillage s\'applique à tous les tableaux de bord natifs.';
 
   @override
+  String get nativeDashboardMoreInfoFailed =>
+      'Impossible d\'afficher ceci. Touchez pour fermer.';
+
+  @override
   String get nativeDashboardsUseSkin => 'Utiliser l\'habillage';
 
   @override

@@ -12485,6 +12485,10 @@ class UiStringsNl extends UiStrings {
       'Dit dashboard is ervoor gemaakt. De vormgeving geldt voor alle native dashboards.';
 
   @override
+  String get nativeDashboardMoreInfoFailed =>
+      'Dit kon niet worden getoond. Tik om te sluiten.';
+
+  @override
   String get nativeDashboardsUseSkin => 'Vormgeving gebruiken';
 
   @override

@@ -354,5 +354,6 @@
   "nativeDashboardsImportNewerFile": "此仪表盘来自更新版本的 Kiosk Satellite。请更新应用后再导入。",
   "nativeDashboardsImportMissingPlugins": "部分卡片需要未安装的插件：{plugins}",
   "nativeDashboardsFromTemplateEntitiesHint": "使用你的 Home Assistant 实体，并适配屏幕。",
-  "nativeDashboardsImportFileHint": "上传之前导出的仪表盘。"
+  "nativeDashboardsImportFileHint": "上传之前导出的仪表盘。",
+  "nativeDashboardMoreInfoFailed": "无法显示。轻触关闭。"
 }

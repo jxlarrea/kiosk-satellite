@@ -3763,6 +3763,7 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsChooseTemplate': (s) => s.nativeDashboardsChooseTemplate,
   'nativeDashboardsUseTemplateSkinText': (s) =>
       s.nativeDashboardsUseTemplateSkinText,
+  'nativeDashboardMoreInfoFailed': (s) => s.nativeDashboardMoreInfoFailed,
   'nativeDashboardsUseSkin': (s) => s.nativeDashboardsUseSkin,
   'nativeDashboardsTemplatesBuiltIn': (s) => s.nativeDashboardsTemplatesBuiltIn,
   'nativeDashboardsTemplatesPlugins': (s) => s.nativeDashboardsTemplatesPlugins,

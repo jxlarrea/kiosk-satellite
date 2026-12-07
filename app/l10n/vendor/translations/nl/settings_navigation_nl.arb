@@ -354,5 +354,6 @@
   "nativeDashboardsImportNewerFile": "Dit dashboard komt uit een nieuwere versie van Kiosk Satellite. Werk de app bij om het te importeren.",
   "nativeDashboardsImportMissingPlugins": "Sommige kaarten hebben plug-ins nodig die niet zijn geïnstalleerd: {plugins}",
   "nativeDashboardsFromTemplateEntitiesHint": "Met je entiteiten uit Home Assistant en aangepast aan het scherm.",
-  "nativeDashboardsImportFileHint": "Upload een eerder geëxporteerd dashboard."
+  "nativeDashboardsImportFileHint": "Upload een eerder geëxporteerd dashboard.",
+  "nativeDashboardMoreInfoFailed": "Dit kon niet worden getoond. Tik om te sluiten."
 }

@@ -354,5 +354,6 @@
   "nativeDashboardsImportNewerFile": "Ce tableau de bord vient d'une version plus récente de Kiosk Satellite. Mettez l'application à jour pour l'importer.",
   "nativeDashboardsImportMissingPlugins": "Certaines cartes ont besoin de plugins qui ne sont pas installés : {plugins}",
   "nativeDashboardsFromTemplateEntitiesHint": "Avec vos entités Home Assistant et adapté à l'écran.",
-  "nativeDashboardsImportFileHint": "Téléverser un tableau de bord exporté auparavant."
+  "nativeDashboardsImportFileHint": "Téléverser un tableau de bord exporté auparavant.",
+  "nativeDashboardMoreInfoFailed": "Impossible d'afficher ceci. Touchez pour fermer."
 }

@@ -12444,6 +12444,10 @@ class UiStringsRu extends UiStrings {
       'Эта панель создана для него. Облик применяется ко всем нативным панелям.';
 
   @override
+  String get nativeDashboardMoreInfoFailed =>
+      'Не удалось показать. Коснитесь, чтобы закрыть.';
+
+  @override
   String get nativeDashboardsUseSkin => 'Использовать облик';
 
   @override

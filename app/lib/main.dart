@@ -24,6 +24,7 @@ import 'ui/kiosk_screen.dart';
 import 'ui/resized_image.dart';
 import 'ui/ui_scale.dart';
 import 'ui/setup_screen.dart';
+import 'ui/build_failure.dart';
 import 'ui/theme.dart';
 import 'ui/toast.dart';
 import 'package:kiosk_satellite/core/lifecycle.dart';
@@ -74,6 +75,9 @@ Future<void> main() async {
       'the WebView provider threw InvocationTargetException while starting',
     ),
   );
+  // A widget that throws while it is built shows what went wrong instead
+  // of a blank gray box.
+  ErrorWidget.builder = BuildFailure.builder;
 
   // The app names itself on the wire from here on: the device manager has
   // resolved the version and the OS by now, and the overrides hand the

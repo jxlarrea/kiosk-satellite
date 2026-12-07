@@ -12555,6 +12555,10 @@ class UiStringsEs extends UiStrings {
       'Este panel está hecho para él. El estilo se aplica a todos los paneles nativos.';
 
   @override
+  String get nativeDashboardMoreInfoFailed =>
+      'No se pudo mostrar. Toca para cerrar.';
+
+  @override
   String get nativeDashboardsUseSkin => 'Usar estilo';
 
   @override

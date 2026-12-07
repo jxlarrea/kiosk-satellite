@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
+import '../build_failure.dart';
 import '../mdi_icon.dart';
 import '../theme.dart';
 import 'cover_card.dart';
@@ -28,11 +29,20 @@ class NativeMoreInfoLayer extends StatelessWidget {
     valueListenable: manager.moreInfo,
     builder: (context, id, _) => id == null
         ? const SizedBox.shrink()
-        : Positioned.fill(
-            child: MoreInfoDialog(
-              key: ValueKey(id),
-              manager: manager,
-              entityId: id,
+        // It fills the room it is given rather than position itself: a
+        // dashboard UI scale other than 100% sets it in a scaled box, not
+        // directly in a Stack.
+        : SizedBox.expand(
+            // A dialog that could not be drawn says so and closes on a
+            // tap, rather than leave a gray screen only Back clears.
+            child: BuildFailureScope(
+              note: l10n(context).nativeDashboardMoreInfoFailed,
+              onTap: manager.closeMoreInfo,
+              child: MoreInfoDialog(
+                key: ValueKey(id),
+                manager: manager,
+                entityId: id,
+              ),
             ),
           ),
   );

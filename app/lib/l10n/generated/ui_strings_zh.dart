@@ -11807,6 +11807,9 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsUseTemplateSkinText => '此仪表盘为它而设计。皮肤会应用到所有原生仪表盘。';
 
   @override
+  String get nativeDashboardMoreInfoFailed => '无法显示。轻触关闭。';
+
+  @override
   String get nativeDashboardsUseSkin => '使用皮肤';
 
   @override
@@ -29762,6 +29765,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsUseTemplateSkinText => '此仪表盘为它而设计。皮肤会应用到所有原生仪表盘。';
+
+  @override
+  String get nativeDashboardMoreInfoFailed => '无法显示。轻触关闭。';
 
   @override
   String get nativeDashboardsUseSkin => '使用皮肤';

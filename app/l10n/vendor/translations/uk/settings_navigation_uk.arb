@@ -354,5 +354,6 @@
   "nativeDashboardsImportNewerFile": "Ця панель керування з новішої версії Kiosk Satellite. Оновіть застосунок, щоб імпортувати її.",
   "nativeDashboardsImportMissingPlugins": "Деяким карткам потрібні плагіни, які не встановлено: {plugins}",
   "nativeDashboardsFromTemplateEntitiesHint": "З вашими сутностями Home Assistant та адаптовано до екрана.",
-  "nativeDashboardsImportFileHint": "Завантажте раніше експортовану панель керування."
+  "nativeDashboardsImportFileHint": "Завантажте раніше експортовану панель керування.",
+  "nativeDashboardMoreInfoFailed": "Не вдалося показати. Торкніться, щоб закрити."
 }

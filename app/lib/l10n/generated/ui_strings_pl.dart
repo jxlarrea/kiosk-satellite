@@ -12476,6 +12476,10 @@ class UiStringsPl extends UiStrings {
       'Ten pulpit jest do niej przygotowany. Skórka dotyczy wszystkich natywnych pulpitów.';
 
   @override
+  String get nativeDashboardMoreInfoFailed =>
+      'Nie udało się tego pokazać. Dotknij, aby zamknąć.';
+
+  @override
   String get nativeDashboardsUseSkin => 'Użyj skórki';
 
   @override

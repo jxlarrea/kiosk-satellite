@@ -3854,6 +3854,16 @@
       ]
     }
   },
+  "nativeDashboardMoreInfoFailed": "This could not be shown. Tap to close.",
+  "@nativeDashboardMoreInfoFailed": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Shown in place of a native dashboard card's more info dialog when the dialog could not be drawn. A tap anywhere closes it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Card more info dialog"
+      ]
+    }
+  },
   "nativeDashboardsUseSkin": "Use skin",
   "@nativeDashboardsUseSkin": {
     "context": "Native Dashboards:Dashboards",

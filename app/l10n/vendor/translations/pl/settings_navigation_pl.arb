@@ -354,5 +354,6 @@
   "nativeDashboardsImportNewerFile": "Ten pulpit pochodzi z nowszej wersji Kiosk Satellite. Zaktualizuj aplikację, aby go zaimportować.",
   "nativeDashboardsImportMissingPlugins": "Niektóre karty wymagają niezainstalowanych wtyczek: {plugins}",
   "nativeDashboardsFromTemplateEntitiesHint": "Z twoimi encjami z Home Assistant i dopasowany do ekranu.",
-  "nativeDashboardsImportFileHint": "Prześlij wcześniej wyeksportowany pulpit."
+  "nativeDashboardsImportFileHint": "Prześlij wcześniej wyeksportowany pulpit.",
+  "nativeDashboardMoreInfoFailed": "Nie udało się tego pokazać. Dotknij, aby zamknąć."
 }

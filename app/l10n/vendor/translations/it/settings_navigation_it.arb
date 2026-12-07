@@ -354,5 +354,6 @@
   "nativeDashboardsImportNewerFile": "Questa plancia viene da una versione più recente di Kiosk Satellite. Aggiorna l'app per importarla.",
   "nativeDashboardsImportMissingPlugins": "Alcune schede richiedono plugin non installati: {plugins}",
   "nativeDashboardsFromTemplateEntitiesHint": "Con le tue entità di Home Assistant e adattato allo schermo.",
-  "nativeDashboardsImportFileHint": "Carica una plancia esportata in precedenza."
+  "nativeDashboardsImportFileHint": "Carica una plancia esportata in precedenza.",
+  "nativeDashboardMoreInfoFailed": "Impossibile mostrarlo. Tocca per chiudere."
 }

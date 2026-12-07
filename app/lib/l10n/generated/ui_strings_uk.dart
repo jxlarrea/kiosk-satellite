@@ -12467,6 +12467,10 @@ class UiStringsUk extends UiStrings {
       'Цю панель керування створено для нього. Оформлення застосовується до всіх нативних панелей керування.';
 
   @override
+  String get nativeDashboardMoreInfoFailed =>
+      'Не вдалося показати. Торкніться, щоб закрити.';
+
+  @override
   String get nativeDashboardsUseSkin => 'Використати оформлення';
 
   @override
