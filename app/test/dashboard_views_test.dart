@@ -76,6 +76,28 @@ void main() {
       );
     });
 
+    test('a native dashboard link matches its option', () {
+      const withNative = [
+        'ks://dashboard/wall/main',
+        'ks://dashboard/wall/cameras',
+        ...options,
+      ];
+      expect(
+        matchDashboardView('ks://dashboard/wall/cameras', withNative),
+        'ks://dashboard/wall/cameras',
+      );
+      // A link without a view reads as the first one, like a bare url_path.
+      expect(
+        matchDashboardView('ks://dashboard/wall/', withNative),
+        'ks://dashboard/wall/main',
+      );
+      expect(matchDashboardView('ks://dashboard/gone', withNative), isNull);
+      expect(
+        matchDashboardView('ks://dashboard/wall/gone', withNative),
+        isNull,
+      );
+    });
+
     test('empty options match nothing', () {
       expect(
         matchDashboardView('http://ha.local:8123/home/main', const []),

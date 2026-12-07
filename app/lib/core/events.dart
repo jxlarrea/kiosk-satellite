@@ -354,6 +354,21 @@ class HaDashboardsChanged extends AppEvent {
   final String reason;
 }
 
+/// A native dashboard was saved, deleted or renamed, on this kiosk or by
+/// the fleet. Internal: the dashboard view selects re-read their native
+/// options off it.
+class NativeDashboardsChanged extends AppEvent {
+  const NativeDashboardsChanged();
+}
+
+/// The native dashboard view on screen moved. [link] is its
+/// `ks://dashboard/<path>/<view>` link, or null when no native dashboard
+/// shows. Internal: the Dashboard view select follows it.
+class NativeDashboardShown extends AppEvent {
+  const NativeDashboardShown({required this.link});
+  final String? link;
+}
+
 // ── Updates ────────────────────────────────────────────────────────────
 
 /// The updater's picture of the world moved: a newer release appeared or

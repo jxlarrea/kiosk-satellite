@@ -3310,4 +3310,178 @@ void main() {
       });
     });
   });
+
+  group('native dashboards in the dashboard selects (discussion #1729)', () {
+    var natives = <String>['wall'];
+    String? shown;
+
+    setUp(() {
+      natives = ['wall'];
+      shown = null;
+      commands
+        ..register(
+          Command(
+            name: 'dashboardList',
+            description: 'stub',
+            handler: (_) async => CommandResult.ok([
+              for (final path in natives) {'path': path, 'title': path},
+            ]),
+          ),
+        )
+        ..register(
+          Command(
+            name: 'nativeDashboardShown',
+            description: 'stub',
+            handler: (_) async => CommandResult.ok({'link': shown}),
+          ),
+        );
+      for (final name in ['openNativeDashboard', 'closeNativeDashboard']) {
+        commands.register(
+          Command(
+            name: name,
+            description: 'stub',
+            handler: (p) async {
+              executed.add((name, Map<String, Object?>.from(p)));
+              return const CommandResult.ok();
+            },
+          ),
+        );
+      }
+    });
+
+    List<Object?> optionsOf(List<Map<String, Object?>> catalog, String id) =>
+        catalog.firstWhere((d) => d['objectId'] == id)['options']! as List;
+
+    test('they lead both selects, and a re-read from the page keeps '
+        'them', () async {
+      final catalog = await surface.build();
+      const all = [
+        'ks://dashboard/wall/home',
+        'ks://dashboard/wall/cameras',
+        'lovelace/home',
+        'lovelace/cameras',
+      ];
+      expect(optionsOf(catalog, 'dashboard_view'), all);
+      expect(optionsOf(catalog, 'default_dashboard'), all);
+      await attach();
+      await surface.relearnDashboardViews();
+      expect(catalogChanges, 0);
+    });
+
+    test('they join a list kept from before they existed', () async {
+      await settings.setInternal(
+        'mqtt_dashboard_views',
+        jsonEncode(['lovelace/home']),
+      );
+      final catalog = await surface.build();
+      expect(optionsOf(catalog, 'dashboard_view'), [
+        'ks://dashboard/wall/home',
+        'ks://dashboard/wall/cameras',
+        'lovelace/home',
+      ]);
+    });
+
+    test('a native start URL reads as its option and is set from '
+        'one', () async {
+      await settings.set(defs.startUrl, 'ks://dashboard/wall');
+      await surface.build();
+      await attach();
+      expect(
+        pushed,
+        contains(('default_dashboard', 'ks://dashboard/wall/home')),
+      );
+
+      await surface.handleCommand(
+        'default_dashboard',
+        'ks://dashboard/wall/cameras',
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(settings.get(defs.startUrl), 'ks://dashboard/wall/cameras');
+      expect(
+        pushed,
+        contains(('default_dashboard', 'ks://dashboard/wall/cameras')),
+      );
+    });
+
+    test('picking one opens it over the kiosk', () async {
+      await surface.build();
+      await attach();
+      executed.clear();
+      await surface.handleCommand(
+        'dashboard_view',
+        'ks://dashboard/wall/cameras',
+      );
+      expect(executed.map((e) => e.$1), [
+        'stopScreensaver',
+        'hideCameraView',
+        'openNativeDashboard',
+      ]);
+      expect(executed.last.$2, {'path': 'wall', 'view': 'cameras'});
+    });
+
+    test('the view select follows the native view on screen, and the page '
+        'once it closes', () async {
+      shown = 'ks://dashboard/wall/cameras';
+      await surface.build();
+      await attach();
+      // On screen at server start, over the page.
+      expect(
+        pushed,
+        contains(('dashboard_view', 'ks://dashboard/wall/cameras')),
+      );
+      expect(pushed, isNot(contains(('dashboard_view', 'lovelace/home'))));
+
+      pushed.clear();
+      // The page moving under a native dashboard leaves the select on it.
+      bus.publish(const UrlChanged(url: 'https://ha.local/lovelace/cameras'));
+      await pumpEventQueue();
+      expect(pushed, isNot(contains(('dashboard_view', 'lovelace/cameras'))));
+
+      bus.publish(const NativeDashboardShown(link: 'ks://dashboard/wall/home'));
+      await pumpEventQueue();
+      expect(pushed, contains(('dashboard_view', 'ks://dashboard/wall/home')));
+
+      bus.publish(const NativeDashboardShown(link: null));
+      await pumpEventQueue();
+      expect(pushed.last, ('dashboard_view', 'lovelace/cameras'));
+    });
+
+    test('a dashboard added or removed re-lists the catalog, and an edit '
+        'that keeps the views does not', () {
+      fakeAsync((async) {
+        surface.build();
+        async.flushMicrotasks();
+        surface.attach(
+          (objectId, value) async => pushed.add((objectId, value)),
+          (objectId, jpeg) async => images.add((objectId, jpeg)),
+        );
+        async.elapse(const Duration(milliseconds: 100));
+
+        bus.publish(const NativeDashboardsChanged());
+        async.elapse(const Duration(seconds: 2));
+        expect(catalogChanges, 0);
+
+        natives = ['wall', 'den'];
+        // A save fires once per dashboard: one re-read.
+        bus.publish(const NativeDashboardsChanged());
+        bus.publish(const NativeDashboardsChanged());
+        async.elapse(const Duration(seconds: 2));
+        expect(catalogChanges, 1);
+
+        natives = ['den'];
+        bus.publish(const NativeDashboardsChanged());
+        async.elapse(const Duration(seconds: 2));
+        expect(catalogChanges, 2);
+        surface.detach();
+      });
+      return surface.build().then((catalog) {
+        expect(optionsOf(catalog, 'dashboard_view'), [
+          'ks://dashboard/den/home',
+          'ks://dashboard/den/cameras',
+          'lovelace/home',
+          'lovelace/cameras',
+        ]);
+      });
+    });
+  });
 }

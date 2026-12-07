@@ -528,6 +528,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         log.warn(name, 'Could not read the kept states: $e');
       }
       _resolveHome();
+      // For a reader that listed them before they were read.
+      bus.publish(const NativeDashboardsChanged());
       // A fleet that shares dashboards may still bring it.
       if (_fleetToken == null) await _dropMissingHome();
     } catch (e) {
@@ -539,9 +541,14 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       log.warn(name, 'Could not read Home Assistant\'s kept words: $e');
     }
     // A remote editor open on a dashboard follows changes made elsewhere.
-    _changes.addListener(
-      () => bus.publish(const RemoteStatusChanged('dashboards')),
-    );
+    _changes.addListener(() {
+      bus.publish(const RemoteStatusChanged('dashboards'));
+      bus.publish(const NativeDashboardsChanged());
+    });
+    // The Dashboard view select follows the native view on screen.
+    for (final n in [current, viewPath, home, homeViewPath]) {
+      n.addListener(_tellShown);
+    }
     current.addListener(_follow);
     viewPath.addListener(_follow);
     home.addListener(_follow);
@@ -1191,6 +1198,26 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// Stops keeping the views of the dashboard [id].
   void forgetViews(String id) {
     if (_keptViews.remove(id) != null) _follow();
+  }
+
+  /// The `ks://dashboard/<path>/<view>` link of the native view on screen:
+  /// a dashboard opened over the kiosk, else the start dashboard. Null
+  /// when neither shows.
+  String? get shownLink {
+    final (d, view) = current.value != null
+        ? (current.value, viewPath.value)
+        : (home.value, homeViewPath.value);
+    if (d == null || view == null) return null;
+    return 'ks://dashboard/${d.path}/$view';
+  }
+
+  String? _toldShown;
+
+  void _tellShown() {
+    final link = shownLink;
+    if (link == _toldShown) return;
+    _toldShown = link;
+    bus.publish(NativeDashboardShown(link: link));
   }
 
   void _follow() {
@@ -2086,6 +2113,16 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
             close();
             return const CommandResult.ok();
           },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'nativeDashboardShown',
+          description:
+              'The ks://dashboard/<path>/<view> link of the native view on '
+              'screen, or null when no native dashboard shows.',
+          quiet: true,
+          handler: (_) async => CommandResult.ok({'link': shownLink}),
         ),
       )
       ..register(

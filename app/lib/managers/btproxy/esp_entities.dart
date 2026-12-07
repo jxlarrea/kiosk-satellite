@@ -12,6 +12,7 @@ import '../../core/events.dart';
 import '../../core/logging.dart';
 import '../device/ip_addresses.dart';
 import '../intercom/intercom_sensors.dart';
+import '../kiosk/kiosk_link.dart';
 import 'dashboard_views.dart';
 import '../home_assistant/custom_pages.dart';
 import 'interaction_stamp.dart';
@@ -135,6 +136,21 @@ class EspEntitySurface {
   /// has refreshed its own registry.
   Timer? _viewsNudge;
   bool _refreshingDashboardViews = false;
+
+  /// The native dashboards' views as select options, their
+  /// `ks://dashboard/<path>/<view>` links. Read from the kiosk's own
+  /// list, never learned from the page, like the custom pages.
+  List<String> _nativeOptions = const [];
+
+  /// Coalesces a run of native dashboard saves into a single re-read.
+  Timer? _nativeNudge;
+
+  /// The page's last URL, which the Dashboard view select reads again when
+  /// a native dashboard over it closes.
+  String _pageUrl = '';
+
+  /// The native view on screen, as a select option link, or null.
+  String? _nativeShown;
 
   /// The persisted dashboard view list, so a read serves the next start.
   /// The key predates the ESPHome surface and stays for the cache already
@@ -661,6 +677,7 @@ class EspEntitySurface {
     final leds = await commands.execute('ledStatus', const {});
     _ledsListed = leds.ok;
     await _refreshCameraViews();
+    _nativeOptions = await _readNativeOptions();
     await _refreshDashboardViews();
 
     Map<String, Object?> button(
@@ -2219,14 +2236,39 @@ class EspEntitySurface {
       bus.on<UrlChanged>().listen((e) {
         // The page closed (no dashboard view in a Compass layout): no page
         // and no view, rather than the last ones it showed.
+        _pageUrl = e.url;
         if (e.url.isEmpty) {
           _send('url', null);
-          _send('dashboard_view', null);
+          if (_nativeShown == null) _send('dashboard_view', null);
           return;
         }
         _send('url', e.url);
+        // A native dashboard over the page is what the select shows.
+        if (_nativeShown != null) return;
         final match = matchDashboardView(e.url, _dashboardViews);
         if (match != null) _send('dashboard_view', match);
+      }),
+    );
+    // A native dashboard opened or closed, or its view moved. Closed, the
+    // select goes back to the page under it.
+    _subs.add(
+      bus.on<NativeDashboardShown>().listen((e) {
+        _nativeShown = e.link;
+        final match = matchDashboardView(e.link ?? _pageUrl, _dashboardViews);
+        if (match != null) {
+          _send('dashboard_view', match);
+        } else if (e.link == null && _pageUrl.isEmpty) {
+          _send('dashboard_view', null);
+        }
+      }),
+    );
+    _subs.add(
+      bus.on<NativeDashboardsChanged>().listen((_) {
+        _nativeNudge?.cancel();
+        _nativeNudge = Timer(
+          const Duration(seconds: 1),
+          () => unawaited(_followNativeDashboards()),
+        );
       }),
     );
     _subs.add(bus.on<PageChanged>().listen((e) => _send('url', e.url)));
@@ -2424,6 +2466,8 @@ class EspEntitySurface {
     _vsNudge = null;
     _viewsNudge?.cancel();
     _viewsNudge = null;
+    _nativeNudge?.cancel();
+    _nativeNudge = null;
     _interaction.dispose();
     _countdown.dispose();
     _lux.reset();
@@ -2679,7 +2723,7 @@ class EspEntitySurface {
           'viewId': id.substring('camera_view_'.length),
         });
       case 'dashboard_view':
-        await commands.execute('haNavigate', {'path': '$value'});
+        await _showDashboardView('$value');
       case 'default_dashboard':
         await _setDefaultDashboard('$value');
       case 'update':
@@ -3035,7 +3079,8 @@ class EspEntitySurface {
     // A broker would have retained these; here they need an
     // explicit first value or the selects sit on "unknown" until the
     // first change. No camera view is open at server start, and the
-    // dashboard select derives from the page currently showing.
+    // dashboard select derives from the native dashboard or the page
+    // currently showing.
     await _send('camera_view', 'Closed');
     await _send('active_camera_view', 'none');
     final calendar = await commands.execute('calendarStatus', const {});
@@ -3086,10 +3131,16 @@ class EspEntitySurface {
       url = url.substring(1, url.length - 1);
     }
     if (url.startsWith('http')) {
+      _pageUrl = url;
       await _send('url', url);
-      final match = matchDashboardView(url, _dashboardViews);
-      if (match != null) await _send('dashboard_view', match);
     }
+    // A native dashboard on screen is what the select shows.
+    final native = await commands.execute('nativeDashboardShown', const {});
+    _nativeShown = native.ok && native.data is Map
+        ? (native.data as Map)['link'] as String?
+        : null;
+    final match = matchDashboardView(_nativeShown ?? _pageUrl, _dashboardViews);
+    if (match != null) await _send('dashboard_view', match);
     await _sendMotionState();
     if (_faceSensor) {
       await _send('face', _face);
@@ -3467,12 +3518,87 @@ class EspEntitySurface {
   /// list they come from is the kiosk's own: the re-read that learns the
   /// views needs the Home Assistant page on screen and cannot run while a
   /// custom page is showing.
+  ///
+  /// The native dashboards' views go first, as the device's own picker
+  /// lists them. They come from the kiosk too: the page knows nothing of
+  /// them.
   List<String> _withCustomPages(List<String> views) => [
+    ..._nativeOptions,
     for (final v in views)
-      if (!isCustomPagePath(v)) v,
+      if (!isCustomPagePath(v) && !isNativeDashboardOption(v)) v,
     for (final p in parseCustomPages(_settings.get(defs.haCustomPages)))
       p.navPath,
   ];
+
+  /// The native dashboards' views as select options, in the order the
+  /// kiosk lists them. Empty when there are none or the list cannot be
+  /// read.
+  Future<List<String>> _readNativeOptions() async {
+    final list = await commands.execute('dashboardList', const {});
+    if (!list.ok || list.data is! List) return const [];
+    final options = <String>[];
+    for (final d in list.data as List) {
+      if (d is! Map || d['path'] is! String) continue;
+      final link = '$nativeDashboardLinkPrefix${d['path']}';
+      final views = await commands.execute('haListDashboardViews', {
+        'url_path': link,
+      });
+      if (!views.ok || views.data is! List) continue;
+      for (final v in views.data as List) {
+        if (v is Map && v['route'] != null) options.add('$link/${v['route']}');
+      }
+    }
+    return options;
+  }
+
+  /// A native dashboard saved, deleted or renamed: the selects' options
+  /// follow, re-registering the device only when its views really moved.
+  /// Editing a card leaves the list as it is and restarts nothing.
+  Future<void> _followNativeDashboards() async {
+    final natives = await _readNativeOptions();
+    if (jsonEncode(natives) == jsonEncode(_nativeOptions)) return;
+    _nativeOptions = natives;
+    final next = _withCustomPages(_dashboardViews);
+    if (jsonEncode(next) == jsonEncode(_dashboardViews)) return;
+    _dashboardViews = next;
+    if (next.any((v) => !isCustomPagePath(v) && !isNativeDashboardOption(v))) {
+      await _settings.setInternal(_dashboardViewsKey, jsonEncode(next));
+    }
+    // The start URL may name a view that is only now an option.
+    await _sendDefaultDashboard();
+    if (_push == null) return;
+    log.info('esphome', 'native dashboards changed; re-listing entities');
+    onCatalogChanged?.call();
+  }
+
+  /// The Dashboard view select picked [option]. A native dashboard opens
+  /// over the kiosk, the way a ks://dashboard link opens it. A Home
+  /// Assistant view moves the page and closes a native dashboard over it,
+  /// so the view picked is the one seen.
+  Future<void> _showDashboardView(String option) async {
+    if (!isNativeDashboardOption(option)) {
+      final moved = await commands.execute('haNavigate', {'path': option});
+      final seen = moved.data == 'navigated' || moved.data == 'already';
+      if (moved.ok && seen && _nativeShown != null) {
+        await commands.execute('closeNativeDashboard', const {});
+      }
+      return;
+    }
+    final link = kioskLinkAction(option);
+    if (link?['type'] != 'native_dashboard') {
+      log.warn('esphome', 'dashboard_view: not a native dashboard: $option');
+      return;
+    }
+    await commands.execute('stopScreensaver', const {});
+    await commands.execute('hideCameraView', const {});
+    final opened = await commands.execute('openNativeDashboard', {
+      'path': link!['path'],
+      if (link['view'] is String) 'view': link['view'],
+    });
+    if (!opened.ok) {
+      log.warn('esphome', 'dashboard_view: $option: ${opened.error}');
+    }
+  }
 
   /// A page added, changed or removed: the selects' options follow at
   /// once, re-registering the device only when the list really moved.
@@ -3569,8 +3695,13 @@ class EspEntitySurface {
     for (final d in dashboards.data as List) {
       if (d is! Map) continue;
       final urlPath = '${d['url_path'] ?? ''}';
-      // The custom pages join after the read (see _withCustomPages).
-      if (urlPath.isEmpty || urlPath == customPagesDashboardPath) continue;
+      // The custom pages and the native dashboards join after the read
+      // (see _withCustomPages).
+      if (urlPath.isEmpty ||
+          urlPath == customPagesDashboardPath ||
+          isNativeDashboardOption(urlPath)) {
+        continue;
+      }
       final views = await commands.execute('haListDashboardViews', {
         'url_path': urlPath,
       });
