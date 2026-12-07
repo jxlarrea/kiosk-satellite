@@ -13,6 +13,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 - **Native dashboards fetch display precisions for the sensors on screen only.** They read the whole entity registry for display, more than a megabyte in a big home, on every connection and after every registry change. They now ask Home Assistant for the registry entries of the sensors on screen, a few KB, as views change and when one of those entries changes.
 
 ### Fixed
+- **Weather Mood chips are readable over bright cloud.** On the daytime Cloudy scene, the white text was hard to read on chips that sat over bright cloud. The glass now darkens whatever is brighter than a middle gray behind it, so the text stands out. A blue sky and a night sky look as before. The darkening follows **Background opacity**, so a low setting still keeps the chips clear.
 - **View rotation with nothing to rotate keeps no WebView.** With a native start dashboard and **View rotation** on but no views or pages picked, the Home Assistant page still loaded and covered the native dashboard. Rotation now counts only when it lists something to show.
 
 ## v2026.12.3 - 2026-12-07

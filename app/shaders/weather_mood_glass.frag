@@ -86,6 +86,13 @@ void main() {
   // Darken for legibility, keeping the scene's own contrast, then a faint
   // frosted lift.
   color = color * (1. - uTint * .5) + vec3(.06, .07, .09) * uTint * .12;
+  // White text is hard to read over bright cloud, even darkened, so what
+  // is still brighter than a middle gray is pulled most of the way down to
+  // it. A blue sky and everything darker stay as they were. It follows
+  // Background opacity, so a faint tint keeps the chip clear.
+  float shown = dot(color, vec3(.2126, .7152, .0722));
+  float over = max(shown - .4, 0.);
+  color *= 1. - over * .7 * min(uTint * 2., 1.) / max(shown, .001);
   color += vec3(.03) * light;
   // A soft gloss across the upper left, like light on a curved pane.
   vec2 local = (pixel - origin) / uRect.zw;
