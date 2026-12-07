@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/app_container.dart';
+import 'package:kiosk_satellite/core/events.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/managers/js_api/js_api_manager.dart';
 import 'package:kiosk_satellite/ui/kiosk_screen.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
@@ -93,5 +95,87 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(captures, [false, true, false]);
+  });
+
+  testWidgets('the exit gesture opens the menu over an opened native '
+      'dashboard', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final container = AppContainer();
+    await container.settings.init();
+    container.device.appVersion = 'test';
+    container.jsApi = JsApiManager(
+      container.bus,
+      container.commands,
+      container.log,
+      container.device.appVersion,
+    );
+    final activityAttached = Completer<bool>();
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      backgroundChannel,
+      (call) async =>
+          call.method == 'isActivityAttached' ? activityAttached.future : null,
+    );
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      lockChannel,
+      (call) async => null,
+    );
+    addTearDown(() async {
+      container.nativeDashboards.current.value = null;
+      await tester.pumpWidget(const SizedBox.shrink());
+      activityAttached.complete(true);
+      await tester.pump();
+      binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        backgroundChannel,
+        null,
+      );
+      binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        lockChannel,
+        null,
+      );
+      await container.settings.dispose();
+      await container.bus.dispose();
+      await container.log.dispose();
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        navigatorObservers: [kioskRouteObserver],
+        home: KioskScreen(container: container),
+      ),
+    );
+    // A dashboard opened over the kiosk, as Open on kiosk does.
+    container.nativeDashboards.current.value = NativeDashboard.fromJson({
+      'schema': 1,
+      'id': 'hall',
+      'path': 'hall',
+      'title': 'Hall',
+      'views': [
+        {
+          'path': 'main',
+          'title': 'Main',
+          'sections': [
+            {
+              'cards': [
+                {'type': 'heading', 'heading': 'Hall'},
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    await tester.pump();
+    expect(find.text('Settings').hitTestable(), findsNothing);
+
+    container.bus.publish(const KioskExitGesture());
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    // The menu is in reach, not under the dashboard.
+    expect(find.text('Settings').hitTestable(), findsOneWidget);
+    // The browser's cover sync, set off by the dashboard, runs out.
+    await tester.pump(const Duration(seconds: 2));
   });
 }

@@ -49,6 +49,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 - **No WebView starts until a page needs one.** Kiosk Satellite started Chromium when the app opened, to guard camera streams in web pages, even with nothing to show in a WebView. That guard now starts with the first WebView, so a kiosk with a native start dashboard runs no web renderer.
 
 ### Fixed
+- **The menu opens over a native dashboard opened on the kiosk.** A dashboard opened with Open on kiosk or a `ks://dashboard` link covered the menu, so the exit gesture and the edge swipe seemed to do nothing. The dashboard now slides aside for the menu like the start page does.
 - **Leaving a Home Assistant page frees its WebView memory.** When the start page moves from a Home Assistant dashboard to a native one, the WebView's renderer process now ends with the page instead of staying in memory, about 100 MB on an Echo Show 8.
 - **Skip next alarm pressed just after an alarm rang it again.** Pressing **Skip next alarm** within the **Silence after** time of a stopped alarm made that alarm ring a second time and left the next ring in place. The alarm now stays quiet and its next ring is skipped.
 - **Skip next alarm pressed twice brought the first ring back.** A second press moved the skip to the ring after and the first skipped ring rang anyway. Each press now skips one more ring.

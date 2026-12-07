@@ -2051,6 +2051,18 @@ class _KioskScreenState extends State<KioskScreen>
             builder: (context, _) {
               final dx = _drawerWidth * _drawer.value;
               final open = _drawer.value > 0;
+              // A native dashboard opened by a ks://dashboard link: a page
+              // under the kiosk's own pages, so the launcher, alarms,
+              // timers, calendar and music library its links open come up
+              // over it. It also stops drawing under a screensaver that
+              // covers it, so animated cards cost nothing there.
+              final openedDashboard = _HiddenUnder(
+                listenable: _dashboardCover,
+                hidden: () =>
+                    _pagesHidden() ||
+                    screensaverHidesDashboard(c.screensaver.activeView.value),
+                child: NativeDashboardOverlay(container: c),
+              );
               return PopScope(
                 // Back is never left to the default pop. Over the bare kiosk
                 // the first press opens the menu instead (discussion #312:
@@ -2105,6 +2117,21 @@ class _KioskScreenState extends State<KioskScreen>
                         },
                       ),
                     ),
+                    // Without Compass, a native dashboard opened by a link
+                    // slides with the kiosk plane, under the drawer, so the
+                    // menu opened by a swipe or the exit gesture comes up
+                    // beside it as it does beside the start page.
+                    if (!_compass.enabled)
+                      Positioned(
+                        left: dx,
+                        top: 0,
+                        width: size.width,
+                        height: size.height,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [openedDashboard],
+                        ),
+                      ),
                     // The drawer plane, sliding in from the same seam. While
                     // fully closed its entries sit just offscreen, still
                     // built: without the exclusion a directional focus search
@@ -2184,21 +2211,9 @@ class _KioskScreenState extends State<KioskScreen>
                         onUnlock: _unlockMenu,
                       ),
                     ),
-                    // A native dashboard opened by a ks://dashboard link: a
-                    // page over the Compass menu and under the kiosk's own
-                    // pages, so the launcher, alarms, timers, calendar and
-                    // music library its links open come up over it.
-                    // It also stops drawing under a screensaver that covers
-                    // it, so animated cards cost nothing there.
-                    _HiddenUnder(
-                      listenable: _dashboardCover,
-                      hidden: () =>
-                          _pagesHidden() ||
-                          screensaverHidesDashboard(
-                            c.screensaver.activeView.value,
-                          ),
-                      child: NativeDashboardOverlay(container: c),
-                    ),
+                    // Under Compass, a native dashboard opened by a link
+                    // comes up over the Menu view (see openedDashboard).
+                    if (_compass.enabled) openedDashboard,
                     // Below the screensaver: an abandoned launcher gives way
                     // to it (the manager also closes on screensaver start).
                     _HiddenUnder(
