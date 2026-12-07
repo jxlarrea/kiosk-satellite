@@ -85,11 +85,14 @@ class NavigationCard extends StatelessWidget {
               final vertical = box.maxHeight > box.maxWidth;
               final pad = m.gap * .75;
               // The name keeps its size and wraps to a second line, as
-              // the icon keeps its size. A bar too short for a line shows
-              // the icon alone.
+              // the icon keeps its size. In a bar too short for the icon
+              // and a line, as along a phone's bottom edge, the padding
+              // goes and the icon gives up the few pixels the line needs.
+              // Shorter still, the icon shows alone.
               final fontSize = m.state - 1;
               final iconSize = m.rowHeight < 56 ? 22.0 : 24.0;
               const lineHeight = 1.2;
+              final line = fontSize * lineHeight;
               Widget button(NavigationButton b, {double? room}) {
                 final on = b.path == current;
                 final color = on ? t.text : t.muted;
@@ -97,9 +100,14 @@ class NavigationCard extends StatelessWidget {
                 // Notebook marks the view on screen as it marks what is
                 // on: a highlighter stroke, not a tinted pill.
                 final marked = on && t.sketch;
+                final tight = room != null && room - 8 - iconSize - 3 < line;
+                final gap = tight ? 1.0 : 3.0;
+                final glyph = tight
+                    ? (room - line - gap - .5).clamp(16.0, iconSize)
+                    : iconSize;
                 final lines = room == null
                     ? 2
-                    : ((room - 8 - iconSize - 3) / (fontSize * lineHeight))
+                    : ((room - (tight ? 0 : 8) - glyph - gap) / line)
                           .floor()
                           .clamp(0, 2);
                 final named = names && b.name.isNotEmpty && lines > 0;
@@ -137,9 +145,9 @@ class NavigationCard extends StatelessWidget {
                             }),
                           ),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
+                      padding: EdgeInsets.symmetric(
                         horizontal: 4,
-                        vertical: 4,
+                        vertical: tight ? 0 : 4,
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -148,14 +156,14 @@ class NavigationCard extends StatelessWidget {
                           mark(
                             MdiIcon(
                               name: b.icon,
-                              size: iconSize,
+                              size: glyph,
                               color: own ?? (on ? t.primary : color),
                               fallback: Icons.circle_outlined,
                             ),
                             marked && !named,
                           ),
                           if (named) ...[
-                            const SizedBox(height: 3),
+                            SizedBox(height: gap),
                             mark(
                               Text(
                                 b.name,
