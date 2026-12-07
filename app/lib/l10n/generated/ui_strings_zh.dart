@@ -11870,6 +11870,11 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsOpenedTitle => '已在 Kiosk 设备上打开';
 
   @override
+  String nativeDashboardsKioskEditing(String name) {
+    return '$name 正在 Kiosk 设备的编辑器中打开。请先在设备上轻触“完成”或“放弃”。';
+  }
+
+  @override
   String nativeDashboardsOpenedText(String name) {
     return '$name 现在显示在 Kiosk 设备上。';
   }
@@ -29825,6 +29830,11 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsOpenedTitle => '已在 Kiosk 设备上打开';
+
+  @override
+  String nativeDashboardsKioskEditing(String name) {
+    return '$name 正在 Kiosk 设备的编辑器中打开。请先在设备上轻触“完成”或“放弃”。';
+  }
 
   @override
   String nativeDashboardsOpenedText(String name) {

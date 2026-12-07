@@ -949,6 +949,20 @@ void main() {
       },
     });
 
+    test('Open on kiosk says why while the kiosk editor is open', () async {
+      manager.edit('office');
+      final r = await commands.execute('openNativeDashboard', {
+        'path': 'office',
+      });
+      expect(r.ok, isFalse);
+      expect(r.error, 'kiosk_editing: Office');
+      manager.editor.value = null;
+      final again = await commands.execute('openNativeDashboard', {
+        'path': 'office',
+      });
+      expect(again.ok, isTrue);
+    });
+
     test('the Home Assistant status speaks for native dashboards while no '
         'dashboard page is in use', () async {
       Future<Object?> status() async =>

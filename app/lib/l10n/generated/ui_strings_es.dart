@@ -12624,6 +12624,11 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsOpenedTitle => 'Abierto en el kiosko';
 
   @override
+  String nativeDashboardsKioskEditing(String name) {
+    return '$name está abierto en el editor del kiosko. Toca Hecho o Descartar allí primero.';
+  }
+
+  @override
   String nativeDashboardsOpenedText(String name) {
     return '$name se muestra ahora en el kiosko.';
   }

@@ -46910,6 +46910,23 @@
       ]
     }
   },
+  "nativeDashboardsKioskEditing": "{name} est ouvert dans l'éditeur du kiosque. Touchez d'abord Terminé ou Abandonner sur le kiosque.",
+  "@nativeDashboardsKioskEditing": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Error the remote admin shows when a click on a dashboard in the list cannot open it on the kiosk because the kiosk's own dashboard editor is open. {name} is the name of the dashboard in the editor.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Living Room"
+      }
+    }
+  },
   "nativeDashboardsOpenedText": "{name} s'affiche maintenant sur le kiosque.",
   "@nativeDashboardsOpenedText": {
     "context": "Native Dashboards:Dashboards",

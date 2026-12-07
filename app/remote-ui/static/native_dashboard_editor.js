@@ -361,6 +361,7 @@ export function dashboardError(error, leader) {
   if (e.startsWith('fleet_unreachable')) return t('nativeDashboardsFleetUnreachable', { leader: leader || '' });
   if (e.startsWith('fleet_changed')) return t('nativeDashboardsFleetChanged');
   if (e.startsWith('fleet_refused')) return t('nativeDashboardsFleetRefused', { leader: leader || '' });
+  if (e.startsWith('kiosk_editing')) return t('nativeDashboardsKioskEditing', { name: e.replace(/^kiosk_editing: ?/, '') });
   return e.replace(/^fleet_[a-z]+: /, '');
 }
 

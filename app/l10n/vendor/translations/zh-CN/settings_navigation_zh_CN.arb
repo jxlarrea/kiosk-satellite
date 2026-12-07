@@ -337,6 +337,7 @@
   "nativeDashboardsDefaultSet": "{name} 现在是默认仪表盘。",
   "nativeDashboardsCompassFull": "Compass 没有空位放置此仪表盘。请先从其布局中移除一个视图。",
   "nativeDashboardsOpenedTitle": "已在 Kiosk 设备上打开",
+  "nativeDashboardsKioskEditing": "{name} 正在 Kiosk 设备的编辑器中打开。请先在设备上轻触“完成”或“放弃”。",
   "nativeDashboardsOpenedText": "{name} 现在显示在 Kiosk 设备上。",
   "nativeDashboardsImport": "从文件导入",
   "nativeDashboardsExport": "导出为文件",

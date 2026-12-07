@@ -46910,6 +46910,23 @@
       ]
     }
   },
+  "nativeDashboardsKioskEditing": "{name} is geopend in de editor van de kiosk. Tik daar eerst op Klaar of Negeren.",
+  "@nativeDashboardsKioskEditing": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Error the remote admin shows when a click on a dashboard in the list cannot open it on the kiosk because the kiosk's own dashboard editor is open. {name} is the name of the dashboard in the editor.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Living Room"
+      }
+    }
+  },
   "nativeDashboardsOpenedText": "{name} staat nu op de kiosk.",
   "@nativeDashboardsOpenedText": {
     "context": "Native Dashboards:Dashboards",

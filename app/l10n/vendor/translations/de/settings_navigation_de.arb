@@ -337,6 +337,7 @@
   "nativeDashboardsDefaultSet": "{name} ist jetzt das Standard-Dashboard.",
   "nativeDashboardsCompassFull": "Compass hat keinen freien Platz für das Dashboard. Entferne zuerst eine Ansicht aus dem Layout.",
   "nativeDashboardsOpenedTitle": "Auf dem Kiosk geöffnet",
+  "nativeDashboardsKioskEditing": "{name} ist im Editor des Kiosks geöffnet. Tippe dort zuerst auf Fertig oder Verwerfen.",
   "nativeDashboardsOpenedText": "{name} wird jetzt auf dem Kiosk angezeigt.",
   "nativeDashboardsImport": "Aus Datei importieren",
   "nativeDashboardsExport": "Als Datei exportieren",

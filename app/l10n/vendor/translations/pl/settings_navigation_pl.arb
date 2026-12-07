@@ -337,6 +337,7 @@
   "nativeDashboardsDefaultSet": "{name} jest teraz domyślnym pulpitem.",
   "nativeDashboardsCompassFull": "Compass nie ma wolnego miejsca na pulpit. Najpierw usuń widok z jego układu.",
   "nativeDashboardsOpenedTitle": "Otwarto na kiosku",
+  "nativeDashboardsKioskEditing": "{name} jest otwarty w edytorze kiosku. Najpierw dotknij tam Gotowe lub Odrzuć.",
   "nativeDashboardsOpenedText": "{name} jest teraz wyświetlany na kiosku.",
   "nativeDashboardsImport": "Importuj z pliku",
   "nativeDashboardsExport": "Eksportuj do pliku",

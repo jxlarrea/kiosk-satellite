@@ -337,6 +337,7 @@
   "nativeDashboardsDefaultSet": "{name} ora è la plancia predefinita.",
   "nativeDashboardsCompassFull": "Compass non ha posti liberi per la plancia. Prima rimuovi una vista dal suo layout.",
   "nativeDashboardsOpenedTitle": "Aperta sul kiosk",
+  "nativeDashboardsKioskEditing": "{name} è aperta nell'editor del kiosk. Tocca prima Fine o Scarta sul kiosk.",
   "nativeDashboardsOpenedText": "{name} ora è visualizzata sul kiosk.",
   "nativeDashboardsImport": "Importa da file",
   "nativeDashboardsExport": "Esporta come file",

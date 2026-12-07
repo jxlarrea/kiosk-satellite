@@ -337,6 +337,7 @@
   "nativeDashboardsDefaultSet": "{name} es ahora el panel predeterminado.",
   "nativeDashboardsCompassFull": "Compass no tiene espacio libre para el panel. Primero quita una vista de su diseño.",
   "nativeDashboardsOpenedTitle": "Abierto en el kiosko",
+  "nativeDashboardsKioskEditing": "{name} está abierto en el editor del kiosko. Toca Hecho o Descartar allí primero.",
   "nativeDashboardsOpenedText": "{name} se muestra ahora en el kiosko.",
   "nativeDashboardsImport": "Importar desde un archivo",
   "nativeDashboardsExport": "Exportar como archivo",

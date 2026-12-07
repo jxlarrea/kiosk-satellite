@@ -21837,6 +21837,12 @@ abstract class UiStrings {
   /// **'Opened on the kiosk'**
   String get nativeDashboardsOpenedTitle;
 
+  /// Error the remote admin shows when a click on a dashboard in the list cannot open it on the kiosk because the kiosk's own dashboard editor is open. {name} is the name of the dashboard in the editor.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is open in the kiosk\'s editor. Tap Done or Discard there first.'**
+  String nativeDashboardsKioskEditing(String name);
+
   /// Text of the message the remote admin shows after a click on a dashboard in the list opened it on the kiosk. {name} is the dashboard's name.
   ///
   /// In en, this message translates to:

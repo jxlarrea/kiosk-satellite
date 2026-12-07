@@ -337,6 +337,7 @@
   "nativeDashboardsDefaultSet": "{name} est maintenant le tableau de bord par défaut.",
   "nativeDashboardsCompassFull": "Compass n'a plus de place libre pour le tableau de bord. Retirez d'abord une vue de sa disposition.",
   "nativeDashboardsOpenedTitle": "Ouvert sur le kiosque",
+  "nativeDashboardsKioskEditing": "{name} est ouvert dans l'éditeur du kiosque. Touchez d'abord Terminé ou Abandonner sur le kiosque.",
   "nativeDashboardsOpenedText": "{name} s'affiche maintenant sur le kiosque.",
   "nativeDashboardsImport": "Importer depuis un fichier",
   "nativeDashboardsExport": "Exporter en fichier",

@@ -12544,6 +12544,11 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsOpenedTitle => 'Otwarto na kiosku';
 
   @override
+  String nativeDashboardsKioskEditing(String name) {
+    return '$name jest otwarty w edytorze kiosku. Najpierw dotknij tam Gotowe lub Odrzuć.';
+  }
+
+  @override
   String nativeDashboardsOpenedText(String name) {
     return '$name jest teraz wyświetlany na kiosku.';
   }

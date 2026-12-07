@@ -12512,6 +12512,11 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsOpenedTitle => 'Открыто на киоске';
 
   @override
+  String nativeDashboardsKioskEditing(String name) {
+    return '$name открыта в редакторе киоска. Сначала нажмите там «Готово» или «Сбросить».';
+  }
+
+  @override
   String nativeDashboardsOpenedText(String name) {
     return '$name сейчас показывается на киоске.';
   }

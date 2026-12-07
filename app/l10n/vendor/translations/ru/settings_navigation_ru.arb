@@ -337,6 +337,7 @@
   "nativeDashboardsDefaultSet": "{name} теперь панель по умолчанию.",
   "nativeDashboardsCompassFull": "В Compass нет свободного места для панели. Сначала уберите вид из его раскладки.",
   "nativeDashboardsOpenedTitle": "Открыто на киоске",
+  "nativeDashboardsKioskEditing": "{name} открыта в редакторе киоска. Сначала нажмите там «Готово» или «Сбросить».",
   "nativeDashboardsOpenedText": "{name} сейчас показывается на киоске.",
   "nativeDashboardsImport": "Импортировать из файла",
   "nativeDashboardsExport": "Экспортировать в файл",

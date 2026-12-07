@@ -12554,6 +12554,11 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsOpenedTitle => 'Geopend op de kiosk';
 
   @override
+  String nativeDashboardsKioskEditing(String name) {
+    return '$name is geopend in de editor van de kiosk. Tik daar eerst op Klaar of Negeren.';
+  }
+
+  @override
   String nativeDashboardsOpenedText(String name) {
     return '$name staat nu op de kiosk.';
   }

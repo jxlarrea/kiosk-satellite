@@ -12628,6 +12628,11 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsOpenedTitle => 'Ouvert sur le kiosque';
 
   @override
+  String nativeDashboardsKioskEditing(String name) {
+    return '$name est ouvert dans l\'éditeur du kiosque. Touchez d\'abord Terminé ou Abandonner sur le kiosque.';
+  }
+
+  @override
   String nativeDashboardsOpenedText(String name) {
     return '$name s\'affiche maintenant sur le kiosque.';
   }

@@ -1702,6 +1702,11 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
             'view': 'optional: the view path',
           },
           handler: (p) async {
+            // The kiosk's own editor stays over everything until Done or
+            // Discard, so a dashboard opened under it would not be seen.
+            if (editor.value case final e?) {
+              return CommandResult.fail('kiosk_editing: ${e.dashboard.title}');
+            }
             final ok = open('${p['path'] ?? ''}', view: p['view'] as String?);
             return ok
                 ? const CommandResult.ok()

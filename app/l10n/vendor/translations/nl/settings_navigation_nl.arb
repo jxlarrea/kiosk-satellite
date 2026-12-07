@@ -337,6 +337,7 @@
   "nativeDashboardsDefaultSet": "{name} is nu het standaarddashboard.",
   "nativeDashboardsCompassFull": "Compass heeft geen vrije plek voor het dashboard. Verwijder eerst een weergave uit de indeling.",
   "nativeDashboardsOpenedTitle": "Geopend op de kiosk",
+  "nativeDashboardsKioskEditing": "{name} is geopend in de editor van de kiosk. Tik daar eerst op Klaar of Negeren.",
   "nativeDashboardsOpenedText": "{name} staat nu op de kiosk.",
   "nativeDashboardsImport": "Importeren uit bestand",
   "nativeDashboardsExport": "Exporteren als bestand",

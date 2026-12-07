@@ -337,6 +337,7 @@
   "nativeDashboardsDefaultSet": "{name} тепер панель керування за замовчуванням.",
   "nativeDashboardsCompassFull": "У Compass немає вільного місця для панелі керування. Спершу приберіть подання з його макета.",
   "nativeDashboardsOpenedTitle": "Відкрито на кіоску",
+  "nativeDashboardsKioskEditing": "{name} відкрито в редакторі кіоску. Спершу торкніться там «Готово» або «Скинути».",
   "nativeDashboardsOpenedText": "{name} зараз показується на кіоску.",
   "nativeDashboardsImport": "Імпортувати з файлу",
   "nativeDashboardsExport": "Експортувати у файл",

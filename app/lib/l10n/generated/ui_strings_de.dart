@@ -12667,6 +12667,11 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsOpenedTitle => 'Auf dem Kiosk geöffnet';
 
   @override
+  String nativeDashboardsKioskEditing(String name) {
+    return '$name ist im Editor des Kiosks geöffnet. Tippe dort zuerst auf Fertig oder Verwerfen.';
+  }
+
+  @override
   String nativeDashboardsOpenedText(String name) {
     return '$name wird jetzt auf dem Kiosk angezeigt.';
   }
