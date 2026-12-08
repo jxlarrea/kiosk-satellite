@@ -240,6 +240,42 @@ void main() {
     },
   );
 
+  for (final source in ['ma', 'ha']) {
+    test(
+      'a $source volume set by someone else during the turn stays (#1768)',
+      () async {
+        await boot(source);
+        final remote = remotes.single;
+        await voice(true);
+        expect(remote.writes, [4]);
+        expect(manager.nowPlaying.value?['volume'], 40);
+        // A voice command for the speaker's volume.
+        remote.emit(volume: 20);
+        await pumpEventQueue();
+        expect(manager.nowPlaying.value?['volume'], 20);
+        await voice(false);
+        expect(remote.writes, [4]);
+        remote.emit(volume: 20);
+        await pumpEventQueue();
+        expect(manager.nowPlaying.value?['volume'], 20);
+        await voice(true);
+        await voice(false);
+        expect(remote.writes, [4, 2, 20]);
+      },
+    );
+  }
+
+  test('an announcement on the speaker during the turn is not one', () async {
+    await boot('ma');
+    final remote = remotes.single;
+    await voice(true);
+    remote.emit(volume: 75);
+    remote.emit(volume: 4);
+    await pumpEventQueue();
+    await voice(false);
+    expect(remote.writes, [4, 40]);
+  });
+
   test(
     'a source replacement waits for restoration and ignores old snapshots',
     () async {

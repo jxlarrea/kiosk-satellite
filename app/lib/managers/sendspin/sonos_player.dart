@@ -898,6 +898,8 @@ class SonosPlayer implements RemotePlayer {
 
   /// Capture each affected room before ducking. Restoring a group slider
   /// after rounding its rooms down to zero would lose their balance.
+  /// Each room can be asked for its level again: the volume here is
+  /// polled too seldom to show one set during a voice turn.
   Future<List<DuckingVolume>?> captureDuckingVolumes() async {
     if (groupVolume) await _refreshTopology();
     final hosts = _grouped && groupVolume
@@ -906,13 +908,16 @@ class SonosPlayer implements RemotePlayer {
     return Future.wait([
       for (final address in hosts)
         () async {
-          final client = clientFactory(address);
-          final int? level;
-          try {
-            level = await client.volume();
-          } finally {
-            client.close();
+          Future<int?> read() async {
+            final client = clientFactory(address);
+            try {
+              return await client.volume();
+            } finally {
+              client.close();
+            }
           }
+
+          final level = await read();
           if (level == null) throw StateError('Sonos room volume unavailable');
           return DuckingVolume(level, (percent) async {
             final client = clientFactory(address);
@@ -922,7 +927,7 @@ class SonosPlayer implements RemotePlayer {
             } finally {
               client.close();
             }
-          });
+          }, read: read);
         }(),
     ]);
   }

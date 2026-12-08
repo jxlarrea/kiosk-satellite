@@ -53,6 +53,28 @@ void main() {
     );
   }
 
+  test('a room set during the turn keeps its level (issue #1768)', () async {
+    final levels = <String, int?>{'a.local': 40, 'b.local': 60};
+    final player = SonosPlayer(
+      host: 'b.local',
+      uuid: 'b',
+      onSnapshot: (_) {},
+      log: Logger(),
+      clientFactory: (host) => _Client(host, levels),
+    );
+    final ducker = VolumeDucker(
+      capture: player.captureDuckingVolumes,
+      onError: (error) => fail('$error'),
+    );
+    await ducker.update(active: true, factor: .1);
+    expect(levels, {'a.local': 4, 'b.local': 6});
+    levels['a.local'] = 20;
+    await ducker.update(active: false, factor: .1);
+    expect(levels, {'a.local': 20, 'b.local': 60});
+    await ducker.close();
+    await player.stop();
+  });
+
   test('an unreadable room prevents partial group ducking', () async {
     final levels = <String, int?>{'a.local': 7, 'b.local': null};
     final errors = <Object>[];

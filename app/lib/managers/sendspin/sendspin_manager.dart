@@ -2792,6 +2792,11 @@ class SendspinManager extends Manager {
     // A follower being torn down may answer one last time.
     if (_remote == null) return;
     _remoteVolumeSnapshot = snapshot;
+    // A level set by someone else during a voice turn, such as a voice
+    // command for this speaker's volume, stays at the end of the turn.
+    if (snapshot?['volume'] case final num volume) {
+      _remoteDucker?.report(volume.round().clamp(0, 100));
+    }
     unawaited(
       _remoteDucker?.update(
         active: voiceActive.value,
