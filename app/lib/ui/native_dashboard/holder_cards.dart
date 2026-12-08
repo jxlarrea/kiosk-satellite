@@ -328,38 +328,55 @@ class _Tab extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = scope.theme, m = scope.metrics;
     final color = picked ? t.text : t.muted;
-    final r = BorderRadius.circular(height / 2);
-    return Material(
-      color: picked ? t.soft(t.primary, t.dark ? .4 : .22) : t.box,
-      borderRadius: r,
-      child: InkWell(
-        borderRadius: r,
-        onTap: onTap,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: height * .4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                MdiIcon(
-                  name: icon!,
-                  size: height * .5,
-                  color: color,
-                  fallback: Icons.tab,
-                ),
-                if (label.isNotEmpty) SizedBox(width: height * .2),
-              ],
-              if (label.isNotEmpty)
-                Text(
-                  label,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: m.state + 1,
-                    fontWeight: picked ? FontWeight.w600 : FontWeight.w500,
+    // A tab is drawn in the cards' own material, glass or a plugin skin's
+    // included, fully rounded. The picked one is marked as the Navigation
+    // card marks the view on screen, so it reads in every theme.
+    final round = CardScope(
+      scope.manager,
+      t,
+      m.withRadius(height / 2),
+      preview: scope.preview,
+      dashboard: scope.dashboard,
+      viewPath: scope.viewPath,
+    );
+    return CardShell(
+      scope: round,
+      on: picked,
+      child: Material(
+        color: picked
+            ? t.primary.withValues(alpha: t.dark ? .22 : .14)
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(height / 2),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(height / 2),
+          onTap: onTap,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: height * .4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[
+                  MdiIcon(
+                    name: icon!,
+                    size: height * .5,
                     color: color,
+                    fallback: Icons.tab,
                   ),
-                ),
-            ],
+                  if (label.isNotEmpty) SizedBox(width: height * .2),
+                ],
+                if (label.isNotEmpty)
+                  Text(
+                    label,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: m.state + 1,
+                      fontWeight: picked ? FontWeight.w600 : FontWeight.w500,
+                      color: color,
+                      shadows: t.textShadows,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
