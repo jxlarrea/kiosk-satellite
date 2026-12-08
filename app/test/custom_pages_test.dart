@@ -469,6 +469,38 @@ void main() {
       expect(loads, isEmpty);
     });
 
+    test('haNavigate closes a native dashboard over the page once the page '
+        'is on the view, not when it did not move (issue #1746)', () async {
+      await build([]);
+      var closed = 0;
+      commands.register(
+        Command(
+          name: 'closeNativeDashboard',
+          description: 'stub',
+          handler: (_) async {
+            closed++;
+            return const CommandResult.ok();
+          },
+        ),
+      );
+      // From a custom page, so the way to the view is a load that answers
+      // at once.
+      location = 'http://ha.test:8123/local/kitchen.html';
+      final moved = await commands.execute('haNavigate', {
+        'path': 'lovelace/home',
+      });
+      expect(moved.data, 'navigated');
+      expect(closed, 1);
+
+      // A page nobody added is left alone, and so is the dashboard over it.
+      location = 'https://elsewhere.lan/';
+      final stayed = await commands.execute('haNavigate', {
+        'path': 'lovelace/home',
+      });
+      expect(stayed.data, 'off-origin');
+      expect(closed, 1);
+    });
+
     test('a start page on another server is its custom page', () async {
       await build([
         {'name': 'Wall', 'path': 'https://pages.lan/wall.html#den'},

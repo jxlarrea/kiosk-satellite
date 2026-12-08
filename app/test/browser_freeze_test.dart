@@ -307,6 +307,28 @@ void main() {
       expect(browser.renderingFrozen, isTrue);
     });
 
+    test('the Home Assistant Dashboard screensaver thaws the page under a '
+        'native dashboard opened over it (issue #1746)', () async {
+      await build({'ks.browser.freeze_on_screensaver': false});
+      browser.onPageLoaded('http://ha.local:8123/lovelace/0');
+      browser.setCovered('native dashboard', covered: true);
+      await Future<void>.delayed(const Duration(milliseconds: 1300));
+      expect(browser.renderingFrozen, isTrue);
+
+      // The dashboard steps aside under it, as the calendar does, so the
+      // page is what shows.
+      bus.publish(const ScreensaverViewChanged(view: 'dashboard'));
+      bus.publish(const ScreensaverStateChanged(active: true));
+      await pumpEventQueue();
+      expect(browser.renderingFrozen, isFalse);
+
+      // Over again: the dashboard is back over the page.
+      bus.publish(const ScreensaverStateChanged(active: false));
+      bus.publish(const ScreensaverViewChanged(view: null));
+      await Future<void>.delayed(const Duration(milliseconds: 1300));
+      expect(browser.renderingFrozen, isTrue);
+    });
+
     test('a Home Assistant page as the website screensaver is never frozen '
         'over', () async {
       // The native side hides by URL prefix, so it cannot tell the

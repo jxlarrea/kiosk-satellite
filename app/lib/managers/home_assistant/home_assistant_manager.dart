@@ -522,9 +522,16 @@ class HomeAssistantManager extends Manager {
             // A commanded view should not instantly rotate away: give it the
             // same grace window a touch gets.
             if (_rotationTimer != null) _pauseRotationForTouch();
+            final moved = await navigateToViewPath(path);
+            // A native dashboard opened over the page hides the view, so
+            // it closes once the page is on it. It stays up when the page
+            // did not move.
+            if (moved == 'navigated' || moved == 'already') {
+              await commands.execute('closeNativeDashboard', const {});
+            }
             // The outcome travels in the result so the ESPHome select knows
             // whether the page actually moved before echoing state.
-            return CommandResult.ok(await navigateToViewPath(path));
+            return CommandResult.ok(moved);
           },
         ),
       )

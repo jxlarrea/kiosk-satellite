@@ -3573,15 +3573,11 @@ class EspEntitySurface {
 
   /// The Dashboard view select picked [option]. A native dashboard opens
   /// over the kiosk, the way a ks://dashboard link opens it. A Home
-  /// Assistant view moves the page and closes a native dashboard over it,
-  /// so the view picked is the one seen.
+  /// Assistant view moves the page, and haNavigate closes a native
+  /// dashboard over it, so the view picked is the one seen.
   Future<void> _showDashboardView(String option) async {
     if (!isNativeDashboardOption(option)) {
-      final moved = await commands.execute('haNavigate', {'path': option});
-      final seen = moved.data == 'navigated' || moved.data == 'already';
-      if (moved.ok && seen && _nativeShown != null) {
-        await commands.execute('closeNativeDashboard', const {});
-      }
+      await commands.execute('haNavigate', {'path': option});
       return;
     }
     final link = kioskLinkAction(option);
