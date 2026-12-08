@@ -11888,6 +11888,12 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsGraphAverageShown => 'Moyenne';
 
   @override
+  String get nativeDashboardsGraphValueLabels => 'Étiquettes de valeurs';
+
+  @override
+  String get nativeDashboardsGraphTimeLabels => 'Étiquettes d\'heure';
+
+  @override
   String get nativeDashboardsLineColor => 'Couleur de la ligne';
 
   @override

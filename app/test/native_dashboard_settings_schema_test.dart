@@ -223,6 +223,25 @@ void main() {
     // Name off and min and max off again: only what differs is kept.
     final off = again.apply!(['icon', 'state', 'legend', 'fill', 'average']);
     expect(off['show'], {'name': false, 'average': true});
+    // The axes, off by default: mini-graph-card's labels for the values
+    // and the kiosk's own time_labels (#1776).
+    expect(
+      show.options.map((o) => o.$1),
+      containsAll(['labels', 'time_labels']),
+    );
+    final axes = row(cardSettings(context, off, h24: false), 'show').apply!([
+      'icon',
+      'state',
+      'legend',
+      'fill',
+      'labels',
+      'time_labels',
+    ]);
+    expect(axes['show'], {'name': false, 'labels': true, 'time_labels': true});
+    expect(
+      row(cardSettings(context, axes, h24: false), 'show').value,
+      containsAll(['labels', 'time_labels']),
+    );
     // Its look: line color, colors by value, points, state size.
     final groups = cardSettings(context, card, h24: false);
     expect(

@@ -44217,6 +44217,32 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsGraphValueLabels": "Value labels",
+  "@nativeDashboardsGraphValueLabels": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card settings, a chip under Show: values at even steps up the left edge of the graph, over faint lines across it. Off by default, as mini-graph-card's labels.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphTimeLabels": "Time labels",
+  "@nativeDashboardsGraphTimeLabels": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card settings, a chip under Show: times of day, or days on a graph of several days, in a row under the graph, over faint lines down it. Off by default.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsLineColor": "Line color",
   "@nativeDashboardsLineColor": {
     "context": "Native Dashboards:Editor",

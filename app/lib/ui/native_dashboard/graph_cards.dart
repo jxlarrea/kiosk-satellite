@@ -208,6 +208,34 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
     );
   }
 
+  /// A value on the graph's axis: to the card's `decimals` when set, else
+  /// to as many places as the step between the values needs.
+  static String _axisNumber(double v, double step, int? decimals) {
+    final places =
+        decimals ??
+        (step >= 1 ? 0 : (-math.log(step) / math.ln10).ceil().clamp(0, 4));
+    return NumberFormat.decimalPatternDigits(decimalDigits: places).format(v);
+  }
+
+  /// The unit every line shares, for the axis, or null when they differ.
+  static String? _sharedUnit(List<EntityState?> states) {
+    final units = {
+      for (final s in states) '${s?.attributes['unit_of_measurement'] ?? ''}',
+    };
+    return units.length == 1 && units.first.isNotEmpty ? units.first : null;
+  }
+
+  /// A time on the graph's axis: the hour in the kiosk's 12 or 24 hour
+  /// clock, or the day when the labels are days apart.
+  static String Function(DateTime, Duration) _axisTime(BuildContext context) {
+    final clock = MediaQuery.alwaysUse24HourFormatOf(context)
+        ? DateFormat('HH:mm')
+        : twelveHourFormat(short: true);
+    return (at, step) => step.inHours >= 24
+        ? (step.inHours >= 168 ? DateFormat.MMMd() : DateFormat.E()).format(at)
+        : clock.format(at);
+  }
+
   /// mini-graph-card's info row under the state: Min, Avg and Max, each
   /// as it is shown, min and max with the time they were read.
   List<Widget> _info(BuildContext context, MiniGraphSizes z, int? decimals) {
@@ -553,6 +581,26 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
                                 .clamp(1.0, 10.0),
                         smooth: _config['smoothing'] != false,
                         fill: shows('fill'),
+                        valueLabel: z.valueAxis
+                            ? (v, step) => _axisNumber(v, step, decimals)
+                            : null,
+                        unit: _sharedUnit(states),
+                        timeLabel: z.timeAxis ? _axisTime(context) : null,
+                        timeRow: z.timeRow,
+                        labelStyle: TextStyle(
+                          fontSize: z.axisFont,
+                          fontFamily: t.fontFamily,
+                          color: t.muted,
+                          // A soft halo keeps a label legible over a line.
+                          shadows: [
+                            Shadow(
+                              color: (t.dark ? Colors.black : Colors.white)
+                                  .withValues(alpha: .75),
+                              blurRadius: 3,
+                            ),
+                          ],
+                        ),
+                        gridColor: t.muted.withValues(alpha: .18),
                       ),
                       child: const SizedBox.expand(),
                     ),
@@ -594,6 +642,12 @@ class MiniGraphSizes {
           card.config['show'] is Map &&
           ((card.config['show'] as Map)['extrema'] == true ||
               (card.config['show'] as Map)['average'] == true),
+      valueAxis =
+          card.config['show'] is Map &&
+          (card.config['show'] as Map)['labels'] == true,
+      timeAxis =
+          card.config['show'] is Map &&
+          (card.config['show'] as Map)['time_labels'] == true,
       graphHeight = card.config['height'] is num
           ? (card.config['height'] as num).toDouble()
           : 150;
@@ -611,7 +665,18 @@ class MiniGraphSizes {
   /// mini-graph-card's `show.extrema` or `show.average`: a row of Min,
   /// Avg and Max under the state.
   final bool infoShown;
+
+  /// mini-graph-card's `show.labels`: values up the graph's left edge.
+  final bool valueAxis;
+
+  /// `show.time_labels`: times in a row under the graph.
+  final bool timeAxis;
   final double graphHeight;
+
+  double get axisFont => m.name * .8;
+
+  /// The row the time labels take under the graph's lines.
+  double get timeRow => timeAxis ? axisFont * 1.9 : 0;
 
   double get side => m.inset + 2;
   double get top => m.inset;
@@ -635,9 +700,9 @@ class MiniGraphSizes {
   double get head =>
       top + titleRow + stateRow + legendRow + infoRow + beforeGraph;
 
-  /// The graph's height at [width].
+  /// The graph's height at [width], with the row of time labels under it.
   double graph(double width) =>
-      (graphHeight * width / 500).clamp(24, 400).toDouble();
+      (graphHeight * width / 500).clamp(24, 400).toDouble() + timeRow;
 }
 
 /// The height a Mini graph takes at [width] sized to its content.
@@ -654,7 +719,28 @@ class GraphPainter extends CustomPainter {
     required this.width,
     required this.smooth,
     required this.fill,
+    this.valueLabel,
+    this.unit,
+    this.timeLabel,
+    this.timeRow = 0,
+    this.labelStyle,
+    this.gridColor,
   });
+
+  /// mini-graph-card's `show.labels`: values at even steps up the left
+  /// edge over faint lines across, on a scale stretched to the steps.
+  /// Null for none.
+  final String Function(double value, double step)? valueLabel;
+
+  /// The unit beside the top value, when every line shares it.
+  final String? unit;
+
+  /// `show.time_labels`: times along a row of [timeRow] under the lines,
+  /// at whole hours or days, over faint lines down. Null for none.
+  final String Function(DateTime at, Duration step)? timeLabel;
+  final double timeRow;
+  final TextStyle? labelStyle;
+  final Color? gridColor;
 
   /// Each line's color and readings, and the color_thresholds that color
   /// it by value instead, lowest first, empty for one color.
@@ -669,22 +755,92 @@ class GraphPainter extends CustomPainter {
   final bool smooth;
   final bool fill;
 
+  /// A round step near [raw]: 1, 2 or 5 times a power of ten.
+  static double niceStep(double raw) {
+    if (raw <= 0 || !raw.isFinite) return 1;
+    final power = math.pow(10, (math.log(raw) / math.ln10).floor()).toDouble();
+    final f = raw / power;
+    final n = f < 1.5
+        ? 1
+        : f < 3
+        ? 2
+        : f < 7
+        ? 5
+        : 10;
+    return n * power;
+  }
+
+  /// The step between time labels over [span]: whole hours or days, four
+  /// or so across.
+  static Duration timeStep(Duration span) {
+    const hours = [1, 2, 3, 4, 6, 12, 24, 48, 72, 168, 336];
+    for (final h in hours) {
+      if (span.inMinutes / (h * 60) <= 5) return Duration(hours: h);
+    }
+    return Duration(hours: hours.last);
+  }
+
+  /// The times on [step] between [from] and [to], at whole hours of the
+  /// day or local midnights.
+  static List<DateTime> timeTicks(DateTime from, DateTime to, Duration step) {
+    final hours = step.inHours;
+    var at = DateTime(from.year, from.month, from.day);
+    final out = <DateTime>[];
+    while (!at.isAfter(to)) {
+      if (at.isAfter(from)) out.add(at);
+      at = hours < 24
+          ? DateTime(at.year, at.month, at.day, at.hour + hours)
+          : DateTime(at.year, at.month, at.day + hours ~/ 24);
+    }
+    return out;
+  }
+
   @override
-  void paint(Canvas canvas, Size size) {
+  void paint(Canvas canvas, Size full) {
     final all = [for (final l in lines) ...l.points];
     if (all.length < 2) return;
+    // The time labels take a row under the lines.
+    final size = Size(full.width, full.height - timeRow);
     var lo = all.map((p) => p.value).reduce(math.min);
     var hi = all.map((p) => p.value).reduce(math.max);
     if (hi - lo < 1e-6) {
       lo -= 1;
       hi += 1;
     }
-    final t0 = all.map((p) => p.at.millisecondsSinceEpoch).reduce(math.min);
-    final t1 = all.map((p) => p.at.millisecondsSinceEpoch).reduce(math.max);
-    final span = math.max(1, t1 - t0);
     // Room for the stroke at the top and a little under the lowest value.
     final stroke = math.max(1.0, width * size.width / 500);
     final top = stroke + 2, bottom = size.height * .12;
+    final style = labelStyle ?? const TextStyle(fontSize: 11);
+    TextPainter text(String s) =>
+        TextPainter(
+            text: TextSpan(text: s, style: style),
+            maxLines: 1,
+          )
+          ..textDirection = ui.TextDirection.ltr
+          ..layout();
+    // Labeled values: the scale stretches to round steps, so the top and
+    // bottom lines are labeled too, and the steps grow until the labels
+    // have room between them on a short graph.
+    var valueStep = 0.0;
+    if (valueLabel != null) {
+      final low = lo, high = hi;
+      final room = math.max(1.0, size.height - top - bottom);
+      // Two labels' height between lines: the top label hangs under its
+      // line and the next one stands over its own.
+      final gap = text('0').height * 2.2;
+      valueStep = niceStep((high - low) / 3);
+      while (true) {
+        lo = (low / valueStep).floor() * valueStep;
+        hi = (high / valueStep).ceil() * valueStep;
+        if (hi - lo < valueStep) hi = lo + valueStep;
+        final steps = ((hi - lo) / valueStep).round();
+        if (steps <= 1 || room / steps >= gap) break;
+        valueStep = niceStep(valueStep * 2);
+      }
+    }
+    final t0 = all.map((p) => p.at.millisecondsSinceEpoch).reduce(math.min);
+    final t1 = all.map((p) => p.at.millisecondsSinceEpoch).reduce(math.max);
+    final span = math.max(1, t1 - t0);
     Offset at(HistoryPoint p) => Offset(
       (p.at.millisecondsSinceEpoch - t0) / span * size.width,
       top + (1 - (p.value - lo) / (hi - lo)) * (size.height - top - bottom),
@@ -706,6 +862,45 @@ class GraphPainter extends CustomPainter {
       return ui.Gradient.linear(Offset(0, size.height), Offset.zero, [
         for (final (_, c) in thresholds) c.withValues(alpha: alpha),
       ], stops);
+    }
+
+    final grid = Paint()
+      ..color = gridColor ?? const Color(0x22FFFFFF)
+      ..strokeWidth = 1;
+    final labels = <(TextPainter, Offset)>[];
+    if (valueLabel case final label?) {
+      final usable = size.height - top - bottom;
+      final steps = ((hi - lo) / valueStep).round();
+      for (var i = 0; i <= steps; i++) {
+        final v = lo + i * valueStep;
+        final y = top + (1 - (v - lo) / (hi - lo)) * usable;
+        canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
+        final u = unit;
+        final t = text(
+          i == steps && u != null && u.isNotEmpty
+              ? '${label(v, valueStep)} $u'
+              : label(v, valueStep),
+        );
+        // Over its line, or under it at the top of the graph.
+        final ty = y - t.height - 1 >= 0 ? y - t.height - 1 : y + 1;
+        labels.add((t, Offset(4, ty)));
+      }
+    }
+    if (timeLabel case final label?) {
+      final from = DateTime.fromMillisecondsSinceEpoch(t0);
+      final to = DateTime.fromMillisecondsSinceEpoch(t1);
+      final step = timeStep(to.difference(from));
+      for (final at in timeTicks(from, to, step)) {
+        final x = (at.millisecondsSinceEpoch - t0) / span * size.width;
+        final t = text(label(at, step));
+        // A label cut by an edge is left out, its line with it.
+        if (x - t.width / 2 < 2 || x + t.width / 2 > size.width - 2) continue;
+        canvas.drawLine(Offset(x, 0), Offset(x, size.height), grid);
+        labels.add((
+          t,
+          Offset(x - t.width / 2, size.height + (timeRow - t.height) / 2),
+        ));
+      }
     }
 
     // Fills first, so every line draws over them.
@@ -780,6 +975,9 @@ class GraphPainter extends CustomPainter {
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round,
       );
+    }
+    for (final (t, at) in labels) {
+      t.paint(canvas, at);
     }
   }
 

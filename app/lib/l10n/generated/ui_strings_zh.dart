@@ -11170,6 +11170,12 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsGraphAverageShown => '平均值';
 
   @override
+  String get nativeDashboardsGraphValueLabels => '数值标签';
+
+  @override
+  String get nativeDashboardsGraphTimeLabels => '时间标签';
+
+  @override
   String get nativeDashboardsLineColor => '线条颜色';
 
   @override
@@ -29444,6 +29450,12 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsGraphAverageShown => '平均值';
+
+  @override
+  String get nativeDashboardsGraphValueLabels => '数值标签';
+
+  @override
+  String get nativeDashboardsGraphTimeLabels => '时间标签';
 
   @override
   String get nativeDashboardsLineColor => '线条颜色';

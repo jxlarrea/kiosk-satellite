@@ -1181,6 +1181,87 @@ void main() {
     expect(taps, 1);
   });
 
+  test('a Mini graph labels its values and times (issue #1776)', () {
+    // Round steps for the values, three or so up the graph.
+    expect(GraphPainter.niceStep(4.2 / 3), 1);
+    expect(GraphPainter.niceStep(0.7 / 3), 0.2);
+    expect(GraphPainter.niceStep(130 / 3), 50);
+    // Whole hours or days for the times, four or so across.
+    expect(
+      GraphPainter.timeStep(const Duration(hours: 24)),
+      const Duration(hours: 6),
+    );
+    expect(
+      GraphPainter.timeStep(const Duration(hours: 6)),
+      const Duration(hours: 2),
+    );
+    expect(
+      GraphPainter.timeStep(const Duration(days: 7)),
+      const Duration(days: 2),
+    );
+    final ticks = GraphPainter.timeTicks(
+      DateTime(2026, 12, 8, 9, 30),
+      DateTime(2026, 12, 9, 9, 30),
+      const Duration(hours: 6),
+    );
+    expect(ticks.map((t) => '${t.day} ${t.hour}'), [
+      '8 12',
+      '8 18',
+      '9 0',
+      '9 6',
+    ]);
+    // The time labels take a row of their own under the lines.
+    final m = DashboardMetrics.of(ScreenClass.regular);
+    DashboardCard graph(Map<String, Object?> show) => DashboardCard.fromJson({
+      'type': 'mini-graph',
+      'entities': ['sensor.t'],
+      'show': show,
+    }, 'card');
+    final plain = miniGraphHeight(graph({}), 400, m);
+    expect(miniGraphHeight(graph({'labels': true}), 400, m), plain);
+    expect(
+      miniGraphHeight(graph({'time_labels': true}), 400, m),
+      closeTo(
+        plain + MiniGraphSizes(graph({'time_labels': true}), m).timeRow,
+        1e-9,
+      ),
+    );
+    // Both drawn over a day of readings.
+    final now = DateTime(2026, 12, 9, 9, 30);
+    final points = [
+      for (var h = 0; h <= 24; h += 2)
+        (
+          at: now.subtract(Duration(hours: 24 - h)),
+          value: 20 + math.sin(h / 4) * 3,
+        ),
+    ];
+    final labels = <String>[];
+    final painter = GraphPainter(
+      lines: [
+        (color: const Color(0xFF03A9F4), points: points, thresholds: const []),
+      ],
+      width: 5,
+      smooth: true,
+      fill: true,
+      valueLabel: (v, step) {
+        labels.add(v.toStringAsFixed(0));
+        return v.toStringAsFixed(0);
+      },
+      unit: '°C',
+      timeLabel: (at, step) {
+        labels.add('${at.hour}h');
+        return '${at.hour}h';
+      },
+      timeRow: 20,
+    );
+    final recorder = ui.PictureRecorder();
+    painter.paint(Canvas(recorder), const Size(400, 160));
+    recorder.endRecording().dispose();
+    // Readings from about 17 to 23 take steps of 2 from 16 to 24, and
+    // the day's whole six hours inside the span.
+    expect(labels, ['16', '18', '20', '22', '24', '12h', '18h', '0h', '6h']);
+  });
+
   group('the screen', () {
     late Directory dir;
     late NativeDashboardManager manager;

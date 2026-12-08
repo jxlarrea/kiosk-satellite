@@ -11675,6 +11675,12 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsGraphAverageShown => 'Average';
 
   @override
+  String get nativeDashboardsGraphValueLabels => 'Value labels';
+
+  @override
+  String get nativeDashboardsGraphTimeLabels => 'Time labels';
+
+  @override
   String get nativeDashboardsLineColor => 'Line color';
 
   @override

@@ -11815,6 +11815,12 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsGraphAverageShown => 'Gemiddelde';
 
   @override
+  String get nativeDashboardsGraphValueLabels => 'Waardelabels';
+
+  @override
+  String get nativeDashboardsGraphTimeLabels => 'Tijdlabels';
+
+  @override
   String get nativeDashboardsLineColor => 'Lijnkleur';
 
   @override

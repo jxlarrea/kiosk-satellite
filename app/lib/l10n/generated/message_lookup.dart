@@ -3534,6 +3534,8 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsGraphExtrema': (s) => s.nativeDashboardsGraphExtrema,
   'nativeDashboardsGraphAverageShown': (s) =>
       s.nativeDashboardsGraphAverageShown,
+  'nativeDashboardsGraphValueLabels': (s) => s.nativeDashboardsGraphValueLabels,
+  'nativeDashboardsGraphTimeLabels': (s) => s.nativeDashboardsGraphTimeLabels,
   'nativeDashboardsLineColor': (s) => s.nativeDashboardsLineColor,
   'nativeDashboardsColorThresholds': (s) => s.nativeDashboardsColorThresholds,
   'nativeDashboardsAddColor': (s) => s.nativeDashboardsAddColor,

@@ -11926,6 +11926,12 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsGraphAverageShown => 'Mittelwert';
 
   @override
+  String get nativeDashboardsGraphValueLabels => 'Wertebeschriftung';
+
+  @override
+  String get nativeDashboardsGraphTimeLabels => 'Zeitbeschriftung';
+
+  @override
   String get nativeDashboardsLineColor => 'Linienfarbe';
 
   @override

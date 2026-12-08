@@ -120,6 +120,15 @@ A **Gauge** shows a sensor's value between **Min** and **Max**, 0 to 100 unless 
 
 A dashboard with Home Assistant's `gauge` card shows it as a Classic gauge, with its `segments` or its older `severity` colors. A segment's `label` shows in place of the value while the value is in that segment.
 
+### Mini graphs
+
+A **Mini graph** draws the history of one or more sensors over **Hours to show**, all on one value scale. Two choices under **Show** add axes, both off by default:
+
+- **Value labels** puts values at even steps up the left edge of the graph, over faint lines across it. The scale stretches to those steps, so the top and bottom lines are labeled. The unit shows beside the top value when every line shares it. A short graph shows fewer steps.
+- **Time labels** puts times in a row under the graph, over faint lines down it, such as every 6 hours on a 24 hour graph. They follow the kiosk's 12 or 24 hour clock. A graph of several days shows days instead.
+
+A dashboard with mini-graph-card's `show: labels: true` shows the value labels.
+
 ### Maps
 
 **Map** under **Information** shows people, trackers and zones on a street map, as Home Assistant's map card does. Add the entities under **Entities**: any `person`, `device_tracker` or `zone` with a position. A zone draws as a circle with its icon in the middle. Tap a person or tracker for its more info.

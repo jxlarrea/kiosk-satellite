@@ -98,6 +98,8 @@
   "nativeDashboardsMarginLeft": "Links",
   "nativeDashboardsGraphExtrema": "Min. en max.",
   "nativeDashboardsGraphAverageShown": "Gemiddelde",
+  "nativeDashboardsGraphValueLabels": "Waardelabels",
+  "nativeDashboardsGraphTimeLabels": "Tijdlabels",
   "nativeDashboardsLineColor": "Lijnkleur",
   "nativeDashboardsColorThresholds": "Kleuren per waarde",
   "nativeDashboardsAddColor": "Kleur toevoegen",

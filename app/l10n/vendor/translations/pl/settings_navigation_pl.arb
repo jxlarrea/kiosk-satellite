@@ -98,6 +98,8 @@
   "nativeDashboardsMarginLeft": "Lewy",
   "nativeDashboardsGraphExtrema": "Min. i maks.",
   "nativeDashboardsGraphAverageShown": "Średnia",
+  "nativeDashboardsGraphValueLabels": "Etykiety wartości",
+  "nativeDashboardsGraphTimeLabels": "Etykiety czasu",
   "nativeDashboardsLineColor": "Kolor linii",
   "nativeDashboardsColorThresholds": "Kolory według wartości",
   "nativeDashboardsAddColor": "Dodaj kolor",

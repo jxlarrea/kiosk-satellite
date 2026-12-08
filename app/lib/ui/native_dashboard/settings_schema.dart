@@ -1785,7 +1785,9 @@ List<SettingGroup> cardSettings(
       apply: (v) => set('align_state', v == 'left' ? null : v),
     ),
     // mini-graph-card's `show` switches: name to fill on unless turned
-    // off, extrema and average off unless turned on, as there.
+    // off, extrema and average off unless turned on, as there. Its
+    // `labels` puts values up the graph's edge and `time_labels`, the
+    // kiosk's own, times under it.
     SettingRow(
       id: 'show',
       kind: 'chips',
@@ -1793,7 +1795,7 @@ List<SettingGroup> cardSettings(
       value: [
         for (final key in const ['name', 'icon', 'state', 'legend', 'fill'])
           if (show[key] != false) key,
-        for (final key in const ['extrema', 'average'])
+        for (final key in const ['extrema', 'average', 'labels', 'time_labels'])
           if (show[key] == true) key,
       ],
       options: [
@@ -1804,6 +1806,8 @@ List<SettingGroup> cardSettings(
         ('fill', l.nativeDashboardsFill),
         ('extrema', l.nativeDashboardsGraphExtrema),
         ('average', l.nativeDashboardsGraphAverageShown),
+        ('labels', l.nativeDashboardsGraphValueLabels),
+        ('time_labels', l.nativeDashboardsGraphTimeLabels),
       ],
       apply: (v) {
         final on = {if (v is List) ...v.map((e) => '$e')};
@@ -1811,7 +1815,12 @@ List<SettingGroup> cardSettings(
           ...show,
           for (final key in const ['name', 'icon', 'state', 'legend', 'fill'])
             key: on.contains(key) ? null : false,
-          for (final key in const ['extrema', 'average'])
+          for (final key in const [
+            'extrema',
+            'average',
+            'labels',
+            'time_labels',
+          ])
             key: on.contains(key) ? true : null,
         }..removeWhere((_, x) => x == null);
         return set('show', next.isEmpty ? null : next);

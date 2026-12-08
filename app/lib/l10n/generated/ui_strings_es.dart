@@ -11887,6 +11887,12 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsGraphAverageShown => 'Promedio';
 
   @override
+  String get nativeDashboardsGraphValueLabels => 'Etiquetas de valores';
+
+  @override
+  String get nativeDashboardsGraphTimeLabels => 'Etiquetas de hora';
+
+  @override
   String get nativeDashboardsLineColor => 'Color de la línea';
 
   @override

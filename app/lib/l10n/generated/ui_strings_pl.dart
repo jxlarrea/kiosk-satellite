@@ -11813,6 +11813,12 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsGraphAverageShown => 'Średnia';
 
   @override
+  String get nativeDashboardsGraphValueLabels => 'Etykiety wartości';
+
+  @override
+  String get nativeDashboardsGraphTimeLabels => 'Etykiety czasu';
+
+  @override
   String get nativeDashboardsLineColor => 'Kolor linii';
 
   @override

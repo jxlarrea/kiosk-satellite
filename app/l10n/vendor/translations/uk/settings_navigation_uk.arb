@@ -98,6 +98,8 @@
   "nativeDashboardsMarginLeft": "Зліва",
   "nativeDashboardsGraphExtrema": "Мін. і макс.",
   "nativeDashboardsGraphAverageShown": "Середнє",
+  "nativeDashboardsGraphValueLabels": "Підписи значень",
+  "nativeDashboardsGraphTimeLabels": "Підписи часу",
   "nativeDashboardsLineColor": "Колір лінії",
   "nativeDashboardsColorThresholds": "Кольори за значенням",
   "nativeDashboardsAddColor": "Додати колір",

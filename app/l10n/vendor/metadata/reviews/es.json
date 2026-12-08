@@ -29358,5 +29358,15 @@
     "source": "dee2d83946f667a142407a9bc4d2bdde5947e50bdf9adf05454e53e76c8dc74d",
     "translation": "ef75084fa24d0d3f2e6d6e5dd949ce5c7311bed8c1bc29a901ed6c93ea6b68bc",
     "author": "Xavier Larrea"
+  },
+  "nativeDashboardsGraphValueLabels": {
+    "source": "096c374f731d092effa9b72ee12c002cee8f25991a27771880a6a2be7fa810e3",
+    "translation": "49618061b127e6ed94ed07dda974f80b11f2a891561af0417e6d4f204392a88b",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsGraphTimeLabels": {
+    "source": "172f1965728dd3fcb8c180682e1503a86ee0642544a390dbbcb6e66e3295e7eb",
+    "translation": "64824eb573fcbc955682fb6ce8ed532c68d5d2c2ba925dca0f50c45c498165b3",
+    "author": "Xavier Larrea"
   }
 }

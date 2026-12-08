@@ -11800,6 +11800,12 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsGraphAverageShown => 'Середнє';
 
   @override
+  String get nativeDashboardsGraphValueLabels => 'Підписи значень';
+
+  @override
+  String get nativeDashboardsGraphTimeLabels => 'Підписи часу';
+
+  @override
   String get nativeDashboardsLineColor => 'Колір лінії';
 
   @override

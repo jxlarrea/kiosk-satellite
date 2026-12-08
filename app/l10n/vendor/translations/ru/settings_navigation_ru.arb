@@ -98,6 +98,8 @@
   "nativeDashboardsMarginLeft": "Слева",
   "nativeDashboardsGraphExtrema": "Мин. и макс.",
   "nativeDashboardsGraphAverageShown": "Среднее",
+  "nativeDashboardsGraphValueLabels": "Подписи значений",
+  "nativeDashboardsGraphTimeLabels": "Подписи времени",
   "nativeDashboardsLineColor": "Цвет линии",
   "nativeDashboardsColorThresholds": "Цвета по значению",
   "nativeDashboardsAddColor": "Добавить цвет",

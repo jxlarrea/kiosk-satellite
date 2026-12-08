@@ -11778,6 +11778,12 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsGraphAverageShown => 'Среднее';
 
   @override
+  String get nativeDashboardsGraphValueLabels => 'Подписи значений';
+
+  @override
+  String get nativeDashboardsGraphTimeLabels => 'Подписи времени';
+
+  @override
   String get nativeDashboardsLineColor => 'Цвет линии';
 
   @override

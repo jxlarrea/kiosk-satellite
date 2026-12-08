@@ -98,6 +98,8 @@
   "nativeDashboardsMarginLeft": "左",
   "nativeDashboardsGraphExtrema": "最低和最高",
   "nativeDashboardsGraphAverageShown": "平均值",
+  "nativeDashboardsGraphValueLabels": "数值标签",
+  "nativeDashboardsGraphTimeLabels": "时间标签",
   "nativeDashboardsLineColor": "线条颜色",
   "nativeDashboardsColorThresholds": "按数值着色",
   "nativeDashboardsAddColor": "添加颜色",

@@ -11861,6 +11861,12 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsGraphAverageShown => 'Media';
 
   @override
+  String get nativeDashboardsGraphValueLabels => 'Etichette dei valori';
+
+  @override
+  String get nativeDashboardsGraphTimeLabels => 'Etichette dell\'ora';
+
+  @override
   String get nativeDashboardsLineColor => 'Colore della linea';
 
   @override

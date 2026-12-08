@@ -20469,6 +20469,18 @@ abstract class UiStrings {
   /// **'Average'**
   String get nativeDashboardsGraphAverageShown;
 
+  /// Mini graph card settings, a chip under Show: values at even steps up the left edge of the graph, over faint lines across it. Off by default, as mini-graph-card's labels.
+  ///
+  /// In en, this message translates to:
+  /// **'Value labels'**
+  String get nativeDashboardsGraphValueLabels;
+
+  /// Mini graph card settings, a chip under Show: times of day, or days on a graph of several days, in a row under the graph, over faint lines down it. Off by default.
+  ///
+  /// In en, this message translates to:
+  /// **'Time labels'**
+  String get nativeDashboardsGraphTimeLabels;
+
   /// Mini graph card setting: the color of the graph's line, used when the entity has no color of its own and no colors by value apply.
   ///
   /// In en, this message translates to:
