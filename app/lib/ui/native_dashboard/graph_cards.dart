@@ -807,9 +807,6 @@ class GraphPainter extends CustomPainter {
       lo -= 1;
       hi += 1;
     }
-    // Room for the stroke at the top and a little under the lowest value.
-    final stroke = math.max(1.0, width * size.width / 500);
-    final top = stroke + 2, bottom = size.height * .12;
     final style = labelStyle ?? const TextStyle(fontSize: 11);
     TextPainter text(String s) =>
         TextPainter(
@@ -818,6 +815,14 @@ class GraphPainter extends CustomPainter {
           )
           ..textDirection = ui.TextDirection.ltr
           ..layout();
+    // Room for the stroke at the top and a little under the lowest value,
+    // or a label's height with the values labeled: the lowest one hangs
+    // under its line.
+    final stroke = math.max(1.0, width * size.width / 500);
+    final top = stroke + 2;
+    final bottom = valueLabel == null
+        ? size.height * .12
+        : math.max(size.height * .12, text('0').height + 3);
     // Labeled values, on the scale the lines have without them: round
     // steps inside the readings' range, as many as have room, else the
     // highest and lowest readings at the top and bottom, as
@@ -886,8 +891,9 @@ class GraphPainter extends CustomPainter {
               ? '${label(v, valueStep)} $u'
               : label(v, valueStep),
         );
-        // Over its line, or under it at the top of the graph.
-        final ty = y - t.height - 1 >= 0 ? y - t.height - 1 : y + 1;
+        // The lowest under its line, the others over theirs, or under it at
+        // the top of the graph.
+        final ty = i == 0 || y - t.height - 1 < 0 ? y + 1 : y - t.height - 1;
         labels.add((t, Offset(4, ty)));
       }
     }
