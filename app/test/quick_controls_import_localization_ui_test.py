@@ -69,7 +69,7 @@ try:
             page.locator('.modal-foot button').last.click()
             expect(page.locator('#device-settings')).to_contain_text(es[key])
             assert imports[-1][1] == value
-            assert imports[-1][0].endswith('adoptIdentity=0&importLocalStorage=0')
+            assert imports[-1][0].endswith('adoptIdentity=0&importLocalStorage=0&importDashboards=0')
         count = len(imports)
         picker.set_input_files({'name': 'cancel.json', 'mimeType': 'application/json', 'buffer': b'{"settings":{"device.name":123}}'})
         page.locator('.modal-foot button').first.click()
