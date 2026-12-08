@@ -100,6 +100,21 @@ void main() {
     },
   );
 
+  test('a dashboard on screen keeps Home Assistant connected with no '
+      'entity on it', () async {
+    final manager = await start();
+    await manager.put(kioskDoc());
+    expect(socket.keptOpen, isFalse);
+    expect(manager.open('nd'), isTrue);
+    expect(socket.watched, isEmpty);
+    expect(socket.keptOpen, isTrue);
+    manager.close();
+    expect(socket.keptOpen, isFalse);
+    // The start dashboard too.
+    manager.setHomeLink('ks://dashboard/nd');
+    expect(socket.keptOpen, isTrue);
+  });
+
   test('the start dashboard skips a first view hidden on this kiosk', () async {
     final manager = await start();
     await manager.put(kioskDoc());
@@ -227,5 +242,11 @@ class _FakeSocket extends DashboardHaSocket {
   Set<String> watched = const {};
 
   @override
-  void watch(Set<String> ids) => watched = ids;
+  void watch(Set<String> ids, {bool keepOpen = false}) {
+    watched = ids;
+    keptOpen = keepOpen;
+  }
+
+  /// Whether the last watch kept the connection open with no entity.
+  bool keptOpen = false;
 }

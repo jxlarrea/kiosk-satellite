@@ -147,7 +147,13 @@ class _FakeSocket extends DashboardHaSocket {
   bool reachable = true;
 
   @override
-  void watch(Set<String> ids) => watched = ids;
+  void watch(Set<String> ids, {bool keepOpen = false}) {
+    watched = ids;
+    keptOpen = keepOpen;
+  }
+
+  /// Whether the last watch kept the connection open with no entity.
+  bool keptOpen = false;
 
   @override
   Future<Map?> call(

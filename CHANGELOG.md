@@ -9,6 +9,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 - **Icon colors on the Entities card and when off (#1749).** Each entity of an Entities card can now have its own **Icon color**, as on the Glance and Badges cards. **Icon colors when off** on these three cards keeps each entity's own color while the entity is off. Before, an off entity's icon was always gray.
 
 ### Fixed
+- **A native dashboard with no entity cards never connected to Home Assistant.** The connection only opened while a card on screen showed an entity. On a dashboard of buttons that only perform actions, a tap failed with **Home Assistant unreachable** and the remote admin's Overview stayed on **Connecting** while that dashboard was the start dashboard. The connection now stays open while any native dashboard is on screen or in the editor, and an action opens it if it is closed.
 - **Color settings in the kiosk's card editor showed the title Icon color.** **Card background**, **Line color** and **Color** rows all read **Icon color** in the card editor on the kiosk. They now show their own titles, as in the remote admin.
 
 ## v2026.12.5 - 2026-12-08

@@ -224,5 +224,5 @@ class _QuietSocket extends DashboardHaSocket {
     : super(baseUrl: () => '', token: () => '', log: log, onEntities: (_) {});
 
   @override
-  void watch(Set<String> ids) {}
+  void watch(Set<String> ids, {bool keepOpen = false}) {}
 }

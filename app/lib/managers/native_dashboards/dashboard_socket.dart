@@ -138,6 +138,14 @@ class DashboardHaSocket {
   final _precisionsDue = <String>{};
   Set<String> _subscribed = const {};
   bool _running = false;
+
+  /// Whether the connection stays open with no entity watched, as while a
+  /// native dashboard is on screen: a button on it can call a service.
+  bool _keepOpen = false;
+
+  /// Nothing wants the connection: no entity, no subscription, and no
+  /// dashboard on screen that keeps it.
+  bool get _idle => _wanted.isEmpty && _subs.isEmpty && !_keepOpen;
   Timer? _retry;
   int _retrySeconds = 1;
   String? _wordsLanguage;
@@ -155,13 +163,16 @@ class DashboardHaSocket {
   int _nextHandle = 1;
 
   /// Keeps the connection open and subscribed to [ids]. An empty set
-  /// closes it, unless a subscription such as a card's template is open.
-  void watch(Set<String> ids) {
+  /// closes it, unless a subscription such as a card's template is open
+  /// or [keepOpen] holds it, as while a native dashboard is on screen.
+  void watch(Set<String> ids, {bool keepOpen = false}) {
+    final released = _keepOpen && !keepOpen;
+    _keepOpen = keepOpen;
     // The same entities as now: the subscription stands, and Home
     // Assistant is not asked to send every state again.
-    if (_running && setEquals(_wanted, ids)) return;
+    if (_running && setEquals(_wanted, ids) && !released) return;
     _wanted = Set.unmodifiable(ids);
-    if (_wanted.isEmpty && _subs.isEmpty) {
+    if (_idle) {
       stop();
       return;
     }
@@ -201,7 +212,7 @@ class DashboardHaSocket {
 
   /// Closes a connection [open] made when no entities are watched.
   void close() {
-    if (_wanted.isEmpty) stop();
+    if (_wanted.isEmpty && !_keepOpen) stop();
   }
 
   void stop() {
@@ -228,7 +239,7 @@ class DashboardHaSocket {
   /// old ones goes, and a connection that could not start for want of
   /// them starts now.
   void reconnect() {
-    if (_wanted.isEmpty && _subs.isEmpty) return;
+    if (_idle) return;
     _retry?.cancel();
     _drop();
     _retrySeconds = 1;
@@ -263,6 +274,9 @@ class DashboardHaSocket {
     Map<String, Object?> data = const {},
     Map<String, Object?>? target,
   }) async {
+    // Closed with nothing watched: open it for this call, then let it go.
+    final opened = !_running;
+    if (opened) await open();
     final result = await call({
       'type': 'call_service',
       'domain': domain,
@@ -270,6 +284,7 @@ class DashboardHaSocket {
       'service_data': data,
       'target': ?target,
     });
+    if (opened) close();
     final ok = result?['success'] == true;
     if (!ok) {
       log.warn(
@@ -516,7 +531,7 @@ class DashboardHaSocket {
         }),
       );
     }
-    if (_subs.isEmpty && _wanted.isEmpty && _running) stop();
+    if (_idle && _running) stop();
   }
 
   void _open(int handle) {

@@ -119,6 +119,83 @@ void main() {
     expect(channels.last.sent.first['access_token'], 'other');
   });
 
+  /// A socket on Home Assistant ends the test plays, one per connection.
+  (DashboardHaSocket, List<_FakeChannel>) haSocket() {
+    final channels = <_FakeChannel>[];
+    final socket = DashboardHaSocket(
+      baseUrl: () => 'http://ha.local:8123',
+      token: () => 'secret',
+      log: Logger(),
+      onEntities: (_) {},
+      channelFactory: (_) {
+        final c = _FakeChannel();
+        channels.add(c);
+        return c;
+      },
+    );
+    addTearDown(socket.dispose);
+    return (socket, channels);
+  }
+
+  /// Lets [ha] sign the socket in.
+  Future<void> signIn(_FakeChannel ha) async {
+    ha.reply({'type': 'auth_required'});
+    await Future<void>.delayed(Duration.zero);
+    ha.reply({'type': 'auth_ok'});
+    await Future<void>.delayed(Duration.zero);
+  }
+
+  test('a dashboard with no entity keeps the connection open for its '
+      'buttons, and lets it go when it closes', () async {
+    final (socket, channels) = haSocket();
+    socket.watch(const {}, keepOpen: true);
+    await Future<void>.delayed(Duration.zero);
+    expect(socket.running, isTrue);
+    final ha = channels.single;
+    await signIn(ha);
+    expect(socket.connected.value, isTrue);
+    // No entity to subscribe to: Home Assistant is not asked for every one.
+    expect(ha.sent.where((m) => m['type'] == 'subscribe_entities'), isEmpty);
+
+    // A button's call goes over it.
+    final call = socket.callService(
+      'script',
+      'turn_on',
+      target: {'entity_id': 'script.movie'},
+    );
+    await Future<void>.delayed(Duration.zero);
+    final sent = ha.sent.last;
+    expect(sent['type'], 'call_service');
+    ha.reply({'id': sent['id'], 'type': 'result', 'success': true});
+    expect(await call, isTrue);
+    // A one-off ask such as reading templates leaves it open.
+    socket.close();
+    expect(socket.running, isTrue);
+
+    // The dashboard closes: nothing wants it.
+    socket.watch(const {});
+    expect(socket.running, isFalse);
+    expect(socket.connected.value, isFalse);
+  });
+
+  test('a call with the connection closed opens it, then lets it go', () async {
+    final (socket, channels) = haSocket();
+    final call = socket.callService(
+      'light',
+      'toggle',
+      target: {'entity_id': 'light.desk'},
+    );
+    await Future<void>.delayed(Duration.zero);
+    final ha = channels.single;
+    await signIn(ha);
+    await Future<void>.delayed(Duration.zero);
+    final sent = ha.sent.last;
+    expect(sent['type'], 'call_service');
+    ha.reply({'id': sent['id'], 'type': 'result', 'success': true});
+    expect(await call, isTrue);
+    expect(socket.running, isFalse);
+  });
+
   test('display precisions come for the sensors on screen, on connect, as '
       'views change and when their registry entry changes', () async {
     final channels = <_FakeChannel>[];

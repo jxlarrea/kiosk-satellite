@@ -1311,7 +1311,14 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         if (_stateCache[id] != null) id: _stateCache[id],
     });
     _watching = ids;
-    socket.watch(ids);
+    // A dashboard on screen keeps the connection open even when none of
+    // its cards shows an entity, so a button that calls a service works
+    // and the Overview sees it connected.
+    socket.watch(
+      ids,
+      keepOpen:
+          current.value != null || home.value != null || editor.value != null,
+    );
     // A dashboard that opens with no connection, as on a kiosk that starts
     // offline, counts toward the pill too, not only a connection that drops.
     _reachMoved();
