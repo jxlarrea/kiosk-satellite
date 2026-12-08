@@ -11835,6 +11835,52 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsGauge => 'Wskaźnik';
 
   @override
+  String get nativeDashboardsMap => 'Mapa';
+
+  @override
+  String get nativeDashboardsMapHint =>
+      'Osoby, lokalizatory i strefy na mapie ulic.';
+
+  @override
+  String get nativeDashboardsMapStyle => 'Styl mapy';
+
+  @override
+  String get nativeDashboardsMapTileUrl => 'URL kafelków';
+
+  @override
+  String get nativeDashboardsMapGray => 'Szary';
+
+  @override
+  String get nativeDashboardsMapMuted => 'Stonowany';
+
+  @override
+  String get nativeDashboardsMapMarkers => 'Znaczniki';
+
+  @override
+  String get nativeDashboardsMapPin => 'Pinezka';
+
+  @override
+  String get nativeDashboardsMapDot => 'Kropka';
+
+  @override
+  String get nativeDashboardsMapAccuracy => 'Dokładność GPS';
+
+  @override
+  String get nativeDashboardsMapDefaultZoom => 'Domyślne powiększenie';
+
+  @override
+  String get nativeDashboardsMapFollow => 'Śledź encje';
+
+  @override
+  String get nativeDashboardsMapFitZones => 'Dopasuj strefy';
+
+  @override
+  String get nativeDashboardsMapPanZoom => 'Przesuwanie i powiększanie';
+
+  @override
+  String get nativeDashboardsMapRecenter => 'Wyśrodkuj';
+
+  @override
   String get nativeDashboardsGaugeHint =>
       'Wartość czujnika na tarczy lub pasku.';
 

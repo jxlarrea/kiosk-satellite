@@ -20523,6 +20523,96 @@ abstract class UiStrings {
   /// **'Gauge'**
   String get nativeDashboardsGauge;
 
+  /// The Map card in Add card, as Home Assistant's map card: people, trackers and zones on a street map. Also the title of the map's settings group.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get nativeDashboardsMap;
+
+  /// What the Map card shows, under its name in Add card.
+  ///
+  /// In en, this message translates to:
+  /// **'People, trackers and zones on a street map.'**
+  String get nativeDashboardsMapHint;
+
+  /// Map card setting: how the street map looks, Auto (light or dark as the dashboard skin), Light, Dark, Gray, Muted (softer colors) or Custom (the user's own tile server).
+  ///
+  /// In en, this message translates to:
+  /// **'Map style'**
+  String get nativeDashboardsMapStyle;
+
+  /// Map card setting under Map style Custom: the address of the user's own map tile server, with {z}, {x} and {y} in it.
+  ///
+  /// In en, this message translates to:
+  /// **'Tile URL'**
+  String get nativeDashboardsMapTileUrl;
+
+  /// Map card style: the street map in shades of gray.
+  ///
+  /// In en, this message translates to:
+  /// **'Gray'**
+  String get nativeDashboardsMapGray;
+
+  /// Map card style: the street map in soft, pale colors.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted'**
+  String get nativeDashboardsMapMuted;
+
+  /// Map card setting: how each person or tracker shows on the map, as its Picture, a Pin with its icon or a Dot.
+  ///
+  /// In en, this message translates to:
+  /// **'Markers'**
+  String get nativeDashboardsMapMarkers;
+
+  /// Map card marker style: a map pin in the entity's color with its icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin'**
+  String get nativeDashboardsMapPin;
+
+  /// Map card marker style: a small round dot in the entity's color.
+  ///
+  /// In en, this message translates to:
+  /// **'Dot'**
+  String get nativeDashboardsMapDot;
+
+  /// Map card switch: whether a circle around each tracker shows how far off its GPS position may be.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS accuracy'**
+  String get nativeDashboardsMapAccuracy;
+
+  /// Map card setting: how close the map shows a single place, and the closest it zooms to fit several, from 1 (the world) to 19 (a street).
+  ///
+  /// In en, this message translates to:
+  /// **'Default zoom'**
+  String get nativeDashboardsMapDefaultZoom;
+
+  /// Map card switch: the map moves to keep the people and trackers in view as they move.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow entities'**
+  String get nativeDashboardsMapFollow;
+
+  /// Map card switch: the zones on the map are kept in view along with the people and trackers.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit zones'**
+  String get nativeDashboardsMapFitZones;
+
+  /// Map card switch: whether a finger can move and zoom the map on the card. Off, the map stays where it fits.
+  ///
+  /// In en, this message translates to:
+  /// **'Pan and zoom'**
+  String get nativeDashboardsMapPanZoom;
+
+  /// Accessibility label of the button on a map that moved by hand, which brings it back to show its people, trackers and zones.
+  ///
+  /// In en, this message translates to:
+  /// **'Recenter'**
+  String get nativeDashboardsMapRecenter;
+
   /// What the Gauge card does, under its name in Add card.
   ///
   /// In en, this message translates to:

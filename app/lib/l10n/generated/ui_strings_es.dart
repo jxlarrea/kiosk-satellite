@@ -11909,6 +11909,52 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsGauge => 'Indicador';
 
   @override
+  String get nativeDashboardsMap => 'Mapa';
+
+  @override
+  String get nativeDashboardsMapHint =>
+      'Personas, rastreadores y zonas en un mapa de calles.';
+
+  @override
+  String get nativeDashboardsMapStyle => 'Estilo del mapa';
+
+  @override
+  String get nativeDashboardsMapTileUrl => 'URL de teselas';
+
+  @override
+  String get nativeDashboardsMapGray => 'Gris';
+
+  @override
+  String get nativeDashboardsMapMuted => 'Suave';
+
+  @override
+  String get nativeDashboardsMapMarkers => 'Marcadores';
+
+  @override
+  String get nativeDashboardsMapPin => 'Pin';
+
+  @override
+  String get nativeDashboardsMapDot => 'Punto';
+
+  @override
+  String get nativeDashboardsMapAccuracy => 'Precisión GPS';
+
+  @override
+  String get nativeDashboardsMapDefaultZoom => 'Zoom predeterminado';
+
+  @override
+  String get nativeDashboardsMapFollow => 'Seguir entidades';
+
+  @override
+  String get nativeDashboardsMapFitZones => 'Ajustar a zonas';
+
+  @override
+  String get nativeDashboardsMapPanZoom => 'Desplazar y hacer zoom';
+
+  @override
+  String get nativeDashboardsMapRecenter => 'Recentrar';
+
+  @override
   String get nativeDashboardsGaugeHint =>
       'El valor de un sensor en un dial o una barra.';
 

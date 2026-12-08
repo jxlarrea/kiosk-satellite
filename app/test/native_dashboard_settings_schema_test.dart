@@ -534,6 +534,55 @@ void main() {
     );
   });
 
+  testWidgets('a Map card sets its style, markers and how it moves', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    final card = {
+      'type': 'map',
+      'entities': ['person.ana'],
+    };
+    final groups = cardSettings(context, card, h24: false);
+    final ids = groups.expand((g) => g.rows).map((r) => r.id).toList();
+    expect(ids, isNot(contains('entity')));
+    expect(ids, isNot(contains('name')));
+    expect(ids, isNot(contains('color_when_off')));
+    expect(ids, containsAll(['title', 'theme_mode', 'marker_style']));
+    expect(ids, isNot(contains('tile_url')));
+    final entities = row(groups, 'entities');
+    expect(entities.domains, ['person', 'device_tracker', 'zone']);
+    expect(entities.rowIcons, isTrue);
+    expect(entities.colors, isTrue);
+
+    final style = row(groups, 'theme_mode');
+    expect(style.value, 'auto');
+    expect(style.apply!('gray')['theme_mode'], 'gray');
+    expect(style.apply!('auto').containsKey('theme_mode'), isFalse);
+    // Custom asks for its tile server's address.
+    final custom = cardSettings(context, {
+      ...card,
+      'theme_mode': 'custom',
+    }, h24: false);
+    final customIds = custom.expand((g) => g.rows).map((r) => r.id);
+    expect(customIds, contains('tile_url'));
+    expect(
+      row(custom, 'tile_url').apply!(' https://t/{z}/{x}/{y}.png ')['tile_url'],
+      'https://t/{z}/{x}/{y}.png',
+    );
+
+    expect(row(groups, 'marker_style').apply!('pin')['marker_style'], 'pin');
+    expect(
+      row(groups, 'marker_style').apply!('picture').containsKey('marker_style'),
+      isFalse,
+    );
+    expect(row(groups, 'default_zoom').value, 14);
+    expect(row(groups, 'hours_to_show').value, 0);
+    expect(row(groups, 'hours_to_show').apply!(24)['hours_to_show'], 24);
+    expect(row(groups, 'interactive').apply!(false)['interactive'], false);
+    expect(row(groups, 'show_fullscreen').value, isTrue);
+    expect(row(groups, 'auto_fit').apply!(true)['auto_fit'], true);
+  });
+
   testWidgets('a card background can be see-through', (tester) async {
     final context = await contextOf(tester);
     final card = {

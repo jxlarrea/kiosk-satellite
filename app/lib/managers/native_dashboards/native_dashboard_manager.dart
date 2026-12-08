@@ -1582,6 +1582,46 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     };
   }
 
+  /// Where each of [ids] was over the last [span], oldest first, from
+  /// Home Assistant's history of their `latitude` and `longitude`, for a
+  /// Map card's trails. Points in a row at the same spot are one. Empty
+  /// when Home Assistant does not answer.
+  Future<Map<String, List<({double lat, double lon})>>> locationHistory(
+    List<String> ids,
+    Duration span,
+  ) async {
+    if (ids.isEmpty) return const {};
+    final end = DateTime.now().toUtc();
+    final reply = await socket.call({
+      'type': 'history/history_during_period',
+      'start_time': end.subtract(span).toIso8601String(),
+      'end_time': end.toIso8601String(),
+      'entity_ids': ids,
+      // The positions are attributes, so the rows carry them.
+      'minimal_response': false,
+      'no_attributes': false,
+      'significant_changes_only': false,
+    }, timeout: const Duration(seconds: 20));
+    final result = reply?['result'];
+    if (result is! Map) return const {};
+    num? number(Object? v) => v is num ? v : num.tryParse('${v ?? ''}');
+    return {
+      for (final id in ids)
+        id: () {
+          final points = <({double lat, double lon})>[];
+          for (final row in (result[id] as List?) ?? const []) {
+            if (row is! Map || row['a'] is! Map) continue;
+            final a = row['a'] as Map;
+            final lat = number(a['latitude']), lon = number(a['longitude']);
+            if (lat == null || lon == null) continue;
+            final p = (lat: lat.toDouble(), lon: lon.toDouble());
+            if (points.isEmpty || points.last != p) points.add(p);
+          }
+          return points;
+        }(),
+    };
+  }
+
   final _forecasts =
       <String, ({ValueNotifier<List<Map>?> value, int handle, int refs})>{};
 

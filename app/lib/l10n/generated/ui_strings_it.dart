@@ -11883,6 +11883,52 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsGauge => 'Indicatore';
 
   @override
+  String get nativeDashboardsMap => 'Mappa';
+
+  @override
+  String get nativeDashboardsMapHint =>
+      'Persone, tracker e zone su una mappa stradale.';
+
+  @override
+  String get nativeDashboardsMapStyle => 'Stile mappa';
+
+  @override
+  String get nativeDashboardsMapTileUrl => 'URL delle tessere';
+
+  @override
+  String get nativeDashboardsMapGray => 'Grigio';
+
+  @override
+  String get nativeDashboardsMapMuted => 'Tenue';
+
+  @override
+  String get nativeDashboardsMapMarkers => 'Indicatori';
+
+  @override
+  String get nativeDashboardsMapPin => 'Puntina';
+
+  @override
+  String get nativeDashboardsMapDot => 'Punto';
+
+  @override
+  String get nativeDashboardsMapAccuracy => 'Precisione GPS';
+
+  @override
+  String get nativeDashboardsMapDefaultZoom => 'Zoom predefinito';
+
+  @override
+  String get nativeDashboardsMapFollow => 'Segui le entità';
+
+  @override
+  String get nativeDashboardsMapFitZones => 'Adatta alle zone';
+
+  @override
+  String get nativeDashboardsMapPanZoom => 'Sposta e ingrandisci';
+
+  @override
+  String get nativeDashboardsMapRecenter => 'Ricentra';
+
+  @override
   String get nativeDashboardsGaugeHint =>
       'Il valore di un sensore su un quadrante o una barra.';
 

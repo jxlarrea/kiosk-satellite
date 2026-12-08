@@ -11800,6 +11800,51 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsGauge => 'Шкала';
 
   @override
+  String get nativeDashboardsMap => 'Карта';
+
+  @override
+  String get nativeDashboardsMapHint => 'Люди, трекеры и зоны на карте улиц.';
+
+  @override
+  String get nativeDashboardsMapStyle => 'Стиль карты';
+
+  @override
+  String get nativeDashboardsMapTileUrl => 'URL тайлов';
+
+  @override
+  String get nativeDashboardsMapGray => 'Серый';
+
+  @override
+  String get nativeDashboardsMapMuted => 'Приглушённый';
+
+  @override
+  String get nativeDashboardsMapMarkers => 'Метки';
+
+  @override
+  String get nativeDashboardsMapPin => 'Булавка';
+
+  @override
+  String get nativeDashboardsMapDot => 'Точка';
+
+  @override
+  String get nativeDashboardsMapAccuracy => 'Точность GPS';
+
+  @override
+  String get nativeDashboardsMapDefaultZoom => 'Масштаб по умолчанию';
+
+  @override
+  String get nativeDashboardsMapFollow => 'Следить за сущностями';
+
+  @override
+  String get nativeDashboardsMapFitZones => 'Вписать зоны';
+
+  @override
+  String get nativeDashboardsMapPanZoom => 'Перемещение и масштаб';
+
+  @override
+  String get nativeDashboardsMapRecenter => 'Центрировать';
+
+  @override
   String get nativeDashboardsGaugeHint =>
       'Значение датчика на шкале или полосе.';
 

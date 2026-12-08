@@ -36,7 +36,7 @@ const ICONS = {
 // their names, what they show and their icons.
 const CARD_GROUPS = [
   ['controls', 'nativeDashboardsControls', ['tile', 'pill', 'light', 'thermostat', 'cover', 'button', 'mini-media-player']],
-  ['information', 'nativeDashboardsInformation', ['sensor', 'gauge', 'entities', 'mini-graph', 'clock-weather', 'clock', 'picture-entity', 'glance', 'badges', 'template']],
+  ['information', 'nativeDashboardsInformation', ['sensor', 'gauge', 'entities', 'mini-graph', 'clock-weather', 'clock', 'picture-entity', 'glance', 'badges', 'map', 'template']],
   ['layout', 'nativeDashboardsLayout', ['heading', 'separator', 'navigation', 'picture', 'markdown', 'vertical-stack', 'swipe', 'tabs', 'popup']],
 ];
 const CARD_TEXT = {
@@ -48,6 +48,7 @@ const CARD_TEXT = {
   button: ['gestureButton', 'nativeDashboardsButtonHint'],
   sensor: ['esphomeTypeSensorGroup', 'nativeDashboardsSensorHint'],
   gauge: ['nativeDashboardsGauge', 'nativeDashboardsGaugeHint'],
+  map: ['nativeDashboardsMap', 'nativeDashboardsMapHint'],
   separator: ['nativeDashboardsSeparator', 'nativeDashboardsSeparatorHint'],
   pill: ['nativeDashboardsPill', 'nativeDashboardsPillHint'],
   popup: ['nativeDashboardsPopup', 'nativeDashboardsPopupHint'],
@@ -68,6 +69,7 @@ const CARD_TEXT = {
   template: ['nativeDashboardsTemplateCard', 'nativeDashboardsTemplateCardHint'],
 };
 const CARD_ICONS = {
+  map: 'M20.5,3L20.34,3.03L15,5.1L9,3L3.36,4.9C3.15,4.97 3,5.15 3,5.38V20.5A0.5,0.5 0 0,0 3.5,21L3.66,20.97L9,18.9L15,21L20.64,19.1C20.85,19.03 21,18.85 21,18.62V3.5A0.5,0.5 0 0,0 20.5,3M10,5.47L14,6.87V18.53L10,17.13V5.47M5,6.46L8,5.45V17.15L5,18.31V6.46M19,17.54L16,18.55V6.86L19,5.7V17.54Z',
   separator: 'M19,13H5V11H19V13Z',
   pill: 'M4.22,11.29L11.29,4.22C13.64,1.88 17.43,1.88 19.78,4.22C22.12,6.56 22.12,10.36 19.78,12.71L12.71,19.78C10.36,22.12 6.56,22.12 4.22,19.78C1.88,17.43 1.88,13.64 4.22,11.29M5.64,12.71C4.59,13.75 4.24,15.24 4.6,16.57L10.59,10.59L14.83,14.83L18.36,11.29C19.93,9.73 19.93,7.2 18.36,5.64C16.8,4.07 14.27,4.07 12.71,5.64L5.64,12.71Z',
   popup: 'M18 18V20H4A2 2 0 0 1 2 18V8H4V18M22 6V14A2 2 0 0 1 20 16H8A2 2 0 0 1 6 14V6A2 2 0 0 1 8 4H20A2 2 0 0 1 22 6M20 6H8V14H20Z',

@@ -36,6 +36,7 @@ import 'package:kiosk_satellite/ui/native_dashboard/pill_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/popup_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/separator_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/gauge_card.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/map_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/holder_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/graph_cards.dart';
 import 'package:kiosk_satellite/ui/mdi_icon.dart';
@@ -655,6 +656,137 @@ void main() {
     expect(t.namedColor('state'), isNull);
     expect(t.namedColor(null), isNull);
     expect(t.namedColor('primary'), t.primary);
+  });
+
+  test('a map places, fits and names its tiles as web maps do', () {
+    // The world's middle and corners.
+    expect(mapWorld(0, 0).dx, closeTo(.5, 1e-9));
+    expect(mapWorld(0, 0).dy, closeTo(.5, 1e-9));
+    expect(mapWorld(85.0511, -180).dx, closeTo(0, 1e-9));
+    expect(mapWorld(85.0511, -180).dy, closeTo(0, 1e-4));
+    // A kilometer at the equator is 1/40075 of the world.
+    expect(mapMetersToWorld(1000, 0), closeTo(1 / 40075.016686, 1e-9));
+    expect(mapMetersToWorld(1000, 60), closeTo(2 / 40075.016686, 1e-6));
+
+    // One place shows at the default zoom, never closer.
+    final one = mapFit([Rect.fromLTWH(.3, .4, 0, 0)], const Size(400, 300));
+    expect(one.zoom, mapDefaultZoom);
+    expect(one.center, const Offset(.3, .4));
+    // Two places far apart: a zoom that holds both inside the padding.
+    final a = mapWorld(-0.18, -78.47), b = mapWorld(-2.17, -79.92);
+    final two = mapFit([
+      Rect.fromLTWH(a.dx, a.dy, 0, 0),
+      Rect.fromLTWH(b.dx, b.dy, 0, 0),
+    ], const Size(400, 300));
+    final scale = mapTileSize * math.pow(2, two.zoom);
+    expect((a.dx - b.dx).abs() * scale, lessThanOrEqualTo(400 - 112 + .01));
+    expect((a.dy - b.dy).abs() * scale, lessThanOrEqualTo(300 - 112 + .01));
+    expect(two.zoom, lessThan(mapDefaultZoom));
+
+    String url(Map<String, Object?> c, {bool dark = false}) =>
+        mapTileUrl(c, dark: dark, retina: false, z: 3, x: 4, y: 2);
+    // Home Assistant's own OpenStreetMap tiles, whatever the style.
+    expect(url({}), '/api/map_tiles/raster/3/4/2.png');
+    expect(url({'theme_mode': 'dark'}), '/api/map_tiles/raster/3/4/2.png');
+    // Light and dark as the skin, or as set. Gray and muted recolor them.
+    expect(mapStyle(const {}, dark: true), 'dark');
+    expect(mapStyle(const {'theme_mode': 'light'}, dark: true), 'light');
+    expect(mapStyle(const {'dark_mode': true}, dark: false), 'dark');
+    expect(mapStyleMatrix('light'), isNull);
+    for (final style in ['dark', 'gray', 'muted']) {
+      expect(mapStyleMatrix(style), hasLength(20), reason: style);
+    }
+    // Dark turns white paper near black and keeps it gray.
+    final dark = mapStyleMatrix('dark')!;
+    double channel(int row) =>
+        dark[row * 5] * 255 +
+        dark[row * 5 + 1] * 255 +
+        dark[row * 5 + 2] * 255 +
+        dark[row * 5 + 4];
+    for (final row in [0, 1, 2]) {
+      expect(channel(row), closeTo(0, 1));
+    }
+    // Gray leaves no color.
+    final gray = mapStyleMatrix('gray')!;
+    expect(gray[0], closeTo(gray[5], 1e-9));
+    expect(gray[1], closeTo(gray[11], 1e-9));
+    expect(
+      url({
+        'theme_mode': 'custom',
+        'tile_url': 'https://{s}.tiles.local/{z}/{x}/{y}{r}.png',
+      }),
+      'https://a.tiles.local/3/4/2.png',
+    );
+    // A custom style without an address keeps Home Assistant's map.
+    expect(url({'theme_mode': 'custom'}), '/api/map_tiles/raster/3/4/2.png');
+
+    expect(mapInitials('Xavier Larrea'), 'XL');
+    expect(mapInitials('  car  '), 'C');
+    expect(mapInitials('one two three four'), 'OTT');
+  });
+
+  test('a map places its entities, zones with their circles', () {
+    final states = {
+      'person.ana': const EntityState(
+        entityId: 'person.ana',
+        state: 'home',
+        attributes: {
+          'friendly_name': 'Ana Ruiz',
+          'latitude': -0.18,
+          'longitude': -78.47,
+          'gps_accuracy': 20,
+        },
+      ),
+      'device_tracker.car': const EntityState(
+        entityId: 'device_tracker.car',
+        state: 'not_home',
+        attributes: {'latitude': '-0.2', 'longitude': '-78.5'},
+      ),
+      'zone.home': const EntityState(
+        entityId: 'zone.home',
+        state: '1',
+        attributes: {
+          'friendly_name': 'Home',
+          'latitude': -0.18,
+          'longitude': -78.47,
+          'radius': 100,
+          'icon': 'mdi:home',
+        },
+      ),
+      // No position: left off the map.
+      'person.leo': const EntityState(entityId: 'person.leo', state: 'away'),
+    };
+    final places = mapPlaces([
+      {'entity': 'person.ana'},
+      {
+        'entity': 'device_tracker.car',
+        'name': 'Car',
+        'icon': 'mdi:car',
+        'color': '#ff0000',
+        'focus': false,
+      },
+      {'entity': 'zone.home'},
+      {'entity': 'person.leo'},
+      {'entity': 'person.nobody'},
+    ], (id) => states[id]);
+    expect(places.map((p) => p.id), [
+      'person.ana',
+      'device_tracker.car',
+      'zone.home',
+    ]);
+    final ana = places[0], car = places[1], home = places[2];
+    expect(ana.label, 'AR');
+    expect(ana.color, mapMarkerColor);
+    expect(ana.accuracy, 20);
+    expect(ana.box.isEmpty, isTrue);
+    expect(car.name, 'Car');
+    expect(car.icon, 'mdi:car');
+    expect(car.color, const Color(0xFFFF0000));
+    expect(car.focus, isFalse);
+    expect(home.zone, isTrue);
+    expect(home.color, mapZoneColor);
+    expect(home.icon, 'mdi:home');
+    expect(home.box.width, closeTo(2 * mapMetersToWorld(100, -0.18), 1e-12));
   });
 
   test('a card color can carry its opacity', () {

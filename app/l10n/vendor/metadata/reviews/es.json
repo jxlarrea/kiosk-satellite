@@ -29188,5 +29188,85 @@
     "source": "fc7223fee52695f8b52cfe9c2d9c5fe7e58bc8d20e86603d3b0d8a1437a17ab8",
     "translation": "f2c7c373ba5e4d82c68fcabdeadd2a41fd11793399d770417b32be5549e2ced1",
     "author": "Xavier Larrea"
+  },
+  "nativeDashboardsMapPin": {
+    "source": "201a298b26452d6f33d8b35721ef55f800edd2229685d6d02c4694dc40a03017",
+    "translation": "ff1cee74414621d812efa8f77a6024850158c209fba6158772088703c2a02ff9",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsMapFitZones": {
+    "source": "e3847f1dba5bac19112479e499986ea6ad9d300f6c54d62ff917d4e35ebad75b",
+    "translation": "c0d4290ba04d9fd37f67625c694b7073b0f3539b0162fc7bacca5132851af2b7",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsMapPanZoom": {
+    "source": "0fec18e02ae73e844a46d68956a2ca24531c12b076f271049adfde14cef9c68a",
+    "translation": "faf8c4be6f9b44feeffa3ffa08b6358a7a67db5d18c561b9a7c3a2797eb5f802",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsMapStyle": {
+    "source": "bc8ba58975dad40b95d3ebb4d60e84a47238e5eb1bd84eba19b0f9318ab471a6",
+    "translation": "841adaaee1eec4419c1ce3b8a4c47cfbf186f1812c819a14bc6dab66a7267c49",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsMapPlaceNames": {
+    "source": "8f3c8ffb17f8699f2d3d94c4b655ecb5fbb1fa93d0d2f4929380bbb0fc2177d8",
+    "translation": "5bb60f936b7f69b599f259ba5349be30113c431750dcb87aa99304f745418ace",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsMapRecenter": {
+    "source": "216d82936a8b834b9320f66c411c1efa3474fc9c960d52fe8171d72df55f2fe9",
+    "translation": "eeae6959c0437532d64191e8509fc46aa8b1bee3e71fc79d182e7778456d00f6",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsMapDefaultZoom": {
+    "source": "8b1e124e6749e8d220f4cbbb4122f0860975b5c52253f29f7845a173c1a2b6bf",
+    "translation": "7bd6588f497a9b78648907e2f90274f4ef767435afc3448a78cb9a096c384000",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsMapFollow": {
+    "source": "023e45dedd211c3bd6abba9eb81cfb67b5e5a2f26cb79341fe08d3b429f78cd3",
+    "translation": "5735716e75eddc889b3dd5848416ae14ac3469754fd277e13915d35bc4c45e12",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsMapHint": {
+    "source": "c59c3219bca9cf79807537be6e525b9755141cf47c0f3708afef84c7e75d017a",
+    "translation": "1c0a5b0144194fbb7ea0253ba208aa39999f4a0b4ca5af8765e47a715e45bd8c",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsMapTileUrl": {
+    "source": "13be44d82b2491fb045a38f28c15f686cc91838a8641e13e0fc34dcb19000b4e",
+    "translation": "5b8b5a17cd56de57d443bdd8fe64dadfbcffcbf80bdd1f0d0ce37fb1c6b0fa84",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsMap": {
+    "source": "41a89db1162c4262d820b2d7d25c3687880697aed956779780d9b096f4606485",
+    "translation": "d2f671e0a6015903bd0f68e2e2092cc901cf89e0ebf2966e9febe73e1faae135",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsMapMarkers": {
+    "source": "720a1f2a03f09dc9021d82de8929cc596cb92b5bde0af061264bcd0d6106ea47",
+    "translation": "a0e10dff1a8de85c740325311d37640a7325d1224971464ae09dd84c39a7edd5",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsMapDot": {
+    "source": "6759f9a4dd3bf6419e7522302d6c4a2a738cb180b604be19825f2b45e89e995d",
+    "translation": "5c9bb1b0e0770859c8e618a50506dd3d0f1b50739067af889a07435773652e81",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsMapAccuracy": {
+    "source": "38361f372c6ec517c99e2ab742c667b17c6f7fdb1a81fa89897d5093c61737c4",
+    "translation": "23895b0d186fdb3723afac9dd23895dd43dbc489d4eadd9eb22c99ee0f5299f7",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsMapMuted": {
+    "source": "fbc0724b0b1f8d7bd44b195bc42070602b7270cf56ac195d8ca6c0adb5b8ab11",
+    "translation": "e8c62d33aa3016ba241cbcfce3e01357f2187bcdfa6a007f79ad06878756c41a",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsMapGray": {
+    "source": "ee4dc0da4f1abbce006eb37d08394c530b8ae701c6a3e8ca742c7fdbe799c2ac",
+    "translation": "e8650efbfda55fe8f665a868cf00377da67340e6e99f649ca469369b2c77dfe2",
+    "author": "Xavier Larrea"
   }
 }

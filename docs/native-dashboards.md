@@ -79,7 +79,7 @@ Tap a card to select it and open its settings beside the picture. Drag a selecte
 | Group | Cards |
 | --- | --- |
 | Controls | Tile, Pill, Light, Thermostat, Cover, Button and Mini media player |
-| Information | Sensor, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Camera, Glance, Badges and Template |
+| Information | Sensor, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Camera, Glance, Badges, Map and Template |
 | Layout | Heading, Separator, Navigation, Picture, Markdown, Stack, Swipe, Tabs and Popup |
 
 Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout.
@@ -103,6 +103,26 @@ A **Gauge** shows a sensor's value between **Min** and **Max**, 0 to 100 unless 
 **Colors by value** colors the gauge by the range the value is in. Each color applies from its value up to the next one. **Needle** shows every color range along the gauge and points a needle at the value. **Unit** replaces the entity's own unit.
 
 A dashboard with Home Assistant's `gauge` card shows it as a Classic gauge, with its `segments` or its older `severity` colors. A segment's `label` shows in place of the value while the value is in that segment.
+
+### Maps
+
+**Map** under **Information** shows people, trackers and zones on a street map, as Home Assistant's map card does. Add the entities under **Entities**: any `person`, `device_tracker` or `zone` with a position. A zone draws as a circle with its icon in the middle. Tap a person or tracker for its more info.
+
+The map fits everything in view when it opens. Drag it to pan, pinch or double tap to zoom, and tap the recenter button to fit everything again. **Follow entities** moves the map as they move, and **Fit zones** keeps the zones in view too. **Default zoom** sets how close it shows a single place.
+
+| Setting | What it does |
+| --- | --- |
+| Map style | **Auto** is light or dark as the skin. **Light** is OpenStreetMap's map as it is. **Dark**, **Gray** and **Muted** recolor it. **Custom** takes the address of your own tile server under **Tile URL**, with `{z}`, `{x}` and `{y}` in it, and `{r}` for sharper tiles on sharp screens. |
+| Markers | **Picture** shows the person's picture or their initials, as Home Assistant does. **Pin** shows a pin with the entity's icon. **Dot** shows a small dot. |
+| Show name | Each marker's name under it. |
+| GPS accuracy | A circle around a tracker for how far off its position may be. |
+| Hours to show | A trail of where each tracker went over that many hours, older stretches fainter. Off by default. |
+| Pan and zoom | Off keeps the card's map where it fits, as on a wall panel where a stray swipe should not move it. Full screen still pans and zooms. |
+| Show full screen button | A button that opens the map over the whole screen. |
+
+Tap an entity in the list to give its marker its own name, icon and color. A dashboard written by hand can also set a marker's `label`, the text in place of the initials, and `focus: false` to leave an entity out of the fit.
+
+The map comes from Home Assistant, which serves OpenStreetMap's map to its own map card since 2026.9, so the kiosk needs no internet of its own. With an older Home Assistant, the card shows the zones and markers on a plain background, unless **Custom** points it at a tile server.
 
 ### Separators
 

@@ -11910,6 +11910,52 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsGauge => 'Jauge';
 
   @override
+  String get nativeDashboardsMap => 'Carte';
+
+  @override
+  String get nativeDashboardsMapHint =>
+      'Personnes, traceurs et zones sur un plan des rues.';
+
+  @override
+  String get nativeDashboardsMapStyle => 'Style de carte';
+
+  @override
+  String get nativeDashboardsMapTileUrl => 'URL des tuiles';
+
+  @override
+  String get nativeDashboardsMapGray => 'Gris';
+
+  @override
+  String get nativeDashboardsMapMuted => 'Atténué';
+
+  @override
+  String get nativeDashboardsMapMarkers => 'Marqueurs';
+
+  @override
+  String get nativeDashboardsMapPin => 'Épingle';
+
+  @override
+  String get nativeDashboardsMapDot => 'Point';
+
+  @override
+  String get nativeDashboardsMapAccuracy => 'Précision GPS';
+
+  @override
+  String get nativeDashboardsMapDefaultZoom => 'Zoom par défaut';
+
+  @override
+  String get nativeDashboardsMapFollow => 'Suivre les entités';
+
+  @override
+  String get nativeDashboardsMapFitZones => 'Ajuster aux zones';
+
+  @override
+  String get nativeDashboardsMapPanZoom => 'Déplacer et zoomer';
+
+  @override
+  String get nativeDashboardsMapRecenter => 'Recentrer';
+
+  @override
   String get nativeDashboardsGaugeHint =>
       'La valeur d\'un capteur sur un cadran ou une barre.';
 

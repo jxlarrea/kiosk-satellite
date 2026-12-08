@@ -351,7 +351,7 @@ List<SettingGroup> cardSettings(
         apply: (v) => set('alignment', v == 'start' ? null : v),
       ),
     ],
-    if (type == 'glance' || type == 'clock')
+    if (type == 'glance' || type == 'clock' || type == 'map')
       SettingRow(
         id: 'title',
         kind: 'text',
@@ -444,6 +444,7 @@ List<SettingGroup> cardSettings(
           'separator',
           'swipe',
           'tabs',
+          'map',
         }.contains(type) &&
         !(type == 'picture-entity' && kioskCamera) &&
         !isPluginCardType(type))
@@ -475,6 +476,7 @@ List<SettingGroup> cardSettings(
           'separator',
           'swipe',
           'tabs',
+          'map',
         }.contains(type) &&
         !isPluginCardType(type))
       SettingRow(
@@ -1075,6 +1077,76 @@ List<SettingGroup> cardSettings(
         step: 2,
         apply: (v) => set('icon_size', v == 24 ? null : v),
       ),
+    ] else if (type == 'map') ...[
+      // Home Assistant's OpenStreetMap map as it is, dark, gray or muted,
+      // as the skin by default, or a tile server of the user's own.
+      SettingRow(
+        id: 'theme_mode',
+        kind: 'select',
+        title: l.nativeDashboardsMapStyle,
+        value: switch (card['theme_mode']) {
+          'light' ||
+          'dark' ||
+          'gray' ||
+          'muted' ||
+          'custom' => '${card['theme_mode']}',
+          _ => 'auto',
+        },
+        options: [
+          ('auto', l.nativeDashboardsAuto),
+          ('light', l.deviceThemeLight),
+          ('dark', l.deviceThemeDark),
+          ('gray', l.nativeDashboardsMapGray),
+          ('muted', l.nativeDashboardsMapMuted),
+          ('custom', l.calendarColorCustom),
+        ],
+        apply: (v) => withField(
+          set('theme_mode', v == 'auto' ? null : v),
+          'dark_mode',
+          null,
+        ),
+      ),
+      if (card['theme_mode'] == 'custom')
+        SettingRow(
+          id: 'tile_url',
+          kind: 'text',
+          parent: 'theme_mode',
+          title: l.nativeDashboardsMapTileUrl,
+          value: '${card['tile_url'] ?? ''}',
+          placeholder: 'https://tile.example.com/{z}/{x}/{y}.png',
+          merge: true,
+          apply: (v) => set(
+            'tile_url',
+            '${v ?? ''}'.trim().isEmpty ? null : '${v ?? ''}'.trim(),
+          ),
+        ),
+      SettingRow(
+        id: 'marker_style',
+        kind: 'choice',
+        title: l.nativeDashboardsMapMarkers,
+        value: switch (card['marker_style']) {
+          'pin' || 'dot' => '${card['marker_style']}',
+          _ => 'picture',
+        },
+        options: [
+          ('picture', l.nativeDashboardsPicture),
+          ('pin', l.nativeDashboardsMapPin),
+          ('dot', l.nativeDashboardsMapDot),
+        ],
+        apply: (v) => set('marker_style', v == 'picture' ? null : v),
+      ),
+      toggle(
+        'show_names',
+        l.nativeDashboardsShowName,
+        on: card['show_names'] == true,
+        store: (v) => v ? true : null,
+      ),
+      toggle(
+        'show_accuracy',
+        l.nativeDashboardsMapAccuracy,
+        on: card['show_accuracy'] != false,
+        store: (v) => v ? null : false,
+      ),
     ] else if (type == 'gauge') ...[
       // Home Assistant's half circle, or the kiosk's ring or bar.
       SettingRow(
@@ -1413,12 +1485,16 @@ List<SettingGroup> cardSettings(
       ],
       colors: true,
       rowIcons: type != 'mini-graph',
+      // What a map can place: people, trackers and zones.
+      domains: type == 'map'
+          ? const ['person', 'device_tracker', 'zone']
+          : null,
       options: entityNames(card['entities']),
       apply: (v) => set('entities', v is List && v.isNotEmpty ? v : null),
     ),
     // A row's own icon color shows while its entity is on. This keeps it
     // while the entity is off too.
-    if (type != 'mini-graph')
+    if (type != 'mini-graph' && type != 'map')
       toggle(
         'color_when_off',
         l.nativeDashboardsIconColorsWhenOff,
@@ -1462,6 +1538,53 @@ List<SettingGroup> cardSettings(
         apply: (v) => setSubs('show_state', v == true),
       ),
     ],
+  ];
+
+  // How a Map card fits, follows and moves.
+  final map = [
+    SettingRow(
+      id: 'default_zoom',
+      kind: 'step',
+      title: l.nativeDashboardsMapDefaultZoom,
+      value: number('default_zoom', 14),
+      min: 1,
+      max: 19,
+      apply: (v) => set('default_zoom', v == 14 ? null : v),
+    ),
+    SettingRow(
+      id: 'hours_to_show',
+      kind: 'step',
+      title: l.nativeDashboardsHoursToShow,
+      value: number('hours_to_show', 0),
+      shown: number('hours_to_show', 0) == 0 ? l.screensaverOff : null,
+      min: 0,
+      max: 168,
+      apply: (v) => set('hours_to_show', v == 0 ? null : v),
+    ),
+    toggle(
+      'auto_fit',
+      l.nativeDashboardsMapFollow,
+      on: card['auto_fit'] == true,
+      store: (v) => v ? true : null,
+    ),
+    toggle(
+      'fit_zones',
+      l.nativeDashboardsMapFitZones,
+      on: card['fit_zones'] == true,
+      store: (v) => v ? true : null,
+    ),
+    toggle(
+      'interactive',
+      l.nativeDashboardsMapPanZoom,
+      on: card['interactive'] != false,
+      store: (v) => v ? null : false,
+    ),
+    toggle(
+      'show_fullscreen',
+      l.nativeDashboardsShowFullScreenButton,
+      on: card['show_fullscreen'] != false,
+      store: (v) => v ? null : false,
+    ),
   ];
 
   final show = (card['show'] as Map?)?.cast<String, Object?>() ?? const {};
@@ -2135,7 +2258,13 @@ List<SettingGroup> cardSettings(
       SettingGroup('controls', l.nativeDashboardsControls, lightControls),
       SettingGroup('scenes', l.nativeDashboardsTemplateScenes, [lightScenes]),
     ],
-    if (const {'entities', 'mini-graph', 'glance', 'badges'}.contains(type))
+    if (const {
+      'entities',
+      'mini-graph',
+      'glance',
+      'badges',
+      'map',
+    }.contains(type))
       SettingGroup(
         'entities',
         l.settingScreensaverGlanceEntitiesTitle,
@@ -2143,6 +2272,7 @@ List<SettingGroup> cardSettings(
       ),
     if (type == 'mini-graph')
       SettingGroup('graph', l.nativeDashboardsGraph, graph),
+    if (type == 'map') SettingGroup('map', l.nativeDashboardsMap, map),
     if (type == 'clock-weather')
       SettingGroup('forecast', l.screensaverOverlayForecast, forecast),
     if (features.isNotEmpty)

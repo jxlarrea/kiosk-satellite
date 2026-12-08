@@ -11948,6 +11948,52 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsGauge => 'Anzeige';
 
   @override
+  String get nativeDashboardsMap => 'Karte';
+
+  @override
+  String get nativeDashboardsMapHint =>
+      'Personen, Tracker und Zonen auf einer Straßenkarte.';
+
+  @override
+  String get nativeDashboardsMapStyle => 'Kartenstil';
+
+  @override
+  String get nativeDashboardsMapTileUrl => 'Kachel-URL';
+
+  @override
+  String get nativeDashboardsMapGray => 'Grau';
+
+  @override
+  String get nativeDashboardsMapMuted => 'Gedämpft';
+
+  @override
+  String get nativeDashboardsMapMarkers => 'Markierungen';
+
+  @override
+  String get nativeDashboardsMapPin => 'Pin';
+
+  @override
+  String get nativeDashboardsMapDot => 'Punkt';
+
+  @override
+  String get nativeDashboardsMapAccuracy => 'GPS-Genauigkeit';
+
+  @override
+  String get nativeDashboardsMapDefaultZoom => 'Standardzoom';
+
+  @override
+  String get nativeDashboardsMapFollow => 'Entitäten folgen';
+
+  @override
+  String get nativeDashboardsMapFitZones => 'Zonen einpassen';
+
+  @override
+  String get nativeDashboardsMapPanZoom => 'Verschieben und zoomen';
+
+  @override
+  String get nativeDashboardsMapRecenter => 'Zentrieren';
+
+  @override
   String get nativeDashboardsGaugeHint =>
       'Der Wert eines Sensors auf einer Skala oder einem Balken.';
 

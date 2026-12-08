@@ -19,6 +19,7 @@ import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
 import 'pill_card.dart';
 import 'gauge_card.dart';
+import 'map_card.dart';
 import 'holder_cards.dart';
 import 'popup_card.dart';
 import 'separator_card.dart';
@@ -220,6 +221,7 @@ class DashboardCardView extends StatelessWidget {
     'button' => _ButtonCard(card, scope),
     'sensor' => _SensorCard(card, scope),
     'gauge' => GaugeCard(card: card, scope: scope),
+    'map' => MapCard(card: card, scope: scope),
     'separator' => SeparatorCard(card: card, scope: scope),
     'pill' => PillCard(card: card, scope: scope),
     'popup' => PopupPlaceholder(card: card, scope: scope),

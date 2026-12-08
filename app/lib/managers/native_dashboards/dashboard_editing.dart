@@ -632,6 +632,7 @@ const editableCardTypes = [
   'popup',
   'swipe',
   'tabs',
+  'map',
 ];
 
 /// The entity domains a card type takes, empty for any.
@@ -671,6 +672,7 @@ Map<String, Object?> newCard(String type) => switch (type) {
   'entities' ||
   'mini-graph' ||
   'glance' ||
+  'map' ||
   'badges' => {'type': type, 'entities': <Object?>[]},
   // A cover card shows its buttons to begin with.
   'cover' => {'type': 'cover', 'show_buttons_control': true},

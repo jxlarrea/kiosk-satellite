@@ -11192,6 +11192,51 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsGauge => '仪表';
 
   @override
+  String get nativeDashboardsMap => '地图';
+
+  @override
+  String get nativeDashboardsMapHint => '在街道地图上显示人员、追踪器和区域。';
+
+  @override
+  String get nativeDashboardsMapStyle => '地图样式';
+
+  @override
+  String get nativeDashboardsMapTileUrl => '瓦片 URL';
+
+  @override
+  String get nativeDashboardsMapGray => '灰色';
+
+  @override
+  String get nativeDashboardsMapMuted => '柔和';
+
+  @override
+  String get nativeDashboardsMapMarkers => '标记';
+
+  @override
+  String get nativeDashboardsMapPin => '图钉';
+
+  @override
+  String get nativeDashboardsMapDot => '圆点';
+
+  @override
+  String get nativeDashboardsMapAccuracy => 'GPS 精度';
+
+  @override
+  String get nativeDashboardsMapDefaultZoom => '默认缩放';
+
+  @override
+  String get nativeDashboardsMapFollow => '跟随实体';
+
+  @override
+  String get nativeDashboardsMapFitZones => '适配区域';
+
+  @override
+  String get nativeDashboardsMapPanZoom => '平移和缩放';
+
+  @override
+  String get nativeDashboardsMapRecenter => '重新居中';
+
+  @override
   String get nativeDashboardsGaugeHint => '以表盘或条形显示传感器的数值。';
 
   @override
@@ -29355,6 +29400,51 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsGauge => '仪表';
+
+  @override
+  String get nativeDashboardsMap => '地图';
+
+  @override
+  String get nativeDashboardsMapHint => '在街道地图上显示人员、追踪器和区域。';
+
+  @override
+  String get nativeDashboardsMapStyle => '地图样式';
+
+  @override
+  String get nativeDashboardsMapTileUrl => '瓦片 URL';
+
+  @override
+  String get nativeDashboardsMapGray => '灰色';
+
+  @override
+  String get nativeDashboardsMapMuted => '柔和';
+
+  @override
+  String get nativeDashboardsMapMarkers => '标记';
+
+  @override
+  String get nativeDashboardsMapPin => '图钉';
+
+  @override
+  String get nativeDashboardsMapDot => '圆点';
+
+  @override
+  String get nativeDashboardsMapAccuracy => 'GPS 精度';
+
+  @override
+  String get nativeDashboardsMapDefaultZoom => '默认缩放';
+
+  @override
+  String get nativeDashboardsMapFollow => '跟随实体';
+
+  @override
+  String get nativeDashboardsMapFitZones => '适配区域';
+
+  @override
+  String get nativeDashboardsMapPanZoom => '平移和缩放';
+
+  @override
+  String get nativeDashboardsMapRecenter => '重新居中';
 
   @override
   String get nativeDashboardsGaugeHint => '以表盘或条形显示传感器的数值。';

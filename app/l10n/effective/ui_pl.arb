@@ -44299,6 +44299,201 @@
       ]
     }
   },
+  "nativeDashboardsMap": "Mapa",
+  "@nativeDashboardsMap": {
+    "context": "Native Dashboards:Editor",
+    "description": "The Map card in Add card, as Home Assistant's map card: people, trackers and zones on a street map. Also the title of the map's settings group.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsMapHint": "Osoby, lokalizatory i strefy na mapie ulic.",
+  "@nativeDashboardsMapHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Map card shows, under its name in Add card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsMapStyle": "Styl mapy",
+  "@nativeDashboardsMapStyle": {
+    "context": "Native Dashboards:Editor",
+    "description": "Map card setting: how the street map looks, Auto (light or dark as the dashboard skin), Light, Dark, Gray, Muted (softer colors) or Custom (the user's own tile server).",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsMapTileUrl": "URL kafelków",
+  "@nativeDashboardsMapTileUrl": {
+    "context": "Native Dashboards:Editor",
+    "description": "Map card setting under Map style Custom: the address of the user's own map tile server, with {z}, {x} and {y} in it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsMapGray": "Szary",
+  "@nativeDashboardsMapGray": {
+    "context": "Native Dashboards:Editor",
+    "description": "Map card style: the street map in shades of gray.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsMapMuted": "Stonowany",
+  "@nativeDashboardsMapMuted": {
+    "context": "Native Dashboards:Editor",
+    "description": "Map card style: the street map in soft, pale colors.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsMapMarkers": "Znaczniki",
+  "@nativeDashboardsMapMarkers": {
+    "context": "Native Dashboards:Editor",
+    "description": "Map card setting: how each person or tracker shows on the map, as its Picture, a Pin with its icon or a Dot.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsMapPin": "Pinezka",
+  "@nativeDashboardsMapPin": {
+    "context": "Native Dashboards:Editor",
+    "description": "Map card marker style: a map pin in the entity's color with its icon.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsMapDot": "Kropka",
+  "@nativeDashboardsMapDot": {
+    "context": "Native Dashboards:Editor",
+    "description": "Map card marker style: a small round dot in the entity's color.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsMapAccuracy": "Dokładność GPS",
+  "@nativeDashboardsMapAccuracy": {
+    "context": "Native Dashboards:Editor",
+    "description": "Map card switch: whether a circle around each tracker shows how far off its GPS position may be.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsMapDefaultZoom": "Domyślne powiększenie",
+  "@nativeDashboardsMapDefaultZoom": {
+    "context": "Native Dashboards:Editor",
+    "description": "Map card setting: how close the map shows a single place, and the closest it zooms to fit several, from 1 (the world) to 19 (a street).",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsMapFollow": "Śledź encje",
+  "@nativeDashboardsMapFollow": {
+    "context": "Native Dashboards:Editor",
+    "description": "Map card switch: the map moves to keep the people and trackers in view as they move.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsMapFitZones": "Dopasuj strefy",
+  "@nativeDashboardsMapFitZones": {
+    "context": "Native Dashboards:Editor",
+    "description": "Map card switch: the zones on the map are kept in view along with the people and trackers.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsMapPanZoom": "Przesuwanie i powiększanie",
+  "@nativeDashboardsMapPanZoom": {
+    "context": "Native Dashboards:Editor",
+    "description": "Map card switch: whether a finger can move and zoom the map on the card. Off, the map stays where it fits.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsMapRecenter": "Wyśrodkuj",
+  "@nativeDashboardsMapRecenter": {
+    "context": "Native Dashboards:Editor",
+    "description": "Accessibility label of the button on a map that moved by hand, which brings it back to show its people, trackers and zones.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "nativeDashboardsGaugeHint": "Wartość czujnika na tarczy lub pasku.",
   "@nativeDashboardsGaugeHint": {
     "context": "Native Dashboards:Editor",

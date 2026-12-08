@@ -11837,6 +11837,52 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsGauge => 'Meter';
 
   @override
+  String get nativeDashboardsMap => 'Kaart';
+
+  @override
+  String get nativeDashboardsMapHint =>
+      'Personen, trackers en zones op een stratenkaart.';
+
+  @override
+  String get nativeDashboardsMapStyle => 'Kaartstijl';
+
+  @override
+  String get nativeDashboardsMapTileUrl => 'Tegel-URL';
+
+  @override
+  String get nativeDashboardsMapGray => 'Grijs';
+
+  @override
+  String get nativeDashboardsMapMuted => 'Gedempt';
+
+  @override
+  String get nativeDashboardsMapMarkers => 'Markeringen';
+
+  @override
+  String get nativeDashboardsMapPin => 'Speld';
+
+  @override
+  String get nativeDashboardsMapDot => 'Stip';
+
+  @override
+  String get nativeDashboardsMapAccuracy => 'GPS-nauwkeurigheid';
+
+  @override
+  String get nativeDashboardsMapDefaultZoom => 'Standaardzoom';
+
+  @override
+  String get nativeDashboardsMapFollow => 'Entiteiten volgen';
+
+  @override
+  String get nativeDashboardsMapFitZones => 'Zones passend maken';
+
+  @override
+  String get nativeDashboardsMapPanZoom => 'Verschuiven en zoomen';
+
+  @override
+  String get nativeDashboardsMapRecenter => 'Opnieuw centreren';
+
+  @override
   String get nativeDashboardsGaugeHint =>
       'De waarde van een sensor op een wijzerplaat of balk.';
 

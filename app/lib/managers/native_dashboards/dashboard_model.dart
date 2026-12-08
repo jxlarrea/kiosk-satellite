@@ -43,6 +43,7 @@ const nativeCardTypes = {
   'popup',
   'swipe',
   'tabs',
+  'map',
 };
 
 final dashboardPathPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
@@ -481,6 +482,8 @@ class DashboardCard {
     // Half a section, as Home Assistant's gauge, and a bar as tall as a
     // sensor's card.
     'gauge' => (6, config['gauge_style'] == 'bar' ? 2 : 3),
+    // A map across the section, as Home Assistant's.
+    'map' => (12, 4),
     'entities' => (12, 1 + _entityRows.length),
     // A light's card across the section, sized to its rows, and a
     // thermostat's ring with a row under it for each feature, such as its
@@ -554,6 +557,8 @@ class DashboardCard {
         else if (row is Map && row['entity'] is String)
           row['entity'] as String,
     for (final row in _entityRows) row['entity'] as String,
+    // A Map card with nothing to show centers on home.
+    if (type == 'map') 'zone.home',
     for (final c in stackCards) ...c.entityIds,
     // A Pill card's sub-buttons.
     if (config['sub_button'] case final List list)

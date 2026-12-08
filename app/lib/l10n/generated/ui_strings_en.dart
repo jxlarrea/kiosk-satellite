@@ -11697,6 +11697,52 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsGauge => 'Gauge';
 
   @override
+  String get nativeDashboardsMap => 'Map';
+
+  @override
+  String get nativeDashboardsMapHint =>
+      'People, trackers and zones on a street map.';
+
+  @override
+  String get nativeDashboardsMapStyle => 'Map style';
+
+  @override
+  String get nativeDashboardsMapTileUrl => 'Tile URL';
+
+  @override
+  String get nativeDashboardsMapGray => 'Gray';
+
+  @override
+  String get nativeDashboardsMapMuted => 'Muted';
+
+  @override
+  String get nativeDashboardsMapMarkers => 'Markers';
+
+  @override
+  String get nativeDashboardsMapPin => 'Pin';
+
+  @override
+  String get nativeDashboardsMapDot => 'Dot';
+
+  @override
+  String get nativeDashboardsMapAccuracy => 'GPS accuracy';
+
+  @override
+  String get nativeDashboardsMapDefaultZoom => 'Default zoom';
+
+  @override
+  String get nativeDashboardsMapFollow => 'Follow entities';
+
+  @override
+  String get nativeDashboardsMapFitZones => 'Fit zones';
+
+  @override
+  String get nativeDashboardsMapPanZoom => 'Pan and zoom';
+
+  @override
+  String get nativeDashboardsMapRecenter => 'Recenter';
+
+  @override
   String get nativeDashboardsGaugeHint =>
       'A sensor\'s value on a dial or a bar.';
 

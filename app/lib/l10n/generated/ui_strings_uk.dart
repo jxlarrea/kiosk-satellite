@@ -11822,6 +11822,51 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsGauge => 'Шкала';
 
   @override
+  String get nativeDashboardsMap => 'Мапа';
+
+  @override
+  String get nativeDashboardsMapHint => 'Люди, трекери та зони на мапі вулиць.';
+
+  @override
+  String get nativeDashboardsMapStyle => 'Стиль мапи';
+
+  @override
+  String get nativeDashboardsMapTileUrl => 'URL плиток';
+
+  @override
+  String get nativeDashboardsMapGray => 'Сірий';
+
+  @override
+  String get nativeDashboardsMapMuted => 'Приглушений';
+
+  @override
+  String get nativeDashboardsMapMarkers => 'Позначки';
+
+  @override
+  String get nativeDashboardsMapPin => 'Шпилька';
+
+  @override
+  String get nativeDashboardsMapDot => 'Крапка';
+
+  @override
+  String get nativeDashboardsMapAccuracy => 'Точність GPS';
+
+  @override
+  String get nativeDashboardsMapDefaultZoom => 'Масштаб за замовчуванням';
+
+  @override
+  String get nativeDashboardsMapFollow => 'Стежити за сутностями';
+
+  @override
+  String get nativeDashboardsMapFitZones => 'Вмістити зони';
+
+  @override
+  String get nativeDashboardsMapPanZoom => 'Переміщення й масштаб';
+
+  @override
+  String get nativeDashboardsMapRecenter => 'Відцентрувати';
+
+  @override
   String get nativeDashboardsGaugeHint =>
       'Значення сенсора на шкалі або смузі.';
 
