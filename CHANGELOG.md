@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.5 - 2026-12-08
 
 ### Added
 - **An intercom call can follow a caller that changes network (#1748).** A caller that is not a kiosk, such as a phone app that leaves the Wi-Fi during a call and comes back through a relay, can now keep its call. It says it reconnects when the call starts, moves the call to its new address with a `resume` signal and opens its sockets again. The kiosk holds the call for 30 seconds with **Reconnecting…** on the call screen and in the remote admin, and ends it with **The connection was lost** if nothing comes back. Calls between kiosks and announcements work as before. See [Resuming a call](docs/intercom.md#resuming-a-call).
