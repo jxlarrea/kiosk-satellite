@@ -11710,6 +11710,66 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsUnit => 'Unit';
 
   @override
+  String get nativeDashboardsSeparator => 'Separator';
+
+  @override
+  String get nativeDashboardsSeparatorHint =>
+      'A line, a line with a title or an empty space between cards.';
+
+  @override
+  String get nativeDashboardsBubble => 'Bubble';
+
+  @override
+  String get nativeDashboardsBubbleHint =>
+      'A rounded button with a slider and sub-buttons, in the style of Bubble Card.';
+
+  @override
+  String get nativeDashboardsPopup => 'Popup';
+
+  @override
+  String get nativeDashboardsPopupHint =>
+      'Cards in a sheet that slides up when a button or link opens it.';
+
+  @override
+  String get nativeDashboardsSeparatorLine => 'Line';
+
+  @override
+  String get nativeDashboardsSeparatorSpace => 'Space';
+
+  @override
+  String get nativeDashboardsLineStyle => 'Line style';
+
+  @override
+  String get nativeDashboardsLineSolid => 'Solid';
+
+  @override
+  String get nativeDashboardsLineDashed => 'Dashed';
+
+  @override
+  String get nativeDashboardsLineDotted => 'Dotted';
+
+  @override
+  String get nativeDashboardsThickness => 'Thickness';
+
+  @override
+  String get nativeDashboardsSpacing => 'Spacing';
+
+  @override
+  String get nativeDashboardsBubbleSwitch => 'Switch';
+
+  @override
+  String get nativeDashboardsBubbleSlider => 'Slider';
+
+  @override
+  String get nativeDashboardsSlideToOff => 'Slide to turn off';
+
+  @override
+  String get nativeDashboardsSubButtons => 'Sub-buttons';
+
+  @override
+  String get nativeDashboardsCloseAfter => 'Close after';
+
+  @override
   String get nativeDashboardsGraphMin => 'Min';
 
   @override

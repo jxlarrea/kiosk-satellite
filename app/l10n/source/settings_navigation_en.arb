@@ -1533,6 +1533,253 @@
       ]
     }
   },
+  "nativeDashboardsSeparator": "Separator",
+  "@nativeDashboardsSeparator": {
+    "context": "Native Dashboards:Editor",
+    "description": "The Separator card in Add card: a line, a titled line or an empty space that sets cards apart.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsSeparatorHint": "A line, a line with a title or an empty space between cards.",
+  "@nativeDashboardsSeparatorHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Separator card does, under its name in Add card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsBubble": "Bubble",
+  "@nativeDashboardsBubble": {
+    "context": "Native Dashboards:Editor",
+    "description": "The Bubble card in Add card, named after the popular Bubble Card for Home Assistant: a rounded pill shaped button. Keep Bubble as a name.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsBubbleHint": "A rounded button with a slider and sub-buttons, in the style of Bubble Card.",
+  "@nativeDashboardsBubbleHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Bubble card does, under its name in Add card. Bubble Card is the name of a Home Assistant card and stays as it is.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsPopup": "Popup",
+  "@nativeDashboardsPopup": {
+    "context": "Native Dashboards:Editor",
+    "description": "The Popup card in Add card and its label in the editor: cards shown in a sheet over the dashboard when a button or link opens it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsPopupHint": "Cards in a sheet that slides up when a button or link opens it.",
+  "@nativeDashboardsPopupHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Popup card does, under its name in Add card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsSeparatorLine": "Line",
+  "@nativeDashboardsSeparatorLine": {
+    "context": "Native Dashboards:Editor",
+    "description": "Separator card Style choice: a line.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsSeparatorSpace": "Space",
+  "@nativeDashboardsSeparatorSpace": {
+    "context": "Native Dashboards:Editor",
+    "description": "Separator card Style choice: an empty space with no line.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsLineStyle": "Line style",
+  "@nativeDashboardsLineStyle": {
+    "context": "Native Dashboards:Editor",
+    "description": "Separator card setting: how the line is drawn, solid, dashed or dotted.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsLineSolid": "Solid",
+  "@nativeDashboardsLineSolid": {
+    "context": "Native Dashboards:Editor",
+    "description": "Line style choice: a continuous line.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsLineDashed": "Dashed",
+  "@nativeDashboardsLineDashed": {
+    "context": "Native Dashboards:Editor",
+    "description": "Line style choice: a line of short dashes.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsLineDotted": "Dotted",
+  "@nativeDashboardsLineDotted": {
+    "context": "Native Dashboards:Editor",
+    "description": "Line style choice: a line of dots.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsThickness": "Thickness",
+  "@nativeDashboardsThickness": {
+    "context": "Native Dashboards:Editor",
+    "description": "Separator card setting: how thick the line is, in pixels.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsSpacing": "Spacing",
+  "@nativeDashboardsSpacing": {
+    "context": "Native Dashboards:Editor",
+    "description": "Separator card setting: the room above and under the line, in pixels.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsBubbleSwitch": "Switch",
+  "@nativeDashboardsBubbleSwitch": {
+    "context": "Native Dashboards:Editor",
+    "description": "Bubble card Type choice: the button turns its entity on and off.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsBubbleSlider": "Slider",
+  "@nativeDashboardsBubbleSlider": {
+    "context": "Native Dashboards:Editor",
+    "description": "Bubble card Type choice: the button sets a level, such as brightness, by dragging across it. A noun.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsSlideToOff": "Slide to turn off",
+  "@nativeDashboardsSlideToOff": {
+    "context": "Native Dashboards:Editor",
+    "description": "Bubble card setting for a light: dragging the slider all the way down turns the light off. Without it the slider stops at 1%.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsSubButtons": "Sub-buttons",
+  "@nativeDashboardsSubButtons": {
+    "context": "Native Dashboards:Editor",
+    "description": "Bubble card settings group and list: the small extra buttons inside the card, each for an entity of its own.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsCloseAfter": "Close after",
+  "@nativeDashboardsCloseAfter": {
+    "context": "Native Dashboards:Editor",
+    "description": "Popup card setting: the popup closes on its own after this many seconds with no touch. Never keeps it open.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "nativeDashboardsGraphMin": "Min",
   "@nativeDashboardsGraphMin": {
     "context": "Native Dashboards:Cards",

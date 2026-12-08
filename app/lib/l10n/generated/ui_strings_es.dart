@@ -11922,6 +11922,66 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsUnit => 'Unidad';
 
   @override
+  String get nativeDashboardsSeparator => 'Separador';
+
+  @override
+  String get nativeDashboardsSeparatorHint =>
+      'Una línea, una línea con título o un espacio vacío entre tarjetas.';
+
+  @override
+  String get nativeDashboardsBubble => 'Bubble';
+
+  @override
+  String get nativeDashboardsBubbleHint =>
+      'Un botón redondeado con un control deslizante y subbotones, al estilo de Bubble Card.';
+
+  @override
+  String get nativeDashboardsPopup => 'Ventana emergente';
+
+  @override
+  String get nativeDashboardsPopupHint =>
+      'Tarjetas en una hoja que se desliza hacia arriba cuando un botón o enlace la abre.';
+
+  @override
+  String get nativeDashboardsSeparatorLine => 'Línea';
+
+  @override
+  String get nativeDashboardsSeparatorSpace => 'Espacio';
+
+  @override
+  String get nativeDashboardsLineStyle => 'Estilo de línea';
+
+  @override
+  String get nativeDashboardsLineSolid => 'Continua';
+
+  @override
+  String get nativeDashboardsLineDashed => 'Discontinua';
+
+  @override
+  String get nativeDashboardsLineDotted => 'Punteada';
+
+  @override
+  String get nativeDashboardsThickness => 'Grosor';
+
+  @override
+  String get nativeDashboardsSpacing => 'Espaciado';
+
+  @override
+  String get nativeDashboardsBubbleSwitch => 'Interruptor';
+
+  @override
+  String get nativeDashboardsBubbleSlider => 'Control deslizante';
+
+  @override
+  String get nativeDashboardsSlideToOff => 'Deslizar para apagar';
+
+  @override
+  String get nativeDashboardsSubButtons => 'Subbotones';
+
+  @override
+  String get nativeDashboardsCloseAfter => 'Cerrar después de';
+
+  @override
   String get nativeDashboardsGraphMin => 'Mín';
 
   @override

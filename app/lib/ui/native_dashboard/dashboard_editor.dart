@@ -43,6 +43,9 @@ String cardTypeName(BuildContext context, String type) {
     'entities' => l.settingScreensaverGlanceEntitiesTitle,
     'sensor' => l.esphomeTypeSensorGroup,
     'gauge' => l.nativeDashboardsGauge,
+    'separator' => l.nativeDashboardsSeparator,
+    'bubble' => l.nativeDashboardsBubble,
+    'popup' => l.nativeDashboardsPopup,
     'heading' => l.nativeDashboardsHeading,
     'mini-graph' => l.nativeDashboardsMiniGraph,
     'clock-weather' => l.nativeDashboardsClockWeather,
@@ -72,6 +75,9 @@ String _cardTypeHint(BuildContext context, String type) {
     'entities' => l.nativeDashboardsEntitiesHint,
     'sensor' => l.nativeDashboardsSensorHint,
     'gauge' => l.nativeDashboardsGaugeHint,
+    'separator' => l.nativeDashboardsSeparatorHint,
+    'bubble' => l.nativeDashboardsBubbleHint,
+    'popup' => l.nativeDashboardsPopupHint,
     'heading' => l.nativeDashboardsHeadingHint,
     'mini-graph' => l.nativeDashboardsMiniGraphHint,
     'clock-weather' => l.nativeDashboardsClockWeatherHint,
@@ -105,6 +111,9 @@ const _cardTypeIcons = {
   'entities': 'mdi:format-list-bulleted',
   'sensor': 'mdi:eye',
   'gauge': 'mdi:gauge',
+  'separator': 'mdi:minus',
+  'bubble': 'mdi:pill',
+  'popup': 'mdi:dock-window',
   'heading': 'mdi:format-header-1',
   'mini-graph': 'mdi:chart-bell-curve-cumulative',
   'clock-weather': 'mdi:weather-partly-cloudy',
@@ -124,6 +133,7 @@ const _cardTypeIcons = {
 const cardTypeGroups = {
   'controls': [
     'tile',
+    'bubble',
     'light',
     'thermostat',
     'cover',
@@ -142,14 +152,23 @@ const cardTypeGroups = {
     'badges',
     'template',
   ],
-  'layout': ['heading', 'navigation', 'picture', 'markdown', 'vertical-stack'],
+  'layout': [
+    'heading',
+    'separator',
+    'navigation',
+    'picture',
+    'markdown',
+    'vertical-stack',
+    'popup',
+  ],
 };
 
 /// The Add card picker, in the frame and look of the entity and dashboard
 /// pickers: a search, chips for each kind of card, and a tile for each
 /// type with its icon, name and what it shows. The type, or null when
 /// dismissed.
-/// [inStack] leaves out the Stack, as a stack holds no stack.
+/// [inStack] leaves out the Stack and the Popup, as a stack or a popup
+/// holds neither.
 Future<String?> showCardPicker(BuildContext context, {bool inStack = false}) =>
     showDialog<String>(
       context: context,
@@ -250,7 +269,8 @@ class _CardPickerState extends State<_CardPicker> {
             for (final card in dashboardPluginCards.all)
               if (card.group == group) card.type,
           ])
-            if (!(widget.inStack && type == 'vertical-stack') &&
+            if (!(widget.inStack &&
+                    (type == 'vertical-stack' || type == 'popup')) &&
                 (_query.isEmpty ||
                     cardTypeName(
                       context,

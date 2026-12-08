@@ -627,6 +627,9 @@ const editableCardTypes = [
   'vertical-stack',
   'horizontal-stack',
   'gauge',
+  'separator',
+  'bubble',
+  'popup',
 ];
 
 /// The entity domains a card type takes, empty for any.
@@ -649,6 +652,7 @@ bool cardNeedsEntity(String type) => const {
   'thermostat',
   'sensor',
   'gauge',
+  'bubble',
   'clock-weather',
   'picture-entity',
   'cover',
@@ -670,7 +674,8 @@ Map<String, Object?> newCard(String type) => switch (type) {
   'cover' => {'type': 'cover', 'show_buttons_control': true},
   'heading' => {'type': 'heading', 'heading': ''},
   'vertical-stack' ||
-  'horizontal-stack' => {'type': type, 'cards': <Object?>[]},
+  'horizontal-stack' ||
+  'popup' => {'type': type, 'cards': <Object?>[]},
   _ => _pluginCard(type) ?? {'type': type},
 };
 

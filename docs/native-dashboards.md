@@ -78,9 +78,9 @@ Tap a card to select it and open its settings beside the picture. Drag a selecte
 
 | Group | Cards |
 | --- | --- |
-| Controls | Tile, Light, Thermostat, Cover, Button and Mini media player |
+| Controls | Tile, Bubble, Light, Thermostat, Cover, Button and Mini media player |
 | Information | Sensor, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Camera, Glance, Badges and Template |
-| Layout | Heading, Navigation, Picture, Markdown and Stack |
+| Layout | Heading, Separator, Navigation, Picture, Markdown, Stack and Popup |
 
 Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout.
 
@@ -95,6 +95,36 @@ A **Gauge** shows a sensor's value between **Min** and **Max**, 0 to 100 unless 
 **Colors by value** colors the gauge by the range the value is in. Each color applies from its value up to the next one. **Needle** shows every color range along the gauge and points a needle at the value. **Unit** replaces the entity's own unit.
 
 A dashboard with Home Assistant's `gauge` card shows it as a Classic gauge, with its `segments` or its older `severity` colors. A segment's `label` shows in place of the value while the value is in that segment.
+
+### Separators
+
+A **Separator** sets cards apart. Its **Style** is a **Line** or an empty **Space** of the **Height** you pick.
+
+- A line runs across the section, or down the middle of the card with **Layout** set to **Vertical**, such as between two cards of a horizontal stack.
+- A **Name** and an **Icon** put a title on the line. **Alignment** puts the title at the start, in the middle or at the end.
+- **Line style** is **Solid**, **Dashed** or **Dotted**. **Thickness**, **Line color** and **Spacing**, the room above and under the line, set the rest.
+
+### Bubble
+
+A **Bubble** card is a rounded button in the style of the popular Bubble Card for Home Assistant: the icon in a circle at its start, the name and state beside it and its sub-buttons at its end. Its **Type** sets what it does:
+
+- **Switch** turns its entity on and off, and fills with its color while on. A light fills with its own color.
+- **Slider** sets a level by a drag anywhere across the card: a light's brightness, a cover's position, a media player's volume, a fan's speed, a thermostat's target or an input number's value. The card fills up to the level, and the entity gets one call when the finger lifts. A sensor shows its value as a fill between **Min** and **Max**. A light's slider stops at 1% unless **Slide to turn off** is on.
+- **State** only shows its entity. A tap opens its more info dialog.
+- **Name** is a title with no entity, with any tap action, such as opening a popup.
+
+**Show** picks the name, the icon, the state and when it last changed. **Sub-buttons** adds small buttons for other entities, each with its own name and icon. A tap toggles a sub-button's entity, or opens its more info dialog when it cannot be toggled, and a hold always opens it. **Show name** and **Show state** under **Sub-buttons** apply to all of them. A card two rows or taller puts its sub-buttons in a row under the name.
+
+### Popups
+
+A **Popup** holds cards that show in a sheet over the dashboard, in the style of Bubble Card's pop-up. It takes no room in its section: the editor shows it as a row with its link and how many cards it holds.
+
+- Give it a **Name** and a **Link**, such as `#kitchen`. Any tap action set to **Navigate** opens it: pick the popup in **Go to**, or type its link. A Bubble card of the **Name** type makes a good button for it.
+- Its **Cards** list adds, orders and removes its cards, which lay out on the same 12 column grid as a section. A popup holds any card except a stack or another popup.
+- An **Entity** and an **Icon** put that entity's state in the popup's header, and a tap on the icon toggles it.
+- **Close after** closes the popup on its own after that many seconds with no touch.
+
+The sheet slides up from the bottom. A swipe down on its header, a tap outside it, its close button or back closes it, and so does moving to another view.
 
 ### Stacks
 

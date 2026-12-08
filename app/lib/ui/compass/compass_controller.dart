@@ -397,6 +397,10 @@ class CompassController {
     if (c.nativeDashboards.moreInfo.value != null) {
       return 'a native dashboard more info dialog is open';
     }
+    // A popup keeps its drags too, such as a slider on one of its cards.
+    if (c.nativeDashboards.popup.value != null) {
+      return 'a native dashboard popup is open';
+    }
     final native = c.nativeDashboards.current.value;
     if (native != null && !(view.isNative && view.path == native.path)) {
       return 'native dashboard ${native.path} is open';

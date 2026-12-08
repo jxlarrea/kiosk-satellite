@@ -38,6 +38,9 @@ const nativeCardTypes = {
   'markdown',
   'template',
   'gauge',
+  'separator',
+  'bubble',
+  'popup',
 };
 
 final dashboardPathPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
@@ -360,15 +363,27 @@ class DashboardCard {
   /// the other or side by side, as one card.
   bool get isStack => type == 'vertical-stack' || type == 'horizontal-stack';
 
-  /// The cards of a stack, in order. None for another card. A stack in a
-  /// stack is left out.
+  /// A popup: its cards show in a sheet over the dashboard when a
+  /// `navigate` action goes to `#` and its [popupHash], as Bubble Card's
+  /// pop-up. It takes no room in its section.
+  bool get isPopup => type == 'popup';
+
+  /// What opens a popup, without the `#`: its `hash`, else its name.
+  String get popupHash {
+    final own = _string(config['hash'])?.trim() ?? name ?? '';
+    return own.startsWith('#') ? own.substring(1) : own;
+  }
+
+  /// The cards a stack or a popup holds, in order. None for another card.
+  /// A stack or a popup inside one is left out.
   late final List<DashboardCard> stackCards = [
-    if (isStack)
+    if (isStack || isPopup)
       if (config['cards'] case final List list)
         for (final (i, c) in list.indexed)
           if (c is Map &&
               c['type'] != 'vertical-stack' &&
-              c['type'] != 'horizontal-stack')
+              c['type'] != 'horizontal-stack' &&
+              c['type'] != 'popup')
             DashboardCard.fromJson(c.cast<String, Object?>(), '$id-$i'),
   ];
 
@@ -411,6 +426,7 @@ class DashboardCard {
 
   /// The card types sized to their content unless they set their rows.
   static const contentHeightTypes = {
+    'separator',
     'vertical-stack',
     'horizontal-stack',
     'button',
@@ -448,6 +464,12 @@ class DashboardCard {
     'vertical-stack' || 'horizontal-stack' => (12, 2),
     'button' => (3, 2),
     'sensor' => (6, 2),
+    // A line across the section, as tall as it draws.
+    'separator' => (12, 1),
+    // Bubble Card's pill, one row.
+    'bubble' => (6, 1),
+    // Only its place in the editor: a dashboard never draws it there.
+    'popup' => (12, 1),
     // Half a section, as Home Assistant's gauge, and a bar as tall as a
     // sensor's card.
     'gauge' => (6, config['gauge_style'] == 'bar' ? 2 : 3),
@@ -525,6 +547,10 @@ class DashboardCard {
           row['entity'] as String,
     for (final row in _entityRows) row['entity'] as String,
     for (final c in stackCards) ...c.entityIds,
+    // A Bubble card's sub-buttons.
+    if (config['sub_button'] case final List list)
+      for (final b in list)
+        if (b is Map && b['entity'] is String) b['entity'] as String,
   };
 }
 

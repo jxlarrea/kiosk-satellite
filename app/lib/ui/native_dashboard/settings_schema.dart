@@ -275,6 +275,9 @@ List<SettingGroup> cardSettings(
       : null;
 
   final stack = type == 'vertical-stack' || type == 'horizontal-stack';
+  // A popup holds cards as a stack does, and shows them in a sheet.
+  final popup = type == 'popup';
+  final holds = stack || popup;
   final general = <SettingRow>[
     // Home Assistant's two stacks are one card here: its Layout picks
     // which, and a frame draws its cards as one.
@@ -430,6 +433,7 @@ List<SettingGroup> cardSettings(
           'markdown',
           'vertical-stack',
           'horizontal-stack',
+          'separator',
         }.contains(type) &&
         !(type == 'picture-entity' && kioskCamera) &&
         !isPluginCardType(type))
@@ -440,6 +444,8 @@ List<SettingGroup> cardSettings(
         value: card['entity'] as String?,
         domains: cardEntityDomains(type),
         placeholder: l.entityPickerChoose,
+        // A popup's header and a Bubble card's Name type need none.
+        allowClear: popup || type == 'bubble',
         apply: (v) => withCardEntity(card, v as String?),
       ),
     if (!const {
@@ -456,6 +462,7 @@ List<SettingGroup> cardSettings(
           'template',
           'vertical-stack',
           'horizontal-stack',
+          'separator',
         }.contains(type) &&
         !isPluginCardType(type))
       SettingRow(
@@ -477,10 +484,284 @@ List<SettingGroup> cardSettings(
       ),
       template('secondary', l.nativeDashboardsSecondaryInfo),
     ],
+    // A popup's icon in its header, the name a link opens it by and how
+    // long it stays open on its own, as Bubble Card's pop-up.
+    if (popup) ...[
+      SettingRow(
+        id: 'icon',
+        kind: 'icon',
+        title: l.intercomCallButtonIcon,
+        value: card['icon'] as String?,
+        placeholder: l.nativeDashboardsFromEntity,
+        apply: (v) => set('icon', v),
+      ),
+      SettingRow(
+        id: 'hash',
+        kind: 'text',
+        title: l.nativeDashboardsLink,
+        value: '#${DashboardCard.fromJson(card, '').popupHash}',
+        placeholder: '#kitchen',
+        merge: true,
+        apply: (v) {
+          var text = '${v ?? ''}'.trim();
+          if (text.startsWith('#')) text = text.substring(1);
+          return set('hash', text.replaceAll(RegExp(r'\s+'), '-'));
+        },
+      ),
+      SettingRow(
+        id: 'auto_close',
+        kind: 'step',
+        title: l.nativeDashboardsCloseAfter,
+        value: card['auto_close'] is num
+            ? ((card['auto_close'] as num) / 1000).round()
+            : 0,
+        shown: card['auto_close'] is num && (card['auto_close'] as num) > 0
+            ? '${((card['auto_close'] as num) / 1000).round()} s'
+            : l.calendarIdleNever,
+        min: 0,
+        max: 600,
+        step: 10,
+        // Bubble Card keeps it in milliseconds.
+        apply: (v) =>
+            set('auto_close', v is num && v > 0 ? v.round() * 1000 : null),
+      ),
+    ],
   ];
 
   final appearance = <SettingRow>[
-    if (type == 'clock-weather')
+    if (type == 'separator')
+      ...() {
+        final space = card['separator_style'] == 'space';
+        final vertical = card['orientation'] == 'vertical';
+        num at(String key, num fallback) =>
+            card[key] is num ? card[key] as num : fallback;
+        return [
+          SettingRow(
+            id: 'separator_style',
+            kind: 'choice',
+            title: l.nativeDashboardsHeadingStyle,
+            value: space ? 'space' : 'line',
+            options: [
+              ('line', l.nativeDashboardsSeparatorLine),
+              ('space', l.nativeDashboardsSeparatorSpace),
+            ],
+            apply: (v) => set('separator_style', v == 'space' ? 'space' : null),
+          ),
+          if (space)
+            SettingRow(
+              id: 'height',
+              kind: 'step',
+              title: l.nativeDashboardsHeight,
+              value: at('height', 24).round(),
+              shown: '${at('height', 24).round()} px',
+              min: 4,
+              max: 200,
+              step: 4,
+              apply: (v) => set('height', v == 24 ? null : v),
+            )
+          else ...[
+            // Across the section, or down the middle of the card, as
+            // between two cards of a horizontal stack.
+            SettingRow(
+              id: 'orientation',
+              kind: 'choice',
+              title: l.nativeDashboardsLayout,
+              value: vertical ? 'vertical' : 'horizontal',
+              options: [
+                ('horizontal', l.nativeDashboardsHorizontal),
+                ('vertical', l.nativeDashboardsVertical),
+              ],
+              apply: (v) =>
+                  set('orientation', v == 'vertical' ? 'vertical' : null),
+            ),
+            if (!vertical) ...[
+              SettingRow(
+                id: 'name',
+                kind: 'text',
+                title: l.calendarEditName,
+                value: '${card['name'] ?? ''}',
+                merge: true,
+                apply: (v) => set('name', '${v ?? ''}'.trim()),
+              ),
+              SettingRow(
+                id: 'icon',
+                kind: 'icon',
+                title: l.intercomCallButtonIcon,
+                value: card['icon'] as String?,
+                apply: (v) => set('icon', v),
+              ),
+              if ('${card['name'] ?? ''}'.trim().isNotEmpty ||
+                  card['icon'] is String)
+                SettingRow(
+                  id: 'alignment',
+                  kind: 'choice',
+                  title: l.nativeDashboardsAlignment,
+                  value: switch (card['alignment']) {
+                    'center' => 'center',
+                    'end' => 'end',
+                    _ => 'start',
+                  },
+                  options: [
+                    ('start', l.nativeDashboardsAlignLeft),
+                    ('center', l.nativeDashboardsAlignCenter),
+                    ('end', l.nativeDashboardsAlignRight),
+                  ],
+                  apply: (v) => set('alignment', v == 'start' ? null : v),
+                ),
+            ],
+            SettingRow(
+              id: 'line_style',
+              kind: 'choice',
+              title: l.nativeDashboardsLineStyle,
+              value: switch (card['line_style']) {
+                'dashed' => 'dashed',
+                'dotted' => 'dotted',
+                _ => 'solid',
+              },
+              options: [
+                ('solid', l.nativeDashboardsLineSolid),
+                ('dashed', l.nativeDashboardsLineDashed),
+                ('dotted', l.nativeDashboardsLineDotted),
+              ],
+              apply: (v) => set('line_style', v == 'solid' ? null : v),
+            ),
+            SettingRow(
+              id: 'thickness',
+              kind: 'step',
+              title: l.nativeDashboardsThickness,
+              value: at('thickness', 1).round(),
+              shown: '${at('thickness', 1).round()} px',
+              min: 1,
+              max: 8,
+              apply: (v) => set('thickness', v == 1 ? null : v),
+            ),
+            SettingRow(
+              id: 'color',
+              kind: 'color',
+              title: l.nativeDashboardsLineColor,
+              value: card['color'] as String?,
+              apply: (v) => set('color', v),
+            ),
+            SettingRow(
+              id: 'spacing',
+              kind: 'step',
+              title: l.nativeDashboardsSpacing,
+              value: at('spacing', 8).round(),
+              shown: '${at('spacing', 8).round()} px',
+              min: 0,
+              max: 64,
+              step: 2,
+              apply: (v) => set('spacing', v == 8 ? null : v),
+            ),
+          ],
+        ];
+      }()
+    else if (type == 'bubble')
+      ...() {
+        final kind = card['button_type'] is String
+            ? '${card['button_type']}'
+            : 'switch';
+        final slider = kind == 'slider';
+        // The entity's domain decides what a slider sets: a number of any
+        // other kind takes its range from Min and Max.
+        final domain = '${card['entity'] ?? ''}'.split('.').first;
+        final ranged = !const {
+          'light',
+          'cover',
+          'media_player',
+          'fan',
+        }.contains(domain);
+        return [
+          SettingRow(
+            id: 'button_type',
+            kind: 'choice',
+            title: l.cameraStreamsType,
+            value: const ['switch', 'slider', 'state', 'name'].contains(kind)
+                ? kind
+                : 'switch',
+            options: [
+              ('switch', l.nativeDashboardsBubbleSwitch),
+              ('slider', l.nativeDashboardsBubbleSlider),
+              ('state', l.nativeDashboardsInfoState),
+              ('name', l.calendarEditName),
+            ],
+            apply: (v) => set('button_type', v == 'switch' ? null : v),
+          ),
+          SettingRow(
+            id: 'icon',
+            kind: 'icon',
+            title: l.intercomCallButtonIcon,
+            value: card['icon'] as String?,
+            placeholder: l.nativeDashboardsFromEntity,
+            apply: (v) => set('icon', v),
+          ),
+          SettingRow(
+            id: 'color',
+            kind: 'color',
+            title: l.calendarEditColor,
+            value: card['color'] as String?,
+            apply: (v) => set('color', v),
+          ),
+          // Bubble Card's show_name, show_icon, show_state and
+          // show_last_changed.
+          SettingRow(
+            id: 'bubble_show',
+            kind: 'chips',
+            title: l.nativeDashboardsShow,
+            value: [
+              if (card['show_name'] != false) 'name',
+              if (card['show_icon'] != false) 'icon',
+              if ((card['show_state'] ?? (kind != 'name')) == true) 'state',
+              if (card['show_last_changed'] == true) 'last_changed',
+            ],
+            options: [
+              ('name', l.calendarEditName),
+              ('icon', l.intercomCallButtonIcon),
+              ('state', l.nativeDashboardsInfoState),
+              ('last_changed', l.nativeDashboardsInfoLastChanged),
+            ],
+            apply: (v) {
+              final on = {if (v is List) ...v.map((e) => '$e')};
+              var next = withField(
+                card,
+                'show_name',
+                on.contains('name') ? null : false,
+              );
+              next = withField(
+                next,
+                'show_icon',
+                on.contains('icon') ? null : false,
+              );
+              next = withField(
+                next,
+                'show_state',
+                on.contains('state') == (kind != 'name')
+                    ? null
+                    : on.contains('state'),
+              );
+              return withField(
+                next,
+                'show_last_changed',
+                on.contains('last_changed') ? true : null,
+              );
+            },
+          ),
+          if (slider) ...[
+            if (ranged) ...[
+              numberField('min_value', l.nativeDashboardsGraphMin),
+              numberField('max_value', l.nativeDashboardsGraphMax),
+            ],
+            if (domain == 'light')
+              toggle(
+                'allow_light_slider_to_0',
+                l.nativeDashboardsSlideToOff,
+                on: card['allow_light_slider_to_0'] == true,
+                store: (v) => v ? true : null,
+              ),
+          ],
+        ];
+      }()
+    else if (type == 'clock-weather')
       ...() {
         // The clock's format as clock-weather-card's time_format, the
         // device's until set, and the weather now under it.
@@ -979,7 +1260,7 @@ List<SettingGroup> cardSettings(
     ],
     // Any card's own background over the theme's, but a Heading's, which
     // has none.
-    if (type != 'heading')
+    if (!const {'heading', 'separator', 'popup'}.contains(type))
       SettingRow(
         id: 'background_color',
         kind: 'color',
@@ -1085,6 +1366,43 @@ List<SettingGroup> cardSettings(
       options: entityNames(card['entities']),
       apply: (v) => set('entities', v is List && v.isNotEmpty ? v : null),
     ),
+  ];
+
+  // A Bubble card's sub-buttons: each an entity with its own name and
+  // icon, and whether they all show their names and states.
+  final subs = [
+    if (card['sub_button'] case final List list)
+      for (final b in list)
+        if (b is Map) b.cast<String, Object?>(),
+  ];
+  Map<String, Object?> setSubs(String key, bool on) => set('sub_button', [
+    for (final b in subs) withField(b, key, on ? true : null),
+  ]);
+  final subButtons = [
+    SettingRow(
+      id: 'sub_button',
+      kind: 'entities',
+      title: l.nativeDashboardsSubButtons,
+      value: subs,
+      options: entityNames(card['sub_button']),
+      apply: (v) => set('sub_button', v is List && v.isNotEmpty ? v : null),
+    ),
+    if (subs.isNotEmpty) ...[
+      SettingRow(
+        id: 'sub_names',
+        kind: 'switch',
+        title: l.nativeDashboardsShowName,
+        value: subs.every((b) => b['show_name'] == true),
+        apply: (v) => setSubs('show_name', v == true),
+      ),
+      SettingRow(
+        id: 'sub_states',
+        kind: 'switch',
+        title: l.nativeDashboardsShowState,
+        value: subs.every((b) => b['show_state'] == true),
+        apply: (v) => setSubs('show_state', v == true),
+      ),
+    ],
   ];
 
   final show = (card['show'] as Map?)?.cast<String, Object?>() ?? const {};
@@ -1488,7 +1806,19 @@ List<SettingGroup> cardSettings(
     final data = own?['data'];
     final path = '${own?['navigation_path'] ?? ''}';
     const link = '\u0000link';
-    final isView = views.any((v) => v.path == path);
+    // The dashboard's popups go in the list too, each by its `#` link.
+    final popups = [
+      for (final v in views)
+        for (final section in [?v.header, ...v.sections, ?v.footer])
+          for (final c in section.cards)
+            if (c.isPopup && c.popupHash.isNotEmpty)
+              (
+                '#${c.popupHash}',
+                '${l.nativeDashboardsPopup} · ${c.name ?? c.popupHash}',
+              ),
+    ];
+    final isView =
+        views.any((v) => v.path == path) || popups.any((p) => p.$1 == path);
     return [
       SettingRow(
         id: key,
@@ -1609,6 +1939,7 @@ List<SettingGroup> cardSettings(
           value: isView ? path : link,
           options: [
             for (final v in views) (v.path, v.title),
+            ...popups,
             (link, l.nativeDashboardsLink),
           ],
           apply: (v) => v == link
@@ -1649,6 +1980,7 @@ List<SettingGroup> cardSettings(
         'cover',
         'template',
         'gauge',
+        'bubble',
       }.contains(type);
   final parsed = DashboardCard.fromJson(card, '');
   final grid = parsed.grid;
@@ -1681,7 +2013,7 @@ List<SettingGroup> cardSettings(
 
   return [
     if (general.isNotEmpty) SettingGroup('general', l.voiceGeneral, general),
-    if (stack)
+    if (holds)
       SettingGroup('cards', l.nativeDashboardsStackCards, [
         SettingRow(
           id: 'cards',
@@ -1707,7 +2039,7 @@ List<SettingGroup> cardSettings(
         navigationButtonsRow(context, card, views),
       ]),
     // A stack's look is its cards' own.
-    if (appearance.isNotEmpty && !stack)
+    if (appearance.isNotEmpty && !holds)
       SettingGroup('appearance', l.esphomeAppearance, appearance),
     if (type == 'cover')
       SettingGroup('controls', l.nativeDashboardsControls, controls),
@@ -1727,49 +2059,55 @@ List<SettingGroup> cardSettings(
       SettingGroup('forecast', l.screensaverOverlayForecast, forecast),
     if (features.isNotEmpty)
       SettingGroup('features', l.groundControlFeatures, features),
+    if (type == 'bubble')
+      SettingGroup('sub_buttons', l.nativeDashboardsSubButtons, subButtons),
     if (hasActions)
       SettingGroup('actions', l.pluginActions, [
         ...action('tap_action', l.nativeDashboardsTap),
         ...action('hold_action', l.gestureHoldPress),
       ]),
-    SettingGroup('visibility', l.screensaverOverlayVisibility, [
-      _visibility(context, card),
-    ]),
-    SettingGroup('size', l.nativeDashboardsSize, [
-      SettingRow(
-        id: 'columns',
-        kind: 'step',
-        title: l.nativeDashboardsWidth,
-        value: grid.columns,
-        shown: '${grid.columns} / 12',
-        min: 1,
-        max: 12,
-        apply: (v) => auto
-            ? withContentHeight(card, v as int)
-            : withGrid(card, v as int, grid.rows),
-      ),
-      if (fits)
+    // A popup is never drawn in its section, so it has no place to size
+    // or hide.
+    if (!popup)
+      SettingGroup('visibility', l.screensaverOverlayVisibility, [
+        _visibility(context, card),
+      ]),
+    if (!popup)
+      SettingGroup('size', l.nativeDashboardsSize, [
         SettingRow(
-          id: 'fit',
-          kind: 'switch',
-          title: l.nativeDashboardsFitContent,
-          value: auto,
-          apply: (v) => v == true
-              ? withContentHeight(card, grid.columns)
-              : withGrid(card, grid.columns, grid.rows),
-        ),
-      if (!fits || !auto)
-        SettingRow(
-          id: 'rows',
+          id: 'columns',
           kind: 'step',
-          title: l.nativeDashboardsRows,
-          value: grid.rows,
+          title: l.nativeDashboardsWidth,
+          value: grid.columns,
+          shown: '${grid.columns} / 12',
           min: 1,
           max: 12,
-          parent: fits ? 'fit' : null,
-          apply: (v) => withGrid(card, grid.columns, v as int),
+          apply: (v) => auto
+              ? withContentHeight(card, v as int)
+              : withGrid(card, v as int, grid.rows),
         ),
-    ]),
+        if (fits)
+          SettingRow(
+            id: 'fit',
+            kind: 'switch',
+            title: l.nativeDashboardsFitContent,
+            value: auto,
+            apply: (v) => v == true
+                ? withContentHeight(card, grid.columns)
+                : withGrid(card, grid.columns, grid.rows),
+          ),
+        if (!fits || !auto)
+          SettingRow(
+            id: 'rows',
+            kind: 'step',
+            title: l.nativeDashboardsRows,
+            value: grid.rows,
+            min: 1,
+            max: 12,
+            parent: fits ? 'fit' : null,
+            apply: (v) => withGrid(card, grid.columns, v as int),
+          ),
+      ]),
   ];
 }
 

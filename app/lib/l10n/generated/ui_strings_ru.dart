@@ -11813,6 +11813,66 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsUnit => 'Единица';
 
   @override
+  String get nativeDashboardsSeparator => 'Разделитель';
+
+  @override
+  String get nativeDashboardsSeparatorHint =>
+      'Линия, линия с заголовком или пустое место между карточками.';
+
+  @override
+  String get nativeDashboardsBubble => 'Bubble';
+
+  @override
+  String get nativeDashboardsBubbleHint =>
+      'Скруглённая кнопка с ползунком и дополнительными кнопками в стиле Bubble Card.';
+
+  @override
+  String get nativeDashboardsPopup => 'Всплывающее окно';
+
+  @override
+  String get nativeDashboardsPopupHint =>
+      'Карточки на панели, которая выезжает снизу, когда её открывает кнопка или ссылка.';
+
+  @override
+  String get nativeDashboardsSeparatorLine => 'Линия';
+
+  @override
+  String get nativeDashboardsSeparatorSpace => 'Пространство';
+
+  @override
+  String get nativeDashboardsLineStyle => 'Стиль линии';
+
+  @override
+  String get nativeDashboardsLineSolid => 'Сплошная';
+
+  @override
+  String get nativeDashboardsLineDashed => 'Штриховая';
+
+  @override
+  String get nativeDashboardsLineDotted => 'Пунктирная';
+
+  @override
+  String get nativeDashboardsThickness => 'Толщина';
+
+  @override
+  String get nativeDashboardsSpacing => 'Отступы';
+
+  @override
+  String get nativeDashboardsBubbleSwitch => 'Переключатель';
+
+  @override
+  String get nativeDashboardsBubbleSlider => 'Ползунок';
+
+  @override
+  String get nativeDashboardsSlideToOff => 'Выключать ползунком';
+
+  @override
+  String get nativeDashboardsSubButtons => 'Дополнительные кнопки';
+
+  @override
+  String get nativeDashboardsCloseAfter => 'Закрыть через';
+
+  @override
   String get nativeDashboardsGraphMin => 'Мин';
 
   @override

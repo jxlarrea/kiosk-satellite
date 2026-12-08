@@ -32,6 +32,9 @@ import 'package:kiosk_satellite/ui/native_dashboard/dashboard_skins.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/glass_material.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dial_cards.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/bubble_card.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/popup_card.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/separator_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/gauge_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/graph_cards.dart';
 import 'package:kiosk_satellite/ui/mdi_icon.dart';
@@ -2593,6 +2596,189 @@ void main() {
       expect(image, isA<SizedImage>());
       expect((image as SizedImage).fetchCount, 3);
       expect(image.source, 'https://picsum.photos/1280/800');
+    });
+
+    testWidgets('a separator draws a line, a titled line or a space', (
+      tester,
+    ) async {
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      DashboardCard sep(Map<String, Object?> c) =>
+          DashboardCard.fromJson({'type': 'separator', ...c}, 's');
+      // Sized to what it draws, with its spacing above and under it.
+      expect(separatorHeight(sep({}), m), 8 * 2 + 1);
+      expect(separatorHeight(sep({'thickness': 4, 'spacing': 0}), m), 4);
+      expect(separatorHeight(sep({'separator_style': 'space'}), m), 24);
+      expect(sep({}).autoHeight, isTrue);
+      SeparatorLinePainter? line() => tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((w) => w.painter)
+          .whereType<SeparatorLinePainter>()
+          .firstOrNull;
+      await pumpCard(tester, {
+        'type': 'separator',
+        'name': 'Lights',
+        'icon': 'mdi:lightbulb',
+        'line_style': 'dashed',
+        'alignment': 'center',
+      });
+      expect(find.text('Lights'), findsOneWidget);
+      expect(line()?.style, 'dashed');
+      await pumpCard(tester, {'type': 'separator', 'orientation': 'vertical'});
+      expect(line()?.vertical, isTrue);
+      await pumpCard(tester, {'type': 'separator', 'separator_style': 'space'});
+      expect(line(), isNull);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Bubble slider sets a light by a drag across the card', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'light.office_cove_lights': {
+            's': 'on',
+            'a': {'brightness': 128, 'friendly_name': 'Cove'},
+          },
+          'fan.desk': {
+            's': 'off',
+            'a': {'friendly_name': 'Desk fan'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'bubble',
+        'entity': 'light.office_cove_lights',
+        'button_type': 'slider',
+        'sub_button': [
+          {'entity': 'fan.desk', 'icon': 'mdi:fan', 'show_name': true},
+        ],
+      });
+      expect(find.text('Cove'), findsOneWidget);
+      expect(find.text('Desk fan'), findsOneWidget);
+      final level = BubbleLevel.of(
+        manager.entities['light.office_cove_lights'],
+        const {},
+      );
+      expect(level.fraction, closeTo(128 / 255, 1e-9));
+      // Dragged across, the light gets one call when the finger lifts.
+      final box = tester.getRect(find.byType(BubbleCard));
+      await tester.dragFrom(
+        box.centerLeft + const Offset(40, -60),
+        const Offset(200, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        socket.calls.single,
+        startsWith('light.turn_on light.office_cove_lights {brightness_pct:'),
+      );
+      // A sub-button runs its own entity's toggle.
+      await tester.tap(find.text('Desk fan'));
+      await tester.pumpAndSettle();
+      expect(socket.calls.last, contains('fan.desk'));
+      // A number is read only unless the slider can set it.
+      expect(
+        BubbleLevel.of(manager.entities['fan.desk'], const {
+          'read_only_slider': true,
+        }).readOnly,
+        isTrue,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a popup opens over the dashboard from a # link', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      manager.entities.applyCompressed({
+        'a': {
+          'light.hall': {
+            's': 'on',
+            'a': {'friendly_name': 'Hall'},
+          },
+        },
+      });
+      // A real file write, outside the test's fake clock.
+      await tester.runAsync(
+        () => manager.put({
+          'schema': 1,
+          'id': 'pop',
+          'path': 'pop',
+          'title': 'Pop',
+          'views': [
+            {
+              'path': 'main',
+              'title': 'Main',
+              'sections': [
+                {
+                  'cards': [
+                    {'type': 'heading', 'heading': 'Top'},
+                    {
+                      'type': 'popup',
+                      'name': 'Lights',
+                      'hash': 'lights',
+                      'cards': [
+                        {
+                          'type': 'tile',
+                          'entity': 'light.hall',
+                          'name': 'Inside',
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+            {'path': 'other', 'title': 'Other'},
+          ],
+        }),
+      );
+      final d = manager.dashboards.value['pop']!;
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      // The dashboard leaves it out of its section; the editor shows it.
+      expect(
+        layoutView(
+          d.views.first,
+          800,
+          m,
+          shows: (_) => true,
+        ).cards.where((p) => p.card.isPopup),
+        isEmpty,
+      );
+      expect(
+        layoutView(d.views.first, 800, m).cards.where((p) => p.card.isPopup),
+        hasLength(1),
+      );
+      expect(manager.open('pop'), isTrue);
+      await manager.runAction(const {
+        'action': 'navigate',
+        'navigation_path': '#lights',
+      });
+      expect(manager.popup.value?.popupHash, 'lights');
+      // Its cards' entities are watched while it is open.
+      expect(socket.watched, contains('light.hall'));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Scaffold(body: NativePopupLayer(manager: manager)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Inside'), findsOneWidget);
+      expect(find.text('Lights'), findsOneWidget);
+      // The close button closes it.
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(manager.popup.value, isNull);
+      expect(find.text('Inside'), findsNothing);
+      // An unknown name opens nothing, and another view closes it.
+      expect(manager.openPopup('#nowhere'), isFalse);
+      expect(manager.openPopup('lights'), isTrue);
+      manager.viewPath.value = 'other';
+      expect(manager.popup.value, isNull);
+      manager.close();
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('a gauge draws its value in each style', (tester) async {

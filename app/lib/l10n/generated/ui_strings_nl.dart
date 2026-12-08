@@ -11850,6 +11850,66 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsUnit => 'Eenheid';
 
   @override
+  String get nativeDashboardsSeparator => 'Scheidingslijn';
+
+  @override
+  String get nativeDashboardsSeparatorHint =>
+      'Een lijn, een lijn met een titel of een lege ruimte tussen kaarten.';
+
+  @override
+  String get nativeDashboardsBubble => 'Bubble';
+
+  @override
+  String get nativeDashboardsBubbleHint =>
+      'Een afgeronde knop met een schuifregelaar en subknoppen, in de stijl van Bubble Card.';
+
+  @override
+  String get nativeDashboardsPopup => 'Pop-up';
+
+  @override
+  String get nativeDashboardsPopupHint =>
+      'Kaarten in een paneel dat omhoog schuift wanneer een knop of link het opent.';
+
+  @override
+  String get nativeDashboardsSeparatorLine => 'Lijn';
+
+  @override
+  String get nativeDashboardsSeparatorSpace => 'Ruimte';
+
+  @override
+  String get nativeDashboardsLineStyle => 'Lijnstijl';
+
+  @override
+  String get nativeDashboardsLineSolid => 'Doorgetrokken';
+
+  @override
+  String get nativeDashboardsLineDashed => 'Gestreept';
+
+  @override
+  String get nativeDashboardsLineDotted => 'Gestippeld';
+
+  @override
+  String get nativeDashboardsThickness => 'Dikte';
+
+  @override
+  String get nativeDashboardsSpacing => 'Afstand';
+
+  @override
+  String get nativeDashboardsBubbleSwitch => 'Schakelaar';
+
+  @override
+  String get nativeDashboardsBubbleSlider => 'Schuifregelaar';
+
+  @override
+  String get nativeDashboardsSlideToOff => 'Schuiven om uit te zetten';
+
+  @override
+  String get nativeDashboardsSubButtons => 'Subknoppen';
+
+  @override
+  String get nativeDashboardsCloseAfter => 'Sluiten na';
+
+  @override
   String get nativeDashboardsGraphMin => 'Min';
 
   @override

@@ -17,7 +17,10 @@ import 'clock_card.dart';
 import 'cover_card.dart';
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
+import 'bubble_card.dart';
 import 'gauge_card.dart';
+import 'popup_card.dart';
+import 'separator_card.dart';
 import 'graph_cards.dart';
 import 'more_info.dart';
 import 'navigation_card.dart';
@@ -216,6 +219,9 @@ class DashboardCardView extends StatelessWidget {
     'button' => _ButtonCard(card, scope),
     'sensor' => _SensorCard(card, scope),
     'gauge' => GaugeCard(card: card, scope: scope),
+    'separator' => SeparatorCard(card: card, scope: scope),
+    'bubble' => BubbleCard(card: card, scope: scope),
+    'popup' => PopupPlaceholder(card: card, scope: scope),
     'entities' => _EntitiesCard(card, scope),
     'tile' => _TileCard(card, scope),
     'light' => LightCard(card: card, scope: scope),

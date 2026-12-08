@@ -11835,6 +11835,66 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsUnit => 'Одиниця';
 
   @override
+  String get nativeDashboardsSeparator => 'Роздільник';
+
+  @override
+  String get nativeDashboardsSeparatorHint =>
+      'Лінія, лінія із заголовком або порожній простір між картками.';
+
+  @override
+  String get nativeDashboardsBubble => 'Bubble';
+
+  @override
+  String get nativeDashboardsBubbleHint =>
+      'Заокруглена кнопка з повзунком і підкнопками в стилі Bubble Card.';
+
+  @override
+  String get nativeDashboardsPopup => 'Спливаюче вікно';
+
+  @override
+  String get nativeDashboardsPopupHint =>
+      'Картки на панелі, що висувається знизу, коли її відкриває кнопка або посилання.';
+
+  @override
+  String get nativeDashboardsSeparatorLine => 'Лінія';
+
+  @override
+  String get nativeDashboardsSeparatorSpace => 'Простір';
+
+  @override
+  String get nativeDashboardsLineStyle => 'Стиль лінії';
+
+  @override
+  String get nativeDashboardsLineSolid => 'Суцільна';
+
+  @override
+  String get nativeDashboardsLineDashed => 'Штрихова';
+
+  @override
+  String get nativeDashboardsLineDotted => 'Пунктирна';
+
+  @override
+  String get nativeDashboardsThickness => 'Товщина';
+
+  @override
+  String get nativeDashboardsSpacing => 'Відступи';
+
+  @override
+  String get nativeDashboardsBubbleSwitch => 'Перемикач';
+
+  @override
+  String get nativeDashboardsBubbleSlider => 'Повзунок';
+
+  @override
+  String get nativeDashboardsSlideToOff => 'Вимкнення повзунком';
+
+  @override
+  String get nativeDashboardsSubButtons => 'Підкнопки';
+
+  @override
+  String get nativeDashboardsCloseAfter => 'Закрити через';
+
+  @override
   String get nativeDashboardsGraphMin => 'Мін';
 
   @override

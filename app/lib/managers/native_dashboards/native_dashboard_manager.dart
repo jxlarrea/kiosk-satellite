@@ -478,6 +478,47 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// The entity whose more info dialog is up, or null.
   final moreInfo = ValueNotifier<String?>(null);
 
+  /// The popup open over the dashboard, or null: a Popup card's cards in a
+  /// sheet, opened by a `navigate` action to `#` and its name.
+  final popup = ValueNotifier<DashboardCard?>(null);
+
+  /// The Popup card [hash] names on the dashboard on screen, the start
+  /// one when none is opened: on the view on screen first, then on the
+  /// others. Null when there is none.
+  DashboardCard? findPopup(String hash) {
+    final want = hash.startsWith('#') ? hash.substring(1) : hash;
+    if (want.isEmpty) return null;
+    final (d, path) = current.value != null
+        ? (current.value!, viewPath.value)
+        : (home.value, homeViewPath.value);
+    if (d == null) return null;
+    DashboardCard? inView(DashboardView v) {
+      for (final section in [?v.header, ...v.sections, ?v.footer]) {
+        for (final c in section.cards) {
+          if (c.isPopup && c.popupHash == want) return c;
+        }
+      }
+      return null;
+    }
+
+    final shown = d.view(path);
+    return inView(shown) ??
+        d.views.where((v) => v != shown).map(inView).nonNulls.firstOrNull;
+  }
+
+  /// Opens the popup [hash] names. False when the dashboard has none, or
+  /// while it is being edited.
+  bool openPopup(String hash) {
+    if (editor.value != null) return false;
+    final p = findPopup(hash);
+    if (p == null) return false;
+    popup.value = p;
+    onActivity?.call('native_dashboard_popup');
+    return true;
+  }
+
+  void closePopup() => popup.value = null;
+
   /// Area names by id, and each entity's area, as Home Assistant's
   /// registries gave them this session.
   Map<String, String>? _areas;
@@ -573,6 +614,13 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     });
     homeViewPath.addListener(_follow);
     moreInfo.addListener(_follow);
+    popup.addListener(_follow);
+    // A popup belongs to the view it opened over.
+    viewPath.addListener(closePopup);
+    homeViewPath.addListener(closePopup);
+    editor.addListener(() {
+      if (editor.value != null) closePopup();
+    });
     _follow();
   }
 
@@ -769,6 +817,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     }
     current.value = null;
     moreInfo.value = null;
+    popup.value = null;
     openedAt = null;
   }
 
@@ -1135,6 +1184,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     ],
     // The more info dialog's entity, which need not be on the view.
     ?moreInfo.value,
+    // The open popup's cards, from whichever view holds it.
+    ...?popup.value?.entityIds,
     ..._previewIds,
     // Entities a template card reads besides its own.
     for (final held in _heldIds.values) ...held,
@@ -1904,6 +1955,11 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         }
       case 'navigate':
         final path = '${action['navigation_path'] ?? ''}';
+        // `#` and a name opens that Popup card, as in Bubble Card.
+        if (path.startsWith('#')) {
+          openPopup(path);
+          return true;
+        }
         final link = kioskLinkAction(path);
         if (link != null && link['type'] == 'native_dashboard') {
           open('${link['path']}', view: link['view'] as String?);
@@ -2487,6 +2543,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     words.dispose();
     precisions.dispose();
     moreInfo.dispose();
+    popup.dispose();
     editor.value?.dispose();
     editor.dispose();
     themeId.dispose();

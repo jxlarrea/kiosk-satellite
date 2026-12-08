@@ -11848,6 +11848,66 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsUnit => 'Jednostka';
 
   @override
+  String get nativeDashboardsSeparator => 'Separator';
+
+  @override
+  String get nativeDashboardsSeparatorHint =>
+      'Linia, linia z tytułem lub pusta przestrzeń między kartami.';
+
+  @override
+  String get nativeDashboardsBubble => 'Bubble';
+
+  @override
+  String get nativeDashboardsBubbleHint =>
+      'Zaokrąglony przycisk z suwakiem i przyciskami dodatkowymi w stylu Bubble Card.';
+
+  @override
+  String get nativeDashboardsPopup => 'Okno wyskakujące';
+
+  @override
+  String get nativeDashboardsPopupHint =>
+      'Karty w panelu, który wysuwa się od dołu, gdy otworzy go przycisk lub link.';
+
+  @override
+  String get nativeDashboardsSeparatorLine => 'Linia';
+
+  @override
+  String get nativeDashboardsSeparatorSpace => 'Odstęp';
+
+  @override
+  String get nativeDashboardsLineStyle => 'Styl linii';
+
+  @override
+  String get nativeDashboardsLineSolid => 'Ciągła';
+
+  @override
+  String get nativeDashboardsLineDashed => 'Kreskowana';
+
+  @override
+  String get nativeDashboardsLineDotted => 'Kropkowana';
+
+  @override
+  String get nativeDashboardsThickness => 'Grubość';
+
+  @override
+  String get nativeDashboardsSpacing => 'Odstępy';
+
+  @override
+  String get nativeDashboardsBubbleSwitch => 'Przełącznik';
+
+  @override
+  String get nativeDashboardsBubbleSlider => 'Suwak';
+
+  @override
+  String get nativeDashboardsSlideToOff => 'Wyłączanie suwakiem';
+
+  @override
+  String get nativeDashboardsSubButtons => 'Przyciski dodatkowe';
+
+  @override
+  String get nativeDashboardsCloseAfter => 'Zamknij po';
+
+  @override
   String get nativeDashboardsGraphMin => 'Min';
 
   @override

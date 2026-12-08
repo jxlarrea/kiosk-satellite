@@ -15,6 +15,7 @@ import 'extra_cards.dart';
 import 'light_card.dart';
 import 'media_card.dart';
 import 'graph_cards.dart';
+import 'separator_card.dart';
 import 'template_cards.dart';
 
 /// Where one card sits, in its view's coordinates.
@@ -243,6 +244,7 @@ double cardAutoHeight(
 }) => switch (card.type) {
   'vertical-stack' ||
   'horizontal-stack' => stackLayout(card, width, m, shows: shows).height,
+  'separator' => separatorHeight(card, m),
   'button' => buttonHeight(card, m),
   'mini-graph' => miniGraphHeight(card, width, m),
   'clock-weather' => clockWeatherHeight(card, m),
@@ -352,6 +354,23 @@ int measureKey(DashboardCard card) =>
 
 /// The cards of [section] at [sectionWidth], from its top left corner, and
 /// the height they take.
+/// Where [cards] stand on a 12 column grid [width] wide, as a section
+/// lays them out, and their height: a popup's cards in its sheet.
+({List<CardPlacement> cards, double height}) packCards(
+  List<DashboardCard> cards,
+  double width,
+  DashboardMetrics m, {
+  bool Function(Object? visibility)? shows,
+}) => _packSection(
+  [
+    for (final c in cards)
+      if (shows == null || shows(c.config['visibility'])) c,
+  ],
+  width,
+  m,
+  shows: shows,
+);
+
 ({List<CardPlacement> cards, double height}) _packSection(
   List<DashboardCard> sectionCards,
   double sectionWidth,
@@ -369,6 +388,9 @@ int measureKey(DashboardCard card) =>
   var row = 0, col = 0, lineRows = 0;
   final placed = <(DashboardCard, int, int, int, int)>[];
   for (final card in sectionCards) {
+    // A popup shows over the dashboard when opened, not in its section:
+    // only the editor, which shows every card ([shows] null), places it.
+    if (card.isPopup && shows != null) continue;
     final heading = card.type == 'heading';
     final g = card.grid;
     final w = heading ? 12 : math.min(g.columns, 12);

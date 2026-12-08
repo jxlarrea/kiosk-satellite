@@ -369,6 +369,105 @@ void main() {
     expect(rgbs?['red'], matches(RegExp(r'^\d+,\d+,\d+$')));
   });
 
+  testWidgets('a separator, a Bubble card and a popup set their settings', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    // Separator: a line by default, its title and look, or a space.
+    var groups = cardSettings(context, {'type': 'separator'}, h24: false);
+    expect(groups.expand((g) => g.rows).any((r) => r.id == 'entity'), isFalse);
+    expect(row(groups, 'separator_style').value, 'line');
+    expect(row(groups, 'line_style').apply!('dotted')['line_style'], 'dotted');
+    expect(row(groups, 'thickness').apply!(3)['thickness'], 3);
+    expect(row(groups, 'spacing').apply!(8).containsKey('spacing'), isFalse);
+    expect(
+      groups.expand((g) => g.rows).any((r) => r.id == 'background_color'),
+      isFalse,
+    );
+    groups = cardSettings(context, {
+      'type': 'separator',
+      'separator_style': 'space',
+    }, h24: false);
+    expect(row(groups, 'height').value, 24);
+    expect(
+      groups.expand((g) => g.rows).any((r) => r.id == 'line_style'),
+      isFalse,
+    );
+
+    // Bubble: its type, what shows, a slider's range and its sub-buttons.
+    final bubble = <String, Object?>{
+      'type': 'bubble',
+      'entity': 'input_number.volume',
+      'button_type': 'slider',
+      'sub_button': [
+        {'entity': 'light.desk'},
+      ],
+    };
+    groups = cardSettings(context, bubble, h24: false);
+    expect(groups.map((g) => g.key), containsAll(['sub_buttons', 'actions']));
+    expect(row(groups, 'button_type').value, 'slider');
+    expect(
+      row(groups, 'button_type').apply!('switch').containsKey('button_type'),
+      isFalse,
+    );
+    expect(row(groups, 'min_value').apply!('5')['min_value'], 5);
+    expect(row(groups, 'bubble_show').value, ['name', 'icon', 'state']);
+    final shown = row(groups, 'bubble_show').apply!(['name', 'last_changed']);
+    expect(shown['show_icon'], false);
+    expect(shown['show_state'], false);
+    expect(shown['show_last_changed'], true);
+    expect(
+      (row(groups, 'sub_names').apply!(true)['sub_button'] as List).single,
+      {'entity': 'light.desk', 'show_name': true},
+    );
+
+    // Popup: its link, how long it stays open and its cards, with no size
+    // or visibility of its own.
+    final popup = <String, Object?>{
+      'type': 'popup',
+      'name': 'Kitchen',
+      'cards': [
+        {'type': 'tile', 'entity': 'light.desk'},
+      ],
+    };
+    groups = cardSettings(context, popup, h24: false);
+    expect(groups.map((g) => g.key), isNot(contains('size')));
+    expect(groups.map((g) => g.key), isNot(contains('visibility')));
+    expect(groups.map((g) => g.key), contains('cards'));
+    expect(row(groups, 'hash').value, '#Kitchen');
+    expect(row(groups, 'hash').apply!('#back yard')['hash'], 'back-yard');
+    expect(row(groups, 'auto_close').apply!(30)['auto_close'], 30000);
+    expect(
+      row(groups, 'auto_close').apply!(0).containsKey('auto_close'),
+      isFalse,
+    );
+
+    // A navigate action can go to the dashboard's popups by their links.
+    final view = DashboardView.fromJson({
+      'path': 'main',
+      'sections': [
+        {
+          'cards': [
+            {...popup, 'hash': 'kitchen'},
+          ],
+        },
+      ],
+    }, 0);
+    groups = cardSettings(
+      context,
+      {
+        'type': 'tile',
+        'entity': 'light.desk',
+        'tap_action': {'action': 'navigate', 'navigation_path': '#kitchen'},
+      },
+      h24: false,
+      views: [view],
+    );
+    final goto = row(groups, 'tap_action:goto');
+    expect(goto.options.map((o) => o.$1), contains('#kitchen'));
+    expect(goto.value, '#kitchen');
+  });
+
   testWidgets('a dock and a Navigation card describe their settings', (
     tester,
   ) async {

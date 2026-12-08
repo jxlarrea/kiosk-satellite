@@ -11204,6 +11204,63 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsUnit => '单位';
 
   @override
+  String get nativeDashboardsSeparator => '分隔线';
+
+  @override
+  String get nativeDashboardsSeparatorHint => '卡片之间的一条线、带标题的线或空白。';
+
+  @override
+  String get nativeDashboardsBubble => 'Bubble';
+
+  @override
+  String get nativeDashboardsBubbleHint => 'Bubble Card 风格的圆角按钮，带滑块和子按钮。';
+
+  @override
+  String get nativeDashboardsPopup => '弹出窗口';
+
+  @override
+  String get nativeDashboardsPopupHint => '由按钮或链接打开后从底部滑出的卡片面板。';
+
+  @override
+  String get nativeDashboardsSeparatorLine => '线条';
+
+  @override
+  String get nativeDashboardsSeparatorSpace => '空白';
+
+  @override
+  String get nativeDashboardsLineStyle => '线条样式';
+
+  @override
+  String get nativeDashboardsLineSolid => '实线';
+
+  @override
+  String get nativeDashboardsLineDashed => '虚线';
+
+  @override
+  String get nativeDashboardsLineDotted => '点线';
+
+  @override
+  String get nativeDashboardsThickness => '粗细';
+
+  @override
+  String get nativeDashboardsSpacing => '间距';
+
+  @override
+  String get nativeDashboardsBubbleSwitch => '开关';
+
+  @override
+  String get nativeDashboardsBubbleSlider => '滑块';
+
+  @override
+  String get nativeDashboardsSlideToOff => '滑到底关闭';
+
+  @override
+  String get nativeDashboardsSubButtons => '子按钮';
+
+  @override
+  String get nativeDashboardsCloseAfter => '自动关闭';
+
+  @override
   String get nativeDashboardsGraphMin => '最低';
 
   @override
@@ -29277,6 +29334,63 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsUnit => '单位';
+
+  @override
+  String get nativeDashboardsSeparator => '分隔线';
+
+  @override
+  String get nativeDashboardsSeparatorHint => '卡片之间的一条线、带标题的线或空白。';
+
+  @override
+  String get nativeDashboardsBubble => 'Bubble';
+
+  @override
+  String get nativeDashboardsBubbleHint => 'Bubble Card 风格的圆角按钮，带滑块和子按钮。';
+
+  @override
+  String get nativeDashboardsPopup => '弹出窗口';
+
+  @override
+  String get nativeDashboardsPopupHint => '由按钮或链接打开后从底部滑出的卡片面板。';
+
+  @override
+  String get nativeDashboardsSeparatorLine => '线条';
+
+  @override
+  String get nativeDashboardsSeparatorSpace => '空白';
+
+  @override
+  String get nativeDashboardsLineStyle => '线条样式';
+
+  @override
+  String get nativeDashboardsLineSolid => '实线';
+
+  @override
+  String get nativeDashboardsLineDashed => '虚线';
+
+  @override
+  String get nativeDashboardsLineDotted => '点线';
+
+  @override
+  String get nativeDashboardsThickness => '粗细';
+
+  @override
+  String get nativeDashboardsSpacing => '间距';
+
+  @override
+  String get nativeDashboardsBubbleSwitch => '开关';
+
+  @override
+  String get nativeDashboardsBubbleSlider => '滑块';
+
+  @override
+  String get nativeDashboardsSlideToOff => '滑到底关闭';
+
+  @override
+  String get nativeDashboardsSubButtons => '子按钮';
+
+  @override
+  String get nativeDashboardsCloseAfter => '自动关闭';
 
   @override
   String get nativeDashboardsGraphMin => '最低';

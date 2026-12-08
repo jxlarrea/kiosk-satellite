@@ -11961,6 +11961,66 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsUnit => 'Einheit';
 
   @override
+  String get nativeDashboardsSeparator => 'Trennlinie';
+
+  @override
+  String get nativeDashboardsSeparatorHint =>
+      'Eine Linie, eine Linie mit Titel oder ein Leerraum zwischen Karten.';
+
+  @override
+  String get nativeDashboardsBubble => 'Bubble';
+
+  @override
+  String get nativeDashboardsBubbleHint =>
+      'Eine abgerundete Schaltfläche mit Schieberegler und Unterschaltflächen im Stil von Bubble Card.';
+
+  @override
+  String get nativeDashboardsPopup => 'Popup';
+
+  @override
+  String get nativeDashboardsPopupHint =>
+      'Karten in einem Blatt, das nach oben gleitet, wenn eine Schaltfläche oder ein Link es öffnet.';
+
+  @override
+  String get nativeDashboardsSeparatorLine => 'Linie';
+
+  @override
+  String get nativeDashboardsSeparatorSpace => 'Leerraum';
+
+  @override
+  String get nativeDashboardsLineStyle => 'Linienstil';
+
+  @override
+  String get nativeDashboardsLineSolid => 'Durchgezogen';
+
+  @override
+  String get nativeDashboardsLineDashed => 'Gestrichelt';
+
+  @override
+  String get nativeDashboardsLineDotted => 'Gepunktet';
+
+  @override
+  String get nativeDashboardsThickness => 'Stärke';
+
+  @override
+  String get nativeDashboardsSpacing => 'Abstand';
+
+  @override
+  String get nativeDashboardsBubbleSwitch => 'Schalter';
+
+  @override
+  String get nativeDashboardsBubbleSlider => 'Schieberegler';
+
+  @override
+  String get nativeDashboardsSlideToOff => 'Zum Ausschalten schieben';
+
+  @override
+  String get nativeDashboardsSubButtons => 'Unterschaltflächen';
+
+  @override
+  String get nativeDashboardsCloseAfter => 'Schließen nach';
+
+  @override
   String get nativeDashboardsGraphMin => 'Min';
 
   @override

@@ -11923,6 +11923,66 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsUnit => 'Unité';
 
   @override
+  String get nativeDashboardsSeparator => 'Séparateur';
+
+  @override
+  String get nativeDashboardsSeparatorHint =>
+      'Une ligne, une ligne avec un titre ou un espace vide entre les cartes.';
+
+  @override
+  String get nativeDashboardsBubble => 'Bubble';
+
+  @override
+  String get nativeDashboardsBubbleHint =>
+      'Un bouton arrondi avec un curseur et des sous-boutons, dans le style de Bubble Card.';
+
+  @override
+  String get nativeDashboardsPopup => 'Fenêtre contextuelle';
+
+  @override
+  String get nativeDashboardsPopupHint =>
+      'Des cartes dans un panneau qui glisse vers le haut quand un bouton ou un lien l\'ouvre.';
+
+  @override
+  String get nativeDashboardsSeparatorLine => 'Ligne';
+
+  @override
+  String get nativeDashboardsSeparatorSpace => 'Espace';
+
+  @override
+  String get nativeDashboardsLineStyle => 'Style de ligne';
+
+  @override
+  String get nativeDashboardsLineSolid => 'Continue';
+
+  @override
+  String get nativeDashboardsLineDashed => 'Tirets';
+
+  @override
+  String get nativeDashboardsLineDotted => 'Pointillés';
+
+  @override
+  String get nativeDashboardsThickness => 'Épaisseur';
+
+  @override
+  String get nativeDashboardsSpacing => 'Espacement';
+
+  @override
+  String get nativeDashboardsBubbleSwitch => 'Interrupteur';
+
+  @override
+  String get nativeDashboardsBubbleSlider => 'Curseur';
+
+  @override
+  String get nativeDashboardsSlideToOff => 'Glisser pour éteindre';
+
+  @override
+  String get nativeDashboardsSubButtons => 'Sous-boutons';
+
+  @override
+  String get nativeDashboardsCloseAfter => 'Fermer après';
+
+  @override
   String get nativeDashboardsGraphMin => 'Min';
 
   @override

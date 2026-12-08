@@ -35,9 +35,9 @@ const ICONS = {
 // The card types by kind, as the kiosk's Add card picker groups them, with
 // their names, what they show and their icons.
 const CARD_GROUPS = [
-  ['controls', 'nativeDashboardsControls', ['tile', 'light', 'thermostat', 'cover', 'button', 'mini-media-player']],
+  ['controls', 'nativeDashboardsControls', ['tile', 'bubble', 'light', 'thermostat', 'cover', 'button', 'mini-media-player']],
   ['information', 'nativeDashboardsInformation', ['sensor', 'gauge', 'entities', 'mini-graph', 'clock-weather', 'clock', 'picture-entity', 'glance', 'badges', 'template']],
-  ['layout', 'nativeDashboardsLayout', ['heading', 'navigation', 'picture', 'markdown', 'vertical-stack']],
+  ['layout', 'nativeDashboardsLayout', ['heading', 'separator', 'navigation', 'picture', 'markdown', 'vertical-stack', 'popup']],
 ];
 const CARD_TEXT = {
   'vertical-stack': ['nativeDashboardsStack', 'nativeDashboardsStackHint'],
@@ -48,6 +48,9 @@ const CARD_TEXT = {
   button: ['gestureButton', 'nativeDashboardsButtonHint'],
   sensor: ['esphomeTypeSensorGroup', 'nativeDashboardsSensorHint'],
   gauge: ['nativeDashboardsGauge', 'nativeDashboardsGaugeHint'],
+  separator: ['nativeDashboardsSeparator', 'nativeDashboardsSeparatorHint'],
+  bubble: ['nativeDashboardsBubble', 'nativeDashboardsBubbleHint'],
+  popup: ['nativeDashboardsPopup', 'nativeDashboardsPopupHint'],
   entities: ['settingScreensaverGlanceEntitiesTitle', 'nativeDashboardsEntitiesHint'],
   'mini-graph': ['nativeDashboardsMiniGraph', 'nativeDashboardsMiniGraphHint'],
   'clock-weather': ['nativeDashboardsClockWeather', 'nativeDashboardsClockWeatherHint'],
@@ -63,6 +66,9 @@ const CARD_TEXT = {
   template: ['nativeDashboardsTemplateCard', 'nativeDashboardsTemplateCardHint'],
 };
 const CARD_ICONS = {
+  separator: 'M19,13H5V11H19V13Z',
+  bubble: 'M4.22,11.29L11.29,4.22C13.64,1.88 17.43,1.88 19.78,4.22C22.12,6.56 22.12,10.36 19.78,12.71L12.71,19.78C10.36,22.12 6.56,22.12 4.22,19.78C1.88,17.43 1.88,13.64 4.22,11.29M5.64,12.71C4.59,13.75 4.24,15.24 4.6,16.57L10.59,10.59L14.83,14.83L18.36,11.29C19.93,9.73 19.93,7.2 18.36,5.64C16.8,4.07 14.27,4.07 12.71,5.64L5.64,12.71Z',
+  popup: 'M18 18V20H4A2 2 0 0 1 2 18V8H4V18M22 6V14A2 2 0 0 1 20 16H8A2 2 0 0 1 6 14V6A2 2 0 0 1 8 4H20A2 2 0 0 1 22 6M20 6H8V14H20Z',
   gauge: 'M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12C20,14.4 19,16.5 17.3,18C15.9,16.7 14,16 12,16C10,16 8.2,16.7 6.7,18C5,16.5 4,14.4 4,12A8,8 0 0,1 12,4M14,5.89C13.62,5.9 13.26,6.15 13.1,6.54L11.81,9.77L11.71,10C11,10.13 10.41,10.6 10.14,11.26C9.73,12.29 10.23,13.45 11.26,13.86C12.29,14.27 13.45,13.77 13.86,12.74C14.12,12.08 14,11.32 13.57,10.76L13.67,10.5L14.96,7.29L14.97,7.26C15.17,6.75 14.92,6.17 14.41,5.96C14.28,5.91 14.15,5.89 14,5.89M10,6A1,1 0 0,0 9,7A1,1 0 0,0 10,8A1,1 0 0,0 11,7A1,1 0 0,0 10,6M7,9A1,1 0 0,0 6,10A1,1 0 0,0 7,11A1,1 0 0,0 8,10A1,1 0 0,0 7,9M17,9A1,1 0 0,0 16,10A1,1 0 0,0 17,11A1,1 0 0,0 18,10A1,1 0 0,0 17,9Z',
   'vertical-stack': 'M21 13H3A1 1 0 0 0 2 14V20A1 1 0 0 0 3 21H21A1 1 0 0 0 22 20V14A1 1 0 0 0 21 13M20 19H4V15H20M21 3H3A1 1 0 0 0 2 4V10A1 1 0 0 0 3 11H21A1 1 0 0 0 22 10V4A1 1 0 0 0 21 3M20 9H4V5H20Z',
   'tile': 'M20,20H4A2,2 0 0,1 2,18V6A2,2 0 0,1 4,4H20A2,2 0 0,1 22,6V18A2,2 0 0,1 20,20M4,6V18H20V6H4Z',
@@ -300,7 +306,8 @@ function askSize(w, h) {
 /// The Add card picker, in the frame and look of the entity and dashboard
 /// pickers: a search, chips for each kind of card and a tile for each
 /// type. The type, or null when dismissed.
-// [inStack] leaves out the Stack, as a stack holds no stack.
+// [inStack] leaves out the Stack and the Popup, as a stack or a popup
+// holds neither.
 export async function pickCardType({ inStack = false } = {}) {
   // The cards the kiosk's plugins bring join their kinds, after the app's.
   const r = await cmd('dashboardPluginCards').catch(() => null);
@@ -346,7 +353,7 @@ export async function pickCardType({ inStack = false } = {}) {
       for (const [group, , types] of CARD_GROUPS) {
         if (st.group && st.group !== group) continue;
         for (const type of [...types, ...plugin.filter((c) => c.group === group).map((c) => c.type)]) {
-          if (inStack && type === 'vertical-stack') continue;
+          if (inStack && (type === 'vertical-stack' || type === 'popup')) continue;
           const mine = own.get(type);
           const [nameId, hintId] = CARD_TEXT[type] || [];
           const name = mine ? mine.name : t(nameId), hint = mine ? mine.description || '' : t(hintId);

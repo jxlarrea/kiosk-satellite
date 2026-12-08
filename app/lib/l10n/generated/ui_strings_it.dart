@@ -11896,6 +11896,66 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsUnit => 'Unità';
 
   @override
+  String get nativeDashboardsSeparator => 'Separatore';
+
+  @override
+  String get nativeDashboardsSeparatorHint =>
+      'Una linea, una linea con titolo o uno spazio vuoto tra le schede.';
+
+  @override
+  String get nativeDashboardsBubble => 'Bubble';
+
+  @override
+  String get nativeDashboardsBubbleHint =>
+      'Un pulsante arrotondato con cursore e sottopulsanti, nello stile di Bubble Card.';
+
+  @override
+  String get nativeDashboardsPopup => 'Popup';
+
+  @override
+  String get nativeDashboardsPopupHint =>
+      'Schede in un pannello che scorre dal basso quando un pulsante o un link lo apre.';
+
+  @override
+  String get nativeDashboardsSeparatorLine => 'Linea';
+
+  @override
+  String get nativeDashboardsSeparatorSpace => 'Spazio';
+
+  @override
+  String get nativeDashboardsLineStyle => 'Stile linea';
+
+  @override
+  String get nativeDashboardsLineSolid => 'Continua';
+
+  @override
+  String get nativeDashboardsLineDashed => 'Tratteggiata';
+
+  @override
+  String get nativeDashboardsLineDotted => 'Punteggiata';
+
+  @override
+  String get nativeDashboardsThickness => 'Spessore';
+
+  @override
+  String get nativeDashboardsSpacing => 'Spaziatura';
+
+  @override
+  String get nativeDashboardsBubbleSwitch => 'Interruttore';
+
+  @override
+  String get nativeDashboardsBubbleSlider => 'Cursore';
+
+  @override
+  String get nativeDashboardsSlideToOff => 'Scorri per spegnere';
+
+  @override
+  String get nativeDashboardsSubButtons => 'Sottopulsanti';
+
+  @override
+  String get nativeDashboardsCloseAfter => 'Chiudi dopo';
+
+  @override
   String get nativeDashboardsGraphMin => 'Min';
 
   @override

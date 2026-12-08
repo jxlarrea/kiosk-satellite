@@ -20547,6 +20547,120 @@ abstract class UiStrings {
   /// **'Unit'**
   String get nativeDashboardsUnit;
 
+  /// The Separator card in Add card: a line, a titled line or an empty space that sets cards apart.
+  ///
+  /// In en, this message translates to:
+  /// **'Separator'**
+  String get nativeDashboardsSeparator;
+
+  /// What the Separator card does, under its name in Add card.
+  ///
+  /// In en, this message translates to:
+  /// **'A line, a line with a title or an empty space between cards.'**
+  String get nativeDashboardsSeparatorHint;
+
+  /// The Bubble card in Add card, named after the popular Bubble Card for Home Assistant: a rounded pill shaped button. Keep Bubble as a name.
+  ///
+  /// In en, this message translates to:
+  /// **'Bubble'**
+  String get nativeDashboardsBubble;
+
+  /// What the Bubble card does, under its name in Add card. Bubble Card is the name of a Home Assistant card and stays as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'A rounded button with a slider and sub-buttons, in the style of Bubble Card.'**
+  String get nativeDashboardsBubbleHint;
+
+  /// The Popup card in Add card and its label in the editor: cards shown in a sheet over the dashboard when a button or link opens it.
+  ///
+  /// In en, this message translates to:
+  /// **'Popup'**
+  String get nativeDashboardsPopup;
+
+  /// What the Popup card does, under its name in Add card.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards in a sheet that slides up when a button or link opens it.'**
+  String get nativeDashboardsPopupHint;
+
+  /// Separator card Style choice: a line.
+  ///
+  /// In en, this message translates to:
+  /// **'Line'**
+  String get nativeDashboardsSeparatorLine;
+
+  /// Separator card Style choice: an empty space with no line.
+  ///
+  /// In en, this message translates to:
+  /// **'Space'**
+  String get nativeDashboardsSeparatorSpace;
+
+  /// Separator card setting: how the line is drawn, solid, dashed or dotted.
+  ///
+  /// In en, this message translates to:
+  /// **'Line style'**
+  String get nativeDashboardsLineStyle;
+
+  /// Line style choice: a continuous line.
+  ///
+  /// In en, this message translates to:
+  /// **'Solid'**
+  String get nativeDashboardsLineSolid;
+
+  /// Line style choice: a line of short dashes.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashed'**
+  String get nativeDashboardsLineDashed;
+
+  /// Line style choice: a line of dots.
+  ///
+  /// In en, this message translates to:
+  /// **'Dotted'**
+  String get nativeDashboardsLineDotted;
+
+  /// Separator card setting: how thick the line is, in pixels.
+  ///
+  /// In en, this message translates to:
+  /// **'Thickness'**
+  String get nativeDashboardsThickness;
+
+  /// Separator card setting: the room above and under the line, in pixels.
+  ///
+  /// In en, this message translates to:
+  /// **'Spacing'**
+  String get nativeDashboardsSpacing;
+
+  /// Bubble card Type choice: the button turns its entity on and off.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch'**
+  String get nativeDashboardsBubbleSwitch;
+
+  /// Bubble card Type choice: the button sets a level, such as brightness, by dragging across it. A noun.
+  ///
+  /// In en, this message translates to:
+  /// **'Slider'**
+  String get nativeDashboardsBubbleSlider;
+
+  /// Bubble card setting for a light: dragging the slider all the way down turns the light off. Without it the slider stops at 1%.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide to turn off'**
+  String get nativeDashboardsSlideToOff;
+
+  /// Bubble card settings group and list: the small extra buttons inside the card, each for an entity of its own.
+  ///
+  /// In en, this message translates to:
+  /// **'Sub-buttons'**
+  String get nativeDashboardsSubButtons;
+
+  /// Popup card setting: the popup closes on its own after this many seconds with no touch. Never keeps it open.
+  ///
+  /// In en, this message translates to:
+  /// **'Close after'**
+  String get nativeDashboardsCloseAfter;
+
   /// Mini graph card: label over the lowest reading of the hours shown, as mini-graph-card's extrema. Keep it short, an abbreviation is fine.
   ///
   /// In en, this message translates to:
