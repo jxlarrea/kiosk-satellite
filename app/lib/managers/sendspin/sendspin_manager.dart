@@ -138,6 +138,20 @@ class SendspinManager extends Manager {
     if (_queueHolders.isEmpty && !queueOpen) queueItems.value = const [];
   }
 
+  /// The queue as it is now: the kept one while the panel or a holder
+  /// keeps it fetched, else fetched once and not kept.
+  Future<({List<Map<String, Object?>> items, int upNext})> readQueue() async {
+    if (!queueAvailable)
+      return (items: const <Map<String, Object?>>[], upNext: 0);
+    if (!_queueWanted) {
+      await refreshQueue();
+      final read = (items: queueItems.value, upNext: queueUpNext.value);
+      if (!_queueWanted) queueItems.value = const [];
+      return read;
+    }
+    return (items: queueItems.value, upNext: queueUpNext.value);
+  }
+
   String _queueId = '';
 
   /// Whether the playing track is a favorite in Music Assistant: null
@@ -3672,18 +3686,24 @@ class SendspinManager extends Manager {
 
   /// Mute or unmute the shown player: the view's speaker button beside
   /// the volume slider.
-  Future<bool> toggleMute() async {
+  Future<bool> toggleMute() => setMuted(!muted);
+
+  /// Mute or unmute the shown player, whatever it last reported: a
+  /// second call before the player reports the first still lands.
+  Future<bool> setMuted(bool on) async {
     if (_watcher case final watcher? when groupVolumeActive) {
-      return watcher.setGroupMute(!muted);
+      return watcher.setGroupMute(on);
     }
     if (_remote case final remote? when !_deviceVolume) {
-      return remote.setMute(!muted);
+      return remote.setMute(on);
     }
     final level = _localMuteLevel;
-    if (level != null) {
+    if (!on) {
+      if (level == null) return true;
       _localMuteLevel = null;
       return _setLocalVolume(level);
     }
+    if (level != null) return true;
     final current = _localMaster
         ? volumeLevel
         : _settings.get(defs.mediaVolume).toInt();

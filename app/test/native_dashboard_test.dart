@@ -5624,6 +5624,8 @@ class _FakeMedia implements DashboardMedia {
   @override
   Future<void> toggleMute() async => muted = !muted;
   @override
+  Future<void> setMuted(bool on) async => muted = on;
+  @override
   Future<Uint8List?> artwork(String url) async => null;
   @override
   bool get libraryAvailable => true;
@@ -5643,7 +5645,16 @@ class _FakeMedia implements DashboardMedia {
   void releaseQueue(Object holder) => queueHolders.remove(holder);
   final playedItems = <String>[];
   @override
-  Future<void> playQueueItem(String id) async => playedItems.add(id);
+  Future<bool> playQueueItem(String id) async {
+    playedItems.add(id);
+    return true;
+  }
+
+  @override
+  bool get queueAvailable => true;
+  @override
+  Future<({List<Map<String, Object?>> items, int upNext})> readQueue() async =>
+      (items: queue.value, upNext: queueUpNext.value);
 }
 
 class _FakeTextures implements CardTextureHost {

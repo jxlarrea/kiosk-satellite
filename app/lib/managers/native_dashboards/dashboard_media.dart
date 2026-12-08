@@ -23,6 +23,9 @@ abstract class DashboardMedia {
   bool get muted;
   Future<void> toggleMute();
 
+  /// Mutes or unmutes it, whatever it last reported.
+  Future<void> setMuted(bool muted);
+
   /// previous, play, pause or next.
   Future<void> control(String command);
   Future<void> setVolume(int percent);
@@ -49,6 +52,13 @@ abstract class DashboardMedia {
   void holdQueue(Object holder);
   void releaseQueue(Object holder);
 
+  /// Whether the player has a queue to list.
+  bool get queueAvailable;
+
+  /// The queue as it is now, fetched once when nothing holds it.
+  Future<({List<Map<String, Object?>> items, int upNext})> readQueue();
+
   /// Plays the queue's item [id], as a tap on a row of the panel does.
-  Future<void> playQueueItem(String id);
+  /// False when the player did not take it.
+  Future<bool> playQueueItem(String id);
 }

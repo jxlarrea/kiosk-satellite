@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../native_dashboards/dashboard_media.dart';
 import '../../core/command_registry.dart';
 import '../../core/event_bus.dart';
 import '../../core/events.dart';
@@ -94,6 +95,7 @@ class PluginHostApi {
     this.voice,
     this.screensaverModes,
     this.screensaver,
+    this.player,
   }) {
     _events = bus.stream.listen(_onEvent);
     ha?.emit = _onHaEvent;
@@ -103,6 +105,9 @@ class PluginHostApi {
     screensaver?.view.addListener(_onScreensaverAppearance);
     screensaver?.night.addListener(_onScreensaverAppearance);
     _screensaverAppearanceSent = jsonEncode(_screensaverAppearance());
+    player?.nowPlaying.addListener(_onNowPlaying);
+    player?.queue.addListener(_onQueue);
+    player?.queueUpNext.addListener(_onQueue);
   }
 
   final CommandRegistry commands;
@@ -124,6 +129,10 @@ class PluginHostApi {
 
   /// The screensaver's look, for screensaver.appearance.
   final PluginScreensaverFeed? screensaver;
+
+  /// The player Now Playing shows, for getNowPlaying, the queue and the
+  /// player controls.
+  final DashboardMedia? player;
   late final StreamSubscription<AppEvent> _events;
   final _sessions = <String, _HostSession>{};
   bool _disposed = false;
@@ -172,6 +181,19 @@ class PluginHostApi {
     'getSendspinPlayer',
     'getLauncherApps',
     'getAlarmState',
+  ];
+
+  /// The player Now Playing shows and its queue, read and steered here
+  /// rather than through the command registry.
+  static const playerCommandNames = [
+    'getNowPlaying',
+    'getPlayerQueue',
+    'getPlayerArtwork',
+  ];
+  static const playerControlNames = [
+    'playQueueItem',
+    'setPlayerVolume',
+    'setPlayerMuted',
   ];
   static const controlNames = [
     'startScreensaver',
@@ -318,7 +340,16 @@ class PluginHostApi {
             value >= 0 &&
             value <= 100;
       case 'setWakeWordMuted':
+      case 'setPlayerMuted':
         return params.length == 1 && params['muted'] is bool;
+      case 'getPlayerArtwork':
+        return keys({'id'}) && (params.isEmpty || text('id'));
+      case 'playQueueItem':
+        return keys({'id'}) && text('id');
+      case 'setPlayerVolume':
+        final percent = params['percent'];
+        final value = percent is String ? num.tryParse(percent.trim()) : null;
+        return keys({'percent'}) && value != null && value >= 0 && value <= 100;
       case 'sendspinControl':
         return keys({'command'}) &&
             const [
@@ -421,6 +452,8 @@ class PluginHostApi {
     'browser.state',
     'sendspin.player',
     'alarm.state',
+    'player.state',
+    'player.queue',
   ];
 
   /// The controls that run an alarm command. They answer with the reason
@@ -628,6 +661,7 @@ class PluginHostApi {
 
   void _closeSession(_HostSession session) {
     session.close();
+    player?.releaseQueue(session);
     unawaited(
       commands.execute('haPluginUnwatchEntity', {'owner': session.owner}),
     );
@@ -674,6 +708,8 @@ class PluginHostApi {
         return;
       }
       session.subscriptions.add(name);
+      // A plugin that follows the queue keeps it fetched meanwhile.
+      if (name == 'player.queue') player?.holdQueue(session);
       if (entityId != null) {
         unawaited(
           commands.execute('haPluginWatchEntity', {
@@ -685,6 +721,7 @@ class PluginHostApi {
     } else {
       session.subscriptions.remove(name);
       session.pending.remove(name);
+      if (name == 'player.queue') player?.releaseQueue(session);
       if (entityId != null) {
         unawaited(
           commands.execute('haPluginUnwatchEntity', {
@@ -705,10 +742,12 @@ class PluginHostApi {
     }
     final name = args['command'];
     final params = args['arguments'];
-    final isControl = controlNames.contains(name);
+    final isControl =
+        controlNames.contains(name) || playerControlNames.contains(name);
     if (name is! String ||
         (name != 'getHostApi' &&
             !(session.canRead && commandNames.contains(name)) &&
+            !(session.canRead && playerCommandNames.contains(name)) &&
             !(session.canRead &&
                 session.canNoise &&
                 noiseCommandNames.contains(name)) &&
@@ -764,6 +803,7 @@ class PluginHostApi {
         'commands': [
           'getHostApi',
           if (session.canRead) ...commandNames.skip(1),
+          if (session.canRead) ...playerCommandNames,
           if (session.canRead && session.canNoise) ...noiseCommandNames,
           if (session.canRead && session.canVoiceText) ...voiceTextCommandNames,
           if (session.canRead && session.canFaces) ...faceCommandNames,
@@ -772,6 +812,7 @@ class PluginHostApi {
           if (session.canScreensaver && screensaver?.setTint != null)
             ...screensaverTintCommandNames,
           if (session.canControl) ...controlNames,
+          if (session.canControl) ...playerControlNames,
         ],
         'events': [
           if (session.canRead) ...eventNames,
@@ -780,6 +821,10 @@ class PluginHostApi {
           if (session.canRead && session.canFaces) ...faceEventNames,
         ],
       }).toJson();
+    }
+    if (playerCommandNames.contains(name) ||
+        playerControlNames.contains(name)) {
+      return (await _playerCommand(name, params)).toJson();
     }
     if (name == 'getNavigationView') {
       return CommandResult.ok(_navigationView.toJson()).toJson();
@@ -1501,6 +1546,193 @@ class PluginHostApi {
         (parts[2]! & 0xFF);
   }
 
+  /// The player Now Playing shows, as plugins read it. `positionMs` is
+  /// where the track was at [at], moved on while it plays.
+  Map<String, Object?> nowPlayingState([DateTime? at]) {
+    final media = player;
+    final now = media?.nowPlaying.value;
+    String? text(String key) {
+      final v = now?[key];
+      return v == null || '$v'.isEmpty ? null : '$v';
+    }
+
+    int? whole(String key) => (now?[key] as num?)?.round();
+    final playing = now?['playing'] == true;
+    var position = whole('positionMs');
+    final received = whole('receivedAt');
+    final duration = whole('durationMs');
+    if (position != null && playing && received != null) {
+      position += (at ?? DateTime.now()).millisecondsSinceEpoch - received;
+      if (duration != null && duration > 0) {
+        position = position.clamp(0, duration);
+      }
+    }
+    final name = media?.playerName ?? '';
+    return {
+      'active': now != null,
+      'playing': playing,
+      'title': text('title'),
+      'artist': text('artist'),
+      'album': text('album'),
+      'artwork': text('artworkUrl') != null,
+      'positionMs': now == null ? null : position,
+      'durationMs': duration != null && duration > 0 ? duration : null,
+      'volume': now != null && (media?.volumeAvailable ?? false)
+          ? media!.volumeLevel
+          : null,
+      'muted': media?.muted ?? false,
+      'playerName': now == null || name.isEmpty ? null : name,
+      'commands': [
+        for (final c in (now?['supportedCommands'] as List? ?? const [])) '$c',
+      ],
+    };
+  }
+
+  /// A queue item as plugins read it.
+  static Map<String, Object?> queueItem(Map row) => {
+    'id': '${row['id'] ?? ''}',
+    'title': '${row['title'] ?? ''}',
+    'artist': '${row['artist'] ?? ''}'.isEmpty ? null : '${row['artist']}',
+    'durationMs': (row['durationMs'] as num?)?.round(),
+    'current': row['current'] == true,
+    'artwork': row['artworkUrl'] != null,
+  };
+
+  static const _unavailable = CommandResult.fail(
+    'KS could not complete this command. The feature may be unavailable.',
+  );
+
+  /// The largest artwork getPlayerArtwork sends, in bytes.
+  static const maxArtworkBytes = 2 * 1024 * 1024;
+
+  Future<CommandResult> _playerCommand(String name, Map params) async {
+    final media = player;
+    if (media == null) return _unavailable;
+    switch (name) {
+      case 'getNowPlaying':
+        return CommandResult.ok(nowPlayingState());
+      case 'getPlayerQueue':
+        final queue = await media.readQueue();
+        return CommandResult.ok({
+          'available': media.queueAvailable,
+          'upNext': queue.upNext,
+          // From the playing item on, as Now Playing lists what is next.
+          'items': [
+            for (final row in queue.items)
+              if (row['played'] != true) queueItem(row),
+          ],
+        });
+      case 'getPlayerArtwork':
+        final id = params['id'] as String?;
+        String? url;
+        if (id == null) {
+          url = media.nowPlaying.value?['artworkUrl'] as String?;
+        } else {
+          final rows = media.queue.value.isNotEmpty
+              ? media.queue.value
+              : (await media.readQueue()).items;
+          url =
+              rows.where((r) => r['id'] == id).firstOrNull?['artworkUrl']
+                  as String?;
+        }
+        if (url == null || url.isEmpty) {
+          return const CommandResult.fail('There is no artwork');
+        }
+        final bytes = await media.artwork(url);
+        if (bytes == null || bytes.isEmpty) {
+          return const CommandResult.fail('The artwork could not be loaded');
+        }
+        if (bytes.length > maxArtworkBytes) {
+          return const CommandResult.fail('The artwork is too large');
+        }
+        return CommandResult.ok({'data': base64Encode(bytes)});
+      case 'playQueueItem':
+        return await media.playQueueItem(params['id'] as String)
+            ? const CommandResult.ok()
+            : const CommandResult.fail('The player did not play the item');
+      case 'setPlayerVolume':
+        if (media.nowPlaying.value == null || !media.volumeAvailable) {
+          return const CommandResult.fail('The player takes no volume');
+        }
+        final percent = num.parse((params['percent'] as String).trim());
+        await media.setVolume(percent.round());
+        return const CommandResult.ok();
+      case 'setPlayerMuted':
+        if (media.nowPlaying.value == null) {
+          return const CommandResult.fail('Nothing is playing');
+        }
+        await media.setMuted(params['muted'] == true);
+        return const CommandResult.ok();
+    }
+    return _unavailable;
+  }
+
+  String? _nowPlayingSent;
+  int? _positionSent;
+  DateTime _positionSentAt = DateTime(0);
+  bool _playingSent = false;
+
+  /// What plays changed. A position report that only moves on with the
+  /// time sends nothing: a seek or a skip does.
+  void _onNowPlaying() {
+    final at = DateTime.now();
+    final state = nowPlayingState(at);
+    final position = state['positionMs'] as int?;
+    final sig = jsonEncode({...state, 'positionMs': null});
+    final expected = _positionSent == null
+        ? null
+        : _positionSent! +
+              (_playingSent
+                  ? at.difference(_positionSentAt).inMilliseconds
+                  : 0);
+    final jumped =
+        (position == null) != (expected == null) ||
+        (position != null &&
+            expected != null &&
+            (position - expected).abs() > 2000);
+    if (sig == _nowPlayingSent && !jumped) return;
+    _nowPlayingSent = sig;
+    _positionSent = position;
+    _positionSentAt = at;
+    _playingSent = state['playing'] == true;
+    for (final session in _sessions.values) {
+      if (!session.canRead || !session.subscriptions.contains('player.state')) {
+        continue;
+      }
+      session.pending['player.state'] = {
+        ...state,
+        'time': at.toUtc().toIso8601String(),
+      };
+      _schedule(session);
+    }
+  }
+
+  String? _queueSent;
+
+  /// The queue changed while a plugin holds it.
+  void _onQueue() {
+    final media = player;
+    if (media == null) return;
+    final rows = media.queue.value;
+    final sig = jsonEncode([
+      media.queueUpNext.value,
+      for (final r in rows)
+        if (r['played'] != true) [r['id'], r['current']],
+    ]);
+    if (sig == _queueSent) return;
+    _queueSent = sig;
+    for (final session in _sessions.values) {
+      if (!session.canRead || !session.subscriptions.contains('player.queue')) {
+        continue;
+      }
+      session.pending['player.queue'] = {
+        'upNext': media.queueUpNext.value,
+        'time': DateTime.now().toUtc().toIso8601String(),
+      };
+      _schedule(session);
+    }
+  }
+
   void _onScreensaverAppearance() {
     final appearance = _screensaverAppearance();
     if (appearance == null) return;
@@ -1751,6 +1983,12 @@ class PluginHostApi {
     voice?.level.removeListener(_onVoiceLevel);
     screensaver?.view.removeListener(_onScreensaverAppearance);
     screensaver?.night.removeListener(_onScreensaverAppearance);
+    player?.nowPlaying.removeListener(_onNowPlaying);
+    player?.queue.removeListener(_onQueue);
+    player?.queueUpNext.removeListener(_onQueue);
+    for (final session in _sessions.values) {
+      player?.releaseQueue(session);
+    }
     await _events.cancel();
   }
 

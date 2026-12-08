@@ -269,7 +269,8 @@ class AppContainer {
         settings: settings,
         log: log,
       )
-      ..runAction = gestures.runPluginSettingAction;
+      ..runAction = gestures.runPluginSettingAction
+      ..player = kioskMedia;
     pluginActionNames = plugins.actionNames;
     // A snapshot binding the camera mid-scan would take it from the scanner.
     deviceCamera.scannerActive = () => motion.scannerHeld;
@@ -328,7 +329,7 @@ class AppContainer {
             language: () => settings.get(uiLanguage),
           )
           ..runKioskAction = gestures.runGestureAction
-          ..media = _KioskDashboardMedia(this)
+          ..media = kioskMedia
           ..onFeedback = _nativeDashboardFeedback
           ..cameraStream = homeAssistant.cameraStreamUrl
           ..cameraSnapshot = homeAssistant.cameraSnapshotTarget
@@ -515,6 +516,10 @@ class AppContainer {
   late final AlarmManager alarms;
   late final CalendarManager calendar;
   late final NativeDashboardManager nativeDashboards;
+
+  /// The player Now Playing shows, as native dashboards and plugins read
+  /// and steer it.
+  late final DashboardMedia kioskMedia = _KioskDashboardMedia(this);
 
   /// Edit mode on the kiosk's screen dismisses the screensaver and keeps
   /// it away until editing ends, which starts its countdown again.
@@ -1234,6 +1239,9 @@ class _KioskDashboardMedia implements DashboardMedia {
   Future<void> toggleMute() => c.sendspin.toggleMute();
 
   @override
+  Future<void> setMuted(bool muted) => c.sendspin.setMuted(muted);
+
+  @override
   Future<Uint8List?> artwork(String url) => c.sendspin.loadArtwork(url);
 
   @override
@@ -1256,5 +1264,12 @@ class _KioskDashboardMedia implements DashboardMedia {
   void releaseQueue(Object holder) => c.sendspin.releaseQueue(holder);
 
   @override
-  Future<void> playQueueItem(String id) => c.sendspin.playQueueItem(id);
+  bool get queueAvailable => c.sendspin.queueAvailable;
+
+  @override
+  Future<({List<Map<String, Object?>> items, int upNext})> readQueue() =>
+      c.sendspin.readQueue();
+
+  @override
+  Future<bool> playQueueItem(String id) => c.sendspin.playQueueItem(id);
 }

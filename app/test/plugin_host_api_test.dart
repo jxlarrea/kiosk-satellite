@@ -1,3 +1,5 @@
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_media.dart';
+import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 
@@ -90,7 +92,10 @@ void main() {
       }
       final result = await read('getHostApi');
       expect(result['ok'], true);
-      expect((result['data'] as Map)['commands'], PluginHostApi.commandNames);
+      expect((result['data'] as Map)['commands'], [
+        ...PluginHostApi.commandNames,
+        ...PluginHostApi.playerCommandNames,
+      ]);
       expect((result['data'] as Map)['events'], PluginHostApi.eventNames);
       expect(executed, isEmpty);
     },
@@ -108,6 +113,7 @@ void main() {
       expect(catalog['commands'], [
         'getHostApi',
         ...PluginHostApi.controlNames,
+        ...PluginHostApi.playerControlNames,
       ]);
       expect(catalog['events'], isEmpty);
       register('isScreenOn', (_) async => const CommandResult.ok(true));
@@ -1735,6 +1741,190 @@ void main() {
     });
   });
 
+  group('Now playing and the queue', () {
+    late _Player player;
+
+    setUp(() async {
+      await api.dispose();
+      player = _Player();
+      api = PluginHostApi(
+        commands,
+        bus,
+        (event) async => sent.add(event),
+        player: player,
+      );
+      api.open({
+        ...session,
+        'capabilities': ['host.read', 'host.control'],
+      });
+    });
+
+    test('getNowPlaying reads what plays, without the artwork URL', () async {
+      var now = (await read('getNowPlaying'))['data'] as Map;
+      expect(now['active'], isFalse);
+      expect(now['title'], isNull);
+      expect(now['playerName'], isNull);
+      final at = DateTime.now().millisecondsSinceEpoch;
+      player.nowPlaying.value = {
+        'title': 'Teardrop',
+        'artist': 'Massive Attack',
+        'artworkUrl': 'https://ha.local/api/media_player_proxy/x?token=secret',
+        'playing': false,
+        'positionMs': 60000,
+        'durationMs': 330000,
+        'receivedAt': at,
+        'supportedCommands': ['play', 'pause', 'volume'],
+      };
+      now = (await read('getNowPlaying'))['data'] as Map;
+      expect(now, {
+        'active': true,
+        'playing': false,
+        'title': 'Teardrop',
+        'artist': 'Massive Attack',
+        'album': null,
+        'artwork': true,
+        'positionMs': 60000,
+        'durationMs': 330000,
+        'volume': 40,
+        'muted': false,
+        'playerName': 'Living room',
+        'commands': ['play', 'pause', 'volume'],
+      });
+      expect(jsonEncode(now), isNot(contains('secret')));
+      // The artwork itself, by the bytes.
+      final art = (await read('getPlayerArtwork'))['data'] as Map;
+      expect(base64Decode(art['data'] as String), [1, 2, 3]);
+      expect(player.artworkAsked.single, contains('token=secret'));
+    });
+
+    test('player.state fires on a change, not on each report', () async {
+      subscribe('player.state');
+      final at = DateTime.now().millisecondsSinceEpoch;
+      Map<String, Object?> track(int position, int receivedAt) => {
+        'title': 'Teardrop',
+        'playing': true,
+        'positionMs': position,
+        'durationMs': 330000,
+        'receivedAt': receivedAt,
+      };
+      player.nowPlaying.value = track(60000, at);
+      await Future<void>.delayed(const Duration(milliseconds: 180));
+      expect(sent.single['event'], 'player.state');
+      expect((sent.single['payload'] as Map)['title'], 'Teardrop');
+      sent.clear();
+      // A report a second on that matches the time passing sends nothing.
+      player.nowPlaying.value = track(61000, at + 1000);
+      await Future<void>.delayed(const Duration(milliseconds: 180));
+      expect(sent, isEmpty);
+      // A seek does.
+      player.nowPlaying.value = track(200000, at + 1000);
+      await Future<void>.delayed(const Duration(milliseconds: 180));
+      expect(sent.single['event'], 'player.state');
+      sent.clear();
+      // So does a pause.
+      player.nowPlaying.value = {...track(200000, at), 'playing': false};
+      await Future<void>.delayed(const Duration(milliseconds: 180));
+      expect((sent.single['payload'] as Map)['playing'], isFalse);
+    });
+
+    test('the queue is read, held while followed and played from', () async {
+      player.queue.value = [
+        {'id': 'a', 'title': 'Before', 'played': true},
+        {
+          'id': 'b',
+          'title': 'Teardrop',
+          'artist': 'Massive Attack',
+          'durationMs': 330000,
+          'artworkUrl': 'https://ma.local/b.jpg',
+          'current': true,
+        },
+        {'id': 'c', 'title': 'Angel', 'artist': ''},
+      ];
+      player.queueUpNext.value = 1;
+      final queue = (await read('getPlayerQueue'))['data'] as Map;
+      expect(queue['available'], isTrue);
+      expect(queue['upNext'], 1);
+      expect(queue['items'], [
+        {
+          'id': 'b',
+          'title': 'Teardrop',
+          'artist': 'Massive Attack',
+          'durationMs': 330000,
+          'current': true,
+          'artwork': true,
+        },
+        {
+          'id': 'c',
+          'title': 'Angel',
+          'artist': null,
+          'durationMs': null,
+          'current': false,
+          'artwork': false,
+        },
+      ]);
+      final art = await read('getPlayerArtwork', params: {'id': 'b'});
+      expect(art['ok'], isTrue);
+      expect(player.artworkAsked.last, 'https://ma.local/b.jpg');
+      expect(
+        (await read('getPlayerArtwork', params: {'id': 'c'}))['ok'],
+        false,
+      );
+      // Following the queue holds it fetched until the plugin lets go.
+      subscribe('player.queue');
+      expect(player.holders, hasLength(1));
+      player.queueUpNext.value = 0;
+      await Future<void>.delayed(const Duration(milliseconds: 180));
+      expect(sent.single['event'], 'player.queue');
+      expect((sent.single['payload'] as Map)['upNext'], 0);
+      subscribe('player.queue', subscribed: false);
+      expect(player.holders, isEmpty);
+      subscribe('player.queue');
+      api.close(session);
+      expect(player.holders, isEmpty);
+    });
+
+    test('the player controls need host.control and a player', () async {
+      api.open({
+        'id': 'reader',
+        'session': 'r',
+        'capabilities': ['host.read'],
+      });
+      final denied = await api.execute({
+        'id': 'reader',
+        'session': 'r',
+        'command': 'playQueueItem',
+        'arguments': {'id': 'c'},
+      });
+      expect(denied['ok'], isFalse);
+      expect((await read('playQueueItem', params: {'id': 'c'}))['ok'], true);
+      expect(player.played, ['c']);
+      // Nothing plays: no volume to set or mute to flip.
+      expect(
+        (await read('setPlayerVolume', params: {'percent': '30'}))['ok'],
+        isFalse,
+      );
+      player.nowPlaying.value = {'title': 'Angel', 'playing': true};
+      expect(
+        (await read('setPlayerVolume', params: {'percent': '30'}))['ok'],
+        isTrue,
+      );
+      expect(player.volumes, [30]);
+      expect(
+        (await read('setPlayerVolume', params: {'percent': '130'}))['ok'],
+        isFalse,
+      );
+      expect(
+        (await read('setPlayerMuted', params: {'muted': true}))['ok'],
+        isTrue,
+      );
+      expect(player.muted, isTrue);
+      await read('setPlayerMuted', params: {'muted': false});
+      expect(player.muted, isFalse);
+      // Each call sets the state asked for, whatever the player reported.
+      expect(player.mutes, [true, false]);
+    });
+  });
+
   group('Navigation view (issue #1366)', () {
     test('getNavigationView reads the view on screen', () async {
       expect((await read('getNavigationView'))['data'], {
@@ -2354,4 +2544,64 @@ class _FakeMa extends MaPluginSocket {
 
   @override
   void release(String owner) => released.add(owner);
+}
+
+class _Player implements DashboardMedia {
+  @override
+  final ValueNotifier<Map<String, Object?>?> nowPlaying = ValueNotifier(null);
+  @override
+  String get playerName => 'Living room';
+  @override
+  bool get volumeAvailable => true;
+  @override
+  int? get volumeLevel => 40;
+  @override
+  Future<void> control(String command) async {}
+  final volumes = <int>[];
+  @override
+  Future<void> setVolume(int percent) async => volumes.add(percent);
+  @override
+  bool muted = false;
+  @override
+  Future<void> toggleMute() async => muted = !muted;
+  final mutes = <bool>[];
+  @override
+  Future<void> setMuted(bool on) async {
+    mutes.add(on);
+    muted = on;
+  }
+
+  final artworkAsked = <String>[];
+  @override
+  Future<Uint8List?> artwork(String url) async {
+    artworkAsked.add(url);
+    return Uint8List.fromList([1, 2, 3]);
+  }
+
+  @override
+  bool get libraryAvailable => true;
+  @override
+  Future<void> showNowPlaying() async {}
+  @override
+  final ValueNotifier<List<Map<String, Object?>>> queue = ValueNotifier(
+    const [],
+  );
+  @override
+  final ValueNotifier<int> queueUpNext = ValueNotifier(0);
+  final holders = <Object>{};
+  @override
+  void holdQueue(Object holder) => holders.add(holder);
+  @override
+  void releaseQueue(Object holder) => holders.remove(holder);
+  @override
+  bool get queueAvailable => true;
+  @override
+  Future<({List<Map<String, Object?>> items, int upNext})> readQueue() async =>
+      (items: queue.value, upNext: queueUpNext.value);
+  final played = <String>[];
+  @override
+  Future<bool> playQueueItem(String id) async {
+    played.add(id);
+    return true;
+  }
 }

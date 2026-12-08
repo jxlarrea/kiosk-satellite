@@ -16,6 +16,7 @@ import 'plugin_directory.dart';
 import 'plugin_players.dart';
 import 'plugin_repository.dart';
 import '../home_assistant/plugin_ha_socket.dart';
+import '../native_dashboards/dashboard_media.dart';
 import '../native_dashboards/plugin_cards.dart';
 import '../sendspin/plugin_ma_socket.dart';
 import '../settings/definitions.dart' as defs;
@@ -377,6 +378,10 @@ class PluginManager extends Manager implements FleetPluginHost {
   /// before [init].
   PluginScreensaverFeed? screensaverFeed;
 
+  /// The player Now Playing shows, for getNowPlaying, the queue and the
+  /// player controls.
+  DashboardMedia? player;
+
   /// The device camera for the camera and barcode capabilities. Set by the
   /// app container before [init].
   PluginCamera? camera;
@@ -523,6 +528,7 @@ class PluginManager extends Manager implements FleetPluginHost {
       voice: voice,
       screensaverModes: screensaverModes,
       screensaver: screensaverFeed,
+      player: player,
     );
     channel.setMethodCallHandler((call) async {
       if (_disposed) return null;

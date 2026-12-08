@@ -67,6 +67,12 @@ void main() {
     expect(v("=contains(['a', 'b'], 'b')"), isTrue);
     expect(v("=join(['a', 'b'], '-')"), 'a-b');
     expect(v("=pad(7, 2)"), '07');
+    expect(v("=slice([1, 2, 3, 4, 5], 1, 3)"), [2, 3]);
+    expect(v("=slice([1, 2, 3, 4, 5], 2)"), [3, 4, 5]);
+    expect(v("=slice([1, 2, 3, 4, 5], -2)"), [4, 5]);
+    expect(v("=slice([1, 2, 3], 0, 9)"), [1, 2, 3]);
+    expect(v("=slice([1, 2, 3], 2, 1)"), isEmpty);
+    expect(v("=slice('kitchen', 0, 3)"), 'kit');
     expect(v('=unknown(1)'), isNull);
   });
 

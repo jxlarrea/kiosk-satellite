@@ -520,6 +520,21 @@ Object? basicTemplateFunction(String fn, List<Object?> a) {
       if (v is List) return v.any((e) => _equal(e, x));
       if (v is Map) return v.containsKey(x);
       return toText(v).contains(toText(x));
+    case 'slice':
+      // Part of a list or text, from start up to end, as JavaScript's
+      // slice: a negative place counts from the end.
+      final v = a.isEmpty ? null : a[0];
+      final length = v is List ? v.length : toText(v).length;
+      int at(int i, int fallback) {
+        final x = n(i)?.toInt();
+        if (x == null) return fallback;
+        return (x < 0 ? length + x : x).clamp(0, length);
+      }
+      final start = at(1, 0);
+      final end = math.max(start, at(2, length));
+      return v is List
+          ? v.sublist(start, end)
+          : toText(v).substring(start, end);
     case 'join':
       final v = a.isEmpty ? null : a[0];
       final sep = a.length > 1 ? toText(a[1]) : ', ';
