@@ -420,6 +420,14 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingScreensaverModeTitle",
     "description": "settingScreensaverModeDescription",
   },
+  "screensaver.native_dashboard": {
+    "title": "settingScreensaverNativeDashboardTitle",
+    "description": "settingScreensaverNativeDashboardDescription",
+  },
+  "screensaver.native_dashboard_double_tap": {
+    "title": "settingScreensaverNativeDashboardDoubleTapTitle",
+    "description": "settingScreensaverNativeDashboardDoubleTapDescription",
+  },
   "screensaver.dashboard_view": {
     "title": "settingScreensaverDashboardViewTitle",
     "description": "settingScreensaverDashboardViewDescription",
@@ -2839,6 +2847,10 @@ const settingMessageIds = <String, Map<String, String>>{
   "library.speaker_pill": {
     "title": "settingSendspinSpeakerPillTitle",
     "description": "settingLibrarySpeakerPillDescription",
+  },
+  "library.hidden": {
+    "title": "settingLibraryHiddenTitle",
+    "description": "settingLibraryHiddenDescription",
   },
   "library.text_scale": {
     "title": "settingSendspinFullscreenTextScaleTitle",

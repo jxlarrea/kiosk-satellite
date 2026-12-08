@@ -77,12 +77,22 @@ void main() {
             ),
           ),
         );
-        Future<void> toggle() async {
-          await tester.runAsync(() async {
-            await tester.tap(find.byType(SwitchListTile));
-            await Future<void>.delayed(const Duration(milliseconds: 100));
-          });
+        // The dialog waits on the device's address and the switch on the
+        // settings store, both real I/O that takes as long as it takes on
+        // a busy machine. Wait for the result rather than a fixed time.
+        Future<void> until(bool Function() done) async {
+          for (var i = 0; i < 200 && !done(); i++) {
+            await tester.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 25)),
+            );
+            await tester.pump();
+          }
           await tester.pumpAndSettle();
+        }
+
+        Future<void> toggle() async {
+          await tester.runAsync(() => tester.tap(find.byType(SwitchListTile)));
+          await until(() => find.byType(AlertDialog).evaluate().isNotEmpty);
         }
 
         await toggle();
@@ -97,11 +107,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(container.settings.get(remoteTls), initial);
         await toggle();
-        await tester.runAsync(() async {
-          await tester.tap(find.widgetWithText(FilledButton, 'Confirm'));
-          await Future<void>.delayed(const Duration(milliseconds: 100));
-        });
-        await tester.pumpAndSettle();
+        await tester.runAsync(
+          () => tester.tap(find.widgetWithText(FilledButton, 'Confirm')),
+        );
+        await until(() => container.settings.get(remoteTls) == !initial);
         expect(container.settings.get(remoteTls), !initial);
         expect(find.byType(AlertDialog), findsNothing);
       },

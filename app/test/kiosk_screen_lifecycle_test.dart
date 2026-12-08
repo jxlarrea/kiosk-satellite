@@ -177,5 +177,10 @@ void main() {
     expect(find.text('Settings').hitTestable(), findsOneWidget);
     // The browser's cover sync, set off by the dashboard, runs out.
     await tester.pump(const Duration(seconds: 2));
+    // The dashboard closes before the test ends. Open with no Home
+    // Assistant connection, it keeps the timer of the unreachable pill
+    // waiting, and the teardown runs too late to cancel it.
+    container.nativeDashboards.current.value = null;
+    await tester.pump();
   });
 }
