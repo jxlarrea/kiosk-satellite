@@ -818,24 +818,31 @@ class GraphPainter extends CustomPainter {
           )
           ..textDirection = ui.TextDirection.ltr
           ..layout();
-    // Labeled values: the scale stretches to round steps, so the top and
-    // bottom lines are labeled too, and the steps grow until the labels
-    // have room between them on a short graph.
+    // Labeled values, on the scale the lines have without them: round
+    // steps inside the readings' range, as many as have room, else the
+    // highest and lowest readings at the top and bottom, as
+    // mini-graph-card's labels.
     var valueStep = 0.0;
+    var valueTicks = <double>[];
     if (valueLabel != null) {
-      final low = lo, high = hi;
       final room = math.max(1.0, size.height - top - bottom);
-      // Two labels' height between lines: the top label hangs under its
-      // line and the next one stands over its own.
+      // Two labels' height between lines: a label at the top hangs under
+      // its line and the next one stands over its own.
       final gap = text('0').height * 2.2;
-      valueStep = niceStep((high - low) / 3);
-      while (true) {
-        lo = (low / valueStep).floor() * valueStep;
-        hi = (high / valueStep).ceil() * valueStep;
-        if (hi - lo < valueStep) hi = lo + valueStep;
-        final steps = ((hi - lo) / valueStep).round();
-        if (steps <= 1 || room / steps >= gap) break;
+      valueStep = niceStep((hi - lo) / 3);
+      while (valueStep / (hi - lo) * room < gap) {
         valueStep = niceStep(valueStep * 2);
+      }
+      for (
+        var v = (lo / valueStep).ceil() * valueStep;
+        v <= hi + valueStep * 1e-6;
+        v += valueStep
+      ) {
+        valueTicks.add(v);
+      }
+      if (valueTicks.length < 2) {
+        valueTicks = [lo, hi];
+        valueStep = (hi - lo) < 10 ? .1 : 1;
       }
     }
     final t0 = all.map((p) => p.at.millisecondsSinceEpoch).reduce(math.min);
@@ -870,14 +877,12 @@ class GraphPainter extends CustomPainter {
     final labels = <(TextPainter, Offset)>[];
     if (valueLabel case final label?) {
       final usable = size.height - top - bottom;
-      final steps = ((hi - lo) / valueStep).round();
-      for (var i = 0; i <= steps; i++) {
-        final v = lo + i * valueStep;
+      for (final (i, v) in valueTicks.indexed) {
         final y = top + (1 - (v - lo) / (hi - lo)) * usable;
         canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
         final u = unit;
         final t = text(
-          i == steps && u != null && u.isNotEmpty
+          i == valueTicks.length - 1 && u != null && u.isNotEmpty
               ? '${label(v, valueStep)} $u'
               : label(v, valueStep),
         );

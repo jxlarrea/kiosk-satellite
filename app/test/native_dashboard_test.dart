@@ -1257,9 +1257,27 @@ void main() {
     final recorder = ui.PictureRecorder();
     painter.paint(Canvas(recorder), const Size(400, 160));
     recorder.endRecording().dispose();
-    // Readings from about 17 to 23 take steps of 2 from 16 to 24, and
-    // the day's whole six hours inside the span.
-    expect(labels, ['16', '18', '20', '22', '24', '12h', '18h', '0h', '6h']);
+    // Readings from about 17 to 23 keep their scale, labeled at the
+    // steps of 2 inside it, and the day's whole six hours.
+    expect(labels, ['18', '20', '22', '12h', '18h', '0h', '6h']);
+    // A short graph with no room for the steps labels the highest and
+    // lowest readings, as mini-graph-card does.
+    labels.clear();
+    final short = ui.PictureRecorder();
+    GraphPainter(
+      lines: [
+        (color: const Color(0xFF03A9F4), points: points, thresholds: const []),
+      ],
+      width: 5,
+      smooth: true,
+      fill: true,
+      valueLabel: (v, step) {
+        labels.add(v.toStringAsFixed(0));
+        return v.toStringAsFixed(0);
+      },
+    ).paint(Canvas(short), const Size(400, 48));
+    short.endRecording().dispose();
+    expect(labels, ['17', '23']);
   });
 
   group('the screen', () {
