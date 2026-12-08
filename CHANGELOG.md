@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.7 - 2026-12-08
 
 ### Added
 - **Each badge of a Badges card has its own settings (#1756).** A tap on a badge in the card's **Entities** list now opens its own settings, on the kiosk and in the remote admin, with **Back** to the card. A badge sets its entity, name, icon and icon color, whether it shows its name, icon and state, its own **Tap** and **Hold** actions and its own **Visibility** conditions. Show name, icon and state follow the card until the badge sets its own. A badge whose conditions are not met is left out and the badges around it close the gap, so a garage door badge can show only while the door is open. A Badges card with none to show takes no room. The editor shows every badge. See [Badges](docs/native-dashboards.md#badges).
