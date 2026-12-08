@@ -11802,6 +11802,24 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsLinkCopied => 'Enlace copiado';
 
   @override
+  String get nativeDashboardsReplaceFromFile => 'Reemplazar desde un archivo';
+
+  @override
+  String nativeDashboardsReplaceTitle(String name) {
+    return '¿Reemplazar $name?';
+  }
+
+  @override
+  String get nativeDashboardsReplaceText =>
+      'Las vistas, tarjetas y docks del archivo reemplazan los de este panel. Su nombre y su enlace se mantienen, así que conserva su lugar como panel de inicio, en la rotación de vistas y en Compass.';
+
+  @override
+  String get nativeDashboardsReplace => 'Reemplazar';
+
+  @override
+  String get nativeDashboardsReplaced => 'Panel reemplazado';
+
+  @override
   String nativeDashboardsDeleteTitle(String name) {
     return '¿Eliminar $name?';
   }

@@ -20319,6 +20319,36 @@ abstract class UiStrings {
   /// **'Link copied'**
   String get nativeDashboardsLinkCopied;
 
+  /// Menu item of a dashboard: replaces its views, cards and docks with a file Export as file wrote, keeping its name and link.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace from file'**
+  String get nativeDashboardsReplaceFromFile;
+
+  /// Title of the confirmation before a file replaces a dashboard. {name} is its name.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace {name}?'**
+  String nativeDashboardsReplaceTitle(String name);
+
+  /// Text of the confirmation before a file replaces a dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'The file\'s views, cards and docks take the place of this dashboard\'s. Its name and link stay, so it keeps its place as the start dashboard, in view rotation and in Compass.'**
+  String get nativeDashboardsReplaceText;
+
+  /// Button of the confirmation that replaces a dashboard with a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get nativeDashboardsReplace;
+
+  /// Message after a file replaced a native dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard replaced'**
+  String get nativeDashboardsReplaced;
+
   /// Title of the confirmation before deleting a dashboard. {name} is its name.
   ///
   /// In en, this message translates to:

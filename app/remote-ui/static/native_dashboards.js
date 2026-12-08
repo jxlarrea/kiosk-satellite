@@ -263,7 +263,10 @@ function pickFile() {
   });
 }
 
-async function importFile(leader) {
+// Import from file, or with [into] Replace from file: the file takes the
+// place of that dashboard's views, cards and docks once confirmed, and the
+// dashboard keeps its name and link, as on the kiosk.
+async function importFile(leader, into = null) {
   const picked = await pickFile();
   if (!picked) return false;
   let file = null;
@@ -271,6 +274,15 @@ async function importFile(leader) {
   if (!file || file.format !== 'kiosk-satellite-dashboard') {
     showToast({ title: t('nativeDashboardsImportBadFile'), kind: 'error' });
     return false;
+  }
+  if (into) {
+    const yes = await messageBox({
+      title: t('nativeDashboardsReplaceTitle', { name: into.title }),
+      message: t('nativeDashboardsReplaceText'),
+      buttons: [t('commonCancel'), t('nativeDashboardsReplace')],
+      buttonText: (x) => x,
+    });
+    if (yes !== t('nativeDashboardsReplace')) return false;
   }
   let entityIds = false;
   if (file.entities === true) {
@@ -283,9 +295,11 @@ async function importFile(leader) {
     if (pick !== t('nativeDashboardsImportUse') && pick !== t('nativeDashboardsImportPick')) return false;
     entityIds = pick === t('nativeDashboardsImportUse');
   }
-  const title = await askName(t('nativeDashboardsImport'), String(file.dashboard?.title || ''), t('nativeDashboardsCreate'));
+  const title = into
+    ? into.title
+    : await askName(t('nativeDashboardsImport'), String(file.dashboard?.title || ''), t('nativeDashboardsCreate'));
   if (!title) return false;
-  const r = await cmd('dashboardImport', { file, title, entityIds });
+  const r = await cmd('dashboardImport', { file, title, entityIds, ...(into ? { id: into.id } : {}) });
   if (!r?.ok) {
     const e = String(r?.error || '');
     if (e === 'bad_file') showToast({ title: t('nativeDashboardsImportBadFile'), kind: 'error' });
@@ -293,6 +307,7 @@ async function importFile(leader) {
     else failed(r, leader);
     return false;
   }
+  if (into) showToast({ title: t('nativeDashboardsReplaced'), kind: 'success' });
   const missing = r.data?.missingPlugins || [];
   if (missing.length) {
     showToast({ title: t('nativeDashboardsImportMissingPlugins', { plugins: missing.join(', ') }), kind: 'warning' });
@@ -334,6 +349,9 @@ async function act(d, action, repaint) {
       break;
     case 'export':
       await exportFile(d);
+      break;
+    case 'replace':
+      await importFile(d.leader || '', d);
       break;
     case 'link':
       try {
@@ -427,6 +445,7 @@ export function renderDashboardList(root) {
           [t('nativeDashboardsEditOnKiosk'), () => act(d, 'editKiosk', paint)],
           [t('nativeDashboardsCopyLink'), () => act(d, 'link', paint)],
           [t('nativeDashboardsExport'), () => act(d, 'export', paint)],
+          [t('nativeDashboardsReplaceFromFile'), () => act(d, 'replace', paint)],
           [t('fleetDuplicate'), () => act(d, 'duplicate', paint)],
           [t('fleetRename'), () => act(d, 'rename', paint)],
           [t('commonDelete'), () => act(d, 'delete', paint), true],

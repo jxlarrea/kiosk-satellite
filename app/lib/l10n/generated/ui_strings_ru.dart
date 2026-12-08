@@ -11694,6 +11694,24 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsLinkCopied => 'Ссылка скопирована';
 
   @override
+  String get nativeDashboardsReplaceFromFile => 'Заменить из файла';
+
+  @override
+  String nativeDashboardsReplaceTitle(String name) {
+    return 'Заменить $name?';
+  }
+
+  @override
+  String get nativeDashboardsReplaceText =>
+      'Виды, карточки и доки из файла заменяют те, что есть в этой панели. Её название и ссылка остаются, поэтому она сохраняет своё место стартовой панели, в смене видов и в Compass.';
+
+  @override
+  String get nativeDashboardsReplace => 'Заменить';
+
+  @override
+  String get nativeDashboardsReplaced => 'Панель заменена';
+
+  @override
   String nativeDashboardsDeleteTitle(String name) {
     return 'Удалить $name?';
   }

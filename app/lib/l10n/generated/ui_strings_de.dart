@@ -11841,6 +11841,24 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsLinkCopied => 'Link kopiert';
 
   @override
+  String get nativeDashboardsReplaceFromFile => 'Aus Datei ersetzen';
+
+  @override
+  String nativeDashboardsReplaceTitle(String name) {
+    return '$name ersetzen?';
+  }
+
+  @override
+  String get nativeDashboardsReplaceText =>
+      'Die Ansichten, Karten und Docks der Datei ersetzen die dieses Dashboards. Name und Link bleiben, daher bleibt es Start-Dashboard und behält seinen Platz im Ansichtswechsel und in Compass.';
+
+  @override
+  String get nativeDashboardsReplace => 'Ersetzen';
+
+  @override
+  String get nativeDashboardsReplaced => 'Dashboard ersetzt';
+
+  @override
   String nativeDashboardsDeleteTitle(String name) {
     return '$name löschen?';
   }

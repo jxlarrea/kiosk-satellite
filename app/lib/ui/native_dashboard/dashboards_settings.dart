@@ -164,6 +164,10 @@ class NativeDashboardsPanel extends StatelessWidget {
                 value: 'export',
                 child: Text(l.nativeDashboardsExport),
               ),
+              PopupMenuItem(
+                value: 'replace',
+                child: Text(l.nativeDashboardsReplaceFromFile),
+              ),
               PopupMenuItem(value: 'duplicate', child: Text(l.fleetDuplicate)),
               PopupMenuItem(value: 'rename', child: Text(l.fleetRename)),
               PopupMenuItem(
@@ -231,8 +235,13 @@ class NativeDashboardsPanel extends StatelessWidget {
 
   /// Import from file: the file, whether to keep its entity IDs when it
   /// has them, the name, then the skin it was made with and the plugins it
-  /// needs.
-  Future<void> _importFile(BuildContext context) async {
+  /// needs. With [into], Replace from file: the file takes the place of
+  /// that dashboard's views, cards and docks once confirmed, and the
+  /// dashboard keeps its name and link.
+  Future<void> _importFile(
+    BuildContext context, {
+    NativeDashboard? into,
+  }) async {
     final l = l10n(context);
     final picked = await FilePicker.platform.pickFiles(
       type: FileType.custom,
@@ -254,6 +263,26 @@ class NativeDashboardsPanel extends StatelessWidget {
         kind: ToastKind.error,
       );
       return;
+    }
+    if (into != null) {
+      final yes = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l.nativeDashboardsReplaceTitle(into.title)),
+          content: Text(l.nativeDashboardsReplaceText),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l.commonCancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l.nativeDashboardsReplace),
+            ),
+          ],
+        ),
+      );
+      if (yes != true || !context.mounted) return;
     }
     var entityIds = false;
     if (file['entities'] == true) {
@@ -282,17 +311,21 @@ class NativeDashboardsPanel extends StatelessWidget {
       entityIds = use;
     }
     final dashboard = file['dashboard'];
-    final name = await _askName(
-      context,
-      l.nativeDashboardsImport,
-      dashboard is Map ? '${dashboard['title'] ?? ''}' : '',
-      l.nativeDashboardsCreate,
-    );
+    // A dashboard replaced keeps its own name.
+    final name =
+        into?.title ??
+        await _askName(
+          context,
+          l.nativeDashboardsImport,
+          dashboard is Map ? '${dashboard['title'] ?? ''}' : '',
+          l.nativeDashboardsCreate,
+        );
     if (name == null || !context.mounted) return;
     final r = await c.commands.execute('dashboardImport', {
       'file': file,
       'title': name,
       'entityIds': entityIds,
+      'id': ?into?.id,
     });
     if (!context.mounted) return;
     if (!r.ok) {
@@ -313,6 +346,7 @@ class NativeDashboardsPanel extends StatelessWidget {
     }
     final data = r.data;
     if (data is! Map) return;
+    if (into != null) showToast(context, title: l.nativeDashboardsReplaced);
     if (data['missingPlugins'] case final List missing
         when missing.isNotEmpty) {
       showToast(
@@ -468,6 +502,8 @@ class NativeDashboardsPanel extends StatelessWidget {
     switch (action) {
       case 'export':
         await _export(context, d);
+      case 'replace':
+        await _importFile(context, into: d);
       case 'default':
         await _setDefault(context, d);
       case 'edit':

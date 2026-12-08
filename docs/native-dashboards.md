@@ -240,6 +240,18 @@ The file also names the skin the dashboard was made with and the plugins its car
 
 A file without entity IDs is always filled from this home. Either way the import asks for a name. It then names any plugin the dashboard needs that is not installed. When the skin it was made with is installed and another is worn, it offers to switch.
 
+### Replacing a dashboard from a file
+
+**Replace from file** in a dashboard's menu, on the kiosk and in the remote admin, loads a file into a dashboard that already exists. Use it to keep a dashboard's file in Git or another folder, change it there and load it back. The file's views, cards and docks replace the dashboard's own. The dashboard keeps its name, its `ks://dashboard/` link and the size the editor opens at, so it stays the start dashboard and keeps its place in view rotation and Compass. It asks before replacing anything, and **Use them** and **Pick from this home** work as they do for **Import from file**.
+
+The admin API's `dashboardImport` command does the same with the dashboard's `id`:
+
+```json
+{"file": {...}, "id": "kitchen", "entityIds": true}
+```
+
+In a fleet that shares native dashboards, the new dashboard is saved on the fleet leader like any other change.
+
 ### In a configuration backup
 
 **Export configuration** under **Settings > Device** includes every native dashboard and the background image picked from the gallery. **Import configuration** restores the background image with the settings. It imports the dashboards only when **Import native dashboards** is checked. Each one then replaces the dashboard with the same ID. If the kiosk is in a fleet that shares native dashboards, they are saved on the fleet leader and replace its dashboards on every kiosk in the fleet. The fleet backup under **Fleet Management** leaves the dashboards out.

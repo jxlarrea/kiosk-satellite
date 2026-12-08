@@ -11730,6 +11730,24 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsLinkCopied => 'Link gekopieerd';
 
   @override
+  String get nativeDashboardsReplaceFromFile => 'Vervangen uit bestand';
+
+  @override
+  String nativeDashboardsReplaceTitle(String name) {
+    return '$name vervangen?';
+  }
+
+  @override
+  String get nativeDashboardsReplaceText =>
+      'De weergaven, kaarten en docks uit het bestand vervangen die van dit dashboard. De naam en link blijven, dus het blijft het startdashboard en houdt zijn plek in de weergaverotatie en in Compass.';
+
+  @override
+  String get nativeDashboardsReplace => 'Vervangen';
+
+  @override
+  String get nativeDashboardsReplaced => 'Dashboard vervangen';
+
+  @override
   String nativeDashboardsDeleteTitle(String name) {
     return '$name verwijderen?';
   }

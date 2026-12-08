@@ -11088,6 +11088,24 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsLinkCopied => '链接已复制';
 
   @override
+  String get nativeDashboardsReplaceFromFile => '从文件替换';
+
+  @override
+  String nativeDashboardsReplaceTitle(String name) {
+    return '替换 $name？';
+  }
+
+  @override
+  String get nativeDashboardsReplaceText =>
+      '文件中的视图、卡片和停靠栏将替换此仪表盘的内容。其名称和链接保持不变，因此它仍是启动仪表盘，并保留在视图轮换和 Compass 中的位置。';
+
+  @override
+  String get nativeDashboardsReplace => '替换';
+
+  @override
+  String get nativeDashboardsReplaced => '仪表盘已替换';
+
+  @override
   String nativeDashboardsDeleteTitle(String name) {
     return '删除 $name？';
   }
@@ -29311,6 +29329,24 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsLinkCopied => '链接已复制';
+
+  @override
+  String get nativeDashboardsReplaceFromFile => '从文件替换';
+
+  @override
+  String nativeDashboardsReplaceTitle(String name) {
+    return '替换 $name？';
+  }
+
+  @override
+  String get nativeDashboardsReplaceText =>
+      '文件中的视图、卡片和停靠栏将替换此仪表盘的内容。其名称和链接保持不变，因此它仍是启动仪表盘，并保留在视图轮换和 Compass 中的位置。';
+
+  @override
+  String get nativeDashboardsReplace => '替换';
+
+  @override
+  String get nativeDashboardsReplaced => '仪表盘已替换';
 
   @override
   String nativeDashboardsDeleteTitle(String name) {

@@ -11591,6 +11591,24 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsLinkCopied => 'Link copied';
 
   @override
+  String get nativeDashboardsReplaceFromFile => 'Replace from file';
+
+  @override
+  String nativeDashboardsReplaceTitle(String name) {
+    return 'Replace $name?';
+  }
+
+  @override
+  String get nativeDashboardsReplaceText =>
+      'The file\'s views, cards and docks take the place of this dashboard\'s. Its name and link stay, so it keeps its place as the start dashboard, in view rotation and in Compass.';
+
+  @override
+  String get nativeDashboardsReplace => 'Replace';
+
+  @override
+  String get nativeDashboardsReplaced => 'Dashboard replaced';
+
+  @override
   String nativeDashboardsDeleteTitle(String name) {
     return 'Delete $name?';
   }

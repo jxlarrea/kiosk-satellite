@@ -11776,6 +11776,24 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsLinkCopied => 'Link copiato';
 
   @override
+  String get nativeDashboardsReplaceFromFile => 'Sostituisci da file';
+
+  @override
+  String nativeDashboardsReplaceTitle(String name) {
+    return 'Sostituire $name?';
+  }
+
+  @override
+  String get nativeDashboardsReplaceText =>
+      'Le viste, le schede e i dock del file prendono il posto di quelli di questa plancia. Il nome e il link restano, quindi mantiene il suo posto come plancia iniziale, nella rotazione delle viste e in Compass.';
+
+  @override
+  String get nativeDashboardsReplace => 'Sostituisci';
+
+  @override
+  String get nativeDashboardsReplaced => 'Plancia sostituita';
+
+  @override
   String nativeDashboardsDeleteTitle(String name) {
     return 'Eliminare $name?';
   }

@@ -11803,6 +11803,24 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsLinkCopied => 'Lien copié';
 
   @override
+  String get nativeDashboardsReplaceFromFile => 'Remplacer depuis un fichier';
+
+  @override
+  String nativeDashboardsReplaceTitle(String name) {
+    return 'Remplacer $name ?';
+  }
+
+  @override
+  String get nativeDashboardsReplaceText =>
+      'Les vues, cartes et docks du fichier remplacent ceux de ce tableau de bord. Son nom et son lien restent, il garde donc sa place de tableau de bord de démarrage, dans la rotation des vues et dans Compass.';
+
+  @override
+  String get nativeDashboardsReplace => 'Remplacer';
+
+  @override
+  String get nativeDashboardsReplaced => 'Tableau de bord remplacé';
+
+  @override
   String nativeDashboardsDeleteTitle(String name) {
     return 'Supprimer $name ?';
   }

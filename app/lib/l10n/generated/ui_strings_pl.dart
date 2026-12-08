@@ -11729,6 +11729,24 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsLinkCopied => 'Skopiowano link';
 
   @override
+  String get nativeDashboardsReplaceFromFile => 'Zastąp z pliku';
+
+  @override
+  String nativeDashboardsReplaceTitle(String name) {
+    return 'Zastąpić $name?';
+  }
+
+  @override
+  String get nativeDashboardsReplaceText =>
+      'Widoki, karty i doki z pliku zastępują te z tego pulpitu. Jego nazwa i link pozostają, więc zachowuje swoje miejsce jako pulpit startowy, w rotacji widoków i w Compass.';
+
+  @override
+  String get nativeDashboardsReplace => 'Zastąp';
+
+  @override
+  String get nativeDashboardsReplaced => 'Pulpit zastąpiony';
+
+  @override
   String nativeDashboardsDeleteTitle(String name) {
     return 'Usunąć $name?';
   }

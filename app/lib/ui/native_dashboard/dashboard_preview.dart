@@ -390,10 +390,20 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
 
   /// A new dashboard called `title` from a dashboard `file`: as it was,
   /// with `entityIds` and a file that has them, else filled with this
-  /// home's entities as a template is.
+  /// home's entities as a template is. With `id`, the file replaces that
+  /// dashboard instead: it keeps its ID, link, name and the size the
+  /// editor opens at, so links to it, the start URL, view rotation and
+  /// Compass still reach it.
   Future<CommandResult> _import(Map<String, Object?> p) async {
     final manager = widget.manager;
-    final title = '${p['title'] ?? ''}'.trim();
+    final NativeDashboard? into;
+    if (p['id'] case final Object id) {
+      into = manager.dashboards.value['$id'];
+      if (into == null) return const CommandResult.fail('no such dashboard');
+    } else {
+      into = null;
+    }
+    final title = into?.title ?? '${p['title'] ?? ''}'.trim();
     if (title.isEmpty) return const CommandResult.fail('name required');
     final DashboardFile file;
     try {
@@ -405,8 +415,8 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
     }
     final l = l10n(context);
     final screen = MediaQuery.sizeOf(context);
-    final path = manager.newPath(title);
-    final Map<String, Object?> doc;
+    final path = into?.path ?? manager.newPath(title);
+    Map<String, Object?> doc;
     if (p['entityIds'] == true && file.entityIds) {
       doc = duplicateDashboard(file.dashboard, path: path, title: title);
     } else {
@@ -437,8 +447,20 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
         ),
       };
     }
+    if (into != null) {
+      final size = into.raw['created_size'];
+      doc = {
+        ...doc,
+        'id': into.id,
+        'path': into.path,
+        'title': into.title,
+        'created_size': ?size,
+      };
+    }
     try {
-      final d = await manager.put(createdOn(doc, screen));
+      final d = await manager.put(
+        into?.raw['created_size'] == null ? createdOn(doc, screen) : doc,
+      );
       manager.onActivity?.call('native_dashboard_imports');
       // The plugins its cards and skin need that this kiosk lacks.
       final here = {
@@ -493,7 +515,8 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
         Command(
           name: 'dashboardImport',
           description:
-              'Create a native dashboard from a file Export as file wrote: '
+              'Create a native dashboard from a file Export as file wrote, or '
+              'replace one with it: '
               'as it was with its entity IDs, or filled with this home\'s '
               'entities. Answers with the plugins it needs that are not '
               'installed and the skin it was made with when that is not the '
@@ -502,6 +525,9 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
             'file': 'the file, as JSON',
             'title': 'the new dashboard name',
             'entityIds': 'true to use the entity IDs in the file',
+            'id':
+                'optional: the dashboard the file replaces, which keeps its '
+                'ID, link and name',
           },
           handler: (p) async {
             final host = _host;

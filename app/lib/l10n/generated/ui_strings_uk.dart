@@ -11716,6 +11716,24 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsLinkCopied => 'Посилання скопійовано';
 
   @override
+  String get nativeDashboardsReplaceFromFile => 'Замінити з файлу';
+
+  @override
+  String nativeDashboardsReplaceTitle(String name) {
+    return 'Замінити $name?';
+  }
+
+  @override
+  String get nativeDashboardsReplaceText =>
+      'Види, картки та док-панелі з файлу замінюють ті, що є в цій панелі керування. Назва й посилання лишаються, тож вона зберігає своє місце як стартова панель, у чергуванні видів і в Compass.';
+
+  @override
+  String get nativeDashboardsReplace => 'Замінити';
+
+  @override
+  String get nativeDashboardsReplaced => 'Панель керування замінено';
+
+  @override
   String nativeDashboardsDeleteTitle(String name) {
     return 'Видалити $name?';
   }
