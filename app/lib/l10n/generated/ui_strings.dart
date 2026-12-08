@@ -5899,6 +5899,24 @@ abstract class UiStrings {
   /// **'Show the speaker picker at the top of the library.'**
   String get settingLibrarySpeakerPillDescription;
 
+  /// Setting label: choose which lists (Artists, Albums and so on) and which top-level Browse folders (a Home Assistant speaker's media sources, Music Assistant's providers) the Music Library shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Show lists and folders'**
+  String get settingLibraryHiddenTitle;
+
+  /// Setting description. 'Library' and 'Browse' are the names of two pages in the Music Library.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what the library shows under Library and Browse.'**
+  String get settingLibraryHiddenDescription;
+
+  /// The Show lists and folders setting's value when some are hidden: how many lists and folders the library leaves out.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden: {count}'**
+  String libraryHiddenCount(String count);
+
   /// Grid density option: larger tiles, fewer in a row.
   ///
   /// In en, this message translates to:

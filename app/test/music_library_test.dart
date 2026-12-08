@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/managers/analytics/usage_counters.dart';
 import 'package:kiosk_satellite/app_container.dart';
 import 'package:kiosk_satellite/managers/music_library/ha_library_source.dart';
+import 'package:kiosk_satellite/managers/music_library/library_hidden.dart';
 import 'package:kiosk_satellite/managers/music_library/library_model.dart';
 import 'package:kiosk_satellite/managers/music_library/ma_library_source.dart';
 import 'package:kiosk_satellite/managers/music_library/music_library_manager.dart';
@@ -696,6 +697,107 @@ void main() {
       expect(call['service'], 'play_media');
       expect((call['service_data'] as Map)['enqueue'], 'next');
       expect(await source.play(item, PlayMode.next, pick: ''), 'no_speaker');
+    });
+  });
+
+  group('Show lists and folders', () {
+    test('a hidden entry leaves the root of Browse, not a folder', () async {
+      final source = HaLibrarySource(
+        baseUrl: () => '',
+        request: (command) async {
+          if (command['type'] == 'get_states') return const [];
+          return {
+            'children': [
+              for (final id in ['radio_browser', 'media_source', 'spotify'])
+                {
+                  'title': id,
+                  'media_class': 'app',
+                  'media_content_id': 'media-source://$id',
+                  'can_expand': true,
+                },
+            ],
+          };
+        },
+      )..hidden = () => {'media-source://radio_browser'};
+      await source.follow('ha:media_player.kitchen');
+      expect((await source.browse(null)).items.map((i) => i.title), [
+        'media_source',
+        'spotify',
+      ]);
+      expect((await source.browseFolder(null)).items, hasLength(3));
+      final folder = LibraryItem(
+        id: 'media-source://x',
+        kind: LibraryKind.folder,
+        title: 'x',
+        raw: const {'media_content_id': 'media-source://x'},
+      );
+      expect((await source.browse(folder)).items, hasLength(3));
+    });
+
+    test(
+      'the library leaves out hidden lists, the picker keeps them',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          'ks.ha.url': '',
+          'ks.ha.token': '',
+          'ks.sendspin.ma_url': 'ma.local:8095',
+          'ks.sendspin.ma_token': 'token',
+          'ks.library.hidden': '{"ma": ["category:tracks"], "sonos": ["x"]}',
+        });
+        final c = AppContainer();
+        await c.settings.init();
+        const album = LibraryItem(
+          id: 'library://album/1',
+          kind: LibraryKind.album,
+          title: 'Punisher',
+        );
+        c.musicLibrary.sourceFactory = (_) => _FakeSource(album);
+        await c.musicLibrary.init();
+        final src = c.musicLibrary.sourceFor('ma')!;
+        expect((await src.availableCategories()).map((c) => c.key), [
+          'albums',
+          'artists',
+        ]);
+        expect(src.shownCategories.map((c) => c.key), ['albums', 'artists']);
+
+        final picker = await c.commands.execute('libraryPickerSource', {
+          'source': 'ma',
+        });
+        final cats = (picker.data as Map)['categories'] as List;
+        expect(cats.map((c) => (c as Map)['key']), contains('tracks'));
+
+        final listed = await c.commands.execute('libraryHideable', {});
+        final sources = (listed.data as Map)['sources'] as List;
+        expect((sources.single as Map)['categories'], [
+          'albums',
+          'tracks',
+          'artists',
+        ]);
+
+        // Showing it again keeps what another source hides.
+        await c.musicLibrary.setHidden({
+          ...c.musicLibrary.hidden,
+          'ma': const <String>[],
+        });
+        expect(c.settings.get(defs.libraryHidden), '{"sonos":["x"]}');
+        expect(src.shownCategories, hasLength(3));
+      },
+    );
+
+    test('reads only what it understands', () {
+      expect(decodeLibraryHidden('nope'), isEmpty);
+      expect(decodeLibraryHidden('{"ha": "x", "ma": [1, "a", ""]}'), {
+        'ma': {'a'},
+      });
+      expect(validateLibraryHidden('{"ha": ["a"]}'), isNull);
+      expect(validateLibraryHidden('["a"]'), isNotNull);
+      expect(
+        encodeLibraryHidden({
+          'sonos': ['b', 'a'],
+          'ha': const [],
+        }),
+        '{"sonos":["a","b"]}',
+      );
     });
   });
 

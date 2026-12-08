@@ -3320,6 +3320,18 @@ class UiStringsNl extends UiStrings {
       'Toont de luidsprekerkeuze bovenaan de bibliotheek.';
 
   @override
+  String get settingLibraryHiddenTitle => 'Lijsten en mappen tonen';
+
+  @override
+  String get settingLibraryHiddenDescription =>
+      'Kies wat de bibliotheek toont onder Bibliotheek en Bladeren.';
+
+  @override
+  String libraryHiddenCount(String count) {
+    return 'Verborgen: $count';
+  }
+
+  @override
   String get libraryDensityComfortable => 'Ruim';
 
   @override

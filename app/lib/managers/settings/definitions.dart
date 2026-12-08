@@ -13,6 +13,7 @@ import '../../l10n/generated/setting_option_ids.dart';
 
 import '../audio/adaptive_volume_curve.dart';
 import '../btproxy/node_name.dart';
+import '../music_library/library_hidden.dart';
 import '../music_library/music_pick.dart';
 import '../navigation/compass_layout.dart';
 
@@ -12451,6 +12452,22 @@ const librarySpeakerPill = SettingDef<bool>(
   section: 'User Interface',
 );
 
+/// The lists and Browse folders the library leaves out, per source, as
+/// JSON (library_hidden.dart). Edited in a checkbox dialog of what each
+/// source lists, on the device and in the remote admin.
+const libraryHidden = SettingDef<String>(
+  key: 'library.hidden',
+  type: SettingType.string,
+  defaultValue: '{}',
+  title: 'Show lists and folders',
+  description: 'Choose what the library shows under Library and Browse.',
+  category: 'Sendspin',
+  subpage: 'Music Library',
+  section: 'User Interface',
+  validator: validateLibraryHidden,
+  normalizer: normalizeLibraryHidden,
+);
+
 /// The order each library list was left in, as JSON: the list's key to
 /// a LibrarySort name, for example {"playlists": "recentlyPlayed"}.
 /// Hidden: set from the sort menu in the library, not a settings row.
@@ -16917,6 +16934,7 @@ const List<SettingDef<Object>> allSettings = [
   libraryNavigation,
   librarySourcePicker,
   librarySpeakerPill,
+  libraryHidden,
   librarySort,
   libraryAlbumArtists,
   sendspinSonosHosts,

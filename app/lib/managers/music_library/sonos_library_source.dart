@@ -44,7 +44,7 @@ class SonosLibrarySource extends LibrarySource {
   /// The lists this household has anything in: most have favorites, few
   /// index a music library.
   @override
-  Future<List<LibraryCategory>> availableCategories() async {
+  Future<List<LibraryCategory>> listedCategories() async {
     final counts = await Future.wait([
       for (final c in categories)
         _browse(

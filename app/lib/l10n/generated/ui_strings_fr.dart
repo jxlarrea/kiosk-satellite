@@ -3332,6 +3332,18 @@ class UiStringsFr extends UiStrings {
       'Affiche le choix de l’enceinte en haut de la bibliothèque.';
 
   @override
+  String get settingLibraryHiddenTitle => 'Afficher les listes et les dossiers';
+
+  @override
+  String get settingLibraryHiddenDescription =>
+      'Choisissez ce que la bibliothèque affiche dans Bibliothèque et Parcourir.';
+
+  @override
+  String libraryHiddenCount(String count) {
+    return 'Masqués : $count';
+  }
+
+  @override
   String get libraryDensityComfortable => 'Confortable';
 
   @override

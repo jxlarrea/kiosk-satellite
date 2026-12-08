@@ -317,6 +317,8 @@
   .group-note a { color: var(--primary); text-decoration: none; font-weight: 500; }
   .group-note a:hover { text-decoration: underline; }
   .modal-body .fleet-cat .row { margin: 0; }
+  .modal-body .lib-hidden-head { font-weight: 600; margin: 14px 0 2px; }
+  .modal-body .lib-hidden-head:first-child { margin-top: 0; }
   #tab-fleet .group-note { margin-bottom: 14px; }
   .fleet-row { cursor: pointer; }
   .fleet-row.self { cursor: default; }

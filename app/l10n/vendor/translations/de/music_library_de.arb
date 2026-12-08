@@ -144,5 +144,8 @@
   "musicPickerSonosNote": "Sonos-Musik spielt nur auf Sonos-Lautsprechern.",
   "musicPickerNoSpeakers": "Keine Lautsprecher zum Abspielen",
   "musicPickerOpen": "{title} öffnen",
-  "musicPickerKindFolder": "Ordner"
+  "musicPickerKindFolder": "Ordner",
+  "settingLibraryHiddenTitle": "Listen und Ordner anzeigen",
+  "settingLibraryHiddenDescription": "Wähle, was die Bibliothek unter Bibliothek und Durchsuchen zeigt.",
+  "libraryHiddenCount": "Ausgeblendet: {count}"
 }

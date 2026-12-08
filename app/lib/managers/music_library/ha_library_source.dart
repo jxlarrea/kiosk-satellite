@@ -104,7 +104,7 @@ class HaLibrarySource extends LibrarySource {
   }
 
   @override
-  Future<LibraryPage> browse(LibraryItem? folder) async {
+  Future<LibraryPage> browseFolder(LibraryItem? folder) async {
     final node = await _browse(folder);
     final children = _items(node['children']);
     return LibraryPage(

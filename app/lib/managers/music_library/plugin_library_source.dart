@@ -56,7 +56,7 @@ class PluginLibrarySource extends LibrarySource {
 
   /// A folder's children, every page the plugin has up to [browseLimit].
   @override
-  Future<LibraryPage> browse(LibraryItem? folder) async {
+  Future<LibraryPage> browseFolder(LibraryItem? folder) async {
     final items = <LibraryItem>[];
     var more = true;
     while (more && items.length < browseLimit) {

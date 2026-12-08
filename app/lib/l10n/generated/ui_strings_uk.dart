@@ -3316,6 +3316,18 @@ class UiStringsUk extends UiStrings {
       'Показує вибір динаміка вгорі бібліотеки.';
 
   @override
+  String get settingLibraryHiddenTitle => 'Показувати списки й теки';
+
+  @override
+  String get settingLibraryHiddenDescription =>
+      'Виберіть, що бібліотека показує в розділах «Бібліотека» та «Перегляд».';
+
+  @override
+  String libraryHiddenCount(String count) {
+    return 'Приховано: $count';
+  }
+
+  @override
   String get libraryDensityComfortable => 'Простора';
 
   @override

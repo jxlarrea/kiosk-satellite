@@ -871,6 +871,8 @@ final _messages = <String, String Function(UiStrings)>{
       s.settingLibrarySourcePickerDescription,
   'settingLibrarySpeakerPillDescription': (s) =>
       s.settingLibrarySpeakerPillDescription,
+  'settingLibraryHiddenTitle': (s) => s.settingLibraryHiddenTitle,
+  'settingLibraryHiddenDescription': (s) => s.settingLibraryHiddenDescription,
   'libraryDensityComfortable': (s) => s.libraryDensityComfortable,
   'libraryDensityStandard': (s) => s.libraryDensityStandard,
   'libraryDensityCompact': (s) => s.libraryDensityCompact,

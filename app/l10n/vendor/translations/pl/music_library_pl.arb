@@ -144,5 +144,8 @@
   "musicPickerSonosNote": "Muzyka z Sonos jest odtwarzana tylko na głośnikach Sonos.",
   "musicPickerNoSpeakers": "Brak głośników do odtwarzania",
   "musicPickerOpen": "Otwórz „{title}”",
-  "musicPickerKindFolder": "Folder"
+  "musicPickerKindFolder": "Folder",
+  "settingLibraryHiddenTitle": "Pokazuj listy i foldery",
+  "settingLibraryHiddenDescription": "Wybierz, co biblioteka pokazuje w sekcjach Biblioteka i Przeglądaj.",
+  "libraryHiddenCount": "Ukryte: {count}"
 }

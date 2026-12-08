@@ -144,5 +144,8 @@
   "musicPickerSonosNote": "Sonos 音乐只能在 Sonos 扬声器上播放。",
   "musicPickerNoSpeakers": "没有可用的扬声器",
   "musicPickerOpen": "打开 {title}",
-  "musicPickerKindFolder": "文件夹"
+  "musicPickerKindFolder": "文件夹",
+  "settingLibraryHiddenTitle": "显示列表和文件夹",
+  "settingLibraryHiddenDescription": "选择音乐库在“音乐库”和“浏览”中显示的内容。",
+  "libraryHiddenCount": "已隐藏：{count}"
 }

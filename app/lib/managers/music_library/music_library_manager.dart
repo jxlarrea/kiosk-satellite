@@ -18,6 +18,7 @@ import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
 import '../voice/ha_socket.dart';
 import 'ha_library_source.dart';
+import 'library_hidden.dart';
 import 'library_model.dart';
 import 'ma_library_source.dart';
 import 'music_pick.dart';
@@ -25,6 +26,25 @@ import 'music_requests.dart';
 import 'plugin_library_source.dart';
 import '../plugins/plugin_players.dart';
 import 'sonos_library_source.dart';
+
+/// What a source lists that Show lists and folders can hide: its lists'
+/// keys and the entries at the root of Browse. [speaker] names the Home
+/// Assistant speaker whose root it is. [error] says why nothing came.
+class HideableSource {
+  const HideableSource({
+    required this.key,
+    this.speaker = '',
+    this.categories = const [],
+    this.entries = const [],
+    this.error,
+  });
+
+  final String key;
+  final String speaker;
+  final List<String> categories;
+  final List<LibraryItem> entries;
+  final String? error;
+}
 
 /// A saved pick playing for an owner.
 class _PickPlay {
@@ -369,23 +389,87 @@ class MusicLibraryManager extends Manager {
   LibrarySource Function(String key)? sourceFactory;
 
   LibrarySource _build(String key) =>
-      sourceFactory?.call(key) ??
-      switch (key) {
-        _ when PluginPlayers.isPick(key) => PluginLibrarySource(key),
-        'ha' => HaLibrarySource(
-          request: (command) =>
-              _ha.request(command, timeout: const Duration(seconds: 20)),
-          baseUrl: () => defs.normalizeBaseUrl(_settings.get(defs.haUrl)),
-        )..follow(pick.value),
-        'sonos' => SonosLibrarySource(hosts: () => _sonosHosts),
-        _ => MaLibrarySource(
-          call: (command, args) => _ma.call('library', command, args),
-          webBase: () =>
-              musicAssistantWebUrl(_settings.get(defs.sendspinMaUrl)),
-          ownQueueId: _ownQueueId,
-          preferences: () => _ma.userPreferences,
-        ),
-      };
+      (sourceFactory?.call(key) ?? _create(key))..hidden = () => hiddenIn(key);
+
+  LibrarySource _create(String key) => switch (key) {
+    _ when PluginPlayers.isPick(key) => PluginLibrarySource(key),
+    'ha' => HaLibrarySource(
+      request: (command) =>
+          _ha.request(command, timeout: const Duration(seconds: 20)),
+      baseUrl: () => defs.normalizeBaseUrl(_settings.get(defs.haUrl)),
+    )..follow(pick.value),
+    'sonos' => SonosLibrarySource(hosts: () => _sonosHosts),
+    _ => MaLibrarySource(
+      call: (command, args) => _ma.call('library', command, args),
+      webBase: () => musicAssistantWebUrl(_settings.get(defs.sendspinMaUrl)),
+      ownQueueId: _ownQueueId,
+      preferences: () => _ma.userPreferences,
+    ),
+  };
+
+  /// What the owner hid from the library: each source's key to the ids it
+  /// leaves out (library_hidden.dart).
+  Map<String, Set<String>> get hidden =>
+      decodeLibraryHidden(_settings.get(defs.libraryHidden));
+
+  /// The ids [key]'s source leaves out.
+  Set<String> hiddenIn(String key) => hidden[key] ?? const {};
+
+  Future<void> setHidden(Map<String, Iterable<String>> hidden) =>
+      _settings.set(defs.libraryHidden, encodeLibraryHidden(hidden));
+
+  /// What each source set up lists and the owner can hide, for Show
+  /// lists and folders: its lists and the entries at the root of Browse,
+  /// hidden ones included. A Home Assistant speaker's root is its own, so
+  /// it is the followed speaker's, else the first one's.
+  Future<List<HideableSource>> hideable() =>
+      Future.wait([for (final key in available) _hideable(key)]);
+
+  Future<HideableSource> _hideable(String key) async {
+    var src = sourceFor(key);
+    if (src == null) return HideableSource(key: key, error: 'no_source');
+    LibrarySource? own;
+    var speaker = '';
+    var categories = const <LibraryCategory>[];
+    var entries = const <LibraryItem>[];
+    Object? error;
+    try {
+      if (key == 'ha') {
+        final (speakers, _) = await this.speakers('ha');
+        final followed = speakers.where((s) => s.pick == pick.value);
+        final pickHa = (followed.isNotEmpty ? followed : speakers).firstOrNull;
+        if (pickHa != null) {
+          speaker = pickHa.name;
+          final ha = own = _build('ha');
+          if (ha is HaLibrarySource) await ha.follow(pickHa.pick);
+          src = ha;
+        }
+      }
+      try {
+        categories = await src.listedCategories();
+      } catch (e) {
+        error = e;
+      }
+      if (src.hasBrowse) {
+        try {
+          entries = (await src.browseFolder(null)).items;
+        } catch (e) {
+          error ??= e;
+        }
+      }
+    } catch (e) {
+      error = e;
+    } finally {
+      own?.dispose();
+    }
+    return HideableSource(
+      key: key,
+      speaker: speaker,
+      categories: [for (final c in categories) c.key],
+      entries: entries,
+      error: error == null ? null : '$error',
+    );
+  }
 
   Future<void> setSource(String key) => _settings.set(defs.librarySource, key);
 
@@ -1078,7 +1162,8 @@ class MusicLibraryManager extends Manager {
             final (speakers, note) = await this.speakers(key);
             final src = pickerSource(key, '${p['speaker'] ?? ''}');
             if (src == null) return const CommandResult.fail('no_source');
-            final cats = pickerCategories(await src.availableCategories());
+            // Every list: what the library hides stays pickable.
+            final cats = pickerCategories(await src.listedCategories());
             return CommandResult.ok({
               'sources': have,
               // The names of the sources plugin players offer, which the
@@ -1189,7 +1274,7 @@ class MusicLibraryManager extends Manager {
           description: 'The root of a Home Assistant speaker\'s media tree.',
           params: const {'source': 'ha', 'speaker': 'the speaker picked'},
           handler: (p) => _pickerCall(p, (src, key) async {
-            final page = await src.browse(null);
+            final page = await src.browseFolder(null);
             return {
               'items': [for (final i in page.items) itemJson(i, key)],
             };
@@ -1213,6 +1298,32 @@ class MusicLibraryManager extends Manager {
             if (bytes == null) return const CommandResult.fail('no cover');
             return CommandResult.ok({'data': base64Encode(bytes)});
           },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'libraryHideable',
+          description:
+              'What each music source lists for Show lists and folders: its '
+              'lists and the entries at the root of Browse, hidden ones '
+              'included.',
+          handler: (_) async => CommandResult.ok({
+            'sources': [
+              for (final h in await hideable())
+                {
+                  'source': h.key,
+                  // A plugin player's library, by the name its player shows.
+                  'name': ?PluginPlayers.published.value[h.key]?.name,
+                  if (h.speaker.isNotEmpty) 'speaker': h.speaker,
+                  'categories': h.categories,
+                  'entries': [
+                    for (final i in h.entries)
+                      {'id': i.id, 'title': i.title, 'kind': i.kind.name},
+                  ],
+                  'error': ?h.error,
+                },
+            ],
+          }),
         ),
       )
       ..register(

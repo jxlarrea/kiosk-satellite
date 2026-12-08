@@ -3324,6 +3324,18 @@ class UiStringsIt extends UiStrings {
       'Mostra il selettore degli altoparlanti in cima alla libreria.';
 
   @override
+  String get settingLibraryHiddenTitle => 'Mostra elenchi e cartelle';
+
+  @override
+  String get settingLibraryHiddenDescription =>
+      'Scegli cosa mostra la libreria in Libreria e Sfoglia.';
+
+  @override
+  String libraryHiddenCount(String count) {
+    return 'Nascosti: $count';
+  }
+
+  @override
   String get libraryDensityComfortable => 'Ampia';
 
   @override

@@ -144,5 +144,8 @@
   "musicPickerSonosNote": "Sonos-muziek speelt alleen op Sonos-speakers.",
   "musicPickerNoSpeakers": "Geen speakers om op af te spelen",
   "musicPickerOpen": "{title} openen",
-  "musicPickerKindFolder": "Map"
+  "musicPickerKindFolder": "Map",
+  "settingLibraryHiddenTitle": "Lijsten en mappen tonen",
+  "settingLibraryHiddenDescription": "Kies wat de bibliotheek toont onder Bibliotheek en Bladeren.",
+  "libraryHiddenCount": "Verborgen: {count}"
 }

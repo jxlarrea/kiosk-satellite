@@ -3330,6 +3330,18 @@ class UiStringsEs extends UiStrings {
       'Muestra el selector de altavoces en la parte superior de la biblioteca.';
 
   @override
+  String get settingLibraryHiddenTitle => 'Mostrar listas y carpetas';
+
+  @override
+  String get settingLibraryHiddenDescription =>
+      'Elige lo que muestra la biblioteca en Biblioteca y Explorar.';
+
+  @override
+  String libraryHiddenCount(String count) {
+    return 'Ocultos: $count';
+  }
+
+  @override
   String get libraryDensityComfortable => 'Amplia';
 
   @override

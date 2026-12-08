@@ -179,8 +179,32 @@ abstract class LibrarySource {
   /// Whether [list] can leave out the artists credited on no album.
   bool get hasAlbumArtists => false;
 
-  /// [categories] down to the ones worth showing.
-  Future<List<LibraryCategory>> availableCategories() async => categories;
+  /// What the owner hid from the library: the ids of entries at the root
+  /// of Browse and, through [hiddenCategoryId], lists of [categories].
+  /// Set by the manager from Settings.
+  Set<String> Function() hidden = _noneHidden;
+
+  /// The id [hidden] keeps a list of [categories] under.
+  static String hiddenCategoryId(String key) => 'category:$key';
+
+  List<LibraryCategory> _shown(List<LibraryCategory> all) {
+    final off = hidden();
+    if (off.isEmpty) return all;
+    return [
+      for (final c in all)
+        if (!off.contains(hiddenCategoryId(c.key))) c,
+    ];
+  }
+
+  /// [categories] without the ones hidden.
+  List<LibraryCategory> get shownCategories => _shown(categories);
+
+  /// [listedCategories] without the ones hidden.
+  Future<List<LibraryCategory>> availableCategories() async =>
+      _shown(await listedCategories());
+
+  /// [categories] down to the ones worth showing, hidden ones included.
+  Future<List<LibraryCategory>> listedCategories() async => categories;
 
   /// Whether a play needs a speaker of this source picked first. Music
   /// Assistant plays on this device's own player too.
@@ -200,8 +224,24 @@ abstract class LibrarySource {
     bool albumArtists = false,
   }) async => LibraryPage.empty;
 
-  /// The children of a folder in the source's own tree; null is its root.
-  Future<LibraryPage> browse(LibraryItem? folder) async => LibraryPage.empty;
+  /// The children of a folder in the source's own tree; null is its root,
+  /// without the entries hidden.
+  Future<LibraryPage> browse(LibraryItem? folder) async {
+    final page = await browseFolder(folder);
+    final off = folder == null ? hidden() : const <String>{};
+    if (off.isEmpty) return page;
+    return LibraryPage(
+      items: [
+        for (final i in page.items)
+          if (!off.contains(i.id)) i,
+      ],
+      more: page.more,
+    );
+  }
+
+  /// [browse] as the source lists it, hidden entries included.
+  Future<LibraryPage> browseFolder(LibraryItem? folder) async =>
+      LibraryPage.empty;
 
   Future<LibraryDetail> open(LibraryItem item);
 
@@ -260,6 +300,8 @@ abstract class LibrarySource {
 }
 
 final _random = Random();
+
+Set<String> _noneHidden() => const {};
 
 /// A speaker's volume, shuffle and repeat ('off', 'one' or 'all'), each
 /// null when unknown.

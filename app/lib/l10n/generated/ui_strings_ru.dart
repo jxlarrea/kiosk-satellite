@@ -3314,6 +3314,18 @@ class UiStringsRu extends UiStrings {
       'Показывает выбор динамика вверху библиотеки.';
 
   @override
+  String get settingLibraryHiddenTitle => 'Показывать списки и папки';
+
+  @override
+  String get settingLibraryHiddenDescription =>
+      'Выберите, что библиотека показывает в разделах «Библиотека» и «Обзор папок».';
+
+  @override
+  String libraryHiddenCount(String count) {
+    return 'Скрыто: $count';
+  }
+
+  @override
   String get libraryDensityComfortable => 'Просторная';
 
   @override

@@ -144,5 +144,8 @@
   "musicPickerSonosNote": "La musica Sonos viene riprodotta solo su altoparlanti Sonos.",
   "musicPickerNoSpeakers": "Nessun altoparlante su cui riprodurre",
   "musicPickerOpen": "Apri {title}",
-  "musicPickerKindFolder": "Cartella"
+  "musicPickerKindFolder": "Cartella",
+  "settingLibraryHiddenTitle": "Mostra elenchi e cartelle",
+  "settingLibraryHiddenDescription": "Scegli cosa mostra la libreria in Libreria e Sfoglia.",
+  "libraryHiddenCount": "Nascosti: {count}"
 }

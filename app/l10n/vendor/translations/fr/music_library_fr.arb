@@ -144,5 +144,8 @@
   "musicPickerSonosNote": "La musique Sonos se lit uniquement sur les enceintes Sonos.",
   "musicPickerNoSpeakers": "Aucune enceinte disponible",
   "musicPickerOpen": "Ouvrir {title}",
-  "musicPickerKindFolder": "Dossier"
+  "musicPickerKindFolder": "Dossier",
+  "settingLibraryHiddenTitle": "Afficher les listes et les dossiers",
+  "settingLibraryHiddenDescription": "Choisissez ce que la bibliothèque affiche dans Bibliothèque et Parcourir.",
+  "libraryHiddenCount": "Masqués : {count}"
 }

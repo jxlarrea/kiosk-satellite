@@ -144,5 +144,8 @@
   "musicPickerSonosNote": "Музика Sonos грає лише на динаміках Sonos.",
   "musicPickerNoSpeakers": "Немає динаміків для відтворення",
   "musicPickerOpen": "Відкрити {title}",
-  "musicPickerKindFolder": "Папка"
+  "musicPickerKindFolder": "Папка",
+  "settingLibraryHiddenTitle": "Показувати списки й теки",
+  "settingLibraryHiddenDescription": "Виберіть, що бібліотека показує в розділах «Бібліотека» та «Перегляд».",
+  "libraryHiddenCount": "Приховано: {count}"
 }

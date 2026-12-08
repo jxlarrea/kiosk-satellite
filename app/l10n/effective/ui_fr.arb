@@ -12637,6 +12637,51 @@
       ]
     }
   },
+  "settingLibraryHiddenTitle": "Afficher les listes et les dossiers",
+  "@settingLibraryHiddenTitle": {
+    "context": "Music Library",
+    "description": "Setting label: choose which lists (Artists, Albums and so on) and which top-level Browse folders (a Home Assistant speaker's media sources, Music Assistant's providers) the Music Library shows.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "settingLibraryHiddenDescription": "Choisissez ce que la bibliothèque affiche dans Bibliothèque et Parcourir.",
+  "@settingLibraryHiddenDescription": {
+    "context": "Music Library",
+    "description": "Setting description. 'Library' and 'Browse' are the names of two pages in the Music Library.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "libraryHiddenCount": "Masqués : {count}",
+  "@libraryHiddenCount": {
+    "context": "Music Library",
+    "description": "The Show lists and folders setting's value when some are hidden: how many lists and folders the library leaves out.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many are hidden, 1 or more."
+      }
+    }
+  },
   "libraryDensityComfortable": "Confortable",
   "@libraryDensityComfortable": {
     "context": "Music Library",

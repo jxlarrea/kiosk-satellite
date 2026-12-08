@@ -3323,6 +3323,18 @@ class UiStringsPl extends UiStrings {
       'Pokazuj wybór głośnika u góry biblioteki.';
 
   @override
+  String get settingLibraryHiddenTitle => 'Pokazuj listy i foldery';
+
+  @override
+  String get settingLibraryHiddenDescription =>
+      'Wybierz, co biblioteka pokazuje w sekcjach Biblioteka i Przeglądaj.';
+
+  @override
+  String libraryHiddenCount(String count) {
+    return 'Ukryte: $count';
+  }
+
+  @override
   String get libraryDensityComfortable => 'Komfortowa';
 
   @override

@@ -3301,6 +3301,18 @@ class UiStringsEn extends UiStrings {
       'Show the speaker picker at the top of the library.';
 
   @override
+  String get settingLibraryHiddenTitle => 'Show lists and folders';
+
+  @override
+  String get settingLibraryHiddenDescription =>
+      'Choose what the library shows under Library and Browse.';
+
+  @override
+  String libraryHiddenCount(String count) {
+    return 'Hidden: $count';
+  }
+
+  @override
   String get libraryDensityComfortable => 'Comfortable';
 
   @override

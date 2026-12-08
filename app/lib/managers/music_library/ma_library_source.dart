@@ -82,7 +82,7 @@ class MaLibrarySource extends LibrarySource {
   /// Genres only where the library has music under one: a server from
   /// before genres has no such list.
   @override
-  Future<List<LibraryCategory>> availableCategories() async {
+  Future<List<LibraryCategory>> listedCategories() async {
     final genres = await (_hasGenres ??= _probeGenres());
     return [
       for (final c in categories)
@@ -401,7 +401,7 @@ class MaLibrarySource extends LibrarySource {
   }
 
   @override
-  Future<LibraryPage> browse(LibraryItem? folder) async {
+  Future<LibraryPage> browseFolder(LibraryItem? folder) async {
     final path = folder == null ? null : (folder.raw as Map?)?['path'];
     final rows = [
       for (final r in await _list('music/browse', {'path': ?path}))

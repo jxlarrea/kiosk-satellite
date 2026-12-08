@@ -16,6 +16,7 @@ import '../managers/plugins/plugin_players.dart';
 import '../managers/settings/definitions.dart' as defs;
 import 'compass/compass_center.dart';
 import 'kit.dart';
+import 'music_library_names.dart';
 import 'music_library_queue.dart';
 import 'music_library_speakers.dart';
 import 'resized_image.dart';
@@ -177,6 +178,7 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
               e.key == defs.librarySpeakerPill.key)) {
         setState(() {});
       }
+      if (mounted && e.key == defs.libraryHidden.key) _hiddenChanged();
     });
     _sourceChanged();
     _takeOpening();
@@ -274,13 +276,13 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
       _searched = '';
       _searchKind = null;
       _query.clear();
-      _categories = source?.availableCategories();
+      _categories = source == null ? null : _loadCategories(source);
       _roots = source is HaLibrarySource ? _loadRoots(source) : null;
       _place = source == null || source.hasDiscover
           ? _Place('discover')
           : source is HaLibrarySource || source is PluginLibrarySource
           ? _Place('browse')
-          : _Place('library', category: source.categories.firstOrNull);
+          : _Place('library', category: source.shownCategories.firstOrNull);
     });
   }
 
@@ -313,6 +315,38 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
         });
       }),
     );
+  }
+
+  /// [source]'s lists. A list the source turns out not to have, or one
+  /// hidden, gives way to the first it has.
+  Future<List<LibraryCategory>> _loadCategories(LibrarySource source) async {
+    final listed = await source.availableCategories();
+    final category = _place.category;
+    if (mounted &&
+        identical(source, _source) &&
+        _place.nav == 'library' &&
+        _stack.isEmpty &&
+        !listed.any((c) => c.key == category?.key)) {
+      setState(() => _place = _Place('library', category: listed.firstOrNull));
+    }
+    return listed;
+  }
+
+  /// Show lists and folders changed: the lists and the root of Browse
+  /// again, and off a list just hidden.
+  void _hiddenChanged() {
+    final source = _source;
+    if (source == null) return;
+    setState(() {
+      _futures.clear();
+      _categories = _loadCategories(source);
+      if (source is HaLibrarySource) _roots = _loadRoots(source);
+      final shown = source.shownCategories;
+      final category = _place.category;
+      if (category != null && !shown.any((c) => c.key == category.key)) {
+        _place = _Place('library', category: shown.firstOrNull);
+      }
+    });
   }
 
   void _go(_Place place) {
@@ -624,30 +658,9 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
 
   // ── Pieces ────────────────────────────────────────────────────────
 
-  String _sourceName(UiStrings s, String key) => switch (key) {
-    'ha' => s.librarySourceHa,
-    'sonos' => s.librarySourceSonos,
-    'ma' => s.librarySourceMa,
-    // A plugin player's, by the name the Player pick shows.
-    _ => PluginPlayers.published.value[key]?.name ?? key,
-  };
+  String _sourceName(UiStrings s, String key) => librarySourceName(s, key);
 
-  String _categoryName(UiStrings s, String key) => switch (key) {
-    'artists' => s.libraryArtists,
-    'albums' => s.libraryAlbums,
-    'tracks' => s.libraryTracks,
-    'genres' => s.libraryGenres,
-    'playlists' => s.libraryPlaylists,
-    'radios' || 'radio' => s.libraryRadio,
-    'podcasts' => s.libraryPodcasts,
-    'audiobooks' => s.libraryAudiobooks,
-    'favorites' => s.libraryFavorites,
-    'sonos_playlists' => s.librarySonosPlaylists,
-    'recent' => s.libraryRecentlyPlayed,
-    'added' => s.libraryRecentlyAdded,
-    'more' => s.libraryMoreResults,
-    _ => key,
-  };
+  String _categoryName(UiStrings s, String key) => libraryCategoryName(s, key);
 
   IconData _categoryIcon(String key) => switch (key) {
     'artists' => Icons.person_outline_rounded,
@@ -780,7 +793,7 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
       if (source.hasDiscover)
         ('discover', Icons.explore_outlined, s.libraryDiscover),
       if (source.hasSearch) ('search', Icons.search_rounded, s.librarySearch),
-      if (source.categories.isNotEmpty)
+      if (source.shownCategories.isNotEmpty)
         ('library', Icons.library_music_outlined, s.libraryLibrary),
       if (source.hasBrowse) ('browse', Icons.folder_outlined, s.libraryBrowse),
     ];
@@ -1358,7 +1371,7 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
 
   _Place _tabPlace(String nav) {
     if (nav != 'library') return _Place(nav);
-    final first = _place.category ?? _source?.categories.firstOrNull;
+    final first = _place.category ?? _source?.shownCategories.firstOrNull;
     return _Place('library', category: first);
   }
 

@@ -48,6 +48,7 @@ import { loadSettings, refreshRealMacNote, syncSubpages, updateCelestialLocation
 import { dashboardField } from './dashboard_picker.js';
 import { describeGestureAction, loadPluginActionNames } from './gestures.js';
 import { drawerItemsText, openDrawerItemsPicker } from './drawer_items.js';
+import { decodeLibraryHidden, encodeLibraryHidden, libraryHiddenText, openLibraryHiddenPicker } from './library_hidden.js';
 import { compassLayoutRow, compassStyleRow } from './compass.js';
 import { KIOSK_ICON, openShareWithPicker, shareKiosksSpec, shareWithPicked, shareWithText } from './timers.js';
 import { PERSON_ICON, groundControlTag, groundControlValueText, openPeoplePicker, peopleChosen, peopleMissingText, peopleText, voiceMatchPeopleSpec } from './ground_control.js';
@@ -623,6 +624,24 @@ export function settingRow(s) {
       field.setText(wakeSourcesText(decodeWakeSources(current())));
     });
     bindUpdate(field.el, () => field.setText(wakeSourcesText(decodeWakeSources(current()))));
+    row.classList.add('dp-field-row');
+    row.appendChild(field.el);
+    return row;
+  }
+
+  // Show lists and folders, mirroring the device's row: how many are hidden
+  // at rest in a dropdown-style box that opens a dialog of what each music
+  // source lists.
+  if (s.key === 'library.hidden') {
+    const current = () => (state.settings || []).find((o) => o.key === s.key)?.value ?? s.value ?? '{}';
+    const field = choiceBox(libraryHiddenText(decodeLibraryHidden(current())), async () => {
+      const hidden = await openLibraryHiddenPicker(s.title, decodeLibraryHidden(current()));
+      if (!hidden) return;
+      field.setText(libraryHiddenText(hidden));
+      await save(encodeLibraryHidden(hidden));
+      field.setText(libraryHiddenText(decodeLibraryHidden(current())));
+    });
+    bindUpdate(field.el, () => field.setText(libraryHiddenText(decodeLibraryHidden(current()))));
     row.classList.add('dp-field-row');
     row.appendChild(field.el);
     return row;

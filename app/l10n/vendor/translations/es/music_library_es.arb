@@ -144,5 +144,8 @@
   "musicPickerSonosNote": "La música de Sonos solo suena en altavoces Sonos.",
   "musicPickerNoSpeakers": "No hay altavoces para reproducir",
   "musicPickerOpen": "Abrir {title}",
-  "musicPickerKindFolder": "Carpeta"
+  "musicPickerKindFolder": "Carpeta",
+  "settingLibraryHiddenTitle": "Mostrar listas y carpetas",
+  "settingLibraryHiddenDescription": "Elige lo que muestra la biblioteca en Biblioteca y Explorar.",
+  "libraryHiddenCount": "Ocultos: {count}"
 }

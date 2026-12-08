@@ -264,7 +264,8 @@ class _MusicPickerViewState extends State<MusicPickerView> {
     if (src is HaLibrarySource) await src.follow(_speaker);
     List<LibraryCategory> cats;
     try {
-      cats = await src.availableCategories();
+      // Every list: what the library hides stays pickable.
+      cats = await src.listedCategories();
     } catch (_) {
       cats = src.categories;
     }
@@ -330,7 +331,7 @@ class _MusicPickerViewState extends State<MusicPickerView> {
       } else if (_view == 'random') {
         items = const [];
       } else if (_view == 'browse') {
-        items = (await src.browse(null)).items;
+        items = (await src.browseFolder(null)).items;
       } else if (_view == 'search') {
         final q = _query.text.trim();
         items = q.isEmpty

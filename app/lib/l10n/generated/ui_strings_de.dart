@@ -3344,6 +3344,18 @@ class UiStringsDe extends UiStrings {
       'Zeigt die Lautsprecherauswahl oben in der Bibliothek.';
 
   @override
+  String get settingLibraryHiddenTitle => 'Listen und Ordner anzeigen';
+
+  @override
+  String get settingLibraryHiddenDescription =>
+      'Wähle, was die Bibliothek unter Bibliothek und Durchsuchen zeigt.';
+
+  @override
+  String libraryHiddenCount(String count) {
+    return 'Ausgeblendet: $count';
+  }
+
+  @override
   String get libraryDensityComfortable => 'Großzügig';
 
   @override

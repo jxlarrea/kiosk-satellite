@@ -3224,6 +3224,17 @@ class UiStringsZh extends UiStrings {
   String get settingLibrarySpeakerPillDescription => '在音乐库顶部显示扬声器选择器。';
 
   @override
+  String get settingLibraryHiddenTitle => '显示列表和文件夹';
+
+  @override
+  String get settingLibraryHiddenDescription => '选择音乐库在“音乐库”和“浏览”中显示的内容。';
+
+  @override
+  String libraryHiddenCount(String count) {
+    return '已隐藏：$count';
+  }
+
+  @override
   String get libraryDensityComfortable => '宽松';
 
   @override
@@ -21484,6 +21495,17 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get settingLibrarySpeakerPillDescription => '在音乐库顶部显示扬声器选择器。';
+
+  @override
+  String get settingLibraryHiddenTitle => '显示列表和文件夹';
+
+  @override
+  String get settingLibraryHiddenDescription => '选择音乐库在“音乐库”和“浏览”中显示的内容。';
+
+  @override
+  String libraryHiddenCount(String count) {
+    return '已隐藏：$count';
+  }
 
   @override
   String get libraryDensityComfortable => '宽松';

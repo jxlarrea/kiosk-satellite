@@ -27,6 +27,14 @@ The sort button next to the title of a Music Assistant list orders it **A to Z**
 
 Picture, camera and text-to-speech sources in Home Assistant's media are left out, since a speaker has nothing to play from them.
 
+### Hiding lists and folders
+
+**Show lists and folders** under **Settings > Media Player > Music Library** chooses what the library shows. It opens a list of every source set up on the device, with a box for each of its lists under **Library** and each folder at the top of **Browse**. Clear a box to hide that entry. For example, hide **My media** and **Radio Browser** on a Home Assistant speaker that only plays Spotify, or **Podcasts** and **Audiobooks** in Music Assistant. The row shows how many entries are hidden.
+
+The folders a Home Assistant speaker offers depend on the speaker. The list shows the folders of the speaker the library plays on, or of the first Home Assistant speaker when another source's speaker is picked. A folder hidden for one speaker is hidden for every speaker that offers it.
+
+Hidden entries stay out of the library only. The music picker for alarms and saved picks still lists them, and voice requests can still play from them.
+
 ## Speakers
 
 The speaker pill at the top shows where the music plays. Tap it to open **Speakers**:
