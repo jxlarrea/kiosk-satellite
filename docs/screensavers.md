@@ -460,7 +460,9 @@ A face counts once Ground Control recognizes it. That takes a look or two, so th
 
 With **Only chosen people dismiss it** on, the screensaver ends at the kiosk only when one of the chosen people looks at it.
 
-- **Ignored:** touch, the device's buttons including Back and Home, motion, proximity, the person sensor and anyone else's face. The screensaver takes no touches, so its widgets, links and buttons do nothing and Now Playing has no close or library button. A touch on a black screen still brings the screensaver back.
+Some screensavers stay up when a chosen person looks at them: a full screen Now Playing with **Dismiss "Now Playing" on motion** off, or a lit screen with **Only when screen is off** on under Face Detection. Those take touches again while a chosen person is in view and for 10 seconds after, so that person can use the player's buttons or close it. Each touch in those 10 seconds starts them again. After that the screensaver is locked until a chosen person looks at it again.
+
+- **Ignored:** touch, the device's buttons including Back and Home, motion, proximity, the person sensor and anyone else's face. While locked the screensaver takes no touches, so its widgets, links and buttons do nothing and Now Playing has no close or library button. A touch on a black screen still brings the screensaver back.
 - **Gestures:** only Show fingers gestures with **Finger gestures for** set to **Chosen people** run while the screensaver is up. Claps, touch gestures and finger gestures open to anyone do nothing.
 - **Still dismisses it:** Kiosk Satellite's own features, such as a ringing alarm or timer, an intercom call or a camera view that opens for a doorbell, plus Home Assistant, the remote admin and the APIs.
 - **Motion:** faces are looked for even with **Dismiss on motion** on, since motion doesn't dismiss the screensaver.

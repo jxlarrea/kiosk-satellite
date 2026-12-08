@@ -222,7 +222,8 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
   /// chosen people dismiss it, while a screensaver shows: it takes no
   /// touches and only a chosen face, Kiosk Satellite's own features and
   /// Home Assistant end it. The kiosk screen absorbs the screensaver's
-  /// touches while this holds.
+  /// touches while this holds. A chosen person at the kiosk opens it
+  /// ([_faceLockOpen]).
   final faceLocked = ValueNotifier<bool>(false);
 
   /// The setting is on and shows: Chosen people under Detect faces, with
@@ -233,7 +234,56 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
       _settings.visible(defs.screensaverFaceLock) &&
       _settings.get(defs.screensaverFaceLock);
 
-  void _syncFaceLock() => faceLocked.value = _active && _faceLockOn;
+  /// How long the lock stays open once the chosen person is out of view.
+  /// Recognition drops while a hand covers the face or the person looks
+  /// down at the screen, so each touch in that time starts the count
+  /// again.
+  static const faceLockOpenFor = Duration(seconds: 10);
+
+  /// Runs while the lock is open for a chosen person who is out of view.
+  Timer? _faceLockOpen;
+
+  /// A chosen person was in view at the last look.
+  bool _chosenInView = false;
+
+  /// The lock follows its setting, the session and who is in view. A
+  /// chosen person opens it for as long as they are in view and for
+  /// [faceLockOpenFor] after, so the screensaver takes their touches. Their
+  /// face ends most screensavers on its own. This is for the ones it
+  /// leaves up, such as a full screen Now Playing without Dismiss on
+  /// motion, which nothing at the kiosk could use or close otherwise.
+  void _syncFaceLock() {
+    final on = _faceLockOn;
+    final chosen =
+        on &&
+        defs.chosenInView(
+          _facesInView,
+          _settings.get(defs.screensaverFacePeople),
+        );
+    if (chosen || !on) {
+      _faceLockOpen?.cancel();
+      _faceLockOpen = null;
+    } else if (_chosenInView) {
+      _holdFaceLockOpen();
+    }
+    _chosenInView = chosen;
+    final locked = _active && on && !chosen && _faceLockOpen == null;
+    if (!locked && faceLocked.value && _active && on) {
+      log.info(name, 'only the chosen people dismiss it: open for one');
+    }
+    faceLocked.value = locked;
+  }
+
+  void _holdFaceLockOpen() {
+    _faceLockOpen?.cancel();
+    _faceLockOpen = Timer(faceLockOpenFor, () {
+      _faceLockOpen = null;
+      _syncFaceLock();
+      if (faceLocked.value) {
+        log.info(name, 'only the chosen people dismiss it: locked again');
+      }
+    });
+  }
 
   /// What the lock ignores: someone at the kiosk by hand or by sensor.
   /// A chosen face comes in as 'face' ([_onFace] lets only them through),
@@ -905,6 +955,9 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
       // The name a sighting was waiting for: act on it now. The next
       // sighting is up to a second away.
       if (!counted && _faceCounts && _faceUnnamed != null) _onFace();
+      // A chosen person coming into view opens the lock, and leaving
+      // starts its count.
+      _syncFaceLock();
     });
     bus.on<FaceDetected>().listen((_) => _onFace());
     bus.on<FaceLockdownChanged>().listen((e) {
@@ -1494,8 +1547,13 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     // Only chosen people dismiss it: waking a black screen back to the
     // screensaver (above) is all a touch does.
     if (_active && _faceLockOn && _faceLockIgnores.contains(source)) {
-      log.debug(name, 'only the chosen people dismiss it: $source ignored');
-      return;
+      if (faceLocked.value) {
+        log.debug(name, 'only the chosen people dismiss it: $source ignored');
+        return;
+      }
+      // Open for a chosen person who is out of view: their touch keeps it
+      // open.
+      if (_faceLockOpen != null && _isTouch(source)) _holdFaceLockOpen();
     }
     // Overlay controls consume their touch without dismissing the view.
     // Off the screensaver the touch is still activity.
@@ -2998,6 +3056,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     _pauseProbe?.cancel();
     _idleTimer?.cancel();
     _faceUnnamed?.cancel();
+    _faceLockOpen?.cancel();
     _scheduleTimer?.cancel();
     _screenOffTimer?.cancel();
     _nightTimer?.cancel();

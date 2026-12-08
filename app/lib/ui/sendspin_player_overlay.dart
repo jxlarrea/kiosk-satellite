@@ -265,6 +265,9 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
     // whole layout, not just the row, so the view rebuilds with it.
     c.glance.entities.addListener(_onLayoutChanged);
     c.compassCenter.addListener(_onLayoutChanged);
+    // The close and library buttons come and go with the lock, which a
+    // chosen person opens while the view is up.
+    c.screensaver.faceLocked.addListener(_onLayoutChanged);
     _onNowPlaying();
   }
 
@@ -275,6 +278,7 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
     c.sendspin.lyricsPending.removeListener(_onLayoutChanged);
     c.glance.entities.removeListener(_onLayoutChanged);
     c.compassCenter.removeListener(_onLayoutChanged);
+    c.screensaver.faceLocked.removeListener(_onLayoutChanged);
     _settingsSub?.cancel();
     super.dispose();
   }

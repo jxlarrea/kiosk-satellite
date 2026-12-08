@@ -45,7 +45,12 @@ void main() {
   );
 
   /// A screensaver up after its 5 s timeout, with Ana chosen.
-  void up(FakeAsync async, {bool lock = true, bool motion = true}) {
+  void up(
+    FakeAsync async, {
+    bool lock = true,
+    bool motion = true,
+    Map<String, Object> prefs = const {},
+  }) {
     SharedPreferences.setMockInitialValues({
       'ks.screensaver.enabled': true,
       'ks.screensaver.timeout_seconds': 5,
@@ -61,6 +66,7 @@ void main() {
       'ks.screensaver.face_who': 'people',
       'ks.screensaver.face_people': '[{"id":"ana","name":"Ana"}]',
       'ks.screensaver.face_lock': lock,
+      ...prefs,
     });
     bus = EventBus();
     final log = Logger();
@@ -194,6 +200,85 @@ void main() {
       settings.set(defs.lockdownEnabled, false);
       async.flushMicrotasks();
       expect(saver.isActive, isTrue);
+    });
+  });
+
+  /// A full screen Now Playing that a face leaves up: Dismiss on motion
+  /// under Now Playing is off.
+  void nowPlaying(FakeAsync async) {
+    up(
+      async,
+      prefs: const {
+        'ks.sendspin.fullscreen': true,
+        'ks.sendspin.fullscreen_motion': false,
+      },
+    );
+    bus.publish(const SendspinNowPlayingChanged(active: true, playing: true));
+    async.flushMicrotasks();
+    expect(saver.isActive, isTrue);
+    expect(saver.faceLocked.value, isTrue);
+  }
+
+  test('a chosen person opens a Now Playing their face leaves up', () {
+    fakeAsync((async) {
+      nowPlaying(async);
+      // Leo was not chosen: it stays locked.
+      face(async, leo);
+      expect(saver.isActive, isTrue);
+      expect(saver.faceLocked.value, isTrue);
+      // Ana's face does not close Now Playing, so it takes her touches.
+      face(async, ana);
+      expect(saver.isActive, isTrue);
+      expect(saver.faceLocked.value, isFalse);
+      // The close button, as one of the touches the lock ignored.
+      saver.notifyActivity('close');
+      async.flushMicrotasks();
+      expect(saver.isActive, isFalse);
+    });
+  });
+
+  test('it locks again once the chosen person has been gone a while', () {
+    fakeAsync((async) {
+      nowPlaying(async);
+      face(async, ana);
+      expect(saver.faceLocked.value, isFalse);
+      // Out of view, such as behind the hand on the screen: still open.
+      bus.publish(const FaceInViewChanged());
+      async.flushMicrotasks();
+      async.elapse(const Duration(seconds: 8));
+      expect(saver.faceLocked.value, isFalse);
+      // A touch on a control starts the count again.
+      saver.markControlTouch();
+      saver.notifyActivity('touch');
+      async.flushMicrotasks();
+      async.elapse(const Duration(seconds: 8));
+      expect(saver.isActive, isTrue);
+      expect(saver.faceLocked.value, isFalse);
+      async.elapse(const Duration(seconds: 3));
+      expect(saver.faceLocked.value, isTrue);
+      // Someone else coming into view leaves it locked.
+      bus.publish(leo);
+      async.flushMicrotasks();
+      expect(saver.faceLocked.value, isTrue);
+      saver.notifyActivity('close');
+      async.flushMicrotasks();
+      expect(saver.isActive, isTrue);
+    });
+  });
+
+  test('a chosen person coming back keeps it open', () {
+    fakeAsync((async) {
+      nowPlaying(async);
+      face(async, ana);
+      bus.publish(const FaceInViewChanged());
+      async.flushMicrotasks();
+      async.elapse(const Duration(seconds: 8));
+      bus.publish(ana);
+      async.flushMicrotasks();
+      // In view, with no count running.
+      async.elapse(const Duration(seconds: 30));
+      expect(saver.isActive, isTrue);
+      expect(saver.faceLocked.value, isFalse);
     });
   });
 
