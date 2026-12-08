@@ -182,6 +182,17 @@ class IntercomCall {
   int sent = 0;
   int received = 0;
 
+  /// Whether the other side opens its sockets again after it loses them,
+  /// such as a phone that leaves the Wi-Fi during the call. It says so
+  /// when the call starts. A kiosk never does.
+  bool reconnects = false;
+
+  /// Whether the voice link dropped and the call is held for it to return.
+  bool reconnecting = false;
+
+  /// Whether a resume moved [peer] to another address during the call.
+  bool moved = false;
+
   /// An announcement Home Assistant asked for: the audio is a decoded
   /// clip, not the microphone, and the card offers Stop alone.
   bool automated = false;
@@ -224,6 +235,7 @@ class IntercomCall {
     'autoAnswerAt': autoAnswerAt?.millisecondsSinceEpoch,
     'sent': sent,
     'received': received,
+    'reconnecting': reconnecting,
     'automated': automated,
     'audioOnly': audioOnly,
     'message': message,
@@ -376,11 +388,13 @@ class IntercomManager extends Manager {
   /// test hands in its own.
   HaSocket Function(String base, String token)? haSocketFactory;
   http.Client _peerClient() => _clientFactory?.call() ?? kioskPeerClient();
-  late WebSocketChannel Function(Uri uri) socketFactory = (uri) {
+  late WebSocketChannel Function(Uri uri, {Duration? pingInterval})
+  socketFactory = (uri, {pingInterval}) {
     final client = kioskPeerHttpClient(requireTls: uri.scheme == 'wss');
     final channel = IOWebSocketChannel.connect(
       uri,
       customClient: client,
+      pingInterval: pingInterval,
       connectTimeout: const Duration(seconds: 6),
     );
     channel.ready.then(
@@ -397,6 +411,15 @@ class IntercomManager extends Manager {
 
   /// How long one call to another kiosk may take.
   Duration requestTimeout = const Duration(seconds: 4);
+
+  /// How long a call is held after its voice link drops, when the other
+  /// side said it reconnects.
+  Duration resumeGrace = const Duration(seconds: 30);
+
+  /// How often the sockets of such a call are pinged. A ping left
+  /// unanswered for this long closes the socket, so a link that died
+  /// without a word is noticed within twice this.
+  Duration linkPing = const Duration(seconds: 5);
   Duration probeTimeout = const Duration(seconds: 3);
 
   /// Answer automatically waits this long with Decline on screen.
@@ -561,6 +584,7 @@ class IntercomManager extends Manager {
   Timer? _autoTimer;
   Timer? _holdTimer;
   Timer? _connectTimer;
+  Timer? _resumeTimer;
   Timer? _missedTimer;
   Timer? _injectTimer;
 
@@ -1527,6 +1551,7 @@ class IntercomManager extends Manager {
             'key': keyFingerprint,
             'dnd': dnd,
             'video': videoEnabled,
+            'resume': true,
           }),
         ),
       )
@@ -1563,7 +1588,7 @@ class IntercomManager extends Manager {
                 _call?.id == callId &&
                 (_state == 'in_call' || _state == 'listening');
             return ok
-                ? const CommandResult.ok()
+                ? CommandResult.ok(_pingOf(_call!))
                 : const CommandResult.fail('refused');
           },
         ),
@@ -1582,7 +1607,7 @@ class IntercomManager extends Manager {
                 _call?.id == callId &&
                 (_state == 'ringing' || _state == 'in_call');
             return ok
-                ? const CommandResult.ok()
+                ? CommandResult.ok(_pingOf(_call!))
                 : const CommandResult.fail('refused');
           },
         ),
@@ -1701,8 +1726,9 @@ class IntercomManager extends Manager {
         // ring timeout tells us a miss, with a margin here.
         _ringTimer = Timer(_ringFor + callerMargin, () => _finish('no_answer'));
         c.peerVideo = videoEnabled && data?['video'] == true;
+        c.reconnects = data?['reconnects'] == true;
         if (c.peerVideo) {
-          unawaited(_connectVideo(k, c));
+          unawaited(_connectVideo(c));
         } else if (c.cameraOn) {
           await _setCamera(false);
         }
@@ -2210,20 +2236,33 @@ class IntercomManager extends Manager {
         : '${data?['status'] ?? 'failed'}';
     c.targets[k.id]?['status'] = st;
     if (st != 'listening') return;
-    final ok = await _connect(k, c.id);
+    final ok = await _connect(_peerOf(k), c.id);
     if (_call != c) return;
     if (!ok && c.targets[k.id]?['status'] != 'tls') {
       c.targets[k.id]?['status'] = 'unreachable';
     }
   }
 
-  /// Opens the audio socket to a kiosk that answered.
-  Future<bool> _connect(IntercomKiosk k, String callId) async {
-    if (k.callTls != _encrypted) {
+  /// Where the sockets this kiosk opens for a call go: the roster's
+  /// record of the kiosk called, which follows a change of its address
+  /// or its encryption while it rings, or the address a resume gave once
+  /// the other side moved. Null for a kiosk the roster no longer holds.
+  Map<String, Object?>? _endpointOf(IntercomCall c) {
+    if (c.moved) return c.peer;
+    final k = _kioskById('${c.peer['id']}');
+    return k == null ? null : _peerOf(k);
+  }
+
+  /// Opens the audio socket to a kiosk that answered, [peer] being the
+  /// call's [_endpointOf] or one of an announcement's targets.
+  Future<bool> _connect(Map<String, Object?> peer, String callId) async {
+    final id = '${peer['id']}';
+    final encrypted = peer['tls'] == true;
+    if (encrypted != _encrypted) {
       final c = _call;
       if (c?.id == callId) {
         if (c!.kind == 'broadcast') {
-          c.targets[k.id]?['status'] = 'tls';
+          c.targets[id]?['status'] = 'tls';
         } else {
           await _finish('tls');
         }
@@ -2234,28 +2273,41 @@ class IntercomManager extends Manager {
       ttl: const Duration(seconds: 60),
       claims: {'intercom': callId, 'from': _selfId, 'n': _nonce()},
     );
-    final encrypted = k.callTls;
     final uri = Uri(
       scheme: encrypted ? 'wss' : 'ws',
-      host: k.address,
-      port: k.callPort,
+      host: '${peer['address']}',
+      port: (peer['port'] as num).toInt(),
       path: '/api/intercom/audio/$callId',
       queryParameters: {'token': token},
     );
     try {
-      final channel = socketFactory(uri);
+      final channel = socketFactory(uri, pingInterval: _pingFor(_call));
       await channel.ready.timeout(requestTimeout);
       if (_call?.id != callId || !_active || encrypted != _encrypted) {
         await channel.sink.close();
         return false;
       }
-      await _attach(channel, k.id);
+      await _attach(channel, id);
       return true;
     } catch (e) {
-      log.warn(name, 'audio socket to ${k.name}: $e');
+      log.warn(name, 'audio socket to ${peer['name']}: $e');
       return false;
     }
   }
+
+  /// How often to ping a socket of the call, null for none. Only a call
+  /// whose other side reconnects is pinged, so a link that died without a
+  /// word closes and the call waits for the new one. A kiosk that stalls
+  /// for a few seconds answers a ping late, and nothing would bring its
+  /// socket back.
+  Duration? _pingFor(IntercomCall? c) =>
+      c != null && c.reconnects ? linkPing : null;
+
+  /// The same for a socket the other side opens: the listener sets the
+  /// interval when it upgrades the request.
+  Map<String, Object?> _pingOf(IntercomCall c) => {
+    if (c.reconnects) 'ping': linkPing.inMilliseconds,
+  };
 
   // ── Video ──────────────────────────────────────────────────────────
 
@@ -2317,12 +2369,13 @@ class IntercomManager extends Manager {
 
   /// Opens the video socket to the kiosk called, and keeps trying for as
   /// long as the call lasts: the voice carries on without it.
-  Future<void> _connectVideo(IntercomKiosk k, IntercomCall c) async {
+  Future<void> _connectVideo(IntercomCall c) async {
     if (_call != c || _videoLink != null) return;
+    final peer = _endpointOf(c) ?? c.peer;
     final uri = Uri(
-      scheme: k.callTls ? 'wss' : 'ws',
-      host: k.address,
-      port: k.callPort,
+      scheme: peer['tls'] == true ? 'wss' : 'ws',
+      host: '${peer['address']}',
+      port: (peer['port'] as num).toInt(),
       path: '/api/intercom/video/${c.id}',
       queryParameters: {
         'token': _tokens.issueToken(
@@ -2332,7 +2385,7 @@ class IntercomManager extends Manager {
       },
     );
     try {
-      final channel = socketFactory(uri);
+      final channel = socketFactory(uri, pingInterval: _pingFor(c));
       await channel.ready.timeout(requestTimeout);
       if (_call != c || !_videoLive(c)) {
         await channel.sink.close();
@@ -2340,18 +2393,18 @@ class IntercomManager extends Manager {
       }
       await _attachVideo(channel, c);
     } catch (e) {
-      log.debug(name, 'video socket to ${k.name}: $e');
-      _retryVideo(k, c);
+      log.debug(name, 'video socket to ${c.peer['name']}: $e');
+      _retryVideo(c);
     }
   }
 
   bool _videoLive(IntercomCall c) =>
       _state == 'calling' || _state == 'ringing' || _state == 'in_call';
 
-  void _retryVideo(IntercomKiosk k, IntercomCall c) {
+  void _retryVideo(IntercomCall c) {
     _videoRetry?.cancel();
     if (_call != c || !_videoLive(c)) return;
-    _videoRetry = Timer(videoRetryEvery, () => _connectVideo(k, c));
+    _videoRetry = Timer(videoRetryEvery, () => _connectVideo(c));
   }
 
   Future<void> _attachVideo(WebSocketChannel channel, IntercomCall c) async {
@@ -2379,10 +2432,7 @@ class IntercomManager extends Manager {
     _videoLink = null;
     final c = _call;
     if (c == null || !_videoLive(c)) return;
-    if (c.outgoing) {
-      final k = _kioskById('${c.peer['id']}');
-      if (k != null) _retryVideo(k, c);
-    }
+    if (c.outgoing) _retryVideo(c);
   }
 
   void _onFarFrame(Uint8List frame) {
@@ -2594,6 +2644,7 @@ class IntercomManager extends Manager {
       peer: peer,
     );
     if (c.kind == 'call') c.actions = callActions(p['actions']);
+    c.reconnects = c.kind == 'call' && from['reconnects'] == true;
     final offer = p['video'];
     c.peerVideo = c.kind == 'call' && videoEnabled && offer is Map;
     c.farCamera = c.peerVideo && (offer as Map)['camera'] == true;
@@ -2701,19 +2752,22 @@ class IntercomManager extends Manager {
   Future<CommandResult> _signal(Map<String, Object?> p) async {
     final callId = '${p['call'] ?? ''}';
     final action = '${p['action'] ?? ''}';
-    if (!_verifyToken('${p['token'] ?? ''}', callId)) {
-      return const CommandResult.fail('refused');
-    }
+    final claims = _claimsOf('${p['token'] ?? ''}', callId);
+    if (claims == null) return const CommandResult.fail('refused');
     final c = _call;
     if (c == null || c.id != callId) {
+      // A resume for a call that is over here: the other side ends its own.
+      if (action == 'resume') return _resumeGone;
       return const CommandResult.fail('no such call');
     }
     switch (action) {
+      case 'resume':
+        return _resume(c, p, claims);
       case 'answer':
         if (_state != 'calling') return const CommandResult.fail('not calling');
         _ringTimer?.cancel();
-        final k = _kioskById('${c.peer['id']}');
-        if (k == null) {
+        final peer = _endpointOf(c);
+        if (peer == null) {
           await _finish('failed');
           return const CommandResult.fail('unknown kiosk');
         }
@@ -2723,7 +2777,7 @@ class IntercomManager extends Manager {
         _setState('in_call');
         await _startPlayback();
         unawaited(() async {
-          final ok = await _connect(k, c.id);
+          final ok = await _connect(peer, c.id);
           if (!ok && _call == c && c.reason != 'tls') await _finish('failed');
         }());
         return const CommandResult.ok();
@@ -2741,6 +2795,47 @@ class IntercomManager extends Manager {
         return const CommandResult.ok();
     }
     return const CommandResult.fail('unknown action');
+  }
+
+  static const _resumeGone = CommandResult.ok({'status': 'gone', 'code': 404});
+
+  /// The other side of a call changed network, such as a phone that left
+  /// the Wi-Fi and now comes in through a relay. Its signals and the
+  /// sockets this kiosk opens go to the address the request came from and
+  /// the port it names from here on. The other side opens the sockets of
+  /// the call again itself, and [_attach] takes them. Only the peer of
+  /// the call moves it: the token names who signed it.
+  CommandResult _resume(
+    IntercomCall c,
+    Map<String, Object?> p,
+    Map<String, Object?> claims,
+  ) {
+    if (c.kind != 'call') return const CommandResult.fail('not a call');
+    if (_state != 'calling' && _state != 'ringing' && _state != 'in_call') {
+      return _resumeGone;
+    }
+    if ('${claims['from'] ?? ''}' != '${c.peer['id']}') {
+      return const CommandResult.fail('refused');
+    }
+    final from = (p['from'] as Map?)?.cast<String, Object?>() ?? const {};
+    final port = (from['port'] as num?)?.toInt();
+    final address = '${p['address'] ?? ''}';
+    if (port == null ||
+        port < 1 ||
+        port > 65535 ||
+        address.isEmpty ||
+        address == 'unknown') {
+      return const CommandResult.fail('from.port required');
+    }
+    if ((from['tls'] == true) != (c.peer['tls'] == true)) {
+      return const CommandResult.ok({'status': 'tls', 'code': 409});
+    }
+    c.peer = {...c.peer, 'address': address, 'port': port};
+    c.moved = true;
+    c.reconnects = true;
+    log.info(name, '${c.peer['name']} moved to $address:$port');
+    _changed();
+    return CommandResult.ok({'status': 'resumed', 'state': _state});
   }
 
   /// The caller's buttons from a call coming in: at most [maxCallActions],
@@ -2892,11 +2987,17 @@ class IntercomManager extends Manager {
       } catch (_) {}
       return;
     }
+    // Not awaited: the close of a socket whose far end vanished waits on
+    // whatever is still queued for it, and the one replacing it carries
+    // the voice meanwhile.
     final old = _links.remove(peerId);
-    await old?.close();
+    unawaited(old?.close());
     final link = _Link(peerId, channel);
     _links[peerId] = link;
     _connectTimer?.cancel();
+    _resumeTimer?.cancel();
+    final resumed = c.reconnecting;
+    c.reconnecting = false;
     link.sub = channel.stream.listen(
       (raw) => _onFrame(link, raw),
       onDone: () => _onLinkClosed(link),
@@ -2913,7 +3014,10 @@ class IntercomManager extends Manager {
     // microphone open reads as talking.
     link.sendText({'type': 'talk', 'on': _sending});
     if (!c.outgoing || c.kind == 'call') {
-      log.info(name, 'voice connected with ${c.peer['name']}');
+      log.info(
+        name,
+        'voice ${resumed ? 'back' : 'connected'} with ${c.peer['name']}',
+      );
     }
     _changed();
   }
@@ -2971,7 +3075,27 @@ class IntercomManager extends Manager {
       _changed();
       return;
     }
+    if (c.kind == 'call' && c.reconnects && _state == 'in_call') {
+      _holdForResume(c);
+      return;
+    }
     unawaited(_finish(_state == 'listening' ? 'broadcast_over' : 'ended'));
+  }
+
+  /// The voice link closed without an end from a side that reconnects:
+  /// its network changed, or a ping went unanswered. The call stays up,
+  /// microphone, timer and all, until the new socket arrives or
+  /// [resumeGrace] runs out.
+  void _holdForResume(IntercomCall c) {
+    c.reconnecting = true;
+    c.farTalking = false;
+    _farLevel = 0;
+    _resumeTimer?.cancel();
+    _resumeTimer = Timer(resumeGrace, () {
+      if (_call == c && c.reconnecting) unawaited(_finish('lost'));
+    });
+    log.info(name, 'voice link with ${c.peer['name']} lost, holding the call');
+    _changed();
   }
 
   // ── Microphone and playback ────────────────────────────────────────
@@ -3217,6 +3341,8 @@ class IntercomManager extends Manager {
   }) async {
     _cancelTimers();
     _connectTimer?.cancel();
+    _resumeTimer?.cancel();
+    c?.reconnecting = false;
     _injectTimer?.cancel();
     _injectTimer = null;
     await _stopRing();
@@ -3375,6 +3501,7 @@ class IntercomManager extends Manager {
     'missed' => 'missed',
     'unreachable' => 'did not answer',
     'failed' => 'the voice link failed',
+    'lost' => 'the connection was lost',
     'mic_busy' => 'the page took the microphone',
     'no_targets' => 'nobody could take it',
     'broadcast_over' => 'the broadcast ended',
@@ -3384,18 +3511,23 @@ class IntercomManager extends Manager {
 
   // ── Trust ──────────────────────────────────────────────────────────
 
-  bool _verifyToken(String token, String callId) {
-    if (key.isEmpty || token.isEmpty) return false;
+  bool _verifyToken(String token, String callId) =>
+      _claimsOf(token, callId) != null;
+
+  /// What a token for the call named claims, or null when it is not one:
+  /// signed with another key, for another call, expired or seen before.
+  Map<String, Object?>? _claimsOf(String token, String callId) {
+    if (key.isEmpty || token.isEmpty) return null;
     final claims = _tokens.claimsOf(token);
-    if (claims == null) return false;
-    if ('${claims['intercom']}' != callId) return false;
+    if (claims == null) return null;
+    if ('${claims['intercom']}' != callId) return null;
     final exp = claims['exp'];
-    if (exp is! int) return false;
+    if (exp is! int) return null;
     final now = DateTime.now().millisecondsSinceEpoch;
     _seenTokens.removeWhere((_, e) => e < now);
-    if (_seenTokens.containsKey(token)) return false;
+    if (_seenTokens.containsKey(token)) return null;
     _seenTokens[token] = exp;
-    return true;
+    return claims;
   }
 
   String _nonce() => random.nextInt(1 << 30).toRadixString(36);

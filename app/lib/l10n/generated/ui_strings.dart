@@ -4927,6 +4927,12 @@ abstract class UiStrings {
   /// **'Did not answer'**
   String get intercomDidNotAnswer;
 
+  /// Why a call ended: the other side changed network during the call and did not come back in time.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was lost'**
+  String get intercomConnectionLost;
+
   /// Label or guidance in this section.
   ///
   /// In en, this message translates to:

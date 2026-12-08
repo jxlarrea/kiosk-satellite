@@ -717,6 +717,7 @@ final _messages = <String, String Function(UiStrings)>{
   'intercomPeerKey': (s) => s.intercomPeerKey,
   'intercomNoAnswer': (s) => s.intercomNoAnswer,
   'intercomDidNotAnswer': (s) => s.intercomDidNotAnswer,
+  'intercomConnectionLost': (s) => s.intercomConnectionLost,
   'intercomVoiceFailed': (s) => s.intercomVoiceFailed,
   'intercomCancelled': (s) => s.intercomCancelled,
   'intercomPageMic': (s) => s.intercomPageMic,

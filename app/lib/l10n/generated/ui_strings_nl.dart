@@ -2789,6 +2789,9 @@ class UiStringsNl extends UiStrings {
   String get intercomDidNotAnswer => 'Niet opgenomen';
 
   @override
+  String get intercomConnectionLost => 'De verbinding is verbroken';
+
+  @override
   String get intercomVoiceFailed => 'De spraakverbinding is mislukt';
 
   @override

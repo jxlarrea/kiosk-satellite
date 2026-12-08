@@ -29173,5 +29173,10 @@
     "source": "38f076ce927d2e3eba16ee0d2aac8745749503685f818afe001ce392fcbb2cc2",
     "translation": "4e2ab0b1960fc72f43a7c63f3d7fa9d284c4a268403985ddd90bb3eb991ef3ce",
     "author": "Xavier Larrea"
+  },
+  "intercomConnectionLost": {
+    "source": "048251fd75ff049bdbac4a0b2b8062c47dd1570eccc0d8d46fd63ccb4591a2ba",
+    "translation": "4d11d27d15f59f10c322c96f4722e2f53a9dedddac0ad7585a95653e1cd8807b",
+    "author": "Xavier Larrea"
   }
 }

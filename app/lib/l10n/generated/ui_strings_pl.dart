@@ -2792,6 +2792,9 @@ class UiStringsPl extends UiStrings {
   String get intercomDidNotAnswer => 'Nie odebrano';
 
   @override
+  String get intercomConnectionLost => 'Utracono połączenie';
+
+  @override
   String get intercomVoiceFailed => 'Błąd łącza głosowego';
 
   @override

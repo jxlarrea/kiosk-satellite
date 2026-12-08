@@ -16,6 +16,7 @@
   "intercomPeerKey": "Chiave dell'interfono diversa",
   "intercomNoAnswer": "Nessuna risposta",
   "intercomDidNotAnswer": "Non ha risposto",
+  "intercomConnectionLost": "Connessione persa",
   "intercomVoiceFailed": "Collegamento vocale non riuscito",
   "intercomCancelled": "Annullata",
   "intercomPageMic": "La pagina ha preso il controllo del microfono",

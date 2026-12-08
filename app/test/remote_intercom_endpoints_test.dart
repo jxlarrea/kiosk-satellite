@@ -174,6 +174,27 @@ void main() {
     },
   );
 
+  test('a resume answers with its own status and code', () async {
+    // The stub hands the body back, so it stands in for the manager's
+    // answer to a resume for a call that is over.
+    final (status, body) = await call(
+      'POST',
+      '/api/intercom/call/c1',
+      body: {'action': 'resume', 'status': 'gone', 'code': 404},
+    );
+    expect(status, 404);
+    expect(body['status'], 'gone');
+    expect(body.containsKey('code'), isFalse);
+    expect(body.containsKey('ok'), isFalse);
+    final (other, wrapped) = await call(
+      'POST',
+      '/api/intercom/call/c1',
+      body: {'action': 'hangup', 'status': 'gone', 'code': 404},
+    );
+    expect(other, 200);
+    expect(wrapped['ok'], isTrue);
+  });
+
   test('identity is public and rate limited per client', () async {
     final (s1, b1) = await call('GET', '/api/intercom/identity');
     expect(s1, 200);

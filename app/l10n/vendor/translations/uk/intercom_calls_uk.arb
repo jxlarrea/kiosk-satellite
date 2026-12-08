@@ -16,6 +16,7 @@
   "intercomPeerKey": "Інший ключ інтеркому",
   "intercomNoAnswer": "Немає відповіді",
   "intercomDidNotAnswer": "Не відповів",
+  "intercomConnectionLost": "З'єднання втрачено",
   "intercomVoiceFailed": "Помилка голосового зв'язку",
   "intercomCancelled": "Скасовано",
   "intercomPageMic": "Сторінка зайняла мікрофон",

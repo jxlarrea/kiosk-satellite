@@ -34989,5 +34989,11 @@
     "translation": "df5d9a2deaf9637425402f120b09c997dacc6c461c5470a8d2de8daa3bef4f82",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "intercomConnectionLost": {
+    "source": "048251fd75ff049bdbac4a0b2b8062c47dd1570eccc0d8d46fd63ccb4591a2ba",
+    "translation": "2ab7d89557e779ab8f1bdc141aa5c3b7dbeb0acb626cb202a572fa111f700b33",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

@@ -263,6 +263,7 @@ function liveCard() {
   card.className = 'card intercom-built';
   const tags = [];
   if (call.video?.camera || call.video?.farCamera) tags.push(tag(intercomText("Video")));
+  if (call.reconnecting) tags.push(tag(intercomText("Reconnecting…")));
   let clock = null;
   if (call.since) {
     clock = tag(mmss(call.since), 'device');

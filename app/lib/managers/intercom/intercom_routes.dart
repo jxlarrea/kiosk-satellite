@@ -54,6 +54,15 @@ class IntercomRoutes {
         'token': _bearerToken(request),
         'address': _clientIp(request),
       });
+      // A resume answers with its own status: resumed, gone or tls.
+      final data = r.data;
+      if (r.ok && body['action'] == 'resume' && data is Map) {
+        final code = data['code'];
+        return _json(code is int ? code : 200, {
+          for (final e in data.entries)
+            if (e.key != 'code') '${e.key}': e.value,
+        });
+      }
       return _json(r.ok ? 200 : 403, r.toJson());
     }
     if (path.startsWith('api/intercom/audio/')) {
@@ -63,7 +72,10 @@ class IntercomRoutes {
         'token': request.url.queryParameters['token'],
       });
       if (!verified.ok) return _json(403, {'error': 'refused'});
-      return webSocketHandler((WebSocketChannel channel, String? protocol) {
+      return webSocketHandler(pingInterval: _pingOf(verified), (
+        WebSocketChannel channel,
+        String? protocol,
+      ) {
         // Handed over whole: the manager reads and writes the frames,
         // binary voice and text control alike. In-process, so an object
         // rides the command's parameters where the wire never sees it.
@@ -81,7 +93,10 @@ class IntercomRoutes {
         'token': request.url.queryParameters['token'],
       });
       if (!verified.ok) return _json(403, {'error': 'refused'});
-      return webSocketHandler((WebSocketChannel channel, String? protocol) {
+      return webSocketHandler(pingInterval: _pingOf(verified), (
+        WebSocketChannel channel,
+        String? protocol,
+      ) {
         commands.execute('intercomAttachVideo', {
           'call': callId,
           'channel': channel,
@@ -90,6 +105,14 @@ class IntercomRoutes {
     }
 
     return Response.notFound('not found');
+  }
+
+  /// How often to ping the socket of a call whose other side reconnects,
+  /// null for every other call.
+  static Duration? _pingOf(CommandResult verified) {
+    final data = verified.data;
+    final ms = data is Map ? data['ping'] : null;
+    return ms is int ? Duration(milliseconds: ms) : null;
   }
 
   static String _clientIp(Request request) =>

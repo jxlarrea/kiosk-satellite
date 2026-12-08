@@ -16,6 +16,7 @@
   "intercomPeerKey": "对讲密钥不同",
   "intercomNoAnswer": "无人接听",
   "intercomDidNotAnswer": "未接听",
+  "intercomConnectionLost": "连接已断开",
   "intercomVoiceFailed": "语音连接失败",
   "intercomCancelled": "已取消",
   "intercomPageMic": "当前网页占用了麦克风",

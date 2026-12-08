@@ -16,6 +16,7 @@
   "intercomPeerKey": "Andere intercomsleutel",
   "intercomNoAnswer": "Geen antwoord",
   "intercomDidNotAnswer": "Niet opgenomen",
+  "intercomConnectionLost": "De verbinding is verbroken",
   "intercomVoiceFailed": "De spraakverbinding is mislukt",
   "intercomCancelled": "Geannuleerd",
   "intercomPageMic": "De pagina gebruikt de microfoon",

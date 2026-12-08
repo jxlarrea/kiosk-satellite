@@ -10654,6 +10654,17 @@
       ]
     }
   },
+  "intercomConnectionLost": "З'єднання втрачено",
+  "@intercomConnectionLost": {
+    "context": "Intercom call controls",
+    "description": "Why a call ended: the other side changed network during the call and did not come back in time.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > Intercom > Call a kiosk",
+        "Active intercom call overlay"
+      ]
+    }
+  },
   "intercomVoiceFailed": "Помилка голосового зв'язку",
   "@intercomVoiceFailed": {
     "context": "Intercom call controls",

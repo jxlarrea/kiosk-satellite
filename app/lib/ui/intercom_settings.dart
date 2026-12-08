@@ -1516,6 +1516,7 @@ class _IntercomCallOverlayState extends State<IntercomCallOverlay> {
     'no_answer' => intercomText(context, "No answer"),
     'unreachable' => intercomText(context, "Did not answer"),
     'failed' => intercomText(context, "The voice link failed"),
+    'lost' => intercomText(context, "The connection was lost"),
     'cancelled' => intercomText(context, "Cancelled"),
     'mic_busy' => intercomText(context, "The page took the microphone"),
     'no_targets' => intercomText(context, "Nobody could take it"),
@@ -1644,7 +1645,10 @@ class _IntercomCallOverlayState extends State<IntercomCallOverlay> {
           stateLine = intercomText(context, "Ringing");
         }
       case 'in_call' || 'broadcasting':
-        if (_held) {
+        if (call['reconnecting'] == true) {
+          // The voice link dropped and the other side is coming back.
+          stateLine = intercomText(context, "Reconnecting…");
+        } else if (_held) {
           stateLine = state == 'broadcasting'
               ? l10n(context).intercomAllHearYou
               : l10n(context).intercomHearsYou(peerName);

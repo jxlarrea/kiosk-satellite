@@ -2708,6 +2708,9 @@ class UiStringsZh extends UiStrings {
   String get intercomDidNotAnswer => '未接听';
 
   @override
+  String get intercomConnectionLost => '连接已断开';
+
+  @override
   String get intercomVoiceFailed => '语音连接失败';
 
   @override
@@ -20862,6 +20865,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get intercomDidNotAnswer => '未接听';
+
+  @override
+  String get intercomConnectionLost => '连接已断开';
 
   @override
   String get intercomVoiceFailed => '语音连接失败';

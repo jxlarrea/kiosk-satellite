@@ -169,9 +169,9 @@ The intercom's routes sit in front of the admin login. Every one of them except 
 
 | Endpoint | Method | Description |
 | --- | --- | --- |
-| `/api/intercom/identity` | GET | `{id, name, version, enabled, key, dnd, video, endpoint: {port, tls}}`. `key` is the first eight hex digits of the key's SHA-256, what the status words compare. Public, one probe a second per client. |
-| `/api/intercom/call` | POST | `{call, kind: call or broadcast, from: {id, name, address, port, version, tls}, video: {camera}, actions}` answers `{status, video}`: `ringing`, `auto`, `listening`, `busy`, `dnd`, `off`, 409 with `status: tls` for incompatible encryption or 403 for another key. Plaintext requests are refused with 426 when encryption is required. |
-| `/api/intercom/call/<id>` | POST | `{action}`: `answer`, `decline`, `missed` from the callee, `cancel` and `hangup` from the caller. A tap on one of the caller's buttons sends `{action: custom, id}` from the callee. |
+| `/api/intercom/identity` | GET | `{id, name, version, enabled, key, dnd, video, resume, endpoint: {port, tls}}`. `key` is the first eight hex digits of the key's SHA-256, what the status words compare. `resume` is true on a kiosk that takes the `resume` signal. Public, one probe a second per client. |
+| `/api/intercom/call` | POST | `{call, kind: call or broadcast, from: {id, name, address, port, version, tls, reconnects}, video: {camera}, actions}` answers `{status, video, reconnects}`: `ringing`, `auto`, `listening`, `busy`, `dnd`, `off`, 409 with `status: tls` for incompatible encryption or 403 for another key. Plaintext requests are refused with 426 when encryption is required. |
+| `/api/intercom/call/<id>` | POST | `{action}`: `answer`, `decline`, `missed` from the callee, `cancel` and `hangup` from the caller. A tap on one of the caller's buttons sends `{action: custom, id}` from the callee. A side whose network changed sends `{action: resume, from: {port, tls}}`, see [Resuming a call](#resuming-a-call). |
 | `/api/intercom/audio/<id>` | WebSocket | `?token=` as above. Binary frames are 80 ms of PCM16 mono 16 kHz from the sender's microphone. Text frames: `{"type": "talk", "on": true}` and `{"type": "end"}`. |
 | `/api/intercom/video/<id>` | WebSocket | `?token=` as above. Opened by the caller as soon as the call rings, when both kiosks take video. Binary frames carry one H.264 frame in Annex B form after a 9 byte header: flags (bit 0 marks a key frame, which carries its SPS and PPS), width and height as 16 bit values and the capture time in milliseconds as a 32 bit value, all big endian. Text frames: `{"type": "camera", "on": true}`, `{"type": "ack", "n": 12}` for each frame received and `{"type": "key"}` to ask for a key frame. A sender with six frames unacknowledged drops frames until the next key frame. |
 
@@ -187,8 +187,34 @@ A kiosk sends its [Call buttons](#call-buttons) this way. A caller that bridges 
 
 Both pages use the commands `intercomStatus`, `intercomKiosks`, `intercomCall {id}` or `{kiosk}` (a name or address), `intercomBroadcast`, `intercomHangup`, `intercomTalk {on}`, `intercomMute {on}`, `intercomSwitchCamera`, `intercomOpen`, `intercomSetDnd {on}`, `intercomSetKey {key}` or `{regenerate: true}`, `intercomAction {id}` and `intercomDismiss`. `intercomAnswer`, `intercomDecline`, `intercomVideoCall {id}` and `intercomCamera {on}` are refused over the remote API: only the kiosk screen answers or turns the camera on. The WebSocket feed carries an `intercom` event with the whole status on every change.
 
+### Resuming a call
+
+A caller that is not a kiosk, such as a phone app that leaves the Wi-Fi and comes back through a relay, can keep its call through the change of network. A kiosk that reports `resume: true` in its identity supports this. Calls between two kiosks never use it, and announcements cannot be resumed.
+
+**Say so when the call starts.** Send `"reconnects": true` in `from` on `/api/intercom/call`, or in the answer to a call the kiosk places. The kiosk then pings the call's sockets every 5 seconds and closes one whose ping stays unanswered for 5 seconds, so a link that died without a word is noticed within 10 seconds. If the audio socket closes without an `end` frame, the kiosk holds the call for 30 seconds. The microphone, the call timer and the time limit keep running, the call screen shows **Reconnecting…** and the call's `reconnecting` is true in `intercomStatus`. Without `reconnects` a lost socket ends the call at once.
+
+**Send `resume` from the new network.** `POST /api/intercom/call/<id>` with a bearer token like the other signals, signed with the id the call started with in its `from` claim:
+
+```json
+{"action": "resume", "from": {"port": 2331, "tls": false}}
+```
+
+| Answer | Meaning |
+| --- | --- |
+| 200 `{"status": "resumed", "state": "in_call"}` | The call moved. `state` is `calling`, `ringing` or `in_call`. |
+| 404 `{"status": "gone"}` | The call is over on the kiosk. End it on the other side too. |
+| 409 `{"status": "tls"}` | `from.tls` differs from the call's. A call keeps its encryption. |
+| 403 | The token is not from the other side of this call, or the call is an announcement. |
+
+From then on the kiosk sends its signals to the address the request came from and the port in `from.port`. On a call the kiosk placed, it opens the audio socket there when the call is answered and retries the video socket there.
+
+**Open the sockets again.** Open a new audio socket for the same call id, and a new video socket if the call had one, each with a fresh token. A new socket replaces the old one, whether the kiosk has noticed the old one is dead or not. If no audio socket arrives within 30 seconds the call ends with **The connection was lost**.
+
+Open the audio socket again after any close without an `end` frame, not only after a network change. A ping answered late closes the socket too.
+
 ## Notes
 
+- If the other side is an app that said it reconnects, a call that loses its connection shows **Reconnecting…** for up to 30 seconds while the app comes back, then ends with **The connection was lost**.
 - One call at a time per kiosk. A second caller gets Busy. A broadcast reaching a kiosk in a call skips that kiosk.
 - Without the microphone permission a kiosk still takes calls and hears the other side. The screen says it is listening only.
 - A dashboard that holds the microphone itself, such as Voice Satellite streaming to Home Assistant for its wake word, is asked to let go for the call and gets it back when the call ends. Voice Satellite 2026.9.7 and later do that. An older one keeps it and the call is listen only, which the screen says. A page that takes the microphone during a call ends the call.

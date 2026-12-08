@@ -2775,6 +2775,9 @@ class UiStringsEn extends UiStrings {
   String get intercomDidNotAnswer => 'Did not answer';
 
   @override
+  String get intercomConnectionLost => 'The connection was lost';
+
+  @override
   String get intercomVoiceFailed => 'The voice link failed';
 
   @override

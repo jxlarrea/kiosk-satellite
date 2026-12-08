@@ -2783,6 +2783,9 @@ class UiStringsUk extends UiStrings {
   String get intercomDidNotAnswer => 'Не відповів';
 
   @override
+  String get intercomConnectionLost => 'З\'єднання втрачено';
+
+  @override
   String get intercomVoiceFailed => 'Помилка голосового зв\'язку';
 
   @override

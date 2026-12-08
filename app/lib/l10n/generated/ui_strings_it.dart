@@ -2792,6 +2792,9 @@ class UiStringsIt extends UiStrings {
   String get intercomDidNotAnswer => 'Non ha risposto';
 
   @override
+  String get intercomConnectionLost => 'Connessione persa';
+
+  @override
   String get intercomVoiceFailed => 'Collegamento vocale non riuscito';
 
   @override
