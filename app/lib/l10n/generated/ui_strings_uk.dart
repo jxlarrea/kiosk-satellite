@@ -12060,6 +12060,9 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsStateIsNot => 'Не дорівнює';
 
   @override
+  String get nativeDashboardsOtherState => 'Інший стан';
+
+  @override
   String get nativeDashboardsAbove => 'Вище за';
 
   @override

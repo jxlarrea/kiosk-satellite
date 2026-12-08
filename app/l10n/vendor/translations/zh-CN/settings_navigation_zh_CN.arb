@@ -182,6 +182,7 @@
   "nativeDashboardsConditionOr": "任一满足",
   "nativeDashboardsStateIs": "是",
   "nativeDashboardsStateIsNot": "不是",
+  "nativeDashboardsOtherState": "其他状态",
   "nativeDashboardsAbove": "高于",
   "nativeDashboardsBelow": "低于",
   "nativeDashboardsScreenMobile": "手机",

@@ -12074,6 +12074,9 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsStateIsNot => 'Nie jest';
 
   @override
+  String get nativeDashboardsOtherState => 'Inny stan';
+
+  @override
   String get nativeDashboardsAbove => 'Powyżej';
 
   @override

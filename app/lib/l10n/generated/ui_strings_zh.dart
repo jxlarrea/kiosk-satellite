@@ -11422,6 +11422,9 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsStateIsNot => '不是';
 
   @override
+  String get nativeDashboardsOtherState => '其他状态';
+
+  @override
   String get nativeDashboardsAbove => '高于';
 
   @override
@@ -29693,6 +29696,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsStateIsNot => '不是';
+
+  @override
+  String get nativeDashboardsOtherState => '其他状态';
 
   @override
   String get nativeDashboardsAbove => '高于';

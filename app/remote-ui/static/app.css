@@ -2394,6 +2394,8 @@ select.field.nde-select { width: auto; height: 38px; margin: 0; font-size: 14px;
 .nds-conditions { display: flex; flex-direction: column; gap: 8px; }
 .nds-condition { border: 1px solid var(--border); border-radius: 12px; padding: 4px 8px 8px 12px; display: flex; flex-direction: column; gap: 4px; }
 .nds-condition-title { flex: 1; font-weight: 600; }
+/* A state condition's list of states, and the field Other state shows under it. */
+.nds-state-pick { display: flex; flex-direction: column; gap: 6px; }
 .nds-inline { display: flex; align-items: center; gap: 4px; }
 .nds-columns { display: flex; flex-direction: column; align-items: stretch; }
 .nds-columns > .btn-text { align-self: flex-start; padding-left: 0; }

@@ -182,6 +182,7 @@
   "nativeDashboardsConditionOr": "Een van",
   "nativeDashboardsStateIs": "Is",
   "nativeDashboardsStateIsNot": "Is niet",
+  "nativeDashboardsOtherState": "Andere status",
   "nativeDashboardsAbove": "Boven",
   "nativeDashboardsBelow": "Onder",
   "nativeDashboardsScreenMobile": "Mobiel",

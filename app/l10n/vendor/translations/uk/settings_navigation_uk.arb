@@ -182,6 +182,7 @@
   "nativeDashboardsConditionOr": "Будь-яка з",
   "nativeDashboardsStateIs": "Дорівнює",
   "nativeDashboardsStateIsNot": "Не дорівнює",
+  "nativeDashboardsOtherState": "Інший стан",
   "nativeDashboardsAbove": "Вище за",
   "nativeDashboardsBelow": "Нижче за",
   "nativeDashboardsScreenMobile": "Мобільний",

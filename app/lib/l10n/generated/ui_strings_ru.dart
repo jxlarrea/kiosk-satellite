@@ -12038,6 +12038,9 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsStateIsNot => 'Не равно';
 
   @override
+  String get nativeDashboardsOtherState => 'Другое состояние';
+
+  @override
   String get nativeDashboardsAbove => 'Выше';
 
   @override

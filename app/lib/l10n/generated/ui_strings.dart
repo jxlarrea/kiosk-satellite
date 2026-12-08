@@ -20973,6 +20973,12 @@ abstract class UiStrings {
   /// **'Is not'**
   String get nativeDashboardsStateIsNot;
 
+  /// Last choice in the list of states of an entity state condition: picking it shows a field to type any state the list does not name, such as a template sensor's own state.
+  ///
+  /// In en, this message translates to:
+  /// **'Other state'**
+  String get nativeDashboardsOtherState;
+
   /// Numeric state condition field: the number must be above this value.
   ///
   /// In en, this message translates to:

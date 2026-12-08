@@ -280,6 +280,8 @@ void main() {
           },
         },
         'sensor.temperature': {'s': '21.5', 'a': <String, Object?>{}},
+        // A template switch with a word of its own.
+        'switch.alerts': {'s': 'none', 'a': <String, Object?>{}},
       },
     });
     expect(manager.knownStates('switch.lamp'), [
@@ -296,6 +298,14 @@ void main() {
       manager.knownStates('select.mode').map((s) => s.$1).take(2).toList(),
       ['eco', 'comfort'],
     );
+    // The state it has now joins the ones Home Assistant names (#1775).
+    expect(manager.knownStates('switch.alerts').map((s) => s.$1), [
+      'on',
+      'off',
+      'none',
+      'unavailable',
+      'unknown',
+    ]);
     // Free states are typed.
     expect(manager.knownStates('sensor.temperature'), isEmpty);
     expect(manager.knownStates('climate.office'), isEmpty);

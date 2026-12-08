@@ -1920,8 +1920,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// The states [entityId] can have, each with its word in the app's
   /// language, for a visibility condition to pick from: its `options` (a
   /// select, an enum sensor), else the states Home Assistant names for its
-  /// domain and device class, with unavailable and unknown. Empty for an
-  /// entity whose states are free, such as a temperature.
+  /// domain and device class, with the state it has now, unavailable and
+  /// unknown. Empty for an entity whose states are free, such as a
+  /// temperature. The editors also take a state typed by hand.
   List<(String, String)> knownStates(String entityId) {
     final dot = entityId.indexOf('.');
     if (dot <= 0) return const [];
@@ -1945,6 +1946,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       }
     }
     if (found.isEmpty) return const [];
+    // The state it has now, which the list may not name: a template
+    // sensor's own word, say.
+    final now = e?.state;
+    if (now != null && now.isNotEmpty && !found.contains(now)) found.add(now);
     for (final s in const ['unavailable', 'unknown']) {
       if (!found.contains(s)) found.add(s);
     }

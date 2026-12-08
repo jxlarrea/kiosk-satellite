@@ -21,6 +21,7 @@ import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart
 import 'package:kiosk_satellite/managers/native_dashboards/entity_store.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/plugin_cards.dart';
+import 'package:kiosk_satellite/ui/kit.dart' show KsDropdown;
 import 'package:kiosk_satellite/ui/native_dashboard/template_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/vector_view.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/camera_card.dart';
@@ -1825,6 +1826,75 @@ void main() {
       await tester.pumpAndSettle();
       expect(config().containsKey('visibility'), isFalse);
       expect(find.text('Hidden now'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a state condition takes a state its list does not name '
+        '(issue #1775)', (tester) async {
+      manager.words.value = {
+        'component.light.entity_component._.state.on': 'On',
+        'component.light.entity_component._.state.off': 'Off',
+      };
+      final doc = officeDoc();
+      final view = (doc['views'] as List).first as Map;
+      for (final section in view['sections'] as List) {
+        for (final card in (section as Map)['cards'] as List) {
+          if ((card as Map)['name'] == 'Cove') {
+            card['visibility'] = [
+              {
+                'condition': 'state',
+                'entity': 'light.office_cove_lights',
+                'state': 'on',
+              },
+            ];
+          }
+        }
+      }
+      await tester.runAsync(() => manager.put(doc));
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      await tester.tapAt(tester.getCenter(find.text('Cove')));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Card settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Visibility'));
+      await tester.pumpAndSettle();
+      Map<String, Object?> condition() {
+        final at = manager.editor.value!.selected!;
+        final card = manager
+            .editor
+            .value!
+            .dashboard
+            .views
+            .single
+            .sections[at.section]
+            .cards[at.card];
+        return ((card.config['visibility'] as List).single as Map)
+            .cast<String, Object?>();
+      }
+
+      final list = find.byType(KsDropdown<String>);
+      expect(find.descendant(of: list, matching: find.text('On')), findsOne);
+      expect(find.byType(TextField), findsNothing);
+      await tester.tap(list);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Other state').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'dimmed');
+      await tester.pumpAndSettle();
+      expect(condition()['state'], 'dimmed');
+      expect(
+        find.descendant(of: list, matching: find.text('Other state')),
+        findsOne,
+      );
+      // A listed state takes the field away again.
+      await tester.tap(list);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Off').last);
+      await tester.pumpAndSettle();
+      expect(condition()['state'], 'off');
+      expect(find.byType(TextField), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

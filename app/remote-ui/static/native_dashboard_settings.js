@@ -268,35 +268,49 @@ function conditionRows(c, set, extras, depth) {
         }),
       }));
       // Picked from the states the entity can have where Home Assistant
-      // names them (the kiosk knows), typed where they are free.
+      // names them (the kiosk knows), with Other state for one it does not
+      // name, such as a template sensor's own. Typed where they are free.
       const key = not ? 'state_not' : 'state';
       const picked = c[key] ?? '';
-      const slot = el('div');
-      const typed = () => {
+      const slot = el('div', 'nds-state-pick');
+      const field = (value) => {
         const input = el('input', 'field');
         input.type = 'text';
-        input.value = picked;
+        input.value = value;
         input.addEventListener('change', () => set({ ...c, [key]: input.value.trim() }));
-        slot.replaceChildren(input);
+        return input;
       };
-      typed();
+      slot.replaceChildren(field(picked));
       if (c.entity) {
         cmd('dashboardEntityStates', { entity: c.entity }).then((r) => {
           const states = r?.ok && Array.isArray(r.data) ? r.data : [];
           if (!states.length) return;
+          const OTHER = '\u0000other';
           const select = el('select', 'field');
-          const options = [...states];
-          // A state typed before, which the list does not name.
-          if (picked && !states.some(([v]) => v === picked)) options.push([picked, picked]);
           if (!picked) {
             const none = el('option', null, '');
             none.value = '';
             select.appendChild(none);
           }
-          options.forEach(([v, label]) => { const o = el('option', null, label); o.value = v; select.appendChild(o); });
-          select.value = picked;
-          select.addEventListener('change', () => { if (select.value) set({ ...c, [key]: select.value }); });
-          slot.replaceChildren(select);
+          [...states, [OTHER, t('nativeDashboardsOtherState')]].forEach(([v, label]) => {
+            const o = el('option', null, label);
+            o.value = v;
+            select.appendChild(o);
+          });
+          const listed = !picked || states.some(([v]) => v === picked);
+          select.value = listed ? picked : OTHER;
+          const show = (other, value) => {
+            if (!other) { slot.replaceChildren(select); return; }
+            const input = field(value);
+            slot.replaceChildren(select, input);
+            return input;
+          };
+          select.addEventListener('change', () => {
+            if (select.value === OTHER) { show(true, '')?.focus(); return; }
+            if (select.value) set({ ...c, [key]: select.value });
+          });
+          // A state typed before, which the list does not name.
+          show(!listed, picked);
         }).catch(() => {});
       }
       rows.push(slot);

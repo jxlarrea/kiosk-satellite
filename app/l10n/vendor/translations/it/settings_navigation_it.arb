@@ -182,6 +182,7 @@
   "nativeDashboardsConditionOr": "Almeno una",
   "nativeDashboardsStateIs": "È",
   "nativeDashboardsStateIsNot": "Non è",
+  "nativeDashboardsOtherState": "Altro stato",
   "nativeDashboardsAbove": "Sopra",
   "nativeDashboardsBelow": "Sotto",
   "nativeDashboardsScreenMobile": "Mobile",

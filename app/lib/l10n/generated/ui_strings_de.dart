@@ -12187,6 +12187,9 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsStateIsNot => 'Ist nicht';
 
   @override
+  String get nativeDashboardsOtherState => 'Anderer Status';
+
+  @override
   String get nativeDashboardsAbove => 'Über';
 
   @override

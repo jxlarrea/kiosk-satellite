@@ -182,6 +182,7 @@
   "nativeDashboardsConditionOr": "Dowolny z",
   "nativeDashboardsStateIs": "Jest",
   "nativeDashboardsStateIsNot": "Nie jest",
+  "nativeDashboardsOtherState": "Inny stan",
   "nativeDashboardsAbove": "Powyżej",
   "nativeDashboardsBelow": "Poniżej",
   "nativeDashboardsScreenMobile": "Telefon",

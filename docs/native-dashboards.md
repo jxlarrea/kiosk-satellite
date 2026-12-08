@@ -214,6 +214,8 @@ A card or section can show only when every condition is met:
 | Kiosk state | An alarm rings, a timer runs or Home Assistant cannot be reached. |
 | All of, Any of | A group of conditions, all or any of them met. |
 
+For **Entity state**, the states come from Home Assistant for the entity's kind, with the state the entity is in now. Pick **Other state** to type one the list does not name, such as a template sensor's own state. An entity whose states are free, such as a temperature, takes a typed state.
+
 A view takes the same conditions in **View settings**. While they are not met, Navigation cards leave the view out and a dashboard opened without naming a view starts on the first view whose conditions are met. A link or button that names the view still opens it.
 
 ### Views

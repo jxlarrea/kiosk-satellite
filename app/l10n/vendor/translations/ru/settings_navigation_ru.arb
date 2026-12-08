@@ -182,6 +182,7 @@
   "nativeDashboardsConditionOr": "Любое из",
   "nativeDashboardsStateIs": "Равно",
   "nativeDashboardsStateIsNot": "Не равно",
+  "nativeDashboardsOtherState": "Другое состояние",
   "nativeDashboardsAbove": "Выше",
   "nativeDashboardsBelow": "Ниже",
   "nativeDashboardsScreenMobile": "Телефон",

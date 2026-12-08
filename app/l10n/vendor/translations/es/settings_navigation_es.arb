@@ -182,6 +182,7 @@
   "nativeDashboardsConditionOr": "Alguna de estas",
   "nativeDashboardsStateIs": "Es",
   "nativeDashboardsStateIsNot": "No es",
+  "nativeDashboardsOtherState": "Otro estado",
   "nativeDashboardsAbove": "Por encima de",
   "nativeDashboardsBelow": "Por debajo de",
   "nativeDashboardsScreenMobile": "Móvil",

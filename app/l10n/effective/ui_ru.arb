@@ -45247,6 +45247,19 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsOtherState": "Другое состояние",
+  "@nativeDashboardsOtherState": {
+    "context": "Native Dashboards:Editor",
+    "description": "Last choice in the list of states of an entity state condition: picking it shows a field to type any state the list does not name, such as a template sensor's own state.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsAbove": "Выше",
   "@nativeDashboardsAbove": {
     "context": "Native Dashboards:Editor",
