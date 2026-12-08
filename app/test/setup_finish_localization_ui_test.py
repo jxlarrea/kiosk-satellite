@@ -117,7 +117,7 @@ try:
         modal.locator('input[type=radio]').nth(1).check()
         expect(modal.locator('#impLocal')).to_be_checked()
         modal.locator('#impLocal').uncheck()
-        with page.expect_response('**/api/config/import?adoptIdentity=1&importLocalStorage=0'):
+        with page.expect_response('**/api/config/import?adoptIdentity=1&importLocalStorage=0&importDashboards=0'):
             modal.get_by_role('button',name=translated['commonImport'],exact=True).click()
         imports=[(path,value) for path,value in requests if path.startswith('config/import')]
         path,sent=imports[-1]
