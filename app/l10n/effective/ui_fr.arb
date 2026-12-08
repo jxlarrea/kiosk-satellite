@@ -54089,6 +54089,32 @@
       ]
     }
   },
+  "settingScreensaverNativeDashboardDoubleTapTitle": "Double appui pour fermer",
+  "@settingScreensaverNativeDashboardDoubleTapTitle": {
+    "context": "Settings:Screensaver:Native Dashboard screensaver",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Native Dashboard screensaver"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Native Dashboard screensaver"
+      ]
+    }
+  },
+  "settingScreensaverNativeDashboardDoubleTapDescription": "Les appuis simples interagissent avec le tableau de bord au lieu de fermer l'économiseur d'écran.",
+  "@settingScreensaverNativeDashboardDoubleTapDescription": {
+    "context": "Settings:Screensaver:Native Dashboard screensaver",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Native Dashboard screensaver"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Native Dashboard screensaver"
+      ]
+    }
+  },
   "screensaverNativeDashboardSection": "Économiseur d'écran tableau de bord natif",
   "@screensaverNativeDashboardSection": {
     "context": "Settings:Screensaver:Native Dashboard screensaver",

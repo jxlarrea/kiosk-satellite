@@ -616,6 +616,9 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
           switch (activeView.value) {
             'website' => _settings.get(defs.screensaverWebsiteDoubleTap),
             'dashboard' => _settings.get(defs.screensaverDashboardDoubleTap),
+            'native_dashboard' => _settings.get(
+              defs.screensaverNativeDashboardDoubleTap,
+            ),
             'immich' => _settings.get(defs.screensaverImmichDoubleTap),
             final mode? when defs.isPluginScreensaver(mode) => pluginTouch(
               mode,

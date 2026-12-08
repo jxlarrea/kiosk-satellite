@@ -14588,6 +14588,14 @@ class UiStringsIt extends UiStrings {
       'La vista della plancia nativa mostrata dal salvaschermo.';
 
   @override
+  String get settingScreensaverNativeDashboardDoubleTapTitle =>
+      'Doppio tocco per chiudere';
+
+  @override
+  String get settingScreensaverNativeDashboardDoubleTapDescription =>
+      'Il tocco singolo interagisce con la plancia invece di chiudere il salvaschermo.';
+
+  @override
   String get screensaverNativeDashboardSection => 'Salvaschermo Plancia nativa';
 
   @override

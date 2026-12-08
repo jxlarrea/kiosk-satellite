@@ -14476,6 +14476,14 @@ class UiStringsRu extends UiStrings {
       'Вид нативной панели, который показывает заставка.';
 
   @override
+  String get settingScreensaverNativeDashboardDoubleTapTitle =>
+      'Двойное касание для закрытия';
+
+  @override
+  String get settingScreensaverNativeDashboardDoubleTapDescription =>
+      'Одиночные касания взаимодействуют с панелью вместо закрытия.';
+
+  @override
   String get screensaverNativeDashboardSection => 'Заставка «Нативная панель»';
 
   @override

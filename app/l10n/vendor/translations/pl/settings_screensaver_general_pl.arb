@@ -58,6 +58,8 @@
   "screensaverModeNativeDashboard": "Natywny pulpit",
   "settingScreensaverNativeDashboardTitle": "Natywny pulpit",
   "settingScreensaverNativeDashboardDescription": "Widok natywnego pulpitu wyświetlany przez wygaszacz ekranu.",
+  "settingScreensaverNativeDashboardDoubleTapTitle": "Zamykanie dwukrotnym dotknięciem",
+  "settingScreensaverNativeDashboardDoubleTapDescription": "Pojedyncze dotknięcia obsługują pulpit, zamiast zamykać wygaszacz.",
   "screensaverNativeDashboardSection": "Wygaszacz ekranu „Natywny pulpit”",
   "settingScreensaverDashboardViewTitle": "Widok pulpitu",
   "settingScreensaverDashboardViewDescription": "Widok pulpitu Home Assistant wyświetlany przez wygaszacz ekranu.",

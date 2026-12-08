@@ -14513,6 +14513,14 @@ class UiStringsUk extends UiStrings {
       'Вигляд нативної панелі керування, який показує заставка.';
 
   @override
+  String get settingScreensaverNativeDashboardDoubleTapTitle =>
+      'Подвійний дотик для закриття';
+
+  @override
+  String get settingScreensaverNativeDashboardDoubleTapDescription =>
+      'Одинарні дотики взаємодіють із панеллю керування замість закриття заставки.';
+
+  @override
   String get screensaverNativeDashboardSection =>
       'Заставка нативної панелі керування';
 

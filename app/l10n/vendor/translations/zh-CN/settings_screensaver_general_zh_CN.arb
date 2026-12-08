@@ -58,6 +58,8 @@
   "screensaverModeNativeDashboard": "原生仪表盘",
   "settingScreensaverNativeDashboardTitle": "原生仪表盘",
   "settingScreensaverNativeDashboardDescription": "选择屏保显示的原生仪表盘页面。",
+  "settingScreensaverNativeDashboardDoubleTapTitle": "双击关闭",
+  "settingScreensaverNativeDashboardDoubleTapDescription": "单击与仪表盘交互，而非关闭屏保。",
   "screensaverNativeDashboardSection": "原生仪表盘屏保",
   "settingScreensaverDashboardViewTitle": "仪表盘页面",
   "settingScreensaverDashboardViewDescription": "选择屏保显示的 Home Assistant 仪表盘页面。",

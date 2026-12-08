@@ -25275,6 +25275,18 @@ abstract class UiStrings {
   /// **'The native dashboard view the screensaver shows.'**
   String get settingScreensaverNativeDashboardDescription;
 
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
+  /// **'Double tap to dismiss'**
+  String get settingScreensaverNativeDashboardDoubleTapTitle;
+
+  /// Help below the setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Single taps interact with the dashboard instead of dismissing.'**
+  String get settingScreensaverNativeDashboardDoubleTapDescription;
+
   /// Label, status or guidance in this section.
   ///
   /// In en, this message translates to:

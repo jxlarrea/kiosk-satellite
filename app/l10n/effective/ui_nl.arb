@@ -54089,6 +54089,32 @@
       ]
     }
   },
+  "settingScreensaverNativeDashboardDoubleTapTitle": "Dubbele tik om af te sluiten",
+  "@settingScreensaverNativeDashboardDoubleTapTitle": {
+    "context": "Settings:Screensaver:Native Dashboard screensaver",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Native Dashboard screensaver"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Native Dashboard screensaver"
+      ]
+    }
+  },
+  "settingScreensaverNativeDashboardDoubleTapDescription": "Enkele tikken werken met het dashboard en sluiten de schermbeveiliging niet af.",
+  "@settingScreensaverNativeDashboardDoubleTapDescription": {
+    "context": "Settings:Screensaver:Native Dashboard screensaver",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Native Dashboard screensaver"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Native Dashboard screensaver"
+      ]
+    }
+  },
   "screensaverNativeDashboardSection": "Native dashboard als schermbeveiliging",
   "@screensaverNativeDashboardSection": {
     "context": "Settings:Screensaver:Native Dashboard screensaver",

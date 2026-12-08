@@ -13720,6 +13720,13 @@ class UiStringsZh extends UiStrings {
   String get settingScreensaverNativeDashboardDescription => '选择屏保显示的原生仪表盘页面。';
 
   @override
+  String get settingScreensaverNativeDashboardDoubleTapTitle => '双击关闭';
+
+  @override
+  String get settingScreensaverNativeDashboardDoubleTapDescription =>
+      '单击与仪表盘交互，而非关闭屏保。';
+
+  @override
   String get screensaverNativeDashboardSection => '原生仪表盘屏保';
 
   @override
@@ -31973,6 +31980,13 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get settingScreensaverNativeDashboardDescription => '选择屏保显示的原生仪表盘页面。';
+
+  @override
+  String get settingScreensaverNativeDashboardDoubleTapTitle => '双击关闭';
+
+  @override
+  String get settingScreensaverNativeDashboardDoubleTapDescription =>
+      '单击与仪表盘交互，而非关闭屏保。';
 
   @override
   String get screensaverNativeDashboardSection => '原生仪表盘屏保';

@@ -54089,6 +54089,32 @@
       ]
     }
   },
+  "settingScreensaverNativeDashboardDoubleTapTitle": "Подвійний дотик для закриття",
+  "@settingScreensaverNativeDashboardDoubleTapTitle": {
+    "context": "Settings:Screensaver:Native Dashboard screensaver",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Native Dashboard screensaver"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Native Dashboard screensaver"
+      ]
+    }
+  },
+  "settingScreensaverNativeDashboardDoubleTapDescription": "Одинарні дотики взаємодіють із панеллю керування замість закриття заставки.",
+  "@settingScreensaverNativeDashboardDoubleTapDescription": {
+    "context": "Settings:Screensaver:Native Dashboard screensaver",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Native Dashboard screensaver"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Native Dashboard screensaver"
+      ]
+    }
+  },
   "screensaverNativeDashboardSection": "Заставка нативної панелі керування",
   "@screensaverNativeDashboardSection": {
     "context": "Settings:Screensaver:Native Dashboard screensaver",

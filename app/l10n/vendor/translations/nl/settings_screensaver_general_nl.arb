@@ -58,6 +58,8 @@
   "screensaverModeNativeDashboard": "Native dashboard",
   "settingScreensaverNativeDashboardTitle": "Native dashboard",
   "settingScreensaverNativeDashboardDescription": "De weergave van het native dashboard die de schermbeveiliging toont.",
+  "settingScreensaverNativeDashboardDoubleTapTitle": "Dubbele tik om af te sluiten",
+  "settingScreensaverNativeDashboardDoubleTapDescription": "Enkele tikken werken met het dashboard en sluiten de schermbeveiliging niet af.",
   "screensaverNativeDashboardSection": "Native dashboard als schermbeveiliging",
   "settingScreensaverDashboardViewTitle": "Dashboardweergave",
   "settingScreensaverDashboardViewDescription": "De Home Assistant-dashboardweergave die de schermbeveiliging toont.",

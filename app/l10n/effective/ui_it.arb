@@ -54089,6 +54089,32 @@
       ]
     }
   },
+  "settingScreensaverNativeDashboardDoubleTapTitle": "Doppio tocco per chiudere",
+  "@settingScreensaverNativeDashboardDoubleTapTitle": {
+    "context": "Settings:Screensaver:Native Dashboard screensaver",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Native Dashboard screensaver"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Native Dashboard screensaver"
+      ]
+    }
+  },
+  "settingScreensaverNativeDashboardDoubleTapDescription": "Il tocco singolo interagisce con la plancia invece di chiudere il salvaschermo.",
+  "@settingScreensaverNativeDashboardDoubleTapDescription": {
+    "context": "Settings:Screensaver:Native Dashboard screensaver",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Native Dashboard screensaver"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Native Dashboard screensaver"
+      ]
+    }
+  },
   "screensaverNativeDashboardSection": "Salvaschermo Plancia nativa",
   "@screensaverNativeDashboardSection": {
     "context": "Settings:Screensaver:Native Dashboard screensaver",

@@ -54089,6 +54089,32 @@
       ]
     }
   },
+  "settingScreensaverNativeDashboardDoubleTapTitle": "Zamykanie dwukrotnym dotknięciem",
+  "@settingScreensaverNativeDashboardDoubleTapTitle": {
+    "context": "Settings:Screensaver:Native Dashboard screensaver",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Native Dashboard screensaver"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Native Dashboard screensaver"
+      ]
+    }
+  },
+  "settingScreensaverNativeDashboardDoubleTapDescription": "Pojedyncze dotknięcia obsługują pulpit, zamiast zamykać wygaszacz.",
+  "@settingScreensaverNativeDashboardDoubleTapDescription": {
+    "context": "Settings:Screensaver:Native Dashboard screensaver",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Native Dashboard screensaver"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Native Dashboard screensaver"
+      ]
+    }
+  },
   "screensaverNativeDashboardSection": "Wygaszacz ekranu „Natywny pulpit”",
   "@screensaverNativeDashboardSection": {
     "context": "Settings:Screensaver:Native Dashboard screensaver",

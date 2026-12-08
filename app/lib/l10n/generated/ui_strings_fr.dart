@@ -14613,6 +14613,14 @@ class UiStringsFr extends UiStrings {
       'La vue du tableau de bord natif affichée par l\'économiseur d\'écran.';
 
   @override
+  String get settingScreensaverNativeDashboardDoubleTapTitle =>
+      'Double appui pour fermer';
+
+  @override
+  String get settingScreensaverNativeDashboardDoubleTapDescription =>
+      'Les appuis simples interagissent avec le tableau de bord au lieu de fermer l\'économiseur d\'écran.';
+
+  @override
   String get screensaverNativeDashboardSection =>
       'Économiseur d\'écran tableau de bord natif';
 

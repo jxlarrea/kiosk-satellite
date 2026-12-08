@@ -58,6 +58,8 @@
   "screensaverModeNativeDashboard": "Нативна панель керування",
   "settingScreensaverNativeDashboardTitle": "Нативна панель керування",
   "settingScreensaverNativeDashboardDescription": "Вигляд нативної панелі керування, який показує заставка.",
+  "settingScreensaverNativeDashboardDoubleTapTitle": "Подвійний дотик для закриття",
+  "settingScreensaverNativeDashboardDoubleTapDescription": "Одинарні дотики взаємодіють із панеллю керування замість закриття заставки.",
   "screensaverNativeDashboardSection": "Заставка нативної панелі керування",
   "settingScreensaverDashboardViewTitle": "Вигляд панелі керування",
   "settingScreensaverDashboardViewDescription": "Вигляд панелі керування Home Assistant, який показує заставка.",

@@ -58,6 +58,8 @@
   "screensaverModeNativeDashboard": "Нативная панель",
   "settingScreensaverNativeDashboardTitle": "Нативная панель",
   "settingScreensaverNativeDashboardDescription": "Вид нативной панели, который показывает заставка.",
+  "settingScreensaverNativeDashboardDoubleTapTitle": "Двойное касание для закрытия",
+  "settingScreensaverNativeDashboardDoubleTapDescription": "Одиночные касания взаимодействуют с панелью вместо закрытия.",
   "screensaverNativeDashboardSection": "Заставка «Нативная панель»",
   "settingScreensaverDashboardViewTitle": "Вид панели",
   "settingScreensaverDashboardViewDescription": "Вид панели Home Assistant, который показывает заставка.",

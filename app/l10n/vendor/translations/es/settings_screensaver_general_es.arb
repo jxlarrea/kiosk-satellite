@@ -58,6 +58,8 @@
   "screensaverModeNativeDashboard": "Panel nativo",
   "settingScreensaverNativeDashboardTitle": "Panel nativo",
   "settingScreensaverNativeDashboardDescription": "La vista del panel nativo que muestra el protector de pantalla.",
+  "settingScreensaverNativeDashboardDoubleTapTitle": "Tocar dos veces para cerrar",
+  "settingScreensaverNativeDashboardDoubleTapDescription": "Un solo toque permite interactuar con el panel de control en lugar de cerrar el protector de pantalla.",
   "screensaverNativeDashboardSection": "Protector de pantalla: Panel nativo",
   "settingScreensaverDashboardViewTitle": "Vista del panel de control",
   "settingScreensaverDashboardViewDescription": "La vista del panel de control de Home Assistant que muestra el protector de pantalla.",

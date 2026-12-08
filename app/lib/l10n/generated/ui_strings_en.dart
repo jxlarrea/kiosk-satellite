@@ -14359,6 +14359,14 @@ class UiStringsEn extends UiStrings {
       'The native dashboard view the screensaver shows.';
 
   @override
+  String get settingScreensaverNativeDashboardDoubleTapTitle =>
+      'Double tap to dismiss';
+
+  @override
+  String get settingScreensaverNativeDashboardDoubleTapDescription =>
+      'Single taps interact with the dashboard instead of dismissing.';
+
+  @override
   String get screensaverNativeDashboardSection =>
       'Native Dashboard screensaver';
 

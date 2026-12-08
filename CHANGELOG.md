@@ -5,7 +5,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ## Unreleased
 
 ### Added
-- **A Native Dashboard screensaver (#1765).** **Native Dashboard** under **Screensaver mode** shows a view of a native dashboard as the screensaver, drawn by the kiosk with no WebView. Its **Native dashboard** row picks the view from the native dashboards alone, on the kiosk and in the remote admin. The dashboard's states stay live while it shows, in the current skin with its docks. A tap anywhere dismisses it without pressing a card, and motion wake, brightness, the schedule, widgets and the fade work as in the other modes. With no view picked, or the dashboard deleted, it shows black. See [Native Dashboard](docs/screensavers.md#native-dashboard).
+- **A Native Dashboard screensaver (#1765).** **Native Dashboard** under **Screensaver mode** shows a view of a native dashboard as the screensaver, drawn by the kiosk with no WebView. Its **Native dashboard** row picks the view from the native dashboards alone, on the kiosk and in the remote admin. The dashboard's states stay live while it shows, in the current skin with its docks. A tap anywhere dismisses it without pressing a card. With **Double tap to dismiss** on, single taps use the dashboard's cards, more info and popups included, and a double tap dismisses it. Motion wake, brightness, the schedule, widgets and the fade work as in the other modes. With no view picked, or the dashboard deleted, it shows black. See [Native Dashboard](docs/screensavers.md#native-dashboard).
 
 ## v2026.12.7 - 2026-12-08
 

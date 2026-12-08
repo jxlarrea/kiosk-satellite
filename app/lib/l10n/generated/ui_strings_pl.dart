@@ -14513,6 +14513,14 @@ class UiStringsPl extends UiStrings {
       'Widok natywnego pulpitu wyświetlany przez wygaszacz ekranu.';
 
   @override
+  String get settingScreensaverNativeDashboardDoubleTapTitle =>
+      'Zamykanie dwukrotnym dotknięciem';
+
+  @override
+  String get settingScreensaverNativeDashboardDoubleTapDescription =>
+      'Pojedyncze dotknięcia obsługują pulpit, zamiast zamykać wygaszacz.';
+
+  @override
   String get screensaverNativeDashboardSection =>
       'Wygaszacz ekranu „Natywny pulpit”';
 

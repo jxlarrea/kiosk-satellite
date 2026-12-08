@@ -2641,6 +2641,20 @@ const screensaverNativeDashboard = SettingDef<String>(
   dependsOnValue: 'native_dashboard',
 );
 
+// Single taps reach the native dashboard's cards, as on the Home Assistant
+// Dashboard mode, and a double tap dismisses.
+const screensaverNativeDashboardDoubleTap = SettingDef<bool>(
+  key: 'screensaver.native_dashboard_double_tap',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Double tap to dismiss',
+  description: 'Single taps interact with the dashboard instead of dismissing.',
+  category: 'Screensaver',
+  section: 'Native Dashboard screensaver',
+  dependsOn: 'screensaver.mode',
+  dependsOnValue: 'native_dashboard',
+);
+
 // The Home Assistant Dashboard mode shows this view in the dashboard's own
 // WebView: a soft navigation there and back, never a second page load.
 // Picked from the instance's dashboards in both UIs, never typed. Empty
@@ -16582,6 +16596,7 @@ const List<SettingDef<Object>> allSettings = [
   screensaverDashboardHideHeader,
   screensaverDashboardHideSidebar,
   screensaverNativeDashboard,
+  screensaverNativeDashboardDoubleTap,
   screensaverCalendarView,
   // The Widgets group: corner overlays riding over the mode panels above,
   // so it sits between them and the other overlay group, At a Glance.

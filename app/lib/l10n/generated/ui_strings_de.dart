@@ -14645,6 +14645,14 @@ class UiStringsDe extends UiStrings {
       'Die Ansicht des nativen Dashboards, die der Bildschirmschoner zeigt.';
 
   @override
+  String get settingScreensaverNativeDashboardDoubleTapTitle =>
+      'Zum Schließen doppeltippen';
+
+  @override
+  String get settingScreensaverNativeDashboardDoubleTapDescription =>
+      'Ein einfacher Tipp ermöglicht die Interaktion mit dem Dashboard, anstatt den Bildschirmschoner zu schließen.';
+
+  @override
   String get screensaverNativeDashboardSection =>
       'Bildschirmschoner: Natives Dashboard';
 

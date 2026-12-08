@@ -58,6 +58,8 @@
   "screensaverModeNativeDashboard": "Tableau de bord natif",
   "settingScreensaverNativeDashboardTitle": "Tableau de bord natif",
   "settingScreensaverNativeDashboardDescription": "La vue du tableau de bord natif affichée par l'économiseur d'écran.",
+  "settingScreensaverNativeDashboardDoubleTapTitle": "Double appui pour fermer",
+  "settingScreensaverNativeDashboardDoubleTapDescription": "Les appuis simples interagissent avec le tableau de bord au lieu de fermer l'économiseur d'écran.",
   "screensaverNativeDashboardSection": "Économiseur d'écran tableau de bord natif",
   "settingScreensaverDashboardViewTitle": "Vue du tableau de bord",
   "settingScreensaverDashboardViewDescription": "La vue du tableau de bord Home Assistant affichée par l'économiseur d'écran.",

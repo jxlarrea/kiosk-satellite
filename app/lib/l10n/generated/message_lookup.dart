@@ -4561,6 +4561,10 @@ final _messages = <String, String Function(UiStrings)>{
       s.settingScreensaverNativeDashboardTitle,
   'settingScreensaverNativeDashboardDescription': (s) =>
       s.settingScreensaverNativeDashboardDescription,
+  'settingScreensaverNativeDashboardDoubleTapTitle': (s) =>
+      s.settingScreensaverNativeDashboardDoubleTapTitle,
+  'settingScreensaverNativeDashboardDoubleTapDescription': (s) =>
+      s.settingScreensaverNativeDashboardDoubleTapDescription,
   'screensaverNativeDashboardSection': (s) =>
       s.screensaverNativeDashboardSection,
   'settingScreensaverDashboardViewTitle': (s) =>

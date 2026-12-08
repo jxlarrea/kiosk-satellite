@@ -4,17 +4,29 @@ import '../../app_container.dart';
 import '../../managers/kiosk/kiosk_link.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/settings/definitions.dart' as defs;
+import 'more_info.dart';
 import 'native_dashboard_overlay.dart';
+import 'popup_card.dart';
 
 /// The Native Dashboard screensaver: the view of the native dashboard its
 /// setting links to, drawn by the kiosk with no WebView. Its states stay
 /// live while it shows. Its cards take no touches: a touch anywhere
-/// dismisses the screensaver, as on the other modes. Black while the link
-/// names no dashboard, such as one deleted since.
+/// dismisses the screensaver, as on the other modes, unless it is
+/// [interactive] (Double tap to dismiss). Black while the link names no
+/// dashboard, such as one deleted since.
 class NativeDashboardScreensaver extends StatefulWidget {
-  const NativeDashboardScreensaver({super.key, required this.container});
+  const NativeDashboardScreensaver({
+    super.key,
+    required this.container,
+    this.interactive = false,
+  });
 
   final AppContainer container;
+
+  /// Its cards take taps, and the more info dialog and popups they open
+  /// show here, over the screensaver: the kiosk's own layers for them lie
+  /// under it.
+  final bool interactive;
 
   @override
   State<NativeDashboardScreensaver> createState() =>
@@ -50,10 +62,23 @@ class _NativeDashboardScreensaverState
     _publish();
   }
 
+  /// Rebuilt as the view picked changes while it shows.
+  @override
+  void didUpdateWidget(NativeDashboardScreensaver old) {
+    super.didUpdateWidget(old);
+    _publish();
+  }
+
   @override
   void dispose() {
     final manager = widget.container.nativeDashboards;
     manager.dashboards.removeListener(_publish);
+    // A dialog or popup opened on the screensaver goes with it, not onto
+    // the dashboard under it.
+    if (widget.interactive) {
+      manager.closeMoreInfo();
+      manager.closePopup();
+    }
     manager.screensaver.value = null;
     manager.screensaverViewPath.value = null;
     super.dispose();
@@ -66,7 +91,8 @@ class _NativeDashboardScreensaverState
       valueListenable: manager.screensaver,
       builder: (context, dashboard, _) {
         if (dashboard == null) return const ColoredBox(color: Colors.black);
-        return IgnorePointer(
+        final screen = IgnorePointer(
+          ignoring: !widget.interactive,
           child: DashboardUiScale(
             manager: manager,
             child: NativeDashboardScreen(
@@ -75,6 +101,21 @@ class _NativeDashboardScreensaverState
               viewPath: manager.screensaverViewPath,
             ),
           ),
+        );
+        if (!widget.interactive) return screen;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            screen,
+            DashboardUiScale(
+              manager: manager,
+              child: NativePopupLayer(manager: manager),
+            ),
+            DashboardUiScale(
+              manager: manager,
+              child: NativeMoreInfoLayer(manager: manager),
+            ),
+          ],
         );
       },
     );

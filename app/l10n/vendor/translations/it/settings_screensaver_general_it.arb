@@ -58,6 +58,8 @@
   "screensaverModeNativeDashboard": "Plancia nativa",
   "settingScreensaverNativeDashboardTitle": "Plancia nativa",
   "settingScreensaverNativeDashboardDescription": "La vista della plancia nativa mostrata dal salvaschermo.",
+  "settingScreensaverNativeDashboardDoubleTapTitle": "Doppio tocco per chiudere",
+  "settingScreensaverNativeDashboardDoubleTapDescription": "Il tocco singolo interagisce con la plancia invece di chiudere il salvaschermo.",
   "screensaverNativeDashboardSection": "Salvaschermo Plancia nativa",
   "settingScreensaverDashboardViewTitle": "Vista della plancia",
   "settingScreensaverDashboardViewDescription": "La vista della plancia di Home Assistant mostrata dal salvaschermo.",

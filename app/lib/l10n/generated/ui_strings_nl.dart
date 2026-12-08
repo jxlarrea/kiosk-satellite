@@ -14532,6 +14532,14 @@ class UiStringsNl extends UiStrings {
       'De weergave van het native dashboard die de schermbeveiliging toont.';
 
   @override
+  String get settingScreensaverNativeDashboardDoubleTapTitle =>
+      'Dubbele tik om af te sluiten';
+
+  @override
+  String get settingScreensaverNativeDashboardDoubleTapDescription =>
+      'Enkele tikken werken met het dashboard en sluiten de schermbeveiliging niet af.';
+
+  @override
   String get screensaverNativeDashboardSection =>
       'Native dashboard als schermbeveiliging';
 

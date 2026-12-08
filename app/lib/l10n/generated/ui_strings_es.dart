@@ -14608,6 +14608,14 @@ class UiStringsEs extends UiStrings {
       'La vista del panel nativo que muestra el protector de pantalla.';
 
   @override
+  String get settingScreensaverNativeDashboardDoubleTapTitle =>
+      'Tocar dos veces para cerrar';
+
+  @override
+  String get settingScreensaverNativeDashboardDoubleTapDescription =>
+      'Un solo toque permite interactuar con el panel de control en lugar de cerrar el protector de pantalla.';
+
+  @override
   String get screensaverNativeDashboardSection =>
       'Protector de pantalla: Panel nativo';
 
