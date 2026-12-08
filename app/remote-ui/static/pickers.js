@@ -21,7 +21,10 @@ function mediaPickerStatus(list, message) {
 // and does the page's saved data (which carries the Voice Satellite
 // selection) come along. Resolves {adopt, local} or null on cancel. The
 // checkbox default follows the choice until the user touches it.
-export function askImportOptions(backupName) {
+// [dashboards] is how many native dashboards the file carries: with any,
+// the dialog asks whether to import them, off until checked, with the
+// warning that on a fleet member they reach the whole fleet.
+export function askImportOptions(backupName, dashboards = 0) {
   return new Promise((resolve) => {
     const { back, body, foot } = modalShell({
       title: deviceText('Import configuration'),
@@ -33,6 +36,7 @@ export function askImportOptions(backupName) {
     let adopt = false;
     let local = false;
     let localTouched = false;
+    let boards = false;
     const replaceLabel = backupName && backupName.trim()
       ? t('deviceReplaceNamed', {name: backupName.trim()}) : deviceText('Replace the original device');
 
@@ -40,7 +44,8 @@ export function askImportOptions(backupName) {
       <div style="font-size:13.5px; margin-bottom:12px">Replace this device's settings with the file's? The page may reload.</div>
       <label style="display:block; margin-bottom:8px"><input type="radio" name="impid"> Set up as new device<div class="desc" style="margin-left:22px">Assign its own name and ESPHome identity, so both devices are unique.</div></label>
       <label style="display:block; margin-bottom:12px"><input type="radio" name="impid"> <span id="impReplaceLbl"></span><div class="desc" style="margin-left:22px">Keeps the backup's name and ESPHome identity; the original device must stay offline.</div></label>
-      <label style="display:block"><input type="checkbox" id="impLocal"> Restore Webview's local storage<div class="desc" style="margin-left:22px">Includes the Home Assistant signed in session and the Voice Satellite assist_satellite selection - two devices must not share one satellite.</div></label>`;
+      <label style="display:block"><input type="checkbox" id="impLocal"> Restore Webview's local storage<div class="desc" style="margin-left:22px">Includes the Home Assistant signed in session and the Voice Satellite assist_satellite selection - two devices must not share one satellite.</div></label>${dashboards > 0 ? `
+      <label style="display:block; margin-top:12px"><input type="checkbox" id="impBoards"> Import native dashboards<div class="desc" style="margin-left:22px; color:var(--error)">Replaces the dashboards with the same ID on this kiosk. If this kiosk is in a fleet that shares native dashboards, they are saved on the fleet leader and replace its dashboards on every kiosk in the fleet.</div></label>` : ''}`;
     const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const node = walker.currentNode;
@@ -59,6 +64,9 @@ export function askImportOptions(backupName) {
       local = localCb.checked;
       localTouched = true;
     });
+    body.querySelector('#impBoards')?.addEventListener('change', (e) => {
+      boards = e.target.checked;
+    });
     const cancel = document.createElement('button');
     cancel.className = 'btn-text';
     cancel.textContent = deviceText('Cancel');
@@ -66,7 +74,7 @@ export function askImportOptions(backupName) {
     const go = document.createElement('button');
     go.className = 'btn-primary';
     go.textContent = deviceText('Import');
-    go.addEventListener('click', () => close({ adopt, local }));
+    go.addEventListener('click', () => close({ adopt, local, dashboards: boards }));
     foot.append(cancel, go);
   });
 }

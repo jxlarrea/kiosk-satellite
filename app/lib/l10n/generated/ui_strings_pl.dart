@@ -6644,6 +6644,13 @@ class UiStringsPl extends UiStrings {
       'Obejmuje zalogowaną sesję Home Assistant i wybór assist_satellite w Voice Satellite. Dwa urządzenia nie mogą współdzielić jednego satelity.';
 
   @override
+  String get deviceImportDashboards => 'Importuj natywne pulpity';
+
+  @override
+  String get deviceImportDashboardsWarning =>
+      'Zastępuje pulpity o tym samym ID na tym kiosku. Jeśli ten kiosk należy do floty, która współdzieli natywne pulpity, zostaną zapisane na liderze floty i zastąpią jego pulpity na każdym kiosku floty.';
+
+  @override
   String get deviceDownload => 'Pobierz';
 
   @override

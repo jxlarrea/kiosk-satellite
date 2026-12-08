@@ -6659,6 +6659,13 @@ class UiStringsNl extends UiStrings {
       'Bevat de aangemelde Home Assistant-sessie en de selectie van de assist_satellite voor Voice Satellite. Twee apparaten mogen niet dezelfde satelliet delen.';
 
   @override
+  String get deviceImportDashboards => 'Native dashboards importeren';
+
+  @override
+  String get deviceImportDashboardsWarning =>
+      'Vervangt de dashboards met dezelfde ID op deze kiosk. Als deze kiosk in een vloot zit die native dashboards deelt, worden ze op de leider van de vloot opgeslagen en vervangen ze zijn dashboards op elke kiosk in de vloot.';
+
+  @override
   String get deviceDownload => 'Download';
 
   @override

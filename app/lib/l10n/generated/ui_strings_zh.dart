@@ -6352,6 +6352,13 @@ class UiStringsZh extends UiStrings {
       '包含 Home Assistant 登录会话和 Voice Satellite 的 assist_satellite 选择。两台设备不得共用同一个 assist_satellite 实体。';
 
   @override
+  String get deviceImportDashboards => '导入原生仪表盘';
+
+  @override
+  String get deviceImportDashboardsWarning =>
+      '替换此设备上 ID 相同的仪表盘。如果此设备所在的设备群共享原生仪表盘，它们会保存到设备群的主设备，并替换设备群中每台设备上的相应仪表盘。';
+
+  @override
   String get deviceDownload => '下载';
 
   @override
@@ -24417,6 +24424,13 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get deviceRestoreStorageHelp =>
       '包含 Home Assistant 登录会话和 Voice Satellite 的 assist_satellite 选择。两台设备不得共用同一个 assist_satellite 实体。';
+
+  @override
+  String get deviceImportDashboards => '导入原生仪表盘';
+
+  @override
+  String get deviceImportDashboardsWarning =>
+      '替换此设备上 ID 相同的仪表盘。如果此设备所在的设备群共享原生仪表盘，它们会保存到设备群的主设备，并替换设备群中每台设备上的相应仪表盘。';
 
   @override
   String get deviceDownload => '下载';

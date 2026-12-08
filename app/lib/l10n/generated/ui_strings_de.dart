@@ -6728,6 +6728,13 @@ class UiStringsDe extends UiStrings {
       'Beinhaltet die Home-Assistant-Anmeldung und die assist_satellite-Auswahl von Voice Satellite. Zwei Geräte dürfen nicht denselben Satelliten verwenden.';
 
   @override
+  String get deviceImportDashboards => 'Native Dashboards importieren';
+
+  @override
+  String get deviceImportDashboardsWarning =>
+      'Ersetzt die Dashboards mit derselben ID auf diesem Kiosk. Ist dieser Kiosk Teil einer Flotte, die native Dashboards teilt, werden sie auf dem Leiter der Flotte gespeichert und ersetzen dessen Dashboards auf jedem Kiosk der Flotte.';
+
+  @override
   String get deviceDownload => 'Herunterladen';
 
   @override

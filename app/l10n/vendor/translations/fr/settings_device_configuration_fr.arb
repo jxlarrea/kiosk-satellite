@@ -19,6 +19,8 @@
   "deviceNewIdentity": "Attribue son propre nom et sa propre identité ESPHome, afin que les deux appareils soient uniques.",
   "deviceRestoreStorage": "Restaurer le stockage local de la Webview",
   "deviceRestoreStorageHelp": "Inclut la session Home Assistant connectée et la sélection assist_satellite de Voice Satellite : deux appareils ne doivent pas partager le même satellite.",
+  "deviceImportDashboards": "Importer les tableaux de bord natifs",
+  "deviceImportDashboardsWarning": "Remplace les tableaux de bord de même ID sur ce kiosque. Si ce kiosque fait partie d'une flotte qui partage les tableaux de bord natifs, ils sont enregistrés sur le leader de la flotte et remplacent ses tableaux de bord sur chaque kiosque de la flotte.",
   "deviceDownload": "Télécharger",
   "deviceChooseFile": "Choisir un fichier…",
   "deviceImportFailedSentence": "Échec de l'importation.",

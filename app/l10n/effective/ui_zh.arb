@@ -24952,6 +24952,32 @@
       ]
     }
   },
+  "deviceImportDashboards": "导入原生仪表盘",
+  "@deviceImportDashboards": {
+    "context": "Settings:Device:Configuration",
+    "description": "Checkbox in the Import configuration dialog, shown when the file holds native dashboards: also import those dashboards. Off by default.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Configuration"
+      ],
+      "remoteAdmin": [
+        "Device > Configuration"
+      ]
+    }
+  },
+  "deviceImportDashboardsWarning": "替换此设备上 ID 相同的仪表盘。如果此设备所在的设备群共享原生仪表盘，它们会保存到设备群的主设备，并替换设备群中每台设备上的相应仪表盘。",
+  "@deviceImportDashboardsWarning": {
+    "context": "Settings:Device:Configuration",
+    "description": "Warning under the Import native dashboards checkbox: dashboards with the same ID are replaced, and on a kiosk in a fleet that shares native dashboards the change reaches the fleet leader and every kiosk of the fleet.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Configuration"
+      ],
+      "remoteAdmin": [
+        "Device > Configuration"
+      ]
+    }
+  },
   "deviceDownload": "下载",
   "@deviceDownload": {
     "context": "Settings:Device:Configuration",

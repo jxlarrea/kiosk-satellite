@@ -24952,6 +24952,32 @@
       ]
     }
   },
+  "deviceImportDashboards": "Імпортувати нативні панелі керування",
+  "@deviceImportDashboards": {
+    "context": "Settings:Device:Configuration",
+    "description": "Checkbox in the Import configuration dialog, shown when the file holds native dashboards: also import those dashboards. Off by default.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Configuration"
+      ],
+      "remoteAdmin": [
+        "Device > Configuration"
+      ]
+    }
+  },
+  "deviceImportDashboardsWarning": "Замінює панелі керування з тим самим ID на цьому кіоску. Якщо цей кіоск входить до групи, що спільно використовує нативні панелі керування, вони зберігаються на головному пристрої групи й замінюють його панелі на кожному кіоску групи.",
+  "@deviceImportDashboardsWarning": {
+    "context": "Settings:Device:Configuration",
+    "description": "Warning under the Import native dashboards checkbox: dashboards with the same ID are replaced, and on a kiosk in a fleet that shares native dashboards the change reaches the fleet leader and every kiosk of the fleet.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Configuration"
+      ],
+      "remoteAdmin": [
+        "Device > Configuration"
+      ]
+    }
+  },
   "deviceDownload": "Завантажити",
   "@deviceDownload": {
     "context": "Settings:Device:Configuration",

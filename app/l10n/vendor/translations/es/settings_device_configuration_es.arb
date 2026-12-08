@@ -19,6 +19,8 @@
   "deviceNewIdentity": "Asigna un nombre y una identidad de ESPHome propios para que los dos dispositivos sean únicos.",
   "deviceRestoreStorage": "Restaurar el almacenamiento local de WebView",
   "deviceRestoreStorageHelp": "Incluye la sesión iniciada de Home Assistant y la selección de assist_satellite de Voice Satellite. Dos dispositivos no deben compartir un satélite.",
+  "deviceImportDashboards": "Importar paneles nativos",
+  "deviceImportDashboardsWarning": "Reemplaza los paneles con el mismo ID en este kiosko. Si este kiosko está en una flota que comparte paneles nativos, se guardan en el líder de la flota y reemplazan sus paneles en todos los kioskos de la flota.",
   "deviceDownload": "Descargar",
   "deviceChooseFile": "Elegir archivo…",
   "deviceImportFailedSentence": "No se pudo importar.",

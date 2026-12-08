@@ -19,6 +19,8 @@
   "deviceNewIdentity": "Vergibt einen eigenen Namen und eine eigene ESPHome-Identität, damit beide Geräte eindeutig sind.",
   "deviceRestoreStorage": "Lokalen WebView-Speicher wiederherstellen",
   "deviceRestoreStorageHelp": "Beinhaltet die Home-Assistant-Anmeldung und die assist_satellite-Auswahl von Voice Satellite. Zwei Geräte dürfen nicht denselben Satelliten verwenden.",
+  "deviceImportDashboards": "Native Dashboards importieren",
+  "deviceImportDashboardsWarning": "Ersetzt die Dashboards mit derselben ID auf diesem Kiosk. Ist dieser Kiosk Teil einer Flotte, die native Dashboards teilt, werden sie auf dem Leiter der Flotte gespeichert und ersetzen dessen Dashboards auf jedem Kiosk der Flotte.",
   "deviceDownload": "Herunterladen",
   "deviceChooseFile": "Datei auswählen...",
   "deviceImportFailedSentence": "Import fehlgeschlagen.",

@@ -35259,5 +35259,17 @@
     "translation": "b9edd46e43094966b28c20431d2f5df94dc07401bdf082e88ebb3c695c2f3be1",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "deviceImportDashboards": {
+    "source": "e1220e9299254cbe899e21d65ac0e42eec7634a1b0a7e733798253d6bbd8bf9c",
+    "translation": "768a9a408e7e11c65253898fa00fb6cf7040d4d57b8b989af300c35cfb13da41",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceImportDashboardsWarning": {
+    "source": "3a0ce01335212d62e73d940e7a4e48f70bc480c338487587c58c6d1ee72efbff",
+    "translation": "357f0b432224b309dce7c8b6fbb8db9ae73703a83ba636f2a04070bad1b5f52d",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

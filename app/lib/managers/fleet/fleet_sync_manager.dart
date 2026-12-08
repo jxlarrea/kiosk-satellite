@@ -2456,11 +2456,17 @@ class FleetSyncManager extends Manager {
   /// the reason instead, so one tablet that is off never fails the rest.
   Future<Map<String, Object?>> exportFleet() async {
     await _readSelf();
-    final own = await commands.execute('exportConfig', const {});
+    // Settings only: the fleet's dashboards are the leader's to share.
+    final own = await commands.execute('exportConfig', const {
+      'dashboards': false,
+    });
     final ownConfig = (own.data as Map?)?.cast<String, Object?>();
     Future<Map<String, Object?>> follower(Follower f) async {
       final entry = <String, Object?>{'id': f.id, 'name': f.name};
-      final res = await _get('${f.url}/api/config/export', token: f.token);
+      final res = await _get(
+        '${f.url}/api/config/export?dashboards=0',
+        token: f.token,
+      );
       final body = _jsonOf(res);
       if (res == null) {
         entry['error'] = 'Unreachable';

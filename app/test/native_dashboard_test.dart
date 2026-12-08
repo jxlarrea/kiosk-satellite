@@ -2535,6 +2535,23 @@ void main() {
       await tester.pump();
     }
 
+    test('a configuration backup carries the dashboards back', () async {
+      final docs = manager.backup();
+      expect(docs.map((d) => d['id']), contains('office'));
+      final office = docs.firstWhere((d) => d['id'] == 'office');
+      // The same id is replaced, and a path another dashboard holds is
+      // left out and named.
+      final r = await manager.restore([
+        {...office, 'title': 'Office again'},
+        {...office, 'id': 'other', 'title': 'Clash'},
+        'not a dashboard',
+      ]);
+      expect(r.restored, 1);
+      expect(r.skipped, ['Clash']);
+      expect(manager.dashboards.value['office']!.title, 'Office again');
+      expect(manager.dashboards.value.containsKey('other'), isFalse);
+    });
+
     testWidgets('an Image URL background is fetched again on its interval', (
       tester,
     ) async {

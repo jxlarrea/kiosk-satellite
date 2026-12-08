@@ -6682,6 +6682,13 @@ class UiStringsEs extends UiStrings {
       'Incluye la sesión iniciada de Home Assistant y la selección de assist_satellite de Voice Satellite. Dos dispositivos no deben compartir un satélite.';
 
   @override
+  String get deviceImportDashboards => 'Importar paneles nativos';
+
+  @override
+  String get deviceImportDashboardsWarning =>
+      'Reemplaza los paneles con el mismo ID en este kiosko. Si este kiosko está en una flota que comparte paneles nativos, se guardan en el líder de la flota y reemplazan sus paneles en todos los kioskos de la flota.';
+
+  @override
   String get deviceDownload => 'Descargar';
 
   @override

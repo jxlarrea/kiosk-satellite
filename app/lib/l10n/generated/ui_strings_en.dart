@@ -6584,6 +6584,13 @@ class UiStringsEn extends UiStrings {
       'Includes the Home Assistant signed in session and the Voice Satellite assist_satellite selection - two devices must not share one satellite.';
 
   @override
+  String get deviceImportDashboards => 'Import native dashboards';
+
+  @override
+  String get deviceImportDashboardsWarning =>
+      'Replaces the dashboards with the same ID on this kiosk. If this kiosk is in a fleet that shares native dashboards, they are saved on the fleet leader and replace its dashboards on every kiosk in the fleet.';
+
+  @override
   String get deviceDownload => 'Download';
 
   @override

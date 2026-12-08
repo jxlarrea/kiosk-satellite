@@ -24952,6 +24952,32 @@
       ]
     }
   },
+  "deviceImportDashboards": "Native dashboards importeren",
+  "@deviceImportDashboards": {
+    "context": "Settings:Device:Configuration",
+    "description": "Checkbox in the Import configuration dialog, shown when the file holds native dashboards: also import those dashboards. Off by default.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Configuration"
+      ],
+      "remoteAdmin": [
+        "Device > Configuration"
+      ]
+    }
+  },
+  "deviceImportDashboardsWarning": "Vervangt de dashboards met dezelfde ID op deze kiosk. Als deze kiosk in een vloot zit die native dashboards deelt, worden ze op de leider van de vloot opgeslagen en vervangen ze zijn dashboards op elke kiosk in de vloot.",
+  "@deviceImportDashboardsWarning": {
+    "context": "Settings:Device:Configuration",
+    "description": "Warning under the Import native dashboards checkbox: dashboards with the same ID are replaced, and on a kiosk in a fleet that shares native dashboards the change reaches the fleet leader and every kiosk of the fleet.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Configuration"
+      ],
+      "remoteAdmin": [
+        "Device > Configuration"
+      ]
+    }
+  },
   "deviceDownload": "Download",
   "@deviceDownload": {
     "context": "Settings:Device:Configuration",

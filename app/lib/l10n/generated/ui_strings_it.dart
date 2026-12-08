@@ -6671,6 +6671,13 @@ class UiStringsIt extends UiStrings {
       'Include la sessione di Home Assistant con l\'accesso effettuato e la selezione assist_satellite di Voice Satellite: due dispositivi non devono condividere lo stesso satellite.';
 
   @override
+  String get deviceImportDashboards => 'Importa plance native';
+
+  @override
+  String get deviceImportDashboardsWarning =>
+      'Sostituisce le plance con lo stesso ID su questo kiosk. Se questo kiosk fa parte di una flotta che condivide le plance native, vengono salvate sul leader della flotta e sostituiscono le sue plance su ogni kiosk della flotta.';
+
+  @override
   String get deviceDownload => 'Scarica';
 
   @override

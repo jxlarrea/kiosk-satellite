@@ -24952,6 +24952,32 @@
       ]
     }
   },
+  "deviceImportDashboards": "Importuj natywne pulpity",
+  "@deviceImportDashboards": {
+    "context": "Settings:Device:Configuration",
+    "description": "Checkbox in the Import configuration dialog, shown when the file holds native dashboards: also import those dashboards. Off by default.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Configuration"
+      ],
+      "remoteAdmin": [
+        "Device > Configuration"
+      ]
+    }
+  },
+  "deviceImportDashboardsWarning": "Zastępuje pulpity o tym samym ID na tym kiosku. Jeśli ten kiosk należy do floty, która współdzieli natywne pulpity, zostaną zapisane na liderze floty i zastąpią jego pulpity na każdym kiosku floty.",
+  "@deviceImportDashboardsWarning": {
+    "context": "Settings:Device:Configuration",
+    "description": "Warning under the Import native dashboards checkbox: dashboards with the same ID are replaced, and on a kiosk in a fleet that shares native dashboards the change reaches the fleet leader and every kiosk of the fleet.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Configuration"
+      ],
+      "remoteAdmin": [
+        "Device > Configuration"
+      ]
+    }
+  },
   "deviceDownload": "Pobierz",
   "@deviceDownload": {
     "context": "Settings:Device:Configuration",

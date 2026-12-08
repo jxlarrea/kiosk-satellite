@@ -286,6 +286,8 @@ export const deviceTextMessageIds = {
   "Assign its own name and ESPHome identity, so both devices are unique.": "deviceNewIdentity",
   "Restore Webview's local storage": "deviceRestoreStorage",
   "Includes the Home Assistant signed in session and the Voice Satellite assist_satellite selection - two devices must not share one satellite.": "deviceRestoreStorageHelp",
+  "Import native dashboards": "deviceImportDashboards",
+  "Replaces the dashboards with the same ID on this kiosk. If this kiosk is in a fleet that shares native dashboards, they are saved on the fleet leader and replace its dashboards on every kiosk in the fleet.": "deviceImportDashboardsWarning",
   "Download": "deviceDownload",
   "Choose file…": "deviceChooseFile",
   "Import failed.": "deviceImportFailedSentence",

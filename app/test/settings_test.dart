@@ -435,6 +435,82 @@ void main() {
     },
   );
 
+  group('native dashboards in a configuration backup', () {
+    late CommandRegistry commands;
+    final restored = <Object?>[];
+
+    Future<void> build() async {
+      SharedPreferences.setMockInitialValues({
+        'ks.browser.start_url': 'http://ha.local:8123',
+      });
+      final log = Logger();
+      commands = CommandRegistry(log);
+      settings = SettingsManager(EventBus(), commands, log);
+      await settings.init();
+      restored.clear();
+      commands
+        ..register(
+          Command(
+            name: 'nativeDashboardsBackup',
+            description: 'test',
+            handler: (_) async => const CommandResult.ok({
+              'dashboards': [
+                {'id': 'home', 'path': 'home'},
+              ],
+            }),
+          ),
+        )
+        ..register(
+          Command(
+            name: 'nativeDashboardsRestore',
+            description: 'test',
+            handler: (p) async {
+              restored.add(p['dashboards']);
+              return const CommandResult.ok({'restored': 1, 'skipped': []});
+            },
+          ),
+        );
+    }
+
+    test('the export carries them, the fleet export does not', () async {
+      await build();
+      final full = await commands.execute('exportConfig', const {});
+      expect((full.data as Map)['nativeDashboards'], [
+        {'id': 'home', 'path': 'home'},
+      ]);
+      final fleet = await commands.execute('exportConfig', const {
+        'dashboards': false,
+      });
+      expect((fleet.data as Map).containsKey('nativeDashboards'), isFalse);
+    });
+
+    test('the import puts them only when asked to', () async {
+      await build();
+      final config = {
+        'kind': 'kiosk-satellite-config',
+        'version': 1,
+        'settings': <String, Object?>{},
+        'nativeDashboards': [
+          {'id': 'home', 'path': 'home'},
+        ],
+      };
+      var result = await commands.execute('importConfig', {'config': config});
+      expect(result.ok, isTrue);
+      expect(restored, isEmpty);
+      expect((result.data as Map).containsKey('dashboards'), isFalse);
+      result = await commands.execute('importConfig', {
+        'config': config,
+        'importDashboards': true,
+      });
+      expect(result.ok, isTrue);
+      expect(restored.single, config['nativeDashboards']);
+      expect((result.data as Map)['dashboards'], {
+        'restored': 1,
+        'skipped': [],
+      });
+    });
+  });
+
   group('import identity (issue #136)', () {
     late CommandRegistry commands;
 
@@ -573,13 +649,10 @@ void main() {
       for (final key in defs.companionSettings) {
         expect(defsByKey[key]?.perDevice, isTrue, reason: key);
       }
-      expect(
-        {
-          for (final d in defs.allSettings)
-            if (d.key.startsWith('voice.companion_')) d.key,
-        },
-        defs.companionSettings,
-      );
+      expect({
+        for (final d in defs.allSettings)
+          if (d.key.startsWith('voice.companion_')) d.key,
+      }, defs.companionSettings);
     });
 
     test('drops the identity keys and leaves the rest of the dump', () async {

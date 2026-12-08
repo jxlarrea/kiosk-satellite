@@ -775,7 +775,11 @@ class RemoteManager extends Manager {
       // The full backup: settings with secrets plus the page's
       // localStorage — strictly bearer-gated like everything else here.
       case ('GET', 'api/config/export'):
-        final exported = await commands.execute('exportConfig', const {});
+        // The fleet export asks for its followers without their native
+        // dashboards (dashboards=0).
+        final exported = await commands.execute('exportConfig', {
+          'dashboards': request.url.queryParameters['dashboards'] != '0',
+        });
         return exported.ok
             ? _json(200, (exported.data as Map).cast<String, Object?>())
             : _json(500, {'error': exported.error});
@@ -799,6 +803,9 @@ class RemoteManager extends Manager {
           'config': body,
           'adoptIdentity': flag('adoptIdentity'),
           'importLocalStorage': flag('importLocalStorage'),
+          // Off unless asked for: on a fleet member it reaches the leader.
+          'importDashboards':
+              request.url.queryParameters['importDashboards'] == '1',
         });
         return _json(imported.ok ? 200 : 400, imported.toJson());
       case ('GET', 'api/commands'):

@@ -267,10 +267,23 @@ class SettingsManager extends Manager {
           name: 'exportConfig',
           description:
               'Full configuration for backup or cloning: every setting '
-              '(secrets included) plus the page\'s localStorage.',
-          handler: (_) async {
+              '(secrets included), the page\'s localStorage and the native '
+              'dashboards.',
+          params: const {
+            'dashboards':
+                'include the native dashboards and their background image '
+                '(default true)',
+          },
+          handler: (p) async {
             // Browser-owned; fails harmlessly when no page is up.
             final local = await commands.execute('getLocalStorage', const {});
+            final withDashboards = p['dashboards'] != false;
+            final boards = withDashboards
+                ? await commands.execute('nativeDashboardsBackup', const {})
+                : null;
+            final background = withDashboards
+                ? await commands.execute('dashboardBackgroundBackup', const {})
+                : null;
             return CommandResult.ok({
               'kind': 'kiosk-satellite-config',
               'version': 1,
@@ -281,6 +294,10 @@ class SettingsManager extends Manager {
               'exportedAt': DateTime.now().toIso8601String(),
               'settings': export(withSecrets: true),
               if (local.ok && local.data is String) 'localStorage': local.data,
+              if (boards != null && boards.ok)
+                'nativeDashboards': (boards.data as Map)['dashboards'],
+              if (background != null && background.ok)
+                'dashboardBackground': background.data,
             });
           },
         ),
@@ -300,6 +317,10 @@ class SettingsManager extends Manager {
                 'Voice Satellite selection; false leaves it (and the '
                 'satellite entity setting) alone so this device answers as '
                 'its own satellite (default true)',
+            'importDashboards':
+                "put the backup's native dashboards, each in place of the "
+                'one with its id. In a fleet that shares dashboards they are '
+                'saved on the leader and reach every kiosk (default false)',
           },
           secretParams: const {'config'},
           handler: (p) async {
@@ -318,6 +339,7 @@ class SettingsManager extends Manager {
             }
             final adoptIdentity = p['adoptIdentity'] != false;
             final importLocal = p['importLocalStorage'] != false;
+            final importDashboards = p['importDashboards'] == true;
             // Whether this device was still unconfigured, read before the
             // import flips it: it decides the permission pass below.
             final firstSetup = get(startUrl).isEmpty;
@@ -359,6 +381,31 @@ class SettingsManager extends Manager {
             final prompts = firstSetup && !Headless.active;
             final heldStartUrl = prompts ? map.remove(startUrl.key) : null;
             var applied = await import(map);
+            // The gallery background the settings name, kept on this
+            // device, and the dashboards when asked for, before the start
+            // page loads one of them.
+            final background = config['dashboardBackground'];
+            if (background is Map &&
+                get(nativeDashboardsBackgroundImage).isNotEmpty) {
+              // Keeping it makes the image the background: the kind the
+              // backup chose stays.
+              final kind = get(nativeDashboardsBackground);
+              await commands.execute('dashboardBackgroundRestore', {
+                'name': background['name'],
+                'data': background['data'],
+              });
+              await set(nativeDashboardsBackground, kind);
+            }
+            Map<String, Object?>? dashboards;
+            final boards = config['nativeDashboards'];
+            if (importDashboards && boards is List && boards.isNotEmpty) {
+              final r = await commands.execute('nativeDashboardsRestore', {
+                'dashboards': boards,
+              });
+              dashboards = r.ok
+                  ? (r.data as Map).cast<String, Object?>()
+                  : {'error': r.error};
+            }
             // A stale backup can carry Immich credentials with the
             // validated flag off (exported after something reset it).
             // The user's remedy was a manual re-validate that a machine
@@ -435,6 +482,7 @@ class SettingsManager extends Manager {
               return CommandResult.ok({
                 'applied': applied,
                 'pendingSetup': heldStartUrl != null,
+                'dashboards': ?dashboards,
               });
             }
             // The imported start URL should be what ends up on screen.
@@ -442,7 +490,10 @@ class SettingsManager extends Manager {
               await commands.execute('loadUrl', {'url': get(startUrl)});
             }
             log.info(name, 'imported configuration ($applied settings)');
-            return CommandResult.ok({'applied': applied});
+            return CommandResult.ok({
+              'applied': applied,
+              'dashboards': ?dashboards,
+            });
           },
         ),
       );

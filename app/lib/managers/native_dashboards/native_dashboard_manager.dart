@@ -814,6 +814,37 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     return _store(d);
   }
 
+  /// Every dashboard as its document, entity IDs included, for a
+  /// configuration backup.
+  List<Map<String, Object?>> backup() => [
+    for (final d in dashboards.value.values) d.toJson(),
+  ];
+
+  /// Puts the dashboards of a configuration backup: each replaces the one
+  /// with its id, on the fleet leader first while the fleet shares
+  /// dashboards, as any other change does. One that does not read, or
+  /// whose path another dashboard holds, is left out and named in
+  /// `skipped`.
+  Future<({int restored, List<String> skipped})> restore(
+    List<Object?> docs,
+  ) async {
+    var restored = 0;
+    final skipped = <String>[];
+    for (final doc in docs) {
+      if (doc is! Map) continue;
+      final map = doc.cast<String, Object?>();
+      try {
+        await put(map);
+        restored++;
+      } catch (e) {
+        final what = '${map['title'] ?? map['path'] ?? map['id'] ?? '?'}';
+        skipped.add(what);
+        log.warn(name, 'Could not import the dashboard $what: $e');
+      }
+    }
+    return (restored: restored, skipped: skipped);
+  }
+
   /// Writes [d] here, whatever the fleet holds.
   Future<NativeDashboard> _store(NativeDashboard d) async {
     final file = File('${_dir!.path}/${_fileName(d.id)}');
@@ -2170,6 +2201,37 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
             return d == null
                 ? const CommandResult.fail('no such dashboard')
                 : CommandResult.ok(d.toJson());
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'nativeDashboardsBackup',
+          description:
+              'Every native dashboard as its document, for a configuration '
+              'backup.',
+          quiet: true,
+          handler: (_) async => CommandResult.ok({'dashboards': backup()}),
+        ),
+      )
+      ..register(
+        Command(
+          name: 'nativeDashboardsRestore',
+          description:
+              'Put the native dashboards of a configuration backup, each in '
+              'place of the one with its id. In a fleet that shares '
+              'dashboards they are saved on the leader.',
+          params: const {'dashboards': 'the dashboard documents'},
+          handler: (p) async {
+            final docs = p['dashboards'];
+            if (docs is! List) {
+              return const CommandResult.fail('dashboards required');
+            }
+            final r = await restore(docs);
+            return CommandResult.ok({
+              'restored': r.restored,
+              'skipped': r.skipped,
+            });
           },
         ),
       )

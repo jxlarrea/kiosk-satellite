@@ -11570,6 +11570,18 @@ abstract class UiStrings {
   /// **'Includes the Home Assistant signed in session and the Voice Satellite assist_satellite selection - two devices must not share one satellite.'**
   String get deviceRestoreStorageHelp;
 
+  /// Checkbox in the Import configuration dialog, shown when the file holds native dashboards: also import those dashboards. Off by default.
+  ///
+  /// In en, this message translates to:
+  /// **'Import native dashboards'**
+  String get deviceImportDashboards;
+
+  /// Warning under the Import native dashboards checkbox: dashboards with the same ID are replaced, and on a kiosk in a fleet that shares native dashboards the change reaches the fleet leader and every kiosk of the fleet.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaces the dashboards with the same ID on this kiosk. If this kiosk is in a fleet that shares native dashboards, they are saved on the fleet leader and replace its dashboards on every kiosk in the fleet.'**
+  String get deviceImportDashboardsWarning;
+
   /// Label or explanation on this Device settings page.
   ///
   /// In en, this message translates to:

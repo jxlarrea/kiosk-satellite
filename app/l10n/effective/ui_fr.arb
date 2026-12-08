@@ -24952,6 +24952,32 @@
       ]
     }
   },
+  "deviceImportDashboards": "Importer les tableaux de bord natifs",
+  "@deviceImportDashboards": {
+    "context": "Settings:Device:Configuration",
+    "description": "Checkbox in the Import configuration dialog, shown when the file holds native dashboards: also import those dashboards. Off by default.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Configuration"
+      ],
+      "remoteAdmin": [
+        "Device > Configuration"
+      ]
+    }
+  },
+  "deviceImportDashboardsWarning": "Remplace les tableaux de bord de même ID sur ce kiosque. Si ce kiosque fait partie d'une flotte qui partage les tableaux de bord natifs, ils sont enregistrés sur le leader de la flotte et remplacent ses tableaux de bord sur chaque kiosque de la flotte.",
+  "@deviceImportDashboardsWarning": {
+    "context": "Settings:Device:Configuration",
+    "description": "Warning under the Import native dashboards checkbox: dashboards with the same ID are replaced, and on a kiosk in a fleet that shares native dashboards the change reaches the fleet leader and every kiosk of the fleet.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Configuration"
+      ],
+      "remoteAdmin": [
+        "Device > Configuration"
+      ]
+    }
+  },
   "deviceDownload": "Télécharger",
   "@deviceDownload": {
     "context": "Settings:Device:Configuration",

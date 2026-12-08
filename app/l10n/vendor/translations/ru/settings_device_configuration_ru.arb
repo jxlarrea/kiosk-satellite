@@ -19,6 +19,8 @@
   "deviceNewIdentity": "Назначить собственное имя и идентификационные данные ESPHome, так что оба устройства будут уникальны.",
   "deviceRestoreStorage": "Восстановить локальное хранилище WebView",
   "deviceRestoreStorageHelp": "Включает сеанс входа в Home Assistant и выбор assist_satellite для Voice Satellite: два устройства не должны использовать один спутник.",
+  "deviceImportDashboards": "Импортировать нативные панели",
+  "deviceImportDashboardsWarning": "Заменяет панели с тем же ID на этом киоске. Если киоск входит в группу, которая делится нативными панелями, они сохраняются на ведущем устройстве группы и заменяют его панели на каждом киоске группы.",
   "deviceDownload": "Скачать",
   "deviceChooseFile": "Выбрать файл…",
   "deviceImportFailedSentence": "Импорт не удался.",

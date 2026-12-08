@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "c6ec2c0dfb762c6931fe84163a0c43307bf75e7c",
+  "revision": "6a7d07b9fea087f81fcc224155b1e7caf0efa881",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
@@ -88,7 +88,7 @@
     "settings_camera_streams_sources_en.arb": "68579124d1c2148037e3b15c5c764109cca135affc58233040d7e7025aa562c7",
     "settings_camera_streams_views_en.arb": "746f18287ad876da17886b6412d4bf0dfed6d4c098ec98152750aac6dd3115a9",
     "settings_device_analytics_en.arb": "5292b4b76300c1778474159f823c126c5a2c432be9aa4b7b31510e964c47e745",
-    "settings_device_configuration_en.arb": "794a1a47defafd2faf983ffca852f6a368936cd48a8c83291af54d5fab593e8f",
+    "settings_device_configuration_en.arb": "4dd0d7c20d7352b2f70eb7905d4f8d615d0ea04689d7e81e9177c67c1db97bfd",
     "settings_device_en.arb": "c984561fea75d41c67780433af0e50eec1606c856f0c12c34fbe4cc35aa8af39",
     "settings_device_information_en.arb": "3d093e9af968fbe85339f29aacb1813093add8295af51f8374026d7afed47d42",
     "settings_device_permissions_en.arb": "808b5bc4c66bd941a1cdea0e101df97b3ab2210ca746986fae13d35acfef796c",

@@ -19,6 +19,8 @@
   "deviceNewIdentity": "Wijst een eigen naam en ESPHome-identiteit toe, zodat beide apparaten uniek zijn.",
   "deviceRestoreStorage": "Lokale opslag van WebView herstellen",
   "deviceRestoreStorageHelp": "Bevat de aangemelde Home Assistant-sessie en de selectie van de assist_satellite voor Voice Satellite. Twee apparaten mogen niet dezelfde satelliet delen.",
+  "deviceImportDashboards": "Native dashboards importeren",
+  "deviceImportDashboardsWarning": "Vervangt de dashboards met dezelfde ID op deze kiosk. Als deze kiosk in een vloot zit die native dashboards deelt, worden ze op de leider van de vloot opgeslagen en vervangen ze zijn dashboards op elke kiosk in de vloot.",
   "deviceDownload": "Download",
   "deviceChooseFile": "Bestand kiezen…",
   "deviceImportFailedSentence": "Importeren mislukt.",

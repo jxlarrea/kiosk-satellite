@@ -6684,6 +6684,13 @@ class UiStringsFr extends UiStrings {
       'Inclut la session Home Assistant connectée et la sélection assist_satellite de Voice Satellite : deux appareils ne doivent pas partager le même satellite.';
 
   @override
+  String get deviceImportDashboards => 'Importer les tableaux de bord natifs';
+
+  @override
+  String get deviceImportDashboardsWarning =>
+      'Remplace les tableaux de bord de même ID sur ce kiosque. Si ce kiosque fait partie d\'une flotte qui partage les tableaux de bord natifs, ils sont enregistrés sur le leader de la flotte et remplacent ses tableaux de bord sur chaque kiosque de la flotte.';
+
+  @override
   String get deviceDownload => 'Télécharger';
 
   @override

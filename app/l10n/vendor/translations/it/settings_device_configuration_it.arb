@@ -19,6 +19,8 @@
   "deviceNewIdentity": "Assegna un nome e un'identità ESPHome propri, così entrambi i dispositivi restano univoci.",
   "deviceRestoreStorage": "Ripristina l'archiviazione locale di WebView",
   "deviceRestoreStorageHelp": "Include la sessione di Home Assistant con l'accesso effettuato e la selezione assist_satellite di Voice Satellite: due dispositivi non devono condividere lo stesso satellite.",
+  "deviceImportDashboards": "Importa plance native",
+  "deviceImportDashboardsWarning": "Sostituisce le plance con lo stesso ID su questo kiosk. Se questo kiosk fa parte di una flotta che condivide le plance native, vengono salvate sul leader della flotta e sostituiscono le sue plance su ogni kiosk della flotta.",
   "deviceDownload": "Scarica",
   "deviceChooseFile": "Scegli file…",
   "deviceImportFailedSentence": "Importazione non riuscita.",

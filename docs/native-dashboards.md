@@ -158,6 +158,10 @@ The file also names the skin the dashboard was made with and the plugins its car
 
 A file without entity IDs is always filled from this home. Either way the import asks for a name. It then names any plugin the dashboard needs that is not installed. When the skin it was made with is installed and another is worn, it offers to switch.
 
+### In a configuration backup
+
+**Export configuration** under **Settings > Device** includes every native dashboard and the background image picked from the gallery. **Import configuration** restores the background image with the settings. It imports the dashboards only when **Import native dashboards** is checked. Each one then replaces the dashboard with the same ID. If the kiosk is in a fleet that shares native dashboards, they are saved on the fleet leader and replace its dashboards on every kiosk in the fleet. The fleet backup under **Fleet Management** leaves the dashboards out.
+
 ## When Home Assistant cannot be reached
 
 - Cards keep the last states Home Assistant sent, also after the kiosk restarts. Forecasts, graph history and cameras need Home Assistant and stay empty until it is back.

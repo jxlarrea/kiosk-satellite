@@ -336,7 +336,8 @@ export async function wizardRestore(file, btn) {
     delete config.settings['remote.enabled'];
   }
   const opts = await askImportOptions(
-    config.settings && config.settings['device.name']);
+    config.settings && config.settings['device.name'],
+    Array.isArray(config.nativeDashboards) ? config.nativeDashboards.length : 0);
   if (!opts) return;
   btn.disabled = true;
   btn.textContent = setupText("Importing…");
@@ -358,7 +359,7 @@ export async function wizardRestore(file, btn) {
       saveToken(out.token);
     }
     const res = await api(
-      `/api/config/import?adoptIdentity=${opts.adopt ? 1 : 0}&importLocalStorage=${opts.local ? 1 : 0}`,
+      `/api/config/import?adoptIdentity=${opts.adopt ? 1 : 0}&importLocalStorage=${opts.local ? 1 : 0}&importDashboards=${opts.dashboards ? 1 : 0}`,
       { method: 'POST', body: JSON.stringify(config) });
     const out = await res.json();
     if (!res.ok) throw wizFail(setupText("Import failed"), out.error ? setupImportError(out.error) : setupText("The file could not be applied."));

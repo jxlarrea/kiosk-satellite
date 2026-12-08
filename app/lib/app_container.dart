@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'ui/native_dashboard/dashboard_skins.dart';
 import 'ui/native_dashboard/skin_material.dart';
 import 'dart:io';
@@ -916,6 +917,55 @@ class AppContainer {
         params: const {'name': 'the file name', 'stream': 'the body'},
         quiet: true,
         handler: _receiveDashboardBackground,
+      ),
+    );
+    // The gallery image behind the native dashboards travels with a
+    // configuration backup: the setting alone names a file this kiosk
+    // keeps, which a new device would not have.
+    commands.register(
+      Command(
+        name: 'dashboardBackgroundBackup',
+        description:
+            "The native dashboards' background image from the gallery, as "
+            'base64, for a configuration backup.',
+        quiet: true,
+        handler: (_) async {
+          final path = settings.get(nativeDashboardsBackgroundImage).trim();
+          final file = File(path);
+          if (path.isEmpty || !await file.exists()) {
+            return const CommandResult.fail('no background image');
+          }
+          if (await file.length() > 25 * 1024 * 1024) {
+            return const CommandResult.fail('too large');
+          }
+          return CommandResult.ok({
+            'name': path.split('/').last,
+            'data': base64Encode(await file.readAsBytes()),
+          });
+        },
+      ),
+    );
+    commands.register(
+      Command(
+        name: 'dashboardBackgroundRestore',
+        description:
+            "Keep the background image of a configuration backup as the "
+            "native dashboards' background image.",
+        params: const {'name': 'the file name', 'data': 'the image, base64'},
+        secretParams: const {'data'},
+        handler: (p) async {
+          final List<int> bytes;
+          try {
+            bytes = base64Decode('${p['data'] ?? ''}');
+          } on FormatException {
+            return const CommandResult.fail('not base64');
+          }
+          return _receiveDashboardBackground({
+            'name': p['name'],
+            'stream': Stream<List<int>>.value(bytes),
+            'length': bytes.length,
+          });
+        },
       ),
     );
     // The color picker's last colors, which the remote admin's picker

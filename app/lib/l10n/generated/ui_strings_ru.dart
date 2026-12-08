@@ -6622,6 +6622,13 @@ class UiStringsRu extends UiStrings {
       'Включает сеанс входа в Home Assistant и выбор assist_satellite для Voice Satellite: два устройства не должны использовать один спутник.';
 
   @override
+  String get deviceImportDashboards => 'Импортировать нативные панели';
+
+  @override
+  String get deviceImportDashboardsWarning =>
+      'Заменяет панели с тем же ID на этом киоске. Если киоск входит в группу, которая делится нативными панелями, они сохраняются на ведущем устройстве группы и заменяют его панели на каждом киоске группы.';
+
+  @override
   String get deviceDownload => 'Скачать';
 
   @override
