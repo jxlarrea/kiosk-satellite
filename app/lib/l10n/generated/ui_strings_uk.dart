@@ -14502,6 +14502,21 @@ class UiStringsUk extends UiStrings {
   String get screensaverModeDashboard => 'Панель керування Home Assistant';
 
   @override
+  String get screensaverModeNativeDashboard => 'Нативна панель керування';
+
+  @override
+  String get settingScreensaverNativeDashboardTitle =>
+      'Нативна панель керування';
+
+  @override
+  String get settingScreensaverNativeDashboardDescription =>
+      'Вигляд нативної панелі керування, який показує заставка.';
+
+  @override
+  String get screensaverNativeDashboardSection =>
+      'Заставка нативної панелі керування';
+
+  @override
   String get settingScreensaverDashboardViewTitle => 'Вигляд панелі керування';
 
   @override

@@ -14603,6 +14603,20 @@ class UiStringsFr extends UiStrings {
   String get screensaverModeDashboard => 'Tableau de bord Home Assistant';
 
   @override
+  String get screensaverModeNativeDashboard => 'Tableau de bord natif';
+
+  @override
+  String get settingScreensaverNativeDashboardTitle => 'Tableau de bord natif';
+
+  @override
+  String get settingScreensaverNativeDashboardDescription =>
+      'La vue du tableau de bord natif affichée par l\'économiseur d\'écran.';
+
+  @override
+  String get screensaverNativeDashboardSection =>
+      'Économiseur d\'écran tableau de bord natif';
+
+  @override
   String get settingScreensaverDashboardViewTitle => 'Vue du tableau de bord';
 
   @override

@@ -115,6 +115,27 @@ void main() {
     expect(socket.keptOpen, isTrue);
   });
 
+  test('the screensaver keeps its dashboard live while it shows', () async {
+    final manager = await start();
+    final doc = guestsDoc();
+    ((doc['views'] as List)[1] as Map)['sections'] = [
+      {
+        'cards': [
+          {'type': 'tile', 'entity': 'light.porch'},
+        ],
+      },
+    ];
+    await manager.put(doc);
+    expect(socket.keptOpen, isFalse);
+    manager.screensaverViewPath.value = 'b';
+    manager.screensaver.value = manager.byPath('guests');
+    expect(socket.watched, contains('light.porch'));
+    expect(socket.keptOpen, isTrue);
+    manager.screensaver.value = null;
+    expect(socket.watched, isNot(contains('light.porch')));
+    expect(socket.keptOpen, isFalse);
+  });
+
   test('the start dashboard skips a first view hidden on this kiosk', () async {
     final manager = await start();
     await manager.put(kioskDoc());

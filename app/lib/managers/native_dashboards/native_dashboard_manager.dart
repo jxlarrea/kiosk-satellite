@@ -485,6 +485,12 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// The entity whose more info dialog is up, or null.
   final moreInfo = ValueNotifier<String?>(null);
 
+  /// The native dashboard the Native Dashboard screensaver shows and the
+  /// path of its view, set by the screensaver while it is up. Its states
+  /// stay live meanwhile.
+  final screensaver = ValueNotifier<NativeDashboard?>(null);
+  final screensaverViewPath = ValueNotifier<String?>(null);
+
   /// The popup open over the dashboard, or null: a Popup card's cards in a
   /// sheet, opened by a `navigate` action to `#` and its name.
   final popup = ValueNotifier<DashboardCard?>(null);
@@ -600,6 +606,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     current.addListener(_follow);
     viewPath.addListener(_follow);
     home.addListener(_follow);
+    screensaver.addListener(_follow);
+    screensaverViewPath.addListener(_follow);
     // The Overview's Home Assistant chip says how the start dashboard
     // connects when it is a native one.
     home.addListener(_statusMoved);
@@ -1189,6 +1197,11 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       for (final p in _keptViews[d.id] ?? const <String>{})
         ...d.view(p).entityIds,
     ],
+    // The dashboard the screensaver shows, while it shows.
+    if (screensaver.value case final d?) ...[
+      ...d.view(screensaverViewPath.value).entityIds,
+      ...d.dockEntityIds,
+    ],
     // The more info dialog's entity, which need not be on the view.
     ?moreInfo.value,
     // The open popup's cards, from whichever view holds it.
@@ -1324,7 +1337,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     socket.watch(
       ids,
       keepOpen:
-          current.value != null || home.value != null || editor.value != null,
+          current.value != null ||
+          home.value != null ||
+          editor.value != null ||
+          screensaver.value != null,
     );
     // A dashboard that opens with no connection, as on a kiosk that starts
     // offline, counts toward the pill too, not only a connection that drops.

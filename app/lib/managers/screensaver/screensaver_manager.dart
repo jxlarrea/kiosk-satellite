@@ -2446,6 +2446,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     'weather_mood',
     'celestial',
     'calendar',
+    'native_dashboard',
   };
 
   /// Whether [view] fades in and out.

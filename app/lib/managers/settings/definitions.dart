@@ -2605,6 +2605,7 @@ const screensaverMode = SettingDef<String>(
     'website',
     'camera',
     'dashboard',
+    'native_dashboard',
   ],
   optionLabels: {
     'dim': 'Dim',
@@ -2621,7 +2622,23 @@ const screensaverMode = SettingDef<String>(
     'website': 'Website',
     'camera': 'Camera Streams',
     'dashboard': 'Home Assistant Dashboard',
+    'native_dashboard': 'Native Dashboard',
   },
+);
+
+// The Native Dashboard mode shows this view of a native dashboard, its
+// ks://dashboard link, drawn by the kiosk with no WebView. Picked from the
+// native dashboards in both UIs, never typed. Empty shows black.
+const screensaverNativeDashboard = SettingDef<String>(
+  key: 'screensaver.native_dashboard',
+  type: SettingType.string,
+  defaultValue: '',
+  title: 'Native dashboard',
+  description: 'The native dashboard view the screensaver shows.',
+  category: 'Screensaver',
+  section: 'Native Dashboard screensaver',
+  dependsOn: 'screensaver.mode',
+  dependsOnValue: 'native_dashboard',
 );
 
 // The Home Assistant Dashboard mode shows this view in the dashboard's own
@@ -16564,6 +16581,7 @@ const List<SettingDef<Object>> allSettings = [
   screensaverDashboardKiosk,
   screensaverDashboardHideHeader,
   screensaverDashboardHideSidebar,
+  screensaverNativeDashboard,
   screensaverCalendarView,
   // The Widgets group: corner overlays riding over the mode panels above,
   // so it sits between them and the other overlay group, At a Glance.

@@ -35255,5 +35255,29 @@
     "translation": "e5efba0bb019039e9a9ea1b8108b62284f009ad25b9ff4918bd3bb026f7d7cc2",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "settingScreensaverNativeDashboardTitle": {
+    "source": "232cc480b64f47a55b47e45254fe92dd3b1be7b2f49a026f6252242c9b5d53ec",
+    "translation": "bf9469ee7e37550d7c27bc6669446abb5eab4af22e1a5005fe62aab34fcc8551",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingScreensaverNativeDashboardDescription": {
+    "source": "19f7bd820bce1d62d04a2a49958a4aaaa2368cb9b861b7a11d6d3777c8aff15f",
+    "translation": "83508388e8a71f37fd2eaf1e5eb10a62666011a0a4a6e4beb0129d61a3bea305",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "screensaverModeNativeDashboard": {
+    "source": "fdf51755f6847ae2da74cff0a54b2888bf30a03fe0ecd68561e6e40436d1d028",
+    "translation": "bf9469ee7e37550d7c27bc6669446abb5eab4af22e1a5005fe62aab34fcc8551",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "screensaverNativeDashboardSection": {
+    "source": "d72dab38d25a02340037ab7602d788cd5422dfefca35529818df58d2326ce9d7",
+    "translation": "13c4005335d91ae85831b1bfa6c4ca6463a4afbc057f54d6d99e9893d7555b1e",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

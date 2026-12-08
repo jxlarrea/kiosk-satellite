@@ -14466,6 +14466,19 @@ class UiStringsRu extends UiStrings {
   String get screensaverModeDashboard => 'Панель Home Assistant';
 
   @override
+  String get screensaverModeNativeDashboard => 'Нативная панель';
+
+  @override
+  String get settingScreensaverNativeDashboardTitle => 'Нативная панель';
+
+  @override
+  String get settingScreensaverNativeDashboardDescription =>
+      'Вид нативной панели, который показывает заставка.';
+
+  @override
+  String get screensaverNativeDashboardSection => 'Заставка «Нативная панель»';
+
+  @override
   String get settingScreensaverDashboardViewTitle => 'Вид панели';
 
   @override

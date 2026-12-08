@@ -12280,6 +12280,21 @@ class SettingTile extends StatelessWidget {
         // The Home Assistant Dashboard screensaver's view and Now Playing's
         // chosen view are picked from the instance's dashboards in the
         // dashboard picker, never typed.
+        // The Native Dashboard screensaver's view, from the native
+        // dashboards alone.
+        if (def.key == screensaverNativeDashboard.key) {
+          return DashboardViewRow(
+            container: c,
+            title: def.localizedTitle(context),
+            description: def.localizedDescription(context),
+            value: c.settings.get(def as SettingDef<String>),
+            nativeOnly: true,
+            onPick: (path) async {
+              await c.settings.setFromJson(def.key, path);
+              onChanged();
+            },
+          );
+        }
         if (def.key == screensaverDashboardView.key ||
             def.key == sendspinFullscreenReturnView.key) {
           return DashboardViewRow(

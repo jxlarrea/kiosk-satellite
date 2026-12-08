@@ -14635,6 +14635,20 @@ class UiStringsDe extends UiStrings {
   String get screensaverModeDashboard => 'Home-Assistant-Dashboard';
 
   @override
+  String get screensaverModeNativeDashboard => 'Natives Dashboard';
+
+  @override
+  String get settingScreensaverNativeDashboardTitle => 'Natives Dashboard';
+
+  @override
+  String get settingScreensaverNativeDashboardDescription =>
+      'Die Ansicht des nativen Dashboards, die der Bildschirmschoner zeigt.';
+
+  @override
+  String get screensaverNativeDashboardSection =>
+      'Bildschirmschoner: Natives Dashboard';
+
+  @override
   String get settingScreensaverDashboardViewTitle => 'Dashboard-Ansicht';
 
   @override

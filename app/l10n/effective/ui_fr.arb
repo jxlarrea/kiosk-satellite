@@ -54050,6 +54050,58 @@
       ]
     }
   },
+  "screensaverModeNativeDashboard": "Tableau de bord natif",
+  "@screensaverModeNativeDashboard": {
+    "context": "Settings:Screensaver",
+    "description": "Screensaver mode that shows a native dashboard drawn by the kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver"
+      ],
+      "remoteAdmin": [
+        "Screensaver"
+      ]
+    }
+  },
+  "settingScreensaverNativeDashboardTitle": "Tableau de bord natif",
+  "@settingScreensaverNativeDashboardTitle": {
+    "context": "Settings:Screensaver:Native Dashboard screensaver",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Native Dashboard screensaver"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Native Dashboard screensaver"
+      ]
+    }
+  },
+  "settingScreensaverNativeDashboardDescription": "La vue du tableau de bord natif affichée par l'économiseur d'écran.",
+  "@settingScreensaverNativeDashboardDescription": {
+    "context": "Settings:Screensaver:Native Dashboard screensaver",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Native Dashboard screensaver"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Native Dashboard screensaver"
+      ]
+    }
+  },
+  "screensaverNativeDashboardSection": "Économiseur d'écran tableau de bord natif",
+  "@screensaverNativeDashboardSection": {
+    "context": "Settings:Screensaver:Native Dashboard screensaver",
+    "description": "Label, status or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Native Dashboard screensaver"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Native Dashboard screensaver"
+      ]
+    }
+  },
   "settingScreensaverDashboardViewTitle": "Vue du tableau de bord",
   "@settingScreensaverDashboardViewTitle": {
     "context": "Settings:Screensaver:Home Assistant Dashboard screensaver",

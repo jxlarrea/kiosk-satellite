@@ -14349,6 +14349,20 @@ class UiStringsEn extends UiStrings {
   String get screensaverModeDashboard => 'Home Assistant Dashboard';
 
   @override
+  String get screensaverModeNativeDashboard => 'Native Dashboard';
+
+  @override
+  String get settingScreensaverNativeDashboardTitle => 'Native dashboard';
+
+  @override
+  String get settingScreensaverNativeDashboardDescription =>
+      'The native dashboard view the screensaver shows.';
+
+  @override
+  String get screensaverNativeDashboardSection =>
+      'Native Dashboard screensaver';
+
+  @override
   String get settingScreensaverDashboardViewTitle => 'Dashboard view';
 
   @override

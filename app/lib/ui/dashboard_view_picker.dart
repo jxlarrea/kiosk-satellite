@@ -258,6 +258,7 @@ Future<String?> showDashboardPicker(
   required String title,
   String? selected,
   bool native = false,
+  bool nativeOnly = false,
 }) => showDialog<String>(
   context: context,
   // The dialog closes on an outside tap itself, see PickerDialog.
@@ -271,6 +272,7 @@ Future<String?> showDashboardPicker(
       onPick: close,
       onClose: () => close(null),
       native: native,
+      nativeOnly: nativeOnly,
     ),
   ),
 );
@@ -316,12 +318,17 @@ class DashboardPicker extends StatefulWidget {
     this.onDone,
     this.onClose,
     this.native = false,
+    this.nativeOnly = false,
   });
 
   final AppContainer container;
 
   /// Lists native dashboards too, for a setting that takes one.
   final bool native;
+
+  /// Lists native dashboards alone, for a setting that takes only one,
+  /// such as the Native Dashboard screensaver's view.
+  final bool nativeOnly;
 
   /// The heading. Null inline, where the page names the step.
   final String? title;
@@ -340,9 +347,16 @@ class DashboardPicker extends StatefulWidget {
 class _DashboardPickerState extends State<DashboardPicker> {
   late List<HaDashboard>? _list = _shown(DashboardCatalog.current.value);
 
-  /// [list] without native dashboards, unless this picker takes them.
-  List<HaDashboard>? _shown(List<HaDashboard>? list) =>
-      widget.native || list == null
+  /// [list] without native dashboards, unless this picker takes them, or
+  /// with them alone when it takes nothing else.
+  List<HaDashboard>? _shown(List<HaDashboard>? list) => list == null
+      ? null
+      : widget.nativeOnly
+      ? [
+          for (final d in list)
+            if (d.native) d,
+        ]
+      : widget.native
       ? list
       : [
           for (final d in list)
@@ -1831,6 +1845,7 @@ class DashboardViewRow extends StatelessWidget {
     required this.onPick,
     this.description,
     this.native = false,
+    this.nativeOnly = false,
   });
 
   final AppContainer container;
@@ -1842,6 +1857,9 @@ class DashboardViewRow extends StatelessWidget {
   /// Offers native dashboards too.
   final bool native;
 
+  /// Offers native dashboards alone.
+  final bool nativeOnly;
+
   Future<void> _open(BuildContext context) async {
     final picked = await showDashboardPicker(
       context,
@@ -1849,6 +1867,7 @@ class DashboardViewRow extends StatelessWidget {
       title: title,
       selected: value,
       native: native,
+      nativeOnly: nativeOnly,
     );
     if (picked != null && picked != value) onPick(picked);
   }

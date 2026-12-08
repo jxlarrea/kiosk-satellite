@@ -14578,6 +14578,19 @@ class UiStringsIt extends UiStrings {
   String get screensaverModeDashboard => 'Plancia di Home Assistant';
 
   @override
+  String get screensaverModeNativeDashboard => 'Plancia nativa';
+
+  @override
+  String get settingScreensaverNativeDashboardTitle => 'Plancia nativa';
+
+  @override
+  String get settingScreensaverNativeDashboardDescription =>
+      'La vista della plancia nativa mostrata dal salvaschermo.';
+
+  @override
+  String get screensaverNativeDashboardSection => 'Salvaschermo Plancia nativa';
+
+  @override
   String get settingScreensaverDashboardViewTitle => 'Vista della plancia';
 
   @override

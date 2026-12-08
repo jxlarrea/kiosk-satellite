@@ -25257,6 +25257,30 @@ abstract class UiStrings {
   /// **'Home Assistant Dashboard'**
   String get screensaverModeDashboard;
 
+  /// Screensaver mode that shows a native dashboard drawn by the kiosk.
+  ///
+  /// In en, this message translates to:
+  /// **'Native Dashboard'**
+  String get screensaverModeNativeDashboard;
+
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
+  /// **'Native dashboard'**
+  String get settingScreensaverNativeDashboardTitle;
+
+  /// Help below the setting.
+  ///
+  /// In en, this message translates to:
+  /// **'The native dashboard view the screensaver shows.'**
+  String get settingScreensaverNativeDashboardDescription;
+
+  /// Label, status or guidance in this section.
+  ///
+  /// In en, this message translates to:
+  /// **'Native Dashboard screensaver'**
+  String get screensaverNativeDashboardSection;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

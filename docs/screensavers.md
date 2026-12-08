@@ -220,6 +220,12 @@ The screensaver follows **HA kiosk mode** by default. Turn on **HA kiosk mode ov
 
 A tap anywhere dismisses the screensaver without pressing the card under the finger. Turn on **Double tap to dismiss** to use the dashboard while the screensaver is up. Single taps then press buttons, move sliders and open popups, and a double tap dismisses the screensaver. Motion, face, proximity and person detection, the brightness settings, the schedule, widgets and the At a Glance row work as in the other modes. When no view is picked the screensaver keeps whatever the dashboard shows. Like Dim, this mode keeps the dashboard rendering, so **Pause dashboard during screensaver** does not apply.
 
+### Native Dashboard
+
+Shows a view of a [native dashboard](native-dashboards.md) as the screensaver, drawn by Kiosk Satellite itself with no web view. Use it for a light dashboard made for the screensaver, such as the weather, the next calendar events and the power use, on devices where a Home Assistant dashboard is slow. Selecting the mode reveals the **Native Dashboard screensaver** group. Pick the view on its **Native dashboard** row, which opens the dashboard picker with only the native dashboards.
+
+The dashboard's states stay live while the screensaver is up, and it is drawn in the current skin, with its docks. A tap anywhere dismisses the screensaver without pressing the card under the finger. Motion, face, proximity and person detection, the brightness settings, the schedule, widgets and the fade work as in the other modes. The At a Glance row stays off, as the dashboard shows its own information. When no view is picked, or the dashboard was deleted, the screensaver shows black. A view that is gone from the dashboard gives way to its first view.
+
 ## Slideshow Behavior
 
 Photo slideshow modes (Home Assistant Media, Local Media, Photo Gallery, Image URL, Immich Media) share unified image processing logic:

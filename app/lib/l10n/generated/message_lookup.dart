@@ -4556,6 +4556,13 @@ final _messages = <String, String Function(UiStrings)>{
   'settingScreensaverScreenOffBlackDescription': (s) =>
       s.settingScreensaverScreenOffBlackDescription,
   'screensaverModeDashboard': (s) => s.screensaverModeDashboard,
+  'screensaverModeNativeDashboard': (s) => s.screensaverModeNativeDashboard,
+  'settingScreensaverNativeDashboardTitle': (s) =>
+      s.settingScreensaverNativeDashboardTitle,
+  'settingScreensaverNativeDashboardDescription': (s) =>
+      s.settingScreensaverNativeDashboardDescription,
+  'screensaverNativeDashboardSection': (s) =>
+      s.screensaverNativeDashboardSection,
   'settingScreensaverDashboardViewTitle': (s) =>
       s.settingScreensaverDashboardViewTitle,
   'settingScreensaverDashboardViewDescription': (s) =>

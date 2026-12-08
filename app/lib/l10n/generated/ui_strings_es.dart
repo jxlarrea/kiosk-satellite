@@ -14598,6 +14598,20 @@ class UiStringsEs extends UiStrings {
   String get screensaverModeDashboard => 'Panel de control de Home Assistant';
 
   @override
+  String get screensaverModeNativeDashboard => 'Panel nativo';
+
+  @override
+  String get settingScreensaverNativeDashboardTitle => 'Panel nativo';
+
+  @override
+  String get settingScreensaverNativeDashboardDescription =>
+      'La vista del panel nativo que muestra el protector de pantalla.';
+
+  @override
+  String get screensaverNativeDashboardSection =>
+      'Protector de pantalla: Panel nativo';
+
+  @override
   String get settingScreensaverDashboardViewTitle =>
       'Vista del panel de control';
 

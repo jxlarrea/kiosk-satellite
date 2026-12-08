@@ -59,6 +59,7 @@ import '../managers/settings/definitions.dart' as defs;
 import '../managers/settings/settings_manager.dart';
 
 import 'camera_view_overlay.dart' show ClosingCameraPlayer;
+import 'native_dashboard/screensaver_dashboard.dart';
 import 'clock_faces.dart';
 import 'digital_clock_face.dart';
 import 'weather_readings.dart';
@@ -363,6 +364,12 @@ class _ScreensaverOverlayState extends State<ScreensaverOverlay> {
                     container: container,
                     child: const SizedBox.expand(),
                   ),
+                  // A native dashboard drawn by the kiosk, its cards under
+                  // the tap that dismisses.
+                  'native_dashboard' => _Dismissable(
+                    container: container,
+                    child: NativeDashboardScreensaver(container: container),
+                  ),
                   // Dim beside a shared player: the page shows through,
                   // with nothing over it.
                   'dim' => _Dismissable(
@@ -410,7 +417,8 @@ class _ScreensaverOverlayState extends State<ScreensaverOverlay> {
                     view != 'clock' &&
                     view != 'weather_mood' &&
                     view != 'calendar' &&
-                    view != 'camera')
+                    view != 'camera' &&
+                    view != 'native_dashboard')
                   _StepAside(
                     container: container,
                     child: ValueListenableBuilder<bool?>(

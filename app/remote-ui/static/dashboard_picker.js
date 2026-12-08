@@ -363,8 +363,11 @@ function skeleton(wide) {
 // { root, head, destroy }.
 function buildPicker({ title = null, selected = [], mode = 'select', showing = null,
   showingUpdate = null, refresh = true, native = false, onPick, onDone, onClose }) {
-  // Without native dashboards, unless this picker takes them.
-  const shown = (list) => (native || !list ? list : list.filter((d) => !d.native));
+  // Without native dashboards, unless this picker takes them, or with them
+  // alone when [native] is 'only'.
+  const shown = (list) => (!list ? list
+    : native === 'only' ? list.filter((d) => d.native)
+      : native ? list : list.filter((d) => !d.native));
   const st = {
     list: shown(catalog), loading: false, failed: false, browsing: null, drill: null,
     query: '', picked: [...selected], wide: true, opened: false, browsed: false,

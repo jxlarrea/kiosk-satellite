@@ -551,7 +551,8 @@ export function settingRow(s) {
   // The Home Assistant Dashboard screensaver's view and Now Playing's
   // chosen view are picked in the dashboard picker, mirroring the
   // device's row: the field shows the stored view and opens the picker.
-  if (s.key === 'screensaver.dashboard_view' || s.key === 'sendspin.fullscreen_return_view') {
+  if (s.key === 'screensaver.dashboard_view' || s.key === 'sendspin.fullscreen_return_view'
+    || s.key === 'screensaver.native_dashboard') {
     // The live value: save() writes the confirmed pick into the cache.
     const current = () => (state.settings || []).find((o) => o.key === s.key)?.value ?? s.value ?? '';
     const missing = document.createElement('div');
@@ -563,6 +564,8 @@ export function settingRow(s) {
       value: current(),
       title: s.title,
       onPick: (path) => save(path),
+      // The Native Dashboard screensaver takes a native dashboard alone.
+      ...(s.key === 'screensaver.native_dashboard' ? { native: 'only' } : {}),
     });
     field.el.addEventListener('dp-painted', (e) => { missing.hidden = !e.detail.missing; });
     // Once more now that someone listens: the first paint went unheard.

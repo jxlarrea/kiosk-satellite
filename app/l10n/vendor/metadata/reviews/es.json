@@ -29308,5 +29308,25 @@
     "source": "9c562ac503bad684badd08b1b65d84cc3a2559f145e7b592415301d8c78eaff9",
     "translation": "386ca8c7b7264bb092e8879cddbb1cc520214687df6ce53b7a9f3cb9ca6fbd2c",
     "author": "Xavier Larrea"
+  },
+  "screensaverNativeDashboardSection": {
+    "source": "d72dab38d25a02340037ab7602d788cd5422dfefca35529818df58d2326ce9d7",
+    "translation": "b6a8014ebd879bfa90fccb2b360146f8c4f10110c1e740766f944b87af3110f0",
+    "author": "Xavier Larrea"
+  },
+  "settingScreensaverNativeDashboardDescription": {
+    "source": "19f7bd820bce1d62d04a2a49958a4aaaa2368cb9b861b7a11d6d3777c8aff15f",
+    "translation": "9014fa80fb46ac31e965c7bd8432139feed9c59cfc985b6469f8aa88184a4585",
+    "author": "Xavier Larrea"
+  },
+  "settingScreensaverNativeDashboardTitle": {
+    "source": "232cc480b64f47a55b47e45254fe92dd3b1be7b2f49a026f6252242c9b5d53ec",
+    "translation": "f72a52c37b1cbbc5e4aac898283b2c76004f85ac403435bd823336be1d2c9564",
+    "author": "Xavier Larrea"
+  },
+  "screensaverModeNativeDashboard": {
+    "source": "fdf51755f6847ae2da74cff0a54b2888bf30a03fe0ecd68561e6e40436d1d028",
+    "translation": "f72a52c37b1cbbc5e4aac898283b2c76004f85ac403435bd823336be1d2c9564",
+    "author": "Xavier Larrea"
   }
 }

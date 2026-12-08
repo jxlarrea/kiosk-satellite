@@ -14503,6 +14503,20 @@ class UiStringsPl extends UiStrings {
   String get screensaverModeDashboard => 'Pulpit Home Assistant';
 
   @override
+  String get screensaverModeNativeDashboard => 'Natywny pulpit';
+
+  @override
+  String get settingScreensaverNativeDashboardTitle => 'Natywny pulpit';
+
+  @override
+  String get settingScreensaverNativeDashboardDescription =>
+      'Widok natywnego pulpitu wyświetlany przez wygaszacz ekranu.';
+
+  @override
+  String get screensaverNativeDashboardSection =>
+      'Wygaszacz ekranu „Natywny pulpit”';
+
+  @override
   String get settingScreensaverDashboardViewTitle => 'Widok pulpitu';
 
   @override

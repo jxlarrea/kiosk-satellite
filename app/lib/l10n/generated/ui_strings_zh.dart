@@ -13711,6 +13711,18 @@ class UiStringsZh extends UiStrings {
   String get screensaverModeDashboard => 'Home Assistant 仪表盘';
 
   @override
+  String get screensaverModeNativeDashboard => '原生仪表盘';
+
+  @override
+  String get settingScreensaverNativeDashboardTitle => '原生仪表盘';
+
+  @override
+  String get settingScreensaverNativeDashboardDescription => '选择屏保显示的原生仪表盘页面。';
+
+  @override
+  String get screensaverNativeDashboardSection => '原生仪表盘屏保';
+
+  @override
   String get settingScreensaverDashboardViewTitle => '仪表盘页面';
 
   @override
@@ -31952,6 +31964,18 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get screensaverModeDashboard => 'Home Assistant 仪表盘';
+
+  @override
+  String get screensaverModeNativeDashboard => '原生仪表盘';
+
+  @override
+  String get settingScreensaverNativeDashboardTitle => '原生仪表盘';
+
+  @override
+  String get settingScreensaverNativeDashboardDescription => '选择屏保显示的原生仪表盘页面。';
+
+  @override
+  String get screensaverNativeDashboardSection => '原生仪表盘屏保';
 
   @override
   String get settingScreensaverDashboardViewTitle => '仪表盘页面';
