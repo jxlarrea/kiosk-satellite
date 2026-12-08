@@ -29,6 +29,8 @@ import '../l10n/messages.dart';
 import '../l10n/gesture_messages.dart';
 import 'screensaver_view.dart';
 import '../core/events.dart';
+import '../managers/native_dashboards/dashboard_model.dart'
+    show NativeDashboard;
 import '../managers/browser/carousel_script.dart';
 import '../managers/screensaver/screensaver_manager.dart';
 import '../managers/browser/color_scheme_script.dart';
@@ -238,6 +240,10 @@ class _KioskScreenState extends State<KioskScreen>
   /// the swipe between them and the Menu view that takes the drawer's
   /// place. Idle while Classic is picked.
   late final CompassController _compass = CompassController(c)..start();
+
+  /// The plugin overlays of the dashboard layer, kept alive as they move
+  /// between the kiosk plane and the native dashboard opened over it.
+  final _dashboardLayerKey = GlobalKey(debugLabel: 'plugin dashboard layer');
 
   /// The page or view on screen, which plugins hear as navigation.view,
   /// and whether the plugin overlays of the views layer show.
@@ -1940,6 +1946,27 @@ class _KioskScreenState extends State<KioskScreen>
     // positions do. Rebuilding the WebView widget (and re-reading every
     // initialSettings value) per frame would be pure waste, spent at the
     // exact moment the platform view is being moved.
+    // The plugin overlays of the dashboard layer: over the dashboard on
+    // screen, whether it is the page or the native start dashboard in the
+    // plane under the floating player, or a native dashboard opened over
+    // the plane, as every native dashboard under Compass is (issue #1772).
+    final dashboardLayer = KeyedSubtree(
+      key: _dashboardLayerKey,
+      child: _HiddenWhileEditing(
+        container: c,
+        child: PluginOverlay(
+          plugins: c.plugins,
+          hybrid: c.settings.get(defs.hybridPluginOverlays),
+        ),
+      ),
+    );
+    Widget dashboardLayerIn({required bool opened}) =>
+        ValueListenableBuilder<NativeDashboard?>(
+          valueListenable: c.nativeDashboards.current,
+          builder: (context, current, _) => (current != null) == opened
+              ? dashboardLayer
+              : const SizedBox.shrink(),
+        );
     final kioskPlane = Stack(
       // Expand: the Stack takes its size from its parent, never from its
       // children — the overlays are positioned or zero-sized and would
@@ -2013,13 +2040,7 @@ class _KioskScreenState extends State<KioskScreen>
         // In Classic it sits on the dashboard and slides with the drawer.
         // Under Compass it floats over the views instead (below).
         if (!_compass.enabled) _OverlayHost(container: c),
-        _HiddenWhileEditing(
-          container: c,
-          child: PluginOverlay(
-            plugins: c.plugins,
-            hybrid: c.settings.get(defs.hybridPluginOverlays),
-          ),
-        ),
+        dashboardLayerIn(opened: false),
         SendspinPlayerOverlay(container: c),
         if (_consoleOpen)
           WebConsolePanel(
@@ -2067,7 +2088,13 @@ class _KioskScreenState extends State<KioskScreen>
                 hidden: () =>
                     _pagesHidden() ||
                     screensaverHidesDashboard(c.screensaver.activeView.value),
-                child: NativeDashboardOverlay(container: c),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    NativeDashboardOverlay(container: c),
+                    dashboardLayerIn(opened: true),
+                  ],
+                ),
               );
               return PopScope(
                 // Back is never left to the default pop. Over the bare kiosk
