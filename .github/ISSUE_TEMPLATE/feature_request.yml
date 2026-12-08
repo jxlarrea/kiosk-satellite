@@ -2,6 +2,11 @@ name: Feature Request
 description: Suggest a new feature or improvement
 labels: ["enhancement"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        **This form is for feature requests only.** Bug reports, support requests and problems with something that already exists are closed right away without an explanation when they are opened as a feature request. If something is not working, use the **Bug Report** form instead.
+
   - type: textarea
     id: description
     attributes:
