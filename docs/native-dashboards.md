@@ -124,7 +124,7 @@ A dashboard with Home Assistant's `gauge` card shows it as a Classic gauge, with
 
 A **Mini graph** draws the history of one or more sensors over **Hours to show**, all on one value scale. Two choices under **Show** add axes, both off by default:
 
-- **Value labels** puts round values up the left edge of the graph, over faint lines across it, as many as have room. The lines keep their height. A graph too short for them shows its highest and lowest readings at the top and bottom instead. The unit shows beside the top value when every line shares it.
+- **Value labels** puts round values up the left edge of the graph, over faint lines across it, as many as have room. A graph too short for them shows its highest and lowest readings instead. The highest label stands over its line and the lowest hangs under its own. The unit shows beside the top value when every line shares it. The card grows by the labels' room so the lines keep their height. Lower **Height** if it no longer fits the layout.
 - **Time labels** puts times in a row under the graph, over faint lines down it, such as every 6 hours on a 24 hour graph. They follow the kiosk's 12 or 24 hour clock. A graph of several days shows days instead.
 
 A dashboard with mini-graph-card's `show: labels: true` shows the value labels.

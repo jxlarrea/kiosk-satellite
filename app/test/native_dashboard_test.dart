@@ -1218,7 +1218,15 @@ void main() {
       'show': show,
     }, 'card');
     final plain = miniGraphHeight(graph({}), 400, m);
-    expect(miniGraphHeight(graph({'labels': true}), 400, m), plain);
+    // The value labels take room above and below the lines, which keep
+    // their height.
+    expect(
+      miniGraphHeight(graph({'labels': true}), 400, m),
+      closeTo(
+        plain + MiniGraphSizes(graph({'labels': true}), m).valueRow * 2,
+        1e-9,
+      ),
+    );
     expect(
       miniGraphHeight(graph({'time_labels': true}), 400, m),
       closeTo(

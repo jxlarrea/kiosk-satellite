@@ -587,6 +587,7 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
                         unit: _sharedUnit(states),
                         timeLabel: z.timeAxis ? _axisTime(context) : null,
                         timeRow: z.timeRow,
+                        valueRow: z.valueRow,
                         labelStyle: TextStyle(
                           fontSize: z.axisFont,
                           fontFamily: t.fontFamily,
@@ -678,6 +679,10 @@ class MiniGraphSizes {
   /// The row the time labels take under the graph's lines.
   double get timeRow => timeAxis ? axisFont * 1.9 : 0;
 
+  /// The room the value labels take above and below the graph's lines,
+  /// so the lines keep their height.
+  double get valueRow => valueAxis ? axisFont * 1.5 : 0;
+
   double get side => m.inset + 2;
   double get top => m.inset;
   double get titleFont => m.name + 1;
@@ -700,9 +705,12 @@ class MiniGraphSizes {
   double get head =>
       top + titleRow + stateRow + legendRow + infoRow + beforeGraph;
 
-  /// The graph's height at [width], with the row of time labels under it.
+  /// The graph's height at [width], with the row of time labels under it
+  /// and the room of the value labels above and below its lines.
   double graph(double width) =>
-      (graphHeight * width / 500).clamp(24, 400).toDouble() + timeRow;
+      (graphHeight * width / 500).clamp(24, 400).toDouble() +
+      timeRow +
+      valueRow * 2;
 }
 
 /// The height a Mini graph takes at [width] sized to its content.
@@ -723,6 +731,7 @@ class GraphPainter extends CustomPainter {
     this.unit,
     this.timeLabel,
     this.timeRow = 0,
+    this.valueRow = 0,
     this.labelStyle,
     this.gridColor,
   });
@@ -739,6 +748,9 @@ class GraphPainter extends CustomPainter {
   /// at whole hours or days, over faint lines down. Null for none.
   final String Function(DateTime at, Duration step)? timeLabel;
   final double timeRow;
+
+  /// The room the labeled values take above and below the lines.
+  final double valueRow;
   final TextStyle? labelStyle;
   final Color? gridColor;
 
@@ -816,13 +828,13 @@ class GraphPainter extends CustomPainter {
           ..textDirection = ui.TextDirection.ltr
           ..layout();
     // Room for the stroke at the top and a little under the lowest value,
-    // or a label's height with the values labeled: the lowest one hangs
-    // under its line.
+    // with [valueRow] more at each end for the labeled values, so the
+    // lines keep their height: the highest label stands over its line
+    // and the lowest hangs under its own.
     final stroke = math.max(1.0, width * size.width / 500);
-    final top = stroke + 2;
-    final bottom = valueLabel == null
-        ? size.height * .12
-        : math.max(size.height * .12, text('0').height + 3);
+    final inner = math.max(1.0, size.height - valueRow * 2);
+    final top = valueRow + stroke + 2;
+    final bottom = valueRow + inner * .12;
     // Labeled values, on the scale the lines have without them: round
     // steps inside the readings' range, as many as have room, else the
     // highest and lowest readings at the top and bottom, as
@@ -831,9 +843,9 @@ class GraphPainter extends CustomPainter {
     var valueTicks = <double>[];
     if (valueLabel != null) {
       final room = math.max(1.0, size.height - top - bottom);
-      // Two labels' height between lines: a label at the top hangs under
-      // its line and the next one stands over its own.
-      final gap = text('0').height * 2.2;
+      // A label's height and some air between lines: each label but the
+      // lowest stands over its line.
+      final gap = text('0').height * 1.4;
       valueStep = niceStep((hi - lo) / 3);
       while (valueStep / (hi - lo) * room < gap) {
         valueStep = niceStep(valueStep * 2);
@@ -891,9 +903,9 @@ class GraphPainter extends CustomPainter {
               ? '${label(v, valueStep)} $u'
               : label(v, valueStep),
         );
-        // The lowest under its line, the others over theirs, or under it at
-        // the top of the graph.
-        final ty = i == 0 || y - t.height - 1 < 0 ? y + 1 : y - t.height - 1;
+        // The lowest under its line and the others over theirs, away from
+        // the room between them.
+        final ty = i == 0 ? y + 1 : y - t.height - 1;
         labels.add((t, Offset(4, ty)));
       }
     }
