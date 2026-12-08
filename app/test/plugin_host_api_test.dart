@@ -1,4 +1,5 @@
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_media.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/plugin_cards.dart';
 import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
@@ -1738,6 +1739,59 @@ void main() {
         ...player,
         'time': (sent.single['payload'] as Map)['time'],
       });
+    });
+  });
+
+  test('a plugin hears where its cards are', () async {
+    final holder = Object(), other = Object();
+    addTearDown(() {
+      pluginCardPresence
+        ..shown(holder, 'plugin:example/meter', false)
+        ..shown(other, 'plugin:example/meter', false)
+        ..setPlaced(const {});
+    });
+    expect((await read('getCardState'))['data'], {
+      'placed': 0,
+      'shown': 0,
+      'cards': <String, Object?>{},
+    });
+    subscribe('dashboard.cards');
+    // On a dashboard, then on screen twice, then off it again.
+    pluginCardPresence.setPlaced({
+      'plugin:example/meter': 2,
+      'plugin:other/clock': 1,
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 180));
+    expect(sent.single['event'], 'dashboard.cards');
+    expect((sent.single['payload'] as Map)['placed'], 2);
+    expect((sent.single['payload'] as Map)['shown'], 0);
+    sent.clear();
+    pluginCardPresence
+      ..shown(holder, 'plugin:example/meter', true)
+      ..shown(other, 'plugin:example/meter', true);
+    await Future<void>.delayed(const Duration(milliseconds: 180));
+    expect((sent.single['payload'] as Map)['cards'], {
+      'meter': {'placed': 2, 'shown': 2},
+    });
+    sent.clear();
+    // Another plugin's cards are none of its business.
+    pluginCardPresence.setPlaced({
+      'plugin:example/meter': 2,
+      'plugin:other/clock': 3,
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 180));
+    expect(sent, isEmpty);
+    pluginCardPresence
+      ..shown(holder, 'plugin:example/meter', false)
+      ..shown(other, 'plugin:example/meter', false);
+    await Future<void>.delayed(const Duration(milliseconds: 180));
+    expect((sent.single['payload'] as Map)['shown'], 0);
+    expect((await read('getCardState'))['data'], {
+      'placed': 2,
+      'shown': 0,
+      'cards': {
+        'meter': {'placed': 2, 'shown': 0},
+      },
     });
   });
 

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 /// Whether [type] is a card a plugin brings: `plugin:<plugin id>/<key>`.
 bool isPluginCardType(String type) => type.startsWith('plugin:');
@@ -192,6 +193,93 @@ class PluginCardData {
 
 /// What plugins publish for their cards.
 final pluginCardData = PluginCardData();
+
+/// Where each plugin card type is on this kiosk, for plugins that pause
+/// what feeds their cards while none shows: how many are on its native
+/// dashboards (`placed`) and how many are on screen (`shown`), a card on a
+/// view kept built out of sight, under the screensaver or in the
+/// background left out.
+class PluginCardPresence with WidgetsBindingObserver {
+  PluginCardPresence() {
+    final binding = WidgetsFlutterBinding.ensureInitialized();
+    binding.addObserver(this);
+    final state = binding.lifecycleState;
+    _foreground = state == null || state == AppLifecycleState.resumed;
+  }
+
+  /// Each type's counts, the types with none left out.
+  ValueListenable<Map<String, ({int placed, int shown})>> get state => _state;
+  final _state = ValueNotifier<Map<String, ({int placed, int shown})>>(
+    const {},
+  );
+
+  var _placed = <String, int>{};
+  final _showing = <Object, String>{};
+  bool _foreground = true;
+
+  /// The plugin cards on the stored dashboards, counted by type.
+  void setPlaced(Map<String, int> placed) {
+    if (mapEquals(placed, _placed)) return;
+    _placed = Map.of(placed);
+    _publish();
+  }
+
+  /// [holder], a card of [type], is on screen, or not.
+  void shown(Object holder, String type, bool on) {
+    final was = _showing[holder];
+    if (on ? was == type : was == null) return;
+    if (on) {
+      _showing[holder] = type;
+    } else {
+      _showing.remove(holder);
+    }
+    _publish();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final foreground = state == AppLifecycleState.resumed;
+    if (foreground == _foreground) return;
+    _foreground = foreground;
+    _publish();
+  }
+
+  void _publish() {
+    final shown = <String, int>{};
+    if (_foreground) {
+      for (final type in _showing.values) {
+        shown[type] = (shown[type] ?? 0) + 1;
+      }
+    }
+    final next = {
+      for (final type in {..._placed.keys, ...shown.keys})
+        type: (placed: _placed[type] ?? 0, shown: shown[type] ?? 0),
+    };
+    if (mapEquals(next, _state.value)) return;
+    _state.value = Map.unmodifiable(next);
+  }
+
+  /// The plugin cards [doc], a dashboard's document, holds, by type: in
+  /// its views, sections, docks and the cards cards hold.
+  static void count(Object? doc, Map<String, int> into) {
+    if (doc is Map) {
+      final type = doc['type'];
+      if (type is String && isPluginCardType(type)) {
+        into[type] = (into[type] ?? 0) + 1;
+      }
+      for (final v in doc.values) {
+        count(v, into);
+      }
+    } else if (doc is List) {
+      for (final v in doc) {
+        count(v, into);
+      }
+    }
+  }
+}
+
+/// Where the plugin cards are on this kiosk.
+final pluginCardPresence = PluginCardPresence();
 
 /// The plugin a card type or skin id names: `plugin:<id>/<key>`.
 String? pluginOf(String type) {

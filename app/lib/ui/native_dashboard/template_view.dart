@@ -95,9 +95,28 @@ class _TemplateCardViewState extends State<TemplateCardView> {
     _listenData();
   }
 
+  /// A plugin card tells the plugin whether it is on screen: not on a
+  /// view kept built out of sight, under the screensaver or in an
+  /// editor's preview.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _presence();
+  }
+
+  void _presence() {
+    final type = widget.card.type;
+    if (!isPluginCardType(type) || widget.scope.preview) return;
+    pluginCardPresence.shown(this, type, TickerMode.valuesOf(context).enabled);
+  }
+
   @override
   void didUpdateWidget(TemplateCardView old) {
     super.didUpdateWidget(old);
+    if (old.card.type != widget.card.type) {
+      pluginCardPresence.shown(this, old.card.type, false);
+      _presence();
+    }
     if (old.plugin != widget.plugin) {
       _data?.removeListener(_changed);
       _listenData();
@@ -112,6 +131,7 @@ class _TemplateCardViewState extends State<TemplateCardView> {
 
   @override
   void dispose() {
+    pluginCardPresence.shown(this, widget.card.type, false);
     _data?.removeListener(_changed);
     _view?.removeListener(_changed);
     _player?.removeListener(_changed);

@@ -59,6 +59,16 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
           onTranslations: _onWords,
           onPrecisions: _onPrecisions,
         );
+    dashboards.addListener(_countPluginCards);
+  }
+
+  /// Tells plugins where their cards are: how many each dashboard holds.
+  void _countPluginCards() {
+    final placed = <String, int>{};
+    for (final d in dashboards.value.values) {
+      PluginCardPresence.count(d.raw, placed);
+    }
+    pluginCardPresence.setPlaced(placed);
   }
 
   static Future<Directory> _defaultDirectory() async =>

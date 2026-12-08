@@ -5154,6 +5154,97 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('plugins hear where their cards are placed and shown', (
+      tester,
+    ) async {
+      final card = PluginCard.fromManifest(
+        'meters',
+        {'key': 'meter', 'name': 'Meter'},
+        {'type': 'text', 'text': 'Meter'},
+      )!;
+      dashboardPluginCards.replaceAll({card.type: card});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      ({int placed, int shown})? now() =>
+          pluginCardPresence.state.value['plugin:meters/meter'];
+      // Placed: in a section, in a dock and in a popup.
+      await tester.runAsync(
+        () => manager.put({
+          'schema': 1,
+          'id': 'meters',
+          'path': 'meters',
+          'title': 'Meters',
+          'views': [
+            {
+              'path': 'main',
+              'title': 'Main',
+              'sections': [
+                {
+                  'cards': [
+                    {'type': card.type},
+                    {
+                      'type': 'popup',
+                      'hash': 'more',
+                      'cards': [
+                        {'type': card.type},
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+          'docks': [
+            {
+              'edge': 'bottom',
+              'cards': [
+                {'type': card.type},
+              ],
+            },
+          ],
+        }),
+      );
+      addTearDown(() => tester.runAsync(() => manager.delete('meters')));
+      expect(now(), (placed: 3, shown: 0));
+      // Shown while it draws on screen: not on a view kept out of sight,
+      // not in an editor's preview, and no more once it goes.
+      Future<void> draw({bool ticking = true, bool preview = false}) =>
+          tester.pumpWidget(
+            MaterialApp(
+              theme: buildTheme(Brightness.light),
+              home: Builder(
+                builder: (c) => TickerMode(
+                  enabled: ticking,
+                  child: SizedBox(
+                    width: 300,
+                    height: 200,
+                    child: DashboardCardView(
+                      card: DashboardCard.fromJson({'type': card.type}, 'card'),
+                      scope: CardScope(
+                        manager,
+                        DashboardTheme.of(c),
+                        DashboardMetrics.of(ScreenClass.regular),
+                        preview: preview,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+      await draw();
+      expect(now()?.shown, 1);
+      await draw(ticking: false);
+      expect(now()?.shown, 0);
+      await draw();
+      expect(now()?.shown, 1);
+      await tester.pumpWidget(const SizedBox());
+      expect(now()?.shown, 0);
+      await draw(preview: true);
+      expect(now()?.shown, 0);
+      await tester.pumpWidget(const SizedBox());
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a plugin card shows and steers the kiosk\'s player', (
       tester,
     ) async {

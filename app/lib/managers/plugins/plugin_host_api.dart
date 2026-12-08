@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import '../native_dashboards/dashboard_media.dart';
+import '../native_dashboards/plugin_cards.dart';
 import '../../core/command_registry.dart';
 import '../../core/event_bus.dart';
 import '../../core/events.dart';
@@ -108,6 +109,7 @@ class PluginHostApi {
     player?.nowPlaying.addListener(_onNowPlaying);
     player?.queue.addListener(_onQueue);
     player?.queueUpNext.addListener(_onQueue);
+    pluginCardPresence.state.addListener(_onCards);
   }
 
   final CommandRegistry commands;
@@ -181,6 +183,7 @@ class PluginHostApi {
     'getSendspinPlayer',
     'getLauncherApps',
     'getAlarmState',
+    'getCardState',
   ];
 
   /// The player Now Playing shows and its queue, read and steered here
@@ -454,6 +457,7 @@ class PluginHostApi {
     'alarm.state',
     'player.state',
     'player.queue',
+    'dashboard.cards',
   ];
 
   /// The controls that run an alarm command. They answer with the reason
@@ -710,6 +714,9 @@ class PluginHostApi {
       session.subscriptions.add(name);
       // A plugin that follows the queue keeps it fetched meanwhile.
       if (name == 'player.queue') player?.holdQueue(session);
+      if (name == 'dashboard.cards') {
+        _cardsSent[session.token] = jsonEncode(cardState(session.id));
+      }
       if (entityId != null) {
         unawaited(
           commands.execute('haPluginWatchEntity', {
@@ -825,6 +832,9 @@ class PluginHostApi {
     if (playerCommandNames.contains(name) ||
         playerControlNames.contains(name)) {
       return (await _playerCommand(name, params)).toJson();
+    }
+    if (name == 'getCardState') {
+      return CommandResult.ok(cardState(session.id)).toJson();
     }
     if (name == 'getNavigationView') {
       return CommandResult.ok(_navigationView.toJson()).toJson();
@@ -1707,6 +1717,50 @@ class PluginHostApi {
     }
   }
 
+  /// Where plugin [id]'s cards are on this kiosk: how many are on its
+  /// native dashboards and how many are on screen, in all and for each
+  /// of its card keys.
+  static Map<String, Object?> cardState(String id) {
+    final prefix = 'plugin:$id/';
+    final now = pluginCardPresence.state.value;
+    final keys = <String>{
+      for (final type in dashboardPluginCards.all.map((c) => c.type))
+        if (type.startsWith(prefix)) type.substring(prefix.length),
+      for (final type in now.keys)
+        if (type.startsWith(prefix)) type.substring(prefix.length),
+    };
+    var placed = 0, shown = 0;
+    final cards = <String, Object?>{};
+    for (final key in keys.toList()..sort()) {
+      final c = now['$prefix$key'];
+      placed += c?.placed ?? 0;
+      shown += c?.shown ?? 0;
+      cards[key] = {'placed': c?.placed ?? 0, 'shown': c?.shown ?? 0};
+    }
+    return {'placed': placed, 'shown': shown, 'cards': cards};
+  }
+
+  final _cardsSent = <String, String>{};
+
+  /// A plugin's cards came onto a dashboard or the screen, or left it.
+  void _onCards() {
+    for (final session in _sessions.values) {
+      if (!session.canRead ||
+          !session.subscriptions.contains('dashboard.cards')) {
+        continue;
+      }
+      final state = cardState(session.id);
+      final sig = jsonEncode(state);
+      if (_cardsSent[session.token] == sig) continue;
+      _cardsSent[session.token] = sig;
+      session.pending['dashboard.cards'] = {
+        ...state,
+        'time': DateTime.now().toUtc().toIso8601String(),
+      };
+      _schedule(session);
+    }
+  }
+
   String? _queueSent;
 
   /// The queue changed while a plugin holds it.
@@ -1986,6 +2040,7 @@ class PluginHostApi {
     player?.nowPlaying.removeListener(_onNowPlaying);
     player?.queue.removeListener(_onQueue);
     player?.queueUpNext.removeListener(_onQueue);
+    pluginCardPresence.state.removeListener(_onCards);
     for (final session in _sessions.values) {
       player?.releaseQueue(session);
     }
