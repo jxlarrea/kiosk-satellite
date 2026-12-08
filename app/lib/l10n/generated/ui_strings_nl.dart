@@ -6594,12 +6594,12 @@ class UiStringsNl extends UiStrings {
   String get deviceExportConfig => 'Configuratie exporteren';
 
   @override
-  String get deviceExportConfigHelp =>
-      'Sla elke instelling en de lokale opslag van de pagina op in een bestand.';
+  String get deviceExportConfigDashboardsHelp =>
+      'Sla elke instelling, de lokale opslag van de pagina en de native dashboards op in een bestand.';
 
   @override
-  String get deviceExportConfigRemoteHelp =>
-      'Download elke instelling en de lokale opslag van de pagina.';
+  String get deviceExportConfigDashboardsRemoteHelp =>
+      'Download elke instelling, de lokale opslag van de pagina en de native dashboards.';
 
   @override
   String get deviceImportConfig => 'Configuratie importeren';

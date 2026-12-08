@@ -2886,8 +2886,8 @@ class _CategoryContentState extends State<_CategoryContent> {
                   subtitle: Text(
                     deviceText(
                       context,
-                      "Save every setting and the page's local storage to a "
-                      'file.',
+                      "Save every setting, the page's local storage and the "
+                      'native dashboards to a file.',
                     ),
                   ),
                   trailing: Icon(Icons.download_outlined),

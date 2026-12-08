@@ -1,8 +1,8 @@
 {
   "@@locale": "ru",
   "deviceExportConfig": "Экспортировать конфигурацию",
-  "deviceExportConfigHelp": "Сохранить все настройки и локальное хранилище страницы в файл.",
-  "deviceExportConfigRemoteHelp": "Скачать все настройки и локальное хранилище страницы.",
+  "deviceExportConfigDashboardsHelp": "Сохранить все настройки, локальное хранилище страницы и нативные панели в файл.",
+  "deviceExportConfigDashboardsRemoteHelp": "Скачать все настройки, локальное хранилище страницы и нативные панели.",
   "deviceImportConfig": "Импортировать конфигурацию",
   "deviceImportConfigHelp": "Заменить настройки этого устройства из экспортированного файла.",
   "deviceExportFailed": "Не удалось экспортировать",

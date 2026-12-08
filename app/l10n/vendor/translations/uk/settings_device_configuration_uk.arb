@@ -1,8 +1,8 @@
 {
   "@@locale": "uk",
   "deviceExportConfig": "Експорт конфігурації",
-  "deviceExportConfigHelp": "Зберегти всі налаштування та локальне сховище сторінки у файл.",
-  "deviceExportConfigRemoteHelp": "Завантажити всі налаштування та локальне сховище сторінки.",
+  "deviceExportConfigDashboardsHelp": "Зберегти всі налаштування, локальне сховище сторінки та нативні панелі керування у файл.",
+  "deviceExportConfigDashboardsRemoteHelp": "Завантажити всі налаштування, локальне сховище сторінки та нативні панелі керування.",
   "deviceImportConfig": "Імпорт конфігурації",
   "deviceImportConfigHelp": "Замінити налаштування цього пристрою з експортованого файлу.",
   "deviceExportFailed": "Експорт не вдався",

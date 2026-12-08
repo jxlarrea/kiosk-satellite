@@ -11462,17 +11462,17 @@ abstract class UiStrings {
   /// **'Export configuration'**
   String get deviceExportConfig;
 
-  /// Label or explanation on this Device settings page.
+  /// Second line of the Export configuration row on the kiosk: what the exported file holds.
   ///
   /// In en, this message translates to:
-  /// **'Save every setting and the page\'s local storage to a file.'**
-  String get deviceExportConfigHelp;
+  /// **'Save every setting, the page\'s local storage and the native dashboards to a file.'**
+  String get deviceExportConfigDashboardsHelp;
 
-  /// Label or explanation on this Device settings page.
+  /// Second line of the Export configuration row in the remote admin: what the downloaded file holds.
   ///
   /// In en, this message translates to:
-  /// **'Download every setting and the page\'s local storage.'**
-  String get deviceExportConfigRemoteHelp;
+  /// **'Download every setting, the page\'s local storage and the native dashboards.'**
+  String get deviceExportConfigDashboardsRemoteHelp;
 
   /// Label or explanation on this Device settings page.
   ///

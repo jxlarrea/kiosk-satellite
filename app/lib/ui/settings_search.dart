@@ -653,7 +653,8 @@ const List<SettingsSearchEntry> handBuiltSearchEntries = [
   SettingsSearchEntry(
     category: 'Device',
     title: 'Export configuration',
-    description: "Save every setting and the page's local storage to a file.",
+    description:
+        "Save every setting, the page's local storage and the native dashboards to a file.",
     anchorId: 'x:export_config',
   ),
   SettingsSearchEntry(

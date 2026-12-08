@@ -1,8 +1,8 @@
 {
   "@@locale": "de",
   "deviceExportConfig": "Konfiguration exportieren",
-  "deviceExportConfigHelp": "Speichert die gesamte Konfiguration und den lokalen Seitenspeicher in einer Datei.",
-  "deviceExportConfigRemoteHelp": "Lädt die gesamte Konfiguration und den lokalen Seitenspeicher herunter.",
+  "deviceExportConfigDashboardsHelp": "Speichert die gesamte Konfiguration, den lokalen Seitenspeicher und die nativen Dashboards in einer Datei.",
+  "deviceExportConfigDashboardsRemoteHelp": "Lädt die gesamte Konfiguration, den lokalen Seitenspeicher und die nativen Dashboards herunter.",
   "deviceImportConfig": "Konfiguration importieren",
   "deviceImportConfigHelp": "Ersetzt die Konfiguration dieses Geräts durch die aus einer exportierten Datei.",
   "deviceExportFailed": "Export fehlgeschlagen",

@@ -6579,12 +6579,12 @@ class UiStringsPl extends UiStrings {
   String get deviceExportConfig => 'Eksportuj konfigurację';
 
   @override
-  String get deviceExportConfigHelp =>
-      'Zapisz wszystkie ustawienia i lokalną pamięć strony w pliku.';
+  String get deviceExportConfigDashboardsHelp =>
+      'Zapisz wszystkie ustawienia, lokalną pamięć strony i natywne pulpity w pliku.';
 
   @override
-  String get deviceExportConfigRemoteHelp =>
-      'Pobierz wszystkie ustawienia i lokalną pamięć strony.';
+  String get deviceExportConfigDashboardsRemoteHelp =>
+      'Pobierz wszystkie ustawienia, lokalną pamięć strony i natywne pulpity.';
 
   @override
   String get deviceImportConfig => 'Importuj konfigurację';

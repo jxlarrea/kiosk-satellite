@@ -2752,7 +2752,7 @@ kioskText('Lockdown Mode makes the dashboard non-interactive, arms every ' +
     };
 
     mkRow(deviceText('Export configuration'),
-      deviceText("Download every setting and the page's local storage."),
+      deviceText("Download every setting, the page's local storage and the native dashboards."),
       deviceText('Download'), async () => {
         const res = await api('/api/config/export');
         if (!res.ok) return;

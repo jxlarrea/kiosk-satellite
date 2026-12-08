@@ -1,8 +1,8 @@
 {
   "@@locale": "es",
   "deviceExportConfig": "Exportar configuración",
-  "deviceExportConfigHelp": "Guarda toda la configuración y el almacenamiento local de la página en un archivo.",
-  "deviceExportConfigRemoteHelp": "Descarga toda la configuración y el almacenamiento local de la página.",
+  "deviceExportConfigDashboardsHelp": "Guarda toda la configuración, el almacenamiento local de la página y los paneles nativos en un archivo.",
+  "deviceExportConfigDashboardsRemoteHelp": "Descarga toda la configuración, el almacenamiento local de la página y los paneles nativos.",
   "deviceImportConfig": "Importar configuración",
   "deviceImportConfigHelp": "Reemplaza la configuración de este dispositivo con la de un archivo exportado.",
   "deviceExportFailed": "No se pudo exportar",

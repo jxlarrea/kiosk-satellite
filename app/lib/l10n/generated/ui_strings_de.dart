@@ -6662,12 +6662,12 @@ class UiStringsDe extends UiStrings {
   String get deviceExportConfig => 'Konfiguration exportieren';
 
   @override
-  String get deviceExportConfigHelp =>
-      'Speichert die gesamte Konfiguration und den lokalen Seitenspeicher in einer Datei.';
+  String get deviceExportConfigDashboardsHelp =>
+      'Speichert die gesamte Konfiguration, den lokalen Seitenspeicher und die nativen Dashboards in einer Datei.';
 
   @override
-  String get deviceExportConfigRemoteHelp =>
-      'Lädt die gesamte Konfiguration und den lokalen Seitenspeicher herunter.';
+  String get deviceExportConfigDashboardsRemoteHelp =>
+      'Lädt die gesamte Konfiguration, den lokalen Seitenspeicher und die nativen Dashboards herunter.';
 
   @override
   String get deviceImportConfig => 'Konfiguration importieren';

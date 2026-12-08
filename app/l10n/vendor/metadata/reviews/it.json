@@ -33579,5 +33579,17 @@
     "translation": "c19bd03692c21a40d08f67d99af7228873b1b059a495cc4c5e61dd1f181860dd",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "deviceExportConfigDashboardsRemoteHelp": {
+    "source": "fdabc0706311252c51bc65fe0c99a7e36359a1f45b1f159ea02f75839e2f92ab",
+    "translation": "9c49c58152157b37a831c376f7564b94a3a0208330133cd5ca7c371b3c5d32ce",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceExportConfigDashboardsHelp": {
+    "source": "994a1614f78c81a946429b1b3c68d7b64a9a36c2a7efb0e9bc6df3326d25ed81",
+    "translation": "066f5a97830eb793634b838cd42075d52745cdd80104aeeef96307071a56eef9",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

@@ -1,8 +1,8 @@
 {
   "@@locale": "zh_CN",
   "deviceExportConfig": "导出配置",
-  "deviceExportConfigHelp": "将所有设置和网页的本地存储数据导出到文件。",
-  "deviceExportConfigRemoteHelp": "下载所有设置和网页的本地存储数据。",
+  "deviceExportConfigDashboardsHelp": "将所有设置、网页的本地存储数据和原生仪表盘导出到文件。",
+  "deviceExportConfigDashboardsRemoteHelp": "下载所有设置、网页的本地存储数据和原生仪表盘。",
   "deviceImportConfig": "导入配置",
   "deviceImportConfigHelp": "使用已导出的文件替换此设备的配置。",
   "deviceExportFailed": "导出失败",

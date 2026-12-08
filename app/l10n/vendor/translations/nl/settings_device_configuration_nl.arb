@@ -1,8 +1,8 @@
 {
   "@@locale": "nl",
   "deviceExportConfig": "Configuratie exporteren",
-  "deviceExportConfigHelp": "Sla elke instelling en de lokale opslag van de pagina op in een bestand.",
-  "deviceExportConfigRemoteHelp": "Download elke instelling en de lokale opslag van de pagina.",
+  "deviceExportConfigDashboardsHelp": "Sla elke instelling, de lokale opslag van de pagina en de native dashboards op in een bestand.",
+  "deviceExportConfigDashboardsRemoteHelp": "Download elke instelling, de lokale opslag van de pagina en de native dashboards.",
   "deviceImportConfig": "Configuratie importeren",
   "deviceImportConfigHelp": "De instellingen van dit apparaat vervangen door een geëxporteerd bestand.",
   "deviceExportFailed": "Exporteren mislukt",

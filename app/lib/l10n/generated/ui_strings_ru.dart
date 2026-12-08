@@ -6557,12 +6557,12 @@ class UiStringsRu extends UiStrings {
   String get deviceExportConfig => 'Экспортировать конфигурацию';
 
   @override
-  String get deviceExportConfigHelp =>
-      'Сохранить все настройки и локальное хранилище страницы в файл.';
+  String get deviceExportConfigDashboardsHelp =>
+      'Сохранить все настройки, локальное хранилище страницы и нативные панели в файл.';
 
   @override
-  String get deviceExportConfigRemoteHelp =>
-      'Скачать все настройки и локальное хранилище страницы.';
+  String get deviceExportConfigDashboardsRemoteHelp =>
+      'Скачать все настройки, локальное хранилище страницы и нативные панели.';
 
   @override
   String get deviceImportConfig => 'Импортировать конфигурацию';

@@ -6568,12 +6568,12 @@ class UiStringsUk extends UiStrings {
   String get deviceExportConfig => 'Експорт конфігурації';
 
   @override
-  String get deviceExportConfigHelp =>
-      'Зберегти всі налаштування та локальне сховище сторінки у файл.';
+  String get deviceExportConfigDashboardsHelp =>
+      'Зберегти всі налаштування, локальне сховище сторінки та нативні панелі керування у файл.';
 
   @override
-  String get deviceExportConfigRemoteHelp =>
-      'Завантажити всі налаштування та локальне сховище сторінки.';
+  String get deviceExportConfigDashboardsRemoteHelp =>
+      'Завантажити всі налаштування, локальне сховище сторінки та нативні панелі керування.';
 
   @override
   String get deviceImportConfig => 'Імпорт конфігурації';

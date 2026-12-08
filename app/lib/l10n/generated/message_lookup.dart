@@ -1802,8 +1802,9 @@ final _messages = <String, String Function(UiStrings)>{
   'deviceAnalyticsLearn': (s) => s.deviceAnalyticsLearn,
   'deviceAnalyticsLearnHelp': (s) => s.deviceAnalyticsLearnHelp,
   'deviceExportConfig': (s) => s.deviceExportConfig,
-  'deviceExportConfigHelp': (s) => s.deviceExportConfigHelp,
-  'deviceExportConfigRemoteHelp': (s) => s.deviceExportConfigRemoteHelp,
+  'deviceExportConfigDashboardsHelp': (s) => s.deviceExportConfigDashboardsHelp,
+  'deviceExportConfigDashboardsRemoteHelp': (s) =>
+      s.deviceExportConfigDashboardsRemoteHelp,
   'deviceImportConfig': (s) => s.deviceImportConfig,
   'deviceImportConfigHelp': (s) => s.deviceImportConfigHelp,
   'deviceExportFailed': (s) => s.deviceExportFailed,

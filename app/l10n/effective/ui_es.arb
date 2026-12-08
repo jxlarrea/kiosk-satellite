@@ -24706,10 +24706,10 @@
       ]
     }
   },
-  "deviceExportConfigHelp": "Guarda toda la configuración y el almacenamiento local de la página en un archivo.",
-  "@deviceExportConfigHelp": {
+  "deviceExportConfigDashboardsHelp": "Guarda toda la configuración, el almacenamiento local de la página y los paneles nativos en un archivo.",
+  "@deviceExportConfigDashboardsHelp": {
     "context": "Settings:Device:Configuration",
-    "description": "Label or explanation on this Device settings page.",
+    "description": "Second line of the Export configuration row on the kiosk: what the exported file holds.",
     "x-locations": {
       "device": [
         "Settings > Device > Configuration"
@@ -24719,10 +24719,10 @@
       ]
     }
   },
-  "deviceExportConfigRemoteHelp": "Descarga toda la configuración y el almacenamiento local de la página.",
-  "@deviceExportConfigRemoteHelp": {
+  "deviceExportConfigDashboardsRemoteHelp": "Descarga toda la configuración, el almacenamiento local de la página y los paneles nativos.",
+  "@deviceExportConfigDashboardsRemoteHelp": {
     "context": "Settings:Device:Configuration",
-    "description": "Label or explanation on this Device settings page.",
+    "description": "Second line of the Export configuration row in the remote admin: what the downloaded file holds.",
     "x-locations": {
       "device": [
         "Settings > Device > Configuration"

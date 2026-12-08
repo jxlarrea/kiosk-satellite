@@ -6605,12 +6605,12 @@ class UiStringsIt extends UiStrings {
   String get deviceExportConfig => 'Esporta configurazione';
 
   @override
-  String get deviceExportConfigHelp =>
-      'Salva in un file tutte le impostazioni e l\'archiviazione locale della pagina.';
+  String get deviceExportConfigDashboardsHelp =>
+      'Salva in un file tutte le impostazioni, l\'archiviazione locale della pagina e le plance native.';
 
   @override
-  String get deviceExportConfigRemoteHelp =>
-      'Scarica tutte le impostazioni e l\'archiviazione locale della pagina.';
+  String get deviceExportConfigDashboardsRemoteHelp =>
+      'Scarica tutte le impostazioni, l\'archiviazione locale della pagina e le plance native.';
 
   @override
   String get deviceImportConfig => 'Importa configurazione';

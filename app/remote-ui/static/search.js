@@ -227,7 +227,7 @@ export const SEARCH_EXTRAS = [
     desc: 'Every Android grant the app can use, with its status: microphone, camera, notifications, unrestricted battery, display over other apps, modify system settings, system UI guard, device admin, all files access, usage access and location.',
     heading: 'Permissions Manager' },
   { tab: 'device', title: 'Export configuration',
-    desc: "Download every setting and the page's local storage." },
+    desc: "Download every setting, the page's local storage and the native dashboards." },
   { tab: 'device', title: 'Import configuration',
     desc: "Replace this device's settings from an exported file." },
 ];

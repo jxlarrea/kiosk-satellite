@@ -1,8 +1,8 @@
 {
   "@@locale": "fr",
   "deviceExportConfig": "Exporter la configuration",
-  "deviceExportConfigHelp": "Enregistrer tous les paramètres et le stockage local de la page dans un fichier.",
-  "deviceExportConfigRemoteHelp": "Télécharger tous les paramètres et le stockage local de la page.",
+  "deviceExportConfigDashboardsHelp": "Enregistrer tous les paramètres, le stockage local de la page et les tableaux de bord natifs dans un fichier.",
+  "deviceExportConfigDashboardsRemoteHelp": "Télécharger tous les paramètres, le stockage local de la page et les tableaux de bord natifs.",
   "deviceImportConfig": "Importer une configuration",
   "deviceImportConfigHelp": "Remplacer les paramètres de cet appareil à partir d'un fichier exporté.",
   "deviceExportFailed": "Échec de l'exportation",

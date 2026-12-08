@@ -6519,12 +6519,12 @@ class UiStringsEn extends UiStrings {
   String get deviceExportConfig => 'Export configuration';
 
   @override
-  String get deviceExportConfigHelp =>
-      'Save every setting and the page\'s local storage to a file.';
+  String get deviceExportConfigDashboardsHelp =>
+      'Save every setting, the page\'s local storage and the native dashboards to a file.';
 
   @override
-  String get deviceExportConfigRemoteHelp =>
-      'Download every setting and the page\'s local storage.';
+  String get deviceExportConfigDashboardsRemoteHelp =>
+      'Download every setting, the page\'s local storage and the native dashboards.';
 
   @override
   String get deviceImportConfig => 'Import configuration';

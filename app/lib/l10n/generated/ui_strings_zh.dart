@@ -6293,10 +6293,11 @@ class UiStringsZh extends UiStrings {
   String get deviceExportConfig => '导出配置';
 
   @override
-  String get deviceExportConfigHelp => '将所有设置和网页的本地存储数据导出到文件。';
+  String get deviceExportConfigDashboardsHelp => '将所有设置、网页的本地存储数据和原生仪表盘导出到文件。';
 
   @override
-  String get deviceExportConfigRemoteHelp => '下载所有设置和网页的本地存储数据。';
+  String get deviceExportConfigDashboardsRemoteHelp =>
+      '下载所有设置、网页的本地存储数据和原生仪表盘。';
 
   @override
   String get deviceImportConfig => '导入配置';
@@ -24367,10 +24368,11 @@ class UiStringsZhCn extends UiStringsZh {
   String get deviceExportConfig => '导出配置';
 
   @override
-  String get deviceExportConfigHelp => '将所有设置和网页的本地存储数据导出到文件。';
+  String get deviceExportConfigDashboardsHelp => '将所有设置、网页的本地存储数据和原生仪表盘导出到文件。';
 
   @override
-  String get deviceExportConfigRemoteHelp => '下载所有设置和网页的本地存储数据。';
+  String get deviceExportConfigDashboardsRemoteHelp =>
+      '下载所有设置、网页的本地存储数据和原生仪表盘。';
 
   @override
   String get deviceImportConfig => '导入配置';

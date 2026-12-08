@@ -1,8 +1,8 @@
 {
   "@@locale": "pl",
   "deviceExportConfig": "Eksportuj konfigurację",
-  "deviceExportConfigHelp": "Zapisz wszystkie ustawienia i lokalną pamięć strony w pliku.",
-  "deviceExportConfigRemoteHelp": "Pobierz wszystkie ustawienia i lokalną pamięć strony.",
+  "deviceExportConfigDashboardsHelp": "Zapisz wszystkie ustawienia, lokalną pamięć strony i natywne pulpity w pliku.",
+  "deviceExportConfigDashboardsRemoteHelp": "Pobierz wszystkie ustawienia, lokalną pamięć strony i natywne pulpity.",
   "deviceImportConfig": "Importuj konfigurację",
   "deviceImportConfigHelp": "Zastąp ustawienia tego urządzenia danymi z wyeksportowanego pliku.",
   "deviceExportFailed": "Eksport nie powiódł się",
