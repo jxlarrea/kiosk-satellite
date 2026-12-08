@@ -965,33 +965,24 @@ class ModeDropdown extends StatelessWidget {
     );
     return SizedBox(
       height: size.height,
-      child: PopupMenuButton<String>(
-        enabled: enabled,
-        onSelected: onPick,
-        itemBuilder: (context) => [
-          for (final mode in modes)
-            CheckedPopupMenuItem(
-              value: mode,
-              checked: mode == current,
-              child: Row(
-                children: [
-                  if (icon?.call(mode) case final name?) ...[
-                    MdiIcon(
-                      name: name,
-                      size: 20,
-                      color: t.muted,
-                      fallback: Icons.circle_outlined,
-                    ),
-                    const SizedBox(width: 12),
-                  ],
-                  Flexible(child: Text(label(mode))),
-                ],
-              ),
-            ),
-        ],
-        child: Material(
-          color: ctl.fill == const Color(0x00000000) ? t.box : ctl.fill,
-          shape: ctl.shape(Size(200, size.height)),
+      child: Material(
+        color: ctl.fill == const Color(0x00000000) ? t.box : ctl.fill,
+        shape: ctl.shape(Size(200, size.height)),
+        child: InkWell(
+          customBorder: ctl.shape(Size(200, size.height)),
+          onTap: enabled
+              ? () async {
+                  final picked = await showSkinMenu(
+                    context,
+                    scope,
+                    options: modes,
+                    current: current,
+                    label: label,
+                    icon: icon,
+                  );
+                  if (picked != null) onPick(picked);
+                }
+              : null,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Row(

@@ -1340,18 +1340,19 @@ class _RowSelect extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = scope.theme;
     final options = selectOptions(state);
-    return PopupMenuButton<String>(
-      enabled: !state.unavailable,
-      tooltip: '',
-      onSelected: (o) => pickSelectOption(scope, state, o),
-      itemBuilder: (context) => [
-        for (final o in options)
-          CheckedPopupMenuItem(
-            value: o,
-            checked: o == state.state,
-            child: Text(o),
-          ),
-      ],
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: state.unavailable
+          ? null
+          : () async {
+              final picked = await showSkinMenu(
+                context,
+                scope,
+                options: options,
+                current: state.state,
+              );
+              if (picked != null) pickSelectOption(scope, state, picked);
+            },
       child: Padding(
         padding: const EdgeInsets.only(left: 8),
         child: Row(
@@ -1506,4 +1507,189 @@ class _SwitchPainter extends CustomPainter {
   @override
   bool shouldRepaint(_SwitchPainter old) =>
       old.at != at || old.accent != accent || old.theme != theme;
+}
+
+/// Opens [options] in a list beside the widget of [context], drawn in the
+/// dashboard skin's own material: glass on Glass, a sheet of paper on
+/// Notebook and a card elsewhere, as the more info dialog is. The one
+/// [current] is checked. Resolves to the option picked, or null when the
+/// list is dismissed.
+Future<String?> showSkinMenu(
+  BuildContext context,
+  CardScope scope, {
+  required List<String> options,
+  String? current,
+  String Function(String option)? label,
+  String? Function(String option)? icon,
+}) {
+  final box = context.findRenderObject() as RenderBox?;
+  final navigator = Navigator.of(context);
+  final overlay = navigator.overlay?.context.findRenderObject() as RenderBox?;
+  if (box == null || overlay == null || options.isEmpty) {
+    return Future.value();
+  }
+  final anchor = Rect.fromPoints(
+    box.localToGlobal(Offset.zero, ancestor: overlay),
+    box.localToGlobal(box.size.bottomRight(Offset.zero), ancestor: overlay),
+  );
+  return navigator.push<String>(
+    PageRouteBuilder<String>(
+      opaque: false,
+      barrierDismissible: true,
+      barrierColor: Colors.transparent,
+      transitionDuration: const Duration(milliseconds: 120),
+      reverseTransitionDuration: const Duration(milliseconds: 90),
+      pageBuilder: (context, _, _) => _SkinMenu(
+        scope: scope,
+        anchor: anchor,
+        options: options,
+        current: current,
+        label: label ?? (o) => o,
+        icon: icon,
+      ),
+      transitionsBuilder: (context, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
+    ),
+  );
+}
+
+class _SkinMenu extends StatelessWidget {
+  const _SkinMenu({
+    required this.scope,
+    required this.anchor,
+    required this.options,
+    required this.current,
+    required this.label,
+    required this.icon,
+  });
+
+  final CardScope scope;
+  final Rect anchor;
+  final List<String> options;
+  final String? current;
+  final String Function(String option) label;
+  final String? Function(String option)? icon;
+
+  static const _row = 48.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = scope.theme;
+    final screen = MediaQuery.sizeOf(context);
+    final pad = MediaQuery.paddingOf(context);
+    final radius = BorderRadius.circular(t.sketch ? 6 : 16);
+    // Glass in the cards' own tint, as the list opens from one. Other
+    // skins in the dialog's color, always solid: a Notebook card has no
+    // fill of its own, and the list covers what is under it.
+    final own = t.dialog ?? t.card;
+    final panelColor = t.glass
+        ? t.card
+        : own.a < 1
+        ? Color.alphaBlend(
+            own,
+            t.dark ? const Color(0xFF1E1E1E) : const Color(0xFFFFFFFF),
+          )
+        : own;
+    final width = math.min(
+      math.max(anchor.width, 200.0),
+      math.min(360.0, screen.width - 16),
+    );
+    final left = anchor.left.clamp(8.0, screen.width - width - 8);
+    // Under the anchor when it fits, else over it, in the room there.
+    final below = screen.height - pad.bottom - anchor.bottom - 8;
+    final above = anchor.top - pad.top - 8;
+    final full = options.length * _row + 12;
+    final under = below >= math.min(full, 240) || below >= above;
+    final height = math.min(full, under ? below : above);
+    final top = under ? anchor.bottom + 4 : anchor.top - 4 - height;
+    final text = TextStyle(
+      fontSize: 15,
+      color: t.text,
+      shadows: t.textShadows,
+      fontFamily: t.fontFamily,
+    );
+    final list = ListView(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      shrinkWrap: true,
+      children: [
+        for (final o in options)
+          InkWell(
+            onTap: () => Navigator.of(context).pop(o),
+            child: SizedBox(
+              height: _row,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    if (icon?.call(o) case final name?) ...[
+                      MdiIcon(
+                        name: name,
+                        size: 20,
+                        color: t.muted,
+                        fallback: Icons.circle_outlined,
+                      ),
+                      const SizedBox(width: 12),
+                    ],
+                    Expanded(
+                      child: Text(
+                        label(o),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.copyWith(
+                          fontWeight: o == current
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                    if (o == current)
+                      Icon(Icons.check, size: 20, color: t.primary),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+    Widget panel = Material(
+      // On glass the pane under it carries the color and the rim.
+      color: t.glass ? Colors.transparent : panelColor,
+      elevation: t.glass || t.sketch ? 0 : 8,
+      shadowColor: Colors.black45,
+      shape: RoundedRectangleBorder(borderRadius: radius),
+      clipBehavior: Clip.antiAlias,
+      child: list,
+    );
+    if (t.glass) {
+      panel = GlassStill(
+        child: GlassBody(
+          radius: radius,
+          tint: panelColor,
+          fallback: BoxDecoration(
+            color: panelColor,
+            borderRadius: radius,
+            border: Border.all(color: Colors.white.withValues(alpha: .22)),
+          ),
+          child: panel,
+        ),
+      );
+    }
+    if (t.sketch) {
+      panel = CustomPaint(
+        foregroundPainter: SketchBoxPainter(color: t.cardBorder, width: 1.8),
+        child: panel,
+      );
+    }
+    return Stack(
+      children: [
+        Positioned(
+          left: left,
+          top: top,
+          width: width,
+          height: height,
+          child: panel,
+        ),
+      ],
+    );
+  }
 }

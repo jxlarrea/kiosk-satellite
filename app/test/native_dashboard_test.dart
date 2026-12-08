@@ -4349,10 +4349,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       // The HVAC modes are a dropdown unless the card asks for buttons.
       await tester.tap(
-        find.descendant(
-          of: card,
-          matching: find.byType(PopupMenuButton<String>),
-        ),
+        find.descendant(of: card, matching: find.byType(ModeDropdown)),
       );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Off').last);
