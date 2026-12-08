@@ -281,6 +281,7 @@
   "nativeDashboardsHeadingHint": "Tytuł sekcji.",
   "nativeDashboardsLightBrightness": "Jasność światła",
   "nativeDashboardsCoverOpenClose": "Otwieranie i zamykanie rolety",
+  "nativeDashboardsSelectOptions": "Opcje wyboru",
   "nativeDashboardsHvacModes": "Tryby klimatyzacji",
   "nativeDashboardsEmptyView": "Ten widok nie ma jeszcze kart.",
   "nativeDashboardsAddDock": "Dodaj dok",

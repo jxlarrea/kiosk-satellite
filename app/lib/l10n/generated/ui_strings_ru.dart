@@ -12319,6 +12319,9 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsCoverOpenClose => 'Открыть и закрыть шторы';
 
   @override
+  String get nativeDashboardsSelectOptions => 'Варианты выбора';
+
+  @override
   String get nativeDashboardsHvacModes => 'Режимы климата';
 
   @override

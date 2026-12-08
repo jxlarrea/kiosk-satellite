@@ -5290,6 +5290,38 @@ void main() {
       expect(find.text('[Two]'), findsOneWidget);
     });
   });
+  test('an input select picks its options', () {
+    const dishwasher = EntityState(
+      entityId: 'input_select.dishwasher_program',
+      state: 'Eco',
+      attributes: {
+        'options': ['Eco', 'Intensive', 'Quick'],
+      },
+    );
+    expect(isSelectEntity(dishwasher), isTrue);
+    expect(selectOptions(dishwasher), ['Eco', 'Intensive', 'Quick']);
+    expect(
+      isSelectEntity(const EntityState(entityId: 'select.mode', state: 'a')),
+      isTrue,
+    );
+    expect(
+      isSelectEntity(const EntityState(entityId: 'sensor.mode', state: 'a')),
+      isFalse,
+    );
+    // A tile offers Select options, and a tap opens more info.
+    expect(tileFeaturesFor('input_select.dishwasher_program'), [
+      'select-options',
+    ]);
+    expect(tileFeaturesFor('select.mode'), ['select-options']);
+    expect(
+      defaultTapKind('tile', 'input_select.dishwasher_program'),
+      'more-info',
+    );
+    // A Clock and weather card opens the weather's more info.
+    expect(defaultTapKind('clock-weather', 'weather.home'), 'more-info');
+    expect(defaultHoldKind('clock-weather', 'weather.home'), 'more-info');
+  });
+
   test('a badge shows while its conditions are met', () {
     final card = DashboardCard.fromJson({
       'type': 'badges',

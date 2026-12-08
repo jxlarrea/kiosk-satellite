@@ -776,4 +776,27 @@ void main() {
     );
     expect(() => badgeSettings(context, card, 2), throwsRangeError);
   });
+
+  testWidgets('a Clock and weather card and an input select tile take '
+      'what they need', (tester) async {
+    final context = await contextOf(tester);
+    var groups = cardSettings(context, {
+      'type': 'clock-weather',
+      'entity': 'weather.home',
+    }, h24: false);
+    expect(groups.map((g) => g.key), contains('actions'));
+    expect(row(groups, 'tap_action').options.first.$2, contains('More info'));
+    final next = row(groups, 'tap_action').apply!('navigate');
+    expect((next['tap_action'] as Map)['action'], 'navigate');
+
+    groups = cardSettings(context, {
+      'type': 'tile',
+      'entity': 'input_select.dishwasher_program',
+    }, h24: false);
+    final feature = row(groups, 'feature:select-options');
+    expect(feature.title, 'Select options');
+    expect(feature.apply!(true)['features'], [
+      {'type': 'select-options'},
+    ]);
+  });
 }

@@ -46233,6 +46233,19 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsSelectOptions": "选择选项",
+  "@nativeDashboardsSelectOptions": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: a dropdown that picks one of an input select's options, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "nativeDashboardsHvacModes": "空调模式",
   "@nativeDashboardsHvacModes": {
     "context": "Native Dashboards:Editor",

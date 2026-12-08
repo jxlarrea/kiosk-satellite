@@ -12431,6 +12431,9 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsCoverOpenClose => 'Ouvrir et fermer le volet';
 
   @override
+  String get nativeDashboardsSelectOptions => 'Options de sélection';
+
+  @override
   String get nativeDashboardsHvacModes => 'Modes CVC';
 
   @override

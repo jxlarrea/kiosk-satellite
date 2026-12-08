@@ -12355,6 +12355,9 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsCoverOpenClose => 'Otwieranie i zamykanie rolety';
 
   @override
+  String get nativeDashboardsSelectOptions => 'Opcje wyboru';
+
+  @override
   String get nativeDashboardsHvacModes => 'Tryby klimatyzacji';
 
   @override

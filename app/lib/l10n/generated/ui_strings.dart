@@ -21519,6 +21519,12 @@ abstract class UiStrings {
   /// **'Cover open and close'**
   String get nativeDashboardsCoverOpenClose;
 
+  /// Tile feature: a dropdown that picks one of an input select's options, as Home Assistant calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'Select options'**
+  String get nativeDashboardsSelectOptions;
+
   /// Thermostat feature: a button per mode, as Home Assistant calls it.
   ///
   /// In en, this message translates to:

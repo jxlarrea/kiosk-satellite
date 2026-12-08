@@ -12213,6 +12213,9 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsCoverOpenClose => 'Cover open and close';
 
   @override
+  String get nativeDashboardsSelectOptions => 'Select options';
+
+  @override
   String get nativeDashboardsHvacModes => 'HVAC modes';
 
   @override

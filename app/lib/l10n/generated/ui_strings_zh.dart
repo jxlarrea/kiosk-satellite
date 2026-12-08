@@ -11694,6 +11694,9 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsCoverOpenClose => '窗帘开关';
 
   @override
+  String get nativeDashboardsSelectOptions => '选择选项';
+
+  @override
   String get nativeDashboardsHvacModes => '空调模式';
 
   @override
@@ -29911,6 +29914,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsCoverOpenClose => '窗帘开关';
+
+  @override
+  String get nativeDashboardsSelectOptions => '选择选项';
 
   @override
   String get nativeDashboardsHvacModes => '空调模式';

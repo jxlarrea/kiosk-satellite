@@ -281,6 +281,7 @@
   "nativeDashboardsHeadingHint": "Заголовок для розділу.",
   "nativeDashboardsLightBrightness": "Яскравість світла",
   "nativeDashboardsCoverOpenClose": "Відкрити й закрити штору",
+  "nativeDashboardsSelectOptions": "Варіанти вибору",
   "nativeDashboardsHvacModes": "Режими клімату",
   "nativeDashboardsEmptyView": "У цьому виді ще немає карток.",
   "nativeDashboardsAddDock": "Додати док-панель",

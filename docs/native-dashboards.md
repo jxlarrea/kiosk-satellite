@@ -84,6 +84,8 @@ Tap a card to select it and open its settings beside the picture. Drag a selecte
 
 Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout.
 
+An input select or a select picks its option from a list, as in Home Assistant. In an Entities card its row shows the option with a drop arrow. A Tile card can show it under the name with the **Select options** feature. Its more info lists every option with the one picked checked. A tap on any of them picks it.
+
 ### Colors
 
 Most cards have a **Card background** and many have an **Icon color**. Tap the color circle to pick one. **Opacity** in the color picker makes the color see-through, so the dashboard's background shows through the card. A see-through color is saved as `#rrggbbaa`, the hex color with its opacity last, as CSS writes it. Cards written by hand can also use `rgba(30, 136, 229, 0.5)`.
@@ -188,7 +190,7 @@ Each card's **Tap** and **Hold** pick what it does:
 
 | Action | What it does |
 | --- | --- |
-| Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. |
+| Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. A Clock and weather card opens its weather's more info. |
 | Toggle | Turns the entity on or off. |
 | More info | Opens the entity's details, with its controls. |
 | Perform action | Runs a Home Assistant action, with its target and data. |

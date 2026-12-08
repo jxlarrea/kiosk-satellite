@@ -992,175 +992,199 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
         final style = TextStyle(fontSize: z.rowFont, color: t.text);
         return CardShell(
           scope: scope,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: z.side, vertical: z.pad),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // The weather now beside the time, or in its place, the
-                // temperature now over the weather in words.
-                if (z.top)
-                  SizedBox(
-                    height: z.header,
-                    child: Row(
-                      children: [
-                        if (z.weather)
-                          SizedBox(
-                            width: z.iconSize * 1.15,
-                            child: Center(
-                              child: glyph(
-                                condition,
-                                z.iconSize * 1.1,
-                                night: night,
-                              ),
-                            ),
-                          ),
-                        Expanded(
-                          // Smaller rather than cut on a narrow card.
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (!z.clock) ...[
-                                  Text(
-                                    deg(nowTemp),
-                                    maxLines: 1,
-                                    style: TextStyle(
-                                      fontSize: z.timeFont,
-                                      fontWeight: FontWeight.w300,
-                                      color: t.text.withValues(alpha: .8),
-                                      height: 1,
-                                    ),
-                                  ),
-                                  if (condition != null) ...[
-                                    SizedBox(height: z.rowFont * .45),
-                                    Text(
-                                      scope.manager.stateWord(
-                                        'weather',
-                                        condition,
-                                      ),
-                                      maxLines: 1,
-                                      style: TextStyle(
-                                        fontSize: z.rowFont,
-                                        color: t.muted,
-                                      ),
-                                    ),
-                                  ],
-                                ] else
-                                  Text.rich(
-                                    TextSpan(
-                                      text: time,
-                                      children: [
-                                        if (amPm != null)
-                                          TextSpan(
-                                            text: ' $amPm',
-                                            style: TextStyle(
-                                              fontSize: z.timeFont * .36,
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                    maxLines: 1,
-                                    style: TextStyle(
-                                      fontSize: z.timeFont,
-                                      fontWeight: FontWeight.w300,
-                                      color: t.text.withValues(alpha: .8),
-                                      height: 1,
-                                    ),
-                                  ),
-                                if (current != null) ...[
-                                  SizedBox(height: z.rowFont * .45),
-                                  Text(
-                                    current,
-                                    maxLines: 1,
-                                    style: TextStyle(
-                                      fontSize: z.rowFont,
-                                      color: t.muted,
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                if (z.top && days.isNotEmpty) ...[
-                  SizedBox(height: z.ruleGap),
-                  Container(height: 1, color: t.cardBorder),
-                  SizedBox(height: z.ruleGap),
-                ],
-                for (final (i, d) in days.indexed)
-                  SizedBox(
-                    height: z.row,
-                    // On a narrow card the icon goes and the columns
-                    // tighten, so the bar keeps room between the temperatures.
-                    child: LayoutBuilder(
-                      builder: (context, box) {
-                        final roomy = box.maxWidth >= z.rowFont * 19;
-                        final temp = z.rowFont * (roomy ? 3.6 : 2.9);
-                        final gap = z.rowFont * (roomy ? .9 : .5);
-                        return Row(
+          child: Material(
+            type: MaterialType.transparency,
+            // A tap and a hold run the card's actions, more info on the
+            // weather by default.
+            child: InkWell(
+              onTap: runCardAction(
+                scope,
+                tapAction(widget.card, _entity),
+                _entity,
+              ),
+              onLongPress: runCardAction(
+                scope,
+                holdAction(widget.card, _entity),
+                _entity,
+              ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: z.side,
+                  vertical: z.pad,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // The weather now beside the time, or in its place, the
+                    // temperature now over the weather in words.
+                    if (z.top)
+                      SizedBox(
+                        height: z.header,
+                        child: Row(
                           children: [
-                            SizedBox(
-                              width: z.rowFont * 2.6,
-                              child: Text(
-                                shortWeekdayName(d.day!),
-                                maxLines: 1,
-                                overflow: TextOverflow.clip,
-                                style: style,
-                              ),
-                            ),
-                            if (roomy)
+                            if (z.weather)
                               SizedBox(
-                                width: z.rowFont * 1.9,
+                                width: z.iconSize * 1.15,
                                 child: Center(
-                                  child: glyph(d.condition, z.rowFont * 1.6),
+                                  child: glyph(
+                                    condition,
+                                    z.iconSize * 1.1,
+                                    night: night,
+                                  ),
                                 ),
                               ),
-                            SizedBox(
-                              width: temp,
-                              child: Text(
-                                deg(d.low),
-                                maxLines: 1,
-                                textAlign: TextAlign.end,
-                                style: style,
-                              ),
-                            ),
-                            SizedBox(width: gap),
                             Expanded(
-                              child: CustomPaint(
-                                painter: _TemperatureBar(
-                                  lo: lo,
-                                  hi: hi,
-                                  low: d.low ?? d.high,
-                                  high: d.high,
-                                  now: i == 0 ? nowTemp : null,
-                                  track: t.box,
-                                  color: (v) => temperatureColor(celsius(v)),
-                                  knob: t.card,
-                                  knobRim: t.text,
+                              // Smaller rather than cut on a narrow card.
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (!z.clock) ...[
+                                      Text(
+                                        deg(nowTemp),
+                                        maxLines: 1,
+                                        style: TextStyle(
+                                          fontSize: z.timeFont,
+                                          fontWeight: FontWeight.w300,
+                                          color: t.text.withValues(alpha: .8),
+                                          height: 1,
+                                        ),
+                                      ),
+                                      if (condition != null) ...[
+                                        SizedBox(height: z.rowFont * .45),
+                                        Text(
+                                          scope.manager.stateWord(
+                                            'weather',
+                                            condition,
+                                          ),
+                                          maxLines: 1,
+                                          style: TextStyle(
+                                            fontSize: z.rowFont,
+                                            color: t.muted,
+                                          ),
+                                        ),
+                                      ],
+                                    ] else
+                                      Text.rich(
+                                        TextSpan(
+                                          text: time,
+                                          children: [
+                                            if (amPm != null)
+                                              TextSpan(
+                                                text: ' $amPm',
+                                                style: TextStyle(
+                                                  fontSize: z.timeFont * .36,
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                        maxLines: 1,
+                                        style: TextStyle(
+                                          fontSize: z.timeFont,
+                                          fontWeight: FontWeight.w300,
+                                          color: t.text.withValues(alpha: .8),
+                                          height: 1,
+                                        ),
+                                      ),
+                                    if (current != null) ...[
+                                      SizedBox(height: z.rowFont * .45),
+                                      Text(
+                                        current,
+                                        maxLines: 1,
+                                        style: TextStyle(
+                                          fontSize: z.rowFont,
+                                          color: t.muted,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
                                 ),
-                                child: SizedBox(height: z.row),
-                              ),
-                            ),
-                            SizedBox(width: gap),
-                            SizedBox(
-                              width: temp,
-                              child: Text(
-                                deg(d.high),
-                                maxLines: 1,
-                                style: style,
                               ),
                             ),
                           ],
-                        );
-                      },
-                    ),
-                  ),
-              ],
+                        ),
+                      ),
+                    if (z.top && days.isNotEmpty) ...[
+                      SizedBox(height: z.ruleGap),
+                      Container(height: 1, color: t.cardBorder),
+                      SizedBox(height: z.ruleGap),
+                    ],
+                    for (final (i, d) in days.indexed)
+                      SizedBox(
+                        height: z.row,
+                        // On a narrow card the icon goes and the columns
+                        // tighten, so the bar keeps room between the temperatures.
+                        child: LayoutBuilder(
+                          builder: (context, box) {
+                            final roomy = box.maxWidth >= z.rowFont * 19;
+                            final temp = z.rowFont * (roomy ? 3.6 : 2.9);
+                            final gap = z.rowFont * (roomy ? .9 : .5);
+                            return Row(
+                              children: [
+                                SizedBox(
+                                  width: z.rowFont * 2.6,
+                                  child: Text(
+                                    shortWeekdayName(d.day!),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.clip,
+                                    style: style,
+                                  ),
+                                ),
+                                if (roomy)
+                                  SizedBox(
+                                    width: z.rowFont * 1.9,
+                                    child: Center(
+                                      child: glyph(
+                                        d.condition,
+                                        z.rowFont * 1.6,
+                                      ),
+                                    ),
+                                  ),
+                                SizedBox(
+                                  width: temp,
+                                  child: Text(
+                                    deg(d.low),
+                                    maxLines: 1,
+                                    textAlign: TextAlign.end,
+                                    style: style,
+                                  ),
+                                ),
+                                SizedBox(width: gap),
+                                Expanded(
+                                  child: CustomPaint(
+                                    painter: _TemperatureBar(
+                                      lo: lo,
+                                      hi: hi,
+                                      low: d.low ?? d.high,
+                                      high: d.high,
+                                      now: i == 0 ? nowTemp : null,
+                                      track: t.box,
+                                      color: (v) =>
+                                          temperatureColor(celsius(v)),
+                                      knob: t.card,
+                                      knobRim: t.text,
+                                    ),
+                                    child: SizedBox(height: z.row),
+                                  ),
+                                ),
+                                SizedBox(width: gap),
+                                SizedBox(
+                                  width: temp,
+                                  child: Text(
+                                    deg(d.high),
+                                    maxLines: 1,
+                                    style: style,
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
           ),
         );

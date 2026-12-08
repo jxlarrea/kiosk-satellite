@@ -281,6 +281,7 @@
   "nativeDashboardsHeadingHint": "Заголовок раздела.",
   "nativeDashboardsLightBrightness": "Яркость света",
   "nativeDashboardsCoverOpenClose": "Открыть и закрыть шторы",
+  "nativeDashboardsSelectOptions": "Варианты выбора",
   "nativeDashboardsHvacModes": "Режимы климата",
   "nativeDashboardsEmptyView": "В этом виде пока нет карточек.",
   "nativeDashboardsAddDock": "Добавить док",

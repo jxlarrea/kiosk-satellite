@@ -281,6 +281,7 @@
   "nativeDashboardsHeadingHint": "Un título para una sección.",
   "nativeDashboardsLightBrightness": "Brillo de la luz",
   "nativeDashboardsCoverOpenClose": "Abrir y cerrar persiana",
+  "nativeDashboardsSelectOptions": "Opciones de selección",
   "nativeDashboardsHvacModes": "Modos de climatización",
   "nativeDashboardsEmptyView": "Esta vista aún no tiene tarjetas.",
   "nativeDashboardsAddDock": "Añadir dock",

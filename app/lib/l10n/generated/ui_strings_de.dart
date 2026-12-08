@@ -12471,6 +12471,9 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsCoverOpenClose => 'Abdeckung öffnen und schließen';
 
   @override
+  String get nativeDashboardsSelectOptions => 'Auswahloptionen';
+
+  @override
   String get nativeDashboardsHvacModes => 'HVAC-Modi';
 
   @override

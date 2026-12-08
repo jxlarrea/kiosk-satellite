@@ -3720,6 +3720,7 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsHeadingHint': (s) => s.nativeDashboardsHeadingHint,
   'nativeDashboardsLightBrightness': (s) => s.nativeDashboardsLightBrightness,
   'nativeDashboardsCoverOpenClose': (s) => s.nativeDashboardsCoverOpenClose,
+  'nativeDashboardsSelectOptions': (s) => s.nativeDashboardsSelectOptions,
   'nativeDashboardsHvacModes': (s) => s.nativeDashboardsHvacModes,
   'nativeDashboardsEmptyView': (s) => s.nativeDashboardsEmptyView,
   'nativeDashboardsAddDock': (s) => s.nativeDashboardsAddDock,

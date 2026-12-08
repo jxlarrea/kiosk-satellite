@@ -453,6 +453,18 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
         return _Thermostat(manager: m, theme: t, state: s, color: color);
       case 'scene' || 'script' || 'button' || 'input_button':
         return null;
+      // An input select's options, the one picked checked.
+      case 'input_select' || 'select'
+          when s != null && selectOptions(s).isNotEmpty:
+        return _OptionList(
+          scope: scope,
+          options: selectOptions(s),
+          current: s.state,
+          color: color,
+          height: height,
+          enabled: !off,
+          onPick: (o) => pickSelectOption(scope, s, o),
+        );
     }
     if (toggleDomains.contains(domain) || domain == 'light') {
       return _BigToggle(
@@ -1810,6 +1822,83 @@ class _ThermostatState extends State<_Thermostat> {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// An input select's options in more info, one under the other, the one
+/// picked tinted and checked. A tap picks another. A long list scrolls in
+/// the room the big controls take.
+class _OptionList extends StatelessWidget {
+  const _OptionList({
+    required this.scope,
+    required this.options,
+    required this.current,
+    required this.color,
+    required this.height,
+    required this.enabled,
+    required this.onPick,
+  });
+
+  final CardScope scope;
+  final List<String> options;
+  final String current;
+  final Color color;
+  final double height;
+  final bool enabled;
+  final ValueChanged<String> onPick;
+
+  static const _row = 52.0;
+  static const _gap = 6.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = scope.theme;
+    final tall = options.length * (_row + _gap);
+    return SizedBox(
+      height: math.min(math.max(height, _row * 3), tall),
+      child: ListView.separated(
+        padding: EdgeInsets.zero,
+        itemCount: options.length,
+        separatorBuilder: (_, _) => const SizedBox(height: _gap),
+        itemBuilder: (context, i) {
+          final o = options[i];
+          final picked = o == current;
+          return Material(
+            color: picked ? color.withValues(alpha: t.dark ? .28 : .18) : t.box,
+            borderRadius: BorderRadius.circular(14),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: enabled ? () => onPick(o) : null,
+              child: SizedBox(
+                height: _row,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          o,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: picked
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                            color: t.text,
+                          ),
+                        ),
+                      ),
+                      if (picked) Icon(Icons.check, color: color, size: 22),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

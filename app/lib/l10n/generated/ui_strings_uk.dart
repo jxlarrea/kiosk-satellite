@@ -12341,6 +12341,9 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsCoverOpenClose => 'Відкрити й закрити штору';
 
   @override
+  String get nativeDashboardsSelectOptions => 'Варіанти вибору';
+
+  @override
   String get nativeDashboardsHvacModes => 'Режими клімату';
 
   @override

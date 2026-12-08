@@ -12430,6 +12430,9 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsCoverOpenClose => 'Abrir y cerrar persiana';
 
   @override
+  String get nativeDashboardsSelectOptions => 'Opciones de selección';
+
+  @override
   String get nativeDashboardsHvacModes => 'Modos de climatización';
 
   @override

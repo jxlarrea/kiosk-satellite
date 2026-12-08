@@ -1864,6 +1864,7 @@ List<SettingGroup> cardSettings(
         title: switch (f) {
           'light-brightness' => l.nativeDashboardsLightBrightness,
           'cover-open-close' => l.nativeDashboardsCoverOpenClose,
+          'select-options' => l.nativeDashboardsSelectOptions,
           'climate-fan-modes' => l.nativeDashboardsFanModes,
           'climate-swing-modes' => l.nativeDashboardsSwingModes,
           'climate-swing-horizontal-modes' =>
@@ -1988,6 +1989,7 @@ List<SettingGroup> cardSettings(
         'gauge',
         'pill',
         'badges',
+        'clock-weather',
       }.contains(type);
   final parsed = DashboardCard.fromJson(card, '');
   final grid = parsed.grid;

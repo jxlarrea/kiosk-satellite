@@ -281,6 +281,7 @@
   "nativeDashboardsHeadingHint": "Ein Titel für einen Abschnitt.",
   "nativeDashboardsLightBrightness": "Lichthelligkeit",
   "nativeDashboardsCoverOpenClose": "Abdeckung öffnen und schließen",
+  "nativeDashboardsSelectOptions": "Auswahloptionen",
   "nativeDashboardsHvacModes": "HVAC-Modi",
   "nativeDashboardsEmptyView": "Diese Ansicht hat noch keine Karten.",
   "nativeDashboardsAddDock": "Dock hinzufügen",

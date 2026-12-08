@@ -12359,6 +12359,9 @@ class UiStringsNl extends UiStrings {
       'Raambekleding openen en sluiten';
 
   @override
+  String get nativeDashboardsSelectOptions => 'Selectieopties';
+
+  @override
   String get nativeDashboardsHvacModes => 'HVAC-modi';
 
   @override

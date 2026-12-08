@@ -403,6 +403,31 @@ class _Watch extends StatelessWidget {
   }
 }
 
+/// Whether [s] is an input select or a select: one of its options is
+/// picked from a list.
+bool isSelectEntity(EntityState? s) =>
+    s?.domain == 'input_select' || s?.domain == 'select';
+
+/// The options of an input select or a select, in Home Assistant's order.
+List<String> selectOptions(EntityState? s) => [
+  if (s?.attributes['options'] case final List list)
+    for (final o in list) '$o',
+];
+
+/// Picks [option] of the input select or select [s] in Home Assistant.
+void pickSelectOption(CardScope scope, EntityState s, String option) {
+  if (option == s.state) return;
+  scope.feedback(TouchFeedback.tap);
+  unawaited(
+    scope.manager.runAction({
+      'action': 'perform-action',
+      'perform_action': '${s.domain}.select_option',
+      'target': {'entity_id': s.entityId},
+      'data': {'option': option},
+    }),
+  );
+}
+
 /// The words under a card's name: the state in Home Assistant's words, with
 /// a light's brightness or a cover's position when it has one.
 String stateText(CardScope scope, EntityState? s) {
@@ -722,9 +747,25 @@ class _TileCard extends StatelessWidget {
     );
   });
 
-  static const _drawn = {'light-brightness', 'cover-open-close'};
+  static const _drawn = {
+    'light-brightness',
+    'cover-open-close',
+    'select-options',
+  };
 
   Widget _feature(String type, EntityState? s, Color color) => switch (type) {
+    // Home Assistant's select options: the option now, which opens the
+    // list of the others.
+    'select-options' => ModeDropdown(
+      scope: scope,
+      modes: selectOptions(s),
+      current: s?.state,
+      label: (o) => o,
+      title: null,
+      featureIcon: 'mdi:format-list-bulleted',
+      onPick: (o) => s == null ? null : pickSelectOption(scope, s, o),
+      enabled: s != null && !s.unavailable,
+    ),
     'light-brightness' => _BrightnessFeature(
       scope: scope,
       entity: card.entity,
@@ -1267,12 +1308,64 @@ class _EntitiesCard extends StatelessWidget {
                                   );
                                 },
                         )
+                      // An input select's option, picked from its list, as
+                      // Home Assistant's row does.
+                      else if (isSelectEntity(s) && selectOptions(s).isNotEmpty)
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 220),
+                          child: _RowSelect(scope: scope, state: s!),
+                        )
                       else
                         Text(stateText(scope, s), style: scope.secondaryText),
                     ],
                   );
                 }),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// An Entities card row's input select: its option now and a drop arrow,
+/// which open the list of its options.
+class _RowSelect extends StatelessWidget {
+  const _RowSelect({required this.scope, required this.state});
+
+  final CardScope scope;
+  final EntityState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = scope.theme;
+    final options = selectOptions(state);
+    return PopupMenuButton<String>(
+      enabled: !state.unavailable,
+      tooltip: '',
+      onSelected: (o) => pickSelectOption(scope, state, o),
+      itemBuilder: (context) => [
+        for (final o in options)
+          CheckedPopupMenuItem(
+            value: o,
+            checked: o == state.state,
+            child: Text(o),
+          ),
+      ],
+      child: Padding(
+        padding: const EdgeInsets.only(left: 8),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                state.state,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: scope.secondaryText.copyWith(color: t.text),
+              ),
+            ),
+            Icon(Icons.arrow_drop_down, color: t.muted),
           ],
         ),
       ),

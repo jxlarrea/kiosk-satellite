@@ -12405,6 +12405,9 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsCoverOpenClose => 'Apri e chiudi tapparella';
 
   @override
+  String get nativeDashboardsSelectOptions => 'Opzioni di selezione';
+
+  @override
   String get nativeDashboardsHvacModes => 'Modalità HVAC';
 
   @override
