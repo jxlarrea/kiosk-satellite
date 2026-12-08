@@ -1,0 +1,17 @@
+{
+  "@@locale": "vi",
+  "cameraStreamsServers": "Máy chủ Go2RTC",
+  "cameraStreamsImportStreams": "Nhập luồng",
+  "cameraStreamsDeleteServer": "Xóa máy chủ",
+  "cameraStreamsAddServer": "Thêm máy chủ Go2RTC",
+  "cameraStreamsAddServerHelp": "Kết nối tới máy chủ và nhập các luồng của máy chủ đó.",
+  "cameraStreamsEditServer": "Sửa máy chủ",
+  "cameraStreamsName": "Tên",
+  "cameraStreamsBaseUrl": "URL cơ sở",
+  "cameraStreamsUsername": "Tên người dùng (tùy chọn)",
+  "cameraStreamsNewPassword": "Mật khẩu mới (để trống nếu giữ nguyên)",
+  "cameraStreamsPassword": "Mật khẩu (tùy chọn)",
+  "cameraStreamsInvalidCertificate": "Cho phép chứng chỉ TLS không hợp lệ",
+  "cameraStreamsSaveServerFailed": "Không thể lưu máy chủ",
+  "cameraStreamsDeleteServerHelp": "Các camera của máy chủ này sẽ bị xóa khỏi mọi chế độ xem."
+}

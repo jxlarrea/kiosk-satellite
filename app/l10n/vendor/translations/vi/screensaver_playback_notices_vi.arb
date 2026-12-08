@@ -1,0 +1,16 @@
+{
+  "@@locale": "vi",
+  "screensaverNoPhotos": "Chưa chọn ảnh nào. Hãy chọn trong Cài đặt.",
+  "screensaverNoFolder": "Chưa chọn thư mục nào. Hãy chọn trong Cài đặt.",
+  "screensaverFolderEmpty": "Không có ảnh hoặc video nào trong {folder}",
+  "screensaverFolderUnreadable": "Không thể đọc {folder}. Đã cấp quyền truy cập đa phương tiện chưa?",
+  "screensaverReadPhotosFailed": "Không thể đọc ảnh.",
+  "screensaverImmichNotReady": "Chưa kết nối Immich. Hãy xác thực trong Cài đặt.",
+  "screensaverNoMediaMatch": "Không có nội dung đa phương tiện nào khớp với nguồn và bộ lọc.",
+  "screensaverNoMediaSource": "Không có nội dung đa phương tiện trong nguồn đã chọn.",
+  "screensaverImmichUnreachable": "Không thể kết nối tới máy chủ Immich.",
+  "screensaverRetryNotice": "{error} Đang tự động thử lại.",
+  "screensaverVideosTooLarge": "Mọi video trong danh sách phát này đều quá lớn để thiết bị này phát.",
+  "screensaverUrlNotSet": "Chưa đặt URL hình ảnh. Hãy thêm một URL trong Cài đặt.",
+  "screensaverUrlLoadFailed": "Không thể tải hình ảnh."
+}

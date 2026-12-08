@@ -1,0 +1,18 @@
+{
+  "@@locale": "vi",
+  "intercomBuiltinRing": "Chuông tích hợp sẵn",
+  "intercomBuiltinChime": "Âm báo tích hợp sẵn",
+  "intercomMissingFile": "{file} (bị thiếu)",
+  "intercomAddSound": "Thêm âm thanh",
+  "intercomCopySoundHelp": "Sao chép tập tin âm thanh từ thiết bị này vào thư mục âm thanh.",
+  "intercomUploadSoundHelp": "Tải lên tập tin âm thanh từ máy tính này vào thư mục âm thanh.",
+  "intercomUpload": "Tải lên",
+  "intercomUploading": "Đang tải lên…",
+  "intercomUnsupportedSound": "Âm thanh không được hỗ trợ",
+  "intercomChooseSound": "Âm thanh không được hỗ trợ: hãy chọn tập tin MP3, OGG, WAV, FLAC, M4A hoặc AAC.",
+  "intercomCopyFailed": "Không thể sao chép tập tin",
+  "intercomUploadFailed": "Tải lên thất bại: {error}",
+  "intercomSaveFailed": "Chưa lưu: {error}",
+  "intercomSoundFilename": "Nhập tên tập tin, không nhập đường dẫn.",
+  "intercomSoundFormats": "Chọn tập tin MP3, OGG, WAV, FLAC, M4A hoặc AAC."
+}

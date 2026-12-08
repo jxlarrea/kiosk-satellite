@@ -1,0 +1,13 @@
+{
+  "@@locale": "vi",
+  "settingFacePreviewTitle": "Hiển thị bản xem trước camera",
+  "settingFacePreviewDescription": "Hiển thị khung hình trực tiếp hình tròn nhỏ của camera ở một góc màn hình trong vài giây khi khuôn mặt đánh thức kiosk.",
+  "settingFacePreviewSecondsTitle": "Thời lượng xem trước",
+  "settingFacePreviewSecondsDescription": "Thời gian bản xem trước hiển thị trên màn hình.",
+  "settingFacePreviewScaleTitle": "Tỷ lệ bản xem trước",
+  "settingFacePreviewScaleDescription": "Thu phóng bản xem trước để phù hợp hơn với kích thước màn hình của bạn.",
+  "settingFacePreviewPositionTitle": "Vị trí bản xem trước",
+  "settingFacePreviewPositionDescription": "Góc màn hình nơi bản xem trước hiển thị.",
+  "screensaverDetectionPreviewSection": "Bản xem trước camera",
+  "facePreviewRecognized": "Đã nhận diện"
+}

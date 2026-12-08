@@ -46899,7 +46899,7 @@
       "remoteAdmin": []
     }
   },
-  "nativeDashboardsViewport": "Viewport",
+  "nativeDashboardsViewport": "Область перегляду",
   "@nativeDashboardsViewport": {
     "context": "Native Dashboards:Editor",
     "description": "Name before the remote admin editor's screen size dropdown, such as Viewport: This kiosk or Viewport: Echo Show 5. The dashboard is drawn at that size.",
@@ -46910,7 +46910,7 @@
       ]
     }
   },
-  "nativeDashboardsShowClock": "Show clock",
+  "nativeDashboardsShowClock": "Показувати годинник",
   "@nativeDashboardsShowClock": {
     "context": "Native Dashboards:Editor",
     "description": "Setting of the Clock and weather card: shows the time. Off, the card shows the weather now or only the days ahead.",
@@ -46923,7 +46923,7 @@
       ]
     }
   },
-  "nativeDashboardsShowWeather": "Show weather",
+  "nativeDashboardsShowWeather": "Показувати погоду",
   "@nativeDashboardsShowWeather": {
     "context": "Native Dashboards:Editor",
     "description": "Setting of the Clock and weather card: shows the weather now, its icon beside the time.",
@@ -46936,7 +46936,7 @@
       ]
     }
   },
-  "nativeDashboardsShowForecast": "Show forecast",
+  "nativeDashboardsShowForecast": "Показувати прогноз",
   "@nativeDashboardsShowForecast": {
     "context": "Native Dashboards:Editor",
     "description": "Setting of the Clock and weather card: shows a row for each day ahead.",
@@ -46949,7 +46949,7 @@
       ]
     }
   },
-  "nativeDashboardsDigitalClock": "Digital clock",
+  "nativeDashboardsDigitalClock": "Цифровий годинник",
   "@nativeDashboardsDigitalClock": {
     "context": "Native Dashboards:Editor",
     "description": "Name of a native dashboard card that shows the time in large numbers, as Home Assistant's Clock card.",
@@ -46962,7 +46962,7 @@
       ]
     }
   },
-  "nativeDashboardsDigitalClockHint": "The time in large numbers",
+  "nativeDashboardsDigitalClockHint": "Час великими цифрами",
   "@nativeDashboardsDigitalClockHint": {
     "context": "Native Dashboards:Editor",
     "description": "What the Digital clock card shows, under its name in the Add card picker.",
@@ -46975,7 +46975,7 @@
       ]
     }
   },
-  "nativeDashboardsClockSize": "Clock size",
+  "nativeDashboardsClockSize": "Розмір годинника",
   "@nativeDashboardsClockSize": {
     "context": "Native Dashboards:Editor",
     "description": "Setting of the Digital clock card: how large the time is, Small, Medium or Large.",
@@ -46988,7 +46988,7 @@
       ]
     }
   },
-  "nativeDashboardsSmall": "Small",
+  "nativeDashboardsSmall": "Малий",
   "@nativeDashboardsSmall": {
     "context": "Native Dashboards:Editor",
     "description": "Value of the Digital clock card's Clock size.",
@@ -47001,7 +47001,7 @@
       ]
     }
   },
-  "nativeDashboardsMedium": "Medium",
+  "nativeDashboardsMedium": "Середній",
   "@nativeDashboardsMedium": {
     "context": "Native Dashboards:Editor",
     "description": "Value of the Digital clock card's Clock size.",
@@ -47014,7 +47014,7 @@
       ]
     }
   },
-  "nativeDashboardsLarge": "Large",
+  "nativeDashboardsLarge": "Великий",
   "@nativeDashboardsLarge": {
     "context": "Native Dashboards:Editor",
     "description": "Value of the Digital clock card's Clock size.",
@@ -47027,7 +47027,7 @@
       ]
     }
   },
-  "nativeDashboardsMiniMediaPlayer": "Mini media player",
+  "nativeDashboardsMiniMediaPlayer": "Міні-медіаплеєр",
   "@nativeDashboardsMiniMediaPlayer": {
     "context": "Native Dashboards:Editor",
     "description": "Name of a native dashboard card that shows what this kiosk's player plays, with its controls, like the floating player.",
@@ -47040,7 +47040,7 @@
       ]
     }
   },
-  "nativeDashboardsMiniMediaPlayerHint": "What this kiosk plays, with its controls",
+  "nativeDashboardsMiniMediaPlayerHint": "Що відтворює цей кіоск, з керуванням",
   "@nativeDashboardsMiniMediaPlayerHint": {
     "context": "Native Dashboards:Editor",
     "description": "What the Mini media player card shows, under its name in the Add card picker.",
@@ -47053,7 +47053,7 @@
       ]
     }
   },
-  "nativeDashboardsLibraryButton": "Music Library button",
+  "nativeDashboardsLibraryButton": "Кнопка музичної бібліотеки",
   "@nativeDashboardsLibraryButton": {
     "context": "Native Dashboards:Editor",
     "description": "Setting of the Mini media player card: shows a button that opens the Music Library.",
@@ -47066,7 +47066,7 @@
       ]
     }
   },
-  "nativeDashboardsFitContent": "Fit to content",
+  "nativeDashboardsFitContent": "За вмістом",
   "@nativeDashboardsFitContent": {
     "context": "Native Dashboards:Editor",
     "description": "Setting in a card's Size group: the card is as tall as what it shows. Off, its height follows Rows.",
@@ -47079,7 +47079,7 @@
       ]
     }
   },
-  "nativeDashboardsPerformAction": "Perform action",
+  "nativeDashboardsPerformAction": "Виконати дію",
   "@nativeDashboardsPerformAction": {
     "context": "Native Dashboards:Editor",
     "description": "A card's Tap or Hold action that runs a Home Assistant action, as Home Assistant calls it.",
@@ -47092,7 +47092,7 @@
       ]
     }
   },
-  "nativeDashboardsNavigate": "Navigate",
+  "nativeDashboardsNavigate": "Перейти",
   "@nativeDashboardsNavigate": {
     "context": "Native Dashboards:Editor",
     "description": "A card's Tap or Hold action that opens a view of the dashboard or a link, as Home Assistant calls it.",
@@ -47105,7 +47105,7 @@
       ]
     }
   },
-  "nativeDashboardsActionData": "Data (optional)",
+  "nativeDashboardsActionData": "Дані (необов'язково)",
   "@nativeDashboardsActionData": {
     "context": "Native Dashboards:Editor",
     "description": "Field under a card's Perform action: the data sent with the Home Assistant action, as a JSON object.",
@@ -47118,7 +47118,7 @@
       ]
     }
   },
-  "nativeDashboardsActionDataInvalid": "Data must be a JSON object.",
+  "nativeDashboardsActionDataInvalid": "Дані мають бути об'єктом JSON.",
   "@nativeDashboardsActionDataInvalid": {
     "context": "Native Dashboards:Editor",
     "description": "Error under the Data field of a card's Perform action when what is typed is not a JSON object.",
@@ -47131,7 +47131,7 @@
       ]
     }
   },
-  "nativeDashboardsFleetShared": "Shared with the fleet. Changes are saved on the fleet leader first.",
+  "nativeDashboardsFleetShared": "Спільні для групи. Зміни спершу зберігаються на головному пристрої групи.",
   "@nativeDashboardsFleetShared": {
     "context": "Settings:Native Dashboards",
     "description": "Note above the dashboard list on a kiosk whose fleet shares native dashboards.",
@@ -47146,7 +47146,7 @@
       ]
     }
   },
-  "nativeDashboardsFleetUnreachable": "Fleet dashboards cannot be changed while {leader} cannot be reached.",
+  "nativeDashboardsFleetUnreachable": "Панелі групи не можна змінити, поки {leader} недоступний.",
   "@nativeDashboardsFleetUnreachable": {
     "context": "Settings:Native Dashboards",
     "description": "Error when a kiosk tries to change a native dashboard its fleet shares while the fleet leader does not answer. {leader} is the leader's name.",
@@ -47166,7 +47166,7 @@
       }
     }
   },
-  "nativeDashboardsFleetChanged": "This dashboard was changed elsewhere while you were editing it. Your changes were not saved.",
+  "nativeDashboardsFleetChanged": "Цю панель змінили в іншому місці, поки ви її редагували. Ваші зміни не збережено.",
   "@nativeDashboardsFleetChanged": {
     "context": "Settings:Native Dashboards",
     "description": "Error when a native dashboard was changed on another kiosk or in the remote admin while it was being edited.",
@@ -47181,7 +47181,7 @@
       ]
     }
   },
-  "nativeDashboardsFleetRefused": "This kiosk can no longer change the fleet's dashboards on {leader}.",
+  "nativeDashboardsFleetRefused": "Цей кіоск більше не може змінювати панелі групи на {leader}.",
   "@nativeDashboardsFleetRefused": {
     "context": "Settings:Native Dashboards",
     "description": "Error when the fleet leader refuses a kiosk's dashboard change, as after the kiosk was removed from the fleet. {leader} is the leader's name.",
@@ -47201,7 +47201,7 @@
       }
     }
   },
-  "nativeDashboardsMoveToPrevious": "Move to previous",
+  "nativeDashboardsMoveToPrevious": "Перемістити до попереднього",
   "@nativeDashboardsMoveToPrevious": {
     "context": "Native Dashboards:Editor",
     "description": "Button on a picked card in edit mode: moves it before the card or slot ahead of it, which may be beside it rather than above it.",
@@ -47214,7 +47214,7 @@
       ]
     }
   },
-  "nativeDashboardsMoveToNext": "Move to next",
+  "nativeDashboardsMoveToNext": "Перемістити до наступного",
   "@nativeDashboardsMoveToNext": {
     "context": "Native Dashboards:Editor",
     "description": "Button on a picked card in edit mode: moves it after the card or slot that follows it, which may be beside it rather than below it.",
@@ -47227,7 +47227,7 @@
       ]
     }
   },
-  "nativeDashboardsKioskAction": "Kiosk Satellite action",
+  "nativeDashboardsKioskAction": "Дія Kiosk Satellite",
   "@nativeDashboardsKioskAction": {
     "context": "Native Dashboards:Editor",
     "description": "A card's Tap or Hold action that runs one of the actions gestures run, such as opening the calendar or starting the screensaver.",
@@ -47240,7 +47240,7 @@
       ]
     }
   },
-  "nativeDashboardsDefaultAction": "Default ({action})",
+  "nativeDashboardsDefaultAction": "Типово ({action})",
   "@nativeDashboardsDefaultAction": {
     "context": "Native Dashboards:Editor",
     "description": "The Default choice of a card's Tap or Hold action, with what it does for this card and its entity, such as Default (Toggle) or Default (More info). {action} is that action's name.",
@@ -47258,7 +47258,7 @@
       }
     }
   },
-  "nativeDashboardsActionRun": "Run",
+  "nativeDashboardsActionRun": "Запустити",
   "@nativeDashboardsActionRun": {
     "context": "Native Dashboards:Editor",
     "description": "What a tap on a card does by default for a script or a scene, shown as Default (Run).",
@@ -47271,7 +47271,7 @@
       ]
     }
   },
-  "nativeDashboardsActionPress": "Press",
+  "nativeDashboardsActionPress": "Натиснути",
   "@nativeDashboardsActionPress": {
     "context": "Native Dashboards:Editor",
     "description": "What a tap on a card does by default for a button entity, shown as Default (Press).",
@@ -47284,7 +47284,7 @@
       ]
     }
   },
-  "nativeDashboardsCardBackground": "Background color",
+  "nativeDashboardsCardBackground": "Колір фону",
   "@nativeDashboardsCardBackground": {
     "context": "Native Dashboards:Editor",
     "description": "Setting in a card's Appearance group: the card's own background color over the theme's, or Default for the theme's.",
@@ -47375,7 +47375,7 @@
       ]
     }
   },
-  "nativeDashboardsCoverOpens": "Opens",
+  "nativeDashboardsCoverOpens": "Відкривається",
   "@nativeDashboardsCoverOpens": {
     "context": "Native Dashboards:Editor",
     "description": "Setting of a Cover card: the way its cover opens, which the more info dialog draws and drags and the buttons point to.",
@@ -47388,7 +47388,7 @@
       ]
     }
   },
-  "nativeDashboardsOpensLeft": "To the left",
+  "nativeDashboardsOpensLeft": "Ліворуч",
   "@nativeDashboardsOpensLeft": {
     "context": "Native Dashboards:Editor",
     "description": "Choice of Opens: one panel that gathers to the left.",
@@ -47401,7 +47401,7 @@
       ]
     }
   },
-  "nativeDashboardsOpensRight": "To the right",
+  "nativeDashboardsOpensRight": "Праворуч",
   "@nativeDashboardsOpensRight": {
     "context": "Native Dashboards:Editor",
     "description": "Choice of Opens: one panel that gathers to the right.",
@@ -47414,7 +47414,7 @@
       ]
     }
   },
-  "nativeDashboardsOpensBoth": "To both sides",
+  "nativeDashboardsOpensBoth": "В обидва боки",
   "@nativeDashboardsOpensBoth": {
     "context": "Native Dashboards:Editor",
     "description": "Choice of Opens: two panels that part in the middle, as curtains.",
@@ -47427,7 +47427,7 @@
       ]
     }
   },
-  "nativeDashboardsOpensUp": "Upward",
+  "nativeDashboardsOpensUp": "Угору",
   "@nativeDashboardsOpensUp": {
     "context": "Native Dashboards:Editor",
     "description": "Choice of Opens: it rolls up, as a blind.",
@@ -47440,7 +47440,7 @@
       ]
     }
   },
-  "nativeDashboardsOpensDown": "Downward",
+  "nativeDashboardsOpensDown": "Донизу",
   "@nativeDashboardsOpensDown": {
     "context": "Native Dashboards:Editor",
     "description": "Choice of Opens: it goes down to open, as a top-down blind.",
@@ -47453,7 +47453,7 @@
       ]
     }
   },
-  "nativeDashboardsCreatedOn": "Created on",
+  "nativeDashboardsCreatedOn": "Створено на",
   "@nativeDashboardsCreatedOn": {
     "context": "Native Dashboards:Editor",
     "description": "In the remote editor's Viewport menu: the screen size the dashboard was made on, followed by that size, such as Created on · 787 × 393.",
@@ -47464,7 +47464,7 @@
       ]
     }
   },
-  "nativeDashboardsSizeHint": "Sizes are in logical pixels, the screen's pixels divided by its scale.",
+  "nativeDashboardsSizeHint": "Розміри вказано в логічних пікселях, тобто пікселях екрана, поділених на його масштаб.",
   "@nativeDashboardsSizeHint": {
     "context": "Native Dashboards:Editor",
     "description": "Under the Width and Height fields of the remote editor's Custom viewport size.",
@@ -47475,7 +47475,7 @@
       ]
     }
   },
-  "nativeDashboardsSizeThisKiosk": "This kiosk is {size} ({pixels}).",
+  "nativeDashboardsSizeThisKiosk": "Розмір цього кіоску {size} ({pixels}).",
   "@nativeDashboardsSizeThisKiosk": {
     "context": "Native Dashboards:Editor",
     "description": "Under the Custom viewport size fields: the kiosk's logical size, then its screen pixels and scale.",
@@ -47496,7 +47496,7 @@
       }
     }
   },
-  "nativeDashboardsDiscardTitle": "Discard changes?",
+  "nativeDashboardsDiscardTitle": "Скинути зміни?",
   "@nativeDashboardsDiscardTitle": {
     "context": "Native Dashboards:Editor",
     "description": "Title of the dialog that confirms discarding every change made in the native dashboard editor.",
@@ -47509,7 +47509,7 @@
       ]
     }
   },
-  "nativeDashboardsDiscardRevertMessage": "Reverts all changes done to the dashboard on this edit session.",
+  "nativeDashboardsDiscardRevertMessage": "Скасовує всі зміни панелі, зроблені за цей сеанс редагування.",
   "@nativeDashboardsDiscardRevertMessage": {
     "context": "Native Dashboards:Editor",
     "description": "Message of the dialog that confirms discarding every change made in the native dashboard editor.",
@@ -47522,7 +47522,7 @@
       ]
     }
   },
-  "nativeDashboardsDiscard": "Discard",
+  "nativeDashboardsDiscard": "Скинути",
   "@nativeDashboardsDiscard": {
     "context": "Native Dashboards:Editor",
     "description": "The confirming button of the dialog that discards every change made in the native dashboard editor.",
@@ -47535,7 +47535,7 @@
       ]
     }
   },
-  "nativeDashboardsShowProtocol": "Show protocol",
+  "nativeDashboardsShowProtocol": "Показувати протокол",
   "@nativeDashboardsShowProtocol": {
     "context": "Native Dashboards:Editor",
     "description": "A switch in a native dashboard Camera card's settings: shows what the video plays over, such as WebRTC or HLS, in the card's top right corner.",
@@ -47548,7 +47548,7 @@
       ]
     }
   },
-  "nativeDashboardsSnapshot": "Snapshot",
+  "nativeDashboardsSnapshot": "Знімок",
   "@nativeDashboardsSnapshot": {
     "context": "Native Dashboards:Editor",
     "description": "Shown in a native dashboard Camera card's top right corner while it shows the camera's still picture instead of its video. The other values there are protocol names such as WebRTC and HLS.",
@@ -47561,7 +47561,7 @@
       ]
     }
   },
-  "nativeDashboardsShowFullScreenButton": "Show full screen button",
+  "nativeDashboardsShowFullScreenButton": "Показувати кнопку повноекранного режиму",
   "@nativeDashboardsShowFullScreenButton": {
     "context": "Native Dashboards:Editor",
     "description": "A switch in a native dashboard Camera card's settings, on by default: shows a button on the card that opens the camera full screen in the camera view.",
@@ -47584,7 +47584,7 @@
       ]
     }
   },
-  "nativeDashboardsDiscardChangedElsewhere": "Discard is not available because this dashboard was also changed elsewhere during this edit session.",
+  "nativeDashboardsDiscardChangedElsewhere": "Скинути неможливо, бо цю панель також змінили в іншому місці під час цього сеансу редагування.",
   "@nativeDashboardsDiscardChangedElsewhere": {
     "context": "Native Dashboards:Editor",
     "description": "Shown when someone taps Discard in the native dashboard editor after the dashboard was also changed on the kiosk or on another kiosk of the fleet during the same edit session. Discard would undo those other changes too, so it does nothing.",
@@ -47594,7 +47594,7 @@
       ]
     }
   },
-  "nativeDashboardsShowArtworkBackground": "Show artwork as background",
+  "nativeDashboardsShowArtworkBackground": "Показувати обкладинку як тло",
   "@nativeDashboardsShowArtworkBackground": {
     "context": "Native Dashboards:Editor",
     "description": "A switch in a native dashboard Mini media player card's settings, off by default: shows the playing track's artwork across the whole card behind the title and controls, as well as the small square artwork beside the title.",
@@ -47685,7 +47685,7 @@
       ]
     }
   },
-  "nativeDashboardsMarkdownHint": "Text with Markdown and Home Assistant templates.",
+  "nativeDashboardsMarkdownHint": "Текст із Markdown і шаблонами Home Assistant.",
   "@nativeDashboardsMarkdownHint": {
     "context": "Native Dashboards:Editor",
     "description": "What the Markdown card shows, under its name in the native dashboard card picker.",
@@ -47698,7 +47698,7 @@
       ]
     }
   },
-  "nativeDashboardsTemplateCard": "Template",
+  "nativeDashboardsTemplateCard": "Шаблон",
   "@nativeDashboardsTemplateCard": {
     "context": "Native Dashboards:Editor",
     "description": "The name of the Template card in the native dashboard card picker and its settings title: a card whose icon and lines come from Home Assistant templates, as the Mushroom template card. Use the word Home Assistant uses for templates.",
@@ -47711,7 +47711,7 @@
       ]
     }
   },
-  "nativeDashboardsTemplateCardHint": "An icon and two lines from Home Assistant templates.",
+  "nativeDashboardsTemplateCardHint": "Значок і два рядки із шаблонів Home Assistant.",
   "@nativeDashboardsTemplateCardHint": {
     "context": "Native Dashboards:Editor",
     "description": "What the Template card shows, under its name in the native dashboard card picker.",
@@ -47724,7 +47724,7 @@
       ]
     }
   },
-  "nativeDashboardsContent": "Content",
+  "nativeDashboardsContent": "Вміст",
   "@nativeDashboardsContent": {
     "context": "Native Dashboards:Editor",
     "description": "A field in the Markdown card's settings: the text the card shows, in Markdown with Home Assistant templates.",
@@ -47737,7 +47737,7 @@
       ]
     }
   },
-  "nativeDashboardsPrimaryInfo": "Primary info",
+  "nativeDashboardsPrimaryInfo": "Основна інформація",
   "@nativeDashboardsPrimaryInfo": {
     "context": "Native Dashboards:Editor",
     "description": "A field in the Template card's settings: the template for the card's first, larger line. Pairs with Secondary info.",
@@ -47750,7 +47750,7 @@
       ]
     }
   },
-  "nativeDashboardsBadgeIcon": "Badge icon",
+  "nativeDashboardsBadgeIcon": "Значок позначки",
   "@nativeDashboardsBadgeIcon": {
     "context": "Native Dashboards:Editor",
     "description": "A field in the Template card's settings: the icon of the small badge on the corner of the card's icon.",
@@ -47763,7 +47763,7 @@
       ]
     }
   },
-  "nativeDashboardsBadgeColor": "Badge color",
+  "nativeDashboardsBadgeColor": "Колір позначки",
   "@nativeDashboardsBadgeColor": {
     "context": "Native Dashboards:Editor",
     "description": "A field in the Template card's settings: the color of the small badge on the corner of the card's icon.",
@@ -47776,7 +47776,7 @@
       ]
     }
   },
-  "nativeDashboardsShowCardBackground": "Show card background",
+  "nativeDashboardsShowCardBackground": "Показувати тло картки",
   "@nativeDashboardsShowCardBackground": {
     "context": "Native Dashboards:Editor",
     "description": "A switch in the Markdown card's settings, on by default. Off, the text shows on the dashboard with no card behind it.",
@@ -47789,7 +47789,7 @@
       ]
     }
   },
-  "nativeDashboardsWrapSecondaryInfo": "Wrap secondary info",
+  "nativeDashboardsWrapSecondaryInfo": "Переносити додаткову інформацію",
   "@nativeDashboardsWrapSecondaryInfo": {
     "context": "Native Dashboards:Editor",
     "description": "A switch in the Template card's settings: lets the second line run over several lines instead of being cut short.",

@@ -1,0 +1,20 @@
+{
+  "@@locale": "vi",
+  "gestureTester": "Trình kiểm tra cử chỉ tay",
+  "gestureOpenTester": "Mở trình kiểm tra",
+  "gestureCameraFirst": "Hãy bật camera trong cài đặt Camera trước.",
+  "gestureTesterHelp": "Quan sát số ngón tay mà camera nhận diện để biết cách giơ tay cho đúng.",
+  "gestureHandHelp": "Giơ tay ngang tầm vai, lòng bàn tay hướng về camera, các ngón tay xòe ra. Gập hẳn một ngón xuống để loại khỏi số đếm. Gập ngón cái vào lòng bàn tay để hiển thị số bốn: ngón cái chỉ được tính khi xòe cả bàn tay.",
+  "gestureTesterPaused": "Các cử chỉ sẽ không kích hoạt khi trình kiểm tra đang mở.",
+  "gestureShowHand": "Đưa bàn tay vào trước camera.",
+  "gestureTesterTrigger": "Kích hoạt: {action}",
+  "gestureNoCount": "Không có cử chỉ nào sử dụng số ngón này.",
+  "gestureNoHand": "Không thấy bàn tay trong khung hình",
+  "gestureReadingHand": "Đang nhận diện bàn tay",
+  "gestureNoFingers": "Không giơ ngón tay nào",
+  "gestureHandsCount": "Có {count} bàn tay trong khung hình, đang nhận diện bàn tay lớn hơn.",
+  "gestureTesterSearch": "Xem trực tiếp số ngón tay mà camera nhận diện.",
+  "gestureHoldConfirmed": "Đã xác nhận nhấn giữ",
+  "gestureHoldProgress": "Tiến trình nhấn giữ: {progress}",
+  "gestureTesterHoldDuration": "Thời lượng nhấn giữ: {duration}"
+}

@@ -1,0 +1,10 @@
+{
+  "@@locale": "vi",
+  "settingScreensaverWebsiteUrlTitle": "URL trang web",
+  "settingScreensaverWebsiteUrlDescription": "Trang hiển thị toàn màn hình. Trang này phải cho phép nhúng.",
+  "settingScreensaverWebsiteZoomTitle": "Mức thu phóng",
+  "settingScreensaverWebsiteZoomDescription": "Thu phóng toàn bộ khung web của trình bảo vệ màn hình bên ngoài.",
+  "settingScreensaverWebsiteDoubleTapTitle": "Chạm hai lần để đóng",
+  "settingScreensaverWebsiteDoubleTapDescription": "Chạm một lần sẽ tương tác với trang web thay vì đóng.",
+  "screensaverWebsiteSection": "Trình bảo vệ màn hình trang web"
+}

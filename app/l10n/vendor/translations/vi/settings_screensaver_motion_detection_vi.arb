@@ -1,0 +1,17 @@
+{
+  "@@locale": "vi",
+  "settingScreensaverDismissOnMotionTitle": "Tắt khi có chuyển động",
+  "settingScreensaverDismissOnMotionDescription": "Theo dõi camera trong lúc trình bảo vệ màn hình đang bật và đánh thức màn hình khi có người tiến lại gần. Camera chỉ chạy trong lúc trình bảo vệ màn hình hoạt động.",
+  "settingScreensaverDismissOnMotionScreenOffOnlyTitle": "Chỉ khi màn hình tắt",
+  "settingScreensaverDismissOnMotionScreenOffOnlyDescription": "Giữ trình bảo vệ màn hình hiển thị khi phát hiện chuyển động lúc màn hình đang bật. Sau khi màn hình tắt, tính năng phát hiện sẽ đánh thức bảng điều khiển. Thao tác chạm vẫn tắt trình bảo vệ màn hình.",
+  "settingScreensaverPostponeOnMotionTitle": "Hoãn trình bảo vệ màn hình khi có chuyển động",
+  "settingScreensaverPostponeOnMotionDescription": "Trì hoãn kích hoạt trình bảo vệ màn hình khi phát hiện chuyển động. CẢNH BÁO: Giữ camera chạy liên tục.",
+  "screensaverDetectionMotionPage": "Phát hiện chuyển động",
+  "screensaverDetectionMotionHint": "Tắt hoặc hoãn trình bảo vệ màn hình khi có chuyển động",
+  "screensaverDetectionMotionTuning": "Phát hiện chuyển động được điều chỉnh trong cài đặt Camera.",
+  "settingMotionUseEntityTitle": "Sử dụng thực thể Home Assistant",
+  "settingMotionUseEntityDescription": "Phát hiện chuyển động bằng cảm biến Home Assistant thay vì camera.",
+  "settingMotionEntityTitle": "Thực thể cảm biến chuyển động",
+  "settingMotionEntityDescription": "Cảm biến chiếm dụng, chuyển động hoặc hiện diện của Home Assistant cần theo dõi.",
+  "screensaverDetectionExternalMotionHeading": "Cảm biến chuyển động ngoài"
+}

@@ -1,0 +1,9 @@
+{
+  "@@locale": "vi",
+  "settingBrowserInjectJsTitle": "Chèn JavaScript trên bảng điều khiển HA",
+  "settingBrowserInjectJsDescription": "Chạy mã JavaScript này sau mỗi lần tải trang bảng điều khiển. Hữu ích để ẩn các thành phần gây xao nhãng hoặc tinh chỉnh bảng điều khiển mà bạn không trực tiếp quản lý.",
+  "settingBrowserInjectJsExternalTitle": "Chèn JavaScript trên trang bên ngoài",
+  "settingBrowserInjectJsExternalDescription": "Chạy mã JavaScript này sau khi tải mỗi trang bên ngoài: các trang mở từ liên kết bảng điều khiển, trang xoay vòng bảng điều khiển và trình bảo vệ màn hình trang web. Trang Music Assistant không bị tác động.",
+  "browserInjectJsPlaceholder": "// Ví dụ: ẩn một thành phần gây xao nhãng\ndocument.querySelector('#banner').style.display = 'none';",
+  "browserInjectJsExternalPlaceholder": "// Ví dụ: thu phóng một trang web bỏ qua mức thu phóng của bảng điều khiển\ndocument.documentElement.style.zoom = '1.25';"
+}

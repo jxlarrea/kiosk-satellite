@@ -1,0 +1,11 @@
+{
+  "@@locale": "vi",
+  "remoteReconnecting": "Đang kết nối lại…",
+  "remoteConnectionLost": "Đã mất kết nối tới {name}. Trang này sẽ tự động khôi phục khi có kết nối trở lại.",
+  "remoteConnectionLostUnnamed": "Đã mất kết nối tới kiosk. Trang này sẽ tự động khôi phục khi có kết nối trở lại.",
+  "remoteReloadPage": "Tải lại trang",
+  "remoteUpdated": "Kiosk Satellite đã được cập nhật",
+  "remoteUpdatedHelp": "Thiết bị hiện đang chạy phiên bản {version}{build}. Trang này thuộc về phiên bản trước và sẽ tải lại sau {seconds} giây.",
+  "remoteBuild": " (bản dựng {build})",
+  "remoteReloadNow": "Tải lại ngay"
+}

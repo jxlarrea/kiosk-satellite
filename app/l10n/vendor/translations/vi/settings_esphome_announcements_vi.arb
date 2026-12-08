@@ -1,0 +1,23 @@
+{
+  "@@locale": "vi",
+  "settingAnnouncementsEnabledTitle": "Bật thông báo",
+  "settingAnnouncementsEnabledDescription": "Phát các thông báo mà Home Assistant gửi bằng hành động announce.",
+  "esphomeTtsSection": "Chuyển văn bản thành giọng nói",
+  "settingAnnouncementsTtsEngineTitle": "Bộ máy chuyển văn bản thành giọng nói",
+  "settingAnnouncementsTtsEngineDescription": "Thực thể chuyển văn bản thành giọng nói của Home Assistant dùng để đọc thông báo.",
+  "settingAnnouncementsTtsLanguageTitle": "Ngôn ngữ",
+  "settingAnnouncementsTtsLanguageDescription": "Ngôn ngữ dùng để đọc thông báo.",
+  "settingAnnouncementsTtsVoiceTitle": "Giọng đọc",
+  "settingAnnouncementsTtsVoiceDescription": "Giọng đọc dùng để đọc thông báo.",
+  "esphomeTtsFirst": "Bộ máy khả dụng đầu tiên",
+  "esphomeTtsDefault": "Mặc định",
+  "settingAnnouncementsChimeTitle": "Phát chuông báo trước",
+  "settingAnnouncementsChimeDescription": "Phát âm báo trước khi đọc thông báo.",
+  "settingAnnouncementsChimeFileTitle": "Âm thanh chuông báo",
+  "settingAnnouncementsChimeFileDescription": "Phát ở mức âm lượng bằng với thông báo.",
+  "esphomeAnnouncements": "Thông báo",
+  "esphomeAnnouncementsHelp": "Thông báo bằng giọng nói từ Home Assistant",
+  "esphomeChime": "Chuông báo",
+  "esphomeTtsUnavailable": "Không thể kết nối tới Home Assistant",
+  "esphomeTtsNoVoices": "Không có giọng đọc nào để chọn"
+}

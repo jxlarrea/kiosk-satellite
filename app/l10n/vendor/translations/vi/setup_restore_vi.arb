@@ -1,0 +1,16 @@
+{
+  "@@locale": "vi",
+  "setupNotBackup": "Không phải tập tin sao lưu",
+  "setupInvalidBackupHelp": "Tập tin đó không phải là JSON hợp lệ. Hãy xuất cấu hình từ mục Cài đặt trên một Kiosk Satellite đã thiết lập, hoặc từ trang quản trị từ xa của thiết bị đó.",
+  "setupWrongBackupKind": "Xuất cấu hình từ thẻ Cài đặt của một Kiosk Satellite đã thiết lập.",
+  "setupImportFailedHelp": "Không thể áp dụng tập tin.",
+  "setupBackupNoDashboard": "Bản sao lưu không có bảng điều khiển",
+  "setupBackupNoDashboardHelp": "Các cài đặt đã được áp dụng, nhưng bản sao lưu này được tạo trước khi thiết bị đó được thiết lập nên không có bảng điều khiển để hiển thị. Hãy tiếp tục trình hướng dẫn để chọn một bảng điều khiển.",
+  "setupImporting": "Đang nhập…",
+  "setupRemoteRestoreHelp": "Nhập cấu hình đã xuất từ Kiosk Satellite và bỏ qua phần còn lại của trình hướng dẫn này.",
+  "setupFinishOnDevice": "Hoàn tất trên thiết bị",
+  "setupFinishOnDeviceHelp": "Cấu hình đã được nhập. Hãy trả lời các lời nhắc cấp quyền trên màn hình máy tính bảng - trang này sẽ tự động tiếp tục khi bảng điều khiển tải xong.",
+  "setupBackupObject": "Bản sao lưu phải chứa một đối tượng JSON.",
+  "setupBackupKind": "Đây không phải là tập tin cấu hình của Kiosk Satellite.",
+  "setupBackupSettings": "Bản sao lưu không chứa cài đặt nào."
+}

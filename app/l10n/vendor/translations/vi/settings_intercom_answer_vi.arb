@@ -1,0 +1,21 @@
+{
+  "@@locale": "vi",
+  "settingIntercomAnswerModeTitle": "Chế độ trả lời",
+  "settingIntercomAnswerModeDescription": "Đổ chuông sẽ hiển thị lời nhắc trên màn hình. Trả lời tự động sẽ mở cuộc gọi sau một tiếng chuông báo.",
+  "settingIntercomRingSecondsTitle": "Đổ chuông trong",
+  "settingIntercomRingSecondsDescription": "Thời gian cuộc gọi đổ chuông trước khi tính là cuộc gọi nhỡ.",
+  "settingIntercomRingSoundTitle": "Âm thanh chuông",
+  "settingIntercomRingSoundVolumeDescription": "Phát ở mức âm lượng chuông.",
+  "settingIntercomRingVolumeTitle": "Âm lượng chuông",
+  "settingIntercomRingVolumeDescription": "Mức âm lượng chuông cuộc gọi, tách biệt với âm lượng đa phương tiện.",
+  "settingIntercomAcceptAnnouncementsTitle": "Chấp nhận thông báo",
+  "settingIntercomAcceptAnnouncementsDescription": "Phát Thông báo tới tất cả từ các kiosk khác.",
+  "intercomOptionAnswerRing": "Đổ chuông",
+  "intercomOptionAnswerAuto": "Trả lời tự động",
+  "intercomOptionAnswerDnd": "Không làm phiền",
+  "intercomOptionAnswer15": "15 giây",
+  "intercomOptionAnswer30": "30 giây",
+  "intercomOptionAnswer45": "45 giây",
+  "intercomOptionAnswer60": "60 giây",
+  "intercomAnswerSection": "Trả lời"
+}

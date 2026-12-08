@@ -1,0 +1,6 @@
+{
+  "@@locale": "vi",
+  "remoteLogin": "Đăng nhập",
+  "remoteInvalidPassword": "Mật khẩu không hợp lệ",
+  "remoteLoginThrottled": "Quá nhiều lần thử. Hãy đợi 5 phút rồi thử lại."
+}

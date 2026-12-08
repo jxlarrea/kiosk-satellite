@@ -1,0 +1,12 @@
+{
+  "@@locale": "vi",
+  "launcherOverlayHeld": "Kiosk Satellite có thể tự đưa mình trở lại nền trước và nhận biết thao tác chạm trong ứng dụng khác.",
+  "launcherOverlayMissing": "Nếu không có quyền này, kiosk không thể tự quay lại và các thao tác chạm trong ứng dụng khác sẽ không được nhận biết.",
+  "launcherOverlayRemote": "Nếu không có quyền này, kiosk không thể tự quay lại và các thao tác chạm trong ứng dụng khác sẽ không được nhận biết. Màn hình cấp quyền sẽ xuất hiện trên máy tính bảng.",
+  "launcherBatteryMissing": "Android có thể tạm dừng ứng dụng chạy phía sau ứng dụng khác, và bộ đếm thời gian bị tạm dừng sẽ không bao giờ đưa kiosk quay lại.",
+  "launcherBatteryRemote": "Android có thể tạm dừng ứng dụng chạy phía sau ứng dụng khác, và bộ đếm thời gian bị tạm dừng sẽ không bao giờ đưa kiosk quay lại. Hộp thoại cấp quyền sẽ xuất hiện trên máy tính bảng.",
+  "launcherNotificationAccessHeld": "Kiosk sẽ không tự quay lại khi video hoặc nhạc đang phát trong ứng dụng khác.",
+  "launcherNotificationAccessMissing": "Nếu không có quyền này, kiosk không thể biết khi nào video hoặc nhạc đang phát và vẫn sẽ tự quay lại.",
+  "launcherNotificationAccessRemote": "Nếu không có quyền này, kiosk không thể biết khi nào video hoặc nhạc đang phát và vẫn sẽ tự quay lại. Màn hình cấp quyền sẽ xuất hiện trên máy tính bảng.",
+  "launcherPermissionsSearch": "Các quyền mà tính năng Tự động quay lại dựa vào."
+}

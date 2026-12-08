@@ -1,0 +1,8 @@
+{
+  "@@locale": "vi",
+  "mediaNothingQueued": "Không có gì trong hàng đợi",
+  "mediaChapters": "Chương",
+  "mediaNowPlaying": "Đang phát",
+  "mediaUpNext": "Tiếp theo",
+  "mediaUnnamedChapter": "Chương {number}"
+}

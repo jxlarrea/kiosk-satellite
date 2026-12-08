@@ -1,0 +1,13 @@
+{
+  "@@locale": "vi",
+  "aboutApp": "Ứng dụng",
+  "aboutVersion": "Phiên bản ứng dụng",
+  "aboutBuild": "Bản dựng",
+  "aboutPackage": "Gói ứng dụng",
+  "aboutAttribution": "Ghi công",
+  "aboutAuthor": "Tác giả",
+  "aboutWebsite": "Trang web",
+  "aboutSourceCode": "Mã nguồn",
+  "aboutLicense": "Giấy phép",
+  "aboutLicenseSummary": "Kiosk Satellite miễn phí cho mục đích sử dụng cá nhân, phi thương mại. Ứng dụng được cấp phép theo CC BY-NC-ND 4.0: bạn có thể sử dụng và chia sẻ, nhưng không được phép sử dụng ứng dụng cho mục đích thương mại và phân phối lại các bản dựng đã chỉnh sửa. Các plugin độc lập có quyền bổ sung theo PLUGIN-EXCEPTION.md."
+}

@@ -1,0 +1,19 @@
+{
+  "@@locale": "vi",
+  "aboutCheckNow": "Kiểm tra bản cập nhật ngay",
+  "aboutChecking": "Đang kiểm tra…",
+  "aboutCheckFailed": "Kiểm tra cập nhật thất bại. Thiết bị có thể kết nối tới GitHub không?",
+  "aboutOverlayMissing": "Thiếu quyền \"Hiển thị trên các ứng dụng khác\"",
+  "aboutOverlayHelp": "Nếu không có quyền này, ứng dụng không thể tự mở lại sau khi cập nhật. Màn hình cấp quyền sẽ xuất hiện trên máy tính bảng.",
+  "aboutDownloadProgress": "Đang tải xuống… {percent}%",
+  "aboutDownloadFailed": "Cập nhật thất bại: {error}",
+  "aboutAlreadyCurrent": "Đã ở phiên bản mới nhất",
+  "aboutInstallHelp": "Quá trình tải xuống chạy trên máy tính bảng; việc cài đặt phải được xác nhận trên màn hình máy tính bảng.",
+  "aboutSystem": "Hệ thống",
+  "aboutSystemVersion": "Phiên bản ROM",
+  "aboutSystemVerifying": "Đang xác minh…",
+  "aboutSystemInstalling": "Đang cài đặt…",
+  "aboutSystemRestartHelp": "Thiết bị sẽ khởi động lại hai lần để cài đặt bản cập nhật và sẽ ngoại tuyến trong vài phút.",
+  "aboutSystemManual": "Có bản dựng hệ thống mới",
+  "aboutSystemManualHelp": "Phiên bản {version} của bản dựng hệ thống Echo Dot mới phải được cài đặt thủ công, không qua cập nhật tự động."
+}

@@ -12545,100 +12545,101 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsEditEntity => 'Entiteit bewerken';
 
   @override
-  String get nativeDashboardsViewport => 'Viewport';
+  String get nativeDashboardsViewport => 'Weergavegebied';
 
   @override
-  String get nativeDashboardsShowClock => 'Show clock';
+  String get nativeDashboardsShowClock => 'Klok tonen';
 
   @override
-  String get nativeDashboardsShowWeather => 'Show weather';
+  String get nativeDashboardsShowWeather => 'Weer tonen';
 
   @override
-  String get nativeDashboardsShowForecast => 'Show forecast';
+  String get nativeDashboardsShowForecast => 'Verwachting tonen';
 
   @override
-  String get nativeDashboardsDigitalClock => 'Digital clock';
+  String get nativeDashboardsDigitalClock => 'Digitale klok';
 
   @override
-  String get nativeDashboardsDigitalClockHint => 'The time in large numbers';
+  String get nativeDashboardsDigitalClockHint => 'De tijd in grote cijfers';
 
   @override
-  String get nativeDashboardsClockSize => 'Clock size';
+  String get nativeDashboardsClockSize => 'Klokgrootte';
 
   @override
-  String get nativeDashboardsSmall => 'Small';
+  String get nativeDashboardsSmall => 'Klein';
 
   @override
-  String get nativeDashboardsMedium => 'Medium';
+  String get nativeDashboardsMedium => 'Middel';
 
   @override
-  String get nativeDashboardsLarge => 'Large';
+  String get nativeDashboardsLarge => 'Groot';
 
   @override
-  String get nativeDashboardsMiniMediaPlayer => 'Mini media player';
+  String get nativeDashboardsMiniMediaPlayer => 'Mini-mediaspeler';
 
   @override
   String get nativeDashboardsMiniMediaPlayerHint =>
-      'What this kiosk plays, with its controls';
+      'Wat deze kiosk afspeelt, met bediening';
 
   @override
-  String get nativeDashboardsLibraryButton => 'Music Library button';
+  String get nativeDashboardsLibraryButton => 'Knop voor muziekbibliotheek';
 
   @override
-  String get nativeDashboardsFitContent => 'Fit to content';
+  String get nativeDashboardsFitContent => 'Passend bij inhoud';
 
   @override
-  String get nativeDashboardsPerformAction => 'Perform action';
+  String get nativeDashboardsPerformAction => 'Actie uitvoeren';
 
   @override
-  String get nativeDashboardsNavigate => 'Navigate';
+  String get nativeDashboardsNavigate => 'Navigeren';
 
   @override
-  String get nativeDashboardsActionData => 'Data (optional)';
+  String get nativeDashboardsActionData => 'Gegevens (optioneel)';
 
   @override
-  String get nativeDashboardsActionDataInvalid => 'Data must be a JSON object.';
+  String get nativeDashboardsActionDataInvalid =>
+      'De gegevens moeten een JSON-object zijn.';
 
   @override
   String get nativeDashboardsFleetShared =>
-      'Shared with the fleet. Changes are saved on the fleet leader first.';
+      'Gedeeld met de vloot. Wijzigingen worden eerst op de leider van de vloot opgeslagen.';
 
   @override
   String nativeDashboardsFleetUnreachable(String leader) {
-    return 'Fleet dashboards cannot be changed while $leader cannot be reached.';
+    return 'Vlootdashboards kunnen niet worden gewijzigd zolang $leader onbereikbaar is.';
   }
 
   @override
   String get nativeDashboardsFleetChanged =>
-      'This dashboard was changed elsewhere while you were editing it. Your changes were not saved.';
+      'Dit dashboard is elders gewijzigd terwijl je het bewerkte. Je wijzigingen zijn niet opgeslagen.';
 
   @override
   String nativeDashboardsFleetRefused(String leader) {
-    return 'This kiosk can no longer change the fleet\'s dashboards on $leader.';
+    return 'Deze kiosk kan de dashboards van de vloot op $leader niet meer wijzigen.';
   }
 
   @override
-  String get nativeDashboardsMoveToPrevious => 'Move to previous';
+  String get nativeDashboardsMoveToPrevious => 'Naar vorige verplaatsen';
 
   @override
-  String get nativeDashboardsMoveToNext => 'Move to next';
+  String get nativeDashboardsMoveToNext => 'Naar volgende verplaatsen';
 
   @override
-  String get nativeDashboardsKioskAction => 'Kiosk Satellite action';
+  String get nativeDashboardsKioskAction => 'Kiosk Satellite-actie';
 
   @override
   String nativeDashboardsDefaultAction(String action) {
-    return 'Default ($action)';
+    return 'Standaard ($action)';
   }
 
   @override
-  String get nativeDashboardsActionRun => 'Run';
+  String get nativeDashboardsActionRun => 'Uitvoeren';
 
   @override
-  String get nativeDashboardsActionPress => 'Press';
+  String get nativeDashboardsActionPress => 'Indrukken';
 
   @override
-  String get nativeDashboardsCardBackground => 'Background color';
+  String get nativeDashboardsCardBackground => 'Achtergrondkleur';
 
   @override
   String get settingNativeDashboardsUiScaleTitle => 'UI-schaal';
@@ -12662,64 +12663,65 @@ class UiStringsNl extends UiStrings {
       'Zoveel als er in de indeling passen';
 
   @override
-  String get nativeDashboardsCoverOpens => 'Opens';
+  String get nativeDashboardsCoverOpens => 'Opent';
 
   @override
-  String get nativeDashboardsOpensLeft => 'To the left';
+  String get nativeDashboardsOpensLeft => 'Naar links';
 
   @override
-  String get nativeDashboardsOpensRight => 'To the right';
+  String get nativeDashboardsOpensRight => 'Naar rechts';
 
   @override
-  String get nativeDashboardsOpensBoth => 'To both sides';
+  String get nativeDashboardsOpensBoth => 'Naar beide kanten';
 
   @override
-  String get nativeDashboardsOpensUp => 'Upward';
+  String get nativeDashboardsOpensUp => 'Omhoog';
 
   @override
-  String get nativeDashboardsOpensDown => 'Downward';
+  String get nativeDashboardsOpensDown => 'Omlaag';
 
   @override
-  String get nativeDashboardsCreatedOn => 'Created on';
+  String get nativeDashboardsCreatedOn => 'Gemaakt op';
 
   @override
   String get nativeDashboardsSizeHint =>
-      'Sizes are in logical pixels, the screen\'s pixels divided by its scale.';
+      'Formaten zijn in logische pixels, de pixels van het scherm gedeeld door de schaal.';
 
   @override
   String nativeDashboardsSizeThisKiosk(String size, String pixels) {
-    return 'This kiosk is $size ($pixels).';
+    return 'Deze kiosk is $size ($pixels).';
   }
 
   @override
-  String get nativeDashboardsDiscardTitle => 'Discard changes?';
+  String get nativeDashboardsDiscardTitle => 'Wijzigingen negeren?';
 
   @override
   String get nativeDashboardsDiscardRevertMessage =>
-      'Reverts all changes done to the dashboard on this edit session.';
+      'Draait alle wijzigingen aan het dashboard uit deze bewerkingssessie terug.';
 
   @override
-  String get nativeDashboardsDiscard => 'Discard';
+  String get nativeDashboardsDiscard => 'Negeren';
 
   @override
-  String get nativeDashboardsShowProtocol => 'Show protocol';
+  String get nativeDashboardsShowProtocol => 'Protocol tonen';
 
   @override
-  String get nativeDashboardsSnapshot => 'Snapshot';
+  String get nativeDashboardsSnapshot => 'Momentopname';
 
   @override
-  String get nativeDashboardsShowFullScreenButton => 'Show full screen button';
+  String get nativeDashboardsShowFullScreenButton =>
+      'Knop voor volledig scherm tonen';
 
   @override
   String get nativeDashboardsFullScreen => 'Volledig scherm';
 
   @override
   String get nativeDashboardsDiscardChangedElsewhere =>
-      'Discard is not available because this dashboard was also changed elsewhere during this edit session.';
+      'Negeren is niet beschikbaar omdat dit dashboard tijdens deze bewerkingssessie ook elders is gewijzigd.';
 
   @override
   String get nativeDashboardsShowArtworkBackground =>
-      'Show artwork as background';
+      'Albumhoes als achtergrond tonen';
 
   @override
   String get nativeDashboardsSkin => 'Vormgeving';
@@ -12745,32 +12747,33 @@ class UiStringsNl extends UiStrings {
 
   @override
   String get nativeDashboardsMarkdownHint =>
-      'Text with Markdown and Home Assistant templates.';
+      'Tekst met Markdown en Home Assistant-sjablonen.';
 
   @override
-  String get nativeDashboardsTemplateCard => 'Template';
+  String get nativeDashboardsTemplateCard => 'Sjabloon';
 
   @override
   String get nativeDashboardsTemplateCardHint =>
-      'An icon and two lines from Home Assistant templates.';
+      'Een pictogram en twee regels uit Home Assistant-sjablonen.';
 
   @override
-  String get nativeDashboardsContent => 'Content';
+  String get nativeDashboardsContent => 'Inhoud';
 
   @override
-  String get nativeDashboardsPrimaryInfo => 'Primary info';
+  String get nativeDashboardsPrimaryInfo => 'Primaire informatie';
 
   @override
-  String get nativeDashboardsBadgeIcon => 'Badge icon';
+  String get nativeDashboardsBadgeIcon => 'Badgepictogram';
 
   @override
-  String get nativeDashboardsBadgeColor => 'Badge color';
+  String get nativeDashboardsBadgeColor => 'Badgekleur';
 
   @override
-  String get nativeDashboardsShowCardBackground => 'Show card background';
+  String get nativeDashboardsShowCardBackground => 'Kaartachtergrond tonen';
 
   @override
-  String get nativeDashboardsWrapSecondaryInfo => 'Wrap secondary info';
+  String get nativeDashboardsWrapSecondaryInfo =>
+      'Secundaire informatie afbreken';
 
   @override
   String get nativeDashboardsChooseTemplate => 'Kies een sjabloon';

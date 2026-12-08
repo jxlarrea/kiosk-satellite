@@ -1,0 +1,21 @@
+{
+  "@@locale": "vi",
+  "searchInstallApk": "Tải lên tập tin APK của Kiosk Satellite thông qua quản trị từ xa và cài đặt.",
+  "searchPermissionsHelp": "Mọi quyền Android mà ứng dụng có thể sử dụng kèm trạng thái: micrô, camera, thông báo, pin không hạn chế, hiển thị trên các ứng dụng khác, sửa đổi cài đặt hệ thống, bảo vệ giao diện hệ thống, quản trị viên thiết bị, truy cập tất cả tập tin, quyền truy cập mức sử dụng và vị trí.",
+  "searchServiceStatus": "Trạng thái dịch vụ",
+  "searchServiceHelp": "Dịch vụ Kiosk Satellite có đang chạy hay không và đang duy trì hoạt động cho những tính năng nào.",
+  "searchServicePermissions": "Các quyền mà Dịch vụ Kiosk Satellite cần.",
+  "searchIntercomKiosks": "Các kiosk đã biết và khả năng nhận cuộc gọi của từng thiết bị.",
+  "searchHaValidate": "Kiểm tra URL và mã thông báo với Home Assistant của bạn.",
+  "searchHaProxy": "Cung cấp Home Assistant dùng http thuần túy thông qua một proxy bảo mật bên trong ứng dụng.",
+  "searchHaDashboard": "Chọn bảng điều khiển và chế độ xem mà kiosk hiển thị.",
+  "searchKioskPermissions": "Các quyền mà lớp bảo vệ kiosk và khóa chặt dựa vào.",
+  "searchHomeStatus": "Trạng thái màn hình chính",
+  "searchHomeHelp": "Kiosk Satellite có đang là màn hình chính của thiết bị hay không và nơi hoàn tất thiết lập làm mặc định.",
+  "searchMasterVolume": "Âm lượng thiết bị làm chuẩn để điều chỉnh tỷ lệ âm lượng đa phương tiện và trợ lý.",
+  "searchSmallClock": "Tiện ích đồng hồ ở một góc của trình bảo vệ màn hình.",
+  "searchBattery": "Tiện ích pin ở một góc của trình bảo vệ màn hình: mức pin của chính thiết bị này.",
+  "searchWeatherForecast": "Tiện ích dự báo ở một góc của trình bảo vệ màn hình: những ngày tới kèm nhiệt độ cao nhất và thấp nhất.",
+  "searchPersonPermission": "Quyền truy cập nhật ký mà cảm biến người của thiết bị cần.",
+  "searchSonosSpeakers": "Các loa Sonos mà thiết bị này biết, tìm kiếm trên mạng và trường nhập địa chỉ."
+}

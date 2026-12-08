@@ -1,0 +1,17 @@
+{
+  "@@locale": "vi",
+  "kioskHomeScreen": "Màn hình chính",
+  "kioskCheckingDevice": "Đang kiểm tra thiết bị...",
+  "kioskFireOs": "Fire OS không cho phép thay thế trình khởi chạy mặc định.",
+  "kioskUnsupported": "Thiết bị này không cho phép thay đổi màn hình chính.",
+  "kioskRecovered": "Đã tự động tắt sau nhiều lần khởi động thất bại; trình khởi chạy trước đó đã được khôi phục. Hãy bật lại công tắc để thử lại.",
+  "kioskHeld": "Kiosk Satellite đang là màn hình chính. Kiosk sẽ khởi chạy khi khởi động máy và mọi thao tác nhấn nút Trang chính đều quay về ứng dụng.",
+  "kioskDisabled": "Chưa phải là màn hình chính. Hãy bật Đặt làm màn hình chính ở trên.",
+  "kioskWaiting": "Chưa phải là màn hình chính hiện tại: thiết bị đang chờ xác nhận.",
+  "kioskOpenHomeSettings": "Mở cài đặt màn hình chính",
+  "kioskSetDefault": "Đặt làm mặc định",
+  "kioskActive": "Đang hoạt động",
+  "kioskNotHome": "Không phải màn hình chính.",
+  "kioskWaitingRemote": "Đang chờ xác nhận trên thiết bị: hộp thoại hệ thống hoặc cài đặt màn hình chính đang mở tại đó.",
+  "kioskSetDevice": "Đặt trên thiết bị"
+}

@@ -1,0 +1,15 @@
+{
+  "@@locale": "vi",
+  "fleetFleetManagementNeedsTheRemoteAdmin": "Quản lý đội thiết bị cần bật quản trị từ xa",
+  "fleetKiosksFindEachOtherThroughItTurnOnRemote": "Các kiosk tìm thấy nhau thông qua tính năng này. Hãy bật Quản lý từ xa và Tìm kiosk khác trong mục Thiết bị, sau đó quay lại.",
+  "fleetLeadThisFleet": "Dẫn đầu đội thiết bị này",
+  "fleetSyncThisKioskSSettingsToItsFollowersRequires": "Đồng bộ hóa cài đặt của kiosk này tới các thiết bị theo dõi. Yêu cầu tất cả kiosk chạy cùng một phiên bản.",
+  "fleetAKioskThatFollowsALeaderCannotLead": "Kiosk đang theo dõi thiết bị dẫn đầu thì không thể làm thiết bị dẫn đầu.",
+  "fleetFollowers": "Thiết bị theo dõi",
+  "fleetProfiles": "Hồ sơ",
+  "fleetLeader": "Thiết bị dẫn đầu",
+  "fleetLearnWhichSettingsSyncAndWhichDoNotIn": "Tìm hiểu cài đặt nào được đồng bộ và cài đặt nào không trong ",
+  "fleetFleetManagementDocumentation": "Tài liệu Quản lý đội thiết bị",
+  "fleetMore": "Thêm",
+  "fleetSearchFollowers": "Các kiosk mà thiết bị này dẫn đầu, trạng thái của chúng và cách thêm thiết bị mới."
+}

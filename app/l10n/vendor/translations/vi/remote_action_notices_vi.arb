@@ -1,0 +1,8 @@
+{
+  "@@locale": "vi",
+  "remoteDisableTitle": "Tắt quản lý từ xa?",
+  "remoteDisableHelp": "CẢNH BÁO: Bạn sẽ không thể truy cập trang này nữa. Để bật lại, hãy thao tác trên thiết bị hoặc dùng công tắc Quản lý từ xa trong Home Assistant.",
+  "remoteDisableConfirm": "Tắt tính năng này",
+  "remoteCopyHelp": "Chọn khóa và sao chép thủ công.",
+  "remoteSaveSettingFailed": "Không thể lưu cài đặt này. Hãy thử lại."
+}

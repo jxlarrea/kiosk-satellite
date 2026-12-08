@@ -1,0 +1,10 @@
+{
+  "@@locale": "vi",
+  "dlnaCannotDecode": "Thiết bị này không thể giải mã video này.",
+  "dlnaCannotRead": "Không thể đọc tập tin này.",
+  "dlnaCannotPlay": "Không thể phát nội dung đa phương tiện này.",
+  "dlnaSeeLogs": "Xem Nhật ký ứng dụng để biết chi tiết",
+  "dlnaLoading": "Đang tải nội dung đa phương tiện",
+  "dlnaImageFailed": "Không thể hiển thị hình ảnh này.",
+  "dlnaStop": "Dừng phát"
+}

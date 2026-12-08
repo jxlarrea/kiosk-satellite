@@ -1,0 +1,8 @@
+{
+  "@@locale": "vi",
+  "settingScreensaverUrlImageDescription": "Địa chỉ hình ảnh mà thiết bị tải lại cho mỗi trang chiếu.",
+  "settingScreensaverUrlIntervalDescription": "Thời gian mỗi ảnh hiển thị trước lần tải tiếp theo.",
+  "screensaverMediaUrlPage": "Trình bảo vệ màn hình URL hình ảnh",
+  "screensaverMediaUrlPageHint": "URL, thời gian, hiệu ứng chuyển cảnh, siêu dữ liệu",
+  "screensaverMediaUrlMetadata": "Siêu dữ liệu URL hình ảnh"
+}

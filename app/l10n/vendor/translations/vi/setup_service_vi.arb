@@ -1,0 +1,6 @@
+{
+  "@@locale": "vi",
+  "setupServiceHelp": "Giữ ứng dụng hoạt động khi tắt màn hình hoặc khi có ứng dụng khác ở phía trước, giúp duy trì kết nối Home Assistant và các tính năng khác như phát hiện chuyển động và proxy Bluetooth. Các quyền bên dưới là tùy chọn nhưng được khuyến nghị: mỗi quyền giúp ứng dụng duy trì hoạt động khi màn hình tắt.",
+  "setupBatteryMissing": "Android có thể tạm dừng ứng dụng khi tắt màn hình, làm ngắt kết nối Home Assistant theo.",
+  "setupOverlayMissing": "Nếu không có quyền này, dịch vụ không thể khởi chạy lại kiosk sau sự cố."
+}

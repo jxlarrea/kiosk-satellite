@@ -1,0 +1,7 @@
+{
+  "@@locale": "vi",
+  "pluginCloseWindow": "Đóng {name}",
+  "pluginScanTitle": "Quét mã",
+  "pluginScanHelp": "Đưa mã vào bên trong khung.",
+  "pluginScanSource": "Yêu cầu bởi {name}"
+}

@@ -1,0 +1,19 @@
+{
+  "@@locale": "vi",
+  "settingScreensaverImmichAlbumTitle": "Nguồn phương tiện",
+  "settingScreensaverImmichAlbumDescription": "Toàn bộ thư viện hoặc các album bạn chọn.",
+  "settingScreensaverImmichPhotosOnlyTitle": "Chỉ hiển thị ảnh",
+  "settingScreensaverImmichPhotosOnlyDescription": "Bỏ qua video trong trình chiếu.",
+  "settingScreensaverImmichCacheTitle": "Lưu đệm phương tiện cục bộ",
+  "settingScreensaverImmichCacheDescription": "Lưu bản sao trên thiết bị để hình ảnh tải tức thì.",
+  "settingScreensaverImmichCacheMaxTitle": "Kích thước bộ nhớ đệm (mục)",
+  "settingScreensaverImmichCacheMaxDescription": "Các mục cũ nhất sẽ bị xóa khi bộ nhớ đệm đầy.",
+  "screensaverMediaAll": "Tất cả phương tiện",
+  "screensaverMediaAllDevice": "Tất cả phương tiện.",
+  "screensaverMediaNoAlbums": "Chưa có album nào. Hãy tạo một album trong Immich trước.",
+  "screensaverMediaAlbumsFailed": "Không thể liệt kê album",
+  "screensaverMediaListError": "Không thể liệt kê: {error}",
+  "screensaverMediaListingFailed": "liệt kê thất bại",
+  "screensaverMediaItems": "{count} mục",
+  "screensaverMediaCached": "Đã lưu đệm {count}, {size}"
+}

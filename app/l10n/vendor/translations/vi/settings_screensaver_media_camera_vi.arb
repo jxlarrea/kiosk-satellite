@@ -1,0 +1,20 @@
+{
+  "@@locale": "vi",
+  "settingScreensaverCameraViewsTitle": "Chế độ xem camera",
+  "settingScreensaverCameraViewsDescription": "Các chế độ xem camera mà trình bảo vệ màn hình hiển thị theo thứ tự này.",
+  "settingScreensaverCameraViewSecondsTitle": "Số giây mỗi chế độ xem camera",
+  "settingScreensaverCameraViewSecondsDescription": "Thời gian mỗi chế độ xem hiển thị trên màn hình trước khi chuyển sang chế độ tiếp theo. Nếu chỉ chọn một chế độ xem thì sẽ không xoay vòng.",
+  "settingScreensaverCameraMuteTitle": "Tắt tiếng tất cả chế độ xem",
+  "settingScreensaverCameraMuteDescription": "Giữ mọi chế độ xem im lặng, kể cả khi chỉ có một camera.",
+  "screensaverMediaCameraPage": "Trình bảo vệ màn hình Luồng camera",
+  "screensaverMediaCameraHint": "Chế độ xem hiển thị, số giây mỗi chế độ xem, âm thanh",
+  "screensaverMediaNoCameras": "Chưa có chế độ xem camera nào có camera. Hãy thêm camera trong mục Luồng camera.",
+  "screensaverMediaNoCamerasRemote": "Chưa có chế độ xem camera nào có camera",
+  "screensaverMediaAddCameras": "Hãy thêm camera trong mục Luồng camera.",
+  "screensaverMediaNoViews": "Chưa có. Hãy chọn các chế độ xem mà trình bảo vệ màn hình sẽ chuyển tuần tự.",
+  "screensaverMediaRotation": "Trong vòng xoay (kéo để sắp xếp lại)",
+  "screensaverMediaAvailable": "Khả dụng",
+  "screensaverMediaOneCamera": "{count} camera",
+  "screensaverMediaCameras": "{count} camera",
+  "screensaverMediaPosition": "Vị trí {index} · {cameras}"
+}

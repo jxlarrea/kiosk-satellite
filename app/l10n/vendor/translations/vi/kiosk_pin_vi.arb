@@ -1,0 +1,7 @@
+{
+  "@@locale": "vi",
+  "kioskPinTitle": "Mã PIN kiosk",
+  "kioskPinHint": "Mã PIN",
+  "kioskWrongPin": "Sai mã PIN",
+  "kioskUnlock": "Mở khóa"
+}

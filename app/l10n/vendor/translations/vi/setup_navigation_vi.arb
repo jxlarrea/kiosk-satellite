@@ -1,0 +1,11 @@
+{
+  "@@locale": "vi",
+  "setupWelcome": "Chào mừng",
+  "setupConnect": "Kết nối",
+  "setupConnectSummary": "URL & mã thông báo Home Assistant",
+  "setupDashboard": "Bảng điều khiển",
+  "setupDashboardSummary": "Nội dung kiosk hiển thị",
+  "setupRecommendedSummary": "Cài đặt được đề xuất",
+  "setupPermissions": "Quyền",
+  "setupPermissionsSummary": "Những gì quá trình thiết lập cần"
+}

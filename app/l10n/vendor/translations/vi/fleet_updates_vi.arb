@@ -1,0 +1,11 @@
+{
+  "@@locale": "vi",
+  "fleetUpdateTheFleet": "Cập nhật đội thiết bị",
+  "fleetUpdateTheWholeFleetToTheKioskSatelliteVersion": "Cập nhật toàn bộ đội thiết bị lên phiên bản Kiosk Satellite đang chạy trên thiết bị dẫn đầu.",
+  "fleetKeepFollowersOnThisVersion": "Giữ thiết bị theo dõi ở phiên bản này",
+  "fleetAutomaticallyUpdateAllFollowersToTheKioskSatelliteVersion": "Tự động cập nhật tất cả thiết bị theo dõi lên phiên bản Kiosk Satellite đang chạy trên thiết bị dẫn đầu.",
+  "fleetNothingToUpdate": "Không có gì cần cập nhật",
+  "fleetUpdating": "Đang cập nhật",
+  "fleetNamesInstalling": "Đang cài đặt {names}.",
+  "fleetSearchUpdates": "Cài đặt bản phát hành được cung cấp cho từng thiết bị theo dõi tại đây."
+}

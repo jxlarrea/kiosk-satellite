@@ -1,0 +1,16 @@
+{
+  "@@locale": "vi",
+  "screensaverDetectionPermissions": "Các quyền hệ thống bắt buộc",
+  "screensaverDetectionLogAccess": "Quyền truy cập nhật ký",
+  "screensaverDetectionChecking": "Đang kiểm tra...",
+  "screensaverDetectionReadable": "Có thể đọc cảm biến người của thiết bị.",
+  "screensaverDetectionRestartRequired": "Đã cấp quyền. Hãy khởi động lại Kiosk Satellite để áp dụng.",
+  "screensaverDetectionGrantHelp": "Quyền này chỉ có thể cấp qua ADB. Tài liệu Meta Portal có đầy đủ lệnh. Khởi động lại Kiosk Satellite sau đó.",
+  "screensaverDetectionGrantRemoteHelp": "Quyền này chỉ có thể cấp qua ADB. Bên dưới là lệnh đầy đủ, sẵn sàng để sao chép. Khởi động lại Kiosk Satellite sau đó.",
+  "screensaverDetectionGranted": "Đã cấp quyền",
+  "screensaverDetectionMissing": "Thiếu",
+  "screensaverDetectionRestart": "Khởi động lại",
+  "screensaverDetectionRestartRemote": "Khởi động lại trên thiết bị",
+  "screensaverDetectionLogRestart": "Quyền truy cập nhật ký đã được cấp nhưng sẽ có hiệu lực sau khi Kiosk Satellite khởi động lại.",
+  "screensaverDetectionLogMissing": "Chưa cấp quyền truy cập nhật ký."
+}

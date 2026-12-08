@@ -1,0 +1,15 @@
+{
+  "@@locale": "vi",
+  "settingMotionSensorTitle": "Cảm biến chuyển động",
+  "settingMotionSensorDescription": "Hiển thị chuyển động dưới dạng cảm biến trong Home Assistant. CẢNH BÁO: Giữ camera chạy liên tục, ngay cả khi tắt màn hình.",
+  "settingMotionSensorOffDelayTitle": "Xóa trạng thái sau",
+  "settingMotionSensorOffDelayDescription": "Số giây không có chuyển động trước khi cảm biến báo không có chuyển động.",
+  "settingMotionFpsTitle": "Tốc độ khung hình phát hiện chuyển động",
+  "settingMotionFpsDescription": "Số khung hình mỗi giây mà camera kiểm tra chuyển động. Mức thấp hơn sẽ nhẹ cho CPU hơn; mức 2 là đủ để nhận biết có người tiến lại gần.",
+  "settingMotionStartDelayTitle": "Độ trễ khởi động",
+  "settingMotionStartDelayDescription": "Bỏ qua chuyển động trong khoảng thời gian này sau khi camera khởi động, dành cho các thiết bị có camera di chuyển vật lý khi mở.",
+  "settingMotionSensitivityTitle": "Độ nhạy chuyển động",
+  "settingMotionSensitivityDescription": "Mức cao hơn sẽ kích hoạt với các chuyển động nhỏ hơn. Mức 1 cần thay đổi lớn trên khung hình; mức 100 phản ứng với chuyển động nhỏ nhất.",
+  "cameraMotionPage": "Cảm biến chuyển động",
+  "cameraMotionHint": "Cảm biến chuyển động Home Assistant và các cài đặt phát hiện dùng chung"
+}

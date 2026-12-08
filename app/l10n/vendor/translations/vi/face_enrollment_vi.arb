@@ -1,0 +1,23 @@
+{
+  "@@locale": "vi",
+  "faceEnrollTitle": "Đang đăng ký khuôn mặt cho {name}",
+  "faceEnrollStepOf": "Bước {step} / {total}",
+  "faceEnrollStepLook": "Nhìn thẳng vào màn hình",
+  "faceEnrollStepSideA": "Quay nhẹ đầu sang một bên",
+  "faceEnrollStepSideB": "Bây giờ quay nhẹ sang bên kia",
+  "faceEnrollStepFar": "Lùi lại một bước",
+  "faceEnrollHintNoFace": "Không thấy khuôn mặt trong khung hình",
+  "faceEnrollHintSeveral": "Chỉ nên có một người trong khung hình",
+  "faceEnrollHintCloser": "Lại gần thêm một chút",
+  "faceEnrollHintFarther": "Lùi lại thêm một chút",
+  "faceEnrollHintTurnMore": "Quay thêm một chút",
+  "faceEnrollHintTurnLess": "Quay lại một chút",
+  "faceEnrollHintOtherSide": "Bây giờ sang bên kia",
+  "faceEnrollHintDark": "Quá tối để nhìn rõ khuôn mặt của bạn",
+  "faceEnrollHintOtherFace": "Đó là khuôn mặt khác",
+  "faceEnrollSaved": "Đã đăng ký khuôn mặt cho {name}",
+  "faceEnrollSavedPartly": "Đã đăng ký một phần khuôn mặt. Hãy đăng ký lại để hoàn tất.",
+  "faceEnrollTooShort": "Không nhận diện khuôn mặt đủ lâu. Chưa lưu dữ liệu nào.",
+  "faceEnrollUnavailable": "Nhận diện khuôn mặt cần Ground Control đã bật Vision Match và Nhận diện khuôn mặt.",
+  "faceEnrollLost": "Đã mất kết nối tới Ground Control. Chưa lưu dữ liệu nào."
+}

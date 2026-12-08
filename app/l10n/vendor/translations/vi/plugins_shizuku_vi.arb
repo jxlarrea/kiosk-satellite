@@ -1,0 +1,9 @@
+{
+  "@@locale": "vi",
+  "pluginShizuku13OrLaterIsRequiredTapForSetup": "Yêu cầu Shizuku 13 trở lên. Chạm để xem hướng dẫn thiết lập.",
+  "pluginStartShizukuOnThisDeviceTapForSetupInstructions": "Khởi chạy Shizuku trên thiết bị này. Chạm để xem hướng dẫn thiết lập.",
+  "pluginShizukuGrantsKioskSatelliteShellOrRootAccessInstalled": "Shizuku cấp cho Kiosk Satellite quyền truy cập shell hoặc root. Các plugin đã cài đặt chạy bên trong KS, vì vậy chỉ cấp quyền nếu bạn tin tưởng chúng.",
+  "pluginSetUp": "Thiết lập",
+  "pluginGrantAccess": "Cấp quyền truy cập",
+  "pluginApproveThePermissionRequestOnTheKiosk": "Phê duyệt yêu cầu cấp quyền trên kiosk."
+}

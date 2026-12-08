@@ -1,0 +1,16 @@
+{
+  "@@locale": "vi",
+  "settingDisableCacheTitle": "Tắt bộ nhớ đệm",
+  "settingDisableCacheDescription": "Luôn tải từ mạng và xóa dữ liệu trang đã lưu đệm khi tải, giúp bảng điều khiển mới triển khai luôn hiển thị bản mới nhất. Tốc độ sẽ chậm hơn; chỉ nên dùng để hỗ trợ phát triển.",
+  "settingAllowMixedContentTitle": "Cho phép nội dung hỗn hợp",
+  "settingAllowMixedContentDescription": "Cho phép các trang HTTPS tải tài nguyên HTTP không bảo mật. Hữu ích khi Home Assistant nhúng nội dung http:// vào giao diện https:// của bảng điều khiển.",
+  "settingIgnoreSslErrorsTitle": "Bỏ qua lỗi SSL",
+  "settingIgnoreSslErrorsDescription": "Chấp nhận chứng chỉ không đáng tin cậy hoặc tự ký. Chỉ sử dụng trên mạng nội bộ của bạn vì tùy chọn này sẽ tắt xác minh chứng chỉ.",
+  "settingBrowserUserAgentTitle": "Tác nhân người dùng tùy chỉnh",
+  "settingBrowserUserAgentDescription": "Gửi tới các trang web thay cho tác nhân người dùng mặc định. Để trống để dùng mặc định.",
+  "webGeolocationSection": "HTML5 Geolocation",
+  "settingWebGeolocationTitle": "Bật quyền truy cập vị trí địa lý",
+  "settingWebGeolocationDescription": "Cho phép các trang web đọc vị trí thiết bị, chẳng hạn như radar thời tiết hoặc bản đồ. Chỉ các trang tải qua HTTPS mới có thể yêu cầu quyền này.",
+  "webGeolocationPermissionHeld": "Các trang web có thể đọc vị trí của thiết bị.",
+  "webGeolocationPermissionMissing": "Nếu không có quyền này, các trang web không thể đọc vị trí của thiết bị."
+}

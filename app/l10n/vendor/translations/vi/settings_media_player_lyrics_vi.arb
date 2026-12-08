@@ -1,0 +1,13 @@
+{
+  "@@locale": "vi",
+  "settingSendspinLyricsEnabledTitle": "Bật lời bài hát",
+  "settingSendspinLyricsEnabledDescription": "Lời bài hát đồng bộ trên chế độ xem Đang phát, dành cho mọi nguồn trình phát.",
+  "settingSendspinLyricsSourceTitle": "Nguồn lời bài hát",
+  "settingSendspinLyricsSourceDescription": "Nơi lấy lời bài hát. Music Assistant cần có địa chỉ máy chủ và mã thông báo trên trang cài đặt của nó.",
+  "settingSendspinLyricsFallbackTitle": "Dự phòng bằng Music Assistant",
+  "settingSendspinLyricsFallbackDescription": "Nếu không thể kết nối tới LRCLIB, hệ thống sẽ hỏi Music Assistant thay thế. Cần có kết nối Music Assistant.",
+  "settingSendspinLyricsOffsetTitle": "Đồng bộ thời gian lời bài hát",
+  "settingSendspinLyricsOffsetDescription": "Dịch chuyển lời bài hát so với nhạc. Giá trị dương hiển thị từng dòng sớm hơn, giá trị âm hiển thị muộn hơn. Hữu ích để tinh chỉnh cho các bài hát luôn bị lệch nhịp.",
+  "mediaLyricsPage": "Lời bài hát",
+  "mediaLyricsHint": "Lời bài hát đồng bộ, nguồn và thời gian hiển thị"
+}

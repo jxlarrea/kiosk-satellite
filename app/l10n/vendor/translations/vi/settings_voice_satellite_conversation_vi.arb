@@ -1,0 +1,17 @@
+{
+  "@@locale": "vi",
+  "settingVoiceShowCommandTitle": "Hiển thị câu nói của bạn",
+  "settingVoiceShowCommandDescription": "Câu lệnh của bạn nằm phía trên câu trả lời.",
+  "settingVoiceShowAnswerTitle": "Hiển thị câu trả lời",
+  "settingVoiceShowAnswerDescription": "Câu trả lời hiển thị khi được đọc.",
+  "settingVoiceShowToolsTitle": "Hiển thị việc sử dụng công cụ",
+  "settingVoiceShowToolsDescription": "Một dòng cho mỗi hành động mà trợ lý thực hiện.",
+  "settingVoiceHideSentimentTagsTitle": "Ẩn thẻ cảm xúc",
+  "settingVoiceHideSentimentTagsDescription": "Loại bỏ các thẻ như [happy] mà một số trợ lý thêm vào.",
+  "settingVoiceAnswerLingerTitle": "Giữ câu trả lời trên màn hình",
+  "settingVoiceAnswerLingerDescription": "Sau khi câu trả lời được đọc xong.",
+  "settingVoiceResultsLingerTitle": "Giữ kết quả trên màn hình",
+  "settingVoiceResultsLingerDescription": "Hình ảnh, thời tiết và các kết quả khác. Đặt 0 để giữ cho đến khi bạn đóng.",
+  "settingVoiceAnnouncementLingerTitle": "Thời gian hiển thị thông báo",
+  "settingVoiceAnnouncementLingerDescription": "Sau khi thông báo được đọc xong."
+}

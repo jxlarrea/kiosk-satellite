@@ -1,0 +1,17 @@
+{
+  "@@locale": "vi",
+  "settingHaThemeTitle": "Giao diện",
+  "settingHaThemeDescription": "Sáng hoặc tối cho bảng điều khiển Home Assistant, cũng có thể đặt từ thực thể Theme trong Home Assistant. Tự động sẽ tuân theo các cài đặt bên dưới.",
+  "settingThemeMatchAppTitle": "Đồng bộ hóa giao diện Home Assistant với Kiosk Satellite",
+  "settingThemeMatchAppDescription": "Tự động khớp giao diện Home Assistant với giao diện Kiosk Satellite của bạn.",
+  "settingThemeAutoTitle": "Khớp giao diện theo thời gian trong ngày",
+  "settingThemeAutoDescription": "Chuyển đổi Home Assistant giữa sáng và tối theo lịch trình. Giữ nguyên giao diện đã chọn, chỉ chuyển đổi biến thể sáng/tối của giao diện đó.",
+  "settingThemeDarkAtTitle": "Giao diện tối lúc",
+  "settingThemeDarkAtDescription": "Giờ địa phương để chuyển sang giao diện tối.",
+  "settingThemeLightAtTitle": "Giao diện sáng lúc",
+  "settingThemeLightAtDescription": "Giờ địa phương để chuyển lại sang giao diện sáng.",
+  "settingThemeAutoAppTitle": "Đồng thời chuyển đổi giao diện ứng dụng",
+  "settingThemeAutoAppDescription": "Chuyển đổi giao diện riêng của Kiosk Satellite (menu, cài đặt) cùng lúc với thay đổi theo lịch trình của Home Assistant.",
+  "haThemeHint": "Khớp với ứng dụng, hoặc chuyển đổi tối và sáng theo lịch trình",
+  "haThemeAuto": "Tự động"
+}

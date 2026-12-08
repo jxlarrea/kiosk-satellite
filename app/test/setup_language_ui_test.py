@@ -46,7 +46,7 @@ try:
         assert select.bounding_box()['y']<page.locator('#wzDeviceName').bounding_box()['y']
         page.locator('#wzDeviceName').fill('Unsaved <device>')
         page.locator('#wzPassword').fill('Unsaved-password')
-        for tag in ['de','fr','it','nl','uk']:
+        for tag in ['de','fr','it','nl','uk','vi']:
             select.select_option(tag)
             expect(page.locator('#wizardTitle')).to_have_text(catalogs[tag]['remoteWelcomeTitle'])
             assert page.locator('#wizardBrandTitle').inner_html()==catalogs[tag]['setupTitle'].replace('\n','<br>')

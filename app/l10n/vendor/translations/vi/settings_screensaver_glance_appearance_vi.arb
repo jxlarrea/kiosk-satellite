@@ -1,0 +1,16 @@
+{
+  "@@locale": "vi",
+  "settingScreensaverGlanceScaleTitle": "Tỷ lệ hàng",
+  "settingScreensaverGlanceScaleDescription": "Thu phóng hàng để phù hợp hơn với kích thước màn hình của bạn.",
+  "settingScreensaverGlanceFontTitle": "Phông chữ",
+  "settingScreensaverGlanceFontDescription": "Kiểu chữ dùng để hiển thị hàng.",
+  "settingScreensaverGlanceFontWeightTitle": "Độ đậm phông chữ",
+  "settingScreensaverGlanceFontWeightDescription": "Độ đậm của văn bản trên hàng. Mặc định là độ đậm riêng của từng dòng: tên dùng nét thường, giá trị dùng nét bán đậm.",
+  "settingScreensaverGlanceHideNamesTitle": "Ẩn tên",
+  "settingScreensaverGlanceHideNamesDescription": "Chỉ hiển thị biểu tượng và giá trị, với giá trị được vẽ lớn hơn.",
+  "settingScreensaverGlanceBwIconsTitle": "Biểu tượng đơn sắc",
+  "settingScreensaverGlanceBwIconsDescription": "Giữ mọi biểu tượng ở màu xám trung tính thay vì màu trạng thái của chúng.",
+  "settingScreensaverGlanceTextOnlyTitle": "Kiểu văn bản nổi",
+  "settingScreensaverGlanceTextOnlyDescription": "Hiển thị các thực thể dưới dạng văn bản nổi thay vì thẻ.",
+  "screensaverOverlayAppearance": "Giao diện"
+}

@@ -1,0 +1,19 @@
+{
+  "@@locale": "vi",
+  "settingCameraAllowH265Title": "Cho phép luồng H.265",
+  "settingCameraAllowH265Description": "Phát nguyên bản các luồng camera H.265. Thiết bị không thể giải mã H.265 sẽ hiển thị hình ảnh trống thay thế.",
+  "settingCameraPreferHlsTitle": "Ưu tiên HLS hơn WebRTC",
+  "settingCameraPreferHlsGo2RtcDescription": "Phát trực tuyến camera Go2RTC và Home Assistant qua HLS trước, dành cho các thiết bị không thể phát WebRTC. Sẽ tăng độ trễ thêm vài giây.",
+  "settingCameraSnapshotWhileConnectingTitle": "Hiển thị ảnh chụp nhanh khi đang kết nối",
+  "settingCameraSnapshotWhileConnectingDescription": "Hiển thị ảnh tĩnh cho đến khi luồng trực tiếp bắt đầu.",
+  "settingCameraSingleAudioTitle": "Phát âm thanh cho một camera",
+  "settingCameraSingleAudioDescription": "Phát âm thanh của camera khi chỉ có một camera trên màn hình. Lưới nhiều camera sẽ giữ im lặng.",
+  "settingCameraPinchZoomTitle": "Chụm ngón tay để thu phóng một camera",
+  "settingCameraPinchZoomDescription": "Thu phóng hình ảnh bằng hai ngón tay khi chỉ có một camera trên màn hình. Kéo để di chuyển xung quanh, chạm hai lần để đặt lại.",
+  "settingCameraAutoDismissSecondsTitle": "Tự động đóng sau",
+  "settingCameraAutoDismissCompassDescription": "Đóng chế độ xem camera đang mở sau khoảng thời gian này. Nhập 0 để giữ mở. Trình bảo vệ màn hình camera không bị ảnh hưởng. Trong bố cục La bàn, tính năng Quay về trung tâm sẽ được áp dụng thay thế.",
+  "cameraStreamsPlayback": "Phát lại",
+  "cameraStreamsOff": "Tắt",
+  "cameraStreamsSeconds": "{seconds} giây",
+  "cameraStreamsGridHelp": "Lưới nhiều camera chỉ hiển thị video. Đối với các thiết bị cấu hình thấp, hãy dùng luồng Go2RTC độ phân giải thấp hơn trong chế độ xem và tùy chọn đặt luồng toàn màn hình riêng."
+}

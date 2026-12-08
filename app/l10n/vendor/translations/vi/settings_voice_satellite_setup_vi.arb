@@ -1,0 +1,12 @@
+{
+  "@@locale": "vi",
+  "voiceDisconnected": "Chưa kết nối Home Assistant",
+  "voiceValidate": "Hãy xác thực kết nối trong mục Thiết lập Home Assistant trước.",
+  "voiceChecking": "Đang kiểm tra Voice Satellite…",
+  "voiceMissing": "Voice Satellite chưa được cài đặt trong Home Assistant",
+  "voiceInstallHelp": "Voice Satellite biến kiosk này thành trợ lý giọng nói rảnh tay hoàn chỉnh cho Home Assistant: nhận diện từ đánh thức, hội thoại, bộ hẹn giờ và thông báo ngay trên bảng điều khiển.\n\nTích hợp này có sẵn trong kho lưu trữ HACS mặc định. Hãy cài đặt trên phiên bản Home Assistant của bạn rồi quay lại đây.",
+  "voiceLearnMore": "Tìm hiểu thêm về ",
+  "voiceGithub": "Voice Satellite trên Github",
+  "voiceHacs": "Mở kho lưu trữ HACS",
+  "voiceLoading": "Đang tải các nút điều khiển Voice Satellite…"
+}

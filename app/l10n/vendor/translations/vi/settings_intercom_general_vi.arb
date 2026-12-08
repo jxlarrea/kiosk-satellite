@@ -1,0 +1,20 @@
+{
+  "@@locale": "vi",
+  "settingIntercomEnabledTitle": "Bật liên lạc nội bộ",
+  "settingIntercomEnabledDescription": "Gọi các kiosk khác trên mạng này và nhận cuộc gọi từ chúng.",
+  "settingIntercomKeyTitle": "Khóa liên lạc nội bộ",
+  "settingIntercomKeyDescription": "Các kiosk có cùng khóa có thể gọi cho nhau. Quản lý đội thiết bị có thể đồng bộ hóa khóa này.",
+  "settingIntercomKeyPlaceholder": "Được tạo khi bật liên lạc nội bộ",
+  "intercomNeedsAdmin": "Liên lạc nội bộ cần bật quản trị từ xa",
+  "intercomAdminHelp": "Các kiosk tìm và kết nối với nhau thông qua tính năng này. Hãy bật Quản lý từ xa và Tìm kiosk khác trong mục Thiết bị, sau đó quay lại.",
+  "intercomChangeKey": "Đổi khóa",
+  "intercomChangeKeyHelp": "Dán khóa từ một kiosk khác hoặc tạo khóa mới.",
+  "intercomChange": "Đổi",
+  "intercomKeyWarning": "Các kiosk dùng khóa này có thể gọi cho nhau. Tạo khóa mới sẽ ngắt kết nối kiosk này khỏi các thiết bị khác cho đến khi chúng cũng nhận được khóa mới.",
+  "intercomRegenerate": "Tạo lại",
+  "intercomKeyChanged": "Đã đổi khóa",
+  "intercomNotSet": "Chưa đặt",
+  "intercomOpen": "Mở",
+  "settingIntercomTlsTitle": "Mã hóa liên lạc",
+  "settingIntercomTlsDescription": "Sử dụng TLS để mã hóa các cuộc gọi liên lạc nội bộ giữa các kiosk. Tất cả kiosk tham gia cuộc gọi đều cần bật tính năng này."
+}

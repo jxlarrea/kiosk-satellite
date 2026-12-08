@@ -14,6 +14,7 @@ import 'ui_strings_nl.dart';
 import 'ui_strings_pl.dart';
 import 'ui_strings_ru.dart';
 import 'ui_strings_uk.dart';
+import 'ui_strings_vi.dart';
 import 'ui_strings_zh.dart';
 
 // ignore_for_file: type=lint
@@ -110,6 +111,7 @@ abstract class UiStrings {
     Locale('pl'),
     Locale('ru'),
     Locale('uk'),
+    Locale('vi'),
     Locale('zh'),
     Locale('zh', 'CN'),
   ];
@@ -33755,6 +33757,7 @@ class _UiStringsDelegate extends LocalizationsDelegate<UiStrings> {
     'pl',
     'ru',
     'uk',
+    'vi',
     'zh',
   ].contains(locale.languageCode);
 
@@ -33795,6 +33798,8 @@ UiStrings lookupUiStrings(Locale locale) {
       return UiStringsRu();
     case 'uk':
       return UiStringsUk();
+    case 'vi':
+      return UiStringsVi();
     case 'zh':
       return UiStringsZh();
   }

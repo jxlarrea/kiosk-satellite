@@ -1,0 +1,12 @@
+{
+  "@@locale": "vi",
+  "logsWebConsole": "Bảng điều khiển web",
+  "logsDock": "Ghim đè lên trang trực tiếp",
+  "logsNoOutput": "Chưa có dữ liệu xuất ra từ bảng điều khiển",
+  "logsShareSubject": "Nhật ký bảng điều khiển Kiosk Satellite",
+  "logsInput": "Chạy JavaScript trên trang",
+  "logsInputHistory": "Chạy JavaScript trên trang (nhấn Enter để chạy, Lên/Xuống để xem lịch sử)",
+  "logsRun": "Chạy",
+  "logsEvaluationFailed": "thực thi thất bại",
+  "logsDeviceUnreachable": "không thể kết nối tới thiết bị"
+}

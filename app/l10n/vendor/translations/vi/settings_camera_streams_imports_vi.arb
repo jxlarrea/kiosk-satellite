@@ -1,0 +1,8 @@
+{
+  "@@locale": "vi",
+  "cameraStreamsImportHa": "Nhập camera từ Home Assistant",
+  "cameraStreamsImportHaHelp": "Thêm mọi camera của Home Assistant đã kết nối, phát qua WebRTC, HLS hoặc MJPEG. Nhập lại sẽ hợp nhất các camera mới.",
+  "cameraStreamsImportFailed": "Nhập thất bại",
+  "cameraStreamsImportComplete": "Nhập hoàn tất",
+  "cameraStreamsImportCounts": "Đã thêm {added}, thiếu {missing}."
+}

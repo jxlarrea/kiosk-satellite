@@ -1,0 +1,21 @@
+{
+  "@@locale": "vi",
+  "kioskBackClose": "Nhấn quay lại lần nữa để đóng ứng dụng",
+  "kioskBackAgain": "Nhấn quay lại lần nữa để quay lại",
+  "kioskHoldOn": "Đã bật chế độ giữ",
+  "kioskHoldOff": "Đã tắt chế độ giữ",
+  "kioskHoldNotice": "Chế độ xem hiện tại được giữ nguyên cho đến khi bạn tắt tính năng này.",
+  "kioskDownloadComplete": "Tải xuống hoàn tất",
+  "kioskDownloadFailed": "Tải xuống thất bại",
+  "kioskDownload": "Tải xuống",
+  "kioskDownloading": "Đang tải xuống",
+  "kioskOpen": "Mở",
+  "kioskTip": "Mẹo",
+  "kioskMenuHint": "Vuốt từ cạnh trái để mở menu.",
+  "kioskUnknownLink": "Liên kết kiosk không xác định",
+  "kioskOpenAppFailed": "Không thể mở ứng dụng",
+  "kioskWebViewMissing": "Chưa cài đặt Android System WebView",
+  "kioskWebViewMissingHelp": "Thiết bị này không có trình cung cấp WebView nên không thể hiển thị Home Assistant. Hãy cài đặt Android System WebView hoặc Chrome, sau đó khởi động lại Kiosk Satellite.",
+  "kioskDuraSpeedBlocking": "DuraSpeed đang chặn bảng điều khiển",
+  "kioskDuraSpeedBlockingHelp": "DuraSpeed trên máy tính bảng này đang ngăn trình kết xuất của bảng điều khiển khởi chạy và một số máy không có trang cài đặt cho tính năng này. Hãy tắt DuraSpeed một lần qua adb, sau đó khởi động lại Kiosk Satellite:"
+}

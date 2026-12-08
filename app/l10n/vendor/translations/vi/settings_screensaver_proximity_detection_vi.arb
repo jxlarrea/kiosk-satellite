@@ -1,0 +1,14 @@
+{
+  "@@locale": "vi",
+  "settingScreensaverDismissOnProximityTitle": "Tắt khi cảm biến tiệm cận kích hoạt",
+  "settingScreensaverDismissOnProximityDescription": "Theo dõi cảm biến tiệm cận trong lúc trình bảo vệ màn hình đang bật và đánh thức màn hình khi có vật thể lại gần thiết bị. Thiết bị chỉ có cảm biến dành cho cuộc gọi (\"palm\", \"touch\") sẽ không hoạt động.",
+  "settingScreensaverDismissOnProximityScreenOffOnlyTitle": "Chỉ khi màn hình tắt",
+  "settingScreensaverDismissOnProximityScreenOffOnlyDescription": "Giữ trình bảo vệ màn hình hiển thị khi có vật thể lại gần lúc màn hình đang bật. Sau khi màn hình tắt, tính năng phát hiện sẽ đánh thức bảng điều khiển. Thao tác chạm vẫn tắt trình bảo vệ màn hình.",
+  "settingScreensaverPostponeOnProximityTitle": "Hoãn trình bảo vệ màn hình khi có tiệm cận",
+  "settingScreensaverPostponeOnProximityDescription": "Trì hoãn kích hoạt trình bảo vệ màn hình khi có vật thể ở gần cảm biến.",
+  "screensaverDetectionProximityPage": "Phát hiện tiệm cận",
+  "screensaverDetectionProximityHint": "Tắt hoặc hoãn trình bảo vệ màn hình bằng cảm biến tiệm cận",
+  "screensaverDetectionNoProximity": "Không khả dụng trên thiết bị này: thiết bị không có cảm biến tiệm cận.",
+  "screensaverDetectionSensor": "Cảm biến",
+  "screensaverDetectionSensorHelp": "Cảm biến mà thiết bị báo cáo là cảm biến tiệm cận. Cảm biến dành cho cuộc gọi có tên \"palm\" hoặc \"touch\" sẽ không hoạt động."
+}

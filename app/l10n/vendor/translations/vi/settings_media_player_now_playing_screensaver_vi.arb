@@ -1,0 +1,20 @@
+{
+  "@@locale": "vi",
+  "settingSendspinFullscreenTitle": "\"Đang phát\" thay cho trình bảo vệ màn hình",
+  "settingSendspinFullscreenDescription": "Khi nhạc đang phát, trình bảo vệ màn hình sẽ trở thành chế độ xem Đang phát toàn màn hình kèm ảnh bìa album. Khi không có gì phát, trình bảo vệ màn hình thông thường sẽ chạy.",
+  "settingSendspinFullscreenSplitTitle": "Hiển thị cùng trình bảo vệ màn hình",
+  "settingSendspinFullscreenSplitDescription": "Giữ trình bảo vệ màn hình hiển thị bên cạnh Đang phát. Màn hình dọc sẽ xếp trình bảo vệ màn hình phía trên trình phát. Màn hình nhỏ sẽ giữ trình phát toàn màn hình.",
+  "settingSendspinFullscreenPhotoFillTitle": "Lấp đầy màn hình",
+  "settingSendspinFullscreenPhotoFillDescription": "Ghi đè cách lấp đầy ảnh khi trình bảo vệ màn hình chia sẻ màn hình với Đang phát. Mặc định dùng cài đặt riêng của từng trình bảo vệ màn hình. Tắt giữ toàn bộ ảnh giữa các dải đen. Thông minh phóng to các ảnh có tỷ lệ gần với màn hình và đóng khung phần còn lại trên nền mờ. Luôn luôn phóng to mọi ảnh và cắt bỏ phần không vừa.",
+  "settingSendspinFullscreenOverrideBrightnessTitle": "Ghi đè độ sáng trình bảo vệ màn hình",
+  "settingSendspinFullscreenOverrideBrightnessDescription": "Sử dụng độ sáng màn hình thông thường thay vì độ sáng trình bảo vệ màn hình khi Đang phát hiển thị cùng trình bảo vệ màn hình. Tùy chọn này cũng ghi đè độ sáng trình bảo vệ màn hình theo lịch trình.",
+  "mediaScreensaverHeading": "Trình bảo vệ màn hình",
+  "mediaDefaultFill": "Mặc định",
+  "mediaFillOff": "Tắt",
+  "mediaFillSmart": "Thông minh",
+  "mediaFillAlways": "Luôn luôn",
+  "settingSendspinFullscreenSplitHideArtTitle": "Ẩn ảnh bìa album",
+  "settingSendspinFullscreenSplitHideArtDescription": "Chỉ hiển thị chi tiết bài hát và nút điều khiển khi Đang phát hiển thị cùng trình bảo vệ màn hình.",
+  "settingSendspinFullscreenSplitHideLyricsTitle": "Ẩn lời bài hát",
+  "settingSendspinFullscreenSplitHideLyricsDescription": "Xóa nút lời bài hát và phần lời bài hát khi Đang phát hiển thị cùng trình bảo vệ màn hình."
+}

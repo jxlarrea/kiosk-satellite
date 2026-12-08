@@ -1,0 +1,10 @@
+{
+  "@@locale": "vi",
+  "settingDlnaEnabledTitle": "Bật trình kết xuất DLNA",
+  "settingDlnaEnabledDescription": "Hiển thị hình ảnh và phát nội dung đa phương tiện được đẩy từ Home Assistant hoặc bất kỳ ứng dụng DLNA nào. Thiết bị sẽ xuất hiện dưới dạng trình phát đa phương tiện được đặt theo tên thiết bị.",
+  "settingDlnaAudioBackgroundTitle": "Giữ âm thanh chạy nền",
+  "settingDlnaAudioBackgroundDescription": "Âm thanh được đẩy tới sẽ phát mà không chiếm màn hình.",
+  "settingDlnaPortTitle": "Cổng máy chủ",
+  "settingDlnaPortDescription": "Cổng mà trình kết xuất đang chạy, được tự điền khi khởi động. Thay đổi cổng để chuyển trình kết xuất, hoặc xóa trống để tự chọn lại.",
+  "settingDlnaPortPlaceholder": "Đặt khi trình kết xuất khởi động"
+}

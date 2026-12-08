@@ -1,0 +1,22 @@
+{
+  "@@locale": "vi",
+  "settingScreensaverDismissOnPersonTitle": "Tắt khi phát hiện người",
+  "settingScreensaverDismissOnPersonDescription": "Đọc cảm biến người của thiết bị trong lúc trình bảo vệ màn hình đang bật và đánh thức màn hình khi có người đứng trước thiết bị. Cần cấp quyền truy cập nhật ký bên dưới.",
+  "settingScreensaverDismissOnPersonScreenOffOnlyTitle": "Chỉ khi màn hình tắt",
+  "settingScreensaverDismissOnPersonScreenOffOnlyDescription": "Giữ trình bảo vệ màn hình hiển thị khi có người đến lúc màn hình đang bật. Sau khi màn hình tắt, tính năng phát hiện sẽ đánh thức bảng điều khiển. Thao tác chạm vẫn tắt trình bảo vệ màn hình.",
+  "settingScreensaverPostponeOnPersonTitle": "Hoãn trình bảo vệ màn hình khi có người",
+  "settingScreensaverPostponeOnPersonDescription": "Trì hoãn kích hoạt trình bảo vệ màn hình khi có người đứng trước thiết bị.",
+  "screensaverDetectionPersonPage": "Phát hiện người",
+  "screensaverDetectionPersonHint": "Tắt hoặc hoãn trình bảo vệ màn hình bằng cảm biến người của thiết bị",
+  "screensaverDetectionOccupancy": "Chiếm dụng",
+  "screensaverDetectionStatusUnavailable": "Trạng thái không khả dụng.",
+  "screensaverDetectionOff": "Tắt.",
+  "screensaverDetectionStarting": "Đang khởi động...",
+  "screensaverDetectionWaiting": "Đang chờ tín hiệu nhịp tim đầu tiên. Cảm biến báo cáo mỗi 30 giây khi có người trong khung hình.",
+  "screensaverDetectionLastHeartbeat": "Tín hiệu nhịp tim gần nhất {ago}.",
+  "screensaverDetectionSecondsAgo": "{count} giây trước",
+  "screensaverDetectionMinutesAgo": "{count} phút trước",
+  "screensaverDetectionHoursAgo": "{count} giờ trước",
+  "screensaverDetectionDetected": "Đã phát hiện",
+  "screensaverDetectionClear": "Không có người"
+}

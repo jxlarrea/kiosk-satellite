@@ -1,0 +1,11 @@
+{
+  "@@locale": "vi",
+  "cameraNoCamera": "Không phát hiện thấy camera",
+  "cameraNoCameraHelp": "Thiết bị này không báo cáo có camera nào khả dụng.",
+  "cameraCameraPermission": "Thiếu quyền camera",
+  "cameraCameraPermissionHelp": "Nếu không có quyền này, không thể sử dụng camera. Hộp thoại cấp quyền sẽ xuất hiện trên màn hình máy tính bảng.",
+  "cameraGrantOnDevice": "Cấp quyền trên thiết bị",
+  "cameraCameraBlocked": "Đã bị chặn. Android sẽ không hỏi lại, vì vậy hãy cho phép trong cài đặt ứng dụng.",
+  "cameraCameraNeeded": "Nếu không có quyền này, không thể sử dụng camera.",
+  "cameraAppSettings": "Cài đặt ứng dụng"
+}

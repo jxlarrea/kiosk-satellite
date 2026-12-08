@@ -1,0 +1,23 @@
+{
+  "@@locale": "vi",
+  "gestureValid": "Hợp lệ.",
+  "gestureValidationFailed": "Không thể xác thực.",
+  "gestureDomainMissing": "Không tìm thấy miền {value}.",
+  "gestureServiceMissing": "Không tìm thấy dịch vụ {value}.",
+  "gestureEntityMissing": "Không tìm thấy thực thể {value}.",
+  "gestureEntityRequired": "Nhập thực thể {domain}.*.",
+  "gestureScriptEntity": "Thực thể tập lệnh",
+  "gestureAutomationEntity": "Thực thể tự động hóa",
+  "gestureEntityOptional": "Thực thể (tùy chọn)",
+  "gestureServiceData": "Dữ liệu dịch vụ (tùy chọn)",
+  "gestureServiceTitle": "Gọi dịch vụ Home Assistant",
+  "gestureServiceJson": "Dữ liệu dịch vụ phải là một đối tượng JSON.",
+  "gestureEventType": "Loại sự kiện",
+  "gestureEventData": "Dữ liệu sự kiện (tùy chọn)",
+  "gestureEventTitle": "Phát sự kiện Home Assistant",
+  "gestureEventRequired": "Loại sự kiện là bắt buộc.",
+  "gestureEventJson": "Dữ liệu sự kiện phải là một đối tượng JSON.",
+  "gestureServiceSearch": "Tìm kiếm dịch vụ",
+  "gestureServiceChoose": "Chọn dịch vụ",
+  "gestureServiceNoEntity": "Không được dịch vụ này sử dụng"
+}

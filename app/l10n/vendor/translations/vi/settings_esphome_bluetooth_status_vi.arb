@@ -1,0 +1,13 @@
+{
+  "@@locale": "vi",
+  "esphomeNearby": "Thiết bị ở gần",
+  "esphomeNearbySearch": "Các thiết bị Bluetooth mà kiosk này thu được tín hiệu, kèm theo tên nếu biết.",
+  "esphomeNearbyEmpty": "Chưa thu được tín hiệu nào.",
+  "esphomeNearbyWaiting": "Chưa thu được tín hiệu nào. Các thiết bị sẽ xuất hiện tại đây sau khi proxy bắt đầu quét.",
+  "esphomeRotating": "(địa chỉ xoay vòng)",
+  "esphomeNearbyCount": "Đang hiển thị {count} trên tổng số {total} thiết bị đầu tiên.",
+  "esphomeSlots": "Có thể kết nối tối đa {count} thiết bị cùng lúc qua proxy này. Home Assistant sẽ định tuyến các thiết bị khác qua các proxy khác.",
+  "esphomeSecondsAgo": "{count} giây trước",
+  "esphomeMinutesAgo": "{count} phút trước",
+  "esphomeHoursAgo": "{count} giờ trước"
+}

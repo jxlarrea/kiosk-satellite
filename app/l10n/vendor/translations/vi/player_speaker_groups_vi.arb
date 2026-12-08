@@ -1,0 +1,7 @@
+{
+  "@@locale": "vi",
+  "mediaGroupLead": "Dẫn đầu nhóm",
+  "mediaGroupReadFailed": "Không thể đọc thông tin nhóm.",
+  "mediaGroupEmpty": "Không có trình phát nào khác để nhóm cùng.",
+  "mediaSpeakerSelection": "Chọn loa"
+}

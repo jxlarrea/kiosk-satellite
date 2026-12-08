@@ -1,0 +1,13 @@
+{
+  "@@locale": "vi",
+  "androidServiceChannelHelp": "Hiển thị khi Dịch vụ Kiosk Satellite giữ cho ứng dụng chạy lúc tắt màn hình hoặc ở phía sau ứng dụng khác.",
+  "androidServiceListening": "đang lắng nghe từ đánh thức",
+  "androidServiceRtspAudio": "đã bật âm thanh micrô RTSP",
+  "androidServiceEsphome": "đang chạy máy chủ ESPHome",
+  "androidServiceBluetooth": "đang chuyển tiếp thiết bị Bluetooth",
+  "androidServiceCamera": "đang theo dõi camera",
+  "androidServiceLocation": "đang báo cáo vị trí",
+  "androidServiceRemote": "đang chạy quản trị từ xa",
+  "androidServiceKiosk": "đang bảo vệ chế độ kiosk",
+  "androidServiceSessions": "đang duy trì kết nối Home Assistant"
+}

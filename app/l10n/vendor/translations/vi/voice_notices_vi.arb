@@ -1,0 +1,21 @@
+{
+  "@@locale": "vi",
+  "voiceNoticeError": "Lỗi Voice Satellite",
+  "voiceNoticeWarning": "Cảnh báo Voice Satellite",
+  "voiceNoticeNotice": "Thông báo Voice Satellite",
+  "voiceNoticeTts": "Chuyển văn bản thành giọng nói",
+  "voiceNoticeAssistPipeline": "Quy trình Assist",
+  "voiceNoticePipeline": "Quy trình \"{name}\"",
+  "voiceNoticeMicUnavailable": "Micrô không khả dụng.",
+  "voiceNoticeNotConnected": "Home Assistant chưa được kết nối với kiosk này.",
+  "voiceNoticeConnectionLost": "Đã mất kết nối tới Home Assistant. Đang tự động kết nối lại.",
+  "voiceNoticePlayback": "Không thể phát âm thanh trên thiết bị.",
+  "voiceNoticeWatchdog": "Không có phản hồi từ Home Assistant sau khi bạn nói xong. Quy trình xử lý có thể đang bị treo.",
+  "voiceNoticeRefused": "Home Assistant không thể khởi động trợ lý.",
+  "voiceNoticeUnexpected": "Đã xảy ra lỗi quy trình không mong muốn.",
+  "voiceNoticeMicBlocked": "Quyền truy cập micrô bị chặn. Hãy cho phép quyền này cho Kiosk Satellite trong cài đặt Android.",
+  "voiceNoticeMicDeclined": "Quyền truy cập micrô bị từ chối nên không thể nghe từ đánh thức.",
+  "voiceNoticeMicLost": "Micrô đã ngừng hoạt động.",
+  "voiceNoticeModels": "Không thể tải các mô hình từ đánh thức.",
+  "voiceNoticeCrashed": "Trình phát hiện từ đánh thức liên tục gặp sự cố trên thiết bị này nên đã bị dừng."
+}

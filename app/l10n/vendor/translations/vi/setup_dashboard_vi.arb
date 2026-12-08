@@ -1,0 +1,8 @@
+{
+  "@@locale": "vi",
+  "setupChooseDashboard": "Chọn bảng điều khiển",
+  "setupDashboardHelp": "Đây là nội dung kiosk sẽ hiển thị khi khởi động.",
+  "setupSelectDashboard": "Chọn một bảng điều khiển",
+  "setupSelectDashboardHelp": "Chọn bảng điều khiển mà kiosk sẽ hiển thị. Bạn có thể thay đổi sau trong Cài đặt.",
+  "setupHeadlessGrants": "Thiết bị này không có màn hình nên Android không thể yêu cầu các quyền này trên thiết bị. Hãy cấp từng quyền qua adb, sau đó hoàn tất tại đây."
+}

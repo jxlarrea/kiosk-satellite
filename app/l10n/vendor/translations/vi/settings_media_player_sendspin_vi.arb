@@ -1,0 +1,19 @@
+{
+  "@@locale": "vi",
+  "settingSendspinEnabledTitle": "Bật trình phát Sendspin",
+  "settingSendspinEnabledDescription": "Biến thiết bị này thành trình phát Sendspin đồng bộ. Thiết bị sẽ xuất hiện trong Music Assistant theo tên thiết bị, đồng bộ với mọi loa Sendspin khác.",
+  "settingSendspinServerTitle": "Máy chủ",
+  "settingSendspinServerDescription": "Địa chỉ máy chủ Sendspin, ví dụ 192.168.1.10:8927. Để trống để tự động tìm máy chủ trên mạng.",
+  "settingSendspinCodecTitle": "Bộ giải mã âm thanh ưu tiên",
+  "settingSendspinCodecDescription": "FLAC không suy hao chất lượng và lý tưởng trên Wi-Fi hoặc ethernet. Máy chủ sẽ đưa ra lựa chọn cuối cùng từ các định dạng thiết bị này hỗ trợ.",
+  "settingSendspinSyncOffsetTitle": "Độ trễ đồng bộ âm thanh (ms)",
+  "settingSendspinSyncOffsetDescription": "Giá trị âm giúp thiết bị này phát sớm hơn, dành cho các loa bị trễ nhịp so với nhóm (Bluetooth). Tinh chỉnh bằng tai; áp dụng trực tiếp.",
+  "settingSendspinGroupVolumeDescription": "Khi thiết bị này phát trong nhóm, thanh trượt âm lượng sẽ điều chỉnh âm lượng của cả nhóm. Khi tắt, chỉ điều chỉnh âm lượng của thiết bị này. Cần có kết nối Music Assistant.",
+  "settingSendspinMasterVolumeTitle": "Điều khiển âm lượng thiết bị",
+  "settingSendspinMasterVolumeDescription": "Music Assistant sẽ đặt mức âm lượng mà các nút âm lượng thay đổi, thay vì âm lượng đa phương tiện. Âm thanh trợ lý cũng tuân theo mức này.",
+  "mediaSendspinPage": "Trình phát Sendspin",
+  "mediaSendspinHint": "Biến thiết bị này thành trình phát Music Assistant đồng bộ",
+  "mediaFlac": "FLAC (không suy hao)",
+  "mediaOpus": "Opus (hiệu quả cao)",
+  "mediaPcm": "PCM (không nén)"
+}

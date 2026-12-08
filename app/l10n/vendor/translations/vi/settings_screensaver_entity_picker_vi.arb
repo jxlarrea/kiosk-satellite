@@ -1,0 +1,16 @@
+{
+  "@@locale": "vi",
+  "screensaverOverlayEntity": "Thực thể",
+  "screensaverOverlayNotSet": "Chưa đặt",
+  "screensaverOverlayName": "Tên",
+  "screensaverOverlayNameHelp": "Để trống để sử dụng tên của Home Assistant.",
+  "screensaverOverlayValue": "Giá trị hiển thị",
+  "screensaverOverlayTapAction": "Hành động chạm",
+  "screensaverOverlayShowConfirmation": "Hiển thị xác nhận",
+  "screensaverOverlayShowConfirmationHelp": "Hiển thị thông báo khi hành động chạy. Thông báo lỗi luôn hiển thị.",
+  "screensaverOverlayState": "Trạng thái",
+  "screensaverOverlayEntityRequired": "Chọn một thực thể.",
+  "screensaverOverlaySearching": "Đang tìm kiếm…",
+  "screensaverOverlayUnreachable": "Không thể kết nối tới Home Assistant",
+  "screensaverOverlayNoAnswer": "Thiết bị không phản hồi."
+}

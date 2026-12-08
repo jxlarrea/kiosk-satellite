@@ -1,0 +1,16 @@
+{
+  "@@locale": "vi",
+  "pluginActions": "Hành động",
+  "pluginKioskDrawer": "Ngăn kéo kiosk",
+  "pluginToAssignAGestureOpenGesturesAndChooseRun": "Để gán cử chỉ, hãy mở Cử chỉ và chọn Chạy hành động plugin.",
+  "pluginShowInKioskDrawer": "Hiển thị trong ngăn kéo kiosk",
+  "pluginAlsoAvailableWhileLockedIfTheKioskDrawerIs": "Cũng khả dụng khi đang khóa nếu ngăn kéo kiosk được cho phép.",
+  "pluginExposeToHomeAssistant": "Hiển thị cho Home Assistant",
+  "pluginAddsAButtonToTheKioskEsphomeDeviceRequires": "Thêm một nút bấm vào thiết bị ESPHome của kiosk. Yêu cầu bật ESPHome và các thực thể gốc.",
+  "pluginConfigureName": "Cấu hình {name}",
+  "pluginThePluginDidNotAnswerInTime": "Plugin không phản hồi kịp thời.",
+  "pluginNoChoicesYetRefreshToLookForThem": "Chưa có lựa chọn nào. Hãy làm mới để tìm kiếm.",
+  "pluginThisChoiceIsNoLongerListed": "Lựa chọn này không còn trong danh sách.",
+  "pluginDashboardLink": "Liên kết bảng điều khiển",
+  "pluginDashboardLinkHint": "Trỏ hành động chạm của nút trên bảng điều khiển tới liên kết này."
+}

@@ -1,0 +1,6 @@
+{
+  "@@locale": "vi",
+  "lockdownOverlayHeld": "Lớp chắn khóa chặt có thể che phủ toàn bộ màn hình.",
+  "lockdownOverlayMissing": "Nếu không có quyền này, lớp chắn chỉ che phủ ứng dụng. Màn hình cấp quyền sẽ xuất hiện trên máy tính bảng.",
+  "lockdownPermissionsSearch": "Các quyền mà các lớp bảo vệ khóa chặt dựa vào."
+}

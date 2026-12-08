@@ -1,0 +1,9 @@
+{
+  "@@locale": "vi",
+  "mediaCacheTitle": "Bộ nhớ đệm ảnh bìa album",
+  "mediaCacheReadFailed": "Không thể đọc dung lượng bộ nhớ đệm.",
+  "mediaCacheClearFailed": "Không thể xóa bộ nhớ đệm.",
+  "mediaCacheChecking": "Đang kiểm tra dung lượng bộ nhớ đệm...",
+  "mediaCacheClearing": "Đang xóa...",
+  "mediaCacheUsage": "Đã dùng {used} trên {limit}. Ảnh thu nhỏ trong hàng đợi được lưu đệm tự động."
+}

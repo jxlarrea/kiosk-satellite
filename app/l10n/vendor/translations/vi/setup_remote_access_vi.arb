@@ -1,0 +1,8 @@
+{
+  "@@locale": "vi",
+  "setupPasswordFirst": "Đặt mật khẩu quản trị trước",
+  "setupPasswordBeforeImport": "Nhập mật khẩu quản trị ở trên (ít nhất 4 ký tự), sau đó nhập bản sao lưu.",
+  "setupPasswordFailed": "Không thể đặt mật khẩu",
+  "setupPasswordExists": "Mật khẩu đã được đặt",
+  "setupPasswordExistsHelp": "Đăng nhập bằng mật khẩu đã đặt trên máy tính bảng để tiếp tục tại đây. Đang tải lại…"
+}

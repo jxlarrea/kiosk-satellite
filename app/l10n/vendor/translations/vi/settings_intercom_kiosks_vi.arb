@@ -1,0 +1,15 @@
+{
+  "@@locale": "vi",
+  "intercomKiosks": "Kiosk",
+  "intercomRosterHelp": "Các kiosk được tìm thấy và thành viên đội thiết bị đã lưu. Kiosk sẵn sàng khi có thể kết nối với tính năng liên lạc nội bộ đang bật, dùng chung khóa và khớp cài đặt mã hóa.",
+  "intercomNoOther": "Không tìm thấy kiosk nào khác",
+  "intercomRosterDeviceHelp": "Các kiosk đang bật Quản lý từ xa và Tìm kiosk khác sẽ hiển thị tại đây.",
+  "intercomNoneHeard": "Không tìm thấy kiosk nào",
+  "intercomRosterRemoteHelp": "Các kiosk sẽ xuất hiện thông qua tìm kiếm trên mạng hoặc danh sách thành viên đội thiết bị đã lưu. Phải bật Quản lý từ xa và Tìm kiosk khác.",
+  "intercomReady": "Sẵn sàng",
+  "intercomOff": "Liên lạc nội bộ đang tắt",
+  "intercomDifferentKey": "Khóa khác",
+  "intercomUnreachable": "Không thể kết nối",
+  "intercomOffline": "Ngoại tuyến",
+  "intercomChecking": "Đang kiểm tra…"
+}

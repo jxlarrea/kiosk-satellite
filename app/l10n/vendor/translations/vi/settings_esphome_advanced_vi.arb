@@ -1,0 +1,13 @@
+{
+  "@@locale": "vi",
+  "settingEsphomeRealMacTitle": "Sử dụng địa chỉ MAC Wi-Fi thật",
+  "settingEsphomeRealMacDescription": "Home Assistant liên kết kiosk này với cùng thiết bị mà các tích hợp mạng của bạn đã theo dõi. Thay đổi tùy chọn này sẽ tạo một thiết bị ESPHome mới trong Home Assistant.",
+  "settingEsphomeMacOverrideTitle": "Giả mạo địa chỉ MAC Wi-Fi",
+  "settingEsphomeMacOverrideDescription": "Vì không thể phân giải địa chỉ MAC, bạn có thể dùng trường này để tự nhập địa chỉ. Thay đổi tùy chọn này sẽ tạo một thiết bị ESPHome mới trong Home Assistant.",
+  "esphomeAdvanced": "Cài đặt nâng cao",
+  "esphomeAdvancedHelp": "Địa chỉ MAC Wi-Fi thật hoặc giả mạo",
+  "esphomeMacInvalid": "Nhập địa chỉ MAC hợp lệ.",
+  "esphomeMacHardware": "Đang báo cáo {mac}.",
+  "esphomeMacManual": "Đang báo cáo {mac}, được nhập bên dưới.",
+  "esphomeMacUnavailable": "Android không tiết lộ địa chỉ phần cứng của thiết bị này."
+}

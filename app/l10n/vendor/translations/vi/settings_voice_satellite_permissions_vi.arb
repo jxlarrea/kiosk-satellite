@@ -1,0 +1,14 @@
+{
+  "@@locale": "vi",
+  "voiceMicHeld": "Tính năng nhận diện từ đánh thức có thể nghe thấy bạn.",
+  "voiceMicBlocked": "Đã bị chặn. Android sẽ không hỏi lại, vì vậy hãy cho phép trong cài đặt ứng dụng.",
+  "voiceMicMissing": "Nếu không có quyền này, không có gì lắng nghe từ đánh thức.",
+  "voiceForegroundHeld": "Kiosk Satellite có thể tự đưa mình lên phía trước khi nghe thấy bạn.",
+  "voiceForegroundMissing": "Nếu không có quyền này, từ đánh thức vẫn được nghe nhưng không có hành động nào xảy ra.",
+  "voiceNotificationHeld": "Thông báo liên tục giúp duy trì tính năng lắng nghe nền.",
+  "voiceNotificationMissing": "Cần thiết để tính năng lắng nghe nền hoạt động ổn định.",
+  "voiceBatteryHeld": "Android sẽ giữ trình lắng nghe tiếp tục chạy.",
+  "voiceBatteryMissing": "Nếu không có quyền này, trình lắng nghe sẽ bị dừng sau vài giờ.",
+  "voicePermissionDirections": "Cấp các quyền này trực tiếp trên thiết bị: vuốt từ cạnh trái → Cài đặt → Voice Satellite → Các quyền hệ thống bắt buộc.",
+  "voicePermissionsSearch": "Micrô và các quyền khác mà tính năng nhận diện từ đánh thức cần."
+}

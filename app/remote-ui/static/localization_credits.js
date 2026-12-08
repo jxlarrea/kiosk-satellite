@@ -54,6 +54,12 @@ export const localizationCredits = {
       "login": "kdinya"
     }
   ],
+  "vi": [
+    {
+      "name": "Tan Tran",
+      "login": "vinhtantran"
+    }
+  ],
   "zh-CN": [
     {
       "name": "panda-star357",
@@ -61,4 +67,4 @@ export const localizationCredits = {
     }
   ]
 };
-export const localizationLanguageNames = {"de": "Deutsch", "en": "English", "es": "Español", "fr": "Français", "it": "Italiano", "nl": "Nederlands", "pl": "Polski", "ru": "Русский", "uk": "Українська", "zh-CN": "简体中文"};
+export const localizationLanguageNames = {"de": "Deutsch", "en": "English", "es": "Español", "fr": "Français", "it": "Italiano", "nl": "Nederlands", "pl": "Polski", "ru": "Русский", "uk": "Українська", "vi": "Tiếng Việt", "zh-CN": "简体中文"};

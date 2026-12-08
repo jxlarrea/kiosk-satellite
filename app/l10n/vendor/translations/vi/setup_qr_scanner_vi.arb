@@ -1,0 +1,11 @@
+{
+  "@@locale": "vi",
+  "setupQrFlipCamera": "Đổi camera",
+  "setupQrCameraFailed": "Không thể khởi động camera.",
+  "setupQrTitle": "Quét mã QR của mã thông báo",
+  "setupQrHelp": "Mã này xuất hiện bên cạnh mã thông báo mới tạo trong hồ sơ Home Assistant của bạn.",
+  "setupQrFlashOff": "Tắt đèn pin",
+  "setupQrFlashOn": "Bật đèn pin",
+  "setupQrScreenLightOff": "Tắt đèn màn hình",
+  "setupQrScreenLightOn": "Bật đèn màn hình"
+}

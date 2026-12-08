@@ -1,0 +1,19 @@
+{
+  "@@locale": "vi",
+  "settingEqualizerEnabledTitle": "Bật bộ cân bằng âm thanh",
+  "settingEqualizerEnabledDescription": "Tinh chỉnh âm thanh của nhạc, trợ lý, chuông báo và liên lạc nội bộ. Âm thanh video và bảng điều khiển không đi qua bộ cân bằng.",
+  "settingEqualizerBand1Title": "100 Hz",
+  "settingEqualizerBand1Description": "Âm trầm (Bass). Loa nhỏ dễ bị rè sớm nếu tăng quá mức ở dải này.",
+  "settingEqualizerBand2Title": "300 Hz",
+  "settingEqualizerBand2Description": "Trung trầm. Giảm dải này giúp loại bỏ âm thanh bị ồm hoặc vang hộp.",
+  "settingEqualizerBand3Title": "1 kHz",
+  "settingEqualizerBand3Description": "Âm trung, nơi tập trung phần lớn giọng nói.",
+  "settingEqualizerBand4Title": "3 kHz",
+  "settingEqualizerBand4Description": "Trung cao. Tăng dải này giúp giọng nói rõ nét hơn.",
+  "settingEqualizerBand5Title": "10 kHz",
+  "settingEqualizerBand5Description": "Âm bổng (Treble).",
+  "settingEqualizerPreampTitle": "Tiền khuếch đại tự động",
+  "settingEqualizerPreampDescription": "Giảm mức tín hiệu theo mức tăng lớn nhất để loa không bị méo tiếng và tính năng khử tiếng vọng vẫn hoạt động.",
+  "screenAudioEqualizer": "Bộ cân bằng âm thanh",
+  "screenAudioEqualizerHint": "Âm trầm, âm trung, âm bổng, tiền khuếch đại"
+}

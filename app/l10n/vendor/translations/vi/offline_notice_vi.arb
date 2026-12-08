@@ -1,0 +1,9 @@
+{
+  "@@locale": "vi",
+  "offlineDashboard": "Bảng điều khiển không khả dụng",
+  "offlineNetwork": "Không có kết nối mạng",
+  "offlinePageHelp": "Không thể tải trang.",
+  "offlineNetworkHelp": "Bảng điều khiển sẽ quay lại khi có kết nối mạng.",
+  "offlineLost": "Đã mất kết nối mạng",
+  "offlineRestored": "Đã khôi phục kết nối mạng"
+}

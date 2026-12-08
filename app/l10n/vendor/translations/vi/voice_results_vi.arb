@@ -1,0 +1,9 @@
+{
+  "@@locale": "vi",
+  "voiceFinancialOpen": "Mở cửa: {value}",
+  "voiceFinancialHigh": "Cao nhất: {value}",
+  "voiceFinancialLow": "Thấp nhất: {value}",
+  "voiceFinancialHigh24h": "Cao nhất 24 giờ: {value}",
+  "voiceFinancialLow24h": "Thấp nhất 24 giờ: {value}",
+  "voiceFinancialMarketCap": "Vốn hóa: {value}"
+}

@@ -1,0 +1,17 @@
+{
+  "@@locale": "vi",
+  "gestureHaServiceKind": "Dịch vụ Home Assistant",
+  "gestureHaScriptKind": "Tập lệnh Home Assistant",
+  "gestureHaAutomationKind": "Tự động hóa Home Assistant",
+  "gestureHaEventKind": "Sự kiện Home Assistant",
+  "gestureRan": "Đã chạy {value}",
+  "gestureRunFailed": "Không thể chạy {value}",
+  "gestureCalled": "Đã gọi {value}",
+  "gestureCallFailed": "Không thể gọi {value}",
+  "gestureTriggered": "Đã kích hoạt {value}",
+  "gestureTriggerFailed": "Không thể kích hoạt {value}",
+  "gestureFired": "Đã phát sự kiện {value}",
+  "gestureFireFailed": "Không thể phát sự kiện {value}",
+  "gestureDone": "Xong",
+  "gestureFailed": "Thất bại"
+}

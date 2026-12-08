@@ -1,0 +1,19 @@
+{
+  "@@locale": "vi",
+  "settingEsphomeEnabledTitle": "Bật ESPHome",
+  "settingEsphomeEnabledDescription": "Cung cấp kiosk này cho Home Assistant dưới dạng một thiết bị ESPHome: các cảm biến và điều khiển của thiết bị trở thành thực thể gốc. Được tự động khám phá.",
+  "settingEsphomeEntitiesTitle": "Hiển thị thực thể kiosk",
+  "settingEsphomeEntitiesDescription": "Cung cấp các cảm biến và điều khiển của thiết bị này dưới dạng thực thể ESPHome.",
+  "settingEsphomeExcludedEntitiesTitle": "Thực thể loại trừ",
+  "settingEsphomeExcludedEntitiesDescription": "Chọn các thực thể muốn loại trừ khỏi Home Assistant. Tất cả thực thể khả dụng khác đều được hiển thị. Lưu thay đổi sẽ kết nối lại ESPHome.",
+  "settingEsphomeNodeNameTitle": "Tên nút",
+  "settingEsphomeNodeNameDescription": "Đặt tên cho kiosk này trên mạng và Home Assistant sẽ tạo tên hành động từ tên này. Đổi tên nút sẽ đổi tên các hành động đó.",
+  "settingEsphomeNodeNamePlaceholder": "Đặt khi khởi động lần đầu",
+  "settingBtproxyKeyTitle": "Khóa mã hóa",
+  "settingBtproxyKeyDescription": "Dán khóa này vào Home Assistant khi được yêu cầu khóa mã hóa. Được tự động tạo khi khởi động lần đầu.",
+  "settingBtproxyKeyPlaceholder": "Được tạo khi khởi động lần đầu",
+  "settingBtproxyPortTitle": "Cổng API",
+  "settingBtproxyPortDescription": "Cổng mà Home Assistant kết nối tới. Để trống để dùng cổng tiêu chuẩn của ESPHome là 6053.",
+  "esphomeStartFailed": "Máy chủ ESPHome khởi động thất bại: {error}",
+  "esphomeExcludedInvalid": "Chọn một danh sách ID thực thể."
+}

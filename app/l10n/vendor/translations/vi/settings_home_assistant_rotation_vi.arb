@@ -1,0 +1,18 @@
+{
+  "@@locale": "vi",
+  "settingHaRotationEnabledTitle": "Bật xoay vòng chế độ xem bảng điều khiển",
+  "settingHaRotationEnabledDescription": "Chuyển tuần tự qua các chế độ xem bảng điều khiển đã chọn theo vòng lặp vô tận, hiển thị mỗi chế độ xem trong số giây đã chọn.",
+  "settingHaRotationSecondsTitle": "Số giây mỗi chế độ xem",
+  "settingHaRotationSecondsDescription": "Thời gian mỗi chế độ xem hiển thị trên màn hình.",
+  "settingHaRotationPauseSecondsTitle": "Tạm dừng xoay vòng khi tương tác (giây)",
+  "settingHaRotationPauseSecondsDescription": "Chạm vào màn hình sẽ tạm dừng xoay vòng trong khoảng thời gian này và mỗi lần chạm sẽ bắt đầu lại bộ đếm ngược. Tương tác bằng giọng nói sẽ tạm dừng cho đến khi kết thúc. Đặt 0 để tiếp tục xoay vòng ngay cả khi chạm.",
+  "settingHaRotationCrossfadeTitle": "Làm mờ chuyển tiếp giữa các chế độ xem",
+  "settingHaRotationCrossfadeDescription": "Làm mờ dần về nền rồi hiện dần chế độ xem tiếp theo thay vì chuyển ngay lập tức. Khi chuyển sang bảng điều khiển khác hoặc trang bên ngoài vẫn sẽ chuyển ngay lập tức.",
+  "settingHaRotationFadeSecondsTitle": "Thời lượng làm mờ (giây)",
+  "settingHaRotationFadeSecondsDescription": "Tổng thời gian mờ dần và hiện dần. Việc tải chế độ xem tiếp theo có thể tốn thêm thời gian, đặc biệt ở lần truy cập đầu tiên.",
+  "haRotation": "Xoay vòng chế độ xem bảng điều khiển",
+  "haRotationHint": "Chuyển tuần tự qua các chế độ xem, thời gian dừng, hiệu ứng mờ",
+  "haExternalPages": "Trang bên ngoài",
+  "haFadeError": "Chọn thời lượng làm mờ từ 0,2 đến 5 giây.",
+  "haPauseRemoteHelp": "Thao tác chạm sẽ tạm dừng xoay vòng trong khoảng thời gian này; mỗi lần chạm sẽ đặt lại bộ đếm. Tương tác giọng nói luôn tạm dừng cho đến khi kết thúc. Đặt 0 để tiếp tục xoay vòng."
+}

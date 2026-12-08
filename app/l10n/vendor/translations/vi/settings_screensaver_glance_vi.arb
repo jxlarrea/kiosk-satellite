@@ -1,0 +1,21 @@
+{
+  "@@locale": "vi",
+  "settingScreensaverGlanceEnabledTitle": "Xem nhanh",
+  "settingScreensaverGlanceEnabledDescription": "Hiển thị một hàng trạng thái thực thể Home Assistant trên trình bảo vệ màn hình.",
+  "settingScreensaverGlanceEntitiesTitle": "Thực thể",
+  "settingScreensaverGlanceEntitiesDescription": "Hiển thị tối đa bốn thực thể, mỗi thực thể có thể đặt tên tùy chỉnh.",
+  "settingScreensaverGlanceNowPlayingTitle": "Hiển thị trên Đang phát",
+  "settingScreensaverGlanceNowPlayingDescription": "Hiển thị hàng này trên chế độ xem Đang phát toàn màn hình. Hàng sẽ ẩn khi lời bài hát đang hiển thị.",
+  "settingScreensaverGlanceHapticsTitle": "Phản hồi xúc giác",
+  "settingScreensaverGlanceHapticsDescription": "Rung khi bạn chạm vào một thực thể có hành động chạm. Yêu cầu thiết bị có mô-tơ rung.",
+  "settingScreensaverGlanceTapSoundDescription": "Phát âm thanh ngắn khi bạn chạm vào thực thể có hành động chạm.",
+  "settingScreensaverGlanceTapSoundVolumeDescription": "Mức âm lượng phát âm thanh chạm, tính theo tỷ lệ của âm lượng đa phương tiện.",
+  "settingScreensaverGlanceFaceWhoDescription": "Với Người được chọn, các hành động chạm chỉ chạy khi một trong những người được chọn bên dưới được nhận diện tại kiosk.",
+  "settingScreensaverGlanceFacePeopleDescription": "Chọn những người có thể chạy hành động chạm. Nếu không chọn ai, bất kỳ ai được nhận diện đều có thể thực hiện.",
+  "screensaverOverlayShowing": "Đang hiển thị",
+  "screensaverOverlayNone": "Chưa có",
+  "screensaverOverlayGlancePage": "Xem nhanh",
+  "screensaverOverlayGlanceHint": "Các thực thể hiển thị phía trên trình bảo vệ màn hình",
+  "glanceUnavailable": "Không khả dụng",
+  "glanceUnknown": "Không xác định"
+}

@@ -1,0 +1,23 @@
+{
+  "@@locale": "vi",
+  "settingScreensaverWidgetsEnabledTitle": "Bật tiện ích trình bảo vệ màn hình",
+  "settingScreensaverWidgetsEnabledDescription": "Các lớp phủ nhỏ ở các góc của trình bảo vệ màn hình.",
+  "settingScreensaverWidgetsTitle": "Tiện ích",
+  "settingScreensaverWidgetsDescription": "Các lớp phủ nhỏ ở các góc của trình bảo vệ màn hình.",
+  "settingScreensaverWidgetScaleTitle": "Tỷ lệ tiện ích chung",
+  "settingScreensaverWidgetScaleDescription": "Thu phóng tất cả tiện ích cùng lúc để phù hợp hơn với kích thước màn hình của bạn. Mỗi tiện ích vẫn giữ tỷ lệ tương đối so với các tiện ích khác.",
+  "settingScreensaverWidgetFontTitle": "Phông chữ chung",
+  "settingScreensaverWidgetFontDescription": "Kiểu chữ dùng để vẽ mọi tiện ích. Mỗi tiện ích có thể chọn phông chữ riêng.",
+  "settingScreensaverWidgetFontWeightTitle": "Độ đậm phông chữ chung",
+  "settingScreensaverWidgetFontWeightDescription": "Độ đậm của văn bản trên mọi tiện ích. Mặc định là độ đậm riêng của từng dòng. Mỗi tiện ích có thể chọn độ đậm riêng.",
+  "settingScreensaverWidgetTextShadowTitle": "Đổ bóng chữ",
+  "settingScreensaverWidgetTextShadowDescription": "Thêm bóng đổ cho văn bản tiện ích để dễ đọc trên ảnh.",
+  "settingScreensaverVignetteStrengthTitle": "Độ tối viền (Vignette)",
+  "settingScreensaverVignetteStrengthDescription": "Độ tối của vùng phủ mờ phía sau các tiện ích để dễ đọc trên ảnh sáng. Nhập 0 để tắt.",
+  "screensaverOverlayWidgetsEmpty": "Chưa có tiện ích nào",
+  "screensaverOverlayShow": "Hiển thị tiện ích này",
+  "screensaverOverlayRemove": "Xóa tiện ích",
+  "screensaverOverlayAdd": "Thêm tiện ích",
+  "screensaverOverlayAddHelp": "Đồng hồ nhỏ, thời tiết, pin hoặc một thực thể ở góc màn hình.",
+  "screensaverOverlayWidgetsHint": "Các lớp phủ ở góc và tỷ lệ của chúng"
+}

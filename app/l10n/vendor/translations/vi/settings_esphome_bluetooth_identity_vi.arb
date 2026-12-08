@@ -1,0 +1,23 @@
+{
+  "@@locale": "vi",
+  "esphomeIdentityBthome": "Cảm biến BTHome",
+  "esphomeIdentityXiaomi": "Cảm biến Xiaomi",
+  "esphomeIdentityQingping": "Cảm biến Qingping",
+  "esphomeIdentityGoogleNest": "Thiết bị Google/Nest",
+  "esphomeIdentityEddystone": "Đèn hiệu Eddystone",
+  "esphomeIdentityGoogleFastPair": "Thiết bị Google Fast Pair",
+  "esphomeIdentityAppleFindMy": "Thiết bị Apple Find My",
+  "esphomeIdentityExposure": "Thông báo tiếp xúc (điện thoại)",
+  "esphomeIdentityAugustYale": "Khóa August/Yale",
+  "esphomeIdentityAmazon": "Thiết bị Amazon",
+  "esphomeIdentityTile": "Thiết bị theo dõi Tile",
+  "esphomeIdentityInput": "Thiết bị nhập liệu (điều khiển từ xa/bàn phím)",
+  "esphomeIdentityHeartRate": "Cảm biến nhịp tim",
+  "esphomeIdentityEnvironmental": "Cảm biến môi trường",
+  "esphomeIdentityApple": "Thiết bị Apple",
+  "esphomeIdentityWindows": "Máy tính Windows",
+  "esphomeIdentitySamsung": "Thiết bị Samsung",
+  "esphomeIdentityGoogle": "Thiết bị Google",
+  "esphomeIdentityUnknown": "Thiết bị không xác định",
+  "esphomeIdentityVendor": "Thiết bị {vendor}"
+}

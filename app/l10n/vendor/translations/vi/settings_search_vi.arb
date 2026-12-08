@@ -1,0 +1,7 @@
+{
+  "@@locale": "vi",
+  "settingsSearchHint": "Tìm kiếm cài đặt",
+  "settingsSearchClear": "Làm trống tìm kiếm",
+  "settingsSearchResults": "Kết quả tìm kiếm",
+  "settingsSearchEmpty": "Không có cài đặt nào khớp với \"{query}\"."
+}

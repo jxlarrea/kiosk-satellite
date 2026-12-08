@@ -1,0 +1,18 @@
+{
+  "@@locale": "vi",
+  "settingAutoReloadOnErrorTitle": "Tự động tải lại khi gặp lỗi",
+  "settingAutoReloadOnErrorDescription": "Tự động khôi phục sau lỗi tải trang và sự cố ứng dụng.",
+  "settingPullToRefreshTitle": "Bật kéo để làm mới",
+  "settingPullToRefreshDescription": "Kéo xuống từ đầu trang để tải lại trang. Tắt theo mặc định: trên bảng điều khiển có thể cuộn, thao tác kéo nhầm rất dễ xảy ra.",
+  "settingPullToRefreshClearCacheTitle": "Xóa bộ nhớ đệm khi kéo để làm mới",
+  "settingPullToRefreshClearCacheDescription": "Thao tác kéo cũng sẽ xóa bộ nhớ đệm web và các mô hình từ đánh thức trước khi tải lại, giúp mọi thứ tải mới hoàn toàn. Dữ liệu đăng nhập và dữ liệu trang đã lưu vẫn được giữ lại.",
+  "settingBrowserZoomTitle": "Mức thu phóng",
+  "settingBrowserZoomDescription": "Thu phóng toàn bộ trang. Lớn hơn 1x dành cho máy tính bảng treo tường nhìn từ xa; nhỏ hơn 1x giúp hiển thị nhiều nội dung bảng điều khiển hơn trên màn hình nhỏ.",
+  "settingPinchToZoomTitle": "Bật chụm ngón tay để thu phóng",
+  "settingPinchToZoomDescription": "Thu phóng trang bằng thao tác chụm hai ngón tay. Tắt theo mặc định để bảng điều khiển kiosk không bị xê dịch khi chạm nhầm.",
+  "settingDisableScrollingTitle": "Vô hiệu hóa cuộn trang",
+  "settingDisableScrollingDescription": "Khóa cố định trang để không thể cuộn theo bất kỳ hướng nào. Các thao tác chạm và nút bấm vẫn hoạt động bình thường.",
+  "browserCrashPermissionHelp": "Nếu không có quyền này, kiosk không thể tự quay lại sau sự cố.",
+  "browserCrashPermissionMissing": "Thiếu quyền \"Hiển thị trên các ứng dụng khác\"",
+  "browserCrashPermissionRemoteHelp": "Nếu không có quyền này, kiosk không thể tự đưa mình trở lại sau sự cố. Màn hình cấp quyền sẽ xuất hiện trên máy tính bảng."
+}

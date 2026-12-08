@@ -1,0 +1,22 @@
+{
+  "@@locale": "vi",
+  "settingScreensaverImmichUrlTitle": "Địa chỉ máy chủ",
+  "settingScreensaverImmichUrlDescription": "Địa chỉ máy chủ Immich của bạn, kèm theo cổng.",
+  "settingScreensaverImmichApiKeyTitle": "Khóa API",
+  "settingScreensaverImmichApiKeyDescription": "Được tạo trong Immich tại mục Cài đặt tài khoản → Khóa API.",
+  "screensaverMediaImmichPage": "Trình bảo vệ màn hình Phương tiện Immich",
+  "screensaverMediaImmichHint": "Máy chủ, phương tiện, trình chiếu, siêu dữ liệu, bộ lọc",
+  "screensaverMediaServerConnection": "Kết nối máy chủ",
+  "screensaverMediaValidateFailedLog": "Xác thực thất bại. Xem nhật ký ứng dụng để biết lệnh gọi bị lỗi.",
+  "screensaverMediaValidateFailed": "Xác thực thất bại.",
+  "screensaverMediaNoAnswer": "Thiết bị không phản hồi.",
+  "screensaverMediaAddressFirst": "Hãy nhập địa chỉ máy chủ trước.",
+  "screensaverMediaKeyFirst": "Hãy nhập khóa API trước.",
+  "screensaverMediaBadAddress": "Địa chỉ máy chủ không phải là URL hợp lệ.",
+  "screensaverMediaKeyRejected": "Khóa API đã bị từ chối.",
+  "screensaverMediaScopeMissing": "Khóa API thiếu quyền {scope}.",
+  "screensaverMediaPermissionMissing": "Khóa API thiếu một quyền: {error}",
+  "screensaverMediaServerError": "Máy chủ phản hồi {status}: {error}",
+  "screensaverMediaUnreachable": "Không thể kết nối tới {url}.",
+  "screensaverMediaTalkError": "Không thể giao tiếp với máy chủ: {error}"
+}

@@ -1,0 +1,12 @@
+{
+  "@@locale": "vi",
+  "settingMediaVolumeTitle": "Âm lượng đa phương tiện",
+  "settingMediaVolumeDescription": "Nhạc và video phát ở mức tỷ lệ này của âm lượng chính. Âm lượng trình phát Sendspin trong Music Assistant sẽ di chuyển thanh trượt này.",
+  "settingAssistantVolumeTitle": "Âm lượng trợ lý",
+  "settingAssistantVolumeDescription": "Phản hồi bằng giọng nói và âm báo phát ở mức tỷ lệ này của âm lượng chính, độc lập với âm lượng đa phương tiện.",
+  "settingIntercomVolumeTitle": "Âm lượng liên lạc nội bộ",
+  "settingIntercomVolumeDescription": "Giọng nói và thông báo từ kiosk khác phát ở mức tỷ lệ này của âm lượng chính.",
+  "screenAudioVolume": "Âm lượng",
+  "screenAudioMasterVolume": "Âm lượng chính",
+  "screenAudioMasterHelp": "Âm lượng của thiết bị. Âm lượng đa phương tiện, liên lạc nội bộ và trợ lý sẽ điều chỉnh theo tỷ lệ dựa trên mức này."
+}

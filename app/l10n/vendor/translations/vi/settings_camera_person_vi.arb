@@ -1,0 +1,7 @@
+{
+  "@@locale": "vi",
+  "settingPersonSensorTitle": "Bật cảm biến người",
+  "settingPersonSensorDescription": "Hiển thị cảm biến người của thiết bị cho Home Assistant dưới dạng cảm biến hiện diện. Cần cấp quyền truy cập nhật ký bên dưới.",
+  "cameraPersonPage": "Cảm biến người",
+  "cameraPersonHint": "Cảm biến hiện diện Home Assistant từ cảm biến người của thiết bị"
+}

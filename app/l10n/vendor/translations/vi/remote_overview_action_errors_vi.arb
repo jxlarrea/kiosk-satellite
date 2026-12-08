@@ -1,0 +1,10 @@
+{
+  "@@locale": "vi",
+  "deviceScreenOffPermission": "Tắt màn hình cần cấp quyền một lần. Máy tính bảng hiện đang hiển thị màn hình cấp quyền \"quản trị viên thiết bị\". Hãy phê duyệt tại đó rồi thử lại.",
+  "deviceAdminInactive": "Quyền quản trị viên thiết bị chưa được kích hoạt.",
+  "deviceRestartOverlay": "Khởi động lại cần quyền \"Hiển thị trên các ứng dụng khác\", nếu không ứng dụng sẽ không thể tự mở lại. Màn hình cấp quyền đang mở trên thiết bị; hãy cho phép tại đó rồi thử lại.",
+  "deviceRebootPermission": "Khởi động lại thiết bị cần Kiosk Satellite được cấp quyền chủ sở hữu thiết bị hoặc đã cấp kết nối Shizuku.",
+  "deviceRestartAndroidOnly": "Khởi động lại chỉ khả dụng trên Android.",
+  "deviceRestartShizukuRefused": "Shizuku đã từ chối yêu cầu khởi động lại",
+  "deviceRestartFailed": "Khởi động lại thất bại: {error}"
+}

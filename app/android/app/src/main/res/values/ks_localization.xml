@@ -11,6 +11,7 @@
         <item>pl</item>
         <item>ru</item>
         <item>uk</item>
+        <item>vi</item>
         <item>zh-CN</item>
     </string-array>
     <string name="ks_service_title" formatted="false">"Kiosk Satellite Service"</string>

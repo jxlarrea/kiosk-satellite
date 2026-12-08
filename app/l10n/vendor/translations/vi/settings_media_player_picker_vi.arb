@@ -1,0 +1,18 @@
+{
+  "@@locale": "vi",
+  "mediaPickPlayer": "Chọn trình phát",
+  "mediaMaPlayer": "Trình phát Music Assistant",
+  "mediaHaPlayer": "Trình phát đa phương tiện Home Assistant",
+  "mediaSonosRoom": "Phòng Sonos",
+  "mediaSearchPlayers": "Tìm kiếm trình phát",
+  "mediaOffline": "Ngoại tuyến",
+  "mediaOfflineName": "{name} (ngoại tuyến)",
+  "mediaSetUpMa": "Thiết lập Music Assistant để liệt kê các trình phát của nó.",
+  "mediaSetUpHa": "Kết nối Home Assistant để liệt kê các trình phát đa phương tiện của nó.",
+  "mediaSetUpSonos": "Chưa biết loa Sonos nào. Hãy tìm hoặc thêm một loa trên trang Sonos.",
+  "mediaHaFailed": "Home Assistant không phản hồi: {error}",
+  "mediaSaveFailed": "Không thể lưu trình phát.",
+  "mediaSelectFailed": "Không thể chọn trình phát",
+  "mediaNotificationAccessRemote": "Nếu không có quyền này, Android sẽ không liệt kê phiên đa phương tiện nào nên Đang phát không thể theo dõi các ứng dụng đang phát trên thiết bị này. Màn hình cấp quyền sẽ xuất hiện trên máy tính bảng.",
+  "mediaLocalMediaSession": "Phiên đa phương tiện cục bộ"
+}

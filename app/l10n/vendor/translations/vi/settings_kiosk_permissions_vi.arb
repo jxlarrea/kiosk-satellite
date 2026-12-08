@@ -1,0 +1,11 @@
+{
+  "@@locale": "vi",
+  "kioskForeground": "Kiosk Satellite có thể tự đưa mình trở lại nền trước.",
+  "kioskOverlayMissing": "Nếu không có quyền này, kiosk không thể tự đưa mình trở lại và lớp chắn khóa chặt chỉ che phủ ứng dụng.",
+  "kioskGuardHeld": "Tự động đóng ngăn thông báo và màn hình ứng dụng gần đây khi màn hình đang được bảo vệ.",
+  "kioskGuardMissing": "Nếu không có quyền này, ngăn thông báo và ứng dụng gần đây vẫn có thể mở được. Hãy bật Kiosk Satellite trong mục Trợ năng.",
+  "kioskOverlayRemote": "Nếu không có quyền này, kiosk không thể tự đưa mình trở lại. Màn hình cấp quyền sẽ xuất hiện trên máy tính bảng.",
+  "kioskGuardRemote": "Nếu không có quyền này, ngăn thông báo và ứng dụng gần đây vẫn có thể mở được. Hãy bật Kiosk Satellite trong mục Trợ năng trên máy tính bảng.",
+  "kioskGrantDevice": "Cấp quyền trên thiết bị",
+  "kioskOpenSettingsDevice": "Mở cài đặt trên thiết bị"
+}

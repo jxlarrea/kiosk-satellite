@@ -1,0 +1,13 @@
+{
+  "@@locale": "vi",
+  "entityPickerNoArea": "Không có khu vực",
+  "entityPickerAll": "Tất cả",
+  "entityPickerChoose": "Chọn thực thể",
+  "entityPickerNoMatch": "Không có kết quả nào khớp",
+  "entityPickerOfflineHelp": "Thực thể sẽ tải sau khi có kết nối trở lại.",
+  "entityPickerMissing": "Thực thể này không còn trên Home Assistant. Hãy chọn thực thể khác.",
+  "entityPickerOrderHint": "Kéo hoặc dùng mũi tên để thay đổi thứ tự.",
+  "entityPickerFull": "Xóa bớt một thực thể để thêm thực thể khác.",
+  "entityPickerAdd": "Thêm thực thể",
+  "entityPickerShowing": "Đang hiển thị {count} trên {max}"
+}

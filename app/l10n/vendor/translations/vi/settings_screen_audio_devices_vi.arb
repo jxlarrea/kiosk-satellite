@@ -1,0 +1,10 @@
+{
+  "@@locale": "vi",
+  "settingAudioMicDeviceTitle": "Micrô",
+  "settingAudioMicDeviceDescription": "Micrô dùng để thu âm cho tính năng nhận diện từ đánh thức và các lượt thoại.",
+  "settingAudioSpeakerDeviceTitle": "Loa",
+  "settingAudioSpeakerDeviceDescription": "Đầu ra cho âm thanh của Voice Satellite; phát đa phương tiện sẽ tuân theo định tuyến của hệ thống.",
+  "screenAudioDevices": "Thiết bị âm thanh",
+  "screenAudioSelectedDevice": "Thiết bị đã chọn",
+  "screenAudioDisconnected": "{name} (chưa kết nối)"
+}

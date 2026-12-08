@@ -1,0 +1,6 @@
+{
+  "@@locale": "vi",
+  "fleetSwitchKiosk": "Chuyển đổi kiosk",
+  "fleetKiosksOnThisNetworkWithTheRemoteAdminOn": "Các kiosk được tìm thấy và thành viên đội thiết bị đã lưu. Chọn một thiết bị sẽ mở trang quản trị từ xa của nó ngay tại trang này.",
+  "fleetNoOtherKioskFoundOnThisNetworkAKioskDetail": "Không tìm thấy kiosk nào khác. Các kiosk sẽ xuất hiện thông qua tìm kiếm trên mạng hoặc danh sách thành viên đội thiết bị đã lưu."
+}

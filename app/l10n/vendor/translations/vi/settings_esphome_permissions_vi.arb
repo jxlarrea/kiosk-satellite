@@ -1,0 +1,17 @@
+{
+  "@@locale": "vi",
+  "esphomeLocation": "Vị trí",
+  "esphomeLocationSearch": "Quyền Vị trí mà các cảm biến vị trí cần.",
+  "esphomeBluetoothSearch": "Quyền Thiết bị ở gần mà proxy Bluetooth cần để quét.",
+  "esphomeLocationMissing": "Nếu không có quyền này, không thể đọc bộ thu GPS và các cảm biến vị trí sẽ ở trạng thái không xác định.",
+  "esphomeLocationServicesOff": "Vị trí đang tắt trong cài đặt thiết bị nên bộ thu không trả về dữ liệu nào.",
+  "esphomeLocationApproximate": "Chỉ cho phép vị trí gần đúng, trong khi bộ thu GPS cần vị trí chính xác.",
+  "esphomeLocationGranted": "Các cảm biến vị trí có thể đọc bộ thu GPS.",
+  "esphomeBluetoothGranted": "Proxy có thể quét tìm các thiết bị Bluetooth ở gần.",
+  "esphomeBluetoothMissing": "Nếu không có quyền này, proxy không thể quét tìm thiết bị.",
+  "esphomeBluetoothLocationMissing": "Android chỉ trả về kết quả quét Bluetooth, bao gồm cả đèn hiệu, khi đã cấp quyền Vị trí. Proxy không bao giờ đọc vị trí của thiết bị.",
+  "esphomeBluetoothLocationOff": "Vị trí đang tắt trong cài đặt thiết bị nên tính năng quét Bluetooth không tìm thấy gì.",
+  "esphomeBluetoothBeacons": "Quét Bluetooth có thể nhận tín hiệu từ các đèn hiệu (beacon).",
+  "esphomeSent": "Đã gửi",
+  "esphomeNotsaved": "Chưa lưu"
+}

@@ -1,0 +1,13 @@
+{
+  "@@locale": "vi",
+  "settingAirplayEnabledTitle": "Bật bộ thu AirPlay",
+  "settingAirplayEnabledDescription": "Thiết bị sẽ hiển thị dưới dạng loa AirPlay trong menu AirPlay của iPhone, iPad hoặc Mac.",
+  "settingAirplayNameTitle": "Tên loa",
+  "settingAirplayNameDescription": "Tên hiển thị trong menu AirPlay. Để trống sẽ dùng tên thiết bị.",
+  "settingAirplaySenderVolumeTitle": "Theo âm lượng của thiết bị phát",
+  "settingAirplaySenderVolumeDescription": "Điều khiển âm lượng trên iPhone, iPad hoặc Mac sẽ thay đổi mức âm lượng phát của thiết bị này. Khi tắt, chỉ âm lượng trên thiết bị này có tác dụng.",
+  "settingAirplaySyncOffsetDescription": "Giá trị âm giúp thiết bị này phát sớm hơn để khớp âm thanh với video trên thiết bị gửi. Áp dụng trực tiếp.",
+  "settingAirplayTakeoverTitle": "Cho phép thiết bị gửi khác chiếm quyền phát",
+  "settingAirplayTakeoverDescription": "Một chiếc iPhone, iPad hoặc Mac thứ hai có thể chiếm quyền phát trong khi thiết bị đầu tiên đang phát. Khi tắt, thiết bị thứ hai phải đợi thiết bị đầu tiên ngắt kết nối.",
+  "mediaAirplayHint": "Phát âm thanh từ iPhone, iPad hoặc Mac"
+}

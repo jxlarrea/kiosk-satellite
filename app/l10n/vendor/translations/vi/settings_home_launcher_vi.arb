@@ -1,0 +1,7 @@
+{
+  "@@locale": "vi",
+  "settingHomeLauncherEnabledTitle": "Đặt làm màn hình chính",
+  "settingHomeLauncherEnabledDescription": "Đăng ký Kiosk Satellite làm màn hình chính của thiết bị: kiosk sẽ khởi chạy khi khởi động máy và mọi thao tác nhấn nút Trang chính đều quay về ứng dụng. Tự động tắt và khôi phục trình khởi chạy trước đó nếu ứng dụng khởi động thất bại nhiều lần.",
+  "settingHomeKeepPinningTitle": "Giữ ghim màn hình",
+  "settingHomeKeepPinningDescription": "Ghim màn hình ngay cả khi Kiosk Satellite là màn hình chính. Chặn màn hình ứng dụng gần đây và nút quay lại ở cấp hệ thống, nhưng sẽ hiển thị lại hộp thoại xác nhận ghim trên các thiết bị không có quyền chủ sở hữu thiết bị."
+}

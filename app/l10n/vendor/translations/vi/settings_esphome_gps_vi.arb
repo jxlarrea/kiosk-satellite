@@ -1,0 +1,16 @@
+{
+  "@@locale": "vi",
+  "settingLocationEnabledTitle": "Báo cáo vị trí",
+  "settingLocationEnabledDescription": "Đọc vị trí GPS và cung cấp cho Home Assistant dưới dạng các cảm biến vĩ độ, kinh độ, độ chính xác, độ cao và tốc độ. Bật hoặc tắt tính năng này sẽ đăng ký lại thiết bị ESPHome.",
+  "settingLocationIntervalTitle": "Khoảng thời gian cập nhật",
+  "settingLocationIntervalDescription": "Số giây giữa các lần đọc vị trí.",
+  "esphomeGps": "Cảm biến GPS",
+  "esphomeGpsHelp": "Hiển thị dữ liệu cảm biến GPS cho Home Assistant",
+  "esphomeLocationOff": "Tắt.",
+  "esphomeLocationWaiting": "Đang chờ định vị lần đầu. Quá trình khởi động nguội ngoài trời quang đãng có thể mất vài phút.",
+  "esphomeCoordinates": "Tọa độ gần nhất",
+  "esphomeLocationDenied": "Chưa cấp quyền vị trí.",
+  "esphomeLocationAbsent": "Không có bộ thu GPS.",
+  "esphomeLocationError": "GPS không khả dụng: {error}",
+  "esphomeLocationUnsupported": "Không khả dụng trên thiết bị này: thiết bị không có bộ thu GPS."
+}

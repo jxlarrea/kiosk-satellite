@@ -1,0 +1,20 @@
+{
+  "@@locale": "vi",
+  "drawerVersion": "Phiên bản {version}",
+  "drawerUpdateAvailable": "Có bản cập nhật mới",
+  "drawerUpdateInstall": "Phiên bản {version} · chạm để cài đặt",
+  "drawerUpdateChecking": "Đang kiểm tra bản cập nhật…",
+  "drawerUpdateCurrent": "Đã ở phiên bản mới nhất",
+  "drawerUpdateCurrentHelp": "Bạn đang dùng phiên bản mới nhất.",
+  "drawerUpdateCheckFailed": "Kiểm tra cập nhật thất bại",
+  "drawerUpdateOffline": "Thiết bị có đang trực tuyến không?",
+  "drawerUpdateTo": "Cập nhật lên {version}",
+  "drawerUpdateInstructions": "Quá trình tải xuống bắt đầu khi nhấn Cập nhật. Android sẽ yêu cầu bạn xác nhận cài đặt.",
+  "drawerUpdateRelaunch": "Nếu không có quyền \"Hiển thị trên các ứng dụng khác\", ứng dụng không thể tự mở lại sau khi cập nhật.",
+  "drawerUpdate": "Cập nhật",
+  "drawerUpdateDownloading": "Đang tải xuống bản cập nhật",
+  "drawerUpdateStarting": "Đang bắt đầu…",
+  "drawerUpdateFailed": "Cập nhật thất bại",
+  "drawerUpdates": "Cập nhật",
+  "drawerNoReleaseNotes": "Không có ghi chú phát hành."
+}

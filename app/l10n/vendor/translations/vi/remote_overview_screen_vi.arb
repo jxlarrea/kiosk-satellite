@@ -1,0 +1,12 @@
+{
+  "@@locale": "vi",
+  "overviewNoScreenshot": "Không có ảnh chụp màn hình",
+  "overviewStill": "Ảnh tĩnh",
+  "overviewLive": "Trực tiếp",
+  "overviewFullSize": "Kích thước đầy đủ",
+  "overviewLiveInterval": "Trực tiếp, mỗi 5 giây",
+  "overviewTaken": "Đã chụp {age}",
+  "overviewCameraViewNamed": "Chế độ xem camera: {name}",
+  "overviewCameraView": "Chế độ xem camera",
+  "overviewScreenOffState": "Màn hình đang tắt"
+}

@@ -1,0 +1,12 @@
+{
+  "@@locale": "vi",
+  "settingHaHoldModeTitle": "Chế độ giữ",
+  "settingHaHoldModeDescription": "Giữ chế độ xem hiện tại trên màn hình: trình bảo vệ màn hình, xoay vòng chế độ xem bảng điều khiển và bộ hẹn giờ quay về trang chính sẽ tạm dừng cho đến khi tắt.",
+  "settingHaHoldReleaseMinutesTitle": "Tự động kết thúc giữ sau",
+  "settingHaHoldReleaseMinutesDescription": "Tự động tắt chế độ giữ sau thời gian đã đặt. Đặt thành 0 để giữ cho đến khi tắt thủ công.",
+  "haHoldHint": "Ghim chế độ xem hiện tại, tự động nhả, mục menu",
+  "haNever": "Không bao giờ",
+  "haMinutes": "{minutes} phút",
+  "haHours": "{hours} giờ",
+  "haHoursMinutes": "{hours} giờ {minutes} phút"
+}

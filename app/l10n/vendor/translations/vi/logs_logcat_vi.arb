@@ -1,0 +1,11 @@
+{
+  "@@locale": "vi",
+  "logsSystemLog": "Nhật ký hệ thống Android cho ứng dụng này (thông tin sự cố lưu tại đây)",
+  "logsErrors": "Lỗi & sự cố",
+  "logsWarnings": "Cảnh báo",
+  "logsInfo": "Thông tin & gỡ lỗi",
+  "logsNoMatches": "Không có dòng nào khớp. Hãy bật thêm các loại nhật ký ở trên để xem toàn bộ.",
+  "logsUnavailable": "logcat không khả dụng",
+  "logsReadFailed": "Không thể đọc logcat: {error}",
+  "logsUnknown": "không xác định"
+}

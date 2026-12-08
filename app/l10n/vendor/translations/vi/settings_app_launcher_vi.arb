@@ -1,0 +1,12 @@
+{
+  "@@locale": "vi",
+  "settingLauncherEnabledTitle": "Bật Trình khởi chạy ứng dụng",
+  "settingLauncherEnabledDescription": "Mở danh sách các ứng dụng đã cài đặt được chọn từ kiosk.",
+  "settingLauncherAppsDescription": "Các ứng dụng mà trình khởi chạy cung cấp.",
+  "settingLauncherAutoReturnTitle": "Tự động quay lại",
+  "settingLauncherAutoReturnDescription": "Quay lại kiosk sau khi ứng dụng khác không có thao tác chạm trong một khoảng thời gian.",
+  "settingLauncherAutoReturnSecondsTitle": "Quay lại sau (giây)",
+  "settingLauncherAutoReturnSecondsDescription": "Thời gian không chạm vào ứng dụng khác trước khi kiosk quay lại.",
+  "settingLauncherAutoReturnHoldTitle": "Chờ trong khi phát đa phương tiện và gọi điện",
+  "settingLauncherAutoReturnHoldDescription": "Không tự quay lại khi đang phát video, nhạc hoặc đang gọi điện."
+}

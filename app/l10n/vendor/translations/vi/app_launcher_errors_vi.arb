@@ -1,0 +1,5 @@
+{
+  "@@locale": "vi",
+  "launcherErrorAndroidOnly": "chỉ hỗ trợ liệt kê ứng dụng trên Android",
+  "launcherErrorListDetail": "không thể liệt kê ứng dụng: {error}"
+}

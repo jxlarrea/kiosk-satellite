@@ -1,0 +1,23 @@
+{
+  "@@locale": "vi",
+  "setupRemoteHeading": "Quản trị từ xa",
+  "setupTitle": "Thiết lập\nKiosk Satellite",
+  "setupWelcomeLead": "Biến máy tính bảng này thành kiosk Home Assistant. Quá trình thiết lập chỉ mất vài phút và trình hướng dẫn này sẽ đồng hành cùng bạn.",
+  "setupDeviceName": "Tên thiết bị",
+  "setupDeviceNameHelp": "Tên gọi của kiosk này trong Home Assistant, trong trang quản trị từ xa và trên mạng. Bạn có thể thay đổi bất cứ lúc nào trong Cài đặt, Thiết bị.",
+  "setupEnableRemote": "Bật quản trị từ xa",
+  "setupEnableRemoteHelp": "Tiếp tục quản lý kiosk này từ trình duyệt web sau khi thiết lập, giúp việc dán mã thông báo truy cập Home Assistant dễ dàng hơn nhiều.",
+  "setupRemotePassword": "Mật khẩu quản trị từ xa",
+  "setupRestoreHeading": "Khôi phục bản sao lưu",
+  "setupRestore": "Khôi phục từ tập tin cấu hình",
+  "setupRestoreHelp": "Nhập cấu hình đã xuất từ Kiosk Satellite và bỏ qua phần còn lại của trình hướng dẫn này. Cài đặt, bảng điều khiển và phiên đăng nhập đều được khôi phục.",
+  "setupServicePermissions": "Các quyền dịch vụ được khuyến nghị",
+  "setupPasswordShort": "Mật khẩu quá ngắn",
+  "setupPasswordMinimum": "Sử dụng ít nhất 4 ký tự.",
+  "setupRemoteAddress": "Bạn có thể tiếp tục thiết lập từ xa bằng trình duyệt web tại {address}, bất kể công tắc phía trên có bật hay không.",
+  "remoteWelcomeTitle": "Chào mừng đến với Kiosk Satellite",
+  "remoteWelcomePassword": "Máy tính bảng này đang chờ thiết lập. Trước tiên, hãy bảo vệ trang quản trị từ xa này bằng mật khẩu.",
+  "remoteWelcomeReady": "Máy tính bảng này đang chờ thiết lập. Mật khẩu quản trị từ xa đã được đặt; hãy nhập mật khẩu mới tại đây nếu muốn thay đổi.",
+  "remoteInitialPassword": "Mật khẩu quản trị (tối thiểu 4 ký tự)",
+  "remoteNewPassword": "Mật khẩu quản trị mới (để trống nếu giữ nguyên mật khẩu hiện tại)"
+}

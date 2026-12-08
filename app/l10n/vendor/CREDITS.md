@@ -9,4 +9,5 @@
 - ThePnx (pl)
 - Iaroslav Iadryshnikov (ru)
 - kdinya (uk)
+- Tan Tran (vi)
 - panda-star357 (zh-CN)

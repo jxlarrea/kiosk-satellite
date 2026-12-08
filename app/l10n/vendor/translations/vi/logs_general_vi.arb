@@ -1,0 +1,10 @@
+{
+  "@@locale": "vi",
+  "logsEntries": "{count} mục",
+  "logsCopyLog": "Sao chép nhật ký",
+  "logsShareLog": "Chia sẻ nhật ký",
+  "logsCopied": "Đã sao chép",
+  "logsCopyFailed": "Không thể sao chép",
+  "logsOnClipboard": "Đã sao chép nhật ký vào khay nhớ tạm.",
+  "logsConsoleOnClipboard": "Đã sao chép nhật ký bảng điều khiển vào khay nhớ tạm."
+}

@@ -1,0 +1,13 @@
+{
+  "@@locale": "vi",
+  "settingAnalyticsBasicTitle": "Phân tích cơ bản",
+  "settingAnalyticsBasicDescription": "Thông tin về thiết bị của bạn, chẳng hạn như kiểu máy, phiên bản Android, phiên bản ứng dụng, kích thước màn hình và ngôn ngữ.",
+  "settingAnalyticsUsageTitle": "Mức sử dụng",
+  "settingAnalyticsUsageDescription": "Chi tiết về các tính năng bạn sử dụng với Kiosk Satellite.",
+  "settingAnalyticsDiagnosticsTitle": "Chẩn đoán",
+  "settingAnalyticsDiagnosticsDescription": "Chia sẻ báo cáo sự cố khi xảy ra lỗi không mong muốn.",
+  "deviceAnalyticsPage": "Phân tích Kiosk Satellite",
+  "deviceAnalyticsIntro": "Chia sẻ thông tin ẩn danh từ bản cài đặt của bạn để giúp cải thiện Kiosk Satellite và định hướng các thiết bị, tính năng cần được chú trọng.",
+  "deviceAnalyticsLearn": "Tìm hiểu cách chúng tôi xử lý dữ liệu của bạn",
+  "deviceAnalyticsLearnHelp": "Những gì Phân tích Kiosk Satellite gửi và những gì không bao giờ gửi."
+}

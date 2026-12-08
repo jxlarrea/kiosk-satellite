@@ -1,0 +1,12 @@
+{
+  "@@locale": "vi",
+  "settingHaReturnHomeEnabledTitle": "Quay về chế độ xem bảng điều khiển chính",
+  "settingHaReturnHomeEnabledDescription": "Quay lại bảng điều khiển đã cấu hình ở trên sau một khoảng thời gian không hoạt động.",
+  "settingHaReturnHomeSecondsTitle": "Quay lại sau (giây)",
+  "settingHaReturnHomeSecondsDescription": "Thời gian không hoạt động trước khi kiosk quay lại.",
+  "haReturnHint": "Quay về chế độ xem chính khi để nhàn rỗi",
+  "haReturnDisabled": "Đã tắt khi tính năng Xoay vòng chế độ xem bảng điều khiển đang bật.",
+  "haReturnNoPath": "Bảng điều khiển đã cấu hình không có đường dẫn chế độ xem để quay lại.",
+  "haReturnPath": "Quay lại \"{path}\" sau khi hết thời gian chờ.",
+  "haReturnCompass": "Với điều hướng La bàn, mỗi chế độ xem bảng điều khiển trong bố cục sẽ quay lại chế độ xem được chọn cho nó sau khi hết thời gian chờ."
+}

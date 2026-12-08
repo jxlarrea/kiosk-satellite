@@ -1,0 +1,15 @@
+{
+  "@@locale": "vi",
+  "cameraViewerConnecting": "Đang kết nối...",
+  "cameraViewerReconnecting": "Đang kết nối lại...",
+  "cameraViewerTrying": "Đang thử {transport}...",
+  "cameraViewerCannotDecode": "Thiết bị này không thể giải mã {codec}",
+  "cameraViewerCannotDecodeStream": "Thiết bị này không thể giải mã luồng này",
+  "cameraViewerHaRetry": "Không thể kết nối tới Home Assistant. Thử lại sau {seconds} giây",
+  "cameraViewerServerRetry": "Không thể kết nối tới máy chủ camera. Thử lại sau {seconds} giây",
+  "cameraViewerConnectionRetry": "Kết nối thất bại. Thử lại sau {seconds} giây",
+  "cameraViewerStartDelayedRetry": "Máy chủ camera không thể khởi động luồng này. Thử lại sau {seconds} giây",
+  "cameraViewerMissingRetry": "Không tìm thấy luồng trên máy chủ camera. Thử lại sau {seconds} giây",
+  "cameraViewerLoginRetry": "Máy chủ camera đã từ chối đăng nhập. Thử lại sau {seconds} giây",
+  "cameraViewerDoubleTapHint": "Chạm hai lần để đóng"
+}

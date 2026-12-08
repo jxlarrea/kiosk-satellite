@@ -1,0 +1,15 @@
+{
+  "@@locale": "vi",
+  "deviceHelperPage": "Trình trợ giúp cập nhật tùy chọn",
+  "deviceHelperStatus": "Trạng thái trình trợ giúp",
+  "deviceHelperError": "Không thể kiểm tra trình trợ giúp cập nhật.",
+  "deviceHelperUnneeded": "Android hiện có thể cài đặt bản cập nhật âm thầm. Không cần trình trợ giúp nữa.",
+  "deviceHelperIntro": "Thiết bị này hiện cần xác nhận trên màn hình để cài đặt bản cập nhật qua Android. Trình trợ giúp tùy chọn cho phép Kiosk Satellite cài đặt bản cập nhật mà không cần chạm.",
+  "deviceHelperBusy": "Đang cài đặt bản cập nhật.",
+  "deviceHelperReady": "Sẵn sàng. Các bản cập nhật sẽ cài đặt mà không cần xác nhận.",
+  "deviceHelperUnavailable": "Không khả dụng. Hãy khởi chạy trình trợ giúp qua ADB để bật tính năng cập nhật không cần xác nhận.",
+  "deviceHelperLifetime": "Trình trợ giúp vẫn duy trì sau khi khởi động lại và cập nhật ứng dụng nhưng sẽ dừng sau khi khởi động lại thiết bị. Hãy chạy lệnh từ máy tính có ADB để khởi chạy lại. Sau đó có thể ngắt kết nối máy tính.",
+  "deviceHelperStart": "Khởi chạy qua ADB",
+  "deviceHelperGuide": "Hướng dẫn thiết lập",
+  "deviceHelperGuideHelp": "Đọc hướng dẫn và yêu cầu của trình trợ giúp cập nhật."
+}

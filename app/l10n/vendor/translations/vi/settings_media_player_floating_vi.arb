@@ -1,0 +1,15 @@
+{
+  "@@locale": "vi",
+  "settingSendspinShowPlayerTitle": "Hiển thị trình phát nổi",
+  "settingSendspinShowPlayerDescription": "Khi nhạc đang phát, hiển thị một cửa sổ nhỏ đang phát phía trên bảng điều khiển với ảnh bìa, thông tin bài hát và tiến trình. Kéo đến bất kỳ đâu; vị trí sẽ được ghi nhớ.",
+  "settingSendspinPlayerSizeTitle": "Kích thước trình phát",
+  "settingSendspinPlayerSizeDescription": "Thu gọn là cửa sổ đang phát nhỏ gọn, ít gây chú ý. Lớn sẽ thêm các nút bài trước, phát/tạm dừng và bài tiếp theo với kích thước phù hợp cho thao tác chạm, điều khiển toàn bộ nhóm phát.",
+  "settingSendspinPausedHideMinutesTitle": "Ẩn trình phát đang tạm dừng sau",
+  "settingSendspinPausedHideMinutesDescription": "Thời gian trình phát đang tạm dừng hiển thị trên màn hình. Áp dụng cho cả trình phát nổi và chế độ xem Đang phát.",
+  "settingSendspinDismissKeepsPlayingTitle": "Tiếp tục phát khi đóng",
+  "settingSendspinDismissKeepsPlayingDescription": "Vuốt gạt trình phát nổi đi sẽ ẩn cửa sổ mà không dừng nhạc.",
+  "mediaFloatingPage": "Trình phát nổi",
+  "mediaFloatingHint": "Thẻ nhỏ phía trên bảng điều khiển",
+  "mediaCompact": "Thu gọn",
+  "mediaLargeControls": "Lớn kèm nút điều khiển"
+}

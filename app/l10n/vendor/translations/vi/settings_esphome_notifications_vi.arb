@@ -1,0 +1,19 @@
+{
+  "@@locale": "vi",
+  "settingNotificationsTransparencyTitle": "Độ trong suốt",
+  "settingNotificationsTransparencyDescription": "Cho phép nhìn xuyên qua thẻ thông báo thấy màn hình phía sau. Văn bản và biểu tượng vẫn giữ độ rõ nét.",
+  "settingNotificationsBlurTitle": "Làm mờ nền",
+  "settingNotificationsBlurDescription": "Làm mờ phần hiển thị xuyên qua thẻ thông báo trong suốt. Lưu ý: Không thể áp dụng hiệu ứng làm mờ phía trên bề mặt bảng điều khiển Home Assistant.",
+  "settingNotificationsChimeFileTitle": "Âm thanh thông báo",
+  "settingNotificationsChimeFileDescription": "Các tập tin âm thanh được đọc từ Android/data/me.jxl.kiosk_satellite/files/sounds trên thiết bị, cũng có thể truy cập từ Trình quản lý tập tin.",
+  "settingNotificationsVolumeTitle": "Âm lượng thông báo",
+  "settingNotificationsVolumeDescription": "Mức âm lượng phát âm thanh thông báo, tách biệt với âm lượng đa phương tiện và trợ lý.",
+  "esphomeNotifications": "Thông báo",
+  "esphomeNotificationsHelp": "Độ trong suốt, làm mờ, âm thanh thông báo, thông báo thử nghiệm",
+  "esphomeAppearance": "Giao diện",
+  "esphomeSound": "Âm thanh",
+  "esphomeNotificationTest": "Thông báo thử nghiệm",
+  "esphomeNotificationHelp": "Thông báo được gửi từ Home Assistant bằng hành động {action}. Nhấn Thử nghiệm để hiển thị một thông báo trên bảng điều khiển.",
+  "esphomeNotificationBody": "Đây là giao diện và âm thanh của một thông báo từ Home Assistant.",
+  "esphomeNotificationSearch": "Hành động Home Assistant dùng để gửi thông báo và nút để hiển thị thông báo mẫu."
+}

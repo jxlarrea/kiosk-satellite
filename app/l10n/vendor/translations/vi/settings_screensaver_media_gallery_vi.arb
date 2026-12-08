@@ -1,0 +1,23 @@
+{
+  "@@locale": "vi",
+  "settingScreensaverGalleryItemsTitle": "Ảnh",
+  "settingScreensaverGalleryItemsDescription": "Các ảnh và video mà trình bảo vệ màn hình này chuyển tuần tự. Được chọn từ thư viện trên thiết bị; chọn lại sẽ thay thế lựa chọn cũ.",
+  "settingScreensaverGalleryIntervalTitle": "Số giây mỗi ảnh",
+  "settingScreensaverGalleryShuffleTitle": "Phát ngẫu nhiên",
+  "settingScreensaverGalleryShuffleDescription": "Chuyển đổi các mục đã chọn theo thứ tự ngẫu nhiên.",
+  "settingScreensaverGalleryTransitionTitle": "Hiệu ứng chuyển cảnh",
+  "settingScreensaverGalleryTransitionDescription": "Cách chuyển tiếp từ ảnh này sang ảnh tiếp theo.",
+  "settingScreensaverGalleryFillTitle": "Lấp đầy màn hình",
+  "settingScreensaverGalleryFillDescription": "Tắt giữ toàn bộ ảnh giữa các dải đen. Thông minh phóng to các ảnh có tỷ lệ gần với màn hình và đóng khung phần còn lại trên nền mờ. Luôn luôn phóng to mọi ảnh và cắt bỏ phần không vừa.",
+  "settingScreensaverGalleryEdgeTapsTitle": "Chạm vào cạnh để đổi trang chiếu",
+  "settingScreensaverGalleryEdgeTapsDescription": "Chạm vào một phần năm bên trái hoặc bên phải màn hình sẽ hiển thị trang chiếu trước hoặc tiếp theo thay vì tắt trình bảo vệ màn hình.",
+  "screensaverMediaGalleryPage": "Trình bảo vệ màn hình Thư viện ảnh",
+  "screensaverMediaGalleryHint": "Ảnh, thời gian, phát ngẫu nhiên, hiệu ứng chuyển cảnh",
+  "screensaverMediaLoadingPhotos": "Đang tải ảnh...",
+  "screensaverMediaCopying": "Đang sao chép ảnh {index} / {total}...",
+  "screensaverMediaCopyFailed": "Không thể sao chép ảnh",
+  "screensaverMediaSmallerSelection": "Hãy thử chọn ít ảnh hơn.",
+  "screensaverMediaNoPhotos": "Chưa chọn ảnh nào",
+  "screensaverMediaSelected": "Đã chọn {count}",
+  "screensaverMediaPickOnDevice": "Chưa chọn mục nào. Hãy chọn trên thiết bị."
+}

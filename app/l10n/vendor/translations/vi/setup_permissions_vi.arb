@@ -1,0 +1,16 @@
+{
+  "@@locale": "vi",
+  "setupPermissionLead": "Android sẽ yêu cầu các quyền này. Mọi quyền đều được yêu cầu ngay từ đầu để kiosk không bao giờ làm gián đoạn bạn về sau.",
+  "setupRemotePermissionLead": "Android yêu cầu các quyền này trực tiếp trên máy tính bảng. Hãy đến thiết bị và chấp nhận các lời nhắc, sau đó hoàn tất tại đây.",
+  "setupMicrophoneHelp": "Voice Satellite và liên lạc nội bộ cần quyền truy cập micrô",
+  "setupNotificationListening": "Cho phép thông báo liên tục của Dịch vụ Kiosk Satellite, cho biết các tính năng đang được duy trì hoạt động và khi nào kiosk đang lắng nghe.",
+  "setupBatteryService": "Cho phép Dịch vụ Kiosk Satellite chạy nền mà không bị tạm dừng hoặc tắt.",
+  "setupOverlayBoot": "Cho phép Kiosk Satellite tự quay lại sau sự cố và khởi chạy khi thiết bị khởi động.",
+  "setupOverlayCrash": "Cho phép Kiosk Satellite tự quay lại màn hình sau sự cố.",
+  "setupBrightnessHelp": "Cho phép Kiosk Satellite đặt độ sáng thực tế của tấm nền màn hình (sửa đổi cài đặt hệ thống).",
+  "setupScreenControl": "Điều khiển màn hình",
+  "setupScreenControlHelp": "Cho phép Kiosk Satellite tắt màn hình theo yêu cầu (quản trị viên thiết bị).",
+  "setupGrantPermissions": "Cấp quyền trên thiết bị",
+  "setupRequestingPermissions": "Đang yêu cầu trên thiết bị…",
+  "setupPermissionsRequested": "Đã yêu cầu quyền trên thiết bị"
+}

@@ -1,0 +1,14 @@
+{
+  "@@locale": "vi",
+  "pluginCharts": "Biểu đồ",
+  "pluginReadings": "Chỉ số",
+  "pluginWaitingForSamples": "Đang chờ mẫu dữ liệu",
+  "pluginLatest": "Mới nhất",
+  "pluginSelected": "Đã chọn",
+  "pluginNoDataYet": "Chưa có dữ liệu",
+  "pluginTapOrDragToInspectSamplesDoubleTapTo": "Chạm hoặc kéo để xem chi tiết mẫu dữ liệu. Chạm hai lần để theo dõi dữ liệu mới nhất.",
+  "pluginNoData": "Không có dữ liệu",
+  "pluginOn": "Bật",
+  "pluginEmpty": "Trống",
+  "pluginChartKeyboardHelp": "Dùng phím mũi tên để xem chi tiết mẫu dữ liệu và phím End để xem dữ liệu mới nhất."
+}
