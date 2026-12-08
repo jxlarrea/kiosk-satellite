@@ -115,6 +115,29 @@ class SendspinManager extends Manager {
   /// setting waits for a source that can use it.
   bool get queueOpen =>
       _settings.get(defs.sendspinFullscreenQueue) && queueAvailable;
+
+  /// What reads [queueItems] besides the Now Playing view's panel, such
+  /// as a native dashboard card that lists the queue.
+  final _queueHolders = <Object>{};
+
+  /// Whether to keep [queueItems] fetched: for the panel, or while
+  /// something holds it.
+  bool get _queueWanted =>
+      queueOpen || (_queueHolders.isNotEmpty && queueAvailable);
+
+  /// Keeps the queue fetched for [holder] until [releaseQueue], with the
+  /// panel off.
+  void holdQueue(Object holder) {
+    final first = _queueHolders.isEmpty;
+    _queueHolders.add(holder);
+    if (first && !queueOpen && queueAvailable) unawaited(refreshQueue());
+  }
+
+  void releaseQueue(Object holder) {
+    if (!_queueHolders.remove(holder)) return;
+    if (_queueHolders.isEmpty && !queueOpen) queueItems.value = const [];
+  }
+
   String _queueId = '';
 
   /// Whether the playing track is a favorite in Music Assistant: null
@@ -1409,7 +1432,9 @@ class SendspinManager extends Manager {
     });
     bus.on<PluginPlayerQueueChanged>().listen((e) {
       final remote = _remote;
-      if (remote is PluginRemotePlayer && remote.pick == e.pick && queueOpen) {
+      if (remote is PluginRemotePlayer &&
+          remote.pick == e.pick &&
+          _queueWanted) {
         unawaited(refreshQueue());
       }
     });
@@ -1473,7 +1498,7 @@ class SendspinManager extends Manager {
       if (e.key == defs.sendspinFullscreenQueue.key) {
         if (e.value == true) {
           unawaited(refreshQueue());
-        } else {
+        } else if (_queueHolders.isEmpty) {
           queueItems.value = const [];
         }
       }
@@ -2821,7 +2846,7 @@ class SendspinManager extends Manager {
   /// An album cover came in after the panel listed the queue: list it
   /// again, now with that album's rows drawn.
   void _onAirPlayCover() {
-    if (_remote is AirPlayPlayer && queueOpen) unawaited(refreshQueue());
+    if (_remote is AirPlayPlayer && _queueWanted) unawaited(refreshQueue());
   }
 
   @override
@@ -3129,7 +3154,7 @@ class SendspinManager extends Manager {
     if (sig != _watchSig) {
       final first = _watchSig.isEmpty;
       _watchSig = sig;
-      if (!first && queueOpen) unawaited(refreshQueue());
+      if (!first && _queueWanted) unawaited(refreshQueue());
     }
   }
 
@@ -3242,7 +3267,7 @@ class SendspinManager extends Manager {
       return;
     }
     unawaited(_refreshFavorite());
-    if (queueOpen) unawaited(refreshQueue());
+    if (_queueWanted) unawaited(refreshQueue());
   }
 
   Future<void> _refreshFavorite() async {

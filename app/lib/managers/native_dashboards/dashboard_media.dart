@@ -36,4 +36,19 @@ abstract class DashboardMedia {
   /// Opens the full-screen Now Playing view, as a tap on the floating
   /// player does.
   Future<void> showNowPlaying();
+
+  /// The player's queue as the Now Playing view's panel lists it: `id`,
+  /// `title`, `artist`, `artworkUrl`, `durationMs`, `current` and
+  /// `played`, what has played included. Empty for a player with no
+  /// queue, and kept fetched only between [holdQueue] and
+  /// [releaseQueue].
+  ValueListenable<List<Map<String, Object?>>> get queue;
+
+  /// How many items follow the playing one.
+  ValueListenable<int> get queueUpNext;
+  void holdQueue(Object holder);
+  void releaseQueue(Object holder);
+
+  /// Plays the queue's item [id], as a tap on a row of the panel does.
+  Future<void> playQueueItem(String id);
 }

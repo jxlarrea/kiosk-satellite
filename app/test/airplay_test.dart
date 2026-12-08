@@ -340,6 +340,46 @@ void main() {
       messenger.setMockMethodCallHandler(airplay, null);
     });
 
+    test('a holder keeps the queue fetched with the panel off', () async {
+      await boot();
+      bus.publish(
+        const AirPlaySessionChanged({
+          'client': "Jane's iPhone",
+          'playing': true,
+          'title': 'Song',
+          'artist': 'Band',
+          'remote': true,
+          'remoteStatus': true,
+        }),
+      );
+      await pumpEventQueue();
+      expect(manager.queueOpen, isFalse);
+      expect(manager.queueItems.value, isEmpty);
+      final card = Object();
+      manager.holdQueue(card);
+      await pumpEventQueue();
+      expect(manager.queueItems.value.map((r) => r['title']), [
+        'Song',
+        'Next song',
+      ]);
+      // A new track lists the queue again while it is held.
+      airplayCalls.clear();
+      bus.publish(
+        const AirPlaySessionChanged({
+          'client': "Jane's iPhone",
+          'playing': true,
+          'title': 'Next song',
+          'artist': 'Band',
+          'remote': true,
+          'remoteStatus': true,
+        }),
+      );
+      await pumpEventQueue();
+      expect(airplayCalls.where((c) => c.method == 'queue'), isNotEmpty);
+      manager.releaseQueue(card);
+      expect(manager.queueItems.value, isEmpty);
+    });
+
     test('follows the sender and keeps the Sendspin player offline', () async {
       await boot();
       // The Sendspin player never starts while AirPlay is the pick, and

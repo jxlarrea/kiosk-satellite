@@ -5009,6 +5009,98 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a plugin card lists the player\'s queue and plays from it', (
+      tester,
+    ) async {
+      final media = _FakeMedia();
+      manager.media = media;
+      final card = PluginCard.fromManifest(
+        'posters',
+        {'key': 'queue', 'name': 'Queue'},
+        {
+          'type': 'column',
+          'children': [
+            {'type': 'text', 'text': '="Up next " + player.up_next'},
+            {
+              'type': 'repeat',
+              'items': '=player.queue',
+              'template': {
+                'type': 'box',
+                'tap': {
+                  'action': 'player',
+                  'command': 'play_item',
+                  'id': '=item.id',
+                },
+                'children': [
+                  {
+                    'type': 'text',
+                    'text':
+                        '=(item.current ? "> " : "") + item.title + " " + '
+                        'item.duration + " " + (item.artwork ?? "-")',
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      )!;
+      dashboardPluginCards.replaceAll({card.type: card});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      Future<void> draw(bool shown) => tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Builder(
+            builder: (c) => shown
+                ? SizedBox(
+                    width: 400,
+                    height: 600,
+                    child: DashboardCardView(
+                      card: DashboardCard.fromJson({'type': card.type}, 'card'),
+                      scope: CardScope(
+                        manager,
+                        DashboardTheme.of(c),
+                        DashboardMetrics.of(ScreenClass.regular),
+                      ),
+                    ),
+                  )
+                : const SizedBox(),
+          ),
+        ),
+      );
+      await draw(true);
+      await tester.pump();
+      // Reading the queue keeps it fetched while the card shows.
+      expect(media.queueHolders, hasLength(1));
+      expect(find.text('Up next 0'), findsOneWidget);
+      media.queue.value = [
+        {'id': 'a', 'title': 'Before', 'played': true, 'current': false},
+        {
+          'id': 'b',
+          'title': 'Teardrop',
+          'durationMs': 330000,
+          'artworkUrl': 'https://ma.local/b.jpg',
+          'current': true,
+        },
+        {'id': 'c', 'title': 'Angel', 'durationMs': 380000, 'current': false},
+      ];
+      media.queueUpNext.value = 1;
+      await tester.pump();
+      // From the playing item on.
+      expect(find.text('Up next 1'), findsOneWidget);
+      expect(find.textContaining('Before'), findsNothing);
+      expect(
+        find.text('> Teardrop 330 player:https://ma.local/b.jpg'),
+        findsOneWidget,
+      );
+      expect(find.text('Angel 380 -'), findsOneWidget);
+      await tester.tap(find.text('Angel 380 -'));
+      await tester.pump();
+      expect(media.playedItems, ['c']);
+      await draw(false);
+      expect(media.queueHolders, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a skin draws a built-in card from its template', (
       tester,
     ) async {
@@ -5538,6 +5630,20 @@ class _FakeMedia implements DashboardMedia {
   int nowPlayingShown = 0;
   @override
   Future<void> showNowPlaying() async => nowPlayingShown++;
+  @override
+  final ValueNotifier<List<Map<String, Object?>>> queue = ValueNotifier(
+    const [],
+  );
+  @override
+  final ValueNotifier<int> queueUpNext = ValueNotifier(0);
+  final queueHolders = <Object>{};
+  @override
+  void holdQueue(Object holder) => queueHolders.add(holder);
+  @override
+  void releaseQueue(Object holder) => queueHolders.remove(holder);
+  final playedItems = <String>[];
+  @override
+  Future<void> playQueueItem(String id) async => playedItems.add(id);
 }
 
 class _FakeTextures implements CardTextureHost {

@@ -86,6 +86,9 @@ class _TemplateCardViewState extends State<TemplateCardView> {
   /// The kiosk's player, followed while the template reads `player`.
   ValueListenable<Map<String, Object?>?>? _player;
 
+  /// The player whose queue the template reads, held fetched meanwhile.
+  DashboardMedia? _queueOf;
+
   @override
   void initState() {
     super.initState();
@@ -112,6 +115,7 @@ class _TemplateCardViewState extends State<TemplateCardView> {
     _data?.removeListener(_changed);
     _view?.removeListener(_changed);
     _player?.removeListener(_changed);
+    _releaseQueue();
     _tick?.cancel();
     for (final w in _watched.values) {
       w.removeListener(_changed);
@@ -159,6 +163,14 @@ class _TemplateCardViewState extends State<TemplateCardView> {
       _player?.removeListener(_changed);
       _player = player?..addListener(_changed);
     }
+    final queueOf = s.queue ? widget.scope.manager.media : null;
+    if (queueOf != _queueOf) {
+      _releaseQueue();
+      _queueOf = queueOf
+        ?..queue.addListener(_changed)
+        ..queueUpNext.addListener(_changed)
+        ..holdQueue(this);
+    }
     final weather = s.forecastOf;
     if (weather != _forecastOf) {
       if (_forecastOf != null) {
@@ -171,6 +183,14 @@ class _TemplateCardViewState extends State<TemplateCardView> {
           : widget.scope.manager.watchForecast(weather);
       _forecast?.addListener(_changed);
     }
+  }
+
+  void _releaseQueue() {
+    _queueOf
+      ?..queue.removeListener(_changed)
+      ..queueUpNext.removeListener(_changed)
+      ..releaseQueue(this);
+    _queueOf = null;
   }
 
   void _schedule() {
@@ -267,6 +287,7 @@ class _Scope implements TemplateScope {
   bool minutes = false;
   bool views = false;
   bool player = false;
+  bool queue = false;
   String? forecastOf;
 
   _Scope with_(Map<String, Object?> more) {
@@ -568,6 +589,8 @@ class _PlayerMap extends MapBase<String, Object?> {
     'name',
     'commands',
     'library',
+    'queue',
+    'up_next',
   ];
 
   DashboardMedia? get _media => scope.card.manager.media;
@@ -634,6 +657,31 @@ class _PlayerMap extends MapBase<String, Object?> {
         ];
       case 'library':
         return media?.libraryAvailable ?? false;
+      case 'queue':
+        // From the playing item on: what has played stays in the Now
+        // Playing view's panel.
+        scope._root.queue = true;
+        return [
+          for (final row in media?.queue.value ?? const <Map>[])
+            if (row['played'] != true)
+              {
+                'id': row['id'],
+                'title': row['title'],
+                'artist': '${row['artist'] ?? ''}'.isEmpty
+                    ? null
+                    : row['artist'],
+                'artwork': row['artworkUrl'] == null
+                    ? null
+                    : 'player:${row['artworkUrl']}',
+                'duration': row['durationMs'] is num
+                    ? (row['durationMs'] as num) / 1000
+                    : null,
+                'current': row['current'] == true,
+              },
+        ];
+      case 'up_next':
+        scope._root.queue = true;
+        return media?.queueUpNext.value ?? 0;
     }
     return null;
   }

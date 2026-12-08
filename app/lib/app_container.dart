@@ -1241,4 +1241,20 @@ class _KioskDashboardMedia implements DashboardMedia {
 
   @override
   Future<void> showNowPlaying() => c.sendspin.showFullscreen();
+
+  @override
+  ValueListenable<List<Map<String, Object?>>> get queue =>
+      c.sendspin.queueItems;
+
+  @override
+  ValueListenable<int> get queueUpNext => c.sendspin.queueUpNext;
+
+  @override
+  void holdQueue(Object holder) => c.sendspin.holdQueue(holder);
+
+  @override
+  void releaseQueue(Object holder) => c.sendspin.releaseQueue(holder);
+
+  @override
+  Future<void> playQueueItem(String id) => c.sendspin.playQueueItem(id);
 }

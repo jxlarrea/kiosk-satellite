@@ -2054,8 +2054,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
 
   /// Steers the kiosk's player by the action's `command`: `play`,
   /// `pause`, `play_pause`, `next`, `previous`, `mute` (mute or unmute),
-  /// `volume` to the action's `volume` from 0 to 1, or `now_playing` to
-  /// open the full screen Now Playing view.
+  /// `volume` to the action's `volume` from 0 to 1, `now_playing` to
+  /// open the full screen Now Playing view, or `play_item` to play the
+  /// queue's item `id`.
   Future<void> _player(Map<String, Object?> action) async {
     final player = media;
     if (player == null) return;
@@ -2075,6 +2076,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         await player.setVolume((level.clamp(0, 1) * 100).round());
       case 'now_playing':
         await player.showNowPlaying();
+      case 'play_item':
+        final id = '${action['id'] ?? ''}';
+        if (id.isNotEmpty) await player.playQueueItem(id);
     }
   }
 
