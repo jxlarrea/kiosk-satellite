@@ -553,6 +553,49 @@ void main() {
     );
   });
 
+  testWidgets('a Navigation button goes to a view or opens a popup', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    final d = NativeDashboard.fromJson({
+      'schema': 1,
+      'id': 'home',
+      'path': 'home',
+      'title': 'Home',
+      'views': [
+        {
+          'path': 'areas',
+          'title': 'Areas',
+          'sections': [
+            {
+              'cards': [
+                {
+                  'type': 'popup',
+                  'name': 'Her office',
+                  'hash': 'her-office',
+                  'cards': <Object?>[],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    final buttons = navigationButtonsRow(context, {
+      'type': 'navigation',
+    }, d.views);
+    expect(buttons.options, [
+      ('areas', 'Areas'),
+      ('#her-office', 'Popup · Her office'),
+    ]);
+    // An unnamed button takes the view's title or the popup's own name.
+    expect(navigationTargetName('areas', 'Areas'), 'Areas');
+    expect(
+      navigationTargetName('#her-office', 'Popup · Her office'),
+      'Her office',
+    );
+  });
+
   testWidgets('a card never offers two settings with the same id', (
     tester,
   ) async {

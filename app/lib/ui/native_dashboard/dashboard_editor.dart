@@ -4660,14 +4660,18 @@ class _NavButtonDialogState extends State<_NavButtonDialog> {
               ? null
               : () => Navigator.pop(context, {
                   'icon': _icon ?? 'mdi:circle-outline',
-                  // A view's button takes the view's name until named.
+                  // A view's or a popup's button takes its name until
+                  // named.
                   'name': _name.text.trim().isNotEmpty
                       ? _name.text.trim()
-                      : widget.views
-                                .where((v) => v.$1 == path)
-                                .firstOrNull
-                                ?.$2 ??
-                            '',
+                      : navigationTargetName(
+                          path,
+                          widget.views
+                                  .where((v) => v.$1 == path)
+                                  .firstOrNull
+                                  ?.$2 ??
+                              '',
+                        ),
                   'navigation_path': path,
                   'icon_color': ?_color,
                 }),

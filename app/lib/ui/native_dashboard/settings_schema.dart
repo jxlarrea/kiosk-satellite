@@ -2427,6 +2427,33 @@ List<SettingGroup> viewSettings(
 /// `icon`, `name`, `navigation_path` (a view's path or a link such as
 /// `ks://calendar`) and `icon_color`. The row's options are the views to
 /// go to. Clearing it goes back to the views.
+/// The popups of a dashboard with [views], for a Go to list: each by its
+/// `#` link, named "Popup · " and its name.
+List<(String, String)> popupOptions(
+  BuildContext context,
+  List<DashboardView> views,
+) {
+  final l = l10n(context);
+  return [
+    for (final v in views)
+      for (final section in [?v.header, ...v.sections, ?v.footer])
+        for (final c in section.cards)
+          if (c.isPopup && c.popupHash.isNotEmpty)
+            (
+              '#${c.popupHash}',
+              '${l.nativeDashboardsPopup} · ${c.name ?? c.popupHash}',
+            ),
+  ];
+}
+
+/// The name a Navigation button takes from what it goes to, until named:
+/// a view's title, or a popup's name without the "Popup · " before it.
+String navigationTargetName(String path, String label) {
+  if (!path.startsWith('#')) return label;
+  final dot = label.indexOf(' · ');
+  return dot < 0 ? label : label.substring(dot + 3);
+}
+
 SettingRow navigationButtonsRow(
   BuildContext context,
   Map<String, Object?> card,
@@ -2451,7 +2478,11 @@ SettingRow navigationButtonsRow(
                 'navigation_path': v.path,
               },
           ],
-    options: [for (final v in views) (v.path, v.title)],
+    // Its views, and its popups, which a button opens over the view.
+    options: [
+      for (final v in views) (v.path, v.title),
+      ...popupOptions(context, views),
+    ],
     allowClear: custom,
     apply: (v) => withField(card, 'buttons', v is List ? v : null),
   );
@@ -2606,16 +2637,7 @@ List<SettingRow> actionRows(
   final path = '${own?['navigation_path'] ?? ''}';
   const link = '\u0000link';
   // The dashboard's popups go in the list too, each by its `#` link.
-  final popups = [
-    for (final v in views)
-      for (final section in [?v.header, ...v.sections, ?v.footer])
-        for (final c in section.cards)
-          if (c.isPopup && c.popupHash.isNotEmpty)
-            (
-              '#${c.popupHash}',
-              '${l.nativeDashboardsPopup} · ${c.name ?? c.popupHash}',
-            ),
-  ];
+  final popups = popupOptions(context, views);
   final isView =
       views.any((v) => v.path == path) || popups.any((p) => p.$1 == path);
   return [

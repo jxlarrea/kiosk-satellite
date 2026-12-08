@@ -896,8 +896,10 @@ function editNavButton(button, views) {
     save.addEventListener('click', () => {
       const path = st.target === LINK ? url.value.trim() : st.target;
       if (!path) { url.focus(); return; }
-      // A view's button takes the view's name until named.
-      const named = name.value.trim() || (views.find(([v]) => v === path)?.[1] ?? '');
+      // A view's or a popup's button takes its name until named, a popup's
+      // without the "Popup · " before it.
+      const label = views.find(([v]) => v === path)?.[1] ?? '';
+      const named = name.value.trim() || (path.startsWith('#') && label.includes(' · ') ? label.slice(label.indexOf(' · ') + 3) : label);
       done({
         icon: st.icon || 'mdi:circle-outline',
         name: named,
