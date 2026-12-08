@@ -144,11 +144,12 @@ class MarkdownCard extends StatelessWidget {
       variables: {'config': config},
       builder: (context, values, error) {
         // An icon tag becomes an inline image of the mdi scheme, which
-        // the image builder draws as the icon.
-        final text = values['content']!.replaceAllMapped(
-          _haIcon,
-          (match) => '![](${match[1]})',
-        );
+        // the image builder draws as the icon. Blank lines around the text
+        // go, as Home Assistant drops them from what a template renders:
+        // with soft line breaks each would be an empty line (#1782).
+        final text = markdownText(
+          values['content']!,
+        ).replaceAllMapped(_haIcon, (match) => '![](${match[1]})');
         final body = Padding(
           padding: EdgeInsets.all(m.inset),
           child: Column(
@@ -323,6 +324,12 @@ class _RenderReportHeight extends RenderProxyBox {
   }
 }
 
+/// A Markdown card's text without the blank lines before it and the
+/// whitespace after it. Spaces at its start stay: they can open a code
+/// block.
+String markdownText(String content) =>
+    content.replaceFirst(RegExp(r'^(?:[ \t]*\r?\n)+'), '').trimRight();
+
 /// The height a Markdown card takes sized to its text: what it measured
 /// once drawn, or before that a guess from the lines it was given.
 double markdownCardHeight(
@@ -332,7 +339,7 @@ double markdownCardHeight(
 ) {
   final measured = measuredCardHeights.of(card, width);
   if (measured != null) return measured;
-  final content = '${card.config['content'] ?? ''}';
+  final content = markdownText('${card.config['content'] ?? ''}');
   final lines = content.isEmpty ? 1 : '\n'.allMatches(content).length + 1;
   final title = card.config['title'] is String ? m.title + m.gap : 0.0;
   return 2 * m.inset + title + lines * m.name * 1.4;

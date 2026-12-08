@@ -1181,6 +1181,22 @@ void main() {
     expect(taps, 1);
   });
 
+  test('a Markdown card leaves out blank lines around its text '
+      '(issue #1782)', () {
+    expect(markdownText('Hello\n'), 'Hello');
+    expect(markdownText('Hello\n\n  '), 'Hello');
+    expect(markdownText('\n\nHello\nWorld'), 'Hello\nWorld');
+    // Spaces that open a code block stay.
+    expect(markdownText('\n    code'), '    code');
+    final m = DashboardMetrics.of(ScreenClass.regular);
+    DashboardCard md(String content) =>
+        DashboardCard.fromJson({'type': 'markdown', 'content': content}, 'md');
+    expect(
+      markdownCardHeight(md('One line\n'), 300, m),
+      markdownCardHeight(md('One line'), 300, m),
+    );
+  });
+
   test('a Mini graph labels its values and times (issue #1776)', () {
     // Round steps for the values, three or so up the graph.
     expect(GraphPainter.niceStep(4.2 / 3), 1);
