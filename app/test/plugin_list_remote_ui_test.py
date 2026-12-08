@@ -452,7 +452,9 @@ try:
         assert order == ['label', 'custom', 'face', 'hands', 'size', 'summary'], order
         # The group a revealed row brings shows after the declared ones,
         # with its button closing it.
-        titles = root.locator('.card-title').all_text_contents()
+        # The Storage group is built hidden and shows only once the plugin
+        # has files, so only the visible titles count.
+        titles = root.locator('.card-title:visible').all_text_contents()
         assert titles == ['Look', 'Accents'], titles
         accents = root.locator('.card:has([data-setting-key="accent"]) > .row')
         expect(accents).to_have_count(2)

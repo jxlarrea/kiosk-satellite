@@ -20,6 +20,7 @@ if os.environ.get('KS_TEST_SPANISH'):
 ids=json.loads((APP/'l10n/esphome_text.json').read_text())
 settings_ids=json.loads((APP/'l10n/settings.json').read_text())
 options=json.loads((APP/'l10n/setting_options.json').read_text())
+placeholders=json.loads((APP/'l10n/setting_placeholders.json').read_text())
 STR=r'''(?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")'''
 def field(block,name):
     m=re.search(r'\b'+name+r':\s*((?:'+STR+r'\s*)+),',block)
@@ -32,6 +33,8 @@ for block in re.findall(r'const \w+ = SettingDef<[^>]+>\((.*?)\n\);',(APP/'lib/m
     s={name:field(block,name) for name in ['key','title','description','category','section','subpage','dependsOn','placeholder']}
     s.update(type=kind,value=values.get(key,True if kind=='boolean' else 0.3 if kind=='number' else ''),hidden='hidden: true' in block)
     s.update(titleMessageId=settings_ids[key]['title'],descriptionMessageId=settings_ids[key]['description'])
+    # The device sends each placeholder's message id, as for titles.
+    if key in placeholders:s.update(placeholderMessageId=placeholders[key])
     if key in options:s.update(options=list(options[key]),optionLabels={v:english[k] for v,k in options[key].items()},optionMessageIds=options[key])
     for prop in ['min','max','step']:
         m=re.search(r'\b'+prop+r': ([\d.]+)',block)
