@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart' show kDoubleTapSlop, kDoubleTapTimeout;
 import 'package:flutter/material.dart';
 
 import '../../l10n/messages.dart';
@@ -296,6 +298,273 @@ MapPlace _place(
   );
 }
 
+/// The level a map at [zoom] takes its tiles from: the nearest one.
+int mapTileLevel(double zoom) =>
+    zoom.round().clamp(mapMinZoom.toInt(), mapMaxZoom.toInt());
+
+/// The columns and rows of level [z] a map [size] across shows around
+/// [center] at [zoom]. Columns run past the world's edges, where the map
+/// repeats. Rows stop at them.
+({int x0, int x1, int y0, int y1}) mapTileRange(
+  Offset center,
+  double zoom,
+  Size size,
+  int z,
+) {
+  final n = 1 << z;
+  final scale = mapTileSize * math.pow(2, zoom);
+  final w = size.width / 2 / scale, h = size.height / 2 / scale;
+  return (
+    x0: ((center.dx - w) * n).floor(),
+    x1: ((center.dx + w) * n).floor(),
+    y0: math.max(0, ((center.dy - h) * n).floor()),
+    y1: math.min(n - 1, ((center.dy + h) * n).floor()),
+  );
+}
+
+/// Where a map looks: its center, in world units, and its zoom. What draws
+/// the map listens to it, so a finger moving the map paints it again
+/// without building it again.
+class MapCamera extends ChangeNotifier {
+  Offset get center => _center;
+  Offset _center = const Offset(.5, .5);
+
+  double get zoom => _zoom;
+  double _zoom = mapDefaultZoom;
+
+  /// A world unit in logical pixels.
+  double get scale => mapTileSize * math.pow(2, _zoom).toDouble();
+
+  /// Looks at [center] with [zoom]. [quiet] tells no listener, for a move
+  /// made while the map builds, which draws it anyway.
+  void move(Offset center, double zoom, {bool quiet = false}) {
+    if (center == _center && zoom == _zoom) return;
+    _center = center;
+    _zoom = zoom;
+    if (!quiet) notifyListeners();
+  }
+}
+
+class _MapTile {
+  _MapTile(this.z, this.x, this.y);
+
+  final int z, x, y;
+  ImageProvider? provider;
+  ImageInfo? info;
+  bool wanted = false;
+  bool loading = false;
+
+  /// The last try failed. It is tried again a few times while in view.
+  bool failed = false;
+  int failures = 0;
+
+  /// Its turn to load: lower goes first.
+  double order = 0;
+}
+
+/// The tiles of one map: the ones in view, loaded in order, and let go as
+/// they leave it.
+///
+/// The level above loads first, whose few tiles cover the map, then the
+/// map's own level from the middle out. Only so many load at once, so a
+/// tile that left the view before its turn, as in a fling or a pinch
+/// through several levels, is never asked for. Requests are cheap side by
+/// side even on a slow kiosk, so the limit is high enough to fill a small
+/// screen in two rounds.
+class MapTiles extends ChangeNotifier {
+  MapTiles({required this.source, this.parallel = 16});
+
+  /// The picture of tile [x], [y] of level [z], or null with none to load.
+  final ImageProvider? Function(int z, int x, int y) source;
+
+  /// How many tiles load at once.
+  final int parallel;
+
+  /// How often a tile is tried before it is left out.
+  static const _tries = 3;
+
+  final _tiles = <int, _MapTile>{};
+  var _queue = <_MapTile>[];
+  int _loading = 0;
+  bool _pumping = false;
+  bool _quiet = false;
+  bool _disposed = false;
+  Timer? _retry;
+  ({Offset center, double zoom, Size size})? _view;
+
+  static int _key(int z, int x, int y) => (z * 0x100000 + x) * 0x100000 + y;
+
+  /// How many tiles are loading now.
+  int get loading => _loading;
+
+  /// How many tiles it holds: in view, or on their way.
+  int get held => _tiles.length;
+
+  /// The tile [x], [y] of level [z] when it is loaded.
+  ui.Image? image(int z, int x, int y) => _tiles[_key(z, x, y)]?.info?.image;
+
+  /// Takes the tiles a map [size] across shows around [center] at [zoom]:
+  /// its level's and the level above's, which draws while they load. The
+  /// rest are let go. Tells no listener: whoever moves the map draws it.
+  void show(Offset center, double zoom, Size size) {
+    if (_disposed || size.isEmpty) return;
+    _view = (center: center, zoom: zoom, size: size);
+    for (final t in _tiles.values) {
+      t.wanted = false;
+    }
+    final queue = <_MapTile>[];
+    final z = mapTileLevel(zoom);
+    for (final level in [if (z > 1) z - 1, z]) {
+      final n = 1 << level;
+      final r = mapTileRange(center, zoom, size, level);
+      final mx = center.dx * n - .5, my = center.dy * n - .5;
+      for (var y = r.y0; y <= r.y1; y++) {
+        for (var x = r.x0; x <= r.x1; x++) {
+          final wx = ((x % n) + n) % n;
+          final t = _tiles.putIfAbsent(
+            _key(level, wx, y),
+            () => _MapTile(level, wx, y),
+          );
+          if (t.wanted) continue;
+          t.wanted = true;
+          if (t.info != null || t.loading || t.failed) continue;
+          final dx = x - mx, dy = y - my;
+          t.order = (level == z ? 1e9 : 0) + dx * dx + dy * dy;
+          queue.add(t);
+        }
+      }
+    }
+    _tiles.removeWhere((_, t) {
+      // One on its way stays until it lands, so the count of loads holds.
+      if (t.wanted || t.loading) return false;
+      t.info?.dispose();
+      t.info = null;
+      return true;
+    });
+    // What the image cache holds shows at once, ahead of the line.
+    final cache = PaintingBinding.instance.imageCache;
+    final held = <_MapTile>[];
+    queue.removeWhere((t) {
+      final provider = t.provider ??= source(t.z, t.x, t.y);
+      if (provider == null) {
+        t.failed = true;
+        t.failures = _tries;
+        return true;
+      }
+      final status = cache.statusForKey(provider);
+      if (!status.tracked || status.pending) return false;
+      held.add(t);
+      return true;
+    });
+    // The next to load is the last, which is cheap to take.
+    queue.sort((a, b) => b.order.compareTo(a.order));
+    _queue = queue;
+    _quiet = true;
+    held.forEach(_load);
+    _pump();
+    _quiet = false;
+  }
+
+  /// Lets every tile go, for a map whose tiles now come from elsewhere.
+  void reset() {
+    for (final t in _tiles.values) {
+      t.info?.dispose();
+      t.info = null;
+    }
+    // Those on their way find themselves gone when they land.
+    _tiles.clear();
+    _queue = [];
+  }
+
+  void _pump() {
+    if (_pumping || _disposed) return;
+    _pumping = true;
+    while (_loading < parallel && _queue.isNotEmpty) {
+      final t = _queue.removeLast();
+      if (t.wanted && !t.loading && !t.failed && t.info == null) _load(t);
+    }
+    _pumping = false;
+  }
+
+  void _load(_MapTile t) {
+    final key = _key(t.z, t.x, t.y);
+    t.loading = true;
+    _loading++;
+    final stream = t.provider!.resolve(ImageConfiguration.empty);
+    late final ImageStreamListener listener;
+    void landed() {
+      t.loading = false;
+      _loading--;
+      stream.removeListener(listener);
+    }
+
+    listener = ImageStreamListener(
+      (info, _) {
+        if (!t.loading) {
+          info.dispose();
+          return;
+        }
+        landed();
+        final mine = identical(_tiles[key], t);
+        if (_disposed || !mine || !t.wanted) {
+          info.dispose();
+          if (mine) _tiles.remove(key);
+        } else {
+          t.info = info;
+          t.failures = 0;
+          if (!_quiet) notifyListeners();
+        }
+        _pump();
+      },
+      onError: (error, _) {
+        if (!t.loading) return;
+        landed();
+        t.failed = true;
+        // A tile the server does not have stays missing: a Home Assistant
+        // older than its map tiles, or a level past a server's last.
+        final missing =
+            error is NetworkImageLoadException && error.statusCode == 404;
+        t.failures = missing ? _tries : t.failures + 1;
+        if (!_disposed && identical(_tiles[key], t)) {
+          if (!t.wanted) {
+            _tiles.remove(key);
+          } else if (t.failures < _tries) {
+            _retry ??= Timer(const Duration(seconds: 4), _tryAgain);
+          }
+        }
+        _pump();
+      },
+    );
+    stream.addListener(listener);
+  }
+
+  /// Asks again for the tiles in view that failed, as when Home Assistant
+  /// was not there yet.
+  void _tryAgain() {
+    _retry = null;
+    final view = _view;
+    if (_disposed || view == null) return;
+    var any = false;
+    for (final t in _tiles.values) {
+      if (t.failed && t.failures < _tries) {
+        t.failed = false;
+        any = true;
+      }
+    }
+    if (!any) return;
+    show(view.center, view.zoom, view.size);
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _retry?.cancel();
+    reset();
+    super.dispose();
+  }
+}
+
 /// Home Assistant's map card: the card's entities on a street map, zones as
 /// circles, with where they went over `hours_to_show`. It pans and zooms
 /// with a finger, and opens full screen.
@@ -321,9 +590,7 @@ class MapCard extends StatelessWidget {
         scope: scope,
         interactive: !editing && card.config['interactive'] != false,
         tappable: !editing,
-        onFullscreen: editing || card.config['show_fullscreen'] == false
-            ? null
-            : () => unawaited(showFullscreenMap(context, card, scope)),
+        fullscreen: !editing && card.config['show_fullscreen'] != false,
       ),
     );
     return CardShell(
@@ -355,31 +622,40 @@ class MapCard extends StatelessWidget {
 }
 
 /// [card]'s map over the whole screen, always panned and zoomed by hand,
-/// with a button that closes it.
+/// with a button that closes it. It starts with the [trails] its card drew.
 Future<void> showFullscreenMap(
   BuildContext context,
   DashboardCard card,
-  CardScope scope,
-) => showGeneralDialog<void>(
-  context: context,
-  barrierDismissible: false,
-  transitionDuration: const Duration(milliseconds: 180),
-  pageBuilder: (dialog, _, _) => Theme(
-    data: dashboardMaterialTheme(Theme.of(context), scope.theme),
-    child: Material(
-      color: scope.theme.background,
-      child: MapView(
-        card: card,
-        scope: scope,
-        interactive: true,
-        tappable: true,
-        onClose: () => Navigator.of(dialog).maybePop(),
+  CardScope scope, {
+  Map<String, List<Offset>>? trails,
+}) {
+  final theme = dashboardMaterialTheme(Theme.of(context), scope.theme);
+  return Navigator.of(context, rootNavigator: true).push<void>(
+    PageRouteBuilder<void>(
+      // The map covers the dashboard, which is not drawn under it: a pan
+      // draws the map alone.
+      opaque: true,
+      transitionDuration: const Duration(milliseconds: 180),
+      reverseTransitionDuration: const Duration(milliseconds: 180),
+      pageBuilder: (route, _, _) => Theme(
+        data: theme,
+        child: Material(
+          color: scope.theme.background,
+          child: MapView(
+            card: card,
+            scope: scope,
+            interactive: true,
+            tappable: true,
+            trails: trails,
+            onClose: () => Navigator.of(route).maybePop(),
+          ),
+        ),
       ),
+      transitionsBuilder: (_, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
     ),
-  ),
-  transitionBuilder: (_, animation, _, child) =>
-      FadeTransition(opacity: animation, child: child),
-);
+  );
+}
 
 /// The map itself, filling its box.
 class MapView extends StatefulWidget {
@@ -389,7 +665,8 @@ class MapView extends StatefulWidget {
     required this.scope,
     required this.interactive,
     required this.tappable,
-    this.onFullscreen,
+    this.fullscreen = false,
+    this.trails,
     this.onClose,
   });
 
@@ -402,8 +679,12 @@ class MapView extends StatefulWidget {
   /// Whether a tap on a marker opens its more info: not in the editor.
   final bool tappable;
 
-  /// Opens it full screen, or null for no button.
-  final VoidCallback? onFullscreen;
+  /// Whether it has a button that opens it full screen.
+  final bool fullscreen;
+
+  /// The trails to start with, in world units by entity, for a map opened
+  /// from one that has them. Null asks Home Assistant.
+  final Map<String, List<Offset>>? trails;
 
   /// Closes it when full screen, or null for no button.
   final VoidCallback? onClose;
@@ -413,10 +694,14 @@ class MapView extends StatefulWidget {
 }
 
 class _MapViewState extends State<MapView> {
-  /// Where the map is centered, in world units, and its zoom. Null until
-  /// the first fit.
-  Offset? _center;
-  double _zoom = mapDefaultZoom;
+  final _camera = MapCamera();
+  late final _tiles = MapTiles(source: _tile);
+
+  /// The map's size, from its last layout.
+  Size _size = Size.zero;
+
+  /// Fitted once: after that only `auto_fit` moves it with its places.
+  bool _fitted = false;
 
   /// Moved by hand: it no longer fits or follows the entities until
   /// Recenter.
@@ -427,7 +712,19 @@ class _MapViewState extends State<MapView> {
 
   Offset _startWorld = Offset.zero;
   double _startZoom = 0;
-  Offset _doubleTapAt = Offset.zero;
+
+  /// Runs after a tap for as long as another one makes a double tap, at
+  /// [_tapAt]. Flutter's own double tap holds every tap on the map, its
+  /// buttons and markers too, until that time is up.
+  Timer? _tapTimer;
+  Offset _tapAt = Offset.zero;
+  bool _secondTap = false;
+
+  /// What the tiles are drawn from, and what recolors them.
+  bool _retina = false;
+  String? _tileSource;
+  String? _filterStyle;
+  ColorFilter? _filter;
 
   /// Where each tracker went over `hours_to_show`, in world units.
   Map<String, List<Offset>> _trails = const {};
@@ -446,7 +743,18 @@ class _MapViewState extends State<MapView> {
   @override
   void initState() {
     super.initState();
-    unawaited(_loadTrails());
+    _camera.addListener(_look);
+    final trails = widget.trails;
+    if (trails == null || _hours <= 0) {
+      unawaited(_loadTrails());
+    } else {
+      _trails = trails;
+      _trailKey = '$_hours|$_trackIds';
+      _trailTimer = Timer(
+        const Duration(minutes: 5),
+        () => unawaited(_loadTrails()),
+      );
+    }
   }
 
   @override
@@ -458,7 +766,22 @@ class _MapViewState extends State<MapView> {
   @override
   void dispose() {
     _trailTimer?.cancel();
+    _tapTimer?.cancel();
+    _camera.dispose();
+    _tiles.dispose();
     super.dispose();
+  }
+
+  /// The camera moved: the tiles now in view.
+  void _look() => _tiles.show(_camera.center, _camera.zoom, _size);
+
+  ImageProvider? _tile(int z, int x, int y) {
+    final at = widget.scope.manager.haImage(
+      mapTileUrl(_config, dark: false, retina: _retina, z: z, x: x, y: y),
+    );
+    return at == null
+        ? null
+        : NetworkImage(at.uri.toString(), headers: at.headers);
   }
 
   Future<void> _loadTrails() async {
@@ -516,12 +839,14 @@ class _MapViewState extends State<MapView> {
           p.box,
     ];
     final follow = _config['auto_fit'] == true;
-    if (_center != null && !follow && !(_fitEmpty && boxes.isNotEmpty)) return;
+    if (_fitted && !follow && !(_fitEmpty && boxes.isNotEmpty)) return;
     final most =
         (_number(_config['default_zoom'])?.toDouble() ?? mapDefaultZoom).clamp(
           mapMinZoom,
           mapMaxZoom,
         );
+    final first = !_fitted;
+    _fitted = true;
     _fitEmpty = boxes.isEmpty;
     if (boxes.isEmpty) {
       // Nothing to show yet: home, from Home Assistant's home zone.
@@ -529,21 +854,32 @@ class _MapViewState extends State<MapView> {
       final lat = _number(home?.attributes['latitude']);
       final lon = _number(home?.attributes['longitude']);
       if (lat != null && lon != null) {
-        _center = mapWorld(lat.toDouble(), lon.toDouble());
-        _zoom = most;
+        _camera.move(
+          mapWorld(lat.toDouble(), lon.toDouble()),
+          most,
+          quiet: true,
+        );
       } else {
-        _center ??= const Offset(.5, .5);
-        _zoom = mapMinZoom + 1;
+        _camera.move(
+          first ? const Offset(.5, .5) : _camera.center,
+          mapMinZoom + 1,
+          quiet: true,
+        );
       }
       return;
     }
     final fit = mapFit(boxes, size, maxZoom: most);
-    _center = fit.center;
-    _zoom = fit.zoom;
+    _camera.move(fit.center, fit.zoom, quiet: true);
   }
 
   static Offset _clampWorld(Offset w) =>
       Offset(w.dx.clamp(0.0, 1.0), w.dy.clamp(0.0, 1.0));
+
+  /// A finger moved the map: it stays where it is put until Recenter.
+  void _byHand(Offset center, double zoom) {
+    _camera.move(_clampWorld(center), zoom);
+    if (!_moved) setState(() => _moved = true);
+  }
 
   Widget _map(BuildContext context, Size size) {
     final scope = widget.scope, t = scope.theme;
@@ -552,209 +888,192 @@ class _MapViewState extends State<MapView> {
       widget.card.entityRows,
       (id) => scope.manager.entities[id],
     );
+    _size = size;
     _fit(places, size);
-    final center = _center!;
-    final zoom = _zoom;
-    final scale = mapTileSize * math.pow(2, zoom);
-    final half = Offset(size.width / 2, size.height / 2);
-    Offset screen(Offset world) => half + (world - center) * scale;
 
-    final dark = t.dark;
-    final style = mapStyle(_config, dark: dark);
+    final style = mapStyle(_config, dark: t.dark);
     // Home Assistant's tiles come in one size. A server of the user's own
     // can send sharper ones where the screen and memory allow.
-    final retina =
+    _retina =
         style == 'custom' &&
         MediaQuery.devicePixelRatioOf(context) >= 1.5 &&
         !scope.manager.smallDevice;
-    Widget tile(int z, int x, int y, double px, Offset at) {
-      final n = 1 << z;
-      final at0 = scope.manager.haImage(
-        mapTileUrl(
-          _config,
-          dark: dark,
-          retina: retina,
-          z: z,
-          x: ((x % n) + n) % n,
-          y: y,
-        ),
-      );
-      return Positioned(
-        key: ValueKey('$z/$x/$y'),
-        left: at.dx,
-        top: at.dy,
-        // A hair over, so no seam shows between tiles.
-        width: px + .6,
-        height: px + .6,
-        child: at0 == null
-            ? const SizedBox.shrink()
-            : Image.network(
-                at0.uri.toString(),
-                headers: at0.headers,
-                fit: BoxFit.fill,
-                gaplessPlayback: true,
-                filterQuality: FilterQuality.medium,
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
-              ),
-      );
+    final tileSource = style == 'custom'
+        ? '${_config['tile_url']}|$_retina'
+        : '';
+    if (tileSource != _tileSource) {
+      if (_tileSource != null) _tiles.reset();
+      _tileSource = tileSource;
     }
-
-    List<Widget> layer(int z) {
-      final n = 1 << z;
-      final px = scale / n;
-      final left = center.dx - half.dx / scale;
-      final right = center.dx + half.dx / scale;
-      final top = center.dy - half.dy / scale;
-      final bottom = center.dy + half.dy / scale;
-      final x0 = (left * n).floor(), x1 = (right * n).floor();
-      final y0 = math.max(0, (top * n).floor());
-      final y1 = math.min(n - 1, (bottom * n).floor());
-      return [
-        for (var y = y0; y <= y1; y++)
-          for (var x = x0; x <= x1; x++)
-            tile(z, x, y, px, screen(Offset(x / n, y / n))),
-      ];
+    if (style != _filterStyle) {
+      _filterStyle = style;
+      final matrix = mapStyleMatrix(style);
+      _filter = matrix == null ? null : ColorFilter.matrix(matrix);
     }
+    _tiles.show(_camera.center, _camera.zoom, size);
 
-    final z = zoom.round().clamp(mapMinZoom.toInt(), mapMaxZoom.toInt());
     final markerStyle = switch (_config['marker_style']) {
       'pin' => 'pin',
       'dot' => 'dot',
       _ => 'picture',
     };
     final names = _config['show_names'] == true;
-    final edges = Rect.fromLTWH(-60, -60, size.width + 120, size.height + 120);
-    final shown = [
+    // Each marker is built once here. A pan only places them again.
+    final markers = [
       for (final p in places)
-        if (!p.zone && edges.contains(screen(p.world))) p,
-    ];
-    final zones = [
+        if (p.zone) _marker(p, const Size(30, 30), _ZoneMarker(place: p)),
       for (final p in places)
-        if (p.zone) p,
-    ];
-    final matrix = mapStyleMatrix(style);
-    final background = style == 'dark'
-        ? const Color(0xFF262626)
-        : const Color(0xFFF2EFE9);
-    Widget tiles = Stack(
-      clipBehavior: Clip.hardEdge,
-      children: [
-        // The level above, drawn under, so the map never shows a hole while
-        // this level's tiles come in.
-        if (z > 1) ...layer(z - 1),
-        ...layer(z),
-      ],
-    );
-    if (matrix != null) {
-      tiles = ColorFiltered(
-        colorFilter: ColorFilter.matrix(matrix),
-        child: tiles,
-      );
-    }
-
-    final map = Stack(
-      clipBehavior: Clip.hardEdge,
-      children: [
-        Positioned.fill(child: ColoredBox(color: background)),
-        Positioned.fill(child: tiles),
-        Positioned.fill(
-          child: IgnorePointer(
-            child: CustomPaint(
-              painter: _MapPainter(
-                places: places,
-                trails: {
-                  for (final p in shown)
-                    if (_trails[p.id] case final trail? when trail.isNotEmpty)
-                      p.id: (trail, p.color, p.world),
-                },
-                screen: screen,
-                scale: scale,
-                accuracy: _config['show_accuracy'] != false,
-              ),
-            ),
-          ),
-        ),
-        for (final p in zones)
-          if (edges.contains(screen(p.world)))
-            _at(screen(p.world), const Size(30, 30), _ZoneMarker(place: p), p),
-        for (final p in shown)
-          _at(
-            screen(p.world),
+        if (!p.zone)
+          _marker(
+            p,
             _markerSize(markerStyle),
             _Marker(place: p, style: markerStyle, scope: scope),
-            p,
             pin: markerStyle == 'pin',
             name: names ? p.name : null,
           ),
-        if (style != 'custom')
-          const Positioned(right: 4, bottom: 4, child: _Attribution()),
-        Positioned(
-          right: 8,
-          top: 8,
-          child: Column(
-            children: [
-              if (widget.onClose != null)
-                _MapButton(
-                  icon: Icons.close,
-                  label: MaterialLocalizations.of(context).closeButtonLabel,
-                  onTap: widget.onClose!,
-                )
-              else if (widget.onFullscreen != null)
-                _MapButton(
-                  icon: Icons.fullscreen,
-                  label: l10n(context).nativeDashboardsFullScreen,
-                  onTap: widget.onFullscreen!,
-                ),
-              if (_moved && widget.interactive) ...[
-                const SizedBox(height: 8),
-                _MapButton(
-                  icon: Icons.my_location,
-                  label: l10n(context).nativeDashboardsMapRecenter,
-                  onTap: () => setState(() {
-                    _moved = false;
-                    _center = null;
-                  }),
-                ),
-              ],
-            ],
+    ];
+    final edges = Rect.fromLTWH(-60, -60, size.width + 120, size.height + 120);
+    final half = size.center(Offset.zero);
+
+    // One layer of its own: a pan paints the map again, not the card or
+    // the view around it.
+    final map = RepaintBoundary(
+      child: Stack(
+        clipBehavior: Clip.hardEdge,
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _TilePainter(
+                camera: _camera,
+                tiles: _tiles,
+                background: style == 'dark'
+                    ? const Color(0xFF262626)
+                    : const Color(0xFFF2EFE9),
+                filter: _filter,
+              ),
+            ),
           ),
-        ),
-      ],
+          Positioned.fill(
+            child: IgnorePointer(
+              child: CustomPaint(
+                painter: _MapPainter(
+                  camera: _camera,
+                  places: places,
+                  trails: _trails,
+                  accuracy: _config['show_accuracy'] != false,
+                ),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: ListenableBuilder(
+              listenable: _camera,
+              builder: (context, _) {
+                final center = _camera.center, scale = _camera.scale;
+                return Stack(
+                  children: [
+                    for (final (i, m) in markers.indexed)
+                      if (half + (m.place.world - center) * scale case final at
+                          when edges.contains(at))
+                        Positioned(
+                          key: ValueKey(i),
+                          left: at.dx - 70,
+                          top: at.dy - m.above,
+                          width: 140,
+                          child: m.child,
+                        ),
+                  ],
+                );
+              },
+            ),
+          ),
+          if (style != 'custom')
+            const Positioned(right: 4, bottom: 4, child: _Attribution()),
+          Positioned(
+            right: 8,
+            top: 8,
+            child: Column(
+              children: [
+                if (widget.onClose != null)
+                  _MapButton(
+                    icon: Icons.close,
+                    label: MaterialLocalizations.of(context).closeButtonLabel,
+                    onTap: widget.onClose!,
+                  )
+                else if (widget.fullscreen)
+                  _MapButton(
+                    icon: Icons.fullscreen,
+                    label: l10n(context).nativeDashboardsFullScreen,
+                    onTap: () => unawaited(
+                      showFullscreenMap(
+                        context,
+                        widget.card,
+                        scope,
+                        trails: _trails.isEmpty ? null : _trails,
+                      ),
+                    ),
+                  ),
+                if (_moved && widget.interactive) ...[
+                  const SizedBox(height: 8),
+                  _MapButton(
+                    icon: Icons.my_location,
+                    label: l10n(context).nativeDashboardsMapRecenter,
+                    onTap: () => setState(() {
+                      _moved = false;
+                      _fitted = false;
+                    }),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
     );
     if (!widget.interactive) return map;
     double log2(double v) => math.log(v) / math.ln2;
+    Offset middle() => _size.center(Offset.zero);
     return CompassClaimTouches(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onScaleStart: (d) {
-          _startZoom = _zoom;
-          _startWorld = center + (d.localFocalPoint - half) / scale;
+      child: Listener(
+        // Where the finger lands and when, which a tap tells only once it
+        // is over: a second tap counts from its touch.
+        onPointerDown: (e) {
+          _secondTap =
+              (_tapTimer?.isActive ?? false) &&
+              (e.localPosition - _tapAt).distance <= kDoubleTapSlop;
+          _tapTimer?.cancel();
         },
-        onScaleUpdate: (d) {
-          final next = (_startZoom + log2(d.scale)).clamp(
-            mapMinZoom,
-            mapMaxZoom,
-          );
-          final s = mapTileSize * math.pow(2, next);
-          setState(() {
-            _moved = true;
-            _zoom = next;
-            _center = _clampWorld(_startWorld - (d.localFocalPoint - half) / s);
-          });
-        },
-        onDoubleTapDown: (d) => _doubleTapAt = d.localPosition,
-        // One step closer, around the spot tapped.
-        onDoubleTap: () {
-          final at = center + (_doubleTapAt - half) / scale;
-          final next = math.min(_zoom + 1, mapMaxZoom);
-          final s = mapTileSize * math.pow(2, next);
-          setState(() {
-            _moved = true;
-            _zoom = next;
-            _center = _clampWorld(at - (_doubleTapAt - half) / s);
-          });
-        },
-        child: map,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onScaleStart: (d) {
+            _startZoom = _camera.zoom;
+            _startWorld =
+                _camera.center + (d.localFocalPoint - middle()) / _camera.scale;
+          },
+          onScaleUpdate: (d) {
+            final next = (_startZoom + log2(d.scale)).clamp(
+              mapMinZoom,
+              mapMaxZoom,
+            );
+            final s = mapTileSize * math.pow(2, next);
+            _byHand(_startWorld - (d.localFocalPoint - middle()) / s, next);
+          },
+          onTapCancel: () => _secondTap = false,
+          onTapUp: (d) {
+            if (!_secondTap) {
+              _tapAt = d.localPosition;
+              _tapTimer = Timer(kDoubleTapTimeout, () {});
+              return;
+            }
+            // A double tap: one step closer, around the spot tapped.
+            _secondTap = false;
+            final from = d.localPosition - middle();
+            final at = _camera.center + from / _camera.scale;
+            final next = math.min(_camera.zoom + 1, mapMaxZoom);
+            _byHand(at - from / (mapTileSize * math.pow(2, next)), next);
+          },
+          child: map,
+        ),
       ),
     );
   }
@@ -765,17 +1084,16 @@ class _MapViewState extends State<MapView> {
     _ => const Size(42, 42),
   };
 
-  /// [child] of [size] at [at]: centered there, or standing on it for a
-  /// pin, with its [name] under it, and a tap that opens its more info.
-  Widget _at(
-    Offset at,
+  /// [place]'s marker: [child] of [size], centered on its spot, or standing
+  /// on it for a pin, with its [name] under it and a tap that opens its
+  /// more info. [above] is how far over the spot it starts.
+  ({MapPlace place, double above, Widget child}) _marker(
+    MapPlace place,
     Size size,
-    Widget child,
-    MapPlace place, {
+    Widget child, {
     bool pin = false,
     String? name,
   }) {
-    final top = pin ? at.dy - size.height : at.dy - size.height / 2;
     final scope = widget.scope;
     final open = runCardAction(scope, const {'action': 'more-info'}, place.id);
     final close = widget.onClose;
@@ -788,10 +1106,9 @@ class _MapViewState extends State<MapView> {
             close();
             open();
           };
-    return Positioned(
-      left: at.dx - 70,
-      top: top,
-      width: 140,
+    return (
+      place: place,
+      above: pin ? size.height : size.height / 2,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -828,39 +1145,134 @@ class _MapViewState extends State<MapView> {
   }
 }
 
+/// The map's tiles, drawn in one pass: each tile of the map's level, and
+/// under those still on their way the tile of the level above, so the map
+/// never shows a hole. A map style recolors each tile as it is drawn,
+/// with no layer of its own.
+class _TilePainter extends CustomPainter {
+  _TilePainter({
+    required this.camera,
+    required this.tiles,
+    required this.background,
+    required this.filter,
+  }) : super(repaint: Listenable.merge([camera, tiles]));
+
+  final MapCamera camera;
+  final MapTiles tiles;
+  final Color background;
+  final ColorFilter? filter;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = Offset.zero & size;
+    canvas
+      ..save()
+      ..clipRect(box)
+      ..drawRect(box, Paint()..color = background);
+    final center = camera.center, zoom = camera.zoom, scale = camera.scale;
+    final half = size.center(Offset.zero);
+    // The tiles are drawn larger or smaller by less than half, which
+    // needs no more than the plain filter.
+    final paint = Paint()
+      ..filterQuality = FilterQuality.low
+      ..isAntiAlias = false
+      ..colorFilter = filter;
+    final z = mapTileLevel(zoom);
+    final own = mapTileRange(center, zoom, size, z);
+
+    void level(int z, ({int x0, int x1, int y0, int y1}) r, bool under) {
+      final n = 1 << z;
+      for (var y = r.y0; y <= r.y1; y++) {
+        final top = half.dy + (y / n - center.dy) * scale;
+        // A hair over, so no seam shows between tiles.
+        final bottom = half.dy + ((y + 1) / n - center.dy) * scale + .6;
+        for (var x = r.x0; x <= r.x1; x++) {
+          if (under && _covered(x, y, z + 1, own)) continue;
+          final image = tiles.image(z, ((x % n) + n) % n, y);
+          if (image == null) continue;
+          canvas.drawImageRect(
+            image,
+            Rect.fromLTWH(
+              0,
+              0,
+              image.width.toDouble(),
+              image.height.toDouble(),
+            ),
+            Rect.fromLTRB(
+              half.dx + (x / n - center.dx) * scale,
+              top,
+              half.dx + ((x + 1) / n - center.dx) * scale + .6,
+              bottom,
+            ),
+            paint,
+          );
+        }
+      }
+    }
+
+    if (z > 1) level(z - 1, mapTileRange(center, zoom, size, z - 1), true);
+    level(z, own, false);
+    canvas.restore();
+  }
+
+  /// Whether the four tiles of level [z] under tile [x], [y] of the level
+  /// above are loaded, those in view at least: it is then not seen.
+  bool _covered(int x, int y, int z, ({int x0, int x1, int y0, int y1}) own) {
+    final n = 1 << z;
+    for (var cy = y * 2; cy <= y * 2 + 1; cy++) {
+      if (cy < own.y0 || cy > own.y1) continue;
+      for (var cx = x * 2; cx <= x * 2 + 1; cx++) {
+        if (cx < own.x0 || cx > own.x1) continue;
+        if (tiles.image(z, ((cx % n) + n) % n, cy) == null) return false;
+      }
+    }
+    return true;
+  }
+
+  @override
+  bool shouldRepaint(_TilePainter old) => true;
+}
+
 /// Zones, accuracy circles and trails, under the markers.
 class _MapPainter extends CustomPainter {
   _MapPainter({
+    required this.camera,
     required this.places,
     required this.trails,
-    required this.screen,
-    required this.scale,
     required this.accuracy,
-  });
+  }) : super(repaint: camera);
 
+  final MapCamera camera;
   final List<MapPlace> places;
 
-  /// Each tracker's trail, its color and where it is now.
-  final Map<String, (List<Offset>, Color, Offset)> trails;
-  final Offset Function(Offset world) screen;
-  final double scale;
+  /// Where each tracker went, in world units, by entity.
+  final Map<String, List<Offset>> trails;
   final bool accuracy;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final center = camera.center, scale = camera.scale;
+    final half = size.center(Offset.zero);
+    Offset screen(Offset world) => half + (world - center) * scale;
+    final fill = Paint();
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+
     void circle(Offset world, double meters, double lat, Color color) {
       final r = mapMetersToWorld(meters, lat) * scale;
       if (r < 2) return;
       final at = screen(world);
-      canvas.drawCircle(at, r, Paint()..color = color.withValues(alpha: .16));
-      canvas.drawCircle(
-        at,
-        r,
-        Paint()
-          ..color = color.withValues(alpha: .7)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2,
-      );
+      // Wholly off the map.
+      if (at.dx + r < 0 ||
+          at.dy + r < 0 ||
+          at.dx - r > size.width ||
+          at.dy - r > size.height) {
+        return;
+      }
+      canvas
+        ..drawCircle(at, r, fill..color = color.withValues(alpha: .16))
+        ..drawCircle(at, r, ring..color = color.withValues(alpha: .7));
     }
 
     for (final p in places) {
@@ -870,18 +1282,31 @@ class _MapPainter extends CustomPainter {
       }
     }
     // Older stretches fainter, as Home Assistant draws them.
-    for (final (trail, color, now) in trails.values) {
-      final points = [...trail.map(screen), screen(now)];
-      for (var i = 1; i < points.length; i++) {
-        if ((points[i] - points[i - 1]).distanceSquared < .25) continue;
-        canvas.drawLine(
-          points[i - 1],
-          points[i],
-          Paint()
-            ..color = color.withValues(alpha: .15 + .7 * i / points.length)
-            ..strokeWidth = 3
-            ..strokeCap = StrokeCap.round,
-        );
+    final line = Paint()
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    for (final p in places) {
+      final trail = p.zone ? null : trails[p.id];
+      if (trail == null || trail.isEmpty) continue;
+      // The trail, then where the tracker is now.
+      final count = trail.length + 1;
+      var last = screen(trail.first);
+      for (var i = 1; i < count; i++) {
+        final next = screen(i < trail.length ? trail[i] : p.world);
+        // Steps too short to see add up until one shows.
+        if ((next - last).distanceSquared < .25) continue;
+        // Not a stretch that lies off one side of the map.
+        if (!(last.dx < 0 && next.dx < 0 ||
+            last.dy < 0 && next.dy < 0 ||
+            last.dx > size.width && next.dx > size.width ||
+            last.dy > size.height && next.dy > size.height)) {
+          canvas.drawLine(
+            last,
+            next,
+            line..color = p.color.withValues(alpha: .15 + .7 * i / count),
+          );
+        }
+        last = next;
       }
     }
   }

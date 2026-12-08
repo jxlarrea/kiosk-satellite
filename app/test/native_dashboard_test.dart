@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -136,6 +138,73 @@ Map<String, Object?> dialsDoc() => {
     },
   ],
 };
+
+/// Map tiles a test lands or fails by hand, named `z/x/y`.
+class _FakeTiles {
+  /// Every tile asked for, in order.
+  final asked = <String>[];
+  final _loads = <String, _FakeTileLoad>{};
+
+  ImageProvider? source(int z, int x, int y) => _FakeTile('$z/$x/$y', this);
+
+  /// The tiles asked for that have not landed or failed.
+  List<String> get waiting => [
+    for (final e in _loads.entries)
+      if (!e.value.over) e.key,
+  ];
+
+  void land(String name, ui.Image image) =>
+      _loads[name]!.land(ImageInfo(image: image.clone()));
+
+  /// Fails [name] and forgets it, as a network image does: with a network
+  /// error, or with the server's 404 when it is [missing] there.
+  void fail(String name, {bool missing = false}) {
+    _loads[name]!.fail(
+      missing
+          ? NetworkImageLoadException(statusCode: 404, uri: Uri.parse(name))
+          : 'no route',
+    );
+    PaintingBinding.instance.imageCache.evict(_FakeTile(name, this));
+  }
+}
+
+class _FakeTile extends ImageProvider<_FakeTile> {
+  const _FakeTile(this.name, this.tiles);
+
+  final String name;
+  final _FakeTiles tiles;
+
+  @override
+  Future<_FakeTile> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(_FakeTile key, ImageDecoderCallback decode) {
+    tiles.asked.add(name);
+    return tiles._loads[name] = _FakeTileLoad();
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is _FakeTile && other.name == name && other.tiles == tiles;
+
+  @override
+  int get hashCode => Object.hash(name, tiles);
+}
+
+class _FakeTileLoad extends ImageStreamCompleter {
+  bool over = false;
+
+  void land(ImageInfo info) {
+    over = true;
+    setImage(info);
+  }
+
+  void fail(Object error) {
+    over = true;
+    reportError(exception: error, silent: true);
+  }
+}
 
 class _FakeSocket extends DashboardHaSocket {
   _FakeSocket(Logger log)
@@ -787,6 +856,122 @@ void main() {
     expect(home.color, mapZoneColor);
     expect(home.icon, 'mdi:home');
     expect(home.box.width, closeTo(2 * mapMetersToWorld(100, -0.18), 1e-12));
+  });
+
+  test('a map takes the tiles of the level nearest its zoom', () {
+    expect(mapTileLevel(14.4), 14);
+    expect(mapTileLevel(14.5), 15);
+    expect(mapTileLevel(0), 1);
+    expect(mapTileLevel(25), 19);
+    // The middle of the world at zoom 3, on a screen four tiles wide and
+    // three tall: five columns and four rows around it.
+    const size = Size(1024, 768);
+    final own = mapTileRange(const Offset(.5, .5), 3, size, 3);
+    expect((own.x0, own.x1, own.y0, own.y1), (2, 6, 2, 5));
+    // The level above covers it with three columns and two rows.
+    final above = mapTileRange(const Offset(.5, .5), 3, size, 2);
+    expect((above.x0, above.x1, above.y0, above.y1), (1, 3, 1, 2));
+    // Columns run past the edge of the world. Rows stop at it.
+    final edge = mapTileRange(const Offset(0, 0), 3, size, 3);
+    expect((edge.x0, edge.x1, edge.y0, edge.y1), (-2, 2, 0, 1));
+  });
+
+  testWidgets('a map loads a few tiles at a time, the nearest first', (
+    tester,
+  ) async {
+    final image = (await tester.runAsync(
+      () => createTestImage(width: 1, height: 1),
+    ))!;
+    addTearDown(image.dispose);
+    final fake = _FakeTiles();
+    final tiles = MapTiles(source: fake.source, parallel: 4);
+    addTearDown(tiles.dispose);
+    var told = 0;
+    tiles.addListener(() => told++);
+    const size = Size(1024, 768);
+    tiles.show(const Offset(.5, .5), 3, size);
+    // 20 tiles of its level and 6 of the level above are in view. Four
+    // are asked for, of the level above, which covers the map soonest.
+    expect(tiles.held, 26);
+    expect(tiles.loading, 4);
+    expect(fake.asked, hasLength(4));
+    expect(fake.asked.every((t) => t.startsWith('2/')), isTrue);
+    // Each one that lands lets the next go, and tells the map to draw.
+    final first = fake.asked.first.split('/').map(int.parse).toList();
+    expect(tiles.image(first[0], first[1], first[2]), isNull);
+    fake.land(fake.asked.first, image);
+    expect(told, 1);
+    expect(tiles.loading, 4);
+    expect(fake.asked, hasLength(5));
+    expect(tiles.image(first[0], first[1], first[2]), isNotNull);
+    while (fake.waiting.any((t) => t.startsWith('2/'))) {
+      fake.land(fake.waiting.firstWhere((t) => t.startsWith('2/')), image);
+    }
+    // Then its own level, from the middle out.
+    final own = fake.asked.where((t) => t.startsWith('3/')).toList();
+    expect(own, hasLength(4));
+    expect(own.toSet(), {'3/3/3', '3/4/3', '3/3/4', '3/4/4'});
+
+    // The map moves two tiles east before the rest load. The column that
+    // left the view is never asked for.
+    tiles.show(const Offset(.75, .5), 3, size);
+    while (fake.waiting.isNotEmpty) {
+      fake.land(fake.waiting.first, image);
+    }
+    expect(tiles.loading, 0);
+    expect(fake.asked.where((t) => t.startsWith('3/2/')), isEmpty);
+    expect(fake.asked.toSet(), hasLength(fake.asked.length));
+    // What landed after it left is let go: the map holds its view alone.
+    expect(tiles.image(3, 3, 3), isNull);
+    expect(tiles.image(3, 6, 3), isNotNull);
+    expect(tiles.held, 26);
+
+    // Another map of the same place takes them from the image cache at
+    // once, with nothing asked for again.
+    final again = MapTiles(source: fake.source, parallel: 4);
+    addTearDown(again.dispose);
+    final before = fake.asked.length;
+    again.show(const Offset(.75, .5), 3, size);
+    expect(again.loading, 0);
+    expect(again.image(3, 6, 3), isNotNull);
+    expect(fake.asked, hasLength(before));
+  });
+
+  testWidgets('a map asks again for a tile that failed', (tester) async {
+    final image = (await tester.runAsync(
+      () => createTestImage(width: 1, height: 1),
+    ))!;
+    addTearDown(image.dispose);
+    final fake = _FakeTiles();
+    final tiles = MapTiles(source: fake.source, parallel: 2);
+    var told = 0;
+    tiles.addListener(() => told++);
+    // One tile of level 1 covers a small map of the far north west.
+    const size = Size(64, 64);
+    tiles.show(const Offset(.1, .1), 1, size);
+    expect(fake.asked, ['1/0/0']);
+    fake.fail('1/0/0');
+    expect(tiles.loading, 0);
+    expect(tiles.image(1, 0, 0), isNull);
+    await tester.pump(const Duration(seconds: 4));
+    expect(fake.asked, ['1/0/0', '1/0/0']);
+    fake.land('1/0/0', image);
+    expect(tiles.image(1, 0, 0), isNotNull);
+    expect(told, greaterThan(0));
+    // Three failures in a row and it is left out while it stays in view.
+    tiles.show(const Offset(.9, .9), 1, size);
+    for (var i = 0; i < 3; i++) {
+      expect(fake.asked.where((t) => t == '1/1/1'), hasLength(i + 1));
+      fake.fail('1/1/1');
+      await tester.pump(const Duration(seconds: 4));
+    }
+    expect(fake.asked.where((t) => t == '1/1/1'), hasLength(3));
+    // A tile the server does not have is not asked for again.
+    tiles.show(const Offset(.1, .9), 1, size);
+    fake.fail('1/0/1', missing: true);
+    await tester.pump(const Duration(seconds: 4));
+    expect(fake.asked.where((t) => t == '1/0/1'), hasLength(1));
+    tiles.dispose();
   });
 
   test('a card color can carry its opacity', () {
@@ -2760,6 +2945,101 @@ void main() {
       await tester.pump();
       await tester.pump();
     }
+
+    testWidgets('a map opens full screen and closes at the tap', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'person.ana': {
+            's': 'home',
+            'a': {
+              'friendly_name': 'Ana Ruiz',
+              'latitude': -0.18,
+              'longitude': -78.47,
+            },
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'map',
+        'entities': ['person.ana'],
+      });
+      expect(find.text('AR'), findsOneWidget);
+      // One frame after the tap the full screen map is there: nothing
+      // waits to see whether a second tap makes it a double tap.
+      await tester.tap(find.byIcon(Icons.fullscreen));
+      await tester.pump();
+      expect(find.byType(MapView, skipOffstage: false), findsNWidgets(2));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.close), findsOneWidget);
+      // It covers the dashboard, which is no longer drawn under it.
+      expect(find.byIcon(Icons.fullscreen), findsNothing);
+      expect(find.text('AR'), findsOneWidget);
+      expect(tester.getSize(find.byType(MapView)), const Size(800, 600));
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.close), findsNothing);
+      expect(find.byIcon(Icons.fullscreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a map zooms on a double tap and pans with a finger', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'person.ana': {
+            's': 'home',
+            'a': {
+              'friendly_name': 'Ana Ruiz',
+              'latitude': -0.18,
+              'longitude': -78.47,
+            },
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'map',
+        'entities': ['person.ana'],
+      });
+      final middle = tester.getCenter(find.byType(MapView));
+      Offset marker() => tester.getCenter(find.text('AR'));
+      expect(marker().dx, closeTo(middle.dx, .01));
+      expect(marker().dy, closeTo(middle.dy, .01));
+      // One tap moves nothing, however long it is left.
+      final spot = middle + const Offset(60, 40);
+      await tester.tapAt(spot);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(marker().dx, closeTo(middle.dx, .01));
+      expect(find.byIcon(Icons.my_location), findsNothing);
+      // Two in a row bring the map one step closer around the spot: the
+      // marker ends twice as far from it.
+      await tester.tapAt(spot);
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.tapAt(spot);
+      await tester.pump();
+      expect(marker().dx, closeTo(middle.dx - 60, .01));
+      expect(marker().dy, closeTo(middle.dy - 40, .01));
+      expect(find.byIcon(Icons.my_location), findsOneWidget);
+      // A drag carries the map, and its marker, with the finger.
+      final from = marker();
+      await tester.dragFrom(
+        middle + const Offset(100, 60),
+        const Offset(-80, 30),
+      );
+      await tester.pump();
+      expect(marker().dx, lessThan(from.dx - 40));
+      expect(marker().dy, greaterThan(from.dy + 5));
+      // Recenter puts the marker back in the middle.
+      await tester.tap(find.byIcon(Icons.my_location));
+      await tester.pump();
+      expect(marker().dx, closeTo(middle.dx, .01));
+      expect(marker().dy, closeTo(middle.dy, .01));
+      expect(find.byIcon(Icons.my_location), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
 
     test('a configuration backup carries the dashboards back', () async {
       final docs = manager.backup();
