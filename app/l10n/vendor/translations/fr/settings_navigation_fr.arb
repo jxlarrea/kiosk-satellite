@@ -229,6 +229,7 @@
   "nativeDashboardsHeader": "En-tête",
   "nativeDashboardsFooter": "Pied de page",
   "nativeDashboardsIconColor": "Couleur de l'icône",
+  "nativeDashboardsIconColorsWhenOff": "Couleurs des icônes à l'arrêt",
   "nativeDashboardsColumnWidths": "Largeurs des colonnes",
   "nativeDashboardsColumnNumber": "Colonne {number}",
   "nativeDashboardsEqualWidths": "Largeurs égales",

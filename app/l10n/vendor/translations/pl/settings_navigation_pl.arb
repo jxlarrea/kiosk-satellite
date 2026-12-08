@@ -229,6 +229,7 @@
   "nativeDashboardsHeader": "Nagłówek",
   "nativeDashboardsFooter": "Stopka",
   "nativeDashboardsIconColor": "Kolor ikony",
+  "nativeDashboardsIconColorsWhenOff": "Kolory ikon w stanie wyłączonym",
   "nativeDashboardsColumnWidths": "Szerokości kolumn",
   "nativeDashboardsColumnNumber": "Kolumna {number}",
   "nativeDashboardsEqualWidths": "Równe szerokości",

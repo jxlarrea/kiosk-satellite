@@ -229,6 +229,7 @@
   "nativeDashboardsHeader": "Encabezado",
   "nativeDashboardsFooter": "Pie",
   "nativeDashboardsIconColor": "Color del icono",
+  "nativeDashboardsIconColorsWhenOff": "Colores de icono cuando está apagado",
   "nativeDashboardsColumnWidths": "Anchos de columna",
   "nativeDashboardsColumnNumber": "Columna {number}",
   "nativeDashboardsEqualWidths": "Anchos iguales",

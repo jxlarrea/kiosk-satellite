@@ -520,15 +520,23 @@ class DashboardTheme {
   /// the card in that color, with dark or light text and controls as the
   /// color is light or dark, so the card stays readable. On Glass the color
   /// tints the glass, which keeps its light text.
+  ///
+  /// A color with an opacity, `#rrggbbaa`, lets the page show through: the
+  /// text reads on the color as it looks over the page. On Glass the
+  /// opacity is how strongly the color tints the glass, full being the
+  /// tint a color has always had. On Notebook it is how strongly the
+  /// marker covers the paper.
   DashboardTheme onCard(Color color) {
     if (glass) {
-      return _copy(card: color.withValues(alpha: math.max(card.a, .55)));
+      return _copy(
+        card: color.withValues(alpha: math.max(card.a, .55) * color.a),
+      );
     }
     if (sketch) {
       // Marker on the page: the ink stays the notebook's while it reads on
       // the color, else it takes the paper's.
       final seen = Color.alphaBlend(
-        color.withValues(alpha: SketchFillPainter.strength),
+        color.withValues(alpha: SketchFillPainter.strength * color.a),
         background,
       );
       final readable =
@@ -542,7 +550,10 @@ class DashboardTheme {
         box: Color.lerp(seen, ink, .12)!,
       );
     }
-    final light = color.computeLuminance() > .4;
+    // The color as it shows over the page, which a see-through one lets
+    // through.
+    final seen = Color.alphaBlend(color, background);
+    final light = seen.computeLuminance() > .4;
     final ink = light ? const Color(0xFF1F1F1F) : const Color(0xFFFFFFFF);
     return _copy(
       dark: !light,
@@ -597,14 +608,11 @@ class DashboardTheme {
 
   /// The color a card's `color` names, as Home Assistant's tile `color`
   /// does: one of its named colors, `primary` or `accent`, `disabled`, or
-  /// a `#rrggbb` hex. Null for none, `state` or anything else, which leave
+  /// a `#rrggbb` hex, or `#rrggbbaa` with its opacity. Null for none, `state` or anything else, which leave
   /// the state's own color.
   Color? namedColor(Object? name) {
     if (name is! String || name.isEmpty || name == 'state') return null;
-    if (name.startsWith('#') && name.length == 7) {
-      final n = int.tryParse(name.substring(1), radix: 16);
-      return n == null ? null : Color(0xFF000000 | n);
-    }
+    if (name.startsWith('#')) return hexCardColor(name);
     final p = dark ? _googleHomeDark : _googleHomeLight;
     return switch (name) {
       'primary' || 'accent' => primary,
@@ -1147,6 +1155,27 @@ Color _googleHomeStateColor(EntityState? s, _Palette p) {
 
 /// Home Assistant's named colors, as a tile's `color` takes them, in the
 /// order its color picker lists them.
+/// A card color written as hex: `#rrggbb`, or `#rrggbbaa` with its
+/// opacity last, as CSS writes it. Null for anything else.
+Color? hexCardColor(String value) {
+  if (!value.startsWith('#') || (value.length != 7 && value.length != 9)) {
+    return null;
+  }
+  final n = int.tryParse(value.substring(1), radix: 16);
+  if (n == null) return null;
+  return value.length == 7
+      ? Color(0xFF000000 | n)
+      : Color(((n & 0xFF) << 24) | (n >> 8));
+}
+
+/// [c] as a card color is written: `#rrggbb`, or `#rrggbbaa` when it is
+/// not fully opaque.
+String hexOfCardColor(Color c) {
+  String two(double v) => (v * 255).round().toRadixString(16).padLeft(2, '0');
+  final alpha = (c.a * 255).round();
+  return '#${two(c.r)}${two(c.g)}${two(c.b)}${alpha == 255 ? '' : two(c.a)}';
+}
+
 const namedCardColors = <String, Color>{
   'red': Color(0xFFF44336),
   'pink': Color(0xFFE91E63),
@@ -1360,14 +1389,14 @@ class SketchFillPainter extends CustomPainter {
     canvas.drawPath(
       shape,
       Paint()
-        ..color = color.withValues(alpha: strength)
+        ..color = color.withValues(alpha: strength * color.a)
         ..blendMode = blend,
     );
     // The streaks: overlapping diagonal strokes, a little darker.
     canvas.save();
     canvas.clipPath(shape);
     final streak = Paint()
-      ..color = color.withValues(alpha: .16)
+      ..color = color.withValues(alpha: .16 * color.a)
       ..blendMode = blend
       ..strokeWidth = 7
       ..strokeCap = StrokeCap.round;

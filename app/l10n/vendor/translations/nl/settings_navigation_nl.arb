@@ -229,6 +229,7 @@
   "nativeDashboardsHeader": "Koptekst",
   "nativeDashboardsFooter": "Voettekst",
   "nativeDashboardsIconColor": "Pictogramkleur",
+  "nativeDashboardsIconColorsWhenOff": "Pictogramkleuren in uit-stand",
   "nativeDashboardsColumnWidths": "Kolombreedtes",
   "nativeDashboardsColumnNumber": "Kolom {number}",
   "nativeDashboardsEqualWidths": "Gelijke breedtes",

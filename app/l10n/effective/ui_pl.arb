@@ -2933,6 +2933,11 @@
     "context": "Common:Dialogs",
     "description": "Heading of the color picker's row of the last colors saved with it."
   },
+  "commonColorOpacity": "Krycie",
+  "@commonColorOpacity": {
+    "context": "Common:Dialogs",
+    "description": "Label of the color picker's slider for how see-through the color is, in percent. Shown when picking a native dashboard card color."
+  },
   "commonColorAmber": "Bursztynowy",
   "@commonColorAmber": {
     "context": "Common:Dialogs",
@@ -45382,6 +45387,17 @@
   "@nativeDashboardsIconColor": {
     "context": "Native Dashboards:Editor",
     "description": "Label of a card's setting for the color of its icon, as Home Assistant's tile color.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsIconColorsWhenOff": "Kolory ikon w stanie wyłączonym",
+  "@nativeDashboardsIconColorsWhenOff": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch on an Entities, Glance or Badges card. On, each entity's own icon color also shows while the entity is off. Off, the icon is gray while the entity is off.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"

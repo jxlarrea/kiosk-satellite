@@ -851,6 +851,9 @@ class UiStringsRu extends UiStrings {
   String get commonColorRecent => 'Недавние';
 
   @override
+  String get commonColorOpacity => 'Непрозрачность';
+
+  @override
   String get commonColorAmber => 'Янтарный';
 
   @override
@@ -12086,6 +12089,10 @@ class UiStringsRu extends UiStrings {
 
   @override
   String get nativeDashboardsIconColor => 'Цвет значка';
+
+  @override
+  String get nativeDashboardsIconColorsWhenOff =>
+      'Цвета значков в выключенном состоянии';
 
   @override
   String get nativeDashboardsColumnWidths => 'Ширина столбцов';

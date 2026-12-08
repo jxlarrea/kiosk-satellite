@@ -84,6 +84,14 @@ Tap a card to select it and open its settings beside the picture. Drag a selecte
 
 Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout.
 
+### Colors
+
+Most cards have a **Card background** and many have an **Icon color**. Tap the color circle to pick one. **Opacity** in the color picker makes the color see-through, so the dashboard's background shows through the card. A see-through color is saved as `#rrggbbaa`, the hex color with its opacity last, as CSS writes it. Cards written by hand can also use `rgba(30, 136, 229, 0.5)`.
+
+On **Glass**, the opacity sets how strongly the color tints the glass. At 100% the tint is as strong as before, and lower values let more of the glass show through. On **Notebook** it sets how strongly the marker covers the paper.
+
+In an Entities, Glance or Badges card, each entity can have an **Icon color** of its own. It shows while the entity is on. Turn on **Icon colors when off** to keep each entity's own color while it is off too.
+
 ### Gauges
 
 A **Gauge** shows a sensor's value between **Min** and **Max**, 0 to 100 unless you set them. Its **Style** picks how:

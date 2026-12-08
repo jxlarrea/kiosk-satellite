@@ -153,14 +153,11 @@ Map<String, String> _namedRgbs(Object? list) => {
           '${e['color']}': _rgbText(c),
 };
 
-/// A `color` row's value as a color to draw: a named Home Assistant color
-/// or `#rrggbb`, null for Default.
+/// A `color` row's value as a color to draw: a named Home Assistant color,
+/// `#rrggbb` or `#rrggbbaa` with its opacity, null for Default.
 Color? settingColor(Object? value) {
   if (value is! String || value.isEmpty || value == 'state') return null;
-  if (value.startsWith('#') && value.length == 7) {
-    final n = int.tryParse(value.substring(1), radix: 16);
-    return n == null ? null : Color(0xFF000000 | n);
-  }
+  if (value.startsWith('#')) return hexCardColor(value);
   return namedCardColors[value];
 }
 
@@ -1414,11 +1411,20 @@ List<SettingGroup> cardSettings(
         for (final row in (card['entities'] as List? ?? const []))
           if (row is Map) row.cast<String, Object?>() else {'entity': '$row'},
       ],
-      colors: type != 'entities',
+      colors: true,
       rowIcons: type != 'mini-graph',
       options: entityNames(card['entities']),
       apply: (v) => set('entities', v is List && v.isNotEmpty ? v : null),
     ),
+    // A row's own icon color shows while its entity is on. This keeps it
+    // while the entity is off too.
+    if (type != 'mini-graph')
+      toggle(
+        'color_when_off',
+        l.nativeDashboardsIconColorsWhenOff,
+        on: card['color_when_off'] == true,
+        store: (v) => v ? true : null,
+      ),
   ];
 
   // A Pill card's sub-buttons: each an entity with its own name and

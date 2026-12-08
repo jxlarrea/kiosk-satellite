@@ -810,11 +810,16 @@ export function swatch(rgb, title, onPick) {
 // the RGB values on it, three channel sliders tinted R, G and B, then the
 // 8 presets as 34 swatches and the last colors saved, which the device
 // keeps for both pickers. Resolves to "r,g,b", or null when cancelled.
+// With an [alpha] (0 to 255) it also has an Opacity slider, and a color
+// that is not fully opaque resolves to "r,g,b,a". Only "r,g,b" goes in the
+// recent colors.
 const colorIds = {"White": "commonColorWhite", "Warm": "commonColorWarm", "Amber": "commonColorAmber", "Red": "commonColorRed", "Green": "commonColorGreen", "Blue": "commonColorBlue", "Cyan": "commonColorCyan", "Dim": "commonColorDim"};
 // With offerDefault a Default button answers '': the caller clears the color.
-export function pickColor({ title, rgb, offerDefault = false }) {
+export function pickColor({ title, rgb, offerDefault = false, alpha = null }) {
   return new Promise((resolve) => {
     const color = parseRgb(rgb);
+    const withOpacity = alpha != null;
+    let opacity = withOpacity ? Math.round(Math.min(255, Math.max(0, alpha)) * 100 / 255) : 100;
     const { back, body, foot } = modalShell({
       title, width: 360, onDismiss: () => { back.remove(); resolve(null); },
     });
@@ -823,9 +828,19 @@ export function pickColor({ title, rgb, offerDefault = false }) {
     const channels = document.createElement('div');
     channels.className = 'color-channels';
     const paint = () => {
-      preview.style.background = cssRgb(color);
-      preview.style.color = luminance(color) > 0.5 ? '#000000' : '#ffffff';
-      preview.textContent = color.join(', ');
+      // A see-through color shows over a checkerboard, so its opacity reads.
+      preview.style.background = opacity < 100
+        ? `linear-gradient(rgba(${color.join(', ')}, ${opacity / 100}), rgba(${color.join(', ')}, ${opacity / 100})), repeating-conic-gradient(#c8c8c8 0 25%, #f0f0f0 0 50%) 0 0 / 20px 20px`
+        : cssRgb(color);
+      // The label reads on the color as it shows over the checkerboard.
+      const seen = color.map((c) => Math.round(c * opacity / 100 + 220 * (1 - opacity / 100)));
+      preview.style.color = luminance(seen) > 0.5 ? '#000000' : '#ffffff';
+      preview.textContent = color.join(', ') + (opacity < 100 ? ` · ${opacity}%` : '');
+      if (opacityInput) {
+        opacityInput.value = String(opacity);
+        paintRange(opacityInput);
+        opacityVal.textContent = `${opacity}%`;
+      }
       inputs.forEach((inp, i) => {
         if (Number(inp.value) !== color[i]) inp.value = String(color[i]);
         paintRange(inp);
@@ -855,6 +870,25 @@ export function pickColor({ title, rgb, offerDefault = false }) {
       line.append(name, inp, val);
       channels.appendChild(line);
     });
+    let opacityInput = null;
+    let opacityVal = null;
+    if (withOpacity) {
+      const line = document.createElement('div');
+      line.className = 'color-channel color-opacity';
+      const name = document.createElement('span');
+      name.textContent = t('commonColorOpacity');
+      opacityInput = document.createElement('input');
+      opacityInput.type = 'range';
+      opacityInput.className = 'range';
+      opacityInput.min = '0';
+      opacityInput.max = '100';
+      opacityInput.step = '5';
+      opacityInput.addEventListener('input', () => { opacity = Number(opacityInput.value); paint(); });
+      opacityVal = document.createElement('span');
+      opacityVal.className = 'color-val';
+      line.append(name, opacityInput, opacityVal);
+      channels.appendChild(line);
+    }
     const presets = document.createElement('div');
     presets.className = 'color-presets';
     for (const [name, hex] of COLOR_PRESETS) {
@@ -908,7 +942,7 @@ export function pickColor({ title, rgb, offerDefault = false }) {
       back.remove();
       const rgb = color.join(',');
       cmd('colorRemember', { rgb }).catch(() => {});
-      resolve(rgb);
+      resolve(opacity < 100 ? `${rgb},${Math.round(opacity * 255 / 100)}` : rgb);
     });
     if (offerDefault) {
       const none = document.createElement('button');

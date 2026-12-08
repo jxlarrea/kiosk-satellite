@@ -848,6 +848,9 @@ class UiStringsUk extends UiStrings {
   String get commonColorRecent => 'Нещодавні';
 
   @override
+  String get commonColorOpacity => 'Непрозорість';
+
+  @override
   String get commonColorAmber => 'Бурштиновий';
 
   @override
@@ -12108,6 +12111,10 @@ class UiStringsUk extends UiStrings {
 
   @override
   String get nativeDashboardsIconColor => 'Колір значка';
+
+  @override
+  String get nativeDashboardsIconColorsWhenOff =>
+      'Кольори значків у вимкненому стані';
 
   @override
   String get nativeDashboardsColumnWidths => 'Ширина стовпців';

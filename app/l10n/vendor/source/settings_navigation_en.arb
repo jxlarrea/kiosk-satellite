@@ -2550,6 +2550,17 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsIconColorsWhenOff": "Icon colors when off",
+  "@nativeDashboardsIconColorsWhenOff": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch on an Entities, Glance or Badges card. On, each entity's own icon color also shows while the entity is off. Off, the icon is gray while the entity is off.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsColumnWidths": "Column widths",
   "@nativeDashboardsColumnWidths": {
     "context": "Native Dashboards:Editor",

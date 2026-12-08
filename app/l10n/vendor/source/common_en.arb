@@ -155,6 +155,11 @@
     "context": "Common:Dialogs",
     "description": "Heading of the color picker's row of the last colors saved with it."
   },
+  "commonColorOpacity": "Opacity",
+  "@commonColorOpacity": {
+    "context": "Common:Dialogs",
+    "description": "Label of the color picker's slider for how see-through the color is, in percent. Shown when picking a native dashboard card color."
+  },
   "commonColorAmber": "Amber",
   "@commonColorAmber": {
     "context": "Common:Dialogs",

@@ -229,6 +229,7 @@
   "nativeDashboardsHeader": "Заголовок",
   "nativeDashboardsFooter": "Нижний колонтитул",
   "nativeDashboardsIconColor": "Цвет значка",
+  "nativeDashboardsIconColorsWhenOff": "Цвета значков в выключенном состоянии",
   "nativeDashboardsColumnWidths": "Ширина столбцов",
   "nativeDashboardsColumnNumber": "Столбец {number}",
   "nativeDashboardsEqualWidths": "Одинаковая ширина",

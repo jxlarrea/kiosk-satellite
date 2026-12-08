@@ -64,12 +64,19 @@ double glanceItemHeight(DashboardCard card, DashboardMetrics m) {
       14;
 }
 
-/// The color an entity row of a Glance or Badges card sets for its icon,
-/// else the state's.
-Color _iconColor(CardScope scope, Map<String, Object?> row, EntityState? s) {
+/// The icon color of an entity row of an Entities, Glance or Badges
+/// [card]: the row's own color while the entity is on, else the state's.
+/// While it is off the icon is muted, unless the card's
+/// `color_when_off` keeps the row's own color then too.
+Color rowIconColor(
+  DashboardTheme t,
+  Map<String, Object?> card,
+  Map<String, Object?> row,
+  EntityState? s,
+) {
   final own = settingColor(row['color']);
-  if (own != null && entityIsActive(s)) return own;
-  return entityIsActive(s) ? scope.theme.domainColor(s) : scope.theme.muted;
+  if (entityIsActive(s)) return own ?? t.domainColor(s);
+  return own != null && card['color_when_off'] == true ? own : t.muted;
 }
 
 /// Several entities at a glance, as Home Assistant's Glance card: a grid
@@ -133,6 +140,7 @@ class GlanceCard extends StatelessWidget {
                             child: i >= rows.length
                                 ? const SizedBox.shrink()
                                 : _GlanceItem(
+                                    card: card.config,
                                     row: rows[i],
                                     scope: scope,
                                     names: names,
@@ -154,6 +162,7 @@ class GlanceCard extends StatelessWidget {
 
 class _GlanceItem extends StatelessWidget {
   const _GlanceItem({
+    required this.card,
     required this.row,
     required this.scope,
     required this.names,
@@ -161,6 +170,7 @@ class _GlanceItem extends StatelessWidget {
     required this.states,
   });
 
+  final Map<String, Object?> card;
   final Map<String, Object?> row;
   final CardScope scope;
   final bool names;
@@ -205,7 +215,7 @@ class _GlanceItem extends StatelessWidget {
                     MdiIcon(
                       name: row['icon'] as String? ?? s?.icon ?? domainIcon(s),
                       size: 24,
-                      color: _iconColor(scope, row, s),
+                      color: rowIconColor(scope.theme, card, row, s),
                       fallback: Icons.circle_outlined,
                     ),
                   if (states)
@@ -393,7 +403,7 @@ class _Badge extends StatelessWidget {
                               s?.icon ??
                               domainIcon(s),
                           size: m.rowHeight < 56 ? 20 : 22,
-                          color: _iconColor(scope, row, s),
+                          color: rowIconColor(scope.theme, card.config, row, s),
                           fallback: Icons.circle_outlined,
                         ),
                         const SizedBox(width: 8),

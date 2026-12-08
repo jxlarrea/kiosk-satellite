@@ -229,6 +229,7 @@
   "nativeDashboardsHeader": "Заголовок",
   "nativeDashboardsFooter": "Нижній колонтитул",
   "nativeDashboardsIconColor": "Колір значка",
+  "nativeDashboardsIconColorsWhenOff": "Кольори значків у вимкненому стані",
   "nativeDashboardsColumnWidths": "Ширина стовпців",
   "nativeDashboardsColumnNumber": "Стовпець {number}",
   "nativeDashboardsEqualWidths": "Однакова ширина",

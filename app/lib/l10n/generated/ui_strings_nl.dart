@@ -847,6 +847,9 @@ class UiStringsNl extends UiStrings {
   String get commonColorRecent => 'Recent';
 
   @override
+  String get commonColorOpacity => 'Dekking';
+
+  @override
   String get commonColorAmber => 'Amber';
 
   @override
@@ -12123,6 +12126,10 @@ class UiStringsNl extends UiStrings {
 
   @override
   String get nativeDashboardsIconColor => 'Pictogramkleur';
+
+  @override
+  String get nativeDashboardsIconColorsWhenOff =>
+      'Pictogramkleuren in uit-stand';
 
   @override
   String get nativeDashboardsColumnWidths => 'Kolombreedtes';

@@ -871,6 +871,8 @@
   .color-channel > span:first-child { flex: none; width: 18px;
     font-size: 14px; }
   .color-channel .range { flex: 1; min-width: 0; }
+  .color-channel.color-opacity > span:first-child { width: auto; }
+  .color-channel.color-opacity .color-val { width: 40px; }
   .color-channel .color-val { flex: none; width: 34px; text-align: right;
     font-size: 14px; font-variant-numeric: tabular-nums; }
   .color-presets { display: flex; flex-wrap: wrap; gap: 10px; }

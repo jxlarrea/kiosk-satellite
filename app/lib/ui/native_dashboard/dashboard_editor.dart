@@ -3209,7 +3209,11 @@ class _SchemaRowState extends State<_SchemaRow> {
           onChanged: changed,
         );
       case 'color':
-        return IconColorField(value: row.value as String?, onChanged: changed);
+        return IconColorField(
+          value: row.value as String?,
+          title: row.title,
+          onChanged: changed,
+        );
       case 'chips':
         final on = {...(row.value as List? ?? const []).map((e) => '$e')};
         return _Row(
@@ -4628,41 +4632,48 @@ class _NavButtonDialogState extends State<_NavButtonDialog> {
 /// An icon's color, as Home Assistant's tile `color` and Mushroom's
 /// `icon_color`: one swatch that opens the app's color picker, and a clear
 /// button back to Default, the state's own color. A picked color is written
-/// as `#rrggbb`. A named color a card already has shows as it draws.
+/// as `#rrggbb`, or `#rrggbbaa` with the opacity the picker sets. A named
+/// color a card already has shows as it draws.
 class IconColorField extends StatelessWidget {
   const IconColorField({
     super.key,
     required this.value,
     required this.onChanged,
+    this.title,
   });
 
   final String? value;
   final ValueChanged<String?> onChanged;
 
+  /// The row's title, Icon color when not set.
+  final String? title;
+
   @override
   Widget build(BuildContext context) {
     final l = l10n(context);
     final scheme = Theme.of(context).colorScheme;
+    final title = this.title ?? l.nativeDashboardsIconColor;
     final set = value != null && value!.isNotEmpty && value != 'state';
-    final shown = !set
-        ? null
-        : value!.startsWith('#') && value!.length == 7
-        ? Color(
-            0xFF000000 | (int.tryParse(value!.substring(1), radix: 16) ?? 0),
-          )
-        : namedCardColors[value];
-    String rgb(Color c) =>
-        '${(c.r * 255).round()},${(c.g * 255).round()},${(c.b * 255).round()}';
+    final shown = set ? settingColor(value) : null;
+    String rgba(Color c) {
+      final alpha = (c.a * 255).round();
+      return '${(c.r * 255).round()},${(c.g * 255).round()},'
+          '${(c.b * 255).round()}${alpha == 255 ? '' : ',$alpha'}';
+    }
+
     Future<void> pick() async {
       final picked = await pickColor(
         context,
-        initial: rgb(shown ?? const Color(0xFF9E9E9E)),
-        title: l.nativeDashboardsIconColor,
+        initial: rgba(shown ?? const Color(0xFF9E9E9E)),
+        title: title,
+        offerOpacity: true,
       );
-      if (picked == null) return;
-      final parts = picked.split(',').map(int.parse);
+      if (picked == null || picked.isEmpty) return;
+      final p = picked.split(',').map(int.parse).toList();
       onChanged(
-        '#${parts.map((p) => p.toRadixString(16).padLeft(2, '0')).join()}',
+        hexOfCardColor(
+          Color.fromARGB(p.length > 3 ? p[3] : 255, p[0], p[1], p[2]),
+        ),
       );
     }
 
@@ -4711,7 +4722,7 @@ class IconColorField extends StatelessWidget {
     );
 
     return _Row(
-      title: l.nativeDashboardsIconColor,
+      title: title,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -4725,7 +4736,7 @@ class IconColorField extends StatelessWidget {
           const SizedBox(width: 8),
           circle(
             picked: set,
-            tooltip: l.nativeDashboardsIconColor,
+            tooltip: title,
             onTap: () => unawaited(pick()),
             fill: shown ?? scheme.surfaceContainerHighest,
             child: shown == null
@@ -4828,11 +4839,7 @@ class _RowColor extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = l10n(context);
     final scheme = Theme.of(context).colorScheme;
-    final shown = value != null && value!.startsWith('#') && value!.length == 7
-        ? Color(
-            0xFF000000 | (int.tryParse(value!.substring(1), radix: 16) ?? 0),
-          )
-        : namedCardColors[value];
+    final shown = settingColor(value);
     return Tooltip(
       message: l.calendarEditColor,
       child: InkResponse(

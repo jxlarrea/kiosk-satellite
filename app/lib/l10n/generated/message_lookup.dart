@@ -212,6 +212,7 @@ final _messages = <String, String Function(UiStrings)>{
   'commonColorWhite': (s) => s.commonColorWhite,
   'commonColorWarm': (s) => s.commonColorWarm,
   'commonColorRecent': (s) => s.commonColorRecent,
+  'commonColorOpacity': (s) => s.commonColorOpacity,
   'commonColorAmber': (s) => s.commonColorAmber,
   'commonColorRed': (s) => s.commonColorRed,
   'commonColorGreen': (s) => s.commonColorGreen,
@@ -3645,6 +3646,8 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsViewSettings': (s) => s.nativeDashboardsViewSettings,
   'nativeDashboardsMaxSections': (s) => s.nativeDashboardsMaxSections,
   'nativeDashboardsIconColor': (s) => s.nativeDashboardsIconColor,
+  'nativeDashboardsIconColorsWhenOff': (s) =>
+      s.nativeDashboardsIconColorsWhenOff,
   'nativeDashboardsColumnWidths': (s) => s.nativeDashboardsColumnWidths,
   'nativeDashboardsEqualWidths': (s) => s.nativeDashboardsEqualWidths,
   'nativeDashboardsHeader': (s) => s.nativeDashboardsHeader,

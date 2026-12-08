@@ -2,6 +2,15 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Added
+- **See-through card colors on native dashboards (#1749).** The color picker for a native dashboard card color now has an **Opacity** slider, on the kiosk and in the remote admin. A see-through **Card background** lets the dashboard's background show through, such as a floating dock in a lighter color that still shows the page behind it. The color is saved as `#rrggbbaa`, and cards written by hand can also use `rgba()`. On Default the text on the card switches between dark and light by how the color looks over the page. On Glass the opacity sets how strongly the color tints the glass, 100% being the tint a color had before. On Notebook it sets how strongly the marker covers the paper. See [Colors](docs/native-dashboards.md#colors).
+- **Icon colors on the Entities card and when off (#1749).** Each entity of an Entities card can now have its own **Icon color**, as on the Glance and Badges cards. **Icon colors when off** on these three cards keeps each entity's own color while the entity is off. Before, an off entity's icon was always gray.
+
+### Fixed
+- **Color settings in the kiosk's card editor showed the title Icon color.** **Card background**, **Line color** and **Color** rows all read **Icon color** in the card editor on the kiosk. They now show their own titles, as in the remote admin.
+
 ## v2026.12.5 - 2026-12-08
 
 ### Added

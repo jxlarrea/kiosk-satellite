@@ -520,20 +520,23 @@ class TemplateCard extends StatelessWidget {
 }
 
 /// A color a template or a card's settings name: one of Home Assistant's
-/// color names, `#rrggbb`, `rgb(r, g, b)` or `r,g,b`. Null for none.
+/// color names, `#rrggbb`, `#rrggbbaa`, `rgb(r, g, b)`, `r,g,b`, or
+/// `rgba(r, g, b, a)` and `r,g,b,a` with an opacity from 0 to 1. Null for
+/// none.
 Color? cardColor(DashboardTheme t, String? raw) {
   final name = raw?.trim() ?? '';
   if (name.isEmpty) return null;
   final named = t.namedColor(name);
   if (named != null) return named;
-  final parts = RegExp(r'\d+').allMatches(name).map((m) => int.parse(m[0]!));
-  final rgb = parts.toList();
+  final parts = RegExp(r'\d*\.?\d+').allMatches(name);
+  final rgb = [for (final m in parts) double.parse(m[0]!)];
   if ((name.startsWith('rgb') || name.contains(',')) && rgb.length >= 3) {
+    int channel(double v) => v.round().clamp(0, 255);
     return Color.fromARGB(
-      255,
-      rgb[0].clamp(0, 255),
-      rgb[1].clamp(0, 255),
-      rgb[2].clamp(0, 255),
+      rgb.length > 3 ? (rgb[3].clamp(0, 1) * 255).round() : 255,
+      channel(rgb[0]),
+      channel(rgb[1]),
+      channel(rgb[2]),
     );
   }
   return null;

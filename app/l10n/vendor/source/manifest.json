@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "a4ed68d6060ba17305aef88de3a42366ea7cb6a0",
+  "revision": "e547c968de727876281ebf44ac1e11f369d95d8f",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
@@ -15,7 +15,7 @@
     "app_launcher_picker_en.arb": "b4d2e5968625cce3c96e15035139871ccad8ba401497f5831c42ed77b2332e25",
     "calendar_en.arb": "d956c74e9998aef8068d312e4ce3aedf4fd51b47005e04006c9e51fda7fdabf1",
     "camera_view_status_en.arb": "db978cd40625b75e226f4a195bc81f0dd3b17149d12f27ada99d174b3055f2d2",
-    "common_en.arb": "900407daca08a09edc018afdbc64d20fcd09dd14bccd3f5735504114e692df70",
+    "common_en.arb": "a43b7d42665d0029cf9e3a89ca67e319248d0e9eab04183e918f865009332bb0",
     "dashboard_picker_en.arb": "61f74dcfaef277c3f58660664a2b1066a64b43edb773b053890598f9d5821030",
     "dlna_player_en.arb": "d87128704c558709c36c8276f406e20cf03246c7d6acd8b00182d6a11ea7064a",
     "drawer_menu_en.arb": "c9402409634379df8468b78967f64dc7313c0be667c47c20ec3ff993d378b800",
@@ -144,7 +144,7 @@
     "settings_media_player_sendspin_en.arb": "bb179909cfd4142e937858ad633d282bf937dd0c33ab7e56c1138203ac5da73b",
     "settings_media_player_sonos_en.arb": "daf0a51ab1dc951f25e3091c6ce8125abb0f98b18787a659530e94a79f86b68c",
     "settings_menu_en.arb": "38edc050fb68458838d35967fcdfc5f7616522b8694e1e04d543b01d9f6f09d6",
-    "settings_navigation_en.arb": "4b56b8fef431861af9118e842bb9912eaca05288d3a436c5e8078896145612b0",
+    "settings_navigation_en.arb": "dee891397883544b9f161dd3580c239e06fd38037627ea30384f6d67fcd43672",
     "settings_screen_audio_adaptive_brightness_en.arb": "c1be19f7cef2d2c97e6be6c8eb0611201560b56fe22f99d5b1f941089ff012aa",
     "settings_screen_audio_adaptive_volume_en.arb": "a6195f2db0a9ef2e20f527b2caed0afd7695c4cee5423aef8a015f43be18a43e",
     "settings_screen_audio_devices_en.arb": "fe204a3ce97097a890e4c1d6f45de836c998aee747daa76f7e543b076c5ae1f6",

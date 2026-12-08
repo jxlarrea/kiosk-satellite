@@ -508,6 +508,44 @@ void main() {
     expect(groups.any((g) => g.key == 'tab'), isFalse);
   });
 
+  testWidgets('entity lists set icon colors that can stay when off', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    for (final type in ['entities', 'glance', 'badges']) {
+      final card = {
+        'type': type,
+        'entities': ['light.desk'],
+      };
+      final groups = cardSettings(context, card, h24: false);
+      expect(row(groups, 'entities').colors, isTrue, reason: type);
+      final keep = row(groups, 'color_when_off');
+      expect(keep.value, isFalse);
+      expect(keep.apply!(true)['color_when_off'], true);
+      expect(keep.apply!(false).containsKey('color_when_off'), isFalse);
+    }
+    final graph = cardSettings(context, {
+      'type': 'mini-graph',
+      'entities': ['sensor.t'],
+    }, h24: false);
+    expect(
+      graph.expand((g) => g.rows).where((r) => r.id == 'color_when_off'),
+      isEmpty,
+    );
+  });
+
+  testWidgets('a card background can be see-through', (tester) async {
+    final context = await contextOf(tester);
+    final card = {
+      'type': 'tile',
+      'entity': 'light.desk',
+      'background_color': '#1e88e580',
+    };
+    final bg = row(cardSettings(context, card, h24: false), 'background_color');
+    expect(bg.value, '#1e88e580');
+    expect(bg.toJson()['rgb'], '30,136,229');
+  });
+
   testWidgets('a dock and a Navigation card describe their settings', (
     tester,
   ) async {

@@ -851,6 +851,9 @@ class UiStringsDe extends UiStrings {
   String get commonColorRecent => 'Zuletzt verwendet';
 
   @override
+  String get commonColorOpacity => 'Deckkraft';
+
+  @override
   String get commonColorAmber => 'Bernsteinfarben';
 
   @override
@@ -12235,6 +12238,10 @@ class UiStringsDe extends UiStrings {
 
   @override
   String get nativeDashboardsIconColor => 'Symbolfarbe';
+
+  @override
+  String get nativeDashboardsIconColorsWhenOff =>
+      'Symbolfarben im ausgeschalteten Zustand';
 
   @override
   String get nativeDashboardsColumnWidths => 'Spaltenbreiten';

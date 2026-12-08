@@ -14,11 +14,17 @@ import 'theme.dart';
 ///
 /// With [offerDefault] the dialog also has a Default button, which answers
 /// an empty string: the caller clears the color.
+///
+/// With [offerOpacity] it also has an Opacity slider, and a color that is
+/// not fully opaque comes back as "r,g,b,a" with its alpha from 0 to 255.
+/// [initial] can carry the alpha the same way. Only "r,g,b" goes in the
+/// recent colors, which the other pickers share.
 Future<String?> pickColor(
   BuildContext context, {
   required String initial,
   required String title,
   bool offerDefault = false,
+  bool offerOpacity = false,
 }) async {
   final recent = await ColorRecents.load();
   if (!context.mounted) return null;
@@ -29,19 +35,21 @@ Future<String?> pickColor(
       title: title,
       recent: recent,
       offerDefault: offerDefault,
+      offerOpacity: offerOpacity,
     ),
   );
   if (picked != null && picked.isNotEmpty) {
-    await ColorRecents.remember(picked);
+    await ColorRecents.remember(picked.split(',').take(3).join(','));
   }
   return picked;
 }
 
 Color _parse(String rgb) {
   final parts = rgb.split(',').map((p) => int.tryParse(p.trim())).toList();
-  if (parts.length == 3 && parts.every((p) => p != null)) {
+  if ((parts.length == 3 || parts.length == 4) &&
+      parts.every((p) => p != null)) {
     return Color.fromARGB(
-      255,
+      parts.length == 4 ? parts[3]!.clamp(0, 255) : 255,
       parts[0]!.clamp(0, 255),
       parts[1]!.clamp(0, 255),
       parts[2]!.clamp(0, 255),
@@ -59,11 +67,13 @@ class _ColorPickerDialog extends StatefulWidget {
     required this.title,
     this.recent = const [],
     this.offerDefault = false,
+    this.offerOpacity = false,
   });
 
   final String initial;
   final String title;
   final bool offerDefault;
+  final bool offerOpacity;
 
   /// The last colors saved, newest first, as "r,g,b".
   final List<String> recent;
@@ -76,6 +86,9 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
   late int _r;
   late int _g;
   late int _b;
+
+  /// The opacity in percent, 100 unless [_ColorPickerDialog.offerOpacity].
+  late int _opacity;
 
   static const _presets = <(String, Color)>[
     ('White', Color(0xFFFAFAFA)),
@@ -95,9 +108,17 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
     _r = (c.r * 255).round();
     _g = (c.g * 255).round();
     _b = (c.b * 255).round();
+    _opacity = widget.offerOpacity ? (c.a * 100).round() : 100;
   }
 
   Color get _color => Color.fromARGB(255, _r, _g, _b);
+
+  /// What Save answers: "r,g,b", with the alpha after it when the color
+  /// is not fully opaque.
+  String get _answer {
+    final alpha = (_opacity * 255 / 100).round();
+    return alpha == 255 ? _toRgb(_color) : '${_toRgb(_color)},$alpha';
+  }
 
   Widget _swatch(Color c, String name, ColorScheme scheme) => GestureDetector(
     onTap: () => setState(() {
@@ -150,23 +171,37 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Live preview over a checkerboard-ish neutral so light and dark
-            // both read.
-            Container(
-              height: 64,
-              decoration: BoxDecoration(
-                color: _color,
-                borderRadius: BorderRadius.circular(Ks.radiusControl),
-                border: Border.all(color: scheme.outline),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                '$_r, $_g, $_b',
-                style: TextStyle(
-                  // Contrast the label against the chosen color.
-                  color: _color.computeLuminance() > 0.5
-                      ? Colors.black
-                      : Colors.white,
+            // Live preview. A see-through color shows over a checkerboard,
+            // so its opacity reads.
+            ClipRRect(
+              borderRadius: BorderRadius.circular(Ks.radiusControl),
+              child: CustomPaint(
+                painter: _opacity < 100 ? const _CheckerPainter() : null,
+                child: Container(
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: _color.withValues(alpha: _opacity / 100),
+                    borderRadius: BorderRadius.circular(Ks.radiusControl),
+                    border: Border.all(color: scheme.outline),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    _opacity < 100
+                        ? '$_r, $_g, $_b · $_opacity%'
+                        : '$_r, $_g, $_b',
+                    style: TextStyle(
+                      // Contrast the label against the chosen color, as
+                      // it shows over the checkerboard.
+                      color:
+                          Color.alphaBlend(
+                                _color.withValues(alpha: _opacity / 100),
+                                const Color(0xFFDCDCDC),
+                              ).computeLuminance() >
+                              0.5
+                          ? Colors.black
+                          : Colors.white,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -174,6 +209,31 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
             _channel('R', _r, const Color(0xFFE53935), (v) => _r = v),
             _channel('G', _g, const Color(0xFF43A047), (v) => _g = v),
             _channel('B', _b, const Color(0xFF1E88E5), (v) => _b = v),
+            if (widget.offerOpacity)
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n(context).commonColorOpacity,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ),
+                  Expanded(
+                    flex: 3,
+                    child: Slider(
+                      value: _opacity.toDouble(),
+                      min: 0,
+                      max: 100,
+                      divisions: 20,
+                      onChanged: (v) => setState(() => _opacity = v.round()),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 44,
+                    child: Text('$_opacity%', textAlign: TextAlign.end),
+                  ),
+                ],
+              ),
             const SizedBox(height: 8),
             // The 8 presets as 34 swatches, the row swatch's size, the
             // same set on the remote.
@@ -221,10 +281,33 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
           child: Text(l10n(context).commonCancel),
         ),
         FilledButton(
-          onPressed: () => Navigator.pop(context, _toRgb(_color)),
+          onPressed: () => Navigator.pop(context, _answer),
           child: Text(l10n(context).commonSave),
         ),
       ],
     );
   }
+}
+
+/// A light and dark grey checkerboard, under a see-through color.
+class _CheckerPainter extends CustomPainter {
+  const _CheckerPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const cell = 10.0;
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = const Color(0xFFF0F0F0),
+    );
+    final dark = Paint()..color = const Color(0xFFC8C8C8);
+    for (var y = 0; y * cell < size.height; y++) {
+      for (var x = y.isEven ? 0 : 1; x * cell < size.width; x += 2) {
+        canvas.drawRect(Rect.fromLTWH(x * cell, y * cell, cell, cell), dark);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CheckerPainter old) => false;
 }

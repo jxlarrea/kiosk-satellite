@@ -121,9 +121,17 @@ function entityField({ value, placeholder, domains, title, allowClear, onPick })
   }).el;
 }
 
-const hex = (rgb) => '#' + rgb.split(',').map((n) => Number(n).toString(16).padStart(2, '0')).join('');
-const rgbOf = (value) => (/^#[0-9a-f]{6}$/i.test(value || '')
+// "r,g,b" or "r,g,b,a" from the picker as a card writes it: #rrggbb, or
+// #rrggbbaa when it is not fully opaque.
+const hex = (rgb) => {
+  const parts = rgb.split(',').map(Number);
+  if (parts.length > 3 && parts[3] >= 255) parts.length = 3;
+  return '#' + parts.map((n) => n.toString(16).padStart(2, '0')).join('');
+};
+// The "r,g,b" of a #rrggbb or #rrggbbaa color, and its alpha from 0 to 255.
+const rgbOf = (value) => (/^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(value || '')
   ? [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16)).join(',') : null);
+const alphaOf = (value) => (/^#[0-9a-f]{8}$/i.test(value || '') ? parseInt(value.slice(7, 9), 16) : 255);
 
 // Default (a slashed circle) or a color: a circle that opens the color picker.
 function colorField(row, onChange) {
@@ -135,14 +143,16 @@ function colorField(row, onChange) {
   none.addEventListener('click', () => onChange(null));
   const mine = el('button', 'nds-color' + (set ? ' picked' : ''));
   mine.type = 'button';
-  mine.title = t('nativeDashboardsIconColor');
+  const title = row.title || t('nativeDashboardsIconColor');
+  mine.title = title;
   const rgb = row.rgb || rgbOf(row.value);
+  const alpha = alphaOf(row.value);
   const dot = el('span', 'nds-dot');
-  if (rgb) dot.style.background = `rgb(${rgb})`;
+  if (rgb) dot.style.background = `rgba(${rgb}, ${alpha / 255})`;
   else dot.classList.add('empty');
   mine.appendChild(dot);
   mine.addEventListener('click', async () => {
-    const picked = await pickColor({ title: t('nativeDashboardsIconColor'), rgb: rgb || '158,158,158' });
+    const picked = await pickColor({ title, rgb: rgb || '158,158,158', alpha });
     if (picked) onChange(hex(picked));
   });
   wrap.append(none, mine);

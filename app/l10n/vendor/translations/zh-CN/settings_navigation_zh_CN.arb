@@ -229,6 +229,7 @@
   "nativeDashboardsHeader": "页眉",
   "nativeDashboardsFooter": "页脚",
   "nativeDashboardsIconColor": "图标颜色",
+  "nativeDashboardsIconColorsWhenOff": "关闭时显示图标颜色",
   "nativeDashboardsColumnWidths": "列宽",
   "nativeDashboardsColumnNumber": "第 {number} 列",
   "nativeDashboardsEqualWidths": "等宽",

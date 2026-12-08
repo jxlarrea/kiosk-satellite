@@ -850,6 +850,9 @@ class UiStringsIt extends UiStrings {
   String get commonColorRecent => 'Recenti';
 
   @override
+  String get commonColorOpacity => 'Opacità';
+
+  @override
   String get commonColorAmber => 'Ambra';
 
   @override
@@ -12170,6 +12173,10 @@ class UiStringsIt extends UiStrings {
 
   @override
   String get nativeDashboardsIconColor => 'Colore dell\'icona';
+
+  @override
+  String get nativeDashboardsIconColorsWhenOff =>
+      'Colori delle icone quando spente';
 
   @override
   String get nativeDashboardsColumnWidths => 'Larghezze delle colonne';

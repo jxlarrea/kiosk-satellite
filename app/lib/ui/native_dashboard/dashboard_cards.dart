@@ -1231,9 +1231,7 @@ class _EntitiesCard extends StatelessWidget {
                                       s?.icon ??
                                       domainIcon(s),
                                   size: 24,
-                                  color: entityIsActive(s)
-                                      ? t.domainColor(s)
-                                      : t.muted,
+                                  color: rowIconColor(t, card.config, row, s),
                                   fallback: Icons.circle_outlined,
                                 ),
                                 SizedBox(width: m.inset - 2),

@@ -834,6 +834,9 @@ class UiStringsZh extends UiStrings {
   String get commonColorRecent => '最近使用';
 
   @override
+  String get commonColorOpacity => '不透明度';
+
+  @override
   String get commonColorAmber => '琥珀色';
 
   @override
@@ -11468,6 +11471,9 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get nativeDashboardsIconColor => '图标颜色';
+
+  @override
+  String get nativeDashboardsIconColorsWhenOff => '关闭时显示图标颜色';
 
   @override
   String get nativeDashboardsColumnWidths => '列宽';
@@ -18993,6 +18999,9 @@ class UiStringsZhCn extends UiStringsZh {
   String get commonColorRecent => '最近使用';
 
   @override
+  String get commonColorOpacity => '不透明度';
+
+  @override
   String get commonColorAmber => '琥珀色';
 
   @override
@@ -29627,6 +29636,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsIconColor => '图标颜色';
+
+  @override
+  String get nativeDashboardsIconColorsWhenOff => '关闭时显示图标颜色';
 
   @override
   String get nativeDashboardsColumnWidths => '列宽';

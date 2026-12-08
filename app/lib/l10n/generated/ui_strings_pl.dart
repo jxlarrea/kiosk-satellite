@@ -851,6 +851,9 @@ class UiStringsPl extends UiStrings {
   String get commonColorRecent => 'Ostatnie';
 
   @override
+  String get commonColorOpacity => 'Krycie';
+
+  @override
   String get commonColorAmber => 'Bursztynowy';
 
   @override
@@ -12121,6 +12124,10 @@ class UiStringsPl extends UiStrings {
 
   @override
   String get nativeDashboardsIconColor => 'Kolor ikony';
+
+  @override
+  String get nativeDashboardsIconColorsWhenOff =>
+      'Kolory ikon w stanie wyłączonym';
 
   @override
   String get nativeDashboardsColumnWidths => 'Szerokości kolumn';

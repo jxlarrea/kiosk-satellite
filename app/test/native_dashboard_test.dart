@@ -651,6 +651,90 @@ void main() {
     expect(t.namedColor('primary'), t.primary);
   });
 
+  test('a card color can carry its opacity', () {
+    final half = hexCardColor('#1e88e580')!;
+    expect(half.r * 255, closeTo(0x1e, .5));
+    expect(half.b * 255, closeTo(0xe5, .5));
+    expect(half.a * 255, closeTo(0x80, .5));
+    expect(hexCardColor('#1e88e5'), const Color(0xFF1E88E5));
+    expect(hexCardColor('#1e88e'), isNull);
+    expect(hexCardColor('red'), isNull);
+    // Written back as it was read, solid colors without their alpha.
+    expect(hexOfCardColor(half), '#1e88e580');
+    expect(hexOfCardColor(const Color(0xFF1E88E5)), '#1e88e5');
+    expect(settingColor('#1e88e580'), half);
+  });
+
+  testWidgets('a see-through card color keeps the card readable', (
+    tester,
+  ) async {
+    late DashboardTheme light;
+    late DashboardTheme glass;
+    late DashboardTheme notebook;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: Builder(
+          builder: (context) {
+            light = DashboardTheme.of(context);
+            glass = DashboardTheme.of(context, id: 'glass');
+            notebook = DashboardTheme.of(context, id: 'notebook');
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    expect(light.namedColor('#00000040')!.a, closeTo(.25, .01));
+    expect(cardColor(light, 'rgba(0, 0, 0, 0.5)')!.a, closeTo(.5, .01));
+    expect(cardColor(light, '10,20,30,0.25')!.a, closeTo(.25, .01));
+    expect(cardColor(light, 'rgb(10, 20, 30)')!.a, 1);
+    // Black at 10% over the light page still reads as light: dark text.
+    final faint = light.onCard(const Color(0x1A000000));
+    expect(faint.card.a, closeTo(.1, .01));
+    expect(faint.dark, isFalse);
+    // Solid black takes light text.
+    expect(light.onCard(const Color(0xFF000000)).dark, isTrue);
+    // On Glass the opacity scales the tint a color has always had.
+    final solid = glass.onCard(const Color(0xFF1E88E5)).card.a;
+    expect(solid, closeTo(.55, .01));
+    expect(
+      glass.onCard(const Color(0x801E88E5)).card.a,
+      closeTo(solid * .5, .01),
+    );
+    expect(glass.onCard(const Color(0x801E88E5)).text, glass.text);
+    // On Notebook it is how strongly the marker covers the paper.
+    expect(notebook.onCard(const Color(0x801E88E5)).card.a, closeTo(.5, .01));
+  });
+
+  testWidgets('a row icon color can stay while its entity is off', (
+    tester,
+  ) async {
+    late DashboardTheme t;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            t = DashboardTheme.of(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    const on = EntityState(entityId: 'light.desk', state: 'on');
+    const off = EntityState(entityId: 'light.desk', state: 'off');
+    const row = {'entity': 'light.desk', 'color': '#ff0000'};
+    const red = Color(0xFFFF0000);
+    expect(rowIconColor(t, const {}, row, on), red);
+    expect(rowIconColor(t, const {}, row, off), t.muted);
+    expect(rowIconColor(t, const {'color_when_off': true}, row, off), red);
+    // A row without a color of its own: the state's.
+    expect(
+      rowIconColor(t, const {'color_when_off': true}, const {}, off),
+      t.muted,
+    );
+    expect(rowIconColor(t, const {}, const {}, on), t.domainColor(on));
+  });
+
   testWidgets('the Default controls keep their corners', (tester) async {
     late BuildContext context;
     await tester.pumpWidget(

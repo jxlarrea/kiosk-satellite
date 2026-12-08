@@ -229,6 +229,7 @@
   "nativeDashboardsHeader": "Kopfzeile",
   "nativeDashboardsFooter": "Fußzeile",
   "nativeDashboardsIconColor": "Symbolfarbe",
+  "nativeDashboardsIconColorsWhenOff": "Symbolfarben im ausgeschalteten Zustand",
   "nativeDashboardsColumnWidths": "Spaltenbreiten",
   "nativeDashboardsColumnNumber": "Spalte {number}",
   "nativeDashboardsEqualWidths": "Gleiche Breiten",

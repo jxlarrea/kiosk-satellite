@@ -1590,6 +1590,12 @@ abstract class UiStrings {
   /// **'Recent'**
   String get commonColorRecent;
 
+  /// Label of the color picker's slider for how see-through the color is, in percent. Shown when picking a native dashboard card color.
+  ///
+  /// In en, this message translates to:
+  /// **'Opacity'**
+  String get commonColorOpacity;
+
   /// Shared dialog action, time picker label or color preset.
   ///
   /// In en, this message translates to:
@@ -21074,6 +21080,12 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Icon color'**
   String get nativeDashboardsIconColor;
+
+  /// Switch on an Entities, Glance or Badges card. On, each entity's own icon color also shows while the entity is off. Off, the icon is gray while the entity is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon colors when off'**
+  String get nativeDashboardsIconColorsWhenOff;
 
   /// View setting listing each column of the view with its width in percent.
   ///
