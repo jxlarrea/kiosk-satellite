@@ -3055,6 +3055,23 @@ class _SchemaRowState extends State<_SchemaRow> {
     return picked.id ?? '';
   }
 
+  /// Several entities at once for a list such as a Glance card's: the
+  /// picks in the order they were checked.
+  Future<List<String>> _pickMany() async {
+    final row = widget.row;
+    final picked = await showItemMultiPicker(
+      context,
+      title: row.title,
+      spec: entitySpec(
+        context,
+        widget.manager.commands,
+        domains: row.domains ?? const [],
+      ),
+    );
+    if (picked == null || !mounted) return const [];
+    return picked;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = l10n(context);
@@ -3317,12 +3334,19 @@ class _SchemaRowState extends State<_SchemaRow> {
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
+                // Several at once, added in the order they were checked.
+                // Those already in the list keep their place and their
+                // own name, icon and color.
                 onPressed: () async {
-                  final id = await _pick();
-                  if (id != null && id.isNotEmpty) {
+                  final have = {for (final e in list) e['entity']};
+                  final ids = [
+                    for (final id in await _pickMany())
+                      if (id.isNotEmpty && !have.contains(id)) id,
+                  ];
+                  if (ids.isNotEmpty) {
                     changed([
                       ...list,
-                      {'entity': id},
+                      for (final id in ids) {'entity': id},
                     ]);
                   }
                 },

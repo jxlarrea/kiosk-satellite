@@ -1,6 +1,6 @@
 import { t } from './localization.js';
 import { cmd } from './core.js';
-import { entitySpec, pickEntity, pickField, pickItem, serviceSpec } from './entity_picker.js';
+import { entitySpec, pickEntity, pickField, pickItem, pickItems, serviceSpec } from './entity_picker.js';
 import { groundControlTag } from './ground_control.js';
 import { actionField, iconField, iconPaths } from './plugin_lists.js';
 import { orderable } from './orderable.js';
@@ -601,9 +601,13 @@ export function settingsPanel({
         const add = el('button', 'btn-text nds-add-btn');
         add.type = 'button';
         add.append(icon(PLUS), el('span', null, t('nativeDashboardsAddEntity')));
+        // Several at once, added in the order they were checked. Those
+        // already in the list keep their place and their own look.
         add.addEventListener('click', async () => {
-          const picked = await pickEntity({ title: row.title });
-          if (picked?.id) send([...list, { entity: picked.id }]);
+          const ids = await pickItems({ title: row.title, spec: entitySpec({ domains: row.domains || [] }) });
+          const have = new Set(list.map((e) => e.entity));
+          const fresh = (ids || []).filter((id) => id && !have.has(id));
+          if (fresh.length) send([...list, ...fresh.map((entity) => ({ entity }))]);
         });
         wrap.appendChild(add);
         return wrap;
