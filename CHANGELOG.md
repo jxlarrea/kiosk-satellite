@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.6 - 2026-12-08
 
 ### Added
 - **A Map card for native dashboards (#1752).** **Map** under **Information** in **Add card** shows people, trackers and zones on a street map, as Home Assistant's map card does, and dashboards with Home Assistant's `map` card show it too. It pans with a drag and zooms with a pinch or a double tap, and a button recenters it. A full screen button opens it over the whole screen. The map is OpenStreetMap's, from Home Assistant 2026.9 or later as its own map card gets it, so the kiosk needs no internet of its own. **Map style** draws it as it is or in Dark, Gray or Muted, or takes a tile server of your own. **Markers** shows each entity as its picture or initials, a pin with its icon or a dot, in a color of its own. Zones draw as circles, a tracker can show its GPS accuracy, and **Hours to show** draws a trail of where it went. **Follow entities**, **Fit zones**, **Default zoom**, **Show name** and **Pan and zoom** set the rest. A map tile that does not load is tried again while it is in view. See [Maps](docs/native-dashboards.md#maps).
