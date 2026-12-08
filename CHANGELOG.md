@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.8 - 2026-12-08
 
 ### Added
 - **Vietnamese localization.** Tiếng Việt is available during onboarding and in Settings on the device and in Remote Admin. All 5,601 current messages are translated. Localization Credits lists Tan Tran with a GitHub profile link. Remote Admin draws Vietnamese letters in its own font instead of the browser's fallback.
