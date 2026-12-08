@@ -725,40 +725,43 @@ void main() {
       expect(calls, isNot(contains('start')));
     });
 
-    test('lending this device to an alarm keeps the player connected', () async {
-      // Issue #1580: the lend is kept in sendspin.handoff, and saving it
-      // restarted the client, so Music Assistant dropped the alarm's play
-      // while the player reconnected.
-      await build(
-        extra: {
-          'ks.sendspin.player': '',
-          'ks.sendspin.player_source': '',
-          'ks.sendspin.enabled': true,
-          'ks.sendspin.client_id': 'abc123',
-        },
-      );
-      final calls = <String>[];
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(channel, (call) async {
-            calls.add(call.method);
-            return null;
-          });
-      final lent = await commands.execute('mediaBorrow', const {
-        'owner': 'alarm',
-        'player': '',
-        'name': 'Mi Clock',
-      });
-      expect(lent.ok, isTrue);
-      expect(settings.get(defs.sendspinHandoff), isNotEmpty);
-      await Future<void>.delayed(const Duration(milliseconds: 1300));
-      expect(calls, isNot(contains('stop')));
-      expect(calls, isNot(contains('start')));
-      await commands.execute('mediaReturn', const {'owner': 'alarm'});
-      expect(settings.get(defs.sendspinHandoff), isEmpty);
-      await Future<void>.delayed(const Duration(milliseconds: 1300));
-      expect(calls, isNot(contains('stop')));
-      expect(calls, isNot(contains('start')));
-    });
+    test(
+      'lending this device to an alarm keeps the player connected',
+      () async {
+        // Issue #1580: the lend is kept in sendspin.handoff, and saving it
+        // restarted the client, so Music Assistant dropped the alarm's play
+        // while the player reconnected.
+        await build(
+          extra: {
+            'ks.sendspin.player': '',
+            'ks.sendspin.player_source': '',
+            'ks.sendspin.enabled': true,
+            'ks.sendspin.client_id': 'abc123',
+          },
+        );
+        final calls = <String>[];
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(channel, (call) async {
+              calls.add(call.method);
+              return null;
+            });
+        final lent = await commands.execute('mediaBorrow', const {
+          'owner': 'alarm',
+          'player': '',
+          'name': 'Mi Clock',
+        });
+        expect(lent.ok, isTrue);
+        expect(settings.get(defs.sendspinHandoff), isNotEmpty);
+        await Future<void>.delayed(const Duration(milliseconds: 1300));
+        expect(calls, isNot(contains('stop')));
+        expect(calls, isNot(contains('start')));
+        await commands.execute('mediaReturn', const {'owner': 'alarm'});
+        expect(settings.get(defs.sendspinHandoff), isEmpty);
+        await Future<void>.delayed(const Duration(milliseconds: 1300));
+        expect(calls, isNot(contains('stop')));
+        expect(calls, isNot(contains('start')));
+      },
+    );
 
     test(
       'the local player watches its queue for shuffle set elsewhere',
@@ -2081,6 +2084,28 @@ void main() {
         'pause',
         'next',
       ]);
+    });
+
+    testWidgets('a source that skips one way shows the other disabled', (
+      tester,
+    ) async {
+      // A Sonos station that takes next but not previous (#1745).
+      await pump(tester, supported: ['play', 'pause', 'next', 'seek']);
+      IconButton button(IconData icon) => tester.widget<IconButton>(
+        find.ancestor(of: find.byIcon(icon), matching: find.byType(IconButton)),
+      );
+      expect(button(Icons.skip_previous_rounded).onPressed, isNull);
+      expect(button(Icons.skip_next_rounded).onPressed, isNotNull);
+      await tester.tap(find.byIcon(Icons.skip_previous_rounded));
+      await tester.pump();
+      expect(calls.where((c) => c.arguments['command'] == 'previous'), isEmpty);
+    });
+
+    testWidgets('a source with no skips shows play alone', (tester) async {
+      await pump(tester, supported: ['play', 'pause', 'seek']);
+      expect(find.byIcon(Icons.skip_previous_rounded), findsNothing);
+      expect(find.byIcon(Icons.skip_next_rounded), findsNothing);
+      expect(find.byIcon(Icons.pause_circle_filled_rounded), findsOneWidget);
     });
 
     testWidgets('dragging the bar seeks with the position in ms', (

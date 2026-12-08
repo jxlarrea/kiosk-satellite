@@ -531,6 +531,37 @@ void main() {
       expect(station['supportedCommands'], contains('seek'));
     });
 
+    test('a station shows the skips the speaker allows (#1745)', () {
+      // A Spotify station plays outside the queue and takes next but
+      // not previous. Sonos Radio's Hit List takes neither.
+      expect(
+        SonosClient.parseTransportActions('Set, Stop, Pause, Play, Next'),
+        {'Set', 'Stop', 'Pause', 'Play', 'Next'},
+      );
+      expect(SonosClient.parseTransportActions(''), isEmpty);
+      Map<String, Object?> station(Set<String>? actions) =>
+          SonosPlayer.snapshotFrom(
+            transport: {'CurrentTransportState': 'PLAYING'},
+            position: {
+              'Track': '1',
+              'TrackDuration': '0:03:45',
+              'TrackMetaData': _trackMeta,
+              'RelTime': '0:00:04',
+            },
+            host: 'h',
+            inQueue: false,
+            transportActions: actions,
+          )!;
+      final spotify = station({'Set', 'Stop', 'Pause', 'Play', 'Next'});
+      expect(spotify['supportedCommands'], contains('next'));
+      expect(spotify['supportedCommands'], isNot(contains('previous')));
+      final hitList = station({'Set', 'Stop', 'Pause', 'Play'});
+      expect(hitList['supportedCommands'], isNot(contains('next')));
+      expect(hitList['supportedCommands'], isNot(contains('previous')));
+      // No answer from the speaker keeps them hidden.
+      expect(station(null)['supportedCommands'], isNot(contains('next')));
+    });
+
     test('an app session keeps the skips and no queue', () {
       // Spotify Connect and AirPlay play as a virtual line-in: the app
       // holds the queue and the speaker passes next and previous to it.

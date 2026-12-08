@@ -110,6 +110,22 @@ class SonosClient {
   Future<Map<String, String>> transportSettings() =>
       call(avTransport, 'GetTransportSettings', {'InstanceID': '0'});
 
+  /// What the speaker allows on what it plays right now, such as
+  /// {Set, Stop, Pause, Play, Next}. A station that allows skips lists
+  /// Next, and drops it once its skips run out.
+  Future<Set<String>> transportActions() async {
+    final answer = await call(avTransport, 'GetCurrentTransportActions', {
+      'InstanceID': '0',
+    });
+    return parseTransportActions(answer['Actions'] ?? '');
+  }
+
+  /// The action names in a GetCurrentTransportActions answer.
+  static Set<String> parseTransportActions(String actions) => {
+    for (final action in actions.split(','))
+      if (action.trim().isNotEmpty) action.trim(),
+  };
+
   Future<void> play() =>
       call(avTransport, 'Play', {'InstanceID': '0', 'Speed': '1'});
 

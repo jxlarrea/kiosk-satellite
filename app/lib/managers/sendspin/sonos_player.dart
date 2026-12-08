@@ -196,6 +196,8 @@ class SonosPlayer implements RemotePlayer {
           // No media info: the next poll asks again.
           _mediaFor = '';
         }
+        _actions = null;
+        await _readActions(co);
       }
       // The play mode and the volume change rarely and cost a call each:
       // read them at the start, then every few ticks.
@@ -210,6 +212,8 @@ class SonosPlayer implements RemotePlayer {
           _volume = await _room.volume();
           _muted = await _room.mute();
         }
+        // A station's skips can run out partway through a song.
+        await _readActions(co);
       }
       _ticks++;
       _publish(transport, position);
@@ -326,6 +330,7 @@ class SonosPlayer implements RemotePlayer {
       station: _station,
       inQueue: _inQueue,
       appSession: _appSession,
+      transportActions: _actions,
       favorite: _item == null ? null : _favoriteId != null,
       showInputs: showInputs,
     );
@@ -352,6 +357,24 @@ class SonosPlayer implements RemotePlayer {
   bool _appSession = false;
   String _mediaFor = '';
   _FavoriteItem? _item;
+
+  /// What the speaker allows on media that plays outside its queue and
+  /// outside an app's session: null when it plays from either or did not
+  /// answer.
+  Set<String>? _actions;
+
+  /// Ask the speaker what it allows on a station, which may or may not
+  /// take skips (#1745).
+  Future<void> _readActions(SonosClient co) async {
+    if (_inQueue || _appSession || _mediaFor.isEmpty) return;
+    try {
+      _actions = await co.transportActions();
+    } catch (_) {
+      // No answer: the skips stay hidden.
+      _actions = null;
+    }
+  }
+
   String? _favoriteId;
 
   /// Look the playing item up in My Sonos.
@@ -621,6 +644,10 @@ class SonosPlayer implements RemotePlayer {
     for (final k in _stable) {
       if (old[k] != now[k]) return true;
     }
+    // A station that runs out of skips drops next while the song plays.
+    if ('${old['supportedCommands']}' != '${now['supportedCommands']}') {
+      return true;
+    }
     final oldPos = (old['positionMs'] as num?)?.toInt() ?? 0;
     final oldAt = (old['receivedAt'] as num?)?.toInt() ?? 0;
     final newPos = (now['positionMs'] as num?)?.toInt() ?? 0;
@@ -648,6 +675,7 @@ class SonosPlayer implements RemotePlayer {
     SonosStation? station,
     bool inQueue = true,
     bool appSession = false,
+    Set<String>? transportActions,
     bool? favorite,
     bool showInputs = false,
   }) {
@@ -729,6 +757,7 @@ class SonosPlayer implements RemotePlayer {
     final art = item['art'] ?? station?.art ?? '';
     final tracks = int.tryParse(position['Track'] ?? '') ?? 0;
     final trackUri = (position['TrackURI'] ?? '').trim();
+    final skips = !isStream && (inQueue || appSession);
     return {
       if (trackUri.isNotEmpty) 'trackUri': trackUri,
       'title': title,
@@ -747,11 +776,13 @@ class SonosPlayer implements RemotePlayer {
         'play',
         'pause',
         'stop',
-        // A stream has nothing to skip to, and neither does anything
-        // played outside the speaker's queue, unless an app plays its
-        // own queue through the speaker and takes the skips.
-        if (!isStream && (inQueue || appSession)) 'next',
-        if (!isStream && (inQueue || appSession)) 'previous',
+        // A stream has nothing to skip to. Anything else played outside
+        // the speaker's queue skips only when an app plays its own queue
+        // through the speaker, or when the speaker says the station takes
+        // a skip (a Spotify station does, Sonos Radio's Hit List does not).
+        if (skips || (transportActions?.contains('Next') ?? false)) 'next',
+        if (skips || (transportActions?.contains('Previous') ?? false))
+          'previous',
         if (durationMs > 0) 'seek',
         'shuffle',
         'repeat',
