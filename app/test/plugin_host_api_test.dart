@@ -1741,6 +1741,7 @@ void main() {
         'mode': 'classic',
         'view': 'dashboard',
         'id': null,
+        'dialog': null,
       });
       bus.publish(
         const NavigationViewChanged(mode: 'compass', view: 'camera', id: 'a1'),
@@ -1750,6 +1751,7 @@ void main() {
         'mode': 'compass',
         'view': 'camera',
         'id': 'a1',
+        'dialog': null,
       });
       expect(executed, isEmpty);
     });
@@ -1757,14 +1759,19 @@ void main() {
     test('navigation.view follows the view', () async {
       subscribe('navigation.view');
       bus.publish(
-        const NavigationViewChanged(mode: 'classic', view: 'calendar'),
+        const NavigationViewChanged(
+          mode: 'classic',
+          view: 'dashboard',
+          dialog: 'popup',
+        ),
       );
       await Future<void>.delayed(const Duration(milliseconds: 180));
       expect(sent.single['event'], 'navigation.view');
       expect(sent.single['payload'], {
         'mode': 'classic',
-        'view': 'calendar',
+        'view': 'dashboard',
         'id': null,
+        'dialog': 'popup',
         'time': (sent.single['payload'] as Map)['time'],
       });
     });

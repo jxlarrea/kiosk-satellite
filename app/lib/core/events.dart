@@ -1374,24 +1374,35 @@ class NavigationViewChanged extends AppEvent {
     required this.mode,
     required this.view,
     this.id,
+    this.dialog,
   });
 
   final String mode;
   final String view;
   final String? id;
 
+  /// What a native dashboard shows over its view while [view] is the
+  /// dashboard: `more_info` or `popup`. Null for none.
+  final String? dialog;
+
   @override
-  Map<String, Object?> toJson() => {'mode': mode, 'view': view, 'id': id};
+  Map<String, Object?> toJson() => {
+    'mode': mode,
+    'view': view,
+    'id': id,
+    'dialog': dialog,
+  };
 
   @override
   bool operator ==(Object other) =>
       other is NavigationViewChanged &&
       other.mode == mode &&
       other.view == view &&
-      other.id == id;
+      other.id == id &&
+      other.dialog == dialog;
 
   @override
-  int get hashCode => Object.hash(mode, view, id);
+  int get hashCode => Object.hash(mode, view, id, dialog);
 }
 
 class CameraViewStateChanged extends AppEvent {

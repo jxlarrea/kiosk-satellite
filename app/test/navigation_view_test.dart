@@ -2,6 +2,7 @@ import 'package:flutter/animation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/app_container.dart';
 import 'package:kiosk_satellite/core/events.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/ui/compass/compass_controller.dart';
 import 'package:kiosk_satellite/ui/navigation_view.dart';
@@ -42,7 +43,12 @@ void main() {
   Map<String, Object?> now() => tracker.view.value.toJson();
 
   test('names the topmost page and publishes each change once', () async {
-    expect(now(), {'mode': 'classic', 'view': 'dashboard', 'id': null});
+    expect(now(), {
+      'mode': 'classic',
+      'view': 'dashboard',
+      'id': null,
+      'dialog': null,
+    });
     expect(tracker.viewsLayerHidden.value, isFalse);
 
     c.browser.overlayUrl.value = 'https://example.com';
@@ -51,7 +57,12 @@ void main() {
     expect(now()['view'], 'calendar');
     // A camera view comes up over the calendar.
     c.camera.activeViewId.value = 'a1';
-    expect(now(), {'mode': 'classic', 'view': 'camera', 'id': 'a1'});
+    expect(now(), {
+      'mode': 'classic',
+      'view': 'camera',
+      'id': 'a1',
+      'dialog': null,
+    });
     expect(tracker.viewsLayerHidden.value, isFalse);
     c.camera.activeViewId.value = null;
     c.calendar.visible.value = false;
@@ -65,6 +76,33 @@ void main() {
       'overlay_page',
       'dashboard',
     ]);
+  });
+
+  test('names a native dashboard\'s more info dialog and popup', () async {
+    final dashboards = c.nativeDashboards;
+    dashboards.popup.value = DashboardCard.fromJson({
+      'type': 'popup',
+      'hash': '#garage',
+    }, '');
+    expect(now()['dialog'], 'popup');
+    // A more info dialog opened from the popup shows over it.
+    dashboards.moreInfo.value = 'cover.garage';
+    expect(now()['dialog'], 'more_info');
+    // A page over the dashboard covers them.
+    c.calendar.visible.value = true;
+    expect(now()['view'], 'calendar');
+    expect(now()['dialog'], isNull);
+    c.calendar.visible.value = false;
+    expect(now()['dialog'], 'more_info');
+    dashboards.moreInfo.value = null;
+    expect(now()['dialog'], 'popup');
+    dashboards.popup.value = null;
+    expect(now()['dialog'], isNull);
+    await Future<void>.delayed(Duration.zero);
+    expect(
+      [for (final e in published) e.dialog ?? e.view],
+      ['popup', 'more_info', 'calendar', 'more_info', 'popup', 'dashboard'],
+    );
   });
 
   test('the views layer stands down under the menu and a swipe', () async {
