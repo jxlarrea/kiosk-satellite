@@ -3679,6 +3679,8 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsSecondaryInfo': (s) => s.nativeDashboardsSecondaryInfo,
   'nativeDashboardsInfoState': (s) => s.nativeDashboardsInfoState,
   'nativeDashboardsInfoLastChanged': (s) => s.nativeDashboardsInfoLastChanged,
+  'nativeDashboardsShowEntityPicture': (s) =>
+      s.nativeDashboardsShowEntityPicture,
   'nativeDashboardsShowState': (s) => s.nativeDashboardsShowState,
   'nativeDashboardsShowName': (s) => s.nativeDashboardsShowName,
   'nativeDashboardsGraphHeight': (s) => s.nativeDashboardsGraphHeight,

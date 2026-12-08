@@ -213,12 +213,29 @@ class _GlanceItem extends StatelessWidget {
                       ),
                     ),
                   if (icons)
-                    MdiIcon(
-                      name: row['icon'] as String? ?? s?.icon ?? domainIcon(s),
-                      size: 24,
-                      color: rowIconColor(scope.theme, card, row, s),
-                      fallback: Icons.circle_outlined,
-                    ),
+                    // A person's photo in place of the icon, as Home
+                    // Assistant's glance, unless the entity has an icon
+                    // of its own.
+                    if (row['icon'] == null && entityPictureOf(s) != null)
+                      EntityPicture(
+                        scope: scope,
+                        picture: entityPictureOf(s)!,
+                        size: 24,
+                        fallback: MdiIcon(
+                          name: s?.icon ?? domainIcon(s),
+                          size: 24,
+                          color: rowIconColor(scope.theme, card, row, s),
+                          fallback: Icons.circle_outlined,
+                        ),
+                      )
+                    else
+                      MdiIcon(
+                        name:
+                            row['icon'] as String? ?? s?.icon ?? domainIcon(s),
+                        size: 24,
+                        color: rowIconColor(scope.theme, card, row, s),
+                        fallback: Icons.circle_outlined,
+                      ),
                   if (states)
                     Text(
                       stateText(scope, s),
@@ -406,6 +423,12 @@ class _Badge extends StatelessWidget {
     final names = own('show_name', card.config['show_name'] == true);
     final states = own('show_state', card.config['show_state'] != false);
     final icons = own('show_icon', card.config['show_icon'] != false);
+    // Show entity picture: a person's photo in place of the icon, unless
+    // the badge has an icon of its own.
+    final pictures = own(
+      'show_entity_picture',
+      card.config['show_entity_picture'] == true,
+    );
     Map<String, Object?>? action(String key) =>
         switch (row[key] ?? card.config[key]) {
           final Map a => a.cast<String, Object?>(),
@@ -417,6 +440,15 @@ class _Badge extends StatelessWidget {
       builder: (context, s, _) {
         final name = row['name'] as String? ?? s?.friendlyName ?? id;
         final state = stateText(scope, s);
+        final glyph = MdiIcon(
+          name: row['icon'] as String? ?? s?.icon ?? domainIcon(s),
+          size: m.rowHeight < 56 ? 20 : 22,
+          color: rowIconColor(scope.theme, card.config, row, s),
+          fallback: Icons.circle_outlined,
+        );
+        final picture = pictures && row['icon'] == null
+            ? entityPictureOf(s)
+            : null;
         final chip = DecoratedBox(
           decoration: t.cardDecoration(h / 2),
           child: Material(
@@ -428,20 +460,23 @@ class _Badge extends StatelessWidget {
               child: SizedBox(
                 height: h,
                 child: Padding(
-                  padding: EdgeInsets.only(left: icons ? 12 : 16, right: 16),
+                  padding: EdgeInsets.only(
+                    left: picture != null && icons ? 6 : (icons ? 12 : 16),
+                    right: 16,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (icons) ...[
-                        MdiIcon(
-                          name:
-                              row['icon'] as String? ??
-                              s?.icon ??
-                              domainIcon(s),
-                          size: m.rowHeight < 56 ? 20 : 22,
-                          color: rowIconColor(scope.theme, card.config, row, s),
-                          fallback: Icons.circle_outlined,
-                        ),
+                        if (picture != null)
+                          EntityPicture(
+                            scope: scope,
+                            picture: picture,
+                            size: m.rowHeight < 56 ? 26 : 30,
+                            fallback: glyph,
+                          )
+                        else
+                          glyph,
                         const SizedBox(width: 8),
                       ],
                       ConstrainedBox(

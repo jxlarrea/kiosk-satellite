@@ -12305,6 +12305,10 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsInfoLastChanged => 'Último cambio';
 
   @override
+  String get nativeDashboardsShowEntityPicture =>
+      'Mostrar imagen de la entidad';
+
+  @override
   String get nativeDashboardsShowState => 'Mostrar estado';
 
   @override

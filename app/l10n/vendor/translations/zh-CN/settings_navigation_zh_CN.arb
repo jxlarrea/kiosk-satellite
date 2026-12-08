@@ -217,6 +217,7 @@
   "nativeDashboardsSecondaryInfo": "次要信息",
   "nativeDashboardsInfoState": "状态",
   "nativeDashboardsInfoLastChanged": "上次更改",
+  "nativeDashboardsShowEntityPicture": "显示实体图片",
   "nativeDashboardsShowState": "显示状态",
   "nativeDashboardsShowName": "显示名称",
   "nativeDashboardsGraphHeight": "图表高度",

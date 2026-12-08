@@ -13,6 +13,7 @@ import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
 import '../mdi_icon.dart';
 import 'camera_card.dart';
+import 'card_picture.dart';
 import 'clock_card.dart';
 import 'cover_card.dart';
 import 'dashboard_layout.dart';
@@ -403,6 +404,49 @@ class _Watch extends StatelessWidget {
   }
 }
 
+/// [s]'s picture, such as a person's photo, a camera's still or a media
+/// player's cover, or null when it has none.
+String? entityPictureOf(EntityState? s) =>
+    switch (s?.attributes['entity_picture']) {
+      final String p when p.trim().isNotEmpty => p,
+      _ => null,
+    };
+
+/// An entity's picture in a circle [size] wide, in place of its icon, as
+/// Home Assistant shows a person's photo. It loads through Home Assistant
+/// with the kiosk's sign-in, and [fallback] shows while it loads or when it
+/// cannot.
+class EntityPicture extends StatelessWidget {
+  const EntityPicture({
+    super.key,
+    required this.scope,
+    required this.picture,
+    required this.size,
+    required this.fallback,
+  });
+
+  final CardScope scope;
+  final String picture;
+  final double size;
+  final Widget fallback;
+
+  @override
+  Widget build(BuildContext context) {
+    final at = scope.manager.haImage(picture);
+    if (at == null) return fallback;
+    return ClipOval(
+      child: SizedBox.square(
+        dimension: size,
+        child: CardPicture(
+          url: at.uri.toString(),
+          headers: at.headers,
+          errorBuilder: (_, _, _) => Center(child: fallback),
+        ),
+      ),
+    );
+  }
+}
+
 /// Whether [s] is an input select or a select: one of its options is
 /// picked from a list.
 bool isSelectEntity(EntityState? s) =>
@@ -602,7 +646,7 @@ class _TileCard extends StatelessWidget {
         : card.config['state_content'] == 'last_changed'
         ? (s?.lastChanged == null ? '' : changedAgo(context, s!.lastChanged!))
         : stateText(scope, s);
-    final disc = CardDisc(
+    final Widget icon = CardDisc(
       scope: scope,
       icon:
           card.icon ??
@@ -611,6 +655,20 @@ class _TileCard extends StatelessWidget {
       color: color,
       active: active,
     );
+    // Show entity picture: a person's photo in place of the icon, as Home
+    // Assistant's tile, unless the card has an icon of its own.
+    final picture =
+        card.config['show_entity_picture'] == true && card.icon == null
+        ? entityPictureOf(s)
+        : null;
+    final disc = picture == null
+        ? icon
+        : EntityPicture(
+            scope: scope,
+            picture: picture,
+            size: m.disc,
+            fallback: icon,
+          );
     final name = Text(
       card.name ?? s?.friendlyName ?? card.entity ?? '',
       maxLines: 1,
@@ -1268,15 +1326,37 @@ class _EntitiesCard extends StatelessWidget {
                             }, id),
                             child: Row(
                               children: [
-                                MdiIcon(
-                                  name:
-                                      row['icon'] as String? ??
-                                      s?.icon ??
-                                      domainIcon(s),
-                                  size: 24,
-                                  color: rowIconColor(t, card.config, row, s),
-                                  fallback: Icons.circle_outlined,
-                                ),
+                                // A person's photo in place of the icon,
+                                // as Home Assistant's row shows it, unless
+                                // the row has an icon of its own.
+                                if (row['icon'] == null &&
+                                    entityPictureOf(s) != null)
+                                  EntityPicture(
+                                    scope: scope,
+                                    picture: entityPictureOf(s)!,
+                                    size: 30,
+                                    fallback: MdiIcon(
+                                      name: s?.icon ?? domainIcon(s),
+                                      size: 24,
+                                      color: rowIconColor(
+                                        t,
+                                        card.config,
+                                        row,
+                                        s,
+                                      ),
+                                      fallback: Icons.circle_outlined,
+                                    ),
+                                  )
+                                else
+                                  MdiIcon(
+                                    name:
+                                        row['icon'] as String? ??
+                                        s?.icon ??
+                                        domainIcon(s),
+                                    size: 24,
+                                    color: rowIconColor(t, card.config, row, s),
+                                    fallback: Icons.circle_outlined,
+                                  ),
                                 SizedBox(width: m.inset - 2),
                                 Expanded(
                                   child: Text(

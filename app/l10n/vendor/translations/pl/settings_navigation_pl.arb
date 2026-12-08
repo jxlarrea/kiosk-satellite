@@ -217,6 +217,7 @@
   "nativeDashboardsSecondaryInfo": "Informacja dodatkowa",
   "nativeDashboardsInfoState": "Stan",
   "nativeDashboardsInfoLastChanged": "Ostatnia zmiana",
+  "nativeDashboardsShowEntityPicture": "Pokaż obraz encji",
   "nativeDashboardsShowState": "Pokaż stan",
   "nativeDashboardsShowName": "Pokaż nazwę",
   "nativeDashboardsGraphHeight": "Wysokość wykresu",

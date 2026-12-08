@@ -799,4 +799,32 @@ void main() {
       {'type': 'select-options'},
     ]);
   });
+
+  testWidgets('a person shows their photo where asked', (tester) async {
+    final context = await contextOf(tester);
+    final badges = {
+      'type': 'badges',
+      'entities': ['person.ana'],
+    };
+    var groups = cardSettings(context, badges, h24: false);
+    expect(row(groups, 'show_entity_picture').title, 'Show entity picture');
+    final on = row(groups, 'show_entity_picture').apply!(true);
+    expect(on['show_entity_picture'], isTrue);
+    // A badge follows the card until it sets its own.
+    groups = badgeSettings(context, on, 0);
+    expect(row(groups, 'show_entity_picture').value, isTrue);
+    final off = row(groups, 'show_entity_picture').apply!(false);
+    expect(
+      ((off['entities'] as List).first as Map)['show_entity_picture'],
+      isFalse,
+    );
+    groups = cardSettings(context, {
+      'type': 'tile',
+      'entity': 'person.ana',
+    }, h24: false);
+    expect(
+      row(groups, 'show_entity_picture').apply!(true)['show_entity_picture'],
+      isTrue,
+    );
+  });
 }

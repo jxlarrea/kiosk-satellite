@@ -217,6 +217,7 @@
   "nativeDashboardsSecondaryInfo": "Secundaire informatie",
   "nativeDashboardsInfoState": "Status",
   "nativeDashboardsInfoLastChanged": "Laatst gewijzigd",
+  "nativeDashboardsShowEntityPicture": "Entiteitsafbeelding tonen",
   "nativeDashboardsShowState": "Status tonen",
   "nativeDashboardsShowName": "Naam tonen",
   "nativeDashboardsGraphHeight": "Grafiekhoogte",

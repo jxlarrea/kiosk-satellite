@@ -12231,6 +12231,9 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsInfoLastChanged => 'Ostatnia zmiana';
 
   @override
+  String get nativeDashboardsShowEntityPicture => 'Pokaż obraz encji';
+
+  @override
   String get nativeDashboardsShowState => 'Pokaż stan';
 
   @override

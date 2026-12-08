@@ -84,6 +84,8 @@ Tap a card to select it and open its settings beside the picture. Drag a selecte
 
 Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout.
 
+An entity with a picture, such as a person with a photo, shows the picture in place of its icon in Entities and Glance cards, as in Home Assistant. A Tile card shows it with **Show entity picture**. An icon set on the card or the entity in the card's list replaces the picture.
+
 An input select or a select picks its option from a list, as in Home Assistant. In an Entities card its row shows the option with a drop arrow. A Tile card can show it under the name with the **Select options** feature. Its more info lists every option with the one picked checked. A tap on any of them picks it.
 
 ### Colors
@@ -96,11 +98,11 @@ In an Entities, Glance or Badges card, each entity can have an **Icon color** of
 
 ### Badges
 
-A **Badges** card shows a row of small chips, each with an entity's icon and state, as the badges at the top of a Home Assistant view do. **Show name**, **Show icon** and **Show state** apply to every badge. A tap opens the entity's more info and a hold does nothing, unless **Tap** and **Hold** under **Actions** pick another action for all the card's badges.
+A **Badges** card shows a row of small chips, each with an entity's icon and state, as the badges at the top of a Home Assistant view do. **Show name**, **Show icon**, **Show entity picture** and **Show state** apply to every badge. **Show entity picture** shows a person's photo in place of the icon. A tap opens the entity's more info and a hold does nothing, unless **Tap** and **Hold** under **Actions** pick another action for all the card's badges.
 
 Tap a badge in the card's **Entities** list to open its own settings, with **Back** to return to the card:
 
-- **General** sets its entity, name, icon and icon color, and whether it shows its name, icon and state. These start as the card's and follow it until the badge sets its own.
+- **General** sets its entity, name, icon and icon color, and whether it shows its name, icon, entity picture and state. These start as the card's and follow it until the badge sets its own.
 - **Actions** sets what a tap and a hold on the badge run, such as a script or a view. **Default** runs the card's action.
 - **Visibility** shows the badge only while its conditions are met, such as a garage door badge only while the door is open or a weather alert badge only while an alert is active. The badges around it close the gap. When none of the card's badges show, the card takes no room.
 

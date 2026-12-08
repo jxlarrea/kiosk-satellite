@@ -5287,6 +5287,30 @@ void main() {
       expect(find.text('[Two]'), findsOneWidget);
     });
   });
+  test('an entity picture is read from its attributes', () {
+    expect(
+      entityPictureOf(
+        const EntityState(
+          entityId: 'person.ana',
+          state: 'home',
+          attributes: {'entity_picture': '/api/image/serve/abc/512x512'},
+        ),
+      ),
+      '/api/image/serve/abc/512x512',
+    );
+    expect(
+      entityPictureOf(
+        const EntityState(
+          entityId: 'person.ben',
+          state: 'home',
+          attributes: {'entity_picture': ' '},
+        ),
+      ),
+      isNull,
+    );
+    expect(entityPictureOf(null), isNull);
+  });
+
   test('an input select picks its options', () {
     const dishwasher = EntityState(
       entityId: 'input_select.dishwasher_program',

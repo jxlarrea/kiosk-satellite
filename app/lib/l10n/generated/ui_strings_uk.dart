@@ -12217,6 +12217,10 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsInfoLastChanged => 'Остання зміна';
 
   @override
+  String get nativeDashboardsShowEntityPicture =>
+      'Показувати зображення сутності';
+
+  @override
   String get nativeDashboardsShowState => 'Показувати стан';
 
   @override

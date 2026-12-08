@@ -217,6 +217,7 @@
   "nativeDashboardsSecondaryInfo": "Додаткова інформація",
   "nativeDashboardsInfoState": "Стан",
   "nativeDashboardsInfoLastChanged": "Остання зміна",
+  "nativeDashboardsShowEntityPicture": "Показувати зображення сутності",
   "nativeDashboardsShowState": "Показувати стан",
   "nativeDashboardsShowName": "Показувати назву",
   "nativeDashboardsGraphHeight": "Висота графіка",

@@ -11574,6 +11574,9 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsInfoLastChanged => '上次更改';
 
   @override
+  String get nativeDashboardsShowEntityPicture => '显示实体图片';
+
+  @override
   String get nativeDashboardsShowState => '显示状态';
 
   @override
@@ -29794,6 +29797,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsInfoLastChanged => '上次更改';
+
+  @override
+  String get nativeDashboardsShowEntityPicture => '显示实体图片';
 
   @override
   String get nativeDashboardsShowState => '显示状态';

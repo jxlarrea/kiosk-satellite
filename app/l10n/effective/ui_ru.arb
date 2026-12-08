@@ -45793,6 +45793,19 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsShowEntityPicture": "Показывать изображение сущности",
+  "@nativeDashboardsShowEntityPicture": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of a Tile card, a Badges card and one badge: shows the entity's picture, such as a person's photo, in place of its icon, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "nativeDashboardsShowState": "Показывать состояние",
   "@nativeDashboardsShowState": {
     "context": "Native Dashboards:Editor",

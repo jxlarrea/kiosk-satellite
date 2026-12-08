@@ -217,6 +217,7 @@
   "nativeDashboardsSecondaryInfo": "Дополнительная информация",
   "nativeDashboardsInfoState": "Состояние",
   "nativeDashboardsInfoLastChanged": "Последнее изменение",
+  "nativeDashboardsShowEntityPicture": "Показывать изображение сущности",
   "nativeDashboardsShowState": "Показывать состояние",
   "nativeDashboardsShowName": "Показывать название",
   "nativeDashboardsGraphHeight": "Высота графика",

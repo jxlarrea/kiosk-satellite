@@ -12195,6 +12195,10 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsInfoLastChanged => 'Последнее изменение';
 
   @override
+  String get nativeDashboardsShowEntityPicture =>
+      'Показывать изображение сущности';
+
+  @override
   String get nativeDashboardsShowState => 'Показывать состояние';
 
   @override

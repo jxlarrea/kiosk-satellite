@@ -12233,6 +12233,9 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsInfoLastChanged => 'Laatst gewijzigd';
 
   @override
+  String get nativeDashboardsShowEntityPicture => 'Entiteitsafbeelding tonen';
+
+  @override
   String get nativeDashboardsShowState => 'Status tonen';
 
   @override

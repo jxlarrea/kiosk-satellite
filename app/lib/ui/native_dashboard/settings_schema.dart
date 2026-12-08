@@ -1052,6 +1052,13 @@ List<SettingGroup> cardSettings(
         on: card['show_icon'] != false,
         store: (v) => v ? null : false,
       ),
+      // A person's photo in place of the icon.
+      toggle(
+        'show_entity_picture',
+        l.nativeDashboardsShowEntityPicture,
+        on: card['show_entity_picture'] == true,
+        store: (v) => v ? true : null,
+      ),
       toggle(
         'show_state',
         l.nativeDashboardsShowState,
@@ -1363,6 +1370,14 @@ List<SettingGroup> cardSettings(
           };
         },
       ),
+      // A person's photo in place of the icon, as Home Assistant's tile.
+      if (type == 'tile')
+        toggle(
+          'show_entity_picture',
+          l.nativeDashboardsShowEntityPicture,
+          on: card['show_entity_picture'] == true,
+          store: (v) => v ? true : null,
+        ),
       if (type == 'tile')
         // What shows under the name, as the tile's hide_state and
         // state_content.
@@ -2842,6 +2857,11 @@ List<SettingGroup> badgeSettings(
           'show_icon',
           l.screensaverOverlayShowIcon,
           card['show_icon'] != false,
+        ),
+        show(
+          'show_entity_picture',
+          l.nativeDashboardsShowEntityPicture,
+          card['show_entity_picture'] == true,
         ),
         show(
           'show_state',

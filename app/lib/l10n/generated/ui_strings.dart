@@ -21279,6 +21279,12 @@ abstract class UiStrings {
   /// **'Last changed'**
   String get nativeDashboardsInfoLastChanged;
 
+  /// Setting of a Tile card, a Badges card and one badge: shows the entity's picture, such as a person's photo, in place of its icon, as Home Assistant calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'Show entity picture'**
+  String get nativeDashboardsShowEntityPicture;
+
   /// Switch of a Button or Camera card: show the entity's state.
   ///
   /// In en, this message translates to:
