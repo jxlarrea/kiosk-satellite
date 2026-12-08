@@ -177,6 +177,11 @@ class _PopupSheetState extends State<_PopupSheet>
       listenable: Listenable.merge([
         m.words,
         m.precisions,
+        // A card sized by what it shows, such as a Markdown card whose
+        // template renders nothing, opens at a guess from its text and
+        // reports its height once drawn: the sheet fits it then, rather
+        // than keep the guess until it opens again.
+        measuredCardHeights,
         for (final id in visibilityIds) m.entities.watch(id),
       ]),
       builder: (context, _) {

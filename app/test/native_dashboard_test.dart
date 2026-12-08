@@ -3482,6 +3482,76 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a popup fits a card that measures itself once drawn', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      // A Markdown card whose template renders nothing: before it is
+      // drawn its height is a guess from its lines.
+      const lines =
+          "{% if false %}\n1\n{% endif %}\n{% if false %}\n2\n{% endif %}\n"
+          "{% if false %}\n3\n{% endif %}\n{% if false %}\n4\n{% endif %}";
+      Map<String, Object?> popup(String hash, bool markdown) => {
+        'type': 'popup',
+        'hash': hash,
+        'cards': [
+          {'type': 'heading', 'heading': 'Room'},
+          if (markdown)
+            {'type': 'markdown', 'content': lines, 'text_only': true},
+        ],
+      };
+      await tester.runAsync(
+        () => manager.put({
+          'schema': 1,
+          'id': 'fit',
+          'path': 'fit',
+          'title': 'Fit',
+          'views': [
+            {
+              'path': 'main',
+              'title': 'Main',
+              'sections': [
+                {
+                  'cards': [popup('plain', false), popup('measured', true)],
+                },
+              ],
+            },
+          ],
+        }),
+      );
+      expect(manager.open('fit'), isTrue);
+      Future<double> sheet(String hash) async {
+        manager.openPopup(hash);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            home: Scaffold(body: NativePopupLayer(manager: manager)),
+          ),
+        );
+        await tester.pumpAndSettle();
+        // Its template's empty text arrives.
+        for (final t in [...socket.templates.values]) {
+          t.$1({'result': ''});
+        }
+        await tester.pumpAndSettle();
+        final h = tester.getSize(find.byType(SingleChildScrollView)).height;
+        manager.closePopup();
+        await tester.pumpAndSettle();
+        return h;
+      }
+
+      final plain = await sheet('plain');
+      // The first time it opens, the sheet fits the measured card, not the
+      // guess, as it does the next time.
+      final first = await sheet('measured');
+      expect(first, lessThan(plain + 40));
+      expect(await sheet('measured'), first);
+      manager.close();
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a popup opens over the dashboard from a # link', (
       tester,
     ) async {
