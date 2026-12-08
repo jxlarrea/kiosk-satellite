@@ -80,7 +80,7 @@ Tap a card to select it and open its settings beside the picture. Drag a selecte
 | --- | --- |
 | Controls | Tile, Pill, Light, Thermostat, Cover, Button and Mini media player |
 | Information | Sensor, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Camera, Glance, Badges and Template |
-| Layout | Heading, Separator, Navigation, Picture, Markdown, Stack and Popup |
+| Layout | Heading, Separator, Navigation, Picture, Markdown, Stack, Swipe, Tabs and Popup |
 
 Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout.
 
@@ -115,12 +115,20 @@ A **Pill** card is a rounded button: the icon in a circle at its start, the name
 
 **Show** picks the name, the icon, the state and when it last changed. **Sub-buttons** adds small buttons for other entities, each with its own name and icon. A tap toggles a sub-button's entity, or opens its more info dialog when it cannot be toggled, and a hold always opens it. **Show name** and **Show state** under **Sub-buttons** apply to all of them. A card two rows or taller puts its sub-buttons in a row under the name.
 
+### Swipe and Tabs
+
+A **Swipe** card holds several cards in one place and shows one at a time. Swipe sideways to go to the next or the previous one, or tap a dot under them. **Auto advance** goes to the next one on its own every so many seconds, back to the first after the last. **Page dots** shows or hides the dots.
+
+A **Tabs** card shows a row of tabs over its cards, one tab at a time. Each tab is one card. To put several cards on one tab, make that tab a stack. A tab takes its card's name, title or heading unless you set **Name** and **Icon** under **Tab** in that card's settings. **Default tab** is the tab it opens on.
+
+Both are as tall as their tallest card, so they keep their size from page to page and from tab to tab. Their **Cards** and **Tabs** lists add, order and remove their cards. Tap one to open its settings. A stack on a tab opens the same way, with its own cards one level further down, and **Back** goes up a level. A Swipe or Tabs card holds any card except a popup.
+
 ### Popups
 
 A **Popup** holds cards that show in a sheet over the dashboard. It takes no room in its section: the editor shows it as a row with its link and how many cards it holds.
 
 - Give it a **Name** and a **Link**, such as `#kitchen`. Any tap action set to **Navigate** opens it: pick the popup in **Go to**, or type its link. A Pill card of the **Name** type makes a good button for it.
-- Its **Cards** list adds, orders and removes its cards, which lay out on the same 12 column grid as a section. A popup holds any card except a stack or another popup.
+- Its **Cards** list adds, orders and removes its cards, which lay out on the same 12 column grid as a section. A popup holds any card except another popup, a stack of several included.
 - An **Entity** and an **Icon** put that entity's state in the popup's header, and a tap on the icon toggles it.
 - **Close after** closes the popup on its own after that many seconds with no touch.
 

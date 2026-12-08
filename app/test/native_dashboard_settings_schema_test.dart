@@ -468,6 +468,46 @@ void main() {
     expect(goto.value, '#kitchen');
   });
 
+  testWidgets('a Swipe and a Tabs card set their pages and tabs', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    var groups = cardSettings(context, {
+      'type': 'swipe',
+      'cards': <Object?>[],
+    }, h24: false);
+    expect(row(groups, 'autoplay').apply!(5)['autoplay'], 5);
+    expect(row(groups, 'autoplay').apply!(0).containsKey('autoplay'), isFalse);
+    expect(row(groups, 'show_dots').apply!(false)['show_dots'], false);
+    expect(row(groups, 'cards').holder, 'swipe');
+    expect(
+      groups
+          .expand((g) => g.rows)
+          .any((r) => r.id == 'entity' || r.id == 'name'),
+      isFalse,
+    );
+    final tabs = <String, Object?>{
+      'type': 'tabs',
+      'cards': [
+        {'type': 'tile', 'entity': 'light.a', 'tab_name': 'Living'},
+        {'type': 'tile', 'entity': 'light.b', 'name': 'Desk'},
+      ],
+    };
+    groups = cardSettings(context, tabs, h24: false);
+    expect(groups.firstWhere((g) => g.key == 'cards').title, 'Tabs');
+    final defaultTab = row(groups, 'default_tab');
+    expect(defaultTab.options.map((o) => o.$2), ['Living', 'Desk']);
+    expect(defaultTab.apply!('1')['default_tab'], 1);
+    expect(defaultTab.apply!('0').containsKey('default_tab'), isFalse);
+    // A card on a tab names its tab; the same card elsewhere does not.
+    final onTab = (tabs['cards'] as List).first as Map<String, Object?>;
+    groups = cardSettings(context, onTab, h24: false, holder: 'tabs');
+    expect(row(groups, 'tab_name').value, 'Living');
+    expect(row(groups, 'tab_icon').apply!('mdi:sofa')['tab_icon'], 'mdi:sofa');
+    groups = cardSettings(context, onTab, h24: false);
+    expect(groups.any((g) => g.key == 'tab'), isFalse);
+  });
+
   testWidgets('a dock and a Navigation card describe their settings', (
     tester,
   ) async {

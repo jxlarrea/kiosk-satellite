@@ -36,6 +36,7 @@ import 'package:kiosk_satellite/ui/native_dashboard/pill_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/popup_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/separator_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/gauge_card.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/holder_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/graph_cards.dart';
 import 'package:kiosk_satellite/ui/mdi_icon.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/more_info.dart';
@@ -2596,6 +2597,107 @@ void main() {
       expect(image, isA<SizedImage>());
       expect((image as SizedImage).fetchCount, 3);
       expect(image.source, 'https://picsum.photos/1280/800');
+    });
+
+    test('cards go inside holders by their rules, at any depth', () {
+      expect(fitsInside('vertical-stack', 'tile'), isTrue);
+      expect(fitsInside('vertical-stack', 'tabs'), isFalse);
+      expect(fitsInside('tabs', 'vertical-stack'), isTrue);
+      expect(fitsInside('swipe', 'popup'), isFalse);
+      final tabs = <String, Object?>{
+        'type': 'tabs',
+        'cards': [
+          {
+            'type': 'vertical-stack',
+            'cards': [
+              {'type': 'tile', 'entity': 'light.a'},
+              {'type': 'tile', 'entity': 'light.b'},
+            ],
+          },
+          {'type': 'popup', 'cards': <Object?>[]},
+        ],
+      };
+      // A stack on a tab counts, a popup inside does not.
+      final card = DashboardCard.fromJson(tabs, 't');
+      expect(card.stackCards.map((c) => c.type), ['vertical-stack']);
+      expect(card.entityIds, containsAll(['light.a', 'light.b']));
+      expect(cardInside(tabs, [0, 1])?['entity'], 'light.b');
+      expect(cardInside(tabs, [0, 5]), isNull);
+      final next = withCardInside(
+        tabs,
+        [0, 1],
+        {'type': 'tile', 'entity': 'light.c'},
+      );
+      expect(cardInside(next, [0, 1])?['entity'], 'light.c');
+      expect(cardInside(next, [0, 0])?['entity'], 'light.a');
+    });
+
+    testWidgets('a Swipe card turns its pages and a Tabs card its tabs', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'light.a': {
+            's': 'on',
+            'a': {'friendly_name': 'Lamp A'},
+          },
+          'light.b': {
+            's': 'off',
+            'a': {'friendly_name': 'Lamp B'},
+          },
+        },
+      });
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      final swipe = {
+        'type': 'swipe',
+        'cards': [
+          {'type': 'tile', 'entity': 'light.a', 'name': 'First'},
+          {'type': 'tile', 'entity': 'light.b', 'name': 'Second'},
+        ],
+      };
+      // As tall as its tallest page, with the dots under it.
+      final swipeCard = DashboardCard.fromJson(swipe, 's');
+      expect(swipeCard.autoHeight, isTrue);
+      expect(
+        swipeHeight(swipeCard, 600, m),
+        greaterThan(stackedHeight(swipeCard.stackCards.first, 600, m)),
+      );
+      await pumpCard(tester, swipe);
+      expect(find.text('First'), findsOneWidget);
+      await tester.drag(find.text('First'), const Offset(-500, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('Second'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      final tabs = {
+        'type': 'tabs',
+        'default_tab': 1,
+        'cards': [
+          {
+            'type': 'vertical-stack',
+            'tab_name': 'Living',
+            'tab_icon': 'mdi:sofa',
+            'cards': [
+              {'type': 'tile', 'entity': 'light.a', 'name': 'Sofa lamp'},
+            ],
+          },
+          {'type': 'tile', 'entity': 'light.b', 'name': 'Desk lamp'},
+        ],
+      };
+      final tabsCard = DashboardCard.fromJson(tabs, 't');
+      expect(
+        tabsHeight(tabsCard, 600, m),
+        greaterThanOrEqualTo(tabBarHeight(m)),
+      );
+      await pumpCard(tester, tabs);
+      // It opens on its default tab, named by its card when it sets none.
+      expect(find.text('Living'), findsOneWidget);
+      expect(find.text('Desk lamp'), findsWidgets);
+      expect(find.text('Sofa lamp'), findsNothing);
+      await tester.tap(find.text('Living'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sofa lamp'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('a separator draws a line, a titled line or a space', (

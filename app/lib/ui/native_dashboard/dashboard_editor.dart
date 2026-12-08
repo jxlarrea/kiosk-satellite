@@ -46,6 +46,8 @@ String cardTypeName(BuildContext context, String type) {
     'separator' => l.nativeDashboardsSeparator,
     'pill' => l.nativeDashboardsPill,
     'popup' => l.nativeDashboardsPopup,
+    'swipe' => l.nativeDashboardsSwipe,
+    'tabs' => l.nativeDashboardsTabs,
     'heading' => l.nativeDashboardsHeading,
     'mini-graph' => l.nativeDashboardsMiniGraph,
     'clock-weather' => l.nativeDashboardsClockWeather,
@@ -78,6 +80,8 @@ String _cardTypeHint(BuildContext context, String type) {
     'separator' => l.nativeDashboardsSeparatorHint,
     'pill' => l.nativeDashboardsPillHint,
     'popup' => l.nativeDashboardsPopupHint,
+    'swipe' => l.nativeDashboardsSwipeHint,
+    'tabs' => l.nativeDashboardsTabsHint,
     'heading' => l.nativeDashboardsHeadingHint,
     'mini-graph' => l.nativeDashboardsMiniGraphHint,
     'clock-weather' => l.nativeDashboardsClockWeatherHint,
@@ -114,6 +118,8 @@ const _cardTypeIcons = {
   'separator': 'mdi:minus',
   'pill': 'mdi:pill',
   'popup': 'mdi:dock-window',
+  'swipe': 'mdi:gesture-swipe-horizontal',
+  'tabs': 'mdi:tab',
   'heading': 'mdi:format-header-1',
   'mini-graph': 'mdi:chart-bell-curve-cumulative',
   'clock-weather': 'mdi:weather-partly-cloudy',
@@ -159,6 +165,8 @@ const cardTypeGroups = {
     'picture',
     'markdown',
     'vertical-stack',
+    'swipe',
+    'tabs',
     'popup',
   ],
 };
@@ -167,23 +175,23 @@ const cardTypeGroups = {
 /// pickers: a search, chips for each kind of card, and a tile for each
 /// type with its icon, name and what it shows. The type, or null when
 /// dismissed.
-/// [inStack] leaves out the Stack and the Popup, as a stack or a popup
-/// holds neither.
-Future<String?> showCardPicker(BuildContext context, {bool inStack = false}) =>
+/// [inside] is the type of the card a new card goes into: the picker then
+/// leaves out what may not go inside it ([fitsInside]).
+Future<String?> showCardPicker(BuildContext context, {String? inside}) =>
     showDialog<String>(
       context: context,
       barrierDismissible: false,
       builder: (context) => PickerDialog<String>(
         title: l10n(context).nativeDashboardsAddCard,
-        builder: (close) => _CardPicker(onPick: close, inStack: inStack),
+        builder: (close) => _CardPicker(onPick: close, inside: inside),
       ),
     );
 
 class _CardPicker extends StatefulWidget {
-  const _CardPicker({required this.onPick, this.inStack = false});
+  const _CardPicker({required this.onPick, this.inside});
 
   final void Function(String?) onPick;
-  final bool inStack;
+  final String? inside;
 
   @override
   State<_CardPicker> createState() => _CardPickerState();
@@ -269,8 +277,7 @@ class _CardPickerState extends State<_CardPicker> {
             for (final card in dashboardPluginCards.all)
               if (card.group == group) card.type,
           ])
-            if (!(widget.inStack &&
-                    (type == 'vertical-stack' || type == 'popup')) &&
+            if ((widget.inside == null || fitsInside(widget.inside!, type)) &&
                 (_query.isEmpty ||
                     cardTypeName(
                       context,
@@ -2777,40 +2784,32 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
   /// The open group.
   String _open = 'general';
 
-  /// The card of a stack whose settings show, by its place in the stack,
-  /// or null for the card itself.
-  int? _child;
+  /// The card inside this one whose settings show, by its place in each
+  /// holder on the way down: a stack's card, or a card in a stack on a
+  /// tab. Empty for the card itself.
+  List<int> _path = const [];
 
   DashboardEditor get editor => widget.editor;
   Map<String, Object?> get _picked => cardAt(editor.doc, widget.at);
 
-  List<Object?> get _children => switch (_picked['cards']) {
-    final List list => list,
-    _ => const [],
-  };
+  Map<String, Object?> get _card => cardInside(_picked, _path) ?? _picked;
 
-  Map<String, Object?> get _card {
-    final child = _child;
-    if (child != null && child < _children.length) {
-      final c = _children[child];
-      if (c is Map) return c.cast<String, Object?>();
-    }
-    return _picked;
-  }
+  /// The type of the card that holds the one shown, null for the card
+  /// itself.
+  String? get _holder => _path.isEmpty
+      ? null
+      : '${cardInside(_picked, _path.sublist(0, _path.length - 1))?['type']}';
 
   String get _type => '${_card['type'] ?? 'tile'}';
 
   void _set(Map<String, Object?> next, {String? merge}) {
-    final child = _child;
-    final whole = child == null || child >= _children.length
+    final whole = cardInside(_picked, _path) == null
         ? next
-        : withField(_picked, 'cards', [
-            for (final (i, c) in _children.indexed) i == child ? next : c,
-          ]);
+        : withCardInside(_picked, _path, next);
     editor.apply(
       replaceCard(editor.doc, widget.at, whole),
       select: widget.at,
-      merge: merge == null ? null : '${widget.at}:$_child:$merge',
+      merge: merge == null ? null : '${widget.at}:${_path.join('.')}:$merge',
     );
   }
 
@@ -2818,24 +2817,25 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
   Widget build(BuildContext context) => _PanelShell(
     title: cardTypeName(context, _type),
     onClose: widget.onClose,
-    // Back from one of a stack's cards to the stack.
-    onBack: _child == null
+    // Back from a card inside to the card that holds it.
+    onBack: _path.isEmpty
         ? null
         : () => setState(() {
-            _child = null;
+            _path = _path.sublist(0, _path.length - 1);
             _open = 'cards';
           }),
     child: ListenableBuilder(
       listenable: editor,
       builder: (context, _) {
-        // The stack's card was removed meanwhile, as by Undo.
-        if (_child != null && _child! >= _children.length) _child = null;
+        // The card inside was removed meanwhile, as by Undo.
+        if (cardInside(_picked, _path) == null) _path = const [];
         final groups = cardSettings(
           context,
           _card,
           h24: MediaQuery.alwaysUse24HourFormatOf(context),
           views: editor.dashboard.views,
           manager: widget.scope.manager,
+          holder: _holder,
         );
         // A card with no General group opens on its first.
         final open = _open == 'general' && groups.first.key != 'general'
@@ -2849,7 +2849,7 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
           onChanged: (row, value, merge) =>
               _set(row.apply!(value), merge: merge ? row.id : null),
           onOpenCard: (i) => setState(() {
-            _child = i;
+            _path = [..._path, i];
             _open = 'general';
           }),
         );
@@ -4111,7 +4111,7 @@ class _StackCards extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
             onPressed: () async {
-              final type = await showCardPicker(context, inStack: true);
+              final type = await showCardPicker(context, inside: row.holder);
               if (type == null) return;
               onChanged([...list, newCard(type)]);
             },

@@ -11261,6 +11261,30 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsCloseAfter => '自动关闭';
 
   @override
+  String get nativeDashboardsSwipe => '滑动';
+
+  @override
+  String get nativeDashboardsSwipeHint => '多张卡片放在同一位置，左右滑动逐张查看。';
+
+  @override
+  String get nativeDashboardsTabs => '标签页';
+
+  @override
+  String get nativeDashboardsTabsHint => '一排标签页下的卡片，一次显示一个标签页。';
+
+  @override
+  String get nativeDashboardsAutoAdvance => '自动翻页';
+
+  @override
+  String get nativeDashboardsPageDots => '页面圆点';
+
+  @override
+  String get nativeDashboardsDefaultTab => '默认标签页';
+
+  @override
+  String get nativeDashboardsTab => '标签页';
+
+  @override
   String get nativeDashboardsGraphMin => '最低';
 
   @override
@@ -29391,6 +29415,30 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsCloseAfter => '自动关闭';
+
+  @override
+  String get nativeDashboardsSwipe => '滑动';
+
+  @override
+  String get nativeDashboardsSwipeHint => '多张卡片放在同一位置，左右滑动逐张查看。';
+
+  @override
+  String get nativeDashboardsTabs => '标签页';
+
+  @override
+  String get nativeDashboardsTabsHint => '一排标签页下的卡片，一次显示一个标签页。';
+
+  @override
+  String get nativeDashboardsAutoAdvance => '自动翻页';
+
+  @override
+  String get nativeDashboardsPageDots => '页面圆点';
+
+  @override
+  String get nativeDashboardsDefaultTab => '默认标签页';
+
+  @override
+  String get nativeDashboardsTab => '标签页';
 
   @override
   String get nativeDashboardsGraphMin => '最低';

@@ -20661,6 +20661,54 @@ abstract class UiStrings {
   /// **'Close after'**
   String get nativeDashboardsCloseAfter;
 
+  /// The Swipe card in Add card: several cards in one place, shown one at a time and swiped through sideways. A verb used as a name.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe'**
+  String get nativeDashboardsSwipe;
+
+  /// What the Swipe card does, under its name in Add card.
+  ///
+  /// In en, this message translates to:
+  /// **'Several cards in one place, swiped through one at a time.'**
+  String get nativeDashboardsSwipeHint;
+
+  /// The Tabs card in Add card, and the group and list of its tabs in its settings: cards under a row of tabs, one tab showing at a time.
+  ///
+  /// In en, this message translates to:
+  /// **'Tabs'**
+  String get nativeDashboardsTabs;
+
+  /// What the Tabs card does, under its name in Add card.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards under a row of tabs, one tab at a time.'**
+  String get nativeDashboardsTabsHint;
+
+  /// Swipe card setting: moves to the next page on its own every so many seconds. Off keeps it still.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto advance'**
+  String get nativeDashboardsAutoAdvance;
+
+  /// Swipe card setting: shows a row of small dots under the pages, one per page, the current one highlighted.
+  ///
+  /// In en, this message translates to:
+  /// **'Page dots'**
+  String get nativeDashboardsPageDots;
+
+  /// Tabs card setting: the tab shown when the dashboard opens.
+  ///
+  /// In en, this message translates to:
+  /// **'Default tab'**
+  String get nativeDashboardsDefaultTab;
+
+  /// Settings group of a card that sits on a Tabs card: the name and icon of its tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Tab'**
+  String get nativeDashboardsTab;
+
   /// Mini graph card: label over the lowest reading of the hours shown, as mini-graph-card's extrema. Keep it short, an abbreviation is fine.
   ///
   /// In en, this message translates to:

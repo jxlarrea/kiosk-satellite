@@ -15,6 +15,7 @@ import 'extra_cards.dart';
 import 'light_card.dart';
 import 'media_card.dart';
 import 'graph_cards.dart';
+import 'holder_cards.dart';
 import 'separator_card.dart';
 import 'template_cards.dart';
 
@@ -245,6 +246,8 @@ double cardAutoHeight(
   'vertical-stack' ||
   'horizontal-stack' => stackLayout(card, width, m, shows: shows).height,
   'separator' => separatorHeight(card, m),
+  'swipe' => swipeHeight(card, width, m, shows: shows),
+  'tabs' => tabsHeight(card, width, m, shows: shows),
   'button' => buttonHeight(card, m),
   'mini-graph' => miniGraphHeight(card, width, m),
   'clock-weather' => clockWeatherHeight(card, m),
@@ -262,7 +265,7 @@ double cardAutoHeight(
 
 /// A card's height at [width] as it stands in a stack: its content's, a
 /// heading's row, or the rows it sets.
-double _stackedHeight(DashboardCard card, double width, DashboardMetrics m) {
+double stackedHeight(DashboardCard card, double width, DashboardMetrics m) {
   if (card.type == 'heading') {
     return card.config['heading_style'] == 'subtitle'
         ? m.headingHeight * .8
@@ -293,7 +296,7 @@ double _stackedHeight(DashboardCard card, double width, DashboardMetrics m) {
   final out = <(DashboardCard, Rect)>[];
   if (stack.type == 'horizontal-stack') {
     final w = (width - gap * (cards.length - 1)) / cards.length;
-    final tall = cards.map((c) => _stackedHeight(c, w, m)).reduce(math.max);
+    final tall = cards.map((c) => stackedHeight(c, w, m)).reduce(math.max);
     for (final (i, c) in cards.indexed) {
       out.add((c, Rect.fromLTWH(i * (w + gap), 0, w, tall)));
     }
@@ -301,7 +304,7 @@ double _stackedHeight(DashboardCard card, double width, DashboardMetrics m) {
   }
   var y = 0.0;
   for (final c in cards) {
-    final h = _stackedHeight(c, width, m);
+    final h = stackedHeight(c, width, m);
     out.add((c, Rect.fromLTWH(0, y, width, h)));
     y += h + gap;
   }

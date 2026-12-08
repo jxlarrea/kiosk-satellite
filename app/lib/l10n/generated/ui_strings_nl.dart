@@ -11910,6 +11910,32 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsCloseAfter => 'Sluiten na';
 
   @override
+  String get nativeDashboardsSwipe => 'Swipen';
+
+  @override
+  String get nativeDashboardsSwipeHint =>
+      'Meerdere kaarten op één plek, één voor één door te swipen.';
+
+  @override
+  String get nativeDashboardsTabs => 'Tabbladen';
+
+  @override
+  String get nativeDashboardsTabsHint =>
+      'Kaarten onder een rij tabbladen, één tabblad tegelijk.';
+
+  @override
+  String get nativeDashboardsAutoAdvance => 'Automatisch verder';
+
+  @override
+  String get nativeDashboardsPageDots => 'Paginapunten';
+
+  @override
+  String get nativeDashboardsDefaultTab => 'Standaardtabblad';
+
+  @override
+  String get nativeDashboardsTab => 'Tabblad';
+
+  @override
   String get nativeDashboardsGraphMin => 'Min';
 
   @override

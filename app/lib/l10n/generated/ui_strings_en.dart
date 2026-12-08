@@ -11770,6 +11770,32 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsCloseAfter => 'Close after';
 
   @override
+  String get nativeDashboardsSwipe => 'Swipe';
+
+  @override
+  String get nativeDashboardsSwipeHint =>
+      'Several cards in one place, swiped through one at a time.';
+
+  @override
+  String get nativeDashboardsTabs => 'Tabs';
+
+  @override
+  String get nativeDashboardsTabsHint =>
+      'Cards under a row of tabs, one tab at a time.';
+
+  @override
+  String get nativeDashboardsAutoAdvance => 'Auto advance';
+
+  @override
+  String get nativeDashboardsPageDots => 'Page dots';
+
+  @override
+  String get nativeDashboardsDefaultTab => 'Default tab';
+
+  @override
+  String get nativeDashboardsTab => 'Tab';
+
+  @override
   String get nativeDashboardsGraphMin => 'Min';
 
   @override

@@ -11983,6 +11983,32 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsCloseAfter => 'Fermer après';
 
   @override
+  String get nativeDashboardsSwipe => 'Balayage';
+
+  @override
+  String get nativeDashboardsSwipeHint =>
+      'Plusieurs cartes au même endroit, parcourues une à une d\'un balayage.';
+
+  @override
+  String get nativeDashboardsTabs => 'Onglets';
+
+  @override
+  String get nativeDashboardsTabsHint =>
+      'Des cartes sous une rangée d\'onglets, un onglet à la fois.';
+
+  @override
+  String get nativeDashboardsAutoAdvance => 'Défilement automatique';
+
+  @override
+  String get nativeDashboardsPageDots => 'Points de page';
+
+  @override
+  String get nativeDashboardsDefaultTab => 'Onglet par défaut';
+
+  @override
+  String get nativeDashboardsTab => 'Onglet';
+
+  @override
   String get nativeDashboardsGraphMin => 'Min';
 
   @override

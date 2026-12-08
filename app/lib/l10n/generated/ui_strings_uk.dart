@@ -11895,6 +11895,32 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsCloseAfter => 'Закрити через';
 
   @override
+  String get nativeDashboardsSwipe => 'Гортання';
+
+  @override
+  String get nativeDashboardsSwipeHint =>
+      'Кілька карток в одному місці, які гортаються по одній.';
+
+  @override
+  String get nativeDashboardsTabs => 'Вкладки';
+
+  @override
+  String get nativeDashboardsTabsHint =>
+      'Картки під рядом вкладок, по одній вкладці.';
+
+  @override
+  String get nativeDashboardsAutoAdvance => 'Автоперемикання';
+
+  @override
+  String get nativeDashboardsPageDots => 'Точки сторінок';
+
+  @override
+  String get nativeDashboardsDefaultTab => 'Вкладка за замовчуванням';
+
+  @override
+  String get nativeDashboardsTab => 'Вкладка';
+
+  @override
   String get nativeDashboardsGraphMin => 'Мін';
 
   @override

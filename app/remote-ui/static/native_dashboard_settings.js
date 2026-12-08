@@ -738,7 +738,7 @@ function stackCards(row, send, onOpen, pickCard) {
     add.type = 'button';
     add.append(icon(PLUS), el('span', null, t('nativeDashboardsAddCard')));
     add.addEventListener('click', async () => {
-      const type = await pickCard();
+      const type = await pickCard(row.holder);
       if (type) send([...list, { type }]);
     });
     wrap.appendChild(add);

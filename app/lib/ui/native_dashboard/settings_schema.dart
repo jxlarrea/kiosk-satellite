@@ -14,6 +14,7 @@ import 'dashboard_editor.dart' show cardTypeName;
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
 import 'gauge_card.dart' show gaugeSegments, gaugeStyle;
+import 'holder_cards.dart' show tabLabel;
 
 /// The settings of a card, a section or a view, described once: the groups
 /// of rows the kiosk's settings panels draw and the remote admin's editor
@@ -61,6 +62,7 @@ class SettingRow {
     this.rowIcons = true,
     this.apply,
     this.applyDoc,
+    this.holder,
   });
 
   final String id;
@@ -98,6 +100,9 @@ class SettingRow {
   final bool rowIcons;
   final Map<String, Object?> Function(Object? value)? apply;
 
+  /// A `cards` row's card type: what may go inside it ([fitsInside]).
+  final String? holder;
+
   /// For a setting of the whole dashboard shown with a part, such as the
   /// order of the views in View settings: the dashboard document with the
   /// value set, in place of [apply]'s part.
@@ -125,6 +130,7 @@ class SettingRow {
     if (colors) 'colors': true,
     'parent': ?parent,
     if (!rowIcons) 'rowIcons': false,
+    'holder': ?holder,
     // A named color resolves on the kiosk, so the browser gets its RGB.
     if (kind == 'color')
       if (settingColor(value) case final c?) 'rgb': _rgbText(c),
@@ -208,6 +214,9 @@ List<SettingGroup> cardSettings(
   required bool h24,
   List<DashboardView> views = const [],
   NativeDashboardManager? manager,
+  // The type of the card this one is inside, such as `tabs` for a tab's
+  // card, which then names its tab.
+  String? holder,
 }) {
   final l = l10n(context);
   final type = '${card['type'] ?? 'tile'}';
@@ -277,7 +286,9 @@ List<SettingGroup> cardSettings(
   final stack = type == 'vertical-stack' || type == 'horizontal-stack';
   // A popup holds cards as a stack does, and shows them in a sheet.
   final popup = type == 'popup';
-  final holds = stack || popup;
+  final swipe = type == 'swipe';
+  final tabs = type == 'tabs';
+  final holds = holderCardTypes.contains(type);
   final general = <SettingRow>[
     // Home Assistant's two stacks are one card here: its Layout picks
     // which, and a frame draws its cards as one.
@@ -434,6 +445,8 @@ List<SettingGroup> cardSettings(
           'vertical-stack',
           'horizontal-stack',
           'separator',
+          'swipe',
+          'tabs',
         }.contains(type) &&
         !(type == 'picture-entity' && kioskCamera) &&
         !isPluginCardType(type))
@@ -463,6 +476,8 @@ List<SettingGroup> cardSettings(
           'vertical-stack',
           'horizontal-stack',
           'separator',
+          'swipe',
+          'tabs',
         }.contains(type) &&
         !isPluginCardType(type))
       SettingRow(
@@ -526,6 +541,44 @@ List<SettingGroup> cardSettings(
             set('auto_close', v is num && v > 0 ? v.round() * 1000 : null),
       ),
     ],
+    // A Swipe card turns its pages on its own every few seconds when
+    // asked, and shows a dot for each page under them.
+    if (swipe) ...[
+      SettingRow(
+        id: 'autoplay',
+        kind: 'step',
+        title: l.nativeDashboardsAutoAdvance,
+        value: card['autoplay'] is num ? (card['autoplay'] as num).round() : 0,
+        shown: card['autoplay'] is num && (card['autoplay'] as num) > 0
+            ? '${(card['autoplay'] as num).round()} s'
+            : l.screensaverOff,
+        min: 0,
+        max: 60,
+        apply: (v) => set('autoplay', v is num && v > 0 ? v.round() : null),
+      ),
+      toggle(
+        'show_dots',
+        l.nativeDashboardsPageDots,
+        on: card['show_dots'] != false,
+        store: (v) => v ? null : false,
+      ),
+    ],
+    // A Tabs card opens on its first tab unless another is picked.
+    if (tabs && card['cards'] is List && (card['cards'] as List).length > 1)
+      SettingRow(
+        id: 'default_tab',
+        kind: 'select',
+        title: l.nativeDashboardsDefaultTab,
+        value: '${card['default_tab'] is int ? card['default_tab'] : 0}',
+        options: [
+          for (final (i, c) in (card['cards'] as List).indexed)
+            if (c is Map) ('$i', tabLabel(c.cast<String, Object?>(), i)),
+        ],
+        apply: (v) {
+          final i = int.tryParse('$v') ?? 0;
+          return set('default_tab', i == 0 ? null : i);
+        },
+      ),
   ];
 
   final appearance = <SettingRow>[
@@ -2014,23 +2067,52 @@ List<SettingGroup> cardSettings(
   return [
     if (general.isNotEmpty) SettingGroup('general', l.voiceGeneral, general),
     if (holds)
-      SettingGroup('cards', l.nativeDashboardsStackCards, [
+      SettingGroup(
+        'cards',
+        tabs ? l.nativeDashboardsTabs : l.nativeDashboardsStackCards,
+        [
+          SettingRow(
+            id: 'cards',
+            kind: 'cards',
+            holder: type,
+            title: tabs ? l.nativeDashboardsTabs : l.nativeDashboardsStackCards,
+            value: stackCards,
+            options: [
+              for (final (i, c) in stackCards.indexed)
+                (
+                  '$i',
+                  tabs ? '${tabLabel(c, i)} · ${cardLabel(c)}' : cardLabel(c),
+                ),
+            ],
+            apply: (v) => set('cards', [
+              if (v is List)
+                for (final c in v)
+                  if (c is Map)
+                    c.length == 1 && c['type'] is String
+                        ? newCard(c['type'] as String)
+                        : c.cast<String, Object?>(),
+            ]),
+          ),
+        ],
+      ),
+    // A tab's card names its tab and gives it an icon.
+    if (holder == 'tabs')
+      SettingGroup('tab', l.nativeDashboardsTab, [
         SettingRow(
-          id: 'cards',
-          kind: 'cards',
-          title: l.nativeDashboardsStackCards,
-          value: stackCards,
-          options: [
-            for (final (i, c) in stackCards.indexed) ('$i', cardLabel(c)),
-          ],
-          apply: (v) => set('cards', [
-            if (v is List)
-              for (final c in v)
-                if (c is Map)
-                  c.length == 1 && c['type'] is String
-                      ? newCard(c['type'] as String)
-                      : c.cast<String, Object?>(),
-          ]),
+          id: 'tab_name',
+          kind: 'text',
+          title: l.calendarEditName,
+          value: '${card['tab_name'] ?? ''}',
+          placeholder: tabLabel({...card}..remove('tab_name'), null),
+          merge: true,
+          apply: (v) => set('tab_name', '${v ?? ''}'.trim()),
+        ),
+        SettingRow(
+          id: 'tab_icon',
+          kind: 'icon',
+          title: l.intercomCallButtonIcon,
+          value: card['tab_icon'] as String?,
+          apply: (v) => set('tab_icon', v),
         ),
       ]),
     if (pluginRows.isNotEmpty) SettingGroup('plugin', plugin!.name, pluginRows),

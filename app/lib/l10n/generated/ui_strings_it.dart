@@ -11956,6 +11956,32 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsCloseAfter => 'Chiudi dopo';
 
   @override
+  String get nativeDashboardsSwipe => 'Scorrimento';
+
+  @override
+  String get nativeDashboardsSwipeHint =>
+      'Più schede nello stesso punto, da scorrere una alla volta.';
+
+  @override
+  String get nativeDashboardsTabs => 'Tab';
+
+  @override
+  String get nativeDashboardsTabsHint =>
+      'Schede sotto una fila di tab, un tab alla volta.';
+
+  @override
+  String get nativeDashboardsAutoAdvance => 'Avanzamento automatico';
+
+  @override
+  String get nativeDashboardsPageDots => 'Punti pagina';
+
+  @override
+  String get nativeDashboardsDefaultTab => 'Tab predefinito';
+
+  @override
+  String get nativeDashboardsTab => 'Tab';
+
+  @override
   String get nativeDashboardsGraphMin => 'Min';
 
   @override

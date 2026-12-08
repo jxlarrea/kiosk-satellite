@@ -11982,6 +11982,32 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsCloseAfter => 'Cerrar después de';
 
   @override
+  String get nativeDashboardsSwipe => 'Deslizar';
+
+  @override
+  String get nativeDashboardsSwipeHint =>
+      'Varias tarjetas en un mismo lugar, que se pasan deslizando de una en una.';
+
+  @override
+  String get nativeDashboardsTabs => 'Pestañas';
+
+  @override
+  String get nativeDashboardsTabsHint =>
+      'Tarjetas bajo una fila de pestañas, una pestaña a la vez.';
+
+  @override
+  String get nativeDashboardsAutoAdvance => 'Avance automático';
+
+  @override
+  String get nativeDashboardsPageDots => 'Puntos de página';
+
+  @override
+  String get nativeDashboardsDefaultTab => 'Pestaña predeterminada';
+
+  @override
+  String get nativeDashboardsTab => 'Pestaña';
+
+  @override
   String get nativeDashboardsGraphMin => 'Mín';
 
   @override

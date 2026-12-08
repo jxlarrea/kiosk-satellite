@@ -44608,6 +44608,110 @@
       ]
     }
   },
+  "nativeDashboardsSwipe": "Swipen",
+  "@nativeDashboardsSwipe": {
+    "context": "Native Dashboards:Editor",
+    "description": "The Swipe card in Add card: several cards in one place, shown one at a time and swiped through sideways. A verb used as a name.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsSwipeHint": "Meerdere kaarten op één plek, één voor één door te swipen.",
+  "@nativeDashboardsSwipeHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Swipe card does, under its name in Add card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTabs": "Tabbladen",
+  "@nativeDashboardsTabs": {
+    "context": "Native Dashboards:Editor",
+    "description": "The Tabs card in Add card, and the group and list of its tabs in its settings: cards under a row of tabs, one tab showing at a time.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTabsHint": "Kaarten onder een rij tabbladen, één tabblad tegelijk.",
+  "@nativeDashboardsTabsHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Tabs card does, under its name in Add card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsAutoAdvance": "Automatisch verder",
+  "@nativeDashboardsAutoAdvance": {
+    "context": "Native Dashboards:Editor",
+    "description": "Swipe card setting: moves to the next page on its own every so many seconds. Off keeps it still.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsPageDots": "Paginapunten",
+  "@nativeDashboardsPageDots": {
+    "context": "Native Dashboards:Editor",
+    "description": "Swipe card setting: shows a row of small dots under the pages, one per page, the current one highlighted.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsDefaultTab": "Standaardtabblad",
+  "@nativeDashboardsDefaultTab": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tabs card setting: the tab shown when the dashboard opens.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTab": "Tabblad",
+  "@nativeDashboardsTab": {
+    "context": "Native Dashboards:Editor",
+    "description": "Settings group of a card that sits on a Tabs card: the name and icon of its tab.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "nativeDashboardsGraphMin": "Min",
   "@nativeDashboardsGraphMin": {
     "context": "Native Dashboards:Cards",

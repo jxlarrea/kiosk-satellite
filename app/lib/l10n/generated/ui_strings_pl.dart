@@ -11908,6 +11908,32 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsCloseAfter => 'Zamknij po';
 
   @override
+  String get nativeDashboardsSwipe => 'Przesuwanie';
+
+  @override
+  String get nativeDashboardsSwipeHint =>
+      'Kilka kart w jednym miejscu, przewijanych pojedynczo.';
+
+  @override
+  String get nativeDashboardsTabs => 'Zakładki';
+
+  @override
+  String get nativeDashboardsTabsHint =>
+      'Karty pod rzędem zakładek, jedna zakładka naraz.';
+
+  @override
+  String get nativeDashboardsAutoAdvance => 'Automatyczne przewijanie';
+
+  @override
+  String get nativeDashboardsPageDots => 'Kropki stron';
+
+  @override
+  String get nativeDashboardsDefaultTab => 'Domyślna zakładka';
+
+  @override
+  String get nativeDashboardsTab => 'Zakładka';
+
+  @override
   String get nativeDashboardsGraphMin => 'Min';
 
   @override

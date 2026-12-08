@@ -11873,6 +11873,32 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsCloseAfter => 'Закрыть через';
 
   @override
+  String get nativeDashboardsSwipe => 'Листание';
+
+  @override
+  String get nativeDashboardsSwipeHint =>
+      'Несколько карточек в одном месте, которые листаются по одной.';
+
+  @override
+  String get nativeDashboardsTabs => 'Вкладки';
+
+  @override
+  String get nativeDashboardsTabsHint =>
+      'Карточки под рядом вкладок, по одной вкладке за раз.';
+
+  @override
+  String get nativeDashboardsAutoAdvance => 'Автолистание';
+
+  @override
+  String get nativeDashboardsPageDots => 'Точки страниц';
+
+  @override
+  String get nativeDashboardsDefaultTab => 'Вкладка по умолчанию';
+
+  @override
+  String get nativeDashboardsTab => 'Вкладка';
+
+  @override
   String get nativeDashboardsGraphMin => 'Мин';
 
   @override

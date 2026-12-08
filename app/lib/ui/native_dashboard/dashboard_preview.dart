@@ -131,14 +131,13 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
             section: (a['section'] as num).toInt(),
             card: (a['card'] as num).toInt(),
           ));
-          // One of a stack's cards, by its place in the stack.
-          final card = switch ((p['child'], picked['cards'])) {
-            (final num i, final List list)
-                when i >= 0 && i < list.length && list[i.toInt()] is Map =>
-              (list[i.toInt()] as Map).cast<String, Object?>(),
-            (num _, _) => throw RangeError('no such card in the stack'),
-            _ => picked,
-          };
+          // A card inside it, by its place in each holder on the way.
+          final path = childPath(p['child']);
+          final card = cardInside(picked, path);
+          if (card == null) throw RangeError('no such card inside');
+          final holder = path.isEmpty
+              ? null
+              : cardInside(picked, path.sublist(0, path.length - 1))?['type'];
           return (
             groups: cardSettings(
               context,
@@ -146,6 +145,7 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
               h24: MediaQuery.alwaysUse24HourFormatOf(context),
               views: d.views,
               manager: widget.manager,
+              holder: holder is String ? holder : null,
             ),
             part: card,
             title: cardTypeName(context, '${card['type'] ?? 'tile'}'),
@@ -262,21 +262,14 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
                 section: (a['section'] as num).toInt(),
                 card: (a['card'] as num).toInt(),
               );
-              // One of a stack's cards goes back into its place in it.
-              final child = p['child'];
-              if (child is num) {
-                final stack = cardAt(doc, at);
-                final cards = stack['cards'] as List;
-                return replaceCard(
-                  doc,
-                  at,
-                  withField(stack, 'cards', [
-                    for (final (i, c) in cards.indexed)
-                      i == child.toInt() ? part! : c,
-                  ]),
-                );
-              }
-              return replaceCard(doc, at, part!);
+              // A card inside goes back into its place in its holder.
+              final path = childPath(p['child']);
+              final whole = cardAt(doc, at);
+              return replaceCard(
+                doc,
+                at,
+                path.isEmpty ? part! : withCardInside(whole, path, part!),
+              );
             }(),
             'section' => replaceSection(doc, at('view'), at('section'), part!),
             'dock' => replaceDock(doc, at('dock'), part!),
@@ -571,7 +564,9 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
             'id': 'the dashboard id',
             'target': 'card, section or view',
             'at': 'a card: {view, section, card}',
-            'child': 'optional: one of the stack card\'s cards, by its place',
+            'child':
+                "optional: a card inside it, by its place in each holder on "
+                'the way down, as a number or a list of numbers',
             'view': 'a section or view: the view index',
             'section': 'a section: its index',
           },
@@ -595,7 +590,9 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
             'id': 'the dashboard id',
             'rev': 'the revision the change was made on',
             'target': 'card, section or view',
-            'child': 'optional: one of the stack card\'s cards, by its place',
+            'child':
+                "optional: a card inside it, by its place in each holder on "
+                'the way down, as a number or a list of numbers',
             'row': 'the setting row id',
             'value': 'its new value',
           },
@@ -1052,3 +1049,12 @@ class _EditPicture extends StatelessWidget {
     );
   }
 }
+
+/// The `child` of a settings command as a path of places: a number for
+/// a card of a stack, a list for one deeper down, such as a card in a
+/// stack on a tab. Empty for the card itself.
+List<int> childPath(Object? child) => switch (child) {
+  final num i => [i.toInt()],
+  final List list => [for (final x in list) (x as num).toInt()],
+  _ => const [],
+};

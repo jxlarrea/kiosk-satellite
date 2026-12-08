@@ -12021,6 +12021,32 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsCloseAfter => 'Schließen nach';
 
   @override
+  String get nativeDashboardsSwipe => 'Wischen';
+
+  @override
+  String get nativeDashboardsSwipeHint =>
+      'Mehrere Karten an einem Platz, einzeln durchgewischt.';
+
+  @override
+  String get nativeDashboardsTabs => 'Tabs';
+
+  @override
+  String get nativeDashboardsTabsHint =>
+      'Karten unter einer Reihe von Tabs, jeweils ein Tab.';
+
+  @override
+  String get nativeDashboardsAutoAdvance => 'Automatisch weiter';
+
+  @override
+  String get nativeDashboardsPageDots => 'Seitenpunkte';
+
+  @override
+  String get nativeDashboardsDefaultTab => 'Standard-Tab';
+
+  @override
+  String get nativeDashboardsTab => 'Tab';
+
+  @override
   String get nativeDashboardsGraphMin => 'Min';
 
   @override

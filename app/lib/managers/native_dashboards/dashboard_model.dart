@@ -41,6 +41,8 @@ const nativeCardTypes = {
   'separator',
   'pill',
   'popup',
+  'swipe',
+  'tabs',
 };
 
 final dashboardPathPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
@@ -374,16 +376,18 @@ class DashboardCard {
     return own.startsWith('#') ? own.substring(1) : own;
   }
 
-  /// The cards a stack or a popup holds, in order. None for another card.
-  /// A stack or a popup inside one is left out.
+  /// Whether the card holds cards of its own under `cards`: a stack, a
+  /// popup, a Swipe or a Tabs card.
+  bool get holds => holderCardTypes.contains(type);
+
+  /// The cards a stack, a popup, a Swipe or a Tabs card holds, in order.
+  /// None for another card. A card that may not go inside this one
+  /// ([fitsInside]) is left out.
   late final List<DashboardCard> stackCards = [
-    if (isStack || isPopup)
+    if (holds)
       if (config['cards'] case final List list)
         for (final (i, c) in list.indexed)
-          if (c is Map &&
-              c['type'] != 'vertical-stack' &&
-              c['type'] != 'horizontal-stack' &&
-              c['type'] != 'popup')
+          if (c is Map && fitsInside(type, '${c['type'] ?? 'tile'}'))
             DashboardCard.fromJson(c.cast<String, Object?>(), '$id-$i'),
   ];
 
@@ -427,6 +431,8 @@ class DashboardCard {
   /// The card types sized to their content unless they set their rows.
   static const contentHeightTypes = {
     'separator',
+    'swipe',
+    'tabs',
     'vertical-stack',
     'horizontal-stack',
     'button',
@@ -470,6 +476,8 @@ class DashboardCard {
     'pill' => (6, 1),
     // Only its place in the editor: a dashboard never draws it there.
     'popup' => (12, 1),
+    // Their pages and tabs across the section, as tall as the tallest.
+    'swipe' || 'tabs' => (12, 2),
     // Half a section, as Home Assistant's gauge, and a bar as tall as a
     // sensor's card.
     'gauge' => (6, config['gauge_style'] == 'bar' ? 2 : 3),
@@ -555,6 +563,24 @@ class DashboardCard {
 }
 
 String? _string(Object? v) => v is String && v.isNotEmpty ? v : null;
+
+/// The card types that hold cards of their own under `cards`.
+const holderCardTypes = {
+  'vertical-stack',
+  'horizontal-stack',
+  'popup',
+  'swipe',
+  'tabs',
+};
+
+/// Whether a card of [type] may go inside a card of [holder]. A stack
+/// holds plain cards only, as its cards stand side by side or one under
+/// the other. A popup, a Swipe or a Tabs card holds any card but a popup,
+/// so a tab or a page can be a stack of several.
+bool fitsInside(String holder, String type) => switch (holder) {
+  'vertical-stack' || 'horizontal-stack' => !holderCardTypes.contains(type),
+  _ => type != 'popup',
+};
 
 /// What a tap on a card runs when it sets no `tap_action`: `toggle`, `run`
 /// (a script or scene), `press` (a button), `more-info`, or null for
