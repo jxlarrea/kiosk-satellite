@@ -1028,8 +1028,10 @@ List<SettingGroup> cardSettings(
         on: card['show_state'] != false,
         store: (v) => v ? null : false,
       ),
+      // Its own id: 'columns' is the card's width under Size, and the
+      // remote admin finds a row by its id.
       SettingRow(
-        id: 'columns',
+        id: 'entity_columns',
         kind: 'step',
         title: l.nativeDashboardsColumns,
         value: card['columns'] is int

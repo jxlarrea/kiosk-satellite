@@ -13,6 +13,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 
 ### Fixed
 - **A volume set by voice on the followed speaker was undone when the turn ended (#1768).** With a speaker followed by the media player, the kiosk lowers its volume during a voice interaction and puts it back at the end. A volume set during the turn, such as "set the living room volume to 20", was replaced by the volume from before the turn. A volume set by anyone else during the turn now stays, on Home Assistant, Music Assistant and Sonos speakers. In a Sonos group only the rooms that were not changed go back to their volume. A Music Assistant announcement on the speaker still leaves the volume as it was.
+- **Changing the width of a Glance card in the remote admin changed its columns (#1771).** In the remote admin, a change to **Width** under **Size** in a Glance card's settings was applied to **Columns** under **Appearance**, the number of entities side by side, and the card kept its width. **Width** now sizes the card. The kiosk's own editor was not affected.
 
 ## v2026.12.7 - 2026-12-08
 

@@ -534,6 +534,36 @@ void main() {
     );
   });
 
+  testWidgets('a card never offers two settings with the same id', (
+    tester,
+  ) async {
+    // The remote admin finds a setting by its id: a second row with the
+    // same one would take the change meant for the first.
+    final context = await contextOf(tester);
+    for (final type in nativeCardTypes) {
+      final card = {
+        'type': type,
+        'entity': 'light.desk',
+        'entities': ['light.desk'],
+      };
+      final ids = [
+        for (final g in cardSettings(context, card, h24: false))
+          for (final r in g.rows) r.id,
+      ];
+      expect(ids.toSet().length, ids.length, reason: '$type: $ids');
+    }
+    // A Glance card's width sizes the card and its columns its entities.
+    final glance = {
+      'type': 'glance',
+      'entities': ['light.desk'],
+    };
+    final groups = cardSettings(context, glance, h24: false);
+    final narrow = row(groups, 'columns').apply!(6);
+    expect((narrow['grid_options'] as Map)['columns'], 6);
+    expect(narrow.containsKey('columns'), isFalse);
+    expect(row(groups, 'entity_columns').apply!(3)['columns'], 3);
+  });
+
   testWidgets('a Map card sets its style, markers and how it moves', (
     tester,
   ) async {
