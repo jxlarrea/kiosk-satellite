@@ -46519,6 +46519,19 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsBadge": "Badge",
+  "@nativeDashboardsBadge": {
+    "context": "Native Dashboards:Editor",
+    "description": "Title of the settings of one badge of a Badges card, opened from the card's Entities list.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "nativeDashboardsColumns": "Columns",
   "@nativeDashboardsColumns": {
     "context": "Native Dashboards:Editor",
@@ -46713,7 +46726,7 @@
     "x-locations": {
       "device": [],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -46726,7 +46739,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -46739,7 +46752,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -46752,7 +46765,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -46765,7 +46778,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -46778,7 +46791,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -46791,7 +46804,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -46804,7 +46817,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -46817,7 +46830,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -46830,7 +46843,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -46843,7 +46856,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -46856,7 +46869,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -46869,7 +46882,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -46882,7 +46895,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -46895,7 +46908,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -46908,7 +46921,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -46921,7 +46934,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -46934,7 +46947,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -46949,7 +46962,7 @@
       ],
       "remoteAdmin": [
         "Native Dashboards",
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -46964,7 +46977,7 @@
       ],
       "remoteAdmin": [
         "Native Dashboards",
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     },
     "placeholders": {
@@ -46984,7 +46997,7 @@
       ],
       "remoteAdmin": [
         "Native Dashboards",
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -46999,7 +47012,7 @@
       ],
       "remoteAdmin": [
         "Native Dashboards",
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     },
     "placeholders": {
@@ -47017,7 +47030,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47030,7 +47043,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47043,7 +47056,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47056,7 +47069,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     },
     "placeholders": {
@@ -47074,7 +47087,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47087,7 +47100,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47100,7 +47113,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47191,7 +47204,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47204,7 +47217,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47217,7 +47230,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47230,7 +47243,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47243,7 +47256,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47256,7 +47269,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47267,7 +47280,7 @@
     "x-locations": {
       "device": [],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47278,7 +47291,7 @@
     "x-locations": {
       "device": [],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47289,7 +47302,7 @@
     "x-locations": {
       "device": [],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     },
     "placeholders": {
@@ -47312,7 +47325,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47325,7 +47338,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47338,7 +47351,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47351,7 +47364,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47364,7 +47377,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47377,7 +47390,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47397,7 +47410,7 @@
     "description": "Shown when someone taps Discard in the native dashboard editor after the dashboard was also changed on the kiosk or on another kiosk of the fleet during the same edit session. Discard would undo those other changes too, so it does nothing.",
     "x-locations": {
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47410,7 +47423,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47488,7 +47501,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47501,7 +47514,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47514,7 +47527,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47527,7 +47540,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47540,7 +47553,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47553,7 +47566,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47566,7 +47579,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47579,7 +47592,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47592,7 +47605,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -47605,7 +47618,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },

@@ -5290,6 +5290,54 @@ void main() {
       expect(find.text('[Two]'), findsOneWidget);
     });
   });
+  test('a badge shows while its conditions are met', () {
+    final card = DashboardCard.fromJson({
+      'type': 'badges',
+      'entities': [
+        {
+          'entity': 'cover.garage',
+          'visibility': [
+            {'condition': 'state', 'entity': 'cover.garage', 'state': 'open'},
+          ],
+        },
+        {
+          'entity': 'sensor.nws',
+          'visibility': [
+            {'condition': 'numeric_state', 'entity': 'sensor.nws', 'above': 0},
+          ],
+        },
+      ],
+    }, 'b');
+    // What its badges read is watched, and their conditions change it.
+    expect(card.innerVisibilityLists.length, 2);
+    final view = DashboardView.fromJson({
+      'path': 'v',
+      'sections': [
+        {
+          'cards': [card.config],
+        },
+      ],
+    }, 0);
+    expect(view.entityIds, containsAll(['cover.garage', 'sensor.nws']));
+    expect(view.visibilityLists, hasLength(4));
+    bool none(Object? v) => v == null;
+    bool garage(Object? v) => v == null || '$v'.contains('cover.garage');
+    // The editor shows every badge.
+    expect(card.shownBadges(null), hasLength(2));
+    expect(card.shownBadges(garage).single['entity'], 'cover.garage');
+    // With none to show, the card takes no room.
+    expect(card.showsWith(none), isFalse);
+    expect(card.showsWith(garage), isTrue);
+    expect(card.showsWith(null), isTrue);
+    final m = DashboardMetrics.of(ScreenClass.regular);
+    expect(
+      badgesHeight(card, 400, m, shows: garage),
+      lessThanOrEqualTo(badgesHeight(card, 400, m)),
+    );
+    // A card with no badges keeps its place in the editor's layout.
+    final empty = DashboardCard.fromJson({'type': 'badges'}, 'e');
+    expect(empty.showsWith(none), isTrue);
+  });
 }
 
 class _FakeMedia implements DashboardMedia {

@@ -12425,6 +12425,9 @@ class UiStringsUk extends UiStrings {
       'Невеликі мітки зі значком і станом сутностей, створені для заголовка.';
 
   @override
+  String get nativeDashboardsBadge => 'Значок';
+
+  @override
   String get nativeDashboardsColumns => 'Стовпці';
 
   @override
@@ -12478,101 +12481,100 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsEditEntity => 'Редагувати сутність';
 
   @override
-  String get nativeDashboardsViewport => 'Область перегляду';
+  String get nativeDashboardsViewport => 'Viewport';
 
   @override
-  String get nativeDashboardsShowClock => 'Показувати годинник';
+  String get nativeDashboardsShowClock => 'Show clock';
 
   @override
-  String get nativeDashboardsShowWeather => 'Показувати погоду';
+  String get nativeDashboardsShowWeather => 'Show weather';
 
   @override
-  String get nativeDashboardsShowForecast => 'Показувати прогноз';
+  String get nativeDashboardsShowForecast => 'Show forecast';
 
   @override
-  String get nativeDashboardsDigitalClock => 'Цифровий годинник';
+  String get nativeDashboardsDigitalClock => 'Digital clock';
 
   @override
-  String get nativeDashboardsDigitalClockHint => 'Час великими цифрами';
+  String get nativeDashboardsDigitalClockHint => 'The time in large numbers';
 
   @override
-  String get nativeDashboardsClockSize => 'Розмір годинника';
+  String get nativeDashboardsClockSize => 'Clock size';
 
   @override
-  String get nativeDashboardsSmall => 'Малий';
+  String get nativeDashboardsSmall => 'Small';
 
   @override
-  String get nativeDashboardsMedium => 'Середній';
+  String get nativeDashboardsMedium => 'Medium';
 
   @override
-  String get nativeDashboardsLarge => 'Великий';
+  String get nativeDashboardsLarge => 'Large';
 
   @override
-  String get nativeDashboardsMiniMediaPlayer => 'Міні-медіаплеєр';
+  String get nativeDashboardsMiniMediaPlayer => 'Mini media player';
 
   @override
   String get nativeDashboardsMiniMediaPlayerHint =>
-      'Що відтворює цей кіоск, з керуванням';
+      'What this kiosk plays, with its controls';
 
   @override
-  String get nativeDashboardsLibraryButton => 'Кнопка музичної бібліотеки';
+  String get nativeDashboardsLibraryButton => 'Music Library button';
 
   @override
-  String get nativeDashboardsFitContent => 'За вмістом';
+  String get nativeDashboardsFitContent => 'Fit to content';
 
   @override
-  String get nativeDashboardsPerformAction => 'Виконати дію';
+  String get nativeDashboardsPerformAction => 'Perform action';
 
   @override
-  String get nativeDashboardsNavigate => 'Перейти';
+  String get nativeDashboardsNavigate => 'Navigate';
 
   @override
-  String get nativeDashboardsActionData => 'Дані (необов\'язково)';
+  String get nativeDashboardsActionData => 'Data (optional)';
 
   @override
-  String get nativeDashboardsActionDataInvalid =>
-      'Дані мають бути об\'єктом JSON.';
+  String get nativeDashboardsActionDataInvalid => 'Data must be a JSON object.';
 
   @override
   String get nativeDashboardsFleetShared =>
-      'Спільні для групи. Зміни спершу зберігаються на головному пристрої групи.';
+      'Shared with the fleet. Changes are saved on the fleet leader first.';
 
   @override
   String nativeDashboardsFleetUnreachable(String leader) {
-    return 'Панелі групи не можна змінити, поки $leader недоступний.';
+    return 'Fleet dashboards cannot be changed while $leader cannot be reached.';
   }
 
   @override
   String get nativeDashboardsFleetChanged =>
-      'Цю панель змінили в іншому місці, поки ви її редагували. Ваші зміни не збережено.';
+      'This dashboard was changed elsewhere while you were editing it. Your changes were not saved.';
 
   @override
   String nativeDashboardsFleetRefused(String leader) {
-    return 'Цей кіоск більше не може змінювати панелі групи на $leader.';
+    return 'This kiosk can no longer change the fleet\'s dashboards on $leader.';
   }
 
   @override
-  String get nativeDashboardsMoveToPrevious => 'Перемістити до попереднього';
+  String get nativeDashboardsMoveToPrevious => 'Move to previous';
 
   @override
-  String get nativeDashboardsMoveToNext => 'Перемістити до наступного';
+  String get nativeDashboardsMoveToNext => 'Move to next';
 
   @override
-  String get nativeDashboardsKioskAction => 'Дія Kiosk Satellite';
+  String get nativeDashboardsKioskAction => 'Kiosk Satellite action';
 
   @override
   String nativeDashboardsDefaultAction(String action) {
-    return 'Типово ($action)';
+    return 'Default ($action)';
   }
 
   @override
-  String get nativeDashboardsActionRun => 'Запустити';
+  String get nativeDashboardsActionRun => 'Run';
 
   @override
-  String get nativeDashboardsActionPress => 'Натиснути';
+  String get nativeDashboardsActionPress => 'Press';
 
   @override
-  String get nativeDashboardsCardBackground => 'Колір фону';
+  String get nativeDashboardsCardBackground => 'Background color';
 
   @override
   String get settingNativeDashboardsUiScaleTitle => 'Масштаб інтерфейсу';
@@ -12596,65 +12598,64 @@ class UiStringsUk extends UiStrings {
       'Стільки, скільки вміщує розкладка';
 
   @override
-  String get nativeDashboardsCoverOpens => 'Відкривається';
+  String get nativeDashboardsCoverOpens => 'Opens';
 
   @override
-  String get nativeDashboardsOpensLeft => 'Ліворуч';
+  String get nativeDashboardsOpensLeft => 'To the left';
 
   @override
-  String get nativeDashboardsOpensRight => 'Праворуч';
+  String get nativeDashboardsOpensRight => 'To the right';
 
   @override
-  String get nativeDashboardsOpensBoth => 'В обидва боки';
+  String get nativeDashboardsOpensBoth => 'To both sides';
 
   @override
-  String get nativeDashboardsOpensUp => 'Угору';
+  String get nativeDashboardsOpensUp => 'Upward';
 
   @override
-  String get nativeDashboardsOpensDown => 'Донизу';
+  String get nativeDashboardsOpensDown => 'Downward';
 
   @override
-  String get nativeDashboardsCreatedOn => 'Створено на';
+  String get nativeDashboardsCreatedOn => 'Created on';
 
   @override
   String get nativeDashboardsSizeHint =>
-      'Розміри вказано в логічних пікселях, тобто пікселях екрана, поділених на його масштаб.';
+      'Sizes are in logical pixels, the screen\'s pixels divided by its scale.';
 
   @override
   String nativeDashboardsSizeThisKiosk(String size, String pixels) {
-    return 'Розмір цього кіоску $size ($pixels).';
+    return 'This kiosk is $size ($pixels).';
   }
 
   @override
-  String get nativeDashboardsDiscardTitle => 'Скинути зміни?';
+  String get nativeDashboardsDiscardTitle => 'Discard changes?';
 
   @override
   String get nativeDashboardsDiscardRevertMessage =>
-      'Скасовує всі зміни панелі, зроблені за цей сеанс редагування.';
+      'Reverts all changes done to the dashboard on this edit session.';
 
   @override
-  String get nativeDashboardsDiscard => 'Скинути';
+  String get nativeDashboardsDiscard => 'Discard';
 
   @override
-  String get nativeDashboardsShowProtocol => 'Показувати протокол';
+  String get nativeDashboardsShowProtocol => 'Show protocol';
 
   @override
-  String get nativeDashboardsSnapshot => 'Знімок';
+  String get nativeDashboardsSnapshot => 'Snapshot';
 
   @override
-  String get nativeDashboardsShowFullScreenButton =>
-      'Показувати кнопку повноекранного режиму';
+  String get nativeDashboardsShowFullScreenButton => 'Show full screen button';
 
   @override
   String get nativeDashboardsFullScreen => 'На весь екран';
 
   @override
   String get nativeDashboardsDiscardChangedElsewhere =>
-      'Скинути неможливо, бо цю панель також змінили в іншому місці під час цього сеансу редагування.';
+      'Discard is not available because this dashboard was also changed elsewhere during this edit session.';
 
   @override
   String get nativeDashboardsShowArtworkBackground =>
-      'Показувати обкладинку як тло';
+      'Show artwork as background';
 
   @override
   String get nativeDashboardsSkin => 'Оформлення';
@@ -12680,33 +12681,32 @@ class UiStringsUk extends UiStrings {
 
   @override
   String get nativeDashboardsMarkdownHint =>
-      'Текст із Markdown і шаблонами Home Assistant.';
+      'Text with Markdown and Home Assistant templates.';
 
   @override
-  String get nativeDashboardsTemplateCard => 'Шаблон';
+  String get nativeDashboardsTemplateCard => 'Template';
 
   @override
   String get nativeDashboardsTemplateCardHint =>
-      'Значок і два рядки із шаблонів Home Assistant.';
+      'An icon and two lines from Home Assistant templates.';
 
   @override
-  String get nativeDashboardsContent => 'Вміст';
+  String get nativeDashboardsContent => 'Content';
 
   @override
-  String get nativeDashboardsPrimaryInfo => 'Основна інформація';
+  String get nativeDashboardsPrimaryInfo => 'Primary info';
 
   @override
-  String get nativeDashboardsBadgeIcon => 'Значок позначки';
+  String get nativeDashboardsBadgeIcon => 'Badge icon';
 
   @override
-  String get nativeDashboardsBadgeColor => 'Колір позначки';
+  String get nativeDashboardsBadgeColor => 'Badge color';
 
   @override
-  String get nativeDashboardsShowCardBackground => 'Показувати тло картки';
+  String get nativeDashboardsShowCardBackground => 'Show card background';
 
   @override
-  String get nativeDashboardsWrapSecondaryInfo =>
-      'Переносити додаткову інформацію';
+  String get nativeDashboardsWrapSecondaryInfo => 'Wrap secondary info';
 
   @override
   String get nativeDashboardsChooseTemplate => 'Виберіть шаблон';

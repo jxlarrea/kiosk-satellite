@@ -21675,6 +21675,12 @@ abstract class UiStrings {
   /// **'Small chips with entities\' icons and states, made for a header.'**
   String get nativeDashboardsBadgesHint;
 
+  /// Title of the settings of one badge of a Badges card, opened from the card's Entities list.
+  ///
+  /// In en, this message translates to:
+  /// **'Badge'**
+  String get nativeDashboardsBadge;
+
   /// Setting of a Glance card: how many entities show side by side on a line.
   ///
   /// In en, this message translates to:

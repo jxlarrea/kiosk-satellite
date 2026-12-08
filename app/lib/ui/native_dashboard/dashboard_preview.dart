@@ -138,6 +138,20 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
           final holder = path.isEmpty
               ? null
               : cardInside(picked, path.sublist(0, path.length - 1))?['type'];
+          // One badge of a Badges card.
+          if (p['badge'] case final num badge when card['type'] == 'badges') {
+            return (
+              groups: badgeSettings(
+                context,
+                card,
+                badge.toInt(),
+                views: d.views,
+                manager: widget.manager,
+              ),
+              part: card,
+              title: l.nativeDashboardsBadge,
+            );
+          }
           return (
             groups: cardSettings(
               context,
@@ -567,6 +581,9 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
             'child':
                 "optional: a card inside it, by its place in each holder on "
                 'the way down, as a number or a list of numbers',
+            'badge':
+                "optional: one badge of a Badges card, by its place in the "
+                "card's entities",
             'view': 'a section or view: the view index',
             'section': 'a section: its index',
           },
@@ -593,6 +610,9 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
             'child':
                 "optional: a card inside it, by its place in each holder on "
                 'the way down, as a number or a list of numbers',
+            'badge':
+                "optional: one badge of a Badges card, by its place in the "
+                "card's entities",
             'row': 'the setting row id',
             'value': 'its new value',
           },

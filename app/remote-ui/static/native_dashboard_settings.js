@@ -360,11 +360,14 @@ function conditionRows(c, set, extras, depth) {
 /// kiosk for the description, [change](row, value) applies one change and
 /// resolves to the new description (or null). [actions] are buttons under
 /// the groups, such as a section's Duplicate and Remove.
-// [onOpenCard] opens one of a stack's cards by its place, [onBack] goes back
-// from one to its stack, [pickCard] picks a card to add to a stack, and
-// [open] is the group to open first.
+// [onOpenCard] opens one of a stack's cards by its place, [onOpenRow] the
+// settings of one entity of a list whose entities have their own, as a
+// Badges card's badges, [onBack] goes back from one to its card,
+// [pickCard] picks a card to add to a stack, and [open] is the group to
+// open first.
 export function settingsPanel({
-  load, change, onClose, actions = [], onOpenCard = null, onBack = null, pickCard = null, open = null,
+  load, change, onClose, actions = [], onOpenCard = null, onOpenRow = null, onBack = null, pickCard = null,
+  open = null,
 }) {
   const root = el('aside', 'nds');
   const head = el('div', 'nds-head');
@@ -596,6 +599,8 @@ export function settingsPanel({
           shell.addEventListener('click', async (ev) => {
             const moved = down && Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 4;
             if (moved || ev.target.closest('button, .order-handle, .nds-color, .nds-colors')) return;
+            // A badge opens its own settings, as on the kiosk.
+            if (row.opens && onOpenRow) { onOpenRow(i); return; }
             const next = await editEntityRow(e, {
               own, icons: row.rowIcons !== false, colors: !!row.colors && row.rowIcons !== false,
             });

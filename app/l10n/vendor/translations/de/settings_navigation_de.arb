@@ -306,6 +306,7 @@
   "nativeDashboardsPicture": "Bild",
   "nativeDashboardsPictureHint": "Ein Bild von einem Link oder aus Home Assistant, mit einer Aktion beim Tippen.",
   "nativeDashboardsBadges": "Badges",
+  "nativeDashboardsBadge": "Badge",
   "nativeDashboardsBadgesHint": "Kleine Chips mit Symbol und Zustand von Entitäten, gemacht für eine Kopfzeile.",
   "nativeDashboardsColumns": "Spalten",
   "nativeDashboardsFromTemplate": "Mit einer Vorlage beginnen",

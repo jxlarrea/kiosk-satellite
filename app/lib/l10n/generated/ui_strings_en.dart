@@ -12297,6 +12297,9 @@ class UiStringsEn extends UiStrings {
       'Small chips with entities\' icons and states, made for a header.';
 
   @override
+  String get nativeDashboardsBadge => 'Badge';
+
+  @override
   String get nativeDashboardsColumns => 'Columns';
 
   @override

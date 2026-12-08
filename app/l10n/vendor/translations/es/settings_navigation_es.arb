@@ -306,6 +306,7 @@
   "nativeDashboardsPicture": "Imagen",
   "nativeDashboardsPictureHint": "Una imagen de un enlace o de Home Assistant, con una acción al tocarla.",
   "nativeDashboardsBadges": "Insignias",
+  "nativeDashboardsBadge": "Insignia",
   "nativeDashboardsBadgesHint": "Pequeñas fichas con el icono y el estado de entidades, pensadas para un encabezado.",
   "nativeDashboardsColumns": "Columnas",
   "nativeDashboardsFromTemplate": "Empezar desde una plantilla",

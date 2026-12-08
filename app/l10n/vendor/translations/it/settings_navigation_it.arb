@@ -306,6 +306,7 @@
   "nativeDashboardsPicture": "Immagine",
   "nativeDashboardsPictureHint": "Un'immagine da un link o da Home Assistant, con un'azione al tocco.",
   "nativeDashboardsBadges": "Badge",
+  "nativeDashboardsBadge": "Badge",
   "nativeDashboardsBadgesHint": "Piccole etichette con icona e stato delle entità, pensate per un'intestazione.",
   "nativeDashboardsColumns": "Colonne",
   "nativeDashboardsFromTemplate": "Inizia da un modello",

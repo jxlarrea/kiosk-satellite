@@ -306,6 +306,7 @@
   "nativeDashboardsPicture": "图片",
   "nativeDashboardsPictureHint": "来自链接或 Home Assistant 的图片，点按时执行动作。",
   "nativeDashboardsBadges": "徽章",
+  "nativeDashboardsBadge": "徽章",
   "nativeDashboardsBadgesHint": "显示实体图标和状态的小标签，适合放在页眉。",
   "nativeDashboardsColumns": "列数",
   "nativeDashboardsFromTemplate": "从模板开始",

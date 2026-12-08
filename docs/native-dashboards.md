@@ -92,6 +92,18 @@ On **Glass**, the opacity sets how strongly the color tints the glass. At 100% t
 
 In an Entities, Glance or Badges card, each entity can have an **Icon color** of its own. It shows while the entity is on. Turn on **Icon colors when off** to keep each entity's own color while it is off too.
 
+### Badges
+
+A **Badges** card shows a row of small chips, each with an entity's icon and state, as the badges at the top of a Home Assistant view do. **Show name**, **Show icon** and **Show state** apply to every badge. A tap opens the entity's more info and a hold does nothing, unless **Tap** and **Hold** under **Actions** pick another action for all the card's badges.
+
+Tap a badge in the card's **Entities** list to open its own settings, with **Back** to return to the card:
+
+- **General** sets its entity, name, icon and icon color, and whether it shows its name, icon and state. These start as the card's and follow it until the badge sets its own.
+- **Actions** sets what a tap and a hold on the badge run, such as a script or a view. **Default** runs the card's action.
+- **Visibility** shows the badge only while its conditions are met, such as a garage door badge only while the door is open or a weather alert badge only while an alert is active. The badges around it close the gap. When none of the card's badges show, the card takes no room.
+
+The editor shows every badge, its conditions met or not.
+
 ### Gauges
 
 A **Gauge** shows a sensor's value between **Min** and **Max**, 0 to 100 unless you set them. Its **Style** picks how:

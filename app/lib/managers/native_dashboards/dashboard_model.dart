@@ -113,6 +113,9 @@ class NativeDashboard {
       ...conditionEntities(dock.raw['visibility']),
       for (final card in dock.cards)
         ...conditionEntities(card.config['visibility']),
+      for (final card in dock.cards)
+        for (final list in card.innerVisibilityLists)
+          ...conditionEntities(list),
     ],
   };
 
@@ -129,6 +132,7 @@ class NativeDashboard {
       yield dock.raw['visibility'];
       for (final card in dock.cards) {
         yield card.config['visibility'];
+        yield* card.innerVisibilityLists;
       }
     }
   }
@@ -254,6 +258,7 @@ class DashboardView {
       yield section.raw['visibility'];
       for (final card in section.cards) {
         yield card.config['visibility'];
+        yield* card.innerVisibilityLists;
       }
     }
   }
@@ -539,6 +544,41 @@ class DashboardCard {
           row.cast<String, Object?>(),
   ];
 
+  /// The `visibility` lists inside the card: those of the cards it holds
+  /// and theirs, and a Badges card's badges'. What they read changes what
+  /// the card shows.
+  Iterable<Object?> get innerVisibilityLists sync* {
+    if (type == 'badges') {
+      for (final row in _entityRows) {
+        yield row['visibility'];
+      }
+    }
+    for (final c in stackCards) {
+      yield c.config['visibility'];
+      yield* c.innerVisibilityLists;
+    }
+  }
+
+  /// The rows of a Badges card that show: each whose visibility
+  /// conditions [shows] meets, or all of them with no [shows], as in the
+  /// editor.
+  List<Map<String, Object?>> shownBadges(
+    bool Function(Object? visibility)? shows,
+  ) => [
+    for (final row in _entityRows)
+      if (shows == null || shows(row['visibility'])) row,
+  ];
+
+  /// Whether the card takes room where [shows] decides what shows: its own
+  /// conditions are met and, on a Badges card with badges, a badge shows.
+  bool showsWith(bool Function(Object? visibility)? shows) {
+    if (shows == null) return true;
+    if (!shows(config['visibility'])) return false;
+    return type != 'badges' ||
+        _entityRows.isEmpty ||
+        shownBadges(shows).isNotEmpty;
+  }
+
   /// Every entity the card reads.
   Set<String> get entityIds => {
     ?entity,
@@ -593,6 +633,8 @@ bool fitsInside(String holder, String type) => switch (holder) {
 /// are on the card. The cards run it and the editor names it, so the two
 /// never part.
 String? defaultTapKind(String type, String? entity) {
+  // A badge opens its entity's more info, as in Home Assistant.
+  if (type == 'badges') return 'more-info';
   if (type == 'picture' || entity == null || entity.isEmpty) return null;
   if (type == 'markdown') return null;
   if (type == 'template') return 'more-info';
@@ -620,6 +662,8 @@ String? defaultTapKind(String type, String? entity) {
 }
 
 /// What a hold on a card runs when it sets no `hold_action`: more info, as
-/// in Home Assistant, or null for nothing.
+/// in Home Assistant, or null for nothing, as on a badge.
 String? defaultHoldKind(String type, String? entity) =>
-    type == 'picture' || entity == null || entity.isEmpty ? null : 'more-info';
+    type == 'picture' || type == 'badges' || entity == null || entity.isEmpty
+    ? null
+    : 'more-info';

@@ -81,7 +81,7 @@ Future<void> showFoldedDocks(
                         builder: (context, box) {
                           final cards = [
                             for (final c in dock.cards)
-                              if (visibilityMet(c.config['visibility'], inputs))
+                              if (c.showsWith((v) => visibilityMet(v, inputs)))
                                 c,
                           ];
                           final gap = dockPadding(m);

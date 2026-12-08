@@ -306,6 +306,7 @@
   "nativeDashboardsPicture": "Afbeelding",
   "nativeDashboardsPictureHint": "Een afbeelding van een link of uit Home Assistant, met een actie bij een tik.",
   "nativeDashboardsBadges": "Badges",
+  "nativeDashboardsBadge": "Badge",
   "nativeDashboardsBadgesHint": "Kleine chips met het pictogram en de status van entiteiten, gemaakt voor een koptekst.",
   "nativeDashboardsColumns": "Kolommen",
   "nativeDashboardsFromTemplate": "Beginnen met een sjabloon",

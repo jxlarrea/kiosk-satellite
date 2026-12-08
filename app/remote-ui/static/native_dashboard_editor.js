@@ -1056,7 +1056,13 @@ export async function openDashboardEditor(d, { onClose } = {}) {
 
   // The part a panel is about, as the kiosk's commands name it.
   function target(p) {
-    if (p.kind === 'card') return { target: 'card', at: p.at, ...(p.child != null ? { child: p.child } : {}) };
+    if (p.kind === 'card') {
+      return {
+        target: 'card', at: p.at,
+        ...(p.child != null ? { child: p.child } : {}),
+        ...(p.badge != null ? { badge: p.badge } : {}),
+      };
+    }
     if (p.kind === 'section') return { target: 'section', view: p.view, section: p.section };
     const size = sizeAsked();
     if (p.kind === 'dock') return { target: 'dock', dock: p.dock, ...(size ? { width: size[0], height: size[1] } : {}) };
@@ -1078,9 +1084,13 @@ export async function openDashboardEditor(d, { onClose } = {}) {
       // The cards a card holds open in the same panel, one level further
       // down each time, with a way back up.
       onOpenCard: (i) => openPanel({ ...p, child: [...(p.child || []), i] }),
-      onBack: p.child?.length
-        ? () => openPanel({ ...p, child: p.child.length > 1 ? p.child.slice(0, -1) : null, open: 'cards' })
-        : null,
+      // A badge of a Badges card, with Back to the card's entities.
+      onOpenRow: (i) => openPanel({ ...p, badge: i, open: null }),
+      onBack: p.badge != null
+        ? () => openPanel({ ...p, badge: null, open: 'entities' })
+        : p.child?.length
+          ? () => openPanel({ ...p, child: p.child.length > 1 ? p.child.slice(0, -1) : null, open: 'cards' })
+          : null,
       pickCard: (holder) => pickCardType({ inside: holder }),
       open: p.open ?? null,
     });
@@ -1102,18 +1112,25 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     if (!p) return;
     const view = s.doc?.views?.[p.kind === 'view' || p.kind === 'dock' ? viewIndex() : p.view ?? p.at?.view];
     const docks = s.doc?.docks || [];
-    const cardGone = (at) => {
+    const cardOf = (at) => {
       const dock = dockOf(at.section);
-      if (dock != null) return !docks[dock]?.cards?.[at.card];
-      return !(at.section < 0
+      if (dock != null) return docks[dock]?.cards?.[at.card];
+      return at.section < 0
         ? view[at.section === -1 ? 'header' : 'footer']?.cards?.[at.card]
-        : view.sections?.[at.section]?.cards?.[at.card]);
+        : view.sections?.[at.section]?.cards?.[at.card];
     };
     const gone = !view
       || (p.kind === 'section' && !view.sections?.[p.section])
       || (p.kind === 'dock' && !docks[p.dock])
-      || (p.kind === 'card' && cardGone(p.at));
-    if (gone) closePanel(); else p.refresh();
+      || (p.kind === 'card' && !cardOf(p.at));
+    if (gone) { closePanel(); return; }
+    // A badge removed meanwhile, as by Undo: back to its card.
+    if (p.kind === 'card' && p.badge != null) {
+      let card = cardOf(p.at);
+      for (const i of [].concat(p.child ?? [])) card = card?.cards?.[i];
+      if (!card?.entities?.[p.badge]) { openPanel({ ...p, badge: null, open: 'entities' }); return; }
+    }
+    p.refresh();
   }
 
   // The buttons under a panel's groups: a section's Duplicate and Remove,

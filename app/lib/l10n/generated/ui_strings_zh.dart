@@ -11773,6 +11773,9 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsBadgesHint => '显示实体图标和状态的小标签，适合放在页眉。';
 
   @override
+  String get nativeDashboardsBadge => '徽章';
+
+  @override
   String get nativeDashboardsColumns => '列数';
 
   @override
@@ -11824,97 +11827,100 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsEditEntity => '编辑实体';
 
   @override
-  String get nativeDashboardsViewport => '视口';
+  String get nativeDashboardsViewport => 'Viewport';
 
   @override
-  String get nativeDashboardsShowClock => '显示时钟';
+  String get nativeDashboardsShowClock => 'Show clock';
 
   @override
-  String get nativeDashboardsShowWeather => '显示天气';
+  String get nativeDashboardsShowWeather => 'Show weather';
 
   @override
-  String get nativeDashboardsShowForecast => '显示预报';
+  String get nativeDashboardsShowForecast => 'Show forecast';
 
   @override
-  String get nativeDashboardsDigitalClock => '数字时钟';
+  String get nativeDashboardsDigitalClock => 'Digital clock';
 
   @override
-  String get nativeDashboardsDigitalClockHint => '以大号数字显示时间';
+  String get nativeDashboardsDigitalClockHint => 'The time in large numbers';
 
   @override
-  String get nativeDashboardsClockSize => '时钟大小';
+  String get nativeDashboardsClockSize => 'Clock size';
 
   @override
-  String get nativeDashboardsSmall => '小';
+  String get nativeDashboardsSmall => 'Small';
 
   @override
-  String get nativeDashboardsMedium => '中';
+  String get nativeDashboardsMedium => 'Medium';
 
   @override
-  String get nativeDashboardsLarge => '大';
+  String get nativeDashboardsLarge => 'Large';
 
   @override
-  String get nativeDashboardsMiniMediaPlayer => '迷你媒体播放器';
+  String get nativeDashboardsMiniMediaPlayer => 'Mini media player';
 
   @override
-  String get nativeDashboardsMiniMediaPlayerHint => '此 Kiosk 设备正在播放的内容及其控件';
+  String get nativeDashboardsMiniMediaPlayerHint =>
+      'What this kiosk plays, with its controls';
 
   @override
-  String get nativeDashboardsLibraryButton => '音乐库按钮';
+  String get nativeDashboardsLibraryButton => 'Music Library button';
 
   @override
-  String get nativeDashboardsFitContent => '适应内容';
+  String get nativeDashboardsFitContent => 'Fit to content';
 
   @override
-  String get nativeDashboardsPerformAction => '执行动作';
+  String get nativeDashboardsPerformAction => 'Perform action';
 
   @override
-  String get nativeDashboardsNavigate => '导航';
+  String get nativeDashboardsNavigate => 'Navigate';
 
   @override
-  String get nativeDashboardsActionData => '数据（可选）';
+  String get nativeDashboardsActionData => 'Data (optional)';
 
   @override
-  String get nativeDashboardsActionDataInvalid => '数据必须是 JSON 对象。';
+  String get nativeDashboardsActionDataInvalid => 'Data must be a JSON object.';
 
   @override
-  String get nativeDashboardsFleetShared => '已与设备群共享。更改会先保存到设备群的主设备。';
+  String get nativeDashboardsFleetShared =>
+      'Shared with the fleet. Changes are saved on the fleet leader first.';
 
   @override
   String nativeDashboardsFleetUnreachable(String leader) {
-    return '无法连接 $leader 时，不能更改设备群的仪表盘。';
+    return 'Fleet dashboards cannot be changed while $leader cannot be reached.';
   }
 
   @override
-  String get nativeDashboardsFleetChanged => '编辑期间此仪表盘已在别处被更改。你的更改未保存。';
+  String get nativeDashboardsFleetChanged =>
+      'This dashboard was changed elsewhere while you were editing it. Your changes were not saved.';
 
   @override
   String nativeDashboardsFleetRefused(String leader) {
-    return '此 Kiosk 设备已无法在 $leader 上更改设备群的仪表盘。';
+    return 'This kiosk can no longer change the fleet\'s dashboards on $leader.';
   }
 
   @override
-  String get nativeDashboardsMoveToPrevious => '移到上一个';
+  String get nativeDashboardsMoveToPrevious => 'Move to previous';
 
   @override
-  String get nativeDashboardsMoveToNext => '移到下一个';
+  String get nativeDashboardsMoveToNext => 'Move to next';
 
   @override
-  String get nativeDashboardsKioskAction => 'Kiosk Satellite 操作';
+  String get nativeDashboardsKioskAction => 'Kiosk Satellite action';
 
   @override
   String nativeDashboardsDefaultAction(String action) {
-    return '默认（$action）';
+    return 'Default ($action)';
   }
 
   @override
-  String get nativeDashboardsActionRun => '运行';
+  String get nativeDashboardsActionRun => 'Run';
 
   @override
-  String get nativeDashboardsActionPress => '按下';
+  String get nativeDashboardsActionPress => 'Press';
 
   @override
-  String get nativeDashboardsCardBackground => '背景颜色';
+  String get nativeDashboardsCardBackground => 'Background color';
 
   @override
   String get settingNativeDashboardsUiScaleTitle => '界面缩放';
@@ -11935,61 +11941,64 @@ class UiStringsZh extends UiStrings {
   String get compassKindNativeDashboardHint => '布局容纳多少就可添加多少';
 
   @override
-  String get nativeDashboardsCoverOpens => '打开方向';
+  String get nativeDashboardsCoverOpens => 'Opens';
 
   @override
-  String get nativeDashboardsOpensLeft => '向左';
+  String get nativeDashboardsOpensLeft => 'To the left';
 
   @override
-  String get nativeDashboardsOpensRight => '向右';
+  String get nativeDashboardsOpensRight => 'To the right';
 
   @override
-  String get nativeDashboardsOpensBoth => '向两侧';
+  String get nativeDashboardsOpensBoth => 'To both sides';
 
   @override
-  String get nativeDashboardsOpensUp => '向上';
+  String get nativeDashboardsOpensUp => 'Upward';
 
   @override
-  String get nativeDashboardsOpensDown => '向下';
+  String get nativeDashboardsOpensDown => 'Downward';
 
   @override
-  String get nativeDashboardsCreatedOn => '创建时的尺寸';
+  String get nativeDashboardsCreatedOn => 'Created on';
 
   @override
-  String get nativeDashboardsSizeHint => '尺寸以逻辑像素为单位，即屏幕像素除以其缩放比例。';
+  String get nativeDashboardsSizeHint =>
+      'Sizes are in logical pixels, the screen\'s pixels divided by its scale.';
 
   @override
   String nativeDashboardsSizeThisKiosk(String size, String pixels) {
-    return '此 Kiosk 设备为 $size（$pixels）。';
+    return 'This kiosk is $size ($pixels).';
   }
 
   @override
-  String get nativeDashboardsDiscardTitle => '要放弃更改吗？';
+  String get nativeDashboardsDiscardTitle => 'Discard changes?';
 
   @override
-  String get nativeDashboardsDiscardRevertMessage => '撤销本次编辑中对仪表板所做的全部更改。';
+  String get nativeDashboardsDiscardRevertMessage =>
+      'Reverts all changes done to the dashboard on this edit session.';
 
   @override
-  String get nativeDashboardsDiscard => '放弃';
+  String get nativeDashboardsDiscard => 'Discard';
 
   @override
-  String get nativeDashboardsShowProtocol => '显示协议';
+  String get nativeDashboardsShowProtocol => 'Show protocol';
 
   @override
-  String get nativeDashboardsSnapshot => '快照';
+  String get nativeDashboardsSnapshot => 'Snapshot';
 
   @override
-  String get nativeDashboardsShowFullScreenButton => '显示全屏按钮';
+  String get nativeDashboardsShowFullScreenButton => 'Show full screen button';
 
   @override
   String get nativeDashboardsFullScreen => '全屏';
 
   @override
   String get nativeDashboardsDiscardChangedElsewhere =>
-      '本次编辑期间此仪表盘也在别处被更改，因此无法放弃。';
+      'Discard is not available because this dashboard was also changed elsewhere during this edit session.';
 
   @override
-  String get nativeDashboardsShowArtworkBackground => '将封面显示为背景';
+  String get nativeDashboardsShowArtworkBackground =>
+      'Show artwork as background';
 
   @override
   String get nativeDashboardsSkin => '皮肤';
@@ -12013,32 +12022,32 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get nativeDashboardsMarkdownHint =>
-      '带有 Markdown 和 Home Assistant 模板的文本。';
+      'Text with Markdown and Home Assistant templates.';
 
   @override
-  String get nativeDashboardsTemplateCard => '模板';
+  String get nativeDashboardsTemplateCard => 'Template';
 
   @override
   String get nativeDashboardsTemplateCardHint =>
-      '由 Home Assistant 模板生成的图标和两行文字。';
+      'An icon and two lines from Home Assistant templates.';
 
   @override
-  String get nativeDashboardsContent => '内容';
+  String get nativeDashboardsContent => 'Content';
 
   @override
-  String get nativeDashboardsPrimaryInfo => '主要信息';
+  String get nativeDashboardsPrimaryInfo => 'Primary info';
 
   @override
-  String get nativeDashboardsBadgeIcon => '徽章图标';
+  String get nativeDashboardsBadgeIcon => 'Badge icon';
 
   @override
-  String get nativeDashboardsBadgeColor => '徽章颜色';
+  String get nativeDashboardsBadgeColor => 'Badge color';
 
   @override
-  String get nativeDashboardsShowCardBackground => '显示卡片背景';
+  String get nativeDashboardsShowCardBackground => 'Show card background';
 
   @override
-  String get nativeDashboardsWrapSecondaryInfo => '次要信息自动换行';
+  String get nativeDashboardsWrapSecondaryInfo => 'Wrap secondary info';
 
   @override
   String get nativeDashboardsChooseTemplate => '选择模板';
@@ -29983,6 +29992,9 @@ class UiStringsZhCn extends UiStringsZh {
   String get nativeDashboardsBadgesHint => '显示实体图标和状态的小标签，适合放在页眉。';
 
   @override
+  String get nativeDashboardsBadge => '徽章';
+
+  @override
   String get nativeDashboardsColumns => '列数';
 
   @override
@@ -30034,97 +30046,100 @@ class UiStringsZhCn extends UiStringsZh {
   String get nativeDashboardsEditEntity => '编辑实体';
 
   @override
-  String get nativeDashboardsViewport => '视口';
+  String get nativeDashboardsViewport => 'Viewport';
 
   @override
-  String get nativeDashboardsShowClock => '显示时钟';
+  String get nativeDashboardsShowClock => 'Show clock';
 
   @override
-  String get nativeDashboardsShowWeather => '显示天气';
+  String get nativeDashboardsShowWeather => 'Show weather';
 
   @override
-  String get nativeDashboardsShowForecast => '显示预报';
+  String get nativeDashboardsShowForecast => 'Show forecast';
 
   @override
-  String get nativeDashboardsDigitalClock => '数字时钟';
+  String get nativeDashboardsDigitalClock => 'Digital clock';
 
   @override
-  String get nativeDashboardsDigitalClockHint => '以大号数字显示时间';
+  String get nativeDashboardsDigitalClockHint => 'The time in large numbers';
 
   @override
-  String get nativeDashboardsClockSize => '时钟大小';
+  String get nativeDashboardsClockSize => 'Clock size';
 
   @override
-  String get nativeDashboardsSmall => '小';
+  String get nativeDashboardsSmall => 'Small';
 
   @override
-  String get nativeDashboardsMedium => '中';
+  String get nativeDashboardsMedium => 'Medium';
 
   @override
-  String get nativeDashboardsLarge => '大';
+  String get nativeDashboardsLarge => 'Large';
 
   @override
-  String get nativeDashboardsMiniMediaPlayer => '迷你媒体播放器';
+  String get nativeDashboardsMiniMediaPlayer => 'Mini media player';
 
   @override
-  String get nativeDashboardsMiniMediaPlayerHint => '此 Kiosk 设备正在播放的内容及其控件';
+  String get nativeDashboardsMiniMediaPlayerHint =>
+      'What this kiosk plays, with its controls';
 
   @override
-  String get nativeDashboardsLibraryButton => '音乐库按钮';
+  String get nativeDashboardsLibraryButton => 'Music Library button';
 
   @override
-  String get nativeDashboardsFitContent => '适应内容';
+  String get nativeDashboardsFitContent => 'Fit to content';
 
   @override
-  String get nativeDashboardsPerformAction => '执行动作';
+  String get nativeDashboardsPerformAction => 'Perform action';
 
   @override
-  String get nativeDashboardsNavigate => '导航';
+  String get nativeDashboardsNavigate => 'Navigate';
 
   @override
-  String get nativeDashboardsActionData => '数据（可选）';
+  String get nativeDashboardsActionData => 'Data (optional)';
 
   @override
-  String get nativeDashboardsActionDataInvalid => '数据必须是 JSON 对象。';
+  String get nativeDashboardsActionDataInvalid => 'Data must be a JSON object.';
 
   @override
-  String get nativeDashboardsFleetShared => '已与设备群共享。更改会先保存到设备群的主设备。';
+  String get nativeDashboardsFleetShared =>
+      'Shared with the fleet. Changes are saved on the fleet leader first.';
 
   @override
   String nativeDashboardsFleetUnreachable(String leader) {
-    return '无法连接 $leader 时，不能更改设备群的仪表盘。';
+    return 'Fleet dashboards cannot be changed while $leader cannot be reached.';
   }
 
   @override
-  String get nativeDashboardsFleetChanged => '编辑期间此仪表盘已在别处被更改。你的更改未保存。';
+  String get nativeDashboardsFleetChanged =>
+      'This dashboard was changed elsewhere while you were editing it. Your changes were not saved.';
 
   @override
   String nativeDashboardsFleetRefused(String leader) {
-    return '此 Kiosk 设备已无法在 $leader 上更改设备群的仪表盘。';
+    return 'This kiosk can no longer change the fleet\'s dashboards on $leader.';
   }
 
   @override
-  String get nativeDashboardsMoveToPrevious => '移到上一个';
+  String get nativeDashboardsMoveToPrevious => 'Move to previous';
 
   @override
-  String get nativeDashboardsMoveToNext => '移到下一个';
+  String get nativeDashboardsMoveToNext => 'Move to next';
 
   @override
-  String get nativeDashboardsKioskAction => 'Kiosk Satellite 操作';
+  String get nativeDashboardsKioskAction => 'Kiosk Satellite action';
 
   @override
   String nativeDashboardsDefaultAction(String action) {
-    return '默认（$action）';
+    return 'Default ($action)';
   }
 
   @override
-  String get nativeDashboardsActionRun => '运行';
+  String get nativeDashboardsActionRun => 'Run';
 
   @override
-  String get nativeDashboardsActionPress => '按下';
+  String get nativeDashboardsActionPress => 'Press';
 
   @override
-  String get nativeDashboardsCardBackground => '背景颜色';
+  String get nativeDashboardsCardBackground => 'Background color';
 
   @override
   String get settingNativeDashboardsUiScaleTitle => '界面缩放';
@@ -30145,61 +30160,64 @@ class UiStringsZhCn extends UiStringsZh {
   String get compassKindNativeDashboardHint => '布局容纳多少就可添加多少';
 
   @override
-  String get nativeDashboardsCoverOpens => '打开方向';
+  String get nativeDashboardsCoverOpens => 'Opens';
 
   @override
-  String get nativeDashboardsOpensLeft => '向左';
+  String get nativeDashboardsOpensLeft => 'To the left';
 
   @override
-  String get nativeDashboardsOpensRight => '向右';
+  String get nativeDashboardsOpensRight => 'To the right';
 
   @override
-  String get nativeDashboardsOpensBoth => '向两侧';
+  String get nativeDashboardsOpensBoth => 'To both sides';
 
   @override
-  String get nativeDashboardsOpensUp => '向上';
+  String get nativeDashboardsOpensUp => 'Upward';
 
   @override
-  String get nativeDashboardsOpensDown => '向下';
+  String get nativeDashboardsOpensDown => 'Downward';
 
   @override
-  String get nativeDashboardsCreatedOn => '创建时的尺寸';
+  String get nativeDashboardsCreatedOn => 'Created on';
 
   @override
-  String get nativeDashboardsSizeHint => '尺寸以逻辑像素为单位，即屏幕像素除以其缩放比例。';
+  String get nativeDashboardsSizeHint =>
+      'Sizes are in logical pixels, the screen\'s pixels divided by its scale.';
 
   @override
   String nativeDashboardsSizeThisKiosk(String size, String pixels) {
-    return '此 Kiosk 设备为 $size（$pixels）。';
+    return 'This kiosk is $size ($pixels).';
   }
 
   @override
-  String get nativeDashboardsDiscardTitle => '要放弃更改吗？';
+  String get nativeDashboardsDiscardTitle => 'Discard changes?';
 
   @override
-  String get nativeDashboardsDiscardRevertMessage => '撤销本次编辑中对仪表板所做的全部更改。';
+  String get nativeDashboardsDiscardRevertMessage =>
+      'Reverts all changes done to the dashboard on this edit session.';
 
   @override
-  String get nativeDashboardsDiscard => '放弃';
+  String get nativeDashboardsDiscard => 'Discard';
 
   @override
-  String get nativeDashboardsShowProtocol => '显示协议';
+  String get nativeDashboardsShowProtocol => 'Show protocol';
 
   @override
-  String get nativeDashboardsSnapshot => '快照';
+  String get nativeDashboardsSnapshot => 'Snapshot';
 
   @override
-  String get nativeDashboardsShowFullScreenButton => '显示全屏按钮';
+  String get nativeDashboardsShowFullScreenButton => 'Show full screen button';
 
   @override
   String get nativeDashboardsFullScreen => '全屏';
 
   @override
   String get nativeDashboardsDiscardChangedElsewhere =>
-      '本次编辑期间此仪表盘也在别处被更改，因此无法放弃。';
+      'Discard is not available because this dashboard was also changed elsewhere during this edit session.';
 
   @override
-  String get nativeDashboardsShowArtworkBackground => '将封面显示为背景';
+  String get nativeDashboardsShowArtworkBackground =>
+      'Show artwork as background';
 
   @override
   String get nativeDashboardsSkin => '皮肤';
@@ -30223,32 +30241,32 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsMarkdownHint =>
-      '带有 Markdown 和 Home Assistant 模板的文本。';
+      'Text with Markdown and Home Assistant templates.';
 
   @override
-  String get nativeDashboardsTemplateCard => '模板';
+  String get nativeDashboardsTemplateCard => 'Template';
 
   @override
   String get nativeDashboardsTemplateCardHint =>
-      '由 Home Assistant 模板生成的图标和两行文字。';
+      'An icon and two lines from Home Assistant templates.';
 
   @override
-  String get nativeDashboardsContent => '内容';
+  String get nativeDashboardsContent => 'Content';
 
   @override
-  String get nativeDashboardsPrimaryInfo => '主要信息';
+  String get nativeDashboardsPrimaryInfo => 'Primary info';
 
   @override
-  String get nativeDashboardsBadgeIcon => '徽章图标';
+  String get nativeDashboardsBadgeIcon => 'Badge icon';
 
   @override
-  String get nativeDashboardsBadgeColor => '徽章颜色';
+  String get nativeDashboardsBadgeColor => 'Badge color';
 
   @override
-  String get nativeDashboardsShowCardBackground => '显示卡片背景';
+  String get nativeDashboardsShowCardBackground => 'Show card background';
 
   @override
-  String get nativeDashboardsWrapSecondaryInfo => '次要信息自动换行';
+  String get nativeDashboardsWrapSecondaryInfo => 'Wrap secondary info';
 
   @override
   String get nativeDashboardsChooseTemplate => '选择模板';

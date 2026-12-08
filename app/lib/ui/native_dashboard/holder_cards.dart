@@ -26,7 +26,7 @@ List<DashboardCard> _shown(
   bool Function(Object? visibility)? shows,
 ) => [
   for (final c in card.stackCards)
-    if (shows == null || shows(c.config['visibility'])) c,
+    if (c.showsWith(shows)) c,
 ];
 
 /// A Swipe card's height at [width]: its tallest page, so it keeps its

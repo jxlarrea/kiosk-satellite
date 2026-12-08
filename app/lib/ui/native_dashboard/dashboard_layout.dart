@@ -111,7 +111,7 @@ ViewLayout layoutView(
   bool hidden(Object? visibility) => shows != null && !shows(visibility);
   List<DashboardCard> shown(DashboardSection s) => [
     for (final c in s.cards)
-      if (!hidden(c.config['visibility'])) c,
+      if (c.showsWith(shows)) c,
   ];
   // The view's own margins, or the usual room at its edges.
   final left = m.edge(view, 'left');
@@ -258,7 +258,7 @@ double cardAutoHeight(
   'entities' => entitiesHeight(card, m),
   'clock' => clockHeight(card, m),
   'mini-media-player' => miniPlayerHeight(card, m),
-  'badges' => badgesHeight(card, width, m),
+  'badges' => badgesHeight(card, width, m, shows: shows),
   'markdown' => markdownCardHeight(card, width, m),
   _ => m.rowHeight,
 };
@@ -289,7 +289,7 @@ double stackedHeight(DashboardCard card, double width, DashboardMetrics m) {
 }) {
   final cards = [
     for (final c in stack.stackCards)
-      if (shows == null || shows(c.config['visibility'])) c,
+      if (c.showsWith(shows)) c,
   ];
   if (cards.isEmpty) return (cards: const [], height: m.rowHeight);
   final gap = stack.framed ? 0.0 : m.gap;
@@ -367,7 +367,7 @@ int measureKey(DashboardCard card) =>
 }) => _packSection(
   [
     for (final c in cards)
-      if (shows == null || shows(c.config['visibility'])) c,
+      if (c.showsWith(shows)) c,
   ],
   width,
   m,
@@ -656,7 +656,7 @@ DocksLayout layoutDocks(
     );
     final shown = [
       for (final (c, card) in dock.cards.indexed)
-        if (editing || shows == null || shows(card.config['visibility'])) c,
+        if (editing || card.showsWith(shows)) c,
     ];
     final length = side ? inner.height : inner.width;
     final end = editing ? math.min(endSlot, length) : 0.0;

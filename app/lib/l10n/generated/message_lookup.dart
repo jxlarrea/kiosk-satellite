@@ -3747,6 +3747,7 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsPictureHint': (s) => s.nativeDashboardsPictureHint,
   'nativeDashboardsBadges': (s) => s.nativeDashboardsBadges,
   'nativeDashboardsBadgesHint': (s) => s.nativeDashboardsBadgesHint,
+  'nativeDashboardsBadge': (s) => s.nativeDashboardsBadge,
   'nativeDashboardsColumns': (s) => s.nativeDashboardsColumns,
   'nativeDashboardsFromTemplate': (s) => s.nativeDashboardsFromTemplate,
   'nativeDashboardsTemplateScenes': (s) => s.nativeDashboardsTemplateScenes,

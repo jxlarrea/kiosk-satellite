@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../mdi_icon.dart';
@@ -312,10 +313,15 @@ class PictureCard extends StatelessWidget {
   }
 }
 
-/// The height of a Badges card with [count] chips at [width]: as many
-/// lines of chips as they need.
-double badgesHeight(DashboardCard card, double width, DashboardMetrics m) {
-  final count = card.entityRows.length;
+/// The height of a Badges card's chips at [width]: as many lines as the
+/// badges [shows] leaves need.
+double badgesHeight(
+  DashboardCard card,
+  double width,
+  DashboardMetrics m, {
+  bool Function(Object? visibility)? shows,
+}) {
+  final count = card.shownBadges(shows).length;
   final perLine = math.max(1, (width / (badgeWidth(m) + 8)).floor());
   final lines = math.max(1, (count / perLine).ceil());
   return lines * badgeHeight(m) + (lines - 1) * 8 + 4;
@@ -326,8 +332,10 @@ double badgeWidth(DashboardMetrics m) => m.rowHeight < 56 ? 140 : 170;
 
 /// A row of Home Assistant's entity badges: chips with an entity's icon
 /// and its state (and name when asked), wrapping onto more lines when they
-/// do not fit, left, centered or right. A tap on one opens its more info
-/// dialog. Made for a view's header.
+/// do not fit, left, centered or right. Made for a view's header. Each
+/// badge can set what it shows, its own tap and hold actions and its own
+/// visibility conditions, else it takes the card's. A tap opens more info
+/// unless one of them says otherwise. The editor shows every badge.
 class BadgesCard extends StatelessWidget {
   const BadgesCard({super.key, required this.card, required this.scope});
 
@@ -336,7 +344,26 @@ class BadgesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rows = card.entityRows;
+    final manager = scope.manager;
+    final editing = scope.preview || manager.editor.value != null;
+    if (editing) return _chips(context, card.entityRows);
+    // Badges come and go as what their conditions read changes.
+    final width = MediaQuery.sizeOf(context).width;
+    return ListenableBuilder(
+      listenable: manager.conditionChanges([
+        for (final row in card.entityRows) row['visibility'],
+      ]),
+      builder: (context, _) {
+        final inputs = manager.visibilityInputs(width);
+        return _chips(
+          context,
+          card.shownBadges((v) => visibilityMet(v, inputs)),
+        );
+      },
+    );
+  }
+
+  Widget _chips(BuildContext context, List<Map<String, Object?>> rows) {
     return Align(
       alignment: switch (card.config['alignment']) {
         'start' => Alignment.topLeft,
@@ -373,9 +400,17 @@ class _Badge extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = scope.metrics, t = scope.theme;
     final id = row['entity'] as String;
-    final names = card.config['show_name'] == true;
-    final states = card.config['show_state'] != false;
-    final icons = card.config['show_icon'] != false;
+    // The badge's own, else the card's.
+    bool own(String key, bool card) =>
+        row[key] is bool ? row[key] as bool : card;
+    final names = own('show_name', card.config['show_name'] == true);
+    final states = own('show_state', card.config['show_state'] != false);
+    final icons = own('show_icon', card.config['show_icon'] != false);
+    Map<String, Object?>? action(String key) =>
+        switch (row[key] ?? card.config[key]) {
+          final Map a => a.cast<String, Object?>(),
+          _ => key == 'tap_action' ? const {'action': 'more-info'} : null,
+        };
     final h = badgeHeight(m);
     return ValueListenableBuilder<EntityState?>(
       valueListenable: scope.manager.entities.watch(id),
@@ -388,7 +423,8 @@ class _Badge extends StatelessWidget {
             type: MaterialType.transparency,
             child: InkWell(
               customBorder: const StadiumBorder(),
-              onTap: runCardAction(scope, const {'action': 'more-info'}, id),
+              onTap: runCardAction(scope, action('tap_action'), id),
+              onLongPress: runCardAction(scope, action('hold_action'), id),
               child: SizedBox(
                 height: h,
                 child: Padding(
@@ -414,7 +450,9 @@ class _Badge extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            if (names)
+                            // The name over the state, or alone in the
+                            // state's place when the state is hidden.
+                            if (names && states)
                               Text(
                                 name,
                                 maxLines: 1,
@@ -423,16 +461,15 @@ class _Badge extends StatelessWidget {
                                   height: 1.15,
                                 ),
                               ),
-                            if (states || !names)
-                              Text(
-                                states ? state : name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: scope.bodyText.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  height: 1.2,
-                                ),
+                            Text(
+                              states ? state : name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: scope.bodyText.copyWith(
+                                fontWeight: FontWeight.w600,
+                                height: 1.2,
                               ),
+                            ),
                           ],
                         ),
                       ),

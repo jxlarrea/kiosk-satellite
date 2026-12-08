@@ -60,6 +60,7 @@ class SettingRow {
     this.colors = false,
     this.parent,
     this.rowIcons = true,
+    this.opens = false,
     this.apply,
     this.applyDoc,
     this.holder,
@@ -98,10 +99,40 @@ class SettingRow {
   /// An `entities` row whose entities each take an icon of their own, as a
   /// Glance card's do and a Mini graph's lines do not.
   final bool rowIcons;
+
+  /// An `entities` row whose entities open settings of their own, as a
+  /// Badges card's badges do, in place of the dialog that names them.
+  final bool opens;
   final Map<String, Object?> Function(Object? value)? apply;
 
   /// A `cards` row's card type: what may go inside it ([fitsInside]).
   final String? holder;
+
+  /// This row with [apply] in place of its own, such as a badge's setting
+  /// that gives the Badges card with the badge changed.
+  SettingRow withApply(Map<String, Object?> Function(Object? value) apply) =>
+      SettingRow(
+        id: id,
+        kind: kind,
+        title: title,
+        value: value,
+        options: options,
+        min: min,
+        max: max,
+        step: step,
+        shown: shown,
+        placeholder: placeholder,
+        domains: domains,
+        allowClear: allowClear,
+        tag: tag,
+        merge: merge,
+        colors: colors,
+        parent: parent,
+        rowIcons: rowIcons,
+        opens: opens,
+        apply: apply,
+        holder: holder,
+      );
 
   /// For a setting of the whole dashboard shown with a part, such as the
   /// order of the views in View settings: the dashboard document with the
@@ -130,6 +161,7 @@ class SettingRow {
     if (colors) 'colors': true,
     'parent': ?parent,
     if (!rowIcons) 'rowIcons': false,
+    if (opens) 'opens': true,
     'holder': ?holder,
     // A named color resolves on the kiosk, so the browser gets its RGB.
     if (kind == 'color')
@@ -1485,6 +1517,9 @@ List<SettingGroup> cardSettings(
       ],
       colors: true,
       rowIcons: type != 'mini-graph',
+      // A badge opens its own settings: what it shows, its actions and
+      // when it shows.
+      opens: type == 'badges',
       // What a map can place: people, trackers and zones.
       domains: type == 'map'
           ? const ['person', 'device_tracker', 'zone']
@@ -1922,226 +1957,15 @@ List<SettingGroup> cardSettings(
       ),
   ];
 
-  /// A Tap or Hold action's rows: the kind, then what it needs under it.
-  /// Perform action takes Home Assistant's action, an optional entity and
-  /// optional data. Navigate takes a view of the dashboard or a link.
-  List<SettingRow> action(String key, String title) {
-    final cardEntity = card['entity'] is String
-        ? card['entity'] as String
-        : null;
-    final own = card[key] is Map
-        ? (card[key] as Map).cast<String, Object?>()
-        : null;
-    final kind = switch (own?['action']) {
-      null => 'default',
-      'call-service' => 'perform-action',
-      final a => '$a',
-    };
-    const known = {
-      'default',
-      'toggle',
-      'more-info',
-      'perform-action',
-      'navigate',
-      'kiosk-action',
-      'none',
-    };
-    final custom = !known.contains(kind);
-    // One field of the action, left out when empty.
-    Map<String, Object?> part(String field, Object? value) {
-      final next = {...?own};
-      if (value == null ||
-          (value is String && value.isEmpty) ||
-          (value is Map && value.isEmpty)) {
-        next.remove(field);
-      } else {
-        next[field] = value;
-      }
-      return set(key, next);
-    }
-
-    final service = '${own?['perform_action'] ?? own?['service'] ?? ''}';
-    final target = own?['target'] is Map
-        ? (own!['target'] as Map).cast<String, Object?>()
-        : const <String, Object?>{};
-    final ids = target['entity_id'];
-    final targetEntity = ids is String
-        ? ids
-        : ids is List && ids.isNotEmpty
-        ? '${ids.first}'
-        : null;
-    // The entity domains the action acts on, once Home Assistant's list of
-    // actions has loaded: null for an action that takes none. Any entity
-    // until then.
-    final actions = PickCatalog.of('actions');
-    // Loaded here too for the remote editor, which picks in the browser.
-    if (kind == 'perform-action' && actions.value == null && manager != null) {
-      final spec = serviceSpec(context, manager.commands, all: true);
-      unawaited(PickCatalog.load(spec.key, spec.loader));
-    }
-    final listed = actions.value?.find(service);
-    final takes = listed == null
-        ? const <String>[]
-        : listed.raw['entity_domains'] is List
-        ? [for (final d in listed.raw['entity_domains'] as List) '$d']
-        : null;
-    final data = own?['data'];
-    final path = '${own?['navigation_path'] ?? ''}';
-    const link = '\u0000link';
-    // The dashboard's popups go in the list too, each by its `#` link.
-    final popups = [
-      for (final v in views)
-        for (final section in [?v.header, ...v.sections, ?v.footer])
-          for (final c in section.cards)
-            if (c.isPopup && c.popupHash.isNotEmpty)
-              (
-                '#${c.popupHash}',
-                '${l.nativeDashboardsPopup} · ${c.name ?? c.popupHash}',
-              ),
-    ];
-    final isView =
-        views.any((v) => v.path == path) || popups.any((p) => p.$1 == path);
-    return [
-      SettingRow(
-        id: key,
-        kind: 'select',
-        title: title,
-        value: custom ? 'custom' : kind,
-        options: [
-          // What Default does for this card and its entity.
-          (
-            'default',
-            l.nativeDashboardsDefaultAction(switch (key == 'hold_action'
-                ? defaultHoldKind(type, cardEntity)
-                : defaultTapKind(type, cardEntity)) {
-              'toggle' => l.gestureToggleEntity,
-              'run' => l.nativeDashboardsActionRun,
-              'press' => l.nativeDashboardsActionPress,
-              'more-info' => l.nativeDashboardsMoreInfo,
-              _ => l.fleetNothing,
-            }),
-          ),
-          ('toggle', l.gestureToggleEntity),
-          ('more-info', l.nativeDashboardsMoreInfo),
-          ('perform-action', l.nativeDashboardsPerformAction),
-          ('navigate', l.nativeDashboardsNavigate),
-          ('kiosk-action', l.nativeDashboardsKioskAction),
-          ('none', l.fleetNothing),
-          // An action the editor does not build stays as it was.
-          if (custom) ('custom', l.nativeDashboardsCustomAction),
-        ],
-        apply: (v) => v == 'custom' || v == kind
-            ? card
-            : set(key, switch (v) {
-                'default' => null,
-                'navigate' => {
-                  'action': 'navigate',
-                  if (views.isNotEmpty) 'navigation_path': views.first.path,
-                },
-                _ => {'action': v},
-              }),
-      ),
-      if (kind == 'perform-action') ...[
-        SettingRow(
-          id: '$key:action',
-          parent: key,
-          kind: 'service',
-          title: l.gestureAction,
-          value: service,
-          placeholder: l.gestureChooseAction,
-          apply: (v) {
-            final name = '${v ?? ''}'.trim();
-            final next = {...?own, 'action': 'perform-action'}
-              ..remove('service');
-            if (name.isEmpty) {
-              next.remove('perform_action');
-            } else {
-              next['perform_action'] = name;
-            }
-            // An entity the new action cannot act on goes with the old one.
-            final picked = PickCatalog.of('actions').value?.find(name);
-            final domains = picked?.raw['entity_domains'];
-            if (targetEntity != null &&
-                picked != null &&
-                (domains is! List ||
-                    (domains.isNotEmpty &&
-                        !domains.contains(targetEntity.split('.').first)))) {
-              next.remove('target');
-            }
-            return set(key, next);
-          },
-        ),
-        if (takes != null)
-          SettingRow(
-            id: '$key:entity',
-            parent: key,
-            kind: 'entity',
-            title: l.gestureEntityOptional,
-            value: targetEntity,
-            domains: takes,
-            allowClear: true,
-            apply: (v) {
-              final id = '${v ?? ''}'.trim();
-              return part(
-                'target',
-                {...target, 'entity_id': id.isEmpty ? null : id}
-                  ..removeWhere((_, x) => x == null),
-              );
-            },
-          ),
-        SettingRow(
-          id: '$key:data',
-          parent: key,
-          kind: 'json',
-          title: l.nativeDashboardsActionData,
-          value: data is Map && data.isNotEmpty ? data : null,
-          placeholder: '{"brightness_pct": 60}',
-          merge: true,
-          // The editors send an object, or null for none.
-          apply: (v) => v == null || v is Map ? part('data', v) : card,
-        ),
-      ],
-      // Any of the actions a gesture runs, from the same chooser.
-      if (kind == 'kiosk-action')
-        SettingRow(
-          id: '$key:kiosk',
-          parent: key,
-          kind: 'kioskAction',
-          title: l.gestureAction,
-          value: own?['kiosk_action'] is Map ? own!['kiosk_action'] : null,
-          apply: (v) =>
-              part('kiosk_action', v is Map && v.isNotEmpty ? v : null),
-        ),
-      if (kind == 'navigate') ...[
-        SettingRow(
-          id: '$key:goto',
-          parent: key,
-          kind: 'select',
-          title: l.nativeDashboardsGoTo,
-          value: isView ? path : link,
-          options: [
-            for (final v in views) (v.path, v.title),
-            ...popups,
-            (link, l.nativeDashboardsLink),
-          ],
-          apply: (v) => v == link
-              ? part('navigation_path', isView ? null : path)
-              : part('navigation_path', v),
-        ),
-        if (!isView)
-          SettingRow(
-            id: '$key:link',
-            parent: key,
-            kind: 'text',
-            title: l.nativeDashboardsLink,
-            value: path,
-            placeholder: 'ks://calendar',
-            merge: true,
-            apply: (v) => part('navigation_path', '${v ?? ''}'.trim()),
-          ),
-      ],
-    ];
-  }
+  List<SettingRow> action(String key, String title) => actionRows(
+    context,
+    card,
+    key,
+    title,
+    type: type,
+    views: views,
+    manager: manager,
+  );
 
   // A plugin card's own settings, each under its key on the card.
   final plugin = isPluginCardType(type) ? dashboardPluginCards[type] : null;
@@ -2163,6 +1987,7 @@ List<SettingGroup> cardSettings(
         'template',
         'gauge',
         'pill',
+        'badges',
       }.contains(type);
   final parsed = DashboardCard.fromJson(card, '');
   final grid = parsed.grid;
@@ -2670,6 +2495,381 @@ List<SettingGroup> dockSettings(
     ]),
     SettingGroup('visibility', l.screensaverOverlayVisibility, [
       _visibility(context, dock),
+    ]),
+  ];
+}
+
+/// A Tap or Hold action's rows: the kind, then what it needs under it.
+/// Perform action takes Home Assistant's action, an optional entity and
+/// optional data. Navigate takes a view of the dashboard or a link.
+/// [type] names what Default does, or [defaultLabel] when given, such as a
+/// badge's, which runs its Badges card's action.
+List<SettingRow> actionRows(
+  BuildContext context,
+  Map<String, Object?> card,
+  String key,
+  String title, {
+  required String type,
+  List<DashboardView> views = const [],
+  NativeDashboardManager? manager,
+  String? defaultLabel,
+}) {
+  final l = l10n(context);
+  Map<String, Object?> set(String key, Object? value) =>
+      withField(card, key, value);
+  final cardEntity = card['entity'] is String ? card['entity'] as String : null;
+  final own = card[key] is Map
+      ? (card[key] as Map).cast<String, Object?>()
+      : null;
+  final kind = switch (own?['action']) {
+    null => 'default',
+    'call-service' => 'perform-action',
+    final a => '$a',
+  };
+  const known = {
+    'default',
+    'toggle',
+    'more-info',
+    'perform-action',
+    'navigate',
+    'kiosk-action',
+    'none',
+  };
+  final custom = !known.contains(kind);
+  // One field of the action, left out when empty.
+  Map<String, Object?> part(String field, Object? value) {
+    final next = {...?own};
+    if (value == null ||
+        (value is String && value.isEmpty) ||
+        (value is Map && value.isEmpty)) {
+      next.remove(field);
+    } else {
+      next[field] = value;
+    }
+    return set(key, next);
+  }
+
+  final service = '${own?['perform_action'] ?? own?['service'] ?? ''}';
+  final target = own?['target'] is Map
+      ? (own!['target'] as Map).cast<String, Object?>()
+      : const <String, Object?>{};
+  final ids = target['entity_id'];
+  final targetEntity = ids is String
+      ? ids
+      : ids is List && ids.isNotEmpty
+      ? '${ids.first}'
+      : null;
+  // The entity domains the action acts on, once Home Assistant's list of
+  // actions has loaded: null for an action that takes none. Any entity
+  // until then.
+  final actions = PickCatalog.of('actions');
+  // Loaded here too for the remote editor, which picks in the browser.
+  if (kind == 'perform-action' && actions.value == null && manager != null) {
+    final spec = serviceSpec(context, manager.commands, all: true);
+    unawaited(PickCatalog.load(spec.key, spec.loader));
+  }
+  final listed = actions.value?.find(service);
+  final takes = listed == null
+      ? const <String>[]
+      : listed.raw['entity_domains'] is List
+      ? [for (final d in listed.raw['entity_domains'] as List) '$d']
+      : null;
+  final data = own?['data'];
+  final path = '${own?['navigation_path'] ?? ''}';
+  const link = '\u0000link';
+  // The dashboard's popups go in the list too, each by its `#` link.
+  final popups = [
+    for (final v in views)
+      for (final section in [?v.header, ...v.sections, ?v.footer])
+        for (final c in section.cards)
+          if (c.isPopup && c.popupHash.isNotEmpty)
+            (
+              '#${c.popupHash}',
+              '${l.nativeDashboardsPopup} · ${c.name ?? c.popupHash}',
+            ),
+  ];
+  final isView =
+      views.any((v) => v.path == path) || popups.any((p) => p.$1 == path);
+  return [
+    SettingRow(
+      id: key,
+      kind: 'select',
+      title: title,
+      value: custom ? 'custom' : kind,
+      options: [
+        // What Default does for this card and its entity.
+        (
+          'default',
+          defaultLabel ??
+              l.nativeDashboardsDefaultAction(switch (key == 'hold_action'
+                  ? defaultHoldKind(type, cardEntity)
+                  : defaultTapKind(type, cardEntity)) {
+                'toggle' => l.gestureToggleEntity,
+                'run' => l.nativeDashboardsActionRun,
+                'press' => l.nativeDashboardsActionPress,
+                'more-info' => l.nativeDashboardsMoreInfo,
+                _ => l.fleetNothing,
+              }),
+        ),
+        ('toggle', l.gestureToggleEntity),
+        ('more-info', l.nativeDashboardsMoreInfo),
+        ('perform-action', l.nativeDashboardsPerformAction),
+        ('navigate', l.nativeDashboardsNavigate),
+        ('kiosk-action', l.nativeDashboardsKioskAction),
+        ('none', l.fleetNothing),
+        // An action the editor does not build stays as it was.
+        if (custom) ('custom', l.nativeDashboardsCustomAction),
+      ],
+      apply: (v) => v == 'custom' || v == kind
+          ? card
+          : set(key, switch (v) {
+              'default' => null,
+              'navigate' => {
+                'action': 'navigate',
+                if (views.isNotEmpty) 'navigation_path': views.first.path,
+              },
+              _ => {'action': v},
+            }),
+    ),
+    if (kind == 'perform-action') ...[
+      SettingRow(
+        id: '$key:action',
+        parent: key,
+        kind: 'service',
+        title: l.gestureAction,
+        value: service,
+        placeholder: l.gestureChooseAction,
+        apply: (v) {
+          final name = '${v ?? ''}'.trim();
+          final next = {...?own, 'action': 'perform-action'}..remove('service');
+          if (name.isEmpty) {
+            next.remove('perform_action');
+          } else {
+            next['perform_action'] = name;
+          }
+          // An entity the new action cannot act on goes with the old one.
+          final picked = PickCatalog.of('actions').value?.find(name);
+          final domains = picked?.raw['entity_domains'];
+          if (targetEntity != null &&
+              picked != null &&
+              (domains is! List ||
+                  (domains.isNotEmpty &&
+                      !domains.contains(targetEntity.split('.').first)))) {
+            next.remove('target');
+          }
+          return set(key, next);
+        },
+      ),
+      if (takes != null)
+        SettingRow(
+          id: '$key:entity',
+          parent: key,
+          kind: 'entity',
+          title: l.gestureEntityOptional,
+          value: targetEntity,
+          domains: takes,
+          allowClear: true,
+          apply: (v) {
+            final id = '${v ?? ''}'.trim();
+            return part(
+              'target',
+              {...target, 'entity_id': id.isEmpty ? null : id}
+                ..removeWhere((_, x) => x == null),
+            );
+          },
+        ),
+      SettingRow(
+        id: '$key:data',
+        parent: key,
+        kind: 'json',
+        title: l.nativeDashboardsActionData,
+        value: data is Map && data.isNotEmpty ? data : null,
+        placeholder: '{"brightness_pct": 60}',
+        merge: true,
+        // The editors send an object, or null for none.
+        apply: (v) => v == null || v is Map ? part('data', v) : card,
+      ),
+    ],
+    // Any of the actions a gesture runs, from the same chooser.
+    if (kind == 'kiosk-action')
+      SettingRow(
+        id: '$key:kiosk',
+        parent: key,
+        kind: 'kioskAction',
+        title: l.gestureAction,
+        value: own?['kiosk_action'] is Map ? own!['kiosk_action'] : null,
+        apply: (v) => part('kiosk_action', v is Map && v.isNotEmpty ? v : null),
+      ),
+    if (kind == 'navigate') ...[
+      SettingRow(
+        id: '$key:goto',
+        parent: key,
+        kind: 'select',
+        title: l.nativeDashboardsGoTo,
+        value: isView ? path : link,
+        options: [
+          for (final v in views) (v.path, v.title),
+          ...popups,
+          (link, l.nativeDashboardsLink),
+        ],
+        apply: (v) => v == link
+            ? part('navigation_path', isView ? null : path)
+            : part('navigation_path', v),
+      ),
+      if (!isView)
+        SettingRow(
+          id: '$key:link',
+          parent: key,
+          kind: 'text',
+          title: l.nativeDashboardsLink,
+          value: path,
+          placeholder: 'ks://calendar',
+          merge: true,
+          apply: (v) => part('navigation_path', '${v ?? ''}'.trim()),
+        ),
+    ],
+  ];
+}
+
+/// The settings of the badge at [index] of the Badges card [card], one
+/// level down from the card's Entities: what it shows, what a tap and a
+/// hold run and when it shows. Each row gives the card with the badge
+/// changed. Show name, icon and state are kept on the badge only where
+/// they differ from the card's, so the badge follows the card otherwise.
+List<SettingGroup> badgeSettings(
+  BuildContext context,
+  Map<String, Object?> card,
+  int index, {
+  List<DashboardView> views = const [],
+  NativeDashboardManager? manager,
+}) {
+  final l = l10n(context);
+  final list = [
+    for (final r in (card['entities'] as List? ?? const []))
+      if (r is Map) r.cast<String, Object?>() else {'entity': '$r'},
+  ];
+  if (index < 0 || index >= list.length) {
+    throw RangeError.index(index, list, 'badge');
+  }
+  final badge = list[index];
+  final entity = badge['entity'] is String ? badge['entity'] as String : '';
+  Map<String, Object?> set(String key, Object? value) =>
+      withField(badge, key, value);
+  Map<String, Object?> put(Map<String, Object?> next) => {
+    ...card,
+    'entities': [for (final (i, r) in list.indexed) i == index ? next : r],
+  };
+  List<SettingRow> wrap(List<SettingRow> rows) => [
+    for (final r in rows)
+      r.apply == null ? r : r.withApply((v) => put(r.apply!(v))),
+  ];
+  SettingRow show(String key, String title, bool cardOn) => SettingRow(
+    id: key,
+    kind: 'switch',
+    title: title,
+    value: badge[key] is bool ? badge[key] as bool : cardOn,
+    apply: (v) => set(key, (v == true) == cardOn ? null : v == true),
+  );
+  String kindName(Object? action) =>
+      switch (action is Map ? action['action'] : null) {
+        'toggle' => l.gestureToggleEntity,
+        'more-info' => l.nativeDashboardsMoreInfo,
+        'perform-action' || 'call-service' => l.nativeDashboardsPerformAction,
+        'navigate' => l.nativeDashboardsNavigate,
+        'kiosk-action' => l.nativeDashboardsKioskAction,
+        'none' => l.fleetNothing,
+        _ => l.nativeDashboardsCustomAction,
+      };
+  // A badge with no action of its own runs its card's, else more info on
+  // a tap and nothing on a hold.
+  String defaultOf(String key) => l.nativeDashboardsDefaultAction(
+    card[key] is Map
+        ? kindName(card[key])
+        : key == 'tap_action'
+        ? l.nativeDashboardsMoreInfo
+        : l.fleetNothing,
+  );
+  return [
+    SettingGroup(
+      'general',
+      l.voiceGeneral,
+      wrap([
+        SettingRow(
+          id: 'entity',
+          kind: 'entity',
+          title: l.settingScreensaverCelestialEntityTitle,
+          value: entity,
+          placeholder: l.entityPickerChoose,
+          apply: (v) {
+            final id = '${v ?? ''}'.trim();
+            return id.isEmpty ? badge : set('entity', id);
+          },
+        ),
+        SettingRow(
+          id: 'name',
+          kind: 'text',
+          title: l.calendarEditName,
+          value: '${badge['name'] ?? ''}',
+          placeholder:
+              manager?.entities[entity]?.friendlyName ??
+              l.nativeDashboardsFromEntity,
+          merge: true,
+          apply: (v) => set('name', '${v ?? ''}'.trim()),
+        ),
+        SettingRow(
+          id: 'icon',
+          kind: 'icon',
+          title: l.intercomCallButtonIcon,
+          value: badge['icon'] as String?,
+          placeholder: l.nativeDashboardsFromEntity,
+          apply: (v) => set('icon', v),
+        ),
+        SettingRow(
+          id: 'color',
+          kind: 'color',
+          title: l.nativeDashboardsIconColor,
+          value: badge['color'] as String?,
+          apply: (v) => set('color', v),
+        ),
+        show(
+          'show_name',
+          l.nativeDashboardsShowName,
+          card['show_name'] == true,
+        ),
+        show(
+          'show_icon',
+          l.screensaverOverlayShowIcon,
+          card['show_icon'] != false,
+        ),
+        show(
+          'show_state',
+          l.nativeDashboardsShowState,
+          card['show_state'] != false,
+        ),
+      ]),
+    ),
+    SettingGroup(
+      'actions',
+      l.pluginActions,
+      wrap([
+        for (final (key, title) in [
+          ('tap_action', l.nativeDashboardsTap),
+          ('hold_action', l.gestureHoldPress),
+        ])
+          ...actionRows(
+            context,
+            badge,
+            key,
+            title,
+            type: 'badges',
+            views: views,
+            manager: manager,
+            defaultLabel: defaultOf(key),
+          ),
+      ]),
+    ),
+    SettingGroup('visibility', l.screensaverOverlayVisibility, [
+      ...wrap([_visibility(context, badge)]),
     ]),
   ];
 }

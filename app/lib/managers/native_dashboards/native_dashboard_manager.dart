@@ -337,11 +337,18 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// entities its conditions read and the kiosk inputs they use, nothing
   /// when it has no conditions.
   Listenable visibilityChanges(NativeDashboard dashboard, DashboardView view) {
-    final lists = [
+    return conditionChanges([
       for (final v in dashboard.views) v.raw['visibility'],
       ...view.visibilityLists,
       ...dashboard.dockVisibilityLists,
-    ];
+    ]);
+  }
+
+  /// What changes whether the visibility condition [lists] are met: the
+  /// entities they read and the kiosk inputs they use, nothing when they
+  /// have no conditions.
+  Listenable conditionChanges(Iterable<Object?> conditions) {
+    final lists = conditions.toList();
     final types = {for (final l in lists) ...conditionTypes(l)};
     if (types.isEmpty) return _never;
     final ids = {for (final l in lists) ...conditionEntities(l)};

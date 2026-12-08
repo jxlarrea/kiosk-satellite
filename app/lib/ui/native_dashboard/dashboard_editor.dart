@@ -2793,6 +2793,10 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
   /// tab. Empty for the card itself.
   List<int> _path = const [];
 
+  /// The badge of a Badges card whose settings show, by its place in the
+  /// card's list. Null for the card.
+  int? _badge;
+
   DashboardEditor get editor => widget.editor;
   Map<String, Object?> get _picked => cardAt(editor.doc, widget.at);
 
@@ -2819,10 +2823,18 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
 
   @override
   Widget build(BuildContext context) => _PanelShell(
-    title: cardTypeName(context, _type),
+    title: _badge != null
+        ? l10n(context).nativeDashboardsBadge
+        : cardTypeName(context, _type),
     onClose: widget.onClose,
-    // Back from a card inside to the card that holds it.
-    onBack: _path.isEmpty
+    // Back from a badge to its card, and from a card inside to the card
+    // that holds it.
+    onBack: _badge != null
+        ? () => setState(() {
+            _badge = null;
+            _open = 'entities';
+          })
+        : _path.isEmpty
         ? null
         : () => setState(() {
             _path = _path.sublist(0, _path.length - 1);
@@ -2833,19 +2845,36 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
       builder: (context, _) {
         // The card inside was removed meanwhile, as by Undo.
         if (cardInside(_picked, _path) == null) _path = const [];
-        final groups = cardSettings(
-          context,
-          _card,
-          h24: MediaQuery.alwaysUse24HourFormatOf(context),
-          views: editor.dashboard.views,
-          manager: widget.scope.manager,
-          holder: _holder,
-        );
+        // The same for the badge.
+        final badge = _badge;
+        if (badge != null &&
+            (_type != 'badges' ||
+                badge >= ((_card['entities'] as List?)?.length ?? 0))) {
+          _badge = null;
+        }
+        final groups = _badge != null
+            ? badgeSettings(
+                context,
+                _card,
+                _badge!,
+                views: editor.dashboard.views,
+                manager: widget.scope.manager,
+              )
+            : cardSettings(
+                context,
+                _card,
+                h24: MediaQuery.alwaysUse24HourFormatOf(context),
+                views: editor.dashboard.views,
+                manager: widget.scope.manager,
+                holder: _holder,
+              );
         // A card with no General group opens on its first.
         final open = _open == 'general' && groups.first.key != 'general'
             ? groups.first.key
             : _open;
         return _SchemaGroups(
+          // A badge's rows are not the card's, nor another badge's.
+          key: ValueKey('${_path.join('.')}:$_badge'),
           groups: groups,
           open: open,
           onToggle: (key) => setState(() => _open = _open == key ? '' : key),
@@ -2854,6 +2883,10 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
               _set(row.apply!(value), merge: merge ? row.id : null),
           onOpenCard: (i) => setState(() {
             _path = [..._path, i];
+            _open = 'general';
+          }),
+          onOpenRow: (i) => setState(() {
+            _badge = i;
             _open = 'general';
           }),
         );
@@ -2866,6 +2899,7 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
 /// drawn with the panel's own controls.
 class _SchemaGroups extends StatelessWidget {
   const _SchemaGroups({
+    super.key,
     required this.groups,
     required this.open,
     required this.onToggle,
@@ -2873,6 +2907,7 @@ class _SchemaGroups extends StatelessWidget {
     required this.onChanged,
     this.trailing = const [],
     this.onOpenCard,
+    this.onOpenRow,
   });
 
   final List<SettingGroup> groups;
@@ -2883,6 +2918,10 @@ class _SchemaGroups extends StatelessWidget {
 
   /// Opens one of a stack's cards, by its place in the stack.
   final ValueChanged<int>? onOpenCard;
+
+  /// Opens the settings of one entity of an `entities` row that [opens]
+  /// them, such as a badge, by its place in the list.
+  final ValueChanged<int>? onOpenRow;
 
   /// What follows the groups, such as a section's Duplicate and Remove.
   final List<Widget> trailing;
@@ -2914,6 +2953,7 @@ class _SchemaGroups extends StatelessWidget {
       manager: manager,
       onChanged: (value, {merge = false}) => onChanged(row, value, merge),
       onOpenCard: onOpenCard,
+      onOpenRow: onOpenRow,
     );
     return [
       for (final row in rows)
@@ -3021,12 +3061,14 @@ class _SchemaRow extends StatefulWidget {
     required this.manager,
     required this.onChanged,
     this.onOpenCard,
+    this.onOpenRow,
   });
 
   final SettingRow row;
   final NativeDashboardManager manager;
   final void Function(Object? value, {bool merge}) onChanged;
   final ValueChanged<int>? onOpenCard;
+  final ValueChanged<int>? onOpenRow;
 
   @override
   State<_SchemaRow> createState() => _SchemaRowState();
@@ -3281,8 +3323,11 @@ class _SchemaRowState extends State<_SchemaRow> {
                   InkWell(
                     key: ValueKey(i),
                     borderRadius: BorderRadius.circular(12),
-                    // A tap renames it, and gives it an icon and color.
+                    // A tap renames it, and gives it an icon and color, or
+                    // opens its own settings, as a badge's.
                     onTap: () async {
+                      final open = widget.onOpenRow;
+                      if (row.opens && open != null) return open(i);
                       final next = await showDialog<Map<String, Object?>>(
                         context: context,
                         builder: (_) => _EntityRowDialog(

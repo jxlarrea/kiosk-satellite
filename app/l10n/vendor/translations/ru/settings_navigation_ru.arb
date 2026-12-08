@@ -306,6 +306,7 @@
   "nativeDashboardsPicture": "Изображение",
   "nativeDashboardsPictureHint": "Изображение по ссылке или из Home Assistant, с действием по касанию.",
   "nativeDashboardsBadges": "Значки",
+  "nativeDashboardsBadge": "Значок",
   "nativeDashboardsBadgesHint": "Небольшие плашки со значком и состоянием сущностей, созданные для заголовка.",
   "nativeDashboardsColumns": "Столбцы",
   "nativeDashboardsFromTemplate": "Начать с шаблона",

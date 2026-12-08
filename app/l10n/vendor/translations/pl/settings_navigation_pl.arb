@@ -306,6 +306,7 @@
   "nativeDashboardsPicture": "Obraz",
   "nativeDashboardsPictureHint": "Obraz z linku lub z Home Assistant, z akcją po dotknięciu.",
   "nativeDashboardsBadges": "Plakietki",
+  "nativeDashboardsBadge": "Plakietka",
   "nativeDashboardsBadgesHint": "Małe etykiety z ikoną i stanem encji, stworzone dla nagłówka.",
   "nativeDashboardsColumns": "Kolumny",
   "nativeDashboardsFromTemplate": "Zacznij od szablonu",
