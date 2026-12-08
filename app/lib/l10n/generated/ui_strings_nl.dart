@@ -11857,11 +11857,11 @@ class UiStringsNl extends UiStrings {
       'Een lijn, een lijn met een titel of een lege ruimte tussen kaarten.';
 
   @override
-  String get nativeDashboardsBubble => 'Bubble';
+  String get nativeDashboardsPill => 'Pil';
 
   @override
-  String get nativeDashboardsBubbleHint =>
-      'Een afgeronde knop met een schuifregelaar en subknoppen, in de stijl van Bubble Card.';
+  String get nativeDashboardsPillHint =>
+      'Een afgeronde knop die aan- en uitzet of schuift om een niveau in te stellen, met subknoppen.';
 
   @override
   String get nativeDashboardsPopup => 'Pop-up';
@@ -11895,10 +11895,10 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsSpacing => 'Afstand';
 
   @override
-  String get nativeDashboardsBubbleSwitch => 'Schakelaar';
+  String get nativeDashboardsPillSwitch => 'Schakelaar';
 
   @override
-  String get nativeDashboardsBubbleSlider => 'Schuifregelaar';
+  String get nativeDashboardsPillSlider => 'Schuifregelaar';
 
   @override
   String get nativeDashboardsSlideToOff => 'Schuiven om uit te zetten';

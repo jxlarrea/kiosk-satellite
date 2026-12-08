@@ -20559,17 +20559,17 @@ abstract class UiStrings {
   /// **'A line, a line with a title or an empty space between cards.'**
   String get nativeDashboardsSeparatorHint;
 
-  /// The Bubble card in Add card, named after the popular Bubble Card for Home Assistant: a rounded pill shaped button. Keep Bubble as a name.
+  /// The Pill card in Add card: a rounded, pill shaped button.
   ///
   /// In en, this message translates to:
-  /// **'Bubble'**
-  String get nativeDashboardsBubble;
+  /// **'Pill'**
+  String get nativeDashboardsPill;
 
-  /// What the Bubble card does, under its name in Add card. Bubble Card is the name of a Home Assistant card and stays as it is.
+  /// What the Pill card does, under its name in Add card.
   ///
   /// In en, this message translates to:
-  /// **'A rounded button with a slider and sub-buttons, in the style of Bubble Card.'**
-  String get nativeDashboardsBubbleHint;
+  /// **'A rounded button that turns things on and off or slides to set a level, with sub-buttons.'**
+  String get nativeDashboardsPillHint;
 
   /// The Popup card in Add card and its label in the editor: cards shown in a sheet over the dashboard when a button or link opens it.
   ///
@@ -20631,25 +20631,25 @@ abstract class UiStrings {
   /// **'Spacing'**
   String get nativeDashboardsSpacing;
 
-  /// Bubble card Type choice: the button turns its entity on and off.
+  /// Pill card Type choice: the button turns its entity on and off.
   ///
   /// In en, this message translates to:
   /// **'Switch'**
-  String get nativeDashboardsBubbleSwitch;
+  String get nativeDashboardsPillSwitch;
 
-  /// Bubble card Type choice: the button sets a level, such as brightness, by dragging across it. A noun.
+  /// Pill card Type choice: the button sets a level, such as brightness, by dragging across it. A noun.
   ///
   /// In en, this message translates to:
   /// **'Slider'**
-  String get nativeDashboardsBubbleSlider;
+  String get nativeDashboardsPillSlider;
 
-  /// Bubble card setting for a light: dragging the slider all the way down turns the light off. Without it the slider stops at 1%.
+  /// Pill card setting for a light: dragging the slider all the way down turns the light off. Without it the slider stops at 1%.
   ///
   /// In en, this message translates to:
   /// **'Slide to turn off'**
   String get nativeDashboardsSlideToOff;
 
-  /// Bubble card settings group and list: the small extra buttons inside the card, each for an entity of its own.
+  /// Pill card settings group and list: the small extra buttons inside the card, each for an entity of its own.
   ///
   /// In en, this message translates to:
   /// **'Sub-buttons'**

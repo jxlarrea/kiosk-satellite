@@ -369,7 +369,7 @@ void main() {
     expect(rgbs?['red'], matches(RegExp(r'^\d+,\d+,\d+$')));
   });
 
-  testWidgets('a separator, a Bubble card and a popup set their settings', (
+  testWidgets('a separator, a Pill card and a popup set their settings', (
     tester,
   ) async {
     final context = await contextOf(tester);
@@ -394,16 +394,16 @@ void main() {
       isFalse,
     );
 
-    // Bubble: its type, what shows, a slider's range and its sub-buttons.
-    final bubble = <String, Object?>{
-      'type': 'bubble',
+    // Pill: its type, what shows, a slider's range and its sub-buttons.
+    final pill = <String, Object?>{
+      'type': 'pill',
       'entity': 'input_number.volume',
       'button_type': 'slider',
       'sub_button': [
         {'entity': 'light.desk'},
       ],
     };
-    groups = cardSettings(context, bubble, h24: false);
+    groups = cardSettings(context, pill, h24: false);
     expect(groups.map((g) => g.key), containsAll(['sub_buttons', 'actions']));
     expect(row(groups, 'button_type').value, 'slider');
     expect(
@@ -411,8 +411,8 @@ void main() {
       isFalse,
     );
     expect(row(groups, 'min_value').apply!('5')['min_value'], 5);
-    expect(row(groups, 'bubble_show').value, ['name', 'icon', 'state']);
-    final shown = row(groups, 'bubble_show').apply!(['name', 'last_changed']);
+    expect(row(groups, 'pill_show').value, ['name', 'icon', 'state']);
+    final shown = row(groups, 'pill_show').apply!(['name', 'last_changed']);
     expect(shown['show_icon'], false);
     expect(shown['show_state'], false);
     expect(shown['show_last_changed'], true);

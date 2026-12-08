@@ -32,7 +32,7 @@ import 'package:kiosk_satellite/ui/native_dashboard/dashboard_skins.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/glass_material.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dial_cards.dart';
-import 'package:kiosk_satellite/ui/native_dashboard/bubble_card.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/pill_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/popup_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/separator_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/gauge_card.dart';
@@ -2630,7 +2630,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a Bubble slider sets a light by a drag across the card', (
+    testWidgets('a Pill slider sets a light by a drag across the card', (
       tester,
     ) async {
       manager.entities.applyCompressed({
@@ -2646,7 +2646,7 @@ void main() {
         },
       });
       await pumpCard(tester, {
-        'type': 'bubble',
+        'type': 'pill',
         'entity': 'light.office_cove_lights',
         'button_type': 'slider',
         'sub_button': [
@@ -2655,13 +2655,13 @@ void main() {
       });
       expect(find.text('Cove'), findsOneWidget);
       expect(find.text('Desk fan'), findsOneWidget);
-      final level = BubbleLevel.of(
+      final level = PillLevel.of(
         manager.entities['light.office_cove_lights'],
         const {},
       );
       expect(level.fraction, closeTo(128 / 255, 1e-9));
       // Dragged across, the light gets one call when the finger lifts.
-      final box = tester.getRect(find.byType(BubbleCard));
+      final box = tester.getRect(find.byType(PillCard));
       await tester.dragFrom(
         box.centerLeft + const Offset(40, -60),
         const Offset(200, 0),
@@ -2677,7 +2677,7 @@ void main() {
       expect(socket.calls.last, contains('fan.desk'));
       // A number is read only unless the slider can set it.
       expect(
-        BubbleLevel.of(manager.entities['fan.desk'], const {
+        PillLevel.of(manager.entities['fan.desk'], const {
           'read_only_slider': true,
         }).readOnly,
         isTrue,

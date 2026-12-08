@@ -39,7 +39,7 @@ const nativeCardTypes = {
   'template',
   'gauge',
   'separator',
-  'bubble',
+  'pill',
   'popup',
 };
 
@@ -364,8 +364,8 @@ class DashboardCard {
   bool get isStack => type == 'vertical-stack' || type == 'horizontal-stack';
 
   /// A popup: its cards show in a sheet over the dashboard when a
-  /// `navigate` action goes to `#` and its [popupHash], as Bubble Card's
-  /// pop-up. It takes no room in its section.
+  /// `navigate` action goes to `#` and its [popupHash]. It takes no room
+  /// in its section.
   bool get isPopup => type == 'popup';
 
   /// What opens a popup, without the `#`: its `hash`, else its name.
@@ -466,8 +466,8 @@ class DashboardCard {
     'sensor' => (6, 2),
     // A line across the section, as tall as it draws.
     'separator' => (12, 1),
-    // Bubble Card's pill, one row.
-    'bubble' => (6, 1),
+    // A pill, one row.
+    'pill' => (6, 1),
     // Only its place in the editor: a dashboard never draws it there.
     'popup' => (12, 1),
     // Half a section, as Home Assistant's gauge, and a bar as tall as a
@@ -547,7 +547,7 @@ class DashboardCard {
           row['entity'] as String,
     for (final row in _entityRows) row['entity'] as String,
     for (final c in stackCards) ...c.entityIds,
-    // A Bubble card's sub-buttons.
+    // A Pill card's sub-buttons.
     if (config['sub_button'] case final List list)
       for (final b in list)
         if (b is Map && b['entity'] is String) b['entity'] as String,

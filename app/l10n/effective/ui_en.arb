@@ -44387,10 +44387,10 @@
       ]
     }
   },
-  "nativeDashboardsBubble": "Bubble",
-  "@nativeDashboardsBubble": {
+  "nativeDashboardsPill": "Pill",
+  "@nativeDashboardsPill": {
     "context": "Native Dashboards:Editor",
-    "description": "The Bubble card in Add card, named after the popular Bubble Card for Home Assistant: a rounded pill shaped button. Keep Bubble as a name.",
+    "description": "The Pill card in Add card: a rounded, pill shaped button.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"
@@ -44400,10 +44400,10 @@
       ]
     }
   },
-  "nativeDashboardsBubbleHint": "A rounded button with a slider and sub-buttons, in the style of Bubble Card.",
-  "@nativeDashboardsBubbleHint": {
+  "nativeDashboardsPillHint": "A rounded button that turns things on and off or slides to set a level, with sub-buttons.",
+  "@nativeDashboardsPillHint": {
     "context": "Native Dashboards:Editor",
-    "description": "What the Bubble card does, under its name in Add card. Bubble Card is the name of a Home Assistant card and stays as it is.",
+    "description": "What the Pill card does, under its name in Add card.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"
@@ -44543,10 +44543,10 @@
       ]
     }
   },
-  "nativeDashboardsBubbleSwitch": "Switch",
-  "@nativeDashboardsBubbleSwitch": {
+  "nativeDashboardsPillSwitch": "Switch",
+  "@nativeDashboardsPillSwitch": {
     "context": "Native Dashboards:Editor",
-    "description": "Bubble card Type choice: the button turns its entity on and off.",
+    "description": "Pill card Type choice: the button turns its entity on and off.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"
@@ -44556,10 +44556,10 @@
       ]
     }
   },
-  "nativeDashboardsBubbleSlider": "Slider",
-  "@nativeDashboardsBubbleSlider": {
+  "nativeDashboardsPillSlider": "Slider",
+  "@nativeDashboardsPillSlider": {
     "context": "Native Dashboards:Editor",
-    "description": "Bubble card Type choice: the button sets a level, such as brightness, by dragging across it. A noun.",
+    "description": "Pill card Type choice: the button sets a level, such as brightness, by dragging across it. A noun.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"
@@ -44572,7 +44572,7 @@
   "nativeDashboardsSlideToOff": "Slide to turn off",
   "@nativeDashboardsSlideToOff": {
     "context": "Native Dashboards:Editor",
-    "description": "Bubble card setting for a light: dragging the slider all the way down turns the light off. Without it the slider stops at 1%.",
+    "description": "Pill card setting for a light: dragging the slider all the way down turns the light off. Without it the slider stops at 1%.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"
@@ -44585,7 +44585,7 @@
   "nativeDashboardsSubButtons": "Sub-buttons",
   "@nativeDashboardsSubButtons": {
     "context": "Native Dashboards:Editor",
-    "description": "Bubble card settings group and list: the small extra buttons inside the card, each for an entity of its own.",
+    "description": "Pill card settings group and list: the small extra buttons inside the card, each for an entity of its own.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"

@@ -1955,7 +1955,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         }
       case 'navigate':
         final path = '${action['navigation_path'] ?? ''}';
-        // `#` and a name opens that Popup card, as in Bubble Card.
+        // `#` and a name opens that Popup card.
         if (path.startsWith('#')) {
           openPopup(path);
           return true;

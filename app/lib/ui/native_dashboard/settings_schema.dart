@@ -444,8 +444,8 @@ List<SettingGroup> cardSettings(
         value: card['entity'] as String?,
         domains: cardEntityDomains(type),
         placeholder: l.entityPickerChoose,
-        // A popup's header and a Bubble card's Name type need none.
-        allowClear: popup || type == 'bubble',
+        // A popup's header and a Pill card's Name type need none.
+        allowClear: popup || type == 'pill',
         apply: (v) => withCardEntity(card, v as String?),
       ),
     if (!const {
@@ -485,7 +485,7 @@ List<SettingGroup> cardSettings(
       template('secondary', l.nativeDashboardsSecondaryInfo),
     ],
     // A popup's icon in its header, the name a link opens it by and how
-    // long it stays open on its own, as Bubble Card's pop-up.
+    // long it stays open on its own.
     if (popup) ...[
       SettingRow(
         id: 'icon',
@@ -521,7 +521,7 @@ List<SettingGroup> cardSettings(
         min: 0,
         max: 600,
         step: 10,
-        // Bubble Card keeps it in milliseconds.
+        // Kept in milliseconds.
         apply: (v) =>
             set('auto_close', v is num && v > 0 ? v.round() * 1000 : null),
       ),
@@ -656,7 +656,7 @@ List<SettingGroup> cardSettings(
           ],
         ];
       }()
-    else if (type == 'bubble')
+    else if (type == 'pill')
       ...() {
         final kind = card['button_type'] is String
             ? '${card['button_type']}'
@@ -680,8 +680,8 @@ List<SettingGroup> cardSettings(
                 ? kind
                 : 'switch',
             options: [
-              ('switch', l.nativeDashboardsBubbleSwitch),
-              ('slider', l.nativeDashboardsBubbleSlider),
+              ('switch', l.nativeDashboardsPillSwitch),
+              ('slider', l.nativeDashboardsPillSlider),
               ('state', l.nativeDashboardsInfoState),
               ('name', l.calendarEditName),
             ],
@@ -702,10 +702,10 @@ List<SettingGroup> cardSettings(
             value: card['color'] as String?,
             apply: (v) => set('color', v),
           ),
-          // Bubble Card's show_name, show_icon, show_state and
+          // Its show_name, show_icon, show_state and
           // show_last_changed.
           SettingRow(
-            id: 'bubble_show',
+            id: 'pill_show',
             kind: 'chips',
             title: l.nativeDashboardsShow,
             value: [
@@ -1368,7 +1368,7 @@ List<SettingGroup> cardSettings(
     ),
   ];
 
-  // A Bubble card's sub-buttons: each an entity with its own name and
+  // A Pill card's sub-buttons: each an entity with its own name and
   // icon, and whether they all show their names and states.
   final subs = [
     if (card['sub_button'] case final List list)
@@ -1980,7 +1980,7 @@ List<SettingGroup> cardSettings(
         'cover',
         'template',
         'gauge',
-        'bubble',
+        'pill',
       }.contains(type);
   final parsed = DashboardCard.fromJson(card, '');
   final grid = parsed.grid;
@@ -2059,7 +2059,7 @@ List<SettingGroup> cardSettings(
       SettingGroup('forecast', l.screensaverOverlayForecast, forecast),
     if (features.isNotEmpty)
       SettingGroup('features', l.groundControlFeatures, features),
-    if (type == 'bubble')
+    if (type == 'pill')
       SettingGroup('sub_buttons', l.nativeDashboardsSubButtons, subButtons),
     if (hasActions)
       SettingGroup('actions', l.pluginActions, [

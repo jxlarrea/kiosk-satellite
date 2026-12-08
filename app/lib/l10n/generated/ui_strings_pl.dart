@@ -11855,11 +11855,11 @@ class UiStringsPl extends UiStrings {
       'Linia, linia z tytułem lub pusta przestrzeń między kartami.';
 
   @override
-  String get nativeDashboardsBubble => 'Bubble';
+  String get nativeDashboardsPill => 'Pigułka';
 
   @override
-  String get nativeDashboardsBubbleHint =>
-      'Zaokrąglony przycisk z suwakiem i przyciskami dodatkowymi w stylu Bubble Card.';
+  String get nativeDashboardsPillHint =>
+      'Zaokrąglony przycisk, który włącza i wyłącza lub ustawia poziom suwakiem, z przyciskami dodatkowymi.';
 
   @override
   String get nativeDashboardsPopup => 'Okno wyskakujące';
@@ -11893,10 +11893,10 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsSpacing => 'Odstępy';
 
   @override
-  String get nativeDashboardsBubbleSwitch => 'Przełącznik';
+  String get nativeDashboardsPillSwitch => 'Przełącznik';
 
   @override
-  String get nativeDashboardsBubbleSlider => 'Suwak';
+  String get nativeDashboardsPillSlider => 'Suwak';
 
   @override
   String get nativeDashboardsSlideToOff => 'Wyłączanie suwakiem';

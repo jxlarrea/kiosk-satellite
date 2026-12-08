@@ -11210,10 +11210,10 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsSeparatorHint => '卡片之间的一条线、带标题的线或空白。';
 
   @override
-  String get nativeDashboardsBubble => 'Bubble';
+  String get nativeDashboardsPill => '胶囊按钮';
 
   @override
-  String get nativeDashboardsBubbleHint => 'Bubble Card 风格的圆角按钮，带滑块和子按钮。';
+  String get nativeDashboardsPillHint => '可开关或滑动调节数值的圆角按钮，带子按钮。';
 
   @override
   String get nativeDashboardsPopup => '弹出窗口';
@@ -11246,10 +11246,10 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsSpacing => '间距';
 
   @override
-  String get nativeDashboardsBubbleSwitch => '开关';
+  String get nativeDashboardsPillSwitch => '开关';
 
   @override
-  String get nativeDashboardsBubbleSlider => '滑块';
+  String get nativeDashboardsPillSlider => '滑块';
 
   @override
   String get nativeDashboardsSlideToOff => '滑到底关闭';
@@ -29342,10 +29342,10 @@ class UiStringsZhCn extends UiStringsZh {
   String get nativeDashboardsSeparatorHint => '卡片之间的一条线、带标题的线或空白。';
 
   @override
-  String get nativeDashboardsBubble => 'Bubble';
+  String get nativeDashboardsPill => '胶囊按钮';
 
   @override
-  String get nativeDashboardsBubbleHint => 'Bubble Card 风格的圆角按钮，带滑块和子按钮。';
+  String get nativeDashboardsPillHint => '可开关或滑动调节数值的圆角按钮，带子按钮。';
 
   @override
   String get nativeDashboardsPopup => '弹出窗口';
@@ -29378,10 +29378,10 @@ class UiStringsZhCn extends UiStringsZh {
   String get nativeDashboardsSpacing => '间距';
 
   @override
-  String get nativeDashboardsBubbleSwitch => '开关';
+  String get nativeDashboardsPillSwitch => '开关';
 
   @override
-  String get nativeDashboardsBubbleSlider => '滑块';
+  String get nativeDashboardsPillSlider => '滑块';
 
   @override
   String get nativeDashboardsSlideToOff => '滑到底关闭';

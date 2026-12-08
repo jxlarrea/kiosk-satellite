@@ -14,7 +14,7 @@ import 'template_cards.dart' show cardColor;
 /// - `orientation`: `horizontal` across the section, or `vertical` down
 ///   the middle of the card, between cards side by side in a horizontal
 ///   stack.
-/// - `name` and `icon`: a title on the line, as Bubble Card's separator.
+/// - `name` and `icon`: a title on the line.
 /// - `alignment`: where the title sits, `start`, `center` or `end`.
 /// - `line_style`: `solid`, `dashed` or `dotted`.
 /// - `thickness`: the line, 1 to 8 pixels.

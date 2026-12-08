@@ -11968,11 +11968,11 @@ class UiStringsDe extends UiStrings {
       'Eine Linie, eine Linie mit Titel oder ein Leerraum zwischen Karten.';
 
   @override
-  String get nativeDashboardsBubble => 'Bubble';
+  String get nativeDashboardsPill => 'Pille';
 
   @override
-  String get nativeDashboardsBubbleHint =>
-      'Eine abgerundete Schaltfläche mit Schieberegler und Unterschaltflächen im Stil von Bubble Card.';
+  String get nativeDashboardsPillHint =>
+      'Eine abgerundete Schaltfläche, die ein- und ausschaltet oder durch Schieben einen Wert setzt, mit Unterschaltflächen.';
 
   @override
   String get nativeDashboardsPopup => 'Popup';
@@ -12006,10 +12006,10 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsSpacing => 'Abstand';
 
   @override
-  String get nativeDashboardsBubbleSwitch => 'Schalter';
+  String get nativeDashboardsPillSwitch => 'Schalter';
 
   @override
-  String get nativeDashboardsBubbleSlider => 'Schieberegler';
+  String get nativeDashboardsPillSlider => 'Schieberegler';
 
   @override
   String get nativeDashboardsSlideToOff => 'Zum Ausschalten schieben';

@@ -11842,11 +11842,11 @@ class UiStringsUk extends UiStrings {
       'Лінія, лінія із заголовком або порожній простір між картками.';
 
   @override
-  String get nativeDashboardsBubble => 'Bubble';
+  String get nativeDashboardsPill => 'Пігулка';
 
   @override
-  String get nativeDashboardsBubbleHint =>
-      'Заокруглена кнопка з повзунком і підкнопками в стилі Bubble Card.';
+  String get nativeDashboardsPillHint =>
+      'Заокруглена кнопка, що вмикає й вимикає або встановлює рівень повзунком, з підкнопками.';
 
   @override
   String get nativeDashboardsPopup => 'Спливаюче вікно';
@@ -11880,10 +11880,10 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsSpacing => 'Відступи';
 
   @override
-  String get nativeDashboardsBubbleSwitch => 'Перемикач';
+  String get nativeDashboardsPillSwitch => 'Перемикач';
 
   @override
-  String get nativeDashboardsBubbleSlider => 'Повзунок';
+  String get nativeDashboardsPillSlider => 'Повзунок';
 
   @override
   String get nativeDashboardsSlideToOff => 'Вимкнення повзунком';

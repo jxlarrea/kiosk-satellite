@@ -11820,11 +11820,11 @@ class UiStringsRu extends UiStrings {
       'Линия, линия с заголовком или пустое место между карточками.';
 
   @override
-  String get nativeDashboardsBubble => 'Bubble';
+  String get nativeDashboardsPill => 'Пилюля';
 
   @override
-  String get nativeDashboardsBubbleHint =>
-      'Скруглённая кнопка с ползунком и дополнительными кнопками в стиле Bubble Card.';
+  String get nativeDashboardsPillHint =>
+      'Скруглённая кнопка, которая включает и выключает или задаёт уровень ползунком, с дополнительными кнопками.';
 
   @override
   String get nativeDashboardsPopup => 'Всплывающее окно';
@@ -11858,10 +11858,10 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsSpacing => 'Отступы';
 
   @override
-  String get nativeDashboardsBubbleSwitch => 'Переключатель';
+  String get nativeDashboardsPillSwitch => 'Переключатель';
 
   @override
-  String get nativeDashboardsBubbleSlider => 'Ползунок';
+  String get nativeDashboardsPillSlider => 'Ползунок';
 
   @override
   String get nativeDashboardsSlideToOff => 'Выключать ползунком';

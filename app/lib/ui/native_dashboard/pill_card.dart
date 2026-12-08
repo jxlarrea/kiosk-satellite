@@ -15,20 +15,19 @@ import 'dashboard_theme.dart';
 import 'light_card.dart' show lightColor;
 import 'more_info.dart' show changedAgo;
 
-/// What a Bubble card is, by its `button_type`, as Bubble Card's button:
+/// What a Pill card is, by its `button_type`:
 /// `switch` (the default) turns its entity on and off and fills with its
 /// color while on, `slider` sets a level by a drag across the whole card,
 /// `state` only shows its entity, and `name` is a title with no entity.
-const bubbleTypes = ['switch', 'slider', 'state', 'name'];
+const pillTypes = ['switch', 'slider', 'state', 'name'];
 
-String bubbleType(Object? v) =>
-    bubbleTypes.contains(v) ? v as String : 'switch';
+String pillType(Object? v) => pillTypes.contains(v) ? v as String : 'switch';
 
-/// What a Bubble slider sets on [s], and how: the level from 0 to 1 it
+/// What a Pill slider sets on [s], and how: the level from 0 to 1 it
 /// stands at, and the action that sets a new level. Null for an entity it
 /// cannot set, which still shows its level when it is a number (read only).
-class BubbleLevel {
-  BubbleLevel._(this.fraction, this.min, this.max, this.step, this._set);
+class PillLevel {
+  PillLevel._(this.fraction, this.min, this.max, this.step, this._set);
 
   /// The level, from 0 to 1.
   final double fraction;
@@ -52,7 +51,7 @@ class BubbleLevel {
   /// cover's position, a media player's volume, a fan's speed, a
   /// climate's target, an input_number's or number's value, or any number
   /// between `min_value` and `max_value`, read only.
-  static BubbleLevel of(EntityState? s, Map<String, Object?> config) {
+  static PillLevel of(EntityState? s, Map<String, Object?> config) {
     double attr(String key, double fallback) => s?.attributes[key] is num
         ? (s!.attributes[key] as num).toDouble()
         : fallback;
@@ -70,9 +69,9 @@ class BubbleLevel {
     switch (s?.domain) {
       case 'light':
         final b = s?.state == 'on' ? attr('brightness', 255) : 0.0;
-        // Bubble Card stops at 1% unless the light may go off this way.
+        // It stops at 1% unless the light may go off this way.
         final toZero = config['allow_light_slider_to_0'] == true;
-        return BubbleLevel._(
+        return PillLevel._(
           (b / 255).clamp(0, 1),
           0,
           100,
@@ -88,7 +87,7 @@ class BubbleLevel {
                 },
         );
       case 'cover':
-        return BubbleLevel._(
+        return PillLevel._(
           attr('current_position', s?.state == 'open' ? 100 : 0) / 100,
           0,
           100,
@@ -100,7 +99,7 @@ class BubbleLevel {
                 }),
         );
       case 'media_player':
-        return BubbleLevel._(
+        return PillLevel._(
           attr('volume_level', 0).clamp(0, 1),
           0,
           100,
@@ -112,7 +111,7 @@ class BubbleLevel {
                 }),
         );
       case 'fan':
-        return BubbleLevel._(
+        return PillLevel._(
           (s?.state == 'on' ? attr('percentage', 100) : 0) / 100,
           0,
           100,
@@ -128,7 +127,7 @@ class BubbleLevel {
         final hi = own('max_value', attr('max_temp', 35));
         final step = own('step', attr('target_temp_step', .5));
         final t = attr('temperature', lo);
-        return BubbleLevel._(
+        return PillLevel._(
           hi > lo ? ((t - lo) / (hi - lo)).clamp(0, 1) : 0,
           lo,
           hi,
@@ -144,7 +143,7 @@ class BubbleLevel {
         final hi = own('max_value', attr('max', 100));
         final step = own('step', attr('step', 1));
         final v = double.tryParse(s?.state ?? '') ?? lo;
-        return BubbleLevel._(
+        return PillLevel._(
           hi > lo ? ((v - lo) / (hi - lo)).clamp(0, 1) : 0,
           lo,
           hi,
@@ -160,7 +159,7 @@ class BubbleLevel {
         final lo = own('min_value', 0);
         final hi = own('max_value', 100);
         final v = double.tryParse(s?.state ?? '') ?? lo;
-        return BubbleLevel._(
+        return PillLevel._(
           hi > lo ? ((v - lo) / (hi - lo)).clamp(0, 1) : 0,
           lo,
           hi,
@@ -179,9 +178,9 @@ class BubbleLevel {
   }
 }
 
-/// A Bubble card's sub-button, from its `sub_button` list.
-class BubbleSub {
-  BubbleSub(Map<String, Object?> c)
+/// A Pill card's sub-button, from its `sub_button` list.
+class PillSub {
+  PillSub(Map<String, Object?> c)
     : entity = c['entity'] is String && (c['entity'] as String).isNotEmpty
           ? c['entity'] as String
           : null,
@@ -212,19 +211,19 @@ class BubbleSub {
   final Map<String, Object?>? tap;
   final Map<String, Object?>? hold;
 
-  static List<BubbleSub> of(Map<String, Object?> config) => [
+  static List<PillSub> of(Map<String, Object?> config) => [
     if (config['sub_button'] case final List list)
       for (final b in list)
-        if (b is Map) BubbleSub(b.cast<String, Object?>()),
+        if (b is Map) PillSub(b.cast<String, Object?>()),
   ];
 }
 
-/// Bubble Card's button: a pill with the icon in a circle at its start, the
+/// A pill shaped button: the icon in a circle at its start, the
 /// name and state beside it and its sub-buttons at its end. A switch fills
 /// with its color while on (a light's own color), and a slider fills up to
 /// its level, set by a drag anywhere across the card.
-class BubbleCard extends StatelessWidget {
-  const BubbleCard({super.key, required this.card, required this.scope});
+class PillCard extends StatelessWidget {
+  const PillCard({super.key, required this.card, required this.scope});
 
   final DashboardCard card;
   final CardScope scope;
@@ -232,27 +231,27 @@ class BubbleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final id = card.entity;
-    final type = bubbleType(card.config['button_type']);
-    if (id == null || type == 'name') return _BubbleBody(card, scope, null);
+    final type = pillType(card.config['button_type']);
+    if (id == null || type == 'name') return _PillBody(card, scope, null);
     return ValueListenableBuilder<EntityState?>(
       valueListenable: scope.manager.entities.watch(id),
-      builder: (context, s, _) => _BubbleBody(card, scope, s),
+      builder: (context, s, _) => _PillBody(card, scope, s),
     );
   }
 }
 
-class _BubbleBody extends StatefulWidget {
-  const _BubbleBody(this.card, this.scope, this.state);
+class _PillBody extends StatefulWidget {
+  const _PillBody(this.card, this.scope, this.state);
 
   final DashboardCard card;
   final CardScope scope;
   final EntityState? state;
 
   @override
-  State<_BubbleBody> createState() => _BubbleBodyState();
+  State<_PillBody> createState() => _PillBodyState();
 }
 
-class _BubbleBodyState extends State<_BubbleBody> {
+class _PillBodyState extends State<_PillBody> {
   /// The level under the finger while a slider is dragged.
   double? _dragging;
   late final _ticks = StepTicks(
@@ -265,7 +264,7 @@ class _BubbleBodyState extends State<_BubbleBody> {
   Widget build(BuildContext context) {
     final scope = widget.scope, card = widget.card, s = widget.state;
     final t = scope.theme, m = scope.metrics;
-    final type = bubbleType(_config['button_type']);
+    final type = pillType(_config['button_type']);
     final named = t.namedColor(_config['color']);
     final light = s?.domain == 'light';
     final color =
@@ -276,13 +275,13 @@ class _BubbleBodyState extends State<_BubbleBody> {
             ? t.primary
             : t.domainColor(s));
     final active = entityIsActive(s);
-    final level = type == 'slider' ? BubbleLevel.of(s, _config) : null;
+    final level = type == 'slider' ? PillLevel.of(s, _config) : null;
     final fraction = _dragging ?? level?.fraction ?? 0;
     final showName = _config['show_name'] != false;
     final showIcon = _config['show_icon'] != false;
     final showState =
         _config['show_state'] ?? (type != 'name' && card.entity != null);
-    final subs = BubbleSub.of(_config);
+    final subs = PillSub.of(_config);
 
     // What shows under the name: the level while it is dragged, else the
     // state and when it last changed, as asked.
@@ -323,7 +322,7 @@ class _BubbleBodyState extends State<_BubbleBody> {
       builder: (context, box) {
         final h = box.maxHeight.isFinite ? box.maxHeight : m.rowHeight;
         // A card two rows or taller puts its sub-buttons in a row under
-        // the name, as Bubble Card's large layout.
+        // the name.
         final tall = h >= m.rowHeight * 1.7 && subs.isNotEmpty;
         final top = tall ? math.min(h * .55, m.rowHeight) : h;
         final pad = (top * .12).clamp(4.0, 8.0);
@@ -531,7 +530,7 @@ class _Subs extends StatelessWidget {
   const _Subs({required this.scope, required this.subs, required this.height});
 
   final CardScope scope;
-  final List<BubbleSub> subs;
+  final List<PillSub> subs;
   final double height;
 
   @override
@@ -554,7 +553,7 @@ class _SubButton extends StatelessWidget {
   });
 
   final CardScope scope;
-  final BubbleSub sub;
+  final PillSub sub;
   final double height;
 
   @override
@@ -582,7 +581,7 @@ class _SubButton extends StatelessWidget {
     ].where((w) => w.isNotEmpty).join(' · ');
     final tap =
         sub.tap ??
-        switch (defaultTapKind('bubble', id)) {
+        switch (defaultTapKind('pill', id)) {
           null => null,
           'more-info' => const {'action': 'more-info'},
           _ => const {'action': 'toggle'},

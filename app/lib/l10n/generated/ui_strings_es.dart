@@ -11929,11 +11929,11 @@ class UiStringsEs extends UiStrings {
       'Una línea, una línea con título o un espacio vacío entre tarjetas.';
 
   @override
-  String get nativeDashboardsBubble => 'Bubble';
+  String get nativeDashboardsPill => 'Píldora';
 
   @override
-  String get nativeDashboardsBubbleHint =>
-      'Un botón redondeado con un control deslizante y subbotones, al estilo de Bubble Card.';
+  String get nativeDashboardsPillHint =>
+      'Un botón redondeado que enciende y apaga o se desliza para ajustar un nivel, con subbotones.';
 
   @override
   String get nativeDashboardsPopup => 'Ventana emergente';
@@ -11967,10 +11967,10 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsSpacing => 'Espaciado';
 
   @override
-  String get nativeDashboardsBubbleSwitch => 'Interruptor';
+  String get nativeDashboardsPillSwitch => 'Interruptor';
 
   @override
-  String get nativeDashboardsBubbleSlider => 'Control deslizante';
+  String get nativeDashboardsPillSlider => 'Control deslizante';
 
   @override
   String get nativeDashboardsSlideToOff => 'Deslizar para apagar';

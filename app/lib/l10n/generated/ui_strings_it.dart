@@ -11903,11 +11903,11 @@ class UiStringsIt extends UiStrings {
       'Una linea, una linea con titolo o uno spazio vuoto tra le schede.';
 
   @override
-  String get nativeDashboardsBubble => 'Bubble';
+  String get nativeDashboardsPill => 'Pillola';
 
   @override
-  String get nativeDashboardsBubbleHint =>
-      'Un pulsante arrotondato con cursore e sottopulsanti, nello stile di Bubble Card.';
+  String get nativeDashboardsPillHint =>
+      'Un pulsante arrotondato che accende e spegne o scorre per impostare un livello, con sottopulsanti.';
 
   @override
   String get nativeDashboardsPopup => 'Popup';
@@ -11941,10 +11941,10 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsSpacing => 'Spaziatura';
 
   @override
-  String get nativeDashboardsBubbleSwitch => 'Interruttore';
+  String get nativeDashboardsPillSwitch => 'Interruttore';
 
   @override
-  String get nativeDashboardsBubbleSlider => 'Cursore';
+  String get nativeDashboardsPillSlider => 'Cursore';
 
   @override
   String get nativeDashboardsSlideToOff => 'Scorri per spegnere';

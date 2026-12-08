@@ -17,7 +17,7 @@ import 'dashboard_theme.dart';
 import 'glass_material.dart';
 
 /// How long a popup stays open on its own, by its `auto_close` in
-/// milliseconds as in Bubble Card. Null for until it is closed.
+/// milliseconds. Null for until it is closed.
 Duration? popupAutoClose(DashboardCard card) {
   final ms = card.config['auto_close'];
   return ms is num && ms > 0 ? Duration(milliseconds: ms.round()) : null;
@@ -73,7 +73,7 @@ class PopupPlaceholder extends StatelessWidget {
   }
 }
 
-/// The popup open over the native dashboard, as Bubble Card's pop-up: a
+/// The popup open over the native dashboard: a
 /// sheet that slides up from the bottom with its header and its cards laid
 /// out as a section lays them out. A swipe down on its header, a tap
 /// outside it, its close button or back closes it.
@@ -130,7 +130,7 @@ class _PopupSheetState extends State<_PopupSheet>
     _armAutoClose();
   }
 
-  /// Bubble Card's auto_close: the popup closes after that long with no
+  /// `auto_close`: the popup closes after that long with no
   /// touch on it.
   void _armAutoClose() {
     _autoClose?.cancel();

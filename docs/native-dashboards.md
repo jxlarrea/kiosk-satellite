@@ -78,7 +78,7 @@ Tap a card to select it and open its settings beside the picture. Drag a selecte
 
 | Group | Cards |
 | --- | --- |
-| Controls | Tile, Bubble, Light, Thermostat, Cover, Button and Mini media player |
+| Controls | Tile, Pill, Light, Thermostat, Cover, Button and Mini media player |
 | Information | Sensor, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Camera, Glance, Badges and Template |
 | Layout | Heading, Separator, Navigation, Picture, Markdown, Stack and Popup |
 
@@ -104,9 +104,9 @@ A **Separator** sets cards apart. Its **Style** is a **Line** or an empty **Spac
 - A **Name** and an **Icon** put a title on the line. **Alignment** puts the title at the start, in the middle or at the end.
 - **Line style** is **Solid**, **Dashed** or **Dotted**. **Thickness**, **Line color** and **Spacing**, the room above and under the line, set the rest.
 
-### Bubble
+### Pills
 
-A **Bubble** card is a rounded button in the style of the popular Bubble Card for Home Assistant: the icon in a circle at its start, the name and state beside it and its sub-buttons at its end. Its **Type** sets what it does:
+A **Pill** card is a rounded button: the icon in a circle at its start, the name and state beside it and its sub-buttons at its end. Its **Type** sets what it does:
 
 - **Switch** turns its entity on and off, and fills with its color while on. A light fills with its own color.
 - **Slider** sets a level by a drag anywhere across the card: a light's brightness, a cover's position, a media player's volume, a fan's speed, a thermostat's target or an input number's value. The card fills up to the level, and the entity gets one call when the finger lifts. A sensor shows its value as a fill between **Min** and **Max**. A light's slider stops at 1% unless **Slide to turn off** is on.
@@ -117,9 +117,9 @@ A **Bubble** card is a rounded button in the style of the popular Bubble Card fo
 
 ### Popups
 
-A **Popup** holds cards that show in a sheet over the dashboard, in the style of Bubble Card's pop-up. It takes no room in its section: the editor shows it as a row with its link and how many cards it holds.
+A **Popup** holds cards that show in a sheet over the dashboard. It takes no room in its section: the editor shows it as a row with its link and how many cards it holds.
 
-- Give it a **Name** and a **Link**, such as `#kitchen`. Any tap action set to **Navigate** opens it: pick the popup in **Go to**, or type its link. A Bubble card of the **Name** type makes a good button for it.
+- Give it a **Name** and a **Link**, such as `#kitchen`. Any tap action set to **Navigate** opens it: pick the popup in **Go to**, or type its link. A Pill card of the **Name** type makes a good button for it.
 - Its **Cards** list adds, orders and removes its cards, which lay out on the same 12 column grid as a section. A popup holds any card except a stack or another popup.
 - An **Entity** and an **Icon** put that entity's state in the popup's header, and a tap on the icon toggles it.
 - **Close after** closes the popup on its own after that many seconds with no touch.

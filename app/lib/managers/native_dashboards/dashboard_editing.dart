@@ -628,7 +628,7 @@ const editableCardTypes = [
   'horizontal-stack',
   'gauge',
   'separator',
-  'bubble',
+  'pill',
   'popup',
 ];
 
@@ -652,7 +652,7 @@ bool cardNeedsEntity(String type) => const {
   'thermostat',
   'sensor',
   'gauge',
-  'bubble',
+  'pill',
   'clock-weather',
   'picture-entity',
   'cover',
