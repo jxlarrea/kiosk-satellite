@@ -4891,6 +4891,124 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a plugin card shows and steers the kiosk\'s player', (
+      tester,
+    ) async {
+      final media = _FakeMedia();
+      manager.media = media;
+      Map<String, Object?> button(String label, Map<String, Object?> tap) => {
+        'type': 'box',
+        'tap': tap,
+        'children': [
+          {'type': 'text', 'text': label},
+        ],
+      };
+      final card = PluginCard.fromManifest(
+        'posters',
+        {'key': 'poster', 'name': 'Poster'},
+        {
+          'type': 'column',
+          'children': [
+            {'type': 'text', 'text': '=player.title ?? "Nothing playing"'},
+            {'type': 'text', 'text': '=player.state'},
+            {
+              'type': 'text',
+              'text':
+                  '=player.active ? player.artist + " on " + player.name : ""',
+            },
+            {
+              'type': 'text',
+              'text': '="Volume " + round(player.volume * 100)',
+              'visible': '=player.volume != null',
+            },
+            {'type': 'text', 'text': '=player.artwork ?? "No artwork"'},
+            {
+              'type': 'text',
+              'text': '=round(player.position) + " of " + player.duration',
+              'visible': '=player.active',
+            },
+            button('Play or pause', {
+              'action': 'player',
+              'command': 'play_pause',
+            }),
+            button('Half', {
+              'action': 'player',
+              'command': 'volume',
+              'volume': '=player.volume / 2',
+            }),
+            button('Open', {'action': 'player', 'command': 'now_playing'}),
+          ],
+        },
+      )!;
+      dashboardPluginCards.replaceAll({card.type: card});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Builder(
+            builder: (c) => Center(
+              child: SizedBox(
+                width: 400,
+                height: 600,
+                child: DashboardCardView(
+                  card: DashboardCard.fromJson({'type': card.type}, 'card'),
+                  scope: CardScope(
+                    manager,
+                    DashboardTheme.of(c),
+                    DashboardMetrics.of(ScreenClass.regular),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Nothing playing'), findsOneWidget);
+      expect(find.text('idle'), findsOneWidget);
+      expect(find.text('No artwork'), findsOneWidget);
+      expect(find.textContaining('Volume'), findsNothing);
+      // The card follows the player as a track starts.
+      media.nowPlaying.value = {
+        'title': 'Teardrop',
+        'artist': 'Massive Attack',
+        'artworkUrl': 'https://ma.local/art.jpg',
+        'playing': false,
+        'durationMs': 330000,
+        'positionMs': 60000,
+        'receivedAt': DateTime.now().millisecondsSinceEpoch,
+      };
+      await tester.pump();
+      expect(find.text('Teardrop'), findsOneWidget);
+      expect(find.text('paused'), findsOneWidget);
+      expect(find.text('Massive Attack on Living room'), findsOneWidget);
+      expect(find.text('Volume 40'), findsOneWidget);
+      expect(find.text('player:https://ma.local/art.jpg'), findsOneWidget);
+      expect(find.text('60 of 330'), findsOneWidget);
+      await tester.tap(find.text('Play or pause'));
+      await tester.tap(find.text('Half'));
+      await tester.tap(find.text('Open'));
+      await tester.pump();
+      expect(media.commands, ['play']);
+      expect(media.volumes, [20]);
+      expect(media.nowPlayingShown, 1);
+      // While it plays, the position moves on each second.
+      media.nowPlaying.value = {
+        ...media.nowPlaying.value!,
+        'playing': true,
+        'receivedAt': DateTime.now().millisecondsSinceEpoch,
+      };
+      await tester.pump();
+      expect(find.text('playing'), findsOneWidget);
+      await tester.tap(find.text('Play or pause'));
+      await tester.pump();
+      expect(media.commands, ['play', 'pause']);
+      media.nowPlaying.value = null;
+      await tester.pump();
+      expect(find.text('Nothing playing'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a skin draws a built-in card from its template', (
       tester,
     ) async {
@@ -5406,8 +5524,9 @@ class _FakeMedia implements DashboardMedia {
   int? get volumeLevel => 40;
   @override
   Future<void> control(String command) async => commands.add(command);
+  final volumes = <int>[];
   @override
-  Future<void> setVolume(int percent) async {}
+  Future<void> setVolume(int percent) async => volumes.add(percent);
   @override
   bool muted = false;
   @override
@@ -5416,8 +5535,9 @@ class _FakeMedia implements DashboardMedia {
   Future<Uint8List?> artwork(String url) async => null;
   @override
   bool get libraryAvailable => true;
+  int nowPlayingShown = 0;
   @override
-  Future<void> showNowPlaying() async {}
+  Future<void> showNowPlaying() async => nowPlayingShown++;
 }
 
 class _FakeTextures implements CardTextureHost {

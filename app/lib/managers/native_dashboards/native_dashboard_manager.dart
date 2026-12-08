@@ -2018,6 +2018,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         if (kiosk is Map && kiosk['type'] != null) {
           await runKioskAction?.call(kiosk.cast<String, Object?>());
         }
+      // The kiosk's own player, as the Mini media player card steers it.
+      case 'player':
+        await _player(action);
       case 'more-info':
         final id = action['entity'] as String? ?? entity;
         if (id != null) {
@@ -2047,6 +2050,32 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         return true;
     }
     return true;
+  }
+
+  /// Steers the kiosk's player by the action's `command`: `play`,
+  /// `pause`, `play_pause`, `next`, `previous`, `mute` (mute or unmute),
+  /// `volume` to the action's `volume` from 0 to 1, or `now_playing` to
+  /// open the full screen Now Playing view.
+  Future<void> _player(Map<String, Object?> action) async {
+    final player = media;
+    if (player == null) return;
+    switch (action['command']) {
+      case final String c
+          when const {'play', 'pause', 'next', 'previous'}.contains(c):
+        await player.control(c);
+      case 'play_pause':
+        final playing = player.nowPlaying.value?['playing'] == true;
+        await player.control(playing ? 'pause' : 'play');
+      case 'mute':
+        await player.toggleMute();
+      case 'volume':
+        final v = action['volume'];
+        final level = v is num ? v : num.tryParse('$v');
+        if (level == null || !player.volumeAvailable) return;
+        await player.setVolume((level.clamp(0, 1) * 100).round());
+      case 'now_playing':
+        await player.showNowPlaying();
+    }
   }
 
   /// Counts what native dashboards are used for, by name, for Usage
