@@ -168,6 +168,7 @@ try:
         expect(install).to_be_visible()
         install.click()
         expect(page.locator('.modal-card')).to_contain_text(translated['drawerNoReleaseNotes'])
+        expect(page.locator('.modal-card')).to_contain_text(translated['aboutInstallHelp'])
         before = len(commands)
         language('en')
         expect(page.locator('.modal-card')).to_contain_text(english['drawerNoReleaseNotes'])
@@ -201,6 +202,31 @@ try:
         language('es')
         page.set_viewport_size(dict(width=390, height=900))
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        # The dialog's hint says where the install is confirmed, as the
+        # Overview's notice does: nowhere on a kiosk that installs silently,
+        # and a device without a screen has no screen to confirm it on.
+        def headless(on):
+            page.evaluate("async on => (await import('/static/headless.js')).applyHeadless(on)", on)
+        version = update['availableVersion']
+        for silent, no_screen, hint in [(True, False, 'overviewInstallSilentHelp'),
+                                        (False, True, 'overviewInstallHeadlessHelp'),
+                                        (True, True, 'overviewInstallSilentHelp'),
+                                        (False, False, 'aboutInstallHelp')]:
+            update['silent'] = silent
+            headless(no_screen)
+            about()
+            root.get_by_role('button', name=translated['deviceInstallVersion'].replace('{version}', version)).click()
+            card = page.locator('.modal-card')
+            expect(card).to_contain_text(translated[hint].replace('{version}', version))
+            for other in ['overviewInstallSilentHelp', 'overviewInstallHeadlessHelp', 'aboutInstallHelp']:
+                if other != hint:
+                    expect(card).not_to_contain_text(translated[other].replace('{version}', version))
+            language('en')
+            expect(card).to_contain_text(english[hint].replace('{version}', version))
+            language('es')
+            card.get_by_role('button', name=translated['commonCancel'], exact=True).click()
+            expect(card).to_have_count(0)
+        assert sum(path == 'commands/installUpdate' for path, _ in commands) == 1
         update.clear()
         about()
         expect(root).to_contain_text(translated['drawerUpdateCurrent'])

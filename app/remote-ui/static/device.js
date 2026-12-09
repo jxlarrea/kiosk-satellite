@@ -573,7 +573,14 @@ export function attachUpdateInstall(btn, getUpdate) {
   btn.onclick = () => {
     const upd = getUpdate();
     if (!upd?.availableVersion) return;
-    releaseNotesModal(upd.availableVersion, upd.availableNotes, 'aboutInstallHelp', () => run(upd));
+    // The hint answers where the install is confirmed the way the
+    // Overview's notice does: a kiosk that installs silently has no
+    // confirmation and a device without a screen has nowhere to show one
+    // (#1809).
+    const hintId = upd.silent ? 'overviewInstallSilentHelp'
+      : isHeadless() ? 'overviewInstallHeadlessHelp' : 'aboutInstallHelp';
+    releaseNotesModal(upd.availableVersion, upd.availableNotes, hintId, () => run(upd),
+      {version: upd.availableVersion});
   };
   // A download already in flight when this tab renders (started from the
   // device, or the page reloaded mid-download): attach to it right away
@@ -583,8 +590,9 @@ export function attachUpdateInstall(btn, getUpdate) {
 }
 
 /* The release notes of an update about to be installed, with a hint
-   under them and Cancel and Update buttons. Update calls onOk. */
-function releaseNotesModal(version, notesText, hintId, onOk) {
+   under them and Cancel and Update buttons. Update calls onOk.
+   hintValues fills the hint's placeholders. */
+function releaseNotesModal(version, notesText, hintId, onOk, hintValues = {}) {
   const shell = modalShell({
     title: t('drawerUpdateTo', {version}),
     width: 520,
@@ -620,7 +628,7 @@ function releaseNotesModal(version, notesText, hintId, onOk) {
   }
   // The hint stays visible under the notes, above the fixed actions.
   const hint = document.createElement('div');
-  setAboutLabel(hint, hintId);
+  setAboutLabel(hint, hintId, hintValues);
   hint.style.cssText =
     'flex:none; margin:14px 0 0; font-size:12.5px; color:var(--muted);';
   shell.card.insertBefore(hint, shell.foot);
