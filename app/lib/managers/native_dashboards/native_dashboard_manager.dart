@@ -853,7 +853,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       );
     }
     current.value = null;
-    moreInfo.value = null;
+    closeMoreInfo();
     popup.value = null;
     openedAt = null;
   }
@@ -862,6 +862,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// [opens] is how a cover opens, from the card that opened the dialog
   /// (its `opens`), for the dialog to draw it so.
   void showMoreInfo(String entityId, {String? opens}) {
+    _moreInfoGroups.clear();
     moreInfoOpens = opens;
     moreInfo.value = entityId;
   }
@@ -870,7 +871,37 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// it, or null for the dialog's own default.
   String? moreInfoOpens;
 
-  void closeMoreInfo() => moreInfo.value = null;
+  /// The groups whose more info led to the one on screen, the last one
+  /// first to go back to.
+  final _moreInfoGroups = <String>[];
+
+  /// Whether the more info on screen was opened from a group's, which
+  /// [moreInfoBack] returns to.
+  bool get moreInfoFromGroup => _moreInfoGroups.isNotEmpty;
+
+  /// Opens the more info of [entityId], a member of the group whose more
+  /// info is on screen, in its place.
+  void showMoreInfoMember(String entityId) {
+    final group = moreInfo.value;
+    if (group == null || group == entityId) return;
+    _moreInfoGroups.add(group);
+    moreInfoOpens = null;
+    moreInfo.value = entityId;
+  }
+
+  /// Goes back from a member's more info to its group's. False when the
+  /// dialog on screen was not opened from a group.
+  bool moreInfoBack() {
+    if (_moreInfoGroups.isEmpty || moreInfo.value == null) return false;
+    moreInfoOpens = null;
+    moreInfo.value = _moreInfoGroups.removeLast();
+    return true;
+  }
+
+  void closeMoreInfo() {
+    _moreInfoGroups.clear();
+    moreInfo.value = null;
+  }
 
   /// Saves [doc], replacing the dashboard with the same id. Refuses a path
   /// another dashboard has. While the fleet shares dashboards with this
@@ -1878,19 +1909,52 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
           : 'component.$domain.services.$service.fields.$field.name'] ??
       fallback;
 
+  /// The entity registry entry of [entityId] as Home Assistant holds it
+  /// now, with its options: a light's favorite colors are among them. Null
+  /// for an entity the registry does not hold or when it cannot be read.
+  /// Callers that ask at the same moment share one request.
+  Future<Map<String, Object?>?> registryEntry(String entityId) =>
+      _entryRequests[entityId] ??= () async {
+        try {
+          final entry = await socket.call({
+            'type': 'config/entity_registry/get',
+            'entity_id': entityId,
+          });
+          final e = entry?['success'] == true ? entry!['result'] : null;
+          return e is Map ? e.cast<String, Object?>() : null;
+        } finally {
+          unawaited(_entryRequests.remove(entityId));
+        }
+      }();
+
+  final _entryRequests = <String, Future<Map<String, Object?>?>>{};
+
+  /// Which of [entityIds] are hidden in Home Assistant, by the person or
+  /// by an integration, as a group's members are when it hides them. None
+  /// when the registry cannot be read.
+  Future<Set<String>> hiddenEntities(List<String> entityIds) async {
+    if (entityIds.isEmpty) return const {};
+    final entries = await socket.call({
+      'type': 'config/entity_registry/get_entries',
+      'entity_ids': entityIds,
+    });
+    final r = entries?['success'] == true ? entries!['result'] : null;
+    return {
+      if (r is Map)
+        for (final e in r.entries)
+          if (e.value case {'hidden_by': final String _}) '${e.key}',
+    };
+  }
+
   /// The name of the area [entityId] is in, its own or its device's, from
   /// Home Assistant's registries. Null when it has none or they cannot be
   /// read. The registries are read once a session.
   Future<String?> areaName(String entityId) async {
     if (!_entityAreas.containsKey(entityId)) {
-      final entry = await socket.call({
-        'type': 'config/entity_registry/get',
-        'entity_id': entityId,
-      });
-      if (entry?['success'] != true) return null;
-      final e = entry!['result'];
-      String? area = e is Map ? e['area_id'] as String? : null;
-      final device = e is Map ? e['device_id'] as String? : null;
+      final e = await registryEntry(entityId);
+      if (e == null) return null;
+      String? area = e['area_id'] as String?;
+      final device = e['device_id'] as String?;
       if (area == null && device != null) {
         if (_deviceAreas == null) {
           final list = await socket.call({

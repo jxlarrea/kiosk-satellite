@@ -1681,7 +1681,8 @@ void main() {
       // The area comes from the light's device.
       expect(find.text('Study'), findsOneWidget);
       expect(find.bySemanticsLabel('Apagar'), findsOneWidget);
-      expect(find.text('Temperatura de color'), findsOneWidget);
+      expect(find.bySemanticsLabel('Temperatura de color'), findsOneWidget);
+      // Its favorite colors: Home Assistant's defaults, with none saved.
       expect(find.bySemanticsLabel('2700 K'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('Apagar'));
       await tester.tap(find.bySemanticsLabel('6500 K'));
@@ -1734,7 +1735,12 @@ void main() {
       await pumpScreen(tester, const Size(960, 600));
       manager.showMoreInfo('light.office_cove_lights');
       await tester.pumpAndSettle();
-      final slider = find.bySemanticsLabel('Brightness');
+      final slider = find.byWidgetPredicate(
+        (w) =>
+            w is Semantics &&
+            w.properties.slider == true &&
+            w.properties.label == 'Brightness',
+      );
       final box = tester.getRect(slider);
       expect(box.width, greaterThan(box.height * 3));
       await tester.dragFrom(

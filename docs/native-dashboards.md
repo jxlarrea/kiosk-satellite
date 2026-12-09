@@ -209,6 +209,16 @@ Each card's **Tap** and **Hold** pick what it does:
 | Kiosk Satellite action | Runs one of the kiosk's own actions, such as opening the calendar or starting the screensaver. |
 | Nothing | Does nothing. |
 
+### More info
+
+More info is an entity's dialog: its controls, its state and how long it has been in it. A hold on a card opens it, and so does **More info** under **Tap** or **Hold**.
+
+A light's more info works as Home Assistant's does:
+
+- The buttons under the slider pick what it sets. **Brightness** is the one it starts on. **Color** shows a color wheel with every hue around it and white in the middle. Touch or drag anywhere on it to pick a color. **Color temperature** shows a slider from warm at the top to cool at the bottom. A light shows the buttons for what it supports.
+- The round swatches are the light's favorite colors, the ones saved for it in Home Assistant. A light with none saved shows Home Assistant's defaults. A tap sets the color. To add, change or remove a favorite, edit it in Home Assistant's own more info. The dialog reads them each time it opens.
+- A light group lists its lights under its own controls. Each row has the light's name, its state and its brightness slider, or a switch when the light does not dim. A tap on a row's icon turns that light on or off. A tap on the row opens that light's own more info, with its color controls, and the arrow at the top goes back to the group. Lights hidden in Home Assistant are left out, as in Home Assistant's dialog.
+
 ### Visibility
 
 A card or section can show only when every condition is met:
