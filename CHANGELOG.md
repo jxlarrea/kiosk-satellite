@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.9 - 2026-12-09
 
 ### Added
 - **Loop the pages of a Swipe card (#1790).** A native dashboard's Swipe card has a **Loop pages** switch in its settings, on the kiosk and in the remote admin. With it on, a swipe on the last page goes on to the first and a swipe back on the first goes to the last, so a set of cameras can be gone through in one direction without stopping at the end. **Auto advance** slides on to the first page the same way. It is off by default. See [Swipe and Tabs](docs/native-dashboards.md#swipe-and-tabs).
