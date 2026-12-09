@@ -1062,6 +1062,110 @@ Color temperatureColor(double celsius) {
   return stops.last.$2;
 }
 
+/// A clock's time, in light digits of [size]: with [seconds], they stand
+/// small after the minutes with their tops on the tops of the digits, and
+/// [amPm] under them. Without seconds, AM or PM follows the minutes small.
+class ClockTime extends StatelessWidget {
+  const ClockTime({
+    super.key,
+    required this.time,
+    required this.size,
+    required this.color,
+    this.seconds,
+    this.amPm,
+  });
+
+  final String time;
+  final String? seconds;
+  final String? amPm;
+  final double size;
+  final Color color;
+
+  /// How tall digits stand over the baseline, for a size of 1.
+  static const _digitHeight = .72;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(
+      fontSize: size,
+      fontWeight: FontWeight.w300,
+      color: color,
+      height: 1,
+    );
+    final seconds = this.seconds;
+    if (seconds == null) {
+      return Text.rich(
+        TextSpan(
+          text: time,
+          children: [
+            if (amPm != null)
+              TextSpan(
+                text: ' $amPm',
+                style: TextStyle(fontSize: size * .36),
+              ),
+          ],
+        ),
+        maxLines: 1,
+        style: style,
+      );
+    }
+    final small = size * .42;
+    final secondsStyle = style.copyWith(fontSize: small);
+    final amPmStyle = style.copyWith(
+      fontSize: size * .3,
+      fontWeight: FontWeight.w400,
+    );
+    final scaler = MediaQuery.textScalerOf(context);
+    double width(String? text, TextStyle style) {
+      if (text == null) return 0;
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final w = painter.width;
+      painter.dispose();
+      return w;
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Text(time, maxLines: 1, style: style),
+        SizedBox(width: size * .06),
+        // On the time's baseline, then raised by the difference of the two
+        // digit heights: the tops of the seconds meet the tops of the time.
+        // AM or PM hangs under them and takes no height of the row, which
+        // stays the time's own.
+        Transform.translate(
+          offset: Offset(0, -(size - small) * _digitHeight),
+          child: SizedBox(
+            width: math.max(
+              width(seconds, secondsStyle),
+              width(amPm, amPmStyle),
+            ),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Text(seconds, maxLines: 1, style: secondsStyle),
+                if (amPm != null)
+                  Positioned(
+                    left: 0,
+                    top: small + size * .06,
+                    child: Text(amPm!, maxLines: 1, style: amPmStyle),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// A Clock and weather card: the weather now as a big icon beside the
 /// time, then a row for each day ahead with its icon, its low, a bar from
 /// its low to its high on the week's scale and its high, today's marked
@@ -1313,50 +1417,12 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
                                         ),
                                       ],
                                     ] else
-                                      Text.rich(
-                                        TextSpan(
-                                          text: time,
-                                          children: [
-                                            if (seconds != null)
-                                              WidgetSpan(
-                                                alignment:
-                                                    PlaceholderAlignment.top,
-                                                child: Padding(
-                                                  padding: EdgeInsets.only(
-                                                    left: z.timeFont * .06,
-                                                    top: z.timeFont * .06,
-                                                  ),
-                                                  child: Text(
-                                                    seconds,
-                                                    style: TextStyle(
-                                                      fontSize:
-                                                          z.timeFont * .42,
-                                                      fontWeight:
-                                                          FontWeight.w300,
-                                                      color: t.text.withValues(
-                                                        alpha: .8,
-                                                      ),
-                                                      height: 1,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            if (amPm != null)
-                                              TextSpan(
-                                                text: ' $amPm',
-                                                style: TextStyle(
-                                                  fontSize: z.timeFont * .36,
-                                                ),
-                                              ),
-                                          ],
-                                        ),
-                                        maxLines: 1,
-                                        style: TextStyle(
-                                          fontSize: z.timeFont,
-                                          fontWeight: FontWeight.w300,
-                                          color: t.text.withValues(alpha: .8),
-                                          height: 1,
-                                        ),
+                                      ClockTime(
+                                        time: time,
+                                        seconds: seconds,
+                                        amPm: amPm,
+                                        size: z.timeFont,
+                                        color: t.text.withValues(alpha: .8),
                                       ),
                                     if (current != null) ...[
                                       SizedBox(height: z.rowFont * .45),
