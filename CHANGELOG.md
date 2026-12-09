@@ -4,10 +4,14 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 
 ## Unreleased
 
+### Added
+- **A background color for each badge (#1788).** A badge of a native dashboard's Badges card has its own **Background color** in its settings, on the kiosk and in the remote admin. One badge can stand out as a warning or a reminder while the others keep the card's color. Its name, state and icon stay readable on the color in every skin. See [Badges](docs/native-dashboards.md#badges).
+
 ### Changed
 - **Light more info: the lights of a group, favorite colors and a color wheel (#1787).** The more info dialog of a light on a native dashboard now works as Home Assistant's does. A light group lists its lights under its own controls, each with its brightness slider or a switch. A tap on one opens that light's own more info, with an arrow back to the group. The color swatches are the light's favorite colors from Home Assistant, or Home Assistant's defaults when the light has none saved, in place of a fixed list. The **Color** button shows a color wheel to pick any color from, **Color temperature** shows a warm to cool slider and **Brightness** brings the brightness slider back. See [More info](docs/native-dashboards.md#more-info).
 
 ### Fixed
+- **Notebook left a Badges card's background color off its badges.** In the Notebook skin, a Badges card with a **Background color** kept its badges as empty outlines, and a dark color left their text the color of the page. The badges are now colored in with the marker, as other cards are. On the dark page, a card or a badge in a light color such as yellow or amber now has dark text, where the pale ink was hard to read.
 - **Compass showed a black center after its native dashboard was deleted (#1785).** A Compass layout kept a native dashboard after it was deleted. With that dashboard in the center the kiosk showed a black screen. When the layout also held a Home Assistant view it showed Home Assistant's default dashboard instead. In the remote admin, **Replace** on that center listed the dashboards the kiosk still had but saved the deleted one again, so the center stayed broken. A deleted dashboard is now removed from the layout, both when it is deleted and when the app starts. A center that held it goes back to the dashboard the kiosk starts on. **Replace** now starts on a dashboard the kiosk has, on the kiosk and in the remote admin.
 - **Recent colors lost their opacity (#1786).** A color saved with **Opacity** under 100% showed fully opaque under **Recent** in the color picker, and a tap on it left the opacity slider where it was. A recent color now keeps the opacity it was saved with, on the kiosk and in the remote admin. A see-through one shows over a checkerboard, and a tap on a recent color sets its opacity too. The same color saved at two opacities is listed twice. Color pickers with no **Opacity** slider show the recent colors opaque, as before.
 

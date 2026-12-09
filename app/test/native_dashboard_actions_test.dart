@@ -162,6 +162,27 @@ void main() {
     expect(notebook.onCard(amber).cardDecoration(12).color, isNull);
     expect(notebook.onCard(amber).text, notebook.text);
     expect(notebook.onCard(navy).text, notebook.background);
+    // The same on the dark page, where the ink is the light one: it stays
+    // on red and navy, and yellow and amber take the page's dark color.
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData.dark(),
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    // The app's theme fades from light to dark.
+    await tester.pumpAndSettle();
+    final night = DashboardTheme.of(context, id: 'notebook');
+    expect(night.text.computeLuminance(), greaterThan(.5));
+    expect(night.onCard(const Color(0xFFE53935)).text, night.text);
+    expect(night.onCard(navy).text, night.text);
+    expect(night.onCard(const Color(0xFFFFEB3B)).text, night.background);
+    expect(night.onCard(amber).text, night.background);
   });
 
   test(

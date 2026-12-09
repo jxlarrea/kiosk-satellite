@@ -533,14 +533,26 @@ class DashboardTheme {
       );
     }
     if (sketch) {
-      // Marker on the page: the ink stays the notebook's while it reads on
-      // the color, else it takes the paper's.
+      // Marker on the page: the ink is the notebook's or the paper's
+      // color, whichever reads better on the color as it shows over the
+      // page.
       final seen = Color.alphaBlend(
         color.withValues(alpha: SketchFillPainter.strength * color.a),
         background,
       );
+      double contrast(Color ink) {
+        final a = seen.computeLuminance(), b = ink.computeLuminance();
+        return (math.max(a, b) + .05) / (math.min(a, b) + .05);
+      }
+
+      // The lighter of the two reads better on a color of middle
+      // lightness than its contrast says, so it gets a head start.
+      const headStart = 1.3;
+      final inkIsLighter =
+          text.computeLuminance() > background.computeLuminance();
       final readable =
-          (seen.computeLuminance() - text.computeLuminance()).abs() > .3;
+          contrast(text) * (inkIsLighter ? headStart : 1) >=
+          contrast(background) * (inkIsLighter ? 1 : headStart);
       final ink = readable ? text : background;
       return _copy(
         card: color,

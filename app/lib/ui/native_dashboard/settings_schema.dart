@@ -2881,6 +2881,14 @@ List<SettingGroup> badgeSettings(
           value: badge['color'] as String?,
           apply: (v) => set('color', v),
         ),
+        // The badge's own background over the card's.
+        SettingRow(
+          id: 'background_color',
+          kind: 'color',
+          title: l.nativeDashboardsCardBackground,
+          value: badge['background_color'] as String?,
+          apply: (v) => set('background_color', v),
+        ),
         show(
           'show_name',
           l.nativeDashboardsShowName,

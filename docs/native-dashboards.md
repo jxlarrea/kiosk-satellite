@@ -90,11 +90,11 @@ An input select or a select picks its option from a list, as in Home Assistant. 
 
 ### Colors
 
-Most cards have a **Card background** and many have an **Icon color**. Tap the color circle to pick one. **Opacity** in the color picker makes the color see-through, so the dashboard's background shows through the card. A see-through color under **Recent** shows over a checkerboard, and a tap on it sets its opacity too. A see-through color is saved as `#rrggbbaa`, the hex color with its opacity last, as CSS writes it. Cards written by hand can also use `rgba(30, 136, 229, 0.5)`.
+Most cards have a **Background color** and many have an **Icon color**. Tap the color circle to pick one. **Opacity** in the color picker makes the color see-through, so the dashboard's background shows through the card. A see-through color under **Recent** shows over a checkerboard, and a tap on it sets its opacity too. A see-through color is saved as `#rrggbbaa`, the hex color with its opacity last, as CSS writes it. Cards written by hand can also use `rgba(30, 136, 229, 0.5)`.
 
 On **Glass**, the opacity sets how strongly the color tints the glass. At 100% the tint is as strong as before, and lower values let more of the glass show through. On **Notebook** it sets how strongly the marker covers the paper.
 
-In an Entities, Glance or Badges card, each entity can have an **Icon color** of its own. It shows while the entity is on. Turn on **Icon colors when off** to keep each entity's own color while it is off too.
+In an Entities, Glance or Badges card, each entity can have an **Icon color** of its own. It shows while the entity is on. Turn on **Icon colors when off** to keep each entity's own color while it is off too. A badge can have a **Background color** of its own as well.
 
 ### Badges
 
@@ -102,7 +102,7 @@ A **Badges** card shows a row of small chips, each with an entity's icon and sta
 
 Tap a badge in the card's **Entities** list to open its own settings, with **Back** to return to the card:
 
-- **General** sets its entity, name, icon and icon color, and whether it shows its name, icon, entity picture and state. These start as the card's and follow it until the badge sets its own.
+- **General** sets its entity, name, icon, icon color and background color, and whether it shows its name, icon, entity picture and state. These start as the card's and follow it until the badge sets its own. A **Background color** makes one badge stand out from the rest, such as a red one for a warning, while the others keep the card's. Its name, state and icon stay readable on the color in every skin.
 - **Actions** sets what a tap and a hold on the badge run, such as a script or a view. **Default** runs the card's action.
 - **Visibility** shows the badge only while its conditions are met, such as a garage door badge only while the door is open or a weather alert badge only while an alert is active. The badges around it close the gap. When none of the card's badges show, the card takes no room.
 

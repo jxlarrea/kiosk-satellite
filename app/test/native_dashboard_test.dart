@@ -2368,6 +2368,88 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a badge draws on its own background color', (tester) async {
+      final doc = officeDoc();
+      final view = (doc['views'] as List).first as Map;
+      view['header'] = {
+        'cards': [
+          {
+            'type': 'badges',
+            'show_state': false,
+            // A dark card color, which puts light text on the badges
+            // that take it.
+            'background_color': '#102040',
+            'entities': [
+              {
+                'entity': 'light.office_cove_lights',
+                'name': 'Warning',
+                'background_color': '#ffeb3b',
+              },
+              {'entity': 'cover.office_curtains', 'name': 'Plain'},
+            ],
+          },
+        ],
+      };
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      seedStates();
+      const yellow = Color(0xFFFFEB3B), navy = Color(0xFF102040);
+      Color? fillOf(String name) => tester
+          .widgetList<DecoratedBox>(
+            find.ancestor(
+              of: find.text(name),
+              matching: find.byType(DecoratedBox),
+            ),
+          )
+          .map((b) => b.decoration)
+          .whereType<BoxDecoration>()
+          .map((d) => d.color ?? d.gradient?.colors.last)
+          .nonNulls
+          .firstOrNull;
+      Color inkOf(String name) =>
+          tester.widget<Text>(find.text(name)).style!.color!;
+      Color? markerOf(String name) => tester
+          .widgetList<CustomPaint>(
+            find.ancestor(
+              of: find.text(name),
+              matching: find.byType(CustomPaint),
+            ),
+          )
+          .map((p) => p.painter)
+          .whereType<SketchFillPainter>()
+          .firstOrNull
+          ?.color;
+
+      // The badge in its own color, the other in the card's.
+      manager.themeId.value = 'default';
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(fillOf('Warning'), yellow);
+      expect(fillOf('Plain'), navy);
+      // Dark text on the yellow one, light on the navy one.
+      expect(inkOf('Warning').computeLuminance(), lessThan(.2));
+      expect(inkOf('Plain').computeLuminance(), greaterThan(.8));
+
+      // Glass tints the chip with it.
+      manager.themeId.value = 'glass';
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(fillOf('Warning')!.withValues(alpha: 1), yellow);
+      expect(fillOf('Plain')!.withValues(alpha: 1), navy);
+
+      // Notebook colors the chip in with a marker, each in its own
+      // color, and the text reads on it.
+      manager.themeId.value = 'notebook';
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(markerOf('Warning'), yellow);
+      expect(markerOf('Plain'), navy);
+      final paper = DashboardTheme.of(
+        tester.element(find.text('Warning')),
+        id: 'notebook',
+      );
+      expect(inkOf('Warning'), paper.text);
+      expect(inkOf('Plain'), paper.background);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a Digital clock and a Clock and weather card hide parts', (
       tester,
     ) async {

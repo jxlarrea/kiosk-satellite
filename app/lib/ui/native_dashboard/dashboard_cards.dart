@@ -239,7 +239,9 @@ class DashboardCardView extends StatelessWidget {
     'navigation' => NavigationCard(card: card, scope: scope),
     'glance' => GlanceCard(card: card, scope: scope),
     'picture' => PictureCard(card: card, scope: scope),
-    'badges' => BadgesCard(card: card, scope: scope),
+    // A badge of its own background color starts over from the theme the
+    // card was given, not from one made for the card's own color.
+    'badges' => BadgesCard(card: card, scope: scope, plain: this.scope.theme),
     'clock' => DigitalClockCard(card: card, scope: scope),
     'mini-media-player' => MiniMediaPlayerCard(card: card, scope: scope),
     'markdown' => MarkdownCard(card: card, scope: scope),

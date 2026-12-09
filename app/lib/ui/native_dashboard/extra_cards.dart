@@ -351,13 +351,24 @@ double badgeWidth(DashboardMetrics m) => m.rowHeight < 56 ? 140 : 170;
 /// and its state (and name when asked), wrapping onto more lines when they
 /// do not fit, left, centered or right. Made for a view's header. Each
 /// badge can set what it shows, its own tap and hold actions and its own
-/// visibility conditions, else it takes the card's. A tap opens more info
+/// visibility conditions, else it takes the card's. A badge can have a
+/// background color of its own too, over the card's. A tap opens more info
 /// unless one of them says otherwise. The editor shows every badge.
 class BadgesCard extends StatelessWidget {
-  const BadgesCard({super.key, required this.card, required this.scope});
+  const BadgesCard({
+    super.key,
+    required this.card,
+    required this.scope,
+    this.plain,
+  });
 
   final DashboardCard card;
   final CardScope scope;
+
+  /// The theme before the card's own background color was put on it,
+  /// which a badge's own background color starts from. [scope]'s when
+  /// null.
+  final DashboardTheme? plain;
 
   @override
   Widget build(BuildContext context) {
@@ -398,7 +409,13 @@ class BadgesCard extends StatelessWidget {
             _ => WrapAlignment.center,
           },
           children: [
-            for (final row in rows) _Badge(row: row, card: card, scope: scope),
+            for (final row in rows)
+              _Badge(
+                row: row,
+                card: card,
+                scope: scope,
+                plain: plain ?? scope.theme,
+              ),
           ],
         ),
       ),
@@ -407,14 +424,29 @@ class BadgesCard extends StatelessWidget {
 }
 
 class _Badge extends StatelessWidget {
-  const _Badge({required this.row, required this.card, required this.scope});
+  const _Badge({
+    required this.row,
+    required this.card,
+    required this.scope,
+    required this.plain,
+  });
 
   final Map<String, Object?> row;
   final DashboardCard card;
+
+  /// The card's scope, and the theme before the card's own background
+  /// color was put on it.
   final CardScope scope;
+  final DashboardTheme plain;
 
   @override
   Widget build(BuildContext context) {
+    // The badge's own background color over the card's, with text and an
+    // icon that read on it.
+    final fill = plain.namedColor(row['background_color']);
+    final scope = fill == null
+        ? this.scope
+        : this.scope.withTheme(plain.onCard(fill));
     final m = scope.metrics, t = scope.theme;
     final id = row['entity'] as String;
     // The badge's own, else the card's.
@@ -515,8 +547,16 @@ class _Badge extends StatelessWidget {
             ),
           ),
         );
+        // On Notebook the chip is an ink outline, and a color of its own
+        // is marker inside it, as a card's is.
         return t.sketch
             ? CustomPaint(
+                painter: t.card.a == 0
+                    ? null
+                    : SketchFillPainter(
+                        color: t.card,
+                        paperIsLight: t.background.computeLuminance() > .4,
+                      ),
                 foregroundPainter: SketchBoxPainter(color: t.cardBorder),
                 child: chip,
               )

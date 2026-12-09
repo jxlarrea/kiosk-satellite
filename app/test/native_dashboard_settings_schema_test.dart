@@ -838,6 +838,24 @@ void main() {
       ((next['entities'] as List)[1] as Map).containsKey('show_name'),
       isFalse,
     );
+    // Its own background color, which Default clears.
+    expect(row(groups, 'background_color').kind, 'color');
+    expect(row(groups, 'background_color').value, isNull);
+    next = row(groups, 'background_color').apply!('#e5393580');
+    expect((next['entities'] as List)[1], {
+      'entity': 'sensor.nws',
+      'name': 'Alerts',
+      'background_color': '#e5393580',
+    });
+    expect((next['entities'] as List)[0], {'entity': 'cover.garage'});
+    expect(next.containsKey('background_color'), isFalse);
+    final colored = badgeSettings(context, next, 1);
+    expect(row(colored, 'background_color').value, '#e5393580');
+    next = row(colored, 'background_color').apply!(null);
+    expect((next['entities'] as List)[1], {
+      'entity': 'sensor.nws',
+      'name': 'Alerts',
+    });
     // Its own tap action, under Default, which runs the card's.
     expect(row(groups, 'tap_action').options.first.$2, contains('More info'));
     next = row(groups, 'tap_action').apply!('perform-action');
