@@ -231,6 +231,49 @@ void main() {
     expect(const CompassLayout().withNativeHome(null).center, CompassView.home);
   });
 
+  test('a native dashboard that is gone leaves the layout', () {
+    CompassLayout layout(Map<String, Object?> json) =>
+        CompassLayout.decode(jsonEncode(json));
+
+    // One in the center gives way to the start dashboard and one on a side
+    // goes. The ones the kiosk has stay where they are.
+    final dropped = layout({
+      'center': {'kind': 'native_dashboard', 'path': 'testing'},
+      'right': [
+        {'kind': 'native_dashboard', 'path': 'kept'},
+        {'kind': 'native_dashboard', 'path': 'old'},
+      ],
+      'left': [
+        {'kind': 'menu'},
+      ],
+    }).withNativesAmong({'kept', 'other'});
+    expect(dropped.center, CompassView.home);
+    expect(dropped.right, [
+      const CompassView('native_dashboard', path: 'kept'),
+    ]);
+    expect(dropped.left, [CompassView.menu]);
+
+    // The start dashboard placed on a side as well goes in once.
+    final once = layout({
+      'center': {'kind': 'native_dashboard', 'path': 'testing'},
+      'right': [
+        {'kind': 'dashboard', 'path': ''},
+        {'kind': 'dashboard', 'path': 'home/kitchen'},
+      ],
+    }).withNativesAmong(const {});
+    expect(once.center, CompassView.home);
+    expect(once.right, [const CompassView('dashboard', path: 'home/kitchen')]);
+
+    // A layout whose native dashboards are all there is the same object.
+    // So is one that holds none.
+    final whole = layout({
+      'center': {'kind': 'native_dashboard', 'path': 'kept'},
+    });
+    expect(identical(whole.withNativesAmong({'kept'}), whole), isTrue);
+    const none = CompassLayout();
+    expect(identical(none.withNativesAmong(const {}), none), isTrue);
+  });
+
   test('Set as default replaces a native view, else a dashboard view, '
       'else takes a free spot', () {
     const native = CompassView('native_dashboard', path: 'new');

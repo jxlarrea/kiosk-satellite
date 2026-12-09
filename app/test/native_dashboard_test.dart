@@ -1429,6 +1429,42 @@ void main() {
       manager.setHomeLink('');
     });
 
+    test('a deleted dashboard is taken out of what holds it', () async {
+      final had = <Set<String>>[];
+      manager.onDashboardsGone = () async =>
+          had.add({for (final d in manager.dashboards.value.values) d.path});
+      await manager.put({...officeDoc(), 'id': 'other', 'path': 'other'});
+      expect(had, isEmpty);
+      // Asked once the dashboard is gone, with what is left.
+      expect(await manager.delete('other'), isTrue);
+      expect(had, hasLength(1));
+      expect(had.single, isNot(contains('other')));
+      expect(had.single, contains('office'));
+      // Nothing went, nothing to take out.
+      expect(await manager.delete('other'), isFalse);
+      expect(had, hasLength(1));
+
+      // Asked at start as well, for a layout that held one deleted before.
+      final log = Logger();
+      final again = NativeDashboardManager(
+        EventBus(),
+        CommandRegistry(log),
+        log,
+        baseUrl: () => '',
+        token: () => '',
+        language: () => 'en',
+        directory: () async => dir,
+        socket: _FakeSocket(log),
+      );
+      final atStart = <Set<String>>[];
+      again.onDashboardsGone = () async =>
+          atStart.add({for (final d in again.dashboards.value.values) d.path});
+      await again.init();
+      expect(atStart, [
+        {'office'},
+      ]);
+    });
+
     testWidgets('the start dashboard opens and edits where it is', (
       tester,
     ) async {

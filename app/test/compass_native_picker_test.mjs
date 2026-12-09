@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import vm from 'node:vm';
+
+// The Compass view picker of the remote admin. Replacing a native dashboard
+// view whose dashboard was deleted started on the deleted path. That path
+// is not in the list, so the list showed another dashboard and Replace
+// saved the deleted one again (issue #1785).
+const source = readFileSync(new URL('../remote-ui/static/compass.js', import.meta.url), 'utf8');
+const start = source.indexOf('function pickView(');
+const pickView = source.slice(start, source.indexOf('\n}\n', start) + 2);
+
+class Element {
+  constructor(tag) { this.tag = tag; this.children = []; this.listeners = {}; }
+  append(...nodes) { this.children.push(...nodes); }
+  appendChild(node) { this.children.push(node); }
+  replaceChildren() { this.children = []; }
+  addEventListener(name, fn) { (this.listeners[name] ||= []).push(fn); }
+  fire(name) { (this.listeners[name] || []).forEach((fn) => fn({ type: name })); }
+}
+
+function all(node, out = []) {
+  out.push(node);
+  for (const child of node.children) all(child, out);
+  return out;
+}
+
+// Opens the picker over `layout` to replace `replacing`, with `natives` as
+// the kiosk's native dashboards, loaded already or still on the way.
+function open({ natives, layout, replacing, loaded = true }) {
+  const shell = { body: new Element('div'), foot: new Element('div'), close() {} };
+  let arrive = null;
+  const context = vm.createContext({
+    KINDS: ['dashboard', 'native_dashboard', 'menu'],
+    document: { createElement: (tag) => new Element(tag) },
+    modalShell: () => shell,
+    t: (_key, _args, english) => english,
+    icon: () => new Element('svg'),
+    kindLabel: (kind) => kind,
+    holds: () => false,
+    configurable: () => true,
+    pathTaken: () => false,
+    homePath: () => '',
+    dashboardField: () => ({ el: new Element('div') }),
+    cameraList: [],
+    cameraViews: () => [],
+    loadCameraViews: async () => [],
+    nativeList: loaded ? natives : null,
+    nativeDashboards: () => context.nativeList || [],
+    loadNativeDashboards: () => new Promise((resolve) => {
+      arrive = () => { context.nativeList = natives; resolve(natives); };
+    }),
+    nativeTaken: (l, path, old) => [l.center, ...l.up, ...l.right, ...l.down, ...l.left]
+      .some((v) => v.kind === 'native_dashboard' && v.path === path
+        && !(old && old.kind === 'native_dashboard' && old.path === v.path)),
+  });
+  vm.runInContext(`${pickView}\nglobalThis.pickView = pickView;`, context);
+  const picked = context.pickView({ title: 'Change the center view', confirm: 'Replace', layout, replacing });
+  return {
+    picked,
+    arrive: () => arrive(),
+    replace: () => shell.foot.children.find((b) => b.className === 'btn-primary').fire('click'),
+    shown: () => all(shell.body).filter((n) => n.tag === 'option' && n.selected).map((n) => n.value),
+  };
+}
+
+const gone = { kind: 'native_dashboard', path: 'testing', id: '' };
+const layoutWith = (center) => ({ center, up: [], right: [], down: [], left: [{ kind: 'menu', path: '', id: '' }] });
+const stockPot = [{ path: 'stock-pot', title: 'Stock Pot Native' }];
+
+test('replacing a deleted native dashboard starts on one the kiosk has', async () => {
+  const picker = open({ natives: stockPot, layout: layoutWith(gone), replacing: gone });
+  assert.deepEqual(picker.shown(), ['stock-pot']);
+  picker.replace();
+  assert.deepEqual({ ...(await picker.picked) }, { kind: 'native_dashboard', path: 'stock-pot', id: '' });
+});
+
+test('a deleted one gives way once the dashboards arrive', async () => {
+  const picker = open({ natives: stockPot, layout: layoutWith(gone), replacing: gone, loaded: false });
+  picker.arrive();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(picker.shown(), ['stock-pot']);
+  picker.replace();
+  assert.equal((await picker.picked).path, 'stock-pot');
+});
+
+test('a native dashboard the kiosk still has stays picked', async () => {
+  const kept = { kind: 'native_dashboard', path: 'office', id: '' };
+  const natives = [{ path: 'home', title: 'Home' }, { path: 'office', title: 'Office' }];
+  for (const loaded of [true, false]) {
+    const picker = open({ natives, layout: layoutWith(kept), replacing: kept, loaded });
+    if (!loaded) {
+      picker.arrive();
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    assert.deepEqual(picker.shown(), ['office']);
+    picker.replace();
+    assert.equal((await picker.picked).path, 'office');
+  }
+});

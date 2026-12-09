@@ -883,6 +883,22 @@ class AppContainer {
         await settings.set(startUrl, page, source: 'native_dashboards');
       }
     };
+    // A native dashboard that is gone leaves the Compass layout as well.
+    // Left in the center it had nothing to draw: the screen was black. It
+    // showed the dashboard page under it when the layout held one (issue
+    // #1785).
+    nativeDashboards.onDashboardsGone = () async {
+      final stored = CompassLayout.decode(settings.get(navCompassLayout));
+      final layout = stored.withNativesAmong({
+        for (final d in nativeDashboards.dashboards.value.values) d.path,
+      });
+      if (identical(layout, stored)) return;
+      await settings.setFromJson(
+        navCompassLayout.key,
+        layout.encode(),
+        source: 'native_dashboards',
+      );
+    };
     nativeDashboards.themeId.value = settings.get(nativeDashboardsTheme);
     // Followed rather than read once: the platform seeds it after start,
     // and a kiosk that starts with no network hears no change of it.

@@ -273,6 +273,30 @@ class CompassLayout {
     );
   }
 
+  /// The layout without the native dashboards that are not among [paths],
+  /// the paths of the ones the kiosk has: such a view has nothing to draw
+  /// (issue #1785). One in the center gives way to the dashboard the kiosk
+  /// starts on and one on a side goes. Unchanged, the same object, when
+  /// every native dashboard placed is there.
+  CompassLayout withNativesAmong(Set<String> paths) {
+    bool gone(CompassView view) => view.isNative && !paths.contains(view.path);
+    if (!slots.any((slot) => gone(viewAt(slot)!))) return this;
+    final middle = gone(center) ? CompassView.home : center;
+    // The start dashboard placed on a side too goes, as a layout holds
+    // each view once.
+    List<CompassView> side(List<CompassView> views) => [
+      for (final view in views)
+        if (!gone(view) && view != middle) view,
+    ];
+    return CompassLayout(
+      center: middle,
+      up: side(up),
+      right: side(right),
+      down: side(down),
+      left: side(left),
+    );
+  }
+
   /// Every dashboard view placed, the center first.
   List<CompassView> get dashboards => [
     for (final slot in slots)

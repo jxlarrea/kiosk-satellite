@@ -264,6 +264,18 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     await onHomeGone();
   }
 
+  /// Takes the dashboards that are not stored out of what still holds
+  /// them. Set by the app, which drops them from the Compass layout.
+  Future<void> Function() onDashboardsGone = () async {};
+
+  /// What links to a dashboard that is not stored lets go of it: the start
+  /// URL first, as the Compass layout puts the start dashboard in the
+  /// center a dashboard left.
+  Future<void> _dropMissing() async {
+    await _dropMissingHome();
+    await onDashboardsGone();
+  }
+
   final entities = EntityStore();
 
   /// Home Assistant's words in the app's language: its `entity_component`
@@ -595,7 +607,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       // For a reader that listed them before they were read.
       bus.publish(const NativeDashboardsChanged());
       // A fleet that shares dashboards may still bring it.
-      if (_fleetToken == null) await _dropMissingHome();
+      if (_fleetToken == null) await _dropMissing();
     } catch (e) {
       log.warn(name, 'Could not read the stored dashboards: $e');
     }
@@ -950,7 +962,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       await _markFleet({..._fleetIds}..remove(id));
     }
     final removed = await _remove(id);
-    await _dropMissingHome();
+    await _dropMissing();
     return removed;
   }
 
@@ -1066,7 +1078,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       );
     }
     await _remove(id);
-    await _dropMissingHome();
+    await _dropMissing();
   }
 
   @override
@@ -1111,7 +1123,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       }
     }
     await _markFleet(incoming.keys.toSet(), token: token);
-    await _dropMissingHome();
+    await _dropMissing();
     return [
       for (final d in dashboards.value.values)
         if (!incoming.containsKey(d.id)) d.toJson(),

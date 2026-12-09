@@ -53,7 +53,7 @@ The pencil beside a dashboard opens the editor where you are: on the kiosk's scr
 | Export as file | Saves the dashboard as a file. See [Sharing a dashboard](#sharing-a-dashboard). |
 | Duplicate | Makes a copy with its own name. |
 | Rename | Changes its name. |
-| Delete | Asks first. Links that open it stop working. |
+| Delete | Asks first. Links that open it stop working. With [Compass](navigation.md#compass) navigation it is removed from the layout. If it was the center, the center goes back to the dashboard the kiosk starts on. |
 
 ## Editing
 

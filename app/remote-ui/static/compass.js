@@ -443,13 +443,20 @@ export function compassLayoutRow(row, s, save) {
 function pickView({ title, confirm, layout, replacing = null }) {
   return new Promise((resolve) => {
     if (!cameraList) loadCameraViews().then(() => paint());
-    if (!nativeList) loadNativeDashboards().then(() => { native ||= firstNative(); paint(); });
+    if (!nativeList) loadNativeDashboards().then(() => { native = startNative(); paint(); });
     let kind = replacing ? replacing.kind : null;
     let path = replacing?.kind === 'dashboard' ? replacing.path : '';
-    // The native dashboard: the one replaced, or the first not placed yet.
-    const firstNative = () => (nativeDashboards().find((d) => !nativeTaken(layout, d.path, replacing))
-      || nativeDashboards()[0])?.path || '';
-    let native = replacing?.kind === 'native_dashboard' ? replacing.path : firstNative();
+    // The native dashboard: the one replaced while the kiosk still has it.
+    // Otherwise the first not placed yet. One that is gone is not in the
+    // list, so the list would show another one and the gone one would be
+    // saved again (issue #1785).
+    const startNative = () => {
+      const list = nativeDashboards();
+      if (replacing?.kind === 'native_dashboard'
+        && (!nativeList || list.some((d) => d.path === replacing.path))) return replacing.path;
+      return (list.find((d) => !nativeTaken(layout, d.path, replacing)) || list[0])?.path || '';
+    };
+    let native = startNative();
     const views = cameraViews();
     let camera = replacing?.kind === 'camera' ? replacing.id
       : (views.find((v) => v.isDefault)?.id || views[0]?.id || '');

@@ -845,20 +845,31 @@ class _CompassViewDialogState extends State<_CompassViewDialog> {
       (path: d.path, title: d.title),
   ]..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
 
-  /// The native dashboard picked: the one being replaced, or the first the
-  /// layout does not hold yet.
-  late String _native = widget.replacing?.isNative == true
-      ? widget.replacing!.path
-      : (_natives
-                .where(
-                  (d) => !widget.layout.holds(
-                    CompassView('native_dashboard', path: d.path),
-                  ),
-                )
-                .firstOrNull
-                ?.path ??
-            _natives.firstOrNull?.path ??
-            '');
+  /// The native dashboard picked: the one being replaced while the kiosk
+  /// still has it. Otherwise the first the layout does not hold yet. One
+  /// that is gone is not in the list to pick, so it would be saved again
+  /// unseen (issue #1785).
+  late String _native = _startNative();
+
+  String _startNative() {
+    final natives = _natives;
+    final replacing = widget.replacing;
+    if (replacing != null &&
+        replacing.isNative &&
+        natives.any((d) => d.path == replacing.path)) {
+      return replacing.path;
+    }
+    return natives
+            .where(
+              (d) => !widget.layout.holds(
+                CompassView('native_dashboard', path: d.path),
+              ),
+            )
+            .firstOrNull
+            ?.path ??
+        natives.firstOrNull?.path ??
+        '';
+  }
 
   /// Whether the native dashboard picked is in the layout already, in
   /// another place than the one being replaced.
