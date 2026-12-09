@@ -10,6 +10,7 @@ import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 import 'settings_schema.dart';
 import 'card_picture.dart';
+import 'wood_material.dart';
 
 /// Home Assistant's Glance, Picture and entity badge cards.
 
@@ -68,13 +69,18 @@ double glanceItemHeight(DashboardCard card, DashboardMetrics m) {
 /// The icon color of an entity row of an Entities, Glance or Badges
 /// [card]: the row's own color while the entity is on, else the state's.
 /// While it is off the icon is muted, unless the card's
-/// `color_when_off` keeps the row's own color then too.
+/// `color_when_off` keeps the row's own color then too. [ruled] is the
+/// color the card's color rules give the row, which shows whatever the
+/// state.
 Color rowIconColor(
   DashboardTheme t,
   Map<String, Object?> card,
   Map<String, Object?> row,
-  EntityState? s,
-) {
+  EntityState? s, {
+  String? ruled,
+}) {
+  final held = settingColor(ruled);
+  if (held != null) return held;
   final own = settingColor(row['color']);
   if (entityIsActive(s)) return own ?? t.domainColor(s);
   return own != null && card['color_when_off'] == true ? own : t.muted;
@@ -141,7 +147,7 @@ class GlanceCard extends StatelessWidget {
                             child: i >= rows.length
                                 ? const SizedBox.shrink()
                                 : _GlanceItem(
-                                    card: card.config,
+                                    card: card,
                                     row: rows[i],
                                     scope: scope,
                                     names: names,
@@ -171,7 +177,7 @@ class _GlanceItem extends StatelessWidget {
     required this.states,
   });
 
-  final Map<String, Object?> card;
+  final DashboardCard card;
   final Map<String, Object?> row;
   final CardScope scope;
   final bool names;
@@ -224,7 +230,13 @@ class _GlanceItem extends StatelessWidget {
                         fallback: MdiIcon(
                           name: s?.icon ?? domainIcon(s),
                           size: 24,
-                          color: rowIconColor(scope.theme, card, row, s),
+                          color: rowIconColor(
+                            scope.theme,
+                            card.config,
+                            row,
+                            s,
+                            ruled: scope.rowColors(context, card, id).color,
+                          ),
                           fallback: Icons.circle_outlined,
                         ),
                       )
@@ -233,7 +245,13 @@ class _GlanceItem extends StatelessWidget {
                         name:
                             row['icon'] as String? ?? s?.icon ?? domainIcon(s),
                         size: 24,
-                        color: rowIconColor(scope.theme, card, row, s),
+                        color: rowIconColor(
+                          scope.theme,
+                          card.config,
+                          row,
+                          s,
+                          ruled: scope.rowColors(context, card, id).color,
+                        ),
                         fallback: Icons.circle_outlined,
                       ),
                   if (states)
@@ -441,9 +459,22 @@ class _Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The badge's own background color over the card's, with text and an
-    // icon that read on it.
-    final fill = plain.namedColor(row['background_color']);
+    // The card's color rules give the badge its colors by its entity.
+    if (card.colorRules.isEmpty) {
+      return _draw(context, const (color: null, background: null));
+    }
+    final id = row['entity'] as String;
+    return ValueListenableBuilder<EntityState?>(
+      valueListenable: scope.manager.entities.watch(id),
+      builder: (context, _, _) =>
+          _draw(context, scope.rowColors(context, card, id)),
+    );
+  }
+
+  Widget _draw(BuildContext context, RuledColors ruled) {
+    // The badge's own background color over the card's, or the one a color
+    // rule gives it, with text and an icon that read on it.
+    final fill = plain.namedColor(ruled.background ?? row['background_color']);
     final scope = fill == null
         ? this.scope
         : this.scope.withTheme(plain.onCard(fill));
@@ -475,7 +506,13 @@ class _Badge extends StatelessWidget {
         final glyph = MdiIcon(
           name: row['icon'] as String? ?? s?.icon ?? domainIcon(s),
           size: m.rowHeight < 56 ? 20 : 22,
-          color: rowIconColor(scope.theme, card.config, row, s),
+          color: rowIconColor(
+            scope.theme,
+            card.config,
+            row,
+            s,
+            ruled: ruled.color,
+          ),
           fallback: Icons.circle_outlined,
         );
         final picture = pictures && row['icon'] == null
@@ -547,6 +584,16 @@ class _Badge extends StatelessWidget {
             ),
           ),
         );
+        // On Wood a badge of a color is a small panel stained with it, as
+        // a card of a color is. One with no color lies on the page.
+        if (t.wood && t.ownFill != null) {
+          return WoodBody(
+            dark: !t.daylight,
+            radius: BorderRadius.circular(h / 2),
+            stain: t.ownFill,
+            child: chip,
+          );
+        }
         // On Notebook the chip is an ink outline, and a color of its own
         // is marker inside it, as a card's is.
         return t.sketch

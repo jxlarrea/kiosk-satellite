@@ -11825,6 +11825,19 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsAddColor => 'Додати колір';
 
   @override
+  String get nativeDashboardsColorRules => 'Кольори за станом';
+
+  @override
+  String get nativeDashboardsColorRulesHint =>
+      'Показується перший колір, умови якого виконано.';
+
+  @override
+  String get nativeDashboardsCardEntity => 'Сутність картки';
+
+  @override
+  String get nativeDashboardsEachEntity => 'Кожна сутність картки';
+
+  @override
   String get nativeDashboardsPointsPerHour => 'Точок на годину';
 
   @override

@@ -353,7 +353,7 @@ class DashboardSection {
 }
 
 class DashboardCard {
-  DashboardCard._(this.config, this.id);
+  DashboardCard._(this.config, this.id, {this.ruled});
 
   factory DashboardCard.fromJson(
     Map<String, Object?> json,
@@ -365,6 +365,41 @@ class DashboardCard {
 
   final Map<String, Object?> config;
   final String id;
+
+  /// The colors the card's color rules give it now, once they were
+  /// checked: [withRuled] made this card. Null on a card as it is stored.
+  final RuledColors? ruled;
+
+  /// The card's `color_rules`: the colors it wears while their conditions
+  /// are met, in place of its own.
+  late final List<Map<String, Object?>> colorRules = colorRulesOf(
+    config['color_rules'],
+  );
+
+  /// Whether the color rules are about each entity of the card's list, as
+  /// on an Entities, a Glance or a Badges card, and color its rows. On
+  /// another card they are about its own entity and color the card.
+  bool get rulesColorRows => rowRuledCardTypes.contains(type);
+
+  /// This card with its color rules checked: wearing [colors] as its
+  /// `color` and `background_color` where they give one. A card whose
+  /// rules color its rows keeps its own.
+  DashboardCard withRuled(RuledColors colors) => DashboardCard._(
+    rulesColorRows
+        ? config
+        : Map.unmodifiable({
+            ...config,
+            'color': ?colors.color,
+            'background_color': ?colors.background,
+          }),
+    id,
+    ruled: colors,
+  );
+
+  /// Whether the card's icon color comes from a color rule, so it shows
+  /// whatever the entity's state: a rule that turns a closed window green
+  /// shows the green while the window is closed.
+  bool get holdsColor => !rulesColorRows && ruled?.color != null;
 
   String get type => _string(config['type']) ?? 'tile';
 
@@ -612,10 +647,15 @@ class DashboardCard {
     if (config['sub_button'] case final List list)
       for (final b in list)
         if (b is Map && b['entity'] is String) b['entity'] as String,
+    // What its color rules read besides its own entity.
+    for (final rule in colorRules) ...conditionEntities(rule['conditions']),
   };
 }
 
 String? _string(Object? v) => v is String && v.isNotEmpty ? v : null;
+
+/// The card types whose color rules color each entity of their list.
+const rowRuledCardTypes = {'entities', 'glance', 'badges'};
 
 /// The card types that hold cards of their own under `cards`.
 const holderCardTypes = {

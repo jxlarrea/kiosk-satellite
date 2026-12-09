@@ -3434,6 +3434,12 @@ class _SchemaRowState extends State<_SchemaRow> {
           onChanged: (list, {merge}) =>
               widget.onChanged(list, merge: merge != null),
         );
+      case 'color_rules':
+        return _ColorRules(
+          row: row,
+          manager: widget.manager,
+          onChanged: widget.onChanged,
+        );
       case 'columns':
         final pct = [for (final v in row.value as List) (v as num).toInt()];
         return Column(
@@ -4359,6 +4365,119 @@ class _Thresholds extends StatelessWidget {
   }
 }
 
+/// A card's colors by state: each a box with the colors it gives, of the
+/// row's [SettingRow.options], over the conditions it shows under, then
+/// Add color. The first whose conditions are met gives the card each
+/// color.
+class _ColorRules extends StatelessWidget {
+  const _ColorRules({
+    required this.row,
+    required this.manager,
+    required this.onChanged,
+  });
+
+  final SettingRow row;
+  final NativeDashboardManager manager;
+  final void Function(Object? value, {bool merge}) onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10n(context);
+    final scheme = Theme.of(context).colorScheme;
+    final rules = [
+      for (final r in row.value as List? ?? const [])
+        (r as Map).cast<String, Object?>(),
+    ];
+    void write(int i, Map<String, Object?> rule, {bool merge = false}) =>
+        onChanged([
+          for (final (j, x) in rules.indexed) j == i ? rule : x,
+        ], merge: merge);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(
+            l.nativeDashboardsColorRulesHint,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              fontSize: 12.5,
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+        for (final (i, rule) in rules.indexed)
+          Container(
+            // New boxes when a rule comes or goes, so the fields of the
+            // ones after it start from their own conditions.
+            key: ValueKey((rules.length, i)),
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+            decoration: BoxDecoration(
+              border: Border.all(color: scheme.outlineVariant),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: IconButton(
+                    tooltip: l.commonRemove,
+                    icon: const Icon(Icons.delete_outline, size: 20),
+                    onPressed: () => onChanged([...rules]..removeAt(i)),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (key, title) in row.options)
+                        IconColorField(
+                          value: rule[key] as String?,
+                          title: title,
+                          onChanged: (c) => write(i, withField(rule, key, c)),
+                        ),
+                      VisibilityRows(
+                        conditions: rule['conditions'],
+                        manager: manager,
+                        hint: false,
+                        // The entity they are about where they name none.
+                        subject: row.shown,
+                        ownEntity: row.placeholder,
+                        onChanged: (list, {merge}) => write(
+                          i,
+                          withField(rule, 'conditions', list),
+                          merge: merge != null,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            // The schema starts it under the state the entity has now.
+            onPressed: () => onChanged([
+              ...rules,
+              {
+                'conditions': [
+                  {'condition': 'state'},
+                ],
+              },
+            ]),
+            icon: const Icon(Icons.add),
+            label: Text(l.nativeDashboardsAddColor),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// The views of a dashboard in the order of their tabs, each with its icon
 /// and name, dragged by the handle into another place. The view whose
 /// settings are open is marked.
@@ -5044,9 +5163,22 @@ class VisibilityRows extends StatelessWidget {
     required this.onChanged,
     required this.manager,
     this.depth = 0,
+    this.hint = true,
+    this.subject,
+    this.ownEntity,
   });
 
   final Object? conditions;
+
+  /// Whether the line that says when the part shows stands over them. The
+  /// conditions of a color rule have their own.
+  final bool hint;
+
+  /// The entity a condition that names none is about, as a color rule's
+  /// are about the card's own, and what its Entity field says then. With
+  /// no [ownEntity] every condition names its entity.
+  final String? subject;
+  final String? ownEntity;
 
   /// The new list, empty when the last condition went.
   final void Function(List<Map<String, Object?>> list, {String? merge})
@@ -5068,7 +5200,7 @@ class VisibilityRows extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (depth == 0)
+        if (depth == 0 && hint)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
@@ -5086,6 +5218,8 @@ class VisibilityRows extends StatelessWidget {
             condition: c,
             manager: manager,
             depth: depth,
+            subject: subject,
+            ownEntity: ownEntity,
             onChanged: (next, {merge}) => onChanged(
               [...list]..[i] = next,
               merge: merge == null ? null : '$i:$merge',
@@ -5188,11 +5322,15 @@ class _ConditionBox extends StatefulWidget {
     required this.depth,
     required this.onChanged,
     required this.onRemove,
+    this.subject,
+    this.ownEntity,
   });
 
   final Map<String, Object?> condition;
   final NativeDashboardManager manager;
   final int depth;
+  final String? subject;
+  final String? ownEntity;
   final void Function(Map<String, Object?> next, {String? merge}) onChanged;
   final VoidCallback onRemove;
 
@@ -5241,9 +5379,12 @@ class _ConditionBoxState extends State<_ConditionBox> {
       title: l.screensaverOverlayEntity,
       spec: entitySpec(context, widget.manager.commands),
       selected: c['entity'] as String?,
+      // Cleared, the condition is about the card's own entity again.
+      allowClear: widget.ownEntity != null && c['entity'] != null,
     );
-    final id = picked?.id;
-    if (id == null || !mounted) return;
+    if (picked == null || !mounted) return;
+    final id = picked.id;
+    if (id == null && widget.ownEntity == null) return;
     // Another entity has its own states to pick from.
     if (id != c['entity']) setState(() => _other = false);
     _set('entity', id);
@@ -5325,7 +5466,7 @@ class _ConditionBoxState extends State<_ConditionBox> {
       child: PickFieldBox(
         spec: entitySpec(context, widget.manager.commands),
         value: c['entity'] as String? ?? '',
-        placeholder: l.entityPickerChoose,
+        placeholder: widget.ownEntity ?? l.entityPickerChoose,
         onTap: () => unawaited(_pickEntity()),
       ),
     );
@@ -5337,8 +5478,9 @@ class _ConditionBoxState extends State<_ConditionBox> {
     switch (c['condition']) {
       case 'state':
         final not = c.containsKey('state_not');
-        final current = widget.manager.entities['${c['entity']}']?.state;
-        final states = widget.manager.knownStates('${c['entity'] ?? ''}');
+        final entity = '${c['entity'] ?? widget.subject ?? ''}';
+        final current = widget.manager.entities[entity]?.state;
+        final states = widget.manager.knownStates(entity);
         final picked = '${c[not ? 'state_not' : 'state'] ?? ''}';
         // A state the list does not name, typed or picked as Other state.
         final typed =
@@ -5518,6 +5660,8 @@ class _ConditionBoxState extends State<_ConditionBox> {
             conditions: c['conditions'],
             manager: widget.manager,
             depth: widget.depth + 1,
+            subject: widget.subject,
+            ownEntity: widget.ownEntity,
             onChanged: (list, {merge}) =>
                 _set('conditions', list, merge: merge),
           ),

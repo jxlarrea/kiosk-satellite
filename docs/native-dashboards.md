@@ -98,6 +98,32 @@ On **Glass**, the opacity sets how strongly the color tints the glass. At 100% t
 
 In an Entities, Glance or Badges card, each entity can have an **Icon color** of its own. It shows while the entity is on. Turn on **Icon colors when off** to keep each entity's own color while it is off too. A badge can have a **Background color** of its own as well.
 
+### Colors by state
+
+**Colors by state** in a card's settings changes the card's colors with the state of its entity. A window's card can be green while the window is closed, amber while it is open and red while Home Assistant cannot reach it.
+
+Tap **Add color**, pick an **Icon color**, a **Background color** or both and set the conditions it shows under. A new color starts with an **Entity state** condition on the state the entity is in now. The conditions are the ones [Visibility](#visibility) has, so a color can also follow a number, the time or who is at the kiosk.
+
+- A condition with no entity picked reads the card's own entity. Pick an entity to read another one, such as an alarm that turns a card red.
+- The colors are checked in order. The icon takes the first color that has an **Icon color** and whose conditions are met, and the background takes the first that has a **Background color**. While none is met, the card keeps its own colors.
+- An icon color from this list shows whatever the state, also while the entity is off.
+- Tile, Button, Cover and Pill cards take both colors. Other cards that have a **Background color** take only that one.
+- On an Entities, Glance or Badges card, the colors apply to each entity of the list by its own state, so one list covers every window on a Badges card. Entities and Glance cards color the icon. A badge takes a background color too.
+
+A dashboard written by hand keeps the list as `color_rules` on the card:
+
+```json
+{
+  "type": "tile",
+  "entity": "binary_sensor.kitchen_window",
+  "color_rules": [
+    { "conditions": [{ "condition": "state", "state": "off" }], "background_color": "green" },
+    { "conditions": [{ "condition": "state", "state": "on" }], "background_color": "amber" },
+    { "conditions": [{ "condition": "state", "state": "unavailable" }], "color": "red", "background_color": "#7f1d1d" }
+  ]
+}
+```
+
 ### Badges
 
 A **Badges** card shows a row of small chips, each with an entity's icon and state, as the badges at the top of a Home Assistant view do. **Show name**, **Show icon**, **Show entity picture** and **Show state** apply to every badge. **Show entity picture** shows a person's photo in place of the icon. A tap opens the entity's more info and a hold does nothing, unless **Tap** and **Hold** under **Actions** pick another action for all the card's badges.

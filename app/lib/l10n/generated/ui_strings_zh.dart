@@ -11194,6 +11194,18 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsAddColor => '添加颜色';
 
   @override
+  String get nativeDashboardsColorRules => '按状态着色';
+
+  @override
+  String get nativeDashboardsColorRulesHint => '显示第一个满足条件的颜色。';
+
+  @override
+  String get nativeDashboardsCardEntity => '卡片的实体';
+
+  @override
+  String get nativeDashboardsEachEntity => '卡片的每个实体';
+
+  @override
   String get nativeDashboardsPointsPerHour => '每小时点数';
 
   @override
@@ -29489,6 +29501,18 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsAddColor => '添加颜色';
+
+  @override
+  String get nativeDashboardsColorRules => '按状态着色';
+
+  @override
+  String get nativeDashboardsColorRulesHint => '显示第一个满足条件的颜色。';
+
+  @override
+  String get nativeDashboardsCardEntity => '卡片的实体';
+
+  @override
+  String get nativeDashboardsEachEntity => '卡片的每个实体';
 
   @override
   String get nativeDashboardsPointsPerHour => '每小时点数';

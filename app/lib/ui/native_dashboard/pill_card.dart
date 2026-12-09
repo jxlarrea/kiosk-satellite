@@ -349,7 +349,8 @@ class _PillBodyState extends State<_PillBody> {
                 icon: icon,
                 size: disc,
                 color: color,
-                active: active || type == 'name',
+                // A color rule's color shows whatever the state.
+                active: active || type == 'name' || card.holdsColor,
               ),
               SizedBox(width: pad * 1.5),
             ] else

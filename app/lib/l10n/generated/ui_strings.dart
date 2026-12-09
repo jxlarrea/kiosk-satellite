@@ -20519,6 +20519,30 @@ abstract class UiStrings {
   /// **'Add color'**
   String get nativeDashboardsAddColor;
 
+  /// Group in a native dashboard card's settings: a list of colors, each with conditions such as an entity's state. The card wears a color while its conditions are met, for example a window's card that is green while closed and amber while open.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors by state'**
+  String get nativeDashboardsColorRules;
+
+  /// Hint at the top of Colors by state in a native dashboard card's settings. The colors are checked in order and the first one whose conditions are met is the one the card wears.
+  ///
+  /// In en, this message translates to:
+  /// **'The first color whose conditions are met shows.'**
+  String get nativeDashboardsColorRulesHint;
+
+  /// Placeholder in the Entity field of a condition under Colors by state in a native dashboard card's settings, shown while no entity is picked: the condition is then about the entity the card itself shows.
+  ///
+  /// In en, this message translates to:
+  /// **'The card\'s entity'**
+  String get nativeDashboardsCardEntity;
+
+  /// Placeholder in the Entity field of a condition under Colors by state in the settings of a native dashboard card that lists several entities, such as a Badges card, shown while no entity is picked: the condition is then checked for each entity of the card's list on its own.
+  ///
+  /// In en, this message translates to:
+  /// **'Each of the card\'s entities'**
+  String get nativeDashboardsEachEntity;
+
   /// Mini graph card setting: how many points the graph draws for each hour, each combining the readings of its time.
   ///
   /// In en, this message translates to:

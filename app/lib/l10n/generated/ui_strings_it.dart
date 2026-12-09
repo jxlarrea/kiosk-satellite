@@ -11886,6 +11886,19 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsAddColor => 'Aggiungi colore';
 
   @override
+  String get nativeDashboardsColorRules => 'Colori per stato';
+
+  @override
+  String get nativeDashboardsColorRulesHint =>
+      'Viene mostrato il primo colore le cui condizioni sono soddisfatte.';
+
+  @override
+  String get nativeDashboardsCardEntity => 'L\'entità della scheda';
+
+  @override
+  String get nativeDashboardsEachEntity => 'Ogni entità della scheda';
+
+  @override
   String get nativeDashboardsPointsPerHour => 'Punti all\'ora';
 
   @override

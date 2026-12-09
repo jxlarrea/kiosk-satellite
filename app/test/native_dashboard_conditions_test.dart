@@ -221,4 +221,243 @@ void main() {
     expect(layoutView(view, 1280, m).cards.length, 3);
     expect(view.entityIds, contains('cover.garage'));
   });
+
+  group('color rules', () {
+    final states = EntityStore()
+      ..applyCompressed({
+        'a': {
+          'binary_sensor.window': {'s': 'off', 'a': <String, Object?>{}},
+          'binary_sensor.door': {'s': 'on', 'a': <String, Object?>{}},
+          'sensor.room': {'s': '26.5', 'a': <String, Object?>{}},
+          'alarm_control_panel.home': {
+            's': 'triggered',
+            'a': <String, Object?>{},
+          },
+        },
+      });
+    final i = VisibilityInputs(
+      state: (id) => states[id],
+      width: 1280,
+      now: DateTime(2026, 12, 2, 7, 30),
+    );
+    // The window of the issue: green closed, amber open, red out of reach.
+    final window = colorRulesOf([
+      {
+        'conditions': [
+          {'condition': 'state', 'state': 'off'},
+        ],
+        'background_color': 'green',
+      },
+      {
+        'conditions': [
+          {'condition': 'state', 'state': 'on'},
+        ],
+        'background_color': 'amber',
+      },
+      {
+        'conditions': [
+          {'condition': 'state', 'state': 'unavailable'},
+        ],
+        'color': 'red',
+        'background_color': '#7f1d1d',
+      },
+    ]);
+
+    test('a condition that names no entity is about the card\'s own', () {
+      expect(ruledColors(window, 'binary_sensor.window', i), (
+        color: null,
+        background: 'green',
+      ));
+      expect(ruledColors(window, 'binary_sensor.door', i), (
+        color: null,
+        background: 'amber',
+      ));
+      // An entity Home Assistant has not given meets none of them.
+      expect(ruledColors(window, 'binary_sensor.gone', i), (
+        color: null,
+        background: null,
+      ));
+      // Nor does a card with no entity of its own.
+      expect(ruledColors(window, null, i), (color: null, background: null));
+      // Visibility conditions name theirs, and one that does not is met as
+      // before.
+      expect(
+        visibilityMet([
+          {'condition': 'state', 'state': 'on'},
+        ], i),
+        isTrue,
+      );
+    });
+
+    test('each color comes from the first rule that is met and gives it', () {
+      final rules = colorRulesOf([
+        {
+          'conditions': [
+            {'condition': 'numeric_state', 'above': 30},
+          ],
+          'color': 'red',
+          'background_color': 'red',
+        },
+        {
+          'conditions': [
+            {'condition': 'numeric_state', 'above': 25},
+          ],
+          'color': 'amber',
+        },
+        {
+          // Another entity, named.
+          'conditions': [
+            {
+              'condition': 'state',
+              'entity': 'alarm_control_panel.home',
+              'state': 'triggered',
+            },
+          ],
+          'color': 'purple',
+          'background_color': 'purple',
+        },
+        // No conditions: what is left when nothing before it gave one.
+        {'color': 'blue', 'background_color': 'blue'},
+      ]);
+      // 26.5: the icon from the second rule, the background from the third,
+      // as the second gives none.
+      expect(ruledColors(rules, 'sensor.room', i), (
+        color: 'amber',
+        background: 'purple',
+      ));
+      // A state that is no number meets neither, and the alarm gives both.
+      expect(ruledColors(rules, 'binary_sensor.window', i), (
+        color: 'purple',
+        background: 'purple',
+      ));
+      expect(ruledColors(rules.sublist(3), 'sensor.room', i), (
+        color: 'blue',
+        background: 'blue',
+      ));
+      expect(ruledColors(const [], 'sensor.room', i), (
+        color: null,
+        background: null,
+      ));
+    });
+
+    test('the entities they read are subscribed and watched', () {
+      final card = DashboardCard.fromJson({
+        'type': 'tile',
+        'entity': 'binary_sensor.window',
+        'color_rules': [
+          ...window,
+          {
+            'conditions': [
+              {
+                'condition': 'or',
+                'conditions': [
+                  {
+                    'condition': 'state',
+                    'entity': 'alarm_control_panel.home',
+                    'state': 'triggered',
+                  },
+                  {'condition': 'numeric_state', 'above': 'sensor.room'},
+                ],
+              },
+            ],
+            'color': 'purple',
+          },
+        ],
+      }, 'c');
+      expect(card.colorRules, hasLength(4));
+      expect(card.rulesColorRows, isFalse);
+      expect(card.entityIds, {
+        'binary_sensor.window',
+        'alarm_control_panel.home',
+        'sensor.room',
+      });
+      // What to watch names the card's own entity for the conditions that
+      // name none.
+      expect(
+        conditionEntities(
+          card.colorRules.last['conditions'],
+          subject: 'binary_sensor.window',
+        ),
+        {'alarm_control_panel.home', 'binary_sensor.window', 'sensor.room'},
+      );
+      expect(conditionEntities(card.colorRules.last['conditions']), {
+        'alarm_control_panel.home',
+        'sensor.room',
+      });
+    });
+
+    test('a card wears what its rules give and keeps the rest', () {
+      final card = DashboardCard.fromJson({
+        'type': 'tile',
+        'entity': 'binary_sensor.window',
+        'color': 'blue',
+        'background_color': 'white',
+        'color_rules': window,
+      }, 'c');
+      expect(card.ruled, isNull);
+      expect(card.holdsColor, isFalse);
+      final closed = card.withRuled(
+        ruledColors(card.colorRules, card.entity, i),
+      );
+      expect(closed.id, 'c');
+      expect(closed.config['background_color'], 'green');
+      // No rule gave an icon color: the card's own, shown as before.
+      expect(closed.config['color'], 'blue');
+      expect(closed.holdsColor, isFalse);
+      final gone = card.withRuled((color: 'red', background: '#7f1d1d'));
+      expect(gone.config['color'], 'red');
+      expect(gone.holdsColor, isTrue);
+      // A card of rows keeps its own colors: its rules are for its rows.
+      final badges = DashboardCard.fromJson({
+        'type': 'badges',
+        'background_color': 'white',
+        'entities': ['binary_sensor.window', 'binary_sensor.door'],
+        'color_rules': window,
+      }, 'b');
+      expect(badges.rulesColorRows, isTrue);
+      final worn = badges.withRuled((color: 'red', background: 'red'));
+      expect(worn.config['background_color'], 'white');
+      expect(worn.config.containsKey('color'), isFalse);
+      expect(worn.holdsColor, isFalse);
+      expect(worn.ruled, isNotNull);
+    });
+
+    test('a state condition added without a state starts at the one its '
+        'entity has', () {
+      expect(
+        withStartStates(
+          [
+            {'condition': 'state'},
+            {'condition': 'state', 'entity': 'binary_sensor.door'},
+            {'condition': 'state', 'state_not': ''},
+            {'condition': 'state', 'state': 'on'},
+            {'condition': 'numeric_state'},
+            {
+              'condition': 'and',
+              'conditions': [
+                {'condition': 'state'},
+              ],
+            },
+            {'condition': 'state', 'entity': 'binary_sensor.gone'},
+          ],
+          'binary_sensor.window',
+          (id) => states[id],
+        ),
+        [
+          {'condition': 'state', 'state': 'off'},
+          {'condition': 'state', 'entity': 'binary_sensor.door', 'state': 'on'},
+          {'condition': 'state', 'state_not': ''},
+          {'condition': 'state', 'state': 'on'},
+          {'condition': 'numeric_state'},
+          {
+            'condition': 'and',
+            'conditions': [
+              {'condition': 'state', 'state': 'off'},
+            ],
+          },
+          {'condition': 'state', 'entity': 'binary_sensor.gone'},
+        ],
+      );
+    });
+  });
 }

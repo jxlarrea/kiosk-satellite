@@ -10,6 +10,7 @@ class VisibilityInputs {
     this.peopleAtKiosk = const {},
     this.kioskId = '',
     this.kioskStates = const {},
+    this.subject,
   });
 
   /// An entity's state, or null when Home Assistant has not given it.
@@ -27,6 +28,23 @@ class VisibilityInputs {
 
   /// What the kiosk is doing, of [kioskStateKinds].
   final Set<String> kioskStates;
+
+  /// The entity a `state` or `numeric_state` condition that names none is
+  /// about, as a card's color rules are about the card's own entity. Null
+  /// for visibility conditions, which always name theirs.
+  final String? subject;
+
+  /// These inputs for conditions about [entity] where they name none. With
+  /// no entity such a condition reads a state nobody has.
+  VisibilityInputs about(String? entity) => VisibilityInputs(
+    state: state,
+    width: width,
+    now: now,
+    peopleAtKiosk: peopleAtKiosk,
+    kioskId: kioskId,
+    kioskStates: kioskStates,
+    subject: entity ?? '',
+  );
 }
 
 /// What Preview as in the edit bar puts in place of the kiosk's own
@@ -71,6 +89,7 @@ class VisibilityPreview {
     peopleAtKiosk: people ?? i.peopleAtKiosk,
     kioskId: kiosk ?? i.kioskId,
     kioskStates: states ?? i.kioskStates,
+    subject: i.subject,
   );
 }
 
@@ -120,15 +139,15 @@ bool visibilityMet(Object? conditions, VisibilityInputs inputs) {
 bool conditionMet(Map<String, Object?> c, VisibilityInputs inputs) {
   switch (c['condition']) {
     case 'state':
-      final id = c['entity'];
-      if (id is! String) return true;
+      final id = _entityOf(c, inputs.subject);
+      if (id == null) return true;
       final state = inputs.state(id)?.state;
       if (c.containsKey('state')) return _matches(state, c['state']);
       if (c.containsKey('state_not')) return !_matches(state, c['state_not']);
       return true;
     case 'numeric_state':
-      final id = c['entity'];
-      if (id is! String) return true;
+      final id = _entityOf(c, inputs.subject);
+      if (id == null) return true;
       final s = inputs.state(id);
       final value = double.tryParse(s?.state ?? '');
       if (value == null) return false;
@@ -169,17 +188,98 @@ bool conditionMet(Map<String, Object?> c, VisibilityInputs inputs) {
 }
 
 /// Every entity [conditions] read, nested ones too, for the state
-/// subscription and to re-check when one changes.
-Set<String> conditionEntities(Object? conditions) => {
+/// subscription and to re-check when one changes. [subject] is the entity
+/// a condition that names none is about, when there is one.
+Set<String> conditionEntities(Object? conditions, {String? subject}) => {
   if (conditions is List)
     for (final c in conditions)
       if (c is Map) ...[
-        if (c['entity'] case final String id) id,
+        if (c['condition'] == 'state' || c['condition'] == 'numeric_state')
+          ?_entityOf(c, subject)
+        else if (c['entity'] case final String id)
+          id,
         if (c['above'] case final String id when id.contains('.')) id,
         if (c['below'] case final String id when id.contains('.')) id,
-        ...conditionEntities(c['conditions']),
+        ...conditionEntities(c['conditions'], subject: subject),
       ],
 };
+
+/// The colors a card's color rules give it: its icon's and its
+/// background's, as `color` and `background_color` name them. Null for a
+/// color no rule gives.
+typedef RuledColors = ({String? color, String? background});
+
+/// A card's `color_rules`: each a `conditions` list, as `visibility`
+/// takes, with the `color` and the `background_color` the card wears while
+/// they are met.
+List<Map<String, Object?>> colorRulesOf(Object? rules) => [
+  if (rules is List)
+    for (final r in rules)
+      if (r is Map) r.cast<String, Object?>(),
+];
+
+/// The colors [rules] give a card or a row about [entity]: each from the
+/// first rule that names it and whose conditions are met. A rule with no
+/// conditions is always met, so it gives the colors when no rule before
+/// it does.
+RuledColors ruledColors(
+  List<Map<String, Object?>> rules,
+  String? entity,
+  VisibilityInputs inputs,
+) {
+  String? color, background;
+  if (rules.isEmpty) return (color: null, background: null);
+  final about = inputs.about(entity);
+  for (final rule in rules) {
+    final c = _colorName(rule['color']);
+    final b = _colorName(rule['background_color']);
+    if ((color != null || c == null) && (background != null || b == null)) {
+      continue;
+    }
+    if (!visibilityMet(rule['conditions'], about)) continue;
+    color ??= c;
+    background ??= b;
+    if (color != null && background != null) break;
+  }
+  return (color: color, background: background);
+}
+
+/// [conditions] with each `state` condition that has no state yet under
+/// the state its entity has now, [subject]'s where it names none. A color
+/// rule an editor adds starts so, and the color picked next shows at once.
+List<Object?> withStartStates(
+  List<Object?> conditions,
+  String? subject,
+  EntityState? Function(String id) state,
+) => [
+  for (final c in conditions)
+    if (c is! Map)
+      c
+    else if (c['conditions'] case final List inner)
+      {...c, 'conditions': withStartStates(inner, subject, state)}
+    else if (c['condition'] == 'state' &&
+        !c.containsKey('state') &&
+        !c.containsKey('state_not'))
+      {
+        ...c,
+        'state': ?switch (_entityOf(c, subject)) {
+          final String id => state(id)?.state,
+          null => null,
+        },
+      }
+    else
+      c,
+];
+
+String? _colorName(Object? v) => v is String && v.isNotEmpty ? v : null;
+
+/// The entity the condition [c] reads: its own, else [subject]. With no
+/// subject an empty name is still its own, as before there were subjects.
+String? _entityOf(Map<Object?, Object?> c, String? subject) =>
+    switch (c['entity']) {
+      final String id when id.isNotEmpty || subject == null => id,
+      _ => subject,
+    };
 
 /// The condition types [conditions] use, nested ones too, so the
 /// dashboard knows which kiosk inputs to watch.

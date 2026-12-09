@@ -11779,6 +11779,19 @@ class UiStringsVi extends UiStrings {
   String get nativeDashboardsAddColor => 'Thêm màu';
 
   @override
+  String get nativeDashboardsColorRules => 'Màu theo trạng thái';
+
+  @override
+  String get nativeDashboardsColorRulesHint =>
+      'Hiển thị màu đầu tiên có điều kiện được đáp ứng.';
+
+  @override
+  String get nativeDashboardsCardEntity => 'Thực thể của thẻ';
+
+  @override
+  String get nativeDashboardsEachEntity => 'Từng thực thể của thẻ';
+
+  @override
   String get nativeDashboardsPointsPerHour => 'Số điểm mỗi giờ';
 
   @override

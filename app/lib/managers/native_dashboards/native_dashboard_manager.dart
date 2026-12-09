@@ -368,12 +368,15 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
 
   /// What changes whether the visibility condition [lists] are met: the
   /// entities they read and the kiosk inputs they use, nothing when they
-  /// have no conditions.
-  Listenable conditionChanges(Iterable<Object?> conditions) {
+  /// have no conditions. [subject] is the entity a condition that names
+  /// none is about.
+  Listenable conditionChanges(Iterable<Object?> conditions, {String? subject}) {
     final lists = conditions.toList();
     final types = {for (final l in lists) ...conditionTypes(l)};
     if (types.isEmpty) return _never;
-    final ids = {for (final l in lists) ...conditionEntities(l)};
+    final ids = {
+      for (final l in lists) ...conditionEntities(l, subject: subject),
+    };
     if (types.contains('time')) {
       _minuteTimer ??= Timer.periodic(
         const Duration(seconds: 30),
@@ -388,6 +391,12 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       if (types.contains('time')) _minute,
     ]);
   }
+
+  /// What changes the colors [card]'s color rules give. Where they color
+  /// the card's rows, each row follows its own entity.
+  Listenable colorRuleChanges(DashboardCard card) => conditionChanges([
+    for (final rule in card.colorRules) rule['conditions'],
+  ], subject: card.rulesColorRows ? null : card.entity);
 
   static final _never = ValueNotifier<int>(0);
 

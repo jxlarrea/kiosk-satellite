@@ -44315,6 +44315,50 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsColorRules": "Colores por estado",
+  "@nativeDashboardsColorRules": {
+    "context": "Native Dashboards:Editor",
+    "description": "Group in a native dashboard card's settings: a list of colors, each with conditions such as an entity's state. The card wears a color while its conditions are met, for example a window's card that is green while closed and amber while open.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsColorRulesHint": "Se muestra el primer color cuyas condiciones se cumplen.",
+  "@nativeDashboardsColorRulesHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Hint at the top of Colors by state in a native dashboard card's settings. The colors are checked in order and the first one whose conditions are met is the one the card wears.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCardEntity": "La entidad de la tarjeta",
+  "@nativeDashboardsCardEntity": {
+    "context": "Native Dashboards:Editor",
+    "description": "Placeholder in the Entity field of a condition under Colors by state in a native dashboard card's settings, shown while no entity is picked: the condition is then about the entity the card itself shows.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsEachEntity": "Cada entidad de la tarjeta",
+  "@nativeDashboardsEachEntity": {
+    "context": "Native Dashboards:Editor",
+    "description": "Placeholder in the Entity field of a condition under Colors by state in the settings of a native dashboard card that lists several entities, such as a Badges card, shown while no entity is picked: the condition is then checked for each entity of the card's list on its own.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsPointsPerHour": "Puntos por hora",
   "@nativeDashboardsPointsPerHour": {
     "context": "Native Dashboards:Editor",

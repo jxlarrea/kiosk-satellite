@@ -33,6 +33,7 @@ void main() {
       'appearance',
       'features',
       'actions',
+      'colors',
       'visibility',
       'size',
     ]);
@@ -329,6 +330,7 @@ void main() {
     expect(groups.map((g) => g.key), [
       'general',
       'cards',
+      'colors',
       'visibility',
       'size',
     ]);
@@ -991,5 +993,95 @@ void main() {
       row(groups, 'show_entity_picture').apply!(true)['show_entity_picture'],
       isTrue,
     );
+  });
+
+  testWidgets('Colors by state offers the colors a card has and keeps what a '
+      'rule needs', (tester) async {
+    final context = await contextOf(tester);
+    SettingRow rules(Map<String, Object?> card) =>
+        row(cardSettings(context, card, h24: false), 'color_rules');
+    List<String> colors(Map<String, Object?> card) => [
+      for (final (key, _) in rules(card).options) key,
+    ];
+    final tile = {'type': 'tile', 'entity': 'binary_sensor.window'};
+    final groups = cardSettings(context, tile, h24: false);
+    expect(
+      groups.firstWhere((g) => g.key == 'colors').title,
+      'Colors by state',
+    );
+    final r = rules(tile);
+    expect(r.kind, 'color_rules');
+    expect(r.value, isEmpty);
+    expect(r.options, [
+      ('color', 'Icon color'),
+      ('background_color', 'Background color'),
+    ]);
+    // A condition that names no entity is about the card's, and its field
+    // says so.
+    expect(r.shown, 'binary_sensor.window');
+    expect(r.placeholder, "The card's entity");
+    // A card with an icon to color and one with only a background.
+    for (final type in ['button', 'cover', 'pill']) {
+      expect(colors({'type': type}), [
+        'color',
+        'background_color',
+      ], reason: type);
+    }
+    for (final type in ['sensor', 'gauge', 'light', 'markdown', 'template']) {
+      expect(colors({'type': type}), ['background_color'], reason: type);
+    }
+    // A card with no entity names one in each condition.
+    final clock = rules({'type': 'clock'});
+    expect(clock.shown, isNull);
+    expect(clock.placeholder, isNull);
+    // A card of rows: the rules are about each entity of its list, and
+    // only a badge has a background of its own.
+    final rows = [
+      'binary_sensor.window',
+      {'entity': 'binary_sensor.door'},
+    ];
+    final badges = rules({'type': 'badges', 'entities': rows});
+    expect(badges.options.map((o) => o.$1), ['color', 'background_color']);
+    expect(badges.shown, 'binary_sensor.window');
+    expect(badges.placeholder, "Each of the card's entities");
+    expect(colors({'type': 'entities', 'entities': rows}), ['color']);
+    expect(colors({'type': 'glance', 'entities': rows}), ['color']);
+    // Cards with nothing to color have no such group.
+    for (final type in ['heading', 'separator', 'popup']) {
+      expect(
+        cardSettings(context, {'type': type}, h24: false).map((g) => g.key),
+        isNot(contains('colors')),
+        reason: type,
+      );
+    }
+
+    // What is stored: the conditions and the colors given, nothing else,
+    // and no list once the last rule went.
+    final stored = r.apply!([
+      {
+        'conditions': [
+          {'condition': 'state', 'state': 'off'},
+        ],
+        'color': '',
+        'background_color': '#00ff00',
+        'junk': 1,
+      },
+      {'conditions': <Object?>[], 'color': 'red'},
+      'junk',
+    ]);
+    expect(stored['color_rules'], [
+      {
+        'conditions': [
+          {'condition': 'state', 'state': 'off'},
+        ],
+        'background_color': '#00ff00',
+      },
+      {'color': 'red'},
+    ]);
+    expect(r.apply!(const <Object?>[]).containsKey('color_rules'), isFalse);
+    // The browser gets the RGB of a color a rule names.
+    final json = rules(stored).toJson();
+    expect(json['shown'], 'binary_sensor.window');
+    expect(json['rgbs'], {'red': '244,67,54'});
   });
 }

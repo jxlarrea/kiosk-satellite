@@ -11838,6 +11838,19 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsAddColor => 'Dodaj kolor';
 
   @override
+  String get nativeDashboardsColorRules => 'Kolory według stanu';
+
+  @override
+  String get nativeDashboardsColorRulesHint =>
+      'Wyświetlany jest pierwszy kolor, którego warunki są spełnione.';
+
+  @override
+  String get nativeDashboardsCardEntity => 'Encja karty';
+
+  @override
+  String get nativeDashboardsEachEntity => 'Każda encja karty';
+
+  @override
   String get nativeDashboardsPointsPerHour => 'Punkty na godzinę';
 
   @override

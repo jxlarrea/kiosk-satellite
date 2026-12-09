@@ -120,6 +120,20 @@ class CardScope {
   /// video and nothing that runs.
   final bool preview;
 
+  /// The colors [card]'s color rules give the row about [entity] now, on a
+  /// card whose rules color its rows. None on another card.
+  RuledColors rowColors(
+    BuildContext context,
+    DashboardCard card,
+    String? entity,
+  ) => card.rulesColorRows && card.colorRules.isNotEmpty
+      ? ruledColors(
+          card.colorRules,
+          entity,
+          manager.visibilityInputs(MediaQuery.sizeOf(context).width),
+        )
+      : const (color: null, background: null);
+
   /// The haptics and the theme's sound for a touch, as Settings > Native
   /// Dashboards asks.
   void feedback(TouchFeedback kind) =>
@@ -176,6 +190,10 @@ class DashboardCardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Its color rules pick its colors first, as what they read changes.
+    if (card.ruled == null && card.colorRules.isNotEmpty) {
+      return _ColorRuled(card: card, scope: scope);
+    }
     // A card of its own background color draws on a theme made for it.
     final color = scope.theme.namedColor(card.config['background_color']);
     final view = _byType(
@@ -258,6 +276,59 @@ class DashboardCardView extends StatelessWidget {
       ),
     ),
   };
+}
+
+/// A card with color rules: drawn wearing the colors they give now, and
+/// again when what they read changes. A card whose rules color its rows is
+/// drawn as it is, and each row asks [CardScope.rowColors].
+class _ColorRuled extends StatefulWidget {
+  const _ColorRuled({required this.card, required this.scope});
+
+  final DashboardCard card;
+  final CardScope scope;
+
+  @override
+  State<_ColorRuled> createState() => _ColorRuledState();
+}
+
+class _ColorRuledState extends State<_ColorRuled> {
+  late Listenable _changes = widget.scope.manager.colorRuleChanges(widget.card);
+
+  /// The card wearing the colors it was last given, kept while they stay
+  /// the same so what it holds is not made again.
+  DashboardCard? _worn;
+
+  @override
+  void didUpdateWidget(_ColorRuled old) {
+    super.didUpdateWidget(old);
+    if (!identical(old.card, widget.card) ||
+        !identical(old.scope.manager, widget.scope.manager)) {
+      _changes = widget.scope.manager.colorRuleChanges(widget.card);
+      _worn = null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final card = widget.card, scope = widget.scope;
+    final width = MediaQuery.sizeOf(context).width;
+    return ListenableBuilder(
+      listenable: _changes,
+      builder: (context, _) {
+        final colors = card.rulesColorRows
+            ? const (color: null, background: null)
+            : ruledColors(
+                card.colorRules,
+                card.entity,
+                scope.manager.visibilityInputs(width),
+              );
+        final worn = _worn?.ruled == colors
+            ? _worn!
+            : _worn = card.withRuled(colors);
+        return DashboardCardView(card: worn, scope: scope);
+      },
+    );
+  }
 }
 
 /// The card's box: the theme's surface, hairline and corners.
@@ -676,7 +747,8 @@ class _TileCard extends StatelessWidget {
           s?.icon ??
           domainIcon(s, fallbackDomain: card.entity?.split('.').first),
       color: color,
-      active: active,
+      // A color rule's color shows whatever the state.
+      active: active || card.holdsColor,
     );
     // Show entity picture: a person's photo in place of the icon, as Home
     // Assistant's tile, unless the card has an icon of its own.
@@ -1366,6 +1438,9 @@ class _EntitiesCard extends StatelessWidget {
                                         card.config,
                                         row,
                                         s,
+                                        ruled: scope
+                                            .rowColors(context, card, id)
+                                            .color,
                                       ),
                                       fallback: Icons.circle_outlined,
                                     ),
@@ -1377,7 +1452,15 @@ class _EntitiesCard extends StatelessWidget {
                                         s?.icon ??
                                         domainIcon(s),
                                     size: 24,
-                                    color: rowIconColor(t, card.config, row, s),
+                                    color: rowIconColor(
+                                      t,
+                                      card.config,
+                                      row,
+                                      s,
+                                      ruled: scope
+                                          .rowColors(context, card, id)
+                                          .color,
+                                    ),
                                     fallback: Icons.circle_outlined,
                                   ),
                                 SizedBox(width: m.inset - 2),

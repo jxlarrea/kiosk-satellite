@@ -2596,6 +2596,302 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    // The window of issue #1813: green closed, amber open, red when it
+    // cannot be reached.
+    List<Map<String, Object?>> windowRules() => [
+      {
+        'conditions': [
+          {'condition': 'state', 'state': 'off'},
+        ],
+        'background_color': '#00c853',
+      },
+      {
+        'conditions': [
+          {'condition': 'state', 'state': 'on'},
+        ],
+        'background_color': '#ffab00',
+      },
+      {
+        'conditions': [
+          {'condition': 'state', 'state': 'unavailable'},
+        ],
+        'color': '#ffffff',
+        'background_color': '#d50000',
+      },
+    ];
+    void setState(String id, String state) => manager.entities.applyCompressed({
+      'a': {
+        id: {'s': state, 'a': <String, Object?>{}},
+      },
+    });
+    Color? cardFillOf(WidgetTester tester, String name) => tester
+        .widgetList<DecoratedBox>(
+          find.ancestor(
+            of: find.text(name),
+            matching: find.byType(DecoratedBox),
+          ),
+        )
+        .map((b) => b.decoration)
+        .whereType<BoxDecoration>()
+        .map((d) => d.color ?? d.gradient?.colors.last)
+        .nonNulls
+        .firstOrNull;
+
+    testWidgets('a card wears the colors its color rules give for its '
+        'state (issue #1813)', (tester) async {
+      final doc = officeDoc();
+      final view = (doc['views'] as List).first as Map;
+      ((view['sections'] as List).first as Map)['cards'] = [
+        {
+          'type': 'tile',
+          'entity': 'binary_sensor.window',
+          'name': 'Window',
+          'color_rules': windowRules(),
+        },
+        {
+          'type': 'tile',
+          'entity': 'binary_sensor.door',
+          'name': 'Door',
+          // Its own colors, which show while no rule is met.
+          'color': '#2196f3',
+          'background_color': '#101010',
+          'color_rules': [
+            {
+              'conditions': [
+                {'condition': 'state', 'state': 'off'},
+              ],
+              'color': '#00c853',
+            },
+            {
+              // About another entity, named.
+              'conditions': [
+                {
+                  'condition': 'state',
+                  'entity': 'binary_sensor.window',
+                  'state': 'unavailable',
+                },
+              ],
+              'background_color': '#d50000',
+            },
+          ],
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      // What the rules read is asked of Home Assistant.
+      expect(
+        socket.watched,
+        containsAll(['binary_sensor.window', 'binary_sensor.door']),
+      );
+      setState('binary_sensor.window', 'off');
+      setState('binary_sensor.door', 'off');
+      manager.themeId.value = 'default';
+      await pumpScreen(tester, const Size(1280, 800));
+      const green = Color(0xFF00C853), amber = Color(0xFFFFAB00);
+      const red = Color(0xFFD50000), dark = Color(0xFF101010);
+      CardDisc discOf(String name) => tester.widget<CardDisc>(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text(name),
+            matching: find.byType(DashboardCardView),
+          ),
+          matching: find.byType(CardDisc),
+        ),
+      );
+      expect(cardFillOf(tester, 'Window'), green);
+      // No rule gives the window an icon color: muted while closed.
+      expect(discOf('Window').active, isFalse);
+      // The door is closed: the rule's green shows on its icon, though the
+      // door is off, over the card's own background.
+      expect(cardFillOf(tester, 'Door'), dark);
+      expect(discOf('Door').color, green);
+      expect(discOf('Door').active, isTrue);
+
+      // The colors follow the state.
+      setState('binary_sensor.window', 'on');
+      setState('binary_sensor.door', 'on');
+      await tester.pump();
+      expect(cardFillOf(tester, 'Window'), amber);
+      // No rule is met for the open door: its own blue, lit as it is on.
+      expect(discOf('Door').color, const Color(0xFF2196F3));
+      expect(cardFillOf(tester, 'Door'), dark);
+
+      setState('binary_sensor.window', 'unavailable');
+      await tester.pump();
+      expect(cardFillOf(tester, 'Window'), red);
+      expect(discOf('Window').color, const Color(0xFFFFFFFF));
+      expect(discOf('Window').active, isTrue);
+      // The door's rule about the window is met too.
+      expect(cardFillOf(tester, 'Door'), red);
+
+      // A state none of them names leaves the card as the skin draws it.
+      setState('binary_sensor.window', 'unknown');
+      await tester.pump();
+      final plain = DashboardTheme.of(
+        tester.element(find.byType(NativeDashboardScreen)),
+        id: 'default',
+      );
+      expect(cardFillOf(tester, 'Window'), plain.card);
+      expect(cardFillOf(tester, 'Door'), dark);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('color rules color each row of a card of rows by its own '
+        'entity (issue #1813)', (tester) async {
+      final doc = officeDoc();
+      final view = (doc['views'] as List).first as Map;
+      final rules = [
+        ...windowRules(),
+        {
+          'conditions': [
+            {'condition': 'state', 'state': 'off'},
+          ],
+          'color': '#00c853',
+        },
+      ];
+      view['header'] = {
+        'cards': [
+          {
+            'type': 'badges',
+            'show_state': false,
+            'background_color': '#102040',
+            'entities': [
+              {'entity': 'binary_sensor.window', 'name': 'Window'},
+              {'entity': 'binary_sensor.door', 'name': 'Door'},
+              {'entity': 'cover.office_curtains', 'name': 'Curtains'},
+            ],
+            'color_rules': rules,
+          },
+        ],
+      };
+      ((view['sections'] as List).first as Map)['cards'] = [
+        {
+          'type': 'entities',
+          'entities': [
+            {'entity': 'binary_sensor.window', 'name': 'Window row'},
+            {'entity': 'binary_sensor.door', 'name': 'Door row'},
+          ],
+          'color_rules': rules,
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      seedStates();
+      setState('binary_sensor.window', 'off');
+      setState('binary_sensor.door', 'on');
+      manager.themeId.value = 'default';
+      await pumpScreen(tester, const Size(1280, 800));
+      const green = Color(0xFF00C853), amber = Color(0xFFFFAB00);
+      const navy = Color(0xFF102040);
+      Color iconOf(String name, Type row) => tester
+          .widget<MdiIcon>(
+            find
+                .descendant(
+                  of: find
+                      .ancestor(of: find.text(name), matching: find.byType(row))
+                      .first,
+                  matching: find.byType(MdiIcon),
+                )
+                .first,
+          )
+          .color!;
+      // Each badge by its own entity, and the card's own color where no
+      // rule is met: the curtains are open, which no rule names.
+      expect(cardFillOf(tester, 'Window'), green);
+      expect(cardFillOf(tester, 'Door'), amber);
+      expect(cardFillOf(tester, 'Curtains'), navy);
+      // The closed window's icon wears the rule's green though it is off.
+      expect(iconOf('Window', InkWell), green);
+      expect(iconOf('Window row', InkWell), green);
+      expect(iconOf('Door row', InkWell), isNot(green));
+
+      setState('binary_sensor.door', 'off');
+      setState('binary_sensor.window', 'on');
+      await tester.pump();
+      expect(cardFillOf(tester, 'Window'), amber);
+      expect(cardFillOf(tester, 'Door'), green);
+      expect(iconOf('Door row', InkWell), green);
+      expect(iconOf('Window row', InkWell), isNot(green));
+
+      // On Wood a badge of a color is a small panel stained with it, and
+      // its words read on the stain.
+      manager.themeId.value = 'wood';
+      await pumpScreen(tester, const Size(1280, 800));
+      Color? stainOf(String name) => tester
+          .widgetList<WoodBody>(
+            find.ancestor(of: find.text(name), matching: find.byType(WoodBody)),
+          )
+          .firstOrNull
+          ?.stain;
+      expect(stainOf('Window'), amber);
+      expect(stainOf('Door'), green);
+      final ink = tester.widget<Text>(find.text('Window')).style!.color!;
+      expect(ink.computeLuminance(), lessThan(.2));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Colors by state adds a color under the state the card\'s '
+        'entity has', (tester) async {
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      await tester.tapAt(tester.getCenter(find.text('Cove')));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Card settings'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Colors by state'));
+      await tester.tap(find.text('Colors by state'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('The first color whose conditions are met shows.'),
+        findsOneWidget,
+      );
+      CardAt at() => manager.editor.value!.selected!;
+      Map<String, Object?> config() => manager
+          .editor
+          .value!
+          .dashboard
+          .views
+          .single
+          .sections[at().section]
+          .cards[at().card]
+          .config;
+      await tester.ensureVisible(find.text('Add color'));
+      await tester.tap(find.text('Add color'));
+      await tester.pumpAndSettle();
+      // The cove lights are on.
+      expect(config()['color_rules'], [
+        {
+          'conditions': [
+            {'condition': 'state', 'state': 'on'},
+          ],
+        },
+      ]);
+      // The colors a tile's rule can give, and a condition about the
+      // card's own entity until it names another.
+      final panel = find.byType(CardSettingsPanel);
+      expect(
+        find.descendant(of: panel, matching: find.text('Icon color')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: panel, matching: find.text('Background color')),
+        findsOneWidget,
+      );
+      expect(find.text("The card's entity"), findsOneWidget);
+      // The rule's own Remove, over its condition's, leaves no list behind.
+      final remove = find.descendant(
+        of: panel,
+        matching: find.byTooltip('Remove'),
+      );
+      expect(remove, findsNWidgets(2));
+      await tester.ensureVisible(remove.first);
+      await tester.tap(remove.first);
+      await tester.pumpAndSettle();
+      expect(config().containsKey('color_rules'), isFalse);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a Digital clock and a Clock and weather card hide parts', (
       tester,
     ) async {

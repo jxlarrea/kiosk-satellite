@@ -159,7 +159,8 @@ class _CoverCardState extends State<CoverCard> {
       scope: scope,
       icon: card.icon ?? s?.icon ?? domainIcon(s, fallbackDomain: 'cover'),
       color: color,
-      active: active,
+      // A color rule's color shows whatever the state.
+      active: active || card.holdsColor,
     );
     final name = Text(
       card.name ?? s?.friendlyName ?? id ?? '',

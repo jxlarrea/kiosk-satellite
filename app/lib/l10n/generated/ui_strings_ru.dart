@@ -11803,6 +11803,19 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsAddColor => 'Добавить цвет';
 
   @override
+  String get nativeDashboardsColorRules => 'Цвета по состоянию';
+
+  @override
+  String get nativeDashboardsColorRulesHint =>
+      'Показывается первый цвет, условия которого выполнены.';
+
+  @override
+  String get nativeDashboardsCardEntity => 'Сущность карточки';
+
+  @override
+  String get nativeDashboardsEachEntity => 'Каждая сущность карточки';
+
+  @override
   String get nativeDashboardsPointsPerHour => 'Точек в час';
 
   @override

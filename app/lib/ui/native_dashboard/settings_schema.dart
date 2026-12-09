@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../l10n/messages.dart';
 import '../../managers/camera/kiosk_cameras.dart';
+import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
@@ -40,8 +41,11 @@ class SettingGroup {
 /// `color` (Default or a color), `chips` (several on or off), `entities`
 /// (a list of entities, with line colors when [colors]), `list` (rows of a
 /// plugin card's own fields, described by [list]), `visibility`
-/// (conditions), `columns` (column widths in percent) or `note` (a line of
-/// text). [apply] takes the new value and gives the part with it.
+/// (conditions), `color_rules` (colors, each with the conditions it shows
+/// under: [options] are the colors a rule can give, [shown] the entity a
+/// condition that names none is about and [placeholder] what its Entity
+/// field says then), `columns` (column widths in percent) or `note` (a
+/// line of text). [apply] takes the new value and gives the part with it.
 class SettingRow {
   const SettingRow({
     required this.id,
@@ -194,19 +198,29 @@ class SettingRow {
     // a Gauge's green, amber and red, so its swatches show them.
     if (kind == 'thresholds')
       if (_namedRgbs(value) case final rgbs when rgbs.isNotEmpty) 'rgbs': rgbs,
+    // And for the colors of a card's color rules.
+    if (kind == 'color_rules')
+      if (_namedRgbs(value, const ['color', 'background_color']) case final rgbs
+          when rgbs.isNotEmpty)
+        'rgbs': rgbs,
   };
 }
 
 String _rgbText(Color c) =>
     '${(c.r * 255).round()},${(c.g * 255).round()},${(c.b * 255).round()}';
 
-/// The RGB of each color [list]'s entries name rather than give as hex.
-Map<String, String> _namedRgbs(Object? list) => {
+/// The RGB of each color [list]'s entries name under [keys] rather than
+/// give as hex.
+Map<String, String> _namedRgbs(
+  Object? list, [
+  List<String> keys = const ['color'],
+]) => {
   if (list is List)
     for (final e in list)
-      if (e is Map && e['color'] is String && !'${e['color']}'.startsWith('#'))
-        if (settingColor(e['color']) case final c?)
-          '${e['color']}': _rgbText(c),
+      if (e is Map)
+        for (final key in keys)
+          if (e[key] case final String name when !name.startsWith('#'))
+            if (settingColor(name) case final c?) name: _rgbText(c),
 };
 
 /// A `color` row's value as a color to draw: a named Home Assistant color,
@@ -2086,6 +2100,55 @@ List<SettingGroup> cardSettings(
     return what == null ? kind : '$kind · $what';
   }
 
+  // The colors the card wears while conditions are met, in place of its
+  // own: its icon's where the card has one to color, and its background's.
+  // On a card of rows they color each row by its own entity, and a
+  // condition that names no entity is about the card's, or the row's.
+  final rowsRuled = rowRuledCardTypes.contains(type);
+  final ruleSubject = rowsRuled
+      ? entityNames(card['entities']).firstOrNull?.$1
+      : switch (card['entity']) {
+          final String id when id.isNotEmpty => id,
+          _ => null,
+        };
+  final colorRules = SettingRow(
+    id: 'color_rules',
+    kind: 'color_rules',
+    title: l.nativeDashboardsColorRules,
+    value: colorRulesOf(card['color_rules']),
+    options: [
+      if (const {'tile', 'button', 'cover', 'pill'}.contains(type) || rowsRuled)
+        ('color', l.nativeDashboardsIconColor),
+      if (type != 'entities' && type != 'glance')
+        ('background_color', l.nativeDashboardsCardBackground),
+    ],
+    shown: ruleSubject,
+    placeholder: rowsRuled
+        ? l.nativeDashboardsEachEntity
+        : ruleSubject == null
+        ? null
+        : l.nativeDashboardsCardEntity,
+    apply: (v) => set('color_rules', [
+      if (v is List)
+        for (final rule in v)
+          if (rule is Map)
+            {
+              // A state condition added without a state starts at the one
+              // its entity has now.
+              if (rule['conditions'] case final List list when list.isNotEmpty)
+                'conditions': manager == null
+                    ? list
+                    : withStartStates(
+                        list,
+                        ruleSubject,
+                        (id) => manager.entities[id],
+                      ),
+              for (final key in const ['color', 'background_color'])
+                if (rule[key] case final String c when c.isNotEmpty) key: c,
+            },
+    ]),
+  );
+
   return [
     if (general.isNotEmpty) SettingGroup('general', l.voiceGeneral, general),
     if (holds)
@@ -2177,6 +2240,9 @@ List<SettingGroup> cardSettings(
         ...action('tap_action', l.nativeDashboardsTap),
         ...action('hold_action', l.gestureHoldPress),
       ]),
+    // Any card with a background or an icon to color.
+    if (!const {'heading', 'separator', 'popup'}.contains(type))
+      SettingGroup('colors', l.nativeDashboardsColorRules, [colorRules]),
     // A popup is never drawn in its section, so it has no place to size
     // or hide.
     if (!popup)
