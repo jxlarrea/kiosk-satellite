@@ -47,9 +47,11 @@ class _WaveformArtState extends State<WaveformArt>
   }
 
   void _tick(Duration elapsed) {
+    // Capped: a muted ticker keeps counting, and one step over the length
+    // of a video would end every particle and throw the strands' phases.
     final dt = _last == Duration.zero
         ? 0.0
-        : (elapsed - _last).inMicroseconds / 1e6;
+        : math.min(0.1, (elapsed - _last).inMicroseconds / 1e6);
     _last = elapsed;
     // The bar's classes decide the level: the analyser's while listening
     // or speaking (only running with the reactive bar), 0.35 thinking.

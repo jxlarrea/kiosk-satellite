@@ -317,10 +317,19 @@ class LevelGlide extends ChangeNotifier implements ValueListenable<double> {
   double _target = 0;
   int _atUs = 0;
 
+  bool _paused = false;
+
+  /// Paused, a new reading still moves the spring but asks for no repaint.
+  set paused(bool on) {
+    if (on == _paused) return;
+    _paused = on;
+    if (!on) notifyListeners();
+  }
+
   void _changed() {
     _step();
     _target = _source.value;
-    notifyListeners();
+    if (!_paused) notifyListeners();
   }
 
   /// Moves the spring to now, exactly: x(t) = target + (d0 + (v0 + w d0) t)
@@ -355,7 +364,14 @@ class LevelGlide extends ChangeNotifier implements ValueListenable<double> {
 class ArtClock extends ChangeNotifier {
   ArtClock(TickerProvider vsync, {bool running = true}) {
     _ticker = vsync.createTicker((elapsed) {
-      seconds = elapsed.inMicroseconds / 1e6;
+      final raw = elapsed.inMicroseconds / 1e6;
+      // The ticker counted through the pause: that time is left out.
+      if (_resuming) {
+        _skipped += raw - _raw;
+        _resuming = false;
+      }
+      _raw = raw;
+      seconds = raw - _skipped;
       notifyListeners();
     });
     this.running = running;
@@ -366,13 +382,32 @@ class ArtClock extends ChangeNotifier {
 
   Ticker? _ticker;
   double seconds = 0;
+  double _raw = 0;
+  double _skipped = 0;
+  bool _resuming = false;
 
   /// Ticks only while something shows it: a running ticker asks for every
   /// frame.
   set running(bool on) {
     final ticker = _ticker;
     if (ticker == null || on == ticker.isActive) return;
-    on ? ticker.start() : ticker.stop();
+    if (on) {
+      // A started ticker counts from zero again.
+      _raw = _skipped = 0;
+      _resuming = false;
+      ticker.start();
+    } else {
+      ticker.stop();
+    }
+  }
+
+  /// Paused, the clock asks for no frames and [seconds] holds, so the
+  /// animations carry on from where they stopped.
+  set paused(bool on) {
+    final ticker = _ticker;
+    if (ticker == null || on == ticker.muted) return;
+    ticker.muted = on;
+    if (!on) _resuming = true;
   }
 
   @override

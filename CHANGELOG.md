@@ -10,6 +10,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 
 ### Changed
 - **Show TV and line-in is one setting on the main Media Player page.** It was a switch on the **Sonos** page and another on the **Music Assistant** page. It now sits on the main page beside **Show Bluetooth** and applies to whichever external source is picked. Each kiosk keeps what the switch of the source it follows said. A Sonos followed through Home Assistant is covered too: with the setting on, its TV or line-in input shows as a card named for the input with the volume control. A Sonos line-in that Music Assistant reports with the name of the speaker it plays from now counts as a line-in as well.
+- **The voice skin's animation stops while a video result plays (#1806).** With an animated skin such as Waveform, Jarvis, HAL, KITT, Ink Blobs or Lens Flares, the skin kept drawing every frame under a video opened from a result, and on some tablets the video dropped frames. The skin, the bar and a scrolling answer now hold still while the video is open and carry on from where they stopped when it closes.
 
 ### Fixed
 - **MJPEG cameras whose pictures have padding between their segments never played.** Some cameras send JPEG pictures with a few extra bytes between two of their segments. Browsers and Android decode such pictures, but the camera view and the native dashboard's Camera card dropped every one of them, so the camera stayed on **Connecting** or **Reconnecting** with only its still picture changing now and then. These pictures now show like any other.

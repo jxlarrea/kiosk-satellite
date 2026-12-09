@@ -99,6 +99,17 @@ class _AssistOverlayState extends State<AssistOverlay>
   /// An opened result: ('image', url) or ('video', YouTube id).
   (String, String)? _lightbox;
 
+  /// A video plays in the lightbox. The skin stops drawing until it closes:
+  /// on some tablets the video drops frames while the art under it draws
+  /// every frame.
+  bool get _videoOpen => _lightbox?.$1 == 'video';
+
+  void _setLightbox((String, String)? opened) {
+    _lightbox = opened;
+    _clock.paused = _videoOpen;
+    _glide.paused = _videoOpen;
+  }
+
   /// Where the docked bubble sits, fractions of the room around it.
   double _dockX = .5, _dockY = 1;
   final _dockKey = GlobalKey();
@@ -288,7 +299,7 @@ class _AssistOverlayState extends State<AssistOverlay>
     final gen = ++_clearGen;
     setState(() {
       _clearing = true;
-      _lightbox = null;
+      _setLightbox(null);
     });
     _words.reverse().then((_) async {
       // The frame the fade ended on goes to the screen before the next.
@@ -329,7 +340,7 @@ class _AssistOverlayState extends State<AssistOverlay>
       if (next.visible) {
         _shown = next;
       } else {
-        _lightbox = null;
+        _setLightbox(null);
       }
     });
     _syncCovers();
@@ -587,66 +598,80 @@ class _AssistOverlayState extends State<AssistOverlay>
     return Stack(
       fit: StackFit.expand,
       children: [
-        // Lens Flares paints its own black over everything under it.
-        if (skin.art != SkinArt.lensFlares) backdrop,
-        if (skin.art == SkinArt.waveform)
-          WaveformArt(
-            dark: dark,
-            mode: mode,
-            reactive: reactive,
-            level: c.voice.level,
-          ),
-        if (skin.art == SkinArt.inkBlobs)
-          InkBlobsArt(
-            dark: dark,
-            mode: mode,
-            reactive: reactive,
-            level: c.voice.level,
-          ),
-        if (skin.art == SkinArt.lensFlares)
-          LensFlaresArt(mode: mode, reactive: reactive, level: c.voice.level),
-        // Jarvis's reactor, KITT's voice box and HAL's eye give way to a
-        // result panel standing over them in portrait.
-        if (skin.art.hasTopSlot)
-          IgnorePointer(
-            child: AnimatedOpacity(
-              opacity: _panelAbove(context, view) ? 0 : 1,
-              duration: const Duration(milliseconds: 300),
-              child: _topArt(
-                skin,
-                mode,
-                reactive,
-                box: _topBox(context, skin, scale, view, reactive),
+        // A playing video mutes the tickers under it: the art's own and the
+        // answer's scroll. The clock and the level pause with [_lightbox].
+        TickerMode(
+          enabled: !_videoOpen,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // Lens Flares paints its own black over everything under it.
+              if (skin.art != SkinArt.lensFlares) backdrop,
+              if (skin.art == SkinArt.waveform)
+                WaveformArt(
+                  dark: dark,
+                  mode: mode,
+                  reactive: reactive,
+                  level: c.voice.level,
+                ),
+              if (skin.art == SkinArt.inkBlobs)
+                InkBlobsArt(
+                  dark: dark,
+                  mode: mode,
+                  reactive: reactive,
+                  level: c.voice.level,
+                ),
+              if (skin.art == SkinArt.lensFlares)
+                LensFlaresArt(
+                  mode: mode,
+                  reactive: reactive,
+                  level: c.voice.level,
+                ),
+              // Jarvis's reactor, KITT's voice box and HAL's eye give way to a
+              // result panel standing over them in portrait.
+              if (skin.art.hasTopSlot)
+                IgnorePointer(
+                  child: AnimatedOpacity(
+                    opacity: _panelAbove(context, view) ? 0 : 1,
+                    duration: const Duration(milliseconds: 300),
+                    child: _topArt(
+                      skin,
+                      mode,
+                      reactive,
+                      box: _topBox(context, skin, scale, view, reactive),
+                    ),
+                  ),
+                ),
+              SkinBarLayer(
+                skin: skin,
+                mode: mode,
+                reactive: reactive,
+                level: _glide,
+                clock: _clock,
               ),
-            ),
-          ),
-        SkinBarLayer(
-          skin: skin,
-          mode: mode,
-          reactive: reactive,
-          level: _glide,
-          clock: _clock,
-        ),
-        // The words, which a covering hide fades out first ([_clearing]).
-        Positioned.fill(
-          child: FadeTransition(
-            key: assistWordsKey,
-            opacity: _words,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                if (view.phase == AssistPhase.announcement)
-                  _announcement(context, skin, palette, scale, view)
-                else ...[
-                  // With the whole conversation hidden, Jarvis, KITT and
-                  // HAL show only their art: no thinking dots either.
-                  if (!skin.art.hasTopSlot || !_conversationHidden)
-                    _chat(context, skin, palette, scale, view, reactive),
-                  if (primaryResult(view.results) case final result?)
-                    _panel(context, skin, dark, scale, result),
-                ],
-              ],
-            ),
+              // The words, which a covering hide fades out first ([_clearing]).
+              Positioned.fill(
+                child: FadeTransition(
+                  key: assistWordsKey,
+                  opacity: _words,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (view.phase == AssistPhase.announcement)
+                        _announcement(context, skin, palette, scale, view)
+                      else ...[
+                        // With the whole conversation hidden, Jarvis, KITT and
+                        // HAL show only their art: no thinking dots either.
+                        if (!skin.art.hasTopSlot || !_conversationHidden)
+                          _chat(context, skin, palette, scale, view, reactive),
+                        if (primaryResult(view.results) case final result?)
+                          _panel(context, skin, dark, scale, result),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
         if (_lightbox case (final kind, final value))
@@ -1105,7 +1130,7 @@ class _AssistOverlayState extends State<AssistOverlay>
     if (value.isEmpty) return;
     // Looking at a result keeps it up, and a video talks over nothing.
     c.voice.holdResults(silence: kind == 'video');
-    setState(() => _lightbox = (kind, value));
+    setState(() => _setLightbox((kind, value)));
   }
 
   Widget _panel(
@@ -1149,7 +1174,7 @@ class _AssistOverlayState extends State<AssistOverlay>
     final size = MediaQuery.sizeOf(context);
     final close = GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => setState(() => _lightbox = null),
+      onTap: () => setState(() => _setLightbox(null)),
       child: const ColoredBox(color: Color(0xEB000000)),
     );
     if (kind == 'image') {
