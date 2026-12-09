@@ -92,7 +92,7 @@ An input select or a select picks its option from a list, as in Home Assistant. 
 
 ### Colors
 
-Most cards have a **Background color** and many have an **Icon color**. Tap the color circle to pick one. **Opacity** in the color picker makes the color see-through, so the dashboard's background shows through the card. A see-through color under **Recent** shows over a checkerboard, and a tap on it sets its opacity too. A see-through color is saved as `#rrggbbaa`, the hex color with its opacity last, as CSS writes it. Cards written by hand can also use `rgba(30, 136, 229, 0.5)`.
+Most cards have a **Background color** and many have an **Icon color**. Tap the color circle to pick one. To type a color, tap the values at the top of the color picker and enter it as hex, such as `#FFB347`, or as RGB, such as `255, 179, 71`. An opacity can follow, as in `#FFB34780`, `rgba(255, 179, 71, 0.5)` or `255, 179, 71, 50%`. **Opacity** in the color picker makes the color see-through, so the dashboard's background shows through the card. A see-through color under **Recent** shows over a checkerboard, and a tap on it sets its opacity too. A see-through color is saved as `#rrggbbaa`, the hex color with its opacity last, as CSS writes it. Cards written by hand can also use `rgba(30, 136, 229, 0.5)`.
 
 On **Glass**, the opacity sets how strongly the color tints the glass. At 100% the tint is as strong as before, and lower values let more of the glass show through. On **Notebook** it sets how strongly the marker covers the paper. On **Wood** the color stains the wood, the grain shows through it and the opacity sets how deep the stain is.
 

@@ -875,7 +875,21 @@
     outline-offset: 3px; }
   .color-preview { height: 64px; border-radius: var(--radius-sm);
     border: 1px solid var(--outline); display: grid; place-items: center;
-    font-size: 14px; font-variant-numeric: tabular-nums; }
+    grid-template-columns: minmax(0, 1fr);
+    font-size: 14px; font-variant-numeric: tabular-nums; cursor: text; }
+  /* The field a click on the preview puts in place of its values, to type
+     a color in: the control box, 40 high so the color shows around it.
+     The preview's one column is as wide as the preview, so the field's
+     max-width holds on a phone. */
+  .color-entry { box-sizing: border-box; width: 240px;
+    max-width: calc(100% - 24px); height: 40px; padding: 0 12px;
+    border-radius: var(--radius-sm); background: var(--surface-2);
+    border: 1px solid var(--border); text-align: center; font-size: 15px;
+    color: var(--text); font-variant-numeric: tabular-nums; }
+  .color-entry:focus { outline: none; border-color: var(--primary);
+    box-shadow: 0 0 0 .5px var(--primary); }
+  .color-entry.error, .color-entry.error:focus { border-color: var(--error);
+    box-shadow: 0 0 0 .5px var(--error); }
   .color-channels { display: flex; flex-direction: column; gap: 8px;
     margin: 16px 0; }
   .color-channel { display: flex; align-items: center; gap: 12px; }
