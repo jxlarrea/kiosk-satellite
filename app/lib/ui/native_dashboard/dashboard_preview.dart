@@ -265,9 +265,11 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
     int at(String key) => (p[key] as num?)?.toInt() ?? 0;
     // A setting of the whole dashboard, as the order of the views.
     final whole = row!.applyDoc;
-    final part = whole == null ? row.apply!(p['value']) : null;
+    // A number typed in the browser, held to the row's own bounds.
+    final value = row.cleaned(p['value']);
+    final part = whole == null ? row.apply!(value) : null;
     final next = whole != null
-        ? whole(doc, p['value'])
+        ? whole(doc, value)
         : switch (p['target']) {
             'card' => () {
               final a = p['at'] as Map;

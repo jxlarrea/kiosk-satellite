@@ -74,6 +74,8 @@ Undo and Discard are not available after the dashboard also changes elsewhere du
 
 Tap a card to select it and open its settings beside the picture. Drag a selected card to another place or move it with its arrows. Its size is under **Sizing** in its settings. **Remove** takes it away. Undo brings it back until you tap **Done**.
 
+A setting with a number has a minus and a plus button around it. Tap the number to type it instead. It is set when you tap **Done** on the keyboard, press Enter or tap anywhere else. A number the setting does not take becomes the closest one it does, so 500 typed where the most is 60 gives 60.
+
 ### Cards
 
 | Group | Cards |

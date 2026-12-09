@@ -3158,6 +3158,77 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a number in the settings is typed in place', (tester) async {
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      await tester.tap(find.byTooltip('View'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('View settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Layout'));
+      await tester.pumpAndSettle();
+      List<int> widths() => [
+        for (final w
+            in manager.editor.value!.dashboard.views.single.columnWidths)
+          (w * 100).round(),
+      ];
+      Finder valueIn(String label, String shown) => find.descendant(
+        of: find
+            .ancestor(of: find.text(label), matching: find.byType(Row))
+            .first,
+        matching: find.text(shown),
+      );
+      // No field until the number is tapped, then one holding the bare
+      // number.
+      final fields = find.byType(TextField).evaluate().length;
+      await tester.tap(valueIn('Column 1', '50%'));
+      await tester.pump();
+      expect(find.byType(TextField).evaluate().length, fields + 1);
+      final field = find.widgetWithText(TextField, '50');
+      expect(field, findsOneWidget);
+      // Nothing is saved while it is typed, and Done sets it.
+      await tester.enterText(field, '7');
+      await tester.pump();
+      expect(widths(), [50, 50]);
+      await tester.enterText(find.widgetWithText(TextField, '7'), '70');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(widths(), [70, 30]);
+      expect(find.byType(TextField).evaluate().length, fields);
+      expect(find.text('70%'), findsOneWidget);
+      // More than its neighbor can give stops at what it can.
+      await tester.tap(valueIn('Column 1', '70%'));
+      await tester.pump();
+      await tester.enterText(find.widgetWithText(TextField, '70'), '99');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(widths(), [90, 10]);
+      // A tap anywhere else sets it too, held to the row's least.
+      await tester.tap(valueIn('Column 1', '90%'));
+      await tester.pump();
+      await tester.enterText(find.widgetWithText(TextField, '90'), '3');
+      await tester.tap(find.text('Column 2'));
+      await tester.pump();
+      expect(widths(), [10, 90]);
+      // An empty field leaves the number as it was.
+      await tester.tap(valueIn('Column 1', '10%'));
+      await tester.pump();
+      await tester.enterText(find.widgetWithText(TextField, '10'), '');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(widths(), [10, 90]);
+      expect(find.text('10%'), findsOneWidget);
+      // Past the most a row takes gives the most.
+      await tester.tap(valueIn('Max number of sections wide', '2'));
+      await tester.pump();
+      await tester.enterText(find.widgetWithText(TextField, '2'), '9');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(manager.editor.value!.dashboard.views.single.maxColumns, 4);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('the view menu adds a view and opens its settings', (
       tester,
     ) async {

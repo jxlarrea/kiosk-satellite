@@ -527,6 +527,46 @@ void main() {
     expect(groups.any((g) => g.key == 'tab'), isFalse);
   });
 
+  testWidgets('a number row holds a typed number to its bounds', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    final groups = cardSettings(context, {
+      'type': 'swipe',
+      'autoplay': 20,
+      'cards': <Object?>[],
+    }, h24: false);
+    final autoplay = row(groups, 'autoplay');
+    expect(autoplay.cleaned(30), 30);
+    expect(autoplay.cleaned(5000), 60);
+    expect(autoplay.cleaned(-4), 0);
+    // A whole number, and the row's own for anything else.
+    expect(autoplay.cleaned(12.6), 13);
+    expect(autoplay.cleaned('45'), 20);
+    expect(autoplay.cleaned(null), 20);
+    expect(autoplay.cleaned(double.nan), 20);
+    // Only a number row's value is touched.
+    expect(row(groups, 'show_dots').cleaned(false), false);
+    // The browser always gets the bounds, a row with none of its own too.
+    SettingRow bare({int? min, int? max}) => SettingRow(
+      id: 'n',
+      kind: 'step',
+      title: 'N',
+      value: 5,
+      min: min,
+      max: max,
+    );
+    expect(bare().toJson()['min'], 0);
+    expect(bare().toJson()['max'], 100);
+    expect(bare().cleaned(250), 100);
+    expect(bare(max: 500).cleaned(250), 250);
+    expect(bare(min: -1, max: 3).cleaned(-9), -1);
+    expect(
+      const SettingRow(id: 't', kind: 'text', title: 'T').toJson(),
+      isNot(contains('min')),
+    );
+  });
+
   testWidgets('entity lists set icon colors that can stay when off', (
     tester,
   ) async {

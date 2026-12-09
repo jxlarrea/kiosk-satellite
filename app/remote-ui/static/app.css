@@ -2383,7 +2383,11 @@ select.field.nde-select { width: auto; height: 38px; margin: 0; font-size: 14px;
 .nds-icon-btn:disabled { opacity: .35; cursor: default; }
 .nds-seg { align-self: flex-start; max-width: 100%; overflow-x: auto; }
 .nds-step { display: flex; align-items: center; gap: 2px; }
-.nds-step-value { min-width: 52px; text-align: center; font-weight: 600; }
+/* The number is a field that reads as plain text until it is pointed at
+   or typed in. */
+.nds-step-value { width: 5ch; height: 32px; box-sizing: border-box; padding: 0 4px; text-align: center; font-weight: 600; font-size: inherit; color: var(--text); background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm); cursor: text; }
+.nds-step-value:hover { border-color: var(--border); }
+.nds-step-value:focus { outline: none; background: var(--surface-2); border-color: var(--primary); box-shadow: 0 0 0 .5px var(--primary); }
 .nds-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .nds-colors { display: flex; gap: 8px; }
 .nds-color { width: 38px; height: 38px; padding: 3px; border-radius: 50%; border: 2.5px solid transparent; background: transparent; cursor: pointer; display: grid; place-items: center; }

@@ -85,14 +85,62 @@ function toggle(on, onChange) {
   return lbl;
 }
 
-function stepper(value, { min, max, step = 1, shown = null }, onChange) {
+// A number with a step down and a step up. The number is a field: typed
+// in place, it is set on Enter or when the field is left, held to min and
+// max, and anything but a number puts the value back. A press or a typed
+// number shows at once and gives onChange the number it leaves, so fast
+// presses add up. `now` is a number already ahead of the saved `value`,
+// and set() shows another without a change.
+function stepper(value, { min, max, step = 1, shown = null, now = null }, onChange) {
   const box = el('div', 'nds-step');
-  const down = iconButton(MINUS, '−', () => onChange(Math.max(min, value - step)));
-  down.disabled = value <= min;
-  const up = iconButton(PLUS, '+', () => onChange(Math.min(max, value + step)));
-  up.disabled = value >= max;
-  box.append(down, el('span', 'nds-step-value', shown ?? String(value)), up);
-  return box;
+  let cur = now ?? value;
+  const input = el('input', 'nds-step-value');
+  input.type = 'text';
+  input.inputMode = min < 0 ? 'text' : 'numeric';
+  input.autocomplete = 'off';
+  // The kiosk's label for the saved value, such as "30 s", "3 / 12" or
+  // Off. A number ahead of it takes its place in a label that starts with
+  // it and shows bare in one that does not.
+  const label = () => {
+    if (cur === value || shown == null) return shown ?? String(cur);
+    return shown.startsWith(String(value)) ? String(cur) + shown.slice(String(value).length) : String(cur);
+  };
+  const paint = () => {
+    input.value = document.activeElement === input ? String(cur) : label();
+    // As wide as its label, a long word such as Never too.
+    input.style.width = `${Math.max(5, label().length * 1.2 + 1.5)}ch`;
+    down.disabled = cur <= min;
+    up.disabled = cur >= max;
+  };
+  const to = (next) => {
+    const n = Math.min(max, Math.max(min, next));
+    const changed = n !== cur;
+    cur = n;
+    if (changed) onChange(n);
+    paint();
+  };
+  // What the field says, when it is a whole number.
+  const typed = () => {
+    const text = input.value.trim();
+    if (/^-?\d+$/.test(text)) to(Number(text));
+  };
+  const down = iconButton(MINUS, '−', () => { typed(); to(cur - step); });
+  const up = iconButton(PLUS, '+', () => { typed(); to(cur + step); });
+  input.addEventListener('focus', () => { input.value = String(cur); input.select(); });
+  input.addEventListener('blur', () => { typed(); input.value = label(); });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); typed(); paint(); input.select(); }
+    else if (e.key === 'Escape') { input.value = String(cur); input.blur(); }
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      typed();
+      to(cur + (e.key === 'ArrowUp' ? step : -step));
+      input.select();
+    }
+  });
+  box.append(down, input, up);
+  paint();
+  return { el: box, set: (n) => { cur = n; paint(); } };
 }
 
 function chips(options, on, onChange) {
@@ -459,7 +507,40 @@ export function settingsPanel({
     }
   }
 
+  // A number pressed or typed, by row, ahead of the kiosk's. It goes as
+  // one change after a short pause and after the change before it has come
+  // back, so a fast press is never made on a value the kiosk has replaced.
+  const held = new Map();
+  let sent = Promise.resolve();
+  function hold(row, value) {
+    clearTimeout(held.get(row.id)?.timer);
+    const entry = { value };
+    entry.now = () => {
+      clearTimeout(entry.timer);
+      if (typing.get(row.id) === entry.now) typing.delete(row.id);
+      sent = sent.then(async () => {
+        // Pressed again since: the later number goes in its place.
+        if (held.get(row.id) !== entry) return;
+        // A change that fails, as with the kiosk gone, is not saved and
+        // does not keep the next one from going.
+        let next = null;
+        try { next = await change(row, entry.value); } catch (_) { next = null; }
+        if (held.get(row.id) === entry) held.delete(row.id);
+        if (next) st.data = { ...st.data, ...next };
+        // Drawn again when it did not save too, back on the saved number,
+        // but not under a press: the next number held draws it.
+        if (!held.size) paint();
+      });
+      return sent;
+    };
+    entry.timer = setTimeout(entry.now, 250);
+    held.set(row.id, entry);
+    typing.set(row.id, entry.now);
+  }
+
   async function set(row, value) {
+    // A number still held goes first.
+    if (held.size) await Promise.all([...held.values()].map((h) => h.now()));
     const next = await change(row, value);
     if (next) { st.data = { ...st.data, ...next }; paint(); }
   }
@@ -566,7 +647,9 @@ export function settingsPanel({
       case 'switch':
         return rowShell(row.title, { trailing: toggle(row.value, send) });
       case 'step':
-        return rowShell(row.title, { trailing: stepper(row.value, row, send) });
+        return rowShell(row.title, {
+          trailing: stepper(row.value, { ...row, now: held.get(row.id)?.value }, (v) => hold(row, v)).el,
+        });
       case 'icon':
         return rowShell(row.title, {
           child: iconField({
@@ -652,7 +735,7 @@ export function settingsPanel({
       case 'visibility':
         return conditionsEditor(row.value || [], data, send);
       case 'columns':
-        return columnsEditor(row.value, send);
+        return columnsEditor(row.value, held.get(row.id)?.value, (v) => hold(row, v), () => send([]));
       case 'note':
         return el('div', 'nds-note', row.title);
     }
@@ -978,26 +1061,34 @@ function colorDot(value, onChange, named) {
 }
 
 // Each column's share in whole percents adding up to 100, no column under
-// 10, and Equal widths, as on the kiosk.
-function columnsEditor(pct, onChange) {
+// 10, and Equal widths, as on the kiosk. `ahead` is the shares pressed or
+// typed that the kiosk does not have yet.
+function columnsEditor(saved, ahead, onChange, onEqual) {
   const least = 10;
   const wrap = el('div', 'nds-columns');
-  const step = (i, to) => {
+  let pct = [...(ahead || saved)];
+  const steppers = [];
+  const step = (i, asked) => {
     const j = i < pct.length - 1 ? i + 1 : i - 1;
+    // A typed width takes no more than its neighbor can give.
+    const to = Math.min(asked, pct[i] + pct[j] - least);
     const next = [...pct];
     next[j] -= to - pct[i];
     next[i] = to;
-    if (next[j] < least || next[i] < least) return;
-    onChange(next);
+    if (to !== pct[i] && next[j] >= least && next[i] >= least) { pct = next; onChange(next); }
+    // Its neighbor's share moved with it.
+    steppers.forEach((s, k) => s.set(pct[k]));
   };
-  pct.forEach((v, i) => wrap.appendChild(rowShell(t('nativeDashboardsColumnNumber', { number: String(i + 1) }), {
-    trailing: stepper(v, { min: least, max: 100 - least * (pct.length - 1), shown: `${v}%` }, (to) => step(i, to)),
-  })));
+  saved.forEach((v, i) => {
+    const s = stepper(v, { min: least, max: 100 - least * (saved.length - 1), shown: `${v}%`, now: pct[i] }, (to) => step(i, to));
+    steppers.push(s);
+    wrap.appendChild(rowShell(t('nativeDashboardsColumnNumber', { number: String(i + 1) }), { trailing: s.el }));
+  });
   const equal = pct.every((v) => Math.abs(v - 100 / pct.length) < 1);
   const b = el('button', 'btn-text', t('nativeDashboardsEqualWidths'));
   b.type = 'button';
   b.disabled = equal;
-  b.addEventListener('click', () => onChange([]));
+  b.addEventListener('click', () => onEqual());
   wrap.appendChild(b);
   return wrap;
 }

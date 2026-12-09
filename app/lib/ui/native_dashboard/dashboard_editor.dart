@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import '../../l10n/messages.dart';
@@ -3243,8 +3244,8 @@ class _SchemaRowState extends State<_SchemaRow> {
           title: row.title,
           value: row.value as int,
           shown: row.shown,
-          min: row.min ?? 0,
-          max: row.max ?? 100,
+          min: row.least,
+          max: row.most,
           step: row.step,
           onChanged: changed,
         );
@@ -3676,8 +3677,10 @@ class _SwitchRow extends StatelessWidget {
   );
 }
 
-/// A number with a step down and a step up beside its title.
-class _StepRow extends StatelessWidget {
+/// A number with a step down and a step up beside its title. A tap on the
+/// number types it in place: Done or a tap anywhere else sets it, held to
+/// [min] and [max], and anything but a number leaves the value as it was.
+class _StepRow extends StatefulWidget {
   const _StepRow({
     required this.title,
     required this.value,
@@ -3701,34 +3704,110 @@ class _StepRow extends StatelessWidget {
   final int step;
 
   @override
-  Widget build(BuildContext context) => _Row(
-    title: title,
-    trailing: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconButton(
-          onPressed: value > min
-              ? () => onChanged(math.max(min, value - step))
-              : null,
-          icon: const Icon(Icons.remove),
-        ),
-        SizedBox(
-          width: 52,
-          child: Text(
-            shown ?? '$value',
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontWeight: FontWeight.w600),
+  State<_StepRow> createState() => _StepRowState();
+}
+
+class _StepRowState extends State<_StepRow> {
+  final _field = TextEditingController();
+  final _focus = FocusNode();
+
+  // Whether the number is being typed.
+  bool _typing = false;
+
+  @override
+  void dispose() {
+    _field.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  // The field in place of the number, with the number selected so the
+  // first key replaces it.
+  void _type() {
+    final text = '${widget.value}';
+    _field.value = TextEditingValue(
+      text: text,
+      selection: TextSelection(baseOffset: 0, extentOffset: text.length),
+    );
+    setState(() => _typing = true);
+    _focus.requestFocus();
+  }
+
+  void _done() {
+    if (!_typing) return;
+    final typed = int.tryParse(_field.text.trim());
+    setState(() => _typing = false);
+    if (typed == null) return;
+    final next = typed.clamp(widget.min, widget.max);
+    if (next != widget.value) widget.onChanged(next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final value = widget.value;
+    final min = widget.min, max = widget.max, step = widget.step;
+    const style = TextStyle(fontWeight: FontWeight.w600);
+    return _Row(
+      title: widget.title,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            onPressed: value > min
+                ? () => widget.onChanged(math.max(min, value - step))
+                : null,
+            icon: const Icon(Icons.remove),
           ),
-        ),
-        IconButton(
-          onPressed: value < max
-              ? () => onChanged(math.min(max, value + step))
-              : null,
-          icon: const Icon(Icons.add),
-        ),
-      ],
-    ),
-  );
+          SizedBox(
+            width: 52,
+            child: _typing
+                ? TextField(
+                    controller: _field,
+                    focusNode: _focus,
+                    textAlign: TextAlign.center,
+                    style: style,
+                    keyboardType: TextInputType.numberWithOptions(
+                      signed: min < 0,
+                    ),
+                    textInputAction: TextInputAction.done,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(
+                        RegExp(min < 0 ? r'^-?\d*' : r'\d'),
+                      ),
+                      LengthLimitingTextInputFormatter(6),
+                    ],
+                    decoration: const InputDecoration(
+                      isDense: true,
+                      contentPadding: EdgeInsets.symmetric(vertical: 8),
+                    ),
+                    onSubmitted: (_) => _done(),
+                    onTapOutside: (_) => _done(),
+                  )
+                : InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: min < max ? _type : null,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 40),
+                      child: Center(
+                        child: Text(
+                          widget.shown ?? '$value',
+                          textAlign: TextAlign.center,
+                          style: style,
+                        ),
+                      ),
+                    ),
+                  ),
+          ),
+          IconButton(
+            onPressed: value < max
+                ? () => widget.onChanged(math.min(max, value + step))
+                : null,
+            icon: const Icon(Icons.add),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// A choice among a few, as one segmented row across the panel.
@@ -4846,12 +4925,14 @@ List<Widget> _columnWidthRows(
   // Whole percents adding up to 100.
   final pct = [for (final s in shares) (s * 100).round()];
   pct[pct.length - 1] += 100 - pct.fold(0, (a, b) => a + b);
-  void step(int i, int to) {
+  void step(int i, int asked) {
     final j = i < pct.length - 1 ? i + 1 : i - 1;
+    // A typed width takes no more than its neighbor can give.
+    final to = math.min(asked, pct[i] + pct[j] - least);
     final next = [...pct];
     next[j] -= to - pct[i];
     next[i] = to;
-    if (next[j] < least || next[i] < least) return;
+    if (to == pct[i] || next[j] < least || next[i] < least) return;
     onChanged(next);
   }
 

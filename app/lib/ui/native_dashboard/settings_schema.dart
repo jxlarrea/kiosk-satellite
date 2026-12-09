@@ -75,6 +75,19 @@ class SettingRow {
   final int? max;
   final int step;
 
+  /// A `step` row's least and most, 0 to 100 unless it says.
+  int get least => min ?? 0;
+  int get most => (max ?? 100) < least ? least : max ?? 100;
+
+  /// [value] as this row takes it. A `step` row's number is typed on the
+  /// kiosk or sent by the remote admin, so it is made a whole one from
+  /// [least] to [most] here, and anything but a number gives the row's own.
+  Object? cleaned(Object? value) {
+    if (kind != 'step') return value;
+    final n = value is num && value.isFinite ? value.round() : this.value;
+    return n is int ? n.clamp(least, most) : least;
+  }
+
   /// The value as shown, when not the value itself.
   final String? shown;
   final String? placeholder;
@@ -149,8 +162,10 @@ class SettingRow {
       'options': [
         for (final (v, label) in options) [v, label],
       ],
-    'min': ?min,
-    'max': ?max,
+    // A step row's bounds always go, so the browser holds a typed number
+    // to the same ones.
+    'min': ?(kind == 'step' ? least : min),
+    'max': ?(kind == 'step' ? most : max),
     if (step != 1) 'step': step,
     'shown': ?shown,
     'placeholder': ?placeholder,
