@@ -2,7 +2,7 @@ import { t } from './localization.js';
 import { cmd } from './core.js';
 import { entitySpec, pickEntity, pickField, pickItem, pickItems, serviceSpec } from './entity_picker.js';
 import { groundControlTag } from './ground_control.js';
-import { actionField, iconField, iconPaths } from './plugin_lists.js';
+import { actionField, iconField, iconPaths, listSetting } from './plugin_lists.js';
 import { orderable } from './orderable.js';
 import { modalShell, pickColor, timeBox } from './widgets.js';
 
@@ -663,6 +663,14 @@ export function settingsPanel({
         return rowShell(row.title, { trailing: colorField(row, send) });
       case 'chips':
         return rowShell(row.title, { child: chips(row.options, new Set(row.value || []), send) });
+      // A plugin card's rows of its own fields, drawn and edited as a
+      // plugin's own list setting is.
+      case 'list': {
+        if (!row.list) return el('div');
+        const wrap = el('div', 'nds-list');
+        wrap.appendChild(listSetting({ setting: row.list, rows: row.value || [], showTitle: true, onChange: send }));
+        return wrap;
+      }
       case 'entities': {
         const list = row.value || [];
         const wrap = el('div', 'nds-entities');

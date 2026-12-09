@@ -804,6 +804,9 @@ class _Block {
   final _Scope s;
   final String Function(String name)? asset;
 
+  /// The block whose `let` this scope already holds.
+  Map? _bound;
+
   Object? v(Map block, String key) {
     final cache = _parsed[block] ??= {};
     return (cache[key] ??= TemplateValue(block[key])).of(s);
@@ -870,6 +873,19 @@ class _Block {
   /// [block] drawn, with what every block has: visibility, opacity, its
   /// own actions and a spin.
   Widget build(Map block) {
+    // `let` names values the block and everything in it read by name,
+    // each worked out once per draw and able to read those before it:
+    // the doors left open, counted in one place and listed in another.
+    final let = block['let'];
+    if (let is Map && let.isNotEmpty && !identical(_bound, block)) {
+      var scope = s;
+      for (final e in let.entries) {
+        scope = scope.with_({
+          '${e.key}': TemplateValue.cached(e.value).of(scope),
+        });
+      }
+      return (_Block(scope, asset).._bound = block).build(block);
+    }
     if (block.containsKey('visible') && !truthy(v(block, 'visible'))) {
       return const SizedBox.shrink();
     }
@@ -914,7 +930,7 @@ class _Block {
   Widget _actions(Map block, Widget w) {
     Map<String, Object?>? action(String key) {
       final a = block[key];
-      return a is Map ? _resolve(a).cast<String, Object?>() : null;
+      return a is Map ? _carded(_resolve(a).cast<String, Object?>()) : null;
     }
 
     final tap = action('tap'), hold = action('hold');
@@ -929,6 +945,11 @@ class _Block {
       child: w,
     );
   }
+
+  /// [action] with the card's settings when it is `popup`, which opens the
+  /// popup the card's plugin brings for it.
+  Map<String, Object?> _carded(Map<String, Object?> action) =>
+      action['action'] == 'popup' ? {...action, 'card': s.config} : action;
 
   /// An action with its expressions worked out, such as a target
   /// temperature of `=entity.attributes.temperature + 0.5`.
@@ -1353,7 +1374,9 @@ class _Block {
       fontFamily: s.card.theme.fontFamily,
       run: (action) {
         s.card.feedback(TouchFeedback.tap);
-        unawaited(s.card.manager.runAction(action, entity: s.entityId));
+        unawaited(
+          s.card.manager.runAction(_carded(action), entity: s.entityId),
+        );
       },
     ),
   );

@@ -737,14 +737,27 @@ Future<void> loadPluginSkins(
         if (bytes == null) continue;
         final template = jsonDecode(utf8.decode(bytes));
         if (template is! Map) continue;
+        // The card's own popup, a second template.
+        Map<String, Object?>? popup;
+        if (entry['popup'] case {'template': final String file}) {
+          final popupBytes = await asset(id, file);
+          final decoded = popupBytes == null
+              ? null
+              : jsonDecode(utf8.decode(popupBytes));
+          if (decoded is Map) popup = decoded.cast<String, Object?>();
+        }
         final card = PluginCard.fromManifest(
           id,
           entry,
           template.cast<String, Object?>(),
           asset: key,
+          popupTemplate: popup,
         );
         if (card == null) continue;
-        for (final name in templateImages(template)) {
+        for (final name in [
+          ...templateImages(template),
+          ...templateImages(popup),
+        ]) {
           await image(plugin, name);
         }
         cards[card.type] = card;

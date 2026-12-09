@@ -311,6 +311,10 @@ The **Glass** skin draws its cards and the more info dialog as thick glass. A ca
 
 A plugin's card can be as tall as what it shows, such as a list that grows and shrinks. Such a card has **Fit to content** under **Size**, on from the start. Turn it off to give the card a fixed number of **Rows**.
 
+A plugin's card can also keep a list of its own in its settings, such as the doors a door card watches. Add, order and remove its rows there, and tap a row to change it. Each card keeps its own rows.
+
+Some plugin cards bring a popup of their own, such as the details behind a summary. A tap on the card opens it, with nothing to add to the dashboard. **Tap** under **Actions** shows it as **Default (Popup)**, and any other action there takes its place.
+
 ## Fleet
 
 With [fleet management](fleet.md#native-dashboards), the kiosks of a profile share every native dashboard. The fleet leader keeps them. A change made on any kiosk or in its remote admin reaches every member. The Native Dashboards page then shows a note that changes are saved on the leader first.

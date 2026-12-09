@@ -554,6 +554,39 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
 
   void closePopup() => popup.value = null;
 
+  /// Opens the popup the plugin of the card with settings [config] brings
+  /// for it: its popup template in a sheet, drawn with the card's own
+  /// settings and as tall as what it draws. False when the card's plugin
+  /// brings none, while a dashboard is being edited and for the card drawn
+  /// in that popup, which has none of its own.
+  bool openCardPopup(Map<String, Object?> config) {
+    if (editor.value != null) return false;
+    final type = '${config['type'] ?? ''}';
+    final own = dashboardPluginCards[type]?.popup;
+    if (own == null || config[pluginPopupKey] == true) return false;
+    // What belongs to the card's place on its view stays there.
+    final inner = {...config}
+      ..remove('id')
+      ..remove('visibility')
+      ..remove('tap_action')
+      ..remove('hold_action')
+      ..remove('double_tap_action');
+    popup.value = DashboardCard.fromJson({
+      'type': 'popup',
+      'name': own.name,
+      'icon': ?own.icon,
+      'cards': [
+        {
+          ...inner,
+          pluginPopupKey: true,
+          'grid_options': {'columns': 12, 'rows': 'auto'},
+        },
+      ],
+    }, 'popup:$type');
+    onActivity?.call('native_dashboard_popup');
+    return true;
+  }
+
   /// The question an action asks before it runs, or null: what
   /// [NativeConfirmLayer] shows over the dashboard, its popup and its more
   /// info dialog.
@@ -2176,6 +2209,12 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         final id = action['entity'] as String? ?? entity;
         if (id != null) {
           showMoreInfo(id, opens: action['cover_opens'] as String?);
+        }
+      // A plugin card's own popup: `card` is the card's settings, which
+      // the card's template or its default tap put there.
+      case 'popup':
+        if (action['card'] case final Map card) {
+          openCardPopup(card.cast<String, Object?>());
         }
       case 'navigate':
         final path = '${action['navigation_path'] ?? ''}';

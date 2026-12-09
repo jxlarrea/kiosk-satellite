@@ -22,6 +22,7 @@ import 'package:kiosk_satellite/managers/native_dashboards/entity_store.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/plugin_cards.dart';
 import 'package:kiosk_satellite/ui/kit.dart' show KsDropdown;
+import 'package:kiosk_satellite/ui/native_dashboard/confirm_dialog.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/template_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/vector_view.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/camera_card.dart';
@@ -5591,12 +5592,394 @@ void main() {
       final fixed = fit.apply!(false);
       expect(DashboardCard.fromJson(fixed, 'card').autoHeight, isFalse);
       expect(
-        cardSettings(context, fixed, h24: false)
-            .firstWhere((g) => g.key == 'size')
-            .rows
-            .any((r) => r.id == 'rows'),
+        cardSettings(
+          context,
+          fixed,
+          h24: false,
+        ).firstWhere((g) => g.key == 'size').rows.any((r) => r.id == 'rows'),
         isTrue,
       );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+      'a plugin card keeps rows of its own, counts them and opens its popup',
+      (tester) async {
+        // A Door card without code: its doors are rows on the card, its
+        // template counts and lists them, and its details are its popup.
+        final card = PluginCard.fromManifest(
+          'doors',
+          {
+            'key': 'door',
+            'name': 'Door',
+            'icon': 'mdi:door',
+            'popup': {'template': 'cards/details.json', 'name': 'Doors'},
+            'settings': [
+              {
+                'key': 'doors',
+                'type': 'list',
+                'name': 'Doors',
+                'addTitle': 'Add door',
+                'maxItems': 3,
+                'row': {
+                  'title': 'label',
+                  'subtitle': ['contact', 'lock'],
+                },
+                'fields': [
+                  {'key': 'label', 'title': 'Name', 'type': 'string'},
+                  {
+                    'key': 'contact',
+                    'title': 'Sensor',
+                    'type': 'entity',
+                    'domains': ['binary_sensor'],
+                  },
+                  {
+                    'key': 'lock',
+                    'title': 'Lock',
+                    'type': 'entity',
+                    'domains': ['lock'],
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            'type': 'column',
+            'let': {
+              'open': "=filter(config.doors, d => state(d.contact) == 'on')",
+              'unlocked':
+                  "=filter(config.doors, d => state(d.lock) == 'unlocked')",
+            },
+            'children': [
+              {
+                'type': 'text',
+                'text':
+                    "=len(open) + ' open, ' + len(unlocked) + ' unlocked: ' + join(map(open, d => d.label), ' and ')",
+              },
+              // A block of its own opens the popup too.
+              {
+                'type': 'text',
+                'text': 'Details',
+                'tap': {'action': 'popup'},
+              },
+            ],
+          },
+          popupTemplate: {
+            'type': 'column',
+            'let': {
+              'unlocked':
+                  "=map(filter(config.doors, d => state(d.lock) == 'unlocked'), d => d.lock)",
+            },
+            'children': [
+              {
+                'type': 'repeat',
+                'items': '=config.doors',
+                'as': 'door',
+                'template': {
+                  'type': 'box',
+                  'height': 40,
+                  'child': {
+                    'type': 'text',
+                    'text': "=door.label + ': ' + state(door.lock)",
+                  },
+                },
+              },
+              {
+                'type': 'box',
+                'height': 40,
+                'tap': {
+                  'action': 'perform-action',
+                  'perform_action': 'lock.lock',
+                  'target': {'entity_id': '=unlocked'},
+                  'confirmation': {
+                    'text': "='Lock ' + len(unlocked) + ' doors?'",
+                  },
+                },
+                'child': {'type': 'text', 'text': 'Lock all'},
+              },
+              // The popup's own card has no popup to open.
+              {
+                'type': 'box',
+                'height': 40,
+                'tap': {'action': 'popup'},
+                'child': {'type': 'text', 'text': 'Again'},
+              },
+            ],
+          },
+        )!;
+        expect(card.popup!.name, 'Doors');
+        expect(card.popup!.icon, 'mdi:door');
+        dashboardPluginCards.replaceAll({card.type: card});
+        addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+        manager.entities.applyCompressed({
+          'a': {
+            'binary_sensor.front': {'s': 'on'},
+            'binary_sensor.garage': {'s': 'off'},
+            'lock.front': {'s': 'unlocked'},
+            'lock.garage': {'s': 'unlocked'},
+            'lock.porch': {'s': 'locked'},
+          },
+        });
+        final config = <String, Object?>{
+          'type': card.type,
+          'doors': [
+            {
+              'label': 'Front',
+              'contact': 'binary_sensor.front',
+              'lock': 'lock.front',
+            },
+            {
+              'label': 'Garage',
+              'contact': 'binary_sensor.garage',
+              'lock': 'lock.garage',
+            },
+            {'label': 'Porch', 'contact': '', 'lock': 'lock.porch'},
+          ],
+        };
+        late BuildContext context;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            home: Scaffold(
+              body: Builder(
+                builder: (c) {
+                  context = c;
+                  return Stack(
+                    children: [
+                      Align(
+                        alignment: Alignment.topLeft,
+                        child: SizedBox(
+                          width: 400,
+                          height: 100,
+                          child: DashboardCardView(
+                            card: DashboardCard.fromJson(config, 'card'),
+                            scope: CardScope(
+                              manager,
+                              DashboardTheme.of(c),
+                              DashboardMetrics.of(ScreenClass.regular),
+                            ),
+                          ),
+                        ),
+                      ),
+                      NativePopupLayer(manager: manager),
+                      NativeConfirmLayer(manager: manager),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(find.text('1 open, 2 unlocked: Front'), findsOneWidget);
+        // The card follows the entities its rows name.
+        expect(
+          socket.watched,
+          containsAll(['binary_sensor.garage', 'lock.porch']),
+        );
+        manager.entities.applyCompressed({
+          'c': {
+            'binary_sensor.garage': {
+              '+': {'s': 'on'},
+            },
+          },
+        });
+        await tester.pump();
+        expect(
+          find.text('2 open, 2 unlocked: Front and Garage'),
+          findsOneWidget,
+        );
+        // The settings: one list row with the fields, kept to its rules.
+        final row = cardSettings(
+          context,
+          config,
+          h24: false,
+        ).firstWhere((g) => g.key == 'plugin').rows.single;
+        expect(row.kind, 'list');
+        expect(row.toJson()['list'], containsPair('addTitle', 'Add door'));
+        expect((row.toJson()['list'] as Map)['title'], 'Doors');
+        expect((row.value as List), hasLength(3));
+        final four = row.apply!([
+          {'label': 'A', 'lock': 'lock.a', 'other': 1},
+          'junk',
+          {'label': 'B'},
+          {'label': 'C'},
+          {'label': 'D'},
+        ]);
+        expect(four['doors'], [
+          {'label': 'A', 'lock': 'lock.a'},
+          {'label': 'B'},
+          {'label': 'C'},
+        ]);
+        expect(row.apply!(const []).containsKey('doors'), isFalse);
+        // Default opens the card's popup, and says so.
+        final tap = cardSettings(context, config, h24: false)
+            .firstWhere((g) => g.key == 'actions')
+            .rows
+            .firstWhere((r) => r.id == 'tap_action');
+        expect(tap.options.first.$2, contains('Popup'));
+        await tester.tap(find.text('2 open, 2 unlocked: Front and Garage'));
+        await tester.pumpAndSettle();
+        expect(manager.popup.value?.name, 'Doors');
+        expect(find.text('Front: unlocked'), findsOneWidget);
+        expect(find.text('Porch: locked'), findsOneWidget);
+        // It is as tall as what it draws: five rows of 40.
+        final inner = manager.popup.value!.stackCards.single;
+        expect(inner.autoHeight, isTrue);
+        final sheetWidth = tester.getSize(find.text('Lock all')).width;
+        expect(sheetWidth, greaterThan(0));
+        expect(
+          tester
+              .getSize(
+                find
+                    .ancestor(
+                      of: find.text('Lock all'),
+                      matching: find.byType(DashboardCardView),
+                    )
+                    .first,
+              )
+              .height,
+          200,
+        );
+        // Lock all asks with the count, then locks the unlocked ones.
+        await tester.tap(find.text('Lock all'));
+        await tester.pump();
+        expect(find.text('Lock 2 doors?'), findsOneWidget);
+        expect(socket.calls, isEmpty);
+        await tester.tap(find.text('Confirm'));
+        await tester.pump();
+        expect(socket.calls.single, 'lock.lock [lock.front, lock.garage]');
+        // The popup's card opens no popup of its own.
+        final before = manager.popup.value;
+        await tester.tap(find.text('Again'));
+        await tester.pump();
+        expect(manager.popup.value, same(before));
+        manager.closePopup();
+        // A card whose plugin brings no popup opens none.
+        expect(manager.openCardPopup({'type': 'plugin:doors/other'}), isFalse);
+        expect(manager.openCardPopup(config), isTrue);
+        manager.closePopup();
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Details'));
+        await tester.pumpAndSettle();
+        expect(manager.popup.value?.name, 'Doors');
+        expect(find.text('Porch: locked'), findsOneWidget);
+        manager.closePopup();
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets("the kiosk's card settings edit a plugin card's rows", (
+      tester,
+    ) async {
+      final card = PluginCard.fromManifest(
+        'doors',
+        {
+          'key': 'door',
+          'name': 'Door',
+          'settings': [
+            {
+              'key': 'doors',
+              'type': 'list',
+              'name': 'Doors',
+              'addTitle': 'Add door',
+              'row': {'title': 'label'},
+              'fields': [
+                {'key': 'label', 'title': 'Name', 'type': 'string'},
+                {
+                  'key': 'lock',
+                  'title': 'Lock',
+                  'type': 'entity',
+                  'domains': ['lock'],
+                },
+              ],
+            },
+          ],
+        },
+        {'type': 'text', 'text': '=len(config.doors)'},
+      )!;
+      dashboardPluginCards.replaceAll({card.type: card});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      final editor = DashboardEditor({
+        'schema': 1,
+        'id': 'doors',
+        'path': 'doors',
+        'title': 'Doors',
+        'views': [
+          {
+            'path': 'main',
+            'title': 'Main',
+            'sections': [
+              {
+                'cards': [
+                  {
+                    'type': card.type,
+                    'doors': [
+                      {'label': 'Front', 'lock': 'lock.front'},
+                      {'label': 'Garage', 'lock': 'lock.garage'},
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      });
+      addTearDown(editor.dispose);
+      tester.view.physicalSize = const Size(1280, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.dark),
+          home: Scaffold(
+            body: Builder(
+              builder: (c) => Align(
+                alignment: Alignment.topRight,
+                child: SizedBox(
+                  width: 420,
+                  child: CardSettingsPanel(
+                    editor: editor,
+                    at: (view: 0, section: 0, card: 0),
+                    scope: CardScope(
+                      manager,
+                      DashboardTheme.of(c),
+                      DashboardMetrics.of(ScreenClass.regular),
+                    ),
+                    onClose: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // The rows by their names, and the button that adds one.
+      expect(find.text('Front'), findsOneWidget);
+      expect(find.text('Garage'), findsOneWidget);
+      expect(find.text('Add door'), findsOneWidget);
+      // A row opens the editor of its fields, and Delete takes it away.
+      await tester.tap(find.text('Garage'));
+      await tester.pumpAndSettle();
+      expect(find.text('Name'), findsOneWidget);
+      expect(find.text('Lock'), findsOneWidget);
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      Object? doors() => editor
+          .dashboard
+          .views
+          .first
+          .sections
+          .first
+          .cards
+          .first
+          .config['doors'];
+      expect(doors(), [
+        {'label': 'Front', 'lock': 'lock.front'},
+      ]);
+      expect(find.text('Garage'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

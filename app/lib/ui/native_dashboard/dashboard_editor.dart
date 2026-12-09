@@ -3410,6 +3410,23 @@ class _SchemaRowState extends State<_SchemaRow> {
             ),
           ],
         );
+      // A plugin card's rows of its own fields, drawn and edited as a
+      // plugin's own list setting is.
+      case 'list':
+        final spec = row.list;
+        if (spec == null) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: PluginListSetting(
+            setting: spec,
+            rows: [
+              if (row.value case final List list) ...list.whereType<Map>(),
+            ],
+            services: PluginFieldServices(commands: widget.manager.commands),
+            enabled: true,
+            onChanged: changed,
+          ),
+        );
       case 'visibility':
         return VisibilityRows(
           conditions: row.value,

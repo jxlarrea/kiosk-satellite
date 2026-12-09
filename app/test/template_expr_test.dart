@@ -76,6 +76,65 @@ void main() {
     expect(v('=unknown(1)'), isNull);
   });
 
+  test('list functions take a function of one item', () {
+    final doors = _Scope({
+      'doors': [
+        {'label': 'Front', 'contact': 'on', 'lock': 'unlocked', 'watts': 2},
+        {'label': 'Garage', 'contact': 'off', 'lock': 'unlocked', 'watts': 3.5},
+        {'label': 'Porch', 'contact': 'off', 'lock': 'locked'},
+      ],
+      'limit': 'on',
+      'd': 'outer',
+    });
+    Object? d(String source) => TemplateValue(source).of(doors);
+    expect(d("=count(doors, d => d.contact == 'on')"), 1);
+    expect(d("=len(filter(doors, d => d.lock == 'unlocked'))"), 2);
+    expect(d("=map(filter(doors, d => d.lock == 'unlocked'), d => d.label)"), [
+      'Front',
+      'Garage',
+    ]);
+    expect(
+      d("=join(map(doors, d => d.label + ' ' + d.lock), ', ')"),
+      'Front unlocked, Garage unlocked, Porch locked',
+    );
+    expect(d("=any(doors, d => d.contact == 'on')"), isTrue);
+    expect(d("=all(doors, d => d.contact == 'on')"), isFalse);
+    expect(d("=find(doors, d => d.lock == 'locked').label"), 'Porch');
+    expect(d("=find(doors, d => d.lock == 'jammed')"), isNull);
+    expect(d('=sum(doors, d => d.watts)'), 5.5);
+    // The function reads what the template reads, and its item only
+    // inside it: `d` outside is the template's own.
+    expect(d('=count(doors, d => d.contact == limit)'), 1);
+    expect(d('=d'), 'outer');
+    expect(d('=count(doors, x => x.contact == d)'), 0);
+    // One inside another, each with its own item.
+    expect(
+      d(
+        '=count(doors, a => any(doors, b => b.label != a.label && b.lock == a.lock))',
+      ),
+      2,
+    );
+    // In a choice and after a comma, as any argument.
+    expect(
+      d("=any(doors, d => d.contact == 'on') ? 'open' : 'closed'"),
+      'open',
+    );
+    expect(d("=slice(map(doors, d => d.label), 0, 2)"), ['Front', 'Garage']);
+    // Without a function they go by the items themselves.
+    expect(d('=count([1, 0, 2, null])'), 2);
+    expect(d('=sum([1, 2, "3"])'), 6);
+    expect(d('=filter([0, 1, "", "a"])'), [1, 'a']);
+    // What is no list is an empty one.
+    expect(d('=count(missing, d => d.x)'), 0);
+    expect(d('=filter(missing, d => d.x)'), isEmpty);
+    expect(d('=all(missing, d => d.x)'), isTrue);
+    expect(d('=find(missing, d => d.x)'), isNull);
+    // A function is an argument only, and => needs a name before it.
+    expect(TemplateValue('=d => d.x').error, isNotNull);
+    expect(TemplateValue('=count(doors, 1 => 2)').error, isNotNull);
+    expect(TemplateValue('=count(doors, (d) => d.x)').error, isNotNull);
+  });
+
   test('a bad expression says why and is null', () {
     final bad = TemplateValue('=1 +');
     expect(bad.error, isNotNull);

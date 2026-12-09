@@ -643,6 +643,8 @@ bool fitsInside(String holder, String type) => switch (holder) {
 String? defaultTapKind(String type, String? entity) {
   // A badge opens its entity's more info, as in Home Assistant.
   if (type == 'badges') return 'more-info';
+  // A plugin's card with a popup of its own opens it.
+  if (dashboardPluginCards[type]?.popup != null) return 'popup';
   if (type == 'picture' || entity == null || entity.isEmpty) return null;
   if (type == 'markdown') return null;
   if (type == 'template') return 'more-info';

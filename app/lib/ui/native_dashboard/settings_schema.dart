@@ -38,7 +38,8 @@ class SettingGroup {
 /// One setting. [kind] is the control: `text`, `entity`, `choice`
 /// (segments), `select` (a dropdown), `switch`, `step` (a stepper), `icon`,
 /// `color` (Default or a color), `chips` (several on or off), `entities`
-/// (a list of entities, with line colors when [colors]), `visibility`
+/// (a list of entities, with line colors when [colors]), `list` (rows of a
+/// plugin card's own fields, described by [list]), `visibility`
 /// (conditions), `columns` (column widths in percent) or `note` (a line of
 /// text). [apply] takes the new value and gives the part with it.
 class SettingRow {
@@ -64,6 +65,7 @@ class SettingRow {
     this.apply,
     this.applyDoc,
     this.holder,
+    this.list,
   });
 
   final String id;
@@ -121,6 +123,11 @@ class SettingRow {
   /// A `cards` row's card type: what may go inside it ([fitsInside]).
   final String? holder;
 
+  /// A `list` row's fields and how its rows read, as a plugin's own list
+  /// setting describes them: the editors draw it with the list editor of
+  /// the plugin settings.
+  final Map<String, Object?>? list;
+
   /// This row with [apply] in place of its own, such as a badge's setting
   /// that gives the Badges card with the badge changed.
   SettingRow withApply(Map<String, Object?> Function(Object? value) apply) =>
@@ -145,6 +152,7 @@ class SettingRow {
         opens: opens,
         apply: apply,
         holder: holder,
+        list: list,
       );
 
   /// For a setting of the whole dashboard shown with a part, such as the
@@ -178,6 +186,7 @@ class SettingRow {
     if (!rowIcons) 'rowIcons': false,
     if (opens) 'opens': true,
     'holder': ?holder,
+    'list': ?list,
     // A named color resolves on the kiosk, so the browser gets its RGB.
     if (kind == 'color')
       if (settingColor(value) case final c?) 'rgb': _rgbText(c),
@@ -2272,6 +2281,16 @@ SettingRow _pluginRow(
       placeholder: setting.placeholder,
       apply: set,
     ),
+    // Rows of the setting's own fields, kept on the card as a list of
+    // maps: a door's name, its sensor and its lock.
+    'list' when setting.list != null => SettingRow(
+      id: key,
+      kind: 'list',
+      title: setting.name,
+      value: setting.cleanRows(value) ?? const <Map<String, Object?>>[],
+      list: setting.list,
+      apply: (v) => set(setting.cleanRows(v)),
+    ),
     _ => SettingRow(
       id: key,
       kind: setting.type == 'template' ? 'template' : 'text',
@@ -2687,6 +2706,7 @@ List<SettingRow> actionRows(
                 'run' => l.nativeDashboardsActionRun,
                 'press' => l.nativeDashboardsActionPress,
                 'more-info' => l.nativeDashboardsMoreInfo,
+                'popup' => l.nativeDashboardsPopup,
                 _ => l.fleetNothing,
               }),
         ),

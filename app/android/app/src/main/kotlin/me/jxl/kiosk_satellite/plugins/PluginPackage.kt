@@ -151,6 +151,12 @@ object PluginPackage {
                 val template = assetFile(destination, card.getString("template"))
                 require(template.length() <= 65536) { "Dashboard card template exceeds 64 KB" }
                 require(runCatching { JSONObject(template.readText()) }.isSuccess) { "Dashboard card template is not a JSON object" }
+                // Its popup's template, held to the same rules.
+                card.optJSONObject("popup")?.let { popup ->
+                    val file = assetFile(destination, popup.getString("template"))
+                    require(file.length() <= 65536) { "Dashboard card template exceeds 64 KB" }
+                    require(runCatching { JSONObject(file.readText()) }.isSuccess) { "Dashboard card template is not a JSON object" }
+                }
             }
             // Each dashboard template is a JSON object of at most 128 KB, its preview an image of at most 512 KB.
             for (template in manifest.dashboardTemplates) {

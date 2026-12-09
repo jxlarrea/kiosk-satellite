@@ -9,8 +9,10 @@ import 'dart:math' as math;
 /// It has literals (numbers, 'strings', "strings", true, false, null and
 /// [lists]), names and paths (`entity.attributes.brightness`,
 /// `item.name`, `views[0]`), arithmetic, comparisons, `&&`, `||`, `!`,
-/// `?:`, `??` and calls of the functions [TemplateScope] provides. It has
-/// no loops, assignments or anything that runs code.
+/// `?:`, `??` and calls of the functions [TemplateScope] provides. A list
+/// function takes a small function of one item, written `d => d.name`:
+/// `count(config.doors, d => state(d.contact) == 'on')`. It has no loops,
+/// assignments or anything that runs code.
 sealed class Expr {
   const Expr();
 
@@ -154,6 +156,36 @@ class _Member extends Expr {
   }
 }
 
+/// What a list function does with each item: `d => state(d.lock)` as a
+/// call argument. It is a value only [basicTemplateFunction] calls.
+typedef TemplateFn = Object? Function(Object? item);
+
+/// `name => body`: [body] with [param] as the item at hand, over the scope
+/// the call was made in, so it reads everything the template reads.
+class _Lambda extends Expr {
+  const _Lambda(this.param, this.body);
+  final String param;
+  final Expr body;
+  @override
+  Object? eval(TemplateScope scope) {
+    Object? fn(Object? item) => body.eval(_Bound(scope, param, item));
+    return fn;
+  }
+}
+
+class _Bound implements TemplateScope {
+  _Bound(this.parent, this.param, this.item);
+  final TemplateScope parent;
+  final String param;
+  final Object? item;
+
+  @override
+  Object? name(String name) => name == param ? item : parent.name(name);
+
+  @override
+  Object? call(String fn, List<Object?> args) => parent.call(fn, args);
+}
+
 class _Call extends Expr {
   const _Call(this.fn, this.args);
   final String fn;
@@ -275,7 +307,7 @@ class _Parser {
     }
     final out = <_Token>[];
     var i = 0;
-    const two = ['==', '!=', '<=', '>=', '&&', '||', '??'];
+    const two = ['==', '!=', '<=', '>=', '&&', '||', '??', '=>'];
     while (i < s.length) {
       final c = s[i];
       if (c.trim().isEmpty) {
@@ -400,6 +432,17 @@ class _Parser {
     }
   }
 
+  /// A call's argument: an expression, or `name => expression` for the
+  /// list functions.
+  Expr _argument() {
+    final t = _peek, after = _tokens[_at + 1];
+    if (t.kind == 'name' && after.kind == 'op' && after.text == '=>') {
+      _at += 2;
+      return _Lambda(t.text, _ternary());
+    }
+    return _ternary();
+  }
+
   Expr _primary() {
     final t = _next();
     switch (t.kind) {
@@ -418,10 +461,10 @@ class _Parser {
           _at++;
           final args = <Expr>[];
           if (!_is(')')) {
-            args.add(_ternary());
+            args.add(_argument());
             while (_is(',')) {
               _at++;
-              args.add(_ternary());
+              args.add(_argument());
             }
           }
           _expect(')');
@@ -539,6 +582,29 @@ Object? basicTemplateFunction(String fn, List<Object?> a) {
       final v = a.isEmpty ? null : a[0];
       final sep = a.length > 1 ? toText(a[1]) : ', ';
       return v is List ? v.map(toText).join(sep) : toText(v);
+    // The list functions: each takes a list and a function of one item,
+    // `d => …`. Without the function they go by the items themselves.
+    case 'filter' || 'map' || 'count' || 'any' || 'all' || 'find' || 'sum':
+      final list = a.isNotEmpty && a[0] is List ? a[0] as List : const [];
+      final f = a.length > 1 && a[1] is TemplateFn ? a[1] as TemplateFn : null;
+      Object? of(Object? item) => f == null ? item : f(item);
+      return switch (fn) {
+        'filter' => [
+          for (final item in list)
+            if (truthy(of(item))) item,
+        ],
+        'map' => [for (final item in list) of(item)],
+        'count' => list.where((item) => truthy(of(item))).length,
+        'any' => list.any((item) => truthy(of(item))),
+        'all' => list.every((item) => truthy(of(item))),
+        'find' => () {
+          for (final item in list) {
+            if (truthy(of(item))) return item;
+          }
+          return null;
+        }(),
+        _ => list.fold<num>(0, (total, item) => total + (toNum(of(item)) ?? 0)),
+      };
     case 'fixed':
       // A number with [digits] decimals, as text: fixed(21.456, 1) is 21.5.
       final x = n(0);

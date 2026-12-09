@@ -202,8 +202,10 @@ class DashboardCardView extends StatelessWidget {
     if (isPluginCardType(card.type)) {
       final plugin = dashboardPluginCards[card.type];
       if (plugin != null) {
+        // In its own popup the card draws its popup template.
+        final popup = card.config[pluginPopupKey] == true ? plugin.popup : null;
         return TemplateCardView(
-          template: plugin.template,
+          template: popup?.template ?? plugin.template,
           card: card,
           scope: scope,
           asset: plugin.asset,
@@ -528,6 +530,12 @@ Map<String, Object?>? tapAction(DashboardCard card, String? entity) {
   return switch (defaultTapKind(card.type, entity)) {
     null => null,
     'more-info' => const {'action': 'more-info'},
+    // Its plugin's popup, with the card's settings. The card drawn in
+    // that popup has none to open.
+    'popup' =>
+      card.config[pluginPopupKey] == true
+          ? null
+          : {'action': 'popup', 'card': card.config},
     // A script or scene runs and a button is pressed through the toggle.
     _ => const {'action': 'toggle'},
   };
