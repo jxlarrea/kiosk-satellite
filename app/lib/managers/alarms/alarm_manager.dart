@@ -64,8 +64,9 @@ class AlarmStatus {
   final DateTime? at;
   final DateTime? snoozedUntil;
 
-  /// The screensaver the alarm shows on (`clock`, `weather_mood`), or null
-  /// for the alarm's own full screen view.
+  /// The screensaver the alarm shows on (`clock`, `weather_mood` or a
+  /// plugin's `plugin:ID:KEY`), or null for the alarm's own full screen
+  /// view.
   final String? takeover;
   final DateTime? sunriseStart;
 
@@ -138,7 +139,8 @@ class AlarmStatus {
 /// start to Stop, Snooze or Silence after. It owns what the screens show
 /// through [status] and [visible]; the ring itself shows on the Clock or
 /// Weather Mood screensaver when that one is chosen and lets alarms take
-/// over (the `alarmTakeover` command), else on the alarm's own view.
+/// over (the `alarmTakeover` command), on a plugin screensaver published to
+/// take alarms, else on the alarm's own view.
 class AlarmManager extends Manager {
   AlarmManager(
     super.bus,
@@ -171,6 +173,12 @@ class AlarmManager extends Manager {
   /// schedule and the setting. Set by the app container.
   String? Function() screensaverModeOverride = _noOverride;
   static String? _noOverride() => null;
+
+  /// Whether the plugin screensaver behind a mode takes alarms over: it
+  /// draws the ring with its Snooze and Stop itself (issue #1794). Set by
+  /// the app container.
+  bool Function(String mode) screensaverTakesAlarms = _takesNoAlarms;
+  static bool _takesNoAlarms(String mode) => false;
 
   /// The full screen alarm list is up.
   final visible = ValueNotifier<bool>(false);
@@ -1363,7 +1371,8 @@ class AlarmManager extends Manager {
 
   /// The screensaver a ring or a sunrise shows on, or null for the alarm's
   /// own view: Clock or Weather Mood, chosen, scheduled or held by a plugin
-  /// now, with its Let alarms take over switch on.
+  /// now, with its Let alarms take over switch on, or a plugin screensaver
+  /// published to take alarms.
   String? _takeoverMode() {
     if (!_settings.get(defs.screensaverEnabled)) return null;
     final entry = currentScreensaverScheduleEntry(_settings, now: _clock());
@@ -1375,8 +1384,30 @@ class AlarmManager extends Manager {
       'clock' when _settings.get(defs.screensaverClockAlarmTakeover) => 'clock',
       'weather_mood' when _settings.get(defs.screensaverWeatherAlarmTakeover) =>
         'weather_mood',
+      final String plugin
+          when defs.isPluginScreensaver(plugin) &&
+              screensaverTakesAlarms(plugin) =>
+        plugin,
       _ => null,
     };
+  }
+
+  /// The plugins' screensavers changed. A sunrise or a ring showing on one
+  /// that is gone, or that no longer takes alarms, moves to the alarm's
+  /// own view: nothing would draw its Snooze and Stop otherwise.
+  Future<void> screensaversChanged() async {
+    final mode = _s.takeover;
+    if (mode == null ||
+        !defs.isPluginScreensaver(mode) ||
+        screensaverTakesAlarms(mode)) {
+      return;
+    }
+    log.info(name, 'the $mode screensaver is gone, showing the alarm itself');
+    await _takeover(null);
+    if (_s.takeover != mode) return;
+    status.value = _copy(takeover: () => null);
+    await _hold(native: false);
+    _publish();
   }
 
   Future<bool> _takeover(String? phase) async {

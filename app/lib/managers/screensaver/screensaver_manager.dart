@@ -1520,11 +1520,20 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     _touchLifted = false;
   }
 
+  /// Whether [source] is a tap on a plugin screensaver that takes touch,
+  /// the one way a ring showing on it closes without its own buttons.
+  bool _closesMidRing(String source) =>
+      (source == 'touch' || source == 'touch_page' || source == 'tap') &&
+      defs.isPluginScreensaver(activeView.value) &&
+      _doubleTapToDismiss;
+
   void _handleActivity(String source) {
     // A ringing alarm on this screensaver ends through its Snooze and Stop
     // buttons only: a brush of the hand, motion or a face never dismisses
-    // it.
-    if (alarmTakeover.value == 'ringing') return;
+    // it. A plugin draws those buttons itself, so its double tap still
+    // closes the screensaver and the alarm rings on over its own view
+    // (issue #1794).
+    if (alarmTakeover.value == 'ringing' && !_closesMidRing(source)) return;
     if (_isTouch(source)) {
       final woke = _touchWokeAt;
       if (woke != null) {

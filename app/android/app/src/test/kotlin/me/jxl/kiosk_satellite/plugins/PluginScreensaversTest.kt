@@ -41,6 +41,20 @@ class PluginScreensaversTest {
         assertEquals(exact, renderers.snapshot().single()["html"])
     }
 
+    @Test fun aViewTakesAlarmsOverOnlyWithTouch() {
+        val renderers = PluginScreensavers<String> { 1L }
+        renderers.publishView("bedside", "Bedside", "first", touch = true)
+        assertEquals(false, renderers.snapshot().single()["alarms"])
+        renderers.publishView("bedside", "Bedside", "second", touch = true, alarms = true)
+        assertEquals(true, renderers.snapshot().single()["alarms"])
+        try {
+            renderers.publishView("bedside", "Bedside", "third", touch = false, alarms = true)
+            fail("Alarms without touch accepted")
+        } catch (_: IllegalArgumentException) {}
+        // The refused publication left the renderer as it was.
+        assertEquals("second", renderers.view("bedside", renderers.snapshot().single()["generation"] as Int))
+    }
+
     @Test fun viewsShareKeysAndLimitsWithDocuments() {
         var now = 1L
         val renderers = PluginScreensavers<String> { now }

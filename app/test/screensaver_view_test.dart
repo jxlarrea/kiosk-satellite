@@ -404,6 +404,42 @@ void main() {
       expect(saver.activeView.value, isNull);
     });
 
+    // A ring showing on a plugin screensaver (issue #1794): the plugin
+    // draws Snooze and Stop, so the double tap stays as the way out and
+    // nothing else closes it.
+    test('a ring on a touch plugin renderer closes on a double tap '
+        'only', () async {
+      await buildPlugin(touch: true);
+      saver.alarmTakeover.value = 'ringing';
+      for (final source in ['motion', 'face', 'key', 'screensaver_touch']) {
+        saver.notifyActivity(source);
+      }
+      saver.notifyActivity('touch');
+      saver.notifyActivity('tap');
+      await pumpEventQueue();
+      expect(saver.activeView.value, pluginMode);
+      now = now.add(const Duration(milliseconds: 300));
+      saver.notifyActivity('touch');
+      await pumpEventQueue();
+      expect(saver.activeView.value, isNull);
+      expect(saver.alarmTakeover.value, isNull);
+    });
+
+    test('a ring on Clock still ignores every tap', () async {
+      await build('clock');
+      now = DateTime(2026, 11, 3, 21);
+      saver.clock = () => now;
+      await saver.start();
+      await pumpEventQueue();
+      saver.alarmTakeover.value = 'ringing';
+      saver.notifyActivity('touch');
+      now = now.add(const Duration(milliseconds: 300));
+      saver.notifyActivity('touch');
+      saver.notifyActivity('motion');
+      await pumpEventQueue();
+      expect(saver.activeView.value, 'clock');
+    });
+
     test('the dashboard toggle does not reach the website', () async {
       await build(
         'website',

@@ -317,7 +317,13 @@ class AppContainer {
     );
     companion = CompanionManager(bus, commands, log, settings, voice);
     alarms = AlarmManager(bus, commands, log, settings)
-      ..screensaverModeOverride = () => screensaver.modeOverride.value;
+      ..screensaverModeOverride = (() => screensaver.modeOverride.value)
+      ..screensaverTakesAlarms = plugins.screensaverAlarms;
+    // A plugin screensaver showing an alarm that goes away hands the alarm
+    // back to its own view.
+    plugins.screensavers.addListener(
+      () => unawaited(alarms.screensaversChanged()),
+    );
     calendar = CalendarManager(bus, commands, log, settings);
     nativeDashboards =
         NativeDashboardManager(

@@ -39,6 +39,8 @@ A tap anywhere else does nothing, so a brush of the hand never ends an alarm. Tw
 
 An alarm rings on its own full screen view, with one exception: when the screensaver is **Clock** or **Weather Mood** and its **Let alarms take over** switch is on (the default), the alarm rings on that screensaver instead. It keeps everything the screensaver is set to, including the font, colors, shadow, background, Night mode and corner widgets. The date line becomes the alarm's label and Snooze and Stop come in under the clock in the screensaver's own colors. A screensaver dimmed by its own brightness setting comes back to normal brightness while the alarm rings and dims again after Stop or Snooze. On Weather Mood the weather bar makes way for the two buttons. If something else is on screen, the alarm starts the screensaver first.
 
+An alarm also rings on a plugin's screensaver when the plugin is made to show alarms. The label and the buttons are the plugin's own there. A double tap closes that screensaver and the alarm rings on over its own view. The alarm moves to its own view too if the plugin stops while it rings.
+
 A kiosk that was switched off or restarted through the whole Silence after window skips the alarm rather than ring it late.
 
 ## Skipping the next alarm
@@ -72,7 +74,7 @@ The alarm rings its tone instead when the music cannot play: the source or the s
 
 A sunrise alarm starts before its time, as long as **Sunrise length** says. On the alarm's own view a glow rises from deep red to warm white while the screen brightens from its lowest level to full, then the alarm rings on the last color. A touch during the sunrise shows a **Stop** button for a few seconds, and Stop skips the ring too.
 
-On a Clock or Weather Mood screensaver that lets alarms take over, the screensaver shows through the sunrise and only the brightness climbs. A touch that dismisses the screensaver ends the sunrise, and the alarm still rings at its time.
+On a Clock or Weather Mood screensaver that lets alarms take over, and on a plugin's screensaver that shows alarms, the screensaver shows through the sunrise and only the brightness climbs. A touch that dismisses the screensaver ends the sunrise, and the alarm still rings at its time.
 
 ## Spoken phrase
 

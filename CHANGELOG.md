@@ -4,6 +4,9 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 
 ## Unreleased
 
+### Added
+- **Alarms on a plugin's screensaver (#1794).** A plugin's native screensaver can show a ringing alarm with its own label, Snooze and Stop, as Clock and Weather Mood do with **Let alarms take over**. The plugin asks for it when it publishes the screensaver, and the alarm's own view stays away while that screensaver is in use. A double tap closes the screensaver and the alarm rings on over its own view. The alarm moves to its own view too if the plugin stops while it rings.
+
 ### Fixed
 - **The entity picker could not reach Home Assistant on a kiosk that starts on a native dashboard (#1793).** When one entity in Home Assistant has an attribute that cannot be written as JSON, Home Assistant answers the request for its states with an error. A kiosk with no Home Assistant page, such as one that starts on a native dashboard, lists its entities with that request. Its entity picker showed **Could not reach Home Assistant**, on the kiosk and in the remote admin, while the dashboard's cards read their states. The entities are now read over Home Assistant's websocket when the request fails, which leaves out only the entity at fault.
 - **The entity picker showed old states for entities off the dashboard's current view (#1793).** With **Filter dashboard updates** on, a kiosk that shows a Home Assistant dashboard listed the entities off its current view with the state they had when the page loaded. A kiosk's own battery sensor could read **Unavailable** in the picker while a card showed its level. The picker now lists every entity with its current state.

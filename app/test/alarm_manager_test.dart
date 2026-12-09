@@ -37,6 +37,7 @@ void main() {
     List<Map<String, Object?>> list, {
     Map<String, Object> extra = const {},
     Future<Uint8List?> Function(String, String, String, String)? tts,
+    bool Function(String mode)? takesAlarms,
   }) async {
     SharedPreferences.setMockInitialValues({
       'ks.alarms.list': jsonEncode(list),
@@ -84,6 +85,7 @@ void main() {
       clock: () => now,
       tts: tts,
     );
+    if (takesAlarms != null) alarms.screensaverTakesAlarms = takesAlarms;
     await alarms.init();
     await pumpEventQueue();
   }
@@ -277,6 +279,87 @@ void main() {
     );
     expect(alarms.status.value.takeover, isNull);
     expect(named('alarmTakeover'), isEmpty);
+  });
+
+  // Issue #1794: a plugin screensaver published to take alarms rings like
+  // Clock does, with no setting of its own.
+  const pluginMode = 'plugin:bedside:clock';
+
+  test('a plugin screensaver that takes alarms rings on itself', () async {
+    takeoverOk = true;
+    now = DateTime(2026, 10, 2, 7, 0, 5);
+    await build(
+      [daily('07:00')],
+      extra: {
+        'ks.screensaver.enabled': true,
+        'ks.screensaver.mode': pluginMode,
+      },
+      takesAlarms: (mode) => mode == pluginMode,
+    );
+    final s = alarms.status.value;
+    expect(s.phase, AlarmPhase.ringing);
+    expect(s.takeover, pluginMode);
+    expect(s.ownView, isFalse);
+    expect(named('alarmTakeover'), contains('{"phase":"ringing"}'));
+    expect(holds.last.source, InteractionSource.native);
+    await alarms.stop();
+    expect(named('alarmTakeover').last, '{"phase":null}');
+  });
+
+  test('a plugin screensaver that does not take alarms keeps the own '
+      'view', () async {
+    now = DateTime(2026, 10, 2, 7, 0, 5);
+    await build(
+      [daily('07:00')],
+      extra: {
+        'ks.screensaver.enabled': true,
+        'ks.screensaver.mode': pluginMode,
+      },
+    );
+    expect(alarms.status.value.takeover, isNull);
+    expect(alarms.status.value.ownView, isTrue);
+    expect(named('alarmTakeover'), isEmpty);
+  });
+
+  test('a ring moves to the own view when its plugin screensaver '
+      'goes', () async {
+    takeoverOk = true;
+    var published = true;
+    now = DateTime(2026, 10, 2, 7, 0, 5);
+    await build(
+      [daily('07:00')],
+      extra: {
+        'ks.screensaver.enabled': true,
+        'ks.screensaver.mode': pluginMode,
+      },
+      takesAlarms: (mode) => published && mode == pluginMode,
+    );
+    expect(alarms.status.value.takeover, pluginMode);
+    // A change that leaves the renderer in place changes nothing.
+    await alarms.screensaversChanged();
+    expect(alarms.status.value.takeover, pluginMode);
+    expect(holds.last.source, InteractionSource.native);
+    published = false;
+    await alarms.screensaversChanged();
+    await pumpEventQueue();
+    final s = alarms.status.value;
+    expect(s.phase, AlarmPhase.ringing);
+    expect(s.takeover, isNull);
+    expect(s.ownView, isTrue);
+    expect(named('alarmTakeover').last, '{"phase":null}');
+    expect(holds.last.active, isTrue);
+    expect(holds.last.source, InteractionSource.command);
+  });
+
+  test('a renderer change leaves a ring on Clock alone', () async {
+    takeoverOk = true;
+    now = DateTime(2026, 10, 2, 7, 0, 5);
+    await build(
+      [daily('07:00')],
+      extra: {'ks.screensaver.enabled': true, 'ks.screensaver.mode': 'clock'},
+    );
+    await alarms.screensaversChanged();
+    expect(alarms.status.value.takeover, 'clock');
   });
 
   test('a sunrise alarm brightens ahead and rings at full', () async {

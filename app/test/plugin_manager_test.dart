@@ -135,6 +135,34 @@ void main() {
     expect(plugins.screensavers.value, isEmpty);
   });
 
+  // Issue #1794: only a native renderer that takes touch can take alarms
+  // over, since it draws the ring's Snooze and Stop itself.
+  test('a screensaver takes alarms over only as a touch view', () async {
+    await native('hostSession', {
+      'id': 'hello-world',
+      'session': 'first',
+      'capabilities': ['screensaver', 'host.control'],
+    });
+    Future<void> publish(Map<String, Object?> renderer) =>
+        native('screensavers', {
+          'id': 'hello-world',
+          'session': 'first',
+          'screensavers': [
+            {'key': 'bedside', 'title': 'Bedside', ...renderer},
+          ],
+        });
+    const mode = 'plugin:hello-world:bedside';
+    await publish({'view': true, 'touch': true, 'alarms': true});
+    expect(plugins.screensaverAlarms(mode), isTrue);
+    await publish({'view': true, 'touch': true});
+    expect(plugins.screensaverAlarms(mode), isFalse);
+    await publish({'view': true, 'touch': false, 'alarms': true});
+    expect(plugins.screensaverAlarms(mode), isFalse);
+    await publish({'html': '<p>Bedside</p>', 'alarms': true});
+    expect(plugins.screensaverAlarms(mode), isFalse);
+    expect(plugins.screensaverAlarms('plugin:hello-world:other'), isFalse);
+  });
+
   test(
     'screensaver mode options notify remote admin only when the list changes',
     () async {

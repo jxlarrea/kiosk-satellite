@@ -109,6 +109,13 @@ public interface PluginHost {
      * screensaver. Draw your own hint, such as "Double tap to close". Older KS releases throw.
      */
     default void publishScreensaverView(String key, String title, OverlayFactory factory, boolean touch) { throw new UnsupportedOperationException("Touch screensavers are unavailable"); }
+    /**
+     * SDK 1, screensaver and host.control. As above, but with alarms true an alarm rings on this screensaver instead
+     * of on its own screen, as on Clock with Let alarms take over. It needs touch true. Follow alarm.state and draw
+     * the ringing alarm with its Snooze and Stop (snoozeAlarm, stopAlarm). While it rings only those commands and a
+     * double tap end it, and a double tap moves the alarm to its own screen. Older KS releases throw.
+     */
+    default void publishScreensaverView(String key, String title, OverlayFactory factory, boolean touch, boolean alarms) { throw new UnsupportedOperationException("Alarm screensavers are unavailable"); }
     /** SDK 1, screensaver. Remove a renderer. KS retains the session with a black background. */
     default void removeScreensaver(String key) { throw new UnsupportedOperationException("Screensavers are unavailable"); }
     /**

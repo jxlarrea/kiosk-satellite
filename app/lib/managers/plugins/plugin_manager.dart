@@ -204,6 +204,12 @@ class PluginManager extends Manager implements FleetPluginHost {
     return renderer?['view'] == true && renderer?['touch'] == true;
   }
 
+  /// Whether an alarm rings on [mode] instead of on its own view: a native
+  /// renderer published with touch and alarms, which draws the ring and
+  /// its Snooze and Stop itself (issue #1794).
+  bool screensaverAlarms(String mode) =>
+      screensaverTouch(mode) && screensavers.value[mode]?['alarms'] == true;
+
   /// Enabled plugins that offer a voice skin, by the Skin setting's value.
   /// A disabled plugin cannot draw its skin, so it is not offered.
   Map<String, String> get voiceSkinOptions => {
