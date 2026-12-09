@@ -39866,6 +39866,32 @@
       ]
     }
   },
+  "settingSendspinShowBluetoothTitle": "显示蓝牙",
+  "@settingSendspinShowBluetoothTitle": {
+    "context": "Settings > Media Player",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
+  "settingSendspinShowBluetoothDescription": "蓝牙输入启用时，在媒体播放器中显示其活动。",
+  "@settingSendspinShowBluetoothDescription": {
+    "context": "Settings > Media Player",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
   "settingSendspinDuckPercentTitle": "语音交互时降低音量",
   "@settingSendspinDuckPercentTitle": {
     "context": "Settings > Media Player",

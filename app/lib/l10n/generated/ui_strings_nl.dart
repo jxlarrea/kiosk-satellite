@@ -10672,6 +10672,13 @@ class UiStringsNl extends UiStrings {
       'De speler van die bron die moet worden getoond en bediend.';
 
   @override
+  String get settingSendspinShowBluetoothTitle => 'Bluetooth tonen';
+
+  @override
+  String get settingSendspinShowBluetoothDescription =>
+      'Toon activiteit in de mediaspeler wanneer de Bluetooth-ingang actief is.';
+
+  @override
   String get settingSendspinDuckPercentTitle =>
       'Volume verlagen tijdens spraakinteracties';
 

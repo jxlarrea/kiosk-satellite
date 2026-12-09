@@ -755,6 +755,27 @@ class SettingsManager extends Manager {
       await _prefs.setString('${_prefix}sendspin.player_source', source);
       log.info(name, 'migrated sendspin.player_source = $source');
     }
+    // Show TV and line-in was a switch on the Sonos page and one on the
+    // Music Assistant page, and is one setting for every source now. A
+    // kiosk keeps what the switch of the source it follows said.
+    final retiredInputs = {
+      for (final key in sendspinRetiredInputs.values)
+        key: _prefs.get(_prefix + key),
+    };
+    if (retiredInputs.values.any((value) => value != null)) {
+      final shown = sendspinInputsFromRetired(
+        _prefs.getString('${_prefix}sendspin.player_source') ?? '',
+        retiredInputs,
+      );
+      if (shown != null &&
+          _prefs.get(_prefix + sendspinShowInputs.key) == null) {
+        await _prefs.setBool(_prefix + sendspinShowInputs.key, shown);
+      }
+      for (final key in retiredInputs.keys) {
+        await _prefs.remove(_prefix + key);
+      }
+      log.info(name, 'migrated ${sendspinShowInputs.key} ($shown)');
+    }
     // The wake word master switch is retired (hidden, forced on): with the
     // switch gone from the UI, a stored false would strand detection off
     // with no way back, so it is rewritten once.
@@ -1028,6 +1049,20 @@ class SettingsManager extends Manager {
         value == false &&
         batch['camera.prefer_mse'] == true) {
       return true;
+    }
+    // A backup, a fleet leader or an API caller from before Show TV and
+    // line-in became one setting still sends the Sonos page's switch and
+    // the Music Assistant page's. The one of the source this device
+    // follows sets it, as the stored setting's migration does.
+    if (sendspinRetiredInputs.containsValue(key) && value is bool) {
+      final following = batch[sendspinPlayerSource.key];
+      final shown = sendspinInputsFromRetired(
+        following is String ? following : get(sendspinPlayerSource),
+        {key: value},
+      );
+      if (shown == null) return true;
+      key = sendspinShowInputs.key;
+      value = shown;
     }
     // A backup, a fleet leader or an API caller from before Full screen
     // became a switch per bar still sends it; it sets both.

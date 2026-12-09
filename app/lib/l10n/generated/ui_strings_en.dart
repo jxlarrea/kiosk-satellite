@@ -10553,6 +10553,13 @@ class UiStringsEn extends UiStrings {
       'The player of that source to show and control.';
 
   @override
+  String get settingSendspinShowBluetoothTitle => 'Show Bluetooth';
+
+  @override
+  String get settingSendspinShowBluetoothDescription =>
+      'Show activity in the media player when the Bluetooth input is active.';
+
+  @override
   String get settingSendspinDuckPercentTitle =>
       'Duck volume during voice interactions';
 

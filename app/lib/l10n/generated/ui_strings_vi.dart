@@ -10616,6 +10616,13 @@ class UiStringsVi extends UiStrings {
       'Trình phát của nguồn đó để hiển thị và điều khiển.';
 
   @override
+  String get settingSendspinShowBluetoothTitle => 'Hiển thị Bluetooth';
+
+  @override
+  String get settingSendspinShowBluetoothDescription =>
+      'Hiển thị hoạt động trong trình phát đa phương tiện khi ngõ vào Bluetooth đang hoạt động.';
+
+  @override
   String get settingSendspinDuckPercentTitle =>
       'Giảm âm lượng khi tương tác bằng giọng nói';
 

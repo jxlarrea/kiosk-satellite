@@ -223,6 +223,98 @@ void main() {
     });
   });
 
+  group('SonosPlayer Bluetooth', () {
+    // What a speaker reports while a paired device plays over Bluetooth
+    // (issue #1807): a virtual line-in named bluetooth.
+    const uri = 'x-sonos-vli:RINCON_74CA60A4CCD001400:3,bluetooth:1a2b3c';
+    final position = {
+      'Track': '1',
+      'TrackDuration': '0:00:00',
+      'TrackURI': uri,
+      'TrackMetaData':
+          '<DIDL-Lite xmlns:dc="http://purl.org/dc/elements/1.1/"><item id="-1" parentID="-1"><dc:title>Not Provided</dc:title></item></DIDL-Lite>',
+      'RelTime': '0:00:00',
+    };
+
+    test('only the Bluetooth virtual line-in is Bluetooth', () {
+      expect(SonosPlayer.bluetooth(uri), isTrue);
+      expect(SonosPlayer.bluetooth('x-sonos-vli:RINCON_1:3,bluetooth'), isTrue);
+      expect(
+        SonosPlayer.bluetooth('x-sonos-vli:RINCON_1:2,spotify:7e14'),
+        isFalse,
+      );
+      expect(
+        SonosPlayer.bluetooth('x-sonos-vli:RINCON_1:1,airplay:abcd'),
+        isFalse,
+      );
+      expect(SonosPlayer.bluetooth('x-rincon-stream:RINCON_1'), isFalse);
+      expect(SonosPlayer.bluetooth(''), isFalse);
+      // Not one of the inputs Show TV and line-in is for.
+      expect(SonosPlayer.inputOf(uri), isNull);
+    });
+
+    test('it shows by default, as before', () {
+      for (final state in ['PLAYING', 'PAUSED_PLAYBACK']) {
+        final snap = SonosPlayer.snapshotFrom(
+          transport: {'CurrentTransportState': state},
+          position: position,
+          host: 'h',
+          inQueue: false,
+          appSession: true,
+          onBluetooth: true,
+        )!;
+        expect(snap['title'], 'Not Provided', reason: state);
+      }
+    });
+
+    test('with Show Bluetooth off the room reads as idle', () {
+      for (final state in ['PLAYING', 'PAUSED_PLAYBACK', 'STOPPED']) {
+        expect(
+          SonosPlayer.snapshotFrom(
+            transport: {'CurrentTransportState': state},
+            position: position,
+            host: 'h',
+            inQueue: false,
+            appSession: true,
+            sawPlayback: true,
+            showBluetooth: false,
+          ),
+          isNull,
+          reason: state,
+        );
+      }
+      // Named by the media the speaker was given alone.
+      expect(
+        SonosPlayer.snapshotFrom(
+          transport: {'CurrentTransportState': 'PLAYING'},
+          position: {...position, 'TrackURI': ''},
+          host: 'h',
+          onBluetooth: true,
+          showBluetooth: false,
+        ),
+        isNull,
+      );
+    });
+
+    test('Show Bluetooth off leaves music and app sessions alone', () {
+      final snap = SonosPlayer.snapshotFrom(
+        transport: {'CurrentTransportState': 'PLAYING'},
+        position: {
+          'Track': '0',
+          'TrackURI': 'x-sonos-vli:RINCON_74CA60A4CCD001400:2,spotify:7e14',
+          'TrackDuration': '0:04:13',
+          'TrackMetaData': _trackMeta,
+          'RelTime': '0:01:36',
+        },
+        host: 'h',
+        inQueue: false,
+        appSession: true,
+        showBluetooth: false,
+      )!;
+      expect(snap['title'], 'drop dead');
+    });
+  });
+
   group('SonosPlayer.stationFrom', () {
     test('the station item in the media info carries the name and logo', () {
       // A TuneIn station as GetMediaInfo describes it: the track metadata

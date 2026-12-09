@@ -189,6 +189,82 @@ void main() {
     expect(emitted.last!['title'], 'Hey Jude');
   });
 
+  test('the line-in of a named speaker is an input too', () {
+    // The Sonos provider names the speaker whose line-in plays.
+    expect(MaRemotePlayer.inputOf('line_in@RINCON_1'), 'Line-in');
+    expect(MaRemotePlayer.inputOf('line_in'), 'Line-in');
+    expect(MaRemotePlayer.inputOf('spotify_connect'), isNull);
+    expect(MaRemotePlayer.inputOf(null), isNull);
+    remote.publishQueue(null);
+    update(input('line_in@RINCON_1', 'Line-in'));
+    expect(emitted.last, isNull);
+  });
+
+  // A player on its Bluetooth input (issue #1807). The WiiM provider's
+  // source is `bluetooth`. The Sonos provider has none of its own and
+  // passes on what the speaker calls it, with the speaker's resource URI
+  // on the media and "Not Provided" for a title.
+  final bluetooth = <String, Map<String, Object?>>{
+    'the source id': {
+      ..._player(title: 'Not Provided'),
+      'active_source': 'bluetooth',
+    },
+    'the source id in another case': {
+      ..._player(title: 'Not Provided'),
+      'active_source': 'linein.Bluetooth',
+    },
+    'the source name': {
+      ..._player(title: 'Not Provided'),
+      'active_source': 'bt_1',
+      'source_list': [
+        {'id': 'bt_1', 'name': 'Bluetooth'},
+      ],
+    },
+    'the Sonos resource URI': {
+      ..._player(title: 'Not Provided'),
+      'active_source': 'Honor Pad',
+      'current_media': {
+        'uri': 'x-sonos-vli:RINCON_1:3,bluetooth:1a2b',
+        'title': 'Not Provided',
+      },
+    },
+  };
+
+  test('Bluetooth shows by default, as before', () {
+    remote.publishQueue(null);
+    for (final MapEntry(key: by, value: player) in bluetooth.entries) {
+      expect(MaRemotePlayer.bluetoothOf(player), isTrue, reason: by);
+      update(player);
+      expect(emitted.last!['title'], 'Not Provided', reason: by);
+    }
+    expect(MaRemotePlayer.bluetoothOf(_player()), isFalse);
+  });
+
+  test('with Show Bluetooth off the room reads as idle', () async {
+    await remote.stop();
+    remote = MaRemotePlayer(
+      baseUrl: 'http://ma.local',
+      token: 'test',
+      playerId: 'p1',
+      onSnapshot: emitted.add,
+      log: Logger(),
+      showBluetooth: false,
+    );
+    remote.publishQueue(null);
+    for (final MapEntry(key: by, value: player) in bluetooth.entries) {
+      // Music first, so the idle that follows is Bluetooth's doing.
+      update(_player());
+      expect(emitted.last!['title'], 'Hey Jude');
+      update(player);
+      expect(emitted.last, isNull, reason: by);
+      update({...player, 'playback_state': 'paused'});
+      expect(emitted.last, isNull, reason: by);
+    }
+    // An input still follows its own setting.
+    update(input('tv', 'TV'));
+    expect(emitted.last, isNull);
+  });
+
   test('a shown input is named for it with only stop and volume', () async {
     await remote.stop();
     remote = MaRemotePlayer(

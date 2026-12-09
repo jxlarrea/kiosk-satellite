@@ -4,6 +4,8 @@
   "settingSendspinPlayerSourceDescription": "Ce que le lecteur flottant et Lecture en cours affichent et contrôlent : cet appareil ou un lecteur ailleurs.",
   "settingSendspinPlayerTitle": "Lecteur",
   "settingSendspinPlayerDescription": "Le lecteur de cette source à afficher et contrôler.",
+  "settingSendspinShowBluetoothTitle": "Afficher le Bluetooth",
+  "settingSendspinShowBluetoothDescription": "Afficher l'activité dans le lecteur multimédia quand l'entrée Bluetooth est active.",
   "settingSendspinDuckPercentTitle": "Baisser le volume pendant les interactions vocales",
   "settingSendspinDuckPercentDescription": "La musique descend à cette proportion de son volume pendant les interactions vocales et les appels d'interphone, puis remonte.",
   "settingSendspinEsphomeEntitiesTitle": "Exposer les entités ESPHome",

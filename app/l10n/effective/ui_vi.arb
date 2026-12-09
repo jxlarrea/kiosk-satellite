@@ -39866,6 +39866,32 @@
       ]
     }
   },
+  "settingSendspinShowBluetoothTitle": "Hiển thị Bluetooth",
+  "@settingSendspinShowBluetoothTitle": {
+    "context": "Settings > Media Player",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
+  "settingSendspinShowBluetoothDescription": "Hiển thị hoạt động trong trình phát đa phương tiện khi ngõ vào Bluetooth đang hoạt động.",
+  "@settingSendspinShowBluetoothDescription": {
+    "context": "Settings > Media Player",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
   "settingSendspinDuckPercentTitle": "Giảm âm lượng khi tương tác bằng giọng nói",
   "@settingSendspinDuckPercentTitle": {
     "context": "Settings > Media Player",

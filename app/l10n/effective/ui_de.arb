@@ -39866,6 +39866,32 @@
       ]
     }
   },
+  "settingSendspinShowBluetoothTitle": "Bluetooth-Eingang anzeigen",
+  "@settingSendspinShowBluetoothTitle": {
+    "context": "Settings > Media Player",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
+  "settingSendspinShowBluetoothDescription": "Zeigt Aktivitäten im Medienplayer an, wenn der Bluetooth-Eingang aktiv ist.",
+  "@settingSendspinShowBluetoothDescription": {
+    "context": "Settings > Media Player",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
   "settingSendspinDuckPercentTitle": "Lautstärke während Sprachinteraktionen reduzieren",
   "@settingSendspinDuckPercentTitle": {
     "context": "Settings > Media Player",

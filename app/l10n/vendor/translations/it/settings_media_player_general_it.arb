@@ -4,6 +4,8 @@
   "settingSendspinPlayerSourceDescription": "Cosa mostrano e controllano il lettore mobile e In riproduzione: questo dispositivo o un lettore altrove.",
   "settingSendspinPlayerTitle": "Lettore",
   "settingSendspinPlayerDescription": "Il lettore di quella sorgente da mostrare e controllare.",
+  "settingSendspinShowBluetoothTitle": "Mostra Bluetooth",
+  "settingSendspinShowBluetoothDescription": "Mostra l'attività nel lettore multimediale quando l'ingresso Bluetooth è attivo.",
   "settingSendspinDuckPercentTitle": "Abbassa il volume durante le interazioni vocali",
   "settingSendspinDuckPercentDescription": "Durante le interazioni vocali e le chiamate dell'interfono la musica scende a questa percentuale del suo volume, poi torna al livello precedente.",
   "settingSendspinEsphomeEntitiesTitle": "Esponi le entità ESPHome",

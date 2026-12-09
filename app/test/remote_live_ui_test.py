@@ -202,10 +202,10 @@ with sync_playwright() as playwright:
         ('sendspin/now-playing', 'sendspin.fullscreen_text_scale', 120, 'range'),
         ('sendspin/now-playing', 'sendspin.audio_quality', True, 'checkbox'),
         ('sendspin/music-assistant', 'sendspin.ma_open_fullscreen', True, 'checkbox'),
-        ('sendspin/music-assistant', 'sendspin.ma_inputs', True, 'checkbox'),
         ('sendspin/lyrics', 'sendspin.lyrics_enabled', True, 'checkbox'),
         ('sendspin/lyrics', 'sendspin.lyrics_source', 'ma', 'select'),
-        ('sendspin/sonos', 'sendspin.sonos_inputs', True, 'checkbox'),
+        # One switch for every source, on the main page beside Bluetooth's.
+        ('sendspin', 'sendspin.show_inputs', True, 'checkbox'),
     ]:
         change(key, value)
         route(path)
@@ -213,6 +213,22 @@ with sync_playwright() as playwright:
         expect(page.locator(f'[data-key="{key}"]')).to_be_visible()
         if kind == 'checkbox': expect(control).to_be_checked()
         else: expect(control).to_have_value(str(value))
+
+    # Show Bluetooth is on until turned off, and both rows are only for a
+    # speaker followed elsewhere: they leave in place with this device as
+    # the source and come back with it.
+    bluetooth = page.locator('[data-key="sendspin.show_bluetooth"]')
+    expect(bluetooth.locator('input[type="checkbox"]')).to_be_checked()
+    change('sendspin.show_bluetooth', False)
+    expect(bluetooth.locator('input[type="checkbox"]')).not_to_be_checked()
+    page.locator('[data-key="sendspin.duck_percent"]').evaluate('el => el.dataset.inputsKept = "yes"')
+    change('sendspin.player_source', '')
+    expect(bluetooth).to_have_count(0)
+    expect(page.locator('[data-key="sendspin.show_inputs"]')).to_have_count(0)
+    change('sendspin.player_source', 'ma')
+    expect(bluetooth.locator('input[type="checkbox"]')).not_to_be_checked()
+    expect(page.locator('[data-key="sendspin.show_inputs"] input[type="checkbox"]')).to_be_checked()
+    expect(page.locator('[data-key="sendspin.duck_percent"]')).to_have_attribute('data-inputs-kept', 'yes')
 
     # Writes from another admin use the same socket path and update peers.
     peer = context.new_page()

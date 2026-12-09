@@ -4,6 +4,8 @@
   "settingSendspinPlayerSourceDescription": "Co pokazują i czym sterują pływający odtwarzacz i ekran „Teraz odtwarzane”: to urządzenie lub odtwarzacz w innym miejscu.",
   "settingSendspinPlayerTitle": "Odtwarzacz",
   "settingSendspinPlayerDescription": "Odtwarzacz z wybranego źródła, który ma być pokazywany i sterowany.",
+  "settingSendspinShowBluetoothTitle": "Pokaż Bluetooth",
+  "settingSendspinShowBluetoothDescription": "Pokazuj aktywność w odtwarzaczu multimediów, gdy aktywne jest wejście Bluetooth.",
   "settingSendspinDuckPercentTitle": "Ściszanie muzyki podczas interakcji głosowych",
   "settingSendspinDuckPercentDescription": "Podczas interakcji głosowych i połączeń interkomu głośność muzyki zmniejsza się do tego poziomu, a następnie wraca do poprzedniego.",
   "settingSendspinEsphomeEntitiesTitle": "Udostępniaj encje ESPHome",

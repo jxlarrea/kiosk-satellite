@@ -10734,6 +10734,13 @@ class UiStringsEs extends UiStrings {
       'El reproductor de ese origen que se mostrará y controlará.';
 
   @override
+  String get settingSendspinShowBluetoothTitle => 'Mostrar Bluetooth';
+
+  @override
+  String get settingSendspinShowBluetoothDescription =>
+      'Muestra actividad en el reproductor multimedia cuando la entrada Bluetooth está activa.';
+
+  @override
   String get settingSendspinDuckPercentTitle =>
       'Reducir volumen durante interacciones de voz';
 

@@ -18464,6 +18464,18 @@ abstract class UiStrings {
   /// Setting label.
   ///
   /// In en, this message translates to:
+  /// **'Show Bluetooth'**
+  String get settingSendspinShowBluetoothTitle;
+
+  /// Help below this setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Show activity in the media player when the Bluetooth input is active.'**
+  String get settingSendspinShowBluetoothDescription;
+
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
   /// **'Duck volume during voice interactions'**
   String get settingSendspinDuckPercentTitle;
 

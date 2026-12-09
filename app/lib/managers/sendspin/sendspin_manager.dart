@@ -605,6 +605,7 @@ class SendspinManager extends Manager {
     required Logger log,
     String label,
     bool showInputs,
+    bool showBluetooth,
   })
   remoteFactory = MaRemotePlayer.new;
 
@@ -617,6 +618,8 @@ class SendspinManager extends Manager {
     required String entityId,
     required void Function(Map<String, Object?>?) onSnapshot,
     required Logger log,
+    bool showInputs,
+    bool showBluetooth,
   })
   haRemoteFactory = HaRemotePlayer.new;
 
@@ -629,6 +632,7 @@ class SendspinManager extends Manager {
     required Logger log,
     bool groupVolume,
     bool showInputs,
+    bool showBluetooth,
   })
   sonosRemoteFactory = SonosPlayer.new;
 
@@ -1533,8 +1537,8 @@ class SendspinManager extends Manager {
           e.key == defs.sendspinMaToken.key ||
           e.key == defs.sendspinSonosHosts.key ||
           e.key == defs.sendspinSonosGroupVolume.key ||
-          e.key == defs.sendspinSonosInputs.key ||
-          e.key == defs.sendspinMaInputs.key ||
+          e.key == defs.sendspinShowInputs.key ||
+          e.key == defs.sendspinShowBluetooth.key ||
           e.key == defs.haUrl.key ||
           e.key == defs.haToken.key) {
         _syncRemote();
@@ -1619,8 +1623,8 @@ class SendspinManager extends Manager {
         'sendspin.sonos_hosts',
         'sendspin.sonos_group_volume',
         'sendspin.group_volume',
-        'sendspin.sonos_inputs',
-        'sendspin.ma_inputs',
+        'sendspin.show_inputs',
+        'sendspin.show_bluetooth',
         'sendspin.speaker_pill',
         'sendspin.speaker_pill_players',
         'sendspin.queue_art',
@@ -2710,15 +2714,17 @@ class SendspinManager extends Manager {
       PlayerSourceKind.airplay => true,
       PlayerSourceKind.plugin => PluginPlayers.parse(source.value) != null,
     };
+    final showInputs = _settings.get(defs.sendspinShowInputs);
+    final showBluetooth = _settings.get(defs.sendspinShowBluetooth);
     final key = want
         ? switch (source.kind) {
             PlayerSourceKind.musicAssistant =>
-              'ma|${source.id}|$maUrl|$maToken|'
-                  '${_settings.get(defs.sendspinMaInputs)}',
-            PlayerSourceKind.homeAssistant => 'ha|${source.id}|$haUrl|$haToken',
+              'ma|${source.id}|$maUrl|$maToken|$showInputs|$showBluetooth',
+            PlayerSourceKind.homeAssistant =>
+              'ha|${source.id}|$haUrl|$haToken|$showInputs|$showBluetooth',
             PlayerSourceKind.sonos =>
               'sonos|${source.id}|$sonosHost|'
-                  '${_settings.get(defs.sendspinSonosGroupVolume)}|${_settings.get(defs.sendspinSonosInputs)}',
+                  '${_settings.get(defs.sendspinSonosGroupVolume)}|$showInputs|$showBluetooth',
             PlayerSourceKind.mediaSession => 'session|${source.id}',
             PlayerSourceKind.airplay => 'airplay',
             PlayerSourceKind.plugin => source.value,
@@ -2758,6 +2764,8 @@ class SendspinManager extends Manager {
         entityId: source.id,
         onSnapshot: snapshot,
         log: log,
+        showInputs: showInputs,
+        showBluetooth: showBluetooth,
       ),
       PlayerSourceKind.sonos => sonosRemoteFactory(
         host: sonosHost,
@@ -2765,7 +2773,8 @@ class SendspinManager extends Manager {
         onSnapshot: snapshot,
         log: log,
         groupVolume: _settings.get(defs.sendspinSonosGroupVolume),
-        showInputs: _settings.get(defs.sendspinSonosInputs),
+        showInputs: showInputs,
+        showBluetooth: showBluetooth,
       ),
       PlayerSourceKind.mediaSession => sessionRemoteFactory(
         package: source.id,
@@ -2784,7 +2793,8 @@ class SendspinManager extends Manager {
         playerId: source.id,
         onSnapshot: snapshot,
         log: log,
-        showInputs: _settings.get(defs.sendspinMaInputs),
+        showInputs: showInputs,
+        showBluetooth: showBluetooth,
       ),
     };
     _remote = remote;

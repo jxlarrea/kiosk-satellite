@@ -108,6 +108,7 @@ void main() {
           required log,
           String label = 'remote player',
           bool showInputs = false,
+          bool showBluetooth = true,
         }) => remote = _FakeRemote(
           baseUrl: baseUrl,
           token: token,

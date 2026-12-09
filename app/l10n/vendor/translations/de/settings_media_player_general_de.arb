@@ -4,6 +4,8 @@
   "settingSendspinPlayerSourceDescription": "Legt fest, was der schwebende Player und „Jetzt läuft“ anzeigen und steuern: dieses Gerät oder einen Player an einem anderen Ort.",
   "settingSendspinPlayerTitle": "Player",
   "settingSendspinPlayerDescription": "Der Player dieser Quelle, der angezeigt und gesteuert werden soll.",
+  "settingSendspinShowBluetoothTitle": "Bluetooth-Eingang anzeigen",
+  "settingSendspinShowBluetoothDescription": "Zeigt Aktivitäten im Medienplayer an, wenn der Bluetooth-Eingang aktiv ist.",
   "settingSendspinDuckPercentTitle": "Lautstärke während Sprachinteraktionen reduzieren",
   "settingSendspinDuckPercentDescription": "Während Sprachinteraktionen und Intercom-Anrufen wird die Musik auf diesen Prozentsatz ihrer ursprünglichen Lautstärke abgesenkt. Anschließend wird die vorherige Lautstärke wiederhergestellt.",
   "settingSendspinEsphomeEntitiesTitle": "ESPHome-Entitäten freigeben",

@@ -10630,6 +10630,13 @@ class UiStringsRu extends UiStrings {
       'Плеер этого источника для показа и управления.';
 
   @override
+  String get settingSendspinShowBluetoothTitle => 'Показывать Bluetooth';
+
+  @override
+  String get settingSendspinShowBluetoothDescription =>
+      'Показывать активность в медиаплеере, когда активен вход Bluetooth.';
+
+  @override
   String get settingSendspinDuckPercentTitle =>
       'Приглушать при голосовом взаимодействии';
 

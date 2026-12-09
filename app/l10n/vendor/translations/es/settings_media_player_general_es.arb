@@ -4,6 +4,8 @@
   "settingSendspinPlayerSourceDescription": "Lo que muestran y controlan el reproductor flotante y Reproduciendo Ahora: este dispositivo o un reproductor en otro lugar.",
   "settingSendspinPlayerTitle": "Reproductor",
   "settingSendspinPlayerDescription": "El reproductor de ese origen que se mostrará y controlará.",
+  "settingSendspinShowBluetoothTitle": "Mostrar Bluetooth",
+  "settingSendspinShowBluetoothDescription": "Muestra actividad en el reproductor multimedia cuando la entrada Bluetooth está activa.",
   "settingSendspinDuckPercentTitle": "Reducir volumen durante interacciones de voz",
   "settingSendspinDuckPercentDescription": "La música baja a este porcentaje de su volumen durante las interacciones de voz y las llamadas del intercomunicador. Después vuelve al volumen anterior.",
   "settingSendspinEsphomeEntitiesTitle": "Exponer entidades ESPHome",

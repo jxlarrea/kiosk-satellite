@@ -10736,6 +10736,13 @@ class UiStringsFr extends UiStrings {
       'Le lecteur de cette source à afficher et contrôler.';
 
   @override
+  String get settingSendspinShowBluetoothTitle => 'Afficher le Bluetooth';
+
+  @override
+  String get settingSendspinShowBluetoothDescription =>
+      'Afficher l\'activité dans le lecteur multimédia quand l\'entrée Bluetooth est active.';
+
+  @override
   String get settingSendspinDuckPercentTitle =>
       'Baisser le volume pendant les interactions vocales';
 

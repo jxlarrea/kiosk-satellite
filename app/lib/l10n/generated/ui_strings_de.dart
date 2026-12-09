@@ -10773,6 +10773,13 @@ class UiStringsDe extends UiStrings {
       'Der Player dieser Quelle, der angezeigt und gesteuert werden soll.';
 
   @override
+  String get settingSendspinShowBluetoothTitle => 'Bluetooth-Eingang anzeigen';
+
+  @override
+  String get settingSendspinShowBluetoothDescription =>
+      'Zeigt Aktivitäten im Medienplayer an, wenn der Bluetooth-Eingang aktiv ist.';
+
+  @override
   String get settingSendspinDuckPercentTitle =>
       'Lautstärke während Sprachinteraktionen reduzieren';
 

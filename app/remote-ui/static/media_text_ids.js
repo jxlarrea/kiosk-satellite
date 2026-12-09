@@ -119,6 +119,8 @@ export const mediaTextMessageIds = {
   "While the followed room plays in a group, the volume slider sets the whole group's volume. Off, only that room's.": "settingSendspinSonosGroupVolumeDescription",
   "Show TV and line-in": "settingSendspinSonosInputsTitle",
   "Show activity in the media player when eARC or line-in inputs are active.": "settingSendspinSonosInputsDescription",
+  "Show Bluetooth": "settingSendspinShowBluetoothTitle",
+  "Show activity in the media player when the Bluetooth input is active.": "settingSendspinShowBluetoothDescription",
   "Speakers on the network, add one by address": "mediaSonosHint",
   "Enable AirPlay receiver": "settingAirplayEnabledTitle",
   "The device shows up as an AirPlay speaker in the AirPlay menu of an iPhone, iPad or Mac.": "settingAirplayEnabledDescription",

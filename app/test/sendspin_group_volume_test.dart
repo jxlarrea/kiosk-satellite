@@ -106,6 +106,7 @@ void main() {
           required log,
           String label = 'remote player',
           bool showInputs = false,
+          bool showBluetooth = true,
         }) => watcher = _Watcher(
           playerId: playerId,
           onSnapshot: onSnapshot,

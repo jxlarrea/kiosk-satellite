@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart'
 import '../../core/logging.dart';
 import 'music_assistant_api.dart';
 import 'remote_player.dart';
+import 'sonos_player.dart' show SonosPlayer;
 
 /// The Now Playing surface following a player that is not this device
 /// (issue #265): a wall tablet showing and controlling the kitchen Sonos
@@ -35,6 +36,7 @@ class MaRemotePlayer implements RemotePlayer {
     required this.log,
     this.label = 'remote player',
     this.showInputs = false,
+    this.showBluetooth = true,
   }) : _api = MusicAssistantApi(baseUrl: baseUrl, token: token);
 
   /// What the log calls this connection: the follower of a remote player,
@@ -46,6 +48,11 @@ class MaRemotePlayer implements RemotePlayer {
   /// Off, the room reads as idle while one plays, so a soundbar under a
   /// television does not hold the screensaver off.
   final bool showInputs;
+
+  /// Whether the player's Bluetooth input shows (issue #1807). Off, the
+  /// room reads as idle while it plays, so a kiosk paired with the
+  /// speaker it follows does not bring the player up with its own sounds.
+  final bool showBluetooth;
 
   /// The active sources Music Assistant gives a TV (HDMI or optical),
   /// line-in or phono input, with the names to show: `tv` and `line_in`
@@ -60,6 +67,41 @@ class MaRemotePlayer implements RemotePlayer {
     'line_in': 'Line-in',
     'phono_in': 'Phono',
   };
+
+  /// The input a player's active source is, by the name to show, or null
+  /// for music. The Sonos provider names the speaker whose line-in plays
+  /// after an `@`, as in `line_in@RINCON_1`.
+  @visibleForTesting
+  static String? inputOf(Object? activeSource) =>
+      _inputs['${activeSource ?? ''}'.split('@').first];
+
+  /// Whether a player plays its Bluetooth input. The WiiM provider's
+  /// source is `bluetooth`. The Sonos provider has no source of its own
+  /// for it and passes on what the speaker calls it, so the source's id
+  /// and name are both read, and the speaker's own resource URI for it
+  /// (`x-sonos-vli:RINCON_1:3,bluetooth:...`) on the media.
+  @visibleForTesting
+  static bool bluetoothOf(Map player, [Iterable<Map?> holders = const []]) {
+    final source = '${player['active_source'] ?? ''}';
+    if (source.toLowerCase().contains('bluetooth')) return true;
+    final media = player['current_media'];
+    if (media is Map && SonosPlayer.bluetooth('${media['uri'] ?? ''}')) {
+      return true;
+    }
+    if (source.isEmpty) return false;
+    for (final holder in [player, ...holders]) {
+      if (holder?['source_list'] case final List sources) {
+        for (final item in sources) {
+          if (item is Map &&
+              item['id'] == source &&
+              '${item['name'] ?? ''}'.toLowerCase().contains('bluetooth')) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
 
   static const _name = 'sendspin';
 
@@ -881,7 +923,7 @@ class MaRemotePlayer implements RemotePlayer {
     final active = state == 'playing' || state == 'paused';
     // A TV or line-in input: nothing to show but the input's name, and
     // by default not even that.
-    final input = player == null ? null : _inputs[player['active_source']];
+    final input = player == null ? null : inputOf(player['active_source']);
     if (input != null &&
         showInputs &&
         active &&
@@ -899,9 +941,14 @@ class MaRemotePlayer implements RemotePlayer {
       });
       return;
     }
+    final bluetooth =
+        player != null &&
+        !showBluetooth &&
+        bluetoothOf(player, [_owner, _sourceHolder]);
     final shown =
         player != null &&
         input == null &&
+        !bluetooth &&
         player['available'] != false &&
         media is Map &&
         title.isNotEmpty;

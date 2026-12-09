@@ -33634,5 +33634,17 @@
     "translation": "54636ebfc385f9fde20b1fcf92d0c4f841ba9f689fe29707279f04908e57c76a",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "settingSendspinShowBluetoothTitle": {
+    "source": "d34ca7bbeb32977394f63ef138c9c0ff1cc98dd9c74061c455f354495a2c2eb8",
+    "translation": "3ec2801830e2c64125d5391caf2c5988b63a0c29ecd54a23453b81dddba854d6",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingSendspinShowBluetoothDescription": {
+    "source": "4b79ad45a8ca562d5ffcacc65a6b3666e0b3ae771fb8182a90fe8ac903942ca2",
+    "translation": "804ad329e4dbf2aab6872d81ac091f203220bb1b78b754ce56764108c9e983e7",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

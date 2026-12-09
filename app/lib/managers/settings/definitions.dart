@@ -11099,6 +11099,63 @@ const sendspinPlayer = SettingDef<String>(
   perDevice: true,
 );
 
+/// A TV or line-in input on a followed speaker is not music the surfaces
+/// can say anything about: no title, no art, nothing to skip. Off, the
+/// speaker reads as idle while one plays and the screensaver keeps its
+/// place. On, the card and the view name the input, for the volume. One
+/// switch for every source that follows a speaker elsewhere: a Sonos by
+/// its resource URI, read from the speaker or from Home Assistant's
+/// media_content_id, and a Music Assistant player by its active source,
+/// such as `tv`, `hdmi` or `line_in`.
+const sendspinShowInputs = SettingDef<bool>(
+  key: 'sendspin.show_inputs',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Show TV and line-in',
+  description:
+      'Show activity in the media player when eARC or line-in inputs are '
+      'active.',
+  category: 'Sendspin',
+  dependsOn: 'sendspin.player_source',
+  dependsOnValue: ['ha', 'ma', 'sonos'],
+);
+
+/// The switches [sendspinShowInputs] replaced, by the source each one
+/// was for: the Sonos page and the Music Assistant page had one apiece.
+const sendspinRetiredInputs = {
+  'sonos': 'sendspin.sonos_inputs',
+  'ma': 'sendspin.ma_inputs',
+};
+
+/// What the two retired switches say [sendspinShowInputs] is on a device
+/// following [source]: that source's own switch, or with a source that
+/// had none, on when either was. Null when they say nothing, which
+/// leaves the setting as it is.
+bool? sendspinInputsFromRetired(String source, Map<String, Object?> retired) {
+  final own = sendspinRetiredInputs[source];
+  if (own != null) return retired[own] is bool ? retired[own] as bool : null;
+  return retired.values.contains(true) ? true : null;
+}
+
+/// The Bluetooth input of a followed speaker (issue #1807). A phone
+/// playing music over it is worth a card, so it shows by default. A
+/// kiosk paired with the speaker it follows turns it off: every sound
+/// the kiosk makes would otherwise start the speaker's Bluetooth input
+/// and bring the player up. Off, the speaker reads as idle while its
+/// Bluetooth input plays.
+const sendspinShowBluetooth = SettingDef<bool>(
+  key: 'sendspin.show_bluetooth',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Show Bluetooth',
+  description:
+      'Show activity in the media player when the Bluetooth input is '
+      'active.',
+  category: 'Sendspin',
+  dependsOn: 'sendspin.player_source',
+  dependsOnValue: ['ha', 'ma', 'sonos'],
+);
+
 /// Music under a voice interaction. Past 10% the software echo canceller
 /// cannot keep it out of the microphone, so the range stops there, and a
 /// value from an older backup or leader is brought down to it.
@@ -11235,23 +11292,6 @@ const sendspinSonosGroupVolume = SettingDef<bool>(
   description:
       'While the followed room plays in a group, the volume slider sets '
       "the whole group's volume. Off, only that room's.",
-  category: 'Sendspin',
-  subpage: 'Sonos',
-  section: 'Sonos',
-);
-
-/// A TV or line-in input on a Sonos is not music the surfaces can say
-/// anything about: no title, no art, nothing to skip. Off, the followed
-/// room reads as idle while one plays and the screensaver keeps its
-/// place; on, the card and the view name the input, for the volume.
-const sendspinSonosInputs = SettingDef<bool>(
-  key: 'sendspin.sonos_inputs',
-  type: SettingType.boolean,
-  defaultValue: false,
-  title: 'Show TV and line-in',
-  description:
-      'Show activity in the media player when eARC or line-in inputs are '
-      'active.',
   category: 'Sendspin',
   subpage: 'Sonos',
   section: 'Sonos',
@@ -11527,23 +11567,6 @@ const sendspinMaToken = SettingDef<String>(
   // screen and keeps the token out of a configuration export unless the
   // export was explicitly asked to carry secrets.
   secret: true,
-);
-
-/// The Music Assistant follower's side of [sendspinSonosInputs]: Music
-/// Assistant names a Sonos or WiiM input as the player's active source,
-/// such as `tv`, `hdmi` or `line_in`, with the input's name for a title. Off, the followed room
-/// reads as idle while one plays, as it does on the Sonos source.
-const sendspinMaInputs = SettingDef<bool>(
-  key: 'sendspin.ma_inputs',
-  type: SettingType.boolean,
-  defaultValue: false,
-  title: 'Show TV and line-in',
-  description:
-      'Show activity in the media player when eARC or line-in inputs are '
-      'active.',
-  category: 'Sendspin',
-  subpage: 'Music Assistant',
-  section: 'Music Assistant',
 );
 
 /// The name the local player last registered with in Music Assistant —
@@ -16902,6 +16925,8 @@ const List<SettingDef<Object>> allSettings = [
   sendspinEsphomeEntities,
   sendspinVolumeKeys,
   sendspinVolumeKeyStep,
+  sendspinShowInputs,
+  sendspinShowBluetooth,
   sendspinPlayerName,
   sendspinHandoff,
   sendspinEnabled,
@@ -16918,14 +16943,12 @@ const List<SettingDef<Object>> allSettings = [
   airplayTakeover,
   sendspinMaUrl,
   sendspinMaToken,
-  sendspinMaInputs,
   sendspinMaShortcut,
   sendspinMaOpenFullscreen,
   sendspinMaAutoClose,
   sendspinMaHideClose,
   sendspinMaZoom,
   sendspinSonosGroupVolume,
-  sendspinSonosInputs,
   librarySource,
   libraryNowPlayingButton,
   libraryIdleCloseMinutes,

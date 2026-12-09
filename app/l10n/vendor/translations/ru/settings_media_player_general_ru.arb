@@ -4,6 +4,8 @@
   "settingSendspinPlayerSourceDescription": "Что показывают и чем управляют плавающий плеер и «Сейчас играет»: это устройство или плеер в другом месте.",
   "settingSendspinPlayerTitle": "Плеер",
   "settingSendspinPlayerDescription": "Плеер этого источника для показа и управления.",
+  "settingSendspinShowBluetoothTitle": "Показывать Bluetooth",
+  "settingSendspinShowBluetoothDescription": "Показывать активность в медиаплеере, когда активен вход Bluetooth.",
   "settingSendspinDuckPercentTitle": "Приглушать при голосовом взаимодействии",
   "settingSendspinDuckPercentDescription": "Музыка опускается до этой доли громкости при голосовом взаимодействии и звонках интеркома, затем возвращается.",
   "settingSendspinEsphomeEntitiesTitle": "Предоставить сущности ESPHome",

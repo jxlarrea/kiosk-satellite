@@ -3133,6 +3133,10 @@ final _messages = <String, String Function(UiStrings)>{
       s.settingSendspinPlayerSourceDescription,
   'settingSendspinPlayerTitle': (s) => s.settingSendspinPlayerTitle,
   'settingSendspinPlayerDescription': (s) => s.settingSendspinPlayerDescription,
+  'settingSendspinShowBluetoothTitle': (s) =>
+      s.settingSendspinShowBluetoothTitle,
+  'settingSendspinShowBluetoothDescription': (s) =>
+      s.settingSendspinShowBluetoothDescription,
   'settingSendspinDuckPercentTitle': (s) => s.settingSendspinDuckPercentTitle,
   'settingSendspinDuckPercentDescription': (s) =>
       s.settingSendspinDuckPercentDescription,

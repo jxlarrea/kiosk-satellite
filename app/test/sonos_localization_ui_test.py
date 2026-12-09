@@ -15,7 +15,7 @@ translated = {k: 'TEST ' + v for k, v in english.items()}
 
 mapping = json.loads((APP / 'l10n/settings.json').read_text())
 settings = [dict(key='ui.language',value='es',category='Device',type='string',hidden=True)]
-for key in ['sendspin.sonos_group_volume','sendspin.sonos_inputs']:
+for key in ['sendspin.sonos_group_volume']:
     ids = mapping[key]
     settings.append(dict(key=key,value=False,type='boolean',category='Sendspin',subpage='Sonos',section='Sonos',
         title=english[ids['title']],description=english[ids['description']],

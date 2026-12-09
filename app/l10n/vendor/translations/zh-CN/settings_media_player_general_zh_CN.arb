@@ -4,6 +4,8 @@
   "settingSendspinPlayerSourceDescription": "悬浮播放器和“正在播放”显示并控制的对象：此设备或其他位置的播放器。",
   "settingSendspinPlayerTitle": "播放器",
   "settingSendspinPlayerDescription": "此来源中要显示和控制的播放器。",
+  "settingSendspinShowBluetoothTitle": "显示蓝牙",
+  "settingSendspinShowBluetoothDescription": "蓝牙输入启用时，在媒体播放器中显示其活动。",
   "settingSendspinDuckPercentTitle": "语音交互时降低音量",
   "settingSendspinDuckPercentDescription": "语音交互和对讲通话期间，将音乐音量降为原音量的设定比例，结束后恢复。",
   "settingSendspinEsphomeEntitiesTitle": "提供 ESPHome 实体",

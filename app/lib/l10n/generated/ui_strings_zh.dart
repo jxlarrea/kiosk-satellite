@@ -10086,6 +10086,12 @@ class UiStringsZh extends UiStrings {
   String get settingSendspinPlayerDescription => '此来源中要显示和控制的播放器。';
 
   @override
+  String get settingSendspinShowBluetoothTitle => '显示蓝牙';
+
+  @override
+  String get settingSendspinShowBluetoothDescription => '蓝牙输入启用时，在媒体播放器中显示其活动。';
+
+  @override
   String get settingSendspinDuckPercentTitle => '语音交互时降低音量';
 
   @override
@@ -28375,6 +28381,12 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get settingSendspinPlayerDescription => '此来源中要显示和控制的播放器。';
+
+  @override
+  String get settingSendspinShowBluetoothTitle => '显示蓝牙';
+
+  @override
+  String get settingSendspinShowBluetoothDescription => '蓝牙输入启用时，在媒体播放器中显示其活动。';
 
   @override
   String get settingSendspinDuckPercentTitle => '语音交互时降低音量';

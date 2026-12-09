@@ -9,6 +9,7 @@ import '../../core/logging.dart';
 import '../voice/ha_socket.dart';
 import 'music_assistant_api.dart' show repeatMode;
 import 'remote_player.dart';
+import 'sonos_player.dart' show SonosPlayer;
 
 /// The Now Playing surfaces following a Home Assistant media_player
 /// entity: any player Home Assistant can drive, treated alike.
@@ -18,7 +19,8 @@ import 'remote_player.dart';
 /// player changes) and `call_service` for the transport, shuffle, seek and
 /// volume. Track, artwork, position and the supported buttons all come
 /// from the entity's attributes, so a Sonos, a Chromecast and a receiver
-/// look the same here; nothing is special-cased per integration.
+/// look the same here. The one thing read per integration is a Sonos
+/// entity's input, which only its media_content_id names.
 ///
 /// Position is the entity's last reported position plus the wall time
 /// since Home Assistant stamped it, which the integrations refresh on
@@ -31,7 +33,18 @@ class HaRemotePlayer implements RemotePlayer {
     required this.entityId,
     required this.onSnapshot,
     required this.log,
+    this.showInputs = false,
+    this.showBluetooth = true,
   });
+
+  /// Whether a Sonos entity's TV or line-in input shows as a card named
+  /// for the input. Off, the entity reads as idle while one plays.
+  final bool showInputs;
+
+  /// Whether the entity's Bluetooth input shows (issue #1807). Off, the
+  /// entity reads as idle while it plays, so a kiosk paired with the
+  /// speaker it follows does not bring the player up with its own sounds.
+  final bool showBluetooth;
 
   static const _name = 'sendspin';
 
@@ -313,6 +326,8 @@ class HaRemotePlayer implements RemotePlayer {
       attributes: _attributes,
       baseUrl: baseUrl,
       sawPlayback: _sawPlayback,
+      showInputs: showInputs,
+      showBluetooth: showBluetooth,
     );
     if (snap?['playing'] == true) _sawPlayback = true;
     queueEmpty = _state.isNotEmpty && snap == null;
@@ -329,17 +344,46 @@ class HaRemotePlayer implements RemotePlayer {
     required Map<String, Object?> attributes,
     required String baseUrl,
     bool sawPlayback = false,
+    bool showInputs = false,
+    bool showBluetooth = true,
   }) {
-    final title = '${attributes['media_title'] ?? ''}'.trim();
-    if (title.isEmpty) return null;
     final playing = state == 'playing' || state == 'buffering';
     final paused = state == 'paused';
+    final features = (attributes['supported_features'] as num?)?.toInt() ?? 0;
+    bool has(int bit) => features & bit != 0;
+    final contentId = '${attributes['media_content_id'] ?? ''}'.trim();
+    final volume = (attributes['volume_level'] as num?)?.toDouble();
+    // A Sonos entity's TV or line-in input, which Home Assistant passes
+    // on as the speaker's own resource URI: nothing to show but the
+    // input's name, and by default not even that.
+    final input = SonosPlayer.inputOf(contentId);
+    if (input != null) {
+      if (!showInputs || (!playing && !paused)) return null;
+      return {
+        'title': input,
+        'positionMs': 0,
+        'receivedAt': DateTime.now().millisecondsSinceEpoch,
+        'playing': playing,
+        'stream': true,
+        'supportedCommands': [
+          if (has(featurePlay)) 'play',
+          if (has(featurePause)) 'pause',
+          if (has(featureStop)) 'stop',
+          if (has(featureVolumeSet)) 'volume',
+        ],
+        if (volume != null) 'volume': (volume * 100).round(),
+        if (attributes['is_volume_muted'] is bool)
+          'muted': attributes['is_volume_muted'],
+      };
+    }
+    // The Bluetooth input, when it is not to show: idle like an input.
+    if (!showBluetooth && bluetoothOf(attributes)) return null;
+    final title = '${attributes['media_title'] ?? ''}'.trim();
+    if (title.isEmpty) return null;
     if (!playing && !paused) {
       if (state != 'idle' && state != 'on') return null;
       if (!sawPlayback) return null;
     }
-    final features = (attributes['supported_features'] as num?)?.toInt() ?? 0;
-    bool has(int bit) => features & bit != 0;
     final commands = <String>[
       if (has(featurePlay)) 'play',
       if (has(featurePause)) 'pause',
@@ -383,7 +427,6 @@ class HaRemotePlayer implements RemotePlayer {
     final artist = '${attributes['media_artist'] ?? ''}'.trim();
     final album = '${attributes['media_album_name'] ?? ''}'.trim();
     final picture = '${attributes['entity_picture'] ?? ''}'.trim();
-    final volume = (attributes['volume_level'] as num?)?.toDouble();
     return {
       'title': title,
       if (artist.isNotEmpty) 'artist': artist,
@@ -405,6 +448,14 @@ class HaRemotePlayer implements RemotePlayer {
             : '$baseUrl${picture.startsWith('/') ? '' : '/'}$picture',
     };
   }
+
+  /// Whether an entity plays its Bluetooth input: a Sonos by its resource
+  /// URI (`x-sonos-vli:RINCON_1:3,bluetooth:...`), any other player by a
+  /// selected source named Bluetooth.
+  @visibleForTesting
+  static bool bluetoothOf(Map<String, Object?> attributes) =>
+      SonosPlayer.bluetooth('${attributes['media_content_id'] ?? ''}'.trim()) ||
+      '${attributes['source'] ?? ''}'.trim().toLowerCase() == 'bluetooth';
 
   /// Whether a media_content_id is a Music Assistant radio item:
   /// `provider://radio/id`, whatever the provider.

@@ -4,6 +4,8 @@
   "settingSendspinPlayerSourceDescription": "De bron die de zwevende speler en Speelt nu tonen en bedienen: dit apparaat of een andere speler.",
   "settingSendspinPlayerTitle": "Speler",
   "settingSendspinPlayerDescription": "De speler van die bron die moet worden getoond en bediend.",
+  "settingSendspinShowBluetoothTitle": "Bluetooth tonen",
+  "settingSendspinShowBluetoothDescription": "Toon activiteit in de mediaspeler wanneer de Bluetooth-ingang actief is.",
   "settingSendspinDuckPercentTitle": "Volume verlagen tijdens spraakinteracties",
   "settingSendspinDuckPercentDescription": "Verlaagt muziek tijdens spraakinteracties en intercomgesprekken tot dit percentage en herstelt het volume daarna.",
   "settingSendspinEsphomeEntitiesTitle": "ESPHome-entiteiten beschikbaar maken",

@@ -10667,6 +10667,13 @@ class UiStringsPl extends UiStrings {
       'Odtwarzacz z wybranego źródła, który ma być pokazywany i sterowany.';
 
   @override
+  String get settingSendspinShowBluetoothTitle => 'Pokaż Bluetooth';
+
+  @override
+  String get settingSendspinShowBluetoothDescription =>
+      'Pokazuj aktywność w odtwarzaczu multimediów, gdy aktywne jest wejście Bluetooth.';
+
+  @override
   String get settingSendspinDuckPercentTitle =>
       'Ściszanie muzyki podczas interakcji głosowych';
 

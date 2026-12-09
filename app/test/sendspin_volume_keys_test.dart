@@ -118,6 +118,7 @@ void main() {
           required log,
           String label = 'remote player',
           bool showInputs = false,
+          bool showBluetooth = true,
         }) => create(playerId, onSnapshot);
     manager.haRemoteFactory =
         ({
@@ -126,6 +127,8 @@ void main() {
           required entityId,
           required onSnapshot,
           required log,
+          bool showInputs = false,
+          bool showBluetooth = true,
         }) => create(entityId, onSnapshot);
     await manager.init();
     await pumpEventQueue();

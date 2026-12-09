@@ -147,6 +147,7 @@ class _FakeRemote extends MaRemotePlayer {
     required super.log,
     super.label,
     super.showInputs,
+    super.showBluetooth,
   });
 
   final sent = <String>[];
@@ -571,6 +572,7 @@ void main() {
             required log,
             String label = 'remote player',
             bool showInputs = false,
+            bool showBluetooth = true,
           }) => fake = _FakeRemote(
             baseUrl: baseUrl,
             token: token,
@@ -579,6 +581,7 @@ void main() {
             log: log,
             label: label,
             showInputs: showInputs,
+            showBluetooth: showBluetooth,
           );
       await sendspin.init();
       await Future<void>.delayed(Duration.zero);
@@ -702,11 +705,24 @@ void main() {
       final first = fake!;
       expect(first.showInputs, isFalse);
 
-      await settings.set(defs.sendspinMaInputs, true);
+      await settings.set(defs.sendspinShowInputs, true);
       await Future<void>.delayed(Duration.zero);
       expect(first.stopped, isTrue);
       expect(fake, isNot(same(first)));
       expect(fake!.showInputs, isTrue);
+      expect(fake!.playerId, 'p1');
+    });
+
+    test('Show Bluetooth rebuilds the follower with it', () async {
+      await build();
+      final first = fake!;
+      expect(first.showBluetooth, isTrue);
+
+      await settings.set(defs.sendspinShowBluetooth, false);
+      await Future<void>.delayed(Duration.zero);
+      expect(first.stopped, isTrue);
+      expect(fake, isNot(same(first)));
+      expect(fake!.showBluetooth, isFalse);
       expect(fake!.playerId, 'p1');
     });
 

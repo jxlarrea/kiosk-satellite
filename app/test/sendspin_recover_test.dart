@@ -97,6 +97,7 @@ void main() {
           required log,
           String label = 'remote player',
           bool showInputs = false,
+          bool showBluetooth = true,
         }) => _IdleRemote(
           baseUrl: baseUrl,
           token: token,
