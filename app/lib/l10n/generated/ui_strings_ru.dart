@@ -11736,6 +11736,9 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsThemeNotebook => 'Тетрадь';
 
   @override
+  String get nativeDashboardsThemeWood => 'Дерево';
+
+  @override
   String get nativeDashboardsRedo => 'Повторить';
 
   @override

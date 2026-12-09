@@ -89,6 +89,7 @@
   "nativeDashboardsDeleteTitle": "删除 {name}？",
   "nativeDashboardsDeleteText": "打开它的链接将失效。",
   "nativeDashboardsThemeNotebook": "笔记本",
+  "nativeDashboardsThemeWood": "木质",
   "nativeDashboardsRedo": "重做",
   "nativeDashboardsAddCard": "添加卡片",
   "nativeDashboardsCardSettings": "卡片设置",

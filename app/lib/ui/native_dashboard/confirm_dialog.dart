@@ -8,6 +8,7 @@ import '../build_failure.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 import 'glass_material.dart';
+import 'wood_material.dart';
 
 /// The question in [NativeDashboardManager.confirmation], over the native
 /// dashboard, its popup and its more info dialog: an action with
@@ -60,11 +61,18 @@ class _ConfirmDialog extends StatelessWidget {
     final scope = CardScope(manager, t, metrics);
     // The dialog is a card of the theme, as the more info dialog is.
     final panelColor = t.dialog ?? t.card;
-    final radius = BorderRadius.circular(t.sketch ? 6 : 28);
+    final radius = BorderRadius.circular(
+      t.sketch
+          ? 6
+          : t.wood
+          ? 20
+          : 28,
+    );
     void answer(bool yes) => manager.answerConfirmation(yes, question);
     Widget panel = Material(
       // On glass the pane under it carries the color and the rim.
-      color: t.glass ? Colors.transparent : panelColor,
+      // On wood the panel under it is the surface.
+      color: t.glass || t.wood ? Colors.transparent : panelColor,
       shape: RoundedRectangleBorder(borderRadius: radius),
       textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
         color: t.text,
@@ -134,6 +142,15 @@ class _ConfirmDialog extends StatelessWidget {
     if (t.sketch) {
       panel = CustomPaint(
         foregroundPainter: SketchBoxPainter(color: t.cardBorder, width: 1.8),
+        child: panel,
+      );
+    }
+    // On Wood it is a panel of the cards' wood.
+    if (t.wood) {
+      panel = WoodBody(
+        dark: !t.daylight,
+        radius: radius,
+        raised: 2,
         child: panel,
       );
     }

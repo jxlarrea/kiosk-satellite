@@ -89,6 +89,7 @@
   "nativeDashboardsDeleteTitle": "¿Eliminar {name}?",
   "nativeDashboardsDeleteText": "Los enlaces que lo abren dejarán de funcionar.",
   "nativeDashboardsThemeNotebook": "Cuaderno",
+  "nativeDashboardsThemeWood": "Madera",
   "nativeDashboardsRedo": "Rehacer",
   "nativeDashboardsAddCard": "Añadir tarjeta",
   "nativeDashboardsCardSettings": "Ajustes de la tarjeta",

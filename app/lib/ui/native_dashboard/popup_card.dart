@@ -15,6 +15,7 @@ import 'dashboard_cards.dart';
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
 import 'glass_material.dart';
+import 'wood_material.dart';
 
 /// How long a popup stays open on its own, by its `auto_close` in
 /// milliseconds. Null for until it is closed.
@@ -162,7 +163,11 @@ class _PopupSheetState extends State<_PopupSheet>
       viewPath: m.current.value != null ? m.viewPath : m.homeViewPath,
     );
     final card = widget.card;
-    final round = t.sketch ? 6.0 : 28.0;
+    final round = t.sketch
+        ? 6.0
+        : t.wood
+        ? 20.0
+        : 28.0;
     final phone = screen == ScreenClass.phone;
     final width = phone ? size.width : math.min(size.width - 32, 760.0);
     final inner = width - metrics.padding * 2;
@@ -212,7 +217,8 @@ class _PopupSheetState extends State<_PopupSheet>
     );
 
     Widget sheet = Material(
-      color: t.glass ? Colors.transparent : sheetColor,
+      // On wood the board under it is the surface.
+      color: t.glass || t.wood ? Colors.transparent : sheetColor,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(round)),
       ),
@@ -273,6 +279,15 @@ class _PopupSheetState extends State<_PopupSheet>
     if (t.sketch) {
       sheet = CustomPaint(
         foregroundPainter: SketchBoxPainter(color: t.cardBorder, width: 1.8),
+        child: sheet,
+      );
+    }
+    // On Wood the sheet is a board of the same wood.
+    if (t.wood) {
+      sheet = WoodBody(
+        dark: !t.daylight,
+        radius: BorderRadius.vertical(top: Radius.circular(round)),
+        raised: 2,
         child: sheet,
       );
     }

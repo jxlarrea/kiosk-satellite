@@ -158,6 +158,14 @@ void main() {
     final tint = glass.cardDecoration(12).gradient as LinearGradient;
     expect(tint.colors.last.r, amber.r);
     expect(tint.colors.last.a, lessThan(1));
+    // Wood is stained: the card has no box of its own, and its lettering
+    // is the ink that reads on the stain.
+    final wood = DashboardTheme.of(context, id: 'wood');
+    expect(wood.onCard(amber).cardDecoration(12).color, isNull);
+    expect(wood.onCard(amber).ownFill, amber);
+    expect(wood.onCard(amber).text.computeLuminance(), lessThan(.1));
+    expect(wood.onCard(navy).text.computeLuminance(), greaterThan(.7));
+    expect(wood.onCard(navy).daylight, wood.daylight);
     // Notebook colors it in with marker inside the ink, which stays the
     // notebook's where it reads and takes the paper's where it does not.
     final notebook = DashboardTheme.of(context, id: 'notebook');

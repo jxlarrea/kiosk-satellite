@@ -11844,6 +11844,9 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsThemeNotebook => 'Cuaderno';
 
   @override
+  String get nativeDashboardsThemeWood => 'Madera';
+
+  @override
   String get nativeDashboardsRedo => 'Rehacer';
 
   @override

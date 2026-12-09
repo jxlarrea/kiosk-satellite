@@ -11772,6 +11772,9 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsThemeNotebook => 'Notitieboek';
 
   @override
+  String get nativeDashboardsThemeWood => 'Hout';
+
+  @override
   String get nativeDashboardsRedo => 'Opnieuw';
 
   @override

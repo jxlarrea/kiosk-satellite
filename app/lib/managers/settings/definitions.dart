@@ -16008,7 +16008,8 @@ const ledSettings = <SettingDef<Object>>[
 /// dashboards look and sound. Default is the Kiosk Satellite look. Glass
 /// gives the cards the look of the Weather Mood screensaver's glass chips
 /// over a gradient of its own. Notebook draws them by hand in ink on a
-/// ruled page, in a handwriting face. Skins plugins bring join the list
+/// ruled page, in a handwriting face. Wood cuts them from a sheet of wood
+/// and lays them on a wooden page. Skins plugins bring join the list
 /// later. The key keeps its first name, theme.
 const nativeDashboardsTheme = SettingDef<String>(
   key: 'dashboards.theme',
@@ -16019,11 +16020,12 @@ const nativeDashboardsTheme = SettingDef<String>(
   category: 'Native Dashboards',
   section: 'Skin',
   subpage: 'User Interface',
-  options: ['default', 'glass', 'notebook'],
+  options: ['default', 'glass', 'notebook', 'wood'],
   optionLabels: {
     'default': 'Default',
     'glass': 'Glass',
     'notebook': 'Notebook',
+    'wood': 'Wood',
   },
 );
 

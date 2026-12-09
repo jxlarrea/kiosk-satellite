@@ -4,6 +4,9 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 
 ## Unreleased
 
+### Added
+- **A Wood skin for native dashboards.** **Wood** under **Settings > Native Dashboards > User Interface > Skin** draws the cards as panels of wood on a wooden page. With the app's dark theme the cards are walnut on a slightly darker page, with cream text and brass accents. With the light theme they are pale maple on oak, with dark text. Each card has its own stretch of grain, a soft shadow under it and a lit upper left edge. Buttons, sliders and switches are cut into the wood and fill with color when on. The more info dialog, popups and option lists are panels of the same wood over the page. A card's **Background color** stains the wood and the grain shows through. The wood is drawn once and kept as a picture, so it is not drawn again with each frame. See [User Interface](docs/native-dashboards.md#user-interface).
+
 ### Fixed
 - **MJPEG cameras whose pictures have padding between their segments never played.** Some cameras send JPEG pictures with a few extra bytes between two of their segments. Browsers and Android decode such pictures, but the camera view and the native dashboard's Camera card dropped every one of them, so the camera stayed on **Connecting** or **Reconnecting** with only its still picture changing now and then. These pictures now show like any other.
 - **Copy link in the remote admin's Native Dashboards tab copied nothing (#1802).** **Copy link** in a dashboard's menu showed the link in a toast and left the clipboard as it was. The remote admin is a plain http page, where the browser's clipboard API is not available. The link is now copied the way the rest of the remote admin copies text, and the toast says **Link copied** only when it was. If the browser refuses the copy, the toast says **Could not copy** and shows the link.

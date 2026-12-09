@@ -111,6 +111,7 @@ flutter:
     - shaders/weather_mood_glass.frag
     - shaders/dashboard_glass.frag
     - shaders/dashboard_frost.frag
+    - shaders/dashboard_wood.frag
     - shaders/celestial_sky.frag
     - shaders/celestial_moon.frag
     - shaders/celestial_terrain.frag

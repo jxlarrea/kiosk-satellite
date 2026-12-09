@@ -217,8 +217,12 @@ class _LightCardState extends State<LightCard> {
             child: SizedBox.square(
               dimension: d,
               child: Material(
+                // On Wood a lit button is an inlay in the light's color:
+                // a pale light's own color does not read on pale wood.
                 color: lit
-                    ? accent.withValues(alpha: t.dark ? .28 : .22)
+                    ? t.wood
+                          ? ctl.onFill(accent)
+                          : accent.withValues(alpha: t.dark ? .28 : .22)
                     : t.box,
                 shape: circle
                     ? CircleBorder(
@@ -234,7 +238,11 @@ class _LightCardState extends State<LightCard> {
                     child: MdiIcon(
                       name: icon,
                       size: header * .46,
-                      color: lit ? accent : ctl.mutedIcon,
+                      color: lit
+                          ? t.wood
+                                ? ctl.onIcon(accent)
+                                : accent
+                          : ctl.mutedIcon,
                       fallback: Icons.circle_outlined,
                     ),
                   ),

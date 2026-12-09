@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'ui/native_dashboard/dashboard_skins.dart';
 import 'ui/native_dashboard/skin_material.dart';
+import 'ui/native_dashboard/wood_material.dart';
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
@@ -1101,6 +1102,7 @@ class AppContainer {
         // Only the skin worn keeps its images and baked cards in memory.
         forgetSkinImages();
         SkinMaterialPainter.forgetBakes();
+        woodBoards.forget();
       }
       if (e.key.startsWith('dashboards.background')) {
         _followDashboardBackground();

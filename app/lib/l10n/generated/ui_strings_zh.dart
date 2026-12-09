@@ -11128,6 +11128,9 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsThemeNotebook => '笔记本';
 
   @override
+  String get nativeDashboardsThemeWood => '木质';
+
+  @override
   String get nativeDashboardsRedo => '重做';
 
   @override
@@ -29414,6 +29417,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsThemeNotebook => '笔记本';
+
+  @override
+  String get nativeDashboardsThemeWood => '木质';
 
   @override
   String get nativeDashboardsRedo => '重做';

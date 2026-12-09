@@ -35,6 +35,7 @@ import 'media_card.dart';
 import 'skin_material.dart';
 import 'template_cards.dart';
 import 'template_view.dart';
+import 'wood_material.dart';
 
 /// What a card needs from around it.
 class CardScope {
@@ -177,10 +178,12 @@ class DashboardCardView extends StatelessWidget {
   Widget build(BuildContext context) {
     // A card of its own background color draws on a theme made for it.
     final color = scope.theme.namedColor(card.config['background_color']);
+    final view = _byType(
+      color == null ? scope : scope.withTheme(scope.theme.onCard(color)),
+    );
     return RepaintBoundary(
-      child: _byType(
-        color == null ? scope : scope.withTheme(scope.theme.onCard(color)),
-      ),
+      // A Wood card is cut from its own place on the sheet.
+      child: scope.theme.wood ? WoodGrain.of(card.id, child: view) : view,
     );
   }
 
@@ -302,6 +305,16 @@ class CardShell extends StatelessWidget {
         radius: BorderRadius.circular(scope.metrics.radius),
         tint: scope.theme.card,
         fallback: scope.theme.cardDecoration(scope.metrics.radius),
+        child: child,
+      );
+    }
+    // Wood cards are panels cut from one sheet, and a card's own color
+    // stains its panel.
+    if (scope.theme.wood) {
+      return WoodBody(
+        dark: !scope.theme.daylight,
+        radius: BorderRadius.circular(scope.metrics.radius),
+        stain: scope.theme.ownFill,
         child: child,
       );
     }
@@ -1566,6 +1579,34 @@ class _SwitchPainter extends CustomPainter {
       canvas.drawCircle(knob, 5.5, ink);
       return;
     }
+    if (t.wood) {
+      // Wood: a groove cut into the panel, inlaid in the entity's color
+      // when on, with an ivory knob that slides in it.
+      final ctl = t.controls;
+      final track = RRect.fromRectAndRadius(
+        Rect.fromCenter(center: c, width: 38, height: 18),
+        const Radius.circular(9),
+      );
+      canvas.drawRRect(
+        track,
+        Paint()..color = Color.lerp(ctl.track, ctl.onFill(accent), at)!,
+      );
+      canvas.drawRRect(
+        track.deflate(.5),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = ctl.rim ?? t.cardBorder,
+      );
+      final knob = Offset(c.dx - 10 + 20 * at, c.dy);
+      canvas.drawCircle(
+        knob.translate(0, 1),
+        7,
+        Paint()..color = Colors.black.withValues(alpha: .3),
+      );
+      canvas.drawCircle(knob, 7, Paint()..color = ctl.knob(accent));
+      return;
+    }
     // Home Assistant's slim switch, frosted on Glass.
     final off = t.glass
         ? Colors.white.withValues(alpha: .28)
@@ -1667,7 +1708,13 @@ class _SkinMenu extends StatelessWidget {
     final t = scope.theme;
     final screen = MediaQuery.sizeOf(context);
     final pad = MediaQuery.paddingOf(context);
-    final radius = BorderRadius.circular(t.sketch ? 6 : 16);
+    final radius = BorderRadius.circular(
+      t.sketch
+          ? 6
+          : t.wood
+          ? 12
+          : 16,
+    );
     // Glass in the cards' own tint, as the list opens from one. Other
     // skins in the dialog's color, always solid: a Notebook card has no
     // fill of its own, and the list covers what is under it.
@@ -1743,8 +1790,9 @@ class _SkinMenu extends StatelessWidget {
     );
     Widget panel = Material(
       // On glass the pane under it carries the color and the rim.
-      color: t.glass ? Colors.transparent : panelColor,
-      elevation: t.glass || t.sketch ? 0 : 8,
+      // On wood the panel under it is the surface, with its own shadow.
+      color: t.glass || t.wood ? Colors.transparent : panelColor,
+      elevation: t.glass || t.sketch || t.wood ? 0 : 8,
       shadowColor: Colors.black45,
       shape: RoundedRectangleBorder(borderRadius: radius),
       clipBehavior: Clip.antiAlias,
@@ -1767,6 +1815,14 @@ class _SkinMenu extends StatelessWidget {
     if (t.sketch) {
       panel = CustomPaint(
         foregroundPainter: SketchBoxPainter(color: t.cardBorder, width: 1.8),
+        child: panel,
+      );
+    }
+    if (t.wood) {
+      panel = WoodBody(
+        dark: !t.daylight,
+        radius: radius,
+        raised: 2,
         child: panel,
       );
     }

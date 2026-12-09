@@ -3519,6 +3519,7 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsReplaced': (s) => s.nativeDashboardsReplaced,
   'nativeDashboardsDeleteText': (s) => s.nativeDashboardsDeleteText,
   'nativeDashboardsThemeNotebook': (s) => s.nativeDashboardsThemeNotebook,
+  'nativeDashboardsThemeWood': (s) => s.nativeDashboardsThemeWood,
   'nativeDashboardsRedo': (s) => s.nativeDashboardsRedo,
   'nativeDashboardsAddCard': (s) => s.nativeDashboardsAddCard,
   'nativeDashboardsCover': (s) => s.nativeDashboardsCover,

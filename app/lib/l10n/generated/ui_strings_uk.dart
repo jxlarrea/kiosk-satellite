@@ -11758,6 +11758,9 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsThemeNotebook => 'Зошит';
 
   @override
+  String get nativeDashboardsThemeWood => 'Дерево';
+
+  @override
   String get nativeDashboardsRedo => 'Повторити';
 
   @override

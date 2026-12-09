@@ -11883,6 +11883,9 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsThemeNotebook => 'Notizbuch';
 
   @override
+  String get nativeDashboardsThemeWood => 'Holz';
+
+  @override
   String get nativeDashboardsRedo => 'Wiederholen';
 
   @override

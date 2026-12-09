@@ -11632,6 +11632,9 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsThemeNotebook => 'Notebook';
 
   @override
+  String get nativeDashboardsThemeWood => 'Wood';
+
+  @override
   String get nativeDashboardsRedo => 'Redo';
 
   @override

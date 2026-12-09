@@ -89,6 +89,7 @@
   "nativeDashboardsDeleteTitle": "{name} löschen?",
   "nativeDashboardsDeleteText": "Links, die es öffnen, funktionieren dann nicht mehr.",
   "nativeDashboardsThemeNotebook": "Notizbuch",
+  "nativeDashboardsThemeWood": "Holz",
   "nativeDashboardsRedo": "Wiederholen",
   "nativeDashboardsAddCard": "Karte hinzufügen",
   "nativeDashboardsCardSettings": "Karteneinstellungen",

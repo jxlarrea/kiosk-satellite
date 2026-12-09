@@ -50,6 +50,7 @@ import 'package:kiosk_satellite/ui/native_dashboard/extra_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/light_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/navigation_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/wood_material.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
 
 /// The office panel of the Echo Show 5, as a native dashboard.
@@ -1031,6 +1032,37 @@ void main() {
     expect(notebook.onCard(const Color(0x801E88E5)).card.a, closeTo(.5, .01));
   });
 
+  test('a wood card keeps its place on the sheet', () {
+    // The same seed for a card each time the app runs.
+    expect(
+      WoodGrain.of('card-1', child: const SizedBox()).seed,
+      WoodGrain.of('card-1', child: const SizedBox()).seed,
+    );
+    expect(
+      WoodGrain.of('card-1', child: const SizedBox()).seed,
+      isNot(WoodGrain.of('card-2', child: const SizedBox()).seed),
+    );
+    // One sheet for both rotations of a screen, as wide as its long side.
+    expect(
+      WoodBoards.sheetFor(const Size(1280, 800)),
+      WoodBoards.sheetFor(const Size(800, 1280)),
+    );
+    expect(WoodBoards.sheetFor(const Size(1280, 800)).width, 1280);
+    expect(WoodBoards.sheetFor(const Size(787, 393)).width, 832);
+    // Without its shader a board is not drawn, and the wood is its tone.
+    expect(
+      WoodBoards().board(Woods.card(dark: true), const Size(64, 64), 1),
+      isNull,
+    );
+    // The cards are of a lighter wood than the page.
+    for (final dark in [true, false]) {
+      expect(
+        Woods.card(dark: dark).tone.computeLuminance(),
+        greaterThan(Woods.page(dark: dark).tone.computeLuminance()),
+      );
+    }
+  });
+
   testWidgets('a row icon color can stay while its entity is off', (
     tester,
   ) async {
@@ -1892,6 +1924,82 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('the Wood skin cuts its cards from wood on a wooden page', (
+      tester,
+    ) async {
+      manager.open('office');
+      seedStates();
+      manager.themeId.value = 'wood';
+      await pumpScreen(tester, const Size(1280, 800));
+      // The app here is light: cards of maple on a page of oak.
+      expect(
+        tester.widget<WoodBackground>(find.byType(WoodBackground)).dark,
+        isFalse,
+      );
+      final cards = tester.widgetList<WoodBody>(find.byType(WoodBody));
+      expect(cards, isNotEmpty);
+      // Dark lettering on the pale wood, pressed into it.
+      final name = tester.renderObject<RenderParagraph>(find.text('Curtains'));
+      expect(cards.every((c) => !c.dark && c.stain == null), isTrue);
+      // They lie a little above the page, lower than a dialog does.
+      expect(cards.every((c) => c.raised == 1), isTrue);
+      // A heading is written on the page in the text color, both styles.
+      final heading = tester.widget<Text>(find.text('Covers'));
+      expect(heading.style?.color, name.text.style?.color);
+      // Each card is cut from its own place on the sheet.
+      final seeds = {
+        for (final e in find.byType(WoodBody).evaluate()) WoodGrain.maybeOf(e),
+      };
+      expect(seeds.length, cards.length);
+      expect(seeds.contains(null), isFalse);
+      expect(name.text.style?.color?.computeLuminance(), lessThan(.1));
+      expect(name.text.style?.shadows, hasLength(1));
+      // The more info dialog is a panel of the same wood, with no blur.
+      manager.showMoreInfo('cover.office_curtains');
+      await tester.pumpAndSettle();
+      expect(find.byType(BackdropFilter), findsNothing);
+      final panel = tester.widget<WoodBody>(
+        find.descendant(
+          of: find.byType(MoreInfoDialog),
+          matching: find.byType(WoodBody),
+        ),
+      );
+      expect(panel.raised, greaterThan(1));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Wood card of its own color is stained wood', (tester) async {
+      final doc = (jsonDecode(jsonEncode(officeDoc())) as Map)
+          .cast<String, Object?>();
+      final view = (doc['views'] as List).first as Map;
+      ((view['sections'] as List).first as Map)['cards'] = [
+        {
+          'type': 'tile',
+          'entity': 'cover.office_curtains',
+          'name': 'Stained',
+          'background_color': '#1E3A8A',
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      manager.open('office');
+      seedStates();
+      manager.themeId.value = 'wood';
+      await pumpScreen(tester, const Size(1280, 800));
+      final card = tester.widget<WoodBody>(
+        find.ancestor(
+          of: find.text('Stained'),
+          matching: find.byType(WoodBody),
+        ),
+      );
+      expect(card.stain, const Color(0xFF1E3A8A));
+      // Light lettering on the dark stain, though the app is light, and
+      // the wood is still the pale one.
+      expect(card.dark, isFalse);
+      final name = tester.renderObject<RenderParagraph>(find.text('Stained'));
+      expect(name.text.style?.color?.computeLuminance(), greaterThan(.7));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a background of its own overrides the theme', (tester) async {
       manager.open('office');
       seedStates();
@@ -2349,7 +2457,7 @@ void main() {
       await tester.runAsync(() => manager.put(doc));
       expect(manager.open('office'), isTrue);
       seedStates();
-      for (final theme in const ['default', 'glass', 'notebook']) {
+      for (final theme in const ['default', 'glass', 'notebook', 'wood']) {
         manager.themeId.value = theme;
         await pumpScreen(tester, const Size(1280, 800));
         expect(find.byType(Switch), findsNothing, reason: theme);

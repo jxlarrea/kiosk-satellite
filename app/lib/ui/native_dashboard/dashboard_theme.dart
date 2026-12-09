@@ -10,6 +10,7 @@ import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import 'dashboard_skins.dart';
 import 'skin_material.dart';
+import 'wood_material.dart';
 import '../resized_image.dart';
 
 /// The three screen classes layouts and conditions use, measured in logical
@@ -214,6 +215,7 @@ class DashboardTheme {
     this.daylight = false,
     this.dialog,
     this.sketch = false,
+    this.wood = false,
     this.fontFamily,
     this.ownControls,
     this.inactive,
@@ -281,6 +283,7 @@ class DashboardTheme {
     daylight: daylight,
     dialog: dialog,
     sketch: sketch,
+    wood: wood,
     fontFamily: fontFamily,
     ownControls: controls,
     inactive: inactive,
@@ -290,8 +293,8 @@ class DashboardTheme {
     ownFill: ownFill,
   );
 
-  /// The theme [id] names, in the app's light or dark: `default` or
-  /// `glass`. An unknown id is the Default theme.
+  /// The theme [id] names, in the app's light or dark: `default`, `glass`,
+  /// `notebook` or `wood`. An unknown id is the Default theme.
   factory DashboardTheme.of(BuildContext context, {String id = 'default'}) {
     final scheme = Theme.of(context).colorScheme;
     final dark = scheme.brightness == Brightness.dark;
@@ -342,6 +345,34 @@ class DashboardTheme {
         ),
       );
     }
+    if (id == 'wood') {
+      // Panels of wood on a wooden page: walnut on darker walnut with
+      // cream lettering and brass at night, maple on oak with dark
+      // lettering by day. The colors here stand in for
+      // the boards wherever something is drawn in one color.
+      final board = Woods.card(dark: dark).tone;
+      final ink = dark ? _woodInkLight : _woodInkDark;
+      final brass = dark ? const Color(0xFFE2B66C) : const Color(0xFF8C5A1F);
+      return DashboardTheme._(
+        id: 'wood',
+        dark: dark,
+        wood: true,
+        // The app's light or dark picks the woods, whatever color a card
+        // of its own background color turns its lettering.
+        daylight: !dark,
+        background: Woods.page(dark: dark).tone,
+        card: board,
+        cardBorder: dark ? _woodGrooveDark : _woodGrooveLight,
+        box: dark ? _woodWellDark : _woodWellLight,
+        text: ink,
+        muted: Color.lerp(ink, board, dark ? .2 : .28)!,
+        primary: brass,
+        fill: brass,
+        dialog: board,
+        cardRadius: 14,
+        tapSound: 'tock',
+      );
+    }
     if (id == 'glass') {
       const white = Color(0xFFFFFFFF);
       return DashboardTheme._(
@@ -387,7 +418,7 @@ class DashboardTheme {
     );
   }
 
-  /// The theme's id: `default`, `glass` or `notebook`.
+  /// The theme's id: `default`, `glass`, `notebook` or `wood`.
   final String id;
 
   final bool dark;
@@ -404,7 +435,8 @@ class DashboardTheme {
   final bool glass;
 
   /// Glass under the app's light theme: its background is the daytime
-  /// gradient rather than the night one.
+  /// gradient rather than the night one. Wood under the app's light theme:
+  /// its woods are the pale ones.
   final bool daylight;
 
   /// The more info dialog's surface, or null for the app's own.
@@ -412,6 +444,10 @@ class DashboardTheme {
 
   /// Cards drawn as a hand-drawn ink outline instead of a box (Notebook).
   final bool sketch;
+
+  /// Cards cut from a sheet of wood over a wooden page ([WoodBody], the
+  /// Wood skin).
+  final bool wood;
 
   /// The font every card and dialog writes in, or null for the app's.
   final String? fontFamily;
@@ -448,6 +484,7 @@ class DashboardTheme {
   /// can restyle every control without touching the cards.
   DashboardControls get controls =>
       ownControls ??
+      (wood ? _woodControls : null) ??
       (haColors
           ? DashboardControls(
               roundness: .32,
@@ -475,6 +512,39 @@ class DashboardTheme {
         knob: (accent) => dark ? const Color(0xFFFFFFFF) : accent,
       );
 
+  /// The two inks of the Wood skin, cream and dark brown, and the wells
+  /// and grooves cut into its dark and its pale woods: a well is a button
+  /// at rest or a slider's track, a groove the routed line around it.
+  static const _woodInkLight = Color(0xFFFDF6EA);
+  static const _woodInkDark = Color(0xFF2F2016);
+  static const _woodWellDark = Color(0x47000000);
+  static const _woodWellLight = Color(0x1F3B2412);
+  static const _woodGrooveDark = Color(0x52000000);
+  static const _woodGrooveLight = Color(0x383B2412);
+
+  /// Wood's controls, from the card they are on, so they read on a stained
+  /// card too. What is on is an inlay in its color, and what is written on
+  /// an inlay is whichever of the two inks reads.
+  DashboardControls get _woodControls {
+    Color inlay(Color accent) => Color.lerp(card, accent, dark ? .72 : .86)!;
+    return DashboardControls(
+      roundness: .3,
+      maxRadius: 14,
+      fill: box,
+      icon: text,
+      mutedIcon: Color.lerp(text, card, dark ? .3 : .4)!,
+      rim: cardBorder,
+      onFill: inlay,
+      onIcon: (accent) =>
+          inlay(accent).computeLuminance() > .32 ? _woodInkDark : _woodInkLight,
+      onRim: (accent) =>
+          Color.lerp(inlay(accent), const Color(0xFF000000), .3)!,
+      track: box,
+      sliderFill: inlay,
+      knob: (_) => const Color(0xFFF7EEDD),
+    );
+  }
+
   /// The sound a touch plays, when Play tap sounds is on. The Default
   /// theme's is the At a Glance row's tock. A theme from a plugin can name
   /// its own.
@@ -487,17 +557,29 @@ class DashboardTheme {
   /// on screen. That made opening a dialog or switching views on Glass take
   /// frames of 70 to 140 ms, on a Galaxy Tab S8 as on an Echo Show. At this
   /// size the two look alike. None on the Default theme.
+  ///
+  /// On wood the words look pressed into it: a dark line under light
+  /// lettering, and under dark lettering the light the cut's lower edge
+  /// catches.
   List<Shadow>? get textShadows => glass
       ? const [Shadow(color: Color(0x59000000), offset: Offset(0, 1))]
+      : wood
+      ? [
+          Shadow(
+            color: dark ? const Color(0x66000000) : const Color(0x52FFFFFF),
+            offset: const Offset(0, 1),
+          ),
+        ]
       : skin?.textShadow == null
       ? null
       : [skin!.textShadow!];
 
   /// A card's box: the surface and its hairline, or on glass the tint with
   /// a soft sheen from the top and a white rim.
-  BoxDecoration cardDecoration(double radius) => sketch
+  BoxDecoration cardDecoration(double radius) => sketch || wood
       // Notebook cards are an ink outline drawn by [SketchBoxPainter], and
-      // a card's own color is marker inside it ([SketchFillPainter]).
+      // a card's own color is marker inside it ([SketchFillPainter]). Wood
+      // cards are drawn by [WoodBody].
       ? const BoxDecoration()
       : BoxDecoration(
           color: glass ? null : card,
@@ -525,8 +607,27 @@ class DashboardTheme {
   /// text reads on the color as it looks over the page. On Glass the
   /// opacity is how strongly the color tints the glass, full being the
   /// tint a color has always had. On Notebook it is how strongly the
-  /// marker covers the paper.
+  /// marker covers the paper. On Wood the color stains the wood, whose
+  /// grain shows through it, and the opacity is how deep the stain is.
   DashboardTheme onCard(Color color) {
+    if (wood) {
+      // The stain as it looks on the board.
+      final seen = Color.alphaBlend(
+        color.withValues(alpha: color.a * WoodBody.stainStrength),
+        card,
+      );
+      final light = seen.computeLuminance() > .32;
+      final ink = light ? _woodInkDark : _woodInkLight;
+      return _copy(
+        dark: !light,
+        card: seen,
+        text: ink,
+        muted: Color.lerp(ink, seen, light ? .3 : .2),
+        box: light ? _woodWellLight : _woodWellDark,
+        cardBorder: light ? _woodGrooveLight : _woodGrooveDark,
+        ownFill: color,
+      );
+    }
     if (glass) {
       return _copy(
         card: color.withValues(alpha: math.max(card.a, .55) * color.a),
@@ -605,6 +706,7 @@ class DashboardTheme {
     daylight: daylight,
     dialog: dialog,
     sketch: sketch,
+    wood: wood,
     fontFamily: fontFamily,
     ownControls: ownControls,
     inactive: inactive ?? this.inactive,
@@ -616,7 +718,12 @@ class DashboardTheme {
 
   /// A Heading card's text: the title in the text color, a subtitle in the
   /// muted one, as Home Assistant's heading styles.
-  Color headingColor({required bool subtitle}) => subtitle ? muted : text;
+  ///
+  /// On Wood both are in the text color: a heading is written on the page,
+  /// which is darker and busier than a card, and the muted color made for
+  /// a card is faint there.
+  Color headingColor({required bool subtitle}) =>
+      subtitle && !wood ? muted : text;
 
   /// The color a card's `color` names, as Home Assistant's tile `color`
   /// does: one of its named colors, `primary` or `accent`, `disabled`, or
@@ -815,6 +922,8 @@ class DashboardBackdrop extends StatelessWidget {
         ? GlassBackground(daylight: theme.daylight)
         : theme.sketch
         ? NotebookBackground(paper: theme.background, dark: theme.dark)
+        : theme.wood
+        ? WoodBackground(dark: !theme.daylight)
         : ColoredBox(color: theme.background);
     final o = own;
     if (o == null) return fallback;

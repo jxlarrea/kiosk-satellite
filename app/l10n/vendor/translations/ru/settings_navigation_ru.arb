@@ -89,6 +89,7 @@
   "nativeDashboardsDeleteTitle": "Удалить {name}?",
   "nativeDashboardsDeleteText": "Ссылки, которые её открывают, перестанут работать.",
   "nativeDashboardsThemeNotebook": "Тетрадь",
+  "nativeDashboardsThemeWood": "Дерево",
   "nativeDashboardsRedo": "Повторить",
   "nativeDashboardsAddCard": "Добавить карточку",
   "nativeDashboardsCardSettings": "Настройки карточки",

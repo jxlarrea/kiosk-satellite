@@ -11818,6 +11818,9 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsThemeNotebook => 'Quaderno';
 
   @override
+  String get nativeDashboardsThemeWood => 'Legno';
+
+  @override
   String get nativeDashboardsRedo => 'Ripeti';
 
   @override

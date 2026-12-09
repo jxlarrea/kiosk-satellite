@@ -11845,6 +11845,9 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsThemeNotebook => 'Cahier';
 
   @override
+  String get nativeDashboardsThemeWood => 'Bois';
+
+  @override
   String get nativeDashboardsRedo => 'Rétablir';
 
   @override

@@ -20387,6 +20387,12 @@ abstract class UiStrings {
   /// **'Notebook'**
   String get nativeDashboardsThemeNotebook;
 
+  /// The name of the Wood skin of native dashboards: cards cut from a sheet of wood, lying on a wooden page. The material, not a forest. A skin name, so in the gender of the word for skin.
+  ///
+  /// In en, this message translates to:
+  /// **'Wood'**
+  String get nativeDashboardsThemeWood;
+
   /// Edit bar button that does again what Undo took back.
   ///
   /// In en, this message translates to:

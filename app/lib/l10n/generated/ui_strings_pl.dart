@@ -11771,6 +11771,9 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsThemeNotebook => 'Zeszyt';
 
   @override
+  String get nativeDashboardsThemeWood => 'Drewno';
+
+  @override
   String get nativeDashboardsRedo => 'Ponów';
 
   @override

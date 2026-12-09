@@ -11711,6 +11711,9 @@ class UiStringsVi extends UiStrings {
   String get nativeDashboardsThemeNotebook => 'Sổ tay';
 
   @override
+  String get nativeDashboardsThemeWood => 'Gỗ';
+
+  @override
   String get nativeDashboardsRedo => 'Làm lại';
 
   @override
