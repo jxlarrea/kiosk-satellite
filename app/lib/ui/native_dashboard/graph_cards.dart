@@ -1091,6 +1091,8 @@ class ClockTime extends StatelessWidget {
       fontWeight: FontWeight.w300,
       color: color,
       height: 1,
+      // Digits of one width, so the clock holds still as they change.
+      fontFeatures: const [FontFeature.tabularFigures()],
     );
     final seconds = this.seconds;
     if (seconds == null) {
@@ -1116,10 +1118,12 @@ class ClockTime extends StatelessWidget {
       fontWeight: FontWeight.w400,
     );
     final scaler = MediaQuery.textScalerOf(context);
+    // Measured in the style the text draws in, the inherited font included.
+    final inherited = DefaultTextStyle.of(context).style;
     double width(String? text, TextStyle style) {
       if (text == null) return 0;
       final painter = TextPainter(
-        text: TextSpan(text: text, style: style),
+        text: TextSpan(text: text, style: inherited.merge(style)),
         textDirection: Directionality.of(context),
         textScaler: scaler,
         maxLines: 1,
@@ -1142,20 +1146,35 @@ class ClockTime extends StatelessWidget {
         // stays the time's own.
         Transform.translate(
           offset: Offset(0, -(size - small) * _digitHeight),
-          child: SizedBox(
-            width: math.max(
-              width(seconds, secondsStyle),
-              width(amPm, amPmStyle),
+          // As wide as the widest two digits, or as AM or PM where that is
+          // wider: the clock holds still as the seconds change, also in a
+          // font whose digits differ in width.
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: [
+                width(amPm, amPmStyle),
+                for (var d = 0; d < 10; d++) width('$d$d', secondsStyle),
+              ].reduce(math.max),
             ),
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                Text(seconds, maxLines: 1, style: secondsStyle),
+                Text(
+                  seconds,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: secondsStyle,
+                ),
                 if (amPm != null)
                   Positioned(
                     left: 0,
                     top: small + size * .06,
-                    child: Text(amPm!, maxLines: 1, style: amPmStyle),
+                    child: Text(
+                      amPm!,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: amPmStyle,
+                    ),
                   ),
               ],
             ),

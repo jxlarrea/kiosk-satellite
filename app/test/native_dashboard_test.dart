@@ -1182,6 +1182,43 @@ void main() {
     expect(taps, 1);
   });
 
+  testWidgets('a clock shows both digits of its seconds (#1797)', (
+    tester,
+  ) async {
+    // A real font, whose digits are not all one width.
+    await tester.runAsync(() async {
+      final font = FontLoader('Rubik')
+        ..addFont(rootBundle.load('assets/fonts/Rubik.ttf'));
+      await font.load();
+    });
+    for (final amPm in [null, 'AM']) {
+      for (final seconds in ['10', '20', '11', '50']) {
+        await tester.pumpWidget(
+          MaterialApp(
+            // A font of its own, as a dashboard skin's can be.
+            theme: ThemeData(fontFamily: 'Rubik'),
+            home: Center(
+              child: ClockTime(
+                time: '8:22',
+                seconds: seconds,
+                amPm: amPm,
+                size: 60,
+                color: const Color(0xFFFFFFFF),
+              ),
+            ),
+          ),
+        );
+        final text = tester.renderObject<RenderParagraph>(find.text(seconds));
+        expect(text.didExceedMaxLines, isFalse, reason: '$seconds $amPm');
+        expect(
+          text.size.width,
+          greaterThanOrEqualTo(text.getMaxIntrinsicWidth(double.infinity) - .5),
+          reason: '$seconds $amPm',
+        );
+      }
+    }
+  });
+
   test('a Markdown card leaves out blank lines around its text '
       '(issue #1782)', () {
     expect(markdownText('Hello\n'), 'Hello');
