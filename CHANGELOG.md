@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.10 - 2026-12-09
 
 ### Added
 - **Lists in a plugin card's settings.** A plugin's native dashboard card can keep rows of its own, such as a door's name, its sensor and its lock. The card's settings list them, on the kiosk and in the remote admin, with the row editor plugin settings already use. Each card keeps its own rows and they travel with the dashboard.
