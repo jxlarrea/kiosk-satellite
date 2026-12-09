@@ -994,7 +994,9 @@ class AppContainer {
     commands.register(
       Command(
         name: 'colorRecents',
-        description: "The color picker's last colors, newest first, as r,g,b.",
+        description:
+            "The color picker's last colors, newest first, as r,g,b or "
+            'r,g,b,a when see-through.',
         quiet: true,
         handler: (_) async => CommandResult.ok(await ColorRecents.load()),
       ),
@@ -1003,12 +1005,14 @@ class AppContainer {
       Command(
         name: 'colorRemember',
         description: "Put a color first among the color picker's last ones.",
-        params: const {'rgb': 'the color as r,g,b'},
+        params: const {
+          'rgb': 'the color as r,g,b, or r,g,b,a with its alpha from 0 to 255',
+        },
         quiet: true,
         handler: (p) async {
           final rgb = '${p['rgb'] ?? ''}';
-          if (!RegExp(r'^\d{1,3},\d{1,3},\d{1,3}$').hasMatch(rgb)) {
-            return const CommandResult.fail('rgb must be r,g,b');
+          if (!RegExp(r'^\d{1,3},\d{1,3},\d{1,3}(,\d{1,3})?$').hasMatch(rgb)) {
+            return const CommandResult.fail('rgb must be r,g,b or r,g,b,a');
           }
           return CommandResult.ok(await ColorRecents.remember(rgb));
         },

@@ -776,6 +776,39 @@ export function parseRgb(rgb) {
   return parts.length === 3 && parts.every((n) => Number.isInteger(n))
     ? parts.map((n) => Math.min(255, Math.max(0, n))) : [250, 250, 250];
 }
+// A recent color, "r,g,b" or "r,g,b,a", as its channels and its opacity
+// in percent, 100 with no alpha.
+export function parseRecent(color) {
+  const parts = String(color || '').split(',').map((n) => parseInt(n, 10));
+  const ok = (parts.length === 3 || parts.length === 4)
+    && parts.every((n) => Number.isInteger(n));
+  const [r, g, b, a = 255] = (ok ? parts : [250, 250, 250])
+    .map((n) => Math.min(255, Math.max(0, n)));
+  return { rgb: [r, g, b], opacity: Math.round(a * 100 / 255) };
+}
+// The recent colors a picker shows. With no opacity each is opaque, and
+// only the newest of those that differ in opacity alone shows.
+export function recentsFor(recent, withOpacity) {
+  const seen = new Set();
+  const out = [];
+  for (const color of recent) {
+    const c = parseRecent(color);
+    if (!withOpacity) c.opacity = 100;
+    const key = `${c.rgb.join(',')},${c.opacity}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(c);
+  }
+  return out;
+}
+// The checkerboard a see-through color shows over, [cell] the side of one
+// square.
+const checker = (cell) =>
+  `repeating-conic-gradient(#c8c8c8 0 25%, #f0f0f0 0 50%) 50% 50% / ${cell * 2}px ${cell * 2}px`;
+const overChecker = (rgb, opacity, cell) => {
+  const tint = `rgba(${rgb.join(', ')}, ${opacity / 100})`;
+  return `linear-gradient(${tint}, ${tint}), ${checker(cell)}`;
+};
 const hexToRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const cssRgb = ([r, g, b]) => `rgb(${r}, ${g}, ${b})`;
 // Relative luminance, the same reading as Flutter's computeLuminance.
@@ -811,8 +844,10 @@ export function swatch(rgb, title, onPick) {
 // 8 presets as 34 swatches and the last colors saved, which the device
 // keeps for both pickers. Resolves to "r,g,b", or null when cancelled.
 // With an [alpha] (0 to 255) it also has an Opacity slider, and a color
-// that is not fully opaque resolves to "r,g,b,a". Only "r,g,b" goes in the
-// recent colors.
+// that is not fully opaque resolves to "r,g,b,a". The recent colors keep
+// the alpha too: a see-through one shows over a checkerboard and a click
+// on a recent color sets the opacity it was saved with. With no [alpha]
+// the recent colors show and apply as "r,g,b".
 const colorIds = {"White": "commonColorWhite", "Warm": "commonColorWarm", "Amber": "commonColorAmber", "Red": "commonColorRed", "Green": "commonColorGreen", "Blue": "commonColorBlue", "Cyan": "commonColorCyan", "Dim": "commonColorDim"};
 // With offerDefault a Default button answers '': the caller clears the color.
 export function pickColor({ title, rgb, offerDefault = false, alpha = null }) {
@@ -830,7 +865,7 @@ export function pickColor({ title, rgb, offerDefault = false, alpha = null }) {
     const paint = () => {
       // A see-through color shows over a checkerboard, so its opacity reads.
       preview.style.background = opacity < 100
-        ? `linear-gradient(rgba(${color.join(', ')}, ${opacity / 100}), rgba(${color.join(', ')}, ${opacity / 100})), repeating-conic-gradient(#c8c8c8 0 25%, #f0f0f0 0 50%) 0 0 / 20px 20px`
+        ? overChecker(color, opacity, 10)
         : cssRgb(color);
       // The label reads on the color as it shows over the checkerboard.
       const seen = color.map((c) => Math.round(c * opacity / 100 + 220 * (1 - opacity / 100)));
@@ -914,16 +949,19 @@ export function pickColor({ title, rgb, offerDefault = false, alpha = null }) {
       label.textContent = t('commonColorRecent');
       const row = document.createElement('div');
       row.className = 'color-presets';
-      for (const rgb of recent) {
+      for (const c of recentsFor(recent, withOpacity)) {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'swatch';
-        const shown = String(rgb).split(',').join(', ');
+        const shown = c.rgb.join(', ') + (c.opacity < 100 ? ` · ${c.opacity}%` : '');
         b.title = shown;
         b.setAttribute('aria-label', shown);
-        b.style.background = cssRgb(parseRgb(rgb));
+        // 4 squares across the circle under a see-through color.
+        b.style.background = c.opacity < 100
+          ? overChecker(c.rgb, c.opacity, 8.5) : cssRgb(c.rgb);
         b.addEventListener('click', () => {
-          parseRgb(rgb).forEach((n, i) => { color[i] = n; });
+          c.rgb.forEach((n, i) => { color[i] = n; });
+          if (withOpacity) opacity = c.opacity;
           paint();
         });
         row.appendChild(b);
@@ -941,8 +979,9 @@ export function pickColor({ title, rgb, offerDefault = false, alpha = null }) {
     save.addEventListener('click', () => {
       back.remove();
       const rgb = color.join(',');
-      cmd('colorRemember', { rgb }).catch(() => {});
-      resolve(opacity < 100 ? `${rgb},${Math.round(opacity * 255 / 100)}` : rgb);
+      const picked = opacity < 100 ? `${rgb},${Math.round(opacity * 255 / 100)}` : rgb;
+      cmd('colorRemember', { rgb: picked }).catch(() => {});
+      resolve(picked);
     });
     if (offerDefault) {
       const none = document.createElement('button');

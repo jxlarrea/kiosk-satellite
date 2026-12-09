@@ -6,6 +6,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 
 ### Fixed
 - **Compass showed a black center after its native dashboard was deleted (#1785).** A Compass layout kept a native dashboard after it was deleted. With that dashboard in the center the kiosk showed a black screen. When the layout also held a Home Assistant view it showed Home Assistant's default dashboard instead. In the remote admin, **Replace** on that center listed the dashboards the kiosk still had but saved the deleted one again, so the center stayed broken. A deleted dashboard is now removed from the layout, both when it is deleted and when the app starts. A center that held it goes back to the dashboard the kiosk starts on. **Replace** now starts on a dashboard the kiosk has, on the kiosk and in the remote admin.
+- **Recent colors lost their opacity (#1786).** A color saved with **Opacity** under 100% showed fully opaque under **Recent** in the color picker, and a tap on it left the opacity slider where it was. A recent color now keeps the opacity it was saved with, on the kiosk and in the remote admin. A see-through one shows over a checkerboard, and a tap on a recent color sets its opacity too. The same color saved at two opacities is listed twice. Color pickers with no **Opacity** slider show the recent colors opaque, as before.
 
 ## v2026.12.8 - 2026-12-08
 

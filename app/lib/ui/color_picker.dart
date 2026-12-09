@@ -17,8 +17,10 @@ import 'theme.dart';
 ///
 /// With [offerOpacity] it also has an Opacity slider, and a color that is
 /// not fully opaque comes back as "r,g,b,a" with its alpha from 0 to 255.
-/// [initial] can carry the alpha the same way. Only "r,g,b" goes in the
-/// recent colors, which the other pickers share.
+/// [initial] can carry the alpha the same way. The recent colors keep the
+/// alpha too: a see-through one shows over a checkerboard and a tap on a
+/// recent color sets the opacity it was saved with. Without [offerOpacity]
+/// the recent colors show and apply as "r,g,b".
 Future<String?> pickColor(
   BuildContext context, {
   required String initial,
@@ -33,13 +35,13 @@ Future<String?> pickColor(
     builder: (_) => _ColorPickerDialog(
       initial: initial,
       title: title,
-      recent: recent,
+      recent: offerOpacity ? recent : ColorRecents.opaque(recent),
       offerDefault: offerDefault,
       offerOpacity: offerOpacity,
     ),
   );
   if (picked != null && picked.isNotEmpty) {
-    await ColorRecents.remember(picked.split(',').take(3).join(','));
+    await ColorRecents.remember(picked);
   }
   return picked;
 }
@@ -75,7 +77,7 @@ class _ColorPickerDialog extends StatefulWidget {
   final bool offerDefault;
   final bool offerOpacity;
 
-  /// The last colors saved, newest first, as "r,g,b".
+  /// The last colors saved, newest first, as "r,g,b" or "r,g,b,a".
   final List<String> recent;
 
   @override
@@ -120,25 +122,55 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
     return alpha == 255 ? _toRgb(_color) : '${_toRgb(_color)},$alpha';
   }
 
-  Widget _swatch(Color c, String name, ColorScheme scheme) => GestureDetector(
-    onTap: () => setState(() {
-      _r = (c.r * 255).round();
-      _g = (c.g * 255).round();
-      _b = (c.b * 255).round();
-    }),
-    child: Tooltip(
-      message: name,
-      child: Container(
-        width: 34,
-        height: 34,
-        decoration: BoxDecoration(
-          color: c,
-          shape: BoxShape.circle,
-          border: Border.all(color: scheme.outline),
-        ),
+  /// A 34 circle of [c] that sets the sliders to it. A preset leaves the
+  /// opacity alone. A recent color gives its [opacity] in percent, which a
+  /// tap sets too, and under 100 it shows over a checkerboard.
+  Widget _swatch(Color c, String name, ColorScheme scheme, {int? opacity}) {
+    final seeThrough = opacity != null && opacity < 100;
+    final circle = Container(
+      width: 34,
+      height: 34,
+      decoration: BoxDecoration(
+        color: seeThrough ? c.withValues(alpha: opacity / 100) : c,
+        shape: BoxShape.circle,
+        border: Border.all(color: scheme.outline),
       ),
-    ),
-  );
+    );
+    return GestureDetector(
+      onTap: () => setState(() {
+        _r = (c.r * 255).round();
+        _g = (c.g * 255).round();
+        _b = (c.b * 255).round();
+        if (opacity != null) _opacity = opacity;
+      }),
+      child: Tooltip(
+        message: name,
+        child: seeThrough
+            ? ClipOval(
+                child: CustomPaint(
+                  // 4 cells across the circle.
+                  painter: const _CheckerPainter(cell: 8.5),
+                  child: circle,
+                ),
+              )
+            : circle,
+      ),
+    );
+  }
+
+  /// A recent color's swatch. Its opacity counts only in a picker that
+  /// offers one.
+  Widget _recentSwatch(String color, ColorScheme scheme) {
+    final c = _parse(color);
+    final opacity = widget.offerOpacity ? (c.a * 100).round() : null;
+    final rgb = _toRgb(c).replaceAll(',', ', ');
+    return _swatch(
+      c.withValues(alpha: 1),
+      opacity != null && opacity < 100 ? '$rgb · $opacity%' : rgb,
+      scheme,
+      opacity: opacity,
+    );
+  }
 
   Widget _channel(String label, int value, Color tint, ValueChanged<int> set) {
     return Row(
@@ -262,8 +294,8 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
                 spacing: 10,
                 runSpacing: 10,
                 children: [
-                  for (final rgb in widget.recent)
-                    _swatch(_parse(rgb), rgb.replaceAll(',', ', '), scheme),
+                  for (final color in widget.recent)
+                    _recentSwatch(color, scheme),
                 ],
               ),
             ],
@@ -291,11 +323,13 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
 
 /// A light and dark grey checkerboard, under a see-through color.
 class _CheckerPainter extends CustomPainter {
-  const _CheckerPainter();
+  const _CheckerPainter({this.cell = 10});
+
+  /// The side of one square.
+  final double cell;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const cell = 10.0;
     canvas.drawRect(
       Offset.zero & size,
       Paint()..color = const Color(0xFFF0F0F0),
@@ -309,5 +343,5 @@ class _CheckerPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CheckerPainter old) => false;
+  bool shouldRepaint(_CheckerPainter old) => old.cell != cell;
 }
