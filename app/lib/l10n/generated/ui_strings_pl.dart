@@ -12593,6 +12593,15 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsActionData => 'Dane (opcjonalnie)';
 
   @override
+  String get nativeDashboardsConfirmAction => 'Pytaj o potwierdzenie';
+
+  @override
+  String get nativeDashboardsConfirmQuestion => 'Pytanie';
+
+  @override
+  String get nativeDashboardsConfirmDefault => 'Czy na pewno?';
+
+  @override
   String get nativeDashboardsActionDataInvalid =>
       'Dane muszą być obiektem JSON.';
 

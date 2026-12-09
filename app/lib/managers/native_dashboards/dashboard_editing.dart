@@ -686,10 +686,15 @@ Map<String, Object?> newCard(String type) => switch (type) {
 };
 
 /// A plugin's card of [type] at the size it asks for, or null when no
-/// plugin brings that type or it asks for none.
+/// plugin brings that type or it asks for none. One that asks for `auto`
+/// rows starts sized to its content.
 Map<String, Object?>? _pluginCard(String type) {
   final card = dashboardPluginCards[type];
-  if (card == null || (card.columns == null && card.rows == null)) return null;
+  if (card == null) return null;
+  if (card.autoRows) {
+    return withContentHeight({'type': type}, card.columns ?? 12);
+  }
+  if (card.columns == null && card.rows == null) return null;
   return withGrid({'type': type}, card.columns ?? 12, card.rows ?? 2);
 }
 

@@ -11925,6 +11925,15 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsActionData => '数据（可选）';
 
   @override
+  String get nativeDashboardsConfirmAction => '执行前确认';
+
+  @override
+  String get nativeDashboardsConfirmQuestion => '询问内容';
+
+  @override
+  String get nativeDashboardsConfirmDefault => '确定要继续吗？';
+
+  @override
   String get nativeDashboardsActionDataInvalid => '数据必须是 JSON 对象。';
 
   @override
@@ -30202,6 +30211,15 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsActionData => '数据（可选）';
+
+  @override
+  String get nativeDashboardsConfirmAction => '执行前确认';
+
+  @override
+  String get nativeDashboardsConfirmQuestion => '询问内容';
+
+  @override
+  String get nativeDashboardsConfirmDefault => '确定要继续吗？';
 
   @override
   String get nativeDashboardsActionDataInvalid => '数据必须是 JSON 对象。';

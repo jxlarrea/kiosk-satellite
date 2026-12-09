@@ -17,6 +17,18 @@ import 'mdi_icon.dart';
 import 'plugin_setup.dart';
 import 'theme.dart';
 
+/// The entity domains a plugin's `entity` setting or list field offers:
+/// its `domains`, or the `domain` older manifests name, one or a list.
+/// Empty for every domain.
+List<String> pluginEntityDomains(Map field) {
+  final domains = field['domains'] ?? field['domain'];
+  return [
+    if (domains is String) domains,
+    if (domains is List)
+      for (final d in domains) '$d',
+  ];
+}
+
 /// What plugin setting controls reach for: the commands behind the entity
 /// picker, the container for dashboards and camera views, and the plugin
 /// whose choices row fields pick from. Without a container those two
@@ -1160,15 +1172,10 @@ class _PluginRowEditorState extends State<_PluginRowEditor> {
           ),
         );
       case 'entity':
-        final domain = field['domain'];
         final spec = entitySpec(
           context,
           services.commands,
-          domains: [
-            if (domain is String) domain,
-            if (domain is List)
-              for (final d in domain) '$d',
-          ],
+          domains: pluginEntityDomains(field),
           includeHidden: field['includeHidden'] == true,
         );
         return labeled(

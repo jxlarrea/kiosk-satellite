@@ -211,6 +211,8 @@ Each card's **Tap** and **Hold** pick what it does:
 | Kiosk Satellite action | Runs one of the kiosk's own actions, such as opening the calendar or starting the screensaver. |
 | Nothing | Does nothing. |
 
+**Ask to confirm** under an action asks before the action runs, with **Cancel** and **Confirm**. Use it for an action that should not run from a stray tap, such as unlocking a door. **Question** sets what it asks, and it asks **Are you sure?** when the field is empty. The question shows over a popup or a more info dialog when the action runs from one. If nobody answers within a minute, the question closes and the action does not run. Default and Nothing have no **Ask to confirm**, so pick the action itself, such as Toggle, to have it ask. It is saved on the action as `confirmation`, the key Home Assistant's own dashboards use.
+
 ### More info
 
 More info is an entity's dialog: its controls, its state and how long it has been in it. A hold on a card opens it, and so does **More info** under **Tap** or **Hold**.
@@ -306,6 +308,8 @@ The **Glass** skin draws its cards and the more info dialog as thick glass. A ca
 ## Plugins
 
 [Plugins](plugins.md) can bring skins, cards and dashboards to start from. A skin can also give built-in cards a look of its own, such as a Tile card that fills with a light's brightness. Install the plugin, then pick its skin under **Skin**, its cards under **Add card** and its dashboards under **Start from template**. Turning a plugin off brings back the Default skin and shows its cards as their type name until it is on again.
+
+A plugin's card can be as tall as what it shows, such as a list that grows and shrinks. Such a card has **Fit to content** under **Size**, on from the start. Turn it off to give the card a fixed number of **Rows**.
 
 ## Fleet
 

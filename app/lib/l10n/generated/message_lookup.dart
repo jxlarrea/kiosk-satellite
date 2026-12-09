@@ -3797,6 +3797,9 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsPerformAction': (s) => s.nativeDashboardsPerformAction,
   'nativeDashboardsNavigate': (s) => s.nativeDashboardsNavigate,
   'nativeDashboardsActionData': (s) => s.nativeDashboardsActionData,
+  'nativeDashboardsConfirmAction': (s) => s.nativeDashboardsConfirmAction,
+  'nativeDashboardsConfirmQuestion': (s) => s.nativeDashboardsConfirmQuestion,
+  'nativeDashboardsConfirmDefault': (s) => s.nativeDashboardsConfirmDefault,
   'nativeDashboardsActionDataInvalid': (s) =>
       s.nativeDashboardsActionDataInvalid,
   'nativeDashboardsFleetShared': (s) => s.nativeDashboardsFleetShared,

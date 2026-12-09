@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -13,8 +14,10 @@ import 'package:kiosk_satellite/managers/navigation/compass_layout.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/camera_peer.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/cover_card.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/confirm_dialog.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
+import 'package:kiosk_satellite/ui/theme.dart';
 
 /// A card's Kiosk Satellite action, set in its settings and run as a
 /// gesture runs it, and the states a visibility condition offers.
@@ -273,6 +276,187 @@ void main() {
     expect(ran, [
       {'type': 'screensaver'},
     ]);
+  });
+
+  testWidgets('an action is set to ask before it runs', (tester) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    List<SettingRow> rows(Map<String, Object?> card) =>
+        cardSettings(context, card, h24: false).expand((g) => g.rows).toList();
+    SettingRow row(Map<String, Object?> card, String id) =>
+        rows(card).firstWhere((r) => r.id == id);
+    bool has(Map<String, Object?> card, String id) =>
+        rows(card).any((r) => r.id == id);
+    var card = <String, Object?>{'type': 'button', 'entity': 'lock.front'};
+    // Default and Nothing have no action to carry the question.
+    expect(has(card, 'tap_action:confirm'), isFalse);
+    expect(
+      has(row(card, 'tap_action').apply!('none'), 'tap_action:confirm'),
+      isFalse,
+    );
+    card = row(card, 'tap_action').apply!('toggle');
+    final ask = row(card, 'tap_action:confirm');
+    expect(ask.kind, 'switch');
+    expect(ask.parent, 'tap_action');
+    expect(ask.title, 'Ask to confirm');
+    expect(ask.value, isFalse);
+    expect(has(card, 'tap_action:question'), isFalse);
+    // On is Home Assistant's `confirmation: true`, with the app's question.
+    card = ask.apply!(true);
+    expect(card['tap_action'], {'action': 'toggle', 'confirmation': true});
+    final question = row(card, 'tap_action:question');
+    expect(question.kind, 'text');
+    expect(question.value, '');
+    expect(question.placeholder, 'Are you sure?');
+    card = question.apply!(' Unlock the front door? ');
+    expect(card['tap_action'], {
+      'action': 'toggle',
+      'confirmation': {'text': 'Unlock the front door?'},
+    });
+    expect(row(card, 'tap_action:question').value, 'Unlock the front door?');
+    // An emptied question goes back to the app's, and off takes it away.
+    expect(row(card, 'tap_action:question').apply!('')['tap_action'], {
+      'action': 'toggle',
+      'confirmation': true,
+    });
+    expect(row(card, 'tap_action:confirm').apply!(false)['tap_action'], {
+      'action': 'toggle',
+    });
+    // Hold has its own.
+    card = row(card, 'hold_action').apply!('more-info');
+    expect(row(card, 'hold_action:confirm').value, isFalse);
+    expect(row(card, 'tap_action:confirm').value, isTrue);
+  });
+
+  test('an action with a confirmation runs once it is confirmed', () async {
+    final ran = <Map<String, Object?>>[];
+    manager.runKioskAction = (a) async {
+      ran.add(a);
+      return const CommandResult.ok();
+    };
+    Future<bool> run(Object? confirmation) => manager.runAction({
+      'action': 'kiosk-action',
+      'kiosk_action': {'type': 'calendar'},
+      'confirmation': ?confirmation,
+    });
+    // Nothing to ask, or `confirmation: false`: it runs at once.
+    expect(await run(null), isTrue);
+    expect(await run(false), isTrue);
+    expect(manager.confirmation.value, isNull);
+    expect(ran, hasLength(2));
+    // `true` asks the app's question and waits for the answer.
+    var done = run(true);
+    expect(manager.confirmation.value!.text, isNull);
+    await Future<void>.delayed(Duration.zero);
+    expect(ran, hasLength(2));
+    manager.answerConfirmation(true);
+    expect(await done, isTrue);
+    expect(manager.confirmation.value, isNull);
+    expect(ran, hasLength(3));
+    // Its own question, refused: nothing runs.
+    done = run({'text': ' Lock all doors? '});
+    expect(manager.confirmation.value!.text, 'Lock all doors?');
+    manager.answerConfirmation(false);
+    expect(await done, isFalse);
+    expect(ran, hasLength(3));
+    // A second question takes the place of one still up, which is refused.
+    final first = run(true);
+    final second = run({'text': 'Again?'});
+    expect(await first, isFalse);
+    expect(manager.confirmation.value!.text, 'Again?');
+    // An answer meant for a question that is gone is ignored.
+    final stale = manager.confirmation.value!;
+    manager.answerConfirmation(true);
+    expect(await second, isTrue);
+    expect(ran, hasLength(4));
+    final third = run(true);
+    manager.answerConfirmation(true, stale);
+    expect(manager.confirmation.value, isNotNull);
+    // Another view takes the question down unanswered.
+    manager.viewPath.value = 'elsewhere';
+    expect(await third, isFalse);
+    expect(manager.confirmation.value, isNull);
+    expect(ran, hasLength(4));
+  });
+
+  testWidgets('a question nobody answers goes away', (tester) async {
+    var ran = 0;
+    manager.runKioskAction = (a) async {
+      ran++;
+      return const CommandResult.ok();
+    };
+    bool? answer;
+    unawaited(
+      manager
+          .runAction({
+            'action': 'kiosk-action',
+            'kiosk_action': {'type': 'calendar'},
+            'confirmation': true,
+          })
+          .then((ok) => answer = ok),
+    );
+    await tester.pump(
+      NativeDashboardManager.confirmationTimeout - const Duration(seconds: 1),
+    );
+    expect(manager.confirmation.value, isNotNull);
+    await tester.pump(const Duration(seconds: 2));
+    expect(manager.confirmation.value, isNull);
+    expect(answer, isFalse);
+    expect(ran, 0);
+  });
+
+  testWidgets('the confirmation dialog asks and answers', (tester) async {
+    var ran = 0;
+    manager.runKioskAction = (a) async {
+      ran++;
+      return const CommandResult.ok();
+    };
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: Scaffold(body: NativeConfirmLayer(manager: manager)),
+      ),
+    );
+    void ask(Object confirmation) => unawaited(
+      manager.runAction({
+        'action': 'kiosk-action',
+        'kiosk_action': {'type': 'calendar'},
+        'confirmation': confirmation,
+      }),
+    );
+    expect(find.text('Confirm'), findsNothing);
+    ask(true);
+    await tester.pump();
+    expect(find.text('Are you sure?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pump();
+    expect(find.text('Are you sure?'), findsNothing);
+    expect(ran, 0);
+    ask({'text': 'Lock all doors?'});
+    await tester.pump();
+    expect(find.text('Lock all doors?'), findsOneWidget);
+    expect(find.text('Are you sure?'), findsNothing);
+    await tester.tap(find.text('Confirm'));
+    await tester.pump();
+    expect(find.text('Lock all doors?'), findsNothing);
+    expect(ran, 1);
+    // A tap outside the dialog leaves it unanswered.
+    ask(true);
+    await tester.pump();
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pump();
+    expect(manager.confirmation.value, isNull);
+    expect(ran, 1);
+    expect(tester.takeException(), isNull);
   });
 
   test('a condition offers the states Home Assistant names', () {

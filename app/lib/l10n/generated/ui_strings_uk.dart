@@ -12582,6 +12582,15 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsActionData => 'Дані (необов\'язково)';
 
   @override
+  String get nativeDashboardsConfirmAction => 'Запитувати підтвердження';
+
+  @override
+  String get nativeDashboardsConfirmQuestion => 'Запитання';
+
+  @override
+  String get nativeDashboardsConfirmDefault => 'Ви впевнені?';
+
+  @override
   String get nativeDashboardsActionDataInvalid =>
       'Дані мають бути об\'єктом JSON.';
 

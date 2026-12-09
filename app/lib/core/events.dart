@@ -1382,7 +1382,7 @@ class NavigationViewChanged extends AppEvent {
   final String? id;
 
   /// What a native dashboard shows over its view while [view] is the
-  /// dashboard: `more_info` or `popup`. Null for none.
+  /// dashboard: `confirmation`, `more_info` or `popup`. Null for none.
   final String? dialog;
 
   @override

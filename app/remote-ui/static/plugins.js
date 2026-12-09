@@ -8,7 +8,7 @@ import { updatePluginCharts } from './plugin-charts.js';
 import { updatePluginReadings } from './plugin-readings.js';
 import { currentPath, showTab, subpageEntry } from './tabs.js';
 import { dashboardField } from './dashboard_picker.js';
-import { actionField, cameraViewSpec, fieldVisible, iconField, listSetting, numberControl } from './plugin_lists.js';
+import { actionField, cameraViewSpec, entityDomains, fieldVisible, iconField, listSetting, numberControl } from './plugin_lists.js';
 import { choiceControl, refreshPluginSetup, setupButtonRow } from './plugin_setup.js';
 import { copyBox, hintRow, introRow, messageBox, modalShell, showToast, swatch } from './widgets.js';
 import { SUBPAGE_ICONS, subpageIcon } from './icons.js';
@@ -707,9 +707,7 @@ function settingRow(plugin, setting, value, save) {
     // declares one and listing hidden entities when it asks; Clear
     // empties the setting.
     let current = value ?? setting.default ?? '';
-    const domains = Array.isArray(setting.domain) ? setting.domain.map(String)
-      : (setting.domain ? [String(setting.domain)] : []);
-    const spec = entitySpec({ domains, includeHidden: setting.includeHidden === true });
+    const spec = entitySpec({ domains: entityDomains(setting), includeHidden: setting.includeHidden === true });
     const field = pickField({
       spec, value: current,
       onClick: async () => {

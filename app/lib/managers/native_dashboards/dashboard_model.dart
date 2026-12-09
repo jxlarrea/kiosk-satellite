@@ -9,6 +9,7 @@
 library;
 
 import 'dashboard_conditions.dart';
+import 'plugin_cards.dart';
 
 /// The schema this app writes and reads. A newer schema is refused rather
 /// than half drawn.
@@ -431,8 +432,15 @@ class DashboardCard {
     final rows = options is Map ? options['rows'] : null;
     if (rows == 'auto') return true;
     if (rows is int) return false;
-    return contentHeightTypes.contains(type);
+    return fitsContent(type);
   }
+
+  /// Whether a card of [type] can be as tall as its content: one of
+  /// [contentHeightTypes], or a plugin's card whose manifest sets its
+  /// rows to `auto`.
+  static bool fitsContent(String type) =>
+      contentHeightTypes.contains(type) ||
+      (dashboardPluginCards[type]?.autoRows ?? false);
 
   /// The card types sized to their content unless they set their rows.
   static const contentHeightTypes = {

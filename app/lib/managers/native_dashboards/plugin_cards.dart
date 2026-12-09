@@ -77,6 +77,7 @@ class PluginCard {
     this.group = 'information',
     this.columns,
     this.rows,
+    this.autoRows = false,
     this.settings = const [],
     this.asset,
   });
@@ -96,6 +97,10 @@ class PluginCard {
   /// Its size on a section's 12 column grid when added.
   final int? columns;
   final int? rows;
+
+  /// Its manifest sets `rows` to `auto`: the card is as tall as what its
+  /// template draws, unless a dashboard gives it rows.
+  final bool autoRows;
   final List<PluginCardSetting> settings;
 
   /// The registry key of an image under the plugin's assets.
@@ -143,6 +148,7 @@ class PluginCard {
       template: template,
       columns: part('columns'),
       rows: part('rows'),
+      autoRows: size is Map && size['rows'] == 'auto',
       settings: [
         for (final s in (json['settings'] as List? ?? const []))
           ?PluginCardSetting.fromJson(s),

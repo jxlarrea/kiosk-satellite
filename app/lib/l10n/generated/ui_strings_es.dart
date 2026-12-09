@@ -12670,6 +12670,15 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsActionData => 'Datos (opcional)';
 
   @override
+  String get nativeDashboardsConfirmAction => 'Pedir confirmación';
+
+  @override
+  String get nativeDashboardsConfirmQuestion => 'Pregunta';
+
+  @override
+  String get nativeDashboardsConfirmDefault => '¿Continuar?';
+
+  @override
   String get nativeDashboardsActionDataInvalid =>
       'Los datos deben ser un objeto JSON.';
 

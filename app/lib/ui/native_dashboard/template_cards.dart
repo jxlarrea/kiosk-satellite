@@ -188,7 +188,7 @@ class MarkdownCard extends StatelessWidget {
         );
         final measured = LayoutBuilder(
           builder: (context, box) => ClipRect(
-            child: _ReportHeight(
+            child: ReportHeight(
               onHeight: (h) =>
                   measuredCardHeights.report(card, box.maxWidth, h),
               child: body,
@@ -282,8 +282,8 @@ MarkdownStyleSheet markdownStyle(BuildContext context, CardScope scope) {
 
 /// Lays [child] out as tall as it wants, whatever room it has, and tells
 /// [onHeight] that height after each layout that changed it.
-class _ReportHeight extends SingleChildRenderObjectWidget {
-  const _ReportHeight({required this.onHeight, required super.child});
+class ReportHeight extends SingleChildRenderObjectWidget {
+  const ReportHeight({super.key, required this.onHeight, required super.child});
 
   final ValueChanged<double> onHeight;
 
@@ -292,10 +292,8 @@ class _ReportHeight extends SingleChildRenderObjectWidget {
       _RenderReportHeight(onHeight);
 
   @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderReportHeight renderObject,
-  ) => renderObject.onHeight = onHeight;
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderReportHeight).onHeight = onHeight;
 }
 
 class _RenderReportHeight extends RenderProxyBox {

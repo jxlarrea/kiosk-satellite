@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../managers/native_dashboards/dashboard_model.dart';
+import '../../managers/native_dashboards/plugin_cards.dart';
 import 'camera_card.dart';
 import 'clock_card.dart';
 import 'cover_card.dart';
@@ -260,6 +261,10 @@ double cardAutoHeight(
   'mini-media-player' => miniPlayerHeight(card, m),
   'badges' => badgesHeight(card, width, m, shows: shows),
   'markdown' => markdownCardHeight(card, width, m),
+  // A plugin's card sized to its content: what its template measured
+  // once drawn, and two rows until then.
+  final type when isPluginCardType(type) =>
+    measuredCardHeights.of(card, width) ?? 2 * m.rowHeight + m.gap,
   _ => m.rowHeight,
 };
 

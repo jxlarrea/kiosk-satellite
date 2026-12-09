@@ -21971,6 +21971,24 @@ abstract class UiStrings {
   /// **'Data (optional)'**
   String get nativeDashboardsActionData;
 
+  /// Switch under a card's Tap or Hold action: a dialog with Cancel and Confirm asks before the action runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to confirm'**
+  String get nativeDashboardsConfirmAction;
+
+  /// Field under a card action's Ask to confirm switch: the question the dialog asks before the action runs, such as Lock all doors?
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get nativeDashboardsConfirmQuestion;
+
+  /// The question a native dashboard card's action asks before it runs when it has none of its own, over Cancel and Confirm buttons. Also the placeholder of the Question field in the card's settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure?'**
+  String get nativeDashboardsConfirmDefault;
+
   /// Error under the Data field of a card's Perform action when what is typed is not a JSON object.
   ///
   /// In en, this message translates to:

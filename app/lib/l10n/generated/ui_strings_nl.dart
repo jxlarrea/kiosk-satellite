@@ -12600,6 +12600,15 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsActionData => 'Gegevens (optioneel)';
 
   @override
+  String get nativeDashboardsConfirmAction => 'Om bevestiging vragen';
+
+  @override
+  String get nativeDashboardsConfirmQuestion => 'Vraag';
+
+  @override
+  String get nativeDashboardsConfirmDefault => 'Weet je het zeker?';
+
+  @override
   String get nativeDashboardsActionDataInvalid =>
       'De gegevens moeten een JSON-object zijn.';
 

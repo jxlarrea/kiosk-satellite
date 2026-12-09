@@ -2043,7 +2043,7 @@ List<SettingGroup> cardSettings(
   final grid = parsed.grid;
   // A card that can size itself to its content keeps doing so until Fit
   // to content goes off, which hands the height to Rows.
-  final fits = DashboardCard.contentHeightTypes.contains(type);
+  final fits = DashboardCard.fitsContent(type);
   final auto = parsed.autoHeight;
   // A stack's cards, each named by its kind and what it shows. One added
   // by its kind alone, as the remote admin adds it, starts as Add card
@@ -2582,7 +2582,9 @@ List<SettingGroup> dockSettings(
 
 /// A Tap or Hold action's rows: the kind, then what it needs under it.
 /// Perform action takes Home Assistant's action, an optional entity and
-/// optional data. Navigate takes a view of the dashboard or a link.
+/// optional data. Navigate takes a view of the dashboard or a link. An
+/// action set here, other than Nothing, can ask before it runs, with a
+/// question of its own.
 /// [type] names what Default does, or [defaultLabel] when given, such as a
 /// badge's, which runs its Badges card's action.
 List<SettingRow> actionRows(
@@ -2662,6 +2664,11 @@ List<SettingRow> actionRows(
   final popups = popupOptions(context, views);
   final isView =
       views.any((v) => v.path == path) || popups.any((p) => p.$1 == path);
+  // Home Assistant's `confirmation`: true, or `{text: …}` for a question
+  // of the action's own.
+  final ask = own?['confirmation'];
+  final asks = ask != null && ask != false;
+  final question = ask is Map ? '${ask['text'] ?? ''}' : '';
   return [
     SettingRow(
       id: key,
@@ -2798,6 +2805,37 @@ List<SettingRow> actionRows(
           placeholder: 'ks://calendar',
           merge: true,
           apply: (v) => part('navigation_path', '${v ?? ''}'.trim()),
+        ),
+    ],
+    // Default runs what the card would with no action set, and has no
+    // action of its own to carry the question.
+    if (own != null && kind != 'none') ...[
+      SettingRow(
+        id: '$key:confirm',
+        parent: key,
+        kind: 'switch',
+        title: l.nativeDashboardsConfirmAction,
+        value: asks,
+        apply: (v) => part('confirmation', v == true ? true : null),
+      ),
+      if (asks)
+        SettingRow(
+          id: '$key:question',
+          parent: key,
+          kind: 'text',
+          title: l.nativeDashboardsConfirmQuestion,
+          value: question,
+          placeholder: l.nativeDashboardsConfirmDefault,
+          merge: true,
+          apply: (v) {
+            final text = '${v ?? ''}'.trim();
+            return part(
+              'confirmation',
+              text.isEmpty
+                  ? true
+                  : {...(ask is Map ? ask : const {}), 'text': text},
+            );
+          },
         ),
     ],
   ];

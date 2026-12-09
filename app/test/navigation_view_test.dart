@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/animation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/app_container.dart';
@@ -96,12 +97,28 @@ void main() {
     expect(now()['dialog'], 'more_info');
     dashboards.moreInfo.value = null;
     expect(now()['dialog'], 'popup');
+    // The question an action asks shows over the popup it was run from.
+    unawaited(
+      dashboards.runAction({'action': 'more-info', 'confirmation': true}),
+    );
+    expect(now()['dialog'], 'confirmation');
+    dashboards.answerConfirmation(false);
+    expect(now()['dialog'], 'popup');
     dashboards.popup.value = null;
     expect(now()['dialog'], isNull);
     await Future<void>.delayed(Duration.zero);
     expect(
       [for (final e in published) e.dialog ?? e.view],
-      ['popup', 'more_info', 'calendar', 'more_info', 'popup', 'dashboard'],
+      [
+        'popup',
+        'more_info',
+        'calendar',
+        'more_info',
+        'popup',
+        'confirmation',
+        'popup',
+        'dashboard',
+      ],
     );
   });
 

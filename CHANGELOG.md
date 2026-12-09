@@ -5,6 +5,9 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ## Unreleased
 
 ### Added
+- **Ask before a native dashboard action runs.** A card's **Tap** and **Hold** actions have an **Ask to confirm** switch, on the kiosk and in the remote admin. With it on, a tap shows a question with **Cancel** and **Confirm** and the action runs only on **Confirm**. **Question** sets the text. The question shows over a popup or a more info dialog, and it closes unanswered after a minute. It is saved as `confirmation` on the action, the key Home Assistant's own dashboards use, and a plugin card's template can set it on any of its actions.
+- **Plugin cards as tall as what they show.** A plugin's native dashboard card can set `"rows": "auto"` in its manifest. The card is then as tall as what its template draws, and the view, a stack or a popup lays out around it as its content changes. Its **Size** settings show **Fit to content**, with **Rows** when that is off.
+- **Entity domains for plugin settings.** A plugin's `entity` setting and a list row's `entity` field take `domains`, such as `["binary_sensor", "lock"]`, as a card's entity setting does. The picker then lists only those entities, on the kiosk and in the remote admin.
 - **Alarms on a plugin's screensaver (#1794).** A plugin's native screensaver can show a ringing alarm with its own label, Snooze and Stop, as Clock and Weather Mood do with **Let alarms take over**. The plugin asks for it when it publishes the screensaver, and the alarm's own view stays away while that screensaver is in use. A double tap closes the screensaver and the alarm rings on over its own view. The alarm moves to its own view too if the plugin stops while it rings.
 
 ### Fixed

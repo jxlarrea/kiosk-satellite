@@ -392,6 +392,10 @@ class CompassController {
     if (c.nativeDashboards.editor.value != null) {
       return 'a native dashboard is in edit mode';
     }
+    // A question an action asks is answered before the kiosk moves on.
+    if (c.nativeDashboards.confirmation.value != null) {
+      return 'a native dashboard confirmation is open';
+    }
     // A more info dialog keeps its drags, such as a cover's edge or a
     // light's brightness, and closes before the kiosk moves on.
     if (c.nativeDashboards.moreInfo.value != null) {

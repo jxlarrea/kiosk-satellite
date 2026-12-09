@@ -319,6 +319,11 @@ class PluginManifest(val json: JSONObject) {
             }
             // A number shows as a slider, or as a typed field for a wide range or an exact value.
             if (field.has("input")) require(type == "number" && field.get("input") in setOf("slider", "field")) { "Invalid input" }
+            // The entity domains the picker offers, as a card's entity setting names them. Older apps list every entity.
+            if (field.has("domains")) {
+                require(type == "entity") { "Only entity settings take domains" }
+                require(validDomains(field.opt("domains"))) { "Invalid setting domains" }
+            }
             if (type == "list") validateList(field, depth)
             // Row fields may leave out their default. The type supplies one.
             normalize(field, if (depth == 0) field.get("default") else defaultOf(field), enforce = false)
@@ -436,8 +441,9 @@ class PluginManifest(val json: JSONObject) {
             require(PluginPackage.validAssetPath(file) && file.endsWith(".json")) { "Invalid dashboard card template" }
             if (card.has("size")) {
                 val size = card.optJSONObject("size")
+                // Rows may be "auto": the card is as tall as what its template draws.
                 require(size != null && size.keys().asSequence().all { it == "columns" || it == "rows" } &&
-                    listOf("columns", "rows").all { !size.has(it) || size.get(it).let { n -> n is Int && n in 1..12 } }) { "Invalid dashboard card size" }
+                    listOf("columns", "rows").all { !size.has(it) || size.get(it).let { n -> (n is Int && n in 1..12) || (it == "rows" && n == "auto") } }) { "Invalid dashboard card size" }
             }
             validateCardSettings(card.opt("settings"))
         }
@@ -460,10 +466,8 @@ class PluginManifest(val json: JSONObject) {
             text(row, "name", 40)
             if (row.has("placeholder")) text(row, "placeholder", 120)
             if (row.has("domains")) {
-                val domains = row.optJSONArray("domains")
                 require(type == "entity" || type == "entities") { "Only entity settings take domains" }
-                require(domains != null && domains.length() in 1..8 &&
-                    (0 until domains.length()).all { domains.opt(it).let { d -> d is String && d.matches(Regex("[a-z_]{1,32}")) } }) { "Invalid dashboard card setting domains" }
+                require(validDomains(row.opt("domains"))) { "Invalid dashboard card setting domains" }
             }
             for (bound in listOf("min", "max", "step")) {
                 if (!row.has(bound)) continue
@@ -715,6 +719,10 @@ class PluginManifest(val json: JSONObject) {
         const val MAX_ACTION_CHARS = 4096
         /** The types a list field can mark as required. */
         val TEXT_TYPES = setOf("string", "entity", "icon", "dashboard", "cameraView")
+
+        /** Whether [value] lists 1 to 8 Home Assistant entity domains, such as `["binary_sensor", "lock"]`. */
+        fun validDomains(value: Any?): Boolean = value is JSONArray && value.length() in 1..8 &&
+            (0 until value.length()).all { value.opt(it).let { d -> d is String && d.matches(Regex("[a-z_]{1,32}")) } }
         /** Stands in for a saved secret, the same marker core password settings use. */
         const val SECRET_SET = "__set__"
         /** A Kiosk Satellite release: year, month and the release within the month, without padding. */

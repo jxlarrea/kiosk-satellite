@@ -14,8 +14,8 @@ import 'compass/compass_controller.dart';
 /// The view is the topmost surface in the kiosk's stack, the screensaver
 /// left out (plugins hear it through screensaver.state) except Now
 /// Playing, which reports itself while it is on screen. On the dashboard it
-/// also names a native dashboard's more info dialog or popup when one is
-/// up. Each change is published as [NavigationViewChanged].
+/// also names a native dashboard's confirmation, more info dialog or popup
+/// when one is up. Each change is published as [NavigationViewChanged].
 class NavigationViewTracker {
   NavigationViewTracker(this.c, this.compass, this.drawer);
 
@@ -50,6 +50,7 @@ class NavigationViewTracker {
     compass.overlaysHidden,
     c.nativeDashboards.moreInfo,
     c.nativeDashboards.popup,
+    c.nativeDashboards.confirmation,
   ]);
   StreamSubscription<AppEvent>? _sub;
 
@@ -97,12 +98,15 @@ class NavigationViewTracker {
     if (compass.enabled && compass.menuVisible.value) return at('menu');
     if (drawer.status != AnimationStatus.dismissed) return at('menu');
     if (c.browser.overlayUrl.value != null) return at('overlay_page');
-    // A native dashboard's more info dialog, over any popup it opened from.
+    // The question an action asks is over a native dashboard's more info
+    // dialog, which is over any popup it opened from.
     final dashboards = c.nativeDashboards;
     return NavigationViewChanged(
       mode: mode,
       view: 'dashboard',
-      dialog: dashboards.moreInfo.value != null
+      dialog: dashboards.confirmation.value != null
+          ? 'confirmation'
+          : dashboards.moreInfo.value != null
           ? 'more_info'
           : dashboards.popup.value != null
           ? 'popup'

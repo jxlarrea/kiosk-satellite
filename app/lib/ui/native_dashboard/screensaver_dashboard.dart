@@ -4,6 +4,7 @@ import '../../app_container.dart';
 import '../../managers/kiosk/kiosk_link.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/settings/definitions.dart' as defs;
+import 'confirm_dialog.dart';
 import 'more_info.dart';
 import 'native_dashboard_overlay.dart';
 import 'popup_card.dart';
@@ -76,6 +77,7 @@ class _NativeDashboardScreensaverState
     // A dialog or popup opened on the screensaver goes with it, not onto
     // the dashboard under it.
     if (widget.interactive) {
+      manager.answerConfirmation(false);
       manager.closeMoreInfo();
       manager.closePopup();
     }
@@ -114,6 +116,10 @@ class _NativeDashboardScreensaverState
             DashboardUiScale(
               manager: manager,
               child: NativeMoreInfoLayer(manager: manager),
+            ),
+            DashboardUiScale(
+              manager: manager,
+              child: NativeConfirmLayer(manager: manager),
             ),
           ],
         );

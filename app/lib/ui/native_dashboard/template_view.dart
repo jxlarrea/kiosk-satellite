@@ -14,6 +14,7 @@ import '../../managers/native_dashboards/plugin_cards.dart';
 import '../compass/compass_touch_claims.dart';
 import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
+import 'dashboard_layout.dart';
 import 'dashboard_skins.dart';
 import 'dashboard_theme.dart';
 import 'more_info.dart' show changedAgo;
@@ -258,6 +259,20 @@ class _TemplateCardViewState extends State<TemplateCardView> {
           onTap: runCardAction(scope, tapAction(card, entity), entity),
           onLongPress: runCardAction(scope, holdAction(card, entity), entity),
           child: out,
+        ),
+      );
+    }
+    // A plugin's card sized to its content is laid out as tall as its
+    // template wants and reports that height, which the view then lays
+    // out around, as it does around a Markdown card.
+    if (isPluginCardType(card.type) && card.autoHeight) {
+      final content = out;
+      out = LayoutBuilder(
+        builder: (context, box) => ClipRect(
+          child: ReportHeight(
+            onHeight: (h) => measuredCardHeights.report(card, box.maxWidth, h),
+            child: content,
+          ),
         ),
       );
     }

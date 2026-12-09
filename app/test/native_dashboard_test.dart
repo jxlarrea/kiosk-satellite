@@ -5487,6 +5487,119 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a plugin card with auto rows is as tall as what it draws', (
+      tester,
+    ) async {
+      final card = PluginCard.fromManifest(
+        'doors',
+        {
+          'key': 'details',
+          'name': 'Door details',
+          'size': {'columns': 12, 'rows': 'auto'},
+        },
+        {
+          'type': 'column',
+          'align': 'stretch',
+          'children': [
+            {
+              'type': 'repeat',
+              'items': '=data.doors.rows',
+              'template': {
+                'type': 'box',
+                'height': 40,
+                'child': {'type': 'text', 'text': '=item'},
+              },
+            },
+          ],
+        },
+      )!;
+      expect(card.autoRows, isTrue);
+      expect(card.rows, isNull);
+      dashboardPluginCards.replaceAll({card.type: card});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      addTearDown(() => pluginCardData.set('doors', const {}));
+      // Added sized to its content, at the width it asks for.
+      final added = newCard(card.type);
+      expect(added['grid_options'], {'columns': 12});
+      final placed = DashboardCard.fromJson(added, 'card');
+      expect(placed.autoHeight, isTrue);
+      // Rows of its own on the dashboard win, and a plugin card that does
+      // not ask for auto rows keeps its rows.
+      expect(
+        DashboardCard.fromJson(withGrid(added, 12, 3), 'card').autoHeight,
+        isFalse,
+      );
+      expect(DashboardCard.fitsContent('plugin:doors/other'), isFalse);
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      // Two rows until it has drawn.
+      expect(cardAutoHeight(placed, 300, m), 2 * m.rowHeight + m.gap);
+      pluginCardData.set('doors', {
+        'doors': {
+          'rows': ['Front', 'Garage', 'Porch'],
+        },
+      });
+      late BuildContext context;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Builder(
+            builder: (c) {
+              context = c;
+              return Center(
+                child: SizedBox(
+                  width: 300,
+                  height: 100,
+                  child: DashboardCardView(
+                    card: placed,
+                    scope: CardScope(manager, DashboardTheme.of(c), m),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Garage'), findsOneWidget);
+      // Three rows of 40, whatever room the view gave it at first.
+      expect(measuredCardHeights.of(placed, 300), 120);
+      expect(cardAutoHeight(placed, 300, m), 120);
+      expect(stackedHeight(placed, 300, m), 120);
+      // It follows what the plugin publishes.
+      var laidOutAgain = 0;
+      void count() => laidOutAgain++;
+      measuredCardHeights.addListener(count);
+      addTearDown(() => measuredCardHeights.removeListener(count));
+      pluginCardData.set('doors', {
+        'doors': {
+          'rows': ['Front', 'Garage', 'Porch', 'Patio', 'Cellar'],
+        },
+      });
+      await tester.pump();
+      await tester.pump();
+      expect(cardAutoHeight(placed, 300, m), 200);
+      expect(laidOutAgain, 1);
+      // The editors offer Fit to content for it, and Rows once it is off.
+      final size = cardSettings(
+        context,
+        added,
+        h24: false,
+      ).firstWhere((g) => g.key == 'size').rows;
+      final fit = size.firstWhere((r) => r.id == 'fit');
+      expect(fit.value, isTrue);
+      expect(size.any((r) => r.id == 'rows'), isFalse);
+      final fixed = fit.apply!(false);
+      expect(DashboardCard.fromJson(fixed, 'card').autoHeight, isFalse);
+      expect(
+        cardSettings(context, fixed, h24: false)
+            .firstWhere((g) => g.key == 'size')
+            .rows
+            .any((r) => r.id == 'rows'),
+        isTrue,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('plugins hear where their cards are placed and shown', (
       tester,
     ) async {

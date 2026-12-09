@@ -1544,18 +1544,13 @@ class _PluginSettingsState extends State<_PluginSettings> {
       final value = '${_values[raw['key']] ?? raw['default']}';
       // A plugin may narrow the picker to one domain or a few, and may
       // list the entities Home Assistant hides.
-      final domain = raw['domain'];
       return PickRow(
         title: '${raw['title']}',
         description: raw['description']?.toString(),
         spec: entitySpec(
           context,
           widget.commands,
-          domains: [
-            if (domain is String) domain,
-            if (domain is List)
-              for (final d in domain) '$d',
-          ],
+          domains: pluginEntityDomains(raw),
           includeHidden: raw['includeHidden'] == true,
         ),
         value: value,

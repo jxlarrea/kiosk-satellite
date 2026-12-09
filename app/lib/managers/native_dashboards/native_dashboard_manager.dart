@@ -554,6 +554,52 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
 
   void closePopup() => popup.value = null;
 
+  /// The question an action asks before it runs, or null: what
+  /// [NativeConfirmLayer] shows over the dashboard, its popup and its more
+  /// info dialog.
+  final confirmation = ValueNotifier<ActionConfirmation?>(null);
+  Timer? _confirmationTimer;
+
+  /// How long a question waits for its answer. One left on the wall goes
+  /// away, so nobody who walks up later answers it.
+  static const confirmationTimeout = Duration(seconds: 60);
+
+  /// Whether [action] asks before it runs: its `confirmation`, Home
+  /// Assistant's own key, is `true` or `{text: …}` for a question of its
+  /// own.
+  static bool _asks(Map<String, Object?> action) {
+    final ask = action['confirmation'];
+    return ask != null && ask != false;
+  }
+
+  /// What the person answers to [action]'s `confirmation`. A question
+  /// still up when another is asked counts as refused. False in edit
+  /// mode, where no dialog shows.
+  Future<bool> _confirmed(Map<String, Object?> action) {
+    final ask = action['confirmation'];
+    if (editor.value != null) return Future.value(false);
+    answerConfirmation(false);
+    final text = ask is Map ? '${ask['text'] ?? ''}'.trim() : '';
+    final question = ActionConfirmation._(text.isEmpty ? null : text);
+    confirmation.value = question;
+    _confirmationTimer = Timer(
+      confirmationTimeout,
+      () => answerConfirmation(false, question),
+    );
+    return question._answer.future;
+  }
+
+  /// Answers the question on screen, or [question] alone when given, and
+  /// takes it down. The action runs when [yes].
+  void answerConfirmation(bool yes, [ActionConfirmation? question]) {
+    final asked = confirmation.value;
+    if (asked == null || (question != null && question != asked)) return;
+    _confirmationTimer?.cancel();
+    _confirmationTimer = null;
+    confirmation.value = null;
+    asked._answer.complete(yes);
+  }
+
   /// Area names by id, and each entity's area, as Home Assistant's
   /// registries gave them this session.
   Map<String, String>? _areas;
@@ -657,6 +703,15 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     homeViewPath.addListener(closePopup);
     editor.addListener(() {
       if (editor.value != null) closePopup();
+    });
+    // A question goes with what it was asked over: the view, a popup that
+    // closed and a dashboard that went into edit mode.
+    void refuse() => answerConfirmation(false);
+    viewPath.addListener(refuse);
+    homeViewPath.addListener(refuse);
+    editor.addListener(refuse);
+    popup.addListener(() {
+      if (popup.value == null) refuse();
     });
     _follow();
   }
@@ -855,6 +910,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     current.value = null;
     closeMoreInfo();
     popup.value = null;
+    answerConfirmation(false);
     openedAt = null;
   }
 
@@ -2064,7 +2120,11 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// Kiosk Satellite action in `kiosk_action` as a gesture does.
   /// Runs a card's [action], answering false when it was a call that did
   /// not reach Home Assistant, so a control can put back what it showed.
+  /// An action with `confirmation` asks first and runs on Confirm. A
+  /// question refused answers false too.
   Future<bool> runAction(Map<String, Object?> action, {String? entity}) async {
+    // An action that asks nothing starts at once, as it always did.
+    if (_asks(action) && !await _confirmed(action)) return false;
     switch (action['action']) {
       case 'toggle':
         if (entity == null) return true;
@@ -2736,6 +2796,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     homeViewPath.dispose();
     words.dispose();
     precisions.dispose();
+    answerConfirmation(false);
+    confirmation.dispose();
     moreInfo.dispose();
     popup.dispose();
     editor.value?.dispose();
@@ -2767,6 +2829,15 @@ Map<String, Object?>? withoutRetiredFields(Map<String, Object?> doc) {
 
   final out = clean(doc) as Map<String, Object?>;
   return changed ? out : null;
+}
+
+/// A question an action asks before it runs, as its `confirmation` sets
+/// it: [text] is the action's own question, or null for the app's.
+class ActionConfirmation {
+  ActionConfirmation._(this.text);
+
+  final String? text;
+  final _answer = Completer<bool>();
 }
 
 /// A template's result as Home Assistant rendered it, and the error it

@@ -12559,6 +12559,15 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsActionData => 'Данные (необязательно)';
 
   @override
+  String get nativeDashboardsConfirmAction => 'Запрашивать подтверждение';
+
+  @override
+  String get nativeDashboardsConfirmQuestion => 'Вопрос';
+
+  @override
+  String get nativeDashboardsConfirmDefault => 'Вы уверены?';
+
+  @override
   String get nativeDashboardsActionDataInvalid =>
       'Данные должны быть объектом JSON.';
 

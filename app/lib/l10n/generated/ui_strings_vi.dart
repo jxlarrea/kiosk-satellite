@@ -12540,6 +12540,15 @@ class UiStringsVi extends UiStrings {
   String get nativeDashboardsActionData => 'Dữ liệu (tùy chọn)';
 
   @override
+  String get nativeDashboardsConfirmAction => 'Hỏi xác nhận';
+
+  @override
+  String get nativeDashboardsConfirmQuestion => 'Câu hỏi';
+
+  @override
+  String get nativeDashboardsConfirmDefault => 'Bạn có chắc không?';
+
+  @override
   String get nativeDashboardsActionDataInvalid =>
       'Dữ liệu phải là một đối tượng JSON.';
 

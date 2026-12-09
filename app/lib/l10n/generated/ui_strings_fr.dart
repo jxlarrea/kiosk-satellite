@@ -12674,6 +12674,15 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsActionData => 'Données (facultatif)';
 
   @override
+  String get nativeDashboardsConfirmAction => 'Demander confirmation';
+
+  @override
+  String get nativeDashboardsConfirmQuestion => 'Question';
+
+  @override
+  String get nativeDashboardsConfirmDefault => 'Voulez-vous continuer ?';
+
+  @override
   String get nativeDashboardsActionDataInvalid =>
       'Les données doivent être un objet JSON.';
 
