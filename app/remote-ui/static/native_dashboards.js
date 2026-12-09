@@ -1,6 +1,6 @@
 import { haText, t } from './localization.js';
 import { api, cmd } from './core.js';
-import { INTRO_INFO_ICON, hintRow, introRow, messageBox, modalShell, showToast } from './widgets.js';
+import { INTRO_INFO_ICON, copyText, hintRow, introRow, messageBox, modalShell, showToast } from './widgets.js';
 import { dashboardError, openDashboardEditor } from './native_dashboard_editor.js';
 
 /* Settings > Native Dashboards, the device's NativeDashboardsPanel
@@ -353,11 +353,15 @@ async function act(d, action, repaint) {
     case 'replace':
       await importFile(d.leader || '', d);
       break;
+    // copyText and not navigator.clipboard, which a page on plain http does
+    // not have. Nothing is awaited before it, so the click still counts as
+    // the gesture its execCommand fallback needs.
     case 'link':
-      try {
-        await navigator.clipboard.writeText(link);
+      if (await copyText(link)) {
         showToast({ title: t('nativeDashboardsLinkCopied'), message: link, kind: 'success' });
-      } catch (_) { showToast({ title: link }); }
+      } else {
+        showToast({ title: t('logsCopyFailed'), message: link, kind: 'error' });
+      }
       break;
     case 'duplicate': {
       const title = await askName(t('fleetDuplicate'), `${d.title} 2`, t('commonSave'));

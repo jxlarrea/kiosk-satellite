@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Fixed
+- **Copy link in the remote admin's Native Dashboards tab copied nothing (#1802).** **Copy link** in a dashboard's menu showed the link in a toast and left the clipboard as it was. The remote admin is a plain http page, where the browser's clipboard API is not available. The link is now copied the way the rest of the remote admin copies text, and the toast says **Link copied** only when it was. If the browser refuses the copy, the toast says **Could not copy** and shows the link.
+
 ## v2026.12.10 - 2026-12-09
 
 ### Added
