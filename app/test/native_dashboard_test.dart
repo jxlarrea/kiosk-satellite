@@ -4413,6 +4413,27 @@ void main() {
       });
       final bare = DateFormat('h:mm').format(DateTime.now());
       expect(find.text(bare, findRichText: true), findsOneWidget);
+      // Seconds, small and high after the minutes, only when asked
+      // (#1797).
+      final twoDigits = find.byWidgetPredicate(
+        (w) => w is Text && RegExp(r'^\d\d$').hasMatch(w.data ?? ''),
+      );
+      expect(twoDigits, findsNothing);
+      await pumpCard(tester, {
+        'type': 'clock-weather',
+        'entity': 'weather.home',
+        'time_format': '24',
+        'show_seconds': true,
+      });
+      expect(twoDigits, findsOneWidget);
+      // A card without its clock shows no seconds.
+      await pumpCard(tester, {
+        'type': 'clock-weather',
+        'entity': 'weather.home',
+        'hide_clock': true,
+        'show_seconds': true,
+      });
+      expect(twoDigits, findsNothing);
       expect(tester.takeException(), isNull);
     });
 

@@ -1079,15 +1079,27 @@ class ClockWeatherCard extends StatefulWidget {
 
 class _ClockWeatherCardState extends State<ClockWeatherCard> {
   Timer? _tick;
+  bool _shown = true;
   String? _forecastOf;
   ValueListenable<List<Map>?>? _forecast;
 
   String? get _entity => widget.card.entity;
 
+  /// Seconds after the minutes, on a card that shows its clock.
+  bool get _seconds =>
+      widget.card.config['show_seconds'] == true &&
+      widget.card.config['hide_clock'] != true;
+
   @override
   void initState() {
     super.initState();
     _watch();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _shown = TickerMode.valuesOf(context).enabled;
     _scheduleTick();
   }
 
@@ -1095,6 +1107,10 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
   void didUpdateWidget(ClockWeatherCard old) {
     super.didUpdateWidget(old);
     if ((_forecasting ? _entity : null) != _forecastOf) _watch();
+    if (old.card.config['show_seconds'] != widget.card.config['show_seconds'] ||
+        old.card.config['hide_clock'] != widget.card.config['hide_clock']) {
+      _scheduleTick();
+    }
   }
 
   @override
@@ -1117,17 +1133,24 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
         : widget.scope.manager.watchForecast(_forecastOf!);
   }
 
-  /// Redraws at each minute's turn, for the clock.
+  /// Redraws at each minute's turn for the clock, or each second while
+  /// it shows seconds. None while the card is out of sight.
   void _scheduleTick() {
+    _tick?.cancel();
+    _tick = null;
+    if (!_shown) return;
     final now = DateTime.now();
-    _tick = Timer(
-      Duration(seconds: 60 - now.second, milliseconds: -now.millisecond + 5),
-      () {
-        if (!mounted) return;
-        setState(() {});
-        _scheduleTick();
-      },
-    );
+    final wait = _seconds
+        ? Duration(milliseconds: 1000 - now.millisecond + 5)
+        : Duration(
+            seconds: 60 - now.second,
+            milliseconds: -now.millisecond + 5,
+          );
+    _tick = Timer(wait, () {
+      if (!mounted) return;
+      setState(() {});
+      _scheduleTick();
+    });
   }
 
   @override
@@ -1173,6 +1196,9 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
         final amPm = h24 || config['hide_am_pm'] == true
             ? null
             : DateFormat('a').format(now);
+        // Seconds small and high after the minutes, as Home Assistant's
+        // clock shows them.
+        final seconds = _seconds ? DateFormat('ss').format(now) : null;
         // The weather now in Home Assistant's words, and the temperature.
         final current =
             z.weather && config['show_current'] == true && condition != null
@@ -1291,6 +1317,30 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
                                         TextSpan(
                                           text: time,
                                           children: [
+                                            if (seconds != null)
+                                              WidgetSpan(
+                                                alignment:
+                                                    PlaceholderAlignment.top,
+                                                child: Padding(
+                                                  padding: EdgeInsets.only(
+                                                    left: z.timeFont * .06,
+                                                    top: z.timeFont * .06,
+                                                  ),
+                                                  child: Text(
+                                                    seconds,
+                                                    style: TextStyle(
+                                                      fontSize:
+                                                          z.timeFont * .42,
+                                                      fontWeight:
+                                                          FontWeight.w300,
+                                                      color: t.text.withValues(
+                                                        alpha: .8,
+                                                      ),
+                                                      height: 1,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
                                             if (amPm != null)
                                               TextSpan(
                                                 text: ' $amPm',

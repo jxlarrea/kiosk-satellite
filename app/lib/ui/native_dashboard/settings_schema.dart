@@ -912,6 +912,15 @@ List<SettingGroup> cardSettings(
                 store: (v) => v ? null : true,
                 parent: 'hide_clock',
               ),
+            // Seconds after the minutes, small and high, as the Digital
+            // clock's show_seconds.
+            toggle(
+              'show_seconds',
+              l.settingScreensaverClockSecondsTitle,
+              on: card['show_seconds'] == true,
+              store: (v) => v ? true : null,
+              parent: 'hide_clock',
+            ),
           ],
           toggle(
             'hide_weather',

@@ -117,6 +117,17 @@ void main() {
       groups.expand((g) => g.rows).any((r) => r.id == 'hide_am_pm'),
       isFalse,
     );
+    // Seconds off until asked (#1797), and gone with the clock.
+    final seconds = row(groups, 'show_seconds');
+    expect(seconds.value, isFalse);
+    expect(seconds.apply!(true)['show_seconds'], isTrue);
+    expect(
+      cardSettings(context, {
+        'type': 'clock-weather',
+        'hide_clock': true,
+      }, h24: false).expand((g) => g.rows).any((r) => r.id == 'show_seconds'),
+      isFalse,
+    );
     final view = DashboardView.fromJson({
       'path': 'home',
       'max_columns': 2,
