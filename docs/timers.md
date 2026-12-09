@@ -48,6 +48,8 @@ A timer another kiosk shares can be changed and cancelled the same way. The chan
 
 A dashboard on the kiosk can list, change and start timers through the JS API too. See [All timers on a dashboard](js-api.md#all-timers-on-a-dashboard).
 
+Plugins with the `host.read` capability can read the same list and follow its changes. Plugins with `host.control` can start, pause, resume, change, cancel and dismiss timers. See [Timers](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/ks-api.md#timers) in the plugin SDK documentation.
+
 ## When a timer finishes
 
 The timer sound repeats until the timer is dismissed with **Dismiss** or the stop word. **Timer sound** picks the sound, built in or from the sounds folder. **Timer sound volume** sets its level under the assistant volume. **Mute timer alerts** shows the alert without the sound.

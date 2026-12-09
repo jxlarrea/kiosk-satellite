@@ -18,6 +18,7 @@ import '../sendspin/plugin_ma_socket.dart';
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
 import '../voice/assist_view.dart';
+import '../voice_timers/voice_timer_manager.dart';
 
 /// What plugins follow of a voice turn: the overlay's view, the level its
 /// bar follows and the settings that pick what it shows.
@@ -140,6 +141,7 @@ class PluginHostApi {
   bool _disposed = false;
   String? _intercomSent;
   String? _alarmSent;
+  String? _timersSent;
   String? _voiceTextSent;
   String _overlaySent = 'hidden';
   double _voiceLevelSent = 0;
@@ -184,6 +186,7 @@ class PluginHostApi {
     'getLauncherApps',
     'getAlarmState',
     'getCardState',
+    'getTimers',
   ];
 
   /// The player Now Playing shows and its queue, read and steered here
@@ -229,6 +232,9 @@ class PluginHostApi {
     'stopAlarm',
     'skipNextAlarm',
     'sayAlarm',
+    'startTimer',
+    'controlTimer',
+    'setTimerRemaining',
     'openKioskLink',
     'loadUrl',
     'loadDashboard',
@@ -395,6 +401,27 @@ class PluginHostApi {
                 AlarmManager.sayMaxLength &&
             (!params.containsKey('percent') ||
                 _sayPercent(params['percent']) != null);
+      case 'startTimer':
+        // The duration is seconds as text, like setVolume's percent
+        // (issue #1814).
+        final name = params['name'];
+        return keys({'seconds', 'name'}) &&
+            _timerSeconds(params['seconds']) != null &&
+            (!params.containsKey('name') ||
+                (name is String && name.trim().length <= timerNameMaxLength));
+      case 'controlTimer':
+        return params.length == 2 &&
+            text('id') &&
+            const [
+              'pause',
+              'resume',
+              'cancel',
+              'dismiss',
+            ].contains(params['action']);
+      case 'setTimerRemaining':
+        return params.length == 2 &&
+            text('id') &&
+            _timerSeconds(params['seconds']) != null;
       case 'openKioskLink':
         // Any ks:// link a dashboard can use (issue #1213). The command
         // refuses the few a plugin may not run.
@@ -455,6 +482,7 @@ class PluginHostApi {
     'browser.state',
     'sendspin.player',
     'alarm.state',
+    'timers.state',
     'player.state',
     'player.queue',
     'dashboard.cards',
@@ -476,6 +504,92 @@ class PluginHostApi {
         ? value
         : null;
   }
+
+  /// The controls that run a timer command (issue #1814).
+  static const _timerControls = {
+    'startTimer': 'timerStart',
+    'controlTimer': 'timerControl',
+    'setTimerRemaining': 'timerControl',
+  };
+
+  /// Why a timer control did not happen, in the timer commands' own fixed
+  /// words. Anything else, such as Home Assistant's answer to a timer it
+  /// refused, stays with the kiosk.
+  static const _timerReasons = {
+    'Voice Satellite is off',
+    'timers are off on this kiosk',
+    'no such timer',
+    'this timer cannot be changed',
+  };
+
+  /// The longest name startTimer takes, what the timers view's own field
+  /// holds.
+  static const timerNameMaxLength = 40;
+
+  /// A timer's length or time left, 1 to 86399 seconds as text, or null.
+  static int? _timerSeconds(Object? seconds) {
+    final value = seconds is String ? int.tryParse(seconds.trim()) : null;
+    return value != null && value >= 1 && value <= VoiceTimerManager.maxSeconds
+        ? value
+        : null;
+  }
+
+  /// What a timer control hands its command: numbers for the seconds a
+  /// plugin sends as text, and `set` for setTimerRemaining.
+  static Map<String, Object?> _timerParams(String name, Map params) =>
+      switch (name) {
+        'startTimer' => {
+          'seconds': _timerSeconds(params['seconds']),
+          if ('${params['name'] ?? ''}'.trim().isNotEmpty)
+            'name': (params['name'] as String).trim(),
+        },
+        'setTimerRemaining' => {
+          'id': params['id'],
+          'action': 'set',
+          'seconds': _timerSeconds(params['seconds']),
+        },
+        _ => {'id': params['id'], 'action': params['action']},
+      };
+
+  /// What plugins see of the timers (issue #1814): the `timersStatus`
+  /// shape the JS API's getTimers gives, every timer this kiosk shows with
+  /// its own and the shared ones, field by field so nothing added to the
+  /// status later reaches a plugin unasked.
+  static Map<String, Object?> timersState(Map status) {
+    final rows = status['timers'];
+    return {
+      'canStart': status['canStart'] == true,
+      'now': status['now'] is int ? status['now'] : null,
+      'timers': [
+        if (rows is List)
+          for (final row in rows)
+            if (row is Map && row['id'] is String)
+              {
+                'id': row['id'],
+                'name': row['name'] is String ? row['name'] : '',
+                'remaining': row['remaining'] is int ? row['remaining'] : 0,
+                'duration': row['duration'] is int ? row['duration'] : 0,
+                'active': row['active'] == true,
+                'finished': row['finished'] == true,
+                'origin': row['origin'] is String ? row['origin'] : '',
+                'canEdit': row['canEdit'] == true,
+                'endsAt': row['endsAt'] is int ? row['endsAt'] : null,
+              },
+      ],
+    };
+  }
+
+  /// What of [state] a change must touch for timers.state to fire: all of
+  /// it but the clock and the time left on a running timer, which move on
+  /// their own.
+  static String _timersSignature(Map<String, Object?> state) => jsonEncode([
+    state['canStart'],
+    for (final row in state['timers'] as List)
+      [
+        for (final entry in (row as Map).entries)
+          if (entry.key != 'remaining' || row['endsAt'] == null) entry.value,
+      ],
+  ]);
 
   /// What plugins see of the alarms (issue #1585): the phase, the ringing
   /// alarm's name, its ring time, the end of a snooze and the next ring.
@@ -964,14 +1078,17 @@ class PluginHostApi {
               'getIntercomState' => 'intercomSensors',
               'getSendspinPlayer' => 'sendspinPlayer',
               'getAlarmState' => 'alarmsStatus',
+              'getTimers' => 'timersStatus',
               'launchApp' => 'pluginLaunchApp',
               'openKioskLink' => 'pluginOpenKioskLink',
-              _ => _alarmControls[name] ?? name,
+              _ => _alarmControls[name] ?? _timerControls[name] ?? name,
             },
             name == 'screenOff'
                 ? {'prompt': false}
                 : _alarmControls.containsKey(name)
                 ? {...params, 'source': 'plugin:${session.id}'}
+                : _timerControls.containsKey(name)
+                ? _timerParams(name, params)
                 : Map<String, Object?>.from(params),
           )
           .timeout(const Duration(seconds: 8));
@@ -983,6 +1100,10 @@ class PluginHostApi {
       if (!result.ok) {
         // The alarm commands' reasons are fixed words, safe to pass on.
         if (_alarmControls.containsKey(name) && result.error != null) {
+          return CommandResult.fail(result.error).toJson();
+        }
+        if (_timerControls.containsKey(name) &&
+            _timerReasons.contains(result.error)) {
           return CommandResult.fail(result.error).toJson();
         }
         return const CommandResult.fail(
@@ -1037,6 +1158,20 @@ class PluginHostApi {
           ).toJson();
         }
         return CommandResult.ok(alarmState(data)).toJson();
+      }
+      if (name == 'getTimers') {
+        if (data is! Map) {
+          return const CommandResult.fail(
+            'KS returned an unexpected read response',
+          ).toJson();
+        }
+        final state = timersState(data);
+        if (utf8.encode(jsonEncode(state)).length > 32768) {
+          return const CommandResult.fail(
+            'Read response is too large',
+          ).toJson();
+        }
+        return CommandResult.ok(state).toJson();
       }
       final fields = _fields[name];
       if (fields != null) {
@@ -1930,6 +2065,26 @@ class PluginHostApi {
         if (utf8.encode(jsonEncode(event.data)).length > 30000) continue;
         session.pending[name] = {
           ...event.data,
+          'time': DateTime.now().toUtc().toIso8601String(),
+        };
+        _schedule(session);
+      }
+      return;
+    }
+    // The timers carry a list, so they go around the scalar check below.
+    if (event is TimersStateChanged) {
+      final state = timersState(event.status);
+      final signature = _timersSignature(state);
+      if (signature == _timersSent) return;
+      _timersSent = signature;
+      if (utf8.encode(jsonEncode(state)).length > 30000) return;
+      for (final session in _sessions.values) {
+        if (!session.canRead ||
+            !session.subscriptions.contains('timers.state')) {
+          continue;
+        }
+        session.pending['timers.state'] = {
+          ...state,
           'time': DateTime.now().toUtc().toIso8601String(),
         };
         _schedule(session);

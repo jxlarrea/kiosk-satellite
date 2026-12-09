@@ -139,6 +139,9 @@ void main() {
         'openKioskLink': {'url': 'ks://alarms'},
         'openAlarms': {'alarm': 'next'},
         'sayAlarm': {'text': 'Snooze 2, 10 minutes'},
+        'startTimer': {'seconds': '240', 'name': ' Tea '},
+        'controlTimer': {'id': 't1', 'action': 'pause'},
+        'setTimerRemaining': {'id': 't1', 'seconds': '90'},
       };
       const alarms = {
         'snoozeAlarm': 'alarmSnooze',
@@ -146,28 +149,44 @@ void main() {
         'skipNextAlarm': 'alarmSkip',
         'sayAlarm': 'alarmSay',
       };
+      // The timer controls reach their commands with numbers.
+      const timers = <String, Map<String, Object?>>{
+        'startTimer': {'seconds': 240, 'name': 'Tea'},
+        'controlTimer': {'id': 't1', 'action': 'pause'},
+        'setTimerRemaining': {'id': 't1', 'action': 'set', 'seconds': 90},
+      };
       String target(String name) => switch (name) {
         'launchApp' => 'pluginLaunchApp',
         'openKioskLink' => 'pluginOpenKioskLink',
+        'startTimer' => 'timerStart',
+        'controlTimer' || 'setTimerRemaining' => 'timerControl',
         _ => alarms[name] ?? name,
       };
+      final expected = <String, List<Map<String, Object?>>>{};
+      final got = <String, List<Map<String, Object?>>>{};
       for (final name in PluginHostApi.controlNames) {
-        register(target(name), (p) async {
-          expect(
-            p,
-            name == 'screenOff'
-                ? {'prompt': false}
-                : {
-                    ...?arguments[name],
-                    if (alarms.containsKey(name)) 'source': 'plugin:example',
-                  },
-          );
+        (expected[target(name)] ??= []).add(
+          name == 'screenOff'
+              ? {'prompt': false}
+              : timers[name] ??
+                    {
+                      ...?arguments[name],
+                      if (alarms.containsKey(name)) 'source': 'plugin:example',
+                    },
+        );
+      }
+      for (final command in expected.keys) {
+        register(command, (p) async {
+          (got[command] ??= []).add(Map.of(p));
           return const CommandResult.ok({'secret': 'hidden'});
         });
+      }
+      for (final name in PluginHostApi.controlNames) {
         final result = await read(name, params: arguments[name] ?? {});
         expect(result['ok'], true, reason: name);
         expect(result.toString(), isNot(contains('secret')));
       }
+      expect(got, expected);
       expect(executed, PluginHostApi.controlNames.map(target));
       api.close(session);
       expect((await read('stopScreensaver'))['ok'], false);
@@ -265,6 +284,36 @@ void main() {
           {'text': 'Snoozed', 'percent': '101'},
           {'text': 'Snoozed', 'percent': 'loud'},
           {'text': 'Snoozed', 'pitch': 1},
+        ],
+        'startTimer': [
+          {},
+          {'seconds': 240},
+          {'seconds': '0'},
+          {'seconds': '86400'},
+          {'seconds': '1.5'},
+          {'seconds': 'soon'},
+          {'name': 'Tea'},
+          {'seconds': '240', 'name': true},
+          {'seconds': '240', 'name': 'x' * 41},
+          {'seconds': '240', 'minutes': '4'},
+        ],
+        'controlTimer': [
+          {},
+          {'id': 't1'},
+          {'action': 'pause'},
+          {'id': '', 'action': 'pause'},
+          {'id': 't1', 'action': 'set'},
+          {'id': 't1', 'action': 'add'},
+          {'id': 't1', 'action': true},
+        ],
+        'setTimerRemaining': [
+          {},
+          {'id': 't1'},
+          {'seconds': '90'},
+          {'id': 't1', 'seconds': 90},
+          {'id': 't1', 'seconds': '0'},
+          {'id': 't1', 'seconds': '86400'},
+          {'id': '', 'seconds': '90'},
         ],
         'openKioskLink': [
           {},
@@ -2379,6 +2428,181 @@ void main() {
       // Reads stay out of reach without host.read.
       register('alarmsStatus', (_) async => CommandResult.ok(status));
       expect((await read('getAlarmState'))['ok'], false);
+    });
+  });
+
+  group('Timers (issue #1814)', () {
+    Map<String, Object?> status({
+      int now = 1000,
+      int remaining = 240,
+      bool active = true,
+      bool canStart = true,
+    }) => {
+      'canStart': canStart,
+      'now': now,
+      'internal': 'hidden',
+      'timers': [
+        {
+          'id': 'shared:k2/t9',
+          'name': 'Oven',
+          'remaining': 0,
+          'duration': 600,
+          'active': false,
+          'finished': true,
+          'origin': 'Kitchen',
+          'canEdit': false,
+          'endsAt': null,
+        },
+        {
+          'id': 't1',
+          'name': 'Tea',
+          'remaining': remaining,
+          'duration': 300,
+          'active': active,
+          'finished': false,
+          'origin': '',
+          'canEdit': true,
+          'endsAt': active ? 241000 : null,
+          'source': 'hidden',
+        },
+        'not a timer',
+      ],
+    };
+    final seen = {
+      'canStart': true,
+      'now': 1000,
+      'timers': [
+        {
+          'id': 'shared:k2/t9',
+          'name': 'Oven',
+          'remaining': 0,
+          'duration': 600,
+          'active': false,
+          'finished': true,
+          'origin': 'Kitchen',
+          'canEdit': false,
+          'endsAt': null,
+        },
+        {
+          'id': 't1',
+          'name': 'Tea',
+          'remaining': 240,
+          'duration': 300,
+          'active': true,
+          'finished': false,
+          'origin': '',
+          'canEdit': true,
+          'endsAt': 241000,
+        },
+      ],
+    };
+
+    test('getTimers reads own and shared timers, field by field', () async {
+      register('timersStatus', (_) async => CommandResult.ok(status()));
+      final result = await read('getTimers');
+      expect(result, {'ok': true, 'data': seen});
+      expect(executed, ['timersStatus']);
+    });
+
+    test('timers.state carries the list, once per change', () async {
+      subscribe('timers.state');
+      bus.publish(TimersStateChanged(status()));
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      expect(sent.single['event'], 'timers.state');
+      expect(Map.of(sent.single['payload'] as Map)..remove('time'), seen);
+      sent.clear();
+      // A running timer's time left moves on its own, as the clock does.
+      bus.publish(TimersStateChanged(status(now: 6000, remaining: 235)));
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      expect(sent, isEmpty);
+      // A pause changes what a plugin draws.
+      bus.publish(
+        TimersStateChanged(status(now: 6000, remaining: 235, active: false)),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      final paused = ((sent.single['payload'] as Map)['timers'] as List)[1];
+      expect((paused as Map)['active'], false);
+      expect(paused['endsAt'], isNull);
+      expect(paused['remaining'], 235);
+      sent.clear();
+      // A paused timer's time left changes only when someone sets it.
+      bus.publish(
+        TimersStateChanged(status(now: 9000, remaining: 90, active: false)),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      expect(
+        (((sent.single['payload'] as Map)['timers'] as List)[1]
+            as Map)['remaining'],
+        90,
+      );
+      sent.clear();
+      bus.publish(
+        TimersStateChanged(
+          status(now: 9000, remaining: 90, active: false, canStart: false),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      expect((sent.single['payload'] as Map)['canStart'], false);
+    });
+
+    test('timers.state stays with sessions that read', () async {
+      api.open({
+        ...session,
+        'capabilities': ['host.control'],
+      });
+      subscribe('timers.state');
+      bus.publish(TimersStateChanged(status()));
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      expect(sent, isEmpty);
+      register('timersStatus', (_) async => CommandResult.ok(status()));
+      expect((await read('getTimers'))['ok'], false);
+      expect(executed, isEmpty);
+    });
+
+    test('timer controls say why nothing happened', () async {
+      api.open({
+        ...session,
+        'capabilities': ['host.control'],
+      });
+      var error = 'no such timer';
+      register('timerControl', (_) async => CommandResult.fail(error));
+      register('timerStart', (_) async => CommandResult.fail(error));
+      expect(
+        await read('controlTimer', params: {'id': 'gone', 'action': 'cancel'}),
+        {'ok': false, 'error': 'no such timer'},
+      );
+      error = 'this timer cannot be changed';
+      expect(
+        await read('setTimerRemaining', params: {'id': 't1', 'seconds': '60'}),
+        {'ok': false, 'error': 'this timer cannot be changed'},
+      );
+      error = 'Voice Satellite is off';
+      expect(await read('startTimer', params: {'seconds': '60'}), {
+        'ok': false,
+        'error': 'Voice Satellite is off',
+      });
+      // Home Assistant's own words for a timer it refused stay on the kiosk.
+      error = 'Sorry, I am not aware of any device called Kitchen';
+      final refused = await read('startTimer', params: {'seconds': '60'});
+      expect(refused['ok'], false);
+      expect(refused['error'], isNot(contains('Kitchen')));
+    });
+
+    test('startTimer leaves an empty name out', () async {
+      api.open({
+        ...session,
+        'capabilities': ['host.control'],
+      });
+      Map<String, Object?>? got;
+      register('timerStart', (p) async {
+        got = Map.of(p);
+        return const CommandResult.ok();
+      });
+      expect(
+        await read('startTimer', params: {'seconds': ' 60 ', 'name': ' '}),
+        {'ok': true},
+      );
+      expect(got, {'seconds': 60});
     });
   });
 
