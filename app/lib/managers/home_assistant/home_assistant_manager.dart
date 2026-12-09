@@ -21,6 +21,7 @@ import 'camera_signaling.dart';
 import 'custom_pages.dart';
 import 'dashboard_list.dart';
 import 'entity_list.dart';
+import 'entity_list_script.dart';
 import 'plugin_entities.dart';
 import 'package:kiosk_satellite/core/lifecycle.dart';
 
@@ -2428,39 +2429,8 @@ class HomeAssistantManager extends Manager {
 
   /// The entities from the page's hass, with Home Assistant's language.
   Future<(List<Map<String, Object?>>, String)?> _entitiesFromPage() async {
-    const js = r'''
-(function () {
-  try {
-    var el = document.querySelector('home-assistant');
-    var hass = el && el.hass;
-    if (!hass || !hass.states) return 'null';
-    var ents = hass.entities || {}, devs = hass.devices || {}, areas = hass.areas || {};
-    var out = [];
-    Object.keys(hass.states).forEach(function (id) {
-      var s = hass.states[id], e = ents[id] || {};
-      var a = s.attributes || {};
-      var areaId = e.area_id || (e.device_id && devs[e.device_id] && devs[e.device_id].area_id);
-      var state = s.state;
-      try { if (hass.formatEntityState) state = hass.formatEntityState(s); } catch (_) {}
-      out.push({
-        entity_id: id,
-        name: a.friendly_name || id,
-        state: String(state),
-        icon: a.icon || e.icon || null,
-        device_class: a.device_class || null,
-        unit: a.unit_of_measurement || null,
-        area: areaId && areas[areaId] ? areas[areaId].name : null,
-        hidden: !!e.hidden
-      });
-    });
-    return JSON.stringify({ language: hass.language || 'en', entities: out });
-  } catch (e) {
-    return 'null';
-  }
-})()
-''';
     try {
-      final res = await _evalJs({'code': js});
+      final res = await _evalJs({'code': entityListScript});
       if (!res.ok) return null;
       final decoded = jsonDecode(res.data as String);
       if (decoded is! Map || decoded['entities'] is! List) return null;
@@ -2617,6 +2587,11 @@ class HomeAssistantManager extends Manager {
   /// Every entity's current state, or null when Home Assistant cannot be
   /// reached. Also the At a Glance fallback for kiosks whose page is not a
   /// Home Assistant dashboard and so cannot report states itself.
+  ///
+  /// `/api/states` answers HTTP 500 for the whole list when one entity has
+  /// an attribute Home Assistant cannot write as JSON (issue #1793). The
+  /// websocket's `get_states` leaves that entity out and sends the rest,
+  /// so it is asked when the server answers with an error.
   Future<List<Map<String, Object?>>?> fetchStates() async {
     if (!configured) return null;
     try {
@@ -2626,11 +2601,20 @@ class HomeAssistantManager extends Manager {
             headers: {'Authorization': 'Bearer ${_settings.get(defs.haToken)}'},
           )
           .timeout(const Duration(seconds: 15));
-      if (response.statusCode != 200) {
+      final Object? decoded;
+      if (response.statusCode >= 500) {
+        log.warn(
+          name,
+          'states fetch failed: HTTP ${response.statusCode}, '
+          'asking the websocket',
+        );
+        decoded = await _wsCommand({'type': 'get_states'});
+      } else if (response.statusCode != 200) {
         log.warn(name, 'states fetch failed: HTTP ${response.statusCode}');
         return null;
+      } else {
+        decoded = jsonDecode(response.body);
       }
-      final decoded = jsonDecode(response.body);
       if (decoded is! List) return null;
       return [
         for (final item in decoded)
