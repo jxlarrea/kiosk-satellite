@@ -163,6 +163,7 @@
   "nativeDashboardsTabsHint": "Картки під рядом вкладок, по одній вкладці.",
   "nativeDashboardsAutoAdvance": "Автоперемикання",
   "nativeDashboardsPageDots": "Точки сторінок",
+  "nativeDashboardsLoopPages": "Зациклити сторінки",
   "nativeDashboardsDefaultTab": "Вкладка за замовчуванням",
   "nativeDashboardsTab": "Вкладка",
   "nativeDashboardsGraphMin": "Мін",

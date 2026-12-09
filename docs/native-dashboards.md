@@ -172,7 +172,7 @@ A **Pill** card is a rounded button: the icon in a circle at its start, the name
 
 ### Swipe and Tabs
 
-A **Swipe** card holds several cards in one place and shows one at a time. Swipe sideways to go to the next or the previous one, or tap a dot under them. **Auto advance** goes to the next one on its own every so many seconds, back to the first after the last. **Page dots** shows or hides the dots.
+A **Swipe** card holds several cards in one place and shows one at a time. Swipe sideways to go to the next or the previous one, or tap a dot under them. **Auto advance** goes to the next one on its own every so many seconds, back to the first after the last. **Page dots** shows or hides the dots. **Loop pages** lets a swipe on the last card go on to the first and a swipe back on the first go to the last, so a set of cameras can be gone through in one direction without an end. It is off unless you turn it on.
 
 A **Tabs** card shows a row of tabs over its cards, one tab at a time. Each tab is one card. To put several cards on one tab, make that tab a stack. A tab takes its card's name, title or heading unless you set **Name** and **Icon** under **Tab** in that card's settings. **Default tab** is the tab it opens on.
 

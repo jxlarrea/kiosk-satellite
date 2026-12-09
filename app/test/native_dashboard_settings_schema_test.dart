@@ -498,6 +498,10 @@ void main() {
     expect(row(groups, 'autoplay').apply!(5)['autoplay'], 5);
     expect(row(groups, 'autoplay').apply!(0).containsKey('autoplay'), isFalse);
     expect(row(groups, 'show_dots').apply!(false)['show_dots'], false);
+    // Loop pages is off unless it is turned on, and leaves nothing off.
+    expect(row(groups, 'loop').value, false);
+    expect(row(groups, 'loop').apply!(true)['loop'], true);
+    expect(row(groups, 'loop').apply!(false).containsKey('loop'), isFalse);
     expect(row(groups, 'cards').holder, 'swipe');
     expect(
       groups

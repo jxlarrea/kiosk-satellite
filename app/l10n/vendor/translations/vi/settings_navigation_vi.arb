@@ -168,6 +168,7 @@
   "nativeDashboardsTabsHint": "Các thẻ nằm dưới một hàng tab, mỗi lần hiển thị một tab.",
   "nativeDashboardsAutoAdvance": "Tự động chuyển",
   "nativeDashboardsPageDots": "Chấm chỉ trang",
+  "nativeDashboardsLoopPages": "Lặp vòng các trang",
   "nativeDashboardsDefaultTab": "Tab mặc định",
   "nativeDashboardsTab": "Tab",
   "nativeDashboardsGraphMin": "Thấp",

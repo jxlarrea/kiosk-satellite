@@ -12018,6 +12018,9 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsPageDots => 'Paginapunten';
 
   @override
+  String get nativeDashboardsLoopPages => 'Pagina\'s doorlopend';
+
+  @override
   String get nativeDashboardsDefaultTab => 'Standaardtabblad';
 
   @override

@@ -81,6 +81,8 @@ String? tabIcon(Map<String, Object?> card) {
 /// Its cards one at a time, swiped through sideways, with a dot for each
 /// page under them that also turns to it. `autoplay` turns the pages on
 /// its own every that many seconds, back to the first after the last.
+/// With `loop` a swipe past the last page goes on to the first, and one
+/// back from the first to the last.
 class SwipeCard extends StatefulWidget {
   const SwipeCard({super.key, required this.card, required this.scope});
 
@@ -92,10 +94,26 @@ class SwipeCard extends StatefulWidget {
 }
 
 class _SwipeCardState extends State<SwipeCard> {
-  final _pages = PageController();
+  /// Where a looping card's pager starts, far enough from its start that
+  /// swipes back never get there.
+  static const _loopStart = 10000;
+
+  late PageController _pages = _pagesAt(0);
+
+  /// The pager's own page. A looping one counts on past the last page.
+  late int _at = _pages.initialPage;
+
+  /// The pager's page that shows the first card.
+  late int _first = _pages.initialPage;
   int _page = 0;
   int _count = 0;
   Timer? _autoplay;
+
+  bool get _loops => widget.card.config['loop'] == true;
+
+  /// A pager that opens on the card at [page].
+  PageController _pagesAt(int page) =>
+      PageController(initialPage: _loops ? _loopStart + page : page);
 
   @override
   void initState() {
@@ -106,6 +124,15 @@ class _SwipeCardState extends State<SwipeCard> {
   @override
   void didUpdateWidget(SwipeCard old) {
     super.didUpdateWidget(old);
+    if ((old.card.config['loop'] == true) != _loops) {
+      // A pager of its own for each, opened on the page that shows. The
+      // old one goes once its pages have let go of it.
+      final gone = _pages;
+      _pages = _pagesAt(_page);
+      _at = _pages.initialPage;
+      _first = _at - _page;
+      WidgetsBinding.instance.addPostFrameCallback((_) => gone.dispose());
+    }
     if (old.card.config['autoplay'] != widget.card.config['autoplay']) _arm();
   }
 
@@ -117,11 +144,12 @@ class _SwipeCardState extends State<SwipeCard> {
     _autoplay = Timer.periodic(Duration(seconds: every.round()), (_) {
       if (!mounted || _count < 2 || !_pages.hasClients) return;
       final next = (_page + 1) % _count;
-      if (next == 0) {
+      if (next == 0 && !_loops) {
         _pages.jumpToPage(0);
       } else {
+        // A looping card goes on to its first page as to any other.
         _pages.animateToPage(
-          next,
+          _loops ? _at + 1 : next,
           duration: const Duration(milliseconds: 400),
           curve: Curves.easeInOut,
         );
@@ -147,9 +175,15 @@ class _SwipeCardState extends State<SwipeCard> {
       widget.card,
       editing ? null : (v) => visibilityMet(v, inputs),
     );
-    _count = pages.length;
-    if (pages.isEmpty) return const SizedBox.shrink();
+    if (pages.isEmpty) {
+      _count = 0;
+      return const SizedBox.shrink();
+    }
+    final loops = _loops;
     if (_page >= pages.length) _page = 0;
+    // A page came or went: the one that shows stays where the pager is.
+    if (loops && pages.length != _count) _first = _at - _page;
+    _count = pages.length;
     final dots = widget.card.config['show_dots'] != false && pages.length > 1;
     return LayoutBuilder(
       builder: (context, box) {
@@ -160,22 +194,34 @@ class _SwipeCardState extends State<SwipeCard> {
               // A swipe on it turns the page, never a Compass swipe.
               child: CompassClaimTouches(
                 child: PageView.builder(
+                  key: ObjectKey(_pages),
                   controller: _pages,
-                  itemCount: pages.length,
+                  // A looping card has no last page. One page alone has
+                  // nothing to turn to.
+                  itemCount: loops ? null : pages.length,
+                  physics: loops && pages.length < 2
+                      ? const NeverScrollableScrollPhysics()
+                      : null,
                   onPageChanged: (i) {
-                    setState(() => _page = i);
+                    setState(() {
+                      _at = i;
+                      _page = loops ? (i - _first) % _count : i;
+                    });
                     _arm();
                   },
-                  itemBuilder: (context, i) => Align(
-                    alignment: Alignment.topCenter,
-                    child: SizedBox(
-                      height: math.min(
-                        stackedHeight(pages[i], width, m),
-                        box.maxHeight,
+                  itemBuilder: (context, i) {
+                    final page = pages[loops ? (i - _first) % pages.length : i];
+                    return Align(
+                      alignment: Alignment.topCenter,
+                      child: SizedBox(
+                        height: math.min(
+                          stackedHeight(page, width, m),
+                          box.maxHeight,
+                        ),
+                        child: DashboardCardView(card: page, scope: scope),
                       ),
-                      child: DashboardCardView(card: pages[i], scope: scope),
-                    ),
-                  ),
+                    );
+                  },
                 ),
               ),
             ),
@@ -189,7 +235,7 @@ class _SwipeCardState extends State<SwipeCard> {
                       GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () => _pages.animateToPage(
-                          i,
+                          loops ? _at + i - _page : i,
                           duration: const Duration(milliseconds: 300),
                           curve: Curves.easeInOut,
                         ),

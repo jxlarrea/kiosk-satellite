@@ -3590,6 +3590,144 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a looping Swipe card goes round from its last page', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          for (final id in const ['a', 'b', 'c'])
+            'light.$id': {
+              's': 'on',
+              'a': {'friendly_name': 'Lamp $id'},
+            },
+        },
+      });
+      Map<String, Object?> swipe({bool loop = true, int? autoplay}) => {
+        'type': 'swipe',
+        'loop': ?(loop ? true : null),
+        'autoplay': ?autoplay,
+        'cards': [
+          {'type': 'tile', 'entity': 'light.a', 'name': 'First'},
+          {'type': 'tile', 'entity': 'light.b', 'name': 'Second'},
+          {'type': 'tile', 'entity': 'light.c', 'name': 'Third'},
+        ],
+      };
+      Future<void> drag(String from, double dx) async {
+        await tester.dragFrom(tester.getCenter(find.text(from)), Offset(dx, 0));
+        await tester.pumpAndSettle();
+      }
+
+      // The page a dot is drawn wide for.
+      int dot() => tester
+          .widgetList<AnimatedContainer>(find.byType(AnimatedContainer))
+          .toList()
+          .indexWhere((c) => c.constraints?.maxWidth == 18);
+
+      // Without it a swipe past either end stays on that page.
+      await pumpCard(tester, swipe(loop: false));
+      await drag('First', 500);
+      expect(find.text('First'), findsOneWidget);
+      await drag('First', -500);
+      await drag('Second', -500);
+      await drag('Third', -500);
+      expect(find.text('Third'), findsOneWidget);
+
+      // With it a swipe back from the first page shows the last, and one
+      // on from the last shows the first.
+      await tester.pumpWidget(const SizedBox());
+      await pumpCard(tester, swipe());
+      await tester.pumpAndSettle();
+      expect(find.text('First'), findsOneWidget);
+      expect(dot(), 0);
+      await drag('First', 500);
+      expect(find.text('Third'), findsOneWidget);
+      expect(find.text('First'), findsNothing);
+      expect(dot(), 2);
+      await drag('Third', -500);
+      expect(find.text('First'), findsOneWidget);
+      expect(dot(), 0);
+      await drag('First', -500);
+      await drag('Second', -500);
+      await drag('Third', -500);
+      expect(find.text('First'), findsOneWidget);
+      expect(dot(), 0);
+
+      // A dot turns to its page from wherever the card has got to.
+      await tester.tap(
+        find
+            .ancestor(
+              of: find.byType(AnimatedContainer),
+              matching: find.byType(GestureDetector),
+            )
+            .at(2),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Third'), findsOneWidget);
+      expect(dot(), 2);
+
+      // Turned off in the editor, the card keeps its page and its ends.
+      await pumpCard(tester, swipe(loop: false));
+      await tester.pumpAndSettle();
+      expect(find.text('Third'), findsOneWidget);
+      expect(dot(), 2);
+      await drag('Third', -500);
+      expect(find.text('Third'), findsOneWidget);
+      // And back on, it goes round from there.
+      await pumpCard(tester, swipe());
+      await tester.pumpAndSettle();
+      expect(find.text('Third'), findsOneWidget);
+      await drag('Third', -500);
+      expect(find.text('First'), findsOneWidget);
+      expect(dot(), 0);
+      expect(tester.takeException(), isNull);
+
+      // Auto advance slides on to the first page as to any other.
+      await tester.pumpWidget(const SizedBox());
+      await pumpCard(tester, swipe(autoplay: 5));
+      await tester.pumpAndSettle();
+      for (final name in const ['Second', 'Third', 'First', 'Second']) {
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pump(const Duration(milliseconds: 200));
+        // Both pages show while it slides: it did not jump.
+        expect(find.byType(DashboardCardView), findsNWidgets(3));
+        await tester.pumpAndSettle();
+        expect(find.text(name), findsOneWidget);
+      }
+      await tester.pumpWidget(const SizedBox());
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a looping Swipe card with one page does not turn', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'light.a': {
+            's': 'on',
+            'a': {'friendly_name': 'Lamp A'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'swipe',
+        'loop': true,
+        'cards': [
+          {'type': 'tile', 'entity': 'light.a', 'name': 'Only'},
+        ],
+      });
+      final at = tester.getTopLeft(find.text('Only'));
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('Only')),
+      );
+      await gesture.moveBy(const Offset(-200, 0));
+      await tester.pump();
+      expect(tester.getTopLeft(find.text('Only')), at);
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(find.text('Only'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a separator draws a line, a titled line or a space', (
       tester,
     ) async {

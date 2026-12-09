@@ -163,6 +163,7 @@
   "nativeDashboardsTabsHint": "一排标签页下的卡片，一次显示一个标签页。",
   "nativeDashboardsAutoAdvance": "自动翻页",
   "nativeDashboardsPageDots": "页面圆点",
+  "nativeDashboardsLoopPages": "循环翻页",
   "nativeDashboardsDefaultTab": "默认标签页",
   "nativeDashboardsTab": "标签页",
   "nativeDashboardsGraphMin": "最低",

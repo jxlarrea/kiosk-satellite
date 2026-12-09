@@ -45038,6 +45038,19 @@
       ]
     }
   },
+  "nativeDashboardsLoopPages": "Lặp vòng các trang",
+  "@nativeDashboardsLoopPages": {
+    "context": "Native Dashboards:Editor",
+    "description": "Swipe card setting, a switch: a swipe past the last page goes on to the first page, and a swipe back from the first page goes to the last, so the pages go round without an end.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "nativeDashboardsDefaultTab": "Tab mặc định",
   "@nativeDashboardsDefaultTab": {
     "context": "Native Dashboards:Editor",

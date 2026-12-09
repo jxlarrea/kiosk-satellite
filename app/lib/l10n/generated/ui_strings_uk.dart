@@ -12002,6 +12002,9 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsPageDots => 'Точки сторінок';
 
   @override
+  String get nativeDashboardsLoopPages => 'Зациклити сторінки';
+
+  @override
   String get nativeDashboardsDefaultTab => 'Вкладка за замовчуванням';
 
   @override

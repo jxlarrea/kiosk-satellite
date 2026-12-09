@@ -12129,6 +12129,9 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsPageDots => 'Seitenpunkte';
 
   @override
+  String get nativeDashboardsLoopPages => 'Seiten in Endlosschleife';
+
+  @override
   String get nativeDashboardsDefaultTab => 'Standard-Tab';
 
   @override

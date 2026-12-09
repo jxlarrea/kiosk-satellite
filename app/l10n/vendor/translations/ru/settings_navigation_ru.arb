@@ -163,6 +163,7 @@
   "nativeDashboardsTabsHint": "Карточки под рядом вкладок, по одной вкладке за раз.",
   "nativeDashboardsAutoAdvance": "Автолистание",
   "nativeDashboardsPageDots": "Точки страниц",
+  "nativeDashboardsLoopPages": "Зациклить страницы",
   "nativeDashboardsDefaultTab": "Вкладка по умолчанию",
   "nativeDashboardsTab": "Вкладка",
   "nativeDashboardsGraphMin": "Мин",

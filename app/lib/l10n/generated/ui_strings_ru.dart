@@ -11980,6 +11980,9 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsPageDots => 'Точки страниц';
 
   @override
+  String get nativeDashboardsLoopPages => 'Зациклить страницы';
+
+  @override
   String get nativeDashboardsDefaultTab => 'Вкладка по умолчанию';
 
   @override

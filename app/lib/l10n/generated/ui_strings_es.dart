@@ -12090,6 +12090,9 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsPageDots => 'Puntos de página';
 
   @override
+  String get nativeDashboardsLoopPages => 'Páginas en bucle';
+
+  @override
   String get nativeDashboardsDefaultTab => 'Pestaña predeterminada';
 
   @override

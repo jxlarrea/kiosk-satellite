@@ -3599,6 +3599,7 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsTabsHint': (s) => s.nativeDashboardsTabsHint,
   'nativeDashboardsAutoAdvance': (s) => s.nativeDashboardsAutoAdvance,
   'nativeDashboardsPageDots': (s) => s.nativeDashboardsPageDots,
+  'nativeDashboardsLoopPages': (s) => s.nativeDashboardsLoopPages,
   'nativeDashboardsDefaultTab': (s) => s.nativeDashboardsDefaultTab,
   'nativeDashboardsTab': (s) => s.nativeDashboardsTab,
   'nativeDashboardsGraphMin': (s) => s.nativeDashboardsGraphMin,

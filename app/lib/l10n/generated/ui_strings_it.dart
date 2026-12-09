@@ -12064,6 +12064,9 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsPageDots => 'Punti pagina';
 
   @override
+  String get nativeDashboardsLoopPages => 'Pagine a ciclo continuo';
+
+  @override
   String get nativeDashboardsDefaultTab => 'Tab predefinito';
 
   @override

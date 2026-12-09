@@ -11878,6 +11878,9 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsPageDots => 'Page dots';
 
   @override
+  String get nativeDashboardsLoopPages => 'Loop pages';
+
+  @override
   String get nativeDashboardsDefaultTab => 'Default tab';
 
   @override

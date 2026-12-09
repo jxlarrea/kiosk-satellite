@@ -20861,6 +20861,12 @@ abstract class UiStrings {
   /// **'Page dots'**
   String get nativeDashboardsPageDots;
 
+  /// Swipe card setting, a switch: a swipe past the last page goes on to the first page, and a swipe back from the first page goes to the last, so the pages go round without an end.
+  ///
+  /// In en, this message translates to:
+  /// **'Loop pages'**
+  String get nativeDashboardsLoopPages;
+
   /// Tabs card setting: the tab shown when the dashboard opens.
   ///
   /// In en, this message translates to:

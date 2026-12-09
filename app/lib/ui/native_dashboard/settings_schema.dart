@@ -588,7 +588,8 @@ List<SettingGroup> cardSettings(
       ),
     ],
     // A Swipe card turns its pages on its own every few seconds when
-    // asked, and shows a dot for each page under them.
+    // asked, shows a dot for each page under them, and goes round from
+    // its last page to its first when it loops.
     if (swipe) ...[
       SettingRow(
         id: 'autoplay',
@@ -607,6 +608,12 @@ List<SettingGroup> cardSettings(
         l.nativeDashboardsPageDots,
         on: card['show_dots'] != false,
         store: (v) => v ? null : false,
+      ),
+      toggle(
+        'loop',
+        l.nativeDashboardsLoopPages,
+        on: card['loop'] == true,
+        store: (v) => v ? true : null,
       ),
     ],
     // A Tabs card opens on its first tab unless another is picked.

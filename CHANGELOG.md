@@ -5,6 +5,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ## Unreleased
 
 ### Added
+- **Loop the pages of a Swipe card (#1790).** A native dashboard's Swipe card has a **Loop pages** switch in its settings, on the kiosk and in the remote admin. With it on, a swipe on the last page goes on to the first and a swipe back on the first goes to the last, so a set of cameras can be gone through in one direction without stopping at the end. **Auto advance** slides on to the first page the same way. It is off by default. See [Swipe and Tabs](docs/native-dashboards.md#swipe-and-tabs).
 - **A background color for each badge (#1788).** A badge of a native dashboard's Badges card has its own **Background color** in its settings, on the kiosk and in the remote admin. One badge can stand out as a warning or a reminder while the others keep the card's color. Its name, state and icon stay readable on the color in every skin. See [Badges](docs/native-dashboards.md#badges).
 
 ### Changed

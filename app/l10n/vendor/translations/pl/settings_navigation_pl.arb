@@ -163,6 +163,7 @@
   "nativeDashboardsTabsHint": "Karty pod rzędem zakładek, jedna zakładka naraz.",
   "nativeDashboardsAutoAdvance": "Automatyczne przewijanie",
   "nativeDashboardsPageDots": "Kropki stron",
+  "nativeDashboardsLoopPages": "Zapętl strony",
   "nativeDashboardsDefaultTab": "Domyślna zakładka",
   "nativeDashboardsTab": "Zakładka",
   "nativeDashboardsGraphMin": "Min",

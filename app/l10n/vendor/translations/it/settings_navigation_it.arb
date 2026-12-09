@@ -163,6 +163,7 @@
   "nativeDashboardsTabsHint": "Schede sotto una fila di tab, un tab alla volta.",
   "nativeDashboardsAutoAdvance": "Avanzamento automatico",
   "nativeDashboardsPageDots": "Punti pagina",
+  "nativeDashboardsLoopPages": "Pagine a ciclo continuo",
   "nativeDashboardsDefaultTab": "Tab predefinito",
   "nativeDashboardsTab": "Tab",
   "nativeDashboardsGraphMin": "Min",
