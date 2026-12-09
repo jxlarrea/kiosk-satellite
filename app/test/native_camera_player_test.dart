@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
-import 'dart:ui' show Size;
+import 'dart:ui' show Size, instantiateImageCodec;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/managers/camera/camera_manager.dart';
@@ -146,6 +146,50 @@ void main() {
       ];
       final buffer = MjpegBuffer()..add(part(picture));
       expect(takeJpeg(buffer), picture);
+    });
+
+    test('a picture with bytes between its segments is still a picture', () {
+      // Some cameras pad their segments. Decoders pass over the padding.
+      final first = 4 + ((jpeg[4] << 8) | jpeg[5]);
+      final padded = Uint8List.fromList([
+        ...jpeg.sublist(0, first),
+        0x00, 0x00, 0x00, 0xFF, 0x00, 0x00, //
+        ...jpeg.sublist(first),
+      ]);
+      final stream = [...part(padded), ...part(jpeg), ...part(padded)];
+      for (final size in [1, 5, stream.length]) {
+        final buffer = MjpegBuffer();
+        final got = <Uint8List>[];
+        for (var at = 0; at < stream.length; at += size) {
+          buffer.add(stream.sublist(at, (at + size).clamp(0, stream.length)));
+          while (true) {
+            final next = takeJpeg(buffer);
+            if (next == null) break;
+            got.add(next);
+          }
+        }
+        expect(got, [padded, jpeg, padded], reason: 'chunks of $size');
+      }
+    });
+
+    test('a picture with such bytes decodes', () async {
+      final first = 4 + ((jpeg[4] << 8) | jpeg[5]);
+      final padded = Uint8List.fromList([
+        ...jpeg.sublist(0, first),
+        0x00, 0x00, 0x00, //
+        ...jpeg.sublist(first),
+      ]);
+      final codec = await instantiateImageCodec(padded);
+      final frame = await codec.getNextFrame();
+      expect(frame.image.width, greaterThan(0));
+      frame.image.dispose();
+      codec.dispose();
+    });
+
+    test('bytes that only start like a picture are passed', () {
+      final buffer = MjpegBuffer()
+        ..add([0xFF, 0xD8, 0x00, 0x41, ...part(jpeg)]);
+      expect(takeJpeg(buffer), jpeg);
     });
   });
 

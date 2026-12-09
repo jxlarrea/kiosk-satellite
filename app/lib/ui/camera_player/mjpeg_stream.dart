@@ -318,12 +318,25 @@ int? _jpegEnd(MjpegBuffer b) {
       }
       coded = false;
     }
+    if (i < end && data[i] != 0xFF) {
+      // A picture opens with a marker. Past that, bytes that are no marker
+      // may lie between two segments, as some cameras pad them. Decoders
+      // pass over these, so a picture with them still shows.
+      if (i == b._soi + 2) return -1;
+      while (i < end && data[i] != 0xFF) {
+        i++;
+      }
+    }
     if (i + 1 >= end) break;
-    if (data[i] != 0xFF) return -1;
     final marker = data[i + 1];
     if (marker == 0xFF) {
       // A fill byte before the marker.
       i++;
+      continue;
+    }
+    if (marker == 0x00) {
+      // No marker either: decoders pass over it as well.
+      i += 2;
       continue;
     }
     if (marker == 0xD9) {
