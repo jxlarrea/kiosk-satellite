@@ -12,6 +12,7 @@ import '../../core/command_registry.dart';
 import '../../core/events.dart';
 import '../../core/manager.dart';
 import '../fleet/fleet_dashboards.dart';
+import '../home_assistant/forecast.dart';
 import '../kiosk/kiosk_link.dart';
 import '../camera/kiosk_cameras.dart';
 import 'dashboard_builder.dart';
@@ -1925,6 +1926,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   final _forecasts =
       <String, ({ValueNotifier<List<Map>?> value, int handle, int refs})>{};
 
+  /// The `twice_daily` subscription of each forecast whose entity has no
+  /// daily one, by entity.
+  final _forecastHalves = <String, int>{};
+
   /// When each forecast no card watches any more was let go. It is kept
   /// two minutes, so a card drawn again shows its days at once, and
   /// dropped by [_dropOldForecasts].
@@ -2048,6 +2053,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       final kept = _forecasts.remove(entity);
       if (kept == null) continue;
       socket.unsubscribe(kept.handle);
+      final halves = _forecastHalves.remove(entity);
+      if (halves != null) socket.unsubscribe(halves);
       kept.value.dispose();
     }
   }
@@ -2055,6 +2062,13 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// The daily forecast of weather entity [entity], as Home Assistant's
   /// `weather/subscribe_forecast` sends it, kept current while watched.
   /// Each watch is ended with [releaseForecast].
+  ///
+  /// An entity with no daily forecast, as the National Weather Service's,
+  /// gives its `twice_daily` one as days through [foldTwiceDaily] (issue
+  /// #1823). Home Assistant refuses the daily subscription for it, and the
+  /// refusal opens the other. The daily one stays asked for on every
+  /// reconnect, so an entity that was unavailable the first time still
+  /// gets its daily forecast.
   ValueListenable<List<Map>?> watchForecast(String entity) {
     _forecastLetGo.remove(entity);
     final kept = _forecasts[entity];
@@ -2075,12 +2089,21 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       },
       (event) {
         final list = event['forecast'];
-        if (list is List) {
-          value.value = [
-            for (final f in list)
-              if (f is Map) f,
-          ];
-        }
+        if (list is! List) return;
+        final halves = _forecastHalves.remove(entity);
+        if (halves != null) socket.unsubscribe(halves);
+        value.value = [
+          for (final f in list)
+            if (f is Map) f,
+        ];
+      },
+      onError: (_) {
+        if (_forecasts[entity]?.value != value) return;
+        _forecastHalves[entity] ??= socket.subscribe({
+          'type': 'weather/subscribe_forecast',
+          'entity_id': entity,
+          'forecast_type': 'twice_daily',
+        }, (event) => value.value = foldTwiceDaily(event['forecast']));
       },
     );
     _forecasts[entity] = (value: value, handle: handle, refs: 1);

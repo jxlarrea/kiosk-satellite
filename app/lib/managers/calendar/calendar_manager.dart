@@ -8,6 +8,7 @@ import '../../core/command_registry.dart';
 import '../../core/events.dart';
 import '../../core/manager.dart';
 import '../analytics/usage_counters.dart';
+import '../home_assistant/forecast.dart';
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
 import '../voice/ha_socket.dart';
@@ -744,18 +745,31 @@ class CalendarManager extends Manager implements CalendarStore {
       forecast.value = const {};
       return;
     }
+    // The daily forecast, or else the twice daily one as days, for an
+    // integration with no daily forecast (issue #1823).
+    Future<Future<void> Function()> subscribe(String type) => _socket.subscribe(
+      {
+        'type': 'weather/subscribe_forecast',
+        'entity_id': entity,
+        'forecast_type': type,
+      },
+      (event) {
+        if (generation != _generation) return;
+        forecast.value = parseForecast(
+          type == 'daily'
+              ? event['forecast']
+              : foldTwiceDaily(event['forecast']),
+        );
+      },
+    );
     try {
-      final end = await _socket.subscribe(
-        {
-          'type': 'weather/subscribe_forecast',
-          'entity_id': entity,
-          'forecast_type': 'daily',
-        },
-        (event) {
-          if (generation != _generation) return;
-          forecast.value = parseForecast(event['forecast']);
-        },
-      );
+      Future<void> Function() end;
+      try {
+        end = await subscribe('daily');
+      } on HaError catch (e) {
+        if (e.code != forecastNotSupported) rethrow;
+        end = await subscribe('twice_daily');
+      }
       if (generation != _generation) {
         await end();
         return;
@@ -951,15 +965,15 @@ class CalendarManager extends Manager implements CalendarStore {
   }
 }
 
-/// The daily forecast `weather/subscribe_forecast` sends, by local date.
+/// The daily forecast `weather/subscribe_forecast` sends, by the date
+/// [forecastDay] reads from each entry.
 Map<DateTime, DayForecast> parseForecast(Object? raw) {
   if (raw is! List) return const {};
   final out = <DateTime, DayForecast>{};
   for (final item in raw) {
     if (item is! Map) continue;
-    final when = DateTime.tryParse('${item['datetime'] ?? ''}');
-    if (when == null) continue;
-    final day = dateOnly(when.isUtc ? when.toLocal() : when);
+    final day = forecastDay(item['datetime']);
+    if (day == null) continue;
     double? number(Object? v) => v is num ? v.toDouble() : null;
     out.putIfAbsent(
       day,

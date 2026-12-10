@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 
 import '../../core/locale_dates.dart';
 import '../../l10n/messages.dart';
+import '../../managers/home_assistant/forecast.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../mdi_icon.dart';
@@ -1297,13 +1298,16 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
         final nowTemp =
             double.tryParse(sensor == null ? '' : store[sensor]?.state ?? '') ??
             (weather?.attributes['temperature'] as num?)?.toDouble();
+        // A day with a low and no high is the night left of today, from
+        // an integration with a twice daily forecast.
         final days = [
           for (final f in _forecast?.value ?? const <Map>[])
-            if (f['datetime'] is String && f['temperature'] is num)
+            if (f['datetime'] is String &&
+                (f['temperature'] is num || f['templow'] is num))
               (
-                day: DateTime.tryParse(f['datetime'] as String)?.toLocal(),
+                day: forecastDay(f['datetime']),
                 condition: f['condition'] as String?,
-                high: (f['temperature'] as num).toDouble(),
+                high: (f['temperature'] as num?)?.toDouble(),
                 low: (f['templow'] as num?)?.toDouble(),
               ),
         ].where((d) => d.day != null).take(rowsWanted).toList();
@@ -1332,7 +1336,7 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
             : null;
         // The week's scale for the bars, with today's temperature in it.
         final temps = [
-          for (final d in days) ...[d.high, ?d.low],
+          for (final d in days) ...[?d.high, ?d.low],
           ?nowTemp,
         ];
         final lo = temps.isEmpty ? 0.0 : temps.reduce(math.min);
@@ -1512,8 +1516,8 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
                                     painter: _TemperatureBar(
                                       lo: lo,
                                       hi: hi,
-                                      low: d.low ?? d.high,
-                                      high: d.high,
+                                      low: (d.low ?? d.high)!,
+                                      high: (d.high ?? d.low)!,
                                       now: i == 0 ? nowTemp : null,
                                       track: t.box,
                                       color: (v) =>

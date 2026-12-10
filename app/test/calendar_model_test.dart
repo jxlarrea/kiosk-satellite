@@ -328,4 +328,26 @@ void main() {
     expect(forecast[day]!.low, 54);
     expect(forecast, hasLength(1));
   });
+
+  test('a forecast day stamped midnight UTC keeps its date', () {
+    // Open-Meteo's stamp, which west of UTC read as the evening before
+    // and put each day's weather on the day before it (issue #1823).
+    final forecast = parseForecast([
+      {
+        'datetime': '2026-12-10T00:00:00+00:00',
+        'condition': 'sunny',
+        'temperature': 52,
+        'templow': 35,
+      },
+      {
+        'datetime': '2026-12-11T00:00:00+00:00',
+        'condition': 'rainy',
+        'temperature': 48,
+        'templow': 31,
+      },
+    ]);
+    expect(forecast.keys, [DateTime(2026, 12, 10), DateTime(2026, 12, 11)]);
+    expect(forecast[DateTime(2026, 12, 10)]!.high, 52);
+    expect(forecast[DateTime(2026, 12, 11)]!.condition, 'rainy');
+  });
 }

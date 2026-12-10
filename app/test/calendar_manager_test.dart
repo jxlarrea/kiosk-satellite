@@ -27,6 +27,12 @@ class _FakeSocket extends HaSocket {
   final features = <String, int>{};
   int ended = 0;
 
+  /// The forecast types asked for, in order, the entries each one sends
+  /// and whether the weather entity has no daily forecast.
+  final forecastTypes = <String>[];
+  final forecasts = <String, List<Map<String, Object?>>>{};
+  bool noDaily = false;
+
   @override
   bool get connected => true;
 
@@ -55,6 +61,20 @@ class _FakeSocket extends HaSocket {
               },
           },
         }),
+      );
+      return () async {};
+    }
+    if (command['type'] == 'weather/subscribe_forecast') {
+      final type = '${command['forecast_type']}';
+      forecastTypes.add(type);
+      if (noDaily && type == 'daily') {
+        throw HaError(
+          'The weather entity does not support forecast type: daily',
+          code: 'forecast_not_supported',
+        );
+      }
+      Future.microtask(
+        () => onEvent({'type': type, 'forecast': forecasts[type] ?? const []}),
       );
       return () async {};
     }
@@ -200,6 +220,59 @@ void main() {
     await settle();
     expect(socket.ended, 2);
     expect(calendar.snapshot.value.link, CalendarLink.idle);
+  });
+
+  test('the weather comes from the daily forecast', () async {
+    await build();
+    await settings.set(defs.calendarWeatherEntity, 'weather.home');
+    socket.forecasts['daily'] = [
+      {
+        'datetime': '2026-10-19T00:00:00+00:00',
+        'condition': 'sunny',
+        'temperature': 68,
+        'templow': 54,
+      },
+    ];
+    final holder = Object();
+    calendar.watch(holder, DateTime(2026, 10, 18), DateTime(2026, 10, 25));
+    await settle();
+    expect(socket.forecastTypes, ['daily']);
+    final day = calendar.forecast.value[DateTime(2026, 10, 19)]!;
+    expect(day.high, 68);
+    expect(day.low, 54);
+    calendar.unwatch(holder);
+  });
+
+  test('an entity with no daily forecast gives its twice daily one', () async {
+    await build();
+    await settings.set(defs.calendarWeatherEntity, 'weather.knyc');
+    socket.noDaily = true;
+    String at(int hour) =>
+        DateTime(2026, 10, 19, hour).toUtc().toIso8601String();
+    socket.forecasts['twice_daily'] = [
+      {
+        'datetime': at(6),
+        'is_daytime': true,
+        'condition': 'sunny',
+        'temperature': 68,
+      },
+      {
+        'datetime': at(18),
+        'is_daytime': false,
+        'condition': 'clear-night',
+        'temperature': 54,
+      },
+    ];
+    final holder = Object();
+    calendar.watch(holder, DateTime(2026, 10, 18), DateTime(2026, 10, 25));
+    await settle();
+    expect(socket.forecastTypes, ['daily', 'twice_daily']);
+    final day = calendar.forecast.value[DateTime(2026, 10, 19)]!;
+    expect(day.condition, 'sunny');
+    expect(day.high, 68);
+    expect(day.low, 54);
+    expect(calendar.forecast.value, hasLength(1));
+    calendar.unwatch(holder);
   });
 
   test('a span inside the subscribed one needs no new subscription', () async {

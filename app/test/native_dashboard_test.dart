@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/core/event_bus.dart';
+import 'package:kiosk_satellite/core/locale_dates.dart';
 import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_editing.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_media.dart';
@@ -269,8 +270,13 @@ class _FakeSocket extends DashboardHaSocket {
     _ => null,
   };
 
-  /// The forecast subscription's events go here.
+  /// The daily forecast subscription's events go here, and Home
+  /// Assistant's refusal of it for an entity with no daily forecast.
   void Function(Map event)? forecastEvents;
+  void Function(String error)? forecastRefused;
+
+  /// The twice daily forecast subscriptions opened, by handle.
+  final halfDayEvents = <int, void Function(Map event)>{};
 
   /// The templates cards subscribed to, by template, with where their
   /// results and errors go.
@@ -286,10 +292,15 @@ class _FakeSocket extends DashboardHaSocket {
     void Function(Map) onEvent, {
     void Function(String error)? onError,
   }) {
-    if (message['type'] == 'weather/subscribe_forecast') {
-      forecastEvents = onEvent;
-    }
     final handle = ++_handles;
+    if (message['type'] == 'weather/subscribe_forecast') {
+      if (message['forecast_type'] == 'daily') {
+        forecastEvents = onEvent;
+        forecastRefused = onError;
+      } else {
+        halfDayEvents[handle] = onEvent;
+      }
+    }
     if (message['type'] == 'render_template') {
       final template = '${message['template']}';
       templates[template] = (onEvent, onError);
@@ -4915,6 +4926,133 @@ void main() {
       expect(find.text('25°C'), findsNWidgets(3));
       final digits = '${now.minute}'.padLeft(2, '0');
       expect(find.textContaining(':$digits'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a clock and weather card lists a twice daily forecast', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'weather.knyc': {
+            's': 'sunny',
+            'a': {'temperature': 27, 'temperature_unit': '°C'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'clock-weather',
+        'entity': 'weather.knyc',
+      });
+      // The National Weather Service has no daily forecast: Home Assistant
+      // refuses that subscription, and the twice daily one is opened.
+      expect(socket.halfDayEvents, isEmpty);
+      socket.forecastRefused!(
+        'The weather entity does not support forecast type: daily',
+      );
+      expect(socket.halfDayEvents, hasLength(1));
+      // Refused again as the connection comes back: still the one.
+      socket.forecastRefused!(
+        'The weather entity does not support forecast type: daily',
+      );
+      expect(socket.halfDayEvents, hasLength(1));
+      final now = DateTime.now();
+      String at(int days, int hour) => DateTime(
+        now.year,
+        now.month,
+        now.day + days,
+        hour,
+      ).toUtc().toIso8601String();
+      Map<String, Object?> half(int days, bool daytime, int temperature) => {
+        'datetime': at(days, daytime ? 6 : 18),
+        'is_daytime': daytime,
+        'condition': daytime ? 'sunny' : 'clear-night',
+        'temperature': temperature,
+      };
+      socket.halfDayEvents.values.single({
+        'type': 'twice_daily',
+        'forecast': [
+          // The evening: what is left of today is its night.
+          half(0, false, 11),
+          half(1, true, 21),
+          half(1, false, 13),
+          half(2, true, 22),
+          half(2, false, 14),
+        ],
+      });
+      await tester.pump();
+      for (final shown in ['11°C', '21°C', '13°C', '22°C', '14°C']) {
+        expect(find.text(shown), findsOneWidget, reason: shown);
+      }
+      for (var i = 0; i < 3; i++) {
+        expect(
+          find.text(shortWeekdayName(now.add(Duration(days: i)))),
+          findsOneWidget,
+        );
+      }
+      expect(tester.takeException(), isNull);
+
+      // A daily forecast after all, as from an entity that was not ready
+      // the first time: the twice daily subscription ends.
+      final half0 = socket.halfDayEvents.keys.single;
+      socket.forecastEvents!({
+        'type': 'daily',
+        'forecast': [
+          {
+            'datetime': now.toIso8601String(),
+            'condition': 'sunny',
+            'temperature': 31,
+            'templow': 25,
+          },
+        ],
+      });
+      await tester.pump();
+      expect(socket.unsubscribed, contains(half0));
+      expect(find.text('31°C'), findsOneWidget);
+      expect(find.text('21°C'), findsNothing);
+    });
+
+    testWidgets('a clock and weather card names the day of a date', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'weather.home': {
+            's': 'sunny',
+            'a': {'temperature': 27, 'temperature_unit': '°C'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'clock-weather',
+        'entity': 'weather.home',
+      });
+      // Open-Meteo stamps each day at midnight UTC, which west of UTC is
+      // the evening before in local time (issue #1823).
+      final now = DateTime.now();
+      socket.forecastEvents!({
+        'type': 'daily',
+        'forecast': [
+          for (var i = 0; i < 3; i++)
+            {
+              'datetime': DateTime.utc(
+                now.year,
+                now.month,
+                now.day + i,
+              ).toIso8601String(),
+              'condition': 'sunny',
+              'temperature': 31,
+              'templow': 25,
+            },
+        ],
+      });
+      await tester.pump();
+      for (var i = -1; i < 3; i++) {
+        expect(
+          find.text(shortWeekdayName(now.add(Duration(days: i)))),
+          i < 0 ? findsNothing : findsOneWidget,
+        );
+      }
       expect(tester.takeException(), isNull);
     });
 
