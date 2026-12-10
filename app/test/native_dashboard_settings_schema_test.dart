@@ -1171,6 +1171,17 @@ void main() {
     expect(feature.apply!(true)['features'], [
       {'type': 'select-options'},
     ]);
+
+    groups = cardSettings(context, {
+      'type': 'tile',
+      'entity': 'fan.bedroom',
+    }, h24: false);
+    final speed = row(groups, 'feature:fan-speed');
+    expect(speed.title, 'Fan speed');
+    expect(speed.value, isFalse);
+    expect(speed.apply!(true)['features'], [
+      {'type': 'fan-speed'},
+    ]);
   });
 
   testWidgets('a person shows their photo where asked', (tester) async {

@@ -278,6 +278,11 @@ class _FakeSocket extends DashboardHaSocket {
   /// The twice daily forecast subscriptions opened, by handle.
   final halfDayEvents = <int, void Function(Map event)>{};
 
+  /// The hourly forecast subscriptions opened, by handle, and Home
+  /// Assistant's refusal of each twice daily or hourly one.
+  final hourlyEvents = <int, void Function(Map event)>{};
+  final foldedRefused = <int, void Function(String error)?>{};
+
   /// The templates cards subscribed to, by template, with where their
   /// results and errors go.
   final templates =
@@ -298,7 +303,11 @@ class _FakeSocket extends DashboardHaSocket {
         forecastEvents = onEvent;
         forecastRefused = onError;
       } else {
-        halfDayEvents[handle] = onEvent;
+        (message['forecast_type'] == 'hourly'
+                ? hourlyEvents
+                : halfDayEvents)[handle] =
+            onEvent;
+        foldedRefused[handle] = onError;
       }
     }
     if (message['type'] == 'render_template') {
@@ -4736,6 +4745,284 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a fan tile sets the speed with a button for each', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'fan.bedroom': {
+            's': 'on',
+            'a': {
+              'friendly_name': 'Bedroom fan',
+              'supported_features': 1,
+              'percentage': 33,
+              'percentage_step': 33.333333333333336,
+            },
+          },
+        },
+      });
+      final tile = {
+        'type': 'tile',
+        'entity': 'fan.bedroom',
+        'features': [
+          {'type': 'fan-speed'},
+        ],
+      };
+      expect(DashboardCard.fromJson(tile, 'card').grid.rows, 2);
+      await pumpCard(tester, tile);
+      // Off and the fan's three speeds, the one it runs at picked.
+      ModeButton button(int percentage) => tester.widget<ModeButton>(
+        find.byKey(ValueKey('fan-speed-$percentage')),
+      );
+      expect(find.byType(ModeButton), findsNWidgets(4));
+      expect(
+        [
+          for (final p in [0, 33, 67, 100]) button(p).on,
+        ],
+        [false, true, false, false],
+      );
+      expect(button(0).icon, 'mdi:fan-off');
+      expect(button(100).icon, 'mdi:fan-speed-3');
+      await tester.tap(find.byKey(const ValueKey('fan-speed-67')));
+      expect(
+        socket.calls.last,
+        'fan.set_percentage fan.bedroom {percentage: 67}',
+      );
+      await tester.tap(find.byKey(const ValueKey('fan-speed-0')));
+      expect(socket.calls.last, 'fan.turn_off fan.bedroom');
+
+      // Off: the off button is the one picked.
+      manager.entities.applyCompressed({
+        'c': {
+          'fan.bedroom': {
+            '+': {'s': 'off'},
+          },
+        },
+      });
+      await tester.pump();
+      expect(button(0).on, isTrue);
+      expect(button(33).on, isFalse);
+
+      // A fan with more than four speeds takes a bar, set to the nearest
+      // of its speeds.
+      manager.entities.applyCompressed({
+        'c': {
+          'fan.bedroom': {
+            '+': {
+              's': 'on',
+              'a': {'percentage': 50, 'percentage_step': 10},
+            },
+          },
+        },
+      });
+      await tester.pump();
+      expect(find.byType(ModeButton), findsNothing);
+      final bar = tester.getRect(find.byType(FeatureSlider));
+      await tester.tapAt(Offset(bar.left + bar.width * .72, bar.center.dy));
+      expect(
+        socket.calls.last,
+        'fan.set_percentage fan.bedroom {percentage: 70}',
+      );
+
+      // A fan in a preset mode, such as an air purifier on auto, is on
+      // and reports no speed: none of its buttons is picked.
+      manager.entities.applyCompressed({
+        'c': {
+          'fan.bedroom': {
+            '+': {
+              'a': {'percentage': null, 'percentage_step': 25},
+            },
+          },
+        },
+      });
+      await tester.pump();
+      expect(find.byType(ModeButton), findsNWidgets(5));
+      expect([
+        for (final p in [0, 25, 50, 75, 100]) button(p).on,
+      ], everyElement(isFalse));
+      expect(button(100).icon, 'mdi:fan-plus');
+
+      // A fan that takes no speed is off or on.
+      manager.entities.applyCompressed({
+        'c': {
+          'fan.bedroom': {
+            '+': {
+              'a': {'supported_features': 0},
+            },
+          },
+        },
+      });
+      await tester.pump();
+      expect(find.byType(ModeButton), findsNWidgets(2));
+      expect(button(100).icon, 'mdi:fan');
+      expect(button(100).on, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a lock and a battery wear the color of their state', (
+      tester,
+    ) async {
+      EntityState lock(String state) =>
+          EntityState(entityId: 'lock.front', state: state);
+      EntityState battery(String level) => EntityState(
+        entityId: 'sensor.phone_battery',
+        state: level,
+        attributes: const {'device_class': 'battery'},
+      );
+      late BuildContext context;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Builder(
+            builder: (c) {
+              context = c;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      // In every theme, the ones without Home Assistant's colors too: a
+      // lock was one green there, locked or not.
+      for (final id in ['default', 'glass', 'notebook', 'wood']) {
+        final t = DashboardTheme.of(context, id: id);
+        final locked = t.domainColor(lock('locked'));
+        final unlocked = t.domainColor(lock('unlocked'));
+        final moving = t.domainColor(lock('unlocking'));
+        expect({locked, unlocked, moving}, hasLength(3), reason: id);
+        expect(t.domainColor(lock('jammed')), unlocked, reason: id);
+        expect(t.domainColor(lock('locking')), moving, reason: id);
+        // A battery: green from 70%, orange from 30% and red under it.
+        expect(t.domainColor(battery('100')), locked, reason: id);
+        expect(t.domainColor(battery('70')), locked, reason: id);
+        expect(t.domainColor(battery('69')), moving, reason: id);
+        expect(t.domainColor(battery('30')), moving, reason: id);
+        expect(t.domainColor(battery('29')), unlocked, reason: id);
+      }
+      expect(wearsStateColor(lock('locked')), isTrue);
+      expect(wearsStateColor(lock('unavailable')), isFalse);
+      expect(wearsStateColor(battery('40')), isTrue);
+      expect(wearsStateColor(battery('unavailable')), isFalse);
+      // Any other sensor has no color of its own.
+      expect(
+        wearsStateColor(
+          const EntityState(entityId: 'sensor.power', state: '40'),
+        ),
+        isFalse,
+      );
+      // Home Assistant's icon for the level.
+      expect(batteryIcon(100), 'mdi:battery');
+      expect(batteryIcon(96), 'mdi:battery');
+      expect(batteryIcon(84), 'mdi:battery-80');
+      expect(batteryIcon(45), 'mdi:battery-50');
+      expect(batteryIcon(8), 'mdi:battery-10');
+      expect(batteryIcon(5), 'mdi:battery-alert-variant-outline');
+
+      // On a tile the battery's icon is the level's, in its color.
+      manager.entities.applyCompressed({
+        'a': {
+          'sensor.phone_battery': {
+            's': '18',
+            'a': {
+              'friendly_name': 'Phone',
+              'device_class': 'battery',
+              'unit_of_measurement': '%',
+            },
+          },
+          'lock.front': {
+            's': 'locked',
+            'a': {'friendly_name': 'Front door'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'tile',
+        'entity': 'sensor.phone_battery',
+      });
+      final theme = DashboardTheme.of(context);
+      var icon = tester.widget<MdiIcon>(find.byType(MdiIcon));
+      expect(icon.name, 'mdi:battery-20');
+      expect(icon.color, theme.domainColor(battery('18')));
+      expect(icon.color, isNot(theme.domainColor(battery('90'))));
+
+      // In a list a locked lock is green and no longer muted, and the
+      // battery is red.
+      await pumpCard(tester, {
+        'type': 'glance',
+        'entities': ['lock.front', 'sensor.phone_battery'],
+      });
+      final icons = tester.widgetList<MdiIcon>(find.byType(MdiIcon)).toList();
+      expect(icons[0].color, theme.domainColor(lock('locked')));
+      expect(icons[1].color, theme.domainColor(battery('18')));
+      icon = icons[0];
+      expect(icon.color, isNot(theme.muted));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a fan sets its speed and its power in more info', (
+      tester,
+    ) async {
+      manager.open('office');
+      manager.entities.applyCompressed({
+        'a': {
+          'fan.bedroom': {
+            's': 'on',
+            'a': {
+              'friendly_name': 'Bedroom fan',
+              'supported_features': 1,
+              'percentage': 33,
+              'percentage_step': 33.333333333333336,
+            },
+          },
+        },
+      });
+      await pumpScreen(tester, const Size(1280, 800));
+      manager.showMoreInfo('fan.bedroom');
+      await tester.pumpAndSettle();
+      expect(find.text('33%', findRichText: true), findsOneWidget);
+      // A touch three quarters up the bar comes to rest on the nearest
+      // of the fan's three speeds.
+      final bar = tester.getRect(find.bySemanticsLabel('Speed'));
+      await tester.tapAt(Offset(bar.center.dx, bar.top + bar.height * .25));
+      await tester.pump();
+      expect(
+        socket.calls.last,
+        'fan.set_percentage fan.bedroom {percentage: 67}',
+      );
+      expect(find.text('67%', findRichText: true), findsOneWidget);
+      // The bottom of the bar is off.
+      await tester.tapAt(Offset(bar.center.dx, bar.bottom - 4));
+      await tester.pump();
+      expect(socket.calls.last, 'fan.turn_off fan.bedroom');
+      // The power button under it.
+      await tester.tap(find.bySemanticsLabel('Turn off'));
+      expect(socket.calls.last, 'fan.turn_off fan.bedroom');
+      manager.entities.applyCompressed({
+        'c': {
+          'fan.bedroom': {
+            '+': {'s': 'off'},
+          },
+        },
+      });
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Turn on'));
+      expect(socket.calls.last, 'fan.turn_on fan.bedroom');
+      expect(tester.takeException(), isNull);
+
+      // A fan that takes no speed keeps the big toggle.
+      manager.entities.applyCompressed({
+        'c': {
+          'fan.bedroom': {
+            '+': {
+              'a': {'supported_features': 0},
+            },
+          },
+        },
+      });
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Speed'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a sensor shows the decimals Home Assistant sets for it', (
       tester,
     ) async {
@@ -5010,6 +5297,77 @@ void main() {
       expect(socket.unsubscribed, contains(half0));
       expect(find.text('31°C'), findsOneWidget);
       expect(find.text('21°C'), findsNothing);
+    });
+
+    testWidgets('a clock and weather card lists an hourly forecast as days', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'weather.openweathermap': {
+            's': 'cloudy',
+            'a': {'temperature': 9, 'temperature_unit': '°C'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'clock-weather',
+        'entity': 'weather.openweathermap',
+      });
+      // OpenWeatherMap's free forecast is hourly alone: Home Assistant
+      // refuses the daily subscription and then the twice daily one.
+      const refusal = 'The weather entity does not support forecast type';
+      socket.forecastRefused!(refusal);
+      final half = socket.halfDayEvents.keys.single;
+      expect(socket.hourlyEvents, isEmpty);
+      socket.foldedRefused[half]!(refusal);
+      expect(socket.unsubscribed, contains(half));
+      final hourly = socket.hourlyEvents.keys.single;
+      // Refused again as the connection comes back: the hourly one stays.
+      socket.forecastRefused!(refusal);
+      expect(socket.halfDayEvents, hasLength(1));
+      expect(socket.hourlyEvents, hasLength(1));
+      final now = DateTime.now();
+      Map<String, Object?> hour(int days, int hour, int temperature) => {
+        'datetime': DateTime(
+          now.year,
+          now.month,
+          now.day + days,
+          hour,
+        ).toUtc().toIso8601String(),
+        'condition': 'cloudy',
+        'temperature': temperature,
+      };
+      socket.hourlyEvents[hourly]!({
+        'type': 'hourly',
+        'forecast': [
+          hour(1, 3, 12),
+          hour(1, 9, 16),
+          hour(1, 15, 23),
+          hour(1, 21, 14),
+          hour(2, 3, 11),
+          hour(2, 15, 24),
+        ],
+      });
+      await tester.pump();
+      for (final shown in ['12°C', '23°C', '11°C', '24°C']) {
+        expect(find.text(shown), findsOneWidget, reason: shown);
+      }
+      expect(find.text('16°C'), findsNothing);
+      for (var i = 1; i < 3; i++) {
+        expect(
+          find.text(shortWeekdayName(now.add(Duration(days: i)))),
+          findsOneWidget,
+        );
+      }
+      expect(tester.takeException(), isNull);
+
+      // An entity that was not ready has every forecast refused: nothing
+      // stays open, so the next reconnect starts over.
+      socket.foldedRefused[hourly]!(refusal);
+      expect(socket.unsubscribed, contains(hourly));
+      socket.forecastRefused!(refusal);
+      expect(socket.halfDayEvents, hasLength(2));
     });
 
     testWidgets('a clock and weather card names the day of a date', (

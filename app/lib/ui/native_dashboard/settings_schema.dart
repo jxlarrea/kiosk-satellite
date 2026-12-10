@@ -2022,6 +2022,7 @@ List<SettingGroup> cardSettings(
           'light-brightness' => l.nativeDashboardsLightBrightness,
           'cover-open-close' => l.nativeDashboardsCoverOpenClose,
           'select-options' => l.nativeDashboardsSelectOptions,
+          'fan-speed' => l.nativeDashboardsFanSpeed,
           'climate-fan-modes' => l.nativeDashboardsFanModes,
           'climate-swing-modes' => l.nativeDashboardsSwingModes,
           'climate-swing-horizontal-modes' =>

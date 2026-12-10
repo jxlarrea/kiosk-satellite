@@ -297,6 +297,7 @@
   "nativeDashboardsLightBrightness": "Luminosité",
   "nativeDashboardsCoverOpenClose": "Ouvrir et fermer le volet",
   "nativeDashboardsSelectOptions": "Options de sélection",
+  "nativeDashboardsFanSpeed": "Vitesse du ventilateur",
   "nativeDashboardsHvacModes": "Modes CVC",
   "nativeDashboardsEmptyView": "Cette vue n'a pas encore de cartes.",
   "nativeDashboardsAddDock": "Ajouter un dock",

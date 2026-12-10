@@ -35652,5 +35652,11 @@
     "translation": "228d768f8ac68d503d27189c8049246c28345f2c91a48ea5b59905e91b14a857",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "nativeDashboardsFanSpeed": {
+    "source": "cc75e574fd21a11b26b3dd4441a95583ca69579e12dff288fde1dab4ead28f92",
+    "translation": "491f6bd8f0c5b48e1e01e5755760952ef8b5c62edd362a25207fe15c49713581",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

@@ -21647,6 +21647,12 @@ abstract class UiStrings {
   /// **'Select options'**
   String get nativeDashboardsSelectOptions;
 
+  /// Tile feature: buttons or a bar that set a fan's speed, as Home Assistant calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'Fan speed'**
+  String get nativeDashboardsFanSpeed;
+
   /// Thermostat feature: a button per mode, as Home Assistant calls it.
   ///
   /// In en, this message translates to:

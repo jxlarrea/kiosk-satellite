@@ -297,6 +297,7 @@
   "nativeDashboardsLightBrightness": "Яркость света",
   "nativeDashboardsCoverOpenClose": "Открыть и закрыть шторы",
   "nativeDashboardsSelectOptions": "Варианты выбора",
+  "nativeDashboardsFanSpeed": "Скорость вентилятора",
   "nativeDashboardsHvacModes": "Режимы климата",
   "nativeDashboardsEmptyView": "В этом виде пока нет карточек.",
   "nativeDashboardsAddDock": "Добавить док",

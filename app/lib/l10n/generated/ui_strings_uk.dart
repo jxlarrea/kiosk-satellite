@@ -12413,6 +12413,9 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsSelectOptions => 'Варіанти вибору';
 
   @override
+  String get nativeDashboardsFanSpeed => 'Швидкість вентилятора';
+
+  @override
   String get nativeDashboardsHvacModes => 'Режими клімату';
 
   @override

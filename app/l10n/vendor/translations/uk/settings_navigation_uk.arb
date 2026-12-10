@@ -297,6 +297,7 @@
   "nativeDashboardsLightBrightness": "Яскравість світла",
   "nativeDashboardsCoverOpenClose": "Відкрити й закрити штору",
   "nativeDashboardsSelectOptions": "Варіанти вибору",
+  "nativeDashboardsFanSpeed": "Швидкість вентилятора",
   "nativeDashboardsHvacModes": "Режими клімату",
   "nativeDashboardsEmptyView": "У цьому виді ще немає карток.",
   "nativeDashboardsAddDock": "Додати док-панель",

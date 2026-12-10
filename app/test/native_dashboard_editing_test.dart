@@ -219,6 +219,7 @@ void main() {
     expect(withField(card, 'name', ''), isNot(contains('name')));
     expect(withField(card, 'name', 'Hall')['name'], 'Hall');
     expect(tileFeaturesFor('light.a'), ['light-brightness']);
+    expect(tileFeaturesFor('fan.a'), ['fan-speed']);
     expect(tileFeaturesFor('switch.a'), isEmpty);
   });
 

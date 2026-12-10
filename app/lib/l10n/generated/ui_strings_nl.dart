@@ -12430,6 +12430,9 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsSelectOptions => 'Selectieopties';
 
   @override
+  String get nativeDashboardsFanSpeed => 'Ventilatorsnelheid';
+
+  @override
   String get nativeDashboardsHvacModes => 'HVAC-modi';
 
   @override

@@ -297,6 +297,7 @@
   "nativeDashboardsLightBrightness": "灯光亮度",
   "nativeDashboardsCoverOpenClose": "窗帘开关",
   "nativeDashboardsSelectOptions": "选择选项",
+  "nativeDashboardsFanSpeed": "风扇速度",
   "nativeDashboardsHvacModes": "空调模式",
   "nativeDashboardsEmptyView": "此视图还没有卡片。",
   "nativeDashboardsAddDock": "添加停靠栏",

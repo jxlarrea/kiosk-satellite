@@ -763,11 +763,32 @@ class DashboardTheme {
         dark ? const Color(0xFFF08A5D) : const Color(0xFFC4541F),
       'climate' ||
       'fan' => dark ? const Color(0xFF7FB0E6) : const Color(0xFF2F6FB0),
-      'lock' => dark ? const Color(0xFF7CC795) : const Color(0xFF2F7D4A),
+      // Green locked, red unlocked or jammed and orange on the way, as
+      // Home Assistant colors a lock.
+      'lock' => switch (s?.state) {
+        'locked' => _stateGreen,
+        'locking' || 'unlocking' || 'opening' => _stateOrange,
+        _ => _stateRed,
+      },
+      'sensor' when batteryLevel(s) != null => switch (batteryLevel(s)!) {
+        >= 70 => _stateGreen,
+        >= 30 => _stateOrange,
+        _ => _stateRed,
+      },
       'cover' => dark ? const Color(0xFFB9A0E6) : const Color(0xFF6B4FA3),
       _ => primary,
     };
   }
+
+  /// The colors a state that is fine, on its way or wrong takes in a theme
+  /// without Home Assistant's colors: a lock locked, locking or unlocked,
+  /// and a battery full, half empty or low.
+  Color get _stateGreen =>
+      dark ? const Color(0xFF7CC795) : const Color(0xFF2F7D4A);
+  Color get _stateOrange =>
+      dark ? const Color(0xFFF0A95D) : const Color(0xFFB56A12);
+  Color get _stateRed =>
+      dark ? const Color(0xFFEF8A80) : const Color(0xFFC0392B);
 
   /// [color] at a soft strength over the card, for icon discs and fills.
   /// On glass it is the color itself, see-through, as the chips' discs are.
@@ -1266,6 +1287,12 @@ Color _googleHomeStateColor(EntityState? s, _Palette p) {
       _ => p.red,
     },
     'media_player' => p.lightBlue,
+    // A battery by its level, as Home Assistant's high, medium and low.
+    'sensor' when batteryLevel(s) != null => switch (batteryLevel(s)!) {
+      >= 70 => p.green,
+      >= 30 => p.orange,
+      _ => p.red,
+    },
     'vacuum' || 'lawn_mower' => p.teal,
     'person' || 'device_tracker' => state == 'home' ? p.green : p.blue,
     'siren' => p.red,
@@ -1323,6 +1350,31 @@ const namedCardColors = <String, Color>{
   'white': Color(0xFFFFFFFF),
 };
 
+/// The charge a battery sensor reads, or null when [s] is not one or its
+/// state is no number, as while it is unavailable.
+double? batteryLevel(EntityState? s) =>
+    s != null &&
+        s.domain == 'sensor' &&
+        s.attributes['device_class'] == 'battery'
+    ? double.tryParse(s.state)
+    : null;
+
+/// Whether [s] wears its state's color whatever the state, where another
+/// entity wears one only while it is on: a lock, green locked and red
+/// unlocked, and a battery by its level, as Home Assistant colors them.
+bool wearsStateColor(EntityState? s) =>
+    s != null &&
+    !s.unavailable &&
+    (s.domain == 'lock' || batteryLevel(s) != null);
+
+/// The icon of a battery at [level], as Home Assistant picks it: a tenth
+/// of the charge a step, and an alert at 5% and under.
+String batteryIcon(double level) {
+  if (level <= 5) return 'mdi:battery-alert-variant-outline';
+  final step = ((level / 10).round() * 10).clamp(10, 100);
+  return step == 100 ? 'mdi:battery' : 'mdi:battery-$step';
+}
+
 /// Whether an entity counts as on: lit, open, running, unlocked.
 bool entityIsActive(EntityState? s) {
   if (s == null || s.unavailable) return false;
@@ -1377,7 +1429,10 @@ String domainIcon(EntityState? s, {String? fallbackDomain}) {
       'humidity' => 'mdi:water-percent',
       'power' => 'mdi:flash',
       'energy' => 'mdi:lightning-bolt',
-      'battery' => 'mdi:battery',
+      'battery' => switch (batteryLevel(s)) {
+        final level? => batteryIcon(level),
+        _ => 'mdi:battery',
+      },
       'illuminance' => 'mdi:brightness-5',
       'pressure' || 'atmospheric_pressure' => 'mdi:gauge',
       'voltage' => 'mdi:sine-wave',
@@ -1394,6 +1449,49 @@ String domainIcon(EntityState? s, {String? fallbackDomain}) {
     _ => 'mdi:eye',
   };
 }
+
+/// Whether a fan takes a speed: Home Assistant's SET_SPEED bit.
+bool fanHasSpeed(EntityState? s) {
+  final f = s?.attributes['supported_features'];
+  return f is num && (f.toInt() & 1) != 0;
+}
+
+/// How many speeds a fan has, from its `percentage_step`: three for a
+/// step of 33.33. One for a fan that takes no speed, which is on or off.
+int fanSpeedCount(EntityState? s) {
+  final step = s?.attributes['percentage_step'];
+  if (!fanHasSpeed(s) || step is! num || step <= 0) return 1;
+  return (100 / step).round().clamp(1, 100);
+}
+
+/// The speeds a fan with [count] of them takes, as percentages with off
+/// first: 0, 33, 67 and 100 for three.
+List<int> fanSpeeds(int count) => [
+  for (var i = 0; i <= count; i++) (i * 100 / count).round(),
+];
+
+/// A fan's speed now, from 0 to 100: 0 while it is off and 100 while one
+/// that takes no speed is on. Null while a fan that takes a speed is on
+/// and reports none, as one that runs in a preset mode such as auto.
+double? fanPercentage(EntityState? s) {
+  if (s == null || s.state != 'on') return 0;
+  final p = s.attributes['percentage'];
+  if (p is num) return p.toDouble().clamp(0, 100);
+  return fanHasSpeed(s) ? null : 100;
+}
+
+/// Which of [fanSpeeds] of [count] a fan at [percentage] runs at.
+int fanSpeedIndex(double percentage, int count) =>
+    (percentage * count / 100).round().clamp(0, count);
+
+/// The action that sets a fan to [percentage]: off at 0, as Home
+/// Assistant's own speed buttons turn it off.
+Map<String, Object?> fanSpeedAction(String entity, int percentage) => {
+  'action': 'perform-action',
+  'perform_action': percentage <= 0 ? 'fan.turn_off' : 'fan.set_percentage',
+  'target': {'entity_id': entity},
+  if (percentage > 0) 'data': {'percentage': percentage},
+};
 
 /// The color modes a light supports, from Home Assistant's
 /// `supported_color_modes`.

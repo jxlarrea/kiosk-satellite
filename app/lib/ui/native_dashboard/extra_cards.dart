@@ -69,9 +69,10 @@ double glanceItemHeight(DashboardCard card, DashboardMetrics m) {
 /// The icon color of an entity row of an Entities, Glance or Badges
 /// [card]: the row's own color while the entity is on, else the state's.
 /// While it is off the icon is muted, unless the card's
-/// `color_when_off` keeps the row's own color then too. [ruled] is the
-/// color the card's color rules give the row, which shows whatever the
-/// state.
+/// `color_when_off` keeps the row's own color then too. A lock and a
+/// battery are never muted: they wear their state's color off as well
+/// (see [wearsStateColor]). [ruled] is the color the card's color rules
+/// give the row, which shows whatever the state.
 Color rowIconColor(
   DashboardTheme t,
   Map<String, Object?> card,
@@ -83,7 +84,9 @@ Color rowIconColor(
   if (held != null) return held;
   final own = settingColor(row['color']);
   if (entityIsActive(s)) return own ?? t.domainColor(s);
-  return own != null && card['color_when_off'] == true ? own : t.muted;
+  if (own != null && card['color_when_off'] == true) return own;
+  // A locked lock and a battery wear their state's color, on or not.
+  return wearsStateColor(s) ? t.domainColor(s) : t.muted;
 }
 
 /// Several entities at a glance, as Home Assistant's Glance card: a grid

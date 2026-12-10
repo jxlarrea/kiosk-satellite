@@ -12369,6 +12369,9 @@ class UiStringsVi extends UiStrings {
   String get nativeDashboardsSelectOptions => 'Tùy chọn lựa chọn';
 
   @override
+  String get nativeDashboardsFanSpeed => 'Tốc độ quạt';
+
+  @override
   String get nativeDashboardsHvacModes => 'Chế độ HVAC';
 
   @override

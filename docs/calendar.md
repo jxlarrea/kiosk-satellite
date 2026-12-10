@@ -77,7 +77,7 @@ Each person's calendar is found the same way as "my calendar" by voice: the cale
 
 ## Weather
 
-Pick a weather entity under **Weather** to add the daily forecast to each day in the Week view, the Schedule view and the phone's day heading. For an integration with no daily forecast, such as the National Weather Service, the days come from its twice daily forecast. The kiosk subscribes to the forecast only while the calendar is open.
+Pick a weather entity under **Weather** to add the daily forecast to each day in the Week view, the Schedule view and the phone's day heading. For an integration with no daily forecast, such as the National Weather Service, the days come from its twice daily forecast. For one with only an hourly forecast, such as OpenWeatherMap's free forecast, each day shows the highest and the lowest temperature of its hours. The kiosk subscribes to the forecast only while the calendar is open.
 
 ## Settings
 

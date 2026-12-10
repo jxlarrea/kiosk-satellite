@@ -32,6 +32,7 @@ class _FakeSocket extends HaSocket {
   final forecastTypes = <String>[];
   final forecasts = <String, List<Map<String, Object?>>>{};
   bool noDaily = false;
+  bool noTwiceDaily = false;
 
   @override
   bool get connected => true;
@@ -67,9 +68,10 @@ class _FakeSocket extends HaSocket {
     if (command['type'] == 'weather/subscribe_forecast') {
       final type = '${command['forecast_type']}';
       forecastTypes.add(type);
-      if (noDaily && type == 'daily') {
+      if ((noDaily && type == 'daily') ||
+          (noTwiceDaily && type == 'twice_daily')) {
         throw HaError(
-          'The weather entity does not support forecast type: daily',
+          'The weather entity does not support forecast type: $type',
           code: 'forecast_not_supported',
         );
       }
@@ -267,6 +269,32 @@ void main() {
     calendar.watch(holder, DateTime(2026, 10, 18), DateTime(2026, 10, 25));
     await settle();
     expect(socket.forecastTypes, ['daily', 'twice_daily']);
+    final day = calendar.forecast.value[DateTime(2026, 10, 19)]!;
+    expect(day.condition, 'sunny');
+    expect(day.high, 68);
+    expect(day.low, 54);
+    expect(calendar.forecast.value, hasLength(1));
+    calendar.unwatch(holder);
+  });
+
+  test('an entity with only an hourly forecast gives it as days', () async {
+    await build();
+    await settings.set(defs.calendarWeatherEntity, 'weather.openweathermap');
+    socket
+      ..noDaily = true
+      ..noTwiceDaily = true;
+    String at(int hour) =>
+        DateTime(2026, 10, 19, hour).toUtc().toIso8601String();
+    socket.forecasts['hourly'] = [
+      {'datetime': at(9), 'condition': 'sunny', 'temperature': 61},
+      {'datetime': at(12), 'condition': 'sunny', 'temperature': 68},
+      {'datetime': at(15), 'condition': 'rainy', 'temperature': 66},
+      {'datetime': at(21), 'condition': 'clear-night', 'temperature': 54},
+    ];
+    final holder = Object();
+    calendar.watch(holder, DateTime(2026, 10, 18), DateTime(2026, 10, 25));
+    await settle();
+    expect(socket.forecastTypes, ['daily', 'twice_daily', 'hourly']);
     final day = calendar.forecast.value[DateTime(2026, 10, 19)]!;
     expect(day.condition, 'sunny');
     expect(day.high, 68);

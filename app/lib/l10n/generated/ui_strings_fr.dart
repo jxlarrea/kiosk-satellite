@@ -12503,6 +12503,9 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsSelectOptions => 'Options de sélection';
 
   @override
+  String get nativeDashboardsFanSpeed => 'Vitesse du ventilateur';
+
+  @override
   String get nativeDashboardsHvacModes => 'Modes CVC';
 
   @override

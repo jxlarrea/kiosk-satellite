@@ -350,7 +350,11 @@ class _PillBodyState extends State<_PillBody> {
                 size: disc,
                 color: color,
                 // A color rule's color shows whatever the state.
-                active: active || type == 'name' || card.holdsColor,
+                active:
+                    active ||
+                    type == 'name' ||
+                    card.holdsColor ||
+                    wearsStateColor(s),
               ),
               SizedBox(width: pad * 1.5),
             ] else
@@ -615,7 +619,7 @@ class _SubButton extends StatelessWidget {
                 MdiIcon(
                   name: icon,
                   size: height * .5,
-                  color: active ? color : t.text,
+                  color: active || wearsStateColor(s) ? color : t.text,
                   fallback: Icons.circle_outlined,
                 ),
               if (words.isNotEmpty) ...[

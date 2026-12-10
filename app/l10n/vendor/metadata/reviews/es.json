@@ -29518,5 +29518,10 @@
     "source": "09f63acc101ca35cb370f6c30c32d24f7fc95a364a83bc4bf559d352db7a8856",
     "translation": "141cad56a74952eb9e196c296612929ee8a8828b85f341ec5267bedcee7d37dc",
     "author": "Xavier Larrea"
+  },
+  "nativeDashboardsFanSpeed": {
+    "source": "cc75e574fd21a11b26b3dd4441a95583ca69579e12dff288fde1dab4ead28f92",
+    "translation": "46956745d604dbe9f590bd4c4a1f77b251de49af93cc4f9f0baea05e09970a4b",
+    "author": "Xavier Larrea"
   }
 }

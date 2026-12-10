@@ -297,6 +297,7 @@
   "nativeDashboardsLightBrightness": "Luminosità della luce",
   "nativeDashboardsCoverOpenClose": "Apri e chiudi tapparella",
   "nativeDashboardsSelectOptions": "Opzioni di selezione",
+  "nativeDashboardsFanSpeed": "Velocità del ventilatore",
   "nativeDashboardsHvacModes": "Modalità HVAC",
   "nativeDashboardsEmptyView": "Questa vista non ha ancora schede.",
   "nativeDashboardsAddDock": "Aggiungi dock",

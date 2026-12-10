@@ -1927,7 +1927,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       <String, ({ValueNotifier<List<Map>?> value, int handle, int refs})>{};
 
   /// The `twice_daily` subscription of each forecast whose entity has no
-  /// daily one, by entity.
+  /// daily one, or the `hourly` one where it has neither, by entity.
   final _forecastHalves = <String, int>{};
 
   /// When each forecast no card watches any more was let go. It is kept
@@ -2065,10 +2065,11 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   ///
   /// An entity with no daily forecast, as the National Weather Service's,
   /// gives its `twice_daily` one as days through [foldTwiceDaily] (issue
-  /// #1823). Home Assistant refuses the daily subscription for it, and the
-  /// refusal opens the other. The daily one stays asked for on every
-  /// reconnect, so an entity that was unavailable the first time still
-  /// gets its daily forecast.
+  /// #1823), and one with neither, as OpenWeatherMap's free forecast, its
+  /// `hourly` one through [foldHourly]. Home Assistant refuses the daily
+  /// subscription for it, and the refusal opens the next. The daily one
+  /// stays asked for on every reconnect, so an entity that was unavailable
+  /// the first time still gets its daily forecast.
   ValueListenable<List<Map>?> watchForecast(String entity) {
     _forecastLetGo.remove(entity);
     final kept = _forecasts[entity];
@@ -2099,15 +2100,44 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       },
       onError: (_) {
         if (_forecasts[entity]?.value != value) return;
-        _forecastHalves[entity] ??= socket.subscribe({
-          'type': 'weather/subscribe_forecast',
-          'entity_id': entity,
-          'forecast_type': 'twice_daily',
-        }, (event) => value.value = foldTwiceDaily(event['forecast']));
+        _forecastHalves[entity] ??= _watchFolded(entity, value, 'twice_daily');
       },
     );
     _forecasts[entity] = (value: value, handle: handle, refs: 1);
     return value;
+  }
+
+  /// Opens [entity]'s forecast of [type], `twice_daily` or `hourly`, whose
+  /// days go to [value]. A refused twice daily one opens the hourly one in
+  /// its place. A refused hourly one ends with nothing open, so the next
+  /// reconnect starts over from the daily forecast.
+  int _watchFolded(
+    String entity,
+    ValueNotifier<List<Map>?> value,
+    String type,
+  ) {
+    late final int handle;
+    handle = socket.subscribe(
+      {
+        'type': 'weather/subscribe_forecast',
+        'entity_id': entity,
+        'forecast_type': type,
+      },
+      (event) {
+        final days = forecastDays(type, event['forecast']);
+        if (days is List<Map>) value.value = days;
+      },
+      onError: (_) {
+        if (_forecastHalves[entity] != handle) return;
+        socket.unsubscribe(handle);
+        if (type == 'twice_daily' && _forecasts[entity]?.value == value) {
+          _forecastHalves[entity] = _watchFolded(entity, value, 'hourly');
+        } else {
+          _forecastHalves.remove(entity);
+        }
+      },
+    );
+    return handle;
   }
 
   void releaseForecast(String entity) {

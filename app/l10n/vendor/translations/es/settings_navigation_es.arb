@@ -297,6 +297,7 @@
   "nativeDashboardsLightBrightness": "Brillo de la luz",
   "nativeDashboardsCoverOpenClose": "Abrir y cerrar persiana",
   "nativeDashboardsSelectOptions": "Opciones de selección",
+  "nativeDashboardsFanSpeed": "Velocidad del ventilador",
   "nativeDashboardsHvacModes": "Modos de climatización",
   "nativeDashboardsEmptyView": "Esta vista aún no tiene tarjetas.",
   "nativeDashboardsAddDock": "Añadir dock",

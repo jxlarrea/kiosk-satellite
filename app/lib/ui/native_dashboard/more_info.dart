@@ -629,6 +629,28 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
             ),
           ),
         );
+      // A fan that takes a speed: a bar across its speeds, off at the
+      // start. One that takes none keeps the big toggle.
+      case 'fan' when fanHasSpeed(s):
+        final count = fanSpeedCount(s);
+        int speed(double v) => fanSpeeds(count)[fanSpeedIndex(v * 100, count)];
+        return _BigSlider(
+          key: const ValueKey('fan-speed'),
+          feel: scope.feedback,
+          theme: t,
+          color: color,
+          height: height,
+          across: across,
+          value: (fanPercentage(s) ?? 0) / 100,
+          // On with no speed reported, as in a preset mode such as auto.
+          unset: fanPercentage(s) == null,
+          label: m.attributeName('fan', 'percentage', 'Speed'),
+          enabled: !off,
+          snap: (v) => speed(v) / 100,
+          onDone: (v) => unawaited(m.runAction(fanSpeedAction(id, speed(v)))),
+          shown: (v) =>
+              speed(v) > 0 ? '${speed(v)}%' : m.stateWord('fan', 'off'),
+        );
       case 'climate':
         return _Thermostat(manager: m, theme: t, state: s, color: color);
       case 'scene' || 'script' || 'button' || 'input_button':
@@ -801,6 +823,33 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
             ),
           if (members.isNotEmpty)
             LightGroupMembers(scope: scope, members: members),
+        ];
+      // The power button under a fan's speed bar, as under a light's
+      // brightness.
+      case 'fan' when fanHasSpeed(s):
+        final on = s?.state == 'on';
+        return [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _CtrlButton(
+                feel: scope.feedback,
+                theme: t,
+                icon: 'mdi:power',
+                label: m.serviceName(
+                  'fan',
+                  on ? 'turn_off' : 'turn_on',
+                  on ? 'Turn off' : 'Turn on',
+                ),
+                fill: on ? t.controls.onFill(color) : null,
+                onTap: off
+                    ? null
+                    : () => unawaited(
+                        m.runAction(call(on ? 'fan.turn_off' : 'fan.turn_on')),
+                      ),
+              ),
+            ],
+          ),
         ];
       case 'cover':
         Widget button(String icon, String service, String fallback) =>
@@ -978,6 +1027,7 @@ class _BigSlider extends StatefulWidget {
     required this.enabled,
     required this.onDone,
     required this.shown,
+    this.snap,
   });
 
   /// Plays the haptics and the theme's sound for a touch.
@@ -991,6 +1041,10 @@ class _BigSlider extends StatefulWidget {
   final bool enabled;
   final ValueChanged<double> onDone;
   final String Function(double value) shown;
+
+  /// Where a pick at a value comes to rest, for a bar with fixed stops
+  /// such as a fan's speeds: the bar settles there when the finger lifts.
+  final double Function(double value)? snap;
 
   /// Lies across, full width, on a short screen.
   final bool across;
@@ -1023,10 +1077,13 @@ class _BigSliderState extends State<_BigSlider> {
     if (old.value != widget.value && _drag == null) _sent = null;
   }
 
-  void _done(double v) {
+  void _done(double picked) {
+    final snap = widget.snap;
+    final v = snap?.call(picked) ?? picked;
     setState(() {
       _drag = null;
-      _sent = v;
+      // A stop the bar is already at changes no state to wait for.
+      _sent = snap != null && (widget.value - v).abs() < .02 ? null : v;
     });
     widget.onDone(v);
   }

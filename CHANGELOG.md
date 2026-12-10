@@ -2,6 +2,18 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Added
+- **Fan speed on a native dashboard's Tile card.** **Fan speed** under **Features** in the settings of a fan's Tile card shows the fan's speeds under its name, as Home Assistant's tile does. A fan with four speeds or fewer gets a button for off and one for each speed, with the speed it runs at filled in. A fan with more speeds gets a bar to drag. Before, a Tile could only turn a fan on and off.
+- **Fan speed in more info.** The more info of a fan with a speed control shows a bar for the speed, which stops at the fan's own speeds, and a power button under it. Before, it had only the on and off toggle.
+
+### Fixed
+- **No forecast for weather entities with only an hourly forecast.** OpenWeatherMap's free forecast has an hourly forecast and no daily or twice daily one. With it, the Clock and weather card of a native dashboard showed no forecast rows, the screensaver's **Weather forecast** widget stayed empty, the **Weather** widget and the Weather Mood weather bar had no high and low and the calendar had no weather. The days now come from the hourly forecast: each day shows the highest and the lowest temperature of its hours and the conditions most of its daytime hours have. A daily or a twice daily forecast is still used when the entity has one.
+- **A lock had the same color locked and unlocked in the Glass, Notebook and Wood themes.** On a native dashboard with one of these themes, or with a plugin theme that does not use Home Assistant's state colors, a lock was green in every state. It is now green while locked, red while unlocked or jammed and orange while it locks or unlocks, as in the Default theme.
+- **A locked lock was gray in Entities, Glance and Badges cards.** Only an unlocked lock took a color in these cards. A locked lock now shows green there, as on a Tile card.
+- **A battery sensor showed no color for its charge.** On a native dashboard, a battery sensor always had a gray icon of a full battery. It is now green from 70%, orange from 30% and red under that, and its icon follows the charge, as in Home Assistant. **Colors by state** still replaces these colors.
+
 ## v2026.12.12 - 2026-12-10
 
 ### Added

@@ -3594,6 +3594,19 @@
       ]
     }
   },
+  "nativeDashboardsFanSpeed": "Fan speed",
+  "@nativeDashboardsFanSpeed": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: buttons or a bar that set a fan's speed, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "nativeDashboardsHvacModes": "HVAC modes",
   "@nativeDashboardsHvacModes": {
     "context": "Native Dashboards:Editor",

@@ -297,6 +297,7 @@
   "nativeDashboardsLightBrightness": "Helderheid van het licht",
   "nativeDashboardsCoverOpenClose": "Raambekleding openen en sluiten",
   "nativeDashboardsSelectOptions": "Selectieopties",
+  "nativeDashboardsFanSpeed": "Ventilatorsnelheid",
   "nativeDashboardsHvacModes": "HVAC-modi",
   "nativeDashboardsEmptyView": "Deze weergave heeft nog geen kaarten.",
   "nativeDashboardsAddDock": "Dock toevoegen",

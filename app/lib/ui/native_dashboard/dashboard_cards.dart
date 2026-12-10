@@ -728,9 +728,9 @@ class _TileCard extends StatelessWidget {
       'input_button',
     }.contains(card.entity?.split('.').first);
     // A lock wears its state's color, locked or not: green locked, red
-    // unlocked, as Home Assistant's tile.
-    final locked = s?.domain == 'lock' && !(s?.unavailable ?? true);
-    final active = entityIsActive(s) || (runs && own != null) || locked;
+    // unlocked, as Home Assistant's tile. A battery wears its level's.
+    final active =
+        entityIsActive(s) || (runs && own != null) || wearsStateColor(s);
     final features = card.features.where(_drawn.contains).take(2).toList();
     // The first feature beside the name, as Home Assistant's
     // features_position: inline, the others left out as it does.
@@ -906,6 +906,7 @@ class _TileCard extends StatelessWidget {
     'light-brightness',
     'cover-open-close',
     'select-options',
+    'fan-speed',
   };
 
   Widget _feature(String type, EntityState? s, Color color) => switch (type) {
@@ -922,6 +923,12 @@ class _TileCard extends StatelessWidget {
       enabled: s != null && !s.unavailable,
     ),
     'light-brightness' => _BrightnessFeature(
+      scope: scope,
+      entity: card.entity,
+      state: s,
+      color: color,
+    ),
+    'fan-speed' => _FanSpeedFeature(
       scope: scope,
       entity: card.entity,
       state: s,
@@ -976,6 +983,81 @@ class _BrightnessFeature extends StatelessWidget {
       );
     },
   );
+}
+
+/// Fan speed, as Home Assistant's fan-speed feature: a button for off and
+/// one for each speed while the fan has four or fewer, the one it runs at
+/// filled, and a bar to drag for a fan with more. A fan that takes no
+/// speed has off and on. A fan that runs in a preset mode, such as auto,
+/// reports no speed, and none is filled.
+class _FanSpeedFeature extends StatelessWidget {
+  const _FanSpeedFeature({
+    required this.scope,
+    required this.entity,
+    required this.state,
+    required this.color,
+  });
+  final CardScope scope;
+  final String? entity;
+  final EntityState? state;
+  final Color color;
+
+  void _set(int percentage) {
+    final id = entity;
+    if (id == null) return;
+    unawaited(scope.manager.runAction(fanSpeedAction(id, percentage)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = state;
+    final count = fanSpeedCount(s);
+    final now = fanPercentage(s);
+    final down = s == null || s.unavailable || entity == null;
+    if (count > 4) {
+      return FeatureSlider(
+        scope: scope,
+        value: (now ?? 0) / 100,
+        color: color,
+        // To the nearest of the fan's own speeds.
+        onSet: (fraction) =>
+            _set(fanSpeeds(count)[fanSpeedIndex(fraction * 100, count)]),
+      );
+    }
+    final speeds = fanSpeeds(count);
+    // None is picked while the fan runs at no speed of its own, as in a
+    // preset mode.
+    final current = down || now == null ? -1 : fanSpeedIndex(now, count);
+    return Row(
+      children: [
+        for (final (i, percentage) in speeds.indexed)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              child: ModeButton(
+                key: ValueKey('fan-speed-$percentage'),
+                scope: scope,
+                icon: i == 0
+                    ? 'mdi:fan-off'
+                    : count == 1
+                    ? 'mdi:fan'
+                    : i <= 3
+                    ? 'mdi:fan-speed-$i'
+                    : 'mdi:fan-plus',
+                label: i == 0
+                    ? scope.manager.stateWord('fan', 'off')
+                    : count == 1
+                    ? scope.manager.stateWord('fan', 'on')
+                    : '$percentage%',
+                on: i == current,
+                color: color,
+                onTap: down ? null : scope.tapped(() => _set(percentage)),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 /// A bar a card's control sets by a drag or a tap, in the theme's control

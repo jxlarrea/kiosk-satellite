@@ -11762,6 +11762,9 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsSelectOptions => '选择选项';
 
   @override
+  String get nativeDashboardsFanSpeed => '风扇速度';
+
+  @override
   String get nativeDashboardsHvacModes => '空调模式';
 
   @override
@@ -30125,6 +30128,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsSelectOptions => '选择选项';
+
+  @override
+  String get nativeDashboardsFanSpeed => '风扇速度';
 
   @override
   String get nativeDashboardsHvacModes => '空调模式';

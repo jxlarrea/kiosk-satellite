@@ -746,7 +746,8 @@ class CalendarManager extends Manager implements CalendarStore {
       return;
     }
     // The daily forecast, or else the twice daily one as days, for an
-    // integration with no daily forecast (issue #1823).
+    // integration with no daily forecast (issue #1823), or else the hourly
+    // one as days, for an integration with neither.
     Future<Future<void> Function()> subscribe(String type) => _socket.subscribe(
       {
         'type': 'weather/subscribe_forecast',
@@ -755,11 +756,7 @@ class CalendarManager extends Manager implements CalendarStore {
       },
       (event) {
         if (generation != _generation) return;
-        forecast.value = parseForecast(
-          type == 'daily'
-              ? event['forecast']
-              : foldTwiceDaily(event['forecast']),
-        );
+        forecast.value = parseForecast(forecastDays(type, event['forecast']));
       },
     );
     try {
@@ -768,7 +765,12 @@ class CalendarManager extends Manager implements CalendarStore {
         end = await subscribe('daily');
       } on HaError catch (e) {
         if (e.code != forecastNotSupported) rethrow;
-        end = await subscribe('twice_daily');
+        try {
+          end = await subscribe('twice_daily');
+        } on HaError catch (e) {
+          if (e.code != forecastNotSupported) rethrow;
+          end = await subscribe('hourly');
+        }
       }
       if (generation != _generation) {
         await end();

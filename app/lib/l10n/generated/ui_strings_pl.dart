@@ -12426,6 +12426,9 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsSelectOptions => 'Opcje wyboru';
 
   @override
+  String get nativeDashboardsFanSpeed => 'Prędkość wentylatora';
+
+  @override
   String get nativeDashboardsHvacModes => 'Tryby klimatyzacji';
 
   @override

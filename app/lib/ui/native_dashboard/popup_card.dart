@@ -372,7 +372,9 @@ class _Header extends StatelessWidget {
         children: [
           if (icon != null) ...[
             Material(
-              color: entityIsActive(s) ? t.soft(t.domainColor(s)) : t.box,
+              color: entityIsActive(s) || wearsStateColor(s)
+                  ? t.soft(t.domainColor(s))
+                  : t.box,
               shape: const CircleBorder(),
               child: InkWell(
                 customBorder: const CircleBorder(),
@@ -388,7 +390,9 @@ class _Header extends StatelessWidget {
                     child: MdiIcon(
                       name: icon,
                       size: m.disc * .55,
-                      color: entityIsActive(s) ? t.domainColor(s) : t.text,
+                      color: entityIsActive(s) || wearsStateColor(s)
+                          ? t.domainColor(s)
+                          : t.text,
                       fallback: Icons.circle_outlined,
                     ),
                   ),

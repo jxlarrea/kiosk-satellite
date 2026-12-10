@@ -3742,6 +3742,7 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsLightBrightness': (s) => s.nativeDashboardsLightBrightness,
   'nativeDashboardsCoverOpenClose': (s) => s.nativeDashboardsCoverOpenClose,
   'nativeDashboardsSelectOptions': (s) => s.nativeDashboardsSelectOptions,
+  'nativeDashboardsFanSpeed': (s) => s.nativeDashboardsFanSpeed,
   'nativeDashboardsHvacModes': (s) => s.nativeDashboardsHvacModes,
   'nativeDashboardsEmptyView': (s) => s.nativeDashboardsEmptyView,
   'nativeDashboardsAddDock': (s) => s.nativeDashboardsAddDock,

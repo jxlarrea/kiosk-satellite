@@ -297,6 +297,7 @@
   "nativeDashboardsLightBrightness": "Độ sáng đèn",
   "nativeDashboardsCoverOpenClose": "Mở và đóng rèm",
   "nativeDashboardsSelectOptions": "Tùy chọn lựa chọn",
+  "nativeDashboardsFanSpeed": "Tốc độ quạt",
   "nativeDashboardsHvacModes": "Chế độ HVAC",
   "nativeDashboardsEmptyView": "Chế độ xem này chưa có thẻ nào.",
   "nativeDashboardsAddDock": "Thêm thanh neo",
