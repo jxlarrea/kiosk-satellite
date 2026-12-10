@@ -1248,11 +1248,12 @@ class _TimerCard extends StatelessWidget {
   }
 }
 
-/// Whether the timers show as pills (the setting) and so not as the full
+/// Whether the timers show as pills (Show timers as) and so not as the full
 /// screen view that opens by itself.
-bool timerPillsOn(AppContainer c) => c.settings.get(defs.voiceTimerPills);
+bool timerPillsOn(AppContainer c) =>
+    c.settings.get(defs.timersDisplay) == defs.timersDisplayPills;
 
-/// Rebuilds [builder] when the pills setting changes.
+/// Rebuilds [builder] when Show timers as changes.
 class TimerPillsSetting extends StatefulWidget {
   const TimerPillsSetting({
     super.key,
@@ -1274,7 +1275,7 @@ class _TimerPillsSettingState extends State<TimerPillsSetting> {
   void initState() {
     super.initState();
     _sub = widget.container.bus.on<SettingChanged>().listen((e) {
-      if (e.key == defs.voiceTimerPills.key && mounted) setState(() {});
+      if (e.key == defs.timersDisplay.key && mounted) setState(() {});
     });
   }
 

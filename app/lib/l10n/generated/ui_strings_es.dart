@@ -17977,12 +17977,32 @@ class UiStringsEs extends UiStrings {
   String get voiceTesterPlayRecent => 'Reproducir los últimos 10 segundos';
 
   @override
-  String get settingVoiceTimerPillsViewTitle =>
-      'Mostrar los temporizadores como indicadores';
+  String get settingTimersDisplayTitle => 'Mostrar los temporizadores como';
 
   @override
-  String get settingVoiceTimerPillsViewDescription =>
-      'Los temporizadores flotan sobre la pantalla en lugar de abrir la vista a pantalla completa.';
+  String get settingTimersDisplayDescription =>
+      'Cómo se muestran los temporizadores en pantalla. Con Solo audio, suenan y no se muestra nada.';
+
+  @override
+  String get timersDisplayFullScreen => 'Vista a pantalla completa';
+
+  @override
+  String get timersDisplayAudioOnly => 'Solo audio';
+
+  @override
+  String get timersPageFullScreenHint =>
+      'Cuándo se abre la vista de temporizadores, protector de pantalla';
+
+  @override
+  String get timersPagePillsHint =>
+      'Nombre del temporizador, tamaño, temporizadores terminados';
+
+  @override
+  String get timersPageSharedHint =>
+      'Temporizadores en otros kioskos, los que comparten';
+
+  @override
+  String get timersPageEndsHint => 'Sonido, silenciar y cerrar, frase hablada';
 
   @override
   String get settingVoiceTimerNameInPillTitle =>

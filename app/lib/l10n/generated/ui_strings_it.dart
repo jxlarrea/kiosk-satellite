@@ -17948,12 +17948,33 @@ class UiStringsIt extends UiStrings {
   String get voiceTesterPlayRecent => 'Riproduci gli ultimi 10 secondi';
 
   @override
-  String get settingVoiceTimerPillsViewTitle =>
-      'Mostra i timer come indicatori';
+  String get settingTimersDisplayTitle => 'Mostra i timer come';
 
   @override
-  String get settingVoiceTimerPillsViewDescription =>
-      'I timer fluttuano sopra lo schermo invece di aprire la vista a schermo intero.';
+  String get settingTimersDisplayDescription =>
+      'Come vengono mostrati i timer sullo schermo. Con Solo audio, suonano e non viene mostrato nulla.';
+
+  @override
+  String get timersDisplayFullScreen => 'Vista a schermo intero';
+
+  @override
+  String get timersDisplayAudioOnly => 'Solo audio';
+
+  @override
+  String get timersPageFullScreenHint =>
+      'Quando si apre la vista Timer, salvaschermo';
+
+  @override
+  String get timersPagePillsHint =>
+      'Nome del timer, dimensione, timer terminati';
+
+  @override
+  String get timersPageSharedHint =>
+      'Timer su altri kiosk, timer condivisi da loro';
+
+  @override
+  String get timersPageEndsHint =>
+      'Suono, silenzia e chiudi, frase pronunciata';
 
   @override
   String get settingVoiceTimerNameInPillTitle => 'Mostra il nome del timer';

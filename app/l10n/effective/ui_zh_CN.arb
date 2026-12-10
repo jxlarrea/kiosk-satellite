@@ -65048,15 +65048,109 @@
       "remoteAdmin": []
     }
   },
-  "settingVoiceTimerPillsViewTitle": "以浮条显示计时器",
-  "@settingVoiceTimerPillsViewTitle": {
-    "context": "Settings > Voice Satellite > Timers",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  "settingTimersDisplayTitle": "计时器显示方式",
+  "@settingTimersDisplayTitle": {
+    "context": "Settings > Timers",
+    "description": "Label of a pick with three choices: Full screen view, Pills and Audio only. It decides how running and finished timers show on the kiosk's screen.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers"
+      ],
+      "remoteAdmin": [
+        "Timers"
+      ]
+    }
   },
-  "settingVoiceTimerPillsViewDescription": "计时器悬浮在屏幕上，而不是打开全屏视图。",
-  "@settingVoiceTimerPillsViewDescription": {
-    "context": "Settings > Voice Satellite > Timers",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  "settingTimersDisplayDescription": "计时器在屏幕上的显示方式。选择“仅声音”时，计时器会响铃但不显示任何内容。",
+  "@settingTimersDisplayDescription": {
+    "context": "Settings > Timers",
+    "description": "Help under Show timers as. Audio only is the third choice of the pick and must read as that choice does. With it, no timer is drawn on the screen and a finished timer still sounds its alert.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers"
+      ],
+      "remoteAdmin": [
+        "Timers"
+      ]
+    }
+  },
+  "timersDisplayFullScreen": "全屏视图",
+  "@timersDisplayFullScreen": {
+    "context": "Settings > Timers",
+    "description": "Option of Show timers as: timers open the Timers view, which fills the screen. Also the name of the settings page that shows with that option.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers"
+      ],
+      "remoteAdmin": [
+        "Timers"
+      ]
+    }
+  },
+  "timersDisplayAudioOnly": "仅声音",
+  "@timersDisplayAudioOnly": {
+    "context": "Settings > Timers",
+    "description": "Option of Show timers as: no timer is drawn on the screen. A finished timer still sounds its alert.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers"
+      ],
+      "remoteAdmin": [
+        "Timers"
+      ]
+    }
+  },
+  "timersPageFullScreenHint": "计时器视图何时打开、屏保",
+  "@timersPageFullScreenHint": {
+    "context": "Settings > Timers",
+    "description": "Short summary under the Full screen view page's row on the Timers page: a list of what the page holds. It sets when the Timers view opens by itself and whether the screensaver waits while a timer runs.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers"
+      ],
+      "remoteAdmin": [
+        "Timers"
+      ]
+    }
+  },
+  "timersPagePillsHint": "计时器名称、大小、已结束的计时器",
+  "@timersPagePillsHint": {
+    "context": "Settings > Timers",
+    "description": "Short summary under the Pills page's row on the Timers page: a list of what the page holds. It sets whether a pill shows the timer's name, the size of the pills and whether finished timers show a pill.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers"
+      ],
+      "remoteAdmin": [
+        "Timers"
+      ]
+    }
+  },
+  "timersPageSharedHint": "在其他 Kiosk 设备上运行计时器、显示它们共享的计时器",
+  "@timersPageSharedHint": {
+    "context": "Settings > Timers",
+    "description": "Short summary under the Shared timers page's row on the Timers page: a list of what the page holds. It sets whether this kiosk's timers also run on other kiosks, on which ones, and whether the timers other kiosks share show here.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers"
+      ],
+      "remoteAdmin": [
+        "Timers"
+      ]
+    }
+  },
+  "timersPageEndsHint": "声音、自动静音和关闭、播报语句",
+  "@timersPageEndsHint": {
+    "context": "Settings > Timers",
+    "description": "Short summary under the When a timer ends page's row on the Timers page: a list of what the page holds. It sets the alert sound, when the alert goes quiet or is dismissed by itself and the phrase spoken with it.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers"
+      ],
+      "remoteAdmin": [
+        "Timers"
+      ]
+    }
   },
   "settingVoiceTimerNameInPillTitle": "显示计时器名称",
   "@settingVoiceTimerNameInPillTitle": {

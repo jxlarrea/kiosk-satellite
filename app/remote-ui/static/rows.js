@@ -149,6 +149,16 @@ export function syncGatedRows(key, anchorRow) {
       || !syncSubpages(away))) {
     return false;
   }
+  // A flip that takes every row out of another card leaves that card and
+  // its heading with nothing under them, and removing those is the
+  // renderer's business too. Rows on second-level pages went with their
+  // pages above.
+  const rowOf = (o) => document.querySelector(`[data-key="${o.key}"]`);
+  const leaving = new Set(reached.filter((o) => placeable(o) && !sameCard(o) && !visible(o))
+    .map(rowOf).filter(Boolean));
+  if ([...leaving].some((row) => [...row.parentNode.children].every((child) => leaving.has(child)))) {
+    return false;
+  }
   // Schema order within the card decides where a returning row goes back:
   // in front of the first row after it that is currently on screen.
   for (const o of reached.filter(placeable)) {

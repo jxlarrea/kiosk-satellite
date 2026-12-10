@@ -17858,11 +17858,32 @@ class UiStringsNl extends UiStrings {
   String get voiceTesterPlayRecent => 'Laatste 10 seconden afspelen';
 
   @override
-  String get settingVoiceTimerPillsViewTitle => 'Timers als labels tonen';
+  String get settingTimersDisplayTitle => 'Timers tonen als';
 
   @override
-  String get settingVoiceTimerPillsViewDescription =>
-      'Timers verschijnen als labels op het scherm in plaats van de schermvullende weergave te openen.';
+  String get settingTimersDisplayDescription =>
+      'Hoe timers op het scherm verschijnen. Met Alleen audio gaan ze af en wordt er niets getoond.';
+
+  @override
+  String get timersDisplayFullScreen => 'Schermvullende weergave';
+
+  @override
+  String get timersDisplayAudioOnly => 'Alleen audio';
+
+  @override
+  String get timersPageFullScreenHint =>
+      'Wanneer de timerweergave opent, schermbeveiliging';
+
+  @override
+  String get timersPagePillsHint => 'Timernaam, grootte, afgelopen timers';
+
+  @override
+  String get timersPageSharedHint =>
+      'Timers op andere kiosken, timers die zij delen';
+
+  @override
+  String get timersPageEndsHint =>
+      'Geluid, dempen en sluiten, uitgesproken zin';
 
   @override
   String get settingVoiceTimerNameInPillTitle => 'De timernaam tonen';

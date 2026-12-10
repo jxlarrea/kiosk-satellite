@@ -352,6 +352,12 @@ const Map<String, String> subpageHints = {
   'Advanced settings': 'Real or spoofed Wi-Fi MAC address',
   // Kiosk.
   'Allowed Actions': 'Which quick actions the kiosk menu offers',
+  // Timers. Full screen view and Pills show with their Show timers as
+  // choice and carry its name.
+  'Full screen view': 'When the Timers view opens, screensaver',
+  'Pills': 'Timer name, size, finished timers',
+  'Shared timers': 'Timers on other kiosks, timers they share',
+  'When a timer ends': 'Sound, silence and dismiss, spoken phrase',
   // Device.
   'Kiosk Satellite Service':
       'Status, what keeps it running, required permissions',
@@ -9817,17 +9823,41 @@ const timersEnabled = SettingDef<bool>(
   category: 'Timers',
 );
 
-const voiceTimerPills = SettingDef<bool>(
-  key: 'voice.timer_pills',
-  type: SettingType.boolean,
-  defaultValue: false,
-  title: 'Show timers as pills',
+/// The picks of [timersDisplay].
+const timersDisplayView = 'view';
+const timersDisplayPills = 'pills';
+const timersDisplayNone = 'none';
+
+/// How timers show on this kiosk: the full screen Timers view that opens by
+/// itself, the floating pills or Audio only, which draws nothing (issue
+/// #1808). With Audio only, a timer still runs, rings and answers to the
+/// stop word, and the Timers view still opens by hand. That is for a dashboard that draws the timers
+/// itself through the JS API. It replaced the Show timers as pills switch:
+/// [SettingsManager] rewrites a stored or imported switch to the matching
+/// pick.
+const timersDisplay = SettingDef<String>(
+  key: 'timers.display',
+  type: SettingType.select,
+  defaultValue: timersDisplayView,
+  title: 'Show timers as',
   description:
-      'Timers float over the screen instead of opening the full screen view.',
+      'How timers show on screen. With Audio only, they ring and show '
+      'nothing.',
   category: 'Timers',
-  section: 'Pills',
+  options: [timersDisplayView, timersDisplayPills, timersDisplayNone],
+  optionLabels: {
+    timersDisplayView: 'Full screen view',
+    timersDisplayPills: 'Pills',
+    timersDisplayNone: 'Audio only',
+  },
   dependsOn: 'timers.enabled',
 );
+
+/// The Show timers as pills switch [timersDisplay] replaced, as the pick
+/// it stands for.
+const timersRetiredPillsKey = 'voice.timer_pills';
+String timersDisplayFromSwitch(bool pills) =>
+    pills ? timersDisplayPills : timersDisplayView;
 
 const voiceTimerNameInPill = SettingDef<bool>(
   key: 'voice.timer_name_in_pill',
@@ -9836,8 +9866,9 @@ const voiceTimerNameInPill = SettingDef<bool>(
   title: 'Show the timer name',
   description: 'The name beside the time in a pill.',
   category: 'Timers',
-  section: 'Pills',
-  dependsOn: 'voice.timer_pills',
+  subpage: 'Pills',
+  dependsOn: 'timers.display',
+  dependsOnValue: timersDisplayPills,
   alsoDependsOn: 'voice.enabled',
 );
 
@@ -9850,12 +9881,13 @@ const voiceTimerPillScale = SettingDef<num>(
   title: 'Timer pill scale',
   description: 'The size of the timer pills.',
   category: 'Timers',
-  section: 'Pills',
+  subpage: 'Pills',
   min: 50,
   max: 300,
   step: 5,
   unit: '%',
-  dependsOn: 'voice.timer_pills',
+  dependsOn: 'timers.display',
+  dependsOnValue: timersDisplayPills,
 );
 
 const voiceTimerAlertPill = SettingDef<bool>(
@@ -9865,8 +9897,9 @@ const voiceTimerAlertPill = SettingDef<bool>(
   title: 'Show finished timer pills',
   description: 'Tap the pill to stop the alert.',
   category: 'Timers',
-  section: 'Pills',
-  dependsOn: 'voice.timer_pills',
+  subpage: 'Pills',
+  dependsOn: 'timers.display',
+  dependsOnValue: timersDisplayPills,
   alsoDependsOn: 'voice.enabled',
 );
 
@@ -9877,6 +9910,7 @@ const voiceMuteTimers = SettingDef<bool>(
   title: 'Mute timer alerts',
   description: 'Show the alert without the sound.',
   category: 'Timers',
+  subpage: 'When a timer ends',
   section: 'When a timer ends',
   dependsOn: 'voice.enabled',
   alsoDependsOn: 'timers.enabled',
@@ -9906,6 +9940,7 @@ const timersSilenceAfter = SettingDef<String>(
   title: 'Silence after',
   description: 'The finished timer stays on screen until it is dismissed.',
   category: 'Timers',
+  subpage: 'When a timer ends',
   section: 'When a timer ends',
   dependsOn: 'timers.enabled',
   options: _timerAlertLimits,
@@ -9922,6 +9957,7 @@ const timersDismissAfter = SettingDef<String>(
   title: 'Dismiss after',
   description: 'Clears a finished timer as if Dismiss was tapped.',
   category: 'Timers',
+  subpage: 'When a timer ends',
   section: 'When a timer ends',
   dependsOn: 'timers.enabled',
   options: _timerAlertLimits,
@@ -9935,7 +9971,7 @@ const voiceTimerNameOnAlert = SettingDef<bool>(
   title: 'Show the name on the alert',
   description: 'The timer name under the alert.',
   category: 'Timers',
-  section: 'Pills',
+  subpage: 'Pills',
   dependsOn: 'voice.timer_alert_pill',
 );
 
@@ -9946,6 +9982,7 @@ const voiceTimerSpeak = SettingDef<bool>(
   title: 'Speak when a timer ends',
   description: 'Say a phrase between the alert sounds.',
   category: 'Timers',
+  subpage: 'When a timer ends',
   section: 'When a timer ends',
   dependsOn: 'voice.enabled',
   alsoDependsOn: 'timers.enabled',
@@ -9958,6 +9995,7 @@ const voiceTimerPhrase = SettingDef<String>(
   title: 'Phrase',
   description: 'Spoken for a timer without a name.',
   category: 'Timers',
+  subpage: 'When a timer ends',
   section: 'When a timer ends',
   dependsOn: 'voice.timer_speak',
 );
@@ -9969,13 +10007,15 @@ const voiceTimerNamedPhrase = SettingDef<String>(
   title: 'Phrase for named timers',
   description: '{name} is replaced with the timer name.',
   category: 'Timers',
+  subpage: 'When a timer ends',
   section: 'When a timer ends',
   dependsOn: 'voice.timer_speak',
 );
 
 /// Whether a timer that starts opens the full screen timers view. Off, the
-/// view waits for the near completion mark or the finish. The pills never
-/// leave the screen, so the row goes with them on.
+/// view waits for the near completion mark or the finish. The view opens
+/// by itself only with Show timers as on Full screen view, so the row shows
+/// with that pick alone.
 const timersShowOnStart = SettingDef<bool>(
   key: 'timers.show_on_start',
   type: SettingType.boolean,
@@ -9983,14 +10023,15 @@ const timersShowOnStart = SettingDef<bool>(
   title: 'Show Timers view when a timer starts',
   description: 'Open the Timers view each time a timer is started.',
   category: 'Timers',
-  dependsOn: 'voice.timer_pills',
-  dependsOnValue: false,
+  subpage: 'Full screen view',
+  dependsOn: 'timers.display',
+  dependsOnValue: timersDisplayView,
 );
 
 /// Show Timers view when near completion: how long before a running timer
 /// ends the full screen timers view comes back, for someone who closed it
-/// or moved to another view after the timer started. The pills never leave
-/// the screen, so the row goes with them on.
+/// or moved to another view after the timer started. The row shows only
+/// with Show timers as on Full screen view.
 const timersShowBeforeEnd = SettingDef<num>(
   key: 'timers.show_before_end',
   type: SettingType.number,
@@ -9998,18 +10039,19 @@ const timersShowBeforeEnd = SettingDef<num>(
   title: 'Show Timers view when near completion',
   description: 'How long before a timer ends the Timers view opens.',
   category: 'Timers',
+  subpage: 'Full screen view',
   min: 30,
   max: 300,
   step: 30,
   unit: 's',
-  dependsOn: 'voice.timer_pills',
-  dependsOnValue: false,
+  dependsOn: 'timers.display',
+  dependsOnValue: timersDisplayView,
 );
 
 /// Keeps the screensaver from starting while the timers view is open with
 /// a running timer on it. Off, only a timer near its end or finished holds
-/// the screensaver. The pills never leave the screen, so the row goes with
-/// them on.
+/// the screensaver. The row shows only with Show timers as on Full screen
+/// view.
 const timersPauseScreensaver = SettingDef<bool>(
   key: 'timers.pause_screensaver',
   type: SettingType.boolean,
@@ -10019,16 +10061,17 @@ const timersPauseScreensaver = SettingDef<bool>(
       'Keep the screensaver from starting while the Timers view shows a '
       'running timer.',
   category: 'Timers',
-  dependsOn: 'voice.timer_pills',
-  dependsOnValue: false,
+  subpage: 'Full screen view',
+  dependsOn: 'timers.display',
+  dependsOnValue: timersDisplayView,
 );
 
 /// The size of the names, buttons and other timers in the full screen
 /// Timers view (issue #1544). The time of the first timer takes the room
 /// they leave. On a small screen the view grows them only as far as the
 /// room allows, so the time stays large and nothing overlaps. Unlike the
-/// rows above, it applies with the pills on too: the view still opens
-/// from the menu, a gesture or Compass.
+/// rows above, it applies with every Show timers as pick: the view still
+/// opens from the menu, a gesture or Compass.
 const timersViewScale = SettingDef<num>(
   key: 'timers.view_scale',
   type: SettingType.number,
@@ -10066,6 +10109,7 @@ const timersTtsEngine = SettingDef<String>(
   title: 'Text to speech engine',
   description: 'The Home Assistant text to speech entity that speaks timers.',
   category: 'Timers',
+  subpage: 'When a timer ends',
   section: 'Text to Speech',
   dependsOn: 'voice.timer_speak',
   placeholder: 'First available',
@@ -10079,6 +10123,7 @@ const timersTtsLanguage = SettingDef<String>(
   title: 'Language',
   description: 'The language timers are spoken in.',
   category: 'Timers',
+  subpage: 'When a timer ends',
   section: 'Text to Speech',
   dependsOn: 'timers.tts_engine',
   dependsOnValue: {'ne': ''},
@@ -10093,6 +10138,7 @@ const timersTtsVoice = SettingDef<String>(
   title: 'Voice',
   description: 'The voice that speaks timers.',
   category: 'Timers',
+  subpage: 'When a timer ends',
   section: 'Text to Speech',
   dependsOn: 'timers.tts_engine',
   dependsOnValue: {'ne': ''},
@@ -10107,6 +10153,7 @@ const voiceTimersShare = SettingDef<bool>(
   title: 'Share timers',
   description: 'Timers started on this kiosk also run on the kiosks you pick.',
   category: 'Timers',
+  subpage: 'Shared timers',
   section: 'Shared timers',
   dependsOn: 'voice.enabled',
   alsoDependsOn: 'timers.enabled',
@@ -10122,6 +10169,7 @@ const voiceTimersShareWith = SettingDef<String>(
   title: 'Share with',
   description: 'The kiosks that show and ring the timers of this one.',
   category: 'Timers',
+  subpage: 'Shared timers',
   section: 'Shared timers',
   dependsOn: 'voice.timers_share',
   perDevice: true,
@@ -10134,6 +10182,7 @@ const voiceTimersReceive = SettingDef<bool>(
   title: 'Show shared timers',
   description: 'Timers shared by other kiosks show and ring here.',
   category: 'Timers',
+  subpage: 'Shared timers',
   section: 'Shared timers',
   dependsOn: 'timers.enabled',
 );
@@ -10193,6 +10242,7 @@ const voiceChimeTimer = SettingDef<String>(
   title: 'Timer sound',
   description: 'Repeats when a timer finishes until you dismiss it.',
   category: 'Timers',
+  subpage: 'When a timer ends',
   section: 'When a timer ends',
   dependsOn: 'timers.enabled',
   perDevice: true,
@@ -10275,6 +10325,7 @@ const voiceChimeTimerVolume = SettingDef<num>(
   title: 'Timer sound volume',
   description: 'A share of the assistant volume.',
   category: 'Timers',
+  subpage: 'When a timer ends',
   section: 'When a timer ends',
   dependsOn: 'timers.enabled',
 );
@@ -16844,14 +16895,22 @@ const List<SettingDef<Object>> allSettings = [
   voiceCompanionOf,
   voiceCompanionInvite,
   voiceCompanionScreens,
-  // The Timers page, in its groups' order: the untitled card, Shared
-  // timers, When a timer ends, Text to Speech, Pills.
+  // The Timers page, top to bottom: the untitled card with the switch,
+  // the view's scale, the menu link and Show timers as, the timers
+  // themselves (placed by the page), then the pages one after another:
+  // the one of the choice picked in Show timers as (Full screen view or
+  // Pills, none with Audio only), Shared timers and When a timer ends.
   timersEnabled,
+  timersViewScale,
+  timersMenu,
+  timersDisplay,
   timersShowOnStart,
   timersShowBeforeEnd,
   timersPauseScreensaver,
-  timersViewScale,
-  timersMenu,
+  voiceTimerNameInPill,
+  voiceTimerPillScale,
+  voiceTimerAlertPill,
+  voiceTimerNameOnAlert,
   voiceTimersShare,
   voiceTimersShareWith,
   voiceTimersReceive,
@@ -16866,11 +16925,6 @@ const List<SettingDef<Object>> allSettings = [
   timersTtsEngine,
   timersTtsLanguage,
   timersTtsVoice,
-  voiceTimerPills,
-  voiceTimerNameInPill,
-  voiceTimerPillScale,
-  voiceTimerAlertPill,
-  voiceTimerNameOnAlert,
   haUrl,
   haToken,
   haAutoLogin,

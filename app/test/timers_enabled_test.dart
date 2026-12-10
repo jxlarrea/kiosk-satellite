@@ -22,7 +22,7 @@ void main() {
     // switch can hide them.
     await settings.set(defs.voiceRuntime, 'native');
     await settings.set(defs.voiceEnabled, true);
-    await settings.set(defs.voiceTimerPills, true);
+    await settings.set(defs.timersDisplay, defs.timersDisplayPills);
     await settings.set(defs.voiceTimerSpeak, true);
     await settings.set(defs.voiceTimersShare, true);
     await settings.set(defs.ledEnabled, true);
@@ -49,7 +49,8 @@ void main() {
     };
     // The rows gated on something else than these switches, such as the
     // language under a picked engine, may be hidden either way.
-    expect(shown, contains(defs.voiceTimerPills.key));
+    expect(shown, contains(defs.timersDisplay.key));
+    expect(shown, contains(defs.voiceTimerPillScale.key));
     expect(shown, contains(defs.voiceChimeTimer.key));
     expect(shown, contains(defs.voiceTimersReceive.key));
     await settings.set(defs.timersEnabled, false);

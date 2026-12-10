@@ -195,7 +195,7 @@ The Alarms category carries the alarm defaults (the volume, the tone, snooze, Si
 
 The Calendar category carries the [calendars](calendar.md) with their names, colors and people, and the Display and Kiosk settings. The calendars hidden with their chips stay on each kiosk.
 
-The Timers category carries the [timer settings](timers.md#timer-settings): Enable timers, the pills, what a finished timer does, Share timers and Show shared timers. The kiosks picked in Share with and the timer sound stay on each kiosk. These settings used to sync with Voice Satellite, so add Timers to a profile that should keep pushing them.
+The Timers category carries the [timer settings](timers.md#timer-settings): Enable timers, Show timers as, the pill settings, what a finished timer does, Share timers and Show shared timers. The kiosks picked in Share with and the timer sound stay on each kiosk. These settings used to sync with Voice Satellite, so add Timers to a profile that should keep pushing them.
 
 The Ground Control category carries **Enable Ground Control** and the address. The [Voice Match](voice-match.md) settings travel with Voice Satellite, and Voice Match needs Ground Control on, so sync both. Each follower still signs in to [Ground Control](ground-control.md) on its own, so approve it on the Kiosks page of the Ground Control app.
 

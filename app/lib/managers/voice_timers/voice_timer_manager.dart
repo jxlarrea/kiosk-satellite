@@ -242,8 +242,14 @@ class VoiceTimerManager extends Manager {
         _dropAll();
         return;
       }
-      if (e.key == defs.timersShowBeforeEnd.key ||
-          e.key == defs.voiceTimerPills.key) {
+      if (e.key == defs.timersDisplay.key) {
+        // The view that opened by itself goes with the pick that opened it.
+        // One opened by hand or held by Compass stays.
+        if (!_fullScreen && _autoOpened && !compassView.value) {
+          visible.value = false;
+        }
+        _scheduleNear();
+      } else if (e.key == defs.timersShowBeforeEnd.key) {
         _scheduleNear();
       } else if (e.key == defs.timersPauseScreensaver.key) {
         _syncHold();
@@ -834,8 +840,11 @@ class VoiceTimerManager extends Manager {
     if (had) localAlertChanged.value++;
   }
 
+  /// Show timers as is on Full screen view. On Pills or Audio only the view
+  /// never opens by itself and holds no screensaver.
   bool get _fullScreen =>
-      settings != null && !settings!.get(defs.voiceTimerPills);
+      settings != null &&
+      settings!.get(defs.timersDisplay) == defs.timersDisplayView;
 
   /// The full screen view opens by itself when a timer starts or finishes
   /// and closes again once the last one is gone, unless it was opened by

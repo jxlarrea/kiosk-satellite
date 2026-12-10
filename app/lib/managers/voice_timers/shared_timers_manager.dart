@@ -210,7 +210,7 @@ class SharedTimersManager extends Manager {
               _drop(id);
             }
           } else if (e.key == defs.voiceMuteTimers.key ||
-              e.key == defs.voiceTimerPills.key ||
+              e.key == defs.timersDisplay.key ||
               e.key == defs.voiceTimerAlertPill.key ||
               e.key == defs.voiceTimerSpeak.key) {
             _replay();
@@ -647,7 +647,7 @@ class SharedTimersManager extends Manager {
       // Show finished timer pills is the pills' own: the full screen view
       // always shows a finished timer.
       hidden:
-          _settings.get(defs.voiceTimerPills) &&
+          _settings.get(defs.timersDisplay) == defs.timersDisplayPills &&
           !_settings.get(defs.voiceTimerAlertPill),
       speech:
           _settings.get(defs.voiceTimerSpeak) &&

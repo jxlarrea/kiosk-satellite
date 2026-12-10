@@ -77,6 +77,7 @@ class HeadlessSettings {
     defs.wakeWordBackground.key,
     defs.wakeWordReturnToBackground.key,
     // Timers: no Timers view to open or screensaver to hold.
+    defs.timersDisplay.key,
     defs.timersShowOnStart.key,
     defs.timersShowBeforeEnd.key,
     defs.timersPauseScreensaver.key,
@@ -132,7 +133,7 @@ class HeadlessSettings {
       case 'Voice Satellite':
         return const {'Appearance', 'Conversation'}.contains(def.subpage);
       case 'Timers':
-        return def.section == 'Pills';
+        return def.subpage == 'Pills';
     }
     return false;
   }
@@ -152,7 +153,7 @@ class HeadlessSettings {
     defs.wakeWordReturnToBackground: false,
     defs.dlnaAudioBackground: true,
     // The pills would blank the timer names Home Assistant gets.
-    defs.voiceTimerPills: false,
+    defs.timersDisplay: defs.timersDisplayView,
     defs.intercomTalkMode: 'handsfree',
     // The dashboard runtime runs inside the WebView.
     defs.voiceRuntime: 'native',

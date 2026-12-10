@@ -157,6 +157,15 @@ export const SUBPAGE_ICONS = {
   'Advanced settings': svg('<path d="M4 7h10m4 0h2M4 12h2m4 0h10M4 17h8m4 0h4"/>'
     + '<circle cx="16" cy="7" r="2"/><circle cx="8" cy="12" r="2"/>'
     + '<circle cx="14" cy="17" r="2"/>'),
+  // Timers.
+  'Full screen view': svg('<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/>'
+    + '<path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>'),
+  'Pills': svg('<rect x="3" y="5" width="18" height="14" rx="2"/>'
+    + '<rect x="12" y="11" width="7" height="5" rx="1"/>'),
+  'Shared timers': svg('<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/>'
+    + '<path d="m8.2 10.9 7.6-3.8M8.2 13.1l7.6 3.8"/>'),
+  'When a timer ends': svg('<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/>'
+    + '<path d="M10 20a2 2 0 0 0 4 0"/><path d="M3.5 8.5a8.5 8.5 0 0 1 2-4M20.5 8.5a8.5 8.5 0 0 0-2-4"/>'),
   // Kiosk.
   'Allowed Actions': svg('<path d="m3 6 1.5 1.5L7.5 4.5M3 12l1.5 1.5 3-3'
     + 'M3 18l1.5 1.5 3-3"/><path d="M11 6h10M11 12h10M11 18h10"/>'),

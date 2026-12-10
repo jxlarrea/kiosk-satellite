@@ -35358,5 +35358,53 @@
     "translation": "1c2d4c071f2de5ab46f1d69458a6acb9a36188e5d5e8d761f6188de3b09e147e",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "settingTimersDisplayDescription": {
+    "source": "0e3a656d738c5f50a5f7faf10ad347e80ee812049cac61e1486a759d05849d46",
+    "translation": "de2f2ff11b247aea88f4ea73540e1a973083ab86c55e8a77a39f600cebb9157b",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "timersDisplayFullScreen": {
+    "source": "acec7292692e8f8e5c8a99d48f6a85cd71307bf5e55c84c3d337a7fd8251114d",
+    "translation": "e6fe3dfd8dc390d1eb72a348f632e7e0806907ea56b733ec7b247389e672c48d",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingTimersDisplayTitle": {
+    "source": "1526db5195e95f53f455346bae06933000ccaa3256cca487196cae9542de051d",
+    "translation": "a875ea1ce9a0b145fe9ff7bce5382e16d275cd9dfcf7d89f78ce932f9b2c3246",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "timersPageEndsHint": {
+    "source": "6307cd696ffa42f442a0048cfdf07373998f96157dab85d105d6fbf64b6cfaea",
+    "translation": "1d94d61462b604d7d50ed60955f79bad525ae47e8ecf75faba03682025789faf",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "timersPageFullScreenHint": {
+    "source": "a87b11317c0e95888820f3fa2d394438fce26b1407cbd1489d9a83ccc90dd768",
+    "translation": "514ec9f9d730bf75cc729a8f601149f691b8c36c95c9229eba69231553967dcc",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "timersPagePillsHint": {
+    "source": "6add4dac0844da0fac67ef881ba8bd7e764fd1912b89a0c415bfa4af27d5953d",
+    "translation": "b3abbee443660374a41340348aaa3a835839d166830ed7051f52e8e22ad3a923",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "timersDisplayAudioOnly": {
+    "source": "913ffc837984cb1fb2696b9d6d2dbea749da73ff8aeca7a3e60ceba12c6fa456",
+    "translation": "a8ee45402c60b14fb813d0d448e4534206ef8c9594b1628a5f4224c37199e218",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "timersPageSharedHint": {
+    "source": "a4b08e6d52a89c90bf944521af33a03d31a994c6c7125622e535756bb6989bd8",
+    "translation": "eb8dec8b5483e7969d22450900d457b2e7ff461f33dbf4fe522c6c2eb74eea6c",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

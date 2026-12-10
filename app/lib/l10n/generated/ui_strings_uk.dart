@@ -17831,12 +17831,31 @@ class UiStringsUk extends UiStrings {
   String get voiceTesterPlayRecent => 'Відтворити останні 10 секунд';
 
   @override
-  String get settingVoiceTimerPillsViewTitle =>
-      'Показувати таймери як індикатори';
+  String get settingTimersDisplayTitle => 'Показувати таймери як';
 
   @override
-  String get settingVoiceTimerPillsViewDescription =>
-      'Таймери плавають над екраном замість відкриття повноекранного вигляду.';
+  String get settingTimersDisplayDescription =>
+      'Як таймери показуються на екрані. З варіантом «Лише звук» вони дзвонять і нічого не показується.';
+
+  @override
+  String get timersDisplayFullScreen => 'Повноекранний вигляд';
+
+  @override
+  String get timersDisplayAudioOnly => 'Лише звук';
+
+  @override
+  String get timersPageFullScreenHint =>
+      'Коли відкривається вигляд таймерів, заставка';
+
+  @override
+  String get timersPagePillsHint => 'Назва таймера, розмір, завершені таймери';
+
+  @override
+  String get timersPageSharedHint =>
+      'Таймери на інших кіосках, таймери від них';
+
+  @override
+  String get timersPageEndsHint => 'Звук, вимкнення звуку й закриття, фраза';
 
   @override
   String get settingVoiceTimerNameInPillTitle => 'Показувати назву таймера';

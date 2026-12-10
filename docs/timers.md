@@ -65,18 +65,28 @@ With **Speak when a timer ends** on, Home Assistant says a phrase between the so
 
 ## Pills
 
-To get the floating pills back, turn on **Show timers as pills** under **Settings > Timers**. Tap a pill to pause it and double tap it to cancel. The full screen view then opens only from the menu, a gesture, a link or Compass.
+To get the floating pills back, set **Show timers as** to **Pills** under **Settings > Timers**. The **Pills** page that then shows on the Timers page holds their settings. Tap a pill to pause it and double tap it to cancel. The full screen view then opens only from the menu, a gesture, a link or Compass.
+
+## Timers on your own dashboard
+
+If a dashboard on the kiosk draws the timers itself, set **Show timers as** to **Audio only** under **Settings > Timers**. The Timers view then stays closed when a timer starts, nears its end or finishes and no pills are drawn.
+
+Everything else about timers stays as it is. Timers set by voice, the `vs_` actions, the timer entities, the `esphome.kiosk_satellite_timer` event and the [JS API](js-api.md#all-timers-on-a-dashboard) work as before. A finished timer rings until it is dismissed. The stop word dismisses it and so does `controlTimer(id, 'dismiss')` from the dashboard. **Silence after** and **Dismiss after** still apply. Timers other kiosks share ring the same way.
+
+The Timers view still opens from the menu, a gesture, a link or Compass. Opened that way, it shows a finished timer with **Dismiss**.
+
+A finished timer does not dismiss the screensaver with this choice. Call `stopScreensaver()` from the dashboard if its own alert must show right away.
 
 ## Shared timers
 
 Home Assistant keeps a timer on the satellite it was started on. Shared timers show and ring it on other kiosks as well.
 
-1. On the kiosk where timers are started, open **Settings > Timers** and turn on **Share timers**.
+1. On the kiosk where timers are started, open **Settings > Timers > Shared timers** and turn on **Share timers**.
 2. Tap **Share with** and pick the kiosks that should run its timers.
 
 Each kiosk has its own list. The bedroom kiosk can share with the office, the kitchen and the living room while the kitchen kiosk shares only with the living room.
 
-On the kiosks picked, the timer shows in the Timers view or as a pill, with the name of the kiosk it comes from. The countdown and the alert stay in step with the kiosk that owns the timer. Pause, Cancel and Dismiss work from any of them and apply everywhere. Mute timer alerts, Silence after, Speak when a timer ends and the pill settings are each kiosk's own. **Dismiss after** follows the kiosk that owns the timer: when it dismisses the timer, the alert closes on every kiosk.
+On the kiosks picked, the timer shows in the Timers view or as a pill, with the name of the kiosk it comes from. The countdown and the alert stay in step with the kiosk that owns the timer. Pause, Cancel and Dismiss work from any of them and apply everywhere. Mute timer alerts, Silence after, Speak when a timer ends, **Show timers as** and the pill settings are each kiosk's own. **Dismiss after** follows the kiosk that owns the timer: when it dismisses the timer, the alert closes on every kiosk.
 
 The timer stays in Home Assistant as before. Voice commands, the `vs_` actions, the timer sensors and the `esphome.kiosk_satellite_timer` event work only on the kiosk that owns it.
 
@@ -102,25 +112,25 @@ The rest of the Timers page hides while the switch is off and keeps its settings
 
 ## Timer settings
 
-**Settings > Timers** holds everything about timers:
+**Settings > Timers** holds everything about timers. The main page has the switch, **Timers view scale**, **Show timers as** and the timers themselves. The rest is on pages listed under the timers: the page of the choice picked in **Show timers as**, then **Shared timers** and **When a timer ends**. The **Full screen view** page shows with **Show timers as** on **Full screen view** and the **Pills** page with it on **Pills**. With **Audio only**, neither shows.
 
-| Group | Setting | What it does |
+| Group or page | Setting | What it does |
 |---|---|---|
 | | Enable timers | On by default. Off, the kiosk has no timers and the other rows hide. See [Turning timers off](#turning-timers-off). |
-| | Show Timers view when a timer starts | On by default. Off, starting a timer leaves the screen as it is and the view waits for the near completion mark or the finish. Not shown with **Show timers as pills** on. |
-| | Show Timers view when near completion | From 30 seconds to 5 minutes, 1 minute by default. The Timers view opens again once a running timer has that long left, if it was closed or another view was opened after the timer started. The screensaver is dismissed and held. Each timer does it once. Not shown with **Show timers as pills** on. |
-| | Pause screensaver while a timer runs | Off by default. Keeps the screensaver from starting while the Timers view is open with a running timer on it. A paused timer does not count. The screensaver starts as usual once the view is closed or another view is in front. Not shown with **Show timers as pills** on. |
 | | Timers view scale | From 75 to 200 percent, 100 by default. The size of the timer names, the buttons and the list of other timers in the Timers view. See [The Timers view](#the-timers-view). |
 | | Show in the kiosk menu | Opens **Drawer menu items**, where the **Timers** row is turned on or off. |
+| | Show timers as | **Full screen view** by default. **Full screen view** opens the Timers view when a timer starts, nears its end or finishes. **Pills** floats the timers over the screen. **Audio only** shows no timer on screen, for a dashboard that draws them itself. Timers ring with every choice. See [Timers on your own dashboard](#timers-on-your-own-dashboard). |
 | Timers | Manage timers | Opens the Timers view. In the remote admin, the list of timers itself. |
-| Shared timers | Share timers, Share with, Show shared timers | Run this kiosk's timers on other kiosks too. See [Shared timers](#shared-timers). |
-| When a timer ends | Timer sound, Timer sound volume | The sound that repeats until the timer is dismissed, built in or from the sounds folder. Its volume is set under the assistant volume. |
+| **Full screen view** page | Show Timers view when a timer starts | On by default. Off, starting a timer leaves the screen as it is and the view waits for the near completion mark or the finish. |
+| | Show Timers view when near completion | From 30 seconds to 5 minutes, 1 minute by default. The Timers view opens again once a running timer has that long left, if it was closed or another view was opened after the timer started. The screensaver is dismissed and held. Each timer does it once. |
+| | Pause screensaver while a timer runs | Off by default. Keeps the screensaver from starting while the Timers view is open with a running timer on it. A paused timer does not count. The screensaver starts as usual once the view is closed or another view is in front. |
+| **Pills** page | Show the timer name, Timer pill scale | The name beside the time and the size of the pills. The pills can be dragged anywhere. |
+| | Show finished timer pills, Show the name on the alert | Whether a finished timer shows a pill and its name. Without the pill, the stop word still ends the alert. The full screen view always shows a finished timer with its name. |
+| **Shared timers** page | Share timers, Share with, Show shared timers | Run this kiosk's timers on other kiosks too. See [Shared timers](#shared-timers). |
+| **When a timer ends** page | Timer sound, Timer sound volume | The sound that repeats until the timer is dismissed, built in or from the sounds folder. Its volume is set under the assistant volume. |
 | | Mute timer alerts, Speak when a timer ends | **Mute timer alerts** shows the alert without the sound. **Speak when a timer ends** says a phrase between the alert sounds. |
 | | Silence after, Dismiss after | **Never** by default, or from 30 seconds to 30 minutes. **Silence after** stops the sound and keeps the finished timer on screen. **Dismiss after** dismisses it as a tap on **Dismiss** does. See [When a timer finishes](#when-a-timer-finishes). |
-| Text to Speech | Text to speech engine, Language, Voice | Shown with **Speak when a timer ends** on. The Home Assistant text to speech entity that speaks the phrase, with its language and voice. With no engine picked, the first one Home Assistant has speaks it. |
-| Pills | Show timers as pills | Off by default. Timers float over the screen instead of opening the full screen view and can be dragged anywhere. The rows below show only with it on. |
-| | Show the timer name, Timer pill scale | The name beside the time and the size of the pills. |
-| | Show finished timer pills, Show the name on the alert | Whether a finished timer shows a pill and its name. Without the pill, the stop word still ends the alert. The full screen view always shows a finished timer with its name. |
+| | Text to speech engine, Language, Voice | Shown with **Speak when a timer ends** on. The Home Assistant text to speech entity that speaks the phrase, with its language and voice. With no engine picked, the first one Home Assistant has speaks it. |
 | Voice timers | Manage timers using Voice Satellite | Opens [Setting timers by voice](#setting-timers-by-voice). |
 
 Most rows show only with Voice Satellite enabled on the kiosk. Fleet profiles sync these settings with the **Timers** category. **Share with** and the timer sound stay on each kiosk.

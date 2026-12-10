@@ -610,11 +610,13 @@ class AnalyticsManager extends Manager {
     // are shared with and roughly how often timers start, are set by hand
     // or arrive from another kiosk. Never the names of the timers or of the
     // kiosks.
-    final timerPills = s.get(defs.voiceTimerPills);
+    final timerDisplay = s.get(defs.timersDisplay);
     final timerShare = nativeOn && s.get(defs.voiceTimersShare);
     final timers = <String, Object?>{
       'timers_menu': drawer.shows('timers'),
-      if (!timerPills) ...{
+      // Show timers as: view, pills or none.
+      'timers_display': timerDisplay,
+      if (timerDisplay == defs.timersDisplayView) ...{
         'timers_show_on_start': s.get(defs.timersShowOnStart),
         'timers_show_before_end': s.get(defs.timersShowBeforeEnd).toInt(),
         'timers_pause_screensaver': s.get(defs.timersPauseScreensaver),
@@ -670,7 +672,7 @@ class AnalyticsManager extends Manager {
         'vs_show_command': s.get(defs.voiceShowCommand),
         'vs_show_answer': s.get(defs.voiceShowAnswer),
         'vs_show_tools': s.get(defs.voiceShowTools),
-        'vs_timer_pills': s.get(defs.voiceTimerPills),
+        'vs_timer_pills': timerDisplay == defs.timersDisplayPills,
         'vs_timer_speak': s.get(defs.voiceTimerSpeak),
         'vs_overlay_mode': s.get(defs.voiceOverlayMode),
         // Which edge the docked overlay sits on, never its exact place.

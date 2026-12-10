@@ -169,7 +169,7 @@ void main() {
       for (final d in defs.allSettings)
         if (!d.hidden && d.category == 'Timers') d.key,
     ];
-    expect(timers, contains(defs.voiceTimerPills.key));
+    expect(timers, contains(defs.timersDisplay.key));
     expect(timers, contains(defs.voiceTimersShareWith.key));
     expect(timers, contains(defs.voiceChimeTimer.key));
     expect(timers, contains(defs.voiceChimeTimerVolume.key));
@@ -179,43 +179,98 @@ void main() {
       ),
       isEmpty,
     );
-    // The page has no pages of its own.
+    // Its pages: the two that come with a Show timers as choice and carry
+    // its name, Shared timers and When a timer ends.
     expect(
-      defs.allSettings.where(
-        (d) => d.category == 'Timers' && d.subpage != null,
-      ),
-      isEmpty,
+      {
+        for (final d in defs.allSettings)
+          if (d.category == 'Timers' && d.subpage != null) d.subpage,
+      },
+      {'Full screen view', 'Pills', 'Shared timers', 'When a timer ends'},
     );
-    // The pills switch shows for both voice runtimes, under Enable timers
+    for (final page in [
+      'Full screen view',
+      'Pills',
+      'Shared timers',
+      'When a timer ends',
+    ]) {
+      expect(defs.subpageHintFor('Timers', page), isNotEmpty, reason: page);
+    }
+    expect(
+      defs.timersDisplay.optionLabels![defs.timersDisplayView],
+      'Full screen view',
+    );
+    expect(defs.timersDisplay.optionLabels![defs.timersDisplayPills], 'Pills');
+    // Show timers as shows for both voice runtimes, under Enable timers
     // alone (issue #1508).
-    expect(defs.voiceTimerPills.dependsOn, defs.timersEnabled.key);
+    expect(defs.timersDisplay.dependsOn, defs.timersEnabled.key);
     // Timers is a fleet category of its own. Share with and the sound
     // stay on each kiosk.
-    expect(defs.fleetCategoryOf(defs.voiceTimerPills), 'Timers');
+    expect(defs.fleetCategoryOf(defs.timersDisplay), 'Timers');
     expect(defs.fleetSyncCategories.map((c) => c.$1), contains('Timers'));
     expect(defs.voiceTimersShareWith.perDevice, isTrue);
     expect(defs.voiceChimeTimer.perDevice, isTrue);
   });
 
-  test('the Timers groups run Shared timers, When a timer ends, Text to '
-      'Speech, Pills', () {
-    final sections = <String>[];
-    // The untitled card on top: Enable timers, the near completion slider,
-    // then the link to Drawer menu items.
-    expect(
-      [
-        for (final d in defs.allSettings)
-          if (d.category == 'Timers' && d.section == null && !d.hidden) d.key,
-      ],
-      [
-        defs.timersEnabled.key,
-        defs.timersShowOnStart.key,
-        defs.timersShowBeforeEnd.key,
-        defs.timersPauseScreensaver.key,
-        defs.timersViewScale.key,
-        defs.timersMenu.key,
-      ],
-    );
+  test('the Timers page keeps the switch, the view scale, the menu link '
+      'and Show timers as, and the rest is on pages', () {
+    List<String> keys(bool Function(defs.SettingDef<Object>) test) => [
+      for (final d in defs.allSettings)
+        if (d.category == 'Timers' && !d.hidden && test(d)) d.key,
+    ];
+    // The untitled card, with Show timers as last.
+    expect(keys((d) => d.subpage == null), [
+      defs.timersEnabled.key,
+      defs.timersViewScale.key,
+      defs.timersMenu.key,
+      defs.timersDisplay.key,
+    ]);
+    // The pages follow in the order their entry rows take, one after
+    // another: the page of the picked choice, Shared timers, When a timer
+    // ends.
+    final pages = <String>[];
+    for (final d in defs.allSettings) {
+      if (d.category != 'Timers' || d.hidden || d.subpage == null) continue;
+      if (pages.isEmpty || pages.last != d.subpage) pages.add(d.subpage!);
+    }
+    expect(pages, [
+      'Full screen view',
+      'Pills',
+      'Shared timers',
+      'When a timer ends',
+    ]);
+    expect(keys((d) => d.subpage == 'Shared timers'), [
+      defs.voiceTimersShare.key,
+      defs.voiceTimersShareWith.key,
+      defs.voiceTimersReceive.key,
+    ]);
+    expect(keys((d) => d.subpage == 'Full screen view'), [
+      defs.timersShowOnStart.key,
+      defs.timersShowBeforeEnd.key,
+      defs.timersPauseScreensaver.key,
+    ]);
+    expect(keys((d) => d.subpage == 'Pills'), [
+      defs.voiceTimerNameInPill.key,
+      defs.voiceTimerPillScale.key,
+      defs.voiceTimerAlertPill.key,
+      defs.voiceTimerNameOnAlert.key,
+    ]);
+    expect(keys((d) => d.subpage == 'When a timer ends'), [
+      defs.voiceChimeTimer.key,
+      defs.voiceChimeTimerVolume.key,
+      defs.voiceMuteTimers.key,
+      defs.timersSilenceAfter.key,
+      defs.timersDismissAfter.key,
+      defs.voiceTimerSpeak.key,
+      defs.voiceTimerPhrase.key,
+      defs.voiceTimerNamedPhrase.key,
+      defs.timersTtsEngine.key,
+      defs.timersTtsLanguage.key,
+      defs.timersTtsVoice.key,
+    ]);
+    // Timers view scale stays on the main page: the view opens by hand
+    // with every choice.
+    expect(defs.timersViewScale.subpage, isNull);
     expect(defs.timersShowOnStart.defaultValue, isTrue);
     expect(defs.timersPauseScreensaver.defaultValue, isFalse);
     expect(defs.timersShowBeforeEnd.min, 30);
@@ -225,28 +280,24 @@ void main() {
     expect(defs.timersViewScale.defaultValue, 100);
     expect(defs.timersViewScale.min, 75);
     expect(defs.timersViewScale.max, 200);
+    final sections = <String>[];
     for (final d in defs.allSettings) {
       if (d.hidden || d.category != 'Timers' || d.section == null) continue;
       if (sections.isEmpty || sections.last != d.section) {
         sections.add(d.section!);
       }
     }
-    expect(sections, [
-      'Shared timers',
-      'When a timer ends',
-      'Text to Speech',
-      'Pills',
-    ]);
+    expect(sections, ['Shared timers', 'When a timer ends', 'Text to Speech']);
     // The engine shows with Speak when a timer ends, its language and
     // voice once an engine is picked. Empty is First available, as on Alarms.
     expect(defs.timersTtsEngine.dependsOn, defs.voiceTimerSpeak.key);
     expect(defs.timersTtsEngine.defaultValue, '');
     expect(defs.timersTtsLanguage.dependsOn, defs.timersTtsEngine.key);
     expect(defs.timersTtsVoice.dependsOn, defs.timersTtsEngine.key);
-    expect(defs.voiceTimerAlertPill.section, 'Pills');
   });
 
-  test('the pill rows show only with Show timers as pills on', () async {
+  test('the pill rows show only with Show timers as on Pills and the view '
+      'rows only on Full screen view', () async {
     SharedPreferences.setMockInitialValues({'ks.voice.enabled': true});
     final bus = EventBus();
     final log = Logger();
@@ -258,13 +309,34 @@ void main() {
       defs.voiceTimerAlertPill,
       defs.voiceTimerNameOnAlert,
     ];
+    final viewRows = [
+      defs.timersShowOnStart,
+      defs.timersShowBeforeEnd,
+      defs.timersPauseScreensaver,
+    ];
+    expect(s.get(defs.timersDisplay), defs.timersDisplayView);
+    expect(defs.timersDisplay.options, ['view', 'pills', 'none']);
     for (final d in rows) {
       expect(s.visible(d), isFalse, reason: d.key);
     }
-    await s.set(defs.voiceTimerPills, true);
+    for (final d in viewRows) {
+      expect(s.visible(d), isTrue, reason: d.key);
+    }
+    await s.set(defs.timersDisplay, defs.timersDisplayPills);
     for (final d in rows) {
       expect(s.visible(d), isTrue, reason: d.key);
     }
+    for (final d in viewRows) {
+      expect(s.visible(d), isFalse, reason: d.key);
+    }
+    // Audio only hides both sets and leaves what the view opened by hand
+    // still reads (issue #1808).
+    await s.set(defs.timersDisplay, defs.timersDisplayNone);
+    for (final d in [...rows, ...viewRows]) {
+      expect(s.visible(d), isFalse, reason: d.key);
+    }
+    expect(s.visible(defs.timersViewScale), isTrue);
+    expect(s.visible(defs.timersMenu), isTrue);
   });
 
   test(
@@ -275,14 +347,58 @@ void main() {
       final log = Logger();
       var s = SettingsManager(bus, CommandRegistry(log), log);
       await s.init();
-      expect(s.get(defs.voiceTimerPills), isFalse);
-      // Turned back on by hand, it stays on.
-      await s.set(defs.voiceTimerPills, true);
+      expect(s.get(defs.timersDisplay), defs.timersDisplayView);
+      // Picked again by hand, the pills stay.
+      await s.set(defs.timersDisplay, defs.timersDisplayPills);
       s = SettingsManager(bus, CommandRegistry(log), log);
       await s.init();
-      expect(s.get(defs.voiceTimerPills), isTrue);
+      expect(s.get(defs.timersDisplay), defs.timersDisplayPills);
     },
   );
+
+  test('a stored Show timers as pills switch becomes the pick', () async {
+    for (final (stored, pick) in [
+      (true, defs.timersDisplayPills),
+      (false, defs.timersDisplayView),
+    ]) {
+      SharedPreferences.setMockInitialValues({
+        // The pills were turned on after they became opt in.
+        'ks.internal.voice.timer_pills_off.migrated': '1',
+        'ks.voice.timer_pills': stored,
+      });
+      final log = Logger();
+      final s = SettingsManager(EventBus(), CommandRegistry(log), log);
+      await s.init();
+      expect(s.get(defs.timersDisplay), pick, reason: '$stored');
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.get('ks.voice.timer_pills'), isNull);
+    }
+  });
+
+  test('a backup or a fleet leader that still sends the pills switch sets '
+      'the pick', () async {
+    SharedPreferences.setMockInitialValues({});
+    final log = Logger();
+    final s = SettingsManager(EventBus(), CommandRegistry(log), log);
+    await s.init();
+    expect(await s.setFromJson('voice.timer_pills', true), isTrue);
+    expect(s.get(defs.timersDisplay), defs.timersDisplayPills);
+    expect(await s.setFromJson('voice.timer_pills', false), isTrue);
+    expect(s.get(defs.timersDisplay), defs.timersDisplayView);
+    // A batch that carries the pick itself already says it all.
+    await s.set(defs.timersDisplay, defs.timersDisplayNone);
+    expect(
+      await s.setFromJson(
+        'voice.timer_pills',
+        false,
+        batch: const {'timers.display': 'none', 'voice.timer_pills': false},
+      ),
+      isTrue,
+    );
+    expect(s.get(defs.timersDisplay), defs.timersDisplayNone);
+    expect(await s.setFromJson('timers.display', 'pills'), isTrue);
+    expect(await s.setFromJson('timers.display', 'both'), isFalse);
+  });
 
   test('the Home Assistant User Interface page holds both groups', () {
     final moved = [

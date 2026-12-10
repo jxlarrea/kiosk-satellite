@@ -12,6 +12,7 @@ import 'package:kiosk_satellite/ui/settings_screen.dart';
 import 'package:kiosk_satellite/ui/settings_search.dart';
 import 'package:kiosk_satellite/ui/subpage_icons.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
+import 'package:kiosk_satellite/ui/timers_overlay.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The second-level settings page as the user meets it: an entry row where
@@ -1480,7 +1481,7 @@ void main() {
   });
 
   group('Timers', () {
-    testWidgets('the page holds the timer sound and the Voice timers row', (
+    testWidgets('the page holds the pick, its page and the Voice timers row', (
       tester,
     ) async {
       await boot(runtime: 'native');
@@ -1500,23 +1501,113 @@ void main() {
       await tester.tap(find.text('Timers'));
       await settle(tester);
 
-      for (final heading in [
-        'Pills',
-        'When a timer ends',
-        'Shared timers',
-        'Voice timers',
-      ]) {
-        expect(find.text(heading), findsOneWidget, reason: heading);
-      }
+      expect(find.text('Voice timers'), findsOneWidget);
       for (final def in [
-        voiceTimerPills,
-        voiceChimeTimer,
-        voiceChimeTimerVolume,
-        voiceTimersShare,
-        voiceTimersReceive,
+        timersEnabled,
+        timersViewScale,
+        timersMenu,
+        timersDisplay,
       ]) {
         expect(find.text(def.title), findsOneWidget, reason: def.key);
       }
+      // The pages, one after another under the timers: the one of the
+      // picked choice, Shared timers and When a timer ends. The pick's own
+      // row reads Full screen view too, so its page is found by its hint.
+      final viewPage = find.text(subpageHints['Full screen view']!);
+      final pillsPage = find.text(subpageHints['Pills']!);
+      final sharedPage = find.widgetWithText(ListTile, 'Shared timers');
+      final endsPage = find.widgetWithText(ListTile, 'When a timer ends');
+      expect(viewPage, findsOneWidget);
+      expect(pillsPage, findsNothing);
+      expect(sharedPage, findsOneWidget);
+      expect(endsPage, findsOneWidget);
+      expect(find.text(voiceTimersShare.title), findsNothing);
+      expect(find.text(timersShowOnStart.title), findsNothing);
+      expect(find.text(voiceChimeTimer.title), findsNothing);
+      // Top to bottom: the untitled card with Show timers as last, the
+      // timers, then the three pages.
+      double top(Finder finder) => tester.getTopLeft(finder).dy;
+      final tops = [
+        top(find.text(timersEnabled.title)),
+        top(find.text(timersViewScale.title)),
+        top(find.text(timersMenu.title)),
+        top(find.text(timersDisplay.title)),
+        top(find.byType(TimersManageCard)),
+        top(viewPage),
+        top(sharedPage),
+        top(endsPage),
+        top(find.text('Voice timers')),
+      ];
+      expect(tops, [...tops]..sort());
+      await tester.tap(viewPage);
+      await settle(tester);
+      expect(find.widgetWithText(AppBar, 'Full screen view'), findsOneWidget);
+      for (final def in [
+        timersShowOnStart,
+        timersShowBeforeEnd,
+        timersPauseScreensaver,
+      ]) {
+        expect(find.text(def.title), findsOneWidget, reason: def.key);
+      }
+      await tester.pageBack();
+      await settle(tester);
+
+      await container.settings.set(timersDisplay, timersDisplayPills);
+      await settle(tester);
+      expect(viewPage, findsNothing);
+      expect(pillsPage, findsOneWidget);
+      expect(top(find.byType(TimersManageCard)) < top(pillsPage), isTrue);
+      expect(top(pillsPage) < top(sharedPage), isTrue);
+      await tester.tap(pillsPage);
+      await settle(tester);
+      expect(find.widgetWithText(AppBar, 'Pills'), findsOneWidget);
+      // The bar says Pills, so the page has no heading.
+      expect(find.widgetWithText(SectionHeading, 'Pills'), findsNothing);
+      for (final def in [
+        voiceTimerNameInPill,
+        voiceTimerPillScale,
+        voiceTimerAlertPill,
+        voiceTimerNameOnAlert,
+      ]) {
+        expect(find.text(def.title), findsOneWidget, reason: def.key);
+      }
+      await tester.pageBack();
+      await settle(tester);
+
+      await container.settings.set(timersDisplay, timersDisplayNone);
+      await settle(tester);
+      expect(viewPage, findsNothing);
+      expect(pillsPage, findsNothing);
+      expect(find.text(timersViewScale.title), findsOneWidget);
+
+      await tester.tap(sharedPage);
+      await settle(tester);
+      expect(find.widgetWithText(AppBar, 'Shared timers'), findsOneWidget);
+      expect(
+        find.widgetWithText(SectionHeading, 'Shared timers'),
+        findsNothing,
+      );
+      for (final def in [voiceTimersShare, voiceTimersReceive]) {
+        expect(find.text(def.title), findsOneWidget, reason: def.key);
+      }
+      await tester.pageBack();
+      await settle(tester);
+
+      await tester.tap(endsPage);
+      await settle(tester);
+      expect(find.widgetWithText(AppBar, 'When a timer ends'), findsOneWidget);
+      for (final def in [
+        voiceChimeTimer,
+        voiceChimeTimerVolume,
+        voiceMuteTimers,
+        timersSilenceAfter,
+        timersDismissAfter,
+        voiceTimerSpeak,
+      ]) {
+        expect(find.text(def.title), findsOneWidget, reason: def.key);
+      }
+      await tester.pageBack();
+      await settle(tester);
       expect(find.text('Manage timers using Voice Satellite'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       await drain(tester);

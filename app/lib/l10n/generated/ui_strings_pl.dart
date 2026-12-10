@@ -17842,12 +17842,33 @@ class UiStringsPl extends UiStrings {
   String get voiceTesterPlayRecent => 'Odtwórz ostatnie 10 s';
 
   @override
-  String get settingVoiceTimerPillsViewTitle =>
-      'Pokazuj minutniki jako zaokrąglone etykiety';
+  String get settingTimersDisplayTitle => 'Pokazuj minutniki jako';
 
   @override
-  String get settingVoiceTimerPillsViewDescription =>
-      'Minutniki unoszą się nad ekranem zamiast otwierać widok pełnoekranowy.';
+  String get settingTimersDisplayDescription =>
+      'Jak minutniki są pokazywane na ekranie. Przy opcji Tylko dźwięk dzwonią i nic nie jest pokazywane.';
+
+  @override
+  String get timersDisplayFullScreen => 'Widok pełnoekranowy';
+
+  @override
+  String get timersDisplayAudioOnly => 'Tylko dźwięk';
+
+  @override
+  String get timersPageFullScreenHint =>
+      'Kiedy otwiera się widok minutników, wygaszacz ekranu';
+
+  @override
+  String get timersPagePillsHint =>
+      'Nazwa minutnika, rozmiar, zakończone minutniki';
+
+  @override
+  String get timersPageSharedHint =>
+      'Minutniki w innych kioskach, udostępniane przez nie minutniki';
+
+  @override
+  String get timersPageEndsHint =>
+      'Dźwięk, wyciszenie i zamknięcie, odczytywany komunikat';
 
   @override
   String get settingVoiceTimerNameInPillTitle => 'Pokazuj nazwę minutnika';

@@ -332,6 +332,105 @@ with sync_playwright() as playwright:
     assert sorted(f.get('name') for f in frames if f.get('type') == 'command') == [
         'haStatus', 'nativeDashboardStatus'], frames
 
+    # Show timers as (issue #1808). Under the untitled card come the timers,
+    # then the pages one after another: the one of the picked choice (Full
+    # screen view, Pills or none with Audio only), Shared timers and When a
+    # timer ends. A pick made here and one the device echoes swap the first
+    # page in place.
+    change('voice.enabled', True)
+    page.locator('#tabs button[data-tab="timers"]').click()
+    timers_tab = page.locator('#tab-timers')
+    display = timers_tab.locator('[data-key="timers.display"] select')
+    expect(display).to_have_value('view')
+    assert display.locator('option').all_text_contents() == ['Full screen view', 'Pills', 'Audio only']
+    view_entry = timers_tab.locator('[data-subpage-entry="Full screen view"]')
+    pills_entry = timers_tab.locator('[data-subpage-entry="Pills"]')
+    ends_entry = timers_tab.locator('[data-subpage-entry="When a timer ends"]')
+    view_rows = timers_tab.locator('.subpage [data-key="timers.show_on_start"], .subpage [data-key="timers.show_before_end"], .subpage [data-key="timers.pause_screensaver"]')
+    pill_rows = timers_tab.locator('.subpage [data-key="voice.timer_name_in_pill"], .subpage [data-key="voice.timer_pill_scale"], .subpage [data-key="voice.timer_alert_pill"], .subpage [data-key="voice.timer_name_on_alert"]')
+    # Voice Satellite's rows are in: the page was drawn again for it.
+    expect(timers_tab.locator('[data-key="voice.timers_share"]')).to_have_count(1)
+    page.wait_for_timeout(500)
+    expect(view_entry).to_have_count(1)
+    expect(pills_entry).to_have_count(0)
+    expect(ends_entry).to_have_count(1)
+    expect(view_rows).to_have_count(3)
+    expect(pill_rows).to_have_count(0)
+    cards = """() => [...document.querySelectorAll('#tab-timers > .card')].map((card) =>
+      card.querySelector('[data-subpage-entry]')?.dataset.subpageEntry
+        || (card.classList.contains('timers-built') ? 'built' : '')
+        || [...card.querySelectorAll(':scope > [data-key]')].map((row) => row.dataset.key).join(','))"""
+    main_card = 'timers.enabled,timers.view_scale,timers.menu,timers.display'
+    order = page.evaluate(cards)
+    assert order == [main_card, 'built', 'Full screen view', 'Shared timers', 'When a timer ends', 'built'], order
+    assert not timers_tab.locator(':scope > .card [data-key="voice.timers_share"]').count()
+    assert not timers_tab.locator(':scope > .card [data-key="voice_chimes.alert"]').count()
+    keep = "window.timersRow = document.querySelector('#tab-timers [data-key=\"timers.enabled\"]')"
+    kept = "window.timersRow === document.querySelector('#tab-timers [data-key=\"timers.enabled\"]')"
+    page.evaluate(keep)
+    display.select_option('none')
+    expect(view_entry).to_have_count(0)
+    expect(view_rows).to_have_count(0)
+    expect(pills_entry).to_have_count(0)
+    expect(timers_tab.locator('[data-key="timers.view_scale"]')).to_have_count(1)
+    assert page.evaluate(cards) == [main_card, 'built', 'Shared timers', 'When a timer ends', 'built']
+    # The device's echo of the pick made here lands before its next change.
+    page.wait_for_timeout(500)
+    change('timers.display', 'view')
+    expect(view_entry).to_have_count(1)
+    expect(view_rows).to_have_count(3)
+    expect(display).to_have_value('view')
+    order = page.evaluate(cards)
+    assert order == [main_card, 'built', 'Full screen view', 'Shared timers', 'When a timer ends', 'built'], order
+    display.select_option('pills')
+    expect(pills_entry).to_have_count(1)
+    expect(pill_rows).to_have_count(4)
+    expect(view_entry).to_have_count(0)
+    expect(view_rows).to_have_count(0)
+    page.wait_for_timeout(500)
+    order = page.evaluate(cards)
+    assert order == [main_card, 'built', 'Pills', 'Shared timers', 'When a timer ends', 'built'], order
+    change('timers.display', 'none')
+    expect(pills_entry).to_have_count(0)
+    expect(pill_rows).to_have_count(0)
+    expect(display).to_have_value('none')
+    change('timers.display', 'pills')
+    expect(pills_entry).to_have_count(1)
+    page.wait_for_timeout(500)
+    assert page.evaluate(kept), 'A pick rebuilt the Timers page'
+    # The page came back to its place, ahead of the other two.
+    order = page.evaluate(cards)
+    assert order == [main_card, 'built', 'Pills', 'Shared timers', 'When a timer ends', 'built'], order
+    # The Pills page opens from its row and names itself in the title. A
+    # pick that takes the page away goes back to Timers.
+    pills_entry.click()
+    expect(page).to_have_url(base + '/#timers/pills')
+    expect(page.locator('#pageTitle')).to_have_text('Pills')
+    expect(timers_tab.locator('.subpage.open [data-key="voice.timer_pill_scale"]')).to_be_visible()
+    expect(timers_tab.locator('.subpage.open h2.card-title')).to_have_count(0)
+    change('timers.display', 'view')
+    expect(page).to_have_url(base + '/#timers')
+    expect(view_entry).to_be_visible()
+    expect(pills_entry).to_have_count(0)
+    timers_tab.locator('[data-subpage-entry="Shared timers"]').click()
+    expect(page.locator('#pageTitle')).to_have_text('Shared timers')
+    expect(timers_tab.locator('.subpage.open [data-key="voice.timers_share"]')).to_be_visible()
+    expect(timers_tab.locator('.subpage.open [data-key="voice.timers_receive"]')).to_be_visible()
+    expect(timers_tab.locator('.subpage.open h2.card-title')).to_have_count(0)
+    page.locator('#tabs button[data-tab="timers"]').click()
+    ends_entry.click()
+    expect(page.locator('#pageTitle')).to_have_text('When a timer ends')
+    expect(timers_tab.locator('.subpage.open [data-key="voice_chimes.alert"]')).to_be_visible()
+    expect(timers_tab.locator('.subpage.open [data-key="timers.dismiss_after"]')).to_be_visible()
+    page.locator('#tabs button[data-tab="timers"]').click()
+    # A switch from an older fleet leader or backup still sets the pick.
+    change('voice.timer_pills', True)
+    expect(timers_tab.locator('[data-key="timers.display"] select')).to_have_value('pills')
+    change('voice.timer_pills', False)
+    expect(timers_tab.locator('[data-key="timers.display"] select')).to_have_value('view')
+    change('voice.enabled', False)
+    assert not errors, errors
+
     # TLS has its own Device page and uses the shared copy control and dialog.
     page.locator('#tabs button[data-tab="device"]').click()
     entries = page.locator('#device-pages [data-subpage-entry]').evaluate_all(

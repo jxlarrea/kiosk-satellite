@@ -33,7 +33,7 @@ void main() {
       'ks.camera.enabled': true,
       'ks.remote.enabled': false,
       'ks.intercom.talk_mode': 'ptt',
-      'ks.voice.timer_pills': true,
+      'ks.timers.display': 'pills',
     });
     bus = EventBus();
     final log = Logger();
@@ -97,7 +97,7 @@ void main() {
   test('the Timers page keeps only what works without a screen', () {
     final hidden = defs.deviceHiddenKeys;
     for (final def in [
-      defs.voiceTimerPills,
+      defs.timersDisplay,
       defs.voiceTimerNameInPill,
       defs.voiceTimerPillScale,
       defs.voiceTimerAlertPill,
@@ -134,7 +134,7 @@ void main() {
     expect(settings.get(defs.remoteEnabled), isTrue);
     expect(settings.get(defs.intercomTalkMode), 'handsfree');
     expect(settings.get(defs.wakeWordBackground), isTrue);
-    expect(settings.get(defs.voiceTimerPills), isFalse);
+    expect(settings.get(defs.timersDisplay), defs.timersDisplayView);
   });
 
   test('a later change to a pinned setting is put back', () async {

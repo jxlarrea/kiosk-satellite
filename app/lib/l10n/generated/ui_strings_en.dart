@@ -17647,11 +17647,31 @@ class UiStringsEn extends UiStrings {
   String get voiceTesterPlayRecent => 'Play last 10 seconds';
 
   @override
-  String get settingVoiceTimerPillsViewTitle => 'Show timers as pills';
+  String get settingTimersDisplayTitle => 'Show timers as';
 
   @override
-  String get settingVoiceTimerPillsViewDescription =>
-      'Timers float over the screen instead of opening the full screen view.';
+  String get settingTimersDisplayDescription =>
+      'How timers show on screen. With Audio only, they ring and show nothing.';
+
+  @override
+  String get timersDisplayFullScreen => 'Full screen view';
+
+  @override
+  String get timersDisplayAudioOnly => 'Audio only';
+
+  @override
+  String get timersPageFullScreenHint =>
+      'When the Timers view opens, screensaver';
+
+  @override
+  String get timersPagePillsHint => 'Timer name, size, finished timers';
+
+  @override
+  String get timersPageSharedHint =>
+      'Timers on other kiosks, timers they share';
+
+  @override
+  String get timersPageEndsHint => 'Sound, silence and dismiss, spoken phrase';
 
   @override
   String get settingVoiceTimerNameInPillTitle => 'Show the timer name';

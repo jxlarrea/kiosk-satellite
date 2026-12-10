@@ -883,11 +883,30 @@ class SettingsManager extends Manager {
     // dropped once, so every install starts on the full screen view.
     const timerPillsMigration = 'voice.timer_pills_off.migrated';
     if (internal(timerPillsMigration).isEmpty) {
-      if (_prefs.get(_prefix + voiceTimerPills.key) != null) {
-        await _prefs.remove(_prefix + voiceTimerPills.key);
+      if (_prefs.get(_prefix + timersRetiredPillsKey) != null) {
+        await _prefs.remove(_prefix + timersRetiredPillsKey);
         log.info(name, 'moved timers to the full screen view on upgrade');
       }
       await setInternal(timerPillsMigration, '1');
+    }
+    // Show timers as pills was a switch and is now Show timers as, a pick
+    // of the full screen view, the pills or nothing (issue #1808). A kiosk
+    // with the pills on keeps them. It runs after the drop above, which
+    // takes a switch stored before the pills became opt in.
+    final pillsKey = _prefix + timersRetiredPillsKey;
+    final pills = _prefs.get(pillsKey);
+    if (pills is bool) {
+      if (_prefs.get(_prefix + timersDisplay.key) == null) {
+        await _prefs.setString(
+          _prefix + timersDisplay.key,
+          timersDisplayFromSwitch(pills),
+        );
+      }
+      await _prefs.remove(pillsKey);
+      log.info(
+        name,
+        'migrated $timersRetiredPillsKey -> ${timersDisplay.key} ($pills)',
+      );
     }
   }
 
@@ -1035,6 +1054,14 @@ class SettingsManager extends Manager {
     if (key == 'sendspin.fullscreen_horizontal' && value is bool) {
       key = sendspinFullscreenLayout.key;
       value = sendspinLayoutFromSwitch(value);
+    }
+    // A backup, a fleet leader or an API caller from before Show timers as
+    // replaced Show timers as pills still sends the switch. A batch that
+    // carries the pick itself already says it all.
+    if (key == timersRetiredPillsKey && value is bool) {
+      if (batch[timersDisplay.key] is String) return true;
+      key = timersDisplay.key;
+      value = timersDisplayFromSwitch(value);
     }
     // A backup, a fleet leader or an API caller from before Prefer MSE over
     // WebRTC merged into Prefer HLS over WebRTC still sends it. On, it puts

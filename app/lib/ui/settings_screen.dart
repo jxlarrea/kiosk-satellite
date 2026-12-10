@@ -2573,15 +2573,14 @@ class _CategoryContentState extends State<_CategoryContent> {
             ],
           ),
         ] else if (widget.category == 'Timers') ...[
-          // The timers themselves (the full screen view, opened from
-          // here), then the definitions, then Voice timers. Mirrored on the
-          // remote's Timers page (timers.js).
-          // The untitled card first, as on the Alarms page.
+          // The untitled card, then the timers themselves (the full screen
+          // view, opened from here), then the pages one after another and
+          // Voice timers. Mirrored on the remote's Timers page (timers.js).
           ..._sectionedCards(
             container,
             [
               for (final def in _inlineDefsFor('Timers'))
-                if (def.section == null) def,
+                if (def.subpage == null) def,
             ],
             () => setState(() {}),
             replace: _rowReplacements(container),
@@ -2599,7 +2598,7 @@ class _CategoryContentState extends State<_CategoryContent> {
               container,
               [
                 for (final def in _inlineDefsFor('Timers'))
-                  if (def.section != null) def,
+                  if (def.subpage != null) def,
               ],
               () => setState(() {}),
               replace: _rowReplacements(container),

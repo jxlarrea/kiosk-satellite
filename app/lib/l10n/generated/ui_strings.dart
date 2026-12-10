@@ -31001,17 +31001,53 @@ abstract class UiStrings {
   /// **'Play last 10 seconds'**
   String get voiceTesterPlayRecent;
 
-  /// Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged.
+  /// Label of a pick with three choices: Full screen view, Pills and Audio only. It decides how running and finished timers show on the kiosk's screen.
   ///
   /// In en, this message translates to:
-  /// **'Show timers as pills'**
-  String get settingVoiceTimerPillsViewTitle;
+  /// **'Show timers as'**
+  String get settingTimersDisplayTitle;
 
-  /// Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged.
+  /// Help under Show timers as. Audio only is the third choice of the pick and must read as that choice does. With it, no timer is drawn on the screen and a finished timer still sounds its alert.
   ///
   /// In en, this message translates to:
-  /// **'Timers float over the screen instead of opening the full screen view.'**
-  String get settingVoiceTimerPillsViewDescription;
+  /// **'How timers show on screen. With Audio only, they ring and show nothing.'**
+  String get settingTimersDisplayDescription;
+
+  /// Option of Show timers as: timers open the Timers view, which fills the screen. Also the name of the settings page that shows with that option.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen view'**
+  String get timersDisplayFullScreen;
+
+  /// Option of Show timers as: no timer is drawn on the screen. A finished timer still sounds its alert.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio only'**
+  String get timersDisplayAudioOnly;
+
+  /// Short summary under the Full screen view page's row on the Timers page: a list of what the page holds. It sets when the Timers view opens by itself and whether the screensaver waits while a timer runs.
+  ///
+  /// In en, this message translates to:
+  /// **'When the Timers view opens, screensaver'**
+  String get timersPageFullScreenHint;
+
+  /// Short summary under the Pills page's row on the Timers page: a list of what the page holds. It sets whether a pill shows the timer's name, the size of the pills and whether finished timers show a pill.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer name, size, finished timers'**
+  String get timersPagePillsHint;
+
+  /// Short summary under the Shared timers page's row on the Timers page: a list of what the page holds. It sets whether this kiosk's timers also run on other kiosks, on which ones, and whether the timers other kiosks share show here.
+  ///
+  /// In en, this message translates to:
+  /// **'Timers on other kiosks, timers they share'**
+  String get timersPageSharedHint;
+
+  /// Short summary under the When a timer ends page's row on the Timers page: a list of what the page holds. It sets the alert sound, when the alert goes quiet or is dismissed by itself and the phrase spoken with it.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound, silence and dismiss, spoken phrase'**
+  String get timersPageEndsHint;
 
   /// Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged.
   ///

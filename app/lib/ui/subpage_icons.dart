@@ -85,6 +85,11 @@ const Map<String, Object> subpageIcons = {
   'Bluetooth Proxy': Icons.bluetooth,
   'GPS Sensor': Icons.location_on_outlined,
   'Advanced settings': Icons.tune_outlined,
+  // Timers.
+  'Full screen view': Icons.fullscreen,
+  'Pills': Icons.picture_in_picture_alt_outlined,
+  'Shared timers': Icons.share_outlined,
+  'When a timer ends': Icons.notifications_active_outlined,
   // Kiosk.
   'Allowed Actions': Icons.checklist,
   // Device.

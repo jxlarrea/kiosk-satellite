@@ -17766,11 +17766,32 @@ class UiStringsRu extends UiStrings {
   String get voiceTesterPlayRecent => 'Проиграть последние 10 с';
 
   @override
-  String get settingVoiceTimerPillsViewTitle => 'Показывать таймеры плашками';
+  String get settingTimersDisplayTitle => 'Показывать таймеры как';
 
   @override
-  String get settingVoiceTimerPillsViewDescription =>
-      'Таймеры плавают по экрану вместо открытия полноэкранного вида.';
+  String get settingTimersDisplayDescription =>
+      'Как таймеры показываются на экране. С вариантом «Только звук» они звонят и ничего не показывается.';
+
+  @override
+  String get timersDisplayFullScreen => 'Полноэкранный вид';
+
+  @override
+  String get timersDisplayAudioOnly => 'Только звук';
+
+  @override
+  String get timersPageFullScreenHint =>
+      'Когда открывается вид таймеров, заставка';
+
+  @override
+  String get timersPagePillsHint =>
+      'Название таймера, размер, завершённые таймеры';
+
+  @override
+  String get timersPageSharedHint =>
+      'Таймеры на других киосках, таймеры от них';
+
+  @override
+  String get timersPageEndsHint => 'Звук, замолкание и скрытие, фраза';
 
   @override
   String get settingVoiceTimerNameInPillTitle => 'Показывать название таймера';

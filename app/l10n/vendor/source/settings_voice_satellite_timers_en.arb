@@ -1,14 +1,108 @@
 {
   "@@locale": "en",
-  "settingVoiceTimerPillsViewTitle": "Show timers as pills",
-  "@settingVoiceTimerPillsViewTitle": {
-    "context": "Settings > Voice Satellite > Timers",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  "settingTimersDisplayTitle": "Show timers as",
+  "@settingTimersDisplayTitle": {
+    "context": "Settings > Timers",
+    "description": "Label of a pick with three choices: Full screen view, Pills and Audio only. It decides how running and finished timers show on the kiosk's screen.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers"
+      ],
+      "remoteAdmin": [
+        "Timers"
+      ]
+    }
   },
-  "settingVoiceTimerPillsViewDescription": "Timers float over the screen instead of opening the full screen view.",
-  "@settingVoiceTimerPillsViewDescription": {
-    "context": "Settings > Voice Satellite > Timers",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  "settingTimersDisplayDescription": "How timers show on screen. With Audio only, they ring and show nothing.",
+  "@settingTimersDisplayDescription": {
+    "context": "Settings > Timers",
+    "description": "Help under Show timers as. Audio only is the third choice of the pick and must read as that choice does. With it, no timer is drawn on the screen and a finished timer still sounds its alert.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers"
+      ],
+      "remoteAdmin": [
+        "Timers"
+      ]
+    }
+  },
+  "timersDisplayFullScreen": "Full screen view",
+  "@timersDisplayFullScreen": {
+    "context": "Settings > Timers",
+    "description": "Option of Show timers as: timers open the Timers view, which fills the screen. Also the name of the settings page that shows with that option.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers"
+      ],
+      "remoteAdmin": [
+        "Timers"
+      ]
+    }
+  },
+  "timersDisplayAudioOnly": "Audio only",
+  "@timersDisplayAudioOnly": {
+    "context": "Settings > Timers",
+    "description": "Option of Show timers as: no timer is drawn on the screen. A finished timer still sounds its alert.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers"
+      ],
+      "remoteAdmin": [
+        "Timers"
+      ]
+    }
+  },
+  "timersPageFullScreenHint": "When the Timers view opens, screensaver",
+  "@timersPageFullScreenHint": {
+    "context": "Settings > Timers",
+    "description": "Short summary under the Full screen view page's row on the Timers page: a list of what the page holds. It sets when the Timers view opens by itself and whether the screensaver waits while a timer runs.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers"
+      ],
+      "remoteAdmin": [
+        "Timers"
+      ]
+    }
+  },
+  "timersPagePillsHint": "Timer name, size, finished timers",
+  "@timersPagePillsHint": {
+    "context": "Settings > Timers",
+    "description": "Short summary under the Pills page's row on the Timers page: a list of what the page holds. It sets whether a pill shows the timer's name, the size of the pills and whether finished timers show a pill.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers"
+      ],
+      "remoteAdmin": [
+        "Timers"
+      ]
+    }
+  },
+  "timersPageSharedHint": "Timers on other kiosks, timers they share",
+  "@timersPageSharedHint": {
+    "context": "Settings > Timers",
+    "description": "Short summary under the Shared timers page's row on the Timers page: a list of what the page holds. It sets whether this kiosk's timers also run on other kiosks, on which ones, and whether the timers other kiosks share show here.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers"
+      ],
+      "remoteAdmin": [
+        "Timers"
+      ]
+    }
+  },
+  "timersPageEndsHint": "Sound, silence and dismiss, spoken phrase",
+  "@timersPageEndsHint": {
+    "context": "Settings > Timers",
+    "description": "Short summary under the When a timer ends page's row on the Timers page: a list of what the page holds. It sets the alert sound, when the alert goes quiet or is dismissed by itself and the phrase spoken with it.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers"
+      ],
+      "remoteAdmin": [
+        "Timers"
+      ]
+    }
   },
   "settingVoiceTimerNameInPillTitle": "Show the timer name",
   "@settingVoiceTimerNameInPillTitle": {

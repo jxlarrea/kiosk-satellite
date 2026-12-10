@@ -364,6 +364,8 @@ These methods cover every timer the kiosk shows, as the [Timers view](timers.md)
 
 `controlTimer()` resolves as soon as the change is sent, so the new state comes with the next `kiosksatellite:timers` event. A timer started with `startTimer()` is shared with the kiosks under **Share with** like any other.
 
+If the dashboard draws the timers itself, set **Show timers as** to **Audio only** under **Settings > Timers**, so the Timers view and the pills stay off the screen. See [Timers on your own dashboard](timers.md#timers-on-your-own-dashboard).
+
 ```javascript
 const ks = window.kioskSatellite;
 let state = { timers: [] };

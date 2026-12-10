@@ -292,10 +292,11 @@ function timerCards(tab) {
   } else {
     add.appendChild(hintRow(t('voiceTimerStartUnavailable')));
   }
-  // Under the untitled card, the device's order, or after the fleet banner
-  // when a leader pushes this category, so the banner keeps the top of the
-  // tab.
-  const top = tab.querySelector('[data-key="timers.menu"], [data-key="timers.show_before_end"]')?.closest('.card');
+  // Under the untitled card and above the pages, the device's order, or
+  // after the fleet banner when a leader pushes this category, so the
+  // banner keeps the top of the tab.
+  const top = ['timers.display', 'timers.menu', 'timers.view_scale', 'timers.enabled']
+    .map((key) => tab.querySelector(`:scope > .card [data-key="${key}"]`)).find(Boolean)?.closest('.card');
   const banners = tab.querySelectorAll(':scope > .fleet-banner');
   const after = top || (banners.length ? banners[banners.length - 1] : null);
   if (after) after.after(heading, card, add); else tab.prepend(heading, card, add);

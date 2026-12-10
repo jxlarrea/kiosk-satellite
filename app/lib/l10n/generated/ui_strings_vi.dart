@@ -17780,12 +17780,32 @@ class UiStringsVi extends UiStrings {
   String get voiceTesterPlayRecent => 'Phát 10 giây gần nhất';
 
   @override
-  String get settingVoiceTimerPillsViewTitle =>
-      'Hiển thị bộ hẹn giờ dạng thẻ nổi';
+  String get settingTimersDisplayTitle => 'Hiển thị bộ hẹn giờ dạng';
 
   @override
-  String get settingVoiceTimerPillsViewDescription =>
-      'Bộ hẹn giờ hiển thị nổi trên màn hình thay vì mở chế độ xem toàn màn hình.';
+  String get settingTimersDisplayDescription =>
+      'Cách bộ hẹn giờ hiển thị trên màn hình. Với Chỉ âm thanh, bộ hẹn giờ đổ chuông và không hiển thị gì.';
+
+  @override
+  String get timersDisplayFullScreen => 'Chế độ xem toàn màn hình';
+
+  @override
+  String get timersDisplayAudioOnly => 'Chỉ âm thanh';
+
+  @override
+  String get timersPageFullScreenHint =>
+      'Khi nào chế độ xem Bộ hẹn giờ mở, trình bảo vệ màn hình';
+
+  @override
+  String get timersPagePillsHint =>
+      'Tên bộ hẹn giờ, kích thước, bộ hẹn giờ đã kết thúc';
+
+  @override
+  String get timersPageSharedHint =>
+      'Bộ hẹn giờ trên kiosk khác, bộ hẹn giờ chúng chia sẻ';
+
+  @override
+  String get timersPageEndsHint => 'Âm thanh, tắt tiếng và đóng, câu thông báo';
 
   @override
   String get settingVoiceTimerNameInPillTitle => 'Hiển thị tên bộ hẹn giờ';

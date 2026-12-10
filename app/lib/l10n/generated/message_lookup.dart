@@ -5822,9 +5822,14 @@ final _messages = <String, String Function(UiStrings)>{
   'voiceLogDistance': (s) => s.voiceLogDistance,
   'voiceLogConfidence': (s) => s.voiceLogConfidence,
   'voiceTesterPlayRecent': (s) => s.voiceTesterPlayRecent,
-  'settingVoiceTimerPillsViewTitle': (s) => s.settingVoiceTimerPillsViewTitle,
-  'settingVoiceTimerPillsViewDescription': (s) =>
-      s.settingVoiceTimerPillsViewDescription,
+  'settingTimersDisplayTitle': (s) => s.settingTimersDisplayTitle,
+  'settingTimersDisplayDescription': (s) => s.settingTimersDisplayDescription,
+  'timersDisplayFullScreen': (s) => s.timersDisplayFullScreen,
+  'timersDisplayAudioOnly': (s) => s.timersDisplayAudioOnly,
+  'timersPageFullScreenHint': (s) => s.timersPageFullScreenHint,
+  'timersPagePillsHint': (s) => s.timersPagePillsHint,
+  'timersPageSharedHint': (s) => s.timersPageSharedHint,
+  'timersPageEndsHint': (s) => s.timersPageEndsHint,
   'settingVoiceTimerNameInPillTitle': (s) => s.settingVoiceTimerNameInPillTitle,
   'settingVoiceTimerNameInPillDescription': (s) =>
       s.settingVoiceTimerNameInPillDescription,

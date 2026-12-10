@@ -567,6 +567,7 @@ void main() {
     expect(u['vs_reactive_bar'], isTrue);
     // The full screen timers view is the default.
     expect(u['vs_timer_pills'], isFalse);
+    expect(u['timers_display'], 'view');
     // Timers: the switches of Settings > Timers, with nothing shared yet.
     expect(u['timers_show_on_start'], isTrue);
     expect(u['timers_show_before_end'], 60);
@@ -602,11 +603,19 @@ void main() {
     expect(jsonEncode(u), isNot(contains('aaaa1111')));
     expect(jsonEncode(u), isNot(contains('piper')));
     // The pills take the view's three rows away, in settings and here.
-    await settings.set(defs.voiceTimerPills, true);
+    await settings.set(defs.timersDisplay, defs.timersDisplayPills);
     u = await usage();
+    expect(u['vs_timer_pills'], isTrue);
+    expect(u['timers_display'], 'pills');
     expect(u.containsKey('timers_show_on_start'), isFalse);
     expect(u.containsKey('timers_pause_screensaver'), isFalse);
-    await settings.set(defs.voiceTimerPills, false);
+    // So does Audio only (issue #1808).
+    await settings.set(defs.timersDisplay, defs.timersDisplayNone);
+    u = await usage();
+    expect(u['vs_timer_pills'], isFalse);
+    expect(u['timers_display'], 'none');
+    expect(u.containsKey('timers_show_on_start'), isFalse);
+    await settings.set(defs.timersDisplay, defs.timersDisplayView);
     u = await usage();
     expect(jsonEncode(u), isNot(contains('kitchen')));
     expect(jsonEncode(u), isNot(contains('Second brain')));

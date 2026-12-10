@@ -16775,10 +16775,29 @@ class UiStringsZh extends UiStrings {
   String get voiceTesterPlayRecent => '播放最近 10 秒';
 
   @override
-  String get settingVoiceTimerPillsViewTitle => '以浮条显示计时器';
+  String get settingTimersDisplayTitle => '计时器显示方式';
 
   @override
-  String get settingVoiceTimerPillsViewDescription => '计时器悬浮在屏幕上，而不是打开全屏视图。';
+  String get settingTimersDisplayDescription =>
+      '计时器在屏幕上的显示方式。选择“仅声音”时，计时器会响铃但不显示任何内容。';
+
+  @override
+  String get timersDisplayFullScreen => '全屏视图';
+
+  @override
+  String get timersDisplayAudioOnly => '仅声音';
+
+  @override
+  String get timersPageFullScreenHint => '计时器视图何时打开、屏保';
+
+  @override
+  String get timersPagePillsHint => '计时器名称、大小、已结束的计时器';
+
+  @override
+  String get timersPageSharedHint => '在其他 Kiosk 设备上运行计时器、显示它们共享的计时器';
+
+  @override
+  String get timersPageEndsHint => '声音、自动静音和关闭、播报语句';
 
   @override
   String get settingVoiceTimerNameInPillTitle => '显示计时器名称';
@@ -35084,10 +35103,29 @@ class UiStringsZhCn extends UiStringsZh {
   String get voiceTesterPlayRecent => '播放最近 10 秒';
 
   @override
-  String get settingVoiceTimerPillsViewTitle => '以浮条显示计时器';
+  String get settingTimersDisplayTitle => '计时器显示方式';
 
   @override
-  String get settingVoiceTimerPillsViewDescription => '计时器悬浮在屏幕上，而不是打开全屏视图。';
+  String get settingTimersDisplayDescription =>
+      '计时器在屏幕上的显示方式。选择“仅声音”时，计时器会响铃但不显示任何内容。';
+
+  @override
+  String get timersDisplayFullScreen => '全屏视图';
+
+  @override
+  String get timersDisplayAudioOnly => '仅声音';
+
+  @override
+  String get timersPageFullScreenHint => '计时器视图何时打开、屏保';
+
+  @override
+  String get timersPagePillsHint => '计时器名称、大小、已结束的计时器';
+
+  @override
+  String get timersPageSharedHint => '在其他 Kiosk 设备上运行计时器、显示它们共享的计时器';
+
+  @override
+  String get timersPageEndsHint => '声音、自动静音和关闭、播报语句';
 
   @override
   String get settingVoiceTimerNameInPillTitle => '显示计时器名称';

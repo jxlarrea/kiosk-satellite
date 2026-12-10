@@ -2156,9 +2156,9 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingVoiceAnnouncementLingerTitle",
     "description": "settingVoiceAnnouncementLingerDescription",
   },
-  "voice.timer_pills": {
-    "title": "settingVoiceTimerPillsViewTitle",
-    "description": "settingVoiceTimerPillsViewDescription",
+  "timers.display": {
+    "title": "settingTimersDisplayTitle",
+    "description": "settingTimersDisplayDescription",
   },
   "voice.timer_name_in_pill": {
     "title": "settingVoiceTimerNameInPillTitle",

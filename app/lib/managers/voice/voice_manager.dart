@@ -585,7 +585,7 @@ class VoiceManager extends Manager implements CompanionVoice {
             if (_settings.importing) unawaited(_applySelect(entry.key, value));
           }
           if ((e.key == defs.voiceMuteTimers.key ||
-                  e.key == defs.voiceTimerPills.key ||
+                  e.key == defs.timersDisplay.key ||
                   e.key == defs.voiceTimerNameOnAlert.key ||
                   e.key == defs.voiceTimerAlertPill.key) &&
               _ringing.isNotEmpty) {
@@ -4182,7 +4182,7 @@ class VoiceManager extends Manager implements CompanionVoice {
     // The full screen view always names its timers. The name setting is
     // the pills' own.
     final showNames =
-        !_settings.get(defs.voiceTimerPills) ||
+        _settings.get(defs.timersDisplay) != defs.timersDisplayPills ||
         _settings.get(defs.voiceTimerNameInPill);
     unawaited(
       commands.execute('setVoiceTimers', {
@@ -4205,7 +4205,7 @@ class VoiceManager extends Manager implements CompanionVoice {
   void _pushAlert() {
     // The finished pill and its name are the pills' own settings: the
     // full screen view always shows a finished timer and names it.
-    final pills = _settings.get(defs.voiceTimerPills);
+    final pills = _settings.get(defs.timersDisplay) == defs.timersDisplayPills;
     final showNames = !pills || _settings.get(defs.voiceTimerNameOnAlert);
     unawaited(
       commands.execute('setVoiceTimerAlert', {

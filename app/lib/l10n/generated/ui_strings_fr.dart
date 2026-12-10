@@ -17976,12 +17976,33 @@ class UiStringsFr extends UiStrings {
   String get voiceTesterPlayRecent => 'Écouter les 10 dernières secondes';
 
   @override
-  String get settingVoiceTimerPillsViewTitle =>
-      'Afficher les minuteurs en pastilles';
+  String get settingTimersDisplayTitle => 'Affichage des minuteurs';
 
   @override
-  String get settingVoiceTimerPillsViewDescription =>
-      'Les minuteurs flottent au-dessus de l\'écran au lieu d\'ouvrir la vue plein écran.';
+  String get settingTimersDisplayDescription =>
+      'La façon dont les minuteurs s\'affichent à l\'écran. Avec Audio uniquement, ils sonnent et rien ne s\'affiche.';
+
+  @override
+  String get timersDisplayFullScreen => 'Vue plein écran';
+
+  @override
+  String get timersDisplayAudioOnly => 'Audio uniquement';
+
+  @override
+  String get timersPageFullScreenHint =>
+      'Ouverture de la vue des minuteurs, économiseur d\'écran';
+
+  @override
+  String get timersPagePillsHint =>
+      'Nom du minuteur, taille, minuteurs terminés';
+
+  @override
+  String get timersPageSharedHint =>
+      'Minuteurs sur d\'autres kiosques, ceux qu\'ils partagent';
+
+  @override
+  String get timersPageEndsHint =>
+      'Son, silence et fermeture, phrase prononcée';
 
   @override
   String get settingVoiceTimerNameInPillTitle => 'Afficher le nom du minuteur';

@@ -56,7 +56,7 @@ import { renderUrlFilterPage } from './url_filter.js';
 import { renderPluginScreensaverEntry } from './plugins.js';
 import { askImportOptions } from './pickers.js';
 import { settingRow, syncGatedRows } from './rows.js';
-import { applySubpageView, currentPath, setCurrentPath, subpageEntry, refreshNavigationText } from './tabs.js';
+import { applySubpageView, currentPath, setCurrentPath, showTab, subpageEntry, refreshNavigationText } from './tabs.js';
 import { showScanDiagnostic, showWatchedEntities } from './views.js';
 import {
   dashboardPathOfUrl,
@@ -293,8 +293,10 @@ async function flushSettingsUpdates() {
     // gate one row in their own card. Their live update can use the same
     // dependency placement as a local save.
     if (!shapeChanged && ['wake_word.background', 'voice.wake_arbitration', 'voice.stop_word',
-      // The Timers page's switches, each gating rows of its own card.
-      'voice.timers_share', 'voice.timer_pills', 'voice.timer_alert_pill', 'voice.timer_speak'].includes(setting.key) && rows.length
+      // The Timers page's switches, each gating rows of its own card, and
+      // Show timers as, which swaps the Full screen view page for the Pills
+      // one in place, as the Player pick swaps its pages.
+      'voice.timers_share', 'timers.display', 'voice.timer_alert_pill', 'voice.timer_speak'].includes(setting.key) && rows.length
         && rows.every(row => row.updateSetting?.() && syncGatedRows(setting.key, row))) {
       continue;
     }
@@ -570,10 +572,9 @@ export function syncSubpages(rows) {
     if (!shown) {
       entryOf(sub)?.closest('.card')?.remove();
       panel?.remove();
-      if (open) {
-        applySubpageView(tab, '');
-        setCurrentPath(tab);
-      }
+      // The page on screen went: back to its tab, with the tab's title
+      // and address.
+      if (open) showTab(tab, { push: false, refresh: false });
       continue;
     }
     const fresh = document.createElement('div');
