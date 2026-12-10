@@ -439,17 +439,12 @@ class GeminiLiveBackend implements RealtimeBackend {
     if (msg['serverContent'] case final Map content) _onContent(content);
     if (msg['toolCall'] case final Map call) {
       _beginAnswer();
-      for (final fc in (call['functionCalls'] as List? ?? const [])) {
-        if (fc is! Map) continue;
-        final args = fc['args'];
-        unawaited(
-          _runTool(
-            '${fc['id'] ?? ''}',
-            '${fc['name'] ?? ''}',
-            args is Map ? args.cast<String, Object?>() : const {},
-          ),
-        );
-      }
+      unawaited(
+        _runTools([
+          for (final fc in (call['functionCalls'] as List? ?? const []))
+            if (fc is Map) fc,
+        ]),
+      );
     }
     if (msg['toolCallCancellation'] case final Map cancel) {
       for (final id in (cancel['ids'] as List? ?? const [])) {
@@ -595,36 +590,75 @@ class GeminiLiveBackend implements RealtimeBackend {
     _emit(const RealtimeReady());
   }
 
-  Future<void> _runTool(
-    String id,
-    String name,
-    Map<String, Object?> args,
-  ) async {
-    if (name.isEmpty) return;
+  /// Runs the calls of one toolCall message together and answers them in
+  /// one message, once the last of them is back.
+  ///
+  /// Gemini starts a turn of its own for every toolResponse it gets, and
+  /// does not wait for the outputs still to come. With one message for
+  /// each output, a request for two actions got its answer after the first
+  /// output and one more turn after the second: the answer spoken again,
+  /// or a call to end the conversation the user never asked for. Measured
+  /// on 2026-12-10 with gemini-3.8-live and two calls in one toolCall: an
+  /// extra turn in 15 of 16 exchanges with a message for each output, the
+  /// answer twice in 8 of them, and none in 22 with both outputs in one
+  /// message.
+  Future<void> _runTools(List<Map> calls) async {
+    final results = await Future.wait([
+      for (final fc in calls)
+        _runTool(
+          '${fc['id'] ?? ''}',
+          '${fc['name'] ?? ''}',
+          fc['args'] is Map
+              ? (fc['args'] as Map).cast<String, Object?>()
+              : const {},
+        ),
+    ]);
+    if (_closing) return;
+    // Gemini waits for the output of every call it did not take back, the
+    // one that ends the conversation too: without it the turn never
+    // completes.
+    final responses = [
+      for (final result in results)
+        if (result != null && !_cancelled.remove(result.id)) result.response,
+    ];
+    if (responses.isNotEmpty) {
+      _send({
+        'toolResponse': {'functionResponses': responses},
+      });
+    }
+    if (results.any((result) => result?.endConversation ?? false)) {
+      _emit(const RealtimeEndRequested());
+    }
+  }
+
+  /// Runs one call. Its output goes out with the others of its toolCall
+  /// ([_runTools]).
+  Future<({String id, Map<String, Object?> response, bool endConversation})?>
+  _runTool(String id, String name, Map<String, Object?> args) async {
+    if (name.isEmpty) return null;
     final display = toolbox.originalName(name);
     _emit(RealtimeToolActivity(display));
-    final output = await toolbox.call(name, args);
+    RealtimeToolOutput output;
+    try {
+      output = await toolbox.call(name, args);
+    } catch (e) {
+      // One call that throws must not keep the others' outputs back.
+      output = RealtimeToolOutput(jsonEncode({'error': '$e'}), error: true);
+    }
     if (output.error) {
       log?.call('tool $display failed: ${realtimeLogText(output.text)}');
     }
-    if (_closing) return;
+    if (_closing) return null;
     _emit(RealtimeToolActivity(display, done: true, error: output.error));
-    // Gemini waits for every call's output before it goes on, the one that
-    // ends the conversation too: without it the turn never completes.
-    if (!_cancelled.remove(id)) {
-      _send({
-        'toolResponse': {
-          'functionResponses': [
-            {
-              if (id.isNotEmpty) 'id': id,
-              'name': name,
-              'response': {output.error ? 'error' : 'result': output.text},
-            },
-          ],
-        },
-      });
-    }
-    if (output.endConversation) _emit(const RealtimeEndRequested());
+    return (
+      id: id,
+      response: {
+        if (id.isNotEmpty) 'id': id,
+        'name': name,
+        'response': {output.error ? 'error' : 'result': output.text},
+      },
+      endConversation: output.endConversation,
+    );
   }
 
   void _finish({String? error}) {

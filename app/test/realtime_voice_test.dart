@@ -71,6 +71,9 @@ class _Socket implements RealtimeSocket {
 class _Tools implements RealtimeToolbox {
   final calls = <(String, Map<String, Object?>)>[];
   Completer<void>? gate;
+
+  /// One for each call in turn, for calls that end at different times.
+  List<Completer<void>>? gates;
   bool fail = false;
 
   @override
@@ -93,7 +96,11 @@ class _Tools implements RealtimeToolbox {
     Map<String, Object?> args,
   ) async {
     calls.add((name, args));
+    final index = calls.length - 1;
     await gate?.future;
+    if (gates case final each? when index < each.length) {
+      await each[index].future;
+    }
     if (name == LocalToolbox.endConversation) {
       return const RealtimeToolOutput('{}', endConversation: true);
     }
@@ -2410,6 +2417,86 @@ void main() {
           'response': {'result': '{"success": true}'},
         },
       ]);
+      await backend.close();
+    });
+
+    test('the calls of one message are answered in one message', () async {
+      final backend = await ready();
+      events.clear();
+      tools.gates = [Completer<void>(), Completer<void>()];
+      socket.server({
+        'toolCall': {
+          'functionCalls': [
+            {
+              'id': 'c1',
+              'name': 'intent__HassTurnOn',
+              'args': {'name': 'sofa'},
+            },
+            {
+              'id': 'c2',
+              'name': 'intent__HassTurnOn',
+              'args': {'name': 'island'},
+            },
+          ],
+        },
+      });
+      await pumpEventQueue();
+      List<Map> sent() => [
+        for (final m in socket.sent)
+          if (m['toolResponse'] case final Map r) r,
+      ];
+      // Gemini starts a turn for every message it gets: the first output
+      // waits for the second.
+      tools.gates![0].complete();
+      await pumpEventQueue();
+      expect(
+        events.whereType<RealtimeToolActivity>().where((e) => e.done),
+        hasLength(1),
+      );
+      expect(sent(), isEmpty);
+      tools.gates![1].complete();
+      await pumpEventQueue();
+      expect(sent(), [
+        {
+          'functionResponses': [
+            {
+              'id': 'c1',
+              'name': 'intent__HassTurnOn',
+              'response': {'result': '{"success": true}'},
+            },
+            {
+              'id': 'c2',
+              'name': 'intent__HassTurnOn',
+              'response': {'result': '{"success": true}'},
+            },
+          ],
+        },
+      ]);
+      await backend.close();
+    });
+
+    test('ending the conversation goes with the other outputs', () async {
+      final backend = await ready();
+      events.clear();
+      socket.server({
+        'toolCall': {
+          'functionCalls': [
+            {'id': 'c1', 'name': 'intent__HassTurnOn'},
+            {'id': 'e', 'name': LocalToolbox.endConversation},
+          ],
+        },
+      });
+      await pumpEventQueue();
+      final responses = [
+        for (final m in socket.sent)
+          if (m['toolResponse'] case final Map r) r['functionResponses'],
+      ];
+      expect(responses, hasLength(1));
+      expect(
+        [for (final r in responses.single as List) (r as Map)['id']],
+        ['c1', 'e'],
+      );
+      expect(events.whereType<RealtimeEndRequested>(), hasLength(1));
       await backend.close();
     });
 
