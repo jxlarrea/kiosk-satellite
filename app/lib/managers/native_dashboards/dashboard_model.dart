@@ -180,6 +180,12 @@ class NativeDashboard {
     );
   }
 
+  /// Whether the dashboard draws its close button when it is opened over
+  /// the kiosk, from its `close_button`. Only `false` turns it off, for a
+  /// dashboard with a button of its own to leave by, and back still closes
+  /// it.
+  bool get closeButton => raw['close_button'] != false;
+
   Map<String, Object?> toJson() => raw;
 }
 

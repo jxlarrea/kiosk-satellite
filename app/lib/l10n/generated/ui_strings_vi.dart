@@ -12943,6 +12943,16 @@ class UiStringsVi extends UiStrings {
   String get nativeDashboardsReturnAfter => 'Quay về sau';
 
   @override
+  String get nativeDashboardsCloseButton => 'Nút đóng';
+
+  @override
+  String get nativeDashboardsShowCloseButton => 'Hiển thị nút đóng';
+
+  @override
+  String get nativeDashboardsShowCloseButtonHint =>
+      'Dấu X của bảng điều khiển được mở đè lên một trang khác. Khi ẩn nút này, hãy đóng bảng điều khiển bằng nút quay lại.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Độ sáng thích ứng';
 
   @override

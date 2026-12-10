@@ -13117,6 +13117,17 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsReturnAfter => 'Zurückkehren nach';
 
   @override
+  String get nativeDashboardsCloseButton => 'Schließen-Schaltfläche';
+
+  @override
+  String get nativeDashboardsShowCloseButton =>
+      'Schließen-Schaltfläche anzeigen';
+
+  @override
+  String get nativeDashboardsShowCloseButtonHint =>
+      'Das X eines Dashboards, das über einer anderen Seite geöffnet wurde. Ohne die Schaltfläche lässt sich das Dashboard mit der Zurück-Taste schließen.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';
 
   @override

@@ -2667,6 +2667,23 @@ List<SettingGroup> dashboardSettings(BuildContext context, NativeDashboard d) {
         title: l.nativeDashboardsReturnWhenIdleHint,
       ),
     ]),
+    // The X of a dashboard opened over the kiosk. The start dashboard and
+    // a Compass view never draw one, and the row is there all the same,
+    // since the same dashboard can be opened either way.
+    SettingGroup('close_button', l.nativeDashboardsCloseButton, [
+      SettingRow(
+        id: 'close_button',
+        kind: 'switch',
+        title: l.nativeDashboardsShowCloseButton,
+        value: d.closeButton,
+        applyDoc: (doc, v) => withCloseButton(doc, v != false),
+      ),
+      SettingRow(
+        id: 'close_button_note',
+        kind: 'note',
+        title: l.nativeDashboardsShowCloseButtonHint,
+      ),
+    ]),
   ];
 }
 

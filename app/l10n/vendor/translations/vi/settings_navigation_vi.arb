@@ -464,5 +464,8 @@
   "nativeDashboardsReturnToView": "Quay về một chế độ xem",
   "nativeDashboardsReturnWhenIdle": "Quay về khi không hoạt động",
   "nativeDashboardsReturnWhenIdleHint": "Quay về chế độ xem đã chọn sau một khoảng thời gian không hoạt động.",
-  "nativeDashboardsReturnAfter": "Quay về sau"
+  "nativeDashboardsReturnAfter": "Quay về sau",
+  "nativeDashboardsCloseButton": "Nút đóng",
+  "nativeDashboardsShowCloseButton": "Hiển thị nút đóng",
+  "nativeDashboardsShowCloseButtonHint": "Dấu X của bảng điều khiển được mở đè lên một trang khác. Khi ẩn nút này, hãy đóng bảng điều khiển bằng nút quay lại."
 }

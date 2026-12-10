@@ -464,5 +464,8 @@
   "nativeDashboardsReturnToView": "Retour à une vue",
   "nativeDashboardsReturnWhenIdle": "Revenir après une inactivité",
   "nativeDashboardsReturnWhenIdleHint": "Revenir à la vue choisie après une période d'inactivité.",
-  "nativeDashboardsReturnAfter": "Revenir après"
+  "nativeDashboardsReturnAfter": "Revenir après",
+  "nativeDashboardsCloseButton": "Bouton de fermeture",
+  "nativeDashboardsShowCloseButton": "Afficher le bouton de fermeture",
+  "nativeDashboardsShowCloseButtonHint": "Le X d'un tableau de bord ouvert par-dessus une autre page. Sans lui, le bouton retour ferme le tableau de bord."
 }

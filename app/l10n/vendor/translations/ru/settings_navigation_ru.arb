@@ -464,5 +464,8 @@
   "nativeDashboardsReturnToView": "Возврат к виду",
   "nativeDashboardsReturnWhenIdle": "Возвращаться при бездействии",
   "nativeDashboardsReturnWhenIdleHint": "Возвращаться к выбранному виду после периода бездействия.",
-  "nativeDashboardsReturnAfter": "Возврат через"
+  "nativeDashboardsReturnAfter": "Возврат через",
+  "nativeDashboardsCloseButton": "Кнопка закрытия",
+  "nativeDashboardsShowCloseButton": "Показывать кнопку закрытия",
+  "nativeDashboardsShowCloseButtonHint": "Крестик панели, открытой поверх другой страницы. Без него панель закрывается кнопкой «Назад»."
 }

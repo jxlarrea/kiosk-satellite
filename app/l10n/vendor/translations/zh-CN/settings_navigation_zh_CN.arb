@@ -464,5 +464,8 @@
   "nativeDashboardsReturnToView": "返回视图",
   "nativeDashboardsReturnWhenIdle": "无操作时返回",
   "nativeDashboardsReturnWhenIdleHint": "一段时间无操作后，返回所选视图。",
-  "nativeDashboardsReturnAfter": "返回等待时间"
+  "nativeDashboardsReturnAfter": "返回等待时间",
+  "nativeDashboardsCloseButton": "关闭按钮",
+  "nativeDashboardsShowCloseButton": "显示关闭按钮",
+  "nativeDashboardsShowCloseButtonHint": "仪表板在其他页面上方打开时显示的 X。隐藏后可用返回键关闭仪表板。"
 }

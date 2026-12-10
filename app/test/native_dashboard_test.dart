@@ -1493,6 +1493,65 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a dashboard opened over the kiosk draws its close button '
+        'unless its settings turn it off', (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Future<void> show({bool closes = true}) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            home: Stack(
+              children: [
+                NativeDashboardScreen(
+                  key: UniqueKey(),
+                  manager: manager,
+                  dashboard: manager.current.value!,
+                  viewPath: manager.viewPath,
+                  onClose: closes ? manager.close : null,
+                ),
+              ],
+            ),
+          ),
+        );
+        await tester.pump();
+      }
+
+      final x = find.byIcon(Icons.close);
+      expect(manager.open('office'), isTrue);
+      await show();
+      expect(x, findsOneWidget);
+      // The start dashboard and a Compass view have nothing to close.
+      await show(closes: false);
+      expect(x, findsNothing);
+
+      // Close button off in Dashboard settings: the cards draw as before
+      // and the X is gone.
+      await tester.runAsync(
+        () => manager.put(withCloseButton(officeDoc(), false)),
+      );
+      expect(manager.open('office'), isTrue);
+      expect(manager.current.value!.closeButton, isFalse);
+      await show();
+      expect(find.text('Cove'), findsOneWidget);
+      expect(x, findsNothing);
+      // It still closes, as back does.
+      manager.close();
+      expect(manager.current.value, isNull);
+
+      // On again, the X is back and closes the dashboard.
+      await tester.runAsync(
+        () => manager.put(withCloseButton(officeDoc(), true)),
+      );
+      expect(manager.open('office'), isTrue);
+      await show();
+      expect(x, findsOneWidget);
+      await tester.tap(x);
+      expect(manager.current.value, isNull);
+      expect(tester.takeException(), isNull);
+    });
+
     test('a ks://dashboard start URL makes it the start dashboard', () {
       manager.setHomeLink('ks://dashboard/office/main');
       expect(manager.home.value?.id, 'office');

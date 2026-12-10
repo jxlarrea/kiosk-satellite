@@ -464,5 +464,8 @@
   "nativeDashboardsReturnToView": "Zu einer Ansicht zurückkehren",
   "nativeDashboardsReturnWhenIdle": "Bei Inaktivität zurückkehren",
   "nativeDashboardsReturnWhenIdleHint": "Kehrt nach einer bestimmten Zeit ohne Aktivität zur gewählten Ansicht zurück.",
-  "nativeDashboardsReturnAfter": "Zurückkehren nach"
+  "nativeDashboardsReturnAfter": "Zurückkehren nach",
+  "nativeDashboardsCloseButton": "Schließen-Schaltfläche",
+  "nativeDashboardsShowCloseButton": "Schließen-Schaltfläche anzeigen",
+  "nativeDashboardsShowCloseButtonHint": "Das X eines Dashboards, das über einer anderen Seite geöffnet wurde. Ohne die Schaltfläche lässt sich das Dashboard mit der Zurück-Taste schließen."
 }

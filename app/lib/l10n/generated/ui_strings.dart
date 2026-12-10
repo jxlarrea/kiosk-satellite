@@ -22655,6 +22655,24 @@ abstract class UiStrings {
   /// **'Return after'**
   String get nativeDashboardsReturnAfter;
 
+  /// Group of Dashboard settings for the close button, the X in the corner of a dashboard opened over another page.
+  ///
+  /// In en, this message translates to:
+  /// **'Close button'**
+  String get nativeDashboardsCloseButton;
+
+  /// Dashboard settings switch: draw the X in the corner of this dashboard when it is opened over another page. On by default.
+  ///
+  /// In en, this message translates to:
+  /// **'Show close button'**
+  String get nativeDashboardsShowCloseButton;
+
+  /// Hint under the Show close button switch in Dashboard settings. Back is the device's back button or gesture.
+  ///
+  /// In en, this message translates to:
+  /// **'The X of a dashboard opened over another page. Without it, the back button closes the dashboard.'**
+  String get nativeDashboardsShowCloseButtonHint;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

@@ -12994,6 +12994,16 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsReturnAfter => 'Powrót po';
 
   @override
+  String get nativeDashboardsCloseButton => 'Przycisk zamykania';
+
+  @override
+  String get nativeDashboardsShowCloseButton => 'Pokaż przycisk zamykania';
+
+  @override
+  String get nativeDashboardsShowCloseButtonHint =>
+      'Znak X na pulpicie otwartym nad inną stroną. Bez niego pulpit zamyka się przyciskiem „Wstecz”.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override

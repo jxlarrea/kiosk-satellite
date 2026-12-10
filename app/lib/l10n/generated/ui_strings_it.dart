@@ -13052,6 +13052,17 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsReturnAfter => 'Torna dopo';
 
   @override
+  String get nativeDashboardsCloseButton => 'Pulsante di chiusura';
+
+  @override
+  String get nativeDashboardsShowCloseButton =>
+      'Mostra il pulsante di chiusura';
+
+  @override
+  String get nativeDashboardsShowCloseButtonHint =>
+      'La X di una plancia aperta sopra un\'altra pagina. Senza di essa, chiudi la plancia con il tasto Indietro.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';
 
   @override

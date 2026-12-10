@@ -464,5 +464,8 @@
   "nativeDashboardsReturnToView": "Terugkeren naar een weergave",
   "nativeDashboardsReturnWhenIdle": "Terugkeren bij inactiviteit",
   "nativeDashboardsReturnWhenIdleHint": "Keer na een periode van inactiviteit terug naar de gekozen weergave.",
-  "nativeDashboardsReturnAfter": "Terugkeren na"
+  "nativeDashboardsReturnAfter": "Terugkeren na",
+  "nativeDashboardsCloseButton": "Sluitknop",
+  "nativeDashboardsShowCloseButton": "Sluitknop tonen",
+  "nativeDashboardsShowCloseButtonHint": "De X van een dashboard dat over een andere pagina is geopend. Zonder deze knop sluit je het dashboard met de terugknop."
 }

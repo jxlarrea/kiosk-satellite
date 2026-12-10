@@ -12850,6 +12850,16 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsReturnAfter => 'Return after';
 
   @override
+  String get nativeDashboardsCloseButton => 'Close button';
+
+  @override
+  String get nativeDashboardsShowCloseButton => 'Show close button';
+
+  @override
+  String get nativeDashboardsShowCloseButtonHint =>
+      'The X of a dashboard opened over another page. Without it, the back button closes the dashboard.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
 
   @override

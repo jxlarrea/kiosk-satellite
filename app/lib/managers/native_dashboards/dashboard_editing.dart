@@ -565,6 +565,19 @@ Map<String, Object?> withIdleReturn(
   return next;
 }
 
+/// [doc] with its close button shown or not when it is opened over the
+/// kiosk. Only a hidden one is written (`close_button: false`), so a
+/// dashboard that never changed it keeps its document.
+Map<String, Object?> withCloseButton(Map<String, Object?> doc, bool shown) {
+  final next = copyDashboardDoc(doc);
+  if (shown) {
+    next.remove('close_button');
+  } else {
+    next['close_button'] = false;
+  }
+  return next;
+}
+
 /// [doc] with the view at [view] one place earlier ([by] -1) or later (1),
 /// or null at the start or end.
 Map<String, Object?>? moveView(Map<String, Object?> doc, int view, int by) {

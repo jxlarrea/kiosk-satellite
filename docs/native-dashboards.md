@@ -32,7 +32,7 @@ A template made for a plugin's skin offers to switch **Skin** to it once the das
 - **Copy link** in a dashboard's menu copies its link, such as `ks://dashboard/home`. Point any dashboard button or Home Assistant link at it to open the dashboard. `ks://dashboard/home/lights` opens its `lights` view. See [Dashboard Links](dashboard-links.md).
 - Native dashboards are listed under **Native dashboards** in the dashboard picker, so one can be the **Default dashboard** or a view in the Compass layout. See [Navigation](navigation.md).
 
-Back closes a dashboard opened over a Home Assistant page.
+A dashboard opened over a Home Assistant page has a close button in its top right corner, and back closes it too. To leave the button out, see [Dashboard settings](#dashboard-settings).
 
 ### Set as default
 
@@ -316,6 +316,12 @@ A view takes the same conditions in **View settings**. While they are not met, N
 - When the screensaver starts first, the dashboard goes back right then, so the view is there when the screen wakes. With Now Playing's **After dismissing** set to **Last view**, a screensaver that starts on Now Playing leaves the dashboard where it is.
 - The view is kept by its path, so it stays the same view when the views change places. Removing that view turns **Return when idle** off, and so does replacing the dashboard from a file that does not have it. Turned on again, it starts with the first view.
 - A view whose [visibility](#visibility) conditions are not met still opens, as it does from a link that names it.
+
+**Close button** has **Show close button**, which is on to begin with. Turn it off to leave out the X in the top right corner of the dashboard when it is opened over another page. Use it when the dashboard has a button of its own that goes back, such as one that sets the kiosk's **Dashboard view** select in Home Assistant.
+
+- Back still closes the dashboard, and so does opening a Home Assistant view with the kiosk's **Dashboard view** select.
+- Each dashboard has its own setting, and it is shared with the dashboard in a fleet.
+- A dashboard that is the **Default dashboard** or a view in the Compass layout has no close button either way.
 
 In a dashboard's file the setting is `idle_return`, with the view's path as `view` and the time as `seconds`.
 

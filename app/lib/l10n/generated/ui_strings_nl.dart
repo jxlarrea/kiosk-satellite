@@ -13004,6 +13004,16 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsReturnAfter => 'Terugkeren na';
 
   @override
+  String get nativeDashboardsCloseButton => 'Sluitknop';
+
+  @override
+  String get nativeDashboardsShowCloseButton => 'Sluitknop tonen';
+
+  @override
+  String get nativeDashboardsShowCloseButtonHint =>
+      'De X van een dashboard dat over een andere pagina is geopend. Zonder deze knop sluit je het dashboard met de terugknop.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override

@@ -464,5 +464,8 @@
   "nativeDashboardsReturnToView": "Powrót do widoku",
   "nativeDashboardsReturnWhenIdle": "Powrót po bezczynności",
   "nativeDashboardsReturnWhenIdleHint": "Po okresie bezczynności wraca do wybranego widoku.",
-  "nativeDashboardsReturnAfter": "Powrót po"
+  "nativeDashboardsReturnAfter": "Powrót po",
+  "nativeDashboardsCloseButton": "Przycisk zamykania",
+  "nativeDashboardsShowCloseButton": "Pokaż przycisk zamykania",
+  "nativeDashboardsShowCloseButtonHint": "Znak X na pulpicie otwartym nad inną stroną. Bez niego pulpit zamyka się przyciskiem „Wstecz”."
 }

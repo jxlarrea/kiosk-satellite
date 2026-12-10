@@ -464,5 +464,8 @@
   "nativeDashboardsReturnToView": "Torna a una vista",
   "nativeDashboardsReturnWhenIdle": "Torna dopo l'inattività",
   "nativeDashboardsReturnWhenIdleHint": "Torna alla vista scelta dopo un periodo di inattività.",
-  "nativeDashboardsReturnAfter": "Torna dopo"
+  "nativeDashboardsReturnAfter": "Torna dopo",
+  "nativeDashboardsCloseButton": "Pulsante di chiusura",
+  "nativeDashboardsShowCloseButton": "Mostra il pulsante di chiusura",
+  "nativeDashboardsShowCloseButtonHint": "La X di una plancia aperta sopra un'altra pagina. Senza di essa, chiudi la plancia con il tasto Indietro."
 }

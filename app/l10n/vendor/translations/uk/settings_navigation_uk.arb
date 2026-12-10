@@ -464,5 +464,8 @@
   "nativeDashboardsReturnToView": "Повернення до подання",
   "nativeDashboardsReturnWhenIdle": "Повертатися за бездіяльності",
   "nativeDashboardsReturnWhenIdleHint": "Повертатися до вибраного подання після періоду бездіяльності.",
-  "nativeDashboardsReturnAfter": "Повернення через"
+  "nativeDashboardsReturnAfter": "Повернення через",
+  "nativeDashboardsCloseButton": "Кнопка закриття",
+  "nativeDashboardsShowCloseButton": "Показувати кнопку закриття",
+  "nativeDashboardsShowCloseButtonHint": "Хрестик панелі, відкритої поверх іншої сторінки. Без нього панель закривається кнопкою «Назад»."
 }

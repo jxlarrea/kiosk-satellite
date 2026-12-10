@@ -13075,6 +13075,16 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsReturnAfter => 'Volver después de';
 
   @override
+  String get nativeDashboardsCloseButton => 'Botón de cierre';
+
+  @override
+  String get nativeDashboardsShowCloseButton => 'Mostrar el botón de cierre';
+
+  @override
+  String get nativeDashboardsShowCloseButtonHint =>
+      'La X de un panel abierto sobre otra página. Sin él, el panel se cierra con el botón Atrás.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override

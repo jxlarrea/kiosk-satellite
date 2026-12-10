@@ -13079,6 +13079,17 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsReturnAfter => 'Revenir après';
 
   @override
+  String get nativeDashboardsCloseButton => 'Bouton de fermeture';
+
+  @override
+  String get nativeDashboardsShowCloseButton =>
+      'Afficher le bouton de fermeture';
+
+  @override
+  String get nativeDashboardsShowCloseButtonHint =>
+      'Le X d\'un tableau de bord ouvert par-dessus une autre page. Sans lui, le bouton retour ferme le tableau de bord.';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
 
   @override

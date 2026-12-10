@@ -464,5 +464,8 @@
   "nativeDashboardsReturnToView": "Volver a una vista",
   "nativeDashboardsReturnWhenIdle": "Volver tras inactividad",
   "nativeDashboardsReturnWhenIdleHint": "Vuelve a la vista elegida después de un periodo de inactividad.",
-  "nativeDashboardsReturnAfter": "Volver después de"
+  "nativeDashboardsReturnAfter": "Volver después de",
+  "nativeDashboardsCloseButton": "Botón de cierre",
+  "nativeDashboardsShowCloseButton": "Mostrar el botón de cierre",
+  "nativeDashboardsShowCloseButtonHint": "La X de un panel abierto sobre otra página. Sin él, el panel se cierra con el botón Atrás."
 }

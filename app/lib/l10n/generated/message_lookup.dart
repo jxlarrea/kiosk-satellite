@@ -3923,6 +3923,10 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsReturnWhenIdleHint': (s) =>
       s.nativeDashboardsReturnWhenIdleHint,
   'nativeDashboardsReturnAfter': (s) => s.nativeDashboardsReturnAfter,
+  'nativeDashboardsCloseButton': (s) => s.nativeDashboardsCloseButton,
+  'nativeDashboardsShowCloseButton': (s) => s.nativeDashboardsShowCloseButton,
+  'nativeDashboardsShowCloseButtonHint': (s) =>
+      s.nativeDashboardsShowCloseButtonHint,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

@@ -178,6 +178,7 @@ class NativeDashboardScreen extends StatefulWidget {
   final ValueNotifier<String?> viewPath;
 
   /// Closes it. Null for the start dashboard, which has no close button.
+  /// A dashboard with [NativeDashboard.closeButton] off draws none either.
   final VoidCallback? onClose;
 
   @override
@@ -517,8 +518,12 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                       ],
                     );
                     // A dashboard opened over the kiosk: a small close button
-                    // in the corner rather than a bar.
-                    final page = editor == null && widget.onClose != null
+                    // in the corner rather than a bar, unless its settings
+                    // turn the button off.
+                    final page =
+                        editor == null &&
+                            widget.onClose != null &&
+                            dashboard.closeButton
                         ? Stack(
                             children: [
                               Positioned.fill(child: column),

@@ -12986,6 +12986,16 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsReturnAfter => 'Повернення через';
 
   @override
+  String get nativeDashboardsCloseButton => 'Кнопка закриття';
+
+  @override
+  String get nativeDashboardsShowCloseButton => 'Показувати кнопку закриття';
+
+  @override
+  String get nativeDashboardsShowCloseButtonHint =>
+      'Хрестик панелі, відкритої поверх іншої сторінки. Без нього панель закривається кнопкою «Назад».';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

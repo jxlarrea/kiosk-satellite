@@ -12302,6 +12302,16 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsReturnAfter => '返回等待时间';
 
   @override
+  String get nativeDashboardsCloseButton => '关闭按钮';
+
+  @override
+  String get nativeDashboardsShowCloseButton => '显示关闭按钮';
+
+  @override
+  String get nativeDashboardsShowCloseButtonHint =>
+      '仪表板在其他页面上方打开时显示的 X。隐藏后可用返回键关闭仪表板。';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -30668,6 +30678,16 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsReturnAfter => '返回等待时间';
+
+  @override
+  String get nativeDashboardsCloseButton => '关闭按钮';
+
+  @override
+  String get nativeDashboardsShowCloseButton => '显示关闭按钮';
+
+  @override
+  String get nativeDashboardsShowCloseButtonHint =>
+      '仪表板在其他页面上方打开时显示的 X。隐藏后可用返回键关闭仪表板。';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

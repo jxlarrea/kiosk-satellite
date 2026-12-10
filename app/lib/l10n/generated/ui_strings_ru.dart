@@ -12962,6 +12962,16 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsReturnAfter => 'Возврат через';
 
   @override
+  String get nativeDashboardsCloseButton => 'Кнопка закрытия';
+
+  @override
+  String get nativeDashboardsShowCloseButton => 'Показывать кнопку закрытия';
+
+  @override
+  String get nativeDashboardsShowCloseButtonHint =>
+      'Крестик панели, открытой поверх другой страницы. Без него панель закрывается кнопкой «Назад».';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

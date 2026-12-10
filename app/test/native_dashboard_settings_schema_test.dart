@@ -157,13 +157,14 @@ void main() {
     // and sets their order in the dashboard.
     expect(dashboardSettings(context, dashboard(['home'])).map((g) => g.key), [
       'idle_return',
+      'close_button',
     ]);
     final views = dashboard(['home', 'lights', 'climate']).views;
     final ordered = dashboardSettings(
       context,
       dashboard(['home', 'lights', 'climate']),
     );
-    expect(ordered.map((g) => g.key), ['order', 'idle_return']);
+    expect(ordered.map((g) => g.key), ['order', 'idle_return', 'close_button']);
     final order = row(ordered, 'view_order');
     expect(
       [for (final v in order.value as List) (v as Map)['path']],
@@ -213,6 +214,48 @@ void main() {
     );
   });
 
+  testWidgets('Dashboard settings turn a dashboard\'s close button off and '
+      'back on', (tester) async {
+    final context = await contextOf(tester);
+    Map<String, Object?> doc([Object? close]) => {
+      'schema': 1,
+      'id': 'd',
+      'path': 'd',
+      'views': [
+        {'path': 'home', 'title': 'Home', 'sections': <Object?>[]},
+      ],
+      'close_button': ?close,
+    };
+    List<SettingGroup> of(Map<String, Object?> d) =>
+        dashboardSettings(context, NativeDashboard.fromJson(d));
+
+    // A dashboard that never set it shows its button, and the switch is on.
+    expect(NativeDashboard.fromJson(doc()).closeButton, isTrue);
+    final group = of(doc()).singleWhere((g) => g.key == 'close_button');
+    expect(group.title, 'Close button');
+    expect(
+      [for (final r in group.rows) r.id],
+      ['close_button', 'close_button_note'],
+    );
+    final shown = row(of(doc()), 'close_button');
+    expect(shown.kind, 'switch');
+    expect(shown.title, 'Show close button');
+    expect(shown.value, isTrue);
+
+    // Off is the only value written.
+    final off = shown.applyDoc!(doc(), false);
+    expect(off['close_button'], isFalse);
+    expect(NativeDashboard.fromJson(off).closeButton, isFalse);
+    expect(row(of(off), 'close_button').value, isFalse);
+    // On again leaves the document as it was before.
+    expect(row(of(off), 'close_button').applyDoc!(off, true), doc());
+    // Turning on a button that is on writes nothing.
+    expect(shown.applyDoc!(doc(), true), doc());
+    // Anything but false in a file changed by hand keeps the button.
+    expect(NativeDashboard.fromJson(doc('no')).closeButton, isTrue);
+    expect(NativeDashboard.fromJson(doc(true)).closeButton, isTrue);
+  });
+
   testWidgets('Dashboard settings pick the view a dashboard goes back to '
       'when idle and how long it waits', (tester) async {
     final context = await contextOf(tester);
@@ -236,6 +279,8 @@ void main() {
       'view_order',
       'idle_return',
       'idle_return_note',
+      'close_button',
+      'close_button_note',
     ]);
     // On starts with the first view and two minutes.
     final on = row(off, 'idle_return').applyDoc!(doc(), true);
