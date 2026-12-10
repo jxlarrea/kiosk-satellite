@@ -110,7 +110,7 @@ A companion screen shows the voice sessions of another kiosk. Use it to pair a k
 
 The kiosk you talk to keeps running Voice Satellite as it always does, and keeps showing its sessions if it has a screen. Each companion screen shows the same thing at the same time: the listening bar, what you said, the tool use, the answer, results such as weather and images, announcements and realtime conversations. The sessions use its own **Appearance** and **Conversation** settings, so each screen can use its own skin, theme, text size and overlay mode. How long an answer, a result or an announcement stays is up to the kiosk you talk to. A double tap on the companion screen ends the session on that kiosk, and a result opened there stays up on both.
 
-A companion screen runs no voice assistant of its own. Its microphone and wake word stay off and it is not an Assist satellite in Home Assistant. Shared timers still show and ring there. See [Shared timers](timers.md#shared-timers).
+A companion screen runs no voice assistant of its own. Its wake word stays off and it is not an Assist satellite in Home Assistant. Its microphone stays off too, unless [Adaptive volume](adaptive-volume.md) or a [clap gesture](gestures.md#claps) is on, which use the microphone on any kiosk. Shared timers still show and ring there. See [Shared timers](timers.md#shared-timers).
 
 During a session it shows, a companion screen lowers the music on the player it follows, the same as the kiosk you talk to. If both follow the same Music Assistant player, Home Assistant player or Sonos room, only the kiosk you talk to lowers it. See [Voice Assistant Interplay](sendspin.md#voice-assistant-interplay).
 

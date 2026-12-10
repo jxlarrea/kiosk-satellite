@@ -87,6 +87,12 @@ class KioskSatelliteService : Service() {
         const val REASON_ESPHOME = "esphome"
         const val REASON_BLUETOOTH = "bluetooth"
         const val REASON_LISTENING = "listening"
+
+        /// Keep listening in the background is on with no wake word to
+        /// hear (Voice Satellite off, a companion screen). It keeps the
+        /// microphone type for what else records behind another app and
+        /// has no line in the notification.
+        const val REASON_MICROPHONE = "microphone"
         const val REASON_RTSP_AUDIO = "rtsp_audio"
         const val REASON_CAMERA = "camera"
         const val REASON_KIOSK = "kiosk"
@@ -380,7 +386,8 @@ class KioskSatelliteService : Service() {
         if (Build.VERSION.SDK_INT >= 34) {
             types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
         }
-        if ((REASON_LISTENING in reasons || REASON_RTSP_AUDIO in reasons) && Build.VERSION.SDK_INT >= 30 &&
+        if ((REASON_LISTENING in reasons || REASON_MICROPHONE in reasons || REASON_RTSP_AUDIO in reasons) &&
+            Build.VERSION.SDK_INT >= 30 &&
             granted(android.Manifest.permission.RECORD_AUDIO)
         ) {
             types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE

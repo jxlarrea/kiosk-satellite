@@ -88,5 +88,7 @@ class NativeMessagesTest {
             service.summary(setOf("remote", "camera", "listening", "rtsp_audio", "esphome", "bluetooth", "location", "kiosk", "unknown"), strings),
         )
         assertEquals("Serving the remote admin, keeping Home Assistant connected.", service.summary(setOf("remote", "unknown"), strings))
+        // The microphone type kept without a wake word has no line.
+        assertEquals("Serving the remote admin, keeping Home Assistant connected.", service.summary(setOf("remote", "microphone"), strings))
     }
 }

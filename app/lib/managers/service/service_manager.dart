@@ -81,6 +81,9 @@ class ServiceManager extends Manager {
     'screensaver.dismiss_on_person',
     'wake_word.enabled',
     'wake_word.background',
+    'voice.runtime',
+    'voice.enabled',
+    'voice.companion_mode',
     'camera.enabled',
     'camera.rtsp.enabled',
     'camera.rtsp.audio',
@@ -134,7 +137,10 @@ class ServiceManager extends Manager {
         'Keeps the dashboard session and its websocket open while the '
             'screen is off.',
       ),
-      if (s.get(defs.wakeWordEnabled) && s.get(defs.wakeWordBackground))
+      // Only while something can start the wake word engine: with Voice
+      // Satellite off or on a companion screen the notification must not
+      // say the kiosk listens for a wake word ([_keepsMicrophone]).
+      if (s.wakeWordInUse && s.get(defs.wakeWordBackground))
         const ServiceReason(
           'listening',
           'Background listening',
@@ -200,6 +206,20 @@ class ServiceManager extends Manager {
     ];
   }
 
+  /// Keep listening in the background is on and no wake word engine can
+  /// start: Voice Satellite is off, or the kiosk is a companion screen.
+  /// The service keeps the microphone type the switch gives it, since
+  /// adaptive volume, claps and an intercom call use the microphone
+  /// behind another app and with the screen off too. Only the
+  /// "listening for a wake word" line goes, so this is told to the
+  /// native service and is not one of the [reasons].
+  bool get _keepsMicrophone =>
+      _settings.get(defs.wakeWordBackground) && !_settings.wakeWordInUse;
+
+  /// The id the native service keeps its microphone type for without
+  /// naming it in the notification.
+  static const microphoneId = 'microphone';
+
   /// Which OS grants the service needs for what it is doing right now,
   /// keyed like SystemPermissions. `true` means a missing grant breaks
   /// something that is switched on; `false` means the grant only matters
@@ -217,7 +237,10 @@ class ServiceManager extends Manager {
       'notification': true,
       'displayOverOtherApps':
           ids.contains('kiosk') || _settings.get(defs.autoReloadOnError),
-      'microphone': ids.contains('listening') || ids.contains('rtsp_audio'),
+      'microphone':
+          ids.contains('listening') ||
+          ids.contains('rtsp_audio') ||
+          _keepsMicrophone,
       'camera': ids.contains('camera'),
       'bluetooth': ids.contains('bluetooth'),
     };
@@ -237,7 +260,7 @@ class ServiceManager extends Manager {
     try {
       await _channel
           .invokeMethod('setServiceReasons', {
-            'reasons': ids,
+            'reasons': [...ids, if (_keepsMicrophone) microphoneId],
             'cpuAwake': _settings.get(defs.serviceCpuAwake),
           })
           .timeout(_nativeTimeout);

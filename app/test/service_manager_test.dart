@@ -64,6 +64,7 @@ void main() {
 
   test('every feature that needs the process adds its reason', () async {
     await build();
+    await settings.set(defs.voiceEnabled, true);
     await settings.set(defs.wakeWordEnabled, true);
     await settings.set(defs.wakeWordBackground, true);
     await settings.set(defs.esphomeEnabled, true);
@@ -89,8 +90,11 @@ void main() {
 
   test('background listening counts as soon as its switch is on', () async {
     await build();
+    await settings.set(defs.voiceEnabled, true);
+    await Future<void>.delayed(Duration.zero);
     // Detection itself is always on (the retired master switch is forced
-    // true), so the background switch alone is the reason.
+    // true), so with Voice Satellite on the background switch alone is
+    // the reason.
     expect(ids(), isNot(contains('listening')));
     await settings.set(defs.wakeWordBackground, true);
     await Future<void>.delayed(Duration.zero);
@@ -98,6 +102,69 @@ void main() {
     await settings.set(defs.wakeWordBackground, false);
     await Future<void>.delayed(Duration.zero);
     expect(ids(), isNot(contains('listening')));
+  });
+
+  test('the wake word line goes while nothing can listen, the microphone '
+      'type stays', () async {
+    const channel = MethodChannel('kiosk_satellite/background');
+    var sent = const <String>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          if (call.method == 'setServiceReasons') {
+            sent = [...(call.arguments as Map)['reasons'] as List];
+          }
+          return null;
+        });
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null),
+    );
+    await build();
+    Future<void> set<T>(defs.SettingDef<T> def, T value) async {
+      await settings.set(def, value);
+      await Future<void>.delayed(Duration.zero);
+    }
+
+    // The switch is left on from before: Voice Satellite is off, so no
+    // engine starts and the notification must not say the kiosk listens
+    // for a wake word. The service keeps the microphone type the switch
+    // gives it, for adaptive volume, claps and an intercom call.
+    await set(defs.wakeWordBackground, true);
+    expect(ids(), isNot(contains('listening')));
+    expect(sent, isNot(contains('listening')));
+    expect(sent, contains(ServiceManager.microphoneId));
+    expect(service.neededGrants()['microphone'], isTrue);
+
+    await set(defs.voiceEnabled, true);
+    expect(ids(), contains('listening'));
+    expect(sent, contains('listening'));
+    expect(sent, isNot(contains(ServiceManager.microphoneId)));
+
+    // A companion screen shows another kiosk's sessions and runs no wake
+    // word of its own.
+    await set(defs.voiceCompanionMode, true);
+    expect(ids(), isNot(contains('listening')));
+    expect(sent, isNot(contains('listening')));
+    expect(sent, contains(ServiceManager.microphoneId));
+    expect(service.neededGrants()['microphone'], isTrue);
+
+    await set(defs.voiceCompanionMode, false);
+    expect(ids(), contains('listening'));
+    expect(sent, isNot(contains(ServiceManager.microphoneId)));
+
+    // The integration's engine on a dashboard runtime listens through the
+    // same native engine, with or without the native satellite's switch.
+    await set(defs.voiceEnabled, false);
+    await set(defs.voiceRuntime, 'dashboard');
+    expect(ids(), contains('listening'));
+    expect(sent, isNot(contains(ServiceManager.microphoneId)));
+
+    // With the switch off the service asks for no microphone type.
+    await set(defs.wakeWordBackground, false);
+    expect(sent, isNot(contains('listening')));
+    expect(sent, isNot(contains(ServiceManager.microphoneId)));
+    expect(service.neededGrants()['microphone'], isFalse);
+    await service.dispose();
   });
 
   test('the Bluetooth proxy counts only under the ESPHome server', () async {
@@ -137,6 +204,7 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(service.neededGrants()['displayOverOtherApps'], isTrue);
 
+    await settings.set(defs.voiceEnabled, true);
     await settings.set(defs.wakeWordEnabled, true);
     await settings.set(defs.wakeWordBackground, true);
     await settings.set(defs.cameraEnabled, true);

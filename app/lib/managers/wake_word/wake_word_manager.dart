@@ -492,10 +492,7 @@ class WakeWordManager extends Manager
   /// switched on, or the integration's engine on a dashboard runtime. With
   /// the native satellite off nothing listens, so the microphone and the
   /// background listening grants are not needed.
-  bool get inUse =>
-      enabled &&
-      (_settings.get(defs.voiceRuntime) == 'dashboard' ||
-          _settings.voiceSatelliteOn);
+  bool get inUse => _settings.wakeWordInUse;
 
   /// The satellite is muted (the card said so when it released the mic).
   /// Carried on [WakeWordStateChanged] so the clap detector goes quiet too.
