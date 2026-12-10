@@ -48701,6 +48701,882 @@
       ]
     }
   },
+  "nativeDashboardsEditCode": "Modifier en code",
+  "@nativeDashboardsEditCode": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Button at the top of a settings panel of the remote dashboard editor: opens the dashboard, the view or the card as YAML code.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeDashboard": "Code du tableau de bord",
+  "@nativeDashboardsCodeDashboard": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Title of the code editor of the remote dashboard editor when it is open on the whole dashboard.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeView": "Code de la vue",
+  "@nativeDashboardsCodeView": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Title of the code editor of the remote dashboard editor when it is open on one view.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeCard": "Code de la carte",
+  "@nativeDashboardsCodeCard": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Title of the code editor of the remote dashboard editor when it is open on one card.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeNote": "Les clés peuvent changer d'une version à l'autre. Les tableaux de bord enregistrés sont mis à jour automatiquement.",
+  "@nativeDashboardsCodeNote": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Note under the code editor of the remote dashboard editor. Keys are the names in key: value lines of the YAML code.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodePreview": "Aperçu",
+  "@nativeDashboardsCodePreview": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Button of the code editor: draws the typed code in the picture beside it without saving it.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeNoProblems": "Aucun problème trouvé.",
+  "@nativeDashboardsCodeNoProblems": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Shown under the code editor when the kiosk checked the typed code and found nothing wrong.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeLine": "Ligne {line}",
+  "@nativeDashboardsCodeLine": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Before each problem listed under the code editor: the line of the code it is on. {line} is the line number.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeDraft": "Aperçu d'un code qui n'est pas encore enregistré.",
+  "@nativeDashboardsCodeDraft": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Shown under the picture of the remote dashboard editor while it shows typed code that was not saved.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeSaved": "Code enregistré",
+  "@nativeDashboardsCodeSaved": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Toast after the code editor saved the typed code.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeChanged": "Le tableau de bord a été modifié ailleurs. Rechargez le code pour continuer.",
+  "@nativeDashboardsCodeChanged": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Banner in the code editor when the dashboard was changed on a kiosk or in another browser while code was being typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeReload": "Recharger",
+  "@nativeDashboardsCodeReload": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Button of the banner in the code editor: reads the code again from the kiosk.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeDiscardTitle": "Abandonner les modifications du code ?",
+  "@nativeDashboardsCodeDiscardTitle": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Title of the question asked when the code editor is left with code that was not saved.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeDiscardMessage": "Le code que vous avez saisi n'est pas enregistré.",
+  "@nativeDashboardsCodeDiscardMessage": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Message of the question asked when the code editor is left with code that was not saved.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeTooLarge": "Le code est trop volumineux.",
+  "@nativeDashboardsCodeTooLarge": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: it is longer or holds more cards than the editor takes.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeTooDeep": "Trop de niveaux d'imbrication.",
+  "@nativeDashboardsCodeTooDeep": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: lists and objects are inside one another too many times.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeAlias": "Les ancres et les alias (& et *) ne sont pas pris en charge. Écrivez la partie en entier là où elle est utilisée.",
+  "@nativeDashboardsCodeAlias": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: it uses a YAML anchor and alias to repeat a part.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeKeyNotText": "Une clé doit être du texte. Mettez-la entre guillemets.",
+  "@nativeDashboardsCodeKeyNotText": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a key of a key: value line is a number or true or false.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeBadNumber": "Ce nombre n'est pas pris en charge.",
+  "@nativeDashboardsCodeBadNumber": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a number such as infinity.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeUnknownKey": "Clé inconnue « {key} ».",
+  "@nativeDashboardsCodeUnknownKey": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a key the app does not read. {key} is the key as typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeUnknownKeySuggest": "Clé inconnue « {key} ». Vouliez-vous dire « {suggestion} » ?",
+  "@nativeDashboardsCodeUnknownKeySuggest": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a key the app does not read, with the key it resembles. {key} is the key as typed. {suggestion} is the key the app knows.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      },
+      "suggestion": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeUnknownCardType": "Il n'existe pas de carte de type « {type} ».",
+  "@nativeDashboardsCodeUnknownCardType": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a card type the app does not have. {type} is the type as typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeCannotHold": "Une carte {holder} ne peut pas contenir une carte {type}.",
+  "@nativeDashboardsCodeCannotHold": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a card inside a card that cannot hold it. {holder} and {type} are card types as written in code, such as vertical-stack and tabs.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "holder": {
+        "type": "String"
+      },
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeExpectText": "« {key} » doit être du texte.",
+  "@nativeDashboardsCodeExpectText": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: the value of a key is not text. {key} is the key as typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeExpectNumber": "« {key} » doit être un nombre.",
+  "@nativeDashboardsCodeExpectNumber": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: the value of a key is not a number. {key} is the key as typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeExpectWhole": "« {key} » doit être un nombre entier.",
+  "@nativeDashboardsCodeExpectWhole": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: the value of a key is not a whole number. {key} is the key as typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeExpectFlag": "« {key} » doit être true ou false.",
+  "@nativeDashboardsCodeExpectFlag": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: the value of a key is not true or false. true and false are written as they are in code. {key} is the key as typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeExpectList": "« {key} » doit être une liste.",
+  "@nativeDashboardsCodeExpectList": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: the value of a key is not a list. {key} is the key as typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeExpectMap": "« {key} » doit être composé de lignes clé: valeur.",
+  "@nativeDashboardsCodeExpectMap": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: the value of a key is not an object of key: value lines. {key} is the key as typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeWrongValue": "« {key} » a une valeur du mauvais type.",
+  "@nativeDashboardsCodeWrongValue": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: the value of a key is of a kind the key does not take. {key} is the key as typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeUnknownValue": "« {key} » n'accepte pas « {value} ». Valeurs acceptées : {values}.",
+  "@nativeDashboardsCodeUnknownValue": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Warning about typed dashboard code: a key holds a text it does not know. {key} is the key as typed. {value} is the text typed and {values} the texts the key takes, separated by commas.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeRootNotMap": "Ceci doit être composé de lignes clé: valeur.",
+  "@nativeDashboardsCodeRootNotMap": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: the dashboard, the view or the card is not an object of key: value lines.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeEntryNotMap": "Chaque élément de « {key} » doit être composé de lignes clé: valeur.",
+  "@nativeDashboardsCodeEntryNotMap": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: an entry of a list such as cards or views is not an object of key: value lines. {key} is the list key.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeReadOnlyKey": "« {key} » est défini par l'application. Supprimez-le.",
+  "@nativeDashboardsCodeReadOnlyKey": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a key the app sets itself, such as id. {key} is the key as typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeBadPath": "« {key} » accepte les lettres minuscules, les chiffres et les tirets.",
+  "@nativeDashboardsCodeBadPath": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: the path of a dashboard or a view has other characters. {key} is the key, path.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeRepeatedViewPath": "Une autre vue a le chemin « {path} ».",
+  "@nativeDashboardsCodeRepeatedViewPath": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: two views of the dashboard have the same path. {path} is the path.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeRetiredKey": "« {key} » n'est plus utilisé et est ignoré.",
+  "@nativeDashboardsCodeRetiredKey": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Warning about typed dashboard code: a key an older version of the app read. {key} is the key as typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeDrawFailed": "Le kiosque n'a pas pu dessiner ceci : {detail}",
+  "@nativeDashboardsCodeDrawFailed": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found when the kiosk drew typed dashboard code before saving it. {detail} is the error in English.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeDrawFailedCard": "Le kiosque n'a pas pu dessiner la carte {type} : {detail}",
+  "@nativeDashboardsCodeDrawFailedCard": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found when the kiosk drew typed dashboard code before saving it. {type} is the card type as written in code and {detail} the error in English.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeUnused": "Lignes inutilisées dans ce tableau de bord : {count}",
+  "@nativeDashboardsCodeUnused": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Line under the code editor that opens a list of the lines the dashboard already held before anything was typed and that do nothing, such as keys the app does not read. {count} is how many there are.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeEmptyValue": "« {key} » n'a pas de valeur. Donnez-lui une valeur ou supprimez la ligne.",
+  "@nativeDashboardsCodeEmptyValue": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a key with nothing after its colon. {key} is the key as typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeEmptyEntry": "« {key} » a un élément sans valeur.",
+  "@nativeDashboardsCodeEmptyEntry": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a list has a dash with nothing after it. {key} is the key of the list.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeOutOfRange": "« {key} » accepte de {min} à {max}.",
+  "@nativeDashboardsCodeOutOfRange": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a number is outside what the key takes. {key} is the key as typed, {min} and {max} the least and the most.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeTooSmall": "« {key} » doit être au moins {min}.",
+  "@nativeDashboardsCodeTooSmall": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a number is under the least the key takes. {key} is the key as typed and {min} the least.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeMissingKey": "Il manque {keys}.",
+  "@nativeDashboardsCodeMissingKey": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a card, a condition, an action or an entry of a list lacks a key it cannot do without. {keys} is the key, or the keys of which one is enough, separated by slashes.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "keys": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeBadEntity": "« {value} » n'est pas un ID d'entité. Un ID d'entité ressemble à light.kitchen.",
+  "@nativeDashboardsCodeBadEntity": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a key that takes a Home Assistant entity holds other text. {value} is the text typed. light.kitchen is an example and stays as it is.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeUnknownEntity": "Home Assistant n'a pas d'entité « {value} ».",
+  "@nativeDashboardsCodeUnknownEntity": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Warning about typed dashboard code: the entity named does not exist in Home Assistant. {value} is the entity ID typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeWrongDomain": "Une carte {type} accepte une entité de {domains}.",
+  "@nativeDashboardsCodeWrongDomain": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Warning about typed dashboard code: the entity of a card is of a kind the card does not show. {type} is the card type as written in code, {domains} the Home Assistant domains it takes, such as climate, separated by commas.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "domains": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeBadService": "« {value} » n'est pas une action de Home Assistant. Une action ressemble à light.turn_on.",
+  "@nativeDashboardsCodeBadService": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: perform_action holds text that is no Home Assistant action. {value} is the text typed. light.turn_on is an example and stays as it is.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeBadTime": "« {key} » doit être une heure comme 08:30.",
+  "@nativeDashboardsCodeBadTime": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: the after or before of a time condition is no time of day. {key} is the key.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeUnknownColor": "« {value} » n'est pas une couleur connue de l'application.",
+  "@nativeDashboardsCodeUnknownColor": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Warning about typed dashboard code: a color is neither a name the app knows nor a hex color. {value} is the text typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeBadIcon": "« {value} » n'est pas un nom d'icône. Une icône ressemble à mdi:home.",
+  "@nativeDashboardsCodeBadIcon": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Warning about typed dashboard code: an icon key holds text that is no icon name. {value} is the text typed. mdi:home is an example and stays as it is.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeBadMediaQuery": "« {key} » a besoin d'une partie comme (min-width: 768px).",
+  "@nativeDashboardsCodeBadMediaQuery": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: the media_query of a screen condition has no width part. {key} is the key. (min-width: 768px) is an example and stays as it is.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeUnknownView": "Aucune vue n'a le chemin « {path} ».",
+  "@nativeDashboardsCodeUnknownView": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a button or the return when idle goes to a view the dashboard does not have. {path} is the path typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeUnknownPopup": "Aucun popup ne s'ouvre avec « {hash} ».",
+  "@nativeDashboardsCodeUnknownPopup": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a button opens a popup the dashboard does not have. {hash} is what was typed, starting with #.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "hash": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeStillUsed": "D'autres parties du tableau de bord mènent à « {target} », que ce changement supprime. Modifiez-les d'abord dans le code du tableau de bord.",
+  "@nativeDashboardsCodeStillUsed": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed code of a view or a card: its path or popup hash was changed while buttons elsewhere in the dashboard still go to the old one. {target} is the old view path or the old popup hash.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeLinksStop": "Les liens vers la vue « {path} » ne fonctionneront plus.",
+  "@nativeDashboardsCodeLinksStop": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Warning about typed dashboard code: a view was removed or its path changed, so links to it from outside the dashboard no longer open it. {path} is the old path.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeDuplicateId": "Une autre partie du tableau de bord a l'id « {id} ».",
+  "@nativeDashboardsCodeDuplicateId": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: two cards, two sections or two docks have the same id. {id} is the id.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeEarlier": "Problèmes déjà présents dans ce tableau de bord : {count}",
+  "@nativeDashboardsCodeEarlier": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Line under the code editor that opens a list of the issues the dashboard already had before anything was typed, such as a card with no entity. {count} is how many there are.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Luminosité adaptative",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

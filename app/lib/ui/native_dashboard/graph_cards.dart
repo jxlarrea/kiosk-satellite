@@ -57,15 +57,18 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
   Timer? _refresh;
   final _watched = <ValueNotifier<EntityState?>>[];
 
+  /// The most points one line of a graph is cut into. A week at one a
+  /// minute, the most the card's settings offer, is 10080.
+  static const _maxGraphPoints = 20000;
+
   Map<String, Object?> get _config => widget.card.config;
   List<Map<String, Object?>> get _rows => widget.card.entityRows;
   List<String> get _ids => [for (final r in _rows) r['entity'] as String];
 
   Duration get _span {
     final hours = _config['hours_to_show'];
-    return Duration(
-      minutes: ((hours is num && hours > 0 ? hours : 24) * 60).round(),
-    );
+    final span = hours is num && hours.isFinite && hours > 0 ? hours : 24;
+    return Duration(minutes: (span.clamp(0.1, maxHistoryHours) * 60).round());
   }
 
   @override
@@ -132,8 +135,16 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
     final end = DateTime.now();
     final start = end.subtract(_span);
     final perHour = _config['points_per_hour'];
-    final pph = perHour is num && perHour > 0 ? perHour.toDouble() : 0.5;
-    final step = Duration(seconds: (3600 / pph).round());
+    // From one point over the longest span to one a second.
+    final pph = perHour is num && perHour.isFinite && perHour > 0
+        ? perHour.toDouble().clamp(1 / maxHistoryHours, 3600.0)
+        : 0.5;
+    var step = Duration(seconds: (3600 / pph).round());
+    // More points than any graph shows would only cost memory: past that
+    // the points are spaced to fit.
+    if (_span.inSeconds ~/ step.inSeconds > _maxGraphPoints) {
+      step = Duration(seconds: (_span.inSeconds / _maxGraphPoints).ceil());
+    }
     final count = math.max(2, _span.inSeconds ~/ step.inSeconds);
     final func = '${_config['aggregate_func'] ?? 'avg'}';
     final buckets = List<List<double>>.generate(count, (_) => []);
@@ -242,12 +253,12 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
   List<Widget> _info(BuildContext context, MiniGraphSizes z, int? decimals) {
     final scope = widget.scope, t = scope.theme;
     final l = l10n(context);
-    final id = _ids.first;
-    final s = scope.manager.entities[id];
-    final read = _extrema(
-      _history[id] ?? const [],
-      double.tryParse(s?.state ?? ''),
-    );
+    // A graph with no entity yet has nothing to read.
+    final id = _ids.firstOrNull;
+    final s = id == null ? null : scope.manager.entities[id];
+    final read = id == null
+        ? null
+        : _extrema(_history[id] ?? const [], double.tryParse(s?.state ?? ''));
     if (read == null) return [SizedBox(height: z.infoRow)];
     final unit = '${s?.attributes['unit_of_measurement'] ?? ''}';
     // As mini-graph-card writes them: its `decimals` when set, else the
@@ -391,16 +402,17 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
           return _graphColors[(i - 1) % _graphColors.length];
         }
 
-        final decimals = _config['decimals'] is int
-            ? _config['decimals'] as int
-            : null;
+        final decimals = switch (_config['decimals']) {
+          final int n => n.clamp(0, 10),
+          _ => null,
+        };
         String value(EntityState? s) {
           if (s == null) return '–';
           return stateNumber(scope, s, decimals: decimals);
         }
 
-        final name = _config['name'] as String? ?? first?.friendlyName ?? '';
-        final icon = _config['icon'] as String? ?? domainIcon(first);
+        final name = textOf(_config['name']) ?? first?.friendlyName ?? '';
+        final icon = textOf(_config['icon']) ?? domainIcon(first);
         final align = switch (_config['align_state']) {
           'center' => MainAxisAlignment.center,
           'right' => MainAxisAlignment.end,
@@ -552,7 +564,7 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
                         ),
                         const SizedBox(width: 7),
                         Text(
-                          _rows[i]['name'] as String? ??
+                          textOf(_rows[i]['name']) ??
                               states[i]?.friendlyName ??
                               _ids[i],
                           style: TextStyle(
@@ -1281,7 +1293,7 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
   Widget build(BuildContext context) {
     final scope = widget.scope, t = scope.theme, m = scope.metrics;
     final store = scope.manager.entities;
-    final sensor = widget.card.config['temperature_sensor'] as String?;
+    final sensor = textOf(widget.card.config['temperature_sensor']);
     final z = ClockWeatherSizes(widget.card, m);
     final rowsWanted = z.rows;
     return ListenableBuilder(

@@ -244,7 +244,11 @@ class DashboardView {
   /// Null keeps the dashboard's usual room.
   double? margin(String side) => switch (raw['margins']) {
     final Map m => switch (m[side]) {
-      final num v when v >= 0 => v.toDouble(),
+      // No more than leaves room for the cards on the smallest screen.
+      final num v when v.isFinite && v >= 0 => v.toDouble().clamp(
+        0,
+        viewMarginMost.toDouble(),
+      ),
       _ => null,
     },
     _ => null,
@@ -336,7 +340,11 @@ class DashboardDock {
 
   /// Its own size across its edge, or null for the usual one.
   double? get size => switch (raw['size']) {
-    final num v when v > 0 => v.toDouble(),
+    // Thick enough to hold a card and its gaps, thin enough for a screen.
+    final num v when v.isFinite && v > 0 => v.toDouble().clamp(
+      dockSizeLeast.toDouble(),
+      dockSizeMost.toDouble(),
+    ),
     _ => null,
   };
 
@@ -699,6 +707,26 @@ class DashboardCard {
 }
 
 String? _string(Object? v) => v is String && v.isNotEmpty ? v : null;
+
+/// [v] when it is text, else null: a value of a document may be of any
+/// kind, whatever its key should hold.
+String? textOf(Object? v) => v is String ? v : null;
+
+/// [v] when it is a list, else an empty one.
+List<Object?> listOf(Object? v) => v is List ? v : const [];
+
+/// [v] when it is an object, else an empty one.
+Map<String, Object?> mapOf(Object? v) =>
+    v is Map ? v.cast<String, Object?>() : const {};
+
+/// How far back a graph or a map's trail reads at most, in hours: a year.
+const maxHistoryHours = 24 * 366;
+
+/// The room a view keeps from the screen's edge at most, and a dock's
+/// least and most size, in logical pixels.
+const viewMarginMost = 400;
+const dockSizeLeast = 24;
+const dockSizeMost = 640;
 
 /// Whether a badge of a Badges card shows its state: its own `show_state`,
 /// else the card's, on unless turned off.

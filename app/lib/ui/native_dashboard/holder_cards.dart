@@ -140,8 +140,11 @@ class _SwipeCardState extends State<SwipeCard> {
   void _arm() {
     _autoplay?.cancel();
     final every = widget.card.config['autoplay'];
-    if (every is! num || every <= 0 || widget.scope.preview) return;
-    _autoplay = Timer.periodic(Duration(seconds: every.round()), (_) {
+    if (every is! num || !every.isFinite || every <= 0) return;
+    if (widget.scope.preview) return;
+    // At least a second a page, at most a day.
+    final seconds = every.round().clamp(1, 86400);
+    _autoplay = Timer.periodic(Duration(seconds: seconds), (_) {
       if (!mounted || _count < 2 || !_pages.hasClients) return;
       final next = (_page + 1) % _count;
       if (next == 0 && !_loops) {

@@ -12996,6 +12996,273 @@ class UiStringsUk extends UiStrings {
       'Хрестик панелі, відкритої поверх іншої сторінки. Без нього панель закривається кнопкою «Назад».';
 
   @override
+  String get nativeDashboardsEditCode => 'Редагувати як код';
+
+  @override
+  String get nativeDashboardsCodeDashboard => 'Код панелі';
+
+  @override
+  String get nativeDashboardsCodeView => 'Код подання';
+
+  @override
+  String get nativeDashboardsCodeCard => 'Код картки';
+
+  @override
+  String get nativeDashboardsCodeNote =>
+      'Ключі можуть змінюватися між версіями. Збережені панелі оновлюються автоматично.';
+
+  @override
+  String get nativeDashboardsCodePreview => 'Попередній перегляд';
+
+  @override
+  String get nativeDashboardsCodeNoProblems => 'Проблем не знайдено.';
+
+  @override
+  String nativeDashboardsCodeLine(String line) {
+    return 'Рядок $line';
+  }
+
+  @override
+  String get nativeDashboardsCodeDraft =>
+      'Попередній перегляд коду, який ще не збережено.';
+
+  @override
+  String get nativeDashboardsCodeSaved => 'Код збережено';
+
+  @override
+  String get nativeDashboardsCodeChanged =>
+      'Панель змінили в іншому місці. Перезавантажте код, щоб продовжити редагування.';
+
+  @override
+  String get nativeDashboardsCodeReload => 'Перезавантажити';
+
+  @override
+  String get nativeDashboardsCodeDiscardTitle => 'Скинути зміни в коді?';
+
+  @override
+  String get nativeDashboardsCodeDiscardMessage => 'Введений код не збережено.';
+
+  @override
+  String get nativeDashboardsCodeTooLarge => 'Код завеликий.';
+
+  @override
+  String get nativeDashboardsCodeTooDeep => 'Забагато рівнів вкладеності.';
+
+  @override
+  String get nativeDashboardsCodeAlias =>
+      'Якорі та псевдоніми (& і *) не підтримуються. Напишіть цю частину повністю там, де вона використовується.';
+
+  @override
+  String get nativeDashboardsCodeKeyNotText =>
+      'Ключ має бути текстом. Візьміть його в лапки.';
+
+  @override
+  String get nativeDashboardsCodeBadNumber => 'Це число не підтримується.';
+
+  @override
+  String nativeDashboardsCodeUnknownKey(String key) {
+    return 'Невідомий ключ «$key».';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownKeySuggest(String key, String suggestion) {
+    return 'Невідомий ключ «$key». Можливо, ви мали на увазі «$suggestion»?';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownCardType(String type) {
+    return 'Немає картки типу «$type».';
+  }
+
+  @override
+  String nativeDashboardsCodeCannotHold(String holder, String type) {
+    return 'Картка $holder не може містити картку $type.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectText(String key) {
+    return '«$key» має бути текстом.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectNumber(String key) {
+    return '«$key» має бути числом.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectWhole(String key) {
+    return '«$key» має бути цілим числом.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectFlag(String key) {
+    return '«$key» має бути true або false.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectList(String key) {
+    return '«$key» має бути списком.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectMap(String key) {
+    return '«$key» має складатися з рядків «ключ: значення».';
+  }
+
+  @override
+  String nativeDashboardsCodeWrongValue(String key) {
+    return '«$key» має значення не того типу.';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownValue(
+    String key,
+    String value,
+    String values,
+  ) {
+    return '«$key» не приймає «$value». Допустимі значення: $values.';
+  }
+
+  @override
+  String get nativeDashboardsCodeRootNotMap =>
+      'Це має складатися з рядків «ключ: значення».';
+
+  @override
+  String nativeDashboardsCodeEntryNotMap(String key) {
+    return 'Кожен елемент «$key» має складатися з рядків «ключ: значення».';
+  }
+
+  @override
+  String nativeDashboardsCodeReadOnlyKey(String key) {
+    return '«$key» задає застосунок. Видаліть цей ключ.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadPath(String key) {
+    return '«$key» приймає малі літери, цифри та дефіси.';
+  }
+
+  @override
+  String nativeDashboardsCodeRepeatedViewPath(String path) {
+    return 'Інше подання вже має шлях «$path».';
+  }
+
+  @override
+  String nativeDashboardsCodeRetiredKey(String key) {
+    return '«$key» більше не використовується і пропускається.';
+  }
+
+  @override
+  String nativeDashboardsCodeDrawFailed(String detail) {
+    return 'Кіоску не вдалося це намалювати: $detail';
+  }
+
+  @override
+  String nativeDashboardsCodeDrawFailedCard(String type, String detail) {
+    return 'Кіоску не вдалося намалювати картку $type: $detail';
+  }
+
+  @override
+  String nativeDashboardsCodeUnused(String count) {
+    return 'Рядки цієї панелі, які не використовуються: $count';
+  }
+
+  @override
+  String nativeDashboardsCodeEmptyValue(String key) {
+    return '«$key» не має значення. Задайте його або видаліть рядок.';
+  }
+
+  @override
+  String nativeDashboardsCodeEmptyEntry(String key) {
+    return '«$key» має елемент без значення.';
+  }
+
+  @override
+  String nativeDashboardsCodeOutOfRange(String key, String min, String max) {
+    return '«$key» приймає від $min до $max.';
+  }
+
+  @override
+  String nativeDashboardsCodeTooSmall(String key, String min) {
+    return '«$key» має бути не менше $min.';
+  }
+
+  @override
+  String nativeDashboardsCodeMissingKey(String keys) {
+    return 'Тут бракує $keys.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadEntity(String value) {
+    return '«$value» не є ідентифікатором сутності. Ідентифікатор сутності має вигляд light.kitchen.';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownEntity(String value) {
+    return 'У Home Assistant немає сутності «$value».';
+  }
+
+  @override
+  String nativeDashboardsCodeWrongDomain(String type, String domains) {
+    return 'Картка $type приймає сутність із $domains.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadService(String value) {
+    return '«$value» не є дією Home Assistant. Дія має вигляд light.turn_on.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadTime(String key) {
+    return '«$key» має бути часом, наприклад 08:30.';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownColor(String value) {
+    return '«$value» не є кольором, відомим застосунку.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadIcon(String value) {
+    return '«$value» не є назвою значка. Значок має вигляд mdi:home.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadMediaQuery(String key) {
+    return '«$key» потребує частини на зразок (min-width: 768px).';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownView(String path) {
+    return 'Жодне подання не має шляху «$path».';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownPopup(String hash) {
+    return 'Жодне спливне вікно не відкривається через «$hash».';
+  }
+
+  @override
+  String nativeDashboardsCodeStillUsed(String target) {
+    return 'Інші частини панелі ведуть до «$target», а ця зміна його прибирає. Спершу змініть їх у коді панелі.';
+  }
+
+  @override
+  String nativeDashboardsCodeLinksStop(String path) {
+    return 'Посилання на подання «$path» перестануть працювати.';
+  }
+
+  @override
+  String nativeDashboardsCodeDuplicateId(String id) {
+    return 'Інша частина панелі вже має id «$id».';
+  }
+
+  @override
+  String nativeDashboardsCodeEarlier(String count) {
+    return 'Проблеми, які вже були в цій панелі: $count';
+  }
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

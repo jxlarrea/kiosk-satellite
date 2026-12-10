@@ -249,7 +249,7 @@ const climateModeLists = <String, (String, String?)>{
 /// The features a card's entity offers.
 List<String> offeredFeatures(Map<String, Object?> card) =>
     switch (card['type']) {
-      'tile' => tileFeaturesFor(card['entity'] as String?),
+      'tile' => tileFeaturesFor(textOf(card['entity'])),
       'thermostat' => const [
         'climate-hvac-modes',
         'climate-fan-modes',
@@ -267,7 +267,7 @@ Map<String, Object?> withCardEntity(Map<String, Object?> card, String? id) {
   if (card['type'] == 'tile') {
     final offered = tileFeaturesFor(id);
     next = withField(next, 'features', [
-      for (final f in (card['features'] as List? ?? const []))
+      for (final f in listOf(card['features']))
         if (f is Map && offered.contains(f['type'])) f,
     ]);
   }
@@ -467,7 +467,7 @@ List<SettingGroup> cardSettings(
         id: 'image_entity',
         kind: 'entity',
         title: l.settingScreensaverCelestialEntityTitle,
-        value: card['image_entity'] as String?,
+        value: textOf(card['image_entity']),
         domains: const ['image', 'person', 'camera'],
         placeholder: l.entityPickerChoose,
         allowClear: true,
@@ -528,7 +528,7 @@ List<SettingGroup> cardSettings(
         id: 'entity',
         kind: 'entity',
         title: l.settingScreensaverCelestialEntityTitle,
-        value: card['entity'] as String?,
+        value: textOf(card['entity']),
         domains: cardEntityDomains(type),
         placeholder: l.entityPickerChoose,
         // A popup's header and a Pill card's Name type need none.
@@ -582,7 +582,7 @@ List<SettingGroup> cardSettings(
         id: 'icon',
         kind: 'icon',
         title: l.intercomCallButtonIcon,
-        value: card['icon'] as String?,
+        value: textOf(card['icon']),
         placeholder: l.nativeDashboardsFromEntity,
         apply: (v) => set('icon', v),
       ),
@@ -723,7 +723,7 @@ List<SettingGroup> cardSettings(
                 id: 'icon',
                 kind: 'icon',
                 title: l.intercomCallButtonIcon,
-                value: card['icon'] as String?,
+                value: textOf(card['icon']),
                 apply: (v) => set('icon', v),
               ),
               if ('${card['name'] ?? ''}'.trim().isNotEmpty ||
@@ -775,7 +775,7 @@ List<SettingGroup> cardSettings(
               id: 'color',
               kind: 'color',
               title: l.nativeDashboardsLineColor,
-              value: card['color'] as String?,
+              value: textOf(card['color']),
               apply: (v) => set('color', v),
             ),
             SettingRow(
@@ -827,7 +827,7 @@ List<SettingGroup> cardSettings(
             id: 'icon',
             kind: 'icon',
             title: l.intercomCallButtonIcon,
-            value: card['icon'] as String?,
+            value: textOf(card['icon']),
             placeholder: l.nativeDashboardsFromEntity,
             apply: (v) => set('icon', v),
           ),
@@ -835,7 +835,7 @@ List<SettingGroup> cardSettings(
             id: 'color',
             kind: 'color',
             title: l.calendarEditColor,
-            value: card['color'] as String?,
+            value: textOf(card['color']),
             apply: (v) => set('color', v),
           ),
           // Its show_name, show_icon, show_state and
@@ -1456,7 +1456,7 @@ List<SettingGroup> cardSettings(
         id: 'icon',
         kind: 'icon',
         title: l.intercomCallButtonIcon,
-        value: card['icon'] as String?,
+        value: textOf(card['icon']),
         placeholder: l.nativeDashboardsFromEntity,
         apply: (v) => set('icon', v),
       ),
@@ -1465,7 +1465,7 @@ List<SettingGroup> cardSettings(
         id: 'icon',
         kind: 'icon',
         title: l.intercomCallButtonIcon,
-        value: card['icon'] as String?,
+        value: textOf(card['icon']),
         placeholder: l.nativeDashboardsFromEntity,
         apply: (v) => set('icon', v),
       ),
@@ -1473,7 +1473,7 @@ List<SettingGroup> cardSettings(
         id: 'color',
         kind: 'color',
         title: l.nativeDashboardsIconColor,
-        value: card['color'] as String?,
+        value: textOf(card['color']),
         apply: (v) => set('color', v),
       ),
       SettingRow(
@@ -1567,7 +1567,7 @@ List<SettingGroup> cardSettings(
         id: 'background_color',
         kind: 'color',
         title: l.nativeDashboardsCardBackground,
-        value: card['background_color'] as String?,
+        value: textOf(card['background_color']),
         apply: (v) => set('background_color', v),
       ),
   ];
@@ -1578,7 +1578,7 @@ List<SettingGroup> cardSettings(
       id: 'toggle_entity',
       kind: 'entity',
       title: l.nativeDashboardsLightExtraButton,
-      value: card['toggle_entity'] as String?,
+      value: textOf(card['toggle_entity']),
       domains: const ['switch', 'input_boolean', 'light', 'fan', 'automation'],
       placeholder: l.entityPickerChoose,
       allowClear: true,
@@ -1590,7 +1590,7 @@ List<SettingGroup> cardSettings(
         parent: 'toggle_entity',
         kind: 'icon',
         title: l.nativeDashboardsLightExtraIcon,
-        value: card['toggle_icon'] as String?,
+        value: textOf(card['toggle_icon']),
         placeholder: l.nativeDashboardsFromEntity,
         apply: (v) => set('toggle_icon', v),
       ),
@@ -1599,7 +1599,7 @@ List<SettingGroup> cardSettings(
         parent: 'toggle_entity',
         kind: 'color',
         title: l.nativeDashboardsIconColor,
-        value: card['toggle_color'] as String?,
+        value: textOf(card['toggle_color']),
         apply: (v) => set('toggle_color', v),
       ),
     ],
@@ -1620,7 +1620,7 @@ List<SettingGroup> cardSettings(
     kind: 'entities',
     title: l.nativeDashboardsTemplateScenes,
     value: [
-      for (final row in (card['scenes'] as List? ?? const []))
+      for (final row in listOf(card['scenes']))
         if (row is Map) row.cast<String, Object?>() else {'entity': '$row'},
     ],
     domains: const ['scene', 'script'],
@@ -1660,7 +1660,7 @@ List<SettingGroup> cardSettings(
       kind: 'entities',
       title: l.settingScreensaverGlanceEntitiesTitle,
       value: [
-        for (final row in (card['entities'] as List? ?? const []))
+        for (final row in listOf(card['entities']))
           if (row is Map) row.cast<String, Object?>() else {'entity': '$row'},
       ],
       colors: true,
@@ -1770,7 +1770,7 @@ List<SettingGroup> cardSettings(
     ),
   ];
 
-  final show = (card['show'] as Map?)?.cast<String, Object?>() ?? const {};
+  final show = mapOf(card['show']);
   final graph = [
     SettingRow(
       id: 'hours_to_show',
@@ -1988,7 +1988,7 @@ List<SettingGroup> cardSettings(
       id: 'temperature_sensor',
       kind: 'entity',
       title: l.nativeDashboardsTemperatureSensor,
-      value: card['temperature_sensor'] as String?,
+      value: textOf(card['temperature_sensor']),
       domains: const ['sensor'],
       placeholder: l.entityPickerChoose,
       allowClear: true,
@@ -1997,13 +1997,13 @@ List<SettingGroup> cardSettings(
   ];
 
   final featureOn = {
-    for (final f in (card['features'] as List? ?? const []))
+    for (final f in listOf(card['features']))
       if (f is Map) f['type'],
   };
   // A feature of the card's with [key] set to [value].
   Map<String, Object?> withFeature(String type, String key, Object? value) =>
       set('features', [
-        for (final x in (card['features'] as List? ?? const []))
+        for (final x in listOf(card['features']))
           if (x is Map && x['type'] == type)
             withField(x.cast<String, Object?>(), key, value)
           else
@@ -2033,7 +2033,7 @@ List<SettingGroup> cardSettings(
         value: featureOn.contains(f),
         // In the order the card offers them, whichever was turned on last.
         apply: (v) {
-          final own = card['features'] as List? ?? const [];
+          final own = listOf(card['features']);
           final offered = offeredFeatures(card);
           final byType = {
             for (final x in own)
@@ -2054,7 +2054,7 @@ List<SettingGroup> cardSettings(
         ...() {
           final (list, field) = climateModeLists[f]!;
           final feature = [
-            for (final x in (card['features'] as List? ?? const []))
+            for (final x in listOf(card['features']))
               if (x is Map && x['type'] == f) x.cast<String, Object?>(),
           ].first;
           final all = [
@@ -2274,7 +2274,7 @@ List<SettingGroup> cardSettings(
           id: 'tab_icon',
           kind: 'icon',
           title: l.intercomCallButtonIcon,
-          value: card['tab_icon'] as String?,
+          value: textOf(card['tab_icon']),
           apply: (v) => set('tab_icon', v),
         ),
       ]),
@@ -2398,7 +2398,7 @@ SettingRow _pluginRow(
       id: key,
       kind: 'entity',
       title: setting.name,
-      value: value as String?,
+      value: textOf(value),
       domains: setting.domains,
       placeholder: setting.placeholder,
       allowClear: true,
@@ -2430,7 +2430,7 @@ SettingRow _pluginRow(
       id: key,
       kind: setting.type,
       title: setting.name,
-      value: value as String?,
+      value: textOf(value),
       placeholder: setting.placeholder,
       apply: set,
     ),
@@ -3125,7 +3125,7 @@ List<SettingGroup> badgeSettings(
 }) {
   final l = l10n(context);
   final list = [
-    for (final r in (card['entities'] as List? ?? const []))
+    for (final r in listOf(card['entities']))
       if (r is Map) r.cast<String, Object?>() else {'entity': '$r'},
   ];
   if (index < 0 || index >= list.length) {
@@ -3200,7 +3200,7 @@ List<SettingGroup> badgeSettings(
           id: 'icon',
           kind: 'icon',
           title: l.intercomCallButtonIcon,
-          value: badge['icon'] as String?,
+          value: textOf(badge['icon']),
           placeholder: l.nativeDashboardsFromEntity,
           apply: (v) => set('icon', v),
         ),
@@ -3208,7 +3208,7 @@ List<SettingGroup> badgeSettings(
           id: 'color',
           kind: 'color',
           title: l.nativeDashboardsIconColor,
-          value: badge['color'] as String?,
+          value: textOf(badge['color']),
           apply: (v) => set('color', v),
         ),
         // The badge's own background over the card's.
@@ -3216,7 +3216,7 @@ List<SettingGroup> badgeSettings(
           id: 'background_color',
           kind: 'color',
           title: l.nativeDashboardsCardBackground,
-          value: badge['background_color'] as String?,
+          value: textOf(badge['background_color']),
           apply: (v) => set('background_color', v),
         ),
         // The card's when it sets one. Else the name shows in the place

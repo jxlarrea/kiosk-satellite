@@ -195,7 +195,10 @@ String mapInitials(String name) => [
     if (w.isNotEmpty) w.characters.first,
 ].take(3).join().toUpperCase();
 
-num? _number(Object? v) => v is num ? v : num.tryParse('${v ?? ''}');
+num? _number(Object? v) {
+  final n = v is num ? v : num.tryParse('${v ?? ''}');
+  return n != null && n.isFinite ? n : null;
+}
 
 /// One entity on a map: where it is, and how it draws.
 class MapPlace {
@@ -281,7 +284,7 @@ MapPlace _place(
     name: name,
     label: label is String && label.isNotEmpty ? label : mapInitials(name),
     icon:
-        row['icon'] as String? ??
+        textOf(row['icon']) ??
         s.icon ??
         (zone ? 'mdi:map-marker-radius' : domainIcon(s)),
     color:
@@ -733,7 +736,10 @@ class _MapViewState extends State<MapView> {
 
   Map<String, Object?> get _config => widget.card.config;
 
-  int get _hours => _number(_config['hours_to_show'])?.round() ?? 0;
+  int get _hours => (_number(_config['hours_to_show'])?.round() ?? 0).clamp(
+    0,
+    maxHistoryHours,
+  );
 
   List<String> get _trackIds => [
     for (final row in widget.card.entityRows)

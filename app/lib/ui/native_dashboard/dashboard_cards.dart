@@ -1532,7 +1532,7 @@ class _EntitiesCard extends StatelessWidget {
                                 else
                                   MdiIcon(
                                     name:
-                                        row['icon'] as String? ??
+                                        textOf(row['icon']) ??
                                         s?.icon ??
                                         domainIcon(s),
                                     size: 24,
@@ -1550,7 +1550,7 @@ class _EntitiesCard extends StatelessWidget {
                                 SizedBox(width: m.inset - 2),
                                 Expanded(
                                   child: Text(
-                                    row['name'] as String? ??
+                                    textOf(row['name']) ??
                                         s?.friendlyName ??
                                         '',
                                     maxLines: 1,

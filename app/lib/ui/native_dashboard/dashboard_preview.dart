@@ -3,11 +3,15 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/command_registry.dart';
+import '../../managers/native_dashboards/dashboard_code.dart';
+import '../../managers/native_dashboards/dashboard_fields.dart';
+import '../../managers/native_dashboards/dashboard_yaml.dart';
 import '../../managers/native_dashboards/dashboard_builder.dart'
     show createdOn, duplicateDashboard;
 import '../../managers/native_dashboards/dashboard_conditions.dart';
@@ -17,6 +21,7 @@ import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/dashboard_share.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
+import '../build_failure.dart';
 import '../theme.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_editor.dart';
@@ -30,6 +35,15 @@ import 'settings_schema.dart';
 /// The tallest picture drawn, in logical pixels, so a long view cannot ask
 /// for an image without end.
 const _maxPreviewHeight = 6000.0;
+
+/// The most views of a dashboard typed as code that are built before it
+/// is saved.
+const _maxCheckedViews = 32;
+
+/// The sizes typed code is built at besides this kiosk's own, in logical
+/// pixels: an Echo Show 5 and a phone held upright, the two layouts
+/// furthest from a tablet's.
+const _checkedSizes = [Size(787, 393), Size(390, 844)];
 
 /// Sits in the kiosk screen, out of sight, and lends its context to
 /// `dashboardPreview`: the remote admin's editor gets a view in edit mode
@@ -81,6 +95,10 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
             'height': 'optional: logical height of the screen',
             'dark': 'optional: true or false for the app theme',
             'ratio': 'optional: pixels per logical pixel, 1 to 2',
+            'yaml':
+                'optional: code typed in the code editor, drawn in place of '
+                'what is stored, with scope, at and child as dashboardCode '
+                'takes them. Nothing is saved.',
           },
           quiet: true,
           handler: (p) async {
@@ -498,7 +516,69 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
   }
 
   void _registerSettings() {
+    Command code(
+      String name,
+      String description,
+      Map<String, String> params,
+      Future<CommandResult> Function(
+        _DashboardPreviewHostState host,
+        Map<String, Object?> p,
+      )
+      run,
+    ) => Command(
+      name: name,
+      description: description,
+      params: {
+        'id': 'the dashboard id',
+        'scope': 'dashboard, view or card',
+        'view': 'for a view: its place in the dashboard',
+        'at': 'for a card: {view, section, card}',
+        'child': 'optional, for a card inside another: its place in each',
+        ...params,
+      },
+      quiet: true,
+      handler: (p) async {
+        final host = _host;
+        if (host == null || !host.mounted) {
+          return const CommandResult.fail('the kiosk screen is not up');
+        }
+        return run(host, p);
+      },
+    );
     widget.commands
+      ..register(
+        code(
+          'dashboardCode',
+          'A native dashboard, one of its views or one of its cards as '
+              'YAML, for the remote admin\'s code editor. Written from the '
+              'stored document each time.',
+          const {},
+          (host, p) async => host._code(p),
+        ),
+      )
+      ..register(
+        code(
+          'dashboardCodeCheck',
+          'Checks YAML typed in the code editor and saves nothing: what '
+              'stops a save (errors) and what is worth a word (warnings), '
+              'each with its line.',
+          const {'yaml': 'the code'},
+          (host, p) => host._codeCheck(p),
+        ),
+      )
+      ..register(
+        code(
+          'dashboardCodeSave',
+          'Saves YAML typed in the code editor, once it passes the check '
+              'and the kiosk has drawn it off screen. Refused when rev is '
+              'not the stored one.',
+          const {
+            'yaml': 'the code',
+            'rev': 'the revision the code was read at',
+          },
+          (host, p) => host._codeSave(p),
+        ),
+      )
       ..register(
         Command(
           name: 'dashboardExport',
@@ -682,14 +762,305 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
     return const SizedBox.shrink();
   }
 
+  /// The code the editor opens with for the part [p] names.
+  CommandResult _code(Map<String, Object?> p) {
+    final d = widget.manager.dashboards.value['${p['id']}'];
+    if (d == null) return const CommandResult.fail('no such dashboard');
+    final target = CodeTarget.of(p);
+    final yaml = target == null ? null : dashboardCodeOf(d.toJson(), target);
+    if (yaml == null) return const CommandResult.fail('no such part');
+    return CommandResult.ok({
+      'yaml': yaml,
+      'rev': NativeDashboardManager.dashboardRev(d),
+    });
+  }
+
+  /// What is wrong with the code [p] carries, and what is worth a word.
+  Future<CommandResult> _codeCheck(Map<String, Object?> p) async {
+    final d = widget.manager.dashboards.value['${p['id']}'];
+    if (d == null) return const CommandResult.fail('no such dashboard');
+    final found = await _draft(p, d);
+    final draft = found.draft;
+    if (draft == null) return const CommandResult.fail('no such part');
+    if (found.target != null && codePart(d.toJson(), found.target!) == null) {
+      return const CommandResult.fail('no such part');
+    }
+    return CommandResult.ok({
+      'rev': NativeDashboardManager.dashboardRev(d),
+      'errors': [for (final i in draft.errors) i.toJson()],
+      'warnings': [for (final i in draft.warnings) i.toJson()],
+    });
+  }
+
+  /// Saves the code [p] carries: checked, then drawn off screen, and only
+  /// then stored. Code a card cannot be built from never reaches the
+  /// screen, on this kiosk or the others of its fleet.
+  Future<CommandResult> _codeSave(Map<String, Object?> p) async {
+    final manager = widget.manager;
+    if (p['id'] is String) manager.noteRemoteEdit(p['id'] as String);
+    final d = manager.dashboards.value['${p['id']}'];
+    if (d == null) return const CommandResult.fail('no such dashboard');
+    final rev = NativeDashboardManager.dashboardRev(d);
+    if (p['rev'] != null && p['rev'] != rev) {
+      return CommandResult.fail('stale rev, now $rev');
+    }
+    final found = await _draft(p, d);
+    if (!mounted) return const CommandResult.fail('the kiosk screen is not up');
+    // The dashboard may have been saved while the home's entities came.
+    final latest = manager.dashboards.value['${p['id']}'];
+    if (latest != d) {
+      final now = latest == null
+          ? null
+          : NativeDashboardManager.dashboardRev(latest);
+      return CommandResult.fail('stale rev, now $now');
+    }
+    final target = found.target;
+    final draft = found.draft;
+    if (target == null ||
+        draft == null ||
+        codePart(d.toJson(), target) == null) {
+      return const CommandResult.fail('no such part');
+    }
+    CommandResult refused(List<CodeIssue> errors) => CommandResult.ok({
+      'saved': false,
+      'rev': rev,
+      'errors': [for (final i in errors) i.toJson()],
+      'warnings': [for (final i in draft.warnings) i.toJson()],
+    });
+    final doc = draft.doc;
+    if (doc == null) return refused(draft.errors);
+    final failures = await _alone(() => _drawn(d, doc, target));
+    if (!mounted) return const CommandResult.fail('the kiosk screen is not up');
+    if (failures.isNotEmpty) {
+      return refused([
+        for (final f in failures)
+          CodeIssue(
+            f['type'] == null ? 'drawFailed' : 'drawFailedCard',
+            f['type'] == null
+                ? 'The kiosk could not draw this: ${f['message']}'
+                : 'The kiosk could not draw the ${f['type']} card: '
+                      '${f['message']}',
+            args: {'type': ?f['type'], 'detail': f['message'] ?? ''},
+          ),
+      ]);
+    }
+    try {
+      final saved = await manager.put(doc);
+      final json = saved.toJson();
+      return CommandResult.ok({
+        'saved': true,
+        'rev': NativeDashboardManager.dashboardRev(saved),
+        'doc': json,
+        // The code as it reads now it is stored, which is what the editor
+        // shows next.
+        'yaml': dashboardCodeOf(json, target),
+        if (target.scope == CodeScope.view && target.view < saved.views.length)
+          'view': saved.views[target.view].path,
+        'warnings': [for (final i in draft.warnings) i.toJson()],
+      });
+    } on FormatException catch (e) {
+      return CommandResult.fail(e.message);
+    }
+  }
+
+  /// Runs [work] once no picture is being drawn, and keeps the next
+  /// picture waiting until it is done.
+  Future<T> _alone<T>(Future<T> Function() work) async {
+    while (_running != null) {
+      await _running;
+    }
+    final done = Completer<void>();
+    _running = done.future;
+    try {
+      return await work();
+    } finally {
+      _running = null;
+      done.complete();
+    }
+  }
+
+  /// Builds, lays out and paints [doc] off screen, each view the code for
+  /// [target] touches, and answers with what failed. [d] is the dashboard
+  /// as stored. It is drawn at this kiosk's size and at the sizes of a
+  /// small panel and a phone, since a fleet's other kiosks lay the same
+  /// dashboard out their own way.
+  Future<List<Map<String, String>>> _drawn(
+    NativeDashboard d,
+    Map<String, Object?> doc,
+    CodeTarget target,
+  ) async {
+    final failures = <Map<String, String>>[];
+    if (!mounted) return failures;
+    final next = NativeDashboard.fromJson(doc);
+    final views = target.scope == CodeScope.dashboard
+        ? next.views.take(_maxCheckedViews).toList()
+        : [_viewOf(next, target, null)];
+    final manager = widget.manager;
+    final own = MediaQuery.sizeOf(context);
+    final ui = manager.uiScale.value;
+    final sizes = <Size>{
+      Size(own.width / ui, own.height / ui),
+      ..._checkedSizes,
+    };
+    // What a frame reports besides a part that failed to build: a layout
+    // or a paint that threw. Only while a frame of the check runs, so the
+    // kiosk's own screen is never taken for it.
+    var checking = false;
+    final report = FlutterError.onError;
+    FlutterError.onError = (details) {
+      if (checking) {
+        final failure = {
+          'message': details.exceptionAsString().split('\n').first,
+        };
+        // A part that failed to build is told with its card.
+        if (!failures.any((f) => f['message'] == failure['message'])) {
+          failures.add(failure);
+        }
+      }
+      report?.call(details);
+    };
+    try {
+      await _watching(failures, () async {
+        for (final size in sizes) {
+          // A session of its own, so the editor's picture keeps what it
+          // loaded.
+          final session = _PreviewSession(
+            key: 'check',
+            host: context,
+            manager: manager,
+            width: size.width,
+            screen: size.height,
+            ratio: 1,
+            dark: Theme.of(context).brightness == Brightness.dark,
+          );
+          try {
+            for (final view in views) {
+              checking = true;
+              try {
+                session.check(doc, view.path);
+              } finally {
+                checking = false;
+              }
+              // Between views, so the kiosk's own screen keeps drawing.
+              await Future<void>.delayed(Duration.zero);
+              if (!mounted) return;
+            }
+          } finally {
+            session.dispose(keepEntities: _session != null);
+          }
+        }
+      });
+    } catch (e) {
+      failures.add({'message': '$e'.split('\n').first});
+    } finally {
+      FlutterError.onError = report;
+    }
+    // A failure with its card says more than the same one without.
+    return [
+      for (final f in failures)
+        if (f['type'] != null ||
+            !failures.any(
+              (o) => o['type'] != null && o['message'] == f['message'],
+            ))
+          f,
+    ];
+  }
+
   Future<CommandResult> _render(Map<String, Object?> p) async {
-    final watch = Stopwatch()..start();
     final manager = widget.manager;
     final d =
         manager.dashboards.value['${p['id']}'] ??
         manager.byPath('${p['path']}');
     if (d == null) return const CommandResult.fail('no such dashboard');
-    final view = d.view(p['view'] as String?);
+    return _draw(p, d);
+  }
+
+  /// Code typed for the part [p] names of the stored dashboard [d],
+  /// checked, with the document it would save.
+  Future<({CodeTarget? target, CodeDraft? draft})> _draft(
+    Map<String, Object?> p,
+    NativeDashboard d,
+  ) async {
+    final target = CodeTarget.of(p);
+    final yaml = p['yaml'];
+    if (target == null || yaml is! String) return (target: target, draft: null);
+    // Every entity of the home, to say which typed one it does not have.
+    final entities = await widget.manager.entityIds();
+    return (
+      target: target,
+      draft: draftDashboardCode(
+        d.toJson(),
+        target,
+        yaml,
+        upToDate: upToDateDashboard,
+        looseTypes: dashboardSkins.cardTypes,
+        entities: entities,
+      ),
+    );
+  }
+
+  /// The view of [d] a draft for [target] shows: the view typed, the view
+  /// of the card typed, or the one asked for.
+  DashboardView _viewOf(NativeDashboard d, CodeTarget? target, Object? asked) {
+    final index = switch (target?.scope) {
+      CodeScope.view => target!.view,
+      CodeScope.card when dockOfSection(target!.at!.section) == null =>
+        target.at!.view,
+      _ => null,
+    };
+    if (index != null && index >= 0 && index < d.views.length) {
+      return d.views[index];
+    }
+    return d.view(asked is String ? asked : null);
+  }
+
+  /// The parts of a tree drawn off screen that failed to build, as
+  /// [BuildFailure] hears of them while [draw] runs.
+  Future<T> _watching<T>(
+    List<Map<String, String>> failures,
+    Future<T> Function() draw,
+  ) async {
+    void watch(BuildContext context, String message) {
+      // Only what this host drew: the kiosk's own screen is not its.
+      if (context.findAncestorWidgetOfExactType<_EditPicture>() == null) {
+        return;
+      }
+      final card = context
+          .findAncestorWidgetOfExactType<DashboardCardView>()
+          ?.card;
+      final failure = {'message': message, 'type': ?card?.type};
+      if (!failures.any((f) => mapEquals(f, failure))) failures.add(failure);
+    }
+
+    BuildFailure.watchers.add(watch);
+    try {
+      return await draw();
+    } finally {
+      BuildFailure.watchers.remove(watch);
+    }
+  }
+
+  /// Draws [stored], or the code [p] carries for it, and answers with the
+  /// picture.
+  Future<CommandResult> _draw(
+    Map<String, Object?> p,
+    NativeDashboard stored,
+  ) async {
+    final watch = Stopwatch()..start();
+    final manager = widget.manager;
+    var d = stored;
+    CodeTarget? target;
+    final drafted = p['yaml'] is String;
+    if (drafted) {
+      final found = await _draft(p, stored);
+      if (!mounted)
+        return const CommandResult.fail('the kiosk screen is not up');
+      final doc = found.draft?.doc;
+      if (doc == null) return const CommandResult.fail('the code has errors');
+      target = found.target;
+      d = NativeDashboard.fromJson(doc);
+    }
+    final view = _viewOf(d, target, p['view']);
     double size(String key, double fallback, double min, double max) =>
         switch (p[key]) {
           final num n => n.toDouble().clamp(min, max),
@@ -729,7 +1100,13 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
     session.used = DateTime.now();
     // The view's entities live while it is drawn, as on the kiosk's screen.
     manager.previewEntities({...view.entityIds, ...d.dockEntityIds});
-    final report = await session.draw(d.toJson(), view.path, fresh: fresh);
+    final failures = <Map<String, String>>[];
+    final live = session;
+    final report = await _watching(
+      failures,
+      // Code is drawn from nothing, so a card that fails says so each time.
+      () => live.draw(d.toJson(), view.path, fresh: fresh, anew: drafted),
+    );
     final drawn = watch.elapsedMilliseconds;
     // The picture's pixels within what the device's memory tier encodes
     // quickly: an Echo Show 5 took a second to encode a tall view at 2x.
@@ -755,7 +1132,10 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
       'height': session.height,
       'ratio': ratio,
       'uiScale': ui,
-      'rev': NativeDashboardManager.dashboardRev(d),
+      // The stored revision, also under a picture of code not saved yet.
+      'rev': NativeDashboardManager.dashboardRev(stored),
+      if (drafted) 'draft': true,
+      'failures': failures,
       'view': view.path,
       'views': [
         for (final v in d.views) {'path': v.path, 'title': v.title},
@@ -867,17 +1247,9 @@ class _PreviewSession {
             data: themed,
             child: TickerMode(
               enabled: false,
-              child: ValueListenableBuilder<_Input?>(
-                valueListenable: _input,
-                builder: (context, input, _) => input == null
-                    ? const SizedBox.shrink()
-                    : _EditPicture(
-                        manager: manager,
-                        input: input,
-                        screen: Size(width, screen),
-                        onReport: (r) => _report = r,
-                      ),
-              ),
+              // The edit canvas holds what a drag lifts over the page, which
+              // asks for an overlay above it as a screen has.
+              child: Overlay(initialEntries: [_page]),
             ),
           ),
         ),
@@ -898,6 +1270,21 @@ class _PreviewSession {
   final double screen;
   final double ratio;
   DateTime used = DateTime.now();
+
+  /// The picture, as the one page of the session's overlay.
+  late final _page = OverlayEntry(
+    builder: (context) => ValueListenableBuilder<_Input?>(
+      valueListenable: _input,
+      builder: (context, input, _) => input == null
+          ? const SizedBox.shrink()
+          : _EditPicture(
+              manager: manager,
+              input: input,
+              screen: Size(width, screen),
+              onReport: (r) => _report = r,
+            ),
+    ),
+  );
 
   final _boundary = RenderRepaintBoundary();
   late final PipelineOwner _pipeline;
@@ -936,8 +1323,10 @@ class _PreviewSession {
     Map<String, Object?> doc,
     String path, {
     required bool fresh,
+    bool anew = false,
   }) async {
     if (_disposed) throw StateError('session closed');
+    if (anew) clear();
     // Laid out tall first to learn how tall the parts are, then cut to
     // them.
     _renderView.configuration = _config(_maxPreviewHeight);
@@ -965,6 +1354,24 @@ class _PreviewSession {
       }
     }
     return _report ?? report;
+  }
+
+  /// Takes down what was drawn, so the next draw builds every card again.
+  void clear() {
+    if (_disposed || _input.value == null) return;
+    _input.value = null;
+    _report = null;
+    _frame();
+  }
+
+  /// Builds and lays out [doc]'s view [path] once, from nothing, with no
+  /// picture taken: enough to learn whether every part of it builds.
+  void check(Map<String, Object?> doc, String path) {
+    if (_disposed) throw StateError('session closed');
+    clear();
+    _renderView.configuration = _config(_maxPreviewHeight);
+    _input.value = _Input(doc, path);
+    _frame();
   }
 
   /// The picture as JPEG from Android's encoder, or PNG where that is not
@@ -1006,17 +1413,22 @@ class _PreviewSession {
 
   static const _image = MethodChannel('kiosk_satellite/image');
 
-  void dispose() {
+  /// [keepEntities] leaves the entities another session's picture reads.
+  void dispose({bool keepEntities = false}) {
     if (_disposed) return;
     _disposed = true;
     _idle.cancel();
-    manager.previewEntities(const {});
+    if (!keepEntities) manager.previewEntities(const {});
     // Unmounts the cards, so their subscriptions and timers end.
     _input.value = null;
     try {
       _frame();
+      // The page leaves its overlay before it is let go.
+      _page.remove();
+      _frame();
     } catch (_) {}
     _input.dispose();
+    _page.dispose();
   }
 }
 

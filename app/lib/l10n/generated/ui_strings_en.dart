@@ -12860,6 +12860,274 @@ class UiStringsEn extends UiStrings {
       'The X of a dashboard opened over another page. Without it, the back button closes the dashboard.';
 
   @override
+  String get nativeDashboardsEditCode => 'Edit as code';
+
+  @override
+  String get nativeDashboardsCodeDashboard => 'Dashboard code';
+
+  @override
+  String get nativeDashboardsCodeView => 'View code';
+
+  @override
+  String get nativeDashboardsCodeCard => 'Card code';
+
+  @override
+  String get nativeDashboardsCodeNote =>
+      'Keys can change between versions. Saved dashboards are updated automatically.';
+
+  @override
+  String get nativeDashboardsCodePreview => 'Preview';
+
+  @override
+  String get nativeDashboardsCodeNoProblems => 'No problems found.';
+
+  @override
+  String nativeDashboardsCodeLine(String line) {
+    return 'Line $line';
+  }
+
+  @override
+  String get nativeDashboardsCodeDraft =>
+      'Preview of code that is not saved yet.';
+
+  @override
+  String get nativeDashboardsCodeSaved => 'Code saved';
+
+  @override
+  String get nativeDashboardsCodeChanged =>
+      'The dashboard changed somewhere else. Reload the code to keep editing.';
+
+  @override
+  String get nativeDashboardsCodeReload => 'Reload';
+
+  @override
+  String get nativeDashboardsCodeDiscardTitle => 'Discard code changes?';
+
+  @override
+  String get nativeDashboardsCodeDiscardMessage =>
+      'The code you typed is not saved.';
+
+  @override
+  String get nativeDashboardsCodeTooLarge => 'The code is too large.';
+
+  @override
+  String get nativeDashboardsCodeTooDeep => 'This is nested too deep.';
+
+  @override
+  String get nativeDashboardsCodeAlias =>
+      'Anchors and aliases (& and *) are not supported. Write the part out where it is used.';
+
+  @override
+  String get nativeDashboardsCodeKeyNotText =>
+      'A key must be text. Put it in quotes.';
+
+  @override
+  String get nativeDashboardsCodeBadNumber => 'This number is not supported.';
+
+  @override
+  String nativeDashboardsCodeUnknownKey(String key) {
+    return 'Unknown key \"$key\".';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownKeySuggest(String key, String suggestion) {
+    return 'Unknown key \"$key\". Did you mean \"$suggestion\"?';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownCardType(String type) {
+    return 'There is no card of type \"$type\".';
+  }
+
+  @override
+  String nativeDashboardsCodeCannotHold(String holder, String type) {
+    return 'A $holder card cannot hold a $type card.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectText(String key) {
+    return '\"$key\" must be text.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectNumber(String key) {
+    return '\"$key\" must be a number.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectWhole(String key) {
+    return '\"$key\" must be a whole number.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectFlag(String key) {
+    return '\"$key\" must be true or false.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectList(String key) {
+    return '\"$key\" must be a list.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectMap(String key) {
+    return '\"$key\" must be made of key: value lines.';
+  }
+
+  @override
+  String nativeDashboardsCodeWrongValue(String key) {
+    return '\"$key\" has a value of the wrong kind.';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownValue(
+    String key,
+    String value,
+    String values,
+  ) {
+    return '\"$key\" does not take \"$value\". It takes $values.';
+  }
+
+  @override
+  String get nativeDashboardsCodeRootNotMap =>
+      'This must be made of key: value lines.';
+
+  @override
+  String nativeDashboardsCodeEntryNotMap(String key) {
+    return 'Every entry of \"$key\" must be made of key: value lines.';
+  }
+
+  @override
+  String nativeDashboardsCodeReadOnlyKey(String key) {
+    return '\"$key\" is set by the app. Remove it.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadPath(String key) {
+    return '\"$key\" takes lowercase letters, digits and hyphens.';
+  }
+
+  @override
+  String nativeDashboardsCodeRepeatedViewPath(String path) {
+    return 'Another view has the path \"$path\".';
+  }
+
+  @override
+  String nativeDashboardsCodeRetiredKey(String key) {
+    return '\"$key\" is not used any more and is left out.';
+  }
+
+  @override
+  String nativeDashboardsCodeDrawFailed(String detail) {
+    return 'The kiosk could not draw this: $detail';
+  }
+
+  @override
+  String nativeDashboardsCodeDrawFailedCard(String type, String detail) {
+    return 'The kiosk could not draw the $type card: $detail';
+  }
+
+  @override
+  String nativeDashboardsCodeUnused(String count) {
+    return 'Unused lines in this dashboard: $count';
+  }
+
+  @override
+  String nativeDashboardsCodeEmptyValue(String key) {
+    return '\"$key\" has no value. Give it one or remove the line.';
+  }
+
+  @override
+  String nativeDashboardsCodeEmptyEntry(String key) {
+    return '\"$key\" has an entry with no value.';
+  }
+
+  @override
+  String nativeDashboardsCodeOutOfRange(String key, String min, String max) {
+    return '\"$key\" takes $min to $max.';
+  }
+
+  @override
+  String nativeDashboardsCodeTooSmall(String key, String min) {
+    return '\"$key\" must be at least $min.';
+  }
+
+  @override
+  String nativeDashboardsCodeMissingKey(String keys) {
+    return 'This needs $keys.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadEntity(String value) {
+    return '\"$value\" is not an entity ID. An entity ID looks like light.kitchen.';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownEntity(String value) {
+    return 'Home Assistant has no entity \"$value\".';
+  }
+
+  @override
+  String nativeDashboardsCodeWrongDomain(String type, String domains) {
+    return 'A $type card takes an entity of $domains.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadService(String value) {
+    return '\"$value\" is not an action of Home Assistant. One looks like light.turn_on.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadTime(String key) {
+    return '\"$key\" must be a time such as 08:30.';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownColor(String value) {
+    return '\"$value\" is not a color the app knows.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadIcon(String value) {
+    return '\"$value\" is not an icon name. One looks like mdi:home.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadMediaQuery(String key) {
+    return '\"$key\" needs a part such as (min-width: 768px).';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownView(String path) {
+    return 'No view has the path \"$path\".';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownPopup(String hash) {
+    return 'No popup opens with \"$hash\".';
+  }
+
+  @override
+  String nativeDashboardsCodeStillUsed(String target) {
+    return 'Other parts of the dashboard go to \"$target\", which this change takes away. Change them in the dashboard code first.';
+  }
+
+  @override
+  String nativeDashboardsCodeLinksStop(String path) {
+    return 'Links to the view \"$path\" stop working.';
+  }
+
+  @override
+  String nativeDashboardsCodeDuplicateId(String id) {
+    return 'Another part of the dashboard has the id \"$id\".';
+  }
+
+  @override
+  String nativeDashboardsCodeEarlier(String count) {
+    return 'Issues already in this dashboard: $count';
+  }
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
 
   @override

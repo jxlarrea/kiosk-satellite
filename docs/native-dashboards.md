@@ -329,6 +329,70 @@ In a dashboard's file the setting is `idle_return`, with the view's path as `vie
 
 A dock holds cards on an edge of the screen, the same on every view, such as a navigation bar at the bottom or a rail on the left. **Add dock** adds one with a Navigation card for the dashboard's views. In its settings pick the **Edge**, its size and its style: **Floating** cards sit apart, **Flat** cards fill the dock edge to edge. **Alignment** sets where the dock's cards go when they do not fill it: **Left**, **Center** or **Right** along a top or bottom dock and **Top**, **Center** or **Bottom** down a left or right one. A Navigation card fills its dock until it is given a size of its own, so give it a width such as 6 of 12 columns to center it. A Navigation card's **Buttons** can each go to a view, open one of the dashboard's popups or follow a link. **Go to** lists the views and popups, and a button with no name takes the view's or popup's name.
 
+## Editing as code
+
+In the remote admin, a dashboard, a view and a card can also be edited as YAML. Open **Dashboard settings**, **View settings** or a card's settings and click **Edit as code** at the top of the panel. The code editor takes the panel's place, with the picture of the dashboard beside it. It is not on the kiosk's own screen.
+
+```yaml
+type: tile
+entity: light.desk
+name: Desk
+features:
+  - type: light-brightness
+```
+
+Keys, text in quotes, numbers and comments each have their own color. The keys are the ones the settings panels write, and they follow Home Assistant's own where it has the same card. Opening a card you set up in the panels as code is the quickest way to see its keys. [Native dashboard keys](native-dashboard-keys.md) lists every key of every card. JSON pasted into the editor works too.
+
+Unlike the settings panels, nothing is saved while you type:
+
+1. **As you type**, the kiosk checks the code and lists what it finds under it, each with its line. Click one to go to that line.
+2. **Preview** draws the code in the picture without saving it.
+3. **Save** stores it. Before it does, the kiosk draws the code off screen. Code a card cannot be drawn from is refused and never reaches the kiosk's screen or the rest of the fleet.
+
+A save is one step for **Undo**. While the code editor is open, the picture takes no clicks and the bar's editing buttons are off.
+
+The check is strict. Code is saved only when what it says is what the dashboard will do, so a typo never ends up on a wall, here or on the other kiosks of a fleet.
+
+These stop a save:
+
+| Found | Example |
+| --- | --- |
+| A key the app does not know | `entitiy`. The message names the key it resembles when there is one. |
+| A value of the wrong kind | Text where a number goes. |
+| A key with no value | `column:` with nothing after it. Leave a key out to get its default. An empty list is `[]`. |
+| A text the key does not take | `opens: sideways`, a card feature the card does not draw, a kind of condition or action there is none of. |
+| A number outside what the key takes | `columns: 13` in `grid_options`, which takes 1 to 12. |
+| Something missing | An entry of `entities` with no `entity`, a `navigate` action with no `navigation_path`, a `state` condition with no `entity`. |
+| Text that is not what the key holds | An entity that is not written as `light.kitchen`, an action not written as `light.turn_on`, a time not written as `08:30`. |
+| A button that goes nowhere | A `navigation_path` to a view or a `#popup` the dashboard does not have, or a **Return when idle** to such a view. |
+| A change that breaks another part | A view's `path` or a popup's `hash` typed anew in its own code while buttons elsewhere still go to the old one. Change both in the dashboard's code. |
+| The same `id` twice | Two cards, two sections or two docks with one `id`. |
+| A card type the app does not have | Cards made for Home Assistant's custom cards are not supported. |
+| A card inside a card that cannot hold it | A stack cannot hold another stack, a Swipe, a Tabs or a Popup card. |
+| Code the kiosk cannot draw | Anything that fails when the kiosk draws it off screen before saving, at its own size and at the sizes of a small panel and a phone. |
+
+These only warn, and the code can still be saved:
+
+| Found | What happens |
+| --- | --- |
+| An entity Home Assistant does not have | The card shows it as unavailable. |
+| An entity of a kind the card does not show | Such as a light on a Thermostat card. |
+| A card that shows an entity and names none | The card is empty until it gets one. |
+| A color or an icon the app does not know | The card uses its default. |
+| A view removed or its `path` changed | Links to it from outside the dashboard stop working, such as a kiosk's start page or a button on another dashboard. |
+| A key a later version stopped using | It is left out. |
+| A plugin's card whose plugin is not on this kiosk | It may be on another kiosk of the fleet. |
+
+What was already in the dashboard before you typed never stops a save, since nobody typed it and a newer version on another kiosk of the fleet may have written it. It is listed apart, in two lines that are closed to begin with: **Unused lines in this dashboard** for keys the app does not read and **Issues already in this dashboard** for anything else from the lists above. Delete or fix those lines to clear them.
+
+A Markdown card and a Template card take any extra key, since their templates read the whole card as `config`. A plugin's card takes the keys of its own settings.
+
+The code is never stored as you typed it. The dashboard is saved in the app's own format, and the editor writes the YAML again from what is stored each time it opens. So comments, the order of keys and quotes are not kept, and a key renamed in a later version shows under its new name the next time. A dashboard file from **Export as file** and a configuration backup are brought up to date the same way when they are loaded.
+
+A few things YAML allows are refused: anchors and aliases (`&` and `*`), more than one document, keys that are not text and code over 512 KB. The dashboard's `id` and `path` are not shown and cannot be changed, since every link to the dashboard carries its path.
+
+If the dashboard changes somewhere else while you type, the editor says so and saves nothing until you reload the code.
+
 ## Sharing a dashboard
 
 **Export as file** asks whether to include entity IDs:

@@ -22673,6 +22673,364 @@ abstract class UiStrings {
   /// **'The X of a dashboard opened over another page. Without it, the back button closes the dashboard.'**
   String get nativeDashboardsShowCloseButtonHint;
 
+  /// Button at the top of a settings panel of the remote dashboard editor: opens the dashboard, the view or the card as YAML code.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit as code'**
+  String get nativeDashboardsEditCode;
+
+  /// Title of the code editor of the remote dashboard editor when it is open on the whole dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard code'**
+  String get nativeDashboardsCodeDashboard;
+
+  /// Title of the code editor of the remote dashboard editor when it is open on one view.
+  ///
+  /// In en, this message translates to:
+  /// **'View code'**
+  String get nativeDashboardsCodeView;
+
+  /// Title of the code editor of the remote dashboard editor when it is open on one card.
+  ///
+  /// In en, this message translates to:
+  /// **'Card code'**
+  String get nativeDashboardsCodeCard;
+
+  /// Note under the code editor of the remote dashboard editor. Keys are the names in key: value lines of the YAML code.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys can change between versions. Saved dashboards are updated automatically.'**
+  String get nativeDashboardsCodeNote;
+
+  /// Button of the code editor: draws the typed code in the picture beside it without saving it.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get nativeDashboardsCodePreview;
+
+  /// Shown under the code editor when the kiosk checked the typed code and found nothing wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'No problems found.'**
+  String get nativeDashboardsCodeNoProblems;
+
+  /// Before each problem listed under the code editor: the line of the code it is on. {line} is the line number.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {line}'**
+  String nativeDashboardsCodeLine(String line);
+
+  /// Shown under the picture of the remote dashboard editor while it shows typed code that was not saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview of code that is not saved yet.'**
+  String get nativeDashboardsCodeDraft;
+
+  /// Toast after the code editor saved the typed code.
+  ///
+  /// In en, this message translates to:
+  /// **'Code saved'**
+  String get nativeDashboardsCodeSaved;
+
+  /// Banner in the code editor when the dashboard was changed on a kiosk or in another browser while code was being typed.
+  ///
+  /// In en, this message translates to:
+  /// **'The dashboard changed somewhere else. Reload the code to keep editing.'**
+  String get nativeDashboardsCodeChanged;
+
+  /// Button of the banner in the code editor: reads the code again from the kiosk.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload'**
+  String get nativeDashboardsCodeReload;
+
+  /// Title of the question asked when the code editor is left with code that was not saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard code changes?'**
+  String get nativeDashboardsCodeDiscardTitle;
+
+  /// Message of the question asked when the code editor is left with code that was not saved.
+  ///
+  /// In en, this message translates to:
+  /// **'The code you typed is not saved.'**
+  String get nativeDashboardsCodeDiscardMessage;
+
+  /// Problem found in typed dashboard code: it is longer or holds more cards than the editor takes.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is too large.'**
+  String get nativeDashboardsCodeTooLarge;
+
+  /// Problem found in typed dashboard code: lists and objects are inside one another too many times.
+  ///
+  /// In en, this message translates to:
+  /// **'This is nested too deep.'**
+  String get nativeDashboardsCodeTooDeep;
+
+  /// Problem found in typed dashboard code: it uses a YAML anchor and alias to repeat a part.
+  ///
+  /// In en, this message translates to:
+  /// **'Anchors and aliases (& and *) are not supported. Write the part out where it is used.'**
+  String get nativeDashboardsCodeAlias;
+
+  /// Problem found in typed dashboard code: a key of a key: value line is a number or true or false.
+  ///
+  /// In en, this message translates to:
+  /// **'A key must be text. Put it in quotes.'**
+  String get nativeDashboardsCodeKeyNotText;
+
+  /// Problem found in typed dashboard code: a number such as infinity.
+  ///
+  /// In en, this message translates to:
+  /// **'This number is not supported.'**
+  String get nativeDashboardsCodeBadNumber;
+
+  /// Problem found in typed dashboard code: a key the app does not read. {key} is the key as typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown key \"{key}\".'**
+  String nativeDashboardsCodeUnknownKey(String key);
+
+  /// Problem found in typed dashboard code: a key the app does not read, with the key it resembles. {key} is the key as typed. {suggestion} is the key the app knows.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown key \"{key}\". Did you mean \"{suggestion}\"?'**
+  String nativeDashboardsCodeUnknownKeySuggest(String key, String suggestion);
+
+  /// Problem found in typed dashboard code: a card type the app does not have. {type} is the type as typed.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no card of type \"{type}\".'**
+  String nativeDashboardsCodeUnknownCardType(String type);
+
+  /// Problem found in typed dashboard code: a card inside a card that cannot hold it. {holder} and {type} are card types as written in code, such as vertical-stack and tabs.
+  ///
+  /// In en, this message translates to:
+  /// **'A {holder} card cannot hold a {type} card.'**
+  String nativeDashboardsCodeCannotHold(String holder, String type);
+
+  /// Problem found in typed dashboard code: the value of a key is not text. {key} is the key as typed.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{key}\" must be text.'**
+  String nativeDashboardsCodeExpectText(String key);
+
+  /// Problem found in typed dashboard code: the value of a key is not a number. {key} is the key as typed.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{key}\" must be a number.'**
+  String nativeDashboardsCodeExpectNumber(String key);
+
+  /// Problem found in typed dashboard code: the value of a key is not a whole number. {key} is the key as typed.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{key}\" must be a whole number.'**
+  String nativeDashboardsCodeExpectWhole(String key);
+
+  /// Problem found in typed dashboard code: the value of a key is not true or false. true and false are written as they are in code. {key} is the key as typed.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{key}\" must be true or false.'**
+  String nativeDashboardsCodeExpectFlag(String key);
+
+  /// Problem found in typed dashboard code: the value of a key is not a list. {key} is the key as typed.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{key}\" must be a list.'**
+  String nativeDashboardsCodeExpectList(String key);
+
+  /// Problem found in typed dashboard code: the value of a key is not an object of key: value lines. {key} is the key as typed.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{key}\" must be made of key: value lines.'**
+  String nativeDashboardsCodeExpectMap(String key);
+
+  /// Problem found in typed dashboard code: the value of a key is of a kind the key does not take. {key} is the key as typed.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{key}\" has a value of the wrong kind.'**
+  String nativeDashboardsCodeWrongValue(String key);
+
+  /// Warning about typed dashboard code: a key holds a text it does not know. {key} is the key as typed. {value} is the text typed and {values} the texts the key takes, separated by commas.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{key}\" does not take \"{value}\". It takes {values}.'**
+  String nativeDashboardsCodeUnknownValue(
+    String key,
+    String value,
+    String values,
+  );
+
+  /// Problem found in typed dashboard code: the dashboard, the view or the card is not an object of key: value lines.
+  ///
+  /// In en, this message translates to:
+  /// **'This must be made of key: value lines.'**
+  String get nativeDashboardsCodeRootNotMap;
+
+  /// Problem found in typed dashboard code: an entry of a list such as cards or views is not an object of key: value lines. {key} is the list key.
+  ///
+  /// In en, this message translates to:
+  /// **'Every entry of \"{key}\" must be made of key: value lines.'**
+  String nativeDashboardsCodeEntryNotMap(String key);
+
+  /// Problem found in typed dashboard code: a key the app sets itself, such as id. {key} is the key as typed.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{key}\" is set by the app. Remove it.'**
+  String nativeDashboardsCodeReadOnlyKey(String key);
+
+  /// Problem found in typed dashboard code: the path of a dashboard or a view has other characters. {key} is the key, path.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{key}\" takes lowercase letters, digits and hyphens.'**
+  String nativeDashboardsCodeBadPath(String key);
+
+  /// Problem found in typed dashboard code: two views of the dashboard have the same path. {path} is the path.
+  ///
+  /// In en, this message translates to:
+  /// **'Another view has the path \"{path}\".'**
+  String nativeDashboardsCodeRepeatedViewPath(String path);
+
+  /// Warning about typed dashboard code: a key an older version of the app read. {key} is the key as typed.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{key}\" is not used any more and is left out.'**
+  String nativeDashboardsCodeRetiredKey(String key);
+
+  /// Problem found when the kiosk drew typed dashboard code before saving it. {detail} is the error in English.
+  ///
+  /// In en, this message translates to:
+  /// **'The kiosk could not draw this: {detail}'**
+  String nativeDashboardsCodeDrawFailed(String detail);
+
+  /// Problem found when the kiosk drew typed dashboard code before saving it. {type} is the card type as written in code and {detail} the error in English.
+  ///
+  /// In en, this message translates to:
+  /// **'The kiosk could not draw the {type} card: {detail}'**
+  String nativeDashboardsCodeDrawFailedCard(String type, String detail);
+
+  /// Line under the code editor that opens a list of the lines the dashboard already held before anything was typed and that do nothing, such as keys the app does not read. {count} is how many there are.
+  ///
+  /// In en, this message translates to:
+  /// **'Unused lines in this dashboard: {count}'**
+  String nativeDashboardsCodeUnused(String count);
+
+  /// Problem found in typed dashboard code: a key with nothing after its colon. {key} is the key as typed.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{key}\" has no value. Give it one or remove the line.'**
+  String nativeDashboardsCodeEmptyValue(String key);
+
+  /// Problem found in typed dashboard code: a list has a dash with nothing after it. {key} is the key of the list.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{key}\" has an entry with no value.'**
+  String nativeDashboardsCodeEmptyEntry(String key);
+
+  /// Problem found in typed dashboard code: a number is outside what the key takes. {key} is the key as typed, {min} and {max} the least and the most.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{key}\" takes {min} to {max}.'**
+  String nativeDashboardsCodeOutOfRange(String key, String min, String max);
+
+  /// Problem found in typed dashboard code: a number is under the least the key takes. {key} is the key as typed and {min} the least.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{key}\" must be at least {min}.'**
+  String nativeDashboardsCodeTooSmall(String key, String min);
+
+  /// Problem found in typed dashboard code: a card, a condition, an action or an entry of a list lacks a key it cannot do without. {keys} is the key, or the keys of which one is enough, separated by slashes.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs {keys}.'**
+  String nativeDashboardsCodeMissingKey(String keys);
+
+  /// Problem found in typed dashboard code: a key that takes a Home Assistant entity holds other text. {value} is the text typed. light.kitchen is an example and stays as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{value}\" is not an entity ID. An entity ID looks like light.kitchen.'**
+  String nativeDashboardsCodeBadEntity(String value);
+
+  /// Warning about typed dashboard code: the entity named does not exist in Home Assistant. {value} is the entity ID typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Home Assistant has no entity \"{value}\".'**
+  String nativeDashboardsCodeUnknownEntity(String value);
+
+  /// Warning about typed dashboard code: the entity of a card is of a kind the card does not show. {type} is the card type as written in code, {domains} the Home Assistant domains it takes, such as climate, separated by commas.
+  ///
+  /// In en, this message translates to:
+  /// **'A {type} card takes an entity of {domains}.'**
+  String nativeDashboardsCodeWrongDomain(String type, String domains);
+
+  /// Problem found in typed dashboard code: perform_action holds text that is no Home Assistant action. {value} is the text typed. light.turn_on is an example and stays as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{value}\" is not an action of Home Assistant. One looks like light.turn_on.'**
+  String nativeDashboardsCodeBadService(String value);
+
+  /// Problem found in typed dashboard code: the after or before of a time condition is no time of day. {key} is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{key}\" must be a time such as 08:30.'**
+  String nativeDashboardsCodeBadTime(String key);
+
+  /// Warning about typed dashboard code: a color is neither a name the app knows nor a hex color. {value} is the text typed.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{value}\" is not a color the app knows.'**
+  String nativeDashboardsCodeUnknownColor(String value);
+
+  /// Warning about typed dashboard code: an icon key holds text that is no icon name. {value} is the text typed. mdi:home is an example and stays as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{value}\" is not an icon name. One looks like mdi:home.'**
+  String nativeDashboardsCodeBadIcon(String value);
+
+  /// Problem found in typed dashboard code: the media_query of a screen condition has no width part. {key} is the key. (min-width: 768px) is an example and stays as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{key}\" needs a part such as (min-width: 768px).'**
+  String nativeDashboardsCodeBadMediaQuery(String key);
+
+  /// Problem found in typed dashboard code: a button or the return when idle goes to a view the dashboard does not have. {path} is the path typed.
+  ///
+  /// In en, this message translates to:
+  /// **'No view has the path \"{path}\".'**
+  String nativeDashboardsCodeUnknownView(String path);
+
+  /// Problem found in typed dashboard code: a button opens a popup the dashboard does not have. {hash} is what was typed, starting with #.
+  ///
+  /// In en, this message translates to:
+  /// **'No popup opens with \"{hash}\".'**
+  String nativeDashboardsCodeUnknownPopup(String hash);
+
+  /// Problem found in typed code of a view or a card: its path or popup hash was changed while buttons elsewhere in the dashboard still go to the old one. {target} is the old view path or the old popup hash.
+  ///
+  /// In en, this message translates to:
+  /// **'Other parts of the dashboard go to \"{target}\", which this change takes away. Change them in the dashboard code first.'**
+  String nativeDashboardsCodeStillUsed(String target);
+
+  /// Warning about typed dashboard code: a view was removed or its path changed, so links to it from outside the dashboard no longer open it. {path} is the old path.
+  ///
+  /// In en, this message translates to:
+  /// **'Links to the view \"{path}\" stop working.'**
+  String nativeDashboardsCodeLinksStop(String path);
+
+  /// Problem found in typed dashboard code: two cards, two sections or two docks have the same id. {id} is the id.
+  ///
+  /// In en, this message translates to:
+  /// **'Another part of the dashboard has the id \"{id}\".'**
+  String nativeDashboardsCodeDuplicateId(String id);
+
+  /// Line under the code editor that opens a list of the issues the dashboard already had before anything was typed, such as a card with no entity. {count} is how many there are.
+  ///
+  /// In en, this message translates to:
+  /// **'Issues already in this dashboard: {count}'**
+  String nativeDashboardsCodeEarlier(String count);
+
   /// Setting label.
   ///
   /// In en, this message translates to:

@@ -36,7 +36,7 @@ List<NavigationButton> navigationButtons(
             icon: '${b['icon'] ?? 'mdi:circle-outline'}',
             name: '${b['name'] ?? ''}',
             path: '${b['navigation_path'] ?? ''}',
-            color: b['icon_color'] as String?,
+            color: textOf(b['icon_color']),
           ),
     ];
   }

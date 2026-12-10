@@ -12953,6 +12953,273 @@ class UiStringsVi extends UiStrings {
       'Dấu X của bảng điều khiển được mở đè lên một trang khác. Khi ẩn nút này, hãy đóng bảng điều khiển bằng nút quay lại.';
 
   @override
+  String get nativeDashboardsEditCode => 'Chỉnh sửa dưới dạng mã';
+
+  @override
+  String get nativeDashboardsCodeDashboard => 'Mã bảng điều khiển';
+
+  @override
+  String get nativeDashboardsCodeView => 'Mã chế độ xem';
+
+  @override
+  String get nativeDashboardsCodeCard => 'Mã thẻ';
+
+  @override
+  String get nativeDashboardsCodeNote =>
+      'Các khóa có thể thay đổi giữa các phiên bản. Bảng điều khiển đã lưu được cập nhật tự động.';
+
+  @override
+  String get nativeDashboardsCodePreview => 'Xem trước';
+
+  @override
+  String get nativeDashboardsCodeNoProblems => 'Không tìm thấy vấn đề nào.';
+
+  @override
+  String nativeDashboardsCodeLine(String line) {
+    return 'Dòng $line';
+  }
+
+  @override
+  String get nativeDashboardsCodeDraft => 'Bản xem trước của mã chưa được lưu.';
+
+  @override
+  String get nativeDashboardsCodeSaved => 'Đã lưu mã';
+
+  @override
+  String get nativeDashboardsCodeChanged =>
+      'Bảng điều khiển đã bị thay đổi ở nơi khác. Hãy tải lại mã để tiếp tục chỉnh sửa.';
+
+  @override
+  String get nativeDashboardsCodeReload => 'Tải lại';
+
+  @override
+  String get nativeDashboardsCodeDiscardTitle => 'Hủy bỏ thay đổi mã?';
+
+  @override
+  String get nativeDashboardsCodeDiscardMessage =>
+      'Mã bạn đã nhập chưa được lưu.';
+
+  @override
+  String get nativeDashboardsCodeTooLarge => 'Mã quá lớn.';
+
+  @override
+  String get nativeDashboardsCodeTooDeep => 'Mã được lồng quá sâu.';
+
+  @override
+  String get nativeDashboardsCodeAlias =>
+      'Không hỗ trợ neo và bí danh (& và *). Hãy viết đầy đủ phần đó tại nơi sử dụng.';
+
+  @override
+  String get nativeDashboardsCodeKeyNotText =>
+      'Khóa phải là văn bản. Hãy đặt khóa trong dấu ngoặc kép.';
+
+  @override
+  String get nativeDashboardsCodeBadNumber => 'Không hỗ trợ số này.';
+
+  @override
+  String nativeDashboardsCodeUnknownKey(String key) {
+    return 'Khóa không xác định \"$key\".';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownKeySuggest(String key, String suggestion) {
+    return 'Khóa không xác định \"$key\". Ý bạn là \"$suggestion\"?';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownCardType(String type) {
+    return 'Không có thẻ nào thuộc loại \"$type\".';
+  }
+
+  @override
+  String nativeDashboardsCodeCannotHold(String holder, String type) {
+    return 'Thẻ $holder không thể chứa thẻ $type.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectText(String key) {
+    return '\"$key\" phải là văn bản.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectNumber(String key) {
+    return '\"$key\" phải là một số.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectWhole(String key) {
+    return '\"$key\" phải là một số nguyên.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectFlag(String key) {
+    return '\"$key\" phải là true hoặc false.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectList(String key) {
+    return '\"$key\" phải là một danh sách.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectMap(String key) {
+    return '\"$key\" phải gồm các dòng khóa: giá trị.';
+  }
+
+  @override
+  String nativeDashboardsCodeWrongValue(String key) {
+    return '\"$key\" có giá trị không đúng kiểu.';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownValue(
+    String key,
+    String value,
+    String values,
+  ) {
+    return '\"$key\" không nhận \"$value\". Giá trị hợp lệ: $values.';
+  }
+
+  @override
+  String get nativeDashboardsCodeRootNotMap =>
+      'Phần này phải gồm các dòng khóa: giá trị.';
+
+  @override
+  String nativeDashboardsCodeEntryNotMap(String key) {
+    return 'Mỗi mục của \"$key\" phải gồm các dòng khóa: giá trị.';
+  }
+
+  @override
+  String nativeDashboardsCodeReadOnlyKey(String key) {
+    return '\"$key\" do ứng dụng đặt. Hãy xóa khóa này.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadPath(String key) {
+    return '\"$key\" chỉ nhận chữ thường, chữ số và dấu gạch nối.';
+  }
+
+  @override
+  String nativeDashboardsCodeRepeatedViewPath(String path) {
+    return 'Một chế độ xem khác đã có đường dẫn \"$path\".';
+  }
+
+  @override
+  String nativeDashboardsCodeRetiredKey(String key) {
+    return '\"$key\" không còn được dùng và bị bỏ qua.';
+  }
+
+  @override
+  String nativeDashboardsCodeDrawFailed(String detail) {
+    return 'Kiosk không thể vẽ nội dung này: $detail';
+  }
+
+  @override
+  String nativeDashboardsCodeDrawFailedCard(String type, String detail) {
+    return 'Kiosk không thể vẽ thẻ $type: $detail';
+  }
+
+  @override
+  String nativeDashboardsCodeUnused(String count) {
+    return 'Dòng không được dùng trong bảng điều khiển này: $count';
+  }
+
+  @override
+  String nativeDashboardsCodeEmptyValue(String key) {
+    return '\"$key\" không có giá trị. Hãy nhập giá trị hoặc xóa dòng này.';
+  }
+
+  @override
+  String nativeDashboardsCodeEmptyEntry(String key) {
+    return '\"$key\" có một mục không có giá trị.';
+  }
+
+  @override
+  String nativeDashboardsCodeOutOfRange(String key, String min, String max) {
+    return '\"$key\" nhận giá trị từ $min đến $max.';
+  }
+
+  @override
+  String nativeDashboardsCodeTooSmall(String key, String min) {
+    return '\"$key\" phải ít nhất là $min.';
+  }
+
+  @override
+  String nativeDashboardsCodeMissingKey(String keys) {
+    return 'Phần này thiếu $keys.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadEntity(String value) {
+    return '\"$value\" không phải là ID thực thể. ID thực thể có dạng light.kitchen.';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownEntity(String value) {
+    return 'Home Assistant không có thực thể \"$value\".';
+  }
+
+  @override
+  String nativeDashboardsCodeWrongDomain(String type, String domains) {
+    return 'Thẻ $type nhận thực thể thuộc $domains.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadService(String value) {
+    return '\"$value\" không phải là hành động của Home Assistant. Hành động có dạng light.turn_on.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadTime(String key) {
+    return '\"$key\" phải là giờ, ví dụ 08:30.';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownColor(String value) {
+    return '\"$value\" không phải là màu mà ứng dụng nhận biết.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadIcon(String value) {
+    return '\"$value\" không phải là tên biểu tượng. Biểu tượng có dạng mdi:home.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadMediaQuery(String key) {
+    return '\"$key\" cần có một phần như (min-width: 768px).';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownView(String path) {
+    return 'Không có chế độ xem nào có đường dẫn \"$path\".';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownPopup(String hash) {
+    return 'Không có cửa sổ bật lên nào mở bằng \"$hash\".';
+  }
+
+  @override
+  String nativeDashboardsCodeStillUsed(String target) {
+    return 'Các phần khác của bảng điều khiển dẫn đến \"$target\", mà thay đổi này sẽ loại bỏ. Hãy sửa chúng trong mã bảng điều khiển trước.';
+  }
+
+  @override
+  String nativeDashboardsCodeLinksStop(String path) {
+    return 'Các liên kết đến chế độ xem \"$path\" sẽ ngừng hoạt động.';
+  }
+
+  @override
+  String nativeDashboardsCodeDuplicateId(String id) {
+    return 'Một phần khác của bảng điều khiển đã có id \"$id\".';
+  }
+
+  @override
+  String nativeDashboardsCodeEarlier(String count) {
+    return 'Vấn đề đã có sẵn trong bảng điều khiển này: $count';
+  }
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Độ sáng thích ứng';
 
   @override

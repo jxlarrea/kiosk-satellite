@@ -29,6 +29,15 @@ class DashboardSkinRegistry extends ChangeNotifier {
     for (final e in _skins.entries) e.key: e.value.name,
   };
 
+  /// The card types a skin draws from a template of its own, in either
+  /// mode. Such a template reads any key its author gives the card.
+  Set<String> get cardTypes => {
+    for (final skin in _skins.values) ...[
+      ...skin.light.cards.keys,
+      ...skin.dark.cards.keys,
+    ],
+  };
+
   void _touch() {
     version++;
     notifyListeners();

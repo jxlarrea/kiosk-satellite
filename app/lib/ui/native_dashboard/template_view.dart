@@ -437,7 +437,7 @@ class _Scope implements TemplateScope {
         final v = d?.view(path);
         return v == null ? null : {'path': v.path, 'title': v.title};
       case 'forecast':
-        final weather = config['forecast_entity'] as String? ?? entityId;
+        final weather = textOf(config['forecast_entity']) ?? entityId;
         if (weather != null && weather.startsWith('weather.')) {
           _root.forecastOf = weather;
         }

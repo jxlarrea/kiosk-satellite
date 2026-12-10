@@ -5,6 +5,7 @@ import { groundControlTag } from './ground_control.js';
 import { actionField, iconField, iconPaths, listSetting } from './plugin_lists.js';
 import { orderable } from './orderable.js';
 import { modalShell, pickColor, timeBox } from './widgets.js';
+import { CODE_ICON } from './native_dashboard_code.js';
 
 /* The settings panels of the remote dashboard editor. The kiosk describes
    a card's, section's or view's settings (dashboardSettings): groups of
@@ -432,17 +433,19 @@ function conditionRows(c, set, extras, depth) {
 // [onOpenCard] opens one of a stack's cards by its place, [onOpenRow] the
 // settings of one entity of a list whose entities have their own, as a
 // Badges card's badges, [onBack] goes back from one to its card,
-// [pickCard] picks a card to add to a stack, and [open] is the group to
-// open first.
+// [pickCard] picks a card to add to a stack, [open] is the group to open
+// first, and [onCode] opens the part in the code editor.
 export function settingsPanel({
   load, change, onClose, actions = [], onOpenCard = null, onOpenRow = null, onBack = null, pickCard = null,
-  open = null,
+  open = null, onCode = null,
 }) {
   const root = el('aside', 'nds');
   const head = el('div', 'nds-head');
   const title = el('div', 'nds-title');
   if (onBack) head.append(iconButton(BACK, t('commonBack'), () => onBack()));
-  head.append(title, iconButton(CLOSE, t('commonClose'), () => onClose()));
+  head.append(title);
+  if (onCode) head.append(iconButton(CODE_ICON, t('nativeDashboardsEditCode'), () => onCode()));
+  head.append(iconButton(CLOSE, t('commonClose'), () => onClose()));
   const body = el('div', 'nds-body');
   root.append(head, body);
   const st = { data: null, open };

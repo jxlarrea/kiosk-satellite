@@ -301,7 +301,9 @@ bool mediaQueryMet(String query, double width) {
   for (final alternative in query.split(',')) {
     var ok = true;
     for (final m in part.allMatches(alternative)) {
-      final px = double.parse(m.group(2)!);
+      // A size that is no number, as `1.2.3px`, is a part about nothing.
+      final px = double.tryParse(m.group(2)!);
+      if (px == null) continue;
       if (m.group(1) == 'min' ? width < px : width > px) ok = false;
     }
     if (ok) return true;

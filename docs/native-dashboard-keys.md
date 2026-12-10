@@ -1,0 +1,623 @@
+# Native dashboard keys
+
+Every key the [code editor](native-dashboards.md#editing-as-code) of a native dashboard takes. A key under another is written with a dot, and a key of each entry of a list with `[]`: `grid_options.columns` and `entities[].name`. A key left out takes its default. Colors are a name such as `red` or `deep-orange`, `primary`, `accent`, `#rrggbb` or `#rrggbbaa`.
+
+This page is written from the app, so it matches the version it ships with. Keys can change between versions. Saved dashboards are updated automatically.
+
+## Dashboard
+
+The app sets `schema`, `id` and `path`. They are not shown in the editor.
+
+| Key | Value |
+| --- | --- |
+| `title` | text |
+| `icon` | icon |
+| `theme` | text or object |
+| `views` | list of [views](#view) |
+| `docks` | list of [docks](#dock) |
+| `idle_return` | object. Needs `view`. |
+| `idle_return.view` | text |
+| `idle_return.seconds` | number, 10 to 86400 |
+| `close_button` | `true` or `false` |
+| `created_size` | object |
+| `created_size.width` | number, at least 1 |
+| `created_size.height` | number, at least 1 |
+
+## View
+
+| Key | Value |
+| --- | --- |
+| `path` | text |
+| `title` | text |
+| `icon` | icon |
+| `sections` | list of [sections](#section) |
+| `header` | a [section](#section) |
+| `footer` | a [section](#section) |
+| `margins` | object |
+| `margins.top` | number, 0 to 400 |
+| `margins.left` | number, 0 to 400 |
+| `margins.bottom` | number, 0 to 400 |
+| `margins.right` | number, 0 to 400 |
+| `max_columns` | whole number, 1 to 4 |
+| `column_widths` | list of numbers, at least 0.001 |
+| `visibility` | list of [conditions](#visibility-conditions) |
+
+## Section
+
+A view's `header` and `footer` take the same keys.
+
+| Key | Value |
+| --- | --- |
+| `id` | text |
+| `cards` | list of cards |
+| `column` | whole number, 0 to 3 |
+| `column_span` | whole number, 1 to 4 |
+| `visibility` | list of [conditions](#visibility-conditions) |
+
+## Dock
+
+| Key | Value |
+| --- | --- |
+| `id` | text |
+| `edge` | `left`, `right`, `top`, `bottom` |
+| `size` | number, 24 to 640 |
+| `style` | `floating`, `flat` |
+| `alignment` | `start`, `center`, `end` |
+| `cards` | list of cards |
+| `visibility` | list of [conditions](#visibility-conditions) |
+
+## Every card
+
+A card with no `type` is a Tile. `tab_name` and `tab_icon` name a card on a tab of a Tabs card.
+
+| Key | Value |
+| --- | --- |
+| `type` | text |
+| `id` | text |
+| `name` | text |
+| `icon` | icon |
+| `color` | color |
+| `background_color` | color |
+| `visibility` | list of [conditions](#visibility-conditions) |
+| `color_rules` | list of objects |
+| `color_rules[].conditions` | list of [conditions](#visibility-conditions) |
+| `color_rules[].color` | color |
+| `color_rules[].background_color` | color |
+| `grid_options` | object |
+| `grid_options.columns` | whole number, 1 to 12 |
+| `grid_options.rows` | whole number, 1 to 12 or `auto` |
+| `tab_name` | text |
+| `tab_icon` | icon |
+
+## Cards
+
+The keys of each card type, besides those of every card.
+
+### Heading
+
+`type: heading`
+
+| Key | Value |
+| --- | --- |
+| `heading` | text or number |
+| `heading_style` | `title`, `subtitle` |
+| `alignment` | `start`, `center`, `end` |
+
+### Button
+
+`type: button`
+
+| Key | Value |
+| --- | --- |
+| `entity` | entity ID |
+| `layout` | `vertical`, `horizontal` |
+| `show_icon` | `true` or `false` |
+| `show_name` | `true` or `false` |
+| `show_state` | `true` or `false` |
+| `tap_action` | an [action](#actions) |
+| `hold_action` | an [action](#actions) |
+
+### Sensor
+
+`type: sensor`
+
+| Key | Value |
+| --- | --- |
+| `entity` | entity ID |
+| `tap_action` | an [action](#actions) |
+| `hold_action` | an [action](#actions) |
+
+### Entities
+
+`type: entities`
+
+| Key | Value |
+| --- | --- |
+| `title` | text or number |
+| `entities` | list of entity IDs or objects. Needs `entity`. |
+| `entities[].entity` | entity ID |
+| `entities[].name` | text |
+| `entities[].icon` | icon |
+| `entities[].color` | color |
+| `color_when_off` | `true` or `false` |
+
+### Tile
+
+`type: tile`
+
+| Key | Value |
+| --- | --- |
+| `entity` | entity ID |
+| `vertical` | `true` or `false` |
+| `hide_state` | `true` or `false` |
+| `state_content` | text or list of texts |
+| `show_entity_picture` | `true` or `false` |
+| `features` | list of objects. Needs `type`. |
+| `features[].type` | `light-brightness`, `cover-open-close`, `select-options`, `fan-speed` |
+| `features_position` | `bottom`, `inline` |
+| `tap_action` | an [action](#actions) |
+| `hold_action` | an [action](#actions) |
+
+### Glance
+
+`type: glance`
+
+| Key | Value |
+| --- | --- |
+| `title` | text or number |
+| `entities` | list of entity IDs or objects. Needs `entity`. |
+| `entities[].entity` | entity ID |
+| `entities[].name` | text |
+| `entities[].icon` | icon |
+| `entities[].color` | color |
+| `entities[].tap_action` | an [action](#actions) |
+| `columns` | whole number, 1 to 8 |
+| `show_name` | `true` or `false` |
+| `show_icon` | `true` or `false` |
+| `show_state` | `true` or `false` |
+| `color_when_off` | `true` or `false` |
+
+### Badges
+
+`type: badges`
+
+| Key | Value |
+| --- | --- |
+| `entities` | list of entity IDs or objects. Needs `entity`. |
+| `entities[].entity` | entity ID |
+| `entities[].name` | text |
+| `entities[].icon` | icon |
+| `entities[].color` | color |
+| `entities[].background_color` | color |
+| `entities[].show_name` | `true` or `false` |
+| `entities[].show_state` | `true` or `false` |
+| `entities[].show_icon` | `true` or `false` |
+| `entities[].show_entity_picture` | `true` or `false` |
+| `entities[].visibility` | list of [conditions](#visibility-conditions) |
+| `entities[].tap_action` | an [action](#actions) |
+| `entities[].hold_action` | an [action](#actions) |
+| `alignment` | `start`, `center`, `end` |
+| `show_name` | `true` or `false` |
+| `show_state` | `true` or `false` |
+| `show_icon` | `true` or `false` |
+| `show_entity_picture` | `true` or `false` |
+| `color_when_off` | `true` or `false` |
+| `tap_action` | an [action](#actions) |
+| `hold_action` | an [action](#actions) |
+
+### Picture
+
+`type: picture`
+
+| Key | Value |
+| --- | --- |
+| `image` | text |
+| `image_entity` | entity ID |
+| `fit_mode` | `cover`, `contain`, `fill` |
+| `aspect_ratio` | text or number |
+| `tap_action` | an [action](#actions) |
+| `hold_action` | an [action](#actions) |
+
+### Camera
+
+`type: picture-entity`
+
+| Key | Value |
+| --- | --- |
+| `entity` | entity ID |
+| `camera` | text |
+| `camera_source` | text |
+| `camera_view` | `live` |
+| `fit_mode` | `cover`, `contain`, `fill` |
+| `aspect_ratio` | text or number |
+| `show_name` | `true` or `false` |
+| `show_state` | `true` or `false` |
+| `show_fullscreen` | `true` or `false` |
+| `show_protocol` | `true` or `false` |
+| `tap_action` | an [action](#actions) |
+| `hold_action` | an [action](#actions) |
+
+### Markdown
+
+`type: markdown`
+
+Takes any other key too, for its templates to read as `config`.
+
+| Key | Value |
+| --- | --- |
+| `title` | text or number |
+| `content` | text or number |
+| `text_only` | `true` or `false` |
+
+### Template
+
+`type: template`
+
+Takes any other key too, for its templates to read as `config`.
+
+| Key | Value |
+| --- | --- |
+| `entity` | entity ID |
+| `primary` | text or number |
+| `secondary` | text or number |
+| `icon` | text |
+| `icon_color` | text |
+| `picture` | text |
+| `badge_icon` | text |
+| `badge_color` | text |
+| `layout` | `horizontal`, `vertical` |
+| `multiline_secondary` | `true` or `false` |
+| `double_tap_action` | an [action](#actions) |
+| `tap_action` | an [action](#actions) |
+| `hold_action` | an [action](#actions) |
+
+### Light
+
+`type: light`
+
+| Key | Value |
+| --- | --- |
+| `entity` | entity ID |
+| `toggle_entity` | entity ID |
+| `toggle_icon` | icon |
+| `toggle_color` | color |
+| `show_power` | `true` or `false` |
+| `show_color_temp_control` | `true` or `false` |
+| `show_color_control` | `true` or `false` |
+| `scenes` | list of entity IDs or objects. Needs `entity`. |
+| `scenes[].entity` | entity ID |
+| `scenes[].name` | text |
+| `scenes[].icon` | icon |
+| `scenes[].color` | color |
+| `tap_action` | an [action](#actions) |
+| `hold_action` | an [action](#actions) |
+
+### Thermostat
+
+`type: thermostat`
+
+| Key | Value |
+| --- | --- |
+| `entity` | entity ID |
+| `layout` | `dial`, `compact` |
+| `features` | list of objects. Needs `type`. |
+| `features[].type` | `climate-hvac-modes`, `climate-fan-modes`, `climate-swing-modes`, `climate-swing-horizontal-modes`, `climate-preset-modes` |
+| `features[].style` | `icons`, `dropdown` |
+| `features[].hvac_modes` | list of texts |
+| `features[].fan_modes` | list of texts |
+| `features[].swing_modes` | list of texts |
+| `features[].swing_horizontal_modes` | list of texts |
+| `features[].preset_modes` | list of texts |
+| `tap_action` | an [action](#actions) |
+| `hold_action` | an [action](#actions) |
+
+### Cover
+
+`type: cover`
+
+| Key | Value |
+| --- | --- |
+| `entity` | entity ID |
+| `layout` | `horizontal`, `vertical` |
+| `secondary_info` | `state`, `last-changed`, `none` |
+| `show_buttons_control` | `true` or `false` |
+| `show_position_control` | `true` or `false` |
+| `show_tilt_position_control` | `true` or `false` |
+| `opens` | `left`, `right`, `both`, `up`, `down` |
+| `tap_action` | an [action](#actions) |
+| `hold_action` | an [action](#actions) |
+
+### Mini graph
+
+`type: mini-graph`
+
+| Key | Value |
+| --- | --- |
+| `entities` | list of entity IDs or objects. Needs `entity`. |
+| `entities[].entity` | entity ID |
+| `entities[].name` | text |
+| `entities[].icon` | icon |
+| `entities[].color` | color |
+| `entities[].show_state` | `true` or `false` |
+| `hours_to_show` | number, 0.1 to 8784 |
+| `points_per_hour` | number, 0.001 to 3600 |
+| `aggregate_func` | `avg`, `max`, `min`, `first`, `last` |
+| `decimals` | whole number, 0 to 10 |
+| `line_width` | number, 1 to 10 |
+| `line_color` | color or list of colors |
+| `color_thresholds` | list of objects. Needs `value` and `color`. |
+| `color_thresholds[].value` | number |
+| `color_thresholds[].color` | color |
+| `font_size` | number, 50 to 200 |
+| `align_state` | `left`, `center`, `right` |
+| `smoothing` | `true` or `false` |
+| `height` | number, 24 to 400 |
+| `show` | object |
+| `show.name` | `true` or `false` |
+| `show.icon` | `true` or `false` |
+| `show.state` | `true` or `false` |
+| `show.legend` | `true` or `false` |
+| `show.fill` | `true` or `false` |
+| `show.graph` | `true` or `false` or `line`, `bar` |
+| `show.extrema` | `true` or `false` |
+| `show.average` | `true` or `false` |
+| `show.labels` | `true` or `false` |
+| `show.time_labels` | `true` or `false` |
+
+### Clock and weather
+
+`type: clock-weather`
+
+| Key | Value |
+| --- | --- |
+| `entity` | entity ID |
+| `temperature_sensor` | entity ID |
+| `hide_clock` | `true` or `false` |
+| `hide_weather` | `true` or `false` |
+| `hide_forecast_section` | `true` or `false` |
+| `forecast_rows` | whole number, 1 to 7 |
+| `time_format` | `12`, `24` |
+| `hide_am_pm` | `true` or `false` |
+| `show_seconds` | `true` or `false` |
+| `show_current` | `true` or `false` |
+| `tap_action` | an [action](#actions) |
+| `hold_action` | an [action](#actions) |
+
+### Clock
+
+`type: clock`
+
+| Key | Value |
+| --- | --- |
+| `title` | text or number |
+| `clock_size` | `small`, `medium`, `large` |
+| `time_format` | `12`, `24` |
+| `show_seconds` | `true` or `false` |
+| `show_date` | `true` or `false` |
+
+### Gauge
+
+`type: gauge`
+
+| Key | Value |
+| --- | --- |
+| `entity` | entity ID |
+| `gauge_style` | `classic`, `ring`, `bar` |
+| `needle` | `true` or `false` |
+| `min` | number |
+| `max` | number |
+| `unit` | text |
+| `segments` | list of objects. Needs `from` and `color`. |
+| `segments[].from` | number |
+| `segments[].color` | color |
+| `segments[].label` | text or number |
+| `severity` | object |
+| `severity.green` | number |
+| `severity.yellow` | number |
+| `severity.red` | number |
+| `tap_action` | an [action](#actions) |
+| `hold_action` | an [action](#actions) |
+
+### Map
+
+`type: map`
+
+| Key | Value |
+| --- | --- |
+| `title` | text |
+| `entities` | list of entity IDs or objects. Needs `entity`. |
+| `entities[].entity` | entity ID |
+| `entities[].name` | text |
+| `entities[].icon` | icon |
+| `entities[].color` | color |
+| `entities[].label` | text |
+| `entities[].focus` | `true` or `false` |
+| `theme_mode` | `auto`, `light`, `dark`, `gray`, `muted`, `custom` |
+| `dark_mode` | `true` or `false` |
+| `tile_url` | text |
+| `marker_style` | `picture`, `pin`, `dot` |
+| `show_names` | `true` or `false` |
+| `show_accuracy` | `true` or `false` |
+| `default_zoom` | number, 1 to 19 |
+| `hours_to_show` | number, 0 to 8784 |
+| `auto_fit` | `true` or `false` |
+| `fit_zones` | `true` or `false` |
+| `interactive` | `true` or `false` |
+| `show_fullscreen` | `true` or `false` |
+
+### Separator
+
+`type: separator`
+
+| Key | Value |
+| --- | --- |
+| `separator_style` | `line`, `space` |
+| `orientation` | `horizontal`, `vertical` |
+| `alignment` | `start`, `center`, `end` |
+| `line_style` | `solid`, `dashed`, `dotted` |
+| `thickness` | number, 1 to 8 |
+| `spacing` | number, 0 to 64 |
+| `height` | number, 4 to 400 |
+
+### Pill
+
+`type: pill`
+
+| Key | Value |
+| --- | --- |
+| `entity` | entity ID |
+| `button_type` | `switch`, `slider`, `state`, `name` |
+| `show_name` | `true` or `false` |
+| `show_icon` | `true` or `false` |
+| `show_state` | `true` or `false` |
+| `show_last_changed` | `true` or `false` |
+| `use_accent_color` | `true` or `false` |
+| `read_only_slider` | `true` or `false` |
+| `allow_light_slider_to_0` | `true` or `false` |
+| `min_value` | number |
+| `max_value` | number |
+| `step` | number, at least 0.001 |
+| `sub_button` | list of objects |
+| `sub_button[].entity` | entity ID |
+| `sub_button[].name` | text |
+| `sub_button[].icon` | icon |
+| `sub_button[].show_name` | `true` or `false` |
+| `sub_button[].show_state` | `true` or `false` |
+| `sub_button[].show_icon` | `true` or `false` |
+| `sub_button[].show_background` | `true` or `false` |
+| `sub_button[].tap_action` | an [action](#actions) |
+| `sub_button[].hold_action` | an [action](#actions) |
+| `tap_action` | an [action](#actions) |
+| `hold_action` | an [action](#actions) |
+
+### Popup
+
+`type: popup`
+
+| Key | Value |
+| --- | --- |
+| `cards` | list of cards |
+| `entity` | entity ID |
+| `hash` | text |
+| `auto_close` | number, 1000 to 86400000 |
+| `tap_action` | an [action](#actions) |
+
+### Swipe
+
+`type: swipe`
+
+| Key | Value |
+| --- | --- |
+| `cards` | list of cards |
+| `autoplay` | number, 1 to 86400 |
+| `show_dots` | `true` or `false` |
+| `loop` | `true` or `false` |
+
+### Tabs
+
+`type: tabs`
+
+| Key | Value |
+| --- | --- |
+| `cards` | list of cards |
+| `default_tab` | whole number, at least 0 |
+
+### Vertical stack
+
+`type: vertical-stack`
+
+| Key | Value |
+| --- | --- |
+| `cards` | list of cards |
+| `frame` | `true` or `false` |
+
+### Horizontal stack
+
+`type: horizontal-stack`
+
+| Key | Value |
+| --- | --- |
+| `cards` | list of cards |
+| `frame` | `true` or `false` |
+
+### Navigation
+
+`type: navigation`
+
+| Key | Value |
+| --- | --- |
+| `buttons` | list of objects |
+| `buttons[].icon` | icon |
+| `buttons[].name` | text or number |
+| `buttons[].navigation_path` | view path, `#popup` or link |
+| `buttons[].icon_color` | color |
+| `show_name` | `true` or `false` |
+| `icon_size` | number, 12 to 64 |
+
+### Mini media player
+
+`type: mini-media-player`
+
+| Key | Value |
+| --- | --- |
+| `artwork` | `cover` |
+| `show_volume` | `true` or `false` |
+| `show_library` | `true` or `false` |
+
+### Timers
+
+`type: timers`
+
+| Key | Value |
+| --- | --- |
+| `title` | text or number |
+| `style` | `bar`, `fill`, `ring`, `flip` |
+| `layout` | `horizontal`, `vertical` |
+| `timer_input` | `buttons`, `keypad` |
+| `quick_timers` | list of numbers, 1 to 1439 or `true` or `false` |
+
+### Plugin cards
+
+`type: plugin:<plugin>/<card>`. A plugin's card takes `entity`, `forecast_entity`, `tap_action`, `hold_action` and the keys of its own settings.
+
+## Visibility conditions
+
+An entry of a `visibility` list or of the `conditions` of a color rule. Each condition uses the keys of its kind.
+
+| Key | Value |
+| --- | --- |
+| `condition` | `state`, `numeric_state`, `screen`, `time`, `person_at_kiosk`, `this_kiosk`, `kiosk_state`, `and`, `or` |
+| `entity` | entity ID |
+| `state` | text or number or `true` or `false` or list of values |
+| `state_not` | text or number or `true` or `false` or list of values |
+| `above` | text or number |
+| `below` | text or number |
+| `media_query` | text |
+| `after` | time such as `08:30` |
+| `before` | time such as `08:30` |
+| `weekday` | `mon`, `tue`, `wed`, `thu`, `fri`, `sat`, `sun` or list of `mon`, `tue`, `wed`, `thu`, `fri`, `sat`, `sun` |
+| `people` | text or list of texts |
+| `kiosks` | text or list of texts |
+| `conditions` | list of [conditions](#visibility-conditions) |
+
+## Actions
+
+What `tap_action`, `hold_action` and `double_tap_action` hold. Each action uses the keys of its kind.
+
+| Key | Value |
+| --- | --- |
+| `action` | `toggle`, `perform-action`, `call-service`, `kiosk-action`, `player`, `more-info`, `popup`, `navigate`, `none` |
+| `confirmation` | `true` or `false` or object |
+| `confirmation.text` | text or number |
+| `perform_action` | action such as `light.turn_on` |
+| `service` | action such as `light.turn_on` |
+| `data` | object |
+| `target` | object |
+| `kiosk_action` | object. Needs `type`. |
+| `command` | `play`, `pause`, `next`, `previous`, `play_pause`, `mute`, `volume`, `now_playing`, `play_item` |
+| `volume` | text or number, 0 to 1 |
+| `id` | text or number |
+| `entity` | entity ID |
+| `cover_opens` | `left`, `right`, `both`, `up`, `down` |
+| `card` | object |
+| `navigation_path` | view path, `#popup` or link |

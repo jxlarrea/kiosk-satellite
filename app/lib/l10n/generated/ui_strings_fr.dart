@@ -13090,6 +13090,276 @@ class UiStringsFr extends UiStrings {
       'Le X d\'un tableau de bord ouvert par-dessus une autre page. Sans lui, le bouton retour ferme le tableau de bord.';
 
   @override
+  String get nativeDashboardsEditCode => 'Modifier en code';
+
+  @override
+  String get nativeDashboardsCodeDashboard => 'Code du tableau de bord';
+
+  @override
+  String get nativeDashboardsCodeView => 'Code de la vue';
+
+  @override
+  String get nativeDashboardsCodeCard => 'Code de la carte';
+
+  @override
+  String get nativeDashboardsCodeNote =>
+      'Les clés peuvent changer d\'une version à l\'autre. Les tableaux de bord enregistrés sont mis à jour automatiquement.';
+
+  @override
+  String get nativeDashboardsCodePreview => 'Aperçu';
+
+  @override
+  String get nativeDashboardsCodeNoProblems => 'Aucun problème trouvé.';
+
+  @override
+  String nativeDashboardsCodeLine(String line) {
+    return 'Ligne $line';
+  }
+
+  @override
+  String get nativeDashboardsCodeDraft =>
+      'Aperçu d\'un code qui n\'est pas encore enregistré.';
+
+  @override
+  String get nativeDashboardsCodeSaved => 'Code enregistré';
+
+  @override
+  String get nativeDashboardsCodeChanged =>
+      'Le tableau de bord a été modifié ailleurs. Rechargez le code pour continuer.';
+
+  @override
+  String get nativeDashboardsCodeReload => 'Recharger';
+
+  @override
+  String get nativeDashboardsCodeDiscardTitle =>
+      'Abandonner les modifications du code ?';
+
+  @override
+  String get nativeDashboardsCodeDiscardMessage =>
+      'Le code que vous avez saisi n\'est pas enregistré.';
+
+  @override
+  String get nativeDashboardsCodeTooLarge => 'Le code est trop volumineux.';
+
+  @override
+  String get nativeDashboardsCodeTooDeep => 'Trop de niveaux d\'imbrication.';
+
+  @override
+  String get nativeDashboardsCodeAlias =>
+      'Les ancres et les alias (& et *) ne sont pas pris en charge. Écrivez la partie en entier là où elle est utilisée.';
+
+  @override
+  String get nativeDashboardsCodeKeyNotText =>
+      'Une clé doit être du texte. Mettez-la entre guillemets.';
+
+  @override
+  String get nativeDashboardsCodeBadNumber =>
+      'Ce nombre n\'est pas pris en charge.';
+
+  @override
+  String nativeDashboardsCodeUnknownKey(String key) {
+    return 'Clé inconnue « $key ».';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownKeySuggest(String key, String suggestion) {
+    return 'Clé inconnue « $key ». Vouliez-vous dire « $suggestion » ?';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownCardType(String type) {
+    return 'Il n\'existe pas de carte de type « $type ».';
+  }
+
+  @override
+  String nativeDashboardsCodeCannotHold(String holder, String type) {
+    return 'Une carte $holder ne peut pas contenir une carte $type.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectText(String key) {
+    return '« $key » doit être du texte.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectNumber(String key) {
+    return '« $key » doit être un nombre.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectWhole(String key) {
+    return '« $key » doit être un nombre entier.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectFlag(String key) {
+    return '« $key » doit être true ou false.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectList(String key) {
+    return '« $key » doit être une liste.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectMap(String key) {
+    return '« $key » doit être composé de lignes clé: valeur.';
+  }
+
+  @override
+  String nativeDashboardsCodeWrongValue(String key) {
+    return '« $key » a une valeur du mauvais type.';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownValue(
+    String key,
+    String value,
+    String values,
+  ) {
+    return '« $key » n\'accepte pas « $value ». Valeurs acceptées : $values.';
+  }
+
+  @override
+  String get nativeDashboardsCodeRootNotMap =>
+      'Ceci doit être composé de lignes clé: valeur.';
+
+  @override
+  String nativeDashboardsCodeEntryNotMap(String key) {
+    return 'Chaque élément de « $key » doit être composé de lignes clé: valeur.';
+  }
+
+  @override
+  String nativeDashboardsCodeReadOnlyKey(String key) {
+    return '« $key » est défini par l\'application. Supprimez-le.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadPath(String key) {
+    return '« $key » accepte les lettres minuscules, les chiffres et les tirets.';
+  }
+
+  @override
+  String nativeDashboardsCodeRepeatedViewPath(String path) {
+    return 'Une autre vue a le chemin « $path ».';
+  }
+
+  @override
+  String nativeDashboardsCodeRetiredKey(String key) {
+    return '« $key » n\'est plus utilisé et est ignoré.';
+  }
+
+  @override
+  String nativeDashboardsCodeDrawFailed(String detail) {
+    return 'Le kiosque n\'a pas pu dessiner ceci : $detail';
+  }
+
+  @override
+  String nativeDashboardsCodeDrawFailedCard(String type, String detail) {
+    return 'Le kiosque n\'a pas pu dessiner la carte $type : $detail';
+  }
+
+  @override
+  String nativeDashboardsCodeUnused(String count) {
+    return 'Lignes inutilisées dans ce tableau de bord : $count';
+  }
+
+  @override
+  String nativeDashboardsCodeEmptyValue(String key) {
+    return '« $key » n\'a pas de valeur. Donnez-lui une valeur ou supprimez la ligne.';
+  }
+
+  @override
+  String nativeDashboardsCodeEmptyEntry(String key) {
+    return '« $key » a un élément sans valeur.';
+  }
+
+  @override
+  String nativeDashboardsCodeOutOfRange(String key, String min, String max) {
+    return '« $key » accepte de $min à $max.';
+  }
+
+  @override
+  String nativeDashboardsCodeTooSmall(String key, String min) {
+    return '« $key » doit être au moins $min.';
+  }
+
+  @override
+  String nativeDashboardsCodeMissingKey(String keys) {
+    return 'Il manque $keys.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadEntity(String value) {
+    return '« $value » n\'est pas un ID d\'entité. Un ID d\'entité ressemble à light.kitchen.';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownEntity(String value) {
+    return 'Home Assistant n\'a pas d\'entité « $value ».';
+  }
+
+  @override
+  String nativeDashboardsCodeWrongDomain(String type, String domains) {
+    return 'Une carte $type accepte une entité de $domains.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadService(String value) {
+    return '« $value » n\'est pas une action de Home Assistant. Une action ressemble à light.turn_on.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadTime(String key) {
+    return '« $key » doit être une heure comme 08:30.';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownColor(String value) {
+    return '« $value » n\'est pas une couleur connue de l\'application.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadIcon(String value) {
+    return '« $value » n\'est pas un nom d\'icône. Une icône ressemble à mdi:home.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadMediaQuery(String key) {
+    return '« $key » a besoin d\'une partie comme (min-width: 768px).';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownView(String path) {
+    return 'Aucune vue n\'a le chemin « $path ».';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownPopup(String hash) {
+    return 'Aucun popup ne s\'ouvre avec « $hash ».';
+  }
+
+  @override
+  String nativeDashboardsCodeStillUsed(String target) {
+    return 'D\'autres parties du tableau de bord mènent à « $target », que ce changement supprime. Modifiez-les d\'abord dans le code du tableau de bord.';
+  }
+
+  @override
+  String nativeDashboardsCodeLinksStop(String path) {
+    return 'Les liens vers la vue « $path » ne fonctionneront plus.';
+  }
+
+  @override
+  String nativeDashboardsCodeDuplicateId(String id) {
+    return 'Une autre partie du tableau de bord a l\'id « $id ».';
+  }
+
+  @override
+  String nativeDashboardsCodeEarlier(String count) {
+    return 'Problèmes déjà présents dans ce tableau de bord : $count';
+  }
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
 
   @override

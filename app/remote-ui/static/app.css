@@ -2434,6 +2434,56 @@ select.field.nde-select { width: auto; height: 38px; margin: 0; font-size: 14px;
 .nds-columns > .btn-text { align-self: flex-start; padding-left: 0; }
 .nds-actions { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 8px; }
 .nds-actions .danger { color: var(--error); }
+/* The code editor, in the settings panel's place and wider than it. */
+.nde.with-panel.coding .nde-side { width: min(640px, 50vw); }
+@media (max-width: 760px) { .nde.with-panel.coding .nde-side { width: 100%; } }
+.ndc-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 4px 16px 12px; }
+.ndc-field { flex: 1; min-height: 160px; display: flex; border: 1px solid var(--outline); border-radius: var(--radius-sm); background: var(--bg); overflow: hidden; }
+.ndc-field:focus-within { border-color: var(--primary); }
+.ndc-gutter, .ndc-text, .ndc-paint { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 20px; padding-top: 10px; padding-bottom: 10px; letter-spacing: 0; font-variant-ligatures: none; tab-size: 2; }
+.ndc-gutter { flex: none; min-width: 34px; box-sizing: content-box; padding-left: 8px; padding-right: 8px; overflow: hidden; text-align: right; color: var(--muted); user-select: none; border-right: 1px solid var(--divider); }
+.ndc-line.error { color: var(--error); font-weight: 700; box-shadow: inset 3px 0 0 var(--error); margin-left: -8px; padding-left: 8px; }
+.ndc-line.warning { color: var(--warn); font-weight: 700; box-shadow: inset 3px 0 0 var(--warn); margin-left: -8px; padding-left: 8px; }
+.ndc-line.kept { color: var(--text); font-weight: 700; }
+/* The colored code lies under the field, whose own text is clear: the caret and the selection stay the browser's. */
+.ndc-edit { position: relative; flex: 1; min-width: 0; }
+.ndc-paint, .ndc-text { position: absolute; inset: 0; box-sizing: border-box; margin: 0; padding-left: 10px; padding-right: 10px; border: 0; white-space: pre; }
+.ndc-paint { overflow: hidden; color: var(--text); pointer-events: none; }
+.ndc-painted { width: max-content; min-width: 100%; will-change: transform; }
+.ndc-row { min-height: 20px; }
+.ndc-row.error { background: color-mix(in srgb, var(--error) 14%, transparent); margin: 0 -10px; padding: 0 10px; }
+.ndc-row.warning { background: color-mix(in srgb, var(--warn) 14%, transparent); margin: 0 -10px; padding: 0 10px; }
+.ndc-row.kept { background: var(--surface-high); margin: 0 -10px; padding: 0 10px; }
+.ndc-key { color: var(--accent); }
+.ndc-str { color: var(--ok); }
+.ndc-num, .ndc-atom { color: var(--warn); }
+.ndc-com { color: var(--debug); }
+.ndc-punct { color: var(--muted); }
+.ndc-text { width: 100%; height: 100%; outline: 0; resize: none; background: transparent; color: transparent; caret-color: var(--text); overflow: auto; }
+.ndc-text::selection { background: color-mix(in srgb, var(--primary) 32%, transparent); color: transparent; }
+.ndc-text:disabled { opacity: .6; }
+.ndc-banner { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border-radius: var(--radius-sm); background: var(--error-container); color: var(--on-error-container); font-size: 13.5px; line-height: 1.4; }
+.ndc-banner span { flex: 1; }
+.ndc-banner[hidden] { display: none; }
+.ndc-issues { flex: none; max-height: 30%; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+.ndc-issue { display: flex; align-items: flex-start; gap: 8px; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--text); font: inherit; font-size: 13.5px; line-height: 1.4; text-align: left; cursor: pointer; }
+.ndc-issue:hover { background: var(--surface-high); }
+.ndc-issue svg { flex: none; margin-top: 1px; }
+.ndc-issue.error svg { color: var(--error); }
+.ndc-issue.warning svg { color: var(--warn); }
+.ndc-issue-text { min-width: 0; overflow-wrap: anywhere; }
+.ndc-issue-line { margin-right: 8px; color: var(--muted); white-space: nowrap; }
+.ndc-fine { display: flex; align-items: center; gap: 8px; padding: 6px 8px; color: var(--muted); font-size: 13.5px; }
+.ndc-fine svg { color: var(--ok); }
+.ndc-kept { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; }
+.ndc-kept:hover { background: var(--surface-high); }
+.ndc-kept svg { flex: none; transform: rotate(-90deg); transition: transform .18s; }
+.ndc-kept.open svg { transform: none; }
+.ndc-issue.kept svg { color: var(--muted); }
+.ndc-issue.kept { color: var(--muted); }
+.ndc-note { flex: none; padding: 0 2px; }
+.ndc-foot { flex: none; display: flex; justify-content: flex-end; gap: 12px; padding: 4px 16px 16px; }
+.ndc.busy .ndc-foot { opacity: .7; }
 /* The Add card picker: the dashboard picker's tiles in a grid. */
 .cp-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; padding: 2px 2px 8px; align-content: start; }
 .dp-tile.cp-tile { height: 140px; justify-content: flex-start; gap: 12px; }

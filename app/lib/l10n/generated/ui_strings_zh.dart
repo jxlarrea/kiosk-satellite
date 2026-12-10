@@ -12312,6 +12312,267 @@ class UiStringsZh extends UiStrings {
       '仪表板在其他页面上方打开时显示的 X。隐藏后可用返回键关闭仪表板。';
 
   @override
+  String get nativeDashboardsEditCode => '以代码编辑';
+
+  @override
+  String get nativeDashboardsCodeDashboard => '仪表板代码';
+
+  @override
+  String get nativeDashboardsCodeView => '视图代码';
+
+  @override
+  String get nativeDashboardsCodeCard => '卡片代码';
+
+  @override
+  String get nativeDashboardsCodeNote => '不同版本的键可能会变化。已保存的仪表板会自动更新。';
+
+  @override
+  String get nativeDashboardsCodePreview => '预览';
+
+  @override
+  String get nativeDashboardsCodeNoProblems => '未发现问题。';
+
+  @override
+  String nativeDashboardsCodeLine(String line) {
+    return '第 $line 行';
+  }
+
+  @override
+  String get nativeDashboardsCodeDraft => '尚未保存的代码预览。';
+
+  @override
+  String get nativeDashboardsCodeSaved => '代码已保存';
+
+  @override
+  String get nativeDashboardsCodeChanged => '仪表板已在别处被更改。请重新加载代码后继续编辑。';
+
+  @override
+  String get nativeDashboardsCodeReload => '重新加载';
+
+  @override
+  String get nativeDashboardsCodeDiscardTitle => '要放弃代码更改吗？';
+
+  @override
+  String get nativeDashboardsCodeDiscardMessage => '你输入的代码尚未保存。';
+
+  @override
+  String get nativeDashboardsCodeTooLarge => '代码过大。';
+
+  @override
+  String get nativeDashboardsCodeTooDeep => '嵌套层级过深。';
+
+  @override
+  String get nativeDashboardsCodeAlias => '不支持锚点和别名（& 和 *）。请在使用处完整写出该部分。';
+
+  @override
+  String get nativeDashboardsCodeKeyNotText => '键必须是文本。请用引号括起来。';
+
+  @override
+  String get nativeDashboardsCodeBadNumber => '不支持此数字。';
+
+  @override
+  String nativeDashboardsCodeUnknownKey(String key) {
+    return '未知的键“$key”。';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownKeySuggest(String key, String suggestion) {
+    return '未知的键“$key”。你是指“$suggestion”吗？';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownCardType(String type) {
+    return '没有类型为“$type”的卡片。';
+  }
+
+  @override
+  String nativeDashboardsCodeCannotHold(String holder, String type) {
+    return '$holder 卡片不能包含 $type 卡片。';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectText(String key) {
+    return '“$key”必须是文本。';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectNumber(String key) {
+    return '“$key”必须是数字。';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectWhole(String key) {
+    return '“$key”必须是整数。';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectFlag(String key) {
+    return '“$key”必须是 true 或 false。';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectList(String key) {
+    return '“$key”必须是列表。';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectMap(String key) {
+    return '“$key”必须由“键: 值”行组成。';
+  }
+
+  @override
+  String nativeDashboardsCodeWrongValue(String key) {
+    return '“$key”的值类型不正确。';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownValue(
+    String key,
+    String value,
+    String values,
+  ) {
+    return '“$key”不接受“$value”。可用的值为 $values。';
+  }
+
+  @override
+  String get nativeDashboardsCodeRootNotMap => '此处必须由“键: 值”行组成。';
+
+  @override
+  String nativeDashboardsCodeEntryNotMap(String key) {
+    return '“$key”的每一项都必须由“键: 值”行组成。';
+  }
+
+  @override
+  String nativeDashboardsCodeReadOnlyKey(String key) {
+    return '“$key”由应用设置。请将其删除。';
+  }
+
+  @override
+  String nativeDashboardsCodeBadPath(String key) {
+    return '“$key”只能使用小写字母、数字和连字符。';
+  }
+
+  @override
+  String nativeDashboardsCodeRepeatedViewPath(String path) {
+    return '另一个视图已使用路径“$path”。';
+  }
+
+  @override
+  String nativeDashboardsCodeRetiredKey(String key) {
+    return '“$key”已不再使用，将被忽略。';
+  }
+
+  @override
+  String nativeDashboardsCodeDrawFailed(String detail) {
+    return 'Kiosk 设备无法绘制此内容：$detail';
+  }
+
+  @override
+  String nativeDashboardsCodeDrawFailedCard(String type, String detail) {
+    return 'Kiosk 设备无法绘制 $type 卡片：$detail';
+  }
+
+  @override
+  String nativeDashboardsCodeUnused(String count) {
+    return '此仪表板中未使用的行：$count';
+  }
+
+  @override
+  String nativeDashboardsCodeEmptyValue(String key) {
+    return '“$key”没有值。请填写一个值或删除此行。';
+  }
+
+  @override
+  String nativeDashboardsCodeEmptyEntry(String key) {
+    return '“$key”中有一项没有值。';
+  }
+
+  @override
+  String nativeDashboardsCodeOutOfRange(String key, String min, String max) {
+    return '“$key”的取值范围为 $min 到 $max。';
+  }
+
+  @override
+  String nativeDashboardsCodeTooSmall(String key, String min) {
+    return '“$key”不能小于 $min。';
+  }
+
+  @override
+  String nativeDashboardsCodeMissingKey(String keys) {
+    return '此处缺少 $keys。';
+  }
+
+  @override
+  String nativeDashboardsCodeBadEntity(String value) {
+    return '“$value”不是实体 ID。实体 ID 的形式类似 light.kitchen。';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownEntity(String value) {
+    return 'Home Assistant 中没有实体“$value”。';
+  }
+
+  @override
+  String nativeDashboardsCodeWrongDomain(String type, String domains) {
+    return '$type 卡片需要 $domains 类型的实体。';
+  }
+
+  @override
+  String nativeDashboardsCodeBadService(String value) {
+    return '“$value”不是 Home Assistant 的动作。动作的形式类似 light.turn_on。';
+  }
+
+  @override
+  String nativeDashboardsCodeBadTime(String key) {
+    return '“$key”必须是时间，例如 08:30。';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownColor(String value) {
+    return '“$value”不是应用可识别的颜色。';
+  }
+
+  @override
+  String nativeDashboardsCodeBadIcon(String value) {
+    return '“$value”不是图标名称。图标的形式类似 mdi:home。';
+  }
+
+  @override
+  String nativeDashboardsCodeBadMediaQuery(String key) {
+    return '“$key”需要包含类似 (min-width: 768px) 的部分。';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownView(String path) {
+    return '没有视图使用路径“$path”。';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownPopup(String hash) {
+    return '没有弹出窗口通过“$hash”打开。';
+  }
+
+  @override
+  String nativeDashboardsCodeStillUsed(String target) {
+    return '仪表板的其他部分指向“$target”，而此更改会将其移除。请先在仪表板代码中修改它们。';
+  }
+
+  @override
+  String nativeDashboardsCodeLinksStop(String path) {
+    return '指向视图“$path”的链接将失效。';
+  }
+
+  @override
+  String nativeDashboardsCodeDuplicateId(String id) {
+    return '仪表板的另一部分已使用 id“$id”。';
+  }
+
+  @override
+  String nativeDashboardsCodeEarlier(String count) {
+    return '此仪表板中原有的问题：$count';
+  }
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -30688,6 +30949,267 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get nativeDashboardsShowCloseButtonHint =>
       '仪表板在其他页面上方打开时显示的 X。隐藏后可用返回键关闭仪表板。';
+
+  @override
+  String get nativeDashboardsEditCode => '以代码编辑';
+
+  @override
+  String get nativeDashboardsCodeDashboard => '仪表板代码';
+
+  @override
+  String get nativeDashboardsCodeView => '视图代码';
+
+  @override
+  String get nativeDashboardsCodeCard => '卡片代码';
+
+  @override
+  String get nativeDashboardsCodeNote => '不同版本的键可能会变化。已保存的仪表板会自动更新。';
+
+  @override
+  String get nativeDashboardsCodePreview => '预览';
+
+  @override
+  String get nativeDashboardsCodeNoProblems => '未发现问题。';
+
+  @override
+  String nativeDashboardsCodeLine(String line) {
+    return '第 $line 行';
+  }
+
+  @override
+  String get nativeDashboardsCodeDraft => '尚未保存的代码预览。';
+
+  @override
+  String get nativeDashboardsCodeSaved => '代码已保存';
+
+  @override
+  String get nativeDashboardsCodeChanged => '仪表板已在别处被更改。请重新加载代码后继续编辑。';
+
+  @override
+  String get nativeDashboardsCodeReload => '重新加载';
+
+  @override
+  String get nativeDashboardsCodeDiscardTitle => '要放弃代码更改吗？';
+
+  @override
+  String get nativeDashboardsCodeDiscardMessage => '你输入的代码尚未保存。';
+
+  @override
+  String get nativeDashboardsCodeTooLarge => '代码过大。';
+
+  @override
+  String get nativeDashboardsCodeTooDeep => '嵌套层级过深。';
+
+  @override
+  String get nativeDashboardsCodeAlias => '不支持锚点和别名（& 和 *）。请在使用处完整写出该部分。';
+
+  @override
+  String get nativeDashboardsCodeKeyNotText => '键必须是文本。请用引号括起来。';
+
+  @override
+  String get nativeDashboardsCodeBadNumber => '不支持此数字。';
+
+  @override
+  String nativeDashboardsCodeUnknownKey(String key) {
+    return '未知的键“$key”。';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownKeySuggest(String key, String suggestion) {
+    return '未知的键“$key”。你是指“$suggestion”吗？';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownCardType(String type) {
+    return '没有类型为“$type”的卡片。';
+  }
+
+  @override
+  String nativeDashboardsCodeCannotHold(String holder, String type) {
+    return '$holder 卡片不能包含 $type 卡片。';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectText(String key) {
+    return '“$key”必须是文本。';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectNumber(String key) {
+    return '“$key”必须是数字。';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectWhole(String key) {
+    return '“$key”必须是整数。';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectFlag(String key) {
+    return '“$key”必须是 true 或 false。';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectList(String key) {
+    return '“$key”必须是列表。';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectMap(String key) {
+    return '“$key”必须由“键: 值”行组成。';
+  }
+
+  @override
+  String nativeDashboardsCodeWrongValue(String key) {
+    return '“$key”的值类型不正确。';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownValue(
+    String key,
+    String value,
+    String values,
+  ) {
+    return '“$key”不接受“$value”。可用的值为 $values。';
+  }
+
+  @override
+  String get nativeDashboardsCodeRootNotMap => '此处必须由“键: 值”行组成。';
+
+  @override
+  String nativeDashboardsCodeEntryNotMap(String key) {
+    return '“$key”的每一项都必须由“键: 值”行组成。';
+  }
+
+  @override
+  String nativeDashboardsCodeReadOnlyKey(String key) {
+    return '“$key”由应用设置。请将其删除。';
+  }
+
+  @override
+  String nativeDashboardsCodeBadPath(String key) {
+    return '“$key”只能使用小写字母、数字和连字符。';
+  }
+
+  @override
+  String nativeDashboardsCodeRepeatedViewPath(String path) {
+    return '另一个视图已使用路径“$path”。';
+  }
+
+  @override
+  String nativeDashboardsCodeRetiredKey(String key) {
+    return '“$key”已不再使用，将被忽略。';
+  }
+
+  @override
+  String nativeDashboardsCodeDrawFailed(String detail) {
+    return 'Kiosk 设备无法绘制此内容：$detail';
+  }
+
+  @override
+  String nativeDashboardsCodeDrawFailedCard(String type, String detail) {
+    return 'Kiosk 设备无法绘制 $type 卡片：$detail';
+  }
+
+  @override
+  String nativeDashboardsCodeUnused(String count) {
+    return '此仪表板中未使用的行：$count';
+  }
+
+  @override
+  String nativeDashboardsCodeEmptyValue(String key) {
+    return '“$key”没有值。请填写一个值或删除此行。';
+  }
+
+  @override
+  String nativeDashboardsCodeEmptyEntry(String key) {
+    return '“$key”中有一项没有值。';
+  }
+
+  @override
+  String nativeDashboardsCodeOutOfRange(String key, String min, String max) {
+    return '“$key”的取值范围为 $min 到 $max。';
+  }
+
+  @override
+  String nativeDashboardsCodeTooSmall(String key, String min) {
+    return '“$key”不能小于 $min。';
+  }
+
+  @override
+  String nativeDashboardsCodeMissingKey(String keys) {
+    return '此处缺少 $keys。';
+  }
+
+  @override
+  String nativeDashboardsCodeBadEntity(String value) {
+    return '“$value”不是实体 ID。实体 ID 的形式类似 light.kitchen。';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownEntity(String value) {
+    return 'Home Assistant 中没有实体“$value”。';
+  }
+
+  @override
+  String nativeDashboardsCodeWrongDomain(String type, String domains) {
+    return '$type 卡片需要 $domains 类型的实体。';
+  }
+
+  @override
+  String nativeDashboardsCodeBadService(String value) {
+    return '“$value”不是 Home Assistant 的动作。动作的形式类似 light.turn_on。';
+  }
+
+  @override
+  String nativeDashboardsCodeBadTime(String key) {
+    return '“$key”必须是时间，例如 08:30。';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownColor(String value) {
+    return '“$value”不是应用可识别的颜色。';
+  }
+
+  @override
+  String nativeDashboardsCodeBadIcon(String value) {
+    return '“$value”不是图标名称。图标的形式类似 mdi:home。';
+  }
+
+  @override
+  String nativeDashboardsCodeBadMediaQuery(String key) {
+    return '“$key”需要包含类似 (min-width: 768px) 的部分。';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownView(String path) {
+    return '没有视图使用路径“$path”。';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownPopup(String hash) {
+    return '没有弹出窗口通过“$hash”打开。';
+  }
+
+  @override
+  String nativeDashboardsCodeStillUsed(String target) {
+    return '仪表板的其他部分指向“$target”，而此更改会将其移除。请先在仪表板代码中修改它们。';
+  }
+
+  @override
+  String nativeDashboardsCodeLinksStop(String path) {
+    return '指向视图“$path”的链接将失效。';
+  }
+
+  @override
+  String nativeDashboardsCodeDuplicateId(String id) {
+    return '仪表板的另一部分已使用 id“$id”。';
+  }
+
+  @override
+  String nativeDashboardsCodeEarlier(String count) {
+    return '此仪表板中原有的问题：$count';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

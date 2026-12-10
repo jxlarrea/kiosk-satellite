@@ -16,6 +16,12 @@ class BuildFailure extends StatelessWidget {
   static Widget builder(FlutterErrorDetails details) =>
       BuildFailure(details: details);
 
+  /// Told of each failure as its box is built, with where it stands and
+  /// the error's first line: what drew a tree off screen to check it
+  /// learns here that a part of it failed.
+  static final watchers =
+      <void Function(BuildContext context, String message)>{};
+
   String get _message {
     try {
       return details.exceptionAsString().split('\n').first;
@@ -27,6 +33,9 @@ class BuildFailure extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final message = _message;
+    for (final watcher in watchers.toList()) {
+      watcher(context, message);
+    }
     final scope = context.getInheritedWidgetOfExactType<BuildFailureScope>();
     final exception = details.exception;
     if (scope == null) {

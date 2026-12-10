@@ -73,8 +73,10 @@ void main() {
       .readAsStringSync();
 
   test('the retired per-kiosk values are dropped once, on load', () async {
-    final (first, _, _) = await start();
-    await first.put(kioskDoc());
+    // A file as a version that still had them wrote it.
+    File(
+      '${dir.path}/kiosk.dashboard.json',
+    ).writeAsStringSync(jsonEncode(kioskDoc()));
     expect(stored(), contains('kiosk_values'));
 
     final (manager, _, _) = await start();
@@ -93,6 +95,19 @@ void main() {
     expect(
       withoutRetiredFields(manager.dashboards.value['kiosk']!.toJson()),
       isNull,
+    );
+  });
+
+  test('a save drops the retired per-kiosk values too', () async {
+    // As a dashboard from an old file or backup comes in: no restart
+    // between it and what is stored.
+    final (manager, _, _) = await start();
+    final saved = await manager.put(kioskDoc());
+    expect(stored(), isNot(contains('kiosk_values')));
+    expect(stored(), isNot(contains('per_kiosk')));
+    expect(
+      saved.views.first.sections.first.cards.single.entity,
+      'light.office',
     );
   });
 

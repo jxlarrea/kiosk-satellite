@@ -41,7 +41,14 @@ class PillLevel {
   /// The value at [fraction], rounded to the step.
   double valueAt(double fraction) {
     final raw = min + (max - min) * fraction.clamp(0, 1);
-    return step > 0 ? (raw / step).round() * step : raw;
+    return _stepped(raw, step);
+  }
+
+  /// [raw] at the nearest [step], or as it is when the step is none or
+  /// too fine to count by.
+  static double _stepped(double raw, double step) {
+    final steps = step > 0 ? raw / step : double.nan;
+    return steps.isFinite && steps.abs() < 1e9 ? steps.round() * step : raw;
   }
 
   /// The action that sets [fraction], or null when read only.
@@ -171,7 +178,7 @@ class PillLevel {
 
   static num _value(double lo, double hi, double step, double f) {
     final raw = lo + (hi - lo) * f.clamp(0, 1);
-    final v = step > 0 ? (raw / step).round() * step : raw;
+    final v = _stepped(raw, step);
     return v == v.roundToDouble()
         ? v.round()
         : double.parse(v.toStringAsFixed(3));

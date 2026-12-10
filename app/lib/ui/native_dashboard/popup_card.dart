@@ -21,7 +21,9 @@ import 'wood_material.dart';
 /// milliseconds. Null for until it is closed.
 Duration? popupAutoClose(DashboardCard card) {
   final ms = card.config['auto_close'];
-  return ms is num && ms > 0 ? Duration(milliseconds: ms.round()) : null;
+  if (ms is! num || !ms.isFinite || ms <= 0) return null;
+  // At least a second, so a small number never closes it as it opens.
+  return Duration(milliseconds: ms.round().clamp(1000, 86400000));
 }
 
 /// A Popup card where the editor shows it: a row naming the popup, how it

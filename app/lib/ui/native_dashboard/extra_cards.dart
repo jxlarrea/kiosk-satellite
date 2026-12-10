@@ -212,7 +212,7 @@ class _GlanceItem extends StatelessWidget {
                 for (final (i, part) in [
                   if (names)
                     Text(
-                      row['name'] as String? ?? s?.friendlyName ?? id,
+                      textOf(row['name']) ?? s?.friendlyName ?? id,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
@@ -245,8 +245,7 @@ class _GlanceItem extends StatelessWidget {
                       )
                     else
                       MdiIcon(
-                        name:
-                            row['icon'] as String? ?? s?.icon ?? domainIcon(s),
+                        name: textOf(row['icon']) ?? s?.icon ?? domainIcon(s),
                         size: 24,
                         color: rowIconColor(
                           scope.theme,
@@ -293,7 +292,7 @@ class PictureCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = scope.theme;
-    final entity = card.config['image_entity'] as String?;
+    final entity = textOf(card.config['image_entity']);
     Widget picture(String? src) {
       final at = scope.manager.haImage(src);
       if (at == null) {
@@ -336,12 +335,12 @@ class PictureCard extends StatelessWidget {
           ),
           child: SizedBox.expand(
             child: entity == null
-                ? picture(card.config['image'] as String?)
+                ? picture(textOf(card.config['image']))
                 : ValueListenableBuilder<EntityState?>(
                     valueListenable: scope.manager.entities.watch(entity),
                     builder: (context, s, _) => picture(
                       s?.attributes['entity_picture'] as String? ??
-                          card.config['image'] as String?,
+                          textOf(card.config['image']),
                     ),
                   ),
           ),
@@ -517,12 +516,12 @@ class _Badge extends StatelessWidget {
     return ValueListenableBuilder<EntityState?>(
       valueListenable: scope.manager.entities.watch(id),
       builder: (context, s, _) {
-        final name = row['name'] as String? ?? s?.friendlyName ?? id;
+        final name = textOf(row['name']) ?? s?.friendlyName ?? id;
         final state = stateText(scope, s);
         final glyphSize = m.rowHeight < 56 ? 20.0 : 22.0;
         final pictureSize = m.rowHeight < 56 ? 26.0 : 30.0;
         final glyph = MdiIcon(
-          name: row['icon'] as String? ?? s?.icon ?? domainIcon(s),
+          name: textOf(row['icon']) ?? s?.icon ?? domainIcon(s),
           size: glyphSize,
           color: rowIconColor(
             scope.theme,

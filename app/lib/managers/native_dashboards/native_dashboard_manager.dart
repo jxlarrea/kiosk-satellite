@@ -1135,7 +1135,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     // However the views changed, in an editor, from a file or over the
     // API: a dashboard that went back to a view it no longer has stops
     // going back, and its document says so.
-    final d = NativeDashboard.fromJson(withoutLostIdleReturn(doc));
+    // The same for a document typed as code, read from an old file or put
+    // back from a backup: what a later version retired is dropped, so it
+    // is saved as this version writes it.
+    final d = NativeDashboard.fromJson(upToDateDashboard(doc));
     final token = _fleetToken;
     final transport = fleetTransport;
     if (token != null && transport != null) {
@@ -1832,6 +1835,44 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     }
   }
 
+  Set<String>? _entityIds;
+  DateTime? _entityIdsAt;
+  Future<Set<String>?>? _entityIdsAsked;
+
+  /// Every entity ID Home Assistant has, for the code editor to say which
+  /// typed one it does not know. Asked at most every two minutes while it
+  /// is wanted. Null when Home Assistant has never answered.
+  Future<Set<String>?> entityIds() {
+    final at = _entityIdsAt;
+    if (_entityIds != null &&
+        at != null &&
+        DateTime.now().difference(at) < const Duration(minutes: 2)) {
+      return Future.value(_entityIds);
+    }
+    return _entityIdsAsked ??= _askEntityIds().whenComplete(
+      () => _entityIdsAsked = null,
+    );
+  }
+
+  Future<Set<String>?> _askEntityIds() async {
+    try {
+      if (!await socket.open()) return _entityIds;
+      final states = await socket.call({'type': 'get_states'});
+      if (states?['result'] case final List list) {
+        _entityIds = {
+          for (final e in list)
+            if (e is Map && e['entity_id'] is String) e['entity_id'] as String,
+        };
+        _entityIdsAt = DateTime.now();
+      }
+    } catch (_) {
+      // The last answer stands.
+    } finally {
+      socket.close();
+    }
+    return _entityIds;
+  }
+
   /// A path for a new dashboard called [title], free among the stored ones.
   String newPath(String title) => _newPath(title);
 
@@ -2394,9 +2435,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       case 'player':
         await _player(action);
       case 'more-info':
-        final id = action['entity'] as String? ?? entity;
+        final id = textOf(action['entity']) ?? entity;
         if (id != null) {
-          showMoreInfo(id, opens: action['cover_opens'] as String?);
+          showMoreInfo(id, opens: textOf(action['cover_opens']));
         }
       // A plugin card's own popup: `card` is the card's settings, which
       // the card's template or its default tap put there.
@@ -3038,6 +3079,14 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     background.dispose();
   }
 }
+
+/// [doc] as this version saves it, however it came: without the fields a
+/// later version retired ([withoutRetiredFields]) and without a return to
+/// a view it no longer has ([withoutLostIdleReturn]). A key renamed in a
+/// later version is moved here, so a dashboard on a kiosk, one in a file
+/// and code someone kept all follow with the same step.
+Map<String, Object?> upToDateDashboard(Map<String, Object?> doc) =>
+    withoutLostIdleReturn(withoutRetiredFields(doc) ?? doc);
 
 /// [doc] without the per-kiosk values of the retired "Each kiosk picks"
 /// (`per_kiosk` and `kiosk_values` on its cards), or null when it has none.
