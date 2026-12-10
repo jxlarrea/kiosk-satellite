@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.11 - 2026-12-09
 
 ### Added
 - **A Timers card for native dashboards.** **Timers** under **Controls** in **Add card** shows the kiosk's timers on the dashboard, its own and the ones other kiosks share. **Style** draws each timer's time left as a bar, a fill of its row or tile, a dial of ticks or flip cards, and **Layout** puts the timers in rows or in tiles side by side. A running timer has a minute more, **Pause** or **Resume** and **Cancel**, a paused one turns amber and a finished one turns red and glows with **Time's up** and **Dismiss**. The plus sets a timer of any length on the card, with buttons that add time or a keypad (**Timer input**), and **Quick timers** buttons start one of a set length with one tap, 1, 5, 10 and 15 minutes until set. While the dashboard is edited with no timer running, the card shows two sample timers. With **Show timers as** set to **Audio only**, the timers ring and show on the dashboard alone. See [Timers card](docs/native-dashboards.md#timers-card).
