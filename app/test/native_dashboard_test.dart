@@ -24,6 +24,7 @@ import 'package:kiosk_satellite/managers/native_dashboards/plugin_cards.dart';
 import 'package:kiosk_satellite/ui/kit.dart' show KsDropdown;
 import 'package:kiosk_satellite/ui/native_dashboard/confirm_dialog.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/template_cards.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/template_view.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/vector_view.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/camera_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/card_picture.dart';
@@ -7140,6 +7141,174 @@ void main() {
       await tester.pump();
       expect(find.text('One'), findsOneWidget);
       expect(find.text('[Two]'), findsOneWidget);
+    });
+
+    testWidgets('a text block with items shows the names that fit and counts '
+        'the rest', (tester) async {
+      // The test font draws every character as wide as the text's size,
+      // so a 10 pixel text fits its width in tens.
+      Future<void> draw(
+        double width,
+        Map<String, Object?> block, {
+        bool row = false,
+      }) async {
+        final text = {'type': 'text', 'size': 10, ...block};
+        dashboardSkins.replaceAll({
+          'plugin:lab/fit': parseSkin(
+            'Fit',
+            const {},
+            image: (name) => name,
+            font: (_) => null,
+            cards: {
+              'tile': row
+                  ? {
+                      'type': 'row',
+                      'shell': false,
+                      'children': [text],
+                    }
+                  : {...text, 'shell': false},
+            },
+          ),
+        });
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            home: Builder(
+              builder: (context) => Center(
+                child: SizedBox(
+                  width: width,
+                  height: 100,
+                  child: DashboardCardView(
+                    card: DashboardCard.fromJson({'type': 'tile'}, 'card'),
+                    scope: CardScope(
+                      manager,
+                      DashboardTheme.of(context, id: 'plugin:lab/fit'),
+                      DashboardMetrics.of(ScreenClass.regular),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+      }
+
+      addTearDown(() => dashboardSkins.replaceAll(const {}));
+      const doors = {
+        'items': ['Garage', 'Patio', 'Kitchen', 'Basement'],
+      };
+      RenderParagraph paragraph(String words) => tester.renderObject(
+        find.descendant(of: find.text(words), matching: find.byType(RichText)),
+      );
+      // Every name fits: no count.
+      await draw(600, doors);
+      expect(find.text('Garage, Patio, Kitchen, Basement'), findsOneWidget);
+      // A width that just holds [words], measured as the block draws them.
+      final style = paragraph('Garage, Patio, Kitchen, Basement').text.style;
+      double room(String words) {
+        final painter = TextPainter(
+          text: TextSpan(text: words, style: style),
+          textDirection: ui.TextDirection.ltr,
+        )..layout();
+        final width = painter.width;
+        painter.dispose();
+        return width.ceilToDouble() + 1;
+      }
+
+      // The card gets narrower and the count follows.
+      await draw(room('Garage, Patio +2'), doors);
+      expect(find.text('Garage, Patio +2'), findsOneWidget);
+      // What is drawn fits: the text's own ellipsis cuts nothing.
+      expect(paragraph('Garage, Patio +2').didExceedMaxLines, isFalse);
+      await draw(room('Garage +3'), doors);
+      expect(find.text('Garage +3'), findsOneWidget);
+      // Not even one name fits: it is cut and the count stays whole.
+      await draw(room('Gar\u2026 +3'), doors);
+      expect(find.text('Gar\u2026 +3'), findsOneWidget);
+      expect(paragraph('Gar\u2026 +3').didExceedMaxLines, isFalse);
+      // No room for any of it: the count covers every name.
+      await draw(room('+4'), doors);
+      expect(find.text('+4'), findsOneWidget);
+      // And wider again.
+      await draw(600, doors);
+      expect(find.text('Garage, Patio, Kitchen, Basement'), findsOneWidget);
+
+      // More lines hold more names.
+      await draw(room('Garage, Patio +2'), {...doors, 'max_lines': 2});
+      expect(find.text('Garage, Patio +2'), findsNothing);
+      expect(find.textContaining('Garage, Patio, Kitchen'), findsOneWidget);
+      await draw(room('Garage, Patio +2'), {...doors, 'max_lines': 4});
+      expect(find.text('Garage, Patio, Kitchen, Basement'), findsOneWidget);
+      expect(
+        paragraph('Garage, Patio, Kitchen, Basement').didExceedMaxLines,
+        isFalse,
+      );
+
+      // The template writes the count and the separator.
+      await draw(room('Garage and 3 more'), {
+        ...doors,
+        'more': "='and ' + rest + ' more'",
+      });
+      expect(find.text('Garage and 3 more'), findsOneWidget);
+      await draw(room('Garage / Patio +2'), {...doors, 'separator': ' / '});
+      expect(find.text('Garage / Patio +2'), findsOneWidget);
+
+      // The names can come from an expression, and empty ones are left out.
+      await draw(room('Garage, Patio +2'), {
+        'items': "=map(['Garage', '', 'Patio', 'Kitchen', 'Basement'], d => d)",
+      });
+      expect(find.text('Garage, Patio +2'), findsOneWidget);
+
+      // One name has nothing to count and is cut as any text.
+      await draw(room('Gar'), {
+        'items': ['Garage'],
+      });
+      expect(find.text('Garage'), findsOneWidget);
+      expect(paragraph('Garage').didExceedMaxLines, isTrue);
+
+      // With no names the block draws its text.
+      await draw(300, {'items': <Object>[], 'text': 'All closed'});
+      expect(find.text('All closed'), findsOneWidget);
+
+      // A row gives a block without flex no end to its width: all show.
+      await draw(room('Garage +3'), doors, row: true);
+      expect(find.text('Garage, Patio, Kitchen, Basement'), findsOneWidget);
+      tester.takeException();
+    });
+
+    test('a fitted list settles on names that fit with their count', () {
+      String fit(List<String> names, int room, {String sep = ', '}) =>
+          fitListText(
+            names,
+            separator: sep,
+            more: (rest) => '+$rest',
+            fits: (words) => words.length <= room,
+          );
+      expect(fit(const [], 10), '');
+      expect(fit(const ['Garage'], 3), 'Garage');
+      expect(fit(const ['Garage', 'Patio'], 13), 'Garage, Patio');
+      expect(fit(const ['Garage', 'Patio'], 12), 'Garage +1');
+      expect(fit(const ['Garage', 'Patio'], 8), 'Gara\u2026 +1');
+      expect(fit(const ['Garage', 'Patio'], 4), '+2');
+      // A cut never ends in a space before the ellipsis.
+      expect(fit(const ['Back door', 'Patio'], 9), 'Back\u2026 +1');
+      // A list longer than the most names tried still counts every name.
+      final many = [for (var i = 0; i < 80; i++) 'D'];
+      expect(fit(many, 1000, sep: ''), '${'D' * fitListMost} +30');
+      expect(fit(many, 6, sep: ''), 'DD +78');
+      // The count is asked for once per number of names left out.
+      final asked = <int>[];
+      fitListText(
+        many,
+        separator: '',
+        more: (rest) {
+          asked.add(rest);
+          return '+$rest';
+        },
+        fits: (words) => words.length <= 6,
+      );
+      expect(asked.toSet().length, asked.length);
     });
   });
   test('an entity picture is read from its attributes', () {
