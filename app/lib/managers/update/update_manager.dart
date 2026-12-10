@@ -1143,9 +1143,10 @@ class UpdateManager extends Manager {
     // the session is committed — by PENDING_USER_ACTION it is too late.
     // The kiosk re-arms when the install is declined or fails (below);
     // a successful install kills the process and the relaunch re-arms.
+    var stoodDown = false;
     if (await _needsConfirmation(shizuku: useShizukuUpdates) ||
         await _stepsAsideForInstall()) {
-      _kioskPaused = (await commands.execute(
+      stoodDown = _kioskPaused = (await commands.execute(
         'pauseKioskForInstall',
         const {},
       )).ok;
@@ -1163,7 +1164,9 @@ class UpdateManager extends Manager {
       }
       // The helper can disappear between preflight and upload. Native
       // code only returns this before a commit could reach the helper.
-      if (!_kioskPaused) {
+      // Goes by this attempt's own stand down: _kioskPaused can be left
+      // over from an earlier confirm screen nobody answered.
+      if (!stoodDown) {
         _kioskPaused = (await commands.execute(
           'pauseKioskForInstall',
           const {},
@@ -1256,7 +1259,9 @@ class UpdateManager extends Manager {
 
   /// Whether the kiosk stood down for this install and still owes a
   /// re-arm. Cleared by the declined/failed callbacks; a successful
-  /// install ends the process instead.
+  /// install ends the process instead. A confirm screen that is never
+  /// answered clears nothing, so this says what is owed and not whether
+  /// the kiosk is down now.
   bool _kioskPaused = false;
 
   /// The APK most recently handed to the installer, for the retry below.
@@ -1267,7 +1272,9 @@ class UpdateManager extends Manager {
   /// though stock Android allows it (issue #768), which left those tablets
   /// unable to update at all. The same APK goes through the confirm screen
   /// instead. Only a silent session can trigger this, and the retry is a
-  /// confirm session, so it happens at most once per install.
+  /// confirm session, so it happens at most once per install. On a Xiaomi
+  /// device the installer remembers the refusal, so later updates ask for
+  /// the confirm screen outright (see SilentInstallRefusal.kt).
   Future<void> _retryWithConfirmation(String message) async {
     final path = _apkPath;
     log.warn(
@@ -1281,12 +1288,14 @@ class UpdateManager extends Manager {
       return;
     }
     try {
-      if (!_kioskPaused) {
-        _kioskPaused = (await commands.execute(
-          'pauseKioskForInstall',
-          const {},
-        )).ok;
-      }
+      // Stood down again even when an earlier attempt already did: a
+      // confirm screen nobody answers leaves _kioskPaused set while the
+      // kiosk re-arms itself after ten minutes, and the next confirm
+      // screen then came up under an armed kiosk (issue #1820).
+      _kioskPaused = (await commands.execute(
+        'pauseKioskForInstall',
+        const {},
+      )).ok;
       await _installer.invokeMethod<String>('installApk', {
         'path': path,
         'useSystemInstaller': true,

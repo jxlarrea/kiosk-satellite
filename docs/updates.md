@@ -90,6 +90,7 @@ Here is how Android handles installation prompts based on your system version:
 | Android 11 and older | Every update requires manual confirmation unless the optional update helper is running. |
 | Device Owner Provisioned | Every update installs silently across all Android versions. |
 | Shizuku updates enabled and authorized | Updates install through Shizuku without on-device confirmation. |
+| Xiaomi tablets with MIUI or HyperOS | Every update requires manual confirmation. See [Xiaomi tablets](#xiaomi-tablets). |
 | Update helper running | Updates install silently through the helper when Android's native silent path is unavailable. |
 
 On Android 12 and newer, silent updating relies on installer package tracking. Completing the initial in-app update registers Kiosk Satellite as its own installer, enabling silent background updates for future releases. Performing an `adb install` in between resets the installer role back to `adb`, requiring you to confirm one in-app update again.
@@ -144,6 +145,12 @@ The **Install unknown apps** grant works identically to standard Android devices
 
 Full setup details for Fire OS devices are available in the [Amazon Fire tablets](fire.md) guide.
 
+## Xiaomi Tablets
+
+MIUI and HyperOS refuse an update that an app installs on its own, although Android 12 and newer allow it. The first such update is refused within seconds and goes through Android's confirmation screen instead. From then on every update asks for confirmation on the screen right away, and the kiosk and the remote admin say so before the install starts.
+
+After that first refusal, **Optional update helper** shows in the settings as it does on Android 11 and older. A device owner is not affected by this. An Android update on the tablet gives the silent install one more attempt.
+
 ## Shizuku updates
 
 Enable **Install updates through Shizuku** below the Connection group in **Settings > Device > Shizuku**. The same toggle is available in Remote Admin. It is off by default, saves immediately and stays local to this device during fleet sync.
@@ -168,7 +175,7 @@ Add `-s <device address>` after `adb` when multiple devices are connected. Wait 
 
 Open **Settings > Device > Optional update helper** on the device or **Device > Optional update helper** in the remote admin. This subpage appears only when Android's native silent installation path is unavailable. It shows the helper's status with a **Refresh** action, a copyable startup command and a link to this guide.
 
-Detection uses the device's current installation permissions and installer tracking rather than its model. On Android 12 and newer, the group can disappear after the first confirmed in-app update makes Kiosk Satellite its own installer.
+Detection uses the device's current installation permissions and installer tracking rather than its model. On Android 12 and newer, the group can disappear after the first confirmed in-app update makes Kiosk Satellite its own installer. It comes back on a Xiaomi tablet once MIUI or HyperOS refuses a silent install.
 
 **The helper stops after every reboot.** Turning off ADB or wireless debugging stops it too. Enable ADB again if the device requires it and rerun the command. It continues running across Kiosk Satellite restarts and self-updates. No root access, device ownership or accessibility permission is needed.
 
@@ -232,5 +239,6 @@ Manual updates preserve all local settings, Home Assistant connections, and ESPH
 | The update download fails or stalls | The device cannot reach GitHub or the connection timed out. Check the app logs in the remote admin interface for detailed error messaging. |
 | A custom repository shows no update | `releases.json` is missing or stale, the APK it names is not in the folder, or the newest release is no newer than the running version. The app log names the host and the HTTP status of the check. |
 | An update on Android 12 or newer prompted for confirmation unexpectedly | An external tool (such as `adb`) was used to install an intermediate update, resetting the installer role. Confirming one in-app update restores silent updating for subsequent releases. |
+| Updates on a Xiaomi tablet ask for confirmation every time | MIUI and HyperOS refuse updates that an app installs on its own. See [Xiaomi tablets](#xiaomi-tablets). |
 | Updates ask for confirmation after a reboot | The optional update helper stopped at reboot. Restore ADB access and rerun its startup command. |
 | The helper connection was lost after committing an update | Check the installed version and app logs before trying again. Kiosk Satellite does not automatically retry an installation whose outcome is uncertain. |

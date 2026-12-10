@@ -137,6 +137,13 @@ class ApkInstaller(private val context: Context, messenger: BinaryMessenger) {
                     val aborted =
                         status == PackageInstaller.STATUS_FAILURE_ABORTED && !verifier
                     val silent = silentSessions.remove(sessionId)
+                    // Kept so the next update asks for the confirm screen
+                    // outright and both UIs stop calling this device one
+                    // that installs silently (issue #1820). A device owner
+                    // installs by another rule, which this does not gate.
+                    if (aborted && silent && !isDeviceOwner()) {
+                        SilentInstallRefusal.remember(ctx)
+                    }
                     // Android normally destroys a failed session itself, but
                     // a sealed session left behind keeps a full copy of the
                     // APK in /data/app/vmdl<id>.tmp until it is three days
@@ -287,10 +294,11 @@ class ApkInstaller(private val context: Context, messenger: BinaryMessenger) {
 
     /** Whether this install can complete with no confirmation on screen. */
     private fun canInstallNativelySilently(): Boolean {
-        val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE)
-            as DevicePolicyManager
-        if (dpm.isDeviceOwnerApp(context.packageName)) return true
+        if (isDeviceOwner()) return true
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
+        // Android allows the install below, but this device aborted it
+        // before, as MIUI and HyperOS do every time.
+        if (SilentInstallRefusal.remembered(context)) return false
         // Installer of record of ourselves: true from the first session-based
         // update onward. The system installer holds the role before that.
         return try {
@@ -300,6 +308,12 @@ class ApkInstaller(private val context: Context, messenger: BinaryMessenger) {
         } catch (e: Exception) {
             false
         }
+    }
+
+    private fun isDeviceOwner(): Boolean {
+        val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE)
+            as DevicePolicyManager
+        return dpm.isDeviceOwnerApp(context.packageName)
     }
 
     private fun work(result: MethodChannel.Result, block: () -> Any?) {

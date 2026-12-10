@@ -953,6 +953,28 @@ void main() {
     expect((status.data as Map)['lastOutcome'], 'cancelled');
   });
 
+  test('a refused silent install stands the kiosk down again after a '
+      'confirm screen nobody answered (#1820)', () async {
+    await notice('1.1.0');
+    update.clientFactory = () => MockClient(
+      (request) async => isReleaseQuery(request)
+          ? http.Response(release('1.1.0'), 200)
+          : http.Response.bytes(List.filled(64, 7), 200),
+    );
+
+    expect(await update.downloadAndInstall(), isNull);
+    await installerEvent('silentInstallRefused', 'INSTALL_FAILED_ABORTED');
+    expect(kioskCalls, ['pause']);
+
+    // Nobody answers the confirm screen. The kiosk re-arms itself after
+    // ten minutes and tells no one, so the next attempt cannot take the
+    // first stand down as still in force.
+    expect(await update.downloadAndInstall(), isNull);
+    await installerEvent('silentInstallRefused', 'INSTALL_FAILED_ABORTED');
+    expect(kioskCalls, ['pause', 'pause']);
+    expect(installArguments.last['useSystemInstaller'], true);
+  });
+
   test('a silent install never touches the kiosk', () async {
     await notice('1.1.0');
     update.clientFactory = () => MockClient(
