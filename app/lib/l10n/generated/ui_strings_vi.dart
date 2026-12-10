@@ -12548,6 +12548,23 @@ class UiStringsVi extends UiStrings {
       'Nội dung kiosk này đang phát, kèm các nút điều khiển';
 
   @override
+  String get nativeDashboardsTimersHint =>
+      'Các bộ hẹn giờ của kiosk này, kèm nút bắt đầu nhanh';
+
+  @override
+  String get nativeDashboardsQuickTimers => 'Hẹn giờ nhanh';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count phút';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count giờ';
+  }
+
+  @override
   String get nativeDashboardsLibraryButton => 'Nút Thư viện nhạc';
 
   @override

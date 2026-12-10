@@ -11931,6 +11931,22 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsMiniMediaPlayerHint => '此 Kiosk 设备正在播放的内容及其控件';
 
   @override
+  String get nativeDashboardsTimersHint => '此 Kiosk 设备的计时器，可快速启动';
+
+  @override
+  String get nativeDashboardsQuickTimers => '快速计时器';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count 分钟';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count 小时';
+  }
+
+  @override
   String get nativeDashboardsLibraryButton => '音乐库按钮';
 
   @override
@@ -30257,6 +30273,22 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsMiniMediaPlayerHint => '此 Kiosk 设备正在播放的内容及其控件';
+
+  @override
+  String get nativeDashboardsTimersHint => '此 Kiosk 设备的计时器，可快速启动';
+
+  @override
+  String get nativeDashboardsQuickTimers => '快速计时器';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count 分钟';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count 小时';
+  }
 
   @override
   String get nativeDashboardsLibraryButton => '音乐库按钮';

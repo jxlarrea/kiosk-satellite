@@ -63,6 +63,7 @@ import 'managers/alarms/alarm_manager.dart';
 import 'managers/calendar/calendar_manager.dart';
 import 'managers/camera/kiosk_cameras.dart';
 import 'managers/native_dashboards/dashboard_media.dart';
+import 'managers/native_dashboards/dashboard_timers.dart';
 import 'managers/native_dashboards/native_dashboard_manager.dart';
 import 'managers/music_library/music_library_manager.dart';
 import 'managers/analytics/analytics_manager.dart';
@@ -337,6 +338,7 @@ class AppContainer {
           )
           ..runKioskAction = gestures.runGestureAction
           ..media = kioskMedia
+          ..timers = _KioskDashboardTimers(this)
           ..onFeedback = _nativeDashboardFeedback
           ..cameraStream = homeAssistant.cameraStreamUrl
           ..cameraSnapshot = homeAssistant.cameraSnapshotTarget
@@ -1230,6 +1232,42 @@ class _KioskCameras implements KioskCameras {
 
   @override
   bool get allowH265 => c.settings.get(cameraAllowH265);
+}
+
+class _KioskDashboardTimers implements DashboardTimers {
+  _KioskDashboardTimers(this.c);
+
+  final AppContainer c;
+
+  @override
+  ValueListenable<List<VoiceTimer>> get running => c.voiceTimers.timers;
+
+  @override
+  ValueListenable<List<VoiceTimer>> get finished => c.voiceTimers.alerts;
+
+  @override
+  bool get enabled => c.voiceTimers.enabled;
+
+  @override
+  bool get canStart => c.voiceTimers.canStart;
+
+  @override
+  bool canEdit(VoiceTimer timer) => c.voiceTimers.canEdit(timer);
+
+  @override
+  Future<String?> start(int seconds) => c.voiceTimers.start(seconds: seconds);
+
+  @override
+  void control(String id, String action) => c.voiceTimers.control(id, action);
+
+  @override
+  void setRemaining(String id, int seconds) =>
+      c.voiceTimers.setRemaining(id, seconds);
+
+  @override
+  Future<void> openView() async {
+    await c.commands.execute('openTimers', const {});
+  }
 }
 
 class _KioskDashboardMedia implements DashboardMedia {

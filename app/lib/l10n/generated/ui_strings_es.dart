@@ -12678,6 +12678,23 @@ class UiStringsEs extends UiStrings {
       'Lo que reproduce este kiosko, con sus controles';
 
   @override
+  String get nativeDashboardsTimersHint =>
+      'Los temporizadores de este kiosko, con atajos para iniciar uno';
+
+  @override
+  String get nativeDashboardsQuickTimers => 'Temporizadores rápidos';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count min';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count h';
+  }
+
+  @override
   String get nativeDashboardsLibraryButton => 'Botón de la biblioteca musical';
 
   @override

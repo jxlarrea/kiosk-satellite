@@ -71,6 +71,8 @@ To get the floating pills back, set **Show timers as** to **Pills** under **Sett
 
 If a dashboard on the kiosk draws the timers itself, set **Show timers as** to **Audio only** under **Settings > Timers**. The Timers view then stays closed when a timer starts, nears its end or finishes and no pills are drawn.
 
+On a native dashboard, the **Timers** card shows them for you. See [Timers card](native-dashboards.md#timers-card).
+
 Everything else about timers stays as it is. Timers set by voice, the `vs_` actions, the timer entities, the `esphome.kiosk_satellite_timer` event and the [JS API](js-api.md#all-timers-on-a-dashboard) work as before. A finished timer rings until it is dismissed. The stop word dismisses it and so does `controlTimer(id, 'dismiss')` from the dashboard. **Silence after** and **Dismiss after** still apply. Timers other kiosks share ring the same way.
 
 The Timers view still opens from the menu, a gesture, a link or Compass. Opened that way, it shows a finished timer with **Dismiss**.

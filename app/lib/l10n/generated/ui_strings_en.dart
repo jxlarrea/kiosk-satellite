@@ -12459,6 +12459,23 @@ class UiStringsEn extends UiStrings {
       'What this kiosk plays, with its controls';
 
   @override
+  String get nativeDashboardsTimersHint =>
+      'This kiosk\'s timers, with quick ones to start';
+
+  @override
+  String get nativeDashboardsQuickTimers => 'Quick timers';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count min';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count h';
+  }
+
+  @override
   String get nativeDashboardsLibraryButton => 'Music Library button';
 
   @override

@@ -653,6 +653,26 @@ void main() {
     );
   });
 
+  testWidgets('a Timers card picks its quick timers', (tester) async {
+    final context = await contextOf(tester);
+    final groups = cardSettings(context, {'type': 'timers'}, h24: false);
+    final quick = row(groups, 'quick_timers');
+    // 1, 5, 10 and 15 minutes until set, picked from a fixed list.
+    expect(quick.value, ['1', '5', '10', '15']);
+    expect(quick.options.map((o) => o.$2), contains('1 h'));
+    expect(quick.apply!(['60', '3'])['quick_timers'], [3, 60]);
+    expect(quick.apply!(<String>[])['quick_timers'], isFalse);
+    // Back to the four it starts with, nothing is stored.
+    expect(
+      quick.apply!(['15', '1', '10', '5']).containsKey('quick_timers'),
+      isFalse,
+    );
+    // A title of its own, and no entity or name to pick.
+    final ids = groups.expand((g) => g.rows).map((r) => r.id).toSet();
+    expect(ids, contains('title'));
+    expect(ids.intersection({'entity', 'name'}), isEmpty);
+  });
+
   testWidgets('a card never offers two settings with the same id', (
     tester,
   ) async {

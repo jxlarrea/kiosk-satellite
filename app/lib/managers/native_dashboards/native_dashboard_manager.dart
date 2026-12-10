@@ -18,6 +18,7 @@ import 'dashboard_builder.dart';
 import 'dashboard_conditions.dart';
 import 'dashboard_editing.dart';
 import 'dashboard_media.dart';
+import 'dashboard_timers.dart';
 import 'dashboard_model.dart';
 import 'dashboard_socket.dart';
 import 'entity_store.dart';
@@ -655,6 +656,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// The kiosk's player, for the Mini media player card. Set by the
   /// container.
   DashboardMedia? media;
+
+  /// The kiosk's timers, for the Timers card. Set by the container.
+  DashboardTimers? timers;
 
   /// Plays the feedback for a touch with the theme's [sound]: set by the
   /// container to follow Settings > Native Dashboards.

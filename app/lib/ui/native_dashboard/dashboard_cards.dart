@@ -35,6 +35,7 @@ import 'media_card.dart';
 import 'skin_material.dart';
 import 'template_cards.dart';
 import 'template_view.dart';
+import 'timers_card.dart';
 import 'wood_material.dart';
 
 /// What a card needs from around it.
@@ -267,6 +268,7 @@ class DashboardCardView extends StatelessWidget {
     'badges' => BadgesCard(card: card, scope: scope, plain: this.scope.theme),
     'clock' => DigitalClockCard(card: card, scope: scope),
     'mini-media-player' => MiniMediaPlayerCard(card: card, scope: scope),
+    'timers' => TimersCard(card: card, scope: scope),
     'markdown' => MarkdownCard(card: card, scope: scope),
     'template' => TemplateCard(card: card, scope: scope),
     _ => CardShell(

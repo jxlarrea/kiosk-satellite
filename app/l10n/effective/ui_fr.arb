@@ -47149,6 +47149,70 @@
       ]
     }
   },
+  "nativeDashboardsTimersHint": "Les minuteurs de ce kiosque, avec des raccourcis pour en lancer un",
+  "@nativeDashboardsTimersHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Timers card shows, under its name in the Add card picker: the kiosk's timers with buttons that start a timer of a set length.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsQuickTimers": "Minuteurs rapides",
+  "@nativeDashboardsQuickTimers": {
+    "context": "Native Dashboards:Editor",
+    "description": "Timers card setting: the lengths offered as buttons under the timers, each starting a timer of that length with one tap.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsTimerMinutes": "{count} min",
+  "@nativeDashboardsTimerMinutes": {
+    "context": "Native Dashboards:Editor",
+    "description": "A timer length in minutes, short, on a Timers card's quick timer button such as 5 min, and in its Quick timers setting.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "nativeDashboardsTimerHours": "{count} h",
+  "@nativeDashboardsTimerHours": {
+    "context": "Native Dashboards:Editor",
+    "description": "A timer length in whole hours, short, on a Timers card's quick timer button such as 1 h, and in its Quick timers setting.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
   "nativeDashboardsLibraryButton": "Bouton de la bibliothèque musicale",
   "@nativeDashboardsLibraryButton": {
     "context": "Native Dashboards:Editor",

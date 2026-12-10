@@ -12608,6 +12608,23 @@ class UiStringsNl extends UiStrings {
       'Wat deze kiosk afspeelt, met bediening';
 
   @override
+  String get nativeDashboardsTimersHint =>
+      'De timers van deze kiosk, met snelle timers om te starten';
+
+  @override
+  String get nativeDashboardsQuickTimers => 'Snelle timers';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count min';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count u';
+  }
+
+  @override
   String get nativeDashboardsLibraryButton => 'Knop voor muziekbibliotheek';
 
   @override

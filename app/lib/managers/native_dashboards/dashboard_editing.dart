@@ -616,6 +616,7 @@ const editableCardTypes = [
   'clock-weather',
   'clock',
   'mini-media-player',
+  'timers',
   'picture-entity',
   'heading',
   'navigation',

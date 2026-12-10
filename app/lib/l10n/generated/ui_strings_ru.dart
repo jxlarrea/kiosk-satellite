@@ -12567,6 +12567,23 @@ class UiStringsRu extends UiStrings {
       'Что воспроизводит этот киоск, с управлением';
 
   @override
+  String get nativeDashboardsTimersHint =>
+      'Таймеры этого киоска, с быстрым запуском';
+
+  @override
+  String get nativeDashboardsQuickTimers => 'Быстрые таймеры';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count мин';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count ч';
+  }
+
+  @override
   String get nativeDashboardsLibraryButton => 'Кнопка музыкальной библиотеки';
 
   @override

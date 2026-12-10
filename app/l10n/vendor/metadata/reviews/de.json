@@ -35586,5 +35586,29 @@
     "translation": "ebd9711b0f7b35933d6e865403f43461babbe21ecc6a3c03378d2e30ac4d2997",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "nativeDashboardsTimerHours": {
+    "source": "c25d3abcf937c6b87949f8fb6a8e9e95c6dc5c3cf890e6af23c24f6c49dac5a5",
+    "translation": "91c0b6edfbeedc3fd3e4d7d247917db2721f4c5f23f54533addb142916a765b3",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsQuickTimers": {
+    "source": "0558eb6b3765247ab7f03fad7c2a044ef4083f0a07ca0da19eb3ca10423c903a",
+    "translation": "194bf70754a8ac725ae5fc0b99547a5a343152b9964a29ac395427cefb2f0694",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsTimersHint": {
+    "source": "22b502a9981998aa95fb584b36218dee1238d4ebb8da941c0b9f5ece956dae39",
+    "translation": "480db104429c276eb08048fed6de179bd39b4a1f731d414f9d9175e226330576",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsTimerMinutes": {
+    "source": "3f687af9f52fce37c3844bb0cca394234f5f41c0b4ecec62c49ac78ec5f05324",
+    "translation": "8d2c5ceb867078dc510843ba41412e64ed60ed12956dc8715a2940ebe1680e08",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

@@ -12601,6 +12601,23 @@ class UiStringsPl extends UiStrings {
       'Co odtwarza ten kiosk, wraz z elementami sterowania';
 
   @override
+  String get nativeDashboardsTimersHint =>
+      'Minutniki tego kiosku, z szybkim uruchamianiem';
+
+  @override
+  String get nativeDashboardsQuickTimers => 'Szybkie minutniki';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count min';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count godz.';
+  }
+
+  @override
   String get nativeDashboardsLibraryButton => 'Przycisk biblioteki muzycznej';
 
   @override

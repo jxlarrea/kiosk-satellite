@@ -12590,6 +12590,23 @@ class UiStringsUk extends UiStrings {
       'Що відтворює цей кіоск, з керуванням';
 
   @override
+  String get nativeDashboardsTimersHint =>
+      'Таймери цього кіоску, зі швидким запуском';
+
+  @override
+  String get nativeDashboardsQuickTimers => 'Швидкі таймери';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count хв';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count год';
+  }
+
+  @override
   String get nativeDashboardsLibraryButton => 'Кнопка музичної бібліотеки';
 
   @override

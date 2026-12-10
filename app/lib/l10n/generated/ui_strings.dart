@@ -21983,6 +21983,30 @@ abstract class UiStrings {
   /// **'What this kiosk plays, with its controls'**
   String get nativeDashboardsMiniMediaPlayerHint;
 
+  /// What the Timers card shows, under its name in the Add card picker: the kiosk's timers with buttons that start a timer of a set length.
+  ///
+  /// In en, this message translates to:
+  /// **'This kiosk\'s timers, with quick ones to start'**
+  String get nativeDashboardsTimersHint;
+
+  /// Timers card setting: the lengths offered as buttons under the timers, each starting a timer of that length with one tap.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick timers'**
+  String get nativeDashboardsQuickTimers;
+
+  /// A timer length in minutes, short, on a Timers card's quick timer button such as 5 min, and in its Quick timers setting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String nativeDashboardsTimerMinutes(String count);
+
+  /// A timer length in whole hours, short, on a Timers card's quick timer button such as 1 h, and in its Quick timers setting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h'**
+  String nativeDashboardsTimerHours(String count);
+
   /// Setting of the Mini media player card: shows a button that opens the Music Library.
   ///
   /// In en, this message translates to:

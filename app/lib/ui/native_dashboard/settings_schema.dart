@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 
 import '../../l10n/messages.dart';
@@ -16,6 +17,7 @@ import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
 import 'gauge_card.dart' show gaugeSegments, gaugeStyle;
 import 'holder_cards.dart' show tabLabel;
+import 'timers_card.dart';
 
 /// The settings of a card, a section or a view, described once: the groups
 /// of rows the kiosk's settings panels draw and the remote admin's editor
@@ -421,7 +423,10 @@ List<SettingGroup> cardSettings(
         apply: (v) => set('alignment', v == 'start' ? null : v),
       ),
     ],
-    if (type == 'glance' || type == 'clock' || type == 'map')
+    if (type == 'glance' ||
+        type == 'clock' ||
+        type == 'map' ||
+        type == 'timers')
       SettingRow(
         id: 'title',
         kind: 'text',
@@ -508,6 +513,7 @@ List<SettingGroup> cardSettings(
           'badges',
           'clock',
           'mini-media-player',
+          'timers',
           'markdown',
           'vertical-stack',
           'horizontal-stack',
@@ -539,6 +545,7 @@ List<SettingGroup> cardSettings(
           'badges',
           'clock',
           'mini-media-player',
+          'timers',
           'markdown',
           'template',
           'vertical-stack',
@@ -1032,6 +1039,36 @@ List<SettingGroup> cardSettings(
         l.settingScreensaverClockDateTitle,
         on: card['show_date'] == true,
         store: (v) => v ? true : null,
+      ),
+    ] else if (type == 'timers') ...[
+      // The lengths a tap starts, under the timers. None leaves only the
+      // plus, which opens the Timers view for any length.
+      SettingRow(
+        id: 'quick_timers',
+        kind: 'chips',
+        title: l.nativeDashboardsQuickTimers,
+        value: [
+          for (final m in quickTimersOf(DashboardCard.fromJson(card, ''))) '$m',
+        ],
+        options: [
+          for (final m in quickTimerChoices) ('$m', quickTimerLabel(l, m)),
+        ],
+        apply: (v) {
+          final picked = {
+            if (v is List)
+              for (final e in v)
+                if (int.tryParse('$e') case final m?) m,
+          }.toList()..sort();
+          // None is kept as false: an empty list would read as unset.
+          return set(
+            'quick_timers',
+            picked.isEmpty
+                ? false
+                : listEquals(picked, defaultQuickTimers)
+                ? null
+                : picked,
+          );
+        },
       ),
     ] else if (type == 'mini-media-player') ...[
       // The artwork always shows beside the track. mini-media-player's

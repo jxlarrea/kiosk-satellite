@@ -19,6 +19,7 @@ import 'graph_cards.dart';
 import 'holder_cards.dart';
 import 'separator_card.dart';
 import 'template_cards.dart';
+import 'timers_card.dart';
 
 /// Where one card sits, in its view's coordinates.
 class CardPlacement {
@@ -259,6 +260,7 @@ double cardAutoHeight(
   'entities' => entitiesHeight(card, m),
   'clock' => clockHeight(card, m),
   'mini-media-player' => miniPlayerHeight(card, m),
+  'timers' => timersCardHeight(card, width, m),
   'badges' => badgesHeight(card, width, m, shows: shows),
   'markdown' => markdownCardHeight(card, width, m),
   // A plugin's card sized to its content: what its template measured

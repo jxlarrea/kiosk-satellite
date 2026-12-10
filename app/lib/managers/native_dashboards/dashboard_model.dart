@@ -36,6 +36,7 @@ const nativeCardTypes = {
   'badges',
   'clock',
   'mini-media-player',
+  'timers',
   'markdown',
   'template',
   'gauge',
@@ -496,6 +497,7 @@ class DashboardCard {
     'entities',
     'clock',
     'mini-media-player',
+    'timers',
     'markdown',
   };
 
@@ -549,6 +551,9 @@ class DashboardCard {
     'clock' => (6, 2),
     // The kiosk's player across the section.
     'mini-media-player' => (12, 3),
+    // The kiosk's timers across the section, as tall as the timers it
+    // lists.
+    'timers' => (12, 2),
     // A picture across the section, as Home Assistant's.
     'picture-entity' => (12, 4),
     'cover' => (6, 2),

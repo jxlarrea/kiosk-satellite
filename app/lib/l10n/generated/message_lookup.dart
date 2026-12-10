@@ -3801,6 +3801,8 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsMiniMediaPlayer': (s) => s.nativeDashboardsMiniMediaPlayer,
   'nativeDashboardsMiniMediaPlayerHint': (s) =>
       s.nativeDashboardsMiniMediaPlayerHint,
+  'nativeDashboardsTimersHint': (s) => s.nativeDashboardsTimersHint,
+  'nativeDashboardsQuickTimers': (s) => s.nativeDashboardsQuickTimers,
   'nativeDashboardsLibraryButton': (s) => s.nativeDashboardsLibraryButton,
   'nativeDashboardsFitContent': (s) => s.nativeDashboardsFitContent,
   'nativeDashboardsPerformAction': (s) => s.nativeDashboardsPerformAction,

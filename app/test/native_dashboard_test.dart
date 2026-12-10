@@ -17,6 +17,8 @@ import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_editing.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_media.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
+import 'package:kiosk_satellite/managers/voice_timers/voice_timer_manager.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_timers.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/entity_store.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
@@ -4879,6 +4881,90 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a Timers card lists, steers and starts the kiosk\'s timers', (
+      tester,
+    ) async {
+      final timers = _FakeTimers();
+      manager.timers = timers;
+      addTearDown(() => manager.timers = null);
+      // None yet: the quick timers, and the plus for any length.
+      await pumpCard(tester, {'type': 'timers'});
+      expect(find.text('Timers'), findsOneWidget);
+      expect(find.text('No timers'), findsNothing);
+      for (final label in ['1 min', '5 min', '10 min', '15 min']) {
+        expect(find.text(label), findsOneWidget);
+      }
+      await tester.tap(find.text('5 min'));
+      await tester.pump();
+      expect(timers.started, [300]);
+      await tester.tap(find.bySemanticsLabel('Set a timer'));
+      await tester.pump();
+      expect(timers.opened, 1);
+      // A finished one first, then the running ones by when they end and
+      // the paused one last.
+      final now = DateTime.now().millisecondsSinceEpoch;
+      VoiceTimer timer(
+        String id,
+        String name,
+        int seconds, {
+        bool active = true,
+        bool finished = false,
+      }) => VoiceTimer(
+        id: id,
+        name: name,
+        totalSeconds: seconds,
+        startedAt: now,
+        active: active,
+        finished: finished,
+        duration: 600,
+      );
+      timers.running.value = [
+        timer('oven', 'Oven', 1500, active: false),
+        timer('pasta', 'Pasta', 420),
+      ];
+      timers.finished.value = [timer('tea', 'Tea', 0, finished: true)];
+      await tester.pump();
+      double top(String text) => tester.getTopLeft(find.text(text)).dy;
+      expect(find.text("Time's up"), findsOneWidget);
+      expect(top('Tea'), lessThan(top('Pasta')));
+      expect(top('Pasta'), lessThan(top('Oven · Paused')));
+      expect(find.text('7:00'), findsOneWidget);
+      // Dismiss, a minute more, pause, resume and cancel.
+      await tester.tap(find.text('Dismiss'));
+      await tester.tap(find.bySemanticsLabel('+1 min'));
+      await tester.tap(find.bySemanticsLabel('Pause'));
+      await tester.tap(find.bySemanticsLabel('Resume'));
+      await tester.tap(find.bySemanticsLabel('Cancel timer').last);
+      await tester.pump();
+      expect(timers.actions, [
+        'tea dismiss',
+        'pasta pause',
+        'oven resume',
+        'oven cancel',
+      ]);
+      expect(timers.set.single.$1, 'pasta');
+      expect(timers.set.single.$2, inInclusiveRange(479, 480));
+      // Its own quick timers, and none: then it says there are none.
+      timers.running.value = const [];
+      timers.finished.value = const [];
+      await pumpCard(tester, {
+        'type': 'timers',
+        'title': 'Kitchen',
+        'quick_timers': [3, 60],
+      });
+      expect(find.text('Kitchen'), findsOneWidget);
+      expect(find.text('3 min'), findsOneWidget);
+      expect(find.text('1 h'), findsOneWidget);
+      await pumpCard(tester, {'type': 'timers', 'quick_timers': false});
+      expect(find.text('No timers'), findsOneWidget);
+      // Without native Voice Satellite nothing can be started here.
+      timers.canStart = false;
+      await pumpCard(tester, {'type': 'timers'});
+      expect(find.text('1 min'), findsNothing);
+      expect(find.bySemanticsLabel('Set a timer'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a cover card shows the buttons the cover supports', (
       tester,
     ) async {
@@ -7502,4 +7588,33 @@ class _FakeTextures implements CardTextureHost {
       calls.add('touch $texture $action');
   @override
   void dispose(int texture) => calls.add('dispose $texture');
+}
+
+class _FakeTimers implements DashboardTimers {
+  @override
+  final ValueNotifier<List<VoiceTimer>> running = ValueNotifier(const []);
+  @override
+  final ValueNotifier<List<VoiceTimer>> finished = ValueNotifier(const []);
+  @override
+  bool get enabled => true;
+  @override
+  bool canStart = true;
+  @override
+  bool canEdit(VoiceTimer timer) => !timer.finished;
+  final started = <int>[];
+  @override
+  Future<String?> start(int seconds) async {
+    started.add(seconds);
+    return null;
+  }
+
+  final actions = <String>[];
+  @override
+  void control(String id, String action) => actions.add('$id $action');
+  final set = <(String, int)>[];
+  @override
+  void setRemaining(String id, int seconds) => set.add((id, seconds));
+  int opened = 0;
+  @override
+  Future<void> openView() async => opened++;
 }

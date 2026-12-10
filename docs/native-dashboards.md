@@ -148,6 +148,16 @@ A **Gauge** shows a sensor's value between **Min** and **Max**, 0 to 100 unless 
 
 A dashboard with Home Assistant's `gauge` card shows it as a Classic gauge, with its `segments` or its older `severity` colors. A segment's `label` shows in place of the value while the value is in that segment.
 
+### Timers card
+
+A **Timers** card, under **Controls** in **Add card**, shows the kiosk's timers on the dashboard, the ones set by voice, by hand and shared by other kiosks. Pair it with **Show timers as** set to **Audio only** under **Settings > Timers** to keep the timers on the dashboard and off the rest of the screen.
+
+- Each timer shows a ring of the time it has left, the time and its name. A paused timer turns amber and a finished one turns red, with **Time's up** and **Dismiss**.
+- A running timer has a minute more (**+1**), **Pause** or **Resume** and **Cancel**. A finished one rings first, then the running ones by when they end, and the paused ones last.
+- **Quick timers** in the card's settings picks the lengths offered as buttons under the timers, 1, 5, 10 and 15 minutes until set. One tap starts a timer of that length. The plus in the card's header opens the Timers view to set any length.
+- Starting timers needs native Voice Satellite on the kiosk, as in the Timers view. Without it the card still lists and controls the timers.
+- The card is as tall as the timers it lists and grows and shrinks as they come and go. Add a **Kiosk state** condition with **Timer running** under **Visibility** to show it only while one runs.
+
 ### Mini graphs
 
 A **Mini graph** draws the history of one or more sensors over **Hours to show**, all on one value scale. Two choices under **Show** add axes, both off by default:
