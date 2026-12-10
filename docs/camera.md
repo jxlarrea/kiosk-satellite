@@ -160,7 +160,7 @@ The resolution list includes sizes the camera can supply in the selected capture
 
 **Motion analysis while streaming** is on by default. Turning it off pauses motion detection, face detection and hand gestures while viewers are connected. KS uses a single video output and takes snapshots from those video frames at the streaming resolution. Detection resumes after the streaming session ends. This can unlock larger resolutions on devices whose encoders support them. It does not bypass encoder limits. Changing this mode refreshes the choices and maps an unavailable saved resolution to the closest supported size. Resolution and analysis mode are local to each device and excluded from fleet sync.
 
-The status row reports startup errors and the actual encoded resolution. Screen-off support follows the device's Android camera restrictions. A device that refuses camera access while dark may need to wake before a new viewer can connect.
+The status row reports startup errors and the actual encoded resolution. If the camera supplies a larger picture than the **Resolution** picked, the stream is scaled down to fit inside it. Screen-off support follows the device's Android camera restrictions. A device that refuses camera access while dark may need to wake before a new viewer can connect.
 
 ## Home Assistant
 

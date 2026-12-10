@@ -87,9 +87,14 @@ class CameraRtspEncoder(
     var software = false
         private set
 
-    internal fun surface(inputSize: Size, transform: RtspVideoTransform): Surface {
+    /**
+     * The surface the camera draws [inputSize] frames into. [scaled] is the
+     * picture to encode before the transform turns it, for a camera that
+     * hands over more than was asked for (see [videoPictureSize]).
+     */
+    internal fun surface(inputSize: Size, transform: RtspVideoTransform, scaled: Size = inputSize): Surface {
         check(codec == null)
-        val (width, height) = transform.outputDimensions(inputSize.width, inputSize.height)
+        val (width, height) = transform.outputDimensions(scaled.width, scaled.height)
         val picture = Size(width, height)
         fun hardware(info: MediaCodecInfo): Boolean =
             if (Build.VERSION.SDK_INT >= 29) info.isHardwareAccelerated

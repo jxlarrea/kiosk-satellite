@@ -83,7 +83,7 @@ On a device with a front and a back camera, **Switch camera** appears under the 
 
 The other kiosk's picture fills the screen on a black background. The controls, the kiosk's name and the call's length show when the call connects, then hide after 3 seconds. Tap the screen or press a button to see them again. A tap on a hidden button only brings the controls back. With **Push to talk**, tap the screen to show **Hold to talk**, which stays up for as long as you hold it. They stay on screen while a call rings. If the other kiosk turns its camera off, the call goes back to the voice screen. If the picture stops arriving, the last frame dims and the screen says the video is reconnecting. The voice carries on.
 
-**Video quality** sets what this kiosk sends: Low is 640 x 480 at 15 frames a second, Medium is 640 x 480 at 24 and High is 1280 x 720 at 30. Higher quality uses more CPU. Motion detection and the other camera features keep running during a call.
+**Video quality** sets what this kiosk sends: Low is 640 x 480 at 15 frames a second, Medium is 640 x 480 at 24 and High is 1280 x 720 at 30. If the camera supplies a larger picture than that, it is scaled down to fit inside it, so a 16:9 picture goes out at 640 x 360 on Low and Medium. Higher quality uses more CPU. Motion detection and the other camera features keep running during a call.
 
 RTSP and ONVIF streaming stop while this kiosk's camera is sending in a call, and start again when it stops. Connected viewers are dropped and have to reconnect, which most clients do on their own. The **RTSP Streaming** setting stays on throughout. A kiosk that only receives video, or is on a voice call, keeps streaming.
 

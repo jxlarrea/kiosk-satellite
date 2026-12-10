@@ -1318,6 +1318,10 @@ class CameraMotion(
                             var prepared: CameraRtspEncoder? = null
                             var preparing = false
                             var latestTransform: RtspVideoTransform? = null
+                            // The camera can hand over more than it was asked for.
+                            val scaled = videoPictureSize(width to height,
+                                request.resolution.width to request.resolution.height)
+                                .let { (scaledWidth, scaledHeight) -> Size(scaledWidth, scaledHeight) }
                             val listener = object : DisplayManager.DisplayListener {
                                 override fun onDisplayAdded(id: Int) {}
                                 override fun onDisplayRemoved(id: Int) {}
@@ -1354,7 +1358,7 @@ class CameraMotion(
                                     // A call can take the short gap of a new
                                     // session. RTSP viewers keep their stream.
                                     val (turnedWidth, turnedHeight) = transform.outputDimensions(
-                                        request.resolution.width, request.resolution.height)
+                                        scaled.width, scaled.height)
                                     val size = existing.pictureSize
                                     if (videoServer == null && size != null &&
                                         (size.width != turnedWidth || size.height != turnedHeight)) {
@@ -1394,7 +1398,7 @@ class CameraMotion(
                                 // so the whole setup can happen here.
                                 kotlin.concurrent.thread(name = "camera-rtsp-setup") {
                                     val made = try {
-                                        Result.success(encoder.surface(request.resolution, transform))
+                                        Result.success(encoder.surface(request.resolution, transform, scaled))
                                     } catch (e: Exception) {
                                         Result.failure(e)
                                     }

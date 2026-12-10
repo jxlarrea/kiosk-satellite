@@ -50,6 +50,29 @@ internal fun orderedVideoSizes(
     ))
 }
 
+/**
+ * The picture to encode from a camera surface of [actual] when [requested]
+ * was asked for. A camera can hand over more than it was asked for: on a
+ * Galaxy Tab A 10.1 (2016) and the other devices of CameraX's
+ * ExtraCroppingQuirk every preview comes at 1920x1080, whatever the selector
+ * says, because smaller sizes come cropped there. The bitrate is set for the
+ * size asked for, and the encoder of that tablet takes no 1080x1920 picture
+ * at all, so a larger surface is scaled down to fit inside [requested] with
+ * its own shape. A surface that already fits is encoded as it is.
+ */
+internal fun videoPictureSize(requested: Pair<Int, Int>, actual: Pair<Int, Int>): Pair<Int, Int> {
+    val (width, height) = actual
+    val (maxWidth, maxHeight) = requested
+    if (width <= 0 || height <= 0 || maxWidth <= 0 || maxHeight <= 0) return actual
+    if (width <= maxWidth && height <= maxHeight) return actual
+    val wide = width.toLong() * maxHeight >= height.toLong() * maxWidth
+    val scaledWidth = if (wide) maxWidth else (width.toLong() * maxHeight / height).toInt()
+    val scaledHeight = if (wide) (height.toLong() * maxWidth / width).toInt() else maxHeight
+    // H.264 pictures have even sides.
+    fun even(value: Int) = (value / 2 * 2).coerceAtLeast(2)
+    return even(scaledWidth) to even(scaledHeight)
+}
+
 internal fun videoResolutionSelector(target: Size, exact: Boolean = false): ResolutionSelector =
     ResolutionSelector.Builder()
         .setResolutionStrategy(ResolutionStrategy(
