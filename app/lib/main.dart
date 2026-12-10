@@ -213,6 +213,20 @@ class _KioskSatelliteAppState extends State<KioskSatelliteApp>
   StreamSubscription<WakeWordDetected>? _wakeSub;
   StreamSubscription<VoiceInteractionChanged>? _voiceSub;
 
+  /// Whether the kiosk was already set up when the app started, which
+  /// picks the first screen. Read once: the setup screen opens the kiosk
+  /// screen itself when it ends (SetupScreen._enterKiosk), and Flutter
+  /// builds the page of every route again from `home` when the app
+  /// rebuilds, the setup route's too while it is still leaving. Read on
+  /// every build, a setting or a locale change in that moment put a second
+  /// kiosk screen in the leaving route. It was disposed with the route and
+  /// took what a kiosk screen holds for the whole app with it, such as the
+  /// host the native dashboard commands draw with, which then answered
+  /// "the kiosk screen is not up" until the app restarted (issue #1838).
+  late final bool _configuredAtStart = widget.container.settings
+      .get(defs.startUrl)
+      .isNotEmpty;
+
   /// When the Activity last went to the background (screen off, app switch).
   /// A resume after more than a few seconds of this may thaw the WebView with
   /// a half-open HA socket, so we nudge it to reconnect (see BrowserManager).
@@ -345,7 +359,6 @@ class _KioskSatelliteAppState extends State<KioskSatelliteApp>
   @override
   Widget build(BuildContext context) {
     final container = widget.container;
-    final configured = container.settings.get(defs.startUrl).isNotEmpty;
     final barsShown =
         !hidesStatusBar(container.settings) ||
         !hidesNavigationBar(container.settings);
@@ -379,7 +392,7 @@ class _KioskSatelliteAppState extends State<KioskSatelliteApp>
         child: FocusTraversalGroup(policy: KsTraversalPolicy(), child: child!),
       ),
       navigatorObservers: [kioskRouteObserver],
-      home: configured
+      home: _configuredAtStart
           ? KioskScreen(container: container)
           : SetupScreen(container: container),
     );
