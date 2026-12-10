@@ -12831,6 +12831,22 @@ class UiStringsEn extends UiStrings {
       'Upload a previously exported dashboard.';
 
   @override
+  String get nativeDashboardsDashboardSettings => 'Dashboard settings';
+
+  @override
+  String get nativeDashboardsReturnToView => 'Return to view';
+
+  @override
+  String get nativeDashboardsReturnWhenIdle => 'Return when idle';
+
+  @override
+  String get nativeDashboardsReturnWhenIdleHint =>
+      'Go back to a chosen view after a period of inactivity.';
+
+  @override
+  String get nativeDashboardsReturnAfter => 'Return after';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
 
   @override

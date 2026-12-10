@@ -22619,6 +22619,36 @@ abstract class UiStrings {
   /// **'Upload a previously exported dashboard.'**
   String get nativeDashboardsImportFileHint;
 
+  /// Editor button, item in the edit bar view menu on narrow screens and the title of the panel it opens: the settings of the whole dashboard, next to View settings for one view.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard settings'**
+  String get nativeDashboardsDashboardSettings;
+
+  /// Dashboard settings group: the dashboard goes back to one of its views after nobody has used it for a while.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to view'**
+  String get nativeDashboardsReturnToView;
+
+  /// Dashboard settings switch: after a period with no touch, the dashboard goes back to the view picked under it.
+  ///
+  /// In en, this message translates to:
+  /// **'Return when idle'**
+  String get nativeDashboardsReturnWhenIdle;
+
+  /// Hint under the Return when idle switch in Dashboard settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back to a chosen view after a period of inactivity.'**
+  String get nativeDashboardsReturnWhenIdleHint;
+
+  /// Dashboard settings stepper under Return when idle: how long nobody uses the dashboard before it goes back to the picked view. Its value is shown in seconds, as 120 s.
+  ///
+  /// In en, this message translates to:
+  /// **'Return after'**
+  String get nativeDashboardsReturnAfter;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

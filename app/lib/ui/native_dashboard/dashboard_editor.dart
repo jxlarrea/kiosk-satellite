@@ -454,10 +454,11 @@ class _CardTypeTile extends StatelessWidget {
 }
 
 /// The bar that floats at the bottom of a dashboard in edit mode, so the
-/// top of the dashboard stays the user's: the view on screen when there are
-/// several with its settings and Add view, Undo and Redo, one Add menu
+/// top of the dashboard stays the user's: Dashboard settings, the view on
+/// screen with its settings and Add view, Undo and Redo, one Add menu
 /// (card, section, dock), and Done. On a narrow screen Add keeps only its
-/// icon.
+/// icon, and where the bar would shrink to fit Dashboard settings is in
+/// the view menu instead.
 class DashboardEditBar extends StatelessWidget {
   const DashboardEditBar({
     super.key,
@@ -470,6 +471,8 @@ class DashboardEditBar extends StatelessWidget {
     required this.onAddSection,
     required this.onViewSettings,
     required this.onAddView,
+    required this.onDashboardSettings,
+    this.dashboardSettingsInMenu = false,
     this.onAddDock,
   });
 
@@ -482,6 +485,11 @@ class DashboardEditBar extends StatelessWidget {
   final VoidCallback onAddSection;
   final VoidCallback onViewSettings;
   final VoidCallback onAddView;
+  final VoidCallback onDashboardSettings;
+
+  /// Whether Dashboard settings is an item of the view menu rather than a
+  /// button of its own, where the bar has no room for one more.
+  final bool dashboardSettingsInMenu;
   final VoidCallback? onAddDock;
 
   /// Saves and leaves edit mode. A save that fails, such as while the
@@ -553,6 +561,15 @@ class DashboardEditBar extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // The dashboard's own settings, before the view's.
+              if (!dashboardSettingsInMenu) ...[
+                IconButton(
+                  tooltip: l.nativeDashboardsDashboardSettings,
+                  onPressed: onDashboardSettings,
+                  icon: const Icon(Icons.settings_outlined),
+                ),
+                rule(),
+              ],
               // The view on screen: the other views to switch to, its
               // settings and Add view.
               ...[
@@ -564,6 +581,8 @@ class DashboardEditBar extends StatelessWidget {
                         onViewSettings();
                       case '\u0000add':
                         onAddView();
+                      case '\u0000dashboard':
+                        onDashboardSettings();
                       default:
                         editor.select(null);
                         viewPath.value = value;
@@ -593,6 +612,17 @@ class DashboardEditBar extends StatelessWidget {
                         title: Text(l.compassAddView),
                       ),
                     ),
+                    if (dashboardSettingsInMenu) ...[
+                      const PopupMenuDivider(),
+                      PopupMenuItem(
+                        value: '\u0000dashboard',
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.settings_outlined),
+                          title: Text(l.nativeDashboardsDashboardSettings),
+                        ),
+                      ),
+                    ],
                   ],
                   child: Padding(
                     padding: const EdgeInsets.only(left: 10, right: 2),
@@ -782,6 +812,9 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
   /// Whether the settings panel of the view on screen is open.
   bool _viewSettings = false;
 
+  /// Whether the settings panel of the dashboard itself is open.
+  bool _dashboardSettings = false;
+
   /// Whether the next frame scrolls the picked card or section into view,
   /// after an add or a copy that may land out of sight.
   bool _reveal = false;
@@ -865,7 +898,19 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
   /// Opens the settings of the view on screen.
   void openViewSettings() {
     editor.select(null);
-    setState(() => _viewSettings = true);
+    setState(() {
+      _viewSettings = true;
+      _dashboardSettings = false;
+    });
+  }
+
+  /// Opens the settings of the dashboard itself.
+  void openDashboardSettings() {
+    editor.select(null);
+    setState(() {
+      _dashboardSettings = true;
+      _viewSettings = false;
+    });
   }
 
   /// Adds a view after the others, shows it and opens its settings to
@@ -1337,13 +1382,12 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
     final pickedSection = editor.selectedSection;
     final pickedDock = editor.selectedDock;
     // A picked card, section or dock takes the panel from the view's
-    // settings.
-    final viewPanel =
-        _viewSettings &&
-        !pickedCard &&
-        pickedSection == null &&
-        pickedDock == null;
+    // settings and the dashboard's.
+    final unpicked = !pickedCard && pickedSection == null && pickedDock == null;
+    final dashboardPanel = _dashboardSettings && unpicked;
+    final viewPanel = _viewSettings && unpicked && !dashboardPanel;
     final open =
+        dashboardPanel ||
         viewPanel ||
         (_settings &&
             (pickedCard || pickedSection != null || pickedDock != null));
@@ -1639,7 +1683,10 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                 behavior: HitTestBehavior.translucent,
                 onTap: () {
                   editor.select(null);
-                  setState(() => _settings = _viewSettings = false);
+                  setState(
+                    () =>
+                        _settings = _viewSettings = _dashboardSettings = false,
+                  );
                 },
                 child: view.sections.isEmpty
                     ? Center(
@@ -2002,6 +2049,10 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                         onAddSection: addEmptySection,
                         onViewSettings: openViewSettings,
                         onAddView: addNewView,
+                        onDashboardSettings: openDashboardSettings,
+                        // Under this width the bar already draws smaller
+                        // than it is.
+                        dashboardSettingsInMenu: viewWidth < 640,
                         onAddDock: addNewDock,
                       ),
                     ),
@@ -2014,7 +2065,15 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                 top: 0,
                 bottom: 0,
                 width: panelWidth,
-                child: viewPanel
+                child: dashboardPanel
+                    ? DashboardSettingsPanel(
+                        key: const ValueKey('dashboard'),
+                        editor: editor,
+                        onClose: () =>
+                            setState(() => _dashboardSettings = false),
+                        manager: widget.manager,
+                      )
+                    : viewPanel
                     ? ViewSettingsPanel(
                         key: ValueKey(('view', widget.view.path)),
                         editor: editor,
@@ -4074,10 +4133,57 @@ class _SectionSettingsPanelState extends State<SectionSettingsPanel> {
   }
 }
 
+/// The settings of the dashboard itself: the order of its views and the
+/// view it goes back to when no one uses it. Each change goes to the
+/// working copy at once.
+class DashboardSettingsPanel extends StatefulWidget {
+  const DashboardSettingsPanel({
+    super.key,
+    required this.editor,
+    required this.onClose,
+    required this.manager,
+  });
+
+  final DashboardEditor editor;
+  final VoidCallback onClose;
+  final NativeDashboardManager manager;
+
+  @override
+  State<DashboardSettingsPanel> createState() => _DashboardSettingsPanelState();
+}
+
+class _DashboardSettingsPanelState extends State<DashboardSettingsPanel> {
+  DashboardEditor get editor => widget.editor;
+
+  /// The open group: the first one the dashboard has.
+  late String _open = editor.dashboard.views.length > 1
+      ? 'order'
+      : 'idle_return';
+
+  @override
+  Widget build(BuildContext context) => _PanelShell(
+    title: l10n(context).nativeDashboardsDashboardSettings,
+    onClose: widget.onClose,
+    child: ListenableBuilder(
+      listenable: editor,
+      builder: (context, _) => _SchemaGroups(
+        groups: dashboardSettings(context, editor.dashboard),
+        open: _open,
+        onToggle: (key) => setState(() => _open = _open == key ? '' : key),
+        manager: widget.manager,
+        onChanged: (row, value, merge) => editor.apply(
+          row.applyDoc!(editor.doc, value),
+          merge: merge ? 'dashboard:${row.id}' : null,
+        ),
+      ),
+    ),
+  );
+}
+
 /// The settings of the view at [view]: its name, icon and how many
-/// sections it lays side by side at most, its column widths, the order of
-/// the view tabs, and
-/// Remove at the end when there are other views. Each change goes to the working copy at once.
+/// sections it lays side by side at most, its column widths, and Remove at
+/// the end when there are other views. Each change goes to the working
+/// copy at once.
 class ViewSettingsPanel extends StatefulWidget {
   const ViewSettingsPanel({
     super.key,
@@ -4123,15 +4229,12 @@ class _ViewSettingsPanelState extends State<ViewSettingsPanel> {
               context,
               view,
               edges: (side) => m.edge(view, side).round(),
-              views: views,
             ),
             open: _open,
             onToggle: (key) => setState(() => _open = _open == key ? '' : key),
             manager: widget.manager,
             onChanged: (row, value, merge) => editor.apply(
-              row.applyDoc != null
-                  ? row.applyDoc!(editor.doc, value)
-                  : replaceView(editor.doc, widget.view, row.apply!(value)),
+              replaceView(editor.doc, widget.view, row.apply!(value)),
               merge: merge ? 'view${widget.view}:${row.id}' : null,
             ),
             trailing: [

@@ -458,5 +458,10 @@
   "nativeDashboardsImportFileHint": "Upload een eerder geëxporteerd dashboard.",
   "nativeDashboardMoreInfoFailed": "Dit kon niet worden getoond. Tik om te sluiten.",
   "nativeDashboardsSizeHint": "Formaten zijn in logische pixels, de pixels van het scherm gedeeld door de schaal.",
-  "nativeDashboardsSizeThisKiosk": "Deze kiosk is {size} ({pixels})."
+  "nativeDashboardsSizeThisKiosk": "Deze kiosk is {size} ({pixels}).",
+  "nativeDashboardsDashboardSettings": "Dashboardinstellingen",
+  "nativeDashboardsReturnToView": "Terugkeren naar een weergave",
+  "nativeDashboardsReturnWhenIdle": "Terugkeren bij inactiviteit",
+  "nativeDashboardsReturnWhenIdleHint": "Keer na een periode van inactiviteit terug naar de gekozen weergave.",
+  "nativeDashboardsReturnAfter": "Terugkeren na"
 }

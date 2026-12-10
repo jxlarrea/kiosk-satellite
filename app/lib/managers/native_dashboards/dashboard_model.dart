@@ -50,6 +50,13 @@ const nativeCardTypes = {
 
 final dashboardPathPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
 
+/// How long a dashboard waits before it goes back to the view its
+/// `idle_return` names: the seconds a new one starts with, the least and
+/// the most.
+const idleReturnSeconds = 120;
+const idleReturnLeast = 10;
+const idleReturnMost = 86400;
+
 class NativeDashboard {
   NativeDashboard._(this.raw, this.views, this.docks);
 
@@ -154,6 +161,24 @@ class NativeDashboard {
   /// The view with [path], or the first view.
   DashboardView view(String? path) =>
       views.firstWhere((v) => v.path == path, orElse: () => views.first);
+
+  /// The view the dashboard goes back to when no one uses it and after how
+  /// many seconds, from its `idle_return` (`view` and `seconds`). Null
+  /// when it has none or the view it names is not one of its views, and
+  /// the dashboard then stays on the view it is on.
+  ({String view, int seconds})? get idleReturn {
+    final raw = this.raw['idle_return'];
+    if (raw is! Map) return null;
+    final view = _string(raw['view']);
+    if (view == null || !views.any((v) => v.path == view)) return null;
+    final seconds = raw['seconds'];
+    return (
+      view: view,
+      seconds: seconds is num && seconds.isFinite
+          ? seconds.round().clamp(idleReturnLeast, idleReturnMost)
+          : idleReturnSeconds,
+    );
+  }
 
   Map<String, Object?> toJson() => raw;
 }

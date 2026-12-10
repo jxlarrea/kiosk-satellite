@@ -458,5 +458,10 @@
   "nativeDashboardsImportFileHint": "Загрузите ранее экспортированную панель.",
   "nativeDashboardMoreInfoFailed": "Не удалось показать. Коснитесь, чтобы закрыть.",
   "nativeDashboardsSizeHint": "Размеры указаны в логических пикселях, то есть в пикселях экрана, делённых на его масштаб.",
-  "nativeDashboardsSizeThisKiosk": "Размер этого киоска {size} ({pixels})."
+  "nativeDashboardsSizeThisKiosk": "Размер этого киоска {size} ({pixels}).",
+  "nativeDashboardsDashboardSettings": "Настройки панели",
+  "nativeDashboardsReturnToView": "Возврат к виду",
+  "nativeDashboardsReturnWhenIdle": "Возвращаться при бездействии",
+  "nativeDashboardsReturnWhenIdleHint": "Возвращаться к выбранному виду после периода бездействия.",
+  "nativeDashboardsReturnAfter": "Возврат через"
 }

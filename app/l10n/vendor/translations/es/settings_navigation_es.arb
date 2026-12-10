@@ -458,5 +458,10 @@
   "nativeDashboardsImportFileHint": "Sube un panel exportado anteriormente.",
   "nativeDashboardMoreInfoFailed": "No se pudo mostrar. Toca para cerrar.",
   "nativeDashboardsSizeHint": "Los tamaños están en píxeles lógicos, los píxeles de la pantalla divididos por su escala.",
-  "nativeDashboardsSizeThisKiosk": "Este kiosko mide {size} ({pixels})."
+  "nativeDashboardsSizeThisKiosk": "Este kiosko mide {size} ({pixels}).",
+  "nativeDashboardsDashboardSettings": "Ajustes del panel",
+  "nativeDashboardsReturnToView": "Volver a una vista",
+  "nativeDashboardsReturnWhenIdle": "Volver tras inactividad",
+  "nativeDashboardsReturnWhenIdleHint": "Vuelve a la vista elegida después de un periodo de inactividad.",
+  "nativeDashboardsReturnAfter": "Volver después de"
 }

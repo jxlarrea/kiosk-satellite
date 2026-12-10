@@ -48584,6 +48584,71 @@
       ]
     }
   },
+  "nativeDashboardsDashboardSettings": "Ustawienia pulpitu",
+  "@nativeDashboardsDashboardSettings": {
+    "context": "Native Dashboards:Editor",
+    "description": "Editor button, item in the edit bar view menu on narrow screens and the title of the panel it opens: the settings of the whole dashboard, next to View settings for one view.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsReturnToView": "Powrót do widoku",
+  "@nativeDashboardsReturnToView": {
+    "context": "Native Dashboards:Editor",
+    "description": "Dashboard settings group: the dashboard goes back to one of its views after nobody has used it for a while.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsReturnWhenIdle": "Powrót po bezczynności",
+  "@nativeDashboardsReturnWhenIdle": {
+    "context": "Native Dashboards:Editor",
+    "description": "Dashboard settings switch: after a period with no touch, the dashboard goes back to the view picked under it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsReturnWhenIdleHint": "Po okresie bezczynności wraca do wybranego widoku.",
+  "@nativeDashboardsReturnWhenIdleHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Hint under the Return when idle switch in Dashboard settings.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsReturnAfter": "Powrót po",
+  "@nativeDashboardsReturnAfter": {
+    "context": "Native Dashboards:Editor",
+    "description": "Dashboard settings stepper under Return when idle: how long nobody uses the dashboard before it goes back to the picked view. Its value is shown in seconds, as 120 s.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Jasność adaptacyjna",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

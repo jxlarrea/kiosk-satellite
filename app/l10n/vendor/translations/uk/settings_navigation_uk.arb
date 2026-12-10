@@ -458,5 +458,10 @@
   "nativeDashboardsImportFileHint": "Завантажте раніше експортовану панель керування.",
   "nativeDashboardMoreInfoFailed": "Не вдалося показати. Торкніться, щоб закрити.",
   "nativeDashboardsSizeHint": "Розміри вказано в логічних пікселях, тобто пікселях екрана, поділених на його масштаб.",
-  "nativeDashboardsSizeThisKiosk": "Розмір цього кіоску {size} ({pixels})."
+  "nativeDashboardsSizeThisKiosk": "Розмір цього кіоску {size} ({pixels}).",
+  "nativeDashboardsDashboardSettings": "Налаштування панелі",
+  "nativeDashboardsReturnToView": "Повернення до подання",
+  "nativeDashboardsReturnWhenIdle": "Повертатися за бездіяльності",
+  "nativeDashboardsReturnWhenIdleHint": "Повертатися до вибраного подання після періоду бездіяльності.",
+  "nativeDashboardsReturnAfter": "Повернення через"
 }

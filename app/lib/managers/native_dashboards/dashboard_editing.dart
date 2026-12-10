@@ -519,10 +519,49 @@ Map<String, Object?> replaceView(
 }
 
 /// [doc] without the view at [view], or null for a dashboard's only view.
+/// A dashboard that went back to that view when idle no longer goes back
+/// anywhere, rather than to a view nobody picked.
 Map<String, Object?>? removeView(Map<String, Object?> doc, int view) {
   if (_views(doc).length <= 1) return null;
   final next = copyDashboardDoc(doc);
   _views(next).removeAt(view);
+  return withoutLostIdleReturn(next);
+}
+
+/// [doc] without an `idle_return` that names a view the dashboard does not
+/// have, as after that view was removed or the views were replaced from a
+/// file. Return when idle is then off and starts from the first view when
+/// turned on again. [doc] itself when there is nothing to drop.
+Map<String, Object?> withoutLostIdleReturn(Map<String, Object?> doc) {
+  final back = doc['idle_return'];
+  if (back == null) return doc;
+  final views = doc['views'];
+  final there =
+      back is Map &&
+      views is List &&
+      views.indexed.any(
+        (v) =>
+            v.$2 is Map && '${(v.$2 as Map)['path'] ?? v.$1}' == back['view'],
+      );
+  return there ? doc : ({...doc}..remove('idle_return'));
+}
+
+/// [doc] going back to the view at [path] after [seconds] with no one
+/// using it (`idle_return`), or staying where it is when [path] is null.
+Map<String, Object?> withIdleReturn(
+  Map<String, Object?> doc,
+  String? path, {
+  int seconds = idleReturnSeconds,
+}) {
+  final next = copyDashboardDoc(doc);
+  if (path == null) {
+    next.remove('idle_return');
+  } else {
+    next['idle_return'] = {
+      'view': path,
+      'seconds': seconds.clamp(idleReturnLeast, idleReturnMost),
+    };
+  }
   return next;
 }
 

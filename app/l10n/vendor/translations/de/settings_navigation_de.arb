@@ -458,5 +458,10 @@
   "nativeDashboardsImportFileHint": "Ein zuvor exportiertes Dashboard hochladen.",
   "nativeDashboardMoreInfoFailed": "Das konnte nicht angezeigt werden. Zum Schließen tippen.",
   "nativeDashboardsSizeHint": "Größen sind in logischen Pixeln angegeben, also den Pixeln des Bildschirms geteilt durch seine Skalierung.",
-  "nativeDashboardsSizeThisKiosk": "Dieser Kiosk hat {size} ({pixels})."
+  "nativeDashboardsSizeThisKiosk": "Dieser Kiosk hat {size} ({pixels}).",
+  "nativeDashboardsDashboardSettings": "Dashboard-Einstellungen",
+  "nativeDashboardsReturnToView": "Zu einer Ansicht zurückkehren",
+  "nativeDashboardsReturnWhenIdle": "Bei Inaktivität zurückkehren",
+  "nativeDashboardsReturnWhenIdleHint": "Kehrt nach einer bestimmten Zeit ohne Aktivität zur gewählten Ansicht zurück.",
+  "nativeDashboardsReturnAfter": "Zurückkehren nach"
 }

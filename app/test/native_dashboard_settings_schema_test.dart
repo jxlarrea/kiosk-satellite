@@ -143,22 +143,28 @@ void main() {
       row(viewGroups, 'column_widths').apply!(<int>[])['column_widths'],
       isNull,
     );
-    // One view has no order to set. Beside others, View order lists them
-    // with this one marked, and sets their order in the dashboard.
+    // The order of the views is the dashboard's own setting, not a view's.
     expect(viewGroups.any((g) => g.key == 'order'), isFalse);
-    final views = [
-      view,
-      DashboardView.fromJson({'path': 'lights', 'title': 'Lights'}, 1),
-      DashboardView.fromJson({'path': 'climate', 'title': 'Climate'}, 2),
-    ];
-    final ordered = viewSettings(
+    NativeDashboard dashboard(List<String> paths) => NativeDashboard.fromJson({
+      'schema': 1,
+      'id': 'd',
+      'path': 'd',
+      'views': [
+        for (final p in paths) {'path': p, 'title': p, 'sections': <Object?>[]},
+      ],
+    });
+    // One view has no order to set. Beside others, View order lists them
+    // and sets their order in the dashboard.
+    expect(dashboardSettings(context, dashboard(['home'])).map((g) => g.key), [
+      'idle_return',
+    ]);
+    final views = dashboard(['home', 'lights', 'climate']).views;
+    final ordered = dashboardSettings(
       context,
-      views[1],
-      edges: (_) => 16,
-      views: views,
+      dashboard(['home', 'lights', 'climate']),
     );
+    expect(ordered.map((g) => g.key), ['order', 'idle_return']);
     final order = row(ordered, 'view_order');
-    expect(order.shown, 'lights');
     expect(
       [for (final v in order.value as List) (v as Map)['path']],
       ['home', 'lights', 'climate'],
@@ -205,6 +211,87 @@ void main() {
       ],
       ['climate', 'ks://calendar', 'home', 'lights'],
     );
+  });
+
+  testWidgets('Dashboard settings pick the view a dashboard goes back to '
+      'when idle and how long it waits', (tester) async {
+    final context = await contextOf(tester);
+    Map<String, Object?> doc([Map<String, Object?>? back]) => {
+      'schema': 1,
+      'id': 'd',
+      'path': 'd',
+      'views': [
+        for (final p in ['home', 'lights', 'energy'])
+          {'path': p, 'title': p.toUpperCase(), 'sections': <Object?>[]},
+      ],
+      'idle_return': ?back,
+    };
+    List<SettingGroup> of(Map<String, Object?> d) =>
+        dashboardSettings(context, NativeDashboard.fromJson(d));
+
+    // Off until asked: the switch and its hint alone.
+    final off = of(doc());
+    expect(row(off, 'idle_return').value, isFalse);
+    expect(off.expand((g) => g.rows).map((r) => r.id), [
+      'view_order',
+      'idle_return',
+      'idle_return_note',
+    ]);
+    // On starts with the first view and two minutes.
+    final on = row(off, 'idle_return').applyDoc!(doc(), true);
+    expect(on['idle_return'], {'view': 'home', 'seconds': 120});
+
+    final groups = of(on);
+    expect(row(groups, 'idle_return').value, isTrue);
+    final view = row(groups, 'idle_return_view');
+    expect(view.kind, 'select');
+    expect(view.parent, 'idle_return');
+    expect(view.value, 'home');
+    expect(view.options, [
+      ('home', 'HOME'),
+      ('lights', 'LIGHTS'),
+      ('energy', 'ENERGY'),
+    ]);
+    // Another view keeps the time, and another time keeps the view.
+    final lights = view.applyDoc!(on, 'lights');
+    expect(lights['idle_return'], {'view': 'lights', 'seconds': 120});
+    final seconds = row(of(lights), 'idle_return_seconds');
+    expect(seconds.value, 120);
+    expect(seconds.shown, '120 s');
+    expect((seconds.least, seconds.most, seconds.step), (10, 86400, 10));
+    expect(seconds.applyDoc!(lights, seconds.cleaned(300))['idle_return'], {
+      'view': 'lights',
+      'seconds': 300,
+    });
+    // A number typed under the least becomes the least.
+    expect(seconds.cleaned(3), 10);
+    // Off again leaves nothing behind.
+    expect(
+      row(of(lights), 'idle_return').applyDoc!(lights, false),
+      isNot(contains('idle_return')),
+    );
+
+    // The view is kept by its path: the views changing places keeps it.
+    final moved = orderViews(lights, ['energy', 'lights', 'home']);
+    expect(NativeDashboard.fromJson(moved).idleReturn?.view, 'lights');
+    // Removing another view keeps it, and removing the view itself turns
+    // the return off rather than picking another.
+    final without = removeView(moved, 0)!;
+    expect(NativeDashboard.fromJson(without).idleReturn?.view, 'lights');
+    expect(removeView(without, 0), isNot(contains('idle_return')));
+    // A view that is not there, as in a file changed by hand, is no view to
+    // go back to.
+    expect(
+      NativeDashboard.fromJson(doc({'view': 'gone', 'seconds': 60})).idleReturn,
+      isNull,
+    );
+    // No time, or one out of range, reads as the usual and the bounds.
+    final none = NativeDashboard.fromJson(doc({'view': 'home'})).idleReturn;
+    expect(none?.seconds, 120);
+    final short = NativeDashboard.fromJson(
+      doc({'view': 'home', 'seconds': 1}),
+    ).idleReturn;
+    expect(short?.seconds, 10);
   });
 
   testWidgets('a Mini graph turns min, max and average on under Show', (

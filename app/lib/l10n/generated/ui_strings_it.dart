@@ -13033,6 +13033,22 @@ class UiStringsIt extends UiStrings {
       'Carica una plancia esportata in precedenza.';
 
   @override
+  String get nativeDashboardsDashboardSettings => 'Impostazioni della plancia';
+
+  @override
+  String get nativeDashboardsReturnToView => 'Torna a una vista';
+
+  @override
+  String get nativeDashboardsReturnWhenIdle => 'Torna dopo l\'inattività';
+
+  @override
+  String get nativeDashboardsReturnWhenIdleHint =>
+      'Torna alla vista scelta dopo un periodo di inattività.';
+
+  @override
+  String get nativeDashboardsReturnAfter => 'Torna dopo';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosità adattiva';
 
   @override

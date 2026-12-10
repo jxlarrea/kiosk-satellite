@@ -12975,6 +12975,22 @@ class UiStringsPl extends UiStrings {
       'Prześlij wcześniej wyeksportowany pulpit.';
 
   @override
+  String get nativeDashboardsDashboardSettings => 'Ustawienia pulpitu';
+
+  @override
+  String get nativeDashboardsReturnToView => 'Powrót do widoku';
+
+  @override
+  String get nativeDashboardsReturnWhenIdle => 'Powrót po bezczynności';
+
+  @override
+  String get nativeDashboardsReturnWhenIdleHint =>
+      'Po okresie bezczynności wraca do wybranego widoku.';
+
+  @override
+  String get nativeDashboardsReturnAfter => 'Powrót po';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override

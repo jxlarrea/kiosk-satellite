@@ -46,6 +46,8 @@ The swipe holds a picture of the view it lands on until the page has built that 
 
 **Return to home dashboard view** goes back to the view picked for the place you are on, not to the default dashboard. Swipe to another dashboard view and that one is where the page returns.
 
+That setting is for Home Assistant dashboard views. A native dashboard goes back to a view of its own with **Return when idle** in its [Dashboard settings](native-dashboards.md#dashboard-settings).
+
 If the page moves to a dashboard view of the layout on its own, such as through a navigation card or the Dashboard view select in Home Assistant, the layout follows: that view is the one you swipe from next.
 
 ### A layout without dashboard views

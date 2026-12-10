@@ -458,5 +458,10 @@
   "nativeDashboardsImportFileHint": "Carica una plancia esportata in precedenza.",
   "nativeDashboardMoreInfoFailed": "Impossibile mostrarlo. Tocca per chiudere.",
   "nativeDashboardsSizeHint": "Le dimensioni sono in pixel logici, cioè i pixel dello schermo divisi per la sua scala.",
-  "nativeDashboardsSizeThisKiosk": "Questo kiosk misura {size} ({pixels})."
+  "nativeDashboardsSizeThisKiosk": "Questo kiosk misura {size} ({pixels}).",
+  "nativeDashboardsDashboardSettings": "Impostazioni della plancia",
+  "nativeDashboardsReturnToView": "Torna a una vista",
+  "nativeDashboardsReturnWhenIdle": "Torna dopo l'inattività",
+  "nativeDashboardsReturnWhenIdleHint": "Torna alla vista scelta dopo un periodo di inattività.",
+  "nativeDashboardsReturnAfter": "Torna dopo"
 }

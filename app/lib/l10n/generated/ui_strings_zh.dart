@@ -12284,6 +12284,21 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsImportFileHint => '上传之前导出的仪表盘。';
 
   @override
+  String get nativeDashboardsDashboardSettings => '仪表板设置';
+
+  @override
+  String get nativeDashboardsReturnToView => '返回视图';
+
+  @override
+  String get nativeDashboardsReturnWhenIdle => '无操作时返回';
+
+  @override
+  String get nativeDashboardsReturnWhenIdleHint => '一段时间无操作后，返回所选视图。';
+
+  @override
+  String get nativeDashboardsReturnAfter => '返回等待时间';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -30632,6 +30647,21 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsImportFileHint => '上传之前导出的仪表盘。';
+
+  @override
+  String get nativeDashboardsDashboardSettings => '仪表板设置';
+
+  @override
+  String get nativeDashboardsReturnToView => '返回视图';
+
+  @override
+  String get nativeDashboardsReturnWhenIdle => '无操作时返回';
+
+  @override
+  String get nativeDashboardsReturnWhenIdleHint => '一段时间无操作后，返回所选视图。';
+
+  @override
+  String get nativeDashboardsReturnAfter => '返回等待时间';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

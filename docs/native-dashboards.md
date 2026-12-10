@@ -59,12 +59,12 @@ The pencil beside a dashboard opens the editor where you are: on the kiosk's scr
 
 The editor shows the dashboard as it looks on the kiosk, with a slot to add a card to each section and a slot to add a section to each view. Every change is saved on the kiosk as you make it.
 
-The bar at the top has the view you are editing, its **View settings**, then:
+The editor's bar has **Dashboard settings**, the view you are editing and its **View settings**, then:
 
 | Control | What it does |
 | --- | --- |
-| Viewport | Remote admin only. Draws the dashboard at the size of this kiosk, of a common device such as the Echo Show 5 or the Galaxy Tab A8, of a tablet, of a phone or a custom size. |
-| Theme | Previews it in light or dark. |
+| Viewport | Remote admin only. Draws the dashboard at the size of this kiosk, of a common device such as the Echo Show 5, the Portal Go or the Galaxy Tab A8, of a phone or a custom size. The button shows the name of the size and its list shows each size in logical pixels. |
+| Theme | Remote admin only. Previews it in light or dark. The icon shows which is picked. |
 | Undo and Redo | Step back and forward through this edit session. |
 | Add | Adds a card, a section or a dock. A new view is added from the list of views. |
 | Discard | Puts back the dashboard as it was when the editor opened. |
@@ -293,6 +293,23 @@ A view takes the same conditions in **View settings**. While they are not met, N
 ### Views
 
 **View settings** has the view's name and icon, **Max number of sections wide**, the column widths and the margins around the view. Each view also has a **Header** and a **Footer**, full width rows of cards above and below its sections.
+
+### Dashboard settings
+
+**Dashboard settings** has what belongs to the whole dashboard. In the kiosk's editor it is the gear at the start of the bar. On a narrow screen such as a phone it is in the view menu, under **Add view**.
+
+**View order** lists the views of a dashboard with more than one. Drag a view to change the order of the views.
+
+**Return to view** takes the dashboard back to one of its views after no one has used it for a while, such as from **Energy** back to **Home** on a wall panel. Turn on **Return when idle**, pick the **View** and set **Return after**, from 10 seconds. It starts with the first view and 120 seconds.
+
+- Each dashboard has its own setting. A dashboard opened over another one follows its own and stays open.
+- The time starts again with every touch and every change of view. It waits during a voice turn, while a camera view is open, in **Hold mode** and while the dashboard is edited.
+- More info and popups left open close when the dashboard goes back.
+- When the screensaver starts first, the dashboard goes back right then, so the view is there when the screen wakes. With Now Playing's **After dismissing** set to **Last view**, a screensaver that starts on Now Playing leaves the dashboard where it is.
+- The view is kept by its path, so it stays the same view when the views change places. Removing that view turns **Return when idle** off, and so does replacing the dashboard from a file that does not have it. Turned on again, it starts with the first view.
+- A view whose [visibility](#visibility) conditions are not met still opens, as it does from a link that names it.
+
+In a dashboard's file the setting is `idle_return`, with the view's path as `view` and the time as `seconds`.
 
 ### Docks
 

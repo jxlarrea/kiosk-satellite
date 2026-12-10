@@ -3915,6 +3915,13 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsFromTemplateEntitiesHint': (s) =>
       s.nativeDashboardsFromTemplateEntitiesHint,
   'nativeDashboardsImportFileHint': (s) => s.nativeDashboardsImportFileHint,
+  'nativeDashboardsDashboardSettings': (s) =>
+      s.nativeDashboardsDashboardSettings,
+  'nativeDashboardsReturnToView': (s) => s.nativeDashboardsReturnToView,
+  'nativeDashboardsReturnWhenIdle': (s) => s.nativeDashboardsReturnWhenIdle,
+  'nativeDashboardsReturnWhenIdleHint': (s) =>
+      s.nativeDashboardsReturnWhenIdleHint,
+  'nativeDashboardsReturnAfter': (s) => s.nativeDashboardsReturnAfter,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

@@ -12967,6 +12967,22 @@ class UiStringsUk extends UiStrings {
       'Завантажте раніше експортовану панель керування.';
 
   @override
+  String get nativeDashboardsDashboardSettings => 'Налаштування панелі';
+
+  @override
+  String get nativeDashboardsReturnToView => 'Повернення до подання';
+
+  @override
+  String get nativeDashboardsReturnWhenIdle => 'Повертатися за бездіяльності';
+
+  @override
+  String get nativeDashboardsReturnWhenIdleHint =>
+      'Повертатися до вибраного подання після періоду бездіяльності.';
+
+  @override
+  String get nativeDashboardsReturnAfter => 'Повернення через';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

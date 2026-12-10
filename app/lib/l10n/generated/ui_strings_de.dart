@@ -13098,6 +13098,22 @@ class UiStringsDe extends UiStrings {
       'Ein zuvor exportiertes Dashboard hochladen.';
 
   @override
+  String get nativeDashboardsDashboardSettings => 'Dashboard-Einstellungen';
+
+  @override
+  String get nativeDashboardsReturnToView => 'Zu einer Ansicht zurückkehren';
+
+  @override
+  String get nativeDashboardsReturnWhenIdle => 'Bei Inaktivität zurückkehren';
+
+  @override
+  String get nativeDashboardsReturnWhenIdleHint =>
+      'Kehrt nach einer bestimmten Zeit ohne Aktivität zur gewählten Ansicht zurück.';
+
+  @override
+  String get nativeDashboardsReturnAfter => 'Zurückkehren nach';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';
 
   @override

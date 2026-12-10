@@ -45,6 +45,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     required String Function() language,
     Future<Directory> Function()? directory,
     DashboardHaSocket? socket,
+    this._idleReturnUnit = const Duration(seconds: 1),
   }) : _directory = directory ?? _defaultDirectory,
        _baseUrl = baseUrl,
        _token = token,
@@ -759,6 +760,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     popup.addListener(() {
       if (popup.value == null) refuse();
     });
+    _followIdleReturn();
     _follow();
   }
 
@@ -960,6 +962,123 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     openedAt = null;
   }
 
+  // ── Back to a view when no one uses the dashboard ───────────────────
+  // A dashboard's own `idle_return` names one of its views and a time.
+  // The clock runs for the dashboard on screen, the one opened over the
+  // kiosk or else the start dashboard, and starts again with every touch
+  // and every change of view. It waits while the dashboard is edited,
+  // during a voice turn, under a camera view and while the view is held.
+  // A screensaver that starts first takes the dashboard back at once,
+  // behind it, so the view is there when the screen wakes.
+
+  /// One "second" of the clock, which a test can shorten, as the Hold
+  /// mode's release clock lets it.
+  final Duration _idleReturnUnit;
+
+  Timer? _idleReturnTimer;
+  Timer? _idleReturnVoiceCeiling;
+  bool _idleReturnScreensaver = false;
+  bool _idleReturnVoice = false;
+  bool _idleReturnCamera = false;
+  final _idleReturnSubs = <StreamSubscription<Object?>>[];
+
+  /// Whether the view on screen is pinned, as Hold mode pins it. Set by
+  /// the container, which calls [idleReturnMoved] when that changes.
+  bool Function() viewHeld = () => false;
+
+  /// Whether a screensaver that starts on Now Playing leaves the dashboard
+  /// on the view it is on, as Now Playing's After dismissing asks with
+  /// Last view. Set by the container.
+  bool Function() keepsViewUnderNowPlaying = () => false;
+
+  /// Starts the clock again after what holds it changed.
+  void idleReturnMoved() => _armIdleReturn();
+
+  /// The dashboard on screen and the path of its view: the one opened
+  /// over the kiosk, else the start dashboard.
+  ({NativeDashboard dashboard, ValueNotifier<String?> path})? get _onScreen {
+    if (current.value case final d?) return (dashboard: d, path: viewPath);
+    if (home.value case final d?) return (dashboard: d, path: homeViewPath);
+    return null;
+  }
+
+  void _followIdleReturn() {
+    for (final n in <Listenable>[
+      current,
+      viewPath,
+      home,
+      homeViewPath,
+      editor,
+    ]) {
+      n.addListener(_armIdleReturn);
+    }
+    _idleReturnSubs.addAll([
+      bus.on<ActivityDetected>().listen((_) => _armIdleReturn()),
+      bus.on<ScreensaverStateChanged>().listen((e) {
+        _idleReturnScreensaver = e.active;
+        if (e.active && !(e.nowPlaying && keepsViewUnderNowPlaying())) {
+          _returnWhenIdle();
+        }
+        _armIdleReturn();
+      }),
+      // Music is no turn: it plays behind whatever is on screen.
+      bus.on<VoiceInteractionChanged>().listen((e) {
+        if (e.reason == 'media') return;
+        _idleReturnVoice = e.active;
+        _idleReturnVoiceCeiling?.cancel();
+        // An end that never comes, as after a crash mid turn, holds the
+        // clock no longer than this.
+        if (e.active) {
+          _idleReturnVoiceCeiling = Timer(const Duration(minutes: 3), () {
+            _idleReturnVoice = false;
+            _armIdleReturn();
+          });
+        }
+        _armIdleReturn();
+      }),
+      bus.on<CameraViewStateChanged>().listen((e) {
+        _idleReturnCamera = e.active;
+        _armIdleReturn();
+      }),
+    ]);
+    _armIdleReturn();
+  }
+
+  bool get _idleReturnHeld =>
+      editor.value != null ||
+      _idleReturnVoice ||
+      _idleReturnCamera ||
+      viewHeld();
+
+  void _armIdleReturn() {
+    _idleReturnTimer?.cancel();
+    _idleReturnTimer = null;
+    if (_idleReturnScreensaver || _idleReturnHeld) return;
+    final back = _onScreen?.dashboard.idleReturn;
+    if (back == null) return;
+    _idleReturnTimer = Timer(_idleReturnUnit * back.seconds, () {
+      _idleReturnTimer = null;
+      _returnWhenIdle();
+    });
+  }
+
+  /// Takes the dashboard on screen to the view its `idle_return` names and
+  /// closes what was left open over it.
+  void _returnWhenIdle() {
+    final shown = _onScreen;
+    final back = shown?.dashboard.idleReturn;
+    if (shown == null || back == null || _idleReturnHeld) return;
+    closeMoreInfo();
+    popup.value = null;
+    answerConfirmation(false);
+    if (shown.path.value == back.view) return;
+    log.info(
+      name,
+      'idle: ${shown.dashboard.path} goes back to its view ${back.view}',
+    );
+    _show(shown.dashboard, back.view, shown.path);
+  }
+
   /// Opens the more info dialog of [entityId] over the dashboard.
   /// [opens] is how a cover opens, from the card that opened the dialog
   /// (its `opens`), for the dialog to draw it so.
@@ -1012,7 +1131,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// [base] is the revision the change was made on, when it is older than
   /// the stored one.
   Future<NativeDashboard> put(Map<String, Object?> doc, {String? base}) async {
-    final d = NativeDashboard.fromJson(doc);
+    // However the views changed, in an editor, from a file or over the
+    // API: a dashboard that went back to a view it no longer has stops
+    // going back, and its document says so.
+    final d = NativeDashboard.fromJson(withoutLostIdleReturn(doc));
     final token = _fleetToken;
     final transport = fleetTransport;
     if (token != null && transport != null) {
@@ -2836,6 +2958,11 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     socket.connected.removeListener(_reachMoved);
     _unreachableGrace?.cancel();
     await _network?.cancel();
+    _idleReturnTimer?.cancel();
+    _idleReturnVoiceCeiling?.cancel();
+    for (final sub in _idleReturnSubs) {
+      await sub.cancel();
+    }
     _cacheWrite?.cancel();
     socket.dispose();
     entities.dispose();

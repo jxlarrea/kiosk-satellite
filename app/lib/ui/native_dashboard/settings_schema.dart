@@ -161,9 +161,9 @@ class SettingRow {
         list: list,
       );
 
-  /// For a setting of the whole dashboard shown with a part, such as the
-  /// order of the views in View settings: the dashboard document with the
-  /// value set, in place of [apply]'s part.
+  /// For a setting of the whole dashboard, as every row of Dashboard
+  /// settings is: the dashboard document with the value set, in place of
+  /// [apply]'s part.
   final Map<String, Object?> Function(Map<String, Object?> doc, Object? value)?
   applyDoc;
 
@@ -2510,7 +2510,6 @@ List<SettingGroup> viewSettings(
   BuildContext context,
   DashboardView view, {
   required int Function(String side) edges,
-  List<DashboardView> views = const [],
 }) {
   final l = l10n(context);
   final raw = view.raw;
@@ -2586,8 +2585,19 @@ List<SettingGroup> viewSettings(
     SettingGroup('visibility', l.screensaverOverlayVisibility, [
       _visibility(context, raw),
     ]),
-    // The order of the view tabs, dragged in a list, with the view whose
-    // settings these are marked.
+  ];
+}
+
+/// The settings of the whole dashboard [d], as the Dashboard settings
+/// panel groups them: the order of its views, and the view it goes back to
+/// when no one uses it with how long it waits. Each row changes the
+/// dashboard's document ([SettingRow.applyDoc]).
+List<SettingGroup> dashboardSettings(BuildContext context, NativeDashboard d) {
+  final l = l10n(context);
+  final views = d.views;
+  final back = d.idleReturn;
+  return [
+    // The order of the view tabs, dragged in a list.
     if (views.length > 1)
       SettingGroup('order', l.nativeDashboardsViewOrder, [
         SettingRow(
@@ -2602,13 +2612,57 @@ List<SettingGroup> viewSettings(
                 'icon': v.icon ?? 'mdi:view-dashboard-outline',
               },
           ],
-          shown: view.path,
           applyDoc: (doc, v) => orderViews(doc, [
             if (v is List)
               for (final x in v) x is Map ? '${x['path'] ?? ''}' : '$x',
           ]),
         ),
       ]),
+    // The view is kept by its path, so it stays the same view when the
+    // views change places. Turning it on starts with the first view.
+    SettingGroup('idle_return', l.nativeDashboardsReturnToView, [
+      SettingRow(
+        id: 'idle_return',
+        kind: 'switch',
+        title: l.nativeDashboardsReturnWhenIdle,
+        value: back != null,
+        applyDoc: (doc, v) =>
+            withIdleReturn(doc, v == true ? views.first.path : null),
+      ),
+      if (back != null) ...[
+        SettingRow(
+          id: 'idle_return_view',
+          parent: 'idle_return',
+          kind: 'select',
+          title: l.libraryView,
+          value: back.view,
+          options: [for (final v in views) (v.path, v.title)],
+          applyDoc: (doc, v) =>
+              withIdleReturn(doc, '$v', seconds: back.seconds),
+        ),
+        SettingRow(
+          id: 'idle_return_seconds',
+          parent: 'idle_return',
+          kind: 'step',
+          title: l.nativeDashboardsReturnAfter,
+          value: back.seconds,
+          shown: '${back.seconds} s',
+          min: idleReturnLeast,
+          max: idleReturnMost,
+          step: 10,
+          applyDoc: (doc, v) => withIdleReturn(
+            doc,
+            back.view,
+            seconds: v is num ? v.round() : back.seconds,
+          ),
+        ),
+      ],
+      SettingRow(
+        id: 'idle_return_note',
+        kind: 'note',
+        title: l.nativeDashboardsReturnWhenIdleHint,
+      ),
+    ]),
   ];
 }
 

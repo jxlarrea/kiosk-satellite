@@ -12924,6 +12924,22 @@ class UiStringsVi extends UiStrings {
       'Tải lên bảng điều khiển đã xuất trước đó.';
 
   @override
+  String get nativeDashboardsDashboardSettings => 'Cài đặt bảng điều khiển';
+
+  @override
+  String get nativeDashboardsReturnToView => 'Quay về một chế độ xem';
+
+  @override
+  String get nativeDashboardsReturnWhenIdle => 'Quay về khi không hoạt động';
+
+  @override
+  String get nativeDashboardsReturnWhenIdleHint =>
+      'Quay về chế độ xem đã chọn sau một khoảng thời gian không hoạt động.';
+
+  @override
+  String get nativeDashboardsReturnAfter => 'Quay về sau';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Độ sáng thích ứng';
 
   @override

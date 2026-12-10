@@ -458,5 +458,10 @@
   "nativeDashboardsImportFileHint": "Prześlij wcześniej wyeksportowany pulpit.",
   "nativeDashboardMoreInfoFailed": "Nie udało się tego pokazać. Dotknij, aby zamknąć.",
   "nativeDashboardsSizeHint": "Rozmiary są w pikselach logicznych, czyli pikselach ekranu podzielonych przez jego skalę.",
-  "nativeDashboardsSizeThisKiosk": "Ten kiosk ma {size} ({pixels})."
+  "nativeDashboardsSizeThisKiosk": "Ten kiosk ma {size} ({pixels}).",
+  "nativeDashboardsDashboardSettings": "Ustawienia pulpitu",
+  "nativeDashboardsReturnToView": "Powrót do widoku",
+  "nativeDashboardsReturnWhenIdle": "Powrót po bezczynności",
+  "nativeDashboardsReturnWhenIdleHint": "Po okresie bezczynności wraca do wybranego widoku.",
+  "nativeDashboardsReturnAfter": "Powrót po"
 }

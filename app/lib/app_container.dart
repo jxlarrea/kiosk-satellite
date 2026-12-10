@@ -884,6 +884,15 @@ class AppContainer {
     browser.pageNeeded.addListener(nativeDashboards.placeHome);
     browser.pageNeeded.addListener(nativeDashboards.statusMoved);
     nativeDashboards.setHomeLink(settings.get(startUrl));
+    // A dashboard that goes back to a view when idle stays where it is in
+    // Hold mode, and under a Now Playing whose After dismissing is Last
+    // view.
+    nativeDashboards.viewHeld = () => settings.get(haHoldMode);
+    nativeDashboards.keepsViewUnderNowPlaying = () =>
+        settings.get(sendspinFullscreenReturn) == 'last';
+    bus.on<SettingChanged>().listen((e) {
+      if (e.key == haHoldMode.key) nativeDashboards.idleReturnMoved();
+    });
     // A start dashboard that is gone gives way to Home Assistant's default
     // dashboard, the page a native start URL keeps under it.
     nativeDashboards.onHomeGone = () async {

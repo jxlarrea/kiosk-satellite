@@ -13060,6 +13060,22 @@ class UiStringsFr extends UiStrings {
       'Téléverser un tableau de bord exporté auparavant.';
 
   @override
+  String get nativeDashboardsDashboardSettings => 'Réglages du tableau de bord';
+
+  @override
+  String get nativeDashboardsReturnToView => 'Retour à une vue';
+
+  @override
+  String get nativeDashboardsReturnWhenIdle => 'Revenir après une inactivité';
+
+  @override
+  String get nativeDashboardsReturnWhenIdleHint =>
+      'Revenir à la vue choisie après une période d\'inactivité.';
+
+  @override
+  String get nativeDashboardsReturnAfter => 'Revenir après';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
 
   @override

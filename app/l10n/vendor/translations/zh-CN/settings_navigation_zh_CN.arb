@@ -458,5 +458,10 @@
   "nativeDashboardsImportFileHint": "上传之前导出的仪表盘。",
   "nativeDashboardMoreInfoFailed": "无法显示。轻触关闭。",
   "nativeDashboardsSizeHint": "尺寸以逻辑像素为单位，即屏幕像素除以其缩放比例。",
-  "nativeDashboardsSizeThisKiosk": "此 Kiosk 设备为 {size}（{pixels}）。"
+  "nativeDashboardsSizeThisKiosk": "此 Kiosk 设备为 {size}（{pixels}）。",
+  "nativeDashboardsDashboardSettings": "仪表板设置",
+  "nativeDashboardsReturnToView": "返回视图",
+  "nativeDashboardsReturnWhenIdle": "无操作时返回",
+  "nativeDashboardsReturnWhenIdleHint": "一段时间无操作后，返回所选视图。",
+  "nativeDashboardsReturnAfter": "返回等待时间"
 }

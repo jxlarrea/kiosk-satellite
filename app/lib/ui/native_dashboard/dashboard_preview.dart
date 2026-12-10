@@ -115,7 +115,8 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
   }
 
   /// The settings description of the part [p] names (`target` card,
-  /// section or view of the dashboard `id`), as the panels group it,
+  /// section, dock or view of the dashboard `id`, or `dashboard` for the
+  /// dashboard itself), as the panels group it,
   /// with the document it was read from.
   ({List<SettingGroup> groups, Map<String, Object?> part, String title})?
   _describe(Map<String, Object?> p, NativeDashboard d) {
@@ -199,10 +200,16 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
               context,
               view,
               edges: (side) => m.edge(view, side).round(),
-              views: d.views,
             ),
             part: view.raw,
             title: l.nativeDashboardsViewSettings,
+          );
+        // The whole dashboard: every row changes its document.
+        case 'dashboard':
+          return (
+            groups: dashboardSettings(context, d),
+            part: doc,
+            title: l.nativeDashboardsDashboardSettings,
           );
       }
     } on RangeError {
@@ -600,11 +607,12 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
         Command(
           name: 'dashboardSettings',
           description:
-              'The settings of a native dashboard card, section or view as '
-              'the panels group them, for the remote editor.',
+              'The settings of a native dashboard card, section, dock or '
+              'view, or of the dashboard itself, as the panels group them, '
+              'for the remote editor.',
           params: const {
             'id': 'the dashboard id',
-            'target': 'card, section or view',
+            'target': 'card, section, dock, view or dashboard',
             'at': 'a card: {view, section, card}',
             'child':
                 "optional: a card inside it, by its place in each holder on "
@@ -629,12 +637,12 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
         Command(
           name: 'dashboardSetting',
           description:
-              'Set one setting of a native dashboard card, section or view, '
-              'by its row id, and save it.',
+              'Set one setting of a native dashboard card, section, dock or '
+              'view, or of the dashboard itself, by its row id, and save it.',
           params: const {
             'id': 'the dashboard id',
             'rev': 'the revision the change was made on',
-            'target': 'card, section or view',
+            'target': 'card, section, dock, view or dashboard',
             'child':
                 "optional: a card inside it, by its place in each holder on "
                 'the way down, as a number or a list of numbers',

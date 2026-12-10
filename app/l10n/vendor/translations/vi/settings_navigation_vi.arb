@@ -458,5 +458,10 @@
   "nativeDashboardsImportNewerFile": "Bảng điều khiển này thuộc phiên bản Kiosk Satellite mới hơn. Hãy cập nhật ứng dụng để nhập.",
   "nativeDashboardsImportMissingPlugins": "Một số thẻ cần các plugin chưa được cài đặt: {plugins}",
   "nativeDashboardsFromTemplateEntitiesHint": "Sử dụng các thực thể Home Assistant của bạn và tùy chỉnh theo màn hình.",
-  "nativeDashboardsImportFileHint": "Tải lên bảng điều khiển đã xuất trước đó."
+  "nativeDashboardsImportFileHint": "Tải lên bảng điều khiển đã xuất trước đó.",
+  "nativeDashboardsDashboardSettings": "Cài đặt bảng điều khiển",
+  "nativeDashboardsReturnToView": "Quay về một chế độ xem",
+  "nativeDashboardsReturnWhenIdle": "Quay về khi không hoạt động",
+  "nativeDashboardsReturnWhenIdleHint": "Quay về chế độ xem đã chọn sau một khoảng thời gian không hoạt động.",
+  "nativeDashboardsReturnAfter": "Quay về sau"
 }

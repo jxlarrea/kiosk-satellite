@@ -13056,6 +13056,22 @@ class UiStringsEs extends UiStrings {
       'Sube un panel exportado anteriormente.';
 
   @override
+  String get nativeDashboardsDashboardSettings => 'Ajustes del panel';
+
+  @override
+  String get nativeDashboardsReturnToView => 'Volver a una vista';
+
+  @override
+  String get nativeDashboardsReturnWhenIdle => 'Volver tras inactividad';
+
+  @override
+  String get nativeDashboardsReturnWhenIdleHint =>
+      'Vuelve a la vista elegida después de un periodo de inactividad.';
+
+  @override
+  String get nativeDashboardsReturnAfter => 'Volver después de';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override

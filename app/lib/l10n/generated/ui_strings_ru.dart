@@ -12943,6 +12943,22 @@ class UiStringsRu extends UiStrings {
       'Загрузите ранее экспортированную панель.';
 
   @override
+  String get nativeDashboardsDashboardSettings => 'Настройки панели';
+
+  @override
+  String get nativeDashboardsReturnToView => 'Возврат к виду';
+
+  @override
+  String get nativeDashboardsReturnWhenIdle => 'Возвращаться при бездействии';
+
+  @override
+  String get nativeDashboardsReturnWhenIdleHint =>
+      'Возвращаться к выбранному виду после периода бездействия.';
+
+  @override
+  String get nativeDashboardsReturnAfter => 'Возврат через';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

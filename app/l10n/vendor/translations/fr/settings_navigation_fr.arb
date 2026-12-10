@@ -458,5 +458,10 @@
   "nativeDashboardsImportFileHint": "Téléverser un tableau de bord exporté auparavant.",
   "nativeDashboardMoreInfoFailed": "Impossible d'afficher ceci. Touchez pour fermer.",
   "nativeDashboardsSizeHint": "Les tailles sont en pixels logiques, soit les pixels de l'écran divisés par son échelle.",
-  "nativeDashboardsSizeThisKiosk": "Ce kiosque mesure {size} ({pixels})."
+  "nativeDashboardsSizeThisKiosk": "Ce kiosque mesure {size} ({pixels}).",
+  "nativeDashboardsDashboardSettings": "Réglages du tableau de bord",
+  "nativeDashboardsReturnToView": "Retour à une vue",
+  "nativeDashboardsReturnWhenIdle": "Revenir après une inactivité",
+  "nativeDashboardsReturnWhenIdleHint": "Revenir à la vue choisie après une période d'inactivité.",
+  "nativeDashboardsReturnAfter": "Revenir après"
 }

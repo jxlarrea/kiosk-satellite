@@ -2023,8 +2023,11 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    Future<void> pumpEditor(WidgetTester tester) async {
-      tester.view.physicalSize = const Size(1400, 1000);
+    Future<void> pumpEditor(
+      WidgetTester tester, {
+      Size size = const Size(1400, 1000),
+    }) async {
+      tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
@@ -3709,10 +3712,13 @@ void main() {
       );
       await tester.pump();
       expect(views().last.maxColumns, 3);
-      // View order lists the views, this one marked. Dragged by its
-      // handle above the first, it goes first and its settings stay open.
-      await tester.tap(find.text('View order'));
+      // The order of the views is in Dashboard settings, which the bar
+      // opens in place of the view's. A view dragged by its handle above
+      // the first goes first.
+      await tester.tap(find.byTooltip('Dashboard settings'));
       await tester.pumpAndSettle();
+      expect(find.text('Dashboard settings'), findsOneWidget);
+      expect(find.text('View settings'), findsNothing);
       final order = find.ancestor(
         of: find.text('View order'),
         matching: find.byType(ListView),
@@ -3730,9 +3736,23 @@ void main() {
       await drag.up();
       await tester.pumpAndSettle();
       expect(views().first.title, 'Living');
-      expect(find.text('View settings'), findsOneWidget);
-      await tester.tap(find.text('General'));
+      // Return when idle starts with the first view and two minutes, and
+      // then offers the view and the time.
+      Object? back() => manager.editor.value!.doc['idle_return'];
+      await tester.tap(find.text('Return to view'));
       await tester.pumpAndSettle();
+      expect(find.text('Return after'), findsNothing);
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      expect(back(), {'view': views().first.path, 'seconds': 120});
+      expect(find.text('Return after'), findsOneWidget);
+      expect(find.text('120 s'), findsOneWidget);
+      // The view's own settings take the panel back.
+      await tester.tap(find.byTooltip('View'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('View settings'));
+      await tester.pumpAndSettle();
+      expect(find.text('Dashboard settings'), findsNothing);
       expect(
         tester.widget<TextField>(find.byType(TextField).first).controller?.text,
         'Living',
@@ -3745,6 +3765,27 @@ void main() {
       await tester.pumpAndSettle();
       expect(views().length, 1);
       expect(manager.viewPath.value, views().single.path);
+      // The view the dashboard went back to is gone, and so is the return.
+      expect(back(), isNull);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a narrow screen opens Dashboard settings from the view '
+        'menu', (tester) async {
+      manager.edit('office');
+      seedStates();
+      // A phone: the bar is drawn smaller than it is to fit, so it takes
+      // no button more.
+      await pumpEditor(tester, size: const Size(390, 844));
+      expect(find.byTooltip('Dashboard settings'), findsNothing);
+      await tester.tap(find.byTooltip('View'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Dashboard settings'));
+      await tester.pumpAndSettle();
+      // The panel is up, with the one group a dashboard of one view has.
+      expect(find.text('Dashboard settings'), findsOneWidget);
+      expect(find.text('View order'), findsNothing);
+      expect(find.text('Return when idle'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

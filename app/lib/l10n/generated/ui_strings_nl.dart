@@ -12985,6 +12985,22 @@ class UiStringsNl extends UiStrings {
       'Upload een eerder geëxporteerd dashboard.';
 
   @override
+  String get nativeDashboardsDashboardSettings => 'Dashboardinstellingen';
+
+  @override
+  String get nativeDashboardsReturnToView => 'Terugkeren naar een weergave';
+
+  @override
+  String get nativeDashboardsReturnWhenIdle => 'Terugkeren bij inactiviteit';
+
+  @override
+  String get nativeDashboardsReturnWhenIdleHint =>
+      'Keer na een periode van inactiviteit terug naar de gekozen weergave.';
+
+  @override
+  String get nativeDashboardsReturnAfter => 'Terugkeren na';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override
