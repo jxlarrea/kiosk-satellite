@@ -317,7 +317,9 @@ class AppContainer {
       settings,
       voiceTimers,
     );
-    companion = CompanionManager(bus, commands, log, settings, voice);
+    companion = CompanionManager(bus, commands, log, settings, voice)
+      ..ducks = (() => sendspin.duckTargets);
+    sendspin.companionDucks = () => companion.activeDucks;
     alarms = AlarmManager(bus, commands, log, settings)
       ..screensaverModeOverride = (() => screensaver.modeOverride.value)
       ..screensaverTakesAlarms = plugins.screensaverAlarms;

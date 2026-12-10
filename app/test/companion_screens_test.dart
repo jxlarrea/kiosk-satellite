@@ -81,8 +81,14 @@ class _Voice implements CompanionVoice {
     }
   }
 
+  /// Called as a view is drawn, before it is in [shown].
+  void Function(AssistView next)? onShow;
+
   @override
-  void showCompanion(AssistView next) => shown.add(next);
+  void showCompanion(AssistView next) {
+    onShow?.call(next);
+    shown.add(next);
+  }
 
   @override
   void companionTick({
@@ -391,6 +397,31 @@ void main() {
     panel.voice.holdResults();
     await settle();
     expect(dot.voice.held, 1);
+  });
+
+  test('a companion screen knows what the kiosk lowers before its session '
+      '(issue #1835)', () async {
+    var targets = ['sonos:a', 'sonos:b'];
+    dot.companion.ducks = () => targets;
+    // What the companion screen knows as the session comes up, which is
+    // when it holds the turn and lowers its own speaker.
+    final known = <Set<String>>[];
+    panel.voice.onShow = (view) {
+      if (view.visible) known.add(panel.companion.activeDucks);
+    };
+    await pair();
+    expect(panel.companion.activeDucks, {'sonos:a', 'sonos:b'});
+
+    // The kiosk follows another speaker since: the session says so first.
+    targets = ['ha:media_player.kitchen'];
+    dot.voice.view.value = const AssistView(phase: AssistPhase.listening);
+    await settle();
+    expect(known.single, {'ha:media_player.kitchen'});
+
+    // With the link gone nothing is left to that kiosk.
+    await panel.companionMode(false);
+    await settle();
+    expect(panel.companion.activeDucks, isEmpty);
   });
 
   test('a declined invitation reads declined on the active kiosk', () async {

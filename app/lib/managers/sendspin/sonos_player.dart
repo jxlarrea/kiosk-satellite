@@ -923,15 +923,32 @@ class SonosPlayer implements RemotePlayer {
     }
   }
 
+  /// The rooms a voice turn lowers, id to host, as of the last topology
+  /// read: the whole group with [groupVolume] on, this room otherwise.
+  Map<String, String> get _duckingRooms => _grouped && groupVolume
+      ? {for (final member in _group!.members) member.uuid: member.host}
+      : {uuid: host};
+
+  /// The ids of the rooms a voice turn lowers.
+  Set<String> get duckingRooms => _duckingRooms.keys.toSet();
+
   /// Capture each affected room before ducking. Restoring a group slider
   /// after rounding its rooms down to zero would lose their balance.
   /// Each room can be asked for its level again: the volume here is
   /// polled too seldom to show one set during a voice turn.
-  Future<List<DuckingVolume>?> captureDuckingVolumes() async {
+  ///
+  /// The rooms in [skip], by id, are left out: another kiosk lowers them
+  /// for the same voice turn, and a level read here would be the lowered
+  /// one (issue #1835).
+  Future<List<DuckingVolume>?> captureDuckingVolumes({
+    Set<String> skip = const {},
+  }) async {
     if (groupVolume) await _refreshTopology();
-    final hosts = _grouped && groupVolume
-        ? _group!.members.map((member) => member.host).toSet()
-        : {host};
+    final rooms = _duckingRooms;
+    final hosts = {
+      for (final room in rooms.entries)
+        if (!skip.contains(room.key)) room.value,
+    };
     return Future.wait([
       for (final address in hosts)
         () async {

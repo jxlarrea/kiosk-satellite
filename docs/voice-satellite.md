@@ -112,6 +112,8 @@ The kiosk you talk to keeps running Voice Satellite as it always does, and keeps
 
 A companion screen runs no voice assistant of its own. Its microphone and wake word stay off and it is not an Assist satellite in Home Assistant. Shared timers still show and ring there. See [Shared timers](timers.md#shared-timers).
 
+During a session it shows, a companion screen lowers the music on the player it follows, the same as the kiosk you talk to. If both follow the same Music Assistant player, Home Assistant player or Sonos room, only the kiosk you talk to lowers it. See [Voice Assistant Interplay](sendspin.md#voice-assistant-interplay).
+
 To set it up:
 
 1. On the screen that should show the sessions, open **Voice Satellite > Companion screens** and turn on **Enable companion screen mode**.

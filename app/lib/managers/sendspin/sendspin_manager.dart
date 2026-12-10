@@ -323,6 +323,10 @@ class SendspinManager extends Manager {
   final _voiceReasons = <String>{};
   VolumeDucker? _remoteDucker;
   Map<String, Object?>? _remoteVolumeSnapshot;
+
+  /// On a companion screen, the [duckTargets] of the kiosk it shows. Set
+  /// by the container.
+  Set<String> Function()? companionDucks;
   final _retiringRemotes = <Future<void>>{};
 
   Timer? _idleGrace;
@@ -2260,11 +2264,71 @@ class SendspinManager extends Manager {
   /// music this is does not duck it: the player is lent to the alarm
   /// then, and the music is what rings.
   void _syncVoiceActive() {
-    final alarmMusic = handoff.owners.contains('alarm');
-    final active = _voiceReasons.any((r) => !(alarmMusic && r == 'alarm'));
-    if (active == voiceActive.value) return;
+    final active = _duckReasons.isNotEmpty;
+    if (active == voiceActive.value) {
+      // Another holder joined a companion session: the speaker left to
+      // the kiosk this screen shows is lowered here from now on.
+      if (active) {
+        unawaited(
+          _remoteDucker?.update(
+            active: true,
+            factor: _settings.get(defs.sendspinDuckPercent) / 100.0,
+          ),
+        );
+      }
+      return;
+    }
     voiceActive.value = active;
     _syncDucking();
+  }
+
+  /// What holds the music down now.
+  Iterable<String> get _duckReasons {
+    final alarmMusic = handoff.owners.contains('alarm');
+    return _voiceReasons.where((r) => !(alarmMusic && r == 'alarm'));
+  }
+
+  /// The followed player's level as a voice turn would lower it, or null
+  /// when the player reports none or takes no volume.
+  int? get _remoteDuckLevel {
+    final snapshot = _remoteVolumeSnapshot;
+    final volume = snapshot?['volume'];
+    final supported = snapshot?['supportedCommands'];
+    if (volume is! num || supported is! List || !supported.contains('volume')) {
+      return null;
+    }
+    return volume.round().clamp(0, 100);
+  }
+
+  /// The speakers a voice turn on this kiosk lowers, for the companion
+  /// screens that hold the same turn: each Sonos room as `sonos:<id>`, a
+  /// Home Assistant or Music Assistant player as the pick is stored.
+  /// Empty for this device's own players and while nothing is lowered.
+  List<String> get duckTargets {
+    final remote = _remote;
+    final source = _source;
+    if (remote == null ||
+        source.isLocal ||
+        _deviceOnly(source.kind) ||
+        _remoteDuckLevel == null) {
+      return const [];
+    }
+    if (remote is SonosPlayer) {
+      return [for (final room in remote.duckingRooms) 'sonos:$room'];
+    }
+    return [source.value];
+  }
+
+  /// The speakers left to the kiosk this companion screen shows, which
+  /// lowers them itself for the turn held here. Lowered here as well,
+  /// the level captured would be the one that kiosk had lowered already
+  /// and the turn would end on it (issue #1835). Empty once anything
+  /// else holds the music down, such as a timer ringing here.
+  Set<String> get _leftToKiosk {
+    if (_duckReasons.any((r) => r != VoiceInteractionChanged.companionReason)) {
+      return const {};
+    }
+    return companionDucks?.call() ?? const {};
   }
 
   /// Lends the followed player to an alarm and takes it back.
@@ -2807,16 +2871,20 @@ class SendspinManager extends Manager {
     }
     _remoteDucker = VolumeDucker(
       capture: () async {
-        final snapshot = _remoteVolumeSnapshot;
-        final volume = snapshot?['volume'];
-        final supported = snapshot?['supportedCommands'];
-        if (volume is! num ||
-            supported is! List ||
-            !supported.contains('volume')) {
-          return null;
+        final volume = _remoteDuckLevel;
+        if (volume == null) return null;
+        final left = _leftToKiosk;
+        if (remote is SonosPlayer) {
+          final skip = {
+            for (final target in left)
+              if (target.startsWith('sonos:')) target.substring(6),
+          };
+          // Every room is that kiosk's: nothing to read.
+          if (skip.containsAll(remote.duckingRooms)) return null;
+          return remote.captureDuckingVolumes(skip: skip);
         }
-        if (remote is SonosPlayer) return remote.captureDuckingVolumes();
-        return [DuckingVolume(volume.round().clamp(0, 100), remote.setVolume)];
+        if (left.contains(source.value)) return null;
+        return [DuckingVolume(volume, remote.setVolume)];
       },
       onError: (error) =>
           log.warn(name, 'voice volume adjustment failed: $error'),

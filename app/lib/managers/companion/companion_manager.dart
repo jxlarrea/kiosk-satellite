@@ -130,6 +130,12 @@ class CompanionManager extends Manager {
 
   // ── the active kiosk ──────────────────────────────────────────────────
 
+  /// The speakers a voice turn on this kiosk lowers. Set by the container.
+  List<String> Function()? ducks;
+
+  /// What the companion screens were last told of them.
+  String? _sentDucks;
+
   /// The streams open to companion screens, by companion id.
   final _streams = <String, WebSocketChannel>{};
   Timer? _tick;
@@ -147,6 +153,11 @@ class CompanionManager extends Manager {
 
   /// Whether the kiosk this screen shows has a session on screen.
   bool _showing = false;
+
+  /// The speakers the kiosk this screen shows lowers during its voice
+  /// turns. This screen holds those turns too and leaves them alone.
+  Set<String> get activeDucks => _activeDucks;
+  Set<String> _activeDucks = const {};
 
   /// `idle`, `connecting`, `connected`, `offline` or `refused`.
   String _linkState = 'idle';
@@ -760,6 +771,7 @@ class CompanionManager extends Manager {
       cancelOnError: true,
     );
     _send(channel, {'t': 'hello', 'name': _selfName});
+    _sendDucks(always: true);
     _send(channel, {'t': 'view', 'view': _voice.view.value.toJson()});
     _sentLevel = -1;
     _sentCountdown = -1;
@@ -813,9 +825,25 @@ class CompanionManager extends Manager {
   void _onView() {
     if (_companion) return;
     if (_streams.isNotEmpty) {
-      _broadcast({'t': 'view', 'view': _voice.view.value.toJson()});
+      final view = _voice.view.value;
+      // Ahead of the session a companion screen holds like its own.
+      if (view.visible && !view.lingering) _sendDucks();
+      _broadcast({'t': 'view', 'view': view.toJson()});
     }
     _syncTick();
+  }
+
+  /// Tells the companion screens which speakers a voice turn here lowers.
+  /// A companion screen lowers the speaker it follows for the session it
+  /// shows, and one that both kiosks follow would be lowered twice: the
+  /// second kiosk reads the lowered level as the one to put back (issue
+  /// #1835).
+  void _sendDucks({bool always = false}) {
+    final targets = ducks?.call() ?? const <String>[];
+    final key = targets.join('\n');
+    if (!always && key == _sentDucks) return;
+    _sentDucks = key;
+    _broadcast({'t': 'ducks', 'targets': targets});
   }
 
   void _syncTick() {
@@ -1069,6 +1097,7 @@ class CompanionManager extends Manager {
     unawaited(_linkSub?.cancel());
     _linkSub = null;
     _showing = false;
+    _activeDucks = const {};
     _voice.showCompanion(AssistView.hidden);
     if (_disposed || !_companion || companionOf == null) {
       _linkState = 'idle';
@@ -1094,6 +1123,7 @@ class CompanionManager extends Manager {
     unawaited(_linkSub?.cancel());
     _linkSub = null;
     if (link != null) unawaited(link.sink.close());
+    _activeDucks = const {};
     _voice.showCompanion(AssistView.hidden);
     _linkState = 'idle';
     _linkError = '';
@@ -1141,6 +1171,13 @@ class CompanionManager extends Manager {
                 )
               : null,
         );
+      case 'ducks':
+        final targets = decoded['targets'];
+        _activeDucks = {
+          if (targets is List)
+            for (final target in targets)
+              if (target is String) target,
+        };
       case 'hello':
         final name = decoded['name'];
         final of = companionOf;
