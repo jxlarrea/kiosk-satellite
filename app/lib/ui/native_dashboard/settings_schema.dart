@@ -2793,6 +2793,32 @@ List<SettingGroup> dockSettings(
         step: 4,
         apply: (v) => set('size', v == usual ? null : v),
       ),
+      // Where its cards stand when they do not fill it, such as a
+      // Navigation card half as wide as its bar.
+      SettingRow(
+        id: 'alignment',
+        kind: 'choice',
+        title: l.nativeDashboardsAlignment,
+        value: switch (dock['alignment']) {
+          'center' => 'center',
+          'end' => 'end',
+          _ => 'start',
+        },
+        options: [
+          (
+            'start',
+            side ? l.nativeDashboardsMarginTop : l.nativeDashboardsAlignLeft,
+          ),
+          ('center', l.nativeDashboardsAlignCenter),
+          (
+            'end',
+            side
+                ? l.nativeDashboardsMarginBottom
+                : l.nativeDashboardsAlignRight,
+          ),
+        ],
+        apply: (v) => set('alignment', v == 'start' ? null : v),
+      ),
       SettingRow(
         id: 'order_note',
         kind: 'note',

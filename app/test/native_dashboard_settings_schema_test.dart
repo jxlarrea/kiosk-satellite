@@ -878,6 +878,29 @@ void main() {
     // A new edge starts at its own usual size.
     final bottom = row(groups, 'edge').apply!('bottom');
     expect(bottom, {'edge': 'bottom'});
+    // Where its cards stand when they leave room: down a rail, or along
+    // a bar.
+    expect(row(groups, 'alignment').title, 'Alignment');
+    expect(row(groups, 'alignment').value, 'start');
+    expect(row(groups, 'alignment').options.map((o) => o.$2), [
+      'Top',
+      'Center',
+      'Bottom',
+    ]);
+    final along = dockSettings(context, bottom, ScreenClass.regular);
+    expect(row(along, 'alignment').options.map((o) => o.$2), [
+      'Left',
+      'Center',
+      'Right',
+    ]);
+    final centered = row(along, 'alignment').apply!('center');
+    expect(centered, {'edge': 'bottom', 'alignment': 'center'});
+    final back = row(
+      dockSettings(context, centered, ScreenClass.regular),
+      'alignment',
+    );
+    expect(back.value, 'center');
+    expect(back.apply!('start'), {'edge': 'bottom'});
     final d = NativeDashboard.fromJson({
       'schema': 1,
       'id': 'home',

@@ -296,7 +296,8 @@ const dockEdges = ['left', 'right', 'top', 'bottom'];
 
 /// A band of cards along one edge of the screen that stays in place on
 /// every view of its dashboard: its `edge`, its `size` across the edge in
-/// logical pixels and its `cards`, side by side along the edge.
+/// logical pixels, its `cards`, side by side along the edge, and its
+/// `alignment`, where they stand when they leave room.
 class DashboardDock {
   DashboardDock._(this.raw, this.id, this.cards);
 
@@ -331,6 +332,15 @@ class DashboardDock {
   double? get size => switch (raw['size']) {
     final num v when v > 0 => v.toDouble(),
     _ => null,
+  };
+
+  /// Where its cards stand along it when they leave room: `start` (the
+  /// left of a bar, the top of a rail), `center` or `end`. At the start
+  /// unless it says otherwise.
+  String get alignment => switch (raw['alignment']) {
+    'center' => 'center',
+    'end' => 'end',
+    _ => 'start',
   };
 }
 

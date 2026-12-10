@@ -132,6 +132,74 @@ void main() {
     expect(edit.docks.single.cards.last.rect.right, lessThan(end.left));
   });
 
+  test('cards that leave room stand where the dock aligns them', () {
+    // A Navigation card half as wide as its bar.
+    Map<String, Object?> bar(String edge, [String? alignment]) => {
+      'edge': edge,
+      'alignment': ?alignment,
+      'cards': [
+        {
+          'type': 'navigation',
+          'grid_options': {'columns': 6, 'rows': 2},
+        },
+      ],
+    };
+    Rect card(Map<String, Object?> dock, {double endSlot = 0}) => layoutDocks(
+      dashboard([dock]).docks,
+      tablet,
+      ScreenClass.regular,
+      m,
+      endSlot: endSlot,
+    ).docks.single.cards.single.rect;
+    final p = dockPadding(m);
+    // At the start unless it says otherwise, as before.
+    final start = card(bar('bottom'));
+    expect(start.left, p);
+    expect(start.width, closeTo((1280 - 2 * p) / 2, .01));
+    expect(card(bar('bottom', 'start')), start);
+    expect(card(bar('bottom', 'nowhere')), start);
+    // In the middle of the screen's edge, or against its end.
+    final center = card(bar('bottom', 'center'));
+    expect(center.center.dx, closeTo(640, .01));
+    expect(center.size, start.size);
+    expect(card(bar('bottom', 'end')).right, closeTo(1280 - p, .01));
+    // Down a rail: its top, its middle or its bottom.
+    expect(card(bar('left')).top, p);
+    expect(card(bar('left', 'center')).center.dy, closeTo(400, .01));
+    expect(card(bar('left', 'end')).bottom, closeTo(800 - p, .01));
+    // In edit mode the cards stay clear of the dock's buttons.
+    final edit = layoutDocks(
+      dashboard([bar('bottom', 'end')]).docks,
+      tablet,
+      ScreenClass.regular,
+      m,
+      endSlot: 88,
+    ).docks.single;
+    expect(edit.cards.single.rect.right, closeTo(edit.end!.left - p, .01));
+    expect(
+      card(bar('bottom', 'center'), endSlot: 88).center.dx,
+      closeTo(640, .01),
+    );
+    // A card that fills its dock has nowhere to go.
+    final full = dashboard([
+      {...dock('bottom'), 'alignment': 'center'},
+    ]);
+    expect(
+      layoutDocks(
+        full.docks,
+        tablet,
+        ScreenClass.regular,
+        m,
+      ).docks.single.cards.single.rect,
+      layoutDocks(
+        dashboard([dock('bottom')]).docks,
+        tablet,
+        ScreenClass.regular,
+        m,
+      ).docks.single.cards.single.rect,
+    );
+  });
+
   test('a dock its conditions hide is left out', () {
     final d = dashboard([
       {
