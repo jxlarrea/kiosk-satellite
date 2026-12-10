@@ -270,7 +270,72 @@ double? immichAspect(Map item) {
   if (width != null && height != null && width > 0 && height > 0) {
     return width / height;
   }
+  // A timeline bucket answers the shape alone, and 1 for a photo whose
+  // shape the server does not know.
+  final ratio = (item['ratio'] as num?)?.toDouble();
+  if (ratio != null && ratio > 0 && ratio != 1) return ratio;
   return exifAspect(item['exifInfo']);
+}
+
+/// A timestamp from an Immich listing as a moment in UTC, or null when it
+/// is missing or unreadable. A timeline bucket writes its times in UTC
+/// with no zone, which would otherwise read as local time.
+DateTime? immichUtc(Object? raw) {
+  if (raw is! String) return null;
+  final at = DateTime.tryParse(raw);
+  if (at == null || at.isUtc) return at;
+  return DateTime.utc(
+    at.year,
+    at.month,
+    at.day,
+    at.hour,
+    at.minute,
+    at.second,
+    at.millisecond,
+    at.microsecond,
+  );
+}
+
+/// The assets in an answer from Immich's `GET /api/timeline/bucket`, each
+/// with the fields a search answers for it. A bucket is one list for each
+/// field, read here an asset at a time.
+List<Map> immichBucketItems(Object? bucket) {
+  if (bucket is! Map) return const [];
+  final ids = bucket['id'];
+  if (ids is! List) return const [];
+  Object? at(String field, int index) {
+    final column = bucket[field];
+    return column is List && index < column.length ? column[index] : null;
+  }
+
+  return [
+    for (var i = 0; i < ids.length; i++)
+      {
+        'id': '${ids[i]}',
+        'type': at('isImage', i) == false ? 'VIDEO' : 'IMAGE',
+        'duration': at('duration', i),
+        'visibility': at('visibility', i),
+        'ratio': at('ratio', i),
+        // In the form a search writes it, since the playlist sorts on it.
+        'fileCreatedAt': immichUtc(at('fileCreatedAt', i))?.toIso8601String(),
+      },
+  ];
+}
+
+/// Whether the month a timeline bucket is named for can hold anything
+/// taken from [after] to [before]. The month is the one on each photo's
+/// own clock and the window is in moments, so a day on either side still
+/// counts. A name that does not read as a date is never ruled out.
+bool immichBucketInWindow(String bucket, DateTime? after, DateTime? before) {
+  final start = immichUtc(bucket);
+  if (start == null) return true;
+  final end = DateTime.utc(start.year, start.month + 1, 2);
+  if (after != null && end.isBefore(after)) return false;
+  if (before != null &&
+      start.subtract(const Duration(days: 1)).isAfter(before)) {
+    return false;
+  }
+  return true;
 }
 
 /// [ImmichAsset.edit] for one asset of an Immich listing: the thumbhash of
@@ -1121,6 +1186,10 @@ class ImmichManager extends Manager {
   /// asked of it either, and an asset's tags do not come back with a
   /// search, so the assets carrying each excluded tag are listed first and
   /// dropped by id (issue #645). Exclusion wins over every other filter.
+  ///
+  /// An album's search on Immich before 3.0 answers only what the key's
+  /// user owns, so what other people added to the album is read from its
+  /// timeline after each search and merged in the same way (issue #1827).
   Future<List<ImmichAsset>> listAssets() async {
     final albums = _albumPicks;
     final photosOnly = _settings.get(defs.screensaverImmichPhotosOnly);
@@ -1164,10 +1233,41 @@ class ImmichManager extends Manager {
 
     final assets = <ImmichAsset>[];
     final created = <String, String>{};
+
+    // One listed asset into the playlist, unless a filter drops it or an
+    // earlier answer already brought it.
+    bool take(Map item) {
+      final id = item['id'] as String;
+      if (created.containsKey(id)) return false;
+      if (hiddenByTag.contains(id)) return false;
+      if (_isArchived(item)) return false;
+      final isVideo = item['type'] == 'VIDEO';
+      if (photosOnly && isVideo) return false;
+      if (excluded.isNotEmpty && _carriesAnyOf(item['people'], excluded)) {
+        return false;
+      }
+      created[id] = '${item['fileCreatedAt'] ?? ''}';
+      assets.add(
+        ImmichAsset(
+          id: id,
+          isVideo: isVideo,
+          aspect: isVideo ? null : immichAspect(item),
+          durationSeconds: isVideo
+              ? immichDurationSeconds(item['duration'])
+              : null,
+          edit: isVideo ? null : immichEdit(item),
+        ),
+      );
+      return true;
+    }
+
+    final ownedOnly = albums.isNotEmpty && await _searchIsOwnedOnly();
+    var merged = albumIds.length * personIds.length * tagIds.length > 1;
     for (final albumId in albumIds) {
       for (final personId in personIds) {
         for (final tagId in tagIds) {
           var page = 1;
+          var found = 0;
           while (assets.length < _maxPlaylist) {
             final result = await _search(
               page: page,
@@ -1181,45 +1281,160 @@ class ImmichManager extends Manager {
               takenBefore: takenBefore,
               withPeople: excluded.isNotEmpty,
             );
-            for (final item in (result['items'] as List).cast<Map>()) {
-              final id = item['id'] as String;
-              if (created.containsKey(id)) continue;
-              if (hiddenByTag.contains(id)) continue;
-              if (_isArchived(item)) continue;
-              final isVideo = item['type'] == 'VIDEO';
-              if (photosOnly && isVideo) continue;
-              if (excluded.isNotEmpty &&
-                  _carriesAnyOf(item['people'], excluded)) {
-                continue;
-              }
-              created[id] = '${item['fileCreatedAt'] ?? ''}';
-              assets.add(
-                ImmichAsset(
-                  id: id,
-                  isVideo: isVideo,
-                  aspect: isVideo ? null : immichAspect(item),
-                  durationSeconds: isVideo
-                      ? immichDurationSeconds(item['duration'])
-                      : null,
-                  edit: isVideo ? null : immichEdit(item),
-                ),
-              );
-            }
+            final items = (result['items'] as List).cast<Map>();
+            found += items.length;
+            items.forEach(take);
             final next = result['nextPage'];
             if (next == null) break;
             page = next is num
                 ? next.toInt()
                 : int.tryParse('$next') ?? page + 1;
           }
+          if (albumId == null || !ownedOnly) continue;
+          try {
+            final added = await _takeFromTimeline(
+              albumId: albumId,
+              personId: personId,
+              tagId: tagId,
+              favorite: favorite,
+              takenAfter: takenAfter,
+              takenBefore: takenBefore,
+              found: found,
+              take: take,
+              room: () => assets.length < _maxPlaylist,
+            );
+            if (added > 0) {
+              merged = true;
+              log.debug(
+                name,
+                'album $albumId: $added assets the search left out, '
+                'read from its timeline',
+              );
+            }
+          } catch (e) {
+            // The search's answer stands: what the key's user added still
+            // shows, as it did before the timeline was read at all.
+            log.warn(name, 'album $albumId: timeline not read ($e)');
+          }
         }
       }
     }
-    if (albumIds.length * personIds.length * tagIds.length > 1) {
+    if (merged) {
       // ISO 8601 timestamps sort as strings; the server's own order is
       // newest first, and the merge should read the same way.
       assets.sort((a, b) => created[b.id]!.compareTo(created[a.id]!));
     }
     return assets;
+  }
+
+  /// Whether an album's search answers only what the key's user and their
+  /// partners own. Immich before 3.0 searched no further, so a shared
+  /// album showed without the photos anyone else added to it (issue
+  /// #1827). Immich before 1.135 is left alone: its search does not know
+  /// albums at all, so there is no album listing to complete. A server
+  /// that does not say its version counts as one that needs the timeline:
+  /// reading it for nothing costs one request for each album.
+  Future<bool> _searchIsOwnedOnly() async {
+    try {
+      final response = await http
+          .get(Uri.parse('$_base/api/server/version'), headers: _headers)
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode != 200) return true;
+      final version = jsonDecode(response.body) as Map;
+      final major = version['major'];
+      final minor = version['minor'];
+      if (major is! num || minor is! num) return true;
+      return major == 2 || (major == 1 && minor >= 135);
+    } catch (_) {
+      return true;
+    }
+  }
+
+  /// Hands [take] what an album holds that its search left out, and
+  /// answers how many it took. The album's timeline lists every asset in
+  /// it whoever owns it, a month at a time, and takes the same person, tag
+  /// and favorite filters as the search. It has no date filter, so the
+  /// months outside the window are skipped and the rest checked here.
+  ///
+  /// [found] is how many assets the search answered. With no date window
+  /// the timeline's own count says whether it holds any more, and an album
+  /// with nothing missing costs this one request.
+  Future<int> _takeFromTimeline({
+    required String albumId,
+    required String? personId,
+    required String? tagId,
+    required bool favorite,
+    required DateTime? takenAfter,
+    required DateTime? takenBefore,
+    required int found,
+    required bool Function(Map item) take,
+    required bool Function() room,
+  }) async {
+    Future<Object?> read(String path, [String? bucket]) => _timeline(
+      path,
+      albumId: albumId,
+      personId: personId,
+      tagId: tagId,
+      favorite: favorite,
+      bucket: bucket,
+    );
+    final buckets = [
+      for (final bucket in await read('buckets') as List)
+        if (bucket is Map) bucket,
+    ];
+    final dated = takenAfter != null || takenBefore != null;
+    if (!dated) {
+      var held = 0;
+      for (final bucket in buckets) {
+        held += (bucket['count'] as num?)?.toInt() ?? 0;
+      }
+      if (held <= found) return 0;
+    }
+    var added = 0;
+    for (final bucket in buckets) {
+      if (!room()) break;
+      final month = '${bucket['timeBucket']}';
+      if (!immichBucketInWindow(month, takenAfter, takenBefore)) continue;
+      for (final item in immichBucketItems(await read('bucket', month))) {
+        if (dated) {
+          final at = immichUtc(item['fileCreatedAt']);
+          if (at == null) continue;
+          if (takenAfter != null && at.isBefore(takenAfter)) continue;
+          if (takenBefore != null && at.isAfter(takenBefore)) continue;
+        }
+        if (take(item)) added++;
+      }
+    }
+    return added;
+  }
+
+  /// One answer from an album's timeline: its months with `buckets`, or
+  /// the assets of the month [bucket] with `bucket`.
+  Future<Object?> _timeline(
+    String path, {
+    required String albumId,
+    String? personId,
+    String? tagId,
+    bool favorite = false,
+    String? bucket,
+  }) async {
+    final response = await http
+        .get(
+          Uri.parse('$_base/api/timeline/$path').replace(
+            queryParameters: {
+              'albumId': albumId,
+              'visibility': 'timeline',
+              'personId': ?personId,
+              'tagId': ?tagId,
+              if (favorite) 'isFavorite': 'true',
+              'timeBucket': ?bucket,
+            },
+          ),
+          headers: _headers,
+        )
+        .timeout(const Duration(seconds: 20));
+    _throwUnlessOk(response, scope: 'asset.read');
+    return jsonDecode(response.body);
   }
 
   /// The ids of every asset carrying any of [tags]: one search per tag,
