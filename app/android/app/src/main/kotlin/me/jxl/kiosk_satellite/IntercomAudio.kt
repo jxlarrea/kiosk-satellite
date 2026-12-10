@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
@@ -36,6 +37,8 @@ import java.util.concurrent.atomic.AtomicInteger
  *    chunks is dropped so the voice never drifts seconds behind.
  *  - setVolume {volume}: moves the fader live.
  *  - setHandsFree {enabled}: selects call-specific echo cancellation tuning.
+ *  - drain: answers once the track has played what it was handed, for a
+ *    clip that must be heard to its end. A stop ends it early.
  *  - stop: releases the track.
  *  - decode {bytes, rate}: an audio file to mono PCM16 at `rate`, or at the
  *    file's own rate (within [MIN_RATE]..[MAX_RATE]) when `rate` is 0.
@@ -62,6 +65,13 @@ class IntercomAudio(context: Context, messenger: BinaryMessenger) {
          * end, so as short as the network's jitter allows.
          */
         private const val BUFFER_TARGET_MS = 160
+
+        /** The silence [drain] writes after a clip, more than one mixer buffer. */
+        private const val DRAIN_PAD_MS = 200
+
+        /** The longest [drain] waits for the speaker to catch up. */
+        private const val DRAIN_MAX_MS = 2000L
+        private const val DRAIN_POLL_MS = 10L
     }
 
     private val appContext = context.applicationContext
@@ -116,6 +126,7 @@ class IntercomAudio(context: Context, messenger: BinaryMessenger) {
                     applyVolume()
                     result.success(null)
                 }
+                "drain" -> drain { result.success(null) }
                 "stop" -> { stop(); result.success(null) }
                 "ring" -> {
                     ring(
@@ -526,6 +537,68 @@ class IntercomAudio(context: Context, messenger: BinaryMessenger) {
         val level = PlaybackVolume.level(baseVolume, 1f, VolumeController.masterGain)
         runCatching { t.setVolume(level) }
         tap?.gain = level
+    }
+
+    /**
+     * Calls [done] on the main thread once the track has played what it was
+     * handed. Chunks are handed over on a wall clock and the speaker runs
+     * behind it, by the silence the track is primed with and the time the
+     * output takes to start (130 ms out of standby on a Portal Go), so a
+     * stop at the last chunk cut the end of an announcement off.
+     *
+     * Runs on the worker behind the chunks still queued. The silence
+     * written after the clip is for the mixer, which leaves less than one
+     * buffer of a track unmixed while another track plays. A [stop], or
+     * [DRAIN_MAX_MS] with an output that does not move, ends the wait.
+     */
+    private fun drain(done: () -> Unit) {
+        val t = track
+        if (t == null) {
+            done()
+            return
+        }
+        workerHandler.post {
+            if (track !== t || t.playState != AudioTrack.PLAYSTATE_PLAYING) {
+                mainHandler.post(done)
+                return@post
+            }
+            val end = written
+            val startedAt = SystemClock.elapsedRealtime()
+            val unplayed = end - (t.playbackHeadPosition.toLong() and 0xFFFFFFFFL)
+            val pad = ByteArray(rate * DRAIN_PAD_MS / 1000 * 2)
+            val n = runCatching {
+                t.write(pad, 0, pad.size, AudioTrack.WRITE_BLOCKING)
+            }.getOrDefault(0)
+            if (n > 0 && track === t) {
+                tap?.wrote(pad, 0, n)
+                written += n / 2
+            }
+            val poll = object : Runnable {
+                override fun run() {
+                    val waited = SystemClock.elapsedRealtime() - startedAt
+                    // A stopped track is released: its head is not read again.
+                    val stopped = track !== t
+                    val head = if (stopped) end else runCatching {
+                        t.playbackHeadPosition.toLong() and 0xFFFFFFFFL
+                    }.getOrDefault(end)
+                    if (head < end && waited < DRAIN_MAX_MS) {
+                        workerHandler.postDelayed(this, DRAIN_POLL_MS)
+                        return
+                    }
+                    Log.i(
+                        TAG,
+                        when {
+                            stopped -> "drain of ${unplayed * 1000 / rate} ms ended by a stop after $waited ms"
+                            head < end -> "drain of ${unplayed * 1000 / rate} ms gave up after $waited ms, " +
+                                "${(end - head) * 1000 / rate} ms left"
+                            else -> "drained ${unplayed * 1000 / rate} ms in $waited ms"
+                        },
+                    )
+                    mainHandler.post(done)
+                }
+            }
+            poll.run()
+        }
     }
 
     private fun stop() {

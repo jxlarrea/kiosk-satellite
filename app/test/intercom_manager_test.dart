@@ -2272,6 +2272,120 @@ void main() {
       expect(audioWritten.length, written);
     });
 
+    test('an announcement ends once the speaker has played it', () async {
+      // The clip goes out on a wall clock and the speaker runs behind it:
+      // a stop at the last chunk cut the end of the words off (issue
+      // #1834).
+      await build(
+        prefs: {
+          'ks.ha.url': 'http://ha.local:8123',
+          'ks.ha.token': 'tkn',
+          'ks.announcements.chime': false,
+        },
+      );
+      answers['GET /'] = (_) => http.Response.bytes([9], 200);
+      final draining = Completer<void>();
+      final drained = Completer<void>();
+      final invoke = intercom.audio.invoker;
+      intercom.audio.invoker = (method, [args]) async {
+        if (method == 'drain') {
+          draining.complete();
+          await drained.future;
+        }
+        return invoke(method, args);
+      };
+      final r = await commands.execute('announce', {
+        'url': 'http://sounds.local/a.mp3',
+      });
+      expect(r.ok, isTrue, reason: r.error);
+      // The second of clip has gone out and the speaker is still behind.
+      await draining.future.timeout(const Duration(seconds: 3));
+      final written = audioWritten.length;
+      await settle(300);
+      expect(intercom.state, 'listening');
+      expect(audioCalls, isNot(contains('stop')));
+      expect(audioWritten.length, written);
+      drained.complete();
+      await settle(50);
+      expect(intercom.state, 'ended');
+      expect(intercom.call?.reason, 'broadcast_over');
+      expect(audioCalls.indexOf('drain'), lessThan(audioCalls.indexOf('stop')));
+    });
+
+    test(
+      'announce_stop ends an announcement the speaker is behind on',
+      () async {
+        await build(
+          prefs: {
+            'ks.ha.url': 'http://ha.local:8123',
+            'ks.ha.token': 'tkn',
+            'ks.announcements.chime': false,
+          },
+        );
+        answers['GET /'] = (_) => http.Response.bytes([9], 200);
+        final draining = Completer<void>();
+        final drained = Completer<void>();
+        final invoke = intercom.audio.invoker;
+        intercom.audio.invoker = (method, [args]) async {
+          if (method == 'drain') {
+            draining.complete();
+            await drained.future;
+          }
+          return invoke(method, args);
+        };
+        await commands.execute('announce', {
+          'url': 'http://sounds.local/a.mp3',
+        });
+        await draining.future.timeout(const Duration(seconds: 3));
+        final stop = await commands.execute('announceStop', const {});
+        expect((stop.data as Map)['stopped'], isTrue);
+        expect(intercom.state, 'ended');
+        expect(audioCalls, contains('stop'));
+        // The wait ending later finishes nothing a second time.
+        await settle(20);
+        final ended = states.where((s) => s['state'] == 'ended').length;
+        expect(ended, 1);
+        drained.complete();
+        await settle(50);
+        expect(states.where((s) => s['state'] == 'ended').length, ended);
+        expect(audioCalls.where((c) => c == 'stop').length, 1);
+      },
+    );
+
+    test('a new announcement replaces one the speaker is behind on', () async {
+      await build(
+        prefs: {
+          'ks.ha.url': 'http://ha.local:8123',
+          'ks.ha.token': 'tkn',
+          'ks.announcements.chime': false,
+        },
+      );
+      answers['GET /'] = (_) => http.Response.bytes([9], 200);
+      final draining = Completer<void>();
+      final drained = Completer<void>();
+      final invoke = intercom.audio.invoker;
+      intercom.audio.invoker = (method, [args]) async {
+        if (method == 'drain' && !draining.isCompleted) {
+          draining.complete();
+          await drained.future;
+        }
+        return invoke(method, args);
+      };
+      await commands.execute('announce', {'url': 'http://sounds.local/a.mp3'});
+      final first = intercom.call;
+      await draining.future.timeout(const Duration(seconds: 3));
+      final second = await commands.execute('announce', {
+        'url': 'http://sounds.local/b.mp3',
+      });
+      expect(second.ok, isTrue, reason: second.error);
+      expect(intercom.call, isNot(same(first)));
+      // The first one's wait ending leaves the second one playing.
+      drained.complete();
+      await settle(50);
+      expect(intercom.state, 'listening');
+      expect(intercom.call, isNot(same(first)));
+    });
+
     test('announce_stop cancels an announcement still fetching', () async {
       await build(
         prefs: {

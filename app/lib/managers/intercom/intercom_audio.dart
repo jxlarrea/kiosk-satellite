@@ -9,7 +9,8 @@ import 'package:flutter/services.dart';
 /// intercom's format (16 kHz mono PCM16, what the microphone hub delivers
 /// on the other kiosk) or at an announcement's own rate, [write] hands it
 /// one chunk, [setVolume] moves the
-/// intercom fader live and [stop] releases the track and the route.
+/// intercom fader live, [drain] waits for a clip to play to its end and
+/// [stop] releases the track and the route.
 /// Replaced in tests through [invoker].
 class IntercomAudio {
   IntercomAudio();
@@ -80,6 +81,16 @@ class IntercomAudio {
     if (!_open) return;
     try {
       await invoker('setVolume', {'volume': volume});
+    } catch (_) {}
+  }
+
+  /// Resolves once the track has played what [write] handed it, for a clip
+  /// that must be heard to its end: chunks go out on a wall clock and the
+  /// speaker runs behind it. [stop] ends the wait.
+  Future<void> drain() async {
+    if (!_open) return;
+    try {
+      await invoker('drain').timeout(const Duration(seconds: 3));
     } catch (_) {}
   }
 

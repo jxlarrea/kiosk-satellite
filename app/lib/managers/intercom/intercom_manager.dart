@@ -2008,8 +2008,14 @@ class IntercomManager extends Manager {
     final ms = pcm.length * 1000 ~/ (rate * 2);
     log.info(name, 'announcement from Home Assistant, $ms ms at $rate Hz');
     unawaited(
-      _streamClip(c, clip, local: true, rate: rate).then((_) {
-        if (_call == c && _state == 'listening') _finish('broadcast_over');
+      _streamClip(c, clip, local: true, rate: rate).then((_) async {
+        // The speaker runs behind the clock the clip went out on, so the
+        // track plays what it still holds before the announcement ends
+        // (issue #1834). A stop or a newer announcement ends the wait.
+        if (_call == c && _state == 'listening') await audio.drain();
+        if (_call == c && _state == 'listening') {
+          await _finish('broadcast_over');
+        }
       }),
     );
     return CommandResult.ok({'ms': ms});
