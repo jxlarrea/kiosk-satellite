@@ -126,7 +126,7 @@ A dashboard written by hand keeps the list as `color_rules` on the card:
 
 ### Badges
 
-A **Badges** card shows a row of small chips, each with an entity's icon and state, as the badges at the top of a Home Assistant view do. **Show name**, **Show icon**, **Show entity picture** and **Show state** apply to every badge. **Show entity picture** shows a person's photo in place of the icon. A tap opens the entity's more info and a hold does nothing, unless **Tap** and **Hold** under **Actions** pick another action for all the card's badges.
+A **Badges** card shows a row of small chips, each with an entity's icon and state, as the badges at the top of a Home Assistant view do. **Show name**, **Show icon**, **Show entity picture** and **Show state** apply to every badge. **Show entity picture** shows a person's photo in place of the icon. With **Show state** off, a badge shows its name in the state's place and **Show name** reads on. Turn **Show name** off as well to leave only the icon or the picture in a round badge. A tap opens the entity's more info and a hold does nothing, unless **Tap** and **Hold** under **Actions** pick another action for all the card's badges.
 
 Tap a badge in the card's **Entities** list to open its own settings, with **Back** to return to the card:
 

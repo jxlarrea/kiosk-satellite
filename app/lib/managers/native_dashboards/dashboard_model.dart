@@ -684,6 +684,39 @@ class DashboardCard {
 
 String? _string(Object? v) => v is String && v.isNotEmpty ? v : null;
 
+/// Whether a badge of a Badges card shows its state: its own `show_state`,
+/// else the card's, on unless turned off.
+bool badgeShowsState(
+  Map<String, Object?> card, [
+  Map<String, Object?> badge = const {},
+]) => switch (badge['show_state']) {
+  final bool own => own,
+  _ => card['show_state'] != false,
+};
+
+/// Whether a badge of a Badges card shows its name: its own `show_name`,
+/// else the card's. While neither is set, the name shows in the place of
+/// a hidden state, as badges saved before `show_name: false` was read
+/// were drawn.
+bool badgeShowsName(
+  Map<String, Object?> card, [
+  Map<String, Object?> badge = const {},
+]) => switch ((badge['show_name'], card['show_name'])) {
+  (final bool own, _) => own,
+  (_, final bool all) => all,
+  _ => !badgeShowsState(card, badge),
+};
+
+/// Whether a badge of a Badges card shows its icon or picture: its own
+/// `show_icon`, else the card's, on unless turned off.
+bool badgeShowsIcon(
+  Map<String, Object?> card, [
+  Map<String, Object?> badge = const {},
+]) => switch (badge['show_icon']) {
+  final bool own => own,
+  _ => card['show_icon'] != false,
+};
+
 /// The card types whose color rules color each entity of their list.
 const rowRuledCardTypes = {'entities', 'glance', 'badges'};
 

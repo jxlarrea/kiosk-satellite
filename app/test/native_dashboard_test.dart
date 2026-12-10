@@ -2520,6 +2520,95 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a badge with no name and no state is a circle', (
+      tester,
+    ) async {
+      Future<void> show(Map<String, Object?> card) async {
+        final doc = officeDoc();
+        final view = (doc['views'] as List).first as Map;
+        view['header'] = {
+          'cards': [
+            {
+              'type': 'badges',
+              'entities': [
+                {'entity': 'light.office_cove_lights', 'name': 'Zzcove'},
+              ],
+              ...card,
+            },
+          ],
+        };
+        await tester.runAsync(() => manager.put(doc));
+        expect(manager.open('office'), isTrue);
+        seedStates();
+        await pumpScreen(tester, const Size(1280, 800));
+      }
+
+      Size chip() => tester.getSize(
+        find
+            .descendant(
+              of: find.byType(BadgesCard),
+              matching: find.byType(InkWell),
+            )
+            .first,
+      );
+      final icon = find.descendant(
+        of: find.byType(BadgesCard),
+        matching: find.byType(MdiIcon),
+      );
+
+      // A dashboard saved with the state hidden and no name setting keeps
+      // its names.
+      await show({'show_state': false});
+      expect(find.text('Zzcove'), findsOneWidget);
+      expect(chip().width, greaterThan(chip().height));
+
+      // Show name off: the icon alone, in a circle.
+      await show({'show_state': false, 'show_name': false});
+      expect(find.text('Zzcove'), findsNothing);
+      expect(icon, findsOneWidget);
+      expect(chip().width, chip().height);
+      final at = tester.getRect(icon),
+          box = tester.getRect(
+            find
+                .descendant(
+                  of: find.byType(BadgesCard),
+                  matching: find.byType(InkWell),
+                )
+                .first,
+          );
+      expect(at.center.dx, closeTo(box.center.dx, .01));
+
+      // A circle in every skin.
+      for (final skin in const ['glass', 'notebook', 'wood']) {
+        manager.themeId.value = skin;
+        await show({'show_state': false, 'show_name': false});
+        expect(find.text('Zzcove'), findsNothing, reason: skin);
+        expect(chip().width, chip().height, reason: skin);
+        expect(tester.takeException(), isNull, reason: skin);
+      }
+      manager.themeId.value = 'default';
+
+      // A badge's own Show name over the card's.
+      await show({
+        'show_state': false,
+        'show_name': false,
+        'entities': [
+          {
+            'entity': 'light.office_cove_lights',
+            'name': 'Zzcove',
+            'show_name': true,
+          },
+        ],
+      });
+      expect(find.text('Zzcove'), findsOneWidget);
+
+      // Nothing to show leaves the chip empty.
+      await show({'show_state': false, 'show_name': false, 'show_icon': false});
+      expect(find.text('Zzcove'), findsNothing);
+      expect(icon, findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a badge draws on its own background color', (tester) async {
       final doc = officeDoc();
       final view = (doc['views'] as List).first as Map;
@@ -7611,6 +7700,25 @@ void main() {
     expect(
       badgesHeight(card, 400, m, shows: garage),
       lessThanOrEqualTo(badgesHeight(card, 400, m)),
+    );
+    // Badges with no name and no state are circles, and far more of them
+    // fit on a line.
+    DashboardCard eight(Map<String, Object?> more) => DashboardCard.fromJson({
+      'type': 'badges',
+      'entities': [
+        for (var i = 0; i < 8; i++) {'entity': 'person.p$i'},
+      ],
+      ...more,
+    }, 'p');
+    final oneLine = badgeHeight(m) + 4;
+    expect(badgesHeight(eight({}), 500, m), greaterThan(oneLine));
+    expect(
+      badgesHeight(eight({'show_state': false}), 500, m),
+      greaterThan(oneLine),
+    );
+    expect(
+      badgesHeight(eight({'show_state': false, 'show_name': false}), 500, m),
+      oneLine,
     );
     // A card with no badges keeps its place in the editor's layout.
     final empty = DashboardCard.fromJson({'type': 'badges'}, 'e');

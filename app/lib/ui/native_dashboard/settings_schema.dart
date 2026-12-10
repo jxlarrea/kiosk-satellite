@@ -1170,11 +1170,14 @@ List<SettingGroup> cardSettings(
         apply: (v) => set('columns', v),
       ),
     ] else if (type == 'badges') ...[
+      // On while the state is hidden until it is set, as the badges
+      // draw. What is picked here is kept either way, so the name stays
+      // off with the state off too.
       toggle(
         'show_name',
         l.nativeDashboardsShowName,
-        on: card['show_name'] == true,
-        store: (v) => v ? true : null,
+        on: badgeShowsName(card),
+        store: (v) => v,
       ),
       toggle(
         'show_icon',
@@ -3172,11 +3175,22 @@ List<SettingGroup> badgeSettings(
           value: badge['background_color'] as String?,
           apply: (v) => set('background_color', v),
         ),
-        show(
-          'show_name',
-          l.nativeDashboardsShowName,
-          card['show_name'] == true,
-        ),
+        // The card's when it sets one. Else the name shows in the place
+        // of a hidden state, and what is picked here is kept either way.
+        if (card['show_name'] is bool)
+          show(
+            'show_name',
+            l.nativeDashboardsShowName,
+            card['show_name'] == true,
+          )
+        else
+          SettingRow(
+            id: 'show_name',
+            kind: 'switch',
+            title: l.nativeDashboardsShowName,
+            value: badgeShowsName(card, badge),
+            apply: (v) => set('show_name', v == true),
+          ),
         show(
           'show_icon',
           l.screensaverOverlayShowIcon,

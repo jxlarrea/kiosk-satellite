@@ -356,9 +356,20 @@ double badgesHeight(
   DashboardMetrics m, {
   bool Function(Object? visibility)? shows,
 }) {
-  final count = card.shownBadges(shows).length;
-  final perLine = math.max(1, (width / (badgeWidth(m) + 8)).floor());
-  final lines = math.max(1, (count / perLine).ceil());
+  // A badge with no name and no state is a circle around its icon, and
+  // many more of those fit on a line.
+  var lines = 1;
+  var used = 0.0;
+  for (final row in card.shownBadges(shows)) {
+    final text =
+        badgeShowsName(card.config, row) || badgeShowsState(card.config, row);
+    final slot = (text ? badgeWidth(m) : badgeHeight(m)) + 8;
+    if (used > 0 && used + slot > width) {
+      lines++;
+      used = 0;
+    }
+    used += slot;
+  }
   return lines * badgeHeight(m) + (lines - 1) * 8 + 4;
 }
 
@@ -367,7 +378,8 @@ double badgeWidth(DashboardMetrics m) => m.rowHeight < 56 ? 140 : 170;
 
 /// A row of Home Assistant's entity badges: chips with an entity's icon
 /// and its state (and name when asked), wrapping onto more lines when they
-/// do not fit, left, centered or right. Made for a view's header. Each
+/// do not fit, left, centered or right. A badge with no name and no state
+/// is a circle around its icon or picture. Made for a view's header. Each
 /// badge can set what it shows, its own tap and hold actions and its own
 /// visibility conditions, else it takes the card's. A badge can have a
 /// background color of its own too, over the card's. A tap opens more info
@@ -483,9 +495,10 @@ class _Badge extends StatelessWidget {
     // The badge's own, else the card's.
     bool own(String key, bool card) =>
         row[key] is bool ? row[key] as bool : card;
-    final names = own('show_name', card.config['show_name'] == true);
-    final states = own('show_state', card.config['show_state'] != false);
-    final icons = own('show_icon', card.config['show_icon'] != false);
+    final names = badgeShowsName(card.config, row);
+    final states = badgeShowsState(card.config, row);
+    final icons = badgeShowsIcon(card.config, row);
+    final text = names || states;
     // Show entity picture: a person's photo in place of the icon, unless
     // the badge has an icon of its own.
     final pictures = own(
@@ -503,9 +516,11 @@ class _Badge extends StatelessWidget {
       builder: (context, s, _) {
         final name = row['name'] as String? ?? s?.friendlyName ?? id;
         final state = stateText(scope, s);
+        final glyphSize = m.rowHeight < 56 ? 20.0 : 22.0;
+        final pictureSize = m.rowHeight < 56 ? 26.0 : 30.0;
         final glyph = MdiIcon(
           name: row['icon'] as String? ?? s?.icon ?? domainIcon(s),
-          size: m.rowHeight < 56 ? 20 : 22,
+          size: glyphSize,
           color: rowIconColor(
             scope.theme,
             card.config,
@@ -518,6 +533,9 @@ class _Badge extends StatelessWidget {
         final picture = pictures && row['icon'] == null
             ? entityPictureOf(s)
             : null;
+        // With no name and no state the chip is a circle around its icon
+        // or picture.
+        final around = (h - (picture != null ? pictureSize : glyphSize)) / 2;
         final chip = DecoratedBox(
           decoration: t.cardDecoration(h / 2),
           child: Material(
@@ -529,10 +547,14 @@ class _Badge extends StatelessWidget {
               child: SizedBox(
                 height: h,
                 child: Padding(
-                  padding: EdgeInsets.only(
-                    left: picture != null && icons ? 6 : (icons ? 12 : 16),
-                    right: 16,
-                  ),
+                  padding: icons && !text
+                      ? EdgeInsets.symmetric(horizontal: around)
+                      : EdgeInsets.only(
+                          left: picture != null && icons
+                              ? 6
+                              : (icons ? 12 : 16),
+                          right: 16,
+                        ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -541,42 +563,42 @@ class _Badge extends StatelessWidget {
                           EntityPicture(
                             scope: scope,
                             picture: picture,
-                            size: m.rowHeight < 56 ? 26 : 30,
+                            size: pictureSize,
                             fallback: glyph,
                           )
                         else
                           glyph,
-                        const SizedBox(width: 8),
+                        if (text) const SizedBox(width: 8),
                       ],
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 220),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // The name over the state, or alone in the
-                            // state's place when the state is hidden.
-                            if (names && states)
+                      if (text)
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 220),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // The name over the state, or either alone.
+                              if (names && states)
+                                Text(
+                                  name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: scope.secondaryText.copyWith(
+                                    height: 1.15,
+                                  ),
+                                ),
                               Text(
-                                name,
+                                states ? state : name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: scope.secondaryText.copyWith(
-                                  height: 1.15,
+                                style: scope.bodyText.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.2,
                                 ),
                               ),
-                            Text(
-                              states ? state : name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: scope.bodyText.copyWith(
-                                fontWeight: FontWeight.w600,
-                                height: 1.2,
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),

@@ -979,6 +979,67 @@ void main() {
     expect(row(groups, 'tap_action').value, 'custom');
   });
 
+  testWidgets('Show name on a Badges card reads what its badges draw', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    final rows = [
+      {'entity': 'person.ana'},
+      {'entity': 'person.ben'},
+    ];
+    Map<String, Object?> badges([Map<String, Object?> more = const {}]) => {
+      'type': 'badges',
+      'entities': rows,
+      ...more,
+    };
+    bool card(Map<String, Object?> c) =>
+        row(cardSettings(context, c, h24: false), 'show_name').value as bool;
+    bool badge(Map<String, Object?> c, int i) =>
+        row(badgeSettings(context, c, i), 'show_name').value as bool;
+
+    // Off beside the state. With the state hidden and no name setting
+    // saved the badges draw the name, so the switch is on.
+    expect(card(badges()), isFalse);
+    expect(card(badges({'show_state': false})), isTrue);
+    expect(badge(badges({'show_state': false}), 0), isTrue);
+    // Off is kept, so the name stays off with the state off too.
+    var next = row(
+      cardSettings(context, badges({'show_state': false}), h24: false),
+      'show_name',
+    ).apply!(false);
+    expect(next['show_name'], isFalse);
+    expect(card(next), isFalse);
+    expect(badge(next, 0), isFalse);
+    next = row(cardSettings(context, next, h24: false), 'show_name').apply!(
+      true,
+    );
+    expect(next['show_name'], isTrue);
+
+    // A badge that hides its own state reads on, and off is kept on it.
+    final one = badges({
+      'entities': [
+        {'entity': 'person.ana', 'show_state': false},
+        {'entity': 'person.ben'},
+      ],
+    });
+    expect(badge(one, 0), isTrue);
+    expect(badge(one, 1), isFalse);
+    next = row(badgeSettings(context, one, 0), 'show_name').apply!(false);
+    expect((next['entities'] as List)[0], {
+      'entity': 'person.ana',
+      'show_state': false,
+      'show_name': false,
+    });
+    expect(next.containsKey('show_name'), isFalse);
+    expect(badge(next, 0), isFalse);
+    // A badge still turns its name on over a card that turned it off.
+    final off = badges({'show_state': false, 'show_name': false});
+    next = row(badgeSettings(context, off, 1), 'show_name').apply!(true);
+    expect(((next['entities'] as List)[1] as Map)['show_name'], isTrue);
+    expect(badge(next, 1), isTrue);
+    expect(badge(next, 0), isFalse);
+  });
+
   testWidgets('a badge opens settings of its own', (tester) async {
     final context = await contextOf(tester);
     final card = {
