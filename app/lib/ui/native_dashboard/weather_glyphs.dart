@@ -120,6 +120,54 @@ class WeatherGlyphPainter extends CustomPainter {
   static const _ice = Color(0xFF93C5E5);
   static const _mist = Color(0xFFC3CAD5);
 
+  /// Fills [shape] with a gradient from [from] at [a] to [to] at [b], each
+  /// color held past its end.
+  ///
+  /// The gradient is drawn straight down the bounds of the shape, in a frame
+  /// turned so that [a] to [b] points down, with the colors it has where
+  /// those bounds begin and end. Impeller draws a gradient that spans the
+  /// bounds of its shape along one axis from the colors of its corners. Any
+  /// other one goes through a shader that the PowerVR Rogue driver of
+  /// Android 10 fills with red and black blocks on OpenGL ES, seen on a
+  /// GE8300 and a GE8322 (flutter/flutter#179268). The driver of Android 13
+  /// draws it right.
+  void _fill(Canvas c, Path shape, Offset a, Offset b, Color from, Color to) {
+    final run = b - a;
+    final length = run.distance;
+    if (length <= 0) return;
+    final frame = Matrix4.identity()
+      ..translateByDouble(a.dx, a.dy, 0, 1)
+      ..rotateZ(math.atan2(-run.dx, run.dy));
+    final local = shape.transform(Matrix4.inverted(frame).storage);
+    final box = local.getBounds();
+    if (box.height <= 0) return;
+    Color at(double y) => Color.lerp(from, to, (y / length).clamp(0.0, 1.0))!;
+    final stops = <double>[0];
+    final colors = <Color>[at(box.top)];
+    for (final (y, color) in [(0.0, from), (length, to)]) {
+      if (y > box.top && y < box.bottom) {
+        stops.add((y - box.top) / box.height);
+        colors.add(color);
+      }
+    }
+    stops.add(1);
+    colors.add(at(box.bottom));
+    c
+      ..save()
+      ..transform(frame.storage)
+      ..drawPath(
+        local,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: colors,
+            stops: stops,
+          ).createShader(box),
+      )
+      ..restore();
+  }
+
   /// The sun: a warm disc with eight short rays, at [at] scaled by [k].
   void _sun(Canvas c, Offset at, double k) {
     final core = 10.5 * k;
@@ -133,25 +181,22 @@ class WeatherGlyphPainter extends CustomPainter {
       c.drawLine(at + d * (core + 4.5 * k), at + d * (core + 10 * k), ray);
     }
     final disc = Rect.fromCircle(center: at, radius: core);
-    c
-      ..drawCircle(
-        at,
-        core,
-        Paint()
-          ..shader = const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [_sunTop, _sunBottom],
-          ).createShader(disc),
-      )
-      ..drawCircle(
-        at,
-        core,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = .8 * k
-          ..color = const Color(0xFFF8AF18),
-      );
+    _fill(
+      c,
+      Path()..addOval(disc),
+      disc.topLeft,
+      disc.bottomRight,
+      _sunTop,
+      _sunBottom,
+    );
+    c.drawCircle(
+      at,
+      core,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = .8 * k
+        ..color = const Color(0xFFF8AF18),
+    );
   }
 
   /// The moon: a pale blue crescent, at [at] scaled by [k].
@@ -165,23 +210,21 @@ class WeatherGlyphPainter extends CustomPainter {
       ),
     );
     final box = Rect.fromCircle(center: at, radius: r);
-    c
-      ..drawPath(
-        moon,
-        Paint()
-          ..shader = const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFFB4DDF2), Color(0xFF6CB5DA)],
-          ).createShader(box),
-      )
-      ..drawPath(
-        moon,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = .8 * k
-          ..color = const Color(0xFF7DBEDD),
-      );
+    _fill(
+      c,
+      moon,
+      box.topLeft,
+      box.bottomRight,
+      const Color(0xFFB4DDF2),
+      const Color(0xFF6CB5DA),
+    );
+    c.drawPath(
+      moon,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = .8 * k
+        ..color = const Color(0xFF7DBEDD),
+    );
   }
 
   /// A cloud, its bottom left corner near (10, 46) moved by [by] and
@@ -248,20 +291,38 @@ class WeatherGlyphPainter extends CustomPainter {
       );
   }
 
-  /// Raindrops: short slanted strokes starting at [top] at each x.
+  /// Raindrops: short slanted strokes with round ends starting at [top] at
+  /// each x, filled as one shape.
   void _drops(Canvas c, List<double> xs, double top, double length) {
-    final box = Rect.fromLTWH(0, top, 64, length);
-    final paint = Paint()
-      ..strokeWidth = 2.8
-      ..strokeCap = StrokeCap.round
-      ..shader = const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [_blueTop, _blueBottom],
-      ).createShader(box);
+    const half = 1.4;
+    final run = Offset(-length * .3, length);
+    final lean = run.direction;
+    final drops = Path();
     for (final x in xs) {
-      c.drawLine(Offset(x, top), Offset(x - length * .3, top + length), paint);
+      final start = Offset(x, top);
+      drops
+        ..arcTo(
+          Rect.fromCircle(center: start, radius: half),
+          lean + math.pi / 2,
+          math.pi,
+          true,
+        )
+        ..arcTo(
+          Rect.fromCircle(center: start + run, radius: half),
+          lean - math.pi / 2,
+          math.pi,
+          false,
+        )
+        ..close();
     }
+    _fill(
+      c,
+      drops,
+      Offset(0, top),
+      Offset(0, top + length),
+      _blueTop,
+      _blueBottom,
+    );
   }
 
   /// Snowflakes: three crossing strokes around each point.
@@ -369,31 +430,30 @@ class WeatherGlyphPainter extends CustomPainter {
 
   /// A warning sign for exceptional weather.
   void _warning(Canvas c) {
-    final sign = Path()
-      ..moveTo(32, 12)
-      ..lineTo(54, 51)
-      ..lineTo(10, 51)
-      ..close();
-    final round = Paint()
-      ..strokeJoin = StrokeJoin.round
-      ..strokeWidth = 5
-      ..style = PaintingStyle.stroke
-      ..shader = const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [_sunTop, _sunBottom],
-      ).createShader(const Rect.fromLTRB(10, 12, 54, 51));
-    c
-      ..drawPath(
-        sign,
-        Paint()
-          ..shader = const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [_sunTop, _sunBottom],
-          ).createShader(const Rect.fromLTRB(10, 12, 54, 51)),
-      )
-      ..drawPath(sign, round);
+    // The triangle grown by 2.5 with round corners: an arc around each
+    // corner from the way out of one side to the way out of the next.
+    const corners = [Offset(32, 12), Offset(54, 51), Offset(10, 51)];
+    final sign = Path();
+    for (var i = 0; i < 3; i++) {
+      final corner = corners[i];
+      final from = (corner - corners[(i + 2) % 3]).direction - math.pi / 2;
+      final to = (corners[(i + 1) % 3] - corner).direction - math.pi / 2;
+      sign.arcTo(
+        Rect.fromCircle(center: corner, radius: 2.5),
+        from,
+        (to - from) % (2 * math.pi),
+        i == 0,
+      );
+    }
+    sign.close();
+    _fill(
+      c,
+      sign,
+      const Offset(0, 12),
+      const Offset(0, 51),
+      _sunTop,
+      _sunBottom,
+    );
     final mark = Paint()
       ..color = const Color(0xFFFFFFFF)
       ..strokeWidth = 3.6

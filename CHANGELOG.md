@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Fixed
+- **Weather icons on a native dashboard were filled with red and black blocks on PowerVR graphics (#1819).** On a kiosk with a PowerVR Rogue GE8300 and Android 10, the sun, the moon, the raindrops and the warning sign of the Clock and weather card were drawn with red and black squares in place of their color. Flutter's renderer draws most gradients with a shader that this graphics driver runs wrong on OpenGL ES. The icons are now filled with gradients that the renderer draws without that shader, and they look the same as before on every other device. Other slanted, round and swept gradients in the app can still show the blocks on these devices. **Legacy renderer** under **Settings > Device** avoids them all.
+
 ## v2026.12.11 - 2026-12-09
 
 ### Added
