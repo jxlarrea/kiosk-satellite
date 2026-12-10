@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.12 - 2026-12-10
 
 ### Added
 - **Native dashboards go back to a view when idle (#1821).** **Return when idle** in a dashboard's new **Dashboard settings** takes the dashboard back to one of its views after no one has used it for a while, such as from **Energy** back to **Home** on a wall panel. Pick the **View** and set **Return after**, 120 seconds to begin with. Each dashboard has its own setting, and it is off until turned on. The time starts again with every touch and every change of view, and it waits during a voice turn, while a camera view is open, in Hold mode and while the dashboard is edited. When the screensaver starts first, the dashboard goes back right then. **Return to home dashboard view** under **Settings > Home Assistant** only moves Home Assistant dashboards, so a kiosk that starts on a native dashboard stayed on the view opened last.
