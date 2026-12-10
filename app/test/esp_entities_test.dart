@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'dart:ui' show Size;
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -3482,6 +3483,63 @@ void main() {
           'lovelace/cameras',
         ]);
       });
+    });
+  });
+
+  group('the Screen orientation sensor (issue #1832)', () {
+    final binding = TestWidgetsFlutterBinding.instance;
+    final view = binding.platformDispatcher.implicitView!;
+
+    tearDown(view.resetPhysicalSize);
+
+    List<Object?> orientation() => [
+      for (final p in pushed)
+        if (p.$1 == 'screen_orientation') p.$2,
+    ];
+
+    test('is a diagnostic text sensor on every kiosk', () async {
+      final catalog = await surface.build();
+      final sensor = catalog.firstWhere(
+        (e) => e['objectId'] == 'screen_orientation',
+      );
+      expect(sensor['name'], 'Screen orientation');
+      expect(sensor['type'], 'text_sensor');
+      expect(sensor['category'], 2);
+    });
+
+    test('sends the orientation and each turn, but nothing else', () async {
+      view.physicalSize = const Size(1280, 800);
+      await surface.build();
+      await attach();
+      expect(orientation(), ['landscape']);
+      view.physicalSize = const Size(800, 1280);
+      await pumpEventQueue();
+      expect(orientation(), ['landscape', 'portrait']);
+      // A keyboard or a bar changes the metrics and not the orientation.
+      view.physicalSize = const Size(800, 1200);
+      await pumpEventQueue();
+      expect(orientation(), ['landscape', 'portrait']);
+      view.physicalSize = const Size(1280, 800);
+      await pumpEventQueue();
+      expect(orientation(), ['landscape', 'portrait', 'landscape']);
+      // A fresh hub after a restart gets the value again.
+      surface.detach();
+      view.physicalSize = const Size(800, 1280);
+      await pumpEventQueue();
+      expect(orientation(), ['landscape', 'portrait', 'landscape']);
+      await attach();
+      expect(orientation().last, 'portrait');
+      surface.detach();
+      view.physicalSize = const Size(1280, 800);
+      await pumpEventQueue();
+      expect(orientation().last, 'portrait');
+    });
+
+    test('reads a square as landscape and no window as nothing', () {
+      expect(screenOrientationOf(const Size(800, 800)), 'landscape');
+      expect(screenOrientationOf(const Size(600, 1024)), 'portrait');
+      expect(screenOrientationOf(Size.zero), isNull);
+      expect(screenOrientationOf(null), isNull);
     });
   });
 }

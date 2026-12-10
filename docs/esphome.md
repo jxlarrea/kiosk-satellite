@@ -151,6 +151,7 @@ Every item in this list corresponds directly to a kiosk setting. They are fully 
 | **Bluetooth devices connected** | sensor | Requires the proxy to be enabled on an Android version that reports links (this requires an adapter and the Nearby devices permission on Android 12 and newer). |
 | **Device** | text sensor | Displays the specific hardware model. |
 | **Panel brightness** | sensor | Reports the actual brightness level as read directly from the panel, in percentage. |
+| **Screen orientation** | text sensor | `portrait` or `landscape`, updated as soon as the device turns. Use it as a state trigger for automations that change the layout with the orientation. The width, height and rotation of the screen are in [`/api/health`](remote-api.md). |
 | **Android version**, **Android build** | text sensor | System software identifiers. |
 | **App version** | text sensor | Reports the specific release of Kiosk Satellite running on the device. This is excellent for sorting a fleet of kiosks by version. |
 | **IPv4 address**, **IPv6 address** | text sensor | Displays the address of the Wi-Fi or Ethernet network the device uses, even while a VPN is on. For IPv6, it prioritizes a routable address over a link local `fe80::` address. |

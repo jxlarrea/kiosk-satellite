@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
-import 'dart:ui' show PlatformDispatcher;
+import 'dart:ui' show PlatformDispatcher, Size;
 
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/widgets.dart'
+    show WidgetsBinding, WidgetsBindingObserver;
 
 import '../../core/headless.dart';
 import '../../core/command_registry.dart';
@@ -120,6 +122,8 @@ class EspEntitySurface {
   );
 
   final List<StreamSubscription<Object?>> _subs = [];
+  _RotationWatch? _rotationWatch;
+  String? _lastOrientation;
   Timer? _poll;
   Timer? _motionOff;
 
@@ -1402,6 +1406,16 @@ class EspEntitySurface {
         unit: '%',
         stateClass: 1,
       ),
+      // Portrait or landscape, pushed as the device turns (issue #1832), so
+      // a rotation is a state trigger rather than a poll of /api/health.
+      // One sensor and not the width, the height and the rotation as well:
+      // the size only swaps with the orientation, and the API still has it.
+      diagnostic(
+        'screen_orientation',
+        'Screen orientation',
+        icon: 'mdi:phone-rotate-landscape',
+        type: 'text_sensor',
+      ),
       diagnostic(
         'android_version',
         'Android version',
@@ -1555,6 +1569,7 @@ class EspEntitySurface {
     'next_screensaver',
     'clock_background',
     'panel_brightness',
+    'screen_orientation',
     'url',
   };
 
@@ -2420,6 +2435,9 @@ class EspEntitySurface {
       bus.on<IntercomStateChanged>().listen((e) => _sendIntercom(e.status)),
     );
     _subs.add(bus.on<SettingChanged>().listen(_onSettingChanged));
+    _lastOrientation = null;
+    _rotationWatch = _RotationWatch(_sendOrientation);
+    WidgetsBinding.instance.addObserver(_rotationWatch!);
     _poll = Timer.periodic(_pollInterval, (_) => _refresh());
     _sendInitial();
   }
@@ -2450,6 +2468,10 @@ class EspEntitySurface {
   void detach() {
     _push = null;
     _pushImage = null;
+    if (_rotationWatch case final watch?) {
+      WidgetsBinding.instance.removeObserver(watch);
+    }
+    _rotationWatch = null;
     for (final sub in _subs) {
       sub.cancel();
     }
@@ -3002,6 +3024,7 @@ class EspEntitySurface {
     await _sendLedControl();
     await _sendLedIdle();
     await _sendPanelBrightness();
+    await _sendOrientation();
     await _sendVolume();
     await _sendUpdateState();
     await _sendFirmwareState();
@@ -3191,6 +3214,18 @@ class EspEntitySurface {
     if (config is Map && config['auto_start'] != null) {
       await _send('voice_satellite_auto_start', config['auto_start'] == true);
     }
+  }
+
+  /// Screen orientation, sent only when it changes: the window's metrics
+  /// also change when the keyboard opens or a bar shows, and those leave
+  /// the orientation where it was.
+  Future<void> _sendOrientation() async {
+    final orientation = screenOrientationOf(
+      WidgetsBinding.instance.platformDispatcher.implicitView?.physicalSize,
+    );
+    if (orientation == null || orientation == _lastOrientation) return;
+    _lastOrientation = orientation;
+    await _send('screen_orientation', orientation);
   }
 
   Future<void> _sendPanelBrightness() async {
@@ -3870,4 +3905,22 @@ Map<String, Object?> fitCommandResponse(
     }
   }
   return cut(low);
+}
+
+/// `landscape` or `portrait` for a window of [size], as /api/health reports
+/// it (a square counts as landscape), or null with no window or an empty one.
+String? screenOrientationOf(Size? size) {
+  if (size == null || size.isEmpty) return null;
+  return size.width >= size.height ? 'landscape' : 'portrait';
+}
+
+/// Calls [onChanged] when the window's metrics change, which is how a
+/// rotation reaches the app.
+class _RotationWatch with WidgetsBindingObserver {
+  _RotationWatch(this.onChanged);
+
+  final void Function() onChanged;
+
+  @override
+  void didChangeMetrics() => onChanged();
 }
