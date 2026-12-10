@@ -12608,6 +12608,12 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsQuickTimers => 'Szybkie minutniki';
 
   @override
+  String get nativeDashboardsTimerInput => 'Ustawianie minutnika';
+
+  @override
+  String get nativeDashboardsTimerKeypad => 'Klawiatura numeryczna';
+
+  @override
   String nativeDashboardsTimerMinutes(String count) {
     return '$count min';
   }

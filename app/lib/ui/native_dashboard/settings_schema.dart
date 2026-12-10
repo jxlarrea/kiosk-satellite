@@ -1041,8 +1041,45 @@ List<SettingGroup> cardSettings(
         store: (v) => v ? true : null,
       ),
     ] else if (type == 'timers') ...[
-      // The lengths a tap starts, under the timers. None leaves only the
-      // plus, which opens the Timers view for any length.
+      // How each timer shows what it has left, in rows or tiles.
+      SettingRow(
+        id: 'style',
+        kind: 'choice',
+        title: l.nativeDashboardsHeadingStyle,
+        value: timersStyleOf(card),
+        options: [
+          ('bar', l.nativeDashboardsGaugeBar),
+          ('fill', l.nativeDashboardsFill),
+          ('ring', l.nativeDashboardsGaugeRing),
+          ('flip', l.screensaverStyleFlip),
+        ],
+        apply: (v) => set('style', v == 'bar' ? null : v),
+      ),
+      SettingRow(
+        id: 'layout',
+        kind: 'choice',
+        title: l.nativeDashboardsLayout,
+        value: timersVertical(card) ? 'vertical' : 'horizontal',
+        options: [
+          ('horizontal', l.nativeDashboardsHorizontal),
+          ('vertical', l.nativeDashboardsVertical),
+        ],
+        apply: (v) => set('layout', v == 'vertical' ? v : null),
+      ),
+      // The plus sets a timer of any length on the card, with buttons
+      // that add time or a keypad.
+      SettingRow(
+        id: 'timer_input',
+        kind: 'choice',
+        title: l.nativeDashboardsTimerInput,
+        value: timersKeypad(card) ? 'keypad' : 'buttons',
+        options: [
+          ('buttons', l.nativeDashboardsCoverButtons),
+          ('keypad', l.nativeDashboardsTimerKeypad),
+        ],
+        apply: (v) => set('timer_input', v == 'keypad' ? v : null),
+      ),
+      // The lengths a tap starts, under the timers.
       SettingRow(
         id: 'quick_timers',
         kind: 'chips',

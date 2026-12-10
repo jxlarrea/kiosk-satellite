@@ -355,6 +355,8 @@
   "nativeDashboardsMiniMediaPlayerHint": "Nội dung kiosk này đang phát, kèm các nút điều khiển",
   "nativeDashboardsTimersHint": "Các bộ hẹn giờ của kiosk này, kèm nút bắt đầu nhanh",
   "nativeDashboardsQuickTimers": "Hẹn giờ nhanh",
+  "nativeDashboardsTimerInput": "Cách nhập hẹn giờ",
+  "nativeDashboardsTimerKeypad": "Bàn phím số",
   "nativeDashboardsTimerMinutes": "{count} phút",
   "nativeDashboardsTimerHours": "{count} giờ",
   "nativeDashboardsLibraryButton": "Nút Thư viện nhạc",

@@ -12597,6 +12597,12 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsQuickTimers => 'Швидкі таймери';
 
   @override
+  String get nativeDashboardsTimerInput => 'Введення таймера';
+
+  @override
+  String get nativeDashboardsTimerKeypad => 'Цифрова клавіатура';
+
+  @override
   String nativeDashboardsTimerMinutes(String count) {
     return '$count хв';
   }

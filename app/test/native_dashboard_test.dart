@@ -3752,6 +3752,7 @@ void main() {
       WidgetTester tester,
       Map<String, Object?> config, {
       double width = 600,
+      double height = 280,
     }) async {
       final card = DashboardCard.fromJson(config, 'card');
       await tester.pumpWidget(
@@ -3761,7 +3762,7 @@ void main() {
             builder: (context) => Center(
               child: SizedBox(
                 width: width,
-                height: 280,
+                height: height,
                 child: DashboardCardView(
                   card: card,
                   scope: CardScope(
@@ -4897,9 +4898,19 @@ void main() {
       await tester.tap(find.text('5 min'));
       await tester.pump();
       expect(timers.started, [300]);
+      // The plus sets one of any length on the card: five minutes to
+      // begin with, a minute more and ten more.
       await tester.tap(find.bySemanticsLabel('Set a timer'));
       await tester.pump();
-      expect(timers.opened, 1);
+      expect(find.text('5:00'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('+1 min'));
+      await tester.tap(find.text('+10 min'));
+      await tester.pump();
+      expect(find.text('16:00'), findsOneWidget);
+      await tester.tap(find.text('Start'));
+      await tester.pump();
+      expect(timers.started, [300, 960]);
+      expect(find.text('16:00'), findsNothing);
       // A finished one first, then the running ones by when they end and
       // the paused one last.
       final now = DateTime.now().millisecondsSinceEpoch;
@@ -4957,12 +4968,75 @@ void main() {
       expect(find.text('1 h'), findsOneWidget);
       await pumpCard(tester, {'type': 'timers', 'quick_timers': false});
       expect(find.text('No timers'), findsOneWidget);
+      // The keypad takes digits from the right: 1, 3, 0 is a minute and a
+      // half.
+      await pumpCard(tester, {
+        'type': 'timers',
+        'timer_input': 'keypad',
+      }, height: 560);
+      await tester.tap(find.bySemanticsLabel('Set a timer'));
+      await tester.pump();
+      for (final key in ['1', '3', '0']) {
+        await tester.tap(find.text(key));
+      }
+      await tester.tap(find.bySemanticsLabel('Delete'));
+      await tester.tap(find.text('0'));
+      await tester.pump();
+      expect(find.text('Start'), findsOneWidget);
+      await tester.tap(find.text('Start'));
+      await tester.pump();
+      expect(timers.started.last, 90);
+      // Every style, in rows and in tiles, lists them with their controls.
+      timers.running.value = [
+        timer('oven', 'Oven', 4000, active: false),
+        timer('pasta', 'Pasta', 420),
+      ];
+      timers.finished.value = [timer('tea', 'Tea', 0, finished: true)];
+      for (final style in ['bar', 'fill', 'ring', 'flip']) {
+        for (final layout in ['horizontal', 'vertical']) {
+          await pumpCard(tester, {
+            'type': 'timers',
+            'style': style,
+            'layout': layout,
+          }, height: 560);
+          expect(find.text('Dismiss'), findsOneWidget, reason: style);
+          expect(find.bySemanticsLabel('Pause'), findsOneWidget);
+          expect(find.bySemanticsLabel('Resume'), findsOneWidget);
+          expect(find.bySemanticsLabel('Cancel timer'), findsNWidgets(2));
+          expect(tester.takeException(), isNull, reason: '$style $layout');
+        }
+      }
+      timers.running.value = const [];
+      timers.finished.value = const [];
       // Without native Voice Satellite nothing can be started here.
       timers.canStart = false;
       await pumpCard(tester, {'type': 'timers'});
       expect(find.text('1 min'), findsNothing);
       expect(find.bySemanticsLabel('Set a timer'), findsNothing);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a card measures itself again once its settings change', (
+      tester,
+    ) async {
+      // Its settings key the height the view lays it out by: a new key
+      // needs a report even when the card stands as tall as before, as
+      // after clearing a Timers card's title.
+      final told = <double>[];
+      Future<void> pump(Object measure) => tester.pumpWidget(
+        Center(
+          child: ReportHeight(
+            measure: measure,
+            onHeight: told.add,
+            child: const SizedBox(width: 100, height: 120),
+          ),
+        ),
+      );
+      await pump((1, 600));
+      await pump((1, 600));
+      expect(told, [120]);
+      await pump((2, 600));
+      expect(told, [120, 120]);
     });
 
     testWidgets('a cover card shows the buttons the cover supports', (
@@ -7614,7 +7688,4 @@ class _FakeTimers implements DashboardTimers {
   final set = <(String, int)>[];
   @override
   void setRemaining(String id, int seconds) => set.add((id, seconds));
-  int opened = 0;
-  @override
-  Future<void> openView() async => opened++;
 }

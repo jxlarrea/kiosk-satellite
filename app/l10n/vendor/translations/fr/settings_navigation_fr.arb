@@ -355,6 +355,8 @@
   "nativeDashboardsMiniMediaPlayerHint": "Ce que lit ce kiosque, avec ses commandes",
   "nativeDashboardsTimersHint": "Les minuteurs de ce kiosque, avec des raccourcis pour en lancer un",
   "nativeDashboardsQuickTimers": "Minuteurs rapides",
+  "nativeDashboardsTimerInput": "Saisie du minuteur",
+  "nativeDashboardsTimerKeypad": "Pavé numérique",
   "nativeDashboardsTimerMinutes": "{count} min",
   "nativeDashboardsTimerHours": "{count} h",
   "nativeDashboardsLibraryButton": "Bouton de la bibliothèque musicale",

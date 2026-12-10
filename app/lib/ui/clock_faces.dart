@@ -141,7 +141,7 @@ class FlipClockFace extends StatelessWidget {
       direction: vertical ? Axis.vertical : Axis.horizontal,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _FlipCard(
+        FlipCard(
           value: _hours,
           width: cardW,
           height: cardH,
@@ -154,7 +154,7 @@ class FlipClockFace extends StatelessWidget {
           opticalSize: opticalSize,
         ),
         SizedBox(width: gap, height: gap),
-        _FlipCard(
+        FlipCard(
           value: _minutes,
           width: cardW,
           height: cardH,
@@ -217,8 +217,12 @@ TextStyle flipDigitStyle({
   height: 1.0,
 );
 
-class _FlipCard extends StatefulWidget {
-  const _FlipCard({
+/// One flip card of two characters, whose top half folds down over the
+/// old value when [value] changes. The Flip Clock screensaver and the
+/// Timers card of native dashboards draw with it.
+class FlipCard extends StatefulWidget {
+  const FlipCard({
+    super.key,
     required this.value,
     required this.width,
     required this.height,
@@ -243,10 +247,10 @@ class _FlipCard extends StatefulWidget {
   final double? opticalSize;
 
   @override
-  State<_FlipCard> createState() => _FlipCardState();
+  State<FlipCard> createState() => _FlipCardState();
 }
 
-class _FlipCardState extends State<_FlipCard>
+class _FlipCardState extends State<FlipCard>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
@@ -255,7 +259,7 @@ class _FlipCardState extends State<_FlipCard>
   String _previous = '';
 
   @override
-  void didUpdateWidget(_FlipCard old) {
+  void didUpdateWidget(FlipCard old) {
     super.didUpdateWidget(old);
     if (old.value != widget.value) {
       _previous = old.value;

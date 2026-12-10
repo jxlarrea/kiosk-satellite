@@ -355,6 +355,8 @@
   "nativeDashboardsMiniMediaPlayerHint": "Wat deze kiosk afspeelt, met bediening",
   "nativeDashboardsTimersHint": "De timers van deze kiosk, met snelle timers om te starten",
   "nativeDashboardsQuickTimers": "Snelle timers",
+  "nativeDashboardsTimerInput": "Timerinvoer",
+  "nativeDashboardsTimerKeypad": "Numeriek toetsenblok",
   "nativeDashboardsTimerMinutes": "{count} min",
   "nativeDashboardsTimerHours": "{count} u",
   "nativeDashboardsLibraryButton": "Knop voor muziekbibliotheek",

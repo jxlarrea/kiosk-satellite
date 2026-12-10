@@ -1263,11 +1263,6 @@ class _KioskDashboardTimers implements DashboardTimers {
   @override
   void setRemaining(String id, int seconds) =>
       c.voiceTimers.setRemaining(id, seconds);
-
-  @override
-  Future<void> openView() async {
-    await c.commands.execute('openTimers', const {});
-  }
 }
 
 class _KioskDashboardMedia implements DashboardMedia {

@@ -21995,6 +21995,18 @@ abstract class UiStrings {
   /// **'Quick timers'**
   String get nativeDashboardsQuickTimers;
 
+  /// Timers card setting: how a new timer's length is set on the card after tapping its plus, with buttons that add time or with a number keypad. Options are Buttons and Keypad.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer input'**
+  String get nativeDashboardsTimerInput;
+
+  /// Option of the Timers card's Timer input setting: a new timer's length is typed on a number keypad on the card, as on a microwave.
+  ///
+  /// In en, this message translates to:
+  /// **'Keypad'**
+  String get nativeDashboardsTimerKeypad;
+
   /// A timer length in minutes, short, on a Timers card's quick timer button such as 5 min, and in its Quick timers setting.
   ///
   /// In en, this message translates to:

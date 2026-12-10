@@ -12685,6 +12685,12 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsQuickTimers => 'Temporizadores rápidos';
 
   @override
+  String get nativeDashboardsTimerInput => 'Entrada del temporizador';
+
+  @override
+  String get nativeDashboardsTimerKeypad => 'Teclado numérico';
+
+  @override
   String nativeDashboardsTimerMinutes(String count) {
     return '$count min';
   }

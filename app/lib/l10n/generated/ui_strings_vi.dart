@@ -12555,6 +12555,12 @@ class UiStringsVi extends UiStrings {
   String get nativeDashboardsQuickTimers => 'Hẹn giờ nhanh';
 
   @override
+  String get nativeDashboardsTimerInput => 'Cách nhập hẹn giờ';
+
+  @override
+  String get nativeDashboardsTimerKeypad => 'Bàn phím số';
+
+  @override
   String nativeDashboardsTimerMinutes(String count) {
     return '$count phút';
   }

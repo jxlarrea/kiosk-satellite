@@ -3803,6 +3803,8 @@ final _messages = <String, String Function(UiStrings)>{
       s.nativeDashboardsMiniMediaPlayerHint,
   'nativeDashboardsTimersHint': (s) => s.nativeDashboardsTimersHint,
   'nativeDashboardsQuickTimers': (s) => s.nativeDashboardsQuickTimers,
+  'nativeDashboardsTimerInput': (s) => s.nativeDashboardsTimerInput,
+  'nativeDashboardsTimerKeypad': (s) => s.nativeDashboardsTimerKeypad,
   'nativeDashboardsLibraryButton': (s) => s.nativeDashboardsLibraryButton,
   'nativeDashboardsFitContent': (s) => s.nativeDashboardsFitContent,
   'nativeDashboardsPerformAction': (s) => s.nativeDashboardsPerformAction,

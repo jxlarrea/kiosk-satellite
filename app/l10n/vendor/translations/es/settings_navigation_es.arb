@@ -355,6 +355,8 @@
   "nativeDashboardsMiniMediaPlayerHint": "Lo que reproduce este kiosko, con sus controles",
   "nativeDashboardsTimersHint": "Los temporizadores de este kiosko, con atajos para iniciar uno",
   "nativeDashboardsQuickTimers": "Temporizadores rápidos",
+  "nativeDashboardsTimerInput": "Entrada del temporizador",
+  "nativeDashboardsTimerKeypad": "Teclado numérico",
   "nativeDashboardsTimerMinutes": "{count} min",
   "nativeDashboardsTimerHours": "{count} h",
   "nativeDashboardsLibraryButton": "Botón de la biblioteca musical",

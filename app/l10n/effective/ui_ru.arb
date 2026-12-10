@@ -47175,6 +47175,32 @@
       ]
     }
   },
+  "nativeDashboardsTimerInput": "Ввод таймера",
+  "@nativeDashboardsTimerInput": {
+    "context": "Native Dashboards:Editor",
+    "description": "Timers card setting: how a new timer's length is set on the card after tapping its plus, with buttons that add time or with a number keypad. Options are Buttons and Keypad.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsTimerKeypad": "Цифровая клавиатура",
+  "@nativeDashboardsTimerKeypad": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Timers card's Timer input setting: a new timer's length is typed on a number keypad on the card, as on a microwave.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsTimerMinutes": "{count} мин",
   "@nativeDashboardsTimerMinutes": {
     "context": "Native Dashboards:Editor",

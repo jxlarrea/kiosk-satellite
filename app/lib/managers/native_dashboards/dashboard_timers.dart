@@ -29,7 +29,4 @@ abstract class DashboardTimers {
   void control(String id, String action);
 
   void setRemaining(String id, int seconds);
-
-  /// Opens the full screen Timers view, as the kiosk menu does.
-  Future<void> openView();
 }

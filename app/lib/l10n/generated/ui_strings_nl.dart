@@ -12615,6 +12615,12 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsQuickTimers => 'Snelle timers';
 
   @override
+  String get nativeDashboardsTimerInput => 'Timerinvoer';
+
+  @override
+  String get nativeDashboardsTimerKeypad => 'Numeriek toetsenblok';
+
+  @override
   String nativeDashboardsTimerMinutes(String count) {
     return '$count min';
   }

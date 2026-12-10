@@ -355,6 +355,8 @@
   "nativeDashboardsMiniMediaPlayerHint": "Что воспроизводит этот киоск, с управлением",
   "nativeDashboardsTimersHint": "Таймеры этого киоска, с быстрым запуском",
   "nativeDashboardsQuickTimers": "Быстрые таймеры",
+  "nativeDashboardsTimerInput": "Ввод таймера",
+  "nativeDashboardsTimerKeypad": "Цифровая клавиатура",
   "nativeDashboardsTimerMinutes": "{count} мин",
   "nativeDashboardsTimerHours": "{count} ч",
   "nativeDashboardsLibraryButton": "Кнопка музыкальной библиотеки",

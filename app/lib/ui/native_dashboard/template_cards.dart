@@ -186,15 +186,7 @@ class MarkdownCard extends StatelessWidget {
             ],
           ),
         );
-        final measured = LayoutBuilder(
-          builder: (context, box) => ClipRect(
-            child: ReportHeight(
-              onHeight: (h) =>
-                  measuredCardHeights.report(card, box.maxWidth, h),
-              child: body,
-            ),
-          ),
-        );
+        final measured = reportCardHeight(card, body);
         if (config['text_only'] == true) return measured;
         return CardShell(scope: scope, child: measured);
       },
@@ -281,26 +273,59 @@ MarkdownStyleSheet markdownStyle(BuildContext context, CardScope scope) {
 }
 
 /// Lays [child] out as tall as it wants, whatever room it has, and tells
-/// [onHeight] that height after each layout that changed it.
+/// [onHeight] that height after each layout that changed it, and again
+/// once [measure] changes: a card whose settings changed is measured
+/// under a new key, even when it stands as tall as before.
 class ReportHeight extends SingleChildRenderObjectWidget {
-  const ReportHeight({super.key, required this.onHeight, required super.child});
+  const ReportHeight({
+    super.key,
+    required this.onHeight,
+    this.measure,
+    required super.child,
+  });
 
   final ValueChanged<double> onHeight;
 
+  /// What the height is reported for, such as a card's settings and its
+  /// width.
+  final Object? measure;
+
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderReportHeight(onHeight);
+      _RenderReportHeight(onHeight, measure);
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
-      (renderObject as _RenderReportHeight).onHeight = onHeight;
+      (renderObject as _RenderReportHeight)
+        ..onHeight = onHeight
+        ..measure = measure;
 }
 
+/// Reports [card]'s height at the width it is laid out at to
+/// [measuredCardHeights], for a card sized to its content.
+Widget reportCardHeight(DashboardCard card, Widget child) => LayoutBuilder(
+  builder: (context, box) => ClipRect(
+    child: ReportHeight(
+      measure: (measureKey(card), box.maxWidth.round()),
+      onHeight: (h) => measuredCardHeights.report(card, box.maxWidth, h),
+      child: child,
+    ),
+  ),
+);
+
 class _RenderReportHeight extends RenderProxyBox {
-  _RenderReportHeight(this.onHeight);
+  _RenderReportHeight(this.onHeight, this._measure);
 
   ValueChanged<double> onHeight;
   double? _told;
+
+  Object? _measure;
+  set measure(Object? value) {
+    if (value == _measure) return;
+    _measure = value;
+    _told = null;
+    markNeedsLayout();
+  }
 
   @override
   void performLayout() {

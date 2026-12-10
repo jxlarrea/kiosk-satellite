@@ -355,6 +355,8 @@
   "nativeDashboardsMiniMediaPlayerHint": "Was dieser Kiosk abspielt, mit Steuerung",
   "nativeDashboardsTimersHint": "Die Timer dieses Kiosks, mit Schnellstart",
   "nativeDashboardsQuickTimers": "Schnelltimer",
+  "nativeDashboardsTimerInput": "Timer-Eingabe",
+  "nativeDashboardsTimerKeypad": "Ziffernblock",
   "nativeDashboardsTimerMinutes": "{count} Min.",
   "nativeDashboardsTimerHours": "{count} Std.",
   "nativeDashboardsLibraryButton": "Schaltfläche für die Musikbibliothek",

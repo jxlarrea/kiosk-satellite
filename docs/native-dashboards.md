@@ -152,11 +152,24 @@ A dashboard with Home Assistant's `gauge` card shows it as a Classic gauge, with
 
 A **Timers** card, under **Controls** in **Add card**, shows the kiosk's timers on the dashboard, the ones set by voice, by hand and shared by other kiosks. Pair it with **Show timers as** set to **Audio only** under **Settings > Timers** to keep the timers on the dashboard and off the rest of the screen.
 
-- Each timer shows a ring of the time it has left, the time and its name. A paused timer turns amber and a finished one turns red, with **Time's up** and **Dismiss**.
-- A running timer has a minute more (**+1**), **Pause** or **Resume** and **Cancel**. A finished one rings first, then the running ones by when they end, and the paused ones last.
-- **Quick timers** in the card's settings picks the lengths offered as buttons under the timers, 1, 5, 10 and 15 minutes until set. One tap starts a timer of that length. The plus in the card's header opens the Timers view to set any length.
+**Style** picks how each timer shows the time it has left:
+
+| Style | What it shows |
+| --- | --- |
+| Bar | The time over a bar that empties as it runs, with a knob where it ends. A paused timer's bar is striped. |
+| Fill | The timer's row or tile is filled with its color as far as the time left reaches, with a bright edge where it ends. |
+| Ring | A dial of ticks around the timer, lit for the time left. In tiles the time sits inside the dial. |
+| Flip Clock | The time on flip cards, minutes and seconds, with the hours for a timer of an hour or more. |
+
+**Layout** puts each timer in a row (**Horizontal**) or in tiles side by side (**Vertical**), as many to a line as the card's width holds.
+
+- A paused timer turns amber. A finished one turns red and glows, with **Time's up** and **Dismiss**. Finished timers come first, then the running ones by when they end, and the paused ones last.
+- A running timer has a minute more (**+1**), **Pause** or **Resume** and **Cancel**.
+- The plus in the card's header sets a timer of any length on the card. **Timer input** picks how: **Buttons** starts at 5 minutes with a minute less or more and buttons that add 5, 10 and 30 minutes, and **Keypad** takes the digits from the right, as on a microwave, so 1, 3, 0 is a minute and a half. **Start** starts it and the cross closes it.
+- **Quick timers** picks the lengths offered as buttons under the timers, 1, 5, 10 and 15 minutes until set. One tap starts a timer of that length.
+- While you edit the dashboard and no timer runs, the card shows two sample timers so you can see the style you pick. Their buttons do nothing.
 - Starting timers needs native Voice Satellite on the kiosk, as in the Timers view. Without it the card still lists and controls the timers.
-- The card is as tall as the timers it lists and grows and shrinks as they come and go. Add a **Kiosk state** condition with **Timer running** under **Visibility** to show it only while one runs.
+- The card is as tall as what it shows and grows and shrinks as timers come and go. Add a **Kiosk state** condition with **Timer running** under **Visibility** to show it only while one runs.
 
 ### Mini graphs
 

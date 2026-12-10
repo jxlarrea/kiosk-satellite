@@ -355,6 +355,8 @@
   "nativeDashboardsMiniMediaPlayerHint": "此 Kiosk 设备正在播放的内容及其控件",
   "nativeDashboardsTimersHint": "此 Kiosk 设备的计时器，可快速启动",
   "nativeDashboardsQuickTimers": "快速计时器",
+  "nativeDashboardsTimerInput": "计时器输入",
+  "nativeDashboardsTimerKeypad": "数字键盘",
   "nativeDashboardsTimerMinutes": "{count} 分钟",
   "nativeDashboardsTimerHours": "{count} 小时",
   "nativeDashboardsLibraryButton": "音乐库按钮",

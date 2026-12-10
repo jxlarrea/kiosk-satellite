@@ -35426,5 +35426,17 @@
     "translation": "b3bc208b27ac64966f90f2cc434e97385fcd22cd290f78d88afb472213513882",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "nativeDashboardsTimerKeypad": {
+    "source": "7e75072b0fcb1f782e77fb675669486b3d220898f8997d8bacda0d7d40b3126f",
+    "translation": "5d5c705f5e5378c257b9e9b7cd7f49c5b69e33f62d65d6efcee2aebb4a57f816",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsTimerInput": {
+    "source": "30bd82d90fb4d584e4765ab71b0095b164c0032bc4c285832a5c19d2ee90865e",
+    "translation": "40461670f5ff6a1cb8d531c467a64544a4915f6ab6a1f75eddb56c779f6310ff",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

@@ -355,6 +355,8 @@
   "nativeDashboardsMiniMediaPlayerHint": "Ciò che riproduce questo kiosk, con i suoi controlli",
   "nativeDashboardsTimersHint": "I timer di questo kiosk, con avvio rapido",
   "nativeDashboardsQuickTimers": "Timer rapidi",
+  "nativeDashboardsTimerInput": "Inserimento timer",
+  "nativeDashboardsTimerKeypad": "Tastierino numerico",
   "nativeDashboardsTimerMinutes": "{count} min",
   "nativeDashboardsTimerHours": "{count} h",
   "nativeDashboardsLibraryButton": "Pulsante della libreria musicale",

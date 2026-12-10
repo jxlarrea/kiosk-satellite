@@ -14,7 +14,6 @@ import '../../managers/native_dashboards/plugin_cards.dart';
 import '../compass/compass_touch_claims.dart';
 import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
-import 'dashboard_layout.dart';
 import 'dashboard_skins.dart';
 import 'dashboard_theme.dart';
 import 'more_info.dart' show changedAgo;
@@ -267,14 +266,7 @@ class _TemplateCardViewState extends State<TemplateCardView> {
     // out around, as it does around a Markdown card.
     if (isPluginCardType(card.type) && card.autoHeight) {
       final content = out;
-      out = LayoutBuilder(
-        builder: (context, box) => ClipRect(
-          child: ReportHeight(
-            onHeight: (h) => measuredCardHeights.report(card, box.maxWidth, h),
-            child: content,
-          ),
-        ),
-      );
+      out = reportCardHeight(card, content);
     }
     if (root['shell'] == false) return out;
     final state = entity == null ? null : scope.manager.entities[entity];

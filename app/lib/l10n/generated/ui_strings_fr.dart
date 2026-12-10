@@ -12688,6 +12688,12 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsQuickTimers => 'Minuteurs rapides';
 
   @override
+  String get nativeDashboardsTimerInput => 'Saisie du minuteur';
+
+  @override
+  String get nativeDashboardsTimerKeypad => 'Pavé numérique';
+
+  @override
   String nativeDashboardsTimerMinutes(String count) {
     return '$count min';
   }

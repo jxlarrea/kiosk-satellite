@@ -11937,6 +11937,12 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsQuickTimers => '快速计时器';
 
   @override
+  String get nativeDashboardsTimerInput => '计时器输入';
+
+  @override
+  String get nativeDashboardsTimerKeypad => '数字键盘';
+
+  @override
   String nativeDashboardsTimerMinutes(String count) {
     return '$count 分钟';
   }
@@ -30279,6 +30285,12 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsQuickTimers => '快速计时器';
+
+  @override
+  String get nativeDashboardsTimerInput => '计时器输入';
+
+  @override
+  String get nativeDashboardsTimerKeypad => '数字键盘';
 
   @override
   String nativeDashboardsTimerMinutes(String count) {

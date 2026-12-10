@@ -656,6 +656,21 @@ void main() {
   testWidgets('a Timers card picks its quick timers', (tester) async {
     final context = await contextOf(tester);
     final groups = cardSettings(context, {'type': 'timers'}, h24: false);
+    // A bar in rows with buttons to set a new timer, until picked, and
+    // only what differs is stored.
+    final style = row(groups, 'style');
+    expect(style.value, 'bar');
+    expect(style.options.map((o) => o.$1), ['bar', 'fill', 'ring', 'flip']);
+    expect(style.apply!('flip')['style'], 'flip');
+    expect(style.apply!('bar').containsKey('style'), isFalse);
+    final layout = row(groups, 'layout');
+    expect(layout.value, 'horizontal');
+    expect(layout.apply!('vertical')['layout'], 'vertical');
+    expect(layout.apply!('horizontal').containsKey('layout'), isFalse);
+    final input = row(groups, 'timer_input');
+    expect(input.value, 'buttons');
+    expect(input.apply!('keypad')['timer_input'], 'keypad');
+    expect(input.apply!('buttons').containsKey('timer_input'), isFalse);
     final quick = row(groups, 'quick_timers');
     // 1, 5, 10 and 15 minutes until set, picked from a fixed list.
     expect(quick.value, ['1', '5', '10', '15']);
