@@ -6643,6 +6643,132 @@ void main() {
       });
     }
 
+    void seedPeople() => manager.entities.applyCompressed({
+      'a': {
+        'person.ana': {
+          's': 'home',
+          'a': {
+            'friendly_name': 'Ana Ruiz',
+            'latitude': -0.18,
+            'longitude': -78.47,
+            'gps_accuracy': 12,
+          },
+        },
+        // Home by a router: it says no position.
+        'person.luis': {
+          's': 'not_home',
+          'a': {'friendly_name': 'Luis Mora'},
+        },
+        'device_tracker.car': {
+          's': 'not_home',
+          'a': {
+            'friendly_name': 'Family car',
+            'latitude': -0.21,
+            'longitude': -78.49,
+          },
+        },
+        'sensor.beacon': {
+          's': '4',
+          'a': {
+            'friendly_name': 'Beacon',
+            'latitude': -0.21,
+            'longitude': -78.49,
+          },
+        },
+      },
+    });
+
+    Finder moreInfoMap() => find.descendant(
+      of: find.byType(MoreInfoDialog),
+      matching: find.byType(MapView),
+    );
+
+    testWidgets('more info shows a person with a position on a map', (
+      tester,
+    ) async {
+      manager.open('office');
+      seedPeople();
+      await pumpScreen(tester, const Size(1280, 800));
+      manager.showMoreInfo('person.ana');
+      await tester.pumpAndSettle();
+      // The map takes the place of the state shown large, across the
+      // dialog, with the person in its middle.
+      expect(moreInfoMap(), findsOneWidget);
+      expect(tester.getSize(moreInfoMap()), const Size(404, 280));
+      final middle = tester.getCenter(moreInfoMap());
+      expect(tester.getCenter(find.text('AR')).dx, closeTo(middle.dx, .01));
+      expect(tester.getCenter(find.text('AR')).dy, closeTo(middle.dy, .01));
+      expect(
+        find.descendant(
+          of: find.byType(MoreInfoDialog),
+          matching: find.textContaining('Home'),
+        ),
+        findsOneWidget,
+      );
+      // A tap on the marker leaves the dialog as it is.
+      await tester.tap(find.text('AR'));
+      await tester.pumpAndSettle();
+      expect(manager.moreInfo.value, 'person.ana');
+      expect(moreInfoMap(), findsOneWidget);
+      // The map follows the person.
+      manager.entities.applyCompressed({
+        'c': {
+          'person.ana': {
+            '+': {
+              's': 'not_home',
+              'a': {'latitude': -0.25, 'longitude': -78.52},
+            },
+          },
+        },
+      });
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(find.text('AR')).dx, closeTo(middle.dx, .01));
+      expect(tester.getCenter(find.text('AR')).dy, closeTo(middle.dy, .01));
+      // Full screen, the marker opens nothing either, and the close button
+      // goes back to the dialog.
+      await tester.tap(find.byIcon(Icons.fullscreen));
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byType(MapView)), const Size(1280, 800));
+      await tester.tap(find.text('AR'));
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byType(MapView)), const Size(1280, 800));
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+      expect(manager.moreInfo.value, 'person.ana');
+      expect(moreInfoMap(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // A tracker with a position has the map too.
+      manager.showMoreInfo('device_tracker.car');
+      await tester.pumpAndSettle();
+      expect(moreInfoMap(), findsOneWidget);
+      expect(find.text('FC'), findsOneWidget);
+      // A person with none keeps the state, and so does an entity of
+      // another kind that has one.
+      for (final id in ['person.luis', 'sensor.beacon']) {
+        manager.showMoreInfo(id);
+        await tester.pumpAndSettle();
+        expect(find.byType(MoreInfoDialog), findsOneWidget);
+        expect(moreInfoMap(), findsNothing, reason: id);
+      }
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final size in const [Size(787, 393), Size(390, 844)]) {
+      testWidgets('more info with a map fits at $size', (tester) async {
+        manager.open('office');
+        seedPeople();
+        await pumpScreen(tester, size);
+        manager.showMoreInfo('person.ana');
+        await tester.pumpAndSettle();
+        expect(tester.getSize(moreInfoMap()).height, moreInfoMapHeight(size));
+        // Nothing to scroll: a drag on the map is the map's own.
+        final position = Scrollable.of(tester.element(moreInfoMap())).position;
+        expect(position.maxScrollExtent, 0);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     void seedDials() => manager.entities.applyCompressed({
       'a': {
         'light.office_cove_lights': {

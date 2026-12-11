@@ -325,6 +325,8 @@ A light's more info works as Home Assistant's does:
 - The round swatches are the light's favorite colors, the ones saved for it in Home Assistant. A light with none saved shows Home Assistant's defaults. A tap sets the color. To add, change or remove a favorite, edit it in Home Assistant's own more info. The dialog reads them each time it opens.
 - A light group lists its lights under its own controls. Each row has the light's name, its state and its brightness slider, or a switch when the light does not dim. A tap on a row's icon turns that light on or off. A tap on the row opens that light's own more info, with its color controls, and the arrow at the top goes back to the group. Lights hidden in Home Assistant are left out, as in Home Assistant's dialog.
 
+A person or a device tracker with a position shows on a map in its more info, as in Home Assistant's dialog, with its state under the map. Drag the map to pan, pinch or double tap to zoom and tap the full screen button to open it over the whole screen. The map moves with the person while the dialog is open. A person or a tracker with no position, such as one that is home by a router alone, shows only its state. The map comes from Home Assistant, as the [Map card](#maps)'s does.
+
 ### Visibility
 
 A card or section can show only when every condition is met:
