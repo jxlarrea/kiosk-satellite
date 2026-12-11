@@ -409,15 +409,96 @@ void main() {
     // The state shows once asked, as before.
     expect(row(groups, 'show_state').value, isFalse);
     expect(row(groups, 'show_state').apply!(true)['show_state'], isTrue);
-    // A Tile has no such keys, and gets no such switches.
+    // A Tile has Show name alone: its icon always shows, and its state
+    // is under Secondary info.
     final tile = of({'type': 'tile', 'entity': 'light.desk'});
-    for (final id in ['show_name', 'show_icon', 'show_state']) {
+    for (final id in ['show_icon', 'show_state']) {
       expect(
         tile.expand((g) => g.rows).any((r) => r.id == id),
         isFalse,
         reason: id,
       );
     }
+  });
+
+  testWidgets('a Tile and a Light card show or hide their name, and an '
+      'Entities card each of its rows\' (issue #1853)', (tester) async {
+    final context = await contextOf(tester);
+    List<SettingGroup> of(Map<String, Object?> card) =>
+        cardSettings(context, card, h24: false);
+    for (final type in ['tile', 'light']) {
+      final card = <String, Object?>{'type': type, 'entity': 'light.desk'};
+      final groups = of(card);
+      // Under Appearance, a switch that is on until turned off.
+      final appearance = groups.singleWhere((g) => g.key == 'appearance');
+      final shown = appearance.rows.singleWhere((r) => r.id == 'show_name');
+      expect(shown.kind, 'switch', reason: type);
+      expect(shown.title, 'Show name', reason: type);
+      expect(shown.value, isTrue, reason: type);
+      // Only off is written, so a card that never set it keeps its
+      // document.
+      expect(shown.apply!(true), card, reason: type);
+      final hidden = shown.apply!(false);
+      expect(hidden, {...card, 'show_name': false}, reason: type);
+      expect(row(of(hidden), 'show_name').value, isFalse, reason: type);
+      expect(row(of(hidden), 'show_name').apply!(true), card, reason: type);
+      // Off keeps the card's own name for when it shows again.
+      final named = {...card, 'name': 'Desk lamp'};
+      final kept = row(of(named), 'show_name').apply!(false);
+      expect(kept, {...named, 'show_name': false}, reason: type);
+      expect(row(of(kept), 'show_name').apply!(true), named, reason: type);
+      // A card that came with a name of no text, as Home Assistant's
+      // editor writes for an emptied Name field, reads as off, and on
+      // takes that name away.
+      for (final name in ['', ' ']) {
+        final blank = {...card, 'name': name};
+        expect(row(of(blank), 'show_name').value, isFalse, reason: type);
+        expect(row(of(blank), 'show_name').apply!(true), card, reason: type);
+      }
+    }
+    // Each row of an Entities card takes the switch, in its own dialog.
+    // No other list of entities does.
+    final entities = row(
+      of({
+        'type': 'entities',
+        'entities': ['light.desk'],
+      }),
+      'entities',
+    );
+    expect(entities.rowNames, isTrue);
+    expect(entities.toJson()['rowNames'], isTrue);
+    expect(entities.withApply((v) => const {}).rowNames, isTrue);
+    for (final type in ['glance', 'badges', 'mini-graph', 'map']) {
+      final other = row(
+        of({
+          'type': type,
+          'entities': ['light.desk'],
+        }),
+        'entities',
+      );
+      expect(other.rowNames, isFalse, reason: type);
+      expect(other.toJson().containsKey('rowNames'), isFalse, reason: type);
+    }
+    final scenes = row(
+      of({
+        'type': 'light',
+        'entity': 'light.desk',
+        'scenes': ['scene.read'],
+      }),
+      'scenes',
+    );
+    expect(scenes.rowNames, isFalse);
+    // What the switch of a row writes.
+    const plain = <String, Object?>{'entity': 'light.desk', 'name': 'Desk'};
+    expect(showsOwnName(plain), isTrue);
+    expect(withNameShown(plain, true), plain);
+    expect(withNameShown(plain, false), {...plain, 'show_name': false});
+    expect(showsOwnName(withNameShown(plain, false)), isFalse);
+    expect(withNameShown(withNameShown(plain, false), true), plain);
+    expect(showsOwnName(const {'entity': 'light.desk', 'name': ''}), isFalse);
+    expect(withNameShown(const {'entity': 'light.desk', 'name': ''}, true), {
+      'entity': 'light.desk',
+    });
   });
 
   testWidgets('a clock follows its format and a view its margins', (

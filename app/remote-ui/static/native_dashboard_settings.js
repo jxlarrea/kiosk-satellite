@@ -718,6 +718,7 @@ export function settingsPanel({
             if (row.opens && onOpenRow) { onOpenRow(i); return; }
             const next = await editEntityRow(e, {
               own, icons: row.rowIcons !== false, colors: !!row.colors && row.rowIcons !== false,
+              names: !!row.rowNames,
             });
             if (next) send(list.map((x, j) => (j === i ? next : x)));
           });
@@ -1052,10 +1053,17 @@ function editNavButton(button, views) {
 
 // One entity of a card's list, as the kiosk's dialog edits it: the name it
 // shows in place of the entity's own (the field's hint), and where the card
-// has them its icon and icon color. Other keys of the entry stay.
-function editEntityRow(entry, { own, icons, colors }) {
+// has them its icon and icon color. A row of an Entities card has Show
+// name too: off writes show_name: false and keeps the name, and a name of
+// no text reads as off, as the kiosk's showsOwnName. Other keys of the
+// entry stay.
+function editEntityRow(entry, { own, icons, colors, names = false }) {
   return new Promise((resolve) => {
-    const st = { icon: entry.icon || '', color: entry.color || null };
+    const st = {
+      icon: entry.icon || '',
+      color: entry.color || null,
+      shown: entry.show_name !== false && !(typeof entry.name === 'string' && !entry.name.trim()),
+    };
     const shell = modalShell({ title: t('nativeDashboardsEditEntity'), width: 460, onDismiss: () => done(null) });
     const done = (v) => { shell.close(); resolve(v); };
     const name = el('input', 'field');
@@ -1063,6 +1071,11 @@ function editEntityRow(entry, { own, icons, colors }) {
     name.value = entry.name || '';
     name.placeholder = own;
     shell.body.append(rowShell(t('calendarEditName'), { child: name }));
+    if (names) {
+      shell.body.append(rowShell(t('nativeDashboardsShowName'), {
+        trailing: toggle(st.shown, (v) => { st.shown = v; }),
+      }));
+    }
     if (icons) {
       const iconBox = iconField({ value: st.icon, title: t('intercomCallButtonIcon'), onPick: (v) => { st.icon = v; } }).el;
       shell.body.append(rowShell(t('intercomCallButtonIcon'), { child: iconBox }));
@@ -1084,6 +1097,7 @@ function editEntityRow(entry, { own, icons, colors }) {
       if (named) next.name = named; else delete next.name;
       if (icons) { if (st.icon) next.icon = st.icon; else delete next.icon; }
       if (colors) { if (st.color) next.color = st.color; else delete next.color; }
+      if (names) { if (st.shown) delete next.show_name; else next.show_name = false; }
       done(next);
     });
     shell.foot.append(cancel, save);

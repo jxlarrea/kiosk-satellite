@@ -69,6 +69,7 @@ class SettingRow {
     this.colors = false,
     this.parent,
     this.rowIcons = true,
+    this.rowNames = false,
     this.opens = false,
     this.apply,
     this.applyDoc,
@@ -123,6 +124,10 @@ class SettingRow {
   /// Glance card's do and a Mini graph's lines do not.
   final bool rowIcons;
 
+  /// An `entities` row whose entities each take a Show name switch, as an
+  /// Entities card's rows do.
+  final bool rowNames;
+
   /// An `entities` row whose entities open settings of their own, as a
   /// Badges card's badges do, in place of the dialog that names them.
   final bool opens;
@@ -157,6 +162,7 @@ class SettingRow {
         colors: colors,
         parent: parent,
         rowIcons: rowIcons,
+        rowNames: rowNames,
         opens: opens,
         apply: apply,
         holder: holder,
@@ -192,6 +198,7 @@ class SettingRow {
     if (colors) 'colors': true,
     'parent': ?parent,
     if (!rowIcons) 'rowIcons': false,
+    if (rowNames) 'rowNames': true,
     if (opens) 'opens': true,
     'holder': ?holder,
     'list': ?list,
@@ -386,6 +393,16 @@ List<SettingGroup> cardSettings(
     value: on,
     parent: parent,
     apply: (v) => set(key, store(v == true)),
+  );
+  // Show name on a Tile and a Light card, which Home Assistant's have no
+  // switch for: it hides the name as an emptied Name field does there. Off
+  // too for a card that came with `name: ""`.
+  final showName = SettingRow(
+    id: 'show_name',
+    kind: 'switch',
+    title: l.nativeDashboardsShowName,
+    value: showsOwnName(card),
+    apply: (v) => withNameShown(card, v == true),
   );
   int number(String key, int fallback) =>
       card[key] is int ? card[key] as int : fallback;
@@ -1671,6 +1688,7 @@ List<SettingGroup> cardSettings(
         placeholder: l.nativeDashboardsFromEntity,
         apply: (v) => set('icon', v),
       ),
+      showName,
     ] else if (type == 'statistic') ...[
       SettingRow(
         id: 'icon',
@@ -1730,6 +1748,7 @@ List<SettingGroup> cardSettings(
           };
         },
       ),
+      if (type == 'tile') showName,
       // A person's photo in place of the icon, as Home Assistant's tile.
       if (type == 'tile')
         toggle(
@@ -1914,6 +1933,8 @@ List<SettingGroup> cardSettings(
       ],
       colors: true,
       rowIcons: type != 'mini-graph',
+      // A row of an Entities card can hide its name.
+      rowNames: type == 'entities',
       // A badge opens its own settings: what it shows, its actions and
       // when it shows.
       opens: type == 'badges',

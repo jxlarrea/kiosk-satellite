@@ -182,7 +182,12 @@ class _LightCardState extends State<LightCard> {
         final live = _live(s);
         if (_sent != null && (live - _sent!).abs() < .02) _sent = null;
         final value = _drag ?? _sent ?? live;
-        final name = card.name ?? s?.friendlyName ?? id;
+        // A `name` of no text hides the name and names nothing, so the
+        // buttons' labels say the entity's.
+        final own = card.name;
+        final name = own != null && own.isNotEmpty
+            ? own
+            : s?.friendlyName ?? id;
         final scenes = lightScenes(card);
         final temperature =
             card.config['show_color_temp_control'] != false &&
@@ -298,8 +303,12 @@ class _LightCardState extends State<LightCard> {
                                   ),
                                   SizedBox(width: m.inset - 2),
                                   Expanded(
+                                    // No name with Show name off or a
+                                    // `name` of no text. The buttons
+                                    // keep their place, and their labels
+                                    // still say the name.
                                     child: Text(
-                                      name,
+                                      showsOwnName(card.config) ? name : '',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: scope.titleText,

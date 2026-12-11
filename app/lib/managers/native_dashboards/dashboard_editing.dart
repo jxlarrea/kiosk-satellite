@@ -899,6 +899,21 @@ Map<String, Object?> withContentHeight(
   'grid_options': {'columns': columns.clamp(1, 12)},
 };
 
+/// What Show name writes on a Tile card, a Light card or a row of an
+/// Entities card: `show_name: false` to hide the name, which keeps a name
+/// of its own for when it shows again, and nothing to show it. A `name`
+/// of no text hides the name too (see [showsOwnName]), so it goes when the
+/// name is to show.
+Map<String, Object?> withNameShown(Map<String, Object?> config, bool shown) {
+  final next = {...config};
+  if (!shown) return next..['show_name'] = false;
+  next.remove('show_name');
+  if (next['name'] case final String name when name.trim().isEmpty) {
+    next.remove('name');
+  }
+  return next;
+}
+
 /// [card] with [key] set to [value], or without it when [value] is null or
 /// empty.
 Map<String, Object?> withField(

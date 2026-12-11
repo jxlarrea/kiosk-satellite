@@ -4147,6 +4147,135 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a Tile card, a Light card and a row of an Entities card '
+        'hide their names (issue #1853)', (tester) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'switch.pump': {
+            's': 'on',
+            'a': {'friendly_name': 'Pump'},
+          },
+          'light.hall': {
+            's': 'on',
+            'a': {
+              'friendly_name': 'Hall',
+              'brightness': 128,
+              'supported_color_modes': ['brightness'],
+            },
+          },
+        },
+      });
+      Map<String, Object?> tile([Map<String, Object?> more = const {}]) => {
+        'type': 'tile',
+        'entity': 'switch.pump',
+        ...more,
+      };
+      final icon = find.descendant(
+        of: find.byType(DashboardCardView),
+        matching: find.byType(MdiIcon),
+      );
+      await pumpCard(tester, tile());
+      expect(find.text('Pump'), findsOneWidget);
+      final both = tester.getCenter(find.text('On')).dy;
+      // Show name off: the icon and the state stay, and the state stands
+      // in the middle of the card, where the two lines stood around.
+      await pumpCard(tester, tile({'show_name': false}));
+      expect(find.text('Pump'), findsNothing);
+      expect(find.text('On'), findsOneWidget);
+      expect(icon, findsOneWidget);
+      expect(tester.getCenter(find.text('On')).dy, lessThan(both));
+      expect(
+        tester.getCenter(find.text('On')).dy,
+        moreOrLessEquals(tester.getCenter(icon).dy, epsilon: 1),
+      );
+      // A name of its own hides too, and is kept for when it shows again.
+      await pumpCard(tester, tile({'name': 'Garden', 'show_name': false}));
+      expect(find.text('Garden'), findsNothing);
+      expect(find.text('Pump'), findsNothing);
+      await pumpCard(tester, tile({'name': 'Garden'}));
+      expect(find.text('Garden'), findsOneWidget);
+      // A name of no text is no name, as Home Assistant's tile draws
+      // `name: ""`, which its editor writes for an emptied Name field.
+      for (final name in ['', ' ']) {
+        await pumpCard(tester, tile({'name': name}));
+        expect(find.text('Pump'), findsNothing, reason: '"$name"');
+        expect(find.text('On'), findsOneWidget, reason: '"$name"');
+      }
+      // A vertical tile, and one with neither its name nor its state.
+      await pumpCard(tester, tile({'vertical': true, 'show_name': false}));
+      expect(find.text('Pump'), findsNothing);
+      expect(find.text('On'), findsOneWidget);
+      for (final vertical in [false, true]) {
+        await pumpCard(
+          tester,
+          tile({'vertical': vertical, 'show_name': false, 'hide_state': true}),
+        );
+        expect(find.text('Pump'), findsNothing);
+        expect(find.text('On'), findsNothing);
+        expect(icon, findsOneWidget);
+      }
+      expect(tester.takeException(), isNull);
+
+      // A Light card: its name goes, and its buttons and its slider stay
+      // and still say the light's name.
+      final slider = find.byWidgetPredicate(
+        (w) => w.runtimeType.toString() == '_LightSlider',
+      );
+      Map<String, Object?> light([Map<String, Object?> more = const {}]) => {
+        'type': 'light',
+        'entity': 'light.hall',
+        ...more,
+      };
+      await pumpCard(tester, light());
+      expect(find.text('Hall'), findsOneWidget);
+      expect(slider, findsOneWidget);
+      // The power button, by its label.
+      Finder button(String label) => find.byWidgetPredicate(
+        (w) =>
+            w is Semantics &&
+            w.properties.button == true &&
+            w.properties.label == label,
+      );
+      final power = tester.getCenter(button('Hall'));
+      for (final more in <Map<String, Object?>>[
+        {'show_name': false},
+        {'name': ''},
+        {'name': 'Lamp', 'show_name': false},
+      ]) {
+        await pumpCard(tester, light(more));
+        expect(find.text('Hall'), findsNothing, reason: '$more');
+        expect(find.text('Lamp'), findsNothing, reason: '$more');
+        expect(slider, findsOneWidget, reason: '$more');
+        final label = more['name'] == 'Lamp' ? 'Lamp' : 'Hall';
+        expect(tester.getCenter(button(label)), power, reason: '$more');
+      }
+      expect(tester.takeException(), isNull);
+
+      // An Entities card: the row with Show name off draws no name, and
+      // the other rows and every switch stay.
+      await pumpCard(tester, {
+        'type': 'entities',
+        'entities': [
+          {'entity': 'switch.pump', 'show_name': false},
+          {'entity': 'light.hall', 'name': 'Lamp'},
+        ],
+      });
+      expect(find.text('Pump'), findsNothing);
+      expect(find.text('Lamp'), findsOneWidget);
+      expect(find.byType(DashboardSwitch), findsNWidgets(2));
+      await pumpCard(tester, {
+        'type': 'entities',
+        'entities': [
+          {'entity': 'switch.pump', 'name': 'Garden', 'show_name': false},
+          {'entity': 'light.hall', 'name': ''},
+        ],
+      });
+      expect(find.text('Garden'), findsNothing);
+      expect(find.text('Hall'), findsNothing);
+      expect(find.byType(DashboardSwitch), findsNWidgets(2));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a Statistic card shows its number from Home Assistant', (
       tester,
     ) async {
@@ -8750,6 +8879,135 @@ void main() {
         {'label': 'Front', 'lock': 'lock.front'},
       ]);
       expect(find.text('Garage'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a row of an Entities card has Show name in its dialog '
+        '(issue #1853)', (tester) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'switch.pump': {
+            's': 'on',
+            'a': {'friendly_name': 'Pump'},
+          },
+        },
+      });
+      Future<DashboardEditor> open(Map<String, Object?> card) async {
+        final editor = DashboardEditor({
+          'schema': 1,
+          'id': 'rows',
+          'path': 'rows',
+          'title': 'Rows',
+          'views': [
+            {
+              'path': 'main',
+              'title': 'Main',
+              'sections': [
+                {
+                  'cards': [card],
+                },
+              ],
+            },
+          ],
+        });
+        addTearDown(editor.dispose);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.dark),
+            home: Scaffold(
+              body: Builder(
+                builder: (c) => Align(
+                  alignment: Alignment.topRight,
+                  child: SizedBox(
+                    width: 420,
+                    child: CardSettingsPanel(
+                      key: ValueKey(card['type']),
+                      editor: editor,
+                      at: (view: 0, section: 0, card: 0),
+                      scope: CardScope(
+                        manager,
+                        DashboardTheme.of(c),
+                        DashboardMetrics.of(ScreenClass.regular),
+                      ),
+                      onClose: () {},
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        // The Entities group, opened if it is not.
+        if (find.text('Garden').evaluate().isEmpty) {
+          await tester.tap(find.text('Entities').last);
+          await tester.pumpAndSettle();
+        }
+        return editor;
+      }
+
+      Object? rows(DashboardEditor editor) => editor
+          .dashboard
+          .views
+          .first
+          .sections
+          .first
+          .cards
+          .first
+          .config['entities'];
+      tester.view.physicalSize = const Size(1280, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      var editor = await open({
+        'type': 'entities',
+        'entities': [
+          {'entity': 'switch.pump', 'name': 'Garden'},
+        ],
+      });
+      await tester.tap(find.text('Garden'));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit entity'), findsOneWidget);
+      final shown = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(Switch),
+      );
+      expect(find.text('Show name'), findsOneWidget);
+      expect(tester.widget<Switch>(shown).value, isTrue);
+      // Off hides the name and keeps it.
+      await tester.tap(shown);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(rows(editor), [
+        {'entity': 'switch.pump', 'name': 'Garden', 'show_name': false},
+      ]);
+      // On again leaves the row as it was.
+      await tester.tap(find.text('Garden'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Switch>(shown).value, isFalse);
+      await tester.tap(shown);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(rows(editor), [
+        {'entity': 'switch.pump', 'name': 'Garden'},
+      ]);
+      // A Glance card's entities have no such switch: the card has one.
+      editor = await open({
+        'type': 'glance',
+        'entities': [
+          {'entity': 'switch.pump', 'name': 'Garden'},
+        ],
+      });
+      await tester.tap(find.text('Garden'));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit entity'), findsOneWidget);
+      expect(shown, findsNothing);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(rows(editor), [
+        {'entity': 'switch.pump', 'name': 'Garden'},
+      ]);
       expect(tester.takeException(), isNull);
     });
 

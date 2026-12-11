@@ -88,12 +88,16 @@ final _samples = <String, Map<String, Object?>>{
   },
   'entities': {
     'title': 'Rooms',
-    'entities': [_row, 'light.a'],
+    'entities': [
+      {..._row, 'show_name': false},
+      'light.a',
+    ],
     'color_when_off': true,
   },
   'tile': {
     'entity': 'light.a',
     'vertical': false,
+    'show_name': true,
     'hide_state': false,
     'state_content': 'last_changed',
     'show_entity_picture': true,
@@ -205,6 +209,7 @@ final _samples = <String, Map<String, Object?>>{
     'toggle_entity': 'switch.a',
     'toggle_icon': 'mdi:fan',
     'toggle_color': 'blue',
+    'show_name': true,
     'show_power': true,
     'show_color_temp_control': true,
     'show_color_control': true,

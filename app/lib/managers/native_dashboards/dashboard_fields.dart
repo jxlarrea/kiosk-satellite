@@ -489,12 +489,13 @@ final Map<String, Map<String, Field>> cardFields = {
   },
   'entities': {
     'title': _textOrNumber,
-    'entities': _rows(),
+    'entities': _rows(const {'show_name': _flag}),
     'color_when_off': _flag,
   },
   'tile': const {
     'entity': _entity,
     'vertical': _flag,
+    'show_name': _flag,
     'hide_state': _flag,
     'state_content': Field('sl', items: _text),
     'show_entity_picture': _flag,
@@ -579,6 +580,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'toggle_entity': _entity,
     'toggle_icon': _icon,
     'toggle_color': _color,
+    'show_name': _flag,
     'show_power': _flag,
     'show_color_temp_control': _flag,
     'show_color_control': _flag,

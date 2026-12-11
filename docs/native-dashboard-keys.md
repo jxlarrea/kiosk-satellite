@@ -168,6 +168,7 @@ The keys of each card type, besides those of every card.
 | `entities[].name` | text |
 | `entities[].icon` | icon |
 | `entities[].color` | color |
+| `entities[].show_name` | `true` or `false` |
 | `color_when_off` | `true` or `false` |
 
 ### Tile
@@ -178,6 +179,7 @@ The keys of each card type, besides those of every card.
 | --- | --- |
 | `entity` | entity ID |
 | `vertical` | `true` or `false` |
+| `show_name` | `true` or `false` |
 | `hide_state` | `true` or `false` |
 | `state_content` | text or list of texts |
 | `show_entity_picture` | `true` or `false` |
@@ -324,6 +326,7 @@ Takes any other key too, for its templates to read as `config`.
 | `toggle_entity` | entity ID |
 | `toggle_icon` | icon |
 | `toggle_color` | color |
+| `show_name` | `true` or `false` |
 | `show_power` | `true` or `false` |
 | `show_color_temp_control` | `true` or `false` |
 | `show_color_control` | `true` or `false` |

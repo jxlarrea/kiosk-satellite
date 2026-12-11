@@ -774,12 +774,16 @@ class _TileCard extends StatelessWidget {
             size: m.disc,
             fallback: icon,
           );
-    final name = Text(
-      card.name ?? s?.friendlyName ?? card.entity ?? '',
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: scope.titleText,
-    );
+    // No name with Show name off or a `name` of no text, as Home
+    // Assistant's tile draws `name: ""`: the state stands alone.
+    final name = !showsOwnName(card.config)
+        ? null
+        : Text(
+            card.name ?? s?.friendlyName ?? card.entity ?? '',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: scope.titleText,
+          );
     final info = secondary == null
         ? null
         : Text(
@@ -797,11 +801,12 @@ class _TileCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 disc,
-                SizedBox(height: m.gap),
-                DefaultTextStyle.merge(
-                  textAlign: TextAlign.center,
-                  child: name,
-                ),
+                if (name != null || info != null) SizedBox(height: m.gap),
+                if (name != null)
+                  DefaultTextStyle.merge(
+                    textAlign: TextAlign.center,
+                    child: name,
+                  ),
                 if (info != null)
                   DefaultTextStyle.merge(
                     textAlign: TextAlign.center,
@@ -818,7 +823,7 @@ class _TileCard extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [name, ?info],
+                  children: [?name, ?info],
                 ),
               ),
             ],
@@ -1622,10 +1627,14 @@ class _EntitiesCard extends StatelessWidget {
                                   ),
                                 SizedBox(width: m.inset - 2),
                                 Expanded(
+                                  // No name with the row's Show name
+                                  // off: its icon and its state stay.
                                   child: Text(
-                                    textOf(row['name']) ??
-                                        s?.friendlyName ??
-                                        '',
+                                    !showsOwnName(row)
+                                        ? ''
+                                        : textOf(row['name']) ??
+                                              s?.friendlyName ??
+                                              '',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: scope.bodyText,

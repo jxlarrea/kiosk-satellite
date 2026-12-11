@@ -908,6 +908,17 @@ bool badgeShowsName(
   _ => !badgeShowsState(card, badge),
 };
 
+/// Whether a Tile card, a Light card or a row of an Entities card shows
+/// its name: not with `show_name` off, and not with a `name` of no text,
+/// which Home Assistant's cards draw as no name where they have no such
+/// switch.
+bool showsOwnName(Map<String, Object?> config) =>
+    config['show_name'] != false &&
+    switch (config['name']) {
+      final String name => name.trim().isNotEmpty,
+      _ => true,
+    };
+
 /// Whether a badge of a Badges card shows its icon or picture: its own
 /// `show_icon`, else the card's, on unless turned off.
 bool badgeShowsIcon(
