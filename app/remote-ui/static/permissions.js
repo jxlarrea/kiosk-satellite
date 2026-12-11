@@ -8,7 +8,7 @@ import { isHeadless } from './headless.js';
    `on(key)` answers whether a boolean setting is on, `value(key)` reads
    any setting. */
 export function permissionSpecs(on, value = () => undefined, headless = isHeadless()) {
-  const specs = allPermissionSpecs(on, value);
+  const specs = allPermissionSpecs(on, value, headless);
   if (!headless) return specs;
   // No screen to accept a grant on: adb gives each one, and the grants for
   // display features are left out. The buttons are the device's own row.
@@ -45,11 +45,16 @@ export function adbHint(spec, all = {}) {
   return typeof spec.adb === 'function' ? spec.adb(all) : spec.adb;
 }
 
-function allPermissionSpecs(on, value) {
-  // Nothing listens for the wake word with the native satellite switched
-  // off. A dashboard runtime starts the engine from the page instead.
+function allPermissionSpecs(on, value, headless) {
+  // What SettingsManager.wakeWordInUse answers on the device, so both
+  // settings UIs agree. Nothing listens for the wake word with the native
+  // satellite switched off or on a companion screen, which only shows the
+  // voice sessions of another kiosk. A device without a screen is never a
+  // companion screen. A dashboard runtime starts the engine from the page
+  // instead.
+  const companion = !headless && on('voice.enabled') && on('voice.companion_mode');
   const listening = on('wake_word.enabled')
-    && (value('voice.runtime') === 'dashboard' || on('voice.enabled'));
+    && (value('voice.runtime') === 'dashboard' || (on('voice.enabled') && !companion));
   const background = listening && on('wake_word.background');
   return [
     { key: 'microphone', name: 'Microphone', ask: 'microphone',

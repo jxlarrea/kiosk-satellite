@@ -4,6 +4,9 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 
 ## Unreleased
 
+### Fixed
+- **A companion screen asked for the microphone in the remote admin.** A kiosk in companion screen mode listens for no wake word, yet with the microphone permission removed the Overview's **Needs attention** card said "Permission missing: Microphone" and the Permissions Manager on the Device page marked it **Missing**. Both now show the microphone as not needed there, as the settings on the device already did. The same goes for **Display over other apps** when only background listening called for it.
+
 ### Changed
 - **Voice Satellite status of a companion screen on the Overview.** On the remote admin's Overview, the Voice Satellite status of a kiosk in companion screen mode said **Connected** while it showed the voice sessions of its paired kiosk. That read as a voice satellite connected to Home Assistant, which a companion screen is not. It now says **Companion screen**. A companion screen that is not paired or not connected still says so.
 
