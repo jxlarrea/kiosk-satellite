@@ -6,6 +6,8 @@
   "settingPullToRefreshDescription": "Trascina verso il basso dalla parte superiore della pagina per ricaricarla. Disattivato per impostazione predefinita: su una plancia che scorre è facile trascinare per errore.",
   "settingPullToRefreshClearCacheTitle": "Svuota la cache quando trascini per aggiornare",
   "settingPullToRefreshClearCacheDescription": "Il trascinamento svuota anche la cache web e i modelli della parola di attivazione prima di ricaricare, così tutto torna aggiornato. L'accesso e i dati salvati delle pagine vengono conservati.",
+  "settingBrowserRenderScaleTitle": "Scala di rendering",
+  "settingBrowserRenderScaleDescription": "Disegna plance e pagine web a una risoluzione più bassa e le ingrandisce fino a riempire lo schermo. Valori più bassi riducono il carico della GPU e il calore sugli schermi ad alta risoluzione e rendono il testo meno nitido. La modifica ricarica la pagina.",
   "settingBrowserZoomTitle": "Livello di zoom",
   "settingBrowserZoomDescription": "Ridimensiona l'intera pagina. Sopra 1x per tablet a parete visti da lontano; sotto 1x per far stare più plancia su uno schermo piccolo.",
   "settingPinchToZoomTitle": "Abilita pizzica per ingrandire",

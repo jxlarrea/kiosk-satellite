@@ -78,6 +78,32 @@
       ]
     }
   },
+  "settingBrowserRenderScaleTitle": "Render scale",
+  "@settingBrowserRenderScaleTitle": {
+    "context": "Settings > Web Browsing > Render scale",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Web Browsing > Render scale"
+      ],
+      "remoteAdmin": [
+        "Web Browsing > Render scale"
+      ]
+    }
+  },
+  "settingBrowserRenderScaleDescription": "Draws dashboards and web pages at a lower resolution and scales them up to fill the screen. Lower values reduce GPU load and heat on high resolution screens and make text softer. Changing it reloads the page.",
+  "@settingBrowserRenderScaleDescription": {
+    "context": "Settings > Web Browsing > Render scale",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Web Browsing > Render scale"
+      ],
+      "remoteAdmin": [
+        "Web Browsing > Render scale"
+      ]
+    }
+  },
   "settingBrowserZoomTitle": "Zoom level",
   "@settingBrowserZoomTitle": {
     "context": "Settings > Web Browsing > Zoom level",

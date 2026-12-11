@@ -66,6 +66,7 @@ Settings that scale the UI, control screen brightness, or manage volume often de
 
 | Setting | Page |
 | --- | --- |
+| `browser.render_scale` Render scale | Web Browsing |
 | `browser.zoom` Zoom level | Web Browsing |
 | `screensaver.website_zoom` Zoom level | Screensaver, Website mode |
 | `screensaver.clock_scale` Clock size | Clock screensaver |

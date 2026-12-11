@@ -19069,6 +19069,13 @@ class UiStringsIt extends UiStrings {
       'Il trascinamento svuota anche la cache web e i modelli della parola di attivazione prima di ricaricare, così tutto torna aggiornato. L\'accesso e i dati salvati delle pagine vengono conservati.';
 
   @override
+  String get settingBrowserRenderScaleTitle => 'Scala di rendering';
+
+  @override
+  String get settingBrowserRenderScaleDescription =>
+      'Disegna plance e pagine web a una risoluzione più bassa e le ingrandisce fino a riempire lo schermo. Valori più bassi riducono il carico della GPU e il calore sugli schermi ad alta risoluzione e rendono il testo meno nitido. La modifica ricarica la pagina.';
+
+  @override
   String get settingBrowserZoomTitle => 'Livello di zoom';
 
   @override

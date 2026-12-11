@@ -33,6 +33,7 @@ import '../l10n/messages.dart';
 import '../core/events.dart';
 import '../core/locale_dates.dart';
 import '../managers/browser/ha_session_script.dart';
+import '../managers/browser/render_scale_script.dart';
 import '../managers/browser/viewport_zoom_script.dart';
 import '../managers/browser/vs_suppress_script.dart';
 import '../managers/home_assistant/kiosk_mode.dart';
@@ -70,6 +71,7 @@ import 'weather_mood_screensaver.dart';
 
 import 'glance_row.dart';
 import 'sendspin_player_overlay.dart' show SendspinFullscreenView;
+import 'render_scale.dart';
 import 'ui_scale.dart' show UiScaleExempt;
 import 'video_surface.dart';
 import 'webview_server_trust.dart';
@@ -3791,9 +3793,22 @@ class _ScreensaverWebViewState extends State<ScreensaverWebView> {
       source: viewportZoomJs(
         zoom: settings.get(defs.screensaverWebsiteZoom),
         pinch: settings.get(defs.pinchToZoom),
+        render: _renderScale,
       ),
     );
   }
+
+  /// The Render scale setting as the factor a website is laid out at
+  /// (render_scale.dart). The Media deck is always drawn at the screen's
+  /// resolution: its photos would only get softer. The view's scripts carry
+  /// the factor from creation, so a change of the setting makes a new view.
+  late double _renderScale = _settingRenderScale;
+
+  double get _settingRenderScale => widget.mode == 'website'
+      ? renderScaleFactor(
+          widget.container.settings.get(defs.browserRenderScale),
+        )
+      : 1.0;
 
   /// Bumped to recreate the WebView after its renderer dies. Without the
   /// onRenderProcessGone handler below, Android answers a renderer death
@@ -3843,6 +3858,16 @@ class _ScreensaverWebViewState extends State<ScreensaverWebView> {
       }
       if (e.key == defs.screensaverMediaVideoLength.key) {
         unawaited(_applyVideoLength());
+      }
+      if (e.key == defs.browserRenderScale.key) {
+        final scale = _settingRenderScale;
+        if (scale != _renderScale) {
+          setState(() {
+            _renderScale = scale;
+            _epoch++;
+          });
+        }
+        return;
       }
       final controller = _webView;
       if (controller == null) return;
@@ -3993,6 +4018,14 @@ setInterval(function () {
     // An empty URL falls through to the bundled page, whose website mode
     // shows the same black screen it always has.
     final topLevel = website.isNotEmpty;
+    // A website at a lower render scale: the box sizes the view, with a
+    // margin of its own past the slot.
+    if (topLevel && _renderScale < 1) {
+      return RenderScaleBox(
+        scale: _renderScale,
+        child: _webViewWidget(website, topLevel),
+      );
+    }
     return LayoutBuilder(
       builder: (context, box) => OverflowBox(
         alignment: Alignment.topLeft,
@@ -4055,6 +4088,14 @@ setInterval(function () {
               source: _pixelShiftScript,
               injectionTime: UserScriptInjectionTime.AT_DOCUMENT_END,
             ),
+          // A lower render scale, reported through devicePixelRatio as on
+          // the dashboard page.
+          if (_renderScale < 1)
+            UserScript(
+              source: renderScaleJs(_renderScale),
+              injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
+              forMainFrameOnly: false,
+            ),
         ] else
           // The config has to exist before the page's own script runs.
           UserScript(
@@ -4099,7 +4140,8 @@ setInterval(function () {
         // This view outlives a settings change, so the flags baked in at
         // creation can be stale by the time a page loads.
         await _applyKiosk(controller);
-        if (widget.container.settings.get(defs.screensaverWebsiteZoom) != 1) {
+        if (widget.container.settings.get(defs.screensaverWebsiteZoom) != 1 ||
+            _renderScale < 1) {
           await _applyZoom(controller);
         }
         final inject = widget.container.settings.get(

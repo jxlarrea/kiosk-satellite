@@ -1196,6 +1196,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingPullToRefreshClearCacheTitle",
     "description": "settingPullToRefreshClearCacheDescription",
   },
+  "browser.render_scale": {
+    "title": "settingBrowserRenderScaleTitle",
+    "description": "settingBrowserRenderScaleDescription",
+  },
   "browser.zoom": {
     "title": "settingBrowserZoomTitle",
     "description": "settingBrowserZoomDescription",

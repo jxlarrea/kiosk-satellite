@@ -18742,6 +18742,13 @@ class UiStringsEn extends UiStrings {
       'A pull also clears the web cache and wake word models before reloading, so everything comes back fresh. Login and saved page data are kept.';
 
   @override
+  String get settingBrowserRenderScaleTitle => 'Render scale';
+
+  @override
+  String get settingBrowserRenderScaleDescription =>
+      'Draws dashboards and web pages at a lower resolution and scales them up to fill the screen. Lower values reduce GPU load and heat on high resolution screens and make text softer. Changing it reloads the page.';
+
+  @override
   String get settingBrowserZoomTitle => 'Zoom level';
 
   @override

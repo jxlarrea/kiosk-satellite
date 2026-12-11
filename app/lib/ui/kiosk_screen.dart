@@ -47,6 +47,7 @@ import '../managers/browser/page_fullscreen_script.dart';
 import '../managers/browser/pull_to_refresh_script.dart';
 import '../managers/browser/dashboards_watch_script.dart';
 import '../managers/browser/socket_watch_script.dart';
+import '../managers/browser/render_scale_script.dart';
 import '../managers/browser/viewport_zoom_script.dart';
 import '../managers/browser/visibility_mask_script.dart';
 import '../managers/browser/url_filter.dart';
@@ -65,6 +66,7 @@ import '../managers/plugins/plugin_manager.dart' show PluginOverlayLayer;
 import 'package:mobile_scanner/mobile_scanner.dart' show CameraFacing;
 import '../managers/settings/definitions.dart' as defs;
 import 'app_launcher_overlay.dart';
+import 'render_scale.dart';
 import 'ui_scale.dart' show UiScaleExempt, uiScaleFactor;
 import 'lockdown_shield.dart';
 import 'notification_overlay.dart';
@@ -748,6 +750,7 @@ class _KioskScreenState extends State<KioskScreen>
         e.key == defs.browserUserAgent.key ||
         e.key == defs.disableCache.key ||
         e.key == defs.pinchToZoom.key ||
+        e.key == defs.browserRenderScale.key ||
         e.key == defs.wsFilter.key ||
         e.key == defs.disableSuspend.key ||
         e.key == defs.kioskDisableContextMenus.key) {
@@ -1201,7 +1204,14 @@ class _KioskScreenState extends State<KioskScreen>
   String get _zoomJs => viewportZoomJs(
     zoom: c.settings.get(defs.browserZoom),
     pinch: c.settings.get(defs.pinchToZoom),
+    render: _renderScale,
   );
+
+  /// The Render scale setting as the factor the page's WebView is laid out
+  /// at (render_scale.dart). The WebView's scripts carry it from creation,
+  /// so a change of the setting rebuilds the WebView.
+  double get _renderScale =>
+      renderScaleFactor(c.settings.get(defs.browserRenderScale));
 
   /// The scroll lock, as page CSS rather than the plugin's native
   /// disable-scroll flags: those swallow every touch-move at the view layer,
@@ -1345,6 +1355,14 @@ class _KioskScreenState extends State<KioskScreen>
       injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
       forMainFrameOnly: false,
     ),
+    // A lower render scale, reported through devicePixelRatio so a canvas
+    // holds the pixels the smaller view shows and no more.
+    if (_renderScale < 1)
+      UserScript(
+        source: renderScaleJs(_renderScale),
+        injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
+        forMainFrameOnly: false,
+      ),
     UserScript(
       source:
           dashboardCameraScript +
@@ -2000,7 +2018,9 @@ class _KioskScreenState extends State<KioskScreen>
             c.browser.pageNeeded.value)
           ValueListenableBuilder<EdgeInsets>(
             valueListenable: c.screensaver.pageReserve,
-            child: UiScaleExempt(child: _webView()),
+            child: UiScaleExempt(
+              child: RenderScaleBox(scale: _renderScale, child: _webView()),
+            ),
             builder: (context, reserve, child) =>
                 Padding(padding: reserve, child: child),
           ),
@@ -2928,8 +2948,10 @@ class _KioskScreenState extends State<KioskScreen>
       // The zoom-level setting, re-asserted on every navigation: the
       // rewritten viewport meta dies with each document. Pinch to zoom
       // needs the rewrite at 1x as well, the page's own meta forbids it.
+      // A lower render scale rides the same rewrite, see _zoomJs.
       if (c.settings.get(defs.browserZoom) != 1 ||
-          c.settings.get(defs.pinchToZoom)) {
+          c.settings.get(defs.pinchToZoom) ||
+          _renderScale < 1) {
         c.browser.runJs(_zoomJs);
       }
       // The scroll lock too: its style element dies with each document.
@@ -3451,10 +3473,21 @@ class _OverlayWebViewState extends State<_OverlayWebView> {
       widget.container.homeAssistant.dashboardDark.addListener(_darkChanged);
     }
     _settingsSub = widget.container.bus.on<SettingChanged>().listen((e) {
+      // A new render scale makes a new view: the page loads again at the
+      // new size with scripts that carry the new factor.
+      if (e.key == defs.browserRenderScale.key) {
+        final scale = renderScaleFactor(
+          widget.container.settings.get(defs.browserRenderScale),
+        );
+        if (scale != _renderScale && mounted) {
+          setState(() => _renderScale = scale);
+        }
+        return;
+      }
       final controller = _controller;
       if (controller == null) return;
       if (_isMusicAssistant && e.key == defs.sendspinMaZoom.key) {
-        unawaited(_applyMaZoom(controller));
+        unawaited(_applyZoom(controller));
       }
       if (e.key == defs.browserUrlFilter.key) {
         unawaited(
@@ -3475,14 +3508,25 @@ class _OverlayWebViewState extends State<_OverlayWebView> {
     );
   }
 
-  /// Music Assistant's zoom level, the dashboard's viewport scale
-  /// (viewport_zoom_script.dart). Re-asserted after every load: the
-  /// rewritten meta dies with each document.
-  Future<void> _applyMaZoom(InAppWebViewController controller) async {
+  /// The Render scale setting as the factor this WebView is laid out at
+  /// (render_scale.dart). The view's scripts carry it from creation, so a
+  /// change of the setting makes a new view, see [build].
+  late double _renderScale = renderScaleFactor(
+    widget.container.settings.get(defs.browserRenderScale),
+  );
+
+  /// The page's viewport scale (viewport_zoom_script.dart): Music
+  /// Assistant's zoom level on its page, and the render scale on every
+  /// page. Re-asserted after every load: the rewritten meta dies with each
+  /// document.
+  Future<void> _applyZoom(InAppWebViewController controller) async {
     await controller.evaluateJavascript(
       source: viewportZoomJs(
-        zoom: widget.container.settings.get(defs.sendspinMaZoom),
+        zoom: _isMusicAssistant
+            ? widget.container.settings.get(defs.sendspinMaZoom)
+            : 1,
         pinch: false,
+        render: _renderScale,
       ),
     );
   }
@@ -3547,15 +3591,24 @@ class _OverlayWebViewState extends State<_OverlayWebView> {
   /// session instead of asking again (discussion #225).
   UnmodifiableListView<UserScript>? get _seedScripts {
     final own = _ownSeedScripts;
-    if (!_filtered) return own;
-    // The URL Filter's rules for external pages, which keep a page's
-    // own routing (pushState) off the blocked addresses.
+    if (!_filtered && _renderScale >= 1) return own;
     return UnmodifiableListView([
       ...?own,
-      UserScript(
-        source: widget.container.browser.urlFilterSource(urlFilterExternal),
-        injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
-      ),
+      // The URL Filter's rules for external pages, which keep a page's
+      // own routing (pushState) off the blocked addresses.
+      if (_filtered)
+        UserScript(
+          source: widget.container.browser.urlFilterSource(urlFilterExternal),
+          injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
+        ),
+      // A lower render scale, reported through devicePixelRatio as on the
+      // dashboard page.
+      if (_renderScale < 1)
+        UserScript(
+          source: renderScaleJs(_renderScale),
+          injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
+          forMainFrameOnly: false,
+        ),
     ]);
   }
 
@@ -3629,6 +3682,14 @@ class _OverlayWebViewState extends State<_OverlayWebView> {
   Widget build(BuildContext context) {
     return Container(
       color: Colors.black,
+      child: RenderScaleBox(scale: _renderScale, child: _webView()),
+    );
+  }
+
+  Widget _webView() {
+    return KeyedSubtree(
+      // One view per render scale, see [_renderScale].
+      key: ValueKey(_renderScale),
       child: InAppWebView(
         initialUrlRequest: URLRequest(url: WebUri(widget.url)),
         initialUserScripts: _seedScripts,
@@ -3698,11 +3759,15 @@ class _OverlayWebViewState extends State<_OverlayWebView> {
             // The color scheme script carries the state from when this
             // view was built: a reload after a flip catches up here.
             _darkChanged();
-            if (widget.container.settings.get(defs.sendspinMaZoom) != 1) {
-              await _applyMaZoom(controller);
+            if (widget.container.settings.get(defs.sendspinMaZoom) != 1 ||
+                _renderScale < 1) {
+              await _applyZoom(controller);
             }
             return;
           }
+          // A lower render scale keeps the page's layout through its
+          // viewport scale.
+          if (_renderScale < 1) await _applyZoom(controller);
           // A Home Assistant page here follows the dashboard's kiosk mode;
           // re-asserted per load because this view can outlive a toggle.
           final settings = widget.container.settings;

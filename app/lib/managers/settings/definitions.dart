@@ -657,6 +657,30 @@ const pullToRefreshClearCache = SettingDef<bool>(
   offNote: 'settingOffUnderCompass',
 );
 
+/// The share of the screen's resolution a web page is drawn at (issue
+/// #1846). Below 100 the dashboard page, a page opened over it and the
+/// Website screensaver are laid out smaller and painted back up to their
+/// place on the screen (RenderScaleBox), so a canvas, a 3D scene or a large
+/// repaint costs the GPU that much less on a 2.5K or 4K panel. The page
+/// keeps its layout: the viewport scale takes the factor in and
+/// devicePixelRatio reports it (render_scale_script.dart). Read when a
+/// WebView is created, so a change rebuilds it.
+const browserRenderScale = SettingDef<num>(
+  key: 'browser.render_scale',
+  type: SettingType.number,
+  defaultValue: 100,
+  title: 'Render scale',
+  description:
+      'Draws dashboards and web pages at a lower resolution and scales them '
+      'up to fill the screen. Lower values reduce GPU load and heat on high '
+      'resolution screens and make text softer. Changing it reloads the page.',
+  category: 'Browser',
+  min: 50,
+  max: 100,
+  step: 5,
+  unit: '%',
+);
+
 const browserZoom = SettingDef<num>(
   key: 'browser.zoom',
   type: SettingType.number,
@@ -14572,6 +14596,8 @@ const fleetDefaultExcluded = {
   // The native dashboards' sizing is this screen's, as Scale UI is.
   'dashboards.ui_scale',
   'dashboards.text_scale',
+  // The render scale answers this panel's resolution and its GPU.
+  'browser.render_scale',
 };
 
 /// What [fleetDefaultExcluded] used to be, oldest first: a profile still on
@@ -15003,6 +15029,59 @@ const fleetFormerDefaultExcluded = <Set<String>>[
     'intercom.answer_mode',
     'voice.mute',
     'voice.tts_output',
+  },
+  // Before the render scale joined (issue #1846).
+  {
+    'browser.zoom',
+    'screensaver.website_zoom',
+    'screensaver.clock_scale',
+    'screensaver.widget_scale',
+    'screensaver.immich_metadata_scale',
+    'screensaver.glance_scale',
+    'face.preview_scale',
+    'sendspin.player_size',
+    'screen.default_brightness',
+    'screen.adaptive_min_brightness',
+    'screen.adaptive_max_brightness',
+    'screen.adaptive_dark_lux',
+    'screen.adaptive_bright_lux',
+    'screen.adaptive_use_entity',
+    'screen.adaptive_light_entity',
+    'screensaver.brightness_level',
+    'screensaver.dim_level',
+    'audio.media_volume',
+    'audio.assistant_volume',
+    'notifications.volume',
+    'ha.tap_sound_volume',
+    'voice_chimes.wake_volume',
+    'voice_chimes.done_volume',
+    'voice_chimes.error_volume',
+    'voice_chimes.alert_volume',
+    'voice_chimes.announce_volume',
+    'audio.adaptive_volume_assistant',
+    'audio.adaptive_volume_media',
+    'audio.adaptive_volume_intercom',
+    'audio.adaptive_volume_curve',
+    'screensaver.gallery_items',
+    'screensaver.local_folder',
+    'screensaver.clock_background',
+    'notifications.chime_file',
+    'launcher.apps',
+    'motion.sensitivity',
+    'motion.fps',
+    'face.sensitivity',
+    'camera.snapshot_resolution',
+    'motion.use_entity',
+    'motion.entity',
+    'browser.cutout_mode',
+    'screen.orientation',
+    'intercom.volume',
+    'intercom.ring_volume',
+    'intercom.answer_mode',
+    'voice.mute',
+    'voice.tts_output',
+    'dashboards.ui_scale',
+    'dashboards.text_scale',
   },
 ];
 
@@ -16340,6 +16419,7 @@ const List<SettingDef<Object>> allSettings = [
   autoReloadOnError,
   pullToRefresh,
   pullToRefreshClearCache,
+  browserRenderScale,
   browserZoom,
   pinchToZoom,
   disableScrolling,

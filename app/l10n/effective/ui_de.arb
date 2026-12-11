@@ -68449,6 +68449,32 @@
       ]
     }
   },
+  "settingBrowserRenderScaleTitle": "Renderskalierung",
+  "@settingBrowserRenderScaleTitle": {
+    "context": "Settings > Web Browsing > Render scale",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Web Browsing > Render scale"
+      ],
+      "remoteAdmin": [
+        "Web Browsing > Render scale"
+      ]
+    }
+  },
+  "settingBrowserRenderScaleDescription": "Zeichnet Dashboards und Webseiten in geringerer Auflösung und skaliert sie auf die Bildschirmgröße hoch. Niedrigere Werte verringern GPU-Last und Wärme auf hochauflösenden Bildschirmen und machen Text weicher. Eine Änderung lädt die Seite neu.",
+  "@settingBrowserRenderScaleDescription": {
+    "context": "Settings > Web Browsing > Render scale",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Web Browsing > Render scale"
+      ],
+      "remoteAdmin": [
+        "Web Browsing > Render scale"
+      ]
+    }
+  },
   "settingBrowserZoomTitle": "Zoomstufe",
   "@settingBrowserZoomTitle": {
     "context": "Settings > Web Browsing > Zoom level",

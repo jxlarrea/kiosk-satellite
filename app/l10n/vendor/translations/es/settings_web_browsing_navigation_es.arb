@@ -6,6 +6,8 @@
   "settingPullToRefreshDescription": "Desliza hacia abajo desde la parte superior de la página para recargarla. Desactivado de forma predeterminada porque es fácil hacerlo por accidente al desplazarse por un panel de control.",
   "settingPullToRefreshClearCacheTitle": "Borrar caché al deslizar para recargar",
   "settingPullToRefreshClearCacheDescription": "Al deslizar también se borran la caché web y los modelos de palabras de activación antes de recargar. Se conservan la sesión y los datos guardados de la página.",
+  "settingBrowserRenderScaleTitle": "Escala de renderizado",
+  "settingBrowserRenderScaleDescription": "Dibuja los paneles de control y las páginas web a menor resolución y los amplía hasta llenar la pantalla. Los valores bajos reducen la carga de la GPU y el calor en pantallas de alta resolución y suavizan el texto. Al cambiarla se recarga la página.",
   "settingBrowserZoomTitle": "Nivel de zoom",
   "settingBrowserZoomDescription": "Cambia la escala de toda la página. Un valor superior a 1x facilita verla a distancia en una tableta de pared. Un valor inferior a 1x permite mostrar más del panel de control en una pantalla pequeña.",
   "settingPinchToZoomTitle": "Activar zoom con dos dedos",

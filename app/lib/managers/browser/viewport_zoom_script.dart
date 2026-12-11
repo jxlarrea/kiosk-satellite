@@ -32,13 +32,27 @@
 /// screensaver (its own zoom level): the rewritten meta dies with each
 /// document, so both run it after every navigation and again on a live
 /// change of the setting.
-String viewportZoomJs({required num zoom, required bool pinch}) {
+///
+/// [render] is the Render scale factor of the WebView (render_scale.dart):
+/// the view is that much smaller than its place on the screen, so the
+/// scale written is the zoom level times the factor and the page keeps the
+/// layout width it has at full resolution. With the zoom level at 1x and
+/// pinching off, the factor is applied only to a page that lays itself out
+/// at the device's width. A page with a fixed width or no viewport meta is
+/// already fitted to the view by the WebView, at any size of the view.
+String viewportZoomJs({
+  required num zoom,
+  required bool pinch,
+  double render = 1,
+}) {
   return '''
     (function () {
-      var z = $zoom;
+      var user = $zoom;
+      var render = $render;
+      var z = Math.round(user * render * 10000) / 10000;
       var ms = document.querySelectorAll('meta[name=viewport]');
       var m = ms.length ? ms[ms.length - 1] : null;
-      if (z === 1 && !$pinch) {
+      var restore = function () {
         window.__ksZoomApply = null;
         if (m && m.hasAttribute('data-ks-zoom')) {
           var orig = m.getAttribute('data-ks-orig');
@@ -47,7 +61,27 @@ String viewportZoomJs({required num zoom, required bool pinch}) {
           m.removeAttribute('data-ks-orig');
           m.removeAttribute('data-ks-zoom');
         }
-        return;
+      };
+      if (user === 1 && !$pinch) {
+        if (render === 1) { restore(); return; }
+        // The render scale alone: only a page laid out at the device's
+        // width needs the factor. One with a fixed width, or no viewport
+        // meta at all, is fitted to the view by the WebView whatever the
+        // view's size, and a rewritten meta would change its layout.
+        var own = !m ? null
+            : m.hasAttribute('data-ks-zoom') ? m.getAttribute('data-ks-orig')
+            : m.getAttribute('content');
+        var width = null, scaled = false;
+        (own || '').split(',').forEach(function (part) {
+          var kv = part.split('=');
+          var k = kv[0].trim().toLowerCase();
+          if (k === 'width') width = (kv[1] || '').trim().toLowerCase();
+          if (k === 'initial-scale') scaled = true;
+        });
+        if (!(width === 'device-width' || (width === null && scaled))) {
+          restore();
+          return;
+        }
       }
       if (!m) {
         m = document.createElement('meta');

@@ -19116,6 +19116,13 @@ class UiStringsDe extends UiStrings {
       'Beim Herunterziehen werden vor dem Neuladen zusätzlich der Web-Cache und die Aktivierungswort-Modelle gelöscht. Sitzung und gespeicherte Seitendaten bleiben erhalten.';
 
   @override
+  String get settingBrowserRenderScaleTitle => 'Renderskalierung';
+
+  @override
+  String get settingBrowserRenderScaleDescription =>
+      'Zeichnet Dashboards und Webseiten in geringerer Auflösung und skaliert sie auf die Bildschirmgröße hoch. Niedrigere Werte verringern GPU-Last und Wärme auf hochauflösenden Bildschirmen und machen Text weicher. Eine Änderung lädt die Seite neu.';
+
+  @override
   String get settingBrowserZoomTitle => 'Zoomstufe';
 
   @override

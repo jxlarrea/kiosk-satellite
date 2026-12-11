@@ -68449,6 +68449,32 @@
       ]
     }
   },
+  "settingBrowserRenderScaleTitle": "Skala renderowania",
+  "@settingBrowserRenderScaleTitle": {
+    "context": "Settings > Web Browsing > Render scale",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Web Browsing > Render scale"
+      ],
+      "remoteAdmin": [
+        "Web Browsing > Render scale"
+      ]
+    }
+  },
+  "settingBrowserRenderScaleDescription": "Rysuje pulpity i strony internetowe w niższej rozdzielczości i powiększa je do rozmiaru ekranu. Niższe wartości zmniejszają obciążenie procesora graficznego i nagrzewanie na ekranach o wysokiej rozdzielczości, a tekst staje się mniej ostry. Zmiana wczytuje stronę ponownie.",
+  "@settingBrowserRenderScaleDescription": {
+    "context": "Settings > Web Browsing > Render scale",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Web Browsing > Render scale"
+      ],
+      "remoteAdmin": [
+        "Web Browsing > Render scale"
+      ]
+    }
+  },
   "settingBrowserZoomTitle": "Poziom powiększenia",
   "@settingBrowserZoomTitle": {
     "context": "Settings > Web Browsing > Zoom level",

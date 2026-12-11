@@ -68449,6 +68449,32 @@
       ]
     }
   },
+  "settingBrowserRenderScaleTitle": "渲染比例",
+  "@settingBrowserRenderScaleTitle": {
+    "context": "Settings > Web Browsing > Render scale",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Web Browsing > Render scale"
+      ],
+      "remoteAdmin": [
+        "Web Browsing > Render scale"
+      ]
+    }
+  },
+  "settingBrowserRenderScaleDescription": "以较低分辨率绘制仪表盘和网页，再放大到整个屏幕。数值越低，高分辨率屏幕上的 GPU 负载和发热越小，文字也会变得更柔和。更改后页面会重新加载。",
+  "@settingBrowserRenderScaleDescription": {
+    "context": "Settings > Web Browsing > Render scale",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Web Browsing > Render scale"
+      ],
+      "remoteAdmin": [
+        "Web Browsing > Render scale"
+      ]
+    }
+  },
   "settingBrowserZoomTitle": "缩放级别",
   "@settingBrowserZoomTitle": {
     "context": "Settings > Web Browsing > Zoom level",

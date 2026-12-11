@@ -68449,6 +68449,32 @@
       ]
     }
   },
+  "settingBrowserRenderScaleTitle": "Échelle de rendu",
+  "@settingBrowserRenderScaleTitle": {
+    "context": "Settings > Web Browsing > Render scale",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Web Browsing > Render scale"
+      ],
+      "remoteAdmin": [
+        "Web Browsing > Render scale"
+      ]
+    }
+  },
+  "settingBrowserRenderScaleDescription": "Dessine les tableaux de bord et les pages web à une résolution plus faible, puis les agrandit pour remplir l'écran. Les valeurs basses réduisent la charge du GPU et la chaleur sur les écrans haute résolution et rendent le texte moins net. Un changement recharge la page.",
+  "@settingBrowserRenderScaleDescription": {
+    "context": "Settings > Web Browsing > Render scale",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Web Browsing > Render scale"
+      ],
+      "remoteAdmin": [
+        "Web Browsing > Render scale"
+      ]
+    }
+  },
   "settingBrowserZoomTitle": "Niveau de zoom",
   "@settingBrowserZoomTitle": {
     "context": "Settings > Web Browsing > Zoom level",

@@ -68449,6 +68449,32 @@
       ]
     }
   },
+  "settingBrowserRenderScaleTitle": "Renderschaal",
+  "@settingBrowserRenderScaleTitle": {
+    "context": "Settings > Web Browsing > Render scale",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Web Browsing > Render scale"
+      ],
+      "remoteAdmin": [
+        "Web Browsing > Render scale"
+      ]
+    }
+  },
+  "settingBrowserRenderScaleDescription": "Tekent dashboards en webpagina's op een lagere resolutie en schaalt ze op tot het hele scherm. Lagere waarden verminderen de GPU-belasting en warmte op schermen met hoge resolutie en maken tekst zachter. Bij een wijziging wordt de pagina opnieuw geladen.",
+  "@settingBrowserRenderScaleDescription": {
+    "context": "Settings > Web Browsing > Render scale",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Web Browsing > Render scale"
+      ],
+      "remoteAdmin": [
+        "Web Browsing > Render scale"
+      ]
+    }
+  },
   "settingBrowserZoomTitle": "Zoomniveau",
   "@settingBrowserZoomTitle": {
     "context": "Settings > Web Browsing > Zoom level",

@@ -18969,6 +18969,13 @@ class UiStringsNl extends UiStrings {
       'Het trekgebaar wist ook de webcache en opgeslagen wekwoordmodellen voordat de pagina opnieuw wordt geladen. Aanmeldgegevens en opgeslagen paginagegevens blijven behouden.';
 
   @override
+  String get settingBrowserRenderScaleTitle => 'Renderschaal';
+
+  @override
+  String get settingBrowserRenderScaleDescription =>
+      'Tekent dashboards en webpagina\'s op een lagere resolutie en schaalt ze op tot het hele scherm. Lagere waarden verminderen de GPU-belasting en warmte op schermen met hoge resolutie en maken tekst zachter. Bij een wijziging wordt de pagina opnieuw geladen.';
+
+  @override
   String get settingBrowserZoomTitle => 'Zoomniveau';
 
   @override

@@ -68449,6 +68449,32 @@
       ]
     }
   },
+  "settingBrowserRenderScaleTitle": "Tỷ lệ kết xuất",
+  "@settingBrowserRenderScaleTitle": {
+    "context": "Settings > Web Browsing > Render scale",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Web Browsing > Render scale"
+      ],
+      "remoteAdmin": [
+        "Web Browsing > Render scale"
+      ]
+    }
+  },
+  "settingBrowserRenderScaleDescription": "Vẽ bảng điều khiển và trang web ở độ phân giải thấp hơn rồi phóng to cho vừa màn hình. Giá trị thấp hơn giúp giảm tải GPU và nhiệt trên màn hình độ phân giải cao, đồng thời làm chữ kém sắc nét hơn. Thay đổi giá trị sẽ tải lại trang.",
+  "@settingBrowserRenderScaleDescription": {
+    "context": "Settings > Web Browsing > Render scale",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Web Browsing > Render scale"
+      ],
+      "remoteAdmin": [
+        "Web Browsing > Render scale"
+      ]
+    }
+  },
   "settingBrowserZoomTitle": "Mức thu phóng",
   "@settingBrowserZoomTitle": {
     "context": "Settings > Web Browsing > Zoom level",

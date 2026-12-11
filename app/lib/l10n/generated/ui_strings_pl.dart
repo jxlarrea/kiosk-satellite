@@ -18952,6 +18952,13 @@ class UiStringsPl extends UiStrings {
       'Przeciągnięcie przed przeładowaniem strony czyści też pamięć podręczną stron i modele słów wybudzających, więc wszystko wczytuje się od nowa. Sesja logowania i zapisane dane stron zostają zachowane.';
 
   @override
+  String get settingBrowserRenderScaleTitle => 'Skala renderowania';
+
+  @override
+  String get settingBrowserRenderScaleDescription =>
+      'Rysuje pulpity i strony internetowe w niższej rozdzielczości i powiększa je do rozmiaru ekranu. Niższe wartości zmniejszają obciążenie procesora graficznego i nagrzewanie na ekranach o wysokiej rozdzielczości, a tekst staje się mniej ostry. Zmiana wczytuje stronę ponownie.';
+
+  @override
   String get settingBrowserZoomTitle => 'Poziom powiększenia';
 
   @override

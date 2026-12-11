@@ -6,6 +6,8 @@
   "settingPullToRefreshDescription": "Ziehe die Seite von oben nach unten, um sie neu zu laden. Standardmäßig deaktiviert, da dies beim Scrollen durch ein Dashboard leicht versehentlich ausgelöst werden kann.",
   "settingPullToRefreshClearCacheTitle": "Cache beim Herunterziehen zum Aktualisieren löschen",
   "settingPullToRefreshClearCacheDescription": "Beim Herunterziehen werden vor dem Neuladen zusätzlich der Web-Cache und die Aktivierungswort-Modelle gelöscht. Sitzung und gespeicherte Seitendaten bleiben erhalten.",
+  "settingBrowserRenderScaleTitle": "Renderskalierung",
+  "settingBrowserRenderScaleDescription": "Zeichnet Dashboards und Webseiten in geringerer Auflösung und skaliert sie auf die Bildschirmgröße hoch. Niedrigere Werte verringern GPU-Last und Wärme auf hochauflösenden Bildschirmen und machen Text weicher. Eine Änderung lädt die Seite neu.",
   "settingBrowserZoomTitle": "Zoomstufe",
   "settingBrowserZoomDescription": "Ändert die Skalierung der gesamten Seite. Ein Wert über 1x erleichtert die Lesbarkeit aus größerer Entfernung auf einem Wand-Tablet. Ein Wert unter 1x ermöglicht die Anzeige von mehr Dashboard-Inhalten auf kleinen Bildschirmen.",
   "settingPinchToZoomTitle": "Zwei-Finger-Zoom aktivieren",

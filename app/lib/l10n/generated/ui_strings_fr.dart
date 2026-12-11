@@ -19098,6 +19098,13 @@ class UiStringsFr extends UiStrings {
       'Ce geste vide aussi le cache web et les modèles de mot de réveil avant le rechargement, pour que tout revienne à jour. La connexion et les données de page enregistrées sont conservées.';
 
   @override
+  String get settingBrowserRenderScaleTitle => 'Échelle de rendu';
+
+  @override
+  String get settingBrowserRenderScaleDescription =>
+      'Dessine les tableaux de bord et les pages web à une résolution plus faible, puis les agrandit pour remplir l\'écran. Les valeurs basses réduisent la charge du GPU et la chaleur sur les écrans haute résolution et rendent le texte moins net. Un changement recharge la page.';
+
+  @override
   String get settingBrowserZoomTitle => 'Niveau de zoom';
 
   @override

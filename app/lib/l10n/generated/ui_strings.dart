@@ -32766,6 +32766,18 @@ abstract class UiStrings {
   /// Setting label.
   ///
   /// In en, this message translates to:
+  /// **'Render scale'**
+  String get settingBrowserRenderScaleTitle;
+
+  /// Help below this setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Draws dashboards and web pages at a lower resolution and scales them up to fill the screen. Lower values reduce GPU load and heat on high resolution screens and make text softer. Changing it reloads the page.'**
+  String get settingBrowserRenderScaleDescription;
+
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
   /// **'Zoom level'**
   String get settingBrowserZoomTitle;
 

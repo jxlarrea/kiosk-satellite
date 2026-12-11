@@ -6127,6 +6127,9 @@ final _messages = <String, String Function(UiStrings)>{
       s.settingPullToRefreshClearCacheTitle,
   'settingPullToRefreshClearCacheDescription': (s) =>
       s.settingPullToRefreshClearCacheDescription,
+  'settingBrowserRenderScaleTitle': (s) => s.settingBrowserRenderScaleTitle,
+  'settingBrowserRenderScaleDescription': (s) =>
+      s.settingBrowserRenderScaleDescription,
   'settingBrowserZoomTitle': (s) => s.settingBrowserZoomTitle,
   'settingBrowserZoomDescription': (s) => s.settingBrowserZoomDescription,
   'settingPinchToZoomTitle': (s) => s.settingPinchToZoomTitle,

@@ -18878,6 +18878,13 @@ class UiStringsVi extends UiStrings {
       'Thao tác kéo cũng sẽ xóa bộ nhớ đệm web và các mô hình từ đánh thức trước khi tải lại, giúp mọi thứ tải mới hoàn toàn. Dữ liệu đăng nhập và dữ liệu trang đã lưu vẫn được giữ lại.';
 
   @override
+  String get settingBrowserRenderScaleTitle => 'Tỷ lệ kết xuất';
+
+  @override
+  String get settingBrowserRenderScaleDescription =>
+      'Vẽ bảng điều khiển và trang web ở độ phân giải thấp hơn rồi phóng to cho vừa màn hình. Giá trị thấp hơn giúp giảm tải GPU và nhiệt trên màn hình độ phân giải cao, đồng thời làm chữ kém sắc nét hơn. Thay đổi giá trị sẽ tải lại trang.';
+
+  @override
   String get settingBrowserZoomTitle => 'Mức thu phóng';
 
   @override

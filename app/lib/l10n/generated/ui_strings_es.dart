@@ -19100,6 +19100,13 @@ class UiStringsEs extends UiStrings {
       'Al deslizar también se borran la caché web y los modelos de palabras de activación antes de recargar. Se conservan la sesión y los datos guardados de la página.';
 
   @override
+  String get settingBrowserRenderScaleTitle => 'Escala de renderizado';
+
+  @override
+  String get settingBrowserRenderScaleDescription =>
+      'Dibuja los paneles de control y las páginas web a menor resolución y los amplía hasta llenar la pantalla. Los valores bajos reducen la carga de la GPU y el calor en pantallas de alta resolución y suavizan el texto. Al cambiarla se recarga la página.';
+
+  @override
   String get settingBrowserZoomTitle => 'Nivel de zoom';
 
   @override

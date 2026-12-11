@@ -77,6 +77,32 @@ The filter leaves [custom pages](custom-pages.md) alone, since they are your own
 
 As you navigate between different dashboard views, the filter updates automatically. If the app encounters a view containing dynamic or complex custom cards whose entity dependencies cannot be reliably parsed (such as heavily templated cards), it safely bypasses the filter for that specific view to prevent breaking your layout. This fallback mechanism ensures that, at worst, the dashboard simply reverts to standard, unfiltered Home Assistant behavior. This feature works best on dedicated, single view kiosk setups.
 
+## Render Scale
+
+**Render scale** under **Settings > Web Browsing**, right above **Zoom level**, draws web pages at a lower resolution and scales them up to fill the screen. It is for tablets with a 2.5K or 4K screen, where a dashboard that animates all day keeps the GPU drawing every one of those pixels. The setting is in the same place in the remote admin's Web Browsing tab.
+
+The default is 100%, the screen's own resolution, and the slider goes down to 50%. At 75% a page is drawn with a little over half of the pixels and at 50% with a quarter. The page keeps its layout at every value: cards, text and buttons stay the size they were. Text gets softer as the value goes down, and that shows more on a screen with a low pixel density. Changing the value reloads the page.
+
+The setting applies to:
+
+- The Home Assistant dashboard and custom pages, including the Home Assistant Dashboard and Dim screensavers, which show the same page.
+- A page opened over the dashboard: a link, a rotation page or the Music Assistant page.
+- The Website screensaver.
+
+Native dashboards, the Media screensaver, camera views and plugins are always drawn at the screen's own resolution.
+
+How much it saves depends on what the page draws. Charts, maps, 3D scenes and other canvas content cost the GPU in proportion to the pixels they fill, so they gain the most. Measured on a Galaxy Tab S8 with a full screen WebGL animation:
+
+| Render scale | Pixels drawn | GPU work per frame |
+| --- | --- | --- |
+| 100% | 2560 x 1600 | 100% |
+| 75% | 1920 x 1200 | 60% |
+| 50% | 1280 x 800 | 31% |
+
+A dashboard whose load is CPU work, such as many cards that repaint at once or a busy script, gains little. A mostly static dashboard has nothing to save.
+
+New [fleet profiles](fleet.md#excluded-by-default) leave **Render scale** out, since the right value depends on each screen.
+
 ## Measured Against Fully Kiosk
 
 To demonstrate the impact of these optimizations, here is a direct comparison running the same production dashboard on the same hardware: once using a standard installation of Fully Kiosk Browser, and once using Kiosk Satellite with default optimization settings.

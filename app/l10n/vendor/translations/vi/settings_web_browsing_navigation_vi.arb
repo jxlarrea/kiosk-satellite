@@ -6,6 +6,8 @@
   "settingPullToRefreshDescription": "Kéo xuống từ đầu trang để tải lại trang. Tắt theo mặc định: trên bảng điều khiển có thể cuộn, thao tác kéo nhầm rất dễ xảy ra.",
   "settingPullToRefreshClearCacheTitle": "Xóa bộ nhớ đệm khi kéo để làm mới",
   "settingPullToRefreshClearCacheDescription": "Thao tác kéo cũng sẽ xóa bộ nhớ đệm web và các mô hình từ đánh thức trước khi tải lại, giúp mọi thứ tải mới hoàn toàn. Dữ liệu đăng nhập và dữ liệu trang đã lưu vẫn được giữ lại.",
+  "settingBrowserRenderScaleTitle": "Tỷ lệ kết xuất",
+  "settingBrowserRenderScaleDescription": "Vẽ bảng điều khiển và trang web ở độ phân giải thấp hơn rồi phóng to cho vừa màn hình. Giá trị thấp hơn giúp giảm tải GPU và nhiệt trên màn hình độ phân giải cao, đồng thời làm chữ kém sắc nét hơn. Thay đổi giá trị sẽ tải lại trang.",
   "settingBrowserZoomTitle": "Mức thu phóng",
   "settingBrowserZoomDescription": "Thu phóng toàn bộ trang. Lớn hơn 1x dành cho máy tính bảng treo tường nhìn từ xa; nhỏ hơn 1x giúp hiển thị nhiều nội dung bảng điều khiển hơn trên màn hình nhỏ.",
   "settingPinchToZoomTitle": "Bật chụm ngón tay để thu phóng",

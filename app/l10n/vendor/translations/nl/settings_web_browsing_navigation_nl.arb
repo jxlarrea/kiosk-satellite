@@ -6,6 +6,8 @@
   "settingPullToRefreshDescription": "Sleep vanaf de bovenkant van de pagina omlaag om deze opnieuw te laden. Staat standaard uit, omdat dit gebaar op een scrollbaar dashboard gemakkelijk per ongeluk wordt uitgevoerd.",
   "settingPullToRefreshClearCacheTitle": "Cache wissen bij verversen",
   "settingPullToRefreshClearCacheDescription": "Het trekgebaar wist ook de webcache en opgeslagen wekwoordmodellen voordat de pagina opnieuw wordt geladen. Aanmeldgegevens en opgeslagen paginagegevens blijven behouden.",
+  "settingBrowserRenderScaleTitle": "Renderschaal",
+  "settingBrowserRenderScaleDescription": "Tekent dashboards en webpagina's op een lagere resolutie en schaalt ze op tot het hele scherm. Lagere waarden verminderen de GPU-belasting en warmte op schermen met hoge resolutie en maken tekst zachter. Bij een wijziging wordt de pagina opnieuw geladen.",
   "settingBrowserZoomTitle": "Zoomniveau",
   "settingBrowserZoomDescription": "Schaalt de hele pagina. Boven 1x voor wandtabletten op afstand bekeken; onder 1x past meer dashboard op een klein scherm.",
   "settingPinchToZoomTitle": "Knijpen om te zoomen inschakelen",

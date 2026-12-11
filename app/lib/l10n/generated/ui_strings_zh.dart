@@ -17810,6 +17810,13 @@ class UiStringsZh extends UiStrings {
       '下拉刷新前，清除网页缓存和唤醒词模型，再重新加载内容。登录状态和已保存的网页数据保留。';
 
   @override
+  String get settingBrowserRenderScaleTitle => '渲染比例';
+
+  @override
+  String get settingBrowserRenderScaleDescription =>
+      '以较低分辨率绘制仪表盘和网页，再放大到整个屏幕。数值越低，高分辨率屏幕上的 GPU 负载和发热越小，文字也会变得更柔和。更改后页面会重新加载。';
+
+  @override
   String get settingBrowserZoomTitle => '缩放级别';
 
   @override
@@ -36486,6 +36493,13 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get settingPullToRefreshClearCacheDescription =>
       '下拉刷新前，清除网页缓存和唤醒词模型，再重新加载内容。登录状态和已保存的网页数据保留。';
+
+  @override
+  String get settingBrowserRenderScaleTitle => '渲染比例';
+
+  @override
+  String get settingBrowserRenderScaleDescription =>
+      '以较低分辨率绘制仪表盘和网页，再放大到整个屏幕。数值越低，高分辨率屏幕上的 GPU 负载和发热越小，文字也会变得更柔和。更改后页面会重新加载。';
 
   @override
   String get settingBrowserZoomTitle => '缩放级别';

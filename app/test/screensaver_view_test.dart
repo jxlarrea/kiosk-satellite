@@ -604,7 +604,7 @@ void main() {
     test('the script pins the viewport to the level', () {
       final js = viewportZoomJs(zoom: 0.8, pinch: false);
       expect(js, contains("'initial-scale=' + z"));
-      expect(js, contains('var z = 0.8;'));
+      expect(js, contains('var user = 0.8;'));
       expect(js, contains("'user-scalable=no'"));
       expect(js, contains('if (false) {'));
       // The layout width is written out, never left to extend-to-zoom: a
@@ -627,11 +627,11 @@ void main() {
     test('1x still rewrites the meta when pinch to zoom is on', () {
       expect(
         viewportZoomJs(zoom: 1, pinch: true),
-        contains('if (z === 1 && !true) {'),
+        contains('if (user === 1 && !true) {'),
       );
       expect(
         viewportZoomJs(zoom: 1, pinch: false),
-        contains('if (z === 1 && !false) {'),
+        contains('if (user === 1 && !false) {'),
       );
     });
   });

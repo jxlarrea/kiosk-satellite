@@ -68449,6 +68449,32 @@
       ]
     }
   },
+  "settingBrowserRenderScaleTitle": "Масштаб рендерингу",
+  "@settingBrowserRenderScaleTitle": {
+    "context": "Settings > Web Browsing > Render scale",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Web Browsing > Render scale"
+      ],
+      "remoteAdmin": [
+        "Web Browsing > Render scale"
+      ]
+    }
+  },
+  "settingBrowserRenderScaleDescription": "Малює панелі керування та вебсторінки з нижчою роздільною здатністю і розтягує їх на весь екран. Нижчі значення зменшують навантаження на графічний процесор і нагрівання на екранах високої роздільної здатності, а текст стає менш чітким. Зміна значення перезавантажує сторінку.",
+  "@settingBrowserRenderScaleDescription": {
+    "context": "Settings > Web Browsing > Render scale",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Web Browsing > Render scale"
+      ],
+      "remoteAdmin": [
+        "Web Browsing > Render scale"
+      ]
+    }
+  },
   "settingBrowserZoomTitle": "Рівень масштабування",
   "@settingBrowserZoomTitle": {
     "context": "Settings > Web Browsing > Zoom level",

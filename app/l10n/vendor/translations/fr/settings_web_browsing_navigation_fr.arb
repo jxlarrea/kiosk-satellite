@@ -6,6 +6,8 @@
   "settingPullToRefreshDescription": "Tirez vers le bas depuis le haut de la page pour la recharger. Désactivé par défaut : sur un tableau de bord qui défile, il est facile de déclencher l'actualisation par erreur.",
   "settingPullToRefreshClearCacheTitle": "Vider le cache lors de l'actualisation par glissement",
   "settingPullToRefreshClearCacheDescription": "Ce geste vide aussi le cache web et les modèles de mot de réveil avant le rechargement, pour que tout revienne à jour. La connexion et les données de page enregistrées sont conservées.",
+  "settingBrowserRenderScaleTitle": "Échelle de rendu",
+  "settingBrowserRenderScaleDescription": "Dessine les tableaux de bord et les pages web à une résolution plus faible, puis les agrandit pour remplir l'écran. Les valeurs basses réduisent la charge du GPU et la chaleur sur les écrans haute résolution et rendent le texte moins net. Un changement recharge la page.",
   "settingBrowserZoomTitle": "Niveau de zoom",
   "settingBrowserZoomDescription": "Met à l'échelle la page entière. Au-dessus de 1x pour les tablettes murales vues de loin ; en dessous de 1x pour faire tenir plus de tableau de bord sur un petit écran.",
   "settingPinchToZoomTitle": "Activer le zoom par pincement",
