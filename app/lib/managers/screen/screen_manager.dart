@@ -1176,6 +1176,12 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
   /// with no callback. A lock screen still up after the request gets the
   /// one fix that works there named in the log, so the person is not left
   /// reading "dismissing it" over a panel that keeps going dark.
+  ///
+  /// A kiosk whose window has the focus has no lock screen in front of it,
+  /// even when the keyguard reads as locked: another app holding the
+  /// keyguard off leaves it in that state after a screen-off (issue #1847).
+  /// The native side then asks from the kiosk's own Activity and launches
+  /// nothing over it.
   Future<void> _dismissKeyguard(int generation) async {
     String? outcome;
     try {
@@ -1205,6 +1211,14 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
             'true, then reboot',
           );
         }
+      case 'in_front':
+        // Nothing is over the kiosk, so there is no verdict to wait for
+        // (issue #1847).
+        log.debug(
+          name,
+          'the lock screen reads as locked with the kiosk in front of it; '
+          'asked it to go from the kiosk',
+        );
       case 'secure':
         // Show over lock screen puts the kiosk on top of it instead
         // (discussion #1105).

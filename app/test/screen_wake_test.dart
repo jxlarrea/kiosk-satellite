@@ -156,6 +156,24 @@ void main() {
     expect(warnings().first, contains('locksettings set-disabled true'));
   });
 
+  test('a lock screen that reads as locked behind a focused kiosk is asked '
+      'to go quietly, with no verdict', () async {
+    // Issue #1847: nothing is over the kiosk, so no refusal is reported
+    // even when the keyguard still reads as locked afterward.
+    await build(wakeLock: true, keyguard: 'in_front', keyguardRefuses: true);
+    await screen.screenOn();
+    await settle();
+    expect(calls, contains('dismissKeyguard'));
+    expect(calls, isNot(contains('keyguardLocked')));
+    expect(calls, isNot(contains('wakeScreenViaActivity')));
+    expect(warnings(), isEmpty);
+    expect(
+      log.recent.map((e) => e.message),
+      isNot(contains('the panel lit on the lock screen; dismissing it')),
+    );
+    expect(screen.isScreenOn, isTrue);
+  });
+
   test('a secured lock screen is named, not fought', () async {
     await build(wakeLock: true, keyguard: 'secure');
     await screen.screenOn();

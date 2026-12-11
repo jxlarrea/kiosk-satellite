@@ -494,7 +494,7 @@ class BackgroundBridge(
                 "wakeScreenViaActivity" -> result.success(wakeScreenViaActivity())
                 // The lock screen the screen-off's lockNow armed, once the
                 // panel is lit again: "not_locked", "secure", "started",
-                // "no_overlay_grant" or "failed" (issue #372).
+                // "in_front", "no_overlay_grant" or "failed" (issue #372).
                 "dismissKeyguard" -> result.success(dismissKeyguard())
                 // Whether the lock screen is still up, asked a moment after
                 // a dismiss: some ROMs refuse the request to every app but
@@ -1304,11 +1304,31 @@ class BackgroundBridge(
      * may clear: [WakeActivity] asks the keyguard to go once it is showing
      * over it. A secured keyguard is reported, not fought, and a device
      * whose keyguard is already down has nothing to do.
+     *
+     * A keyguard can read as locked with nothing on screen (issue #1847):
+     * while another app holds it off with KeyguardLock.disableKeyguard, a
+     * screen-off leaves it marked to show again later, and isKeyguardLocked
+     * answers true for that mark. The kiosk is then in front with its
+     * window focused, which a lock screen on screen never allows. Launching
+     * [WakeActivity] there only puts a window over the kiosk: it takes the
+     * focus and brings the system bars back until it finishes, and on a ROM
+     * that never answers the request (Fire OS 8) that is its whole 3 s
+     * backstop on every wake. So a focused kiosk asks from its own
+     * Activity, which also clears a keyguard it is showing over.
      */
     private fun dismissKeyguard(): String {
         val km = context.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
         if (!km.isKeyguardLocked) return "not_locked"
         if (WakeActivity.secure(km)) return "secure"
+        val kiosk = ActivityState.focusedActivity()
+        if (kiosk != null && Build.VERSION.SDK_INT >= 26) {
+            return try {
+                km.requestDismissKeyguard(kiosk, null)
+                "in_front"
+            } catch (_: Exception) {
+                "failed"
+            }
+        }
         return wakeScreenViaActivity()
     }
 

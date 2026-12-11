@@ -17,6 +17,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.platform.PlatformPlugin
+import java.lang.ref.WeakReference
 
 /**
  * Attaches to the process-wide engine from [KioskApplication] instead of
@@ -40,6 +41,28 @@ object ActivityState {
      *  devices Dart boots and builds the WebView before the Activity's
      *  attach lands, the create dies, and the kiosk sits black). */
     @Volatile var attached = false
+
+    /** The kiosk's Activity while its window holds input focus. A lock
+     *  screen that is on screen holds the focus itself, so a focused kiosk
+     *  has no lock screen in front of it, whatever the keyguard reports
+     *  (issue #1847). */
+    @Volatile private var focusedRef: WeakReference<Activity>? = null
+
+    fun noteFocus(activity: Activity, focused: Boolean) {
+        if (focused) {
+            focusedRef = WeakReference(activity)
+        } else if (focusedRef?.get() === activity) {
+            focusedRef = null
+        }
+    }
+
+    /** The kiosk's Activity when it is resumed with its window focused,
+     *  null otherwise. */
+    fun focusedActivity(): Activity? {
+        if (!resumed) return null
+        val activity = focusedRef?.get() ?: return null
+        return if (activity.isFinishing || activity.isDestroyed) null else activity
+    }
 }
 
 class MainActivity : FlutterActivity() {
@@ -187,6 +210,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        ActivityState.noteFocus(this, hasFocus)
         // The immersive mode, re-asserted from this side for a window that
         // was just created under the cached engine (SystemBars).
         if (hasFocus) SystemBars.reassertOnFocus(this)
@@ -240,6 +264,7 @@ class MainActivity : FlutterActivity() {
         // clear-task launch), and a release before its attach would take
         // the context away from a rasterizer that is still using it.
         super.onDestroy()
+        ActivityState.noteFocus(this, false)
         MainThreadEgl.release("after detach")
     }
 
