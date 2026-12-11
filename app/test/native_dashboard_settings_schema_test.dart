@@ -105,6 +105,139 @@ void main() {
     expect(row(tile, 'rows').parent, isNull);
   });
 
+  testWidgets('a Statistic card picks what it shows and its period', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    List<SettingGroup> of(Map<String, Object?> card) =>
+        cardSettings(context, card, h24: false);
+    // A new card is on today, and shows an average until it says.
+    final card = newCard('statistic');
+    expect(card, {
+      'type': 'statistic',
+      'period': {
+        'calendar': {'period': 'day'},
+      },
+    });
+    final groups = of(card);
+    expect(groups.map((g) => g.key), [
+      'general',
+      'appearance',
+      'actions',
+      'colors',
+      'visibility',
+      'size',
+    ]);
+    expect(row(groups, 'entity').domains, ['sensor']);
+    final stat = row(groups, 'stat_type');
+    expect(stat.kind, 'choice');
+    expect(stat.title, 'Statistic');
+    expect(stat.value, 'mean');
+    expect(stat.options, [
+      ('mean', 'Average'),
+      ('min', 'Min'),
+      ('max', 'Max'),
+      ('change', 'Change'),
+    ]);
+    expect(stat.apply!('change')['stat_type'], 'change');
+    final period = row(groups, 'period');
+    expect(period.kind, 'select');
+    expect(period.title, 'Period');
+    expect(period.value, 'today');
+    expect(
+      [for (final o in period.options) o.$2],
+      [
+        'Today',
+        'Yesterday',
+        'This week',
+        'Last week',
+        'This month',
+        'Last month',
+        'This year',
+        'Last year',
+      ],
+    );
+    // Each is written as Home Assistant's card writes it.
+    expect(period.apply!('last_week')['period'], {
+      'calendar': {'period': 'week', 'offset': -1},
+    });
+    expect(period.apply!('this_year')['period'], {
+      'calendar': {'period': 'year'},
+    });
+    for (final name in statisticPeriods.keys) {
+      expect(statisticPeriodName(statisticPeriodOf(name)), name);
+      expect(row(of(period.apply!(name)), 'period').value, name, reason: name);
+    }
+    // A period typed by hand is Custom until one of the list is picked,
+    // and picking Custom leaves it.
+    final rolling = {
+      ...card,
+      'period': {
+        'rolling_window': {
+          'duration': {'hours': 6},
+        },
+      },
+    };
+    final custom = row(of(rolling), 'period');
+    expect(custom.value, 'custom');
+    expect(custom.options.last, ('custom', 'Custom'));
+    expect(custom.apply!('custom'), rolling);
+    expect(custom.apply!('today')['period'], {
+      'calendar': {'period': 'day'},
+    });
+    // The unit, the icon and its color.
+    expect(row(groups, 'unit').apply!(' kWh ')['unit'], 'kWh');
+    expect(row(groups, 'icon').apply!('mdi:flash')['icon'], 'mdi:flash');
+    expect(row(groups, 'color').apply!('amber')['color'], 'amber');
+    // What it shows with no stat type follows the entity's state class.
+    expect(statisticTypeOf(null), 'mean');
+    expect(statisticTypeOf('sum'), 'mean');
+    expect(statisticTypeOf(null, stateClass: 'total_increasing'), 'change');
+    expect(statisticTypeOf(null, stateClass: 'total'), 'change');
+    expect(statisticTypeOf(null, stateClass: 'measurement'), 'mean');
+    expect(statisticTypeOf('max', stateClass: 'total'), 'max');
+  });
+
+  testWidgets('an Image card picks the entity it shows the name and state of', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    List<SettingGroup> of(Map<String, Object?> card) =>
+        cardSettings(context, card, h24: false);
+    bool has(List<SettingGroup> groups, String id) =>
+        groups.expand((g) => g.rows).any((r) => r.id == id);
+    const card = <String, Object?>{'type': 'picture', 'image': '/local/a.png'};
+    final plain = of(card);
+    // The entity whose picture shows, and the one whose name and state do.
+    expect(row(plain, 'image_entity').title, 'Image entity');
+    final entity = row(plain, 'entity');
+    expect(entity.title, 'Entity');
+    expect(entity.allowClear, isTrue);
+    expect(entity.domains, isNull);
+    // Its name and the two switches come with the entity.
+    for (final id in ['name', 'show_name', 'show_state']) {
+      expect(has(plain, id), isFalse, reason: id);
+    }
+    final picked = entity.apply!('sensor.charger');
+    expect(picked, {...card, 'entity': 'sensor.charger'});
+    final groups = of(picked);
+    expect(row(groups, 'show_name').value, isTrue);
+    expect(row(groups, 'show_state').value, isTrue);
+    // Only off is written.
+    final hidden = row(groups, 'show_name').apply!(false);
+    expect(hidden['show_name'], isFalse);
+    expect(row(of(hidden), 'show_name').apply!(true), picked);
+    expect(row(groups, 'show_state').apply!(false)['show_state'], isFalse);
+    expect(row(groups, 'name').apply!(' Car ')['name'], 'Car');
+    // Cleared, the card is a plain picture again.
+    expect(row(groups, 'entity').apply!(null), card);
+    // A tap and a hold open more info once it has an entity.
+    expect(defaultTapKind('picture', null), isNull);
+    expect(defaultHoldKind('picture', null), isNull);
+    expect(defaultTapKind('picture', 'light.desk'), 'more-info');
+    expect(defaultHoldKind('picture', 'light.desk'), 'more-info');
+  });
+
   testWidgets('a clock follows its format and a view its margins', (
     tester,
   ) async {
@@ -159,6 +292,7 @@ void main() {
       'idle_return',
       'close_button',
       'popup',
+      'background',
     ]);
     final views = dashboard(['home', 'lights', 'climate']).views;
     final ordered = dashboardSettings(
@@ -170,6 +304,7 @@ void main() {
       'idle_return',
       'close_button',
       'popup',
+      'background',
     ]);
     final order = row(ordered, 'view_order');
     expect(
@@ -442,6 +577,7 @@ void main() {
       'close_button',
       'close_button_note',
       'popup_position',
+      'background',
     ]);
     // On starts with the first view and two minutes.
     final on = row(off, 'idle_return').applyDoc!(doc(), true);

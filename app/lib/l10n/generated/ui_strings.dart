@@ -23109,6 +23109,78 @@ abstract class UiStrings {
   /// **'Issues already in this dashboard: {count}'**
   String nativeDashboardsCodeEarlier(String count);
 
+  /// Row in an Image card's settings on a native dashboard, over an entity picker: the entity whose own picture the card shows in place of the image at Image URL, such as a person's photo. It is not the entity whose name and state show across the picture, which is the Entity row under it.
+  ///
+  /// In en, this message translates to:
+  /// **'Image entity'**
+  String get nativeDashboardsImageEntity;
+
+  /// The Statistic card in Add card, as Home Assistant's statistic card: one number from an entity's long term statistics over a period. Also the title of the row in the card's settings that picks which number: Average, Min, Max or Change.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistic'**
+  String get nativeDashboardsStatistic;
+
+  /// What the Statistic card shows, under its name in Add card.
+  ///
+  /// In en, this message translates to:
+  /// **'An entity\'s average, minimum, maximum or change over a period.'**
+  String get nativeDashboardsStatisticHint;
+
+  /// A noun. Choice of the Statistic row in a Statistic card's settings, after Average, Min and Max: the card shows how much the entity's value changed over the period, such as the energy used today. It is not the verb.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get nativeDashboardsStatisticChange;
+
+  /// Row in a Statistic card's settings, over a list of periods of time: Today, Yesterday, This week, Last week, This month, Last month, This year and Last year. The card's number covers the period picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get nativeDashboardsStatisticPeriod;
+
+  /// Choice of the Period list in a Statistic card's settings: the whole day before today.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get nativeDashboardsPeriodYesterday;
+
+  /// Choice of the Period list in a Statistic card's settings: the calendar week so far.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get nativeDashboardsPeriodThisWeek;
+
+  /// Choice of the Period list in a Statistic card's settings: the whole calendar week before this one.
+  ///
+  /// In en, this message translates to:
+  /// **'Last week'**
+  String get nativeDashboardsPeriodLastWeek;
+
+  /// Choice of the Period list in a Statistic card's settings: the calendar month so far.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get nativeDashboardsPeriodThisMonth;
+
+  /// Choice of the Period list in a Statistic card's settings: the whole calendar month before this one.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month'**
+  String get nativeDashboardsPeriodLastMonth;
+
+  /// Choice of the Period list in a Statistic card's settings: the calendar year so far.
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get nativeDashboardsPeriodThisYear;
+
+  /// Choice of the Period list in a Statistic card's settings: the whole calendar year before this one.
+  ///
+  /// In en, this message translates to:
+  /// **'Last year'**
+  String get nativeDashboardsPeriodLastYear;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

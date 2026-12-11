@@ -560,10 +560,25 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
               fit: StackFit.expand,
               children: [
                 GlassSource(
-                  child: DashboardBackdrop(
-                    theme: theme,
-                    own: widget.manager.background.value,
-                    fetch: widget.manager.backgroundFetch.value,
+                  // The view on screen can have a background of its own,
+                  // and so can its dashboard, as it is being edited too.
+                  child: ListenableBuilder(
+                    listenable: Listenable.merge([
+                      widget.viewPath,
+                      ?widget.editor,
+                    ]),
+                    builder: (context, _) {
+                      final dashboard =
+                          widget.editor?.dashboard ?? widget.dashboard;
+                      return DashboardBackdrop.of(
+                        theme: theme,
+                        dashboard: dashboard,
+                        view: dashboard.view(widget.viewPath.value),
+                        settings: widget.manager.background.value,
+                        fetch: widget.manager.backgroundFetch.value,
+                        image: widget.manager.haImage,
+                      );
+                    },
                   ),
                 ),
                 page,

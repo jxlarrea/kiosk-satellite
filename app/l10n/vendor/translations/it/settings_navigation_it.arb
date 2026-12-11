@@ -539,5 +539,17 @@
   "nativeDashboardsCodeStillUsed": "Altre parti della plancia portano a \"{target}\", che questa modifica elimina. Modificale prima nel codice della plancia.",
   "nativeDashboardsCodeLinksStop": "I link alla vista \"{path}\" smettono di funzionare.",
   "nativeDashboardsCodeDuplicateId": "Un'altra parte della plancia ha l'id \"{id}\".",
-  "nativeDashboardsCodeEarlier": "Problemi già presenti in questa plancia: {count}"
+  "nativeDashboardsCodeEarlier": "Problemi già presenti in questa plancia: {count}",
+  "nativeDashboardsImageEntity": "Entità dell'immagine",
+  "nativeDashboardsStatistic": "Statistica",
+  "nativeDashboardsStatisticHint": "La media, il minimo, il massimo o la variazione di un'entità in un periodo.",
+  "nativeDashboardsStatisticChange": "Variazione",
+  "nativeDashboardsStatisticPeriod": "Periodo",
+  "nativeDashboardsPeriodYesterday": "Ieri",
+  "nativeDashboardsPeriodThisWeek": "Questa settimana",
+  "nativeDashboardsPeriodLastWeek": "Settimana scorsa",
+  "nativeDashboardsPeriodThisMonth": "Questo mese",
+  "nativeDashboardsPeriodLastMonth": "Mese scorso",
+  "nativeDashboardsPeriodThisYear": "Quest'anno",
+  "nativeDashboardsPeriodLastYear": "Anno scorso"
 }

@@ -539,5 +539,17 @@
   "nativeDashboardsCodeStillUsed": "Inne części pulpitu prowadzą do „{target}”, które ta zmiana usuwa. Najpierw zmień je w kodzie pulpitu.",
   "nativeDashboardsCodeLinksStop": "Linki do widoku „{path}” przestaną działać.",
   "nativeDashboardsCodeDuplicateId": "Inna część pulpitu ma już id „{id}”.",
-  "nativeDashboardsCodeEarlier": "Problemy, które ten pulpit już miał: {count}"
+  "nativeDashboardsCodeEarlier": "Problemy, które ten pulpit już miał: {count}",
+  "nativeDashboardsImageEntity": "Encja obrazu",
+  "nativeDashboardsStatistic": "Statystyka",
+  "nativeDashboardsStatisticHint": "Średnia, minimum, maksimum lub zmiana encji w wybranym okresie.",
+  "nativeDashboardsStatisticChange": "Zmiana",
+  "nativeDashboardsStatisticPeriod": "Okres",
+  "nativeDashboardsPeriodYesterday": "Wczoraj",
+  "nativeDashboardsPeriodThisWeek": "Ten tydzień",
+  "nativeDashboardsPeriodLastWeek": "Zeszły tydzień",
+  "nativeDashboardsPeriodThisMonth": "Ten miesiąc",
+  "nativeDashboardsPeriodLastMonth": "Zeszły miesiąc",
+  "nativeDashboardsPeriodThisYear": "Ten rok",
+  "nativeDashboardsPeriodLastYear": "Zeszły rok"
 }

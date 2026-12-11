@@ -54,6 +54,7 @@ import 'package:kiosk_satellite/ui/native_dashboard/extra_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/light_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/navigation_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/statistic_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/wood_material.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
 
@@ -275,8 +276,20 @@ class _FakeSocket extends DashboardHaSocket {
           ],
       },
     },
+    'recorder/statistic_during_period' => _statistic(message),
     _ => null,
   };
+
+  /// What Home Assistant's long term statistics answer with, whatever is
+  /// asked, or null for no answer, and what was asked.
+  Map<String, Object?>? statistics = const {};
+  final statisticAsks = <Map<String, Object?>>[];
+
+  Map? _statistic(Map<String, Object?> message) {
+    statisticAsks.add(message);
+    final answer = statistics;
+    return answer == null ? null : {'success': true, 'result': answer};
+  }
 
   /// The daily forecast subscription's events go here, and Home
   /// Assistant's refusal of it for an entity with no daily forecast.
@@ -4089,6 +4102,223 @@ void main() {
       expect(marker().dx, closeTo(middle.dx, .01));
       expect(marker().dy, closeTo(middle.dy, .01));
       expect(find.byIcon(Icons.my_location), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Statistic card shows its number from Home Assistant', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'sensor.energy_used': {
+            's': '1234.5',
+            'a': {
+              'friendly_name': 'Energy used',
+              'unit_of_measurement': 'kWh',
+              'state_class': 'total_increasing',
+            },
+          },
+          'sensor.loft_temperature': {
+            's': '21.4',
+            'a': {
+              'friendly_name': 'Loft',
+              'unit_of_measurement': '°C',
+              'state_class': 'measurement',
+            },
+          },
+        },
+      });
+      socket.statisticAsks.clear();
+      socket.statistics = {'change': 9.774};
+      Future<void> show(Map<String, Object?> card) async {
+        await pumpCard(tester, card, width: 300, height: 110);
+        await tester.pump();
+      }
+
+      // With no stat type, a meter that counts up shows its change, over
+      // today when it names no period.
+      await show({'type': 'statistic', 'entity': 'sensor.energy_used'});
+      expect(find.text('Energy used'), findsOneWidget);
+      expect(find.text('9.77 kWh', findRichText: true), findsOneWidget);
+      expect(socket.statisticAsks.last, {
+        'type': 'recorder/statistic_during_period',
+        'statistic_id': 'sensor.energy_used',
+        'types': ['change'],
+        'calendar': {'period': 'day'},
+      });
+      // A reading shows its average, and the card's own stat type, period,
+      // name and unit are what it asks for and shows.
+      socket.statistics = {'mean': 20.5};
+      await show({'type': 'statistic', 'entity': 'sensor.loft_temperature'});
+      expect(socket.statisticAsks.last['types'], ['mean']);
+      expect(find.text('20.5 °C', findRichText: true), findsOneWidget);
+      socket.statistics = {'max': 1840};
+      await show({
+        'type': 'statistic',
+        'entity': 'sensor.loft_temperature',
+        'name': 'Warmest',
+        'unit': 'degrees',
+        'stat_type': 'max',
+        'period': {
+          'calendar': {'period': 'month', 'offset': -1},
+        },
+      });
+      expect(socket.statisticAsks.last['types'], ['max']);
+      expect(socket.statisticAsks.last['calendar'], {
+        'period': 'month',
+        'offset': -1,
+      });
+      expect(find.text('Warmest'), findsOneWidget);
+      expect(find.text('1,840 degrees', findRichText: true), findsOneWidget);
+      // A tap opens the entity's more info.
+      await tester.tap(find.text('Warmest'));
+      expect(manager.moreInfo.value, 'sensor.loft_temperature');
+      manager.closeMoreInfo();
+      // An entity Home Assistant keeps no such statistic for shows a
+      // dash and no unit.
+      socket.statistics = const {};
+      await show({
+        'type': 'statistic',
+        'entity': 'sensor.loft_temperature',
+        'stat_type': 'change',
+      });
+      expect(find.text('-', findRichText: true), findsOneWidget);
+      expect(find.textContaining('°C', findRichText: true), findsNothing);
+      // The number is asked for again every five minutes, and one already
+      // on screen stays while Home Assistant does not answer.
+      socket.statistics = {'min': 3};
+      await show({
+        'type': 'statistic',
+        'entity': 'sensor.loft_temperature',
+        'stat_type': 'min',
+      });
+      expect(find.text('3 °C', findRichText: true), findsOneWidget);
+      final asks = socket.statisticAsks.length;
+      socket.statistics = null;
+      await tester.pump(const Duration(minutes: 5));
+      await tester.pump();
+      expect(socket.statisticAsks.length, asks + 1);
+      expect(find.text('3 °C', findRichText: true), findsOneWidget);
+      socket.statistics = {'min': 2.5};
+      await tester.pump(const Duration(minutes: 5));
+      await tester.pump();
+      expect(find.text('2.5 °C', findRichText: true), findsOneWidget);
+      // A number too long for a narrow card is drawn smaller, whole and
+      // with its unit, inside the card.
+      socket.statistics = {'change': 2390432.5};
+      await pumpCard(
+        tester,
+        {
+          'type': 'statistic',
+          'entity': 'sensor.energy_used',
+          'stat_type': 'change',
+          'period': {
+            'calendar': {'period': 'year', 'offset': -1},
+          },
+        },
+        width: 150,
+        height: 110,
+      );
+      await tester.pump();
+      final long = find.text('2,390,432.5 kWh', findRichText: true);
+      expect(long, findsOneWidget);
+      expect(
+        tester.renderObject<RenderParagraph>(long).didExceedMaxLines,
+        isFalse,
+      );
+      final card = tester.getRect(find.byType(StatisticCard));
+      expect(tester.getRect(long).right, lessThanOrEqualTo(card.right - 8));
+      expect(tester.getRect(long).left, greaterThanOrEqualTo(card.left + 8));
+      final shrunk = tester.getRect(long).height;
+      // One that fits keeps its size.
+      socket.statistics = {'change': 9.5};
+      await pumpCard(
+        tester,
+        {
+          'type': 'statistic',
+          'entity': 'sensor.energy_used',
+          'stat_type': 'change',
+          'period': {
+            'calendar': {'period': 'year'},
+          },
+        },
+        width: 150,
+        height: 110,
+      );
+      await tester.pump();
+      final short = find.text('9.5 kWh', findRichText: true);
+      expect(tester.getRect(short).height, greaterThan(shrunk + 2));
+      expect(tester.getRect(short).height, tester.getSize(short).height);
+      socket.statistics = const {};
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('an Image card shows the name and state of its entity', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'sensor.wall_charger': {
+            's': 'standby',
+            'a': {'friendly_name': 'Wall charger'},
+          },
+        },
+      });
+      Map<String, Object?> card([Map<String, Object?> more = const {}]) => {
+        'type': 'picture',
+        'image': '/local/car.png',
+        'entity': 'sensor.wall_charger',
+        ...more,
+      };
+      // Both across the picture's foot: the name at the start and the
+      // state at the end.
+      await pumpCard(tester, card());
+      final shell = tester.getRect(find.byType(PictureCard));
+      final name = tester.getRect(find.text('Wall charger'));
+      final state = tester.getRect(find.text('Standby'));
+      expect(name.left, lessThan(shell.center.dx));
+      expect(state.right, greaterThan(shell.center.dx));
+      expect(name.bottom, greaterThan(shell.bottom - 40));
+      // A tap opens the entity's more info, and so does a hold.
+      await tester.tap(find.byType(PictureCard));
+      expect(manager.moreInfo.value, 'sensor.wall_charger');
+      manager.closeMoreInfo();
+      await tester.longPress(find.byType(PictureCard));
+      expect(manager.moreInfo.value, 'sensor.wall_charger');
+      manager.closeMoreInfo();
+      // The state alone sits in the middle, under the card's own name
+      // when it shows that.
+      await pumpCard(tester, card({'show_name': false}));
+      expect(find.text('Wall charger'), findsNothing);
+      expect(
+        tester.getCenter(find.text('Standby')).dx,
+        closeTo(shell.center.dx, .5),
+      );
+      await pumpCard(tester, card({'show_state': false, 'name': 'Car'}));
+      expect(find.text('Standby'), findsNothing);
+      expect(
+        tester.getCenter(find.text('Car')).dx,
+        closeTo(shell.center.dx, .5),
+      );
+      // Neither shows no band, and the card's own tap action still runs.
+      await pumpCard(
+        tester,
+        card({
+          'show_name': false,
+          'show_state': false,
+          'tap_action': {'action': 'none'},
+        }),
+      );
+      expect(find.text('Standby'), findsNothing);
+      await tester.tap(find.byType(PictureCard));
+      expect(manager.moreInfo.value, isNull);
+      // A picture with no entity has no band and does nothing on a tap,
+      // as before.
+      await pumpCard(tester, {'type': 'picture', 'image': '/local/car.png'});
+      expect(find.text('Standby'), findsNothing);
+      await tester.tap(find.byType(PictureCard));
+      await tester.longPress(find.byType(PictureCard));
+      expect(manager.moreInfo.value, isNull);
       expect(tester.takeException(), isNull);
     });
 

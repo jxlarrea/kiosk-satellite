@@ -14,6 +14,7 @@ const _cardNames = {
   'heading': 'Heading',
   'button': 'Button',
   'sensor': 'Sensor',
+  'statistic': 'Statistic',
   'entities': 'Entities',
   'tile': 'Tile',
   'glance': 'Glance',

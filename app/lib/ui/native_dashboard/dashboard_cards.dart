@@ -33,6 +33,7 @@ import 'glass_material.dart';
 import 'light_card.dart';
 import 'media_card.dart';
 import 'skin_material.dart';
+import 'statistic_card.dart';
 import 'template_cards.dart';
 import 'template_view.dart';
 import 'tile_features.dart';
@@ -246,6 +247,7 @@ class DashboardCardView extends StatelessWidget {
     'heading' => _HeadingCard(card, scope),
     'button' => _ButtonCard(card, scope),
     'sensor' => _SensorCard(card, scope),
+    'statistic' => StatisticCard(card: card, scope: scope),
     'gauge' => GaugeCard(card: card, scope: scope),
     'map' => MapCard(card: card, scope: scope),
     'separator' => SeparatorCard(card: card, scope: scope),

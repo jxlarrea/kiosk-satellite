@@ -46,7 +46,62 @@ const nativeCardTypes = {
   'swipe',
   'tabs',
   'map',
+  'statistic',
 };
+
+/// What a Statistic card can show of its entity over its period, as Home
+/// Assistant's statistic card names them.
+const statisticTypes = ['mean', 'min', 'max', 'change'];
+
+/// The periods a Statistic card offers, as Home Assistant's own editor
+/// does: each a calendar period with its offset, 0 for the one now and -1
+/// for the one before.
+const statisticPeriods = <String, ({String period, int offset})>{
+  'today': (period: 'day', offset: 0),
+  'yesterday': (period: 'day', offset: -1),
+  'this_week': (period: 'week', offset: 0),
+  'last_week': (period: 'week', offset: -1),
+  'this_month': (period: 'month', offset: 0),
+  'last_month': (period: 'month', offset: -1),
+  'this_year': (period: 'year', offset: 0),
+  'last_year': (period: 'year', offset: -1),
+};
+
+/// A Statistic card's `period` for one of [statisticPeriods], as Home
+/// Assistant writes it: `calendar` with its `period` and, for the one
+/// before, an `offset` of -1.
+Map<String, Object?> statisticPeriodOf(String name) {
+  final p = statisticPeriods[name] ?? statisticPeriods['today']!;
+  return {
+    'calendar': {'period': p.period, if (p.offset != 0) 'offset': p.offset},
+  };
+}
+
+/// Which of [statisticPeriods] a Statistic card's `period` ([raw]) is:
+/// `today` with none, and null for one the list does not have, such as a
+/// rolling window written by hand.
+String? statisticPeriodName(Object? raw) {
+  if (raw == null) return 'today';
+  if (raw is! Map || raw.length != 1 || raw['calendar'] is! Map) return null;
+  final calendar = raw['calendar'] as Map;
+  final offset = calendar['offset'] ?? 0;
+  for (final e in statisticPeriods.entries) {
+    if (e.value.period == calendar['period'] && e.value.offset == offset) {
+      return e.key;
+    }
+  }
+  return null;
+}
+
+/// What a Statistic card shows: its `stat_type`, else the change of an
+/// entity that counts up, such as an energy meter ([stateClass] `total` or
+/// `total_increasing`), and the average of any other.
+String statisticTypeOf(Object? raw, {Object? stateClass}) =>
+    statisticTypes.contains(raw)
+    ? raw as String
+    : stateClass == 'total' || stateClass == 'total_increasing'
+    ? 'change'
+    : 'mean';
 
 final dashboardPathPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
 
@@ -218,8 +273,44 @@ class NativeDashboard {
   /// `position` of its own opens there ([DashboardCard.popupCentered]).
   bool get popupsCentered => raw['popup_position'] == 'center';
 
+  /// The background of this dashboard alone, from its `background`, in
+  /// place of the one under Settings > Native Dashboards. A view's own
+  /// goes over it ([DashboardView.background]). Null takes the one of
+  /// Settings.
+  ({String kind, String value})? get background =>
+      ownBackground(raw['background']);
+
   Map<String, Object?> toJson() => raw;
 }
+
+/// What a dashboard's or a view's `background` ([raw]) draws behind the
+/// cards: `skin` for the skin's own background, `color` with its `color`,
+/// or `image` with the address in its `image`, a full URL or a path on
+/// Home Assistant such as `/local/wall.jpg`. Null when there is none, or
+/// when it names a color or an image and gives none, and the background
+/// is then the one it would have without it.
+({String kind, String value})? ownBackground(Object? raw) {
+  if (raw is! Map) return null;
+  String? text(String key) => switch (raw[key]) {
+    final String t when t.trim().isNotEmpty => t.trim(),
+    _ => null,
+  };
+  return switch (raw['type']) {
+    'skin' => (kind: 'skin', value: ''),
+    'color' => switch (text('color')) {
+      final String c => (kind: 'color', value: c),
+      _ => null,
+    },
+    'image' => switch (text('image')) {
+      final String i => (kind: 'image', value: i),
+      _ => null,
+    },
+    _ => null,
+  };
+}
+
+/// The kinds of background a dashboard or a view can have of its own.
+const ownBackgroundKinds = ['skin', 'color', 'image'];
 
 class DashboardView {
   DashboardView._(this.raw, this.path, this.sections, this.header, this.footer);
@@ -270,6 +361,11 @@ class DashboardView {
 
   String get title => _string(raw['title']) ?? path;
   String? get icon => _string(raw['icon']);
+
+  /// The background of this view alone, from its `background`, in place
+  /// of its dashboard's. Null takes the dashboard's.
+  ({String kind, String value})? get background =>
+      ownBackground(raw['background']);
 
   /// The room the view keeps from the screen's edge on [side] (`top`,
   /// `left`, `bottom` or `right`) in logical pixels, from its `margins`.
@@ -610,7 +706,7 @@ class DashboardCard {
     // A stack across the section, as tall as its cards.
     'vertical-stack' || 'horizontal-stack' => (12, 2),
     'button' => (3, 2),
-    'sensor' => (6, 2),
+    'sensor' || 'statistic' => (6, 2),
     // A line across the section, as tall as it draws.
     'separator' => (12, 1),
     // A pill, one row.
@@ -834,7 +930,10 @@ String? defaultTapKind(String type, String? entity) {
   if (type == 'badges') return 'more-info';
   // A plugin's card with a popup of its own opens it.
   if (dashboardPluginCards[type]?.popup != null) return 'popup';
-  if (type == 'picture' || entity == null || entity.isEmpty) return null;
+  if (entity == null || entity.isEmpty) return null;
+  // A picture with an entity opens its more info, as Home Assistant's
+  // Picture entity card.
+  if (type == 'picture') return 'more-info';
   if (type == 'markdown') return null;
   if (type == 'template') return 'more-info';
   // A Cover card's own buttons move it: a tap opens its more info.
@@ -863,6 +962,4 @@ String? defaultTapKind(String type, String? entity) {
 /// What a hold on a card runs when it sets no `hold_action`: more info, as
 /// in Home Assistant, or null for nothing, as on a badge.
 String? defaultHoldKind(String type, String? entity) =>
-    type == 'picture' || type == 'badges' || entity == null || entity.isEmpty
-    ? null
-    : 'more-info';
+    type == 'badges' || entity == null || entity.isEmpty ? null : 'more-info';

@@ -13396,6 +13396,43 @@ class UiStringsEs extends UiStrings {
   }
 
   @override
+  String get nativeDashboardsImageEntity => 'Entidad de imagen';
+
+  @override
+  String get nativeDashboardsStatistic => 'Estadística';
+
+  @override
+  String get nativeDashboardsStatisticHint =>
+      'El promedio, el mínimo, el máximo o el cambio de una entidad en un período.';
+
+  @override
+  String get nativeDashboardsStatisticChange => 'Cambio';
+
+  @override
+  String get nativeDashboardsStatisticPeriod => 'Período';
+
+  @override
+  String get nativeDashboardsPeriodYesterday => 'Ayer';
+
+  @override
+  String get nativeDashboardsPeriodThisWeek => 'Esta semana';
+
+  @override
+  String get nativeDashboardsPeriodLastWeek => 'Semana pasada';
+
+  @override
+  String get nativeDashboardsPeriodThisMonth => 'Este mes';
+
+  @override
+  String get nativeDashboardsPeriodLastMonth => 'Mes pasado';
+
+  @override
+  String get nativeDashboardsPeriodThisYear => 'Este año';
+
+  @override
+  String get nativeDashboardsPeriodLastYear => 'Año pasado';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
 
   @override

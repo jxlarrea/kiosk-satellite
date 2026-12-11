@@ -611,6 +611,54 @@ Map<String, Object?> withPopupPosition(
   return next;
 }
 
+/// The color a dashboard's or a view's own background starts as when its
+/// kind becomes Color: the one Settings > Native Dashboards starts with.
+const ownBackgroundColor = '#1e3a8a';
+
+/// A dashboard's or a view's `background` once its kind is [kind]: null,
+/// for none of its own, with a kind that is not one of
+/// [ownBackgroundKinds]. A color keeps the one [old] had or starts as
+/// [ownBackgroundColor], and an image keeps the address [old] had.
+Map<String, Object?>? backgroundOfKind(Object? old, String kind) {
+  String? had(String key) => switch (old) {
+    final Map m when m[key] is String => m[key] as String,
+    _ => null,
+  };
+  return switch (kind) {
+    'skin' => {'type': 'skin'},
+    'color' => {'type': 'color', 'color': had('color') ?? ownBackgroundColor},
+    'image' => {'type': 'image', 'image': ?had('image')},
+    _ => null,
+  };
+}
+
+/// A dashboard's or a view's `background` ([old]) with the color or the
+/// address of its kind ([key]: `color` or `image`) set to [value], or
+/// without it when [value] is empty.
+Map<String, Object?>? backgroundWith(Object? old, String key, Object? value) {
+  if (old is! Map) return null;
+  final text = value is String ? value.trim() : '';
+  return {
+    for (final e in old.entries)
+      if (e.key != key) '${e.key}': e.value,
+    if (text.isNotEmpty) key: text,
+  };
+}
+
+/// [doc] with [background] as the dashboard's own, or with none.
+Map<String, Object?> withDashboardBackground(
+  Map<String, Object?> doc,
+  Map<String, Object?>? background,
+) {
+  final next = copyDashboardDoc(doc);
+  if (background == null) {
+    next.remove('background');
+  } else {
+    next['background'] = background;
+  }
+  return next;
+}
+
 /// [doc] with the view at [view] one place earlier ([by] -1) or later (1),
 /// or null at the start or end.
 Map<String, Object?>? moveView(Map<String, Object?> doc, int view, int by) {
@@ -697,6 +745,7 @@ const editableCardTypes = [
   'button',
   'entities',
   'sensor',
+  'statistic',
   'mini-graph',
   'clock-weather',
   'clock',
@@ -726,7 +775,7 @@ List<String> cardEntityDomains(String type) => switch (type) {
   'light' => const ['light'],
   'thermostat' => const ['climate'],
   'sensor' => const ['sensor', 'binary_sensor'],
-  'mini-graph' => const ['sensor'],
+  'mini-graph' || 'statistic' => const ['sensor'],
   'gauge' => const ['sensor', 'number', 'input_number', 'counter'],
   'clock-weather' => const ['weather'],
   'picture-entity' => const ['camera'],
@@ -740,6 +789,7 @@ bool cardNeedsEntity(String type) => const {
   'light',
   'thermostat',
   'sensor',
+  'statistic',
   'gauge',
   'pill',
   'clock-weather',
@@ -763,6 +813,8 @@ Map<String, Object?> newCard(String type) => switch (type) {
   // A cover card shows its buttons to begin with.
   'cover' => {'type': 'cover', 'show_buttons_control': true},
   'heading' => {'type': 'heading', 'heading': ''},
+  // A Statistic card starts on today.
+  'statistic' => {'type': 'statistic', 'period': statisticPeriodOf('today')},
   'vertical-stack' ||
   'horizontal-stack' ||
   'popup' ||

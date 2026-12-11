@@ -81,7 +81,7 @@ A setting with a number has a minus and a plus button around it. Tap the number 
 | Group | Cards |
 | --- | --- |
 | Controls | Tile, Pill, Light, Thermostat, Cover, Button and Mini media player |
-| Information | Sensor, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Camera, Glance, Badges, Map and Template |
+| Information | Sensor, Statistic, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Camera, Glance, Badges, Map and Template |
 | Layout | Heading, Separator, Navigation, Picture, Markdown, Stack, Swipe, Tabs and Popup |
 
 Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout.
@@ -122,6 +122,8 @@ The Mini media player card shows and controls the player the kiosk follows, the 
 The Clock and weather card lists the days of the weather entity's daily forecast. For an integration with no daily forecast, the days come from its twice daily forecast or else from its hourly one, as in the screensaver's [Weather forecast](screensavers.md#weather-forecast) widget.
 
 An entity with a picture, such as a person with a photo, shows the picture in place of its icon in Entities and Glance cards, as in Home Assistant. A Tile card shows it with **Show entity picture**. An icon set on the card or the entity in the card's list replaces the picture.
+
+A Picture card shows the image at **Image URL**, or the picture of the entity under **Image entity**, such as a person's photo. Pick an **Entity** to show its name and state across the foot of the picture, as Home Assistant's Picture entity card does. A photo of a car can show the state of its charger that way. **Show name** and **Show state** turn each one off, and the one left shows in the middle. A tap or a hold on a picture with an entity opens the entity's more info, unless **Tap** or **Hold** pick another action.
 
 An input select or a select picks its option from a list, as in Home Assistant. In an Entities card its row shows the option with a drop arrow. A Tile card can show it under the name with the **Select options** feature. Its more info lists every option with the one picked checked. A tap on any of them picks it.
 
@@ -192,6 +194,22 @@ A **Gauge** shows a sensor's value between **Min** and **Max**, 0 to 100 unless 
 **Colors by value** colors the gauge by the range the value is in. Each color applies from its value up to the next one. **Needle** shows every color range along the gauge and points a needle at the value. **Unit** replaces the entity's own unit.
 
 A dashboard with Home Assistant's `gauge` card shows it as a Classic gauge, with its `segments` or its older `severity` colors. A segment's `label` shows in place of the value while the value is in that segment.
+
+### Statistics
+
+**Statistic** under **Information** shows one number from an entity's long term statistics, as Home Assistant's statistic card does. Pick the **Entity**, a sensor that Home Assistant keeps statistics for, then what to show and the time it covers.
+
+| Setting | What it does |
+| --- | --- |
+| Statistic | **Average**, **Min** or **Max** of the entity's value over the period, or **Change**, how much it went up or down. Use **Change** for a meter that counts up, such as the energy used. |
+| Period | **Today**, **Yesterday**, **This week**, **Last week**, **This month**, **Last month**, **This year** or **Last year**. |
+| Unit | The unit after the number. Left empty, it is the entity's. |
+
+- A new card starts on **Today**, with **Change** for a meter that counts up and **Average** for any other entity.
+- The card reads the number when it shows and every 5 minutes after that.
+- An entity that Home Assistant keeps no statistics for shows `-`.
+- A tap opens the entity's more info.
+- In a dashboard's file the card's type is `statistic`, with `stat_type` and `period` as Home Assistant's card writes them. A period of another kind, such as a rolling window, can be typed in the [code editor](#editing-as-code).
 
 ### Timers card
 
@@ -347,7 +365,7 @@ A view takes the same conditions in **View settings**. While they are not met, N
 
 ### Views
 
-**View settings** has the view's name and icon, **Max number of sections wide**, the column widths and the margins around the view. Each view also has a **Header** and a **Footer**, full width rows of cards above and below its sections.
+**View settings** has the view's name and icon, **Max number of sections wide**, the column widths, the margins around the view and a **Background** of its own, as described under [Dashboard settings](#dashboard-settings). Each view also has a **Header** and a **Footer**, full width rows of cards above and below its sections.
 
 ### Dashboard settings
 
@@ -379,7 +397,14 @@ A view takes the same conditions in **View settings**. While they are not met, N
 - Each dashboard has its own setting, and it is shared with the dashboard in a fleet.
 - More info opens as before.
 
-In a dashboard's file the setting is `idle_return`, with the view's path as `view` and the time as `seconds`.
+**Background** gives the dashboard a background of its own, in place of the one under [User Interface](#user-interface). It starts at **Default**, which follows that setting. **Skin** shows the skin's own background, **Color** shows a color and **Image URL** shows an image from a full address or from a path on Home Assistant, such as `/local/wall.jpg`.
+
+- Each view has the same setting under **Background** in **View settings**. It starts at **Dashboard default**. A view with a background of its own shows it in place of the dashboard's.
+- The background is part of the dashboard, so it is shared with the dashboard in a fleet. An image from the kiosk's gallery stays a setting of the kiosk, under User Interface.
+- **Refresh image** applies only to the image under User Interface.
+- If the image cannot be loaded, the skin's own background shows.
+
+In a dashboard's file the return setting is `idle_return`, with the view's path as `view` and the time as `seconds`. The background is `background` on the dashboard or on a view, with `type` (`skin`, `color` or `image`) and its `color` or `image`.
 
 ### Docks
 
@@ -496,7 +521,7 @@ In a fleet that shares native dashboards, the new dashboard is saved on the flee
 | Setting | What it does |
 | --- | --- |
 | Skin | The look of the cards: **Default**, **Glass**, **Notebook**, **Wood** or a skin from a plugin. |
-| Background | The skin's own background, a color, an image on the kiosk or an image URL. |
+| Background | The skin's own background, a color, an image on the kiosk or an image URL. A dashboard or a view can have its own under **Background** in [Dashboard settings](#dashboard-settings) and **View settings**. |
 | Refresh image | For an image URL, the minutes between fetches of the image, such as a new photo from a service like Picsum. 0 fetches it only when the address is saved. |
 | UI scale | The size of the cards and everything in them. |
 | Text scale | The size of the text. |

@@ -539,5 +539,17 @@
   "nativeDashboardsCodeStillUsed": "Другие части панели ведут к «{target}», а это изменение его убирает. Сначала измените их в коде панели.",
   "nativeDashboardsCodeLinksStop": "Ссылки на вид «{path}» перестанут работать.",
   "nativeDashboardsCodeDuplicateId": "У другой части панели уже есть id «{id}».",
-  "nativeDashboardsCodeEarlier": "Проблемы, которые уже были в этой панели: {count}"
+  "nativeDashboardsCodeEarlier": "Проблемы, которые уже были в этой панели: {count}",
+  "nativeDashboardsImageEntity": "Сущность изображения",
+  "nativeDashboardsStatistic": "Статистика",
+  "nativeDashboardsStatisticHint": "Среднее, минимум, максимум или изменение сущности за период.",
+  "nativeDashboardsStatisticChange": "Изменение",
+  "nativeDashboardsStatisticPeriod": "Период",
+  "nativeDashboardsPeriodYesterday": "Вчера",
+  "nativeDashboardsPeriodThisWeek": "Эта неделя",
+  "nativeDashboardsPeriodLastWeek": "Прошлая неделя",
+  "nativeDashboardsPeriodThisMonth": "Этот месяц",
+  "nativeDashboardsPeriodLastMonth": "Прошлый месяц",
+  "nativeDashboardsPeriodThisYear": "Этот год",
+  "nativeDashboardsPeriodLastYear": "Прошлый год"
 }

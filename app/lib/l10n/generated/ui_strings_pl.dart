@@ -13313,6 +13313,43 @@ class UiStringsPl extends UiStrings {
   }
 
   @override
+  String get nativeDashboardsImageEntity => 'Encja obrazu';
+
+  @override
+  String get nativeDashboardsStatistic => 'Statystyka';
+
+  @override
+  String get nativeDashboardsStatisticHint =>
+      'Średnia, minimum, maksimum lub zmiana encji w wybranym okresie.';
+
+  @override
+  String get nativeDashboardsStatisticChange => 'Zmiana';
+
+  @override
+  String get nativeDashboardsStatisticPeriod => 'Okres';
+
+  @override
+  String get nativeDashboardsPeriodYesterday => 'Wczoraj';
+
+  @override
+  String get nativeDashboardsPeriodThisWeek => 'Ten tydzień';
+
+  @override
+  String get nativeDashboardsPeriodLastWeek => 'Zeszły tydzień';
+
+  @override
+  String get nativeDashboardsPeriodThisMonth => 'Ten miesiąc';
+
+  @override
+  String get nativeDashboardsPeriodLastMonth => 'Zeszły miesiąc';
+
+  @override
+  String get nativeDashboardsPeriodThisYear => 'Ten rok';
+
+  @override
+  String get nativeDashboardsPeriodLastYear => 'Zeszły rok';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override

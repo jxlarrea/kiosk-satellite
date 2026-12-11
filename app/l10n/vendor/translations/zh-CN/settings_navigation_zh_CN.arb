@@ -539,5 +539,17 @@
   "nativeDashboardsCodeStillUsed": "仪表板的其他部分指向“{target}”，而此更改会将其移除。请先在仪表板代码中修改它们。",
   "nativeDashboardsCodeLinksStop": "指向视图“{path}”的链接将失效。",
   "nativeDashboardsCodeDuplicateId": "仪表板的另一部分已使用 id“{id}”。",
-  "nativeDashboardsCodeEarlier": "此仪表板中原有的问题：{count}"
+  "nativeDashboardsCodeEarlier": "此仪表板中原有的问题：{count}",
+  "nativeDashboardsImageEntity": "图片实体",
+  "nativeDashboardsStatistic": "统计",
+  "nativeDashboardsStatisticHint": "实体在一段时间内的平均值、最小值、最大值或变化量。",
+  "nativeDashboardsStatisticChange": "变化量",
+  "nativeDashboardsStatisticPeriod": "时间段",
+  "nativeDashboardsPeriodYesterday": "昨天",
+  "nativeDashboardsPeriodThisWeek": "本周",
+  "nativeDashboardsPeriodLastWeek": "上周",
+  "nativeDashboardsPeriodThisMonth": "本月",
+  "nativeDashboardsPeriodLastMonth": "上月",
+  "nativeDashboardsPeriodThisYear": "今年",
+  "nativeDashboardsPeriodLastYear": "去年"
 }

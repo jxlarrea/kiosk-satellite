@@ -1950,6 +1950,65 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     };
   }
 
+  /// What [statistic] last brought for [entity]'s [type] over [period],
+  /// while it is under five minutes old, so a card drawn again shows its
+  /// number at once. Null when there is none to show yet.
+  ({double? value})? statisticNow(
+    String entity,
+    String type,
+    Map<String, Object?> period,
+  ) {
+    final kept = _statistics[_statisticKey(entity, type, period)];
+    if (kept == null ||
+        DateTime.now().difference(kept.at) >= const Duration(minutes: 5)) {
+      return null;
+    }
+    return (value: kept.value);
+  }
+
+  static String _statisticKey(
+    String entity,
+    String type,
+    Map<String, Object?> period,
+  ) => '$entity|$type|${jsonEncode(period)}';
+
+  final _statistics = <String, ({DateTime at, double? value})>{};
+
+  /// [entity]'s [type] (`mean`, `min`, `max` or `change`) over [period],
+  /// from Home Assistant's long term statistics, as its statistic card
+  /// asks for it: [period] holds a `calendar` period, such as
+  /// `{calendar: {period: day, offset: -1}}` for yesterday, a
+  /// `fixed_period` or a `rolling_window`. The value is null when Home
+  /// Assistant has no such statistic for the entity. The answer itself is
+  /// null while Home Assistant does not answer.
+  Future<({double? value})?> statistic(
+    String entity,
+    String type,
+    Map<String, Object?> period,
+  ) async {
+    final reply = await socket.call({
+      'type': 'recorder/statistic_during_period',
+      'statistic_id': entity,
+      'types': [type],
+      for (final key in const ['calendar', 'fixed_period', 'rolling_window'])
+        if (period[key] is Map) key: period[key],
+    }, timeout: const Duration(seconds: 20));
+    final result = reply?['result'];
+    if (reply?['success'] == false || result is! Map) return null;
+    final value = switch (result[type]) {
+      final num n when n.isFinite => n.toDouble(),
+      _ => null,
+    };
+    // A few cards at most ask, and each key is asked again every five
+    // minutes: old answers are let go so the list stays small.
+    final now = DateTime.now();
+    _statistics.removeWhere(
+      (_, kept) => now.difference(kept.at) > const Duration(minutes: 30),
+    );
+    _statistics[_statisticKey(entity, type, period)] = (at: now, value: value);
+    return (value: value);
+  }
+
   /// Where each of [ids] was over the last [span], oldest first, from
   /// Home Assistant's history of their `latitude` and `longitude`, for a
   /// Map card's trails. Points in a row at the same spot are one. Empty

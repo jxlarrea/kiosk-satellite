@@ -923,12 +923,57 @@ class DashboardBackdrop extends StatelessWidget {
     required this.theme,
     this.own,
     this.fetch = 0,
+    this.headers = const {},
   });
+
+  /// What lies behind [view] of [dashboard]: the view's own background,
+  /// else the dashboard's, else [settings], the one of Settings > Native
+  /// Dashboards, fetched again with [fetch]. [image] finds where an image
+  /// of the dashboard's or the view's is, a full address or a path on Home
+  /// Assistant. One that cannot be found leaves the skin's own background.
+  factory DashboardBackdrop.of({
+    Key? key,
+    required DashboardTheme theme,
+    required NativeDashboard dashboard,
+    required DashboardView view,
+    required ({String kind, String value})? settings,
+    required ({Uri uri, Map<String, String> headers})? Function(String? src)
+    image,
+    int fetch = 0,
+  }) {
+    final own = view.background ?? dashboard.background;
+    if (own == null) {
+      return DashboardBackdrop(
+        key: key,
+        theme: theme,
+        own: settings,
+        fetch: fetch,
+      );
+    }
+    if (own.kind != 'image') {
+      return DashboardBackdrop(key: key, theme: theme, own: own);
+    }
+    final at = image(own.value);
+    return DashboardBackdrop(
+      key: key,
+      theme: theme,
+      own: at == null
+          ? const (kind: 'skin', value: '')
+          : (kind: 'image', value: at.uri.toString()),
+      headers: at?.headers ?? const {},
+    );
+  }
 
   final DashboardTheme theme;
 
-  /// The person's background, or null for the theme's.
+  /// The person's background, or null for the theme's: `color` with
+  /// "r,g,b", a named color or a hex one, `image` with a file's path or an
+  /// address, or `skin` for the theme's own.
   final ({String kind, String value})? own;
+
+  /// What goes with the request for an image from the web, such as Home
+  /// Assistant's token.
+  final Map<String, String> headers;
 
   /// A new number fetches an image from the web again. The picture before
   /// stays on screen until the new one has loaded.
@@ -947,12 +992,25 @@ class DashboardBackdrop extends StatelessWidget {
         ? WoodBackground(dark: !theme.daylight)
         : ColoredBox(color: theme.background);
     final o = own;
-    if (o == null) return fallback;
+    if (o == null || o.kind == 'skin') return fallback;
     if (o.kind == 'color') {
       final rgb = parseRgb(o.value);
-      return rgb == null
-          ? fallback
-          : ColoredBox(color: Color.fromARGB(255, rgb.$1, rgb.$2, rgb.$3));
+      final color = rgb != null
+          ? Color.fromARGB(255, rgb.$1, rgb.$2, rgb.$3)
+          : o.value.startsWith('#')
+          ? hexCardColor(o.value)
+          : namedCardColors[o.value];
+      if (color == null) return fallback;
+      // A color one can see through lies over the skin's own background.
+      return color.a < 1
+          ? Stack(
+              fit: StackFit.expand,
+              children: [
+                fallback,
+                ColoredBox(color: color),
+              ],
+            )
+          : ColoredBox(color: color);
     }
     // Decoded to cover the screen and no larger.
     final size =
@@ -961,6 +1019,7 @@ class DashboardBackdrop extends StatelessWidget {
     final ImageProvider source = isClockBackgroundUrl(o.value)
         ? SizedImage.network(
             o.value,
+            headers: headers,
             width: width,
             height: height,
             fetchCount: fetch,
@@ -971,6 +1030,7 @@ class DashboardBackdrop extends StatelessWidget {
       PaintingBinding.instance.imageCache.evict(
         SizedImage.network(
           o.value,
+          headers: headers,
           width: width,
           height: height,
           fetchCount: fetch - 1,

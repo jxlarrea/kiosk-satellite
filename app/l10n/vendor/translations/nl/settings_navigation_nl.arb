@@ -539,5 +539,17 @@
   "nativeDashboardsCodeStillUsed": "Andere delen van het dashboard gaan naar \"{target}\", dat door deze wijziging verdwijnt. Wijzig ze eerst in de dashboardcode.",
   "nativeDashboardsCodeLinksStop": "Links naar de weergave \"{path}\" werken niet meer.",
   "nativeDashboardsCodeDuplicateId": "Een ander deel van het dashboard heeft de id \"{id}\".",
-  "nativeDashboardsCodeEarlier": "Problemen die dit dashboard al had: {count}"
+  "nativeDashboardsCodeEarlier": "Problemen die dit dashboard al had: {count}",
+  "nativeDashboardsImageEntity": "Afbeeldingsentiteit",
+  "nativeDashboardsStatistic": "Statistiek",
+  "nativeDashboardsStatisticHint": "Het gemiddelde, het minimum, het maximum of de verandering van een entiteit over een periode.",
+  "nativeDashboardsStatisticChange": "Verandering",
+  "nativeDashboardsStatisticPeriod": "Periode",
+  "nativeDashboardsPeriodYesterday": "Gisteren",
+  "nativeDashboardsPeriodThisWeek": "Deze week",
+  "nativeDashboardsPeriodLastWeek": "Vorige week",
+  "nativeDashboardsPeriodThisMonth": "Deze maand",
+  "nativeDashboardsPeriodLastMonth": "Vorige maand",
+  "nativeDashboardsPeriodThisYear": "Dit jaar",
+  "nativeDashboardsPeriodLastYear": "Vorig jaar"
 }

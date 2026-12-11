@@ -13325,6 +13325,43 @@ class UiStringsNl extends UiStrings {
   }
 
   @override
+  String get nativeDashboardsImageEntity => 'Afbeeldingsentiteit';
+
+  @override
+  String get nativeDashboardsStatistic => 'Statistiek';
+
+  @override
+  String get nativeDashboardsStatisticHint =>
+      'Het gemiddelde, het minimum, het maximum of de verandering van een entiteit over een periode.';
+
+  @override
+  String get nativeDashboardsStatisticChange => 'Verandering';
+
+  @override
+  String get nativeDashboardsStatisticPeriod => 'Periode';
+
+  @override
+  String get nativeDashboardsPeriodYesterday => 'Gisteren';
+
+  @override
+  String get nativeDashboardsPeriodThisWeek => 'Deze week';
+
+  @override
+  String get nativeDashboardsPeriodLastWeek => 'Vorige week';
+
+  @override
+  String get nativeDashboardsPeriodThisMonth => 'Deze maand';
+
+  @override
+  String get nativeDashboardsPeriodLastMonth => 'Vorige maand';
+
+  @override
+  String get nativeDashboardsPeriodThisYear => 'Dit jaar';
+
+  @override
+  String get nativeDashboardsPeriodLastYear => 'Vorig jaar';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override

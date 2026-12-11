@@ -527,13 +527,34 @@ List<SettingGroup> cardSettings(
       SettingRow(
         id: 'image_entity',
         kind: 'entity',
-        title: l.settingScreensaverCelestialEntityTitle,
+        title: l.nativeDashboardsImageEntity,
         value: textOf(card['image_entity']),
         domains: const ['image', 'person', 'camera'],
         placeholder: l.entityPickerChoose,
         allowClear: true,
         apply: (v) => set('image_entity', v),
       ),
+      // The entity whose name and state show across the picture's foot, as
+      // on Home Assistant's Picture entity card.
+      SettingRow(
+        id: 'entity',
+        kind: 'entity',
+        title: l.settingScreensaverCelestialEntityTitle,
+        value: textOf(card['entity']),
+        placeholder: l.entityPickerChoose,
+        allowClear: true,
+        apply: (v) => withCardEntity(card, v as String?),
+      ),
+      if (textOf(card['entity']) != null)
+        SettingRow(
+          id: 'name',
+          kind: 'text',
+          title: l.calendarEditName,
+          value: '${card['name'] ?? ''}',
+          placeholder: l.nativeDashboardsFromEntity,
+          merge: true,
+          apply: (v) => set('name', '${v ?? ''}'.trim()),
+        ),
     ],
     // A camera card plays one of the kiosk's own cameras, from Settings >
     // Cameras, or a Home Assistant camera entity.
@@ -626,6 +647,59 @@ List<SettingGroup> cardSettings(
         merge: true,
         apply: (v) => set('name', '${v ?? ''}'.trim()),
       ),
+    // What a Statistic card shows of its entity, and over which period,
+    // as Home Assistant's statistic card.
+    if (type == 'statistic') ...[
+      SettingRow(
+        id: 'stat_type',
+        kind: 'choice',
+        title: l.nativeDashboardsStatistic,
+        value: statisticTypeOf(
+          card['stat_type'],
+          stateClass: manager
+              ?.entities[textOf(card['entity']) ?? '']
+              ?.attributes['state_class'],
+        ),
+        options: [
+          ('mean', l.nativeDashboardsGraphAverageShown),
+          ('min', l.nativeDashboardsGraphMin),
+          ('max', l.nativeDashboardsGraphMax),
+          ('change', l.nativeDashboardsStatisticChange),
+        ],
+        apply: (v) => set('stat_type', v),
+      ),
+      SettingRow(
+        id: 'period',
+        kind: 'select',
+        title: l.nativeDashboardsStatisticPeriod,
+        // A period written by hand, such as a rolling window, is Custom
+        // until one of the list is picked.
+        value: statisticPeriodName(card['period']) ?? 'custom',
+        options: [
+          ('today', l.calendarToday),
+          ('yesterday', l.nativeDashboardsPeriodYesterday),
+          ('this_week', l.nativeDashboardsPeriodThisWeek),
+          ('last_week', l.nativeDashboardsPeriodLastWeek),
+          ('this_month', l.nativeDashboardsPeriodThisMonth),
+          ('last_month', l.nativeDashboardsPeriodLastMonth),
+          ('this_year', l.nativeDashboardsPeriodThisYear),
+          ('last_year', l.nativeDashboardsPeriodLastYear),
+          if (statisticPeriodName(card['period']) == null)
+            ('custom', l.calendarColorCustom),
+        ],
+        apply: (v) =>
+            v == 'custom' ? card : set('period', statisticPeriodOf('$v')),
+      ),
+      SettingRow(
+        id: 'unit',
+        kind: 'text',
+        title: l.nativeDashboardsUnit,
+        value: '${card['unit'] ?? ''}',
+        placeholder: l.nativeDashboardsFromEntity,
+        merge: true,
+        apply: (v) => set('unit', '${v ?? ''}'.trim()),
+      ),
+    ],
     // Mushroom's template card: its lines are templates, about the
     // entity picked above them.
     if (type == 'template') ...[
@@ -1296,6 +1370,21 @@ List<SettingGroup> cardSettings(
         apply: (v) => set('alignment', v == 'center' ? null : v),
       ),
     ] else if (type == 'picture') ...[
+      // Its entity's name and state across the picture's foot.
+      if (textOf(card['entity']) != null) ...[
+        toggle(
+          'show_name',
+          l.nativeDashboardsShowName,
+          on: card['show_name'] != false,
+          store: (v) => v ? null : false,
+        ),
+        toggle(
+          'show_state',
+          l.nativeDashboardsShowState,
+          on: card['show_state'] != false,
+          store: (v) => v ? null : false,
+        ),
+      ],
       SettingRow(
         id: 'fit_mode',
         kind: 'choice',
@@ -1540,6 +1629,22 @@ List<SettingGroup> cardSettings(
         value: textOf(card['icon']),
         placeholder: l.nativeDashboardsFromEntity,
         apply: (v) => set('icon', v),
+      ),
+    ] else if (type == 'statistic') ...[
+      SettingRow(
+        id: 'icon',
+        kind: 'icon',
+        title: l.intercomCallButtonIcon,
+        value: textOf(card['icon']),
+        placeholder: l.nativeDashboardsFromEntity,
+        apply: (v) => set('icon', v),
+      ),
+      SettingRow(
+        id: 'color',
+        kind: 'color',
+        title: l.nativeDashboardsIconColor,
+        value: textOf(card['color']),
+        apply: (v) => set('color', v),
       ),
     ] else if (const {'tile', 'button', 'cover'}.contains(type)) ...[
       SettingRow(
@@ -2314,6 +2419,7 @@ List<SettingGroup> cardSettings(
         'button',
         'light',
         'sensor',
+        'statistic',
         'thermostat',
         'picture-entity',
         'picture',
@@ -2761,9 +2867,103 @@ List<SettingGroup> viewSettings(
           }),
         ),
     ]),
+    // The view's own background, over its dashboard's.
+    SettingGroup(
+      'background',
+      l.voiceBackground,
+      backgroundRows(
+        context,
+        raw['background'],
+        inherit: l.nativeDashboardsPopupPositionDashboard,
+        part: (background) => set('background', background),
+      ),
+    ),
     SettingGroup('visibility', l.screensaverOverlayVisibility, [
       _visibility(context, raw),
     ]),
+  ];
+}
+
+/// The rows of a dashboard's or a view's own background ([raw], its
+/// `background`): its kind, then the color or the address of the kind
+/// picked. [inherit] names the choice of none of its own, which leaves the
+/// background to what it would be without it: the dashboard's for a view,
+/// the one of Settings > Native Dashboards for a dashboard. A view's rows
+/// give the view with the new background through [part], a dashboard's the
+/// document through [doc].
+List<SettingRow> backgroundRows(
+  BuildContext context,
+  Object? raw, {
+  required String inherit,
+  Map<String, Object?> Function(Map<String, Object?>? background)? part,
+  Map<String, Object?> Function(
+    Map<String, Object?> doc,
+    Map<String, Object?>? background,
+  )?
+  doc,
+}) {
+  final l = l10n(context);
+  final kind = switch (raw) {
+    final Map m when ownBackgroundKinds.contains(m['type']) =>
+      m['type'] as String,
+    _ => '',
+  };
+  SettingRow row(
+    String id,
+    String rowKind,
+    String title,
+    Object? value,
+    Map<String, Object?>? Function(Object? value) next, {
+    List<(String, String)> options = const [],
+    String? placeholder,
+    bool child = false,
+  }) => SettingRow(
+    id: id,
+    kind: rowKind,
+    title: title,
+    value: value,
+    options: options,
+    placeholder: placeholder,
+    merge: rowKind == 'text',
+    parent: child ? 'background' : null,
+    apply: part == null ? null : (v) => part(next(v)),
+    applyDoc: doc == null ? null : (d, v) => doc(d, next(v)),
+  );
+  final own = raw is Map ? raw : const {};
+  return [
+    row(
+      'background',
+      'select',
+      l.voiceBackground,
+      kind,
+      (v) => backgroundOfKind(raw, '${v ?? ''}'),
+      options: [
+        ('', inherit),
+        ('skin', l.nativeDashboardsSkin),
+        ('color', l.calendarEditColor),
+        ('image', l.screensaverModeUrl),
+      ],
+    ),
+    if (kind == 'color')
+      row(
+        'background_color',
+        'color',
+        l.nativeDashboardsCardBackground,
+        textOf(own['color']),
+        (v) => backgroundWith(raw, 'color', v),
+        child: true,
+      ),
+    // A full address, or a path on Home Assistant.
+    if (kind == 'image')
+      row(
+        'background_image',
+        'text',
+        l.screensaverModeUrl,
+        '${own['image'] ?? ''}',
+        (v) => backgroundWith(raw, 'image', v),
+        placeholder: '/local/wall.jpg',
+        child: true,
+      ),
   ];
 }
 
@@ -2875,6 +3075,18 @@ List<SettingGroup> dashboardSettings(BuildContext context, NativeDashboard d) {
         applyDoc: (doc, v) => withPopupPosition(doc, centered: v == 'center'),
       ),
     ]),
+    // The dashboard's own background, over the one of Settings > Native
+    // Dashboards. A view's own goes over this one.
+    SettingGroup(
+      'background',
+      l.voiceBackground,
+      backgroundRows(
+        context,
+        d.raw['background'],
+        inherit: l.nativeDashboardsThemeDefault,
+        doc: withDashboardBackground,
+      ),
+    ),
   ];
 }
 

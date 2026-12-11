@@ -539,5 +539,17 @@
   "nativeDashboardsCodeStillUsed": "D'autres parties du tableau de bord mènent à « {target} », que ce changement supprime. Modifiez-les d'abord dans le code du tableau de bord.",
   "nativeDashboardsCodeLinksStop": "Les liens vers la vue « {path} » ne fonctionneront plus.",
   "nativeDashboardsCodeDuplicateId": "Une autre partie du tableau de bord a l'id « {id} ».",
-  "nativeDashboardsCodeEarlier": "Problèmes déjà présents dans ce tableau de bord : {count}"
+  "nativeDashboardsCodeEarlier": "Problèmes déjà présents dans ce tableau de bord : {count}",
+  "nativeDashboardsImageEntity": "Entité de l'image",
+  "nativeDashboardsStatistic": "Statistique",
+  "nativeDashboardsStatisticHint": "La moyenne, le minimum, le maximum ou la variation d'une entité sur une période.",
+  "nativeDashboardsStatisticChange": "Variation",
+  "nativeDashboardsStatisticPeriod": "Période",
+  "nativeDashboardsPeriodYesterday": "Hier",
+  "nativeDashboardsPeriodThisWeek": "Cette semaine",
+  "nativeDashboardsPeriodLastWeek": "Semaine dernière",
+  "nativeDashboardsPeriodThisMonth": "Ce mois-ci",
+  "nativeDashboardsPeriodLastMonth": "Mois dernier",
+  "nativeDashboardsPeriodThisYear": "Cette année",
+  "nativeDashboardsPeriodLastYear": "Année dernière"
 }

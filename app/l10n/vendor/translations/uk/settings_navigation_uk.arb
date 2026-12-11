@@ -539,5 +539,17 @@
   "nativeDashboardsCodeStillUsed": "Інші частини панелі ведуть до «{target}», а ця зміна його прибирає. Спершу змініть їх у коді панелі.",
   "nativeDashboardsCodeLinksStop": "Посилання на подання «{path}» перестануть працювати.",
   "nativeDashboardsCodeDuplicateId": "Інша частина панелі вже має id «{id}».",
-  "nativeDashboardsCodeEarlier": "Проблеми, які вже були в цій панелі: {count}"
+  "nativeDashboardsCodeEarlier": "Проблеми, які вже були в цій панелі: {count}",
+  "nativeDashboardsImageEntity": "Об’єкт зображення",
+  "nativeDashboardsStatistic": "Статистика",
+  "nativeDashboardsStatisticHint": "Середнє, мінімум, максимум або зміна об’єкта за період.",
+  "nativeDashboardsStatisticChange": "Зміна",
+  "nativeDashboardsStatisticPeriod": "Період",
+  "nativeDashboardsPeriodYesterday": "Вчора",
+  "nativeDashboardsPeriodThisWeek": "Цей тиждень",
+  "nativeDashboardsPeriodLastWeek": "Минулий тиждень",
+  "nativeDashboardsPeriodThisMonth": "Цей місяць",
+  "nativeDashboardsPeriodLastMonth": "Минулий місяць",
+  "nativeDashboardsPeriodThisYear": "Цей рік",
+  "nativeDashboardsPeriodLastYear": "Минулий рік"
 }

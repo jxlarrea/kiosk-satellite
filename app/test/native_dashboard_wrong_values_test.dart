@@ -76,6 +76,16 @@ final _samples = <String, Map<String, Object?>>{
     'hold_action': _hold,
   },
   'sensor': {'entity': 'sensor.a', 'tap_action': _tap, 'hold_action': _hold},
+  'statistic': {
+    'entity': 'sensor.a',
+    'stat_type': 'change',
+    'period': {
+      'calendar': {'period': 'week', 'offset': -1},
+    },
+    'unit': 'kWh',
+    'tap_action': _tap,
+    'hold_action': _hold,
+  },
   'entities': {
     'title': 'Rooms',
     'entities': [_row, 'light.a'],
@@ -146,6 +156,9 @@ final _samples = <String, Map<String, Object?>>{
   'picture': {
     'image': '/local/a.png',
     'image_entity': 'person.a',
+    'entity': 'sensor.a',
+    'show_name': true,
+    'show_state': true,
     'fit_mode': 'contain',
     'aspect_ratio': '16:9',
     'tap_action': _tap,
@@ -745,6 +758,7 @@ void main() {
     'theme': 'default',
     'close_button': false,
     'popup_position': 'center',
+    'background': {'type': 'color', 'color': '#112233'},
     'created_size': {'width': 1280, 'height': 800},
     'idle_return': {'view': 'main', 'seconds': 60},
     'views': [
@@ -755,6 +769,7 @@ void main() {
         'max_columns': 2,
         'column_widths': [60, 40],
         'margins': {'top': 8, 'left': 8, 'bottom': 8, 'right': 8},
+        'background': {'type': 'image', 'image': '/local/wall.jpg'},
         'visibility': [_state],
         'sections': [
           {

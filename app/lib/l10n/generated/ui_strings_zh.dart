@@ -12612,6 +12612,42 @@ class UiStringsZh extends UiStrings {
   }
 
   @override
+  String get nativeDashboardsImageEntity => '图片实体';
+
+  @override
+  String get nativeDashboardsStatistic => '统计';
+
+  @override
+  String get nativeDashboardsStatisticHint => '实体在一段时间内的平均值、最小值、最大值或变化量。';
+
+  @override
+  String get nativeDashboardsStatisticChange => '变化量';
+
+  @override
+  String get nativeDashboardsStatisticPeriod => '时间段';
+
+  @override
+  String get nativeDashboardsPeriodYesterday => '昨天';
+
+  @override
+  String get nativeDashboardsPeriodThisWeek => '本周';
+
+  @override
+  String get nativeDashboardsPeriodLastWeek => '上周';
+
+  @override
+  String get nativeDashboardsPeriodThisMonth => '本月';
+
+  @override
+  String get nativeDashboardsPeriodLastMonth => '上月';
+
+  @override
+  String get nativeDashboardsPeriodThisYear => '今年';
+
+  @override
+  String get nativeDashboardsPeriodLastYear => '去年';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -31295,6 +31331,42 @@ class UiStringsZhCn extends UiStringsZh {
   String nativeDashboardsCodeEarlier(String count) {
     return '此仪表板中原有的问题：$count';
   }
+
+  @override
+  String get nativeDashboardsImageEntity => '图片实体';
+
+  @override
+  String get nativeDashboardsStatistic => '统计';
+
+  @override
+  String get nativeDashboardsStatisticHint => '实体在一段时间内的平均值、最小值、最大值或变化量。';
+
+  @override
+  String get nativeDashboardsStatisticChange => '变化量';
+
+  @override
+  String get nativeDashboardsStatisticPeriod => '时间段';
+
+  @override
+  String get nativeDashboardsPeriodYesterday => '昨天';
+
+  @override
+  String get nativeDashboardsPeriodThisWeek => '本周';
+
+  @override
+  String get nativeDashboardsPeriodLastWeek => '上周';
+
+  @override
+  String get nativeDashboardsPeriodThisMonth => '本月';
+
+  @override
+  String get nativeDashboardsPeriodLastMonth => '上月';
+
+  @override
+  String get nativeDashboardsPeriodThisYear => '今年';
+
+  @override
+  String get nativeDashboardsPeriodLastYear => '去年';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

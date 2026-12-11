@@ -13260,6 +13260,43 @@ class UiStringsVi extends UiStrings {
   }
 
   @override
+  String get nativeDashboardsImageEntity => 'Thực thể hình ảnh';
+
+  @override
+  String get nativeDashboardsStatistic => 'Thống kê';
+
+  @override
+  String get nativeDashboardsStatisticHint =>
+      'Giá trị trung bình, thấp nhất, cao nhất hoặc mức thay đổi của một thực thể trong một khoảng thời gian.';
+
+  @override
+  String get nativeDashboardsStatisticChange => 'Thay đổi';
+
+  @override
+  String get nativeDashboardsStatisticPeriod => 'Khoảng thời gian';
+
+  @override
+  String get nativeDashboardsPeriodYesterday => 'Hôm qua';
+
+  @override
+  String get nativeDashboardsPeriodThisWeek => 'Tuần này';
+
+  @override
+  String get nativeDashboardsPeriodLastWeek => 'Tuần trước';
+
+  @override
+  String get nativeDashboardsPeriodThisMonth => 'Tháng này';
+
+  @override
+  String get nativeDashboardsPeriodLastMonth => 'Tháng trước';
+
+  @override
+  String get nativeDashboardsPeriodThisYear => 'Năm nay';
+
+  @override
+  String get nativeDashboardsPeriodLastYear => 'Năm ngoái';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Độ sáng thích ứng';
 
   @override

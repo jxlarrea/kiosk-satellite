@@ -1484,10 +1484,13 @@ class _EditPicture extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             GlassSource(
-              child: DashboardBackdrop(
+              child: DashboardBackdrop.of(
                 theme: theme,
-                own: manager.background.value,
+                dashboard: editor.dashboard,
+                view: view,
+                settings: manager.background.value,
                 fetch: manager.backgroundFetch.value,
+                image: manager.haImage,
               ),
             ),
             Material(

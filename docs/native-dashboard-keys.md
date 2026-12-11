@@ -20,6 +20,10 @@ The app sets `schema`, `id` and `path`. They are not shown in the editor.
 | `idle_return.seconds` | number, 10 to 86400 |
 | `close_button` | `true` or `false` |
 | `popup_position` | `bottom`, `center` |
+| `background` | object. Needs `type`. |
+| `background.type` | `skin`, `color`, `image` |
+| `background.color` | color |
+| `background.image` | text |
 | `created_size` | object |
 | `created_size.width` | number, at least 1 |
 | `created_size.height` | number, at least 1 |
@@ -41,6 +45,10 @@ The app sets `schema`, `id` and `path`. They are not shown in the editor.
 | `margins.right` | number, 0 to 400 |
 | `max_columns` | whole number, 1 to 4 |
 | `column_widths` | list of numbers, at least 0.001 |
+| `background` | object. Needs `type`. |
+| `background.type` | `skin`, `color`, `image` |
+| `background.color` | color |
+| `background.image` | text |
 | `visibility` | list of [conditions](#visibility-conditions) |
 
 ## Section
@@ -125,6 +133,26 @@ The keys of each card type, besides those of every card.
 | Key | Value |
 | --- | --- |
 | `entity` | entity ID |
+| `tap_action` | an [action](#actions) |
+| `hold_action` | an [action](#actions) |
+
+### Statistic
+
+`type: statistic`
+
+| Key | Value |
+| --- | --- |
+| `entity` | entity ID |
+| `stat_type` | `mean`, `min`, `max`, `change` |
+| `period` | object |
+| `period.calendar` | object. Needs `period`. |
+| `period.calendar.period` | `hour`, `day`, `week`, `month`, `year` |
+| `period.calendar.offset` | whole number |
+| `period.fixed_period` | object |
+| `period.fixed_period.start_time` | text |
+| `period.fixed_period.end_time` | text |
+| `period.rolling_window` | object |
+| `unit` | text |
 | `tap_action` | an [action](#actions) |
 | `hold_action` | an [action](#actions) |
 
@@ -221,6 +249,9 @@ The keys of each card type, besides those of every card.
 | --- | --- |
 | `image` | text |
 | `image_entity` | entity ID |
+| `entity` | entity ID |
+| `show_name` | `true` or `false` |
+| `show_state` | `true` or `false` |
 | `fit_mode` | `cover`, `contain`, `fill` |
 | `aspect_ratio` | text or number |
 | `tap_action` | an [action](#actions) |

@@ -539,5 +539,17 @@
   "nativeDashboardsCodeStillUsed": "Các phần khác của bảng điều khiển dẫn đến \"{target}\", mà thay đổi này sẽ loại bỏ. Hãy sửa chúng trong mã bảng điều khiển trước.",
   "nativeDashboardsCodeLinksStop": "Các liên kết đến chế độ xem \"{path}\" sẽ ngừng hoạt động.",
   "nativeDashboardsCodeDuplicateId": "Một phần khác của bảng điều khiển đã có id \"{id}\".",
-  "nativeDashboardsCodeEarlier": "Vấn đề đã có sẵn trong bảng điều khiển này: {count}"
+  "nativeDashboardsCodeEarlier": "Vấn đề đã có sẵn trong bảng điều khiển này: {count}",
+  "nativeDashboardsImageEntity": "Thực thể hình ảnh",
+  "nativeDashboardsStatistic": "Thống kê",
+  "nativeDashboardsStatisticHint": "Giá trị trung bình, thấp nhất, cao nhất hoặc mức thay đổi của một thực thể trong một khoảng thời gian.",
+  "nativeDashboardsStatisticChange": "Thay đổi",
+  "nativeDashboardsStatisticPeriod": "Khoảng thời gian",
+  "nativeDashboardsPeriodYesterday": "Hôm qua",
+  "nativeDashboardsPeriodThisWeek": "Tuần này",
+  "nativeDashboardsPeriodLastWeek": "Tuần trước",
+  "nativeDashboardsPeriodThisMonth": "Tháng này",
+  "nativeDashboardsPeriodLastMonth": "Tháng trước",
+  "nativeDashboardsPeriodThisYear": "Năm nay",
+  "nativeDashboardsPeriodLastYear": "Năm ngoái"
 }

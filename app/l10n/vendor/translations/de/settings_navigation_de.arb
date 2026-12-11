@@ -539,5 +539,17 @@
   "nativeDashboardsCodeStillUsed": "Andere Teile des Dashboards führen zu „{target}“, das mit dieser Änderung wegfällt. Ändere sie zuerst im Dashboard-Code.",
   "nativeDashboardsCodeLinksStop": "Links zur Ansicht „{path}“ funktionieren nicht mehr.",
   "nativeDashboardsCodeDuplicateId": "Ein anderer Teil des Dashboards hat die ID „{id}“.",
-  "nativeDashboardsCodeEarlier": "Probleme, die dieses Dashboard schon hatte: {count}"
+  "nativeDashboardsCodeEarlier": "Probleme, die dieses Dashboard schon hatte: {count}",
+  "nativeDashboardsImageEntity": "Bild-Entität",
+  "nativeDashboardsStatistic": "Statistik",
+  "nativeDashboardsStatisticHint": "Mittelwert, Minimum, Maximum oder Änderung einer Entität in einem Zeitraum.",
+  "nativeDashboardsStatisticChange": "Änderung",
+  "nativeDashboardsStatisticPeriod": "Zeitraum",
+  "nativeDashboardsPeriodYesterday": "Gestern",
+  "nativeDashboardsPeriodThisWeek": "Diese Woche",
+  "nativeDashboardsPeriodLastWeek": "Letzte Woche",
+  "nativeDashboardsPeriodThisMonth": "Dieser Monat",
+  "nativeDashboardsPeriodLastMonth": "Letzter Monat",
+  "nativeDashboardsPeriodThisYear": "Dieses Jahr",
+  "nativeDashboardsPeriodLastYear": "Letztes Jahr"
 }

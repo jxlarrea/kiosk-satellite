@@ -13168,6 +13168,43 @@ class UiStringsEn extends UiStrings {
   }
 
   @override
+  String get nativeDashboardsImageEntity => 'Image entity';
+
+  @override
+  String get nativeDashboardsStatistic => 'Statistic';
+
+  @override
+  String get nativeDashboardsStatisticHint =>
+      'An entity\'s average, minimum, maximum or change over a period.';
+
+  @override
+  String get nativeDashboardsStatisticChange => 'Change';
+
+  @override
+  String get nativeDashboardsStatisticPeriod => 'Period';
+
+  @override
+  String get nativeDashboardsPeriodYesterday => 'Yesterday';
+
+  @override
+  String get nativeDashboardsPeriodThisWeek => 'This week';
+
+  @override
+  String get nativeDashboardsPeriodLastWeek => 'Last week';
+
+  @override
+  String get nativeDashboardsPeriodThisMonth => 'This month';
+
+  @override
+  String get nativeDashboardsPeriodLastMonth => 'Last month';
+
+  @override
+  String get nativeDashboardsPeriodThisYear => 'This year';
+
+  @override
+  String get nativeDashboardsPeriodLastYear => 'Last year';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
 
   @override

@@ -13304,6 +13304,43 @@ class UiStringsUk extends UiStrings {
   }
 
   @override
+  String get nativeDashboardsImageEntity => 'Об’єкт зображення';
+
+  @override
+  String get nativeDashboardsStatistic => 'Статистика';
+
+  @override
+  String get nativeDashboardsStatisticHint =>
+      'Середнє, мінімум, максимум або зміна об’єкта за період.';
+
+  @override
+  String get nativeDashboardsStatisticChange => 'Зміна';
+
+  @override
+  String get nativeDashboardsStatisticPeriod => 'Період';
+
+  @override
+  String get nativeDashboardsPeriodYesterday => 'Вчора';
+
+  @override
+  String get nativeDashboardsPeriodThisWeek => 'Цей тиждень';
+
+  @override
+  String get nativeDashboardsPeriodLastWeek => 'Минулий тиждень';
+
+  @override
+  String get nativeDashboardsPeriodThisMonth => 'Цей місяць';
+
+  @override
+  String get nativeDashboardsPeriodLastMonth => 'Минулий місяць';
+
+  @override
+  String get nativeDashboardsPeriodThisYear => 'Цей рік';
+
+  @override
+  String get nativeDashboardsPeriodLastYear => 'Минулий рік';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

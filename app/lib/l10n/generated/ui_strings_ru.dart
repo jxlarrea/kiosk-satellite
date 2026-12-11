@@ -13280,6 +13280,43 @@ class UiStringsRu extends UiStrings {
   }
 
   @override
+  String get nativeDashboardsImageEntity => 'Сущность изображения';
+
+  @override
+  String get nativeDashboardsStatistic => 'Статистика';
+
+  @override
+  String get nativeDashboardsStatisticHint =>
+      'Среднее, минимум, максимум или изменение сущности за период.';
+
+  @override
+  String get nativeDashboardsStatisticChange => 'Изменение';
+
+  @override
+  String get nativeDashboardsStatisticPeriod => 'Период';
+
+  @override
+  String get nativeDashboardsPeriodYesterday => 'Вчера';
+
+  @override
+  String get nativeDashboardsPeriodThisWeek => 'Эта неделя';
+
+  @override
+  String get nativeDashboardsPeriodLastWeek => 'Прошлая неделя';
+
+  @override
+  String get nativeDashboardsPeriodThisMonth => 'Этот месяц';
+
+  @override
+  String get nativeDashboardsPeriodLastMonth => 'Прошлый месяц';
+
+  @override
+  String get nativeDashboardsPeriodThisYear => 'Этот год';
+
+  @override
+  String get nativeDashboardsPeriodLastYear => 'Прошлый год';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

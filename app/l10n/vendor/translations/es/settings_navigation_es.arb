@@ -539,5 +539,17 @@
   "nativeDashboardsCodeStillUsed": "Otras partes del panel van a \"{target}\", que este cambio elimina. Cámbialas primero en el código del panel.",
   "nativeDashboardsCodeLinksStop": "Los enlaces a la vista \"{path}\" dejan de funcionar.",
   "nativeDashboardsCodeDuplicateId": "Otra parte del panel tiene el id \"{id}\".",
-  "nativeDashboardsCodeEarlier": "Problemas que ya tenía este panel: {count}"
+  "nativeDashboardsCodeEarlier": "Problemas que ya tenía este panel: {count}",
+  "nativeDashboardsImageEntity": "Entidad de imagen",
+  "nativeDashboardsStatistic": "Estadística",
+  "nativeDashboardsStatisticHint": "El promedio, el mínimo, el máximo o el cambio de una entidad en un período.",
+  "nativeDashboardsStatisticChange": "Cambio",
+  "nativeDashboardsStatisticPeriod": "Período",
+  "nativeDashboardsPeriodYesterday": "Ayer",
+  "nativeDashboardsPeriodThisWeek": "Esta semana",
+  "nativeDashboardsPeriodLastWeek": "Semana pasada",
+  "nativeDashboardsPeriodThisMonth": "Este mes",
+  "nativeDashboardsPeriodLastMonth": "Mes pasado",
+  "nativeDashboardsPeriodThisYear": "Este año",
+  "nativeDashboardsPeriodLastYear": "Año pasado"
 }

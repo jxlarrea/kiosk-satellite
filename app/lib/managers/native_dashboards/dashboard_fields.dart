@@ -253,6 +253,18 @@ Field _rows([Map<String, Field> more = const {}]) => Field(
   ),
 );
 
+/// A dashboard's or a view's own background: the skin's, a color or an
+/// image.
+const _ownBackground = Field(
+  'm',
+  needs: ['type'],
+  shape: {
+    'type': Field('s', values: ownBackgroundKinds),
+    'color': _color,
+    'image': _text,
+  },
+);
+
 /// The keys of the dashboard itself. `schema`, `id` and `path` are the
 /// app's to set, and `views` and `docks` are checked part by part.
 const dashboardFields = <String, Field>{
@@ -271,6 +283,7 @@ const dashboardFields = <String, Field>{
   ),
   'close_button': _flag,
   'popup_position': Field('s', values: ['bottom', 'center']),
+  'background': _ownBackground,
   'created_size': Field(
     'm',
     shape: {'width': Field('n', min: 1), 'height': Field('n', min: 1)},
@@ -302,6 +315,7 @@ const viewFields = <String, Field>{
   ),
   'max_columns': Field('i', min: 1, max: 4),
   'column_widths': Field('l', items: Field('n', min: 0.001)),
+  'background': _ownBackground,
   'visibility': _conditions,
 };
 
@@ -444,6 +458,35 @@ final Map<String, Map<String, Field>> cardFields = {
     ..._tapAndHold,
   },
   'sensor': const {'entity': _entity, ..._tapAndHold},
+  'statistic': const {
+    'entity': _entity,
+    'stat_type': Field('s', values: statisticTypes),
+    // Home Assistant's period: a calendar one, as the settings write it,
+    // or a fixed or a rolling one written by hand.
+    'period': Field(
+      'm',
+      shape: {
+        'calendar': Field(
+          'm',
+          needs: ['period'],
+          shape: {
+            'period': Field(
+              's',
+              values: ['hour', 'day', 'week', 'month', 'year'],
+            ),
+            'offset': Field('i'),
+          },
+        ),
+        'fixed_period': Field(
+          'm',
+          shape: {'start_time': _text, 'end_time': _text},
+        ),
+        'rolling_window': Field('m'),
+      },
+    ),
+    'unit': _text,
+    ..._tapAndHold,
+  },
   'entities': {
     'title': _textOrNumber,
     'entities': _rows(),
@@ -489,6 +532,9 @@ final Map<String, Map<String, Field>> cardFields = {
   'picture': const {
     'image': _text,
     'image_entity': _entity,
+    'entity': _entity,
+    'show_name': _flag,
+    'show_state': _flag,
     'fit_mode': _fits,
     'aspect_ratio': _textOrNumber,
     ..._tapAndHold,

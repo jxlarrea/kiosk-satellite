@@ -283,6 +283,10 @@ class _GlanceItem extends StatelessWidget {
 /// A picture, as Home Assistant's Picture card: an image from a URL or a
 /// Home Assistant path such as `/local/plan.png` (`image`), or the picture
 /// of an entity (`image_entity`), filling the card, with a tap action.
+/// With an `entity` it is Home Assistant's Picture entity card: a band
+/// across the picture's foot has the entity's name and state, unless
+/// `show_name` and `show_state` turn them off, and a tap opens its more
+/// info.
 class PictureCard extends StatelessWidget {
   const PictureCard({super.key, required this.card, required this.scope});
 
@@ -314,38 +318,105 @@ class PictureCard extends StatelessWidget {
       );
     }
 
-    final tap = card.config['tap_action'];
-    final hold = card.config['hold_action'];
+    // The entity whose name and state the card shows, and the one its
+    // actions are about: that one, else the one the picture is of.
+    final shown = card.entity;
+    final about = shown ?? entity;
+    final showName = shown != null && card.config['show_name'] != false;
+    final showState = shown != null && card.config['show_state'] != false;
+    final image = SizedBox.expand(
+      child: entity == null
+          ? picture(textOf(card.config['image']))
+          : ValueListenableBuilder<EntityState?>(
+              valueListenable: scope.manager.entities.watch(entity),
+              builder: (context, s, _) => picture(
+                s?.attributes['entity_picture'] as String? ??
+                    textOf(card.config['image']),
+              ),
+            ),
+    );
     return CardShell(
       scope: scope,
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
-          onTap: runCardAction(
-            scope,
-            tap is Map ? tap.cast<String, Object?>() : const {'action': 'none'},
-            entity,
-          ),
-          onLongPress: runCardAction(
-            scope,
-            hold is Map
-                ? hold.cast<String, Object?>()
-                : const {'action': 'none'},
-            entity,
-          ),
-          child: SizedBox.expand(
-            child: entity == null
-                ? picture(textOf(card.config['image']))
-                : ValueListenableBuilder<EntityState?>(
-                    valueListenable: scope.manager.entities.watch(entity),
-                    builder: (context, s, _) => picture(
-                      s?.attributes['entity_picture'] as String? ??
-                          textOf(card.config['image']),
+          onTap: runCardAction(scope, tapAction(card, shown), about),
+          onLongPress: runCardAction(scope, holdAction(card, shown), about),
+          child: showName || showState
+              ? Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    image,
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: _PictureFooter(
+                        card: card,
+                        scope: scope,
+                        entity: shown,
+                        showName: showName,
+                        showState: showState,
+                      ),
                     ),
-                  ),
-          ),
+                  ],
+                )
+              : image,
         ),
       ),
+    );
+  }
+}
+
+/// The band across a picture's foot with its entity's name and state, as
+/// Home Assistant's Picture entity card draws it: the name at the start
+/// and the state at the end, or the one of them shown in the middle.
+class _PictureFooter extends StatelessWidget {
+  const _PictureFooter({
+    required this.card,
+    required this.scope,
+    required this.entity,
+    required this.showName,
+    required this.showState,
+  });
+
+  final DashboardCard card;
+  final CardScope scope;
+  final String entity;
+  final bool showName;
+  final bool showState;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = scope.metrics;
+    return ValueListenableBuilder<EntityState?>(
+      valueListenable: scope.manager.entities.watch(entity),
+      builder: (context, s, _) {
+        final name = card.name ?? s?.friendlyName ?? entity;
+        final state = s == null ? '' : stateText(scope, s);
+        return Container(
+          color: const Color(0x4D000000),
+          padding: EdgeInsets.symmetric(horizontal: m.inset, vertical: 10),
+          child: DefaultTextStyle.merge(
+            style: TextStyle(
+              fontSize: m.name,
+              color: Colors.white,
+              shadows: const [],
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            child: showName && showState
+                ? Row(
+                    children: [
+                      Expanded(child: Text(name)),
+                      const SizedBox(width: 12),
+                      Text(state),
+                    ],
+                  )
+                : Text(showName ? name : state, textAlign: TextAlign.center),
+          ),
+        );
+      },
     );
   }
 }
