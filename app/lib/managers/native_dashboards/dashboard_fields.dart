@@ -354,10 +354,38 @@ const _tileFeatures = Field(
         's',
         values: [
           'light-brightness',
+          'light-color-temp',
           'cover-open-close',
+          'cover-position',
           'select-options',
           'fan-speed',
+          'toggle',
+          'climate-hvac-modes',
+          'target-temperature',
+          'lock-commands',
+          'alarm-modes',
+          'numeric-input',
+          'media-player-volume-slider',
         ],
+      ),
+      // HVAC modes: buttons or a dropdown. Numeric input: buttons or a
+      // slider.
+      'style': Field('s', values: ['icons', 'dropdown', 'buttons', 'slider']),
+      'hvac_modes': _textList,
+      // Alarm modes: the modes to show.
+      'modes': Field(
+        'l',
+        items: Field(
+          's',
+          values: [
+            'armed_home',
+            'armed_away',
+            'armed_night',
+            'armed_vacation',
+            'armed_custom_bypass',
+            'disarmed',
+          ],
+        ),
       ),
     },
   ),

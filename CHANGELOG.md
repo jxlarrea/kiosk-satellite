@@ -2,6 +2,14 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Added
+- **More features on a native dashboard's Tile card.** **Features** in a Tile card's settings now lists **Light color temperature** and **Toggle** for a light, **Cover position** for a cover, **HVAC modes** and **Target temperature** for a thermostat, **Lock commands** for a lock, **Alarm modes** for an alarm, **Numeric input** for a number or an input number, **Media player volume slider** for a media player and **Toggle** for a switch, an input boolean, a fan, a humidifier, a siren and an automation. Each one follows Home Assistant's tile feature of the same name. A Tile card shows up to three features, where it showed two before. If an alarm or a lock needs a code, a tap on its button opens a keypad to type it first.
+
+### Changed
+- **A new line under Native Dashboards in Settings.** The line under **Native Dashboards** in the settings list read "Skin, haptics and tap sounds". It now reads "Dashboards and user interface", since the page also holds the list of dashboards.
+
 ## v2026.12.13 - 2026-12-10
 
 ### Added

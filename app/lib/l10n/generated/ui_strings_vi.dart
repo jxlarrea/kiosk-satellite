@@ -12372,6 +12372,34 @@ class UiStringsVi extends UiStrings {
   String get nativeDashboardsFanSpeed => 'Tốc độ quạt';
 
   @override
+  String get nativeDashboardsFeatureLightColorTemp => 'Nhiệt độ màu đèn';
+
+  @override
+  String get nativeDashboardsFeatureCoverPosition => 'Vị trí rèm';
+
+  @override
+  String get nativeDashboardsFeatureToggle => 'Bật/tắt';
+
+  @override
+  String get nativeDashboardsFeatureTargetTemperature => 'Nhiệt độ mục tiêu';
+
+  @override
+  String get nativeDashboardsFeatureLockCommands => 'Lệnh khóa';
+
+  @override
+  String get nativeDashboardsFeatureAlarmModes => 'Chế độ báo động';
+
+  @override
+  String get nativeDashboardsFeatureNumericInput => 'Nhập số';
+
+  @override
+  String get nativeDashboardsFeatureVolumeSlider =>
+      'Thanh trượt âm lượng trình phát đa phương tiện';
+
+  @override
+  String get nativeDashboardsEnterCode => 'Nhập mã';
+
+  @override
   String get nativeDashboardsHvacModes => 'Chế độ HVAC';
 
   @override
@@ -12728,8 +12756,8 @@ class UiStringsVi extends UiStrings {
   String get nativeDashboardsSkin => 'Giao diện trang trí';
 
   @override
-  String get settingsMenuNativeDashboardsSkinSummary =>
-      'Giao diện trang trí, phản hồi xúc giác và âm thanh chạm';
+  String get settingsMenuNativeDashboardsSummary =>
+      'Bảng điều khiển và giao diện người dùng';
 
   @override
   String get nativeDashboardsUserInterfaceSkinHint =>

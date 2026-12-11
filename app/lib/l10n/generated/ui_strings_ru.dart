@@ -12394,6 +12394,35 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsFanSpeed => 'Скорость вентилятора';
 
   @override
+  String get nativeDashboardsFeatureLightColorTemp =>
+      'Цветовая температура света';
+
+  @override
+  String get nativeDashboardsFeatureCoverPosition => 'Положение штор';
+
+  @override
+  String get nativeDashboardsFeatureToggle => 'Переключить';
+
+  @override
+  String get nativeDashboardsFeatureTargetTemperature => 'Целевая температура';
+
+  @override
+  String get nativeDashboardsFeatureLockCommands => 'Команды замка';
+
+  @override
+  String get nativeDashboardsFeatureAlarmModes => 'Режимы сигнализации';
+
+  @override
+  String get nativeDashboardsFeatureNumericInput => 'Числовой ввод';
+
+  @override
+  String get nativeDashboardsFeatureVolumeSlider =>
+      'Ползунок громкости медиаплеера';
+
+  @override
+  String get nativeDashboardsEnterCode => 'Введите код';
+
+  @override
   String get nativeDashboardsHvacModes => 'Режимы климата';
 
   @override
@@ -12747,8 +12776,7 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsSkin => 'Облик';
 
   @override
-  String get settingsMenuNativeDashboardsSkinSummary =>
-      'Облик, виброотклик и звук касаний';
+  String get settingsMenuNativeDashboardsSummary => 'Панели и интерфейс';
 
   @override
   String get nativeDashboardsUserInterfaceSkinHint =>

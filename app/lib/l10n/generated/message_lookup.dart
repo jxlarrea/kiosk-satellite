@@ -3743,6 +3743,22 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsCoverOpenClose': (s) => s.nativeDashboardsCoverOpenClose,
   'nativeDashboardsSelectOptions': (s) => s.nativeDashboardsSelectOptions,
   'nativeDashboardsFanSpeed': (s) => s.nativeDashboardsFanSpeed,
+  'nativeDashboardsFeatureLightColorTemp': (s) =>
+      s.nativeDashboardsFeatureLightColorTemp,
+  'nativeDashboardsFeatureCoverPosition': (s) =>
+      s.nativeDashboardsFeatureCoverPosition,
+  'nativeDashboardsFeatureToggle': (s) => s.nativeDashboardsFeatureToggle,
+  'nativeDashboardsFeatureTargetTemperature': (s) =>
+      s.nativeDashboardsFeatureTargetTemperature,
+  'nativeDashboardsFeatureLockCommands': (s) =>
+      s.nativeDashboardsFeatureLockCommands,
+  'nativeDashboardsFeatureAlarmModes': (s) =>
+      s.nativeDashboardsFeatureAlarmModes,
+  'nativeDashboardsFeatureNumericInput': (s) =>
+      s.nativeDashboardsFeatureNumericInput,
+  'nativeDashboardsFeatureVolumeSlider': (s) =>
+      s.nativeDashboardsFeatureVolumeSlider,
+  'nativeDashboardsEnterCode': (s) => s.nativeDashboardsEnterCode,
   'nativeDashboardsHvacModes': (s) => s.nativeDashboardsHvacModes,
   'nativeDashboardsEmptyView': (s) => s.nativeDashboardsEmptyView,
   'nativeDashboardsAddDock': (s) => s.nativeDashboardsAddDock,
@@ -3855,8 +3871,8 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsShowArtworkBackground': (s) =>
       s.nativeDashboardsShowArtworkBackground,
   'nativeDashboardsSkin': (s) => s.nativeDashboardsSkin,
-  'settingsMenuNativeDashboardsSkinSummary': (s) =>
-      s.settingsMenuNativeDashboardsSkinSummary,
+  'settingsMenuNativeDashboardsSummary': (s) =>
+      s.settingsMenuNativeDashboardsSummary,
   'nativeDashboardsUserInterfaceSkinHint': (s) =>
       s.nativeDashboardsUserInterfaceSkinHint,
   'settingNativeDashboardsTapSoundSkinDescription': (s) =>

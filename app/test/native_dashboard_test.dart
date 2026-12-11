@@ -232,6 +232,10 @@ class _FakeSocket extends DashboardHaSocket {
   /// Whether the last watch kept the connection open with no entity.
   bool keptOpen = false;
 
+  /// The options the entity registry holds for every entity, such as a
+  /// lock's default code.
+  Map<String, Object?>? registryOptions;
+
   @override
   Future<Map?> call(
     Map<String, Object?> message, {
@@ -239,7 +243,11 @@ class _FakeSocket extends DashboardHaSocket {
   }) async => switch (message['type']) {
     'config/entity_registry/get' => {
       'success': true,
-      'result': {'area_id': null, 'device_id': 'desk'},
+      'result': {
+        'area_id': null,
+        'device_id': 'desk',
+        'options': ?registryOptions,
+      },
     },
     'config/device_registry/list' => {
       'success': true,
@@ -4801,6 +4809,470 @@ void main() {
       // The bar sits to the right of the name, on the same line.
       expect(bar.left, greaterThan(name.right));
       expect((bar.center.dy - name.center.dy).abs(), lessThan(20));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a tile toggles, slides and steps its entity', (tester) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'switch.pump': {
+            's': 'off',
+            'a': {'friendly_name': 'Pump'},
+          },
+          'light.desk': {
+            's': 'on',
+            'a': {
+              'friendly_name': 'Desk',
+              'brightness': 128,
+              'supported_color_modes': ['color_temp'],
+              'color_mode': 'color_temp',
+              'color_temp_kelvin': 2000,
+              'min_color_temp_kelvin': 2000,
+              'max_color_temp_kelvin': 6000,
+            },
+          },
+          'cover.blind': {
+            's': 'open',
+            'a': {
+              'friendly_name': 'Blind',
+              'supported_features': 15,
+              'current_position': 40,
+            },
+          },
+          'cover.gate': {
+            's': 'closed',
+            'a': {'friendly_name': 'Gate', 'supported_features': 3},
+          },
+          'media_player.den': {
+            's': 'playing',
+            'a': {'friendly_name': 'Den', 'volume_level': .3},
+          },
+          'input_number.level': {
+            's': '4',
+            'a': {
+              'friendly_name': 'Level',
+              'min': 0,
+              'max': 10,
+              'step': .5,
+              'unit_of_measurement': 'L',
+            },
+          },
+        },
+      });
+      Map<String, Object?> tile(String entity, List<Object?> features) => {
+        'type': 'tile',
+        'entity': entity,
+        'features': features,
+      };
+      Future<void> slide(double fraction) async {
+        final bar = tester.getRect(find.byType(FeatureSlider));
+        await tester.tapAt(
+          Offset(bar.left + bar.width * fraction, bar.center.dy),
+        );
+      }
+
+      // Toggle: off is the one picked, and on turns it on.
+      await pumpCard(
+        tester,
+        tile('switch.pump', [
+          {'type': 'toggle'},
+        ]),
+      );
+      ModeButton toggle(String which) =>
+          tester.widget<ModeButton>(find.byKey(ValueKey('toggle-$which')));
+      expect(toggle('off').on, isTrue);
+      expect(toggle('on').on, isFalse);
+      await tester.tap(find.byKey(const ValueKey('toggle-on')));
+      expect(socket.calls.last, 'homeassistant.turn_on switch.pump');
+      await tester.tap(find.byKey(const ValueKey('toggle-off')));
+      expect(socket.calls.last, 'homeassistant.turn_off switch.pump');
+
+      // Three features under the name: a row for each.
+      final desk = tile('light.desk', [
+        {'type': 'light-brightness'},
+        {'type': 'light-color-temp'},
+        {'type': 'toggle'},
+      ]);
+      expect(DashboardCard.fromJson(desk, 'card').grid.rows, 4);
+      await pumpCard(tester, desk, height: 320);
+      expect(find.byType(FeatureSlider), findsNWidgets(2));
+      expect(find.byType(ModeButton), findsNWidgets(2));
+      expect(tester.takeException(), isNull);
+
+      // Color temperature: from the light's warmest to its coolest.
+      await pumpCard(
+        tester,
+        tile('light.desk', [
+          {'type': 'light-color-temp'},
+        ]),
+      );
+      final temp = tester.widget<FeatureSlider>(find.byType(FeatureSlider));
+      expect(temp.gradient, hasLength(7));
+      expect(temp.value, 0);
+      expect(temp.unset, isFalse);
+      await slide(.5);
+      expect(
+        socket.calls.last,
+        'light.turn_on light.desk {color_temp_kelvin: 4000}',
+      );
+
+      // Cover position, and a cover that only opens and closes.
+      await pumpCard(
+        tester,
+        tile('cover.blind', [
+          {'type': 'cover-position'},
+        ]),
+      );
+      expect(
+        tester.widget<FeatureSlider>(find.byType(FeatureSlider)).value,
+        closeTo(.4, .001),
+      );
+      await slide(.75);
+      expect(
+        socket.calls.last,
+        'cover.set_cover_position cover.blind {position: 75}',
+      );
+      await pumpCard(
+        tester,
+        tile('cover.gate', [
+          {'type': 'cover-position'},
+        ]),
+      );
+      await slide(.9);
+      expect(socket.calls.last, 'cover.open_cover cover.gate');
+      await slide(.1);
+      expect(socket.calls.last, 'cover.close_cover cover.gate');
+
+      // Volume.
+      await pumpCard(
+        tester,
+        tile('media_player.den', [
+          {'type': 'media-player-volume-slider'},
+        ]),
+      );
+      await slide(.5);
+      expect(
+        socket.calls.last,
+        'media_player.volume_set media_player.den {volume_level: 0.5}',
+      );
+
+      // Numeric input as a slider, on the number's own steps.
+      await pumpCard(
+        tester,
+        tile('input_number.level', [
+          {'type': 'numeric-input', 'style': 'slider'},
+        ]),
+      );
+      await slide(.72);
+      expect(
+        socket.calls.last,
+        'input_number.set_value input_number.level {value: 7}',
+      );
+
+      // Numeric input as buttons: a run of taps makes one call.
+      await pumpCard(
+        tester,
+        tile('input_number.level', [
+          {'type': 'numeric-input'},
+        ]),
+      );
+      expect(find.text('4 L'), findsOneWidget);
+      final before = socket.calls.length;
+      await tester.tap(find.byKey(const ValueKey('number-up')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('number-up')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('number-up')));
+      await tester.pump();
+      expect(find.text('5.5 L'), findsOneWidget);
+      expect(socket.calls.length, before);
+      await tester.pump(const Duration(seconds: 1));
+      expect(socket.calls.length, before + 1);
+      expect(
+        socket.calls.last,
+        'input_number.set_value input_number.level {value: 5.5}',
+      );
+      // Home Assistant's own value shows again once it settles.
+      await tester.pump(const Duration(seconds: 5));
+      expect(find.text('4 L'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a thermostat tile picks its mode and steps its target', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'climate.hall': {
+            's': 'heat',
+            'a': {
+              'friendly_name': 'Hall',
+              'hvac_modes': ['off', 'heat', 'cool', 'heat_cool'],
+              'temperature': 21,
+              'target_temp_step': .5,
+              'min_temp': 7,
+              'max_temp': 22,
+            },
+          },
+        },
+      });
+      final tile = {
+        'type': 'tile',
+        'entity': 'climate.hall',
+        'features': [
+          {'type': 'climate-hvac-modes', 'style': 'icons'},
+          {'type': 'target-temperature'},
+        ],
+      };
+      expect(DashboardCard.fromJson(tile, 'card').grid.rows, 3);
+      await pumpCard(tester, tile);
+      expect(find.byType(ModeButton), findsNWidgets(4));
+      expect(
+        tester.widget<ModeButton>(find.byKey(const ValueKey('hvac-heat'))).on,
+        isTrue,
+      );
+      await tester.tap(find.byKey(const ValueKey('hvac-cool')));
+      expect(
+        socket.calls.last,
+        'climate.set_hvac_mode climate.hall {hvac_mode: cool}',
+      );
+      // Its own modes only, as a dropdown unless it asks for buttons.
+      await pumpCard(tester, {
+        ...tile,
+        'features': [
+          {
+            'type': 'climate-hvac-modes',
+            'hvac_modes': ['off', 'heat'],
+          },
+        ],
+      });
+      expect(find.byType(ModeButton), findsNothing);
+      expect(tester.widget<ModeDropdown>(find.byType(ModeDropdown)).modes, [
+        'off',
+        'heat',
+      ]);
+
+      await pumpCard(tester, tile);
+      expect(find.text('21.0°'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('temperature-up')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('temperature-up')));
+      await tester.pump();
+      // It stops at the thermostat's highest.
+      await tester.tap(find.byKey(const ValueKey('temperature-up')));
+      await tester.pump();
+      expect(find.text('22.0°'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        socket.calls.last,
+        'climate.set_temperature climate.hall {temperature: 22.0}',
+      );
+      await tester.pump(const Duration(seconds: 5));
+
+      // Heat and cool holds a range: both ends, each with its steps.
+      manager.entities.applyCompressed({
+        'c': {
+          'climate.hall': {
+            '+': {
+              's': 'heat_cool',
+              'a': {
+                'temperature': null,
+                'target_temp_low': 18,
+                'target_temp_high': 21,
+              },
+            },
+          },
+        },
+      });
+      await tester.pump();
+      expect(find.text('18.0°'), findsOneWidget);
+      expect(find.text('21.0°'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('target_temp_low-down')));
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        socket.calls.last,
+        'climate.set_temperature climate.hall '
+        '{target_temp_low: 17.5, target_temp_high: 21.0}',
+      );
+      await tester.pump(const Duration(seconds: 5));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a lock and an alarm tile ask for their code', (tester) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'lock.front': {
+            's': 'locked',
+            'a': {'friendly_name': 'Front'},
+          },
+          'alarm_control_panel.home': {
+            's': 'disarmed',
+            'a': {
+              'friendly_name': 'Home',
+              // Home, away and night.
+              'supported_features': 7,
+              'code_format': 'number',
+              'code_arm_required': false,
+            },
+          },
+        },
+      });
+      Future<void> pump(Map<String, Object?> config) async {
+        final card = DashboardCard.fromJson(config, 'card');
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: Stack(
+                  children: [
+                    Align(
+                      alignment: Alignment.topCenter,
+                      child: SizedBox(
+                        width: 600,
+                        height: 160,
+                        child: DashboardCardView(
+                          card: card,
+                          scope: CardScope(
+                            manager,
+                            DashboardTheme.of(context),
+                            DashboardMetrics.of(ScreenClass.regular),
+                          ),
+                        ),
+                      ),
+                    ),
+                    NativeConfirmLayer(manager: manager),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+      }
+
+      // A lock with no code locks and unlocks at the tap.
+      await pump({
+        'type': 'tile',
+        'entity': 'lock.front',
+        'features': [
+          {'type': 'lock-commands'},
+        ],
+      });
+      ModeButton lock(String service) =>
+          tester.widget<ModeButton>(find.byKey(ValueKey('lock-$service')));
+      expect(lock('lock').on, isTrue);
+      expect(lock('unlock').on, isFalse);
+      await tester.tap(find.byKey(const ValueKey('lock-unlock')));
+      await tester.pump();
+      expect(manager.confirmation.value, isNull);
+      expect(socket.calls.last, 'lock.unlock lock.front');
+
+      // One with a code of digits asks on the keypad first.
+      manager.entities.applyCompressed({
+        'c': {
+          'lock.front': {
+            '+': {
+              'a': {'code_format': r'^\d{4}$'},
+            },
+          },
+        },
+      });
+      await tester.pump();
+      var before = socket.calls.length;
+      await tester.tap(find.byKey(const ValueKey('lock-unlock')));
+      await tester.pump();
+      expect(manager.confirmation.value?.code, 'number');
+      expect(socket.calls.length, before);
+      for (final k in ['1', '2', '3', '9']) {
+        await tester.tap(find.byKey(ValueKey('code-key-$k')));
+        await tester.pump();
+      }
+      // A dot for each digit, never the digits.
+      expect(
+        tester.widget<Text>(find.byKey(const ValueKey('code-dots'))).data,
+        '•' * 4,
+      );
+      await tester.tap(find.byKey(const ValueKey('code-key-delete')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('code-key-4')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('code-confirm')));
+      await tester.pump();
+      await tester.pump();
+      expect(manager.confirmation.value, isNull);
+      expect(socket.calls.last, 'lock.unlock lock.front {code: 1234}');
+
+      // With a default code saved in Home Assistant it asks for none.
+      socket.registryOptions = {
+        'lock': {'default_code': '9999'},
+      };
+      await tester.tap(find.byKey(const ValueKey('lock-lock')));
+      await tester.pump();
+      await tester.pump();
+      expect(manager.confirmation.value, isNull);
+      expect(socket.calls.last, 'lock.lock lock.front');
+      socket.registryOptions = null;
+
+      // An alarm: a button for each mode it has, Disarmed last.
+      await pump({
+        'type': 'tile',
+        'entity': 'alarm_control_panel.home',
+        'features': [
+          {'type': 'alarm-modes'},
+        ],
+      });
+      expect(find.byType(ModeButton), findsNWidgets(4));
+      expect(
+        tester
+            .widget<ModeButton>(find.byKey(const ValueKey('alarm-disarmed')))
+            .on,
+        isTrue,
+      );
+      // It arms with no code, as it says it needs none.
+      await tester.tap(find.byKey(const ValueKey('alarm-armed_away')));
+      await tester.pump();
+      expect(manager.confirmation.value, isNull);
+      expect(
+        socket.calls.last,
+        'alarm_control_panel.alarm_arm_away alarm_control_panel.home',
+      );
+      // Disarming asks, and leaving the dialog calls nothing.
+      before = socket.calls.length;
+      await tester.tap(find.byKey(const ValueKey('alarm-disarmed')));
+      await tester.pump();
+      expect(manager.confirmation.value?.code, 'number');
+      await tester.tap(find.text('Cancel'));
+      await tester.pump();
+      await tester.pump();
+      expect(socket.calls.length, before);
+      await tester.tap(find.byKey(const ValueKey('alarm-disarmed')));
+      await tester.pump();
+      for (final k in ['4', '2']) {
+        await tester.tap(find.byKey(ValueKey('code-key-$k')));
+        await tester.pump();
+      }
+      await tester.tap(find.byKey(const ValueKey('code-confirm')));
+      await tester.pump();
+      await tester.pump();
+      expect(
+        socket.calls.last,
+        'alarm_control_panel.alarm_disarm alarm_control_panel.home {code: 42}',
+      );
+
+      // Its own modes only.
+      await pump({
+        'type': 'tile',
+        'entity': 'alarm_control_panel.home',
+        'features': [
+          {
+            'type': 'alarm-modes',
+            'modes': ['armed_home', 'disarmed'],
+          },
+        ],
+      });
+      expect(find.byType(ModeButton), findsNWidgets(2));
       expect(tester.takeException(), isNull);
     });
 

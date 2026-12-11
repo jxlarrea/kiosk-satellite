@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../build_failure.dart';
+import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 import 'glass_material.dart';
@@ -87,41 +88,53 @@ class _ConfirmDialog extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                question.text ?? l.nativeDashboardsConfirmDefault,
-                style: scope.titleText.copyWith(fontSize: metrics.title),
-              ),
-              const SizedBox(height: 24),
-              Wrap(
-                alignment: WrapAlignment.end,
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  TextButton(
-                    style: TextButton.styleFrom(
-                      foregroundColor: t.text,
-                      textStyle: scope.titleText,
-                      minimumSize: const Size(96, 48),
+            children: question.code != null
+                // A code an alarm or a lock asks for, typed on a keypad.
+                ? [
+                    _CodeEntry(
+                      scope: scope,
+                      title: question.text ?? l.nativeDashboardsEnterCode,
+                      digits: question.code == 'number',
+                      onCancel: () => answer(false),
+                      onDone: (code) =>
+                          manager.answerConfirmation(true, question, code),
                     ),
-                    onPressed: scope.tapped(() => answer(false)),
-                    child: Text(l.commonCancel),
-                  ),
-                  FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: t.primary,
-                      foregroundColor: t.primary.computeLuminance() > .5
-                          ? Colors.black
-                          : Colors.white,
-                      textStyle: scope.titleText,
-                      minimumSize: const Size(96, 48),
+                  ]
+                : [
+                    Text(
+                      question.text ?? l.nativeDashboardsConfirmDefault,
+                      style: scope.titleText.copyWith(fontSize: metrics.title),
                     ),
-                    onPressed: scope.tapped(() => answer(true)),
-                    child: Text(l.tlsConfirm),
-                  ),
-                ],
-              ),
-            ],
+                    const SizedBox(height: 24),
+                    Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            foregroundColor: t.text,
+                            textStyle: scope.titleText,
+                            minimumSize: const Size(96, 48),
+                          ),
+                          onPressed: scope.tapped(() => answer(false)),
+                          child: Text(l.commonCancel),
+                        ),
+                        FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: t.primary,
+                            foregroundColor: t.primary.computeLuminance() > .5
+                                ? Colors.black
+                                : Colors.white,
+                            textStyle: scope.titleText,
+                            minimumSize: const Size(96, 48),
+                          ),
+                          onPressed: scope.tapped(() => answer(true)),
+                          child: Text(l.tlsConfirm),
+                        ),
+                      ],
+                    ),
+                  ],
           ),
         ),
       ),
@@ -174,9 +187,200 @@ class _ConfirmDialog extends StatelessWidget {
         ),
         Center(
           child: SizedBox(
-            width: math.min(420.0, size.width - 32),
+            width: math.min(
+              question.code == 'number' ? 340.0 : 420.0,
+              size.width - 32,
+            ),
             child: panel,
           ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The code a question asks for: dots for what was typed over a keypad
+/// for a code of digits, or a text field for any other code, with Cancel
+/// and Confirm under it. Confirm sends what was typed, which may be
+/// nothing.
+class _CodeEntry extends StatefulWidget {
+  const _CodeEntry({
+    required this.scope,
+    required this.title,
+    required this.digits,
+    required this.onCancel,
+    required this.onDone,
+  });
+
+  final CardScope scope;
+  final String title;
+  final bool digits;
+  final VoidCallback onCancel;
+  final ValueChanged<String> onDone;
+
+  @override
+  State<_CodeEntry> createState() => _CodeEntryState();
+}
+
+class _CodeEntryState extends State<_CodeEntry> {
+  var _code = '';
+
+  /// The longest code the keypad takes.
+  static const _longest = 12;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10n(context);
+    final scope = widget.scope, t = scope.theme, ctl = t.controls;
+    final m = scope.metrics;
+    final keyHeight = (m.featureHeight * 1.3).roundToDouble();
+    final fill = ctl.fill == const Color(0x00000000) ? t.box : ctl.fill;
+    Widget key(String k, {String? glyph, String? label}) => Expanded(
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Semantics(
+          button: true,
+          label: label ?? k,
+          child: SizedBox(
+            height: keyHeight,
+            child: Material(
+              color: fill,
+              shape: ctl.shape(Size(keyHeight * 2, keyHeight)),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                key: ValueKey('code-key-${glyph == null ? k : 'delete'}'),
+                onTap: scope.tapped(
+                  () => setState(() {
+                    if (glyph != null) {
+                      if (_code.isNotEmpty) {
+                        _code = _code.substring(0, _code.length - 1);
+                      }
+                    } else if (_code.length < _longest) {
+                      _code += k;
+                    }
+                  }),
+                ),
+                child: ExcludeSemantics(
+                  child: Center(
+                    child: glyph != null
+                        ? MdiIcon(
+                            name: glyph,
+                            size: keyHeight * .46,
+                            color: ctl.icon,
+                            fallback: Icons.backspace_outlined,
+                          )
+                        : Text(
+                            k,
+                            style: scope.titleText.copyWith(
+                              fontSize: keyHeight * .42,
+                              color: ctl.icon,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          widget.title,
+          textAlign: widget.digits ? TextAlign.center : TextAlign.start,
+          style: scope.titleText.copyWith(fontSize: m.title),
+        ),
+        const SizedBox(height: 16),
+        if (widget.digits) ...[
+          // A dot for each digit typed, never the digits.
+          Semantics(
+            label: widget.title,
+            value: '${_code.length}',
+            child: SizedBox(
+              height: keyHeight * .8,
+              child: Center(
+                child: Text(
+                  _code.isEmpty ? ' ' : '\u2022' * _code.length,
+                  key: const ValueKey('code-dots'),
+                  maxLines: 1,
+                  style: scope.titleText.copyWith(
+                    fontSize: keyHeight * .5,
+                    letterSpacing: 6,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          for (final keys in const [
+            ['1', '2', '3'],
+            ['4', '5', '6'],
+            ['7', '8', '9'],
+          ])
+            Row(children: [for (final k in keys) key(k)]),
+          Row(
+            children: [
+              const Expanded(child: SizedBox.shrink()),
+              key('0'),
+              key('', glyph: 'mdi:backspace-outline', label: l.commonDelete),
+            ],
+          ),
+        ] else
+          TextField(
+            key: const ValueKey('code-text'),
+            autofocus: true,
+            obscureText: true,
+            enableSuggestions: false,
+            autocorrect: false,
+            style: scope.titleText,
+            cursorColor: t.primary,
+            decoration: InputDecoration(
+              isDense: true,
+              filled: true,
+              fillColor: fill,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none,
+              ),
+            ),
+            onChanged: (v) => _code = v,
+            onSubmitted: widget.onDone,
+          ),
+        const SizedBox(height: 20),
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: t.text,
+                textStyle: scope.titleText,
+                minimumSize: const Size(96, 48),
+              ),
+              onPressed: scope.tapped(widget.onCancel),
+              child: Text(l.commonCancel),
+            ),
+            FilledButton(
+              key: const ValueKey('code-confirm'),
+              style: FilledButton.styleFrom(
+                backgroundColor: t.primary,
+                foregroundColor: t.primary.computeLuminance() > .5
+                    ? Colors.black
+                    : Colors.white,
+                textStyle: scope.titleText,
+                minimumSize: const Size(96, 48),
+              ),
+              onPressed: scope.tapped(() => widget.onDone(_code)),
+              child: Text(l.tlsConfirm),
+            ),
+          ],
         ),
       ],
     );

@@ -89,6 +89,15 @@ final _samples = <String, Map<String, Object?>>{
     'show_entity_picture': true,
     'features': [
       {'type': 'light-brightness'},
+      {
+        'type': 'climate-hvac-modes',
+        'style': 'icons',
+        'hvac_modes': ['heat'],
+      },
+      {
+        'type': 'alarm-modes',
+        'modes': ['armed_home', 'disarmed'],
+      },
     ],
     'features_position': 'inline',
     'tap_action': _tap,

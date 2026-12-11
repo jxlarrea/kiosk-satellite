@@ -12429,6 +12429,35 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsFanSpeed => 'Prędkość wentylatora';
 
   @override
+  String get nativeDashboardsFeatureLightColorTemp =>
+      'Temperatura barwowa światła';
+
+  @override
+  String get nativeDashboardsFeatureCoverPosition => 'Pozycja rolety';
+
+  @override
+  String get nativeDashboardsFeatureToggle => 'Przełącz';
+
+  @override
+  String get nativeDashboardsFeatureTargetTemperature => 'Temperatura docelowa';
+
+  @override
+  String get nativeDashboardsFeatureLockCommands => 'Polecenia zamka';
+
+  @override
+  String get nativeDashboardsFeatureAlarmModes => 'Tryby alarmu';
+
+  @override
+  String get nativeDashboardsFeatureNumericInput => 'Wprowadzanie liczby';
+
+  @override
+  String get nativeDashboardsFeatureVolumeSlider =>
+      'Suwak głośności odtwarzacza multimediów';
+
+  @override
+  String get nativeDashboardsEnterCode => 'Wprowadź kod';
+
+  @override
   String get nativeDashboardsHvacModes => 'Tryby klimatyzacji';
 
   @override
@@ -12779,8 +12808,8 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsSkin => 'Skórka';
 
   @override
-  String get settingsMenuNativeDashboardsSkinSummary =>
-      'Skórka, haptyka i dźwięki dotknięcia';
+  String get settingsMenuNativeDashboardsSummary =>
+      'Pulpity i interfejs użytkownika';
 
   @override
   String get nativeDashboardsUserInterfaceSkinHint =>

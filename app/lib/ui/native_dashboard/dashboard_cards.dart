@@ -35,6 +35,7 @@ import 'media_card.dart';
 import 'skin_material.dart';
 import 'template_cards.dart';
 import 'template_view.dart';
+import 'tile_features.dart';
 import 'timers_card.dart';
 import 'wood_material.dart';
 
@@ -731,7 +732,11 @@ class _TileCard extends StatelessWidget {
     // unlocked, as Home Assistant's tile. A battery wears its level's.
     final active =
         entityIsActive(s) || (runs && own != null) || wearsStateColor(s);
-    final features = card.features.where(_drawn.contains).take(2).toList();
+    final features = [
+      if (card.config['features'] case final List list)
+        for (final f in list)
+          if (f is Map && _drawn.contains(f['type'])) f.cast<String, Object?>(),
+    ].take(maxTileFeatures).toList();
     // The first feature beside the name, as Home Assistant's
     // features_position: inline, the others left out as it does.
     final inline = card.featuresInline && features.isNotEmpty;
@@ -907,40 +912,49 @@ class _TileCard extends StatelessWidget {
     'cover-open-close',
     'select-options',
     'fan-speed',
+    ...tileFeatureWidgets,
   };
 
-  Widget _feature(String type, EntityState? s, Color color) => switch (type) {
-    // Home Assistant's select options: the option now, which opens the
-    // list of the others.
-    'select-options' => ModeDropdown(
-      scope: scope,
-      modes: selectOptions(s),
-      current: s?.state,
-      label: (o) => o,
-      title: null,
-      featureIcon: 'mdi:format-list-bulleted',
-      onPick: (o) => s == null ? null : pickSelectOption(scope, s, o),
-      enabled: s != null && !s.unavailable,
-    ),
-    'light-brightness' => _BrightnessFeature(
-      scope: scope,
-      entity: card.entity,
-      state: s,
-      color: color,
-    ),
-    'fan-speed' => _FanSpeedFeature(
-      scope: scope,
-      entity: card.entity,
-      state: s,
-      color: color,
-    ),
-    _ => _CoverFeature(
-      scope: scope,
-      entity: card.entity,
-      state: s,
-      color: color,
-    ),
-  };
+  Widget _feature(Map<String, Object?> feature, EntityState? s, Color color) =>
+      switch (feature['type']) {
+        final String type when tileFeatureWidgets.contains(type) => tileFeature(
+          scope,
+          feature,
+          card.entity,
+          s,
+          color,
+        ),
+        // Home Assistant's select options: the option now, which opens the
+        // list of the others.
+        'select-options' => ModeDropdown(
+          scope: scope,
+          modes: selectOptions(s),
+          current: s?.state,
+          label: (o) => o,
+          title: null,
+          featureIcon: 'mdi:format-list-bulleted',
+          onPick: (o) => s == null ? null : pickSelectOption(scope, s, o),
+          enabled: s != null && !s.unavailable,
+        ),
+        'light-brightness' => _BrightnessFeature(
+          scope: scope,
+          entity: card.entity,
+          state: s,
+          color: color,
+        ),
+        'fan-speed' => _FanSpeedFeature(
+          scope: scope,
+          entity: card.entity,
+          state: s,
+          color: color,
+        ),
+        _ => _CoverFeature(
+          scope: scope,
+          entity: card.entity,
+          state: s,
+          color: color,
+        ),
+      };
 }
 
 /// Light brightness: drag or tap along the bar, the light getting one call
@@ -1071,6 +1085,9 @@ class FeatureSlider extends StatefulWidget {
     required this.value,
     required this.color,
     required this.onSet,
+    this.gradient,
+    this.unset = false,
+    this.enabled = true,
   });
   final CardScope scope;
 
@@ -1078,6 +1095,18 @@ class FeatureSlider extends StatefulWidget {
   final double value;
   final Color color;
   final ValueChanged<double> onSet;
+
+  /// The colors along the bar, such as a light's color temperatures from
+  /// warm to cool. The bar then shows them in place of a fill, with a
+  /// knob at the value.
+  final List<Color>? gradient;
+
+  /// Whether the value is not known, as a light's color temperature while
+  /// it shows a color: the bar then has no fill and no knob.
+  final bool unset;
+
+  /// Whether a drag or a tap sets the bar.
+  final bool enabled;
 
   @override
   State<FeatureSlider> createState() => _FeatureSliderState();
@@ -1103,6 +1132,9 @@ class _FeatureSliderState extends State<FeatureSlider> {
   Widget build(BuildContext context) {
     final t = widget.scope.theme, ctl = t.controls;
     final value = _dragging ?? widget.value;
+    final gradient = widget.gradient;
+    // A value not known shows once a finger gives the bar one.
+    final shown = _dragging != null || !widget.unset;
     // A drag on the slider moves it, never a Compass swipe.
     return CompassClaimTouches(
       child: LayoutBuilder(
@@ -1113,43 +1145,73 @@ class _FeatureSliderState extends State<FeatureSlider> {
             value: '${(value * 100).round()}%',
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onHorizontalDragStart: (d) => _drag(at(d.localPosition)),
-              onHorizontalDragUpdate: (d) => _drag(at(d.localPosition)),
-              onHorizontalDragEnd: (_) {
-                _ticks.end();
-                _set(_dragging ?? value);
-              },
-              onTapUp: (d) {
-                widget.scope.feedback(TouchFeedback.tap);
-                _set(at(d.localPosition));
-              },
+              onHorizontalDragStart: !widget.enabled
+                  ? null
+                  : (d) => _drag(at(d.localPosition)),
+              onHorizontalDragUpdate: !widget.enabled
+                  ? null
+                  : (d) => _drag(at(d.localPosition)),
+              onHorizontalDragEnd: !widget.enabled
+                  ? null
+                  : (_) {
+                      _ticks.end();
+                      _set(_dragging ?? value);
+                    },
+              onTapUp: !widget.enabled
+                  ? null
+                  : (d) {
+                      widget.scope.feedback(TouchFeedback.tap);
+                      _set(at(d.localPosition));
+                    },
               child: ClipRRect(
                 borderRadius: ctl.corners(box.biggest),
                 child: Stack(
                   children: [
-                    Positioned.fill(child: ColoredBox(color: ctl.track)),
-                    Positioned(
-                      left: 0,
-                      top: 0,
-                      bottom: 0,
-                      width: box.maxWidth * value,
-                      child: ColoredBox(color: ctl.sliderFill(widget.color)),
+                    Positioned.fill(
+                      child: gradient == null
+                          ? ColoredBox(color: ctl.track)
+                          : DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(colors: gradient),
+                              ),
+                            ),
                     ),
-                    Positioned(
-                      left: (box.maxWidth * value - 10).clamp(
-                        6,
-                        box.maxWidth - 10,
+                    if (gradient == null && !shown)
+                      const SizedBox.shrink()
+                    else if (gradient == null)
+                      Positioned(
+                        left: 0,
+                        top: 0,
+                        bottom: 0,
+                        width: box.maxWidth * value,
+                        child: ColoredBox(color: ctl.sliderFill(widget.color)),
                       ),
-                      top: 9,
-                      bottom: 9,
-                      width: 4,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: ctl.knob(widget.color),
-                          borderRadius: BorderRadius.circular(2),
+                    if (shown)
+                      Positioned(
+                        left: (box.maxWidth * value - 10).clamp(
+                          6,
+                          box.maxWidth - 10,
+                        ),
+                        top: gradient == null ? 9 : 6,
+                        bottom: gradient == null ? 9 : 6,
+                        width: gradient == null ? 4 : 5,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            // White with a dark edge reads on every color
+                            // of a gradient.
+                            color: gradient == null
+                                ? ctl.knob(widget.color)
+                                : const Color(0xFFFFFFFF),
+                            borderRadius: BorderRadius.circular(2.5),
+                            border: gradient == null
+                                ? null
+                                : Border.all(
+                                    color: const Color(0x8A000000),
+                                    width: 1,
+                                  ),
+                          ),
                         ),
                       ),
-                    ),
                     // The rim on top, so the fill stays inside it.
                     if (ctl.rim != null)
                       Positioned.fill(

@@ -751,15 +751,46 @@ Map<String, Object?>? _pluginCard(String type) {
   return withGrid({'type': type}, card.columns ?? 12, card.rows ?? 2);
 }
 
-/// The feature types a tile of [entity] offers in its settings.
-List<String> tileFeaturesFor(String? entity) =>
-    switch (entity?.split('.').first) {
-      'light' => const ['light-brightness'],
-      'cover' => const ['cover-open-close'],
-      'fan' => const ['fan-speed'],
-      'input_select' || 'select' => const ['select-options'],
-      _ => const [],
-    };
+/// The feature types a tile of [entity] offers in its settings, in the
+/// order the tile draws them. With the entity's [attributes], a feature
+/// the entity cannot do is left out: a color temperature for a light with
+/// none, a position for a cover that only opens and closes.
+List<String> tileFeaturesFor(
+  String? entity, [
+  Map<String, Object?>? attributes,
+]) {
+  final supported = switch (attributes?['supported_features']) {
+    final int f => f,
+    _ => null,
+  };
+  final colorModes = attributes?['supported_color_modes'];
+  return switch (entity?.split('.').first) {
+    'light' => [
+      'light-brightness',
+      if (colorModes is! List || colorModes.contains('color_temp'))
+        'light-color-temp',
+      'toggle',
+    ],
+    'cover' => [
+      'cover-open-close',
+      // Home Assistant's SET_POSITION.
+      if (supported == null || supported & 4 != 0) 'cover-position',
+    ],
+    'fan' => const ['fan-speed', 'toggle'],
+    'input_select' || 'select' => const ['select-options'],
+    'climate' => const ['climate-hvac-modes', 'target-temperature'],
+    'lock' => const ['lock-commands'],
+    'alarm_control_panel' => const ['alarm-modes'],
+    'number' || 'input_number' => const ['numeric-input'],
+    'media_player' => const ['media-player-volume-slider'],
+    'switch' ||
+    'input_boolean' ||
+    'humidifier' ||
+    'siren' ||
+    'automation' => const ['toggle'],
+    _ => const [],
+  };
+}
 
 /// [card] with its size on the section's 12 column grid.
 Map<String, Object?> withGrid(

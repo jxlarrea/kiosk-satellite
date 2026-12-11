@@ -634,14 +634,40 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     return question._answer.future;
   }
 
+  /// Asks for the code an alarm or a lock wants before it arms, disarms,
+  /// locks or unlocks, in the dialog a `confirmation` shows: a keypad for
+  /// a code of [digits], else a text field. [title] names what the code
+  /// is for. The code typed, or null when the dialog was left. A question
+  /// still up counts as refused. Null in edit mode, where no dialog shows.
+  Future<String?> askCode({String? title, bool digits = true}) async {
+    if (editor.value != null) return null;
+    answerConfirmation(false);
+    final question = ActionConfirmation._(
+      title,
+      code: digits ? 'number' : 'text',
+    );
+    confirmation.value = question;
+    _confirmationTimer = Timer(
+      confirmationTimeout,
+      () => answerConfirmation(false, question),
+    );
+    return await question._answer.future ? question._code ?? '' : null;
+  }
+
   /// Answers the question on screen, or [question] alone when given, and
-  /// takes it down. The action runs when [yes].
-  void answerConfirmation(bool yes, [ActionConfirmation? question]) {
+  /// takes it down. The action runs when [yes]. [code] is what was typed
+  /// into a question that asks for a code.
+  void answerConfirmation(
+    bool yes, [
+    ActionConfirmation? question,
+    String? code,
+  ]) {
     final asked = confirmation.value;
     if (asked == null || (question != null && question != asked)) return;
     _confirmationTimer?.cancel();
     _confirmationTimer = null;
     confirmation.value = null;
+    asked._code = code;
     asked._answer.complete(yes);
   }
 
@@ -3115,9 +3141,14 @@ Map<String, Object?>? withoutRetiredFields(Map<String, Object?> doc) {
 /// A question an action asks before it runs, as its `confirmation` sets
 /// it: [text] is the action's own question, or null for the app's.
 class ActionConfirmation {
-  ActionConfirmation._(this.text);
+  ActionConfirmation._(this.text, {this.code});
 
   final String? text;
+
+  /// The code the question asks for: `number` for one typed on a keypad,
+  /// `text` for one typed on the keyboard, null for a plain yes or no.
+  final String? code;
+  String? _code;
   final _answer = Completer<bool>();
 }
 

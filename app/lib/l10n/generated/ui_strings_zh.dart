@@ -11765,6 +11765,33 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsFanSpeed => '风扇速度';
 
   @override
+  String get nativeDashboardsFeatureLightColorTemp => '灯光色温';
+
+  @override
+  String get nativeDashboardsFeatureCoverPosition => '窗帘位置';
+
+  @override
+  String get nativeDashboardsFeatureToggle => '切换';
+
+  @override
+  String get nativeDashboardsFeatureTargetTemperature => '目标温度';
+
+  @override
+  String get nativeDashboardsFeatureLockCommands => '门锁命令';
+
+  @override
+  String get nativeDashboardsFeatureAlarmModes => '警报模式';
+
+  @override
+  String get nativeDashboardsFeatureNumericInput => '数值输入';
+
+  @override
+  String get nativeDashboardsFeatureVolumeSlider => '媒体播放器音量滑块';
+
+  @override
+  String get nativeDashboardsEnterCode => '输入密码';
+
+  @override
   String get nativeDashboardsHvacModes => '空调模式';
 
   @override
@@ -12100,7 +12127,7 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsSkin => '皮肤';
 
   @override
-  String get settingsMenuNativeDashboardsSkinSummary => '皮肤、触觉反馈和点击音效';
+  String get settingsMenuNativeDashboardsSummary => '仪表盘和用户界面';
 
   @override
   String get nativeDashboardsUserInterfaceSkinHint => '皮肤、尺寸、振动和点按音';
@@ -30404,6 +30431,33 @@ class UiStringsZhCn extends UiStringsZh {
   String get nativeDashboardsFanSpeed => '风扇速度';
 
   @override
+  String get nativeDashboardsFeatureLightColorTemp => '灯光色温';
+
+  @override
+  String get nativeDashboardsFeatureCoverPosition => '窗帘位置';
+
+  @override
+  String get nativeDashboardsFeatureToggle => '切换';
+
+  @override
+  String get nativeDashboardsFeatureTargetTemperature => '目标温度';
+
+  @override
+  String get nativeDashboardsFeatureLockCommands => '门锁命令';
+
+  @override
+  String get nativeDashboardsFeatureAlarmModes => '警报模式';
+
+  @override
+  String get nativeDashboardsFeatureNumericInput => '数值输入';
+
+  @override
+  String get nativeDashboardsFeatureVolumeSlider => '媒体播放器音量滑块';
+
+  @override
+  String get nativeDashboardsEnterCode => '输入密码';
+
+  @override
   String get nativeDashboardsHvacModes => '空调模式';
 
   @override
@@ -30739,7 +30793,7 @@ class UiStringsZhCn extends UiStringsZh {
   String get nativeDashboardsSkin => '皮肤';
 
   @override
-  String get settingsMenuNativeDashboardsSkinSummary => '皮肤、触觉反馈和点击音效';
+  String get settingsMenuNativeDashboardsSummary => '仪表盘和用户界面';
 
   @override
   String get nativeDashboardsUserInterfaceSkinHint => '皮肤、尺寸、振动和点按音';

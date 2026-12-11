@@ -46522,6 +46522,121 @@
       ]
     }
   },
+  "nativeDashboardsFeatureLightColorTemp": "Lichtfarbtemperatur",
+  "@nativeDashboardsFeatureLightColorTemp": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: a bar from warm white to cool white, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFeatureCoverPosition": "Abdeckungsposition",
+  "@nativeDashboardsFeatureCoverPosition": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: a bar that sets how far a cover is open, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFeatureToggle": "Umschalten",
+  "@nativeDashboardsFeatureToggle": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: an off button and an on button, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFeatureTargetTemperature": "Zieltemperatur",
+  "@nativeDashboardsFeatureTargetTemperature": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: a thermostat's target temperature with a step down and a step up, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFeatureLockCommands": "Schlossbefehle",
+  "@nativeDashboardsFeatureLockCommands": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: a lock button and an unlock button, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFeatureAlarmModes": "Alarmmodi",
+  "@nativeDashboardsFeatureAlarmModes": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: a button for each mode an alarm arms in and one to disarm it, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFeatureNumericInput": "Numerische Eingabe",
+  "@nativeDashboardsFeatureNumericInput": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: a number's value with a step down and a step up or a slider, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFeatureVolumeSlider": "Lautstärkeregler des Mediaplayers",
+  "@nativeDashboardsFeatureVolumeSlider": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: a bar that sets a media player's volume, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsEnterCode": "Code eingeben",
+  "@nativeDashboardsEnterCode": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Title of the dialog with a keypad that asks for the code of an alarm or a lock before it arms, disarms, locks or unlocks, when Home Assistant has no name for what is done.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Action confirmation dialog"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsHvacModes": "HVAC-Modi",
   "@nativeDashboardsHvacModes": {
     "context": "Native Dashboards:Editor",
@@ -47859,10 +47974,10 @@
       ]
     }
   },
-  "settingsMenuNativeDashboardsSkinSummary": "Design, Vibration und Tastentöne",
-  "@settingsMenuNativeDashboardsSkinSummary": {
+  "settingsMenuNativeDashboardsSummary": "Dashboards und Benutzeroberfläche",
+  "@settingsMenuNativeDashboardsSummary": {
     "context": "Settings:Native Dashboards",
-    "description": "Second line of the Native Dashboards entry in the settings list. Skin is the look of native dashboards (Default, Glass or Notebook), the same word as for Voice Satellite skins.",
+    "description": "Second line of the Native Dashboards entry in the settings list. The page holds the list of native dashboards and their User Interface settings.",
     "x-locations": {
       "device": [
         "Settings > Native Dashboards"

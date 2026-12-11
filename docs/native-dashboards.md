@@ -86,6 +86,32 @@ A setting with a number has a minus and a plus button around it. Tap the number 
 
 Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout.
 
+**Features** in a Tile card's settings lists what its entity can show under its name. Up to three show, each in a row of its own. With **Features position** set to **Inline**, the first one sits beside the name.
+
+| Entity | Features |
+| --- | --- |
+| Light | **Light brightness**, **Light color temperature** and **Toggle** |
+| Cover | **Cover open and close** and **Cover position** |
+| Fan | **Fan speed** and **Toggle** |
+| Thermostat | **HVAC modes** and **Target temperature** |
+| Lock | **Lock commands** |
+| Alarm | **Alarm modes** |
+| Number and input number | **Numeric input** |
+| Media player | **Media player volume slider** |
+| Select and input select | **Select options** |
+| Switch, input boolean, humidifier, siren and automation | **Toggle** |
+
+- **Light color temperature** is a bar from the light's warmest white to its coolest. It is listed only for a light that takes a color temperature.
+- **Cover position** is a bar from closed to open. It is listed only for a cover that takes a position.
+- **Toggle** shows an off button and an on button.
+- **HVAC modes** shows the thermostat's modes as a dropdown or as buttons, and **Modes** picks which ones. **Target temperature** shows the target between a step down and a step up. A thermostat that holds a range, as in heat and cool, shows its low and its high target side by side.
+- **Lock commands** shows a lock button and an unlock button.
+- **Alarm modes** shows a button for each mode the alarm arms in and one to disarm it. **Modes** picks which ones.
+- **Numeric input** shows the value between a step down and a step up. Set **Style** to **Slider** for a bar across the number's range.
+- A run of taps on a step button sends one change to Home Assistant, a moment after the last tap.
+
+If an alarm or a lock needs a code, a tap on its button opens a keypad to type it. A code that is not made of digits is typed on the keyboard. **Cancel**, a tap outside the dialog and back leave it and change nothing. A lock with a default code saved in Home Assistant asks for none.
+
 A fan's Tile card can show **Fan speed** under its name. A fan with four speeds or fewer gets a button for off and one for each speed, with the speed it runs at filled in. A fan with more speeds gets a bar to drag, which stops at the nearest speed. A fan's more info has the same bar and a power button. A fan with no speed control keeps its on and off toggle.
 
 A lock shows its state's color whether it is locked or not: green while locked, red while unlocked or jammed and orange while it locks or unlocks. A battery sensor is green from 70%, orange from 30% and red under that, and its icon follows the charge. Both apply in every theme and on Tile, Pill, Entities, Glance and Badges cards. [Colors by state](#colors-by-state) replaces these colors with others.

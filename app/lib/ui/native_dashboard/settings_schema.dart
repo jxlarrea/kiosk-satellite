@@ -8,6 +8,7 @@ import '../../managers/camera/kiosk_cameras.dart';
 import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
+import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
 import '../entity_picker.dart';
@@ -17,6 +18,7 @@ import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
 import 'gauge_card.dart' show gaugeSegments, gaugeStyle;
 import 'holder_cards.dart' show tabLabel;
+import 'tile_features.dart' show alarmModesOf;
 import 'timers_card.dart';
 
 /// The settings of a card, a section or a view, described once: the groups
@@ -246,19 +248,34 @@ const climateModeLists = <String, (String, String?)>{
   'climate-preset-modes': ('preset_modes', 'preset_mode'),
 };
 
-/// The features a card's entity offers.
-List<String> offeredFeatures(Map<String, Object?> card) =>
-    switch (card['type']) {
-      'tile' => tileFeaturesFor(textOf(card['entity'])),
-      'thermostat' => const [
-        'climate-hvac-modes',
-        'climate-fan-modes',
-        'climate-swing-modes',
-        'climate-swing-horizontal-modes',
-        'climate-preset-modes',
-      ],
-      _ => const <String>[],
+/// The features a card's entity offers. With the entity's [attributes], a
+/// tile leaves out what the entity cannot do, unless the card already has
+/// the feature, which then stays to be turned off.
+List<String> offeredFeatures(
+  Map<String, Object?> card, [
+  Map<String, Object?>? attributes,
+]) => switch (card['type']) {
+  'tile' => () {
+    final entity = textOf(card['entity']);
+    final can = tileFeaturesFor(entity, attributes).toSet();
+    final on = {
+      for (final f in listOf(card['features']))
+        if (f is Map) f['type'],
     };
+    return [
+      for (final f in tileFeaturesFor(entity))
+        if (can.contains(f) || on.contains(f)) f,
+    ];
+  }(),
+  'thermostat' => const [
+    'climate-hvac-modes',
+    'climate-fan-modes',
+    'climate-swing-modes',
+    'climate-swing-horizontal-modes',
+    'climate-preset-modes',
+  ],
+  _ => const <String>[],
+};
 
 /// [card] with its entity [id], keeping only the features a tile's new
 /// entity offers.
@@ -2009,12 +2026,14 @@ List<SettingGroup> cardSettings(
           else
             x,
       ]);
-  final attributes = switch (card['entity']) {
-    final String id => manager?.entities[id]?.attributes ?? const {},
-    _ => const <String, Object?>{},
+  final known = switch (card['entity']) {
+    final String id => manager?.entities[id]?.attributes,
+    _ => null,
   };
+  final attributes = known ?? const <String, Object?>{};
+  final offered = offeredFeatures(card, known);
   final features = [
-    for (final f in offeredFeatures(card)) ...[
+    for (final f in offered) ...[
       SettingRow(
         id: 'feature:$f',
         kind: 'switch',
@@ -2023,6 +2042,14 @@ List<SettingGroup> cardSettings(
           'cover-open-close' => l.nativeDashboardsCoverOpenClose,
           'select-options' => l.nativeDashboardsSelectOptions,
           'fan-speed' => l.nativeDashboardsFanSpeed,
+          'light-color-temp' => l.nativeDashboardsFeatureLightColorTemp,
+          'cover-position' => l.nativeDashboardsFeatureCoverPosition,
+          'toggle' => l.nativeDashboardsFeatureToggle,
+          'target-temperature' => l.nativeDashboardsFeatureTargetTemperature,
+          'lock-commands' => l.nativeDashboardsFeatureLockCommands,
+          'alarm-modes' => l.nativeDashboardsFeatureAlarmModes,
+          'numeric-input' => l.nativeDashboardsFeatureNumericInput,
+          'media-player-volume-slider' => l.nativeDashboardsFeatureVolumeSlider,
           'climate-fan-modes' => l.nativeDashboardsFanModes,
           'climate-swing-modes' => l.nativeDashboardsSwingModes,
           'climate-swing-horizontal-modes' =>
@@ -2034,7 +2061,6 @@ List<SettingGroup> cardSettings(
         // In the order the card offers them, whichever was turned on last.
         apply: (v) {
           final own = listOf(card['features']);
-          final offered = offeredFeatures(card);
           final byType = {
             for (final x in own)
               if (x is Map) x['type']: x,
@@ -2093,6 +2119,73 @@ List<SettingGroup> cardSettings(
                 apply: (v) => withFeature(
                   f,
                   list,
+                  v is List && v.length < all.length ? v : null,
+                ),
+              ),
+          ];
+        }(),
+      // Numeric input: a step down and up, or a bar across the range.
+      if (featureOn.contains(f) && f == 'numeric-input')
+        SettingRow(
+          id: 'style:$f',
+          parent: 'feature:$f',
+          kind: 'choice',
+          title: l.nativeDashboardsHeadingStyle,
+          value:
+              [
+                for (final x in listOf(card['features']))
+                  if (x is Map && x['type'] == f) x['style'],
+              ].contains('slider')
+              ? 'slider'
+              : 'buttons',
+          options: [
+            ('buttons', l.nativeDashboardsCoverButtons),
+            ('slider', l.nativeDashboardsPillSlider),
+          ],
+          apply: (v) =>
+              withFeature(f, 'style', v == 'slider' ? 'slider' : null),
+        ),
+      // Alarm modes: which of the alarm's modes it offers.
+      if (featureOn.contains(f) && f == 'alarm-modes')
+        ...() {
+          final all = alarmModesOf(
+            known == null
+                ? null
+                : EntityState(
+                    entityId: '${card['entity']}',
+                    state: '',
+                    attributes: known,
+                  ),
+          );
+          final own = [
+            for (final x in listOf(card['features']))
+              if (x is Map && x['type'] == f) x['modes'],
+          ].first;
+          return [
+            if (all.length > 1)
+              SettingRow(
+                id: 'modes:$f',
+                parent: 'feature:$f',
+                kind: 'chips',
+                title: l.nativeDashboardsModes,
+                value: own is List
+                    ? [
+                        for (final m in own)
+                          if (all.contains(m)) '$m',
+                      ]
+                    : all,
+                options: [
+                  for (final m in all)
+                    (
+                      m,
+                      manager?.stateWord('alarm_control_panel', m) ??
+                          m.replaceAll('_', ' '),
+                    ),
+                ],
+                // All of them follows the alarm's own list.
+                apply: (v) => withFeature(
+                  f,
+                  'modes',
                   v is List && v.length < all.length ? v : null,
                 ),
               ),

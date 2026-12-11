@@ -253,13 +253,13 @@ const _updateDocsUrl =
 // The icon is a Material [IconData], or the path of an SVG asset for a
 // category named after a product with a mark of its own.
 const _categories = <(String, String, Object, String)>[
-  // Dashboards the kiosk draws itself: for now, how their buttons and
-  // sliders answer a touch.
+  // Dashboards the kiosk draws itself: the list of them and how they
+  // look and answer a touch.
   (
     'Native Dashboards',
     'Native Dashboards',
     Icons.space_dashboard_outlined,
-    'Skin, haptics and tap sounds',
+    'Dashboards and user interface',
   ),
   // How the kiosk is moved around: the drawer menu or Compass.
   ('Navigation', 'Navigation', Icons.explore_outlined, 'Classic or Compass'),

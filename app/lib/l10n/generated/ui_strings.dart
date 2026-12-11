@@ -21653,6 +21653,60 @@ abstract class UiStrings {
   /// **'Fan speed'**
   String get nativeDashboardsFanSpeed;
 
+  /// Tile feature: a bar from warm white to cool white, as Home Assistant calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'Light color temperature'**
+  String get nativeDashboardsFeatureLightColorTemp;
+
+  /// Tile feature: a bar that sets how far a cover is open, as Home Assistant calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover position'**
+  String get nativeDashboardsFeatureCoverPosition;
+
+  /// Tile feature: an off button and an on button, as Home Assistant calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle'**
+  String get nativeDashboardsFeatureToggle;
+
+  /// Tile feature: a thermostat's target temperature with a step down and a step up, as Home Assistant calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'Target temperature'**
+  String get nativeDashboardsFeatureTargetTemperature;
+
+  /// Tile feature: a lock button and an unlock button, as Home Assistant calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock commands'**
+  String get nativeDashboardsFeatureLockCommands;
+
+  /// Tile feature: a button for each mode an alarm arms in and one to disarm it, as Home Assistant calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm modes'**
+  String get nativeDashboardsFeatureAlarmModes;
+
+  /// Tile feature: a number's value with a step down and a step up or a slider, as Home Assistant calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'Numeric input'**
+  String get nativeDashboardsFeatureNumericInput;
+
+  /// Tile feature: a bar that sets a media player's volume, as Home Assistant calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'Media player volume slider'**
+  String get nativeDashboardsFeatureVolumeSlider;
+
+  /// Title of the dialog with a keypad that asks for the code of an alarm or a lock before it arms, disarms, locks or unlocks, when Home Assistant has no name for what is done.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter code'**
+  String get nativeDashboardsEnterCode;
+
   /// Thermostat feature: a button per mode, as Home Assistant calls it.
   ///
   /// In en, this message translates to:
@@ -22295,11 +22349,11 @@ abstract class UiStrings {
   /// **'Skin'**
   String get nativeDashboardsSkin;
 
-  /// Second line of the Native Dashboards entry in the settings list. Skin is the look of native dashboards (Default, Glass or Notebook), the same word as for Voice Satellite skins.
+  /// Second line of the Native Dashboards entry in the settings list. The page holds the list of native dashboards and their User Interface settings.
   ///
   /// In en, this message translates to:
-  /// **'Skin, haptics and tap sounds'**
-  String get settingsMenuNativeDashboardsSkinSummary;
+  /// **'Dashboards and user interface'**
+  String get settingsMenuNativeDashboardsSummary;
 
   /// What the User Interface page of Settings > Native Dashboards holds, under its name in the list. Skin is the look of native dashboards (Default, Glass or Notebook), the same word as for Voice Satellite skins.
   ///

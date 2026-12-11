@@ -50,6 +50,9 @@ const nativeCardTypes = {
 
 final dashboardPathPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
 
+/// The most features a Tile card draws, each in a row under its name.
+const maxTileFeatures = 3;
+
 /// How long a dashboard waits before it goes back to the view its
 /// `idle_return` names: the seconds a new one starts with, the least and
 /// the most.
@@ -625,7 +628,8 @@ class DashboardCard {
       6,
       featuresInline
           ? 1
-          : (config['vertical'] == true ? 2 : 1) + features.length.clamp(0, 2),
+          : (config['vertical'] == true ? 2 : 1) +
+                features.length.clamp(0, maxTileFeatures),
     ),
   };
 

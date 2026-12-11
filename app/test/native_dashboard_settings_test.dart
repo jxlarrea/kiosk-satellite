@@ -30,7 +30,7 @@ void main() {
     final dashboards = tester.getTopLeft(find.text('Native Dashboards').first);
     final navigation = tester.getTopLeft(find.text('Navigation').first);
     expect(dashboards.dy, lessThan(navigation.dy));
-    expect(find.text('Skin, haptics and tap sounds'), findsOneWidget);
+    expect(find.text('Dashboards and user interface'), findsOneWidget);
     await tester.tap(find.text('Native Dashboards').first);
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 120));

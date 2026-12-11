@@ -1229,6 +1229,85 @@ void main() {
     ]);
   });
 
+  testWidgets('a tile offers the features of its entity', (tester) async {
+    final context = await contextOf(tester);
+    var groups = cardSettings(context, {
+      'type': 'tile',
+      'entity': 'climate.hall',
+      'features': [
+        {'type': 'target-temperature'},
+      ],
+    }, h24: false);
+    expect(row(groups, 'feature:climate-hvac-modes').title, 'HVAC modes');
+    final target = row(groups, 'feature:target-temperature');
+    expect(target.title, 'Target temperature');
+    expect(target.value, isTrue);
+    // In the order the tile offers them, whichever was turned on last.
+    final both = row(groups, 'feature:climate-hvac-modes').apply!(true);
+    expect(both['features'], [
+      {'type': 'climate-hvac-modes'},
+      {'type': 'target-temperature'},
+    ]);
+    // The modes feature picks a dropdown or buttons, as the Thermostat
+    // card's does.
+    groups = cardSettings(context, both, h24: false);
+    expect(
+      row(groups, 'style:climate-hvac-modes').apply!('icons')['features'],
+      [
+        {'type': 'climate-hvac-modes', 'style': 'icons'},
+        {'type': 'target-temperature'},
+      ],
+    );
+
+    final titles = {
+      'light.a': {
+        'light-brightness': 'Light brightness',
+        'light-color-temp': 'Light color temperature',
+        'toggle': 'Toggle',
+      },
+      'cover.a': {
+        'cover-open-close': 'Cover open and close',
+        'cover-position': 'Cover position',
+      },
+      'lock.a': {'lock-commands': 'Lock commands'},
+      'alarm_control_panel.a': {'alarm-modes': 'Alarm modes'},
+      'media_player.a': {
+        'media-player-volume-slider': 'Media player volume slider',
+      },
+      'input_number.a': {'numeric-input': 'Numeric input'},
+    };
+    for (final MapEntry(key: entity, value: features) in titles.entries) {
+      final groups = cardSettings(context, {
+        'type': 'tile',
+        'entity': entity,
+      }, h24: false);
+      for (final MapEntry(key: type, value: title) in features.entries) {
+        expect(row(groups, 'feature:$type').title, title, reason: entity);
+      }
+    }
+
+    // Numeric input: buttons unless it is set to a slider.
+    final number = {
+      'type': 'tile',
+      'entity': 'input_number.a',
+      'features': [
+        {'type': 'numeric-input'},
+      ],
+    };
+    groups = cardSettings(context, number, h24: false);
+    final style = row(groups, 'style:numeric-input');
+    expect(style.value, 'buttons');
+    final slider = style.apply!('slider');
+    expect(slider['features'], [
+      {'type': 'numeric-input', 'style': 'slider'},
+    ]);
+    groups = cardSettings(context, slider, h24: false);
+    expect(row(groups, 'style:numeric-input').value, 'slider');
+    expect(row(groups, 'style:numeric-input').apply!('buttons')['features'], [
+      {'type': 'numeric-input'},
+    ]);
+  });
+
   testWidgets('a person shows their photo where asked', (tester) async {
     final context = await contextOf(tester);
     final badges = {

@@ -41,8 +41,10 @@ class DashboardHaSocket {
   /// Each `subscribe_entities` event, compressed as Home Assistant sends it.
   final void Function(Map event) onEntities;
 
-  /// The domains whose service names the more info dialog shows.
+  /// The domains whose service names the more info dialog shows, and
+  /// the dialog that asks for an alarm's or a lock's code.
   static const serviceDomains = {
+    'alarm_control_panel',
     'light',
     'cover',
     'lock',

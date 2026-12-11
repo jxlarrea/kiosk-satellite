@@ -12506,6 +12506,34 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsFanSpeed => 'Vitesse du ventilateur';
 
   @override
+  String get nativeDashboardsFeatureLightColorTemp => 'Température de couleur';
+
+  @override
+  String get nativeDashboardsFeatureCoverPosition => 'Position du volet';
+
+  @override
+  String get nativeDashboardsFeatureToggle => 'Basculer';
+
+  @override
+  String get nativeDashboardsFeatureTargetTemperature => 'Température cible';
+
+  @override
+  String get nativeDashboardsFeatureLockCommands => 'Commandes de la serrure';
+
+  @override
+  String get nativeDashboardsFeatureAlarmModes => 'Modes d\'alarme';
+
+  @override
+  String get nativeDashboardsFeatureNumericInput => 'Saisie numérique';
+
+  @override
+  String get nativeDashboardsFeatureVolumeSlider =>
+      'Curseur de volume du lecteur multimédia';
+
+  @override
+  String get nativeDashboardsEnterCode => 'Saisir le code';
+
+  @override
   String get nativeDashboardsHvacModes => 'Modes CVC';
 
   @override
@@ -12862,8 +12890,8 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsSkin => 'Habillage';
 
   @override
-  String get settingsMenuNativeDashboardsSkinSummary =>
-      'Habillage, vibrations et sons d\'appui';
+  String get settingsMenuNativeDashboardsSummary =>
+      'Tableaux de bord et interface utilisateur';
 
   @override
   String get nativeDashboardsUserInterfaceSkinHint =>

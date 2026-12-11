@@ -12416,6 +12416,35 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsFanSpeed => 'Швидкість вентилятора';
 
   @override
+  String get nativeDashboardsFeatureLightColorTemp =>
+      'Колірна температура світла';
+
+  @override
+  String get nativeDashboardsFeatureCoverPosition => 'Положення штори';
+
+  @override
+  String get nativeDashboardsFeatureToggle => 'Перемкнути';
+
+  @override
+  String get nativeDashboardsFeatureTargetTemperature => 'Цільова температура';
+
+  @override
+  String get nativeDashboardsFeatureLockCommands => 'Команди замка';
+
+  @override
+  String get nativeDashboardsFeatureAlarmModes => 'Режими сигналізації';
+
+  @override
+  String get nativeDashboardsFeatureNumericInput => 'Числове введення';
+
+  @override
+  String get nativeDashboardsFeatureVolumeSlider =>
+      'Повзунок гучності медіаплеєра';
+
+  @override
+  String get nativeDashboardsEnterCode => 'Введіть код';
+
+  @override
   String get nativeDashboardsHvacModes => 'Режими клімату';
 
   @override
@@ -12770,8 +12799,8 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsSkin => 'Оформлення';
 
   @override
-  String get settingsMenuNativeDashboardsSkinSummary =>
-      'Оформлення, тактильний відгук і звуки дотику';
+  String get settingsMenuNativeDashboardsSummary =>
+      'Панелі керування та інтерфейс користувача';
 
   @override
   String get nativeDashboardsUserInterfaceSkinHint =>

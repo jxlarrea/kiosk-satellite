@@ -12545,6 +12545,34 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsFanSpeed => 'Lüftergeschwindigkeit';
 
   @override
+  String get nativeDashboardsFeatureLightColorTemp => 'Lichtfarbtemperatur';
+
+  @override
+  String get nativeDashboardsFeatureCoverPosition => 'Abdeckungsposition';
+
+  @override
+  String get nativeDashboardsFeatureToggle => 'Umschalten';
+
+  @override
+  String get nativeDashboardsFeatureTargetTemperature => 'Zieltemperatur';
+
+  @override
+  String get nativeDashboardsFeatureLockCommands => 'Schlossbefehle';
+
+  @override
+  String get nativeDashboardsFeatureAlarmModes => 'Alarmmodi';
+
+  @override
+  String get nativeDashboardsFeatureNumericInput => 'Numerische Eingabe';
+
+  @override
+  String get nativeDashboardsFeatureVolumeSlider =>
+      'Lautstärkeregler des Mediaplayers';
+
+  @override
+  String get nativeDashboardsEnterCode => 'Code eingeben';
+
+  @override
   String get nativeDashboardsHvacModes => 'HVAC-Modi';
 
   @override
@@ -12901,8 +12929,8 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsSkin => 'Design';
 
   @override
-  String get settingsMenuNativeDashboardsSkinSummary =>
-      'Design, Vibration und Tastentöne';
+  String get settingsMenuNativeDashboardsSummary =>
+      'Dashboards und Benutzeroberfläche';
 
   @override
   String get nativeDashboardsUserInterfaceSkinHint =>

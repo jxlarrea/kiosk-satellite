@@ -12433,6 +12433,36 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsFanSpeed => 'Ventilatorsnelheid';
 
   @override
+  String get nativeDashboardsFeatureLightColorTemp =>
+      'Kleurtemperatuur van het licht';
+
+  @override
+  String get nativeDashboardsFeatureCoverPosition =>
+      'Positie van raambekleding';
+
+  @override
+  String get nativeDashboardsFeatureToggle => 'Schakelen';
+
+  @override
+  String get nativeDashboardsFeatureTargetTemperature => 'Doeltemperatuur';
+
+  @override
+  String get nativeDashboardsFeatureLockCommands => 'Slotopdrachten';
+
+  @override
+  String get nativeDashboardsFeatureAlarmModes => 'Alarmmodi';
+
+  @override
+  String get nativeDashboardsFeatureNumericInput => 'Numerieke invoer';
+
+  @override
+  String get nativeDashboardsFeatureVolumeSlider =>
+      'Volumeschuifregelaar van mediaspeler';
+
+  @override
+  String get nativeDashboardsEnterCode => 'Code invoeren';
+
+  @override
   String get nativeDashboardsHvacModes => 'HVAC-modi';
 
   @override
@@ -12788,8 +12818,8 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsSkin => 'Vormgeving';
 
   @override
-  String get settingsMenuNativeDashboardsSkinSummary =>
-      'Vormgeving, haptische feedback en tikgeluiden';
+  String get settingsMenuNativeDashboardsSummary =>
+      'Dashboards en gebruikersinterface';
 
   @override
   String get nativeDashboardsUserInterfaceSkinHint =>

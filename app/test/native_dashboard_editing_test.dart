@@ -218,9 +218,38 @@ void main() {
     expect(card['grid_options'], {'columns': 12, 'rows': 1});
     expect(withField(card, 'name', ''), isNot(contains('name')));
     expect(withField(card, 'name', 'Hall')['name'], 'Hall');
-    expect(tileFeaturesFor('light.a'), ['light-brightness']);
-    expect(tileFeaturesFor('fan.a'), ['fan-speed']);
-    expect(tileFeaturesFor('switch.a'), isEmpty);
+    expect(tileFeaturesFor('light.a'), [
+      'light-brightness',
+      'light-color-temp',
+      'toggle',
+    ]);
+    expect(tileFeaturesFor('fan.a'), ['fan-speed', 'toggle']);
+    expect(tileFeaturesFor('switch.a'), ['toggle']);
+    expect(tileFeaturesFor('sensor.a'), isEmpty);
+    expect(tileFeaturesFor('climate.a'), [
+      'climate-hvac-modes',
+      'target-temperature',
+    ]);
+    expect(tileFeaturesFor('lock.a'), ['lock-commands']);
+    expect(tileFeaturesFor('alarm_control_panel.a'), ['alarm-modes']);
+    expect(tileFeaturesFor('number.a'), ['numeric-input']);
+    expect(tileFeaturesFor('input_number.a'), ['numeric-input']);
+    expect(tileFeaturesFor('media_player.a'), ['media-player-volume-slider']);
+    // With what the entity can do, a feature it cannot is left out.
+    expect(
+      tileFeaturesFor('light.a', {
+        'supported_color_modes': ['brightness'],
+      }),
+      ['light-brightness', 'toggle'],
+    );
+    expect(tileFeaturesFor('cover.a'), ['cover-open-close', 'cover-position']);
+    expect(tileFeaturesFor('cover.a', {'supported_features': 3}), [
+      'cover-open-close',
+    ]);
+    expect(tileFeaturesFor('cover.a', {'supported_features': 15}), [
+      'cover-open-close',
+      'cover-position',
+    ]);
   });
 
   test('the editor undoes and redoes, and never touches the original', () {
