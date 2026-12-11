@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:kiosk_satellite/app_container.dart';
 import 'package:kiosk_satellite/core/events.dart';
+import 'package:kiosk_satellite/core/locale_dates.dart';
 import 'package:kiosk_satellite/managers/screensaver/photo_metadata.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/ui/screensaver_view.dart';
@@ -21,6 +23,35 @@ void main() {
     'iVBORw0KGgoAAAANSUhEUgAAAB4AAAAoCAIAAABmcd1FAAAALklEQVR4nO3MQQEAQAQAsHMttJJYNil4bQEWXfl2/KVXrVar1Wq1Wq1Wq9WH9QCo5QF3BVxaYAAAAABJRU5ErkJggg==',
   );
   const url = 'http://photos.local/random';
+
+  /// A JPEG that decodes, with [taken] as its EXIF capture time.
+  Uint8List dated(String taken) {
+    final plain = base64Decode(
+      '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHz/wAARCAAMABADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDNooor0DjP/9k=',
+    );
+    final tiff = <int>[
+      0x49, 0x49, 42, 0, 8, 0, 0, 0, // little endian, IFD0 at 8
+      1, 0, 0x69, 0x87, 4, 0, 1, 0, 0, 0, 26, 0, 0, 0, // Exif IFD at 26
+      0, 0, 0, 0,
+      1, 0, 0x03, 0x90, 2, 0, 20, 0, 0, 0, 44, 0, 0, 0, // DateTimeOriginal
+      0, 0, 0, 0,
+      ...ascii.encode(taken), 0,
+    ];
+    final length = tiff.length + 8;
+    return Uint8List.fromList([
+      0xFF,
+      0xD8,
+      0xFF,
+      0xE1,
+      length >> 8,
+      length & 0xFF,
+      ...ascii.encode('Exif'),
+      0,
+      0,
+      ...tiff,
+      ...plain.skip(2),
+    ]);
+  }
 
   late AppContainer c;
   var changes = 0;
@@ -37,11 +68,13 @@ void main() {
     WidgetTester tester, {
     String address = url,
     Duration retryDelay = const Duration(seconds: 30),
+    bool metadata = false,
   }) async {
     SharedPreferences.setMockInitialValues({
       'ks.screensaver.mode': 'url',
       'ks.screensaver.url_image': address,
       'ks.screensaver.url_interval_seconds': 600,
+      'ks.screensaver.url_metadata': metadata,
     });
     c = AppContainer();
     await c.settings.init();
@@ -248,6 +281,46 @@ void main() {
           requests.add(request.url);
           return http.Response.bytes(png, 200);
         }),
+      );
+    });
+  });
+
+  testWidgets('the date is the one of the photo on screen, in a later '
+      'session too (issue #1860)', (tester) async {
+    await tester.runAsync(() async {
+      final taken = [
+        '2021:07:21 10:00:00',
+        '2022:12:11 10:00:00',
+        '2023:03:05 10:00:00',
+      ];
+      Finder date(int year, int month, int day) =>
+          find.text(longDate(DateTime(year, month, day)));
+      var served = 0;
+      await http.runWithClient(
+        () async {
+          await mount(tester, metadata: true);
+          expect(date(2021, 7, 21), findsOneWidget);
+          await finish(tester);
+
+          // A new session counts its slides from 1 again.
+          await mount(tester, metadata: true);
+          expect(date(2022, 12, 11), findsOneWidget);
+          expect(date(2021, 7, 21), findsNothing);
+
+          final next = c.screensaver.stepSlide(1);
+          await drain(tester);
+          await next;
+          expect(date(2023, 3, 5), findsOneWidget);
+          final back = c.screensaver.stepSlide(-1);
+          await drain(tester);
+          await back;
+          expect(date(2022, 12, 11), findsOneWidget);
+          expect(date(2023, 3, 5), findsNothing);
+          await finish(tester);
+        },
+        () => MockClient(
+          (request) async => http.Response.bytes(dated(taken[served++]), 200),
+        ),
       );
     });
   });

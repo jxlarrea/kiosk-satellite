@@ -5377,7 +5377,7 @@ class _ImageUrlScreensaverState extends State<ImageUrlScreensaver>
               container: c,
               mode: 'url',
               slide: '${slide.serial}',
-              details: () => memoryPhotoDetails('${slide.serial}', slide.bytes),
+              details: () => memoryPhotoDetails(slide.bytes),
             ),
         ],
       ),

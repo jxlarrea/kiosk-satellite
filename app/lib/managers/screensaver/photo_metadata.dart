@@ -252,10 +252,13 @@ Future<Map<String, String>> localPhotoDetails(String path) =>
       }
     });
 
-/// A photo already in memory (the Image URL screensaver's fetch), keyed by
-/// [id] since the same address answers with a new photo every time.
-Future<Map<String, String>> memoryPhotoDetails(String id, Uint8List bytes) =>
-    _cached('memory:$id', () async => bytes);
+/// A photo already in memory (the Image URL screensaver's fetch). Read
+/// from its own bytes every time and never cached: the same address answers
+/// with a new photo on every fetch, so nothing names a photo once its slide
+/// is gone. A key from the slide's number gave a later session the lines
+/// of an earlier one (issue #1860).
+Future<Map<String, String>> memoryPhotoDetails(Uint8List bytes) async =>
+    photoExifDetails(readPhotoExif(bytes));
 
 /// A photo Home Assistant serves at [url], keyed by its media id since the
 /// signed URL changes with every resolve. A Range request asks for the head
