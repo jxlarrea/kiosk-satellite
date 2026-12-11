@@ -30,6 +30,7 @@
   "voiceCompanionInviteMessage": "De spraaksessies worden vanaf nu op dit scherm getoond. Je kunt dit altijd stoppen via Instellingen, Voice Satellite, Begeleidende schermen.",
   "voiceCompanionStatusWaiting": "Begeleidend scherm. Wachten op een uitnodiging.",
   "voiceCompanionNotPaired": "Niet gekoppeld",
+  "voiceCompanionScreen": "Begeleidend scherm",
   "voiceCompanionErrorVoiceOff": "Voice Satellite staat uit op deze kiosk",
   "voiceCompanionErrorOffline": "Die kiosk is niet online",
   "voiceCompanionErrorListed": "Die kiosk staat al in de lijst",

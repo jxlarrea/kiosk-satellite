@@ -30,6 +30,7 @@
   "voiceCompanionInviteMessage": "Od teraz jego sesje głosowe są pokazywane na tym ekranie. Możesz to zakończyć w dowolnej chwili w Ustawienia, Voice Satellite, Ekrany towarzyszące.",
   "voiceCompanionStatusWaiting": "Ekran towarzyszący. Oczekiwanie na zaproszenie.",
   "voiceCompanionNotPaired": "Niesparowany",
+  "voiceCompanionScreen": "Ekran towarzyszący",
   "voiceCompanionErrorVoiceOff": "Voice Satellite jest wyłączony na tym kiosku",
   "voiceCompanionErrorOffline": "Ten kiosk nie jest online",
   "voiceCompanionErrorListed": "Ten kiosk jest już na liście",

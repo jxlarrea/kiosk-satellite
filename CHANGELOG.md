@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Changed
+- **Voice Satellite status of a companion screen on the Overview.** On the remote admin's Overview, the Voice Satellite status of a kiosk in companion screen mode said **Connected** while it showed the voice sessions of its paired kiosk. That read as a voice satellite connected to Home Assistant, which a companion screen is not. It now says **Companion screen**. A companion screen that is not paired or not connected still says so.
+
 ## v2026.12.14 - 2026-12-11
 
 ### Added

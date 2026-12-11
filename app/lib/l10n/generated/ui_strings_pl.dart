@@ -17397,6 +17397,9 @@ class UiStringsPl extends UiStrings {
   String get voiceCompanionNotPaired => 'Niesparowany';
 
   @override
+  String get voiceCompanionScreen => 'Ekran towarzyszący';
+
+  @override
   String get voiceCompanionErrorVoiceOff =>
       'Voice Satellite jest wyłączony na tym kiosku';
 

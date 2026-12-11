@@ -30,6 +30,7 @@
   "voiceCompanionInviteMessage": "从现在起，其语音会话将显示在此屏幕上。你可以随时在设置、Voice Satellite、伴随屏幕中停止。",
   "voiceCompanionStatusWaiting": "伴随屏幕。正在等待邀请。",
   "voiceCompanionNotPaired": "未配对",
+  "voiceCompanionScreen": "伴随屏幕",
   "voiceCompanionErrorVoiceOff": "此 Kiosk 设备上的 Voice Satellite 已关闭",
   "voiceCompanionErrorOffline": "该设备不在线",
   "voiceCompanionErrorListed": "该设备已在列表中",

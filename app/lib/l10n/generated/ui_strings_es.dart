@@ -17527,6 +17527,9 @@ class UiStringsEs extends UiStrings {
   String get voiceCompanionNotPaired => 'Sin vincular';
 
   @override
+  String get voiceCompanionScreen => 'Pantalla complementaria';
+
+  @override
   String get voiceCompanionErrorVoiceOff =>
       'Voice Satellite está desactivado en este kiosko';
 

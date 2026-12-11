@@ -30129,6 +30129,12 @@ abstract class UiStrings {
   /// **'Not paired'**
   String get voiceCompanionNotPaired;
 
+  /// Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged. The state of the Voice Satellite status on a kiosk that shows another kiosk's voice sessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Companion screen'**
+  String get voiceCompanionScreen;
+
   /// Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged.
   ///
   /// In en, this message translates to:

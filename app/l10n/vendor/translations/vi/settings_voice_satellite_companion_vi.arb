@@ -31,6 +31,7 @@
   "voiceCompanionInviteMessage": "Từ giờ trở đi, các phiên thoại của thiết bị đó sẽ hiển thị trên màn hình này. Bạn có thể dừng bất cứ lúc nào trong Cài đặt, Voice Satellite, Màn hình phụ trợ.",
   "voiceCompanionStatusWaiting": "Màn hình phụ trợ. Đang chờ lời mời.",
   "voiceCompanionNotPaired": "Chưa ghép đôi",
+  "voiceCompanionScreen": "Màn hình phụ trợ",
   "voiceCompanionErrorVoiceOff": "Voice Satellite đang tắt trên kiosk này",
   "voiceCompanionErrorOffline": "Kiosk đó không trực tuyến",
   "voiceCompanionErrorListed": "Kiosk đó đã có trong danh sách",

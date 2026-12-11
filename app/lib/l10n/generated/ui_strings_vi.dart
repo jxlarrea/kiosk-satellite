@@ -17337,6 +17337,9 @@ class UiStringsVi extends UiStrings {
   String get voiceCompanionNotPaired => 'Chưa ghép đôi';
 
   @override
+  String get voiceCompanionScreen => 'Màn hình phụ trợ';
+
+  @override
   String get voiceCompanionErrorVoiceOff =>
       'Voice Satellite đang tắt trên kiosk này';
 

@@ -36132,5 +36132,11 @@
     "translation": "20b6c73abc61f626aed0b7fd23731241734ab45b9c153b26c9520a3ab515ae3d",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "voiceCompanionScreen": {
+    "source": "0d185b23014994709f53df5246625a5c070c59b076280fb95fdb0ccb1bd3ee07",
+    "translation": "27246a9a802113fa2c7a7aa63e2558401cd6a5bc4a5883e62a1b037284535d53",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

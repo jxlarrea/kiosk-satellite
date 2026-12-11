@@ -396,5 +396,6 @@ const voiceTextMessageIds = <String, String>{
   "No such companion screen": "voiceCompanionErrorNoScreen",
   "No invitation is waiting": "voiceCompanionErrorNoInvite",
   "Not a companion screen": "voiceCompanionErrorNotCompanion",
-  "Paired companion screens": "voiceCompanionPairedScreens"
+  "Paired companion screens": "voiceCompanionPairedScreens",
+  "Companion screen": "voiceCompanionScreen"
 };

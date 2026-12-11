@@ -17500,6 +17500,9 @@ class UiStringsIt extends UiStrings {
   String get voiceCompanionNotPaired => 'Non associato';
 
   @override
+  String get voiceCompanionScreen => 'Schermo complementare';
+
+  @override
   String get voiceCompanionErrorVoiceOff =>
       'Voice Satellite è disattivato su questo kiosk';
 

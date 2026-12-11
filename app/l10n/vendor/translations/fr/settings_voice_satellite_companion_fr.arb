@@ -30,6 +30,7 @@
   "voiceCompanionInviteMessage": "Ses sessions vocales s'affichent désormais sur cet écran. Vous pouvez arrêter à tout moment dans Paramètres, Voice Satellite, Écrans compagnons.",
   "voiceCompanionStatusWaiting": "Écran compagnon. En attente d'une invitation.",
   "voiceCompanionNotPaired": "Non associé",
+  "voiceCompanionScreen": "Écran compagnon",
   "voiceCompanionErrorVoiceOff": "Voice Satellite est désactivé sur ce kiosque",
   "voiceCompanionErrorOffline": "Ce kiosque n'est pas en ligne",
   "voiceCompanionErrorListed": "Ce kiosque est déjà dans la liste",

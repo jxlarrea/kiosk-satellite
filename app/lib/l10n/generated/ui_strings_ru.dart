@@ -17331,6 +17331,9 @@ class UiStringsRu extends UiStrings {
   String get voiceCompanionNotPaired => 'Не связан';
 
   @override
+  String get voiceCompanionScreen => 'Экран-компаньон';
+
+  @override
   String get voiceCompanionErrorVoiceOff =>
       'Voice Satellite выключен на этом киоске';
 

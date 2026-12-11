@@ -17553,6 +17553,9 @@ class UiStringsDe extends UiStrings {
   String get voiceCompanionNotPaired => 'Nicht gekoppelt';
 
   @override
+  String get voiceCompanionScreen => 'Begleitbildschirm';
+
+  @override
   String get voiceCompanionErrorVoiceOff =>
       'Voice Satellite ist auf diesem Kiosk ausgeschaltet';
 

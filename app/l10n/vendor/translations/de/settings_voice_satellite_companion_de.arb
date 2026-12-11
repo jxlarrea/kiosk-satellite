@@ -30,6 +30,7 @@
   "voiceCompanionInviteMessage": "Seine Sprachinteraktionen werden ab sofort auf diesem Bildschirm angezeigt. Du kannst das jederzeit unter Einstellungen, Voice Satellite, Begleitbildschirme beenden.",
   "voiceCompanionStatusWaiting": "Begleitbildschirm. Warte auf eine Einladung.",
   "voiceCompanionNotPaired": "Nicht gekoppelt",
+  "voiceCompanionScreen": "Begleitbildschirm",
   "voiceCompanionErrorVoiceOff": "Voice Satellite ist auf diesem Kiosk ausgeschaltet",
   "voiceCompanionErrorOffline": "Dieser Kiosk ist nicht online",
   "voiceCompanionErrorListed": "Dieser Kiosk ist bereits in der Liste",

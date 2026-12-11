@@ -30,6 +30,7 @@
   "voiceCompanionInviteMessage": "A partir de ahora, sus sesiones de voz se muestran en esta pantalla. Puedes dejarlo en cualquier momento en Configuración, Voice Satellite, Pantallas complementarias.",
   "voiceCompanionStatusWaiting": "Pantalla complementaria. Esperando una invitación.",
   "voiceCompanionNotPaired": "Sin vincular",
+  "voiceCompanionScreen": "Pantalla complementaria",
   "voiceCompanionErrorVoiceOff": "Voice Satellite está desactivado en este kiosko",
   "voiceCompanionErrorOffline": "Ese kiosko no está en línea",
   "voiceCompanionErrorListed": "Ese kiosko ya está en la lista",

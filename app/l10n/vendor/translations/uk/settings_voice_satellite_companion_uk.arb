@@ -30,6 +30,7 @@
   "voiceCompanionInviteMessage": "Відтепер його голосові сеанси показуються на цьому екрані. Ви можете припинити це будь-коли в Налаштування, Voice Satellite, Екрани-компаньйони.",
   "voiceCompanionStatusWaiting": "Екран-компаньйон. Очікування запрошення.",
   "voiceCompanionNotPaired": "Не пов'язано",
+  "voiceCompanionScreen": "Екран-компаньйон",
   "voiceCompanionErrorVoiceOff": "Voice Satellite вимкнено на цьому кіоску",
   "voiceCompanionErrorOffline": "Цей кіоск не в мережі",
   "voiceCompanionErrorListed": "Цей кіоск уже є у списку",

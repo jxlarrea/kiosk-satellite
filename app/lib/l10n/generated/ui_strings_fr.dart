@@ -17531,6 +17531,9 @@ class UiStringsFr extends UiStrings {
   String get voiceCompanionNotPaired => 'Non associé';
 
   @override
+  String get voiceCompanionScreen => 'Écran compagnon';
+
+  @override
   String get voiceCompanionErrorVoiceOff =>
       'Voice Satellite est désactivé sur ce kiosque';
 

@@ -510,10 +510,12 @@ function paintNativeVoice(wake, voice) {
   const words = (wake?.models || []).map((m) => m.wakeWord).filter(Boolean).join(', ');
   if (!settingOn('voice.enabled')) paintTile('voice', '', overviewText('Off'));
   else if (companionScreenOn()) {
-    // A companion screen runs no satellite: its link is what matters.
+    // A companion screen runs no satellite, so a link that is up reads as
+    // what the device is, not as a satellite that is connected. A link
+    // that is not up says why.
     const of = health.companion?.of;
-    paintTile('voice', of?.state === 'connected' ? 'on' : 'warn',
-      of ? linkText(of.state) : voiceText('Not paired'));
+    if (of?.state === 'connected') paintTile('voice', 'on', voiceText('Companion screen'));
+    else paintTile('voice', 'warn', of ? linkText(of.state) : voiceText('Not paired'));
   } else if (!settingOn('esphome.enabled') || voice?.subscribed !== true) paintTile('voice', 'warn', voiceText('Not added'));
   else if (settingOn('voice.mute')) paintTile('voice', '', voiceText('Muted'));
   else if (wake?.released && !['muted', 'native-off'].includes(wake.releaseReason)) {

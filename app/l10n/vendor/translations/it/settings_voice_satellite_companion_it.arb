@@ -30,6 +30,7 @@
   "voiceCompanionInviteMessage": "D'ora in poi le sue sessioni vocali vengono mostrate su questo schermo. Puoi interrompere in qualsiasi momento in Impostazioni, Voice Satellite, Schermi complementari.",
   "voiceCompanionStatusWaiting": "Schermo complementare. In attesa di un invito.",
   "voiceCompanionNotPaired": "Non associato",
+  "voiceCompanionScreen": "Schermo complementare",
   "voiceCompanionErrorVoiceOff": "Voice Satellite è disattivato su questo kiosk",
   "voiceCompanionErrorOffline": "Quel kiosk non è online",
   "voiceCompanionErrorListed": "Quel kiosk è già nell'elenco",

@@ -30068,5 +30068,10 @@
     "source": "c8d1e59e1e26976b2684e34968f9c9e9be6a2d47d63a6dc1a102aab239021729",
     "translation": "30aef5c0e3c8fea4011c217ddb66e0a20d11c74b221d9e41a303aa371f059876",
     "author": "Xavier Larrea"
+  },
+  "voiceCompanionScreen": {
+    "source": "0d185b23014994709f53df5246625a5c070c59b076280fb95fdb0ccb1bd3ee07",
+    "translation": "99078c4f0b853106d894026eb8c6a13e7df98c5638dd3c67420a8f4ef9ec651d",
+    "author": "Xavier Larrea"
   }
 }

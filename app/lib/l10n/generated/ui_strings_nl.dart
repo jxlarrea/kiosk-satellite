@@ -17413,6 +17413,9 @@ class UiStringsNl extends UiStrings {
   String get voiceCompanionNotPaired => 'Niet gekoppeld';
 
   @override
+  String get voiceCompanionScreen => 'Begeleidend scherm';
+
+  @override
   String get voiceCompanionErrorVoiceOff =>
       'Voice Satellite staat uit op deze kiosk';
 

@@ -16372,6 +16372,9 @@ class UiStringsZh extends UiStrings {
   String get voiceCompanionNotPaired => '未配对';
 
   @override
+  String get voiceCompanionScreen => '伴随屏幕';
+
+  @override
   String get voiceCompanionErrorVoiceOff => '此 Kiosk 设备上的 Voice Satellite 已关闭';
 
   @override
@@ -35155,6 +35158,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get voiceCompanionNotPaired => '未配对';
+
+  @override
+  String get voiceCompanionScreen => '伴随屏幕';
 
   @override
   String get voiceCompanionErrorVoiceOff => '此 Kiosk 设备上的 Voice Satellite 已关闭';

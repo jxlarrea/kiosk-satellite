@@ -5609,6 +5609,7 @@ final _messages = <String, String Function(UiStrings)>{
   'voiceCompanionInviteMessage': (s) => s.voiceCompanionInviteMessage,
   'voiceCompanionStatusWaiting': (s) => s.voiceCompanionStatusWaiting,
   'voiceCompanionNotPaired': (s) => s.voiceCompanionNotPaired,
+  'voiceCompanionScreen': (s) => s.voiceCompanionScreen,
   'voiceCompanionErrorVoiceOff': (s) => s.voiceCompanionErrorVoiceOff,
   'voiceCompanionErrorOffline': (s) => s.voiceCompanionErrorOffline,
   'voiceCompanionErrorListed': (s) => s.voiceCompanionErrorListed,
