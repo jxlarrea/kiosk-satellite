@@ -97,6 +97,8 @@ class _NativeDashboardScreensaverState
           ignoring: !widget.interactive,
           child: DashboardUiScale(
             manager: manager,
+            dashboard: dashboard,
+            viewPath: manager.screensaverViewPath,
             child: NativeDashboardScreen(
               manager: manager,
               dashboard: dashboard,

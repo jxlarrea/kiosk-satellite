@@ -49,6 +49,8 @@ The app sets `schema`, `id` and `path`. They are not shown in the editor.
 | `background.type` | `skin`, `color`, `image` |
 | `background.color` | color |
 | `background.image` | text |
+| `ui_scale` | whole number, 50 to 200 |
+| `text_scale` | whole number, 50 to 200 |
 | `visibility` | list of [conditions](#visibility-conditions) |
 
 ## Section

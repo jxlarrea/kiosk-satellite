@@ -375,6 +375,12 @@ A view takes the same conditions in **View settings**. While they are not met, N
 
 **View settings** has the view's name and icon, **Max number of sections wide**, the column widths, the margins around the view and a **Background** of its own, as described under [Dashboard settings](#dashboard-settings). Each view also has a **Header** and a **Footer**, full width rows of cards above and below its sections.
 
+**Sizing** in **View settings** gives the view a **UI scale** and a **Text scale** of its own, in place of the two under [User Interface](#user-interface). Use it to fit more controls on one view or to make another readable from across the room. Both start at **Default**, which follows those settings. Pick **Custom** and set **Scale** from 50% to 200%. It starts at the value of the setting, so nothing changes until you set it.
+
+- The view's scales apply while the view is on screen: to its cards, the docks and the popups and dialogs opened on it. The docks change size between two views with different UI scales.
+- The scales are part of the dashboard, so they are shared with the dashboard in a fleet. Every kiosk shows the view at its scale, whatever the kiosk's own settings are.
+- In a dashboard's file they are `ui_scale` and `text_scale` on the view, in percent.
+
 ### Dashboard settings
 
 **Dashboard settings** has what belongs to the whole dashboard. In the kiosk's editor it is the gear at the start of the bar. On a narrow screen such as a phone it is in the view menu, under **Add view**.
@@ -531,8 +537,8 @@ In a fleet that shares native dashboards, the new dashboard is saved on the flee
 | Skin | The look of the cards: **Default**, **Glass**, **Notebook**, **Wood** or a skin from a plugin. |
 | Background | The skin's own background, a color, an image on the kiosk or an image URL. A dashboard or a view can have its own under **Background** in [Dashboard settings](#dashboard-settings) and **View settings**. |
 | Refresh image | For an image URL, the minutes between fetches of the image, such as a new photo from a service like Picsum. 0 fetches it only when the address is saved. |
-| UI scale | The size of the cards and everything in them. |
-| Text scale | The size of the text. |
+| UI scale | The size of the cards and everything in them. A view can have its own under **Sizing** in [View settings](#views). |
+| Text scale | The size of the text. A view can have its own under **Sizing** in [View settings](#views). |
 | Enable haptics | A short vibration on a tap, with its strength. |
 | Play tap sounds | A sound on a tap, with its volume. |
 

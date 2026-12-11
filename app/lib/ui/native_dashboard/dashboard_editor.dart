@@ -4238,6 +4238,8 @@ class _ViewSettingsPanelState extends State<ViewSettingsPanel> {
               context,
               view,
               edges: (side) => m.edge(view, side).round(),
+              uiScale: (widget.manager.uiScale.value * 100).round(),
+              textScale: (widget.manager.textScale.value * 100).round(),
             ),
             open: _open,
             onToggle: (key) => setState(() => _open = _open == key ? '' : key),

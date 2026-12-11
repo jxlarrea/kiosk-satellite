@@ -313,6 +313,18 @@ class NativeDashboard {
 /// The kinds of background a dashboard or a view can have of its own.
 const ownBackgroundKinds = ['skin', 'color', 'image'];
 
+/// The least and the most a view's own `ui_scale` and `text_scale` can be,
+/// in percent: the range of the two settings under Settings > Native
+/// Dashboards.
+const ownScaleLeast = 50;
+const ownScaleMost = 200;
+
+/// A view's own `ui_scale` or `text_scale` ([raw]) as a whole percent from
+/// [ownScaleLeast] to [ownScaleMost], or null when it has none.
+int? ownScalePercent(Object? raw) => raw is num && raw.isFinite
+    ? raw.round().clamp(ownScaleLeast, ownScaleMost)
+    : null;
+
 class DashboardView {
   DashboardView._(this.raw, this.path, this.sections, this.header, this.footer);
 
@@ -367,6 +379,19 @@ class DashboardView {
   /// of its dashboard's. Null takes the dashboard's.
   ({String kind, String value})? get background =>
       ownBackground(raw['background']);
+
+  /// The UI scale and the Text scale of this view alone as fractions, from
+  /// its `ui_scale` and `text_scale` in percent, in place of the ones
+  /// under Settings > Native Dashboards while the view is on screen. Null
+  /// takes the one of Settings.
+  double? get uiScale => switch (ownScalePercent(raw['ui_scale'])) {
+    final int percent => percent / 100,
+    null => null,
+  };
+  double? get textScale => switch (ownScalePercent(raw['text_scale'])) {
+    final int percent => percent / 100,
+    null => null,
+  };
 
   /// The room the view keeps from the screen's edge on [side] (`top`,
   /// `left`, `bottom` or `right`) in logical pixels, from its `margins`.

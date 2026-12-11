@@ -157,6 +157,7 @@ void main() {
       'general',
       'layout',
       'margins',
+      'sizing',
       'background',
       'visibility',
     ]);

@@ -2849,10 +2849,14 @@ List<SettingGroup> sectionSettings(
 
 /// The settings of [view], as the view settings panel groups them.
 /// [edges] gives the room each side keeps by default on this screen.
+/// [uiScale] and [textScale] are the two scales under Settings > Native
+/// Dashboards in percent, which a scale of the view's own starts from.
 List<SettingGroup> viewSettings(
   BuildContext context,
   DashboardView view, {
   required int Function(String side) edges,
+  int uiScale = 100,
+  int textScale = 100,
 }) {
   final l = l10n(context);
   final raw = view.raw;
@@ -2924,6 +2928,45 @@ List<SettingGroup> viewSettings(
             side: v,
           }),
         ),
+    ]),
+    // The view's own UI scale and Text scale, in place of the two under
+    // Settings > Native Dashboards while the view is on screen. Default
+    // writes nothing, so the view follows Settings.
+    SettingGroup('sizing', l.nativeDashboardsSizing, [
+      for (final (key, title, settings) in [
+        ('ui_scale', l.settingNativeDashboardsUiScaleTitle, uiScale),
+        ('text_scale', l.settingSendspinFullscreenTextScaleTitle, textScale),
+      ]) ...[
+        SettingRow(
+          id: key,
+          kind: 'select',
+          title: title,
+          value: ownScalePercent(raw[key]) == null ? '' : 'own',
+          options: [
+            ('', l.nativeDashboardsThemeDefault),
+            ('own', l.calendarColorCustom),
+          ],
+          // Its own starts at the one of Settings, so nothing moves until
+          // it is changed.
+          apply: (v) => set(
+            key,
+            v == 'own' ? ownScalePercent(raw[key]) ?? settings : null,
+          ),
+        ),
+        if (ownScalePercent(raw[key]) case final own?)
+          SettingRow(
+            id: '${key}_value',
+            kind: 'step',
+            title: l.screensaverOverlayScale,
+            value: own,
+            shown: '$own %',
+            min: ownScaleLeast,
+            max: ownScaleMost,
+            step: 5,
+            parent: key,
+            apply: (v) => set(key, v),
+          ),
+      ],
     ]),
     // The view's own background, over its dashboard's.
     SettingGroup(

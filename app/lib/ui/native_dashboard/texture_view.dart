@@ -5,6 +5,24 @@ import 'package:flutter/material.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
 import '../compass/compass_touch_claims.dart';
 
+/// The UI scale the dashboard under it is drawn at, the view's own or the
+/// one of Settings, for what draws in the screen's own pixels.
+class DashboardScaleScope extends InheritedWidget {
+  const DashboardScaleScope({
+    super.key,
+    required this.scale,
+    required super.child,
+  });
+
+  final double scale;
+
+  static double? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<DashboardScaleScope>()?.scale;
+
+  @override
+  bool updateShouldNotify(DashboardScaleScope old) => old.scale != scale;
+}
+
 /// A texture card's surface: what a plugin's renderer draws on Android,
 /// shown at the card's size in pixels. The renderer draws only while the
 /// card shows: a view kept built off screen, or under the screensaver,
@@ -25,7 +43,8 @@ class PluginTextureView extends StatefulWidget {
   final Map<String, Object?> args;
   final bool touch;
 
-  /// The dashboard's UI scale, which draws everything that much larger.
+  /// The dashboard's UI scale, which draws everything that much larger,
+  /// where no [DashboardScaleScope] above says the one it is drawn at.
   final double scale;
 
   @override
@@ -58,7 +77,9 @@ class _PluginTextureViewState extends State<PluginTextureView> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _density = MediaQuery.devicePixelRatioOf(context) * widget.scale;
+    _density =
+        MediaQuery.devicePixelRatioOf(context) *
+        (DashboardScaleScope.maybeOf(context) ?? widget.scale);
     // A view kept built but not shown, or covered, draws nothing.
     final shown = TickerMode.valuesOf(context).enabled;
     if (shown != _shown) {

@@ -158,7 +158,7 @@ class _PopupSheetState extends State<_PopupSheet>
     final screen = screenClassOf(size);
     final metrics = DashboardMetrics.of(
       screen,
-    ).withTextScale(m.textScale.value);
+    ).withTextScale(m.textScaleOf(m.viewOnScreen));
     final t = DashboardTheme.of(context, id: m.themeId.value);
     final radius = t.cardRadius;
     final dashboard = m.current.value ?? m.home.value;

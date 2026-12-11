@@ -792,6 +792,8 @@ void main() {
         'column_widths': [60, 40],
         'margins': {'top': 8, 'left': 8, 'bottom': 8, 'right': 8},
         'background': {'type': 'image', 'image': '/local/wall.jpg'},
+        'ui_scale': 125,
+        'text_scale': 90,
         'visibility': [_state],
         'sections': [
           {

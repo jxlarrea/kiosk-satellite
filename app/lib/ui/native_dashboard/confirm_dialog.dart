@@ -57,7 +57,7 @@ class _ConfirmDialog extends StatelessWidget {
     final size = MediaQuery.sizeOf(context);
     final metrics = DashboardMetrics.of(
       screenClassOf(size),
-    ).withTextScale(manager.textScale.value);
+    ).withTextScale(manager.textScaleOf(manager.viewOnScreen));
     final t = DashboardTheme.of(context, id: manager.themeId.value);
     final scope = CardScope(manager, t, metrics);
     // The dialog is a card of the theme, as the more info dialog is.

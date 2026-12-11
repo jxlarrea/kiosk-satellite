@@ -218,6 +218,8 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
               context,
               view,
               edges: (side) => m.edge(view, side).round(),
+              uiScale: (widget.manager.uiScale.value * 100).round(),
+              textScale: (widget.manager.textScale.value * 100).round(),
             ),
             part: view.raw,
             title: l.nativeDashboardsViewSettings,
@@ -897,9 +899,11 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
         : [_viewOf(next, target, null)];
     final manager = widget.manager;
     final own = MediaQuery.sizeOf(context);
-    final ui = manager.uiScale.value;
+    // This kiosk's size at the UI scale of each view checked, its own or
+    // the one of Settings.
     final sizes = <Size>{
-      Size(own.width / ui, own.height / ui),
+      for (final ui in {for (final v in views) manager.uiScaleOf(v)})
+        Size(own.width / ui, own.height / ui),
       ..._checkedSizes,
     };
     // What a frame reports besides a part that failed to build: a layout
@@ -1070,8 +1074,9 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
     final own = MediaQuery.sizeOf(context);
     // At the UI scale the dashboard lays out on a screen that many times
     // smaller and draws that many times larger: the picture keeps its
-    // pixels and the browser its frame, told the scale.
-    final ui = manager.uiScale.value;
+    // pixels and the browser its frame, told the scale. The view's own
+    // scale stands in for the one of Settings.
+    final ui = manager.uiScaleOf(view);
     final width = size('width', own.width, 240, 3840) / ui;
     final screen = size('height', own.height, 240, 2160) / ui;
     final ratio = size('ratio', 1, 1, 2) * ui;
@@ -1082,7 +1087,7 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
     };
     final key =
         '${d.id}|$width|$screen|$ratio|$dark|${manager.themeId.value}|'
-        '${dashboardSkins.version}|${manager.textScale.value}';
+        '${dashboardSkins.version}|${manager.textScaleOf(view)}';
     var session = _session;
     final fresh = session == null || session.key != key;
     if (fresh) {
@@ -1457,13 +1462,13 @@ class _EditPicture extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = DashboardTheme.of(context, id: manager.themeId.value);
-    final m0 = DashboardMetrics.of(
-      screenClassOf(screen),
-    ).withTextScale(manager.textScale.value);
-    final cardRadius = theme.cardRadius;
-    final m = cardRadius == null ? m0 : m0.withRadius(cardRadius);
     final editor = DashboardEditor(input.doc);
     final view = editor.dashboard.view(input.path);
+    final m0 = DashboardMetrics.of(
+      screenClassOf(screen),
+    ).withTextScale(manager.textScaleOf(view));
+    final cardRadius = theme.cardRadius;
+    final m = cardRadius == null ? m0 : m0.withRadius(cardRadius);
     final scope = CardScope(
       manager,
       theme,

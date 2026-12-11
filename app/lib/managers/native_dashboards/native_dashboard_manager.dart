@@ -194,6 +194,55 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   final uiScale = ValueNotifier<double>(1);
   final textScale = ValueNotifier<double>(1);
 
+  /// The UI scale and the Text scale [view] is drawn at: its own
+  /// ([DashboardView.uiScale] and [DashboardView.textScale]), else the
+  /// one of Settings.
+  double uiScaleOf(DashboardView? view) => view?.uiScale ?? uiScale.value;
+  double textScaleOf(DashboardView? view) => view?.textScale ?? textScale.value;
+
+  /// The view of [dashboard] that [path] holds, from the working copy
+  /// while that dashboard is in edit mode, so a scale changed there shows
+  /// at once. Null with no dashboard.
+  DashboardView? shownView(
+    NativeDashboard? dashboard,
+    ValueListenable<String?>? path,
+  ) {
+    if (dashboard == null) return null;
+    final edited = editor.value?.dashboard;
+    final d = edited != null && edited.id == dashboard.id ? edited : dashboard;
+    return d.view(path?.value);
+  }
+
+  /// The view on screen: the Native Dashboard screensaver's while it is
+  /// up, else the one of the dashboard opened over the kiosk, else the
+  /// start dashboard's. A popup, a more info dialog and a question take
+  /// its scales.
+  DashboardView? get viewOnScreen {
+    if (screensaver.value case final d?) {
+      return shownView(d, screensaverViewPath);
+    }
+    final on = _onScreen;
+    return on == null ? null : shownView(on.dashboard, on.path);
+  }
+
+  /// Moves when the scales of a view on screen may have: one of the two
+  /// settings, the dashboard or the view on screen, or an edit.
+  late final Listenable scaleChanges = Listenable.merge([
+    uiScale,
+    textScale,
+    current,
+    viewPath,
+    home,
+    homeViewPath,
+    editor,
+    screensaver,
+    screensaverViewPath,
+    _edits,
+  ]);
+
+  /// Moved by every change of the dashboard in edit mode.
+  final _edits = _Moves();
+
   /// The kiosk's screen in logical pixels, which a dashboard made here
   /// records as `created_size` for the editor to open at. Set by the
   /// kiosk screen.
@@ -1630,6 +1679,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   }
 
   void _follow() {
+    // An edit can change a view's own scales.
+    _edits.moved();
     _dropOldForecasts();
     _dropOldTemplates();
     final ids = _visibleIds;
@@ -3240,3 +3291,8 @@ String templateText(Object? result) => switch (result) {
 /// need no Home Assistant to show.
 bool isTemplate(String text) =>
     text.contains('{{') || text.contains('{%') || text.contains('{#');
+
+/// A listenable its owner moves by hand.
+class _Moves extends ChangeNotifier {
+  void moved() => notifyListeners();
+}

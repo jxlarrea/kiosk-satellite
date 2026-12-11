@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'dashboard_skins.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../../app_container.dart';
 import '../../managers/native_dashboards/dashboard_conditions.dart';
@@ -18,6 +20,7 @@ import 'dashboard_layout.dart';
 import 'dock_widgets.dart';
 import 'dashboard_theme.dart';
 import 'glass_material.dart';
+import 'texture_view.dart';
 
 /// Whether the screensaver's view [view] covers a native dashboard, which
 /// then stops drawing and animating until it ends. Dim only lowers the
@@ -47,6 +50,8 @@ class NativeDashboardOverlay extends StatelessWidget {
       return Positioned.fill(
         child: DashboardUiScale(
           manager: container.nativeDashboards,
+          dashboard: dashboard,
+          viewPath: container.nativeDashboards.viewPath,
           child: NativeDashboardScreen(
             manager: container.nativeDashboards,
             dashboard: dashboard,
@@ -103,6 +108,8 @@ class NativeDashboardHome extends StatelessWidget {
       final editor = manager.editingHome ? manager.editor.value : null;
       return DashboardUiScale(
         manager: manager,
+        dashboard: dashboard,
+        viewPath: manager.homeViewPath,
         child: NativeDashboardScreen(
           manager: manager,
           dashboard: dashboard,
@@ -114,26 +121,93 @@ class NativeDashboardHome extends StatelessWidget {
   );
 }
 
-/// [child] at Settings > Native Dashboards' UI scale: laid out as on a
-/// screen that many times smaller, so the columns and the docks follow,
-/// and drawn that many times larger, touches included.
-class DashboardUiScale extends StatelessWidget {
+/// [child] at the UI scale of the view it shows: the view's own, else the
+/// one under Settings > Native Dashboards. It is laid out as on a screen
+/// that many times smaller, so the columns and the docks follow, and drawn
+/// that many times larger, touches included.
+class DashboardUiScale extends StatefulWidget {
   const DashboardUiScale({
     super.key,
     required this.manager,
     required this.child,
+    this.dashboard,
+    this.viewPath,
   });
 
   final NativeDashboardManager manager;
   final Widget child;
 
+  /// The dashboard [child] draws and the path of its view on screen. Left
+  /// out by what lies over a dashboard, a popup, a more info dialog and a
+  /// question, which take the scale of the view on screen
+  /// ([NativeDashboardManager.viewOnScreen]).
+  final NativeDashboard? dashboard;
+  final ValueListenable<String?>? viewPath;
+
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<double>(
-    valueListenable: manager.uiScale,
-    builder: (context, scale, child) {
-      if (scale == 1) return child!;
-      final mq = MediaQuery.of(context);
-      return LayoutBuilder(
+  State<DashboardUiScale> createState() => _DashboardUiScaleState();
+}
+
+class _DashboardUiScaleState extends State<DashboardUiScale> {
+  late double _scale = _read();
+
+  /// Keeps [DashboardUiScale.child] as built when a view switch moves it
+  /// into or out of the box that scales it, so the dashboard's kept views
+  /// and an open settings panel stay.
+  final _child = GlobalKey();
+
+  double _read() {
+    final m = widget.manager;
+    return m.uiScaleOf(
+      widget.dashboard == null
+          ? m.viewOnScreen
+          : m.shownView(widget.dashboard, widget.viewPath),
+    );
+  }
+
+  void _moved() {
+    if (!mounted || _read() == _scale) return;
+    // Heard while the frame builds, as when a screensaver sets its view:
+    // taken once the frame is done.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => _moved());
+      return;
+    }
+    setState(() => _scale = _read());
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.manager.scaleChanges.addListener(_moved);
+  }
+
+  @override
+  void didUpdateWidget(DashboardUiScale old) {
+    super.didUpdateWidget(old);
+    if (old.manager != widget.manager) {
+      old.manager.scaleChanges.removeListener(_moved);
+      widget.manager.scaleChanges.addListener(_moved);
+    }
+    _scale = _read();
+  }
+
+  @override
+  void dispose() {
+    widget.manager.scaleChanges.removeListener(_moved);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = _scale;
+    final child = KeyedSubtree(key: _child, child: widget.child);
+    if (scale == 1) return DashboardScaleScope(scale: 1, child: child);
+    final mq = MediaQuery.of(context);
+    return DashboardScaleScope(
+      scale: scale,
+      child: LayoutBuilder(
         builder: (context, box) => FittedBox(
           fit: BoxFit.fill,
           alignment: Alignment.topLeft,
@@ -147,14 +221,13 @@ class DashboardUiScale extends StatelessWidget {
                 viewPadding: mq.viewPadding / scale,
                 viewInsets: mq.viewInsets / scale,
               ),
-              child: child!,
+              child: child,
             ),
           ),
         ),
-      );
-    },
-    child: child,
-  );
+      ),
+    );
+  }
 }
 
 class NativeDashboardScreen extends StatefulWidget {
@@ -196,7 +269,17 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
   /// Each kept view's cards as last built, and what they were built from.
   /// A view switch reuses them as they are, so Flutter rebuilds none of
   /// their cards: only which view is offstage changes.
-  final _bodies = <String, (Object, Widget)>{};
+  final _bodies = <String, (Object, Widget, NativeDashboard)>{};
+
+  /// The UI scale and the Text scale [view] is drawn at.
+  (double, double) _scalesOf(DashboardView view) =>
+      (widget.manager.uiScaleOf(view), widget.manager.textScaleOf(view));
+
+  /// The scales of the view last on screen, and whether the views kept
+  /// built at the scales of the one that just took its place wait a frame
+  /// to be built.
+  (double, double)? _scales;
+  bool _settling = false;
 
   /// The views to keep built with [current] on screen: the ones visited,
   /// and after the first frame the others in the dashboard's order, as
@@ -239,6 +322,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
       _kept.clear();
       _bodies.clear();
       _warmed = false;
+      _scales = null;
     }
   }
 
@@ -285,9 +369,6 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
         widget.manager.textScale,
       ]),
       builder: (context, _) {
-        final m = DashboardMetrics.of(
-          screen,
-        ).withTextScale(widget.manager.textScale.value);
         final theme = DashboardTheme.of(
           context,
           id: widget.manager.themeId.value,
@@ -295,11 +376,6 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
         // A theme can round its cards its own way (Home Assistant's
         // ha-card radius).
         final cardRadius = theme.cardRadius;
-        final baseScope = CardScope(
-          widget.manager,
-          theme,
-          cardRadius == null ? m : m.withRadius(cardRadius),
-        );
         final page = Material(
           // The backdrop under it draws the background.
           color: Colors.transparent,
@@ -326,7 +402,16 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                 final dashboard = editor?.dashboard ?? widget.dashboard;
                 final path = widget.viewPath.value;
                 final view = dashboard.view(path);
-                final scope = baseScope.on(dashboard, widget.viewPath);
+                // The text at the view's own Text scale, else the one of
+                // Settings.
+                final m = DashboardMetrics.of(
+                  screen,
+                ).withTextScale(widget.manager.textScaleOf(view));
+                final scope = CardScope(
+                  widget.manager,
+                  theme,
+                  cardRadius == null ? m : m.withRadius(cardRadius),
+                ).on(dashboard, widget.viewPath);
                 // Visibility conditions re-check as what they read changes.
                 return ListenableBuilder(
                   listenable: widget.manager.visibilityChanges(dashboard, view),
@@ -417,9 +502,43 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                             ),
                                       ],
                                     );
+                                    // A view first shown at scales of
+                                    // its own builds alone: the others at
+                                    // its scales come a frame later.
+                                    final scales = _scalesOf(view);
+                                    if (_scales != null &&
+                                        _scales != scales &&
+                                        !_settling) {
+                                      _settling = true;
+                                      WidgetsBinding.instance
+                                          .addPostFrameCallback((_) {
+                                            if (!mounted) return;
+                                            setState(() => _settling = false);
+                                          });
+                                    }
+                                    _scales = scales;
                                     // No fade at the edges: the cards end
                                     // where the screen does.
                                     Widget body(DashboardView v) {
+                                      final kept = _bodies[v.path];
+                                      if (v.path != view.path) {
+                                        // A view at other scales than the
+                                        // one on screen is laid out and
+                                        // built at its own size, so only
+                                        // while it shows. Until then it
+                                        // keeps the cards it last showed.
+                                        if (_scalesOf(v) != scales) {
+                                          if (kept != null &&
+                                              identical(kept.$3, dashboard)) {
+                                            return kept.$2;
+                                          }
+                                          _bodies.remove(v.path);
+                                          return const SizedBox.shrink();
+                                        }
+                                        if (kept == null && _settling) {
+                                          return const SizedBox.shrink();
+                                        }
+                                      }
                                       final layout = layoutView(
                                         v,
                                         box.maxWidth,
@@ -442,7 +561,6 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                         layout.height,
                                         _Placements(layout.cards),
                                       );
-                                      final kept = _bodies[v.path];
                                       if (kept != null && kept.$1 == made) {
                                         return kept.$2;
                                       }
@@ -474,7 +592,11 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                           ),
                                         ),
                                       );
-                                      _bodies[v.path] = (made, built);
+                                      _bodies[v.path] = (
+                                        made,
+                                        built,
+                                        dashboard,
+                                      );
                                       return built;
                                     }
 

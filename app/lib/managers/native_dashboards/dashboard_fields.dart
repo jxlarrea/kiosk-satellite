@@ -265,6 +265,9 @@ const _ownBackground = Field(
   },
 );
 
+/// A view's own UI scale or Text scale, in percent.
+const _ownScale = Field('i', min: ownScaleLeast, max: ownScaleMost);
+
 /// The keys of the dashboard itself. `schema`, `id` and `path` are the
 /// app's to set, and `views` and `docks` are checked part by part.
 const dashboardFields = <String, Field>{
@@ -316,6 +319,8 @@ const viewFields = <String, Field>{
   'max_columns': Field('i', min: 1, max: 4),
   'column_widths': Field('l', items: Field('n', min: 0.001)),
   'background': _ownBackground,
+  'ui_scale': _ownScale,
+  'text_scale': _ownScale,
   'visibility': _conditions,
 };
 
