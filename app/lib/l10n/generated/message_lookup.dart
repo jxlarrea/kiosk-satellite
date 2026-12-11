@@ -930,6 +930,11 @@ final _messages = <String, String Function(UiStrings)>{
   'libraryGroup': (s) => s.libraryGroup,
   'libraryGroupAll': (s) => s.libraryGroupAll,
   'libraryGroupHint': (s) => s.libraryGroupHint,
+  'libraryMove': (s) => s.libraryMove,
+  'libraryMoveTo': (s) => s.libraryMoveTo,
+  'libraryMoveHint': (s) => s.libraryMoveHint,
+  'libraryMoveFailed': (s) => s.libraryMoveFailed,
+  'libraryMoved': (s) => s.libraryMoved,
   'settingKioskAllowMusicLibraryDescription': (s) =>
       s.settingKioskAllowMusicLibraryDescription,
   'libraryPageHint': (s) => s.libraryPageHint,

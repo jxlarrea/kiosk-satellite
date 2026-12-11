@@ -3551,6 +3551,27 @@ class UiStringsDe extends UiStrings {
       'Gruppierte Lautsprecher spielen dieselbe Musik synchron.';
 
   @override
+  String get libraryMove => 'Verschieben';
+
+  @override
+  String get libraryMoveTo => 'Musik verschieben nach';
+
+  @override
+  String get libraryMoveHint =>
+      'Die Warteschlange läuft auf dem gewählten Lautsprecher weiter.';
+
+  @override
+  String get libraryMoveFailed => 'Die Musik wurde nicht verschoben.';
+
+  @override
+  String get libraryMoved => 'Musik verschoben';
+
+  @override
+  String libraryMovedTo(String speaker) {
+    return 'Wiedergabe auf $speaker';
+  }
+
+  @override
   String libraryGroupName(String speaker, String count) {
     return '$speaker + $count';
   }

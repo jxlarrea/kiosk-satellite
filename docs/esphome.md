@@ -375,7 +375,7 @@ The action saves the level without enabling **Screensaver brightness**. When tha
 
 ## Media player actions
 
-Two actions follow a player from an automation, the way the Media Player page's Player source and Player rows do by hand. Both come with **Expose kiosk entities**, under the same device as the notification action.
+Three actions work with the player the kiosk follows from an automation. Two do what the Media Player page's Player source and Player rows do by hand and the third moves that player's music to another speaker. All three come with **Expose kiosk entities**, under the same device as the notification action.
 
 `esphome.<node name>_media_player_list` takes no arguments and answers with every player the kiosk can follow, read through `response_variable`: each with its `source` (`device`, `home_assistant`, `music_assistant` or `sonos`), its `name`, its `id` and whether it is `available`, plus `current`, the pick in force. A Sonos room's id is the serial the Sonos page shows under its address.
 
@@ -392,7 +392,19 @@ Two actions follow a player from an automation, the way the Media Player page's 
     player: ""
 ```
 
-A name that two players share goes to the available one. On the [remote API](remote-api.md) the same two are the `mediaPlayers` and `mediaPlayerSet` commands.
+`esphome.<node name>_media_player_move` takes a `player`, a Music Assistant player by its name as listed or by its id, and moves the music of the followed player to it. The queue continues there from the same point. It keeps playing if it was playing and stays paused if it was paused. The followed player stays the same, as with **Move** in the Music Library's [Speakers](music-library.md#moving-music). To follow the music as well, call `media_player_set` after it. The action answers with the player the music moved to.
+
+```yaml
+- action: esphome.kitchen_tablet_media_player_move
+  data:
+    player: Patio
+```
+
+The action fails when the followed player is not a Music Assistant player or the kiosk's own Sendspin player, when nothing is in its queue or when Music Assistant refuses the move. The kiosk's own player cannot be the `player`.
+
+Music Assistant carries out the move, so a group as the source or as the target follows its rules. For example, moving to a speaker in a group that another speaker leads takes it out of that group. See [Moving music](music-library.md#moving-music).
+
+A name that two players share goes to the available one. On the [remote API](remote-api.md) the same three are the `mediaPlayers`, `mediaPlayerSet` and `mediaPlayerMove` commands.
 
 The followed player's buttons and sensors (see [Controls](#controls)) have remote API twins too: `sendspinControl` with a `command` of `play`, `pause`, `toggle`, `next` or `previous`, and `mediaPlayerState` for the state, title, artist and source.
 

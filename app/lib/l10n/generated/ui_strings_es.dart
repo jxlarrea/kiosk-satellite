@@ -3535,6 +3535,26 @@ class UiStringsEs extends UiStrings {
       'Los altavoces agrupados reproducen la misma música sincronizada.';
 
   @override
+  String get libraryMove => 'Mover';
+
+  @override
+  String get libraryMoveTo => 'Mover música a';
+
+  @override
+  String get libraryMoveHint => 'La cola continúa en el altavoz que elijas.';
+
+  @override
+  String get libraryMoveFailed => 'La música no se movió.';
+
+  @override
+  String get libraryMoved => 'Música movida';
+
+  @override
+  String libraryMovedTo(String speaker) {
+    return 'Reproduciendo en $speaker';
+  }
+
+  @override
   String libraryGroupName(String speaker, String count) {
     return '$speaker + $count';
   }

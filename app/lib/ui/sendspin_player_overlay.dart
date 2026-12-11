@@ -13,6 +13,7 @@ import 'lyrics_view.dart';
 import 'resized_image.dart';
 import 'theme.dart';
 import 'thumb_cache.dart';
+import 'toast.dart';
 
 import '../app_container.dart';
 import '../core/app_locales.dart';
@@ -2397,6 +2398,13 @@ class _GroupMenuState extends State<_GroupMenu> {
   /// here stands until then.
   final _levels = <String, double>{};
 
+  /// Whether the menu lists where the music can move to instead of the
+  /// group (issue #1857), the pick a move is on its way to and why the
+  /// last one did not go through.
+  bool _moveList = false;
+  String? _moving;
+  String? _moveError;
+
   @override
   void initState() {
     super.initState();
@@ -2480,6 +2488,50 @@ class _GroupMenuState extends State<_GroupMenu> {
             )
           : m,
   ]);
+
+  /// Where the music can move to: every listed player outside the
+  /// group. This device's own player is none of them, whatever name it
+  /// is listed under.
+  List<_MoveTarget> get _moveTargets {
+    final sendspin = widget.container.sendspin;
+    final group = _group;
+    return [
+      for (final m in _members)
+        if (!m.inGroup &&
+            m.id != group?.selfId &&
+            m.id != group?.leaderId &&
+            !sendspin.isOwnPlayer(m.id))
+          _MoveTarget(pick: 'ma:${m.id}', name: m.name, available: m.available),
+    ];
+  }
+
+  Future<void> _move(_MoveTarget target) async {
+    final s = l10n(context);
+    // The menu closes with the move, so the message outlives it.
+    final overlay = Overlay.of(context, rootOverlay: true);
+    setState(() {
+      _moving = target.pick;
+      _moveError = null;
+    });
+    final error = await widget.container.sendspin.moveMusic(target.pick);
+    if (error == null) {
+      showToastIn(
+        overlay,
+        title: s.libraryMoved,
+        message: s.libraryMovedTo(target.name),
+        kind: ToastKind.success,
+      );
+    }
+    if (!mounted) return;
+    if (error == null) {
+      Navigator.of(context).pop();
+      return;
+    }
+    setState(() {
+      _moving = null;
+      _moveError = error;
+    });
+  }
 
   /// A player's own volume: a slider and its level, lined up under the
   /// player's name [indent] in. Sent when the finger lifts, as the view's
@@ -2572,191 +2624,386 @@ class _GroupMenuState extends State<_GroupMenu> {
     );
     final left = widget.anchor.left.clamp(12.0, screen.width - width - 12);
     final top = widget.anchor.bottom + 8;
-    return Align(
-      alignment: Alignment.topLeft,
-      child: Padding(
-        padding: EdgeInsets.only(left: left, top: top),
-        child: Material(
-          key: const ValueKey('speaker-group-menu'),
-          color: const Color(0xF0202020),
-          elevation: 8,
-          borderRadius: BorderRadius.circular(16),
-          clipBehavior: Clip.antiAlias,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: width,
-              maxWidth: width,
-              maxHeight: min(
-                screen.height * 0.7,
-                max(
-                  0,
-                  screen.height -
-                      top -
-                      MediaQuery.paddingOf(context).bottom -
-                      12,
+    // Music Assistant's queues are the ones that move, to its own
+    // players, and only with a speaker to move them to.
+    final canMove =
+        !_loading &&
+        widget.container.sendspin.moveAvailable &&
+        _moveTargets.any((t) => t.available);
+    return PopScope(
+      // A move on its way is not left behind: its answer decides.
+      canPop: _moving == null,
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: Padding(
+          padding: EdgeInsets.only(left: left, top: top),
+          child: Material(
+            key: const ValueKey('speaker-group-menu'),
+            color: const Color(0xF0202020),
+            elevation: 8,
+            borderRadius: BorderRadius.circular(16),
+            clipBehavior: Clip.antiAlias,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: width,
+                maxWidth: width,
+                maxHeight: min(
+                  screen.height * 0.7,
+                  max(
+                    0,
+                    screen.height -
+                        top -
+                        MediaQuery.paddingOf(context).bottom -
+                        12,
+                  ),
                 ),
               ),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    16 * scale,
-                    14 * scale,
-                    16 * scale,
-                    10 * scale,
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.speaker_group_outlined,
-                        color: Colors.white70,
-                        size: 20 * scale,
-                      ),
-                      SizedBox(width: 10 * scale),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              group?.leaderName ??
-                                  widget.container.sendspin.playerChipName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: titleStyle,
-                            ),
-                            // Another player's name over this one's
-                            // menu: say why.
-                            if (group != null && !group.leads)
-                              Text(
-                                mediaText(context, 'Leads the group'),
-                                style: TextStyle(
-                                  color: Colors.white54,
-                                  fontSize: 13 * scale,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: _moveList
+                    ? _moveView(titleStyle, rowStyle)
+                    : [
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            16 * scale,
+                            14 * scale,
+                            16 * scale,
+                            10 * scale,
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.speaker_group_outlined,
+                                color: Colors.white70,
+                                size: 20 * scale,
+                              ),
+                              SizedBox(width: 10 * scale),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      group?.leaderName ??
+                                          widget
+                                              .container
+                                              .sendspin
+                                              .playerChipName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: titleStyle,
+                                    ),
+                                    // Another player's name over this one's
+                                    // menu: say why.
+                                    if (group != null && !group.leads)
+                                      Text(
+                                        mediaText(context, 'Leads the group'),
+                                        style: TextStyle(
+                                          color: Colors.white54,
+                                          fontSize: 13 * scale,
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                // The leader's own volume, once there is a group for it
-                // to lead.
-                if (group?.leaderVolume case final level?
-                    when members.any((m) => m.inGroup))
-                  _volume(group!.leaderId, level, 46),
-                const Divider(height: 1, color: Colors.white12),
-                if (_loading)
-                  Padding(
-                    padding: EdgeInsets.all(20 * scale),
-                    child: Center(
-                      child: SizedBox(
-                        width: 22 * scale,
-                        height: 22 * scale,
-                        child: const CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white70,
-                        ),
-                      ),
-                    ),
-                  )
-                else if (_failed)
-                  note(mediaText(context, 'The group could not be read.'))
-                else if (members.isEmpty)
-                  note(mediaText(context, 'No other players to group with.'))
-                else
-                  Flexible(
-                    child: ListView(
-                      shrinkWrap: true,
-                      padding: EdgeInsets.symmetric(vertical: 6 * scale),
-                      children: [
-                        for (final (i, m) in members.indexed) ...[
+                        // The leader's own volume, once there is a group for it
+                        // to lead.
+                        if (group?.leaderVolume case final level?
+                            when members.any((m) => m.inGroup))
+                          _volume(group!.leaderId, level, 46),
+                        const Divider(height: 1, color: Colors.white12),
+                        if (_loading)
+                          Padding(
+                            padding: EdgeInsets.all(20 * scale),
+                            child: Center(
+                              child: SizedBox(
+                                width: 22 * scale,
+                                height: 22 * scale,
+                                child: const CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white70,
+                                ),
+                              ),
+                            ),
+                          )
+                        else if (_failed)
+                          note(
+                            mediaText(context, 'The group could not be read.'),
+                          )
+                        else if (members.isEmpty)
+                          note(
+                            mediaText(
+                              context,
+                              'No other players to group with.',
+                            ),
+                          )
+                        else
+                          Flexible(
+                            child: ListView(
+                              shrinkWrap: true,
+                              padding: EdgeInsets.symmetric(
+                                vertical: 6 * scale,
+                              ),
+                              children: [
+                                for (final (i, m) in members.indexed) ...[
+                                  InkWell(
+                                    autofocus: i == 0,
+                                    focusColor: Colors.white12,
+                                    onTap: () => _toggle(m),
+                                    child: Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 14 * scale,
+                                        vertical: 10 * scale,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          SizedBox(
+                                            width: 24 * scale,
+                                            height: 24 * scale,
+                                            child: _pending.contains(m.id)
+                                                ? Padding(
+                                                    padding: EdgeInsets.all(
+                                                      3 * scale,
+                                                    ),
+                                                    child:
+                                                        const CircularProgressIndicator(
+                                                          strokeWidth: 2,
+                                                          color: Colors.white70,
+                                                        ),
+                                                  )
+                                                : Icon(
+                                                    m.inGroup
+                                                        ? Icons
+                                                              .check_box_rounded
+                                                        : Icons
+                                                              .check_box_outline_blank_rounded,
+                                                    color: m.inGroup
+                                                        ? Colors.white
+                                                        : Colors.white54,
+                                                    size: 24 * scale,
+                                                  ),
+                                          ),
+                                          SizedBox(width: 12 * scale),
+                                          Expanded(
+                                            child: Text(
+                                              m.available
+                                                  ? m.name
+                                                  : l10n(
+                                                      context,
+                                                    ).mediaOfflineName(m.name),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: rowStyle.copyWith(
+                                                color: m.available
+                                                    ? Colors.white
+                                                    : Colors.white38,
+                                              ),
+                                            ),
+                                          ),
+                                          // The shown player's own row, under a
+                                          // name the source may spell its own
+                                          // way: unchecking it is leaving.
+                                          if (m.id == group?.selfId &&
+                                              isLocal) ...[
+                                            SizedBox(width: 10 * scale),
+                                            Text(
+                                              mediaText(context, 'This device'),
+                                              style: TextStyle(
+                                                color: Colors.white54,
+                                                fontSize: 13 * scale,
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  // A member's own volume while it plays in the group.
+                                  if (m.volume case final level?
+                                      when m.inGroup &&
+                                          !_pending.contains(m.id))
+                                    _volume(m.id, level, 50),
+                                ],
+                              ],
+                            ),
+                          ),
+                        // Under the list, so it stays in reach however long the
+                        // list is: the group says who plays along, this where
+                        // the music goes.
+                        if (canMove) ...[
+                          const Divider(height: 1, color: Colors.white12),
                           InkWell(
-                            autofocus: i == 0,
+                            key: const ValueKey('speaker-move-row'),
                             focusColor: Colors.white12,
-                            onTap: () => _toggle(m),
+                            onTap: () => setState(() {
+                              _moveList = true;
+                              _moveError = null;
+                            }),
                             child: Padding(
                               padding: EdgeInsets.symmetric(
                                 horizontal: 14 * scale,
-                                vertical: 10 * scale,
+                                vertical: 12 * scale,
                               ),
                               child: Row(
                                 children: [
-                                  SizedBox(
-                                    width: 24 * scale,
-                                    height: 24 * scale,
-                                    child: _pending.contains(m.id)
-                                        ? Padding(
-                                            padding: EdgeInsets.all(3 * scale),
-                                            child:
-                                                const CircularProgressIndicator(
-                                                  strokeWidth: 2,
-                                                  color: Colors.white70,
-                                                ),
-                                          )
-                                        : Icon(
-                                            m.inGroup
-                                                ? Icons.check_box_rounded
-                                                : Icons
-                                                      .check_box_outline_blank_rounded,
-                                            color: m.inGroup
-                                                ? Colors.white
-                                                : Colors.white54,
-                                            size: 24 * scale,
-                                          ),
+                                  Icon(
+                                    Icons.arrow_forward_rounded,
+                                    color: Colors.white70,
+                                    size: 24 * scale,
                                   ),
                                   SizedBox(width: 12 * scale),
                                   Expanded(
                                     child: Text(
-                                      m.available
-                                          ? m.name
-                                          : l10n(
-                                              context,
-                                            ).mediaOfflineName(m.name),
+                                      l10n(context).libraryMoveTo,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: rowStyle.copyWith(
-                                        color: m.available
-                                            ? Colors.white
-                                            : Colors.white38,
-                                      ),
+                                      style: rowStyle,
                                     ),
                                   ),
-                                  // The shown player's own row, under a
-                                  // name the source may spell its own
-                                  // way: unchecking it is leaving.
-                                  if (m.id == group?.selfId && isLocal) ...[
-                                    SizedBox(width: 10 * scale),
-                                    Text(
-                                      mediaText(context, 'This device'),
-                                      style: TextStyle(
-                                        color: Colors.white54,
-                                        fontSize: 13 * scale,
-                                      ),
-                                    ),
-                                  ],
+                                  Icon(
+                                    Icons.chevron_right_rounded,
+                                    color: Colors.white54,
+                                    size: 24 * scale,
+                                  ),
                                 ],
                               ),
                             ),
                           ),
-                          // A member's own volume while it plays in the group.
-                          if (m.volume case final level?
-                              when m.inGroup && !_pending.contains(m.id))
-                            _volume(m.id, level, 50),
                         ],
                       ],
-                    ),
-                  ),
-              ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+
+  /// The menu as the list of speakers the music can move to: a way back
+  /// to the group, the hint or why the last move failed, then a row a
+  /// speaker. The tapped row spins until Music Assistant answers.
+  List<Widget> _moveView(TextStyle titleStyle, TextStyle rowStyle) {
+    final s = l10n(context);
+    final scale = widget.scale;
+    final moving = _moving != null;
+    final error = _moveError;
+    return [
+      Padding(
+        padding: EdgeInsets.fromLTRB(4 * scale, 6 * scale, 16 * scale, 0),
+        child: Row(
+          children: [
+            IconButton(
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: moving
+                  ? null
+                  : () => setState(() => _moveList = false),
+              color: Colors.white70,
+              disabledColor: Colors.white24,
+              iconSize: 22 * scale,
+              icon: const Icon(Icons.arrow_back_rounded),
+            ),
+            Expanded(
+              child: Text(
+                s.libraryMoveTo,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: titleStyle,
+              ),
+            ),
+          ],
+        ),
+      ),
+      Padding(
+        padding: EdgeInsets.fromLTRB(
+          16 * scale,
+          2 * scale,
+          16 * scale,
+          12 * scale,
+        ),
+        child: Text(
+          error == null ? s.libraryMoveHint : '${s.libraryMoveFailed} $error',
+          style: TextStyle(
+            // The theme's error color as it is on dark surfaces: this
+            // menu is dark in both themes.
+            color: error == null ? Colors.white54 : const Color(0xFFD97E4C),
+            fontSize: 13 * scale,
+          ),
+        ),
+      ),
+      const Divider(height: 1, color: Colors.white12),
+      Flexible(
+        child: ListView(
+          shrinkWrap: true,
+          padding: EdgeInsets.symmetric(vertical: 6 * scale),
+          children: [
+            for (final (i, t) in _moveTargets.indexed)
+              InkWell(
+                autofocus: i == 0,
+                focusColor: Colors.white12,
+                onTap: !t.available || moving ? null : () => _move(t),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14 * scale,
+                    vertical: 10 * scale,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.speaker_outlined,
+                        color: t.available && (!moving || _moving == t.pick)
+                            ? Colors.white70
+                            : Colors.white24,
+                        size: 24 * scale,
+                      ),
+                      SizedBox(width: 12 * scale),
+                      Expanded(
+                        child: Text(
+                          t.available ? t.name : s.mediaOfflineName(t.name),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: rowStyle.copyWith(
+                            color: t.available && (!moving || _moving == t.pick)
+                                ? Colors.white
+                                : Colors.white38,
+                          ),
+                        ),
+                      ),
+                      if (_moving == t.pick) ...[
+                        SizedBox(width: 10 * scale),
+                        SizedBox.square(
+                          dimension: 18 * scale,
+                          child: const CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ];
+  }
+}
+
+/// A speaker the music can move to, in the group menu's move list.
+class _MoveTarget {
+  const _MoveTarget({
+    required this.pick,
+    required this.name,
+    this.available = true,
+  });
+
+  /// What [SendspinManager.moveMusic] takes: `ma:` and the player's id.
+  final String pick;
+  final String name;
+  final bool available;
 }
 
 /// The Now Playing view's transport (sendspin.fullscreen_controls): the

@@ -3514,6 +3514,26 @@ class UiStringsVi extends UiStrings {
       'Các loa được nhóm sẽ phát cùng một bản nhạc đồng bộ với nhau.';
 
   @override
+  String get libraryMove => 'Chuyển';
+
+  @override
+  String get libraryMoveTo => 'Chuyển nhạc đến';
+
+  @override
+  String get libraryMoveHint => 'Hàng đợi sẽ tiếp tục phát trên loa bạn chọn.';
+
+  @override
+  String get libraryMoveFailed => 'Nhạc chưa được chuyển.';
+
+  @override
+  String get libraryMoved => 'Đã chuyển nhạc';
+
+  @override
+  String libraryMovedTo(String speaker) {
+    return 'Đang phát trên $speaker';
+  }
+
+  @override
   String libraryGroupName(String speaker, String count) {
     return '$speaker + $count';
   }

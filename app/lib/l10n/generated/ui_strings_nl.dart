@@ -3527,6 +3527,27 @@ class UiStringsNl extends UiStrings {
       'Gegroepeerde luidsprekers spelen dezelfde muziek synchroon af.';
 
   @override
+  String get libraryMove => 'Verplaatsen';
+
+  @override
+  String get libraryMoveTo => 'Muziek verplaatsen naar';
+
+  @override
+  String get libraryMoveHint =>
+      'De wachtrij gaat verder op de luidspreker die je kiest.';
+
+  @override
+  String get libraryMoveFailed => 'De muziek is niet verplaatst.';
+
+  @override
+  String get libraryMoved => 'Muziek verplaatst';
+
+  @override
+  String libraryMovedTo(String speaker) {
+    return 'Speelt af op $speaker';
+  }
+
+  @override
   String libraryGroupName(String speaker, String count) {
     return '$speaker + $count';
   }

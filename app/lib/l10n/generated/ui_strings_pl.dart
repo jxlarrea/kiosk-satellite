@@ -3529,6 +3529,27 @@ class UiStringsPl extends UiStrings {
       'Zgrupowane głośniki odtwarzają tę samą muzykę synchronicznie.';
 
   @override
+  String get libraryMove => 'Przenieś';
+
+  @override
+  String get libraryMoveTo => 'Przenieś muzykę na';
+
+  @override
+  String get libraryMoveHint =>
+      'Kolejka będzie odtwarzana dalej na wybranym głośniku.';
+
+  @override
+  String get libraryMoveFailed => 'Muzyka nie została przeniesiona.';
+
+  @override
+  String get libraryMoved => 'Muzyka przeniesiona';
+
+  @override
+  String libraryMovedTo(String speaker) {
+    return 'Odtwarzanie na głośniku „$speaker”';
+  }
+
+  @override
   String libraryGroupName(String speaker, String count) {
     return '$speaker + $count';
   }

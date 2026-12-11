@@ -3530,6 +3530,27 @@ class UiStringsIt extends UiStrings {
       'Gli altoparlanti raggruppati riproducono la stessa musica in sincronia.';
 
   @override
+  String get libraryMove => 'Sposta';
+
+  @override
+  String get libraryMoveTo => 'Sposta la musica su';
+
+  @override
+  String get libraryMoveHint =>
+      'La coda continua sull\'altoparlante che scegli.';
+
+  @override
+  String get libraryMoveFailed => 'La musica non è stata spostata.';
+
+  @override
+  String get libraryMoved => 'Musica spostata';
+
+  @override
+  String libraryMovedTo(String speaker) {
+    return 'In riproduzione su $speaker';
+  }
+
+  @override
   String libraryGroupName(String speaker, String count) {
     return '$speaker + $count';
   }

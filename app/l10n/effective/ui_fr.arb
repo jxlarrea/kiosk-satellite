@@ -13341,6 +13341,77 @@
       ]
     }
   },
+  "libraryMove": "Déplacer",
+  "@libraryMove": {
+    "context": "Music Library",
+    "description": "Button on the Playing on card of the Speakers sheet. Opens the list of speakers the playing music can move to.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > Music Library"
+      ]
+    }
+  },
+  "libraryMoveTo": "Déplacer la musique vers",
+  "@libraryMoveTo": {
+    "context": "Music Library",
+    "description": "Title of the dialog that lists the speakers the playing music can move to. Also the row of Now Playing's speaker menu that opens that list, and its title there.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > Music Library",
+        "Now Playing"
+      ]
+    }
+  },
+  "libraryMoveHint": "La file d'attente continue sur l'enceinte choisie.",
+  "@libraryMoveHint": {
+    "context": "Music Library",
+    "description": "Text under the Move music to title, in the dialog and in Now Playing's speaker menu.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > Music Library",
+        "Now Playing"
+      ]
+    }
+  },
+  "libraryMoveFailed": "La musique n'a pas été déplacée.",
+  "@libraryMoveFailed": {
+    "context": "Music Library",
+    "description": "Shown under the Move music to title after a move failed. The reason follows it.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > Music Library",
+        "Now Playing"
+      ]
+    }
+  },
+  "libraryMoved": "Musique déplacée",
+  "@libraryMoved": {
+    "context": "Music Library",
+    "description": "Title of the message shown after the music moved to another speaker.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > Music Library",
+        "Now Playing"
+      ]
+    }
+  },
+  "libraryMovedTo": "Lecture sur {speaker}",
+  "@libraryMovedTo": {
+    "context": "Music Library",
+    "description": "Text of the message shown after the music moved to another speaker.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > Music Library",
+        "Now Playing"
+      ]
+    },
+    "placeholders": {
+      "speaker": {
+        "type": "String",
+        "description": "The speaker the music moved to."
+      }
+    }
+  },
   "libraryGroupName": "{speaker} + {count}",
   "@libraryGroupName": {
     "context": "Music Library",

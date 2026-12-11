@@ -292,6 +292,8 @@ The chip in the top left corner names the player the view shows. Where the sourc
 
 For Music Assistant players, every player in the group also gets a volume slider: the leader under the title and each member under its row. Each slider sets that player's own volume, so one room can play louder than the rest. A Sonos followed directly shows no per-room sliders.
 
+**Move music to** sits under the list while the view shows this device's own player or a followed Music Assistant player with something in the queue. It opens the players outside the group. Tap one and the queue continues there from the same point. The kiosk keeps following the player it followed, which has nothing left to play, so the view closes. The arrow at the top goes back to the group. A group changes who plays along, while a move sends the music somewhere else. See [Moving music](music-library.md#moving-music) for why the followed player stays and what a move does to groups.
+
 | Source | Who can join |
 | --- | --- |
 | This device | Other players Music Assistant can sync with it, over the Music Assistant connection, so the Music Assistant page's server address and token are needed. |
@@ -299,7 +301,7 @@ For Music Assistant players, every player in the group also gets a volume slider
 | Sonos, direct | Every other room of the household, over the speakers' own interface. |
 | Home Assistant media player | No menu: grouping stays with the integration behind the entity. |
 
-**Filter the speaker selection pill** limits which players the menu offers, for example to keep bedroom speakers out of a kitchen tablet's menu. The picker lists Music Assistant players and Sonos rooms together, under a heading for each, with **All**, **Music Assistant** and **Sonos** chips to show one source at a time. Without any Sonos speakers set up it is a plain list of Music Assistant players. Each pick counts only for its own source: Music Assistant picks filter the menu for this device and for a followed Music Assistant player, Sonos picks filter it for a Sonos room followed directly. A Sonos speaker that Music Assistant drives appears under both, so pick it under the source the kiosk follows it through. The filter is per kiosk and never synced by Fleet Management.
+**Filter the speaker selection pill** limits which players the menu offers, both to join the group and to move the music to, for example to keep bedroom speakers out of a kitchen tablet's menu. The picker lists Music Assistant players and Sonos rooms together, under a heading for each, with **All**, **Music Assistant** and **Sonos** chips to show one source at a time. Without any Sonos speakers set up it is a plain list of Music Assistant players. Each pick counts only for its own source: Music Assistant picks filter the menu for this device and for a followed Music Assistant player, Sonos picks filter it for a Sonos room followed directly. A Sonos speaker that Music Assistant drives appears under both, so pick it under the source the kiosk follows it through. The filter is per kiosk and never synced by Fleet Management.
 
 ### Lyrics
 

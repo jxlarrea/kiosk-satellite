@@ -30073,5 +30073,35 @@
     "source": "0d185b23014994709f53df5246625a5c070c59b076280fb95fdb0ccb1bd3ee07",
     "translation": "99078c4f0b853106d894026eb8c6a13e7df98c5638dd3c67420a8f4ef9ec651d",
     "author": "Xavier Larrea"
+  },
+  "libraryMoveTo": {
+    "source": "8dfb7bad352a58aac3ec1fc1ce95eefc4c2bdf4059c582009e346eed8fbd1757",
+    "translation": "c42d7e77f49378c8f6f085649553eb4422cb7d9188223b207407c96e4ca843b0",
+    "author": "Xavier Larrea"
+  },
+  "libraryMovedTo": {
+    "source": "f950bc1738aabee85c731de0c588faa9572d6bd3cd4caa284cb5ca78f851a338",
+    "translation": "d5a1b0c1c790d31378c6a34567c149cf5bbf3a798324cab26b4865fdd8806800",
+    "author": "Xavier Larrea"
+  },
+  "libraryMoveFailed": {
+    "source": "8791d265a52cec27456bd60d30c23fe030efee4a1ca16b6cf666fd125fbc3fd9",
+    "translation": "abe1365357f1a49c20ed5025a93a48a71bf8477765c2c68a436c91ab504d10d8",
+    "author": "Xavier Larrea"
+  },
+  "libraryMoveHint": {
+    "source": "324bb2e505ed6a3f38cd8541088adf6a4396b09535ae57484338f3e8c2807c8d",
+    "translation": "769397ab6c256de8da4b48830363e1a5341c9f565bd8f0d4408014d1b846513e",
+    "author": "Xavier Larrea"
+  },
+  "libraryMove": {
+    "source": "b8e9574cdf21b454f56e73acce532808ed8208b2bf083871e0e7a91b95ac25f0",
+    "translation": "6624c0d31888ecac4a68d751f958487b8e521d89dc1b1eec89786e7128838d0b",
+    "author": "Xavier Larrea"
+  },
+  "libraryMoved": {
+    "source": "49b45132e36f6f340fbe4677b94f27128598c6e43d6a6316aaf9208c9ef6d363",
+    "translation": "fd3909ab83a782b598fa8f804114d683d6e1d57e6700c19876a9bbf9395a40aa",
+    "author": "Xavier Larrea"
   }
 }

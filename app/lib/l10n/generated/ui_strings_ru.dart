@@ -3520,6 +3520,26 @@ class UiStringsRu extends UiStrings {
       'Сгруппированные динамики синхронно воспроизводят одну и ту же музыку.';
 
   @override
+  String get libraryMove => 'Переместить';
+
+  @override
+  String get libraryMoveTo => 'Переместить музыку на';
+
+  @override
+  String get libraryMoveHint => 'Очередь продолжится на выбранном динамике.';
+
+  @override
+  String get libraryMoveFailed => 'Музыка не перемещена.';
+
+  @override
+  String get libraryMoved => 'Музыка перемещена';
+
+  @override
+  String libraryMovedTo(String speaker) {
+    return 'Воспроизводится на $speaker';
+  }
+
+  @override
   String libraryGroupName(String speaker, String count) {
     return '$speaker + $count';
   }

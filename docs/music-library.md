@@ -41,11 +41,38 @@ The speaker pill at the top shows where the music plays. Tap it to open **Speake
 
 - **Playing on** names the speaker and its group, with a volume slider for the speaker or the whole group, and one for each speaker in the group.
 - **Group** opens the list of speakers that can join it. Tick a speaker to add it and clear it to take it out.
-- **Other speakers** lists the source's other speakers. Tap one to play there instead. It becomes the player Now Playing follows, the same as picking it under **Media Player > Player**.
+- **Move** opens the list of speakers the music can move to. See [Moving music](#moving-music).
+- **Other speakers** lists the source's other speakers. Tap one to play there instead. It becomes the player Now Playing follows, the same as picking it under **Media Player > Player**. Music that is already playing stays on the speaker it plays on.
 
 Each source lists only its own speakers, so a speaker is never listed twice. Music Assistant also lists this device's own player while Sendspin is on. The Home Assistant list leaves out the speakers Music Assistant adds to Home Assistant, which are already in the Music Assistant list.
 
 When a play needs a speaker of the source first, such as Home Assistant before any of its speakers is picked, Speakers opens and asks for one.
+
+### Moving music
+
+Picking a speaker under **Other speakers** changes the speaker the kiosk follows and leaves the music where it plays. **Move** does the opposite. It sends the music to another speaker and leaves the kiosk on the speaker it follows.
+
+Tap **Move** on the **Playing on** card, then tap a speaker. The queue continues there from the same point. It keeps playing if it was playing and stays paused if it was paused. A message names the speaker the music moved to. On the Now Playing view, **Move music to** in the [speaker menu](sendspin.md#speaker-groups) opens the same list.
+
+After a move the kiosk still follows the speaker it followed, which has nothing left to play. To see and control the music where it plays now, tap that speaker under **Other speakers**.
+
+A move leaves the followed speaker alone on purpose. A kiosk that follows another speaker is offline in Music Assistant, so a kiosk that plays on its own Sendspin player would stop being a speaker there if a move made it follow the music. For the same reason the list never has this device's own player in it.
+
+**Move** shows while the kiosk follows a Music Assistant player, or plays on its own Sendspin player, with something in the queue. The list leaves out the speakers that already play the music. From an automation, use the [`media_player_move`](esphome.md#media-player-actions) action.
+
+The queue of the speaker the music moves to is replaced by the one that moved. The queue of the speaker it left ends up empty.
+
+Music Assistant carries out the move, so its rules for groups apply:
+
+| Move | What happens |
+| --- | --- |
+| From a group | The music stops on every speaker of the group. The speakers stay grouped. |
+| From a speaker in a group that another speaker leads | The whole group's music moves, not only that speaker's. |
+| To a speaker that leads a group | The whole group plays. |
+| To a speaker in a group that another speaker leads | The speaker leaves its group and plays alone. To play on the whole group, pick the speaker that leads it. |
+| To a group saved in Music Assistant | The group plays on its speakers that are available at that moment. A kiosk that follows another player is offline in Music Assistant, so it does not play along even when it belongs to the group. |
+
+If a move fails, the list stays open and says why. A move is sent once. When the reason is that Music Assistant did not answer, the music may have moved anyway, so check the speakers before trying again.
 
 ## Playing music
 

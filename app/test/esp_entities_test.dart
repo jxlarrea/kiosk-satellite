@@ -2878,6 +2878,52 @@ void main() {
     });
   });
 
+  group('the media_player_move action (issue #1857)', () {
+    test(
+      'moves the music to the player it names and answers with it',
+      () async {
+        final action = surface.buildServices().singleWhere(
+          (s) => s['name'] == 'media_player_move',
+        );
+        expect(action['supportsResponse'], isTrue);
+        expect(action['args'], [
+          {'name': 'player', 'type': 'string'},
+        ]);
+        String? refuse;
+        commands.register(
+          Command(
+            name: 'mediaPlayerMove',
+            description: 'stub',
+            handler: (p) async {
+              executed.add(('mediaPlayerMove', Map<String, Object?>.from(p)));
+              return refuse != null
+                  ? CommandResult.fail(refuse)
+                  : const CommandResult.ok({
+                      'source': 'music_assistant',
+                      'id': 'patio',
+                      'name': 'Patio',
+                    });
+            },
+          ),
+        );
+        expect(
+          await surface.handleService('media_player_move', {'player': 'Patio'}),
+          {'source': 'music_assistant', 'id': 'patio', 'name': 'Patio'},
+        );
+        expect(executed.last.$1, 'mediaPlayerMove');
+      expect(executed.last.$2, {'player': 'Patio'});
+        // What the kiosk refused reaches the automation as the error.
+        refuse = 'Nothing from Music Assistant to move.';
+        await expectLater(
+          surface.handleService('media_player_move', {'player': 'Patio'}),
+          throwsA(
+            isA<StateError>().having((e) => e.message, 'message', refuse),
+          ),
+        );
+      },
+    );
+  });
+
   group('the Person sensor (discussion #353, issue #734)', () {
     List<String> ids(List<Map<String, Object?>> catalog) => [
       for (final d in catalog) '${d['objectId']}',

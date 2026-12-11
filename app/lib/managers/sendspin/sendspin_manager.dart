@@ -2168,6 +2168,47 @@ class SendspinManager extends Manager {
 
     commands.register(
       Command(
+        name: 'mediaPlayerMove',
+        description:
+            'Move the music of the followed player to another Music '
+            'Assistant player. The queue keeps its place and plays on only '
+            'if it was playing. The followed player stays the same. Works '
+            'while the followed player is a Music Assistant player or this '
+            'device\'s own with something in its queue.',
+        params: const {'player': 'the Music Assistant player, by name or id'},
+        handler: (p) async {
+          final wanted = '${p['player'] ?? ''}'.trim();
+          if (wanted.isEmpty) return const CommandResult.fail('no player');
+          final listed = await commands.execute('mediaPlayers', const {
+            'source': 'ma',
+          });
+          final data = (listed.data as Map?) ?? const {};
+          final rows = (data['players'] as List? ?? const [])
+              .whereType<Map>()
+              .toList();
+          final match = pickPlayer(rows, wanted);
+          if (match == null) {
+            final note = (data['notes'] as Map?)?['ma'];
+            return CommandResult.fail(
+              note is String && rows.isEmpty
+                  ? note
+                  : 'no $wanted among the ma players',
+            );
+          }
+          final id = '${match['id']}';
+          final error = await moveMusic(id);
+          if (error != null) return CommandResult.fail(error);
+          return CommandResult.ok({
+            'source': sourceLabel('ma'),
+            'id': id.substring(id.indexOf(':') + 1),
+            'name': '${match['name']}',
+          });
+        },
+      ),
+    );
+
+    commands.register(
+      Command(
         name: 'sonosSpeakers',
         description:
             'The Sonos speakers this device knows, by room: id, name and '
@@ -3702,6 +3743,76 @@ class SendspinManager extends Manager {
     );
     if (!res.ok) log.warn(name, '$command failed: ${res.error}');
     return res.ok;
+  }
+
+  // ── Moving the music ──────────────────────────────────────────────
+
+  /// Whether the shown player's music can move to another Music
+  /// Assistant player (issue #1857): the queue is Music Assistant's, on a
+  /// followed Music Assistant player or this device's own, and holds a
+  /// track.
+  bool get moveAvailable {
+    if (!_maConfigured) return false;
+    if (nowPlaying.value == null && queueItems.value.isEmpty) return false;
+    final remote = _remote;
+    if (remote != null) return remote is MaRemotePlayer;
+    return !_remotePicked &&
+        _settings.get(defs.sendspinClientId).trim().isNotEmpty;
+  }
+
+  /// Whether the Music Assistant player [playerId] is this device's own,
+  /// bare or behind a universal player whose id carries the client id.
+  /// It is no place to move the music to: either the music is on it, or
+  /// this device follows another player and its own is offline.
+  bool isOwnPlayer(String playerId) {
+    final self = _settings.get(defs.sendspinClientId).trim().toLowerCase();
+    return self.isNotEmpty && playerId.toLowerCase().contains(self);
+  }
+
+  bool _moving = false;
+
+  /// Move the shown player's queue to the Music Assistant player [pick],
+  /// `ma:` and its id (issue #1857). The queue keeps its place and plays
+  /// on only if it was playing, which is what Music Assistant does when
+  /// the command leaves auto_play out.
+  ///
+  /// The followed player stays the one it was. Following the player the
+  /// music went to would take a device that plays on its own player out
+  /// of Music Assistant, where it is offline while it follows another,
+  /// and a move is no reason for a speaker to stop being one.
+  ///
+  /// Answers null once the music moved, else why it did not. Sent once:
+  /// a move that got no answer may have gone through.
+  Future<String?> moveMusic(String pick) async {
+    final target = PlayerSource.parse(pick);
+    if (target.kind != PlayerSourceKind.musicAssistant || target.id.isEmpty) {
+      return 'Only a Music Assistant player can take the music.';
+    }
+    if (isOwnPlayer(target.id)) {
+      return 'The music cannot move to this device from here.';
+    }
+    if (!moveAvailable) return 'Nothing from Music Assistant to move.';
+    if (_moving) return 'Another move is still running.';
+    _moving = true;
+    try {
+      final from = '${(await _activeQueue())?['queue_id'] ?? ''}';
+      if (from.isEmpty) return 'Music Assistant has no queue for this player.';
+      if (from == target.id) return 'The music already plays there.';
+      final res = await _api().call(
+        'player_queues/transfer',
+        args: {'source_queue_id': from, 'target_queue_id': target.id},
+        // A target that was off is switched on first, which takes a while.
+        timeout: const Duration(seconds: 30),
+      );
+      if (res.ok) {
+        log.info(name, 'moved the queue of $from to $pick');
+      } else {
+        log.warn(name, 'move of $from to $pick: ${res.error}');
+      }
+      return res.error;
+    } finally {
+      _moving = false;
+    }
   }
 
   /// Shuffle the queue on or off: the Now Playing view's shuffle toggle.

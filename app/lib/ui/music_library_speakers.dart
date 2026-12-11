@@ -10,12 +10,15 @@ import '../managers/sendspin/remote_player.dart';
 import 'kit.dart';
 import 'music_library_overlay.dart' show LibraryMenuText;
 import 'theme.dart';
+import 'toast.dart';
 
-/// The Speakers sheet: the player the music plays on, its volume and its
-/// group up top, every other speaker of the source below. Tapping one
-/// follows it, so the library, the floating player and Now Playing all
-/// move to it. Opened from the library's speaker pill and Now Playing's
-/// player chip.
+/// The Speakers sheet: the player the music plays on, its volumes and
+/// its Group and Move buttons up top, every other speaker of the source
+/// below. Tapping one follows it, so the library, the floating player and
+/// Now Playing all go to it while the music stays where it plays. Move is
+/// the other way around: the music goes to another speaker and the
+/// followed one stays (issue #1857). Opened from the library's speaker
+/// pill.
 ///
 /// [source] is the source whose speakers are listed: the library's own,
 /// or for Now Playing the followed player's.
@@ -169,6 +172,44 @@ class _SpeakersSheetState extends State<_SpeakersSheet> {
     if (mounted) unawaited(_load());
   }
 
+  /// The speakers the music can move to: the source's other speakers
+  /// without the ones in the group, which play it already. This device's
+  /// own player is none of them: while another player is followed it is
+  /// offline in Music Assistant, and a move never changes who is
+  /// followed.
+  List<LibrarySpeaker> _moveTargets() {
+    final pick = c.musicLibrary.pick.value;
+    final grouped = {
+      for (final m in _group?.members ?? const <GroupMember>[])
+        if (m.inGroup) 'ma:${m.id}',
+    };
+    return [
+      for (final sp in _speakers ?? const <LibrarySpeaker>[])
+        if (sp.pick != pick && !sp.self && !grouped.contains(sp.pick)) sp,
+    ];
+  }
+
+  Future<void> _openMove() async {
+    final s = l10n(context);
+    // The sheet closes with the move, so the message outlives it.
+    final overlay = Overlay.of(context, rootOverlay: true);
+    final moved = await showDialog<LibrarySpeaker>(
+      context: context,
+      builder: (_) => LibraryMenuText(
+        container: c,
+        child: _MoveDialog(container: c, speakers: _moveTargets()),
+      ),
+    );
+    if (moved == null) return;
+    showToastIn(
+      overlay,
+      title: s.libraryMoved,
+      message: s.libraryMovedTo(moved.name),
+      kind: ToastKind.success,
+    );
+    if (mounted) unawaited(Navigator.of(context).maybePop());
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -190,6 +231,13 @@ class _SpeakersSheetState extends State<_SpeakersSheet> {
         if (m.inGroup && m.id != _group?.selfId) m,
     ];
     final grouped = members.isNotEmpty;
+    final canGroup = c.sendspin.groupAvailable;
+    // Music Assistant's queues are the ones that move, to its own players.
+    final canMove =
+        source == 'ma' &&
+        c.sendspin.moveAvailable &&
+        _moveTargets().any((sp) => sp.available);
+    final actionIcon = MediaQuery.textScalerOf(context).scale(20);
     final volume = c.sendspin.volumeAvailable ? c.sendspin.volumeLevel : null;
     final label = TextStyle(
       fontSize: 12,
@@ -254,20 +302,18 @@ class _SpeakersSheetState extends State<_SpeakersSheet> {
                                       style: label,
                                     ),
                                     const SizedBox(height: 2),
+                                    // The whole line and a second one:
+                                    // a button beside it cut the name,
+                                    // more so as the text grew.
                                     Text(
                                       _shownName(s),
-                                      maxLines: 1,
+                                      maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                       style: theme.textTheme.titleMedium,
                                     ),
                                   ],
                                 ),
                               ),
-                              if (c.sendspin.groupAvailable)
-                                OutlinedButton(
-                                  onPressed: _openGroup,
-                                  child: Text(s.libraryGroup),
-                                ),
                             ],
                           ),
                           const SizedBox(height: 6),
@@ -293,6 +339,33 @@ class _SpeakersSheetState extends State<_SpeakersSheet> {
                                   c.sendspin.setMemberVolume(m.id, v.round()),
                                 ),
                               ),
+                          if (canGroup || canMove)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(0, 8, 4, 6),
+                              child: Row(
+                                spacing: 8,
+                                children: [
+                                  if (canGroup)
+                                    Expanded(
+                                      child: _CardAction(
+                                        icon: Icons.speaker_group_outlined,
+                                        iconSize: actionIcon,
+                                        label: s.libraryGroup,
+                                        onPressed: _openGroup,
+                                      ),
+                                    ),
+                                  if (canMove)
+                                    Expanded(
+                                      child: _CardAction(
+                                        icon: Icons.arrow_forward_rounded,
+                                        iconSize: actionIcon,
+                                        label: s.libraryMove,
+                                        onPressed: _openMove,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -376,6 +449,34 @@ class _SpeakersSheetState extends State<_SpeakersSheet> {
     }
     return others.isEmpty ? name : s.libraryGroupName(name, '${others.length}');
   }
+}
+
+/// One of the Playing on card's buttons, under the volumes: Group and
+/// Move share the row in equal parts, and a label too long for its half
+/// is cut instead of pushing the other out.
+class _CardAction extends StatelessWidget {
+  const _CardAction({
+    required this.icon,
+    required this.iconSize,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final double iconSize;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => FilledButton.tonalIcon(
+    onPressed: onPressed,
+    // Narrower than the theme's 20: two buttons share a phone's width.
+    style: FilledButton.styleFrom(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+    ),
+    icon: Icon(icon, size: iconSize),
+    label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+  );
 }
 
 class _Disc extends StatelessWidget {
@@ -575,6 +676,121 @@ class _GroupDialogState extends State<_GroupDialog> {
           child: Text(s.commonClose),
         ),
       ],
+    );
+  }
+}
+
+/// Where the music goes: the speakers it can move to, one tap each. The
+/// tapped row spins until Music Assistant answers. A move that worked
+/// closes the dialog with the speaker, and one that did not says why and
+/// leaves the list up. Nothing is sent a second time.
+class _MoveDialog extends StatefulWidget {
+  const _MoveDialog({required this.container, required this.speakers});
+
+  final AppContainer container;
+  final List<LibrarySpeaker> speakers;
+
+  @override
+  State<_MoveDialog> createState() => _MoveDialogState();
+}
+
+class _MoveDialogState extends State<_MoveDialog> {
+  String? _moving;
+  String? _error;
+
+  Future<void> _move(LibrarySpeaker speaker) async {
+    setState(() {
+      _moving = speaker.pick;
+      _error = null;
+    });
+    final error = await widget.container.sendspin.moveMusic(speaker.pick);
+    if (!mounted) return;
+    if (error == null) {
+      Navigator.of(context).pop(speaker);
+      return;
+    }
+    setState(() {
+      _moving = null;
+      _error = error;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = l10n(context);
+    final scheme = Theme.of(context).colorScheme;
+    final moving = _moving != null;
+    final error = _error;
+    return PopScope(
+      // A move on its way is not left behind: its answer decides.
+      canPop: !moving,
+      child: AlertDialog(
+        title: Text(s.libraryMoveTo),
+        contentPadding: const EdgeInsets.fromLTRB(0, 12, 0, 0),
+        content: SizedBox(
+          width: 420,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+                child: error == null
+                    ? Text(s.libraryMoveHint)
+                    : Text(
+                        '${s.libraryMoveFailed} $error',
+                        style: TextStyle(color: scheme.error),
+                      ),
+              ),
+              Flexible(
+                child: EdgeFade(
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: [
+                      for (final sp in widget.speakers)
+                        ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                          ),
+                          enabled:
+                              sp.available && (!moving || _moving == sp.pick),
+                          leading: _Disc(
+                            icon: Icons.speaker_outlined,
+                            color: scheme.surfaceContainerHighest,
+                            onColor: scheme.onSurface,
+                          ),
+                          title: Text(
+                            sp.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: sp.available
+                              ? null
+                              : Text(s.libraryUnavailable),
+                          trailing: _moving == sp.pick
+                              ? const SizedBox.square(
+                                  dimension: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5,
+                                  ),
+                                )
+                              : null,
+                          onTap: moving ? null : () => _move(sp),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: moving ? null : () => Navigator.of(context).pop(),
+            child: Text(s.commonCancel),
+          ),
+        ],
+      ),
     );
   }
 }

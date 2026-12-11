@@ -6279,6 +6279,42 @@ abstract class UiStrings {
   /// **'Grouped speakers play the same music in sync.'**
   String get libraryGroupHint;
 
+  /// Button on the Playing on card of the Speakers sheet. Opens the list of speakers the playing music can move to.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get libraryMove;
+
+  /// Title of the dialog that lists the speakers the playing music can move to. Also the row of Now Playing's speaker menu that opens that list, and its title there.
+  ///
+  /// In en, this message translates to:
+  /// **'Move music to'**
+  String get libraryMoveTo;
+
+  /// Text under the Move music to title, in the dialog and in Now Playing's speaker menu.
+  ///
+  /// In en, this message translates to:
+  /// **'The queue continues on the speaker you pick.'**
+  String get libraryMoveHint;
+
+  /// Shown under the Move music to title after a move failed. The reason follows it.
+  ///
+  /// In en, this message translates to:
+  /// **'The music was not moved.'**
+  String get libraryMoveFailed;
+
+  /// Title of the message shown after the music moved to another speaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Music moved'**
+  String get libraryMoved;
+
+  /// Text of the message shown after the music moved to another speaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing on {speaker}'**
+  String libraryMovedTo(String speaker);
+
   /// A group's name: the leading speaker and how many others play with it.
   ///
   /// In en, this message translates to:

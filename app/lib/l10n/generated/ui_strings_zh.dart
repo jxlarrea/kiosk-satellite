@@ -3424,6 +3424,26 @@ class UiStringsZh extends UiStrings {
   String get libraryGroupHint => '编组的扬声器会同步播放同一音乐。';
 
   @override
+  String get libraryMove => '移动';
+
+  @override
+  String get libraryMoveTo => '将音乐移动到';
+
+  @override
+  String get libraryMoveHint => '队列会在你选择的扬声器上继续播放。';
+
+  @override
+  String get libraryMoveFailed => '音乐未移动。';
+
+  @override
+  String get libraryMoved => '音乐已移动';
+
+  @override
+  String libraryMovedTo(String speaker) {
+    return '正在播放于 $speaker';
+  }
+
+  @override
   String libraryGroupName(String speaker, String count) {
     return '$speaker + $count';
   }
@@ -22210,6 +22230,26 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get libraryGroupHint => '编组的扬声器会同步播放同一音乐。';
+
+  @override
+  String get libraryMove => '移动';
+
+  @override
+  String get libraryMoveTo => '将音乐移动到';
+
+  @override
+  String get libraryMoveHint => '队列会在你选择的扬声器上继续播放。';
+
+  @override
+  String get libraryMoveFailed => '音乐未移动。';
+
+  @override
+  String get libraryMoved => '音乐已移动';
+
+  @override
+  String libraryMovedTo(String speaker) {
+    return '正在播放于 $speaker';
+  }
 
   @override
   String libraryGroupName(String speaker, String count) {

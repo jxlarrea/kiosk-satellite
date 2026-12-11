@@ -1779,6 +1779,15 @@ class EspEntitySurface {
         {'name': 'player', 'type': 'string'},
       ],
     },
+    // Move the followed player's music to another Music Assistant
+    // player, by name or id (issue #1857). The followed player stays.
+    {
+      'name': 'media_player_move',
+      'supportsResponse': true,
+      'args': [
+        {'name': 'player', 'type': 'string'},
+      ],
+    },
     // The kiosk's alarms, as an automation reads them through
     // response_variable: each with the alarm_id that alarm_skip takes.
     {'name': 'alarm_list', 'supportsResponse': true, 'args': []},
@@ -2076,6 +2085,12 @@ class EspEntitySurface {
       case 'media_player_set':
         final result = await commands.execute('mediaPlayerSet', {
           'source': '${args['source'] ?? ''}',
+          'player': '${args['player'] ?? ''}',
+        });
+        if (!result.ok) throw StateError(result.error ?? 'refused');
+        return (result.data as Map?)?.cast<String, Object?>();
+      case 'media_player_move':
+        final result = await commands.execute('mediaPlayerMove', {
           'player': '${args['player'] ?? ''}',
         });
         if (!result.ok) throw StateError(result.error ?? 'refused');
