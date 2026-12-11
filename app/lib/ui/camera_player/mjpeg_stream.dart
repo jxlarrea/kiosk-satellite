@@ -5,17 +5,32 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 
-/// Home Assistant's MJPEG stream of a camera (`camera_proxy_stream`),
-/// decoded in the app: a multipart response of JPEG pictures, each shown
-/// as it arrives. Only the newest picture is decoded, so a slow device
-/// skips frames rather than falling behind, and a picture larger than
-/// its tile is decoded at the tile's size ([showAt]): a 4K camera in a
-/// grid of four costs a sixteenth of the work and of the memory.
+import '../../core/certificate_log.dart';
+
+/// The MJPEG stream of a camera, Home Assistant's (`camera_proxy_stream`)
+/// or Go2RTC's (`stream.mjpeg`), decoded in the app: a multipart response
+/// of JPEG pictures, each shown as it arrives. Only the newest picture is
+/// decoded, so a slow device skips frames rather than falling behind, and
+/// a picture larger than its tile is decoded at the tile's size
+/// ([showAt]): a 4K camera in a grid of four costs a sixteenth of the work
+/// and of the memory.
 class MjpegStream {
-  MjpegStream({required this.uri, required this.token, required this.onFailed});
+  MjpegStream({
+    required this.uri,
+    required this.onFailed,
+    this.authorization,
+    this.allowInvalidCertificate = false,
+  });
 
   final Uri uri;
-  final String token;
+
+  /// The Authorization header that opens the stream: Home Assistant's
+  /// token, a Go2RTC server's login, or null for none.
+  final String? authorization;
+
+  /// Whether a certificate the device does not trust is accepted, as the
+  /// Go2RTC server's settings allow.
+  final bool allowInvalidCertificate;
 
   /// Runs once when the stream ends, fails or stops delivering pictures.
   final void Function(String why) onFailed;
@@ -23,6 +38,12 @@ class MjpegStream {
   /// The newest picture, null before the first. It may be smaller than
   /// the camera's own picture, see [showAt].
   final frame = ValueNotifier<ui.Image?>(null);
+
+  /// Whether the server answered and ended the stream without a byte,
+  /// which is how Go2RTC answers for a stream that has no JPEG video.
+  bool get endedEmpty => _endedEmpty;
+  bool _endedEmpty = false;
+  bool _answered = false;
 
   /// The camera's own picture size, null before the first picture.
   ui.Size? get sourceSize => _sourceSize;
@@ -57,8 +78,22 @@ class MjpegStream {
     try {
       final client = _client = HttpClient()
         ..connectionTimeout = const Duration(seconds: 15);
+      if (allowInvalidCertificate) {
+        client.badCertificateCallback = (certificate, host, port) =>
+            CertificateLog.dart(
+              'camera',
+              host,
+              certificate,
+              host == uri.host
+                  ? 'the camera server allows invalid certificates'
+                  : null,
+            );
+      }
       final request = await client.getUrl(uri);
-      request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+      final authorization = this.authorization;
+      if (authorization != null) {
+        request.headers.set(HttpHeaders.authorizationHeader, authorization);
+      }
       final response = await request.close();
       if (_closed) return;
       if (response.statusCode != HttpStatus.ok) {
@@ -69,7 +104,10 @@ class MjpegStream {
       _body = response.listen(
         _onBytes,
         onError: (Object e) => _fail('$e'),
-        onDone: () => _fail('the stream ended'),
+        onDone: () {
+          _endedEmpty = !_answered;
+          _fail('the stream ended');
+        },
         cancelOnError: true,
       );
     } catch (e) {
@@ -79,6 +117,7 @@ class MjpegStream {
 
   void _onBytes(List<int> chunk) {
     if (_closed) return;
+    if (chunk.isNotEmpty) _answered = true;
     _buffer.add(chunk);
     Uint8List? newest;
     while (true) {

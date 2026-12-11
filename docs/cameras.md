@@ -1,6 +1,6 @@
 # Camera Streams
 
-Kiosk Satellite can display up to twelve cameras in a full screen view. Your camera streams can come directly from Home Assistant, a Go2RTC server, or a direct WHEP endpoint. The app plays them natively, with no WebView, over WebRTC, HLS or MJPEG. WebRTC is the top choice because of its near realtime latency. For cameras or devices that do not support WebRTC, the app automatically switches to Go2RTC's HLS stream (for Go2RTC cameras), or Home Assistant's HLS and MJPEG streams (for Home Assistant cameras) so you always get a picture.
+Kiosk Satellite can display up to twelve cameras in a full screen view. Your camera streams can come directly from Home Assistant, a Go2RTC server, or a direct WHEP endpoint. The app plays them natively, with no WebView, over WebRTC, HLS or MJPEG. WebRTC is the top choice because of its near realtime latency. For cameras or devices that do not support WebRTC, the app automatically switches to Go2RTC's HLS and MJPEG streams (for Go2RTC cameras), or Home Assistant's HLS and MJPEG streams (for Home Assistant cameras) so you always get a picture.
 
 ## Import Cameras from Home Assistant
 
@@ -139,6 +139,8 @@ Regardless of your settings, if a stream connects but fails to decode any frames
 
 Go2RTC cameras always attempt to stream over WebRTC first to take advantage of its near realtime latency. If WebRTC fails, they automatically fall back to Go2RTC's own HLS stream (`/api/stream.m3u8`). A failure could mean a stream that connects but decodes nothing or repeated connection drops. When the app switches to HLS, it notes the change in the App Logs. HLS plays the video stream using standard buffering through the device's hardware decoder, which works on virtually every device, though it does introduce a second or two of delay.
 
+A Go2RTC stream whose video is JPEG, such as a camera that only gives MJPEG, plays over neither of the two. Go2RTC refuses its WebRTC offer with `codecs not matched: video:JPEG` and answers its HLS request with an empty playlist. Such a stream plays over Go2RTC's MJPEG stream instead, right after the refused offer. See [MJPEG Cameras](#mjpeg-cameras).
+
 A WebRTC answer from Go2RTC includes any addresses listed under `candidates:` in its configuration. Go2RTC copies those entries into the answer without checking them, so an entry written like a TURN URL, such as `192.168.1.10:8555?transport=tcp`, produces a candidate with an invalid port that WebRTC refuses along with the whole answer. Kiosk Satellite drops such candidates before using the answer and writes a warning to the App Logs naming the line. Keep those entries as `host:port`, with an optional `/tcp` or `/udp` suffix.
 
 If you are using a device you know struggles with WebRTC, you can enable **Prefer HLS over WebRTC** (**Settings** > **Camera Streams** > **Playback**). This reverses the priority, making Go2RTC's HLS stream the default and WebRTC the fallback. It is also a great tool for testing. The same setting puts HLS first for [Home Assistant cameras](#home-assistant-cameras-and-hls). WHEP cameras are strictly WebRTC and ignore it.
@@ -158,6 +160,8 @@ To make things easy, every camera listed in your settings menu will clearly disp
 Every camera entity in Home Assistant is capable of serving its picture as an MJPEG stream, regardless of whether it supports true video streaming. Kiosk Satellite uses this as a fallback by default. If a camera fails on both WebRTC and HLS, it will automatically switch to MJPEG. For cameras that cannot stream video at all, like UniFi package cameras or other stills only entities, the app will use MJPEG right from the start.
 
 With MJPEG, the frame rate depends entirely on what the camera can push, and there is absolutely no audio support. Each picture arrives at the camera's full resolution. The app decodes it at the size of its tile, so a 4K camera in a grid does not take the memory of a full 4K picture. Kiosk Satellite tries WebRTC and HLS first by default. Set **Preferred protocol** to **MJPEG** in the camera editor to start with MJPEG instead.
+
+Go2RTC cameras play over MJPEG as well, from Go2RTC's own stream (`/api/stream.mjpeg`). Go2RTC has it only for a stream with JPEG video, which comes from the camera itself or from a second source like `ffmpeg:my_camera#video=mjpeg` under the same stream name. It is the last one tried, after WebRTC and HLS. A stream whose only video is JPEG goes to it right after its WebRTC offer is refused. Go2RTC cameras have no **Preferred protocol**.
 
 ## Performance
 

@@ -1043,7 +1043,7 @@ export async function loadCameras() {
   // The stream formats a camera can play with, for its list row.
   // Mirrored from ui/camera_settings.dart (_cameraFormats).
   const cameraFormats = (camera) => {
-    if (camera.kind === 'go2rtc') return 'WebRTC, MSE';
+    if (camera.kind === 'go2rtc') return 'WebRTC, HLS, MJPEG';
     if (camera.kind !== 'ha') return 'WebRTC';
     if (!camera.streamTypes) return 'WebRTC, HLS, MJPEG';
     return [

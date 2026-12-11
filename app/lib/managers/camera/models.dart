@@ -154,13 +154,15 @@ class CameraSource {
   /// Available playback protocols in preference order. Auto follows the
   /// global preference. An explicit choice leads only when supported.
   /// [preferHls] puts HLS first for Go2RTC cameras as well, where it is
-  /// Go2RTC's own HLS stream (`go2rtc-hls`).
+  /// Go2RTC's own HLS stream (`go2rtc-hls`). Their MJPEG is Go2RTC's
+  /// `stream.mjpeg`, the one way a stream whose video is JPEG plays
+  /// (issue #1864), and it comes last.
   List<String> playbackTransports({bool preferHls = false}) {
     if (kind == 'go2rtc') {
       if (missing) return const ['webrtc'];
       return preferHls
-          ? const ['go2rtc-hls', 'webrtc']
-          : const ['webrtc', 'go2rtc-hls'];
+          ? const ['go2rtc-hls', 'webrtc', 'mjpeg']
+          : const ['webrtc', 'go2rtc-hls', 'mjpeg'];
     }
     if (kind != 'ha') return const ['webrtc'];
     final types = streamTypes;

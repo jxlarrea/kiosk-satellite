@@ -455,7 +455,7 @@ class _CameraSettingsPanelState extends State<CameraSettingsPanel> {
   String _cameraFormats(CameraSource camera) {
     switch (camera.kind) {
       case 'go2rtc':
-        return 'WebRTC, MSE';
+        return 'WebRTC, HLS, MJPEG';
       case 'ha':
         // MJPEG is always on the list: every Home Assistant camera
         // entity serves the camera proxy stream, stills-only ones

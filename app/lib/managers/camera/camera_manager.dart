@@ -16,6 +16,7 @@ import '../home_assistant/home_assistant_manager.dart';
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
 import '../wake_word/background_listening.dart';
+import 'kiosk_cameras.dart';
 import 'models.dart';
 
 class CameraManager extends Manager {
@@ -1116,7 +1117,7 @@ class CameraManager extends Manager {
 
   /// The ways the camera view plays [cameraId], best first, as Settings >
   /// Cameras orders them: `webrtc`, `go2rtc-hls` (Go2RTC's own HLS stream),
-  /// `hls` (Home Assistant's) and `mjpeg`.
+  /// `hls` (Home Assistant's) and `mjpeg` (Home Assistant's or Go2RTC's).
   /// Empty for a camera that is not set up anymore.
   List<String> viewTransports(String cameraId) {
     final camera = cameraById(cameraId);
@@ -1126,13 +1127,46 @@ class CameraManager extends Manager {
     );
   }
 
-  /// Home Assistant's MJPEG stream of [cameraId] and the token that opens
-  /// it, for a native player, or null for a camera that has none.
-  ({Uri uri, String token})? nativeMjpegTarget(String cameraId) {
+  /// The MJPEG stream of [cameraId] for a native player, or null for a
+  /// camera that has none: Home Assistant's camera proxy stream with its
+  /// token, or Go2RTC's `stream.mjpeg` with the server's login and
+  /// certificate setting. Go2RTC serves it for a stream whose video is
+  /// JPEG, which plays no other way (issue #1864). [fullscreen] asks a
+  /// Go2RTC camera for its full screen stream, when it has one.
+  CameraMjpegTarget? nativeMjpegTarget(
+    String cameraId, {
+    bool fullscreen = false,
+  }) {
     final camera = cameraById(cameraId);
-    final entityId = camera?.entityId ?? '';
-    if (camera?.kind != 'ha' || entityId.isEmpty) return null;
-    return _homeAssistant.cameraMjpegTarget(entityId);
+    if (camera == null) return null;
+    if (camera.kind == 'ha') {
+      final entityId = camera.entityId ?? '';
+      if (entityId.isEmpty) return null;
+      final target = _homeAssistant.cameraMjpegTarget(entityId);
+      if (target == null) return null;
+      return (
+        uri: target.uri,
+        authorization: 'Bearer ${target.token}',
+        allowInvalidCertificate: false,
+      );
+    }
+    if (camera.kind != 'go2rtc') return null;
+    final server = _config.servers
+        .where((item) => item.id == camera.serverId)
+        .firstOrNull;
+    if (server == null) return null;
+    final full = camera.fullscreenStreamName;
+    final stream = fullscreen && full != null && full.isNotEmpty
+        ? full
+        : camera.streamName;
+    if (stream == null || stream.isEmpty) return null;
+    return (
+      uri: _serverUri(server, 'api/stream.mjpeg', {'src': stream}),
+      authorization: server.username.isNotEmpty || server.password.isNotEmpty
+          ? 'Basic ${base64Encode(utf8.encode('${server.username}:${server.password}'))}'
+          : null,
+      allowInvalidCertificate: server.allowInvalidCertificate,
+    );
   }
 
   /// A loopback URL serving a Go2RTC camera's stream as HLS (fragmented

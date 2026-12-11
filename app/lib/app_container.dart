@@ -1229,8 +1229,8 @@ class _KioskCameras implements KioskCameras {
   void releaseGo2rtcHls(String url) => c.camera.releaseNativeHls(url);
 
   @override
-  ({Uri uri, String token})? mjpegTarget(String id) =>
-      c.camera.nativeMjpegTarget(id);
+  CameraMjpegTarget? mjpegTarget(String id, {bool fullscreen = false}) =>
+      c.camera.nativeMjpegTarget(id, fullscreen: fullscreen);
 
   @override
   Future<String?> snapshotUrl(String id, {bool fullscreen = false}) async {

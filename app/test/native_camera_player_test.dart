@@ -309,7 +309,7 @@ void main() {
         uri: Uri.parse(
           'http://127.0.0.1:${server.port}/api/camera_proxy_stream/x',
         ),
-        token: 'abc',
+        authorization: 'Bearer abc',
         onFailed: failed.add,
       );
       addTearDown(stream.close);

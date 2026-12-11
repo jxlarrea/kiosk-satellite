@@ -12,8 +12,8 @@ abstract interface class KioskCameras {
 
   /// The ways [id] plays, best first, as Settings > Cameras orders them:
   /// `webrtc`, `go2rtc-hls` (Go2RTC's own HLS stream), `hls` (Home
-  /// Assistant's) and `mjpeg`. Empty for a camera that is not set up
-  /// anymore.
+  /// Assistant's) and `mjpeg` (Home Assistant's or Go2RTC's). Empty for a
+  /// camera that is not set up anymore.
   List<String> transports(String id);
 
   /// The peer connection's configuration (ICE servers), or null for the
@@ -41,9 +41,10 @@ abstract interface class KioskCameras {
   /// Ends a stream [go2rtcHlsUrl] handed out.
   void releaseGo2rtcHls(String url);
 
-  /// Home Assistant's MJPEG stream of [id] and the token that opens it, or
-  /// null for a camera that has none.
-  ({Uri uri, String token})? mjpegTarget(String id);
+  /// The MJPEG stream of [id], Home Assistant's or Go2RTC's, or null for a
+  /// camera that has none. [fullscreen] asks for a Go2RTC camera's full
+  /// screen stream, where it has one.
+  CameraMjpegTarget? mjpegTarget(String id, {bool fullscreen = false});
 
   /// A link to a fresh still picture of [id], good for one fetch, or null
   /// when the camera has none.
@@ -52,6 +53,16 @@ abstract interface class KioskCameras {
   /// Whether H.265 may be offered, as Settings > Cameras allows.
   bool get allowH265;
 }
+
+/// Where a camera's MJPEG stream is and how to ask for it: the
+/// Authorization header that opens it, or null for none, and whether the
+/// server's certificate may be one the device does not trust, as a Go2RTC
+/// server's settings allow.
+typedef CameraMjpegTarget = ({
+  Uri uri,
+  String? authorization,
+  bool allowInvalidCertificate,
+});
 
 /// The camera of this kiosk that a native dashboard Camera card picked:
 /// [id] when this kiosk has it, or else the camera that plays the same

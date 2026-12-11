@@ -27,8 +27,9 @@ const cameraTransportLabels = {
 
 /// One camera of the camera view, played natively: over WebRTC, over HLS
 /// (Go2RTC's or Home Assistant's) through the platform's player, or over
-/// Home Assistant's MJPEG decoded in the app. It walks the camera's ways
-/// to play in the order Settings > Cameras gives them, with the WebView
+/// MJPEG (Home Assistant's or Go2RTC's) decoded in the app. It walks the
+/// camera's ways to play in the order Settings > Cameras gives them, with
+/// the WebView
 /// player's retry ladder: a failure that names the way to play (a stream
 /// that decodes nothing, a server that refuses the offer) moves to the
 /// next one at once, and anonymous failures move after three in a row.
@@ -183,19 +184,10 @@ class CameraStream extends ChangeNotifier {
     final generation = ++_generation;
     _setStatus((s) => s.cameraViewerConnecting);
     late final CameraPeer peer;
-    peer = CameraPeer(
-      cameras: cameras,
-      cameraId: cameraId,
-      fullscreen: fullscreen,
-      audio: audio,
-      trace: (steps) =>
-          log.debug('camera', '$cameraId: WebRTC steps in ms: $steps'),
-      note: (message) => log.info('camera', '$cameraId: $message'),
-      onFailed: (failure) {
-        if (_generation != generation || _peer != peer) return;
-        _peerFailed(failure);
-      },
-    );
+    peer = newPeer((failure) {
+      if (_generation != generation || _peer != peer) return;
+      _peerFailed(failure);
+    });
     peer.showing.addListener(() {
       if (_generation != generation || !peer.showing.value) return;
       _ready();
@@ -248,6 +240,22 @@ class CameraStream extends ChangeNotifier {
     await peer.start();
   }
 
+  /// The WebRTC connection of one attempt. Tests put their own in its
+  /// place: a real one needs the platform's WebRTC library.
+  @protected
+  @visibleForTesting
+  CameraPeer newPeer(void Function(CameraPeerFailure failure) onFailed) =>
+      CameraPeer(
+        cameras: cameras,
+        cameraId: cameraId,
+        fullscreen: fullscreen,
+        audio: audio,
+        trace: (steps) =>
+            log.debug('camera', '$cameraId: WebRTC steps in ms: $steps'),
+        note: (message) => log.info('camera', '$cameraId: $message'),
+        onFailed: onFailed,
+      );
+
   void _peerFailed(CameraPeerFailure failure) {
     final undecodable = failure.undecodable;
     if (undecodable != null) {
@@ -279,6 +287,17 @@ class CameraStream extends ChangeNotifier {
       } else {
         _again((s, _) => s.cameraViewerReconnecting);
       }
+      return;
+    }
+    // Go2RTC refused the offer and named JPEG as the stream's video. No
+    // offer gets that over WebRTC and its HLS has nothing to carry either,
+    // so the stream plays over MJPEG, with no wait: the server has said
+    // which way works (issue #1864).
+    if (error is CameraSignalingException &&
+        modes.contains('mjpeg') &&
+        refusalNamesJpeg(error.body)) {
+      log.debug('camera', '$cameraId: the stream is JPEG');
+      _playOver('mjpeg');
       return;
     }
     // What a failed offer gets to claim. A server that answered and
@@ -432,7 +451,7 @@ class CameraStream extends ChangeNotifier {
   Future<void> _connectMjpeg() async {
     final generation = ++_generation;
     _setStatus((s) => s.cameraViewerConnecting);
-    final target = cameras.mjpegTarget(cameraId);
+    final target = cameras.mjpegTarget(cameraId, fullscreen: fullscreen);
     if (target == null) {
       _again(
         (s, seconds) => s.cameraViewerHaRetry(seconds),
@@ -440,11 +459,25 @@ class CameraStream extends ChangeNotifier {
       );
       return;
     }
-    final mjpeg = MjpegStream(
+    late final MjpegStream mjpeg;
+    mjpeg = MjpegStream(
       uri: target.uri,
-      token: target.token,
+      authorization: target.authorization,
+      allowInvalidCertificate: target.allowInvalidCertificate,
       onFailed: (why) {
         if (_generation != generation) return;
+        if (mjpeg.endedEmpty) {
+          // Go2RTC's answer for a stream with no JPEG video. That is this
+          // way's answer, not a blip: the next one is tried at once, so a
+          // camera that plays no other way at the moment is not asked
+          // three times for a stream it does not have.
+          log.debug('camera', '$cameraId: the server gave no MJPEG stream');
+          _again(
+            (s, _) => s.cameraViewerReconnecting,
+            switchMode: modes.length > 1,
+          );
+          return;
+        }
         log.warn('camera', '$cameraId: MJPEG stream failed: $why');
         _again((s, _) => s.cameraViewerReconnecting);
       },
@@ -539,6 +572,20 @@ class CameraStream extends ChangeNotifier {
     _retry = Timer(delay, _connect);
   }
 
+  /// Drops the attempt and plays over [mode] at once, with no wait and no
+  /// failure counted: the server named the way that works. A failure of
+  /// [mode] itself still waits, through [_again].
+  void _playOver(String mode) {
+    _release();
+    if (!_wanted) return;
+    _live = false;
+    _showSnapshot();
+    _modeIndex = modes.indexOf(mode);
+    _modeFailures = 0;
+    log.debug('camera', '$cameraId: switching to $protocol');
+    _connect();
+  }
+
   /// Ends the connection in hand, of whichever kind.
   void _release() {
     _generation++;
@@ -609,6 +656,15 @@ class CameraStream extends ChangeNotifier {
     _disposed = true;
     super.dispose();
   }
+}
+
+/// Whether [refusal], a Go2RTC server's answer to an offer it refused,
+/// names JPEG among the stream's own video: `streams: codecs not matched:
+/// video:JPEG => video:VP8, video:H264, ...`, with what the stream has
+/// before the arrow and what the offer asked for after it.
+bool refusalNamesJpeg(String refusal) {
+  final has = RegExp(r'codecs not matched:(.*?)=>').firstMatch(refusal);
+  return has != null && has.group(1)!.contains('video:JPEG');
 }
 
 /// What to do about a device that took H.265 and decoded none of it: the

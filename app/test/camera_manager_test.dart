@@ -1135,6 +1135,124 @@ void main() {
     final (releasedStatus, _) = await fetch(entry);
     expect(releasedStatus, HttpStatus.notFound);
   });
+
+  test(
+    'MJPEG comes from Go2RTC or Home Assistant, each with its login',
+    () async {
+      final config = CameraConfiguration(
+        servers: const [
+          CameraServer(
+            id: 'srv',
+            name: 'Go2RTC',
+            baseUrl: 'https://nvr.example:1984/go2rtc/',
+            username: 'viewer',
+            password: 'secret',
+            allowInvalidCertificate: true,
+          ),
+          CameraServer(
+            id: 'open',
+            name: 'Open',
+            baseUrl: 'http://10.0.0.9:1984',
+          ),
+        ],
+        cameras: const [
+          CameraSource(
+            id: 'door',
+            name: 'Door',
+            kind: 'go2rtc',
+            serverId: 'srv',
+            streamName: 'door main',
+            fullscreenStreamName: 'door_4k',
+          ),
+          CameraSource(
+            id: 'yard',
+            name: 'Yard',
+            kind: 'go2rtc',
+            serverId: 'open',
+            streamName: 'yard',
+          ),
+          CameraSource(
+            id: 'gone',
+            name: 'Gone',
+            kind: 'go2rtc',
+            serverId: 'deleted',
+            streamName: 'gone',
+          ),
+          CameraSource(
+            id: 'package',
+            name: 'Package',
+            kind: 'ha',
+            entityId: 'camera.package',
+          ),
+          CameraSource(
+            id: 'street',
+            name: 'Street',
+            kind: 'whep',
+            whepUrl: 'https://example.net/whep',
+          ),
+        ],
+      );
+      SharedPreferences.setMockInitialValues({
+        'ks.camera.config': config.encode(),
+      });
+      final bus = EventBus();
+      final logger = Logger();
+      final commands = CommandRegistry(logger);
+      final settings = SettingsManager(bus, commands, logger);
+      await settings.init();
+      final ha = _FakeHaManager(bus, commands, logger, settings)
+        ..mjpegTarget = (
+          uri: Uri.parse(
+            'http://ha:8123/api/camera_proxy_stream/camera.package',
+          ),
+          token: 'llat',
+        );
+      final cameras = CameraManager(bus, commands, logger, settings, ha);
+      await cameras.init();
+      addTearDown(cameras.dispose);
+
+      // Go2RTC's own MJPEG stream (issue #1864), under the server's path,
+      // with its login and its certificate setting.
+      final door = cameras.nativeMjpegTarget('door')!;
+      expect(door.uri.origin, 'https://nvr.example:1984');
+      expect(door.uri.path, '/go2rtc/api/stream.mjpeg');
+      expect(door.uri.queryParameters, {'src': 'door main'});
+      expect(
+        door.authorization,
+        'Basic ${base64Encode(utf8.encode('viewer:secret'))}',
+      );
+      expect(door.allowInvalidCertificate, isTrue);
+      // The full screen stream for an expanded camera.
+      expect(
+        cameras
+            .nativeMjpegTarget('door', fullscreen: true)!
+            .uri
+            .queryParameters,
+        {'src': 'door_4k'},
+      );
+      // A server with no login sends none, and a camera with no full screen
+      // stream plays its own.
+      final yard = cameras.nativeMjpegTarget('yard', fullscreen: true)!;
+      expect(yard.uri.origin, 'http://10.0.0.9:1984');
+      expect(yard.uri.path, '/api/stream.mjpeg');
+      expect(yard.uri.queryParameters, {'src': 'yard'});
+      expect(yard.authorization, isNull);
+      expect(yard.allowInvalidCertificate, isFalse);
+      expect(cameras.nativeMjpegTarget('gone'), isNull);
+
+      // Home Assistant's camera proxy stream, opened with its token.
+      final package = cameras.nativeMjpegTarget('package')!;
+      expect(package.uri.path, '/api/camera_proxy_stream/camera.package');
+      expect(package.authorization, 'Bearer llat');
+      expect(package.allowInvalidCertificate, isFalse);
+
+      // A WHEP endpoint has none.
+      expect(cameras.nativeMjpegTarget('street'), isNull);
+      expect(cameras.nativeMjpegTarget('nothing'), isNull);
+
+      expect(cameras.viewTransports('door'), ['webrtc', 'go2rtc-hls', 'mjpeg']);
+    },
+  );
 }
 
 class _RealHttpOverrides extends HttpOverrides {}

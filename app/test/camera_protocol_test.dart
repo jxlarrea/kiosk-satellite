@@ -87,9 +87,13 @@ void main() {
       kind: 'whep',
       preferredProtocol: 'hls',
     );
-    expect(go2rtc.playbackTransports(), ['webrtc', 'go2rtc-hls']);
+    expect(go2rtc.playbackTransports(), ['webrtc', 'go2rtc-hls', 'mjpeg']);
     // Prefer HLS covers Go2RTC cameras too: their own stream leads.
-    expect(go2rtc.playbackTransports(preferHls: true), ['go2rtc-hls', 'webrtc']);
+    expect(go2rtc.playbackTransports(preferHls: true), [
+      'go2rtc-hls',
+      'webrtc',
+      'mjpeg',
+    ]);
     expect(go2rtc.copyWith(missing: true).playbackTransports(preferHls: true), [
       'webrtc',
     ]);
