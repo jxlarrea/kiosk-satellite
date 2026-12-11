@@ -1779,13 +1779,28 @@ List<SettingGroup> cardSettings(
           ],
           apply: (v) => set('secondary_info', v == 'state' ? null : v),
         ),
-      if (type == 'button')
+      // Home Assistant's button show_name, show_icon and show_state: the
+      // name and the icon show unless turned off, the state once asked.
+      if (type == 'button') ...[
+        toggle(
+          'show_name',
+          l.nativeDashboardsShowName,
+          on: card['show_name'] != false,
+          store: (v) => v ? null : false,
+        ),
+        toggle(
+          'show_icon',
+          l.screensaverOverlayShowIcon,
+          on: card['show_icon'] != false,
+          store: (v) => v ? null : false,
+        ),
         toggle(
           'show_state',
           l.nativeDashboardsShowState,
           on: card['show_state'] == true,
           store: (v) => v ? true : null,
         ),
+      ],
     ],
     // Any card's own background over the theme's, but a Heading's, which
     // has none.

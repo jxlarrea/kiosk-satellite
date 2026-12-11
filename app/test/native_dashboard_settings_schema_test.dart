@@ -376,6 +376,50 @@ void main() {
     });
   });
 
+  testWidgets('a Button card shows or hides its name, icon and state '
+      '(issue #1853)', (tester) async {
+    final context = await contextOf(tester);
+    List<SettingGroup> of(Map<String, Object?> card) =>
+        cardSettings(context, card, h24: false);
+    const card = <String, Object?>{'type': 'button', 'entity': 'light.desk'};
+    final groups = of(card);
+    final appearance = groups.singleWhere((g) => g.key == 'appearance');
+    final ids = [for (final r in appearance.rows) r.id];
+    // The three switches together, in the order the card draws them.
+    expect(
+      ids.sublist(ids.indexOf('show_name'), ids.indexOf('show_name') + 3),
+      ['show_name', 'show_icon', 'show_state'],
+    );
+    // The name and the icon show until turned off, and only off is
+    // written, so a card that never set them keeps its document.
+    for (final (id, title) in [
+      ('show_name', 'Show name'),
+      ('show_icon', 'Show icon'),
+    ]) {
+      final shown = row(groups, id);
+      expect(shown.kind, 'switch', reason: id);
+      expect(shown.title, title);
+      expect(shown.value, isTrue, reason: id);
+      final hidden = shown.apply!(false);
+      expect(hidden[id], isFalse, reason: id);
+      expect(row(of(hidden), id).value, isFalse, reason: id);
+      expect(row(of(hidden), id).apply!(true), card, reason: id);
+      expect(shown.apply!(true), card, reason: id);
+    }
+    // The state shows once asked, as before.
+    expect(row(groups, 'show_state').value, isFalse);
+    expect(row(groups, 'show_state').apply!(true)['show_state'], isTrue);
+    // A Tile has no such keys, and gets no such switches.
+    final tile = of({'type': 'tile', 'entity': 'light.desk'});
+    for (final id in ['show_name', 'show_icon', 'show_state']) {
+      expect(
+        tile.expand((g) => g.rows).any((r) => r.id == id),
+        isFalse,
+        reason: id,
+      );
+    }
+  });
+
   testWidgets('a clock follows its format and a view its margins', (
     tester,
   ) async {

@@ -4105,6 +4105,48 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a Button card hides its name or its icon (issue #1853)', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'switch.pump': {
+            's': 'on',
+            'a': {'friendly_name': 'Pump'},
+          },
+        },
+      });
+      Map<String, Object?> button([Map<String, Object?> more = const {}]) => {
+        'type': 'button',
+        'entity': 'switch.pump',
+        'tap_action': {'action': 'none'},
+        ...more,
+      };
+      final icon = find.descendant(
+        of: find.byType(DashboardCardView),
+        matching: find.byType(MdiIcon),
+      );
+      await pumpCard(tester, button(), width: 160, height: 120);
+      expect(find.text('Pump'), findsOneWidget);
+      expect(icon, findsOneWidget);
+      await pumpCard(tester, button({'show_name': false}), width: 160);
+      expect(find.text('Pump'), findsNothing);
+      expect(icon, findsOneWidget);
+      await pumpCard(tester, button({'show_icon': false}), width: 160);
+      expect(find.text('Pump'), findsOneWidget);
+      expect(icon, findsNothing);
+      // With the state, the name and the icon off, the state alone.
+      await pumpCard(
+        tester,
+        button({'show_name': false, 'show_icon': false, 'show_state': true}),
+        width: 160,
+      );
+      expect(find.text('Pump'), findsNothing);
+      expect(icon, findsNothing);
+      expect(find.text('On'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a Statistic card shows its number from Home Assistant', (
       tester,
     ) async {
