@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.14 - 2026-12-11
 
 ### Added
 - **Show name for a native dashboard's Tile card, Light card and Entities rows (#1853).** A Tile card and a Light card now have **Show name** under **Appearance**. With it off, a Tile card shows its icon and its state, and a Light card keeps its buttons and its slider. In an Entities card, tap an entity in the card's settings and turn **Show name** off to hide the name of that row alone. A name typed under **Name** is kept while it is hidden. Every name shows unless turned off, so existing cards look as before. A Tile or Light card pasted from Home Assistant with an empty `name` now shows no name, as it does in Home Assistant, where it showed the entity's name before.
