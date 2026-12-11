@@ -3829,6 +3829,8 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsActionData': (s) => s.nativeDashboardsActionData,
   'nativeDashboardsConfirmAction': (s) => s.nativeDashboardsConfirmAction,
   'nativeDashboardsConfirmQuestion': (s) => s.nativeDashboardsConfirmQuestion,
+  'nativeDashboardsConfirmOpen': (s) => s.nativeDashboardsConfirmOpen,
+  'nativeDashboardsConfirmClose': (s) => s.nativeDashboardsConfirmClose,
   'nativeDashboardsConfirmDefault': (s) => s.nativeDashboardsConfirmDefault,
   'nativeDashboardsActionDataInvalid': (s) =>
       s.nativeDashboardsActionDataInvalid,

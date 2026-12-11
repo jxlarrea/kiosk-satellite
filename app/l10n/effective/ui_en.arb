@@ -47458,6 +47458,32 @@
       ]
     }
   },
+  "nativeDashboardsConfirmOpen": "Ask before opening",
+  "@nativeDashboardsConfirmOpen": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch in a Cover card's settings and under a Tile card's Cover open and close feature: the cover's Open button asks to confirm before it opens the cover, such as a garage door.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsConfirmClose": "Ask before closing",
+  "@nativeDashboardsConfirmClose": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch in a Cover card's settings and under a Tile card's Cover open and close feature: the cover's Close button asks to confirm before it closes the cover, such as a garage door.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsConfirmDefault": "Are you sure?",
   "@nativeDashboardsConfirmDefault": {
     "context": "Native Dashboards:Dashboards",

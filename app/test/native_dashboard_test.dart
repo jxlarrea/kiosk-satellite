@@ -6406,6 +6406,121 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a cover\'s Open and Close buttons ask first where set, and '
+        'Stop never does', (tester) async {
+      manager.entities.applyCompressed({
+        'a': {
+          // A garage door half way, so each button has work to do.
+          'cover.garage': {
+            's': 'open',
+            'a': {
+              'friendly_name': 'Garage',
+              'device_class': 'garage',
+              'supported_features': 15,
+              'current_position': 50,
+            },
+          },
+        },
+      });
+      Future<void> press(String icon) async {
+        await tester.tap(
+          find.byWidgetPredicate((w) => w is MdiIcon && w.name == icon),
+        );
+        await tester.pump();
+      }
+
+      Future<void> answer(bool yes) async {
+        manager.answerConfirmation(yes);
+        await tester.pump();
+        await tester.pump();
+      }
+
+      // The buttons of a Tile's feature and of a Cover card, each with the
+      // `confirmation` given.
+      final holders = <String, Map<String, Object?> Function(Object? ask)>{
+        'tile': (ask) => {
+          'type': 'tile',
+          'entity': 'cover.garage',
+          'features': [
+            {'type': 'cover-open-close', 'confirmation': ?ask},
+          ],
+        },
+        'cover': (ask) => {
+          'type': 'cover',
+          'entity': 'cover.garage',
+          'show_buttons_control': true,
+          'confirmation': ?ask,
+        },
+      };
+      for (final MapEntry(key: holder, value: card) in holders.entries) {
+        // Nothing set: every button runs at once, as it always did.
+        socket.calls.clear();
+        await pumpCard(tester, card(null));
+        await press('mdi:arrow-up');
+        expect(manager.confirmation.value, isNull, reason: holder);
+        expect(socket.calls, ['cover.open_cover cover.garage'], reason: holder);
+        await press('mdi:arrow-down');
+        expect(manager.confirmation.value, isNull, reason: holder);
+        expect(socket.calls.last, 'cover.close_cover cover.garage');
+
+        // Both ask, with the question typed. Cancel runs nothing.
+        socket.calls.clear();
+        await pumpCard(
+          tester,
+          card({'open': true, 'close': true, 'text': 'Move the garage door?'}),
+        );
+        await press('mdi:arrow-up');
+        expect(
+          manager.confirmation.value?.text,
+          'Move the garage door?',
+          reason: holder,
+        );
+        expect(socket.calls, isEmpty, reason: holder);
+        await answer(false);
+        expect(manager.confirmation.value, isNull);
+        expect(socket.calls, isEmpty, reason: holder);
+        // Confirm runs it.
+        await press('mdi:arrow-up');
+        await answer(true);
+        expect(socket.calls, ['cover.open_cover cover.garage'], reason: holder);
+        await press('mdi:arrow-down');
+        expect(manager.confirmation.value?.text, 'Move the garage door?');
+        expect(socket.calls, hasLength(1), reason: holder);
+        await answer(true);
+        expect(socket.calls.last, 'cover.close_cover cover.garage');
+        // Stop never asks.
+        await press('mdi:stop');
+        expect(manager.confirmation.value, isNull, reason: holder);
+        expect(socket.calls.last, 'cover.stop_cover cover.garage');
+
+        // Close alone, with no question of its own: Open runs at once and
+        // Close asks the question every action asks.
+        socket.calls.clear();
+        await pumpCard(tester, card({'close': true}));
+        await press('mdi:arrow-up');
+        expect(manager.confirmation.value, isNull, reason: holder);
+        expect(socket.calls, ['cover.open_cover cover.garage'], reason: holder);
+        await press('mdi:arrow-down');
+        expect(manager.confirmation.value, isNotNull, reason: holder);
+        expect(manager.confirmation.value!.text, isNull);
+        expect(manager.confirmation.value!.code, isNull);
+        await answer(false);
+        expect(socket.calls, hasLength(1), reason: holder);
+
+        // Open alone.
+        socket.calls.clear();
+        await pumpCard(tester, card({'open': true}));
+        await press('mdi:arrow-down');
+        expect(manager.confirmation.value, isNull, reason: holder);
+        expect(socket.calls, ['cover.close_cover cover.garage']);
+        await press('mdi:arrow-up');
+        expect(manager.confirmation.value, isNotNull, reason: holder);
+        await answer(false);
+        expect(socket.calls, hasLength(1), reason: holder);
+      }
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a camera card shows its picture and its name', (tester) async {
       manager.cameraSnapshot = (id) =>
           (uri: Uri.parse('http://ha.local/api/camera_proxy/$id'), token: 't');

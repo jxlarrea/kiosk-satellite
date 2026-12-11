@@ -157,6 +157,10 @@ The keys of each card type, besides those of every card.
 | `features[].type` | `light-brightness`, `light-color-temp`, `cover-open-close`, `cover-position`, `select-options`, `fan-speed`, `toggle`, `climate-hvac-modes`, `target-temperature`, `lock-commands`, `alarm-modes`, `numeric-input`, `media-player-volume-slider` |
 | `features[].style` | `icons`, `dropdown`, `buttons`, `slider` |
 | `features[].hvac_modes` | list of texts |
+| `features[].confirmation` | object |
+| `features[].confirmation.open` | `true` or `false` |
+| `features[].confirmation.close` | `true` or `false` |
+| `features[].confirmation.text` | text or number |
 | `features[].modes` | list of `armed_home`, `armed_away`, `armed_night`, `armed_vacation`, `armed_custom_bypass`, `disarmed` |
 | `features_position` | `bottom`, `inline` |
 | `tap_action` | an [action](#actions) |
@@ -328,6 +332,10 @@ Takes any other key too, for its templates to read as `config`.
 | `show_position_control` | `true` or `false` |
 | `show_tilt_position_control` | `true` or `false` |
 | `opens` | `left`, `right`, `both`, `up`, `down` |
+| `confirmation` | object |
+| `confirmation.open` | `true` or `false` |
+| `confirmation.close` | `true` or `false` |
+| `confirmation.text` | text or number |
 | `tap_action` | an [action](#actions) |
 | `hold_action` | an [action](#actions) |
 

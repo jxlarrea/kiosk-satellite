@@ -12004,6 +12004,12 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsConfirmQuestion => '询问内容';
 
   @override
+  String get nativeDashboardsConfirmOpen => '打开前确认';
+
+  @override
+  String get nativeDashboardsConfirmClose => '关闭前确认';
+
+  @override
   String get nativeDashboardsConfirmDefault => '确定要继续吗？';
 
   @override
@@ -30674,6 +30680,12 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsConfirmQuestion => '询问内容';
+
+  @override
+  String get nativeDashboardsConfirmOpen => '打开前确认';
+
+  @override
+  String get nativeDashboardsConfirmClose => '关闭前确认';
 
   @override
   String get nativeDashboardsConfirmDefault => '确定要继续吗？';

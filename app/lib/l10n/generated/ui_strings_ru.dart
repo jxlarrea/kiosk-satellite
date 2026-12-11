@@ -12643,6 +12643,12 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsConfirmQuestion => 'Вопрос';
 
   @override
+  String get nativeDashboardsConfirmOpen => 'Спрашивать перед открытием';
+
+  @override
+  String get nativeDashboardsConfirmClose => 'Спрашивать перед закрытием';
+
+  @override
   String get nativeDashboardsConfirmDefault => 'Вы уверены?';
 
   @override

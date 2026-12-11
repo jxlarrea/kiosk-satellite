@@ -12623,6 +12623,12 @@ class UiStringsVi extends UiStrings {
   String get nativeDashboardsConfirmQuestion => 'Câu hỏi';
 
   @override
+  String get nativeDashboardsConfirmOpen => 'Hỏi trước khi mở';
+
+  @override
+  String get nativeDashboardsConfirmClose => 'Hỏi trước khi đóng';
+
+  @override
   String get nativeDashboardsConfirmDefault => 'Bạn có chắc không?';
 
   @override

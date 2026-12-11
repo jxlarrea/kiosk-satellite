@@ -262,6 +262,114 @@ void main() {
     expect(NativeDashboard.fromJson(doc(true)).closeButton, isTrue);
   });
 
+  testWidgets('a cover\'s Open and Close buttons each have a switch to ask '
+      'first, on a Cover card and on a Tile\'s feature', (tester) async {
+    final context = await contextOf(tester);
+    List<String> ids(Map<String, Object?> card) => [
+      for (final g in cardSettings(context, card, h24: false))
+        for (final r in g.rows) r.id,
+    ];
+    SettingRow of(Map<String, Object?> card, String id) =>
+        row(cardSettings(context, card, h24: false), id);
+
+    // What the buttons read: which of them asks, and with what.
+    expect(coverConfirmation(null, 'open_cover'), isNull);
+    expect(coverConfirmation({'open': true}, 'open_cover'), isTrue);
+    expect(coverConfirmation({'open': true}, 'close_cover'), isNull);
+    expect(
+      coverConfirmation({'close': true, 'text': ' Sure? '}, 'close_cover'),
+      {'text': 'Sure?'},
+    );
+    // Stop and a slider never ask, and a value of the wrong kind asks
+    // nothing.
+    final all = {'open': true, 'close': true, 'text': 'Sure?'};
+    expect(coverConfirmation(all, 'stop_cover'), isNull);
+    expect(coverConfirmation(all, 'set_cover_position'), isNull);
+    expect(coverConfirmation(true, 'open_cover'), isNull);
+    expect(coverConfirmation({'open': 'yes'}, 'open_cover'), isNull);
+    expect(coverConfirmation({'open': true, 'text': 7}, 'open_cover'), {
+      'text': '7',
+    });
+
+    // A Cover card: the switches show with its buttons, under them.
+    final cover = <String, Object?>{'type': 'cover', 'entity': 'cover.garage'};
+    expect(ids(cover), isNot(contains('confirm_open')));
+    final buttons = {...cover, 'show_buttons_control': true};
+    expect(ids(buttons), containsAll(['confirm_open', 'confirm_close']));
+    expect(ids(buttons), isNot(contains('confirm_text')));
+    final open = of(buttons, 'confirm_open');
+    expect(
+      (open.kind, open.title, open.value, open.parent),
+      ('switch', 'Ask before opening', false, 'show_buttons_control'),
+    );
+    expect(of(buttons, 'confirm_close').title, 'Ask before closing');
+    // One on: only that button, and the question shows.
+    var asks = open.apply!(true);
+    expect(asks['confirmation'], {'open': true});
+    expect(of(asks, 'confirm_open').value, isTrue);
+    expect(of(asks, 'confirm_close').value, isFalse);
+    final question = of(asks, 'confirm_text');
+    expect(
+      (question.kind, question.title, question.value),
+      ('text', 'Question', ''),
+    );
+    expect(question.placeholder, 'Are you sure?');
+    asks = question.apply!(' Open the garage? ');
+    expect(asks['confirmation'], {'open': true, 'text': 'Open the garage?'});
+    expect(of(asks, 'confirm_text').value, 'Open the garage?');
+    asks = of(asks, 'confirm_close').apply!(true);
+    expect(asks['confirmation'], {
+      'open': true,
+      'text': 'Open the garage?',
+      'close': true,
+    });
+    // An emptied question asks the usual one again.
+    expect(of(asks, 'confirm_text').apply!('')['confirmation'], {
+      'open': true,
+      'close': true,
+    });
+    // One off keeps the other and the question. Both off leave nothing.
+    asks = of(asks, 'confirm_open').apply!(false);
+    expect(asks['confirmation'], {'text': 'Open the garage?', 'close': true});
+    expect(of(asks, 'confirm_close').apply!(false), buttons);
+
+    // A Tile: the same rows under its Cover open and close feature, kept
+    // on the feature.
+    const f = 'cover-open-close';
+    final tile = <String, Object?>{'type': 'tile', 'entity': 'cover.garage'};
+    expect(ids(tile), isNot(contains('confirm_open:$f')));
+    final feature = of(tile, 'feature:$f').apply!(true);
+    expect(feature['features'], [
+      {'type': f},
+    ]);
+    expect(ids(feature), containsAll(['confirm_open:$f', 'confirm_close:$f']));
+    expect(of(feature, 'confirm_open:$f').parent, 'feature:$f');
+    var tileAsks = of(feature, 'confirm_close:$f').apply!(true);
+    expect(tileAsks['features'], [
+      {
+        'type': f,
+        'confirmation': {'close': true},
+      },
+    ]);
+    tileAsks = of(tileAsks, 'confirm_text:$f').apply!('Close it?');
+    expect(tileAsks['features'], [
+      {
+        'type': f,
+        'confirmation': {'close': true, 'text': 'Close it?'},
+      },
+    ]);
+    // Another feature beside it stays as it is.
+    final two = of(tileAsks, 'feature:cover-position').apply!(true);
+    expect(of(two, 'confirm_open:$f').apply!(true)['features'], [
+      {
+        'type': f,
+        'confirmation': {'close': true, 'text': 'Close it?', 'open': true},
+      },
+      {'type': 'cover-position'},
+    ]);
+    expect(of(tileAsks, 'confirm_close:$f').apply!(false), feature);
+  });
+
   testWidgets('Dashboard settings put a dashboard\'s popups at the bottom or '
       'in the center', (tester) async {
     final context = await contextOf(tester);

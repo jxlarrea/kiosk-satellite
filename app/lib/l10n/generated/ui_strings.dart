@@ -22121,6 +22121,18 @@ abstract class UiStrings {
   /// **'Question'**
   String get nativeDashboardsConfirmQuestion;
 
+  /// Switch in a Cover card's settings and under a Tile card's Cover open and close feature: the cover's Open button asks to confirm before it opens the cover, such as a garage door.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask before opening'**
+  String get nativeDashboardsConfirmOpen;
+
+  /// Switch in a Cover card's settings and under a Tile card's Cover open and close feature: the cover's Close button asks to confirm before it closes the cover, such as a garage door.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask before closing'**
+  String get nativeDashboardsConfirmClose;
+
   /// The question a native dashboard card's action asks before it runs when it has none of its own, over Cancel and Confirm buttons. Also the placeholder of the Question field in the card's settings.
   ///
   /// In en, this message translates to:

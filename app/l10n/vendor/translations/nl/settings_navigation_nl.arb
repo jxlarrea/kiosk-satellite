@@ -376,6 +376,8 @@
   "nativeDashboardsActionData": "Gegevens (optioneel)",
   "nativeDashboardsConfirmAction": "Om bevestiging vragen",
   "nativeDashboardsConfirmQuestion": "Vraag",
+  "nativeDashboardsConfirmOpen": "Vragen voor het openen",
+  "nativeDashboardsConfirmClose": "Vragen voor het sluiten",
   "nativeDashboardsConfirmDefault": "Weet je het zeker?",
   "nativeDashboardsActionDataInvalid": "De gegevens moeten een JSON-object zijn.",
   "nativeDashboardsFleetShared": "Gedeeld met de vloot. Wijzigingen worden eerst op de leider van de vloot opgeslagen.",

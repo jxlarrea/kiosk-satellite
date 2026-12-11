@@ -329,6 +329,50 @@ List<SettingGroup> cardSettings(
           return set(key, text.trim().isEmpty ? null : text);
         },
       );
+  // A cover's own Open and Close buttons asking before they run: a switch
+  // for each and, once one is on, the question of both. [raw] is the
+  // `confirmation` of what draws the buttons and [store] puts a new one
+  // there. Stop has no switch: a cover on its way must stop at once.
+  List<SettingRow> coverConfirm(
+    Object? raw,
+    Map<String, Object?> Function(Object?) store, {
+    required String parent,
+    String suffix = '',
+  }) {
+    final ask = raw is Map ? raw : const {};
+    final open = ask['open'] == true, close = ask['close'] == true;
+    return [
+      for (final (key, title, on) in [
+        ('open', l.nativeDashboardsConfirmOpen, open),
+        ('close', l.nativeDashboardsConfirmClose, close),
+      ])
+        SettingRow(
+          id: 'confirm_$key$suffix',
+          parent: parent,
+          kind: 'switch',
+          title: title,
+          value: on,
+          apply: (v) => store(withCoverConfirmation(raw, key, v == true)),
+        ),
+      if (open || close)
+        SettingRow(
+          id: 'confirm_text$suffix',
+          parent: parent,
+          kind: 'text',
+          title: l.nativeDashboardsConfirmQuestion,
+          value: switch (ask['text']) {
+            final String t => t,
+            final num n => '$n',
+            _ => '',
+          },
+          placeholder: l.nativeDashboardsConfirmDefault,
+          merge: true,
+          apply: (v) =>
+              store(withCoverConfirmation(raw, 'text', '${v ?? ''}'.trim())),
+        ),
+    ];
+  }
+
   SettingRow toggle(
     String key,
     String title, {
@@ -1673,6 +1717,13 @@ List<SettingGroup> cardSettings(
       ('show_tilt_position_control', l.nativeDashboardsCoverTilt),
     ])
       toggle(key, title, on: card[key] == true, store: (v) => v ? true : null),
+    // The buttons that ask first, while the card shows its buttons.
+    if (card['show_buttons_control'] == true)
+      ...coverConfirm(
+        card['confirmation'],
+        (v) => set('confirmation', v),
+        parent: 'show_buttons_control',
+      ),
     // How the cover opens, which Home Assistant does not say: the more
     // info dialog draws and drags it so, and the buttons point that way.
     SettingRow(
@@ -2094,6 +2145,17 @@ List<SettingGroup> cardSettings(
           ]);
         },
       ),
+      // Cover open and close: the buttons that ask first.
+      if (featureOn.contains(f) && f == 'cover-open-close')
+        ...coverConfirm(
+          [
+            for (final x in listOf(card['features']))
+              if (x is Map && x['type'] == f) x['confirmation'],
+          ].first,
+          (v) => withFeature(f, 'confirmation', v),
+          parent: 'feature:$f',
+          suffix: ':$f',
+        ),
       // A climate mode feature: a dropdown or buttons, and which of the
       // entity's modes it offers.
       if (featureOn.contains(f) && climateModeLists.containsKey(f))

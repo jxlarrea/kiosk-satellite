@@ -103,6 +103,7 @@ Cards from plugins join the group their plugin picks. Each card's settings follo
 
 - **Light color temperature** is a bar from the light's warmest white to its coolest. It is listed only for a light that takes a color temperature.
 - **Cover position** is a bar from closed to open. It is listed only for a cover that takes a position.
+- **Cover open and close** shows an open, a stop and a close button. **Ask before opening** and **Ask before closing** under it make that button ask first, as described under [Tap and hold](#tap-and-hold).
 - **Toggle** shows an off button and an on button.
 - **HVAC modes** shows the thermostat's modes as a dropdown or as buttons, and **Modes** picks which ones. **Target temperature** shows the target between a step down and a step up. A thermostat that holds a range, as in heat and cool, shows its low and its high target side by side.
 - **Lock commands** shows a lock button and an unlock button.
@@ -306,6 +307,13 @@ Each card's **Tap** and **Hold** pick what it does:
 | Nothing | Does nothing. |
 
 **Ask to confirm** under an action asks before the action runs, with **Cancel** and **Confirm**. Use it for an action that should not run from a stray tap, such as unlocking a door. **Question** sets what it asks, and it asks **Are you sure?** when the field is empty. The question shows over a popup or a more info dialog when the action runs from one. If nobody answers within a minute, the question closes and the action does not run. Default and Nothing have no **Ask to confirm**, so pick the action itself, such as Toggle, to have it ask. It is saved on the action as `confirmation`, the key Home Assistant's own dashboards use.
+
+A cover's own buttons can ask too, such as for a garage door. **Ask before opening** and **Ask before closing** are in a Cover card's settings under **Buttons** and in a Tile card's settings under the **Cover open and close** feature. Each switch covers one button, and **Question** sets what both ask.
+
+- Stop never asks, so a cover on its way stops at once.
+- A position or tilt slider does not ask, and neither do the buttons in more info.
+- **Ask to confirm** on the card's **Tap** action covers a tap on the card only, not its buttons.
+- In a dashboard's file it is `confirmation` on the Cover card or on the feature, with `open`, `close` and `text`.
 
 ### More info
 

@@ -12534,6 +12534,12 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsConfirmQuestion => 'Question';
 
   @override
+  String get nativeDashboardsConfirmOpen => 'Ask before opening';
+
+  @override
+  String get nativeDashboardsConfirmClose => 'Ask before closing';
+
+  @override
   String get nativeDashboardsConfirmDefault => 'Are you sure?';
 
   @override

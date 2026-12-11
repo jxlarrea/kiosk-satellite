@@ -125,6 +125,11 @@ class _CoverCardState extends State<CoverCard> {
         'perform_action': 'cover.$service',
         'target': {'entity_id': id},
         'data': ?data,
+        // Open and Close ask first when the card says so.
+        'confirmation': ?coverConfirmation(
+          card.config['confirmation'],
+          service,
+        ),
       }),
     );
   }

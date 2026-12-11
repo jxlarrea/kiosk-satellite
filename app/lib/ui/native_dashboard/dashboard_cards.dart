@@ -950,6 +950,7 @@ class _TileCard extends StatelessWidget {
         ),
         _ => _CoverFeature(
           scope: scope,
+          feature: feature,
           entity: card.entity,
           state: s,
           color: color,
@@ -1232,15 +1233,18 @@ class _FeatureSliderState extends State<FeatureSlider> {
   }
 }
 
-/// Cover open and close: open, stop and close side by side.
+/// Cover open and close: open, stop and close side by side. Open and
+/// Close ask first when the [feature]'s `confirmation` says so.
 class _CoverFeature extends StatelessWidget {
   const _CoverFeature({
     required this.scope,
+    required this.feature,
     required this.entity,
     required this.state,
     required this.color,
   });
   final CardScope scope;
+  final Map<String, Object?> feature;
   final String? entity;
   final EntityState? state;
   final Color color;
@@ -1266,6 +1270,10 @@ class _CoverFeature extends StatelessWidget {
                         'action': 'perform-action',
                         'perform_action': 'cover.$service',
                         'target': {'entity_id': entity},
+                        'confirmation': ?coverConfirmation(
+                          feature['confirmation'],
+                          service,
+                        ),
                       }),
                     ),
                   ),

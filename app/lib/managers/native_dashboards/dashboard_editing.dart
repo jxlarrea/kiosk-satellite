@@ -578,6 +578,23 @@ Map<String, Object?> withCloseButton(Map<String, Object?> doc, bool shown) {
   return next;
 }
 
+/// The `confirmation` of a cover's own buttons ([raw], see
+/// [coverConfirmation]) with its `open`, `close` or `text` ([key]) set to
+/// [value]. Null once neither button asks, so a cover that asks nothing
+/// keeps no question either.
+Map<String, Object?>? withCoverConfirmation(
+  Object? raw,
+  String key,
+  Object? value,
+) {
+  final next = withField(
+    raw is Map ? raw.cast<String, Object?>() : const {},
+    key,
+    value == false ? null : value,
+  );
+  return next['open'] == true || next['close'] == true ? next : null;
+}
+
 /// [doc] with its popups in the middle of the screen or against the bottom
 /// edge. Only the middle is written (`popup_position: center`), so a
 /// dashboard that never changed it keeps its document.

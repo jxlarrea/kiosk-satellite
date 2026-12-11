@@ -12677,6 +12677,12 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsConfirmQuestion => 'Pytanie';
 
   @override
+  String get nativeDashboardsConfirmOpen => 'Pytaj przed otwarciem';
+
+  @override
+  String get nativeDashboardsConfirmClose => 'Pytaj przed zamknięciem';
+
+  @override
   String get nativeDashboardsConfirmDefault => 'Czy na pewno?';
 
   @override

@@ -69,6 +69,12 @@ const _textList = Field('l', items: Field('sn'));
 const _action = Field('m', ref: 'action');
 const _conditions = Field('l', items: Field('m', ref: 'condition'));
 
+/// Which of a cover's own buttons ask before they run, and their question.
+const _coverConfirmation = Field(
+  'm',
+  shape: {'open': _flag, 'close': _flag, 'text': _textOrNumber},
+);
+
 /// The shapes that name themselves or one another.
 const _shapes = <String, Map<String, Field>>{
   'condition': conditionFields,
@@ -373,6 +379,8 @@ const _tileFeatures = Field(
       // slider.
       'style': Field('s', values: ['icons', 'dropdown', 'buttons', 'slider']),
       'hvac_modes': _textList,
+      // Cover open and close: the buttons that ask first.
+      'confirmation': _coverConfirmation,
       // Alarm modes: the modes to show.
       'modes': Field(
         'l',
@@ -544,6 +552,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'show_position_control': _flag,
     'show_tilt_position_control': _flag,
     'opens': Field('s', values: ['left', 'right', 'both', 'up', 'down']),
+    'confirmation': _coverConfirmation,
     ..._tapAndHold,
   },
   'mini-graph': {

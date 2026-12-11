@@ -54,6 +54,29 @@ final dashboardPathPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
 const maxTileFeatures = 3;
 
 /// How long a dashboard waits before it goes back to the view its
+/// What a cover's own Open or Close button asks before it runs, from the
+/// `confirmation` ([raw]) of the Cover card or the Tile feature that draws
+/// the buttons: `open` and `close` say which button asks, and `text` is
+/// the question of both. The answer is what an action carries as its own
+/// `confirmation`, or null when the button for [service] (`open_cover` or
+/// `close_cover`) asks nothing. Stop never asks, so a cover on its way
+/// stops at once, and neither does a slider.
+Object? coverConfirmation(Object? raw, String service) {
+  if (raw is! Map) return null;
+  final asks = switch (service) {
+    'open_cover' => raw['open'] == true,
+    'close_cover' => raw['close'] == true,
+    _ => false,
+  };
+  if (!asks) return null;
+  final text = switch (raw['text']) {
+    final String t => t.trim(),
+    final num n => '$n',
+    _ => '',
+  };
+  return text.isEmpty ? true : {'text': text};
+}
+
 /// `idle_return` names: the seconds a new one starts with, the least and
 /// the most.
 const idleReturnSeconds = 120;

@@ -376,6 +376,8 @@
   "nativeDashboardsActionData": "Данные (необязательно)",
   "nativeDashboardsConfirmAction": "Запрашивать подтверждение",
   "nativeDashboardsConfirmQuestion": "Вопрос",
+  "nativeDashboardsConfirmOpen": "Спрашивать перед открытием",
+  "nativeDashboardsConfirmClose": "Спрашивать перед закрытием",
   "nativeDashboardsConfirmDefault": "Вы уверены?",
   "nativeDashboardsActionDataInvalid": "Данные должны быть объектом JSON.",
   "nativeDashboardsFleetShared": "Общие для группы. Изменения сначала сохраняются на ведущем устройстве группы.",

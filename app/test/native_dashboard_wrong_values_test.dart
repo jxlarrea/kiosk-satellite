@@ -90,6 +90,10 @@ final _samples = <String, Map<String, Object?>>{
     'features': [
       {'type': 'light-brightness'},
       {
+        'type': 'cover-open-close',
+        'confirmation': {'open': true, 'close': true, 'text': 'Move it?'},
+      },
+      {
         'type': 'climate-hvac-modes',
         'style': 'icons',
         'hvac_modes': ['heat'],
@@ -233,6 +237,7 @@ final _samples = <String, Map<String, Object?>>{
     'show_position_control': true,
     'show_tilt_position_control': true,
     'opens': 'both',
+    'confirmation': {'open': true, 'close': true, 'text': 'Move it?'},
     'tap_action': _tap,
     'hold_action': _hold,
   },

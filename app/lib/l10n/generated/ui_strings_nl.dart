@@ -12685,6 +12685,12 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsConfirmQuestion => 'Vraag';
 
   @override
+  String get nativeDashboardsConfirmOpen => 'Vragen voor het openen';
+
+  @override
+  String get nativeDashboardsConfirmClose => 'Vragen voor het sluiten';
+
+  @override
   String get nativeDashboardsConfirmDefault => 'Weet je het zeker?';
 
   @override

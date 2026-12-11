@@ -376,6 +376,8 @@
   "nativeDashboardsActionData": "Dati (facoltativo)",
   "nativeDashboardsConfirmAction": "Chiedi conferma",
   "nativeDashboardsConfirmQuestion": "Domanda",
+  "nativeDashboardsConfirmOpen": "Chiedi prima di aprire",
+  "nativeDashboardsConfirmClose": "Chiedi prima di chiudere",
   "nativeDashboardsConfirmDefault": "Vuoi continuare?",
   "nativeDashboardsActionDataInvalid": "I dati devono essere un oggetto JSON.",
   "nativeDashboardsFleetShared": "Condivise con la flotta. Le modifiche vengono salvate prima sul leader della flotta.",

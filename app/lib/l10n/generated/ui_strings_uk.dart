@@ -12666,6 +12666,12 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsConfirmQuestion => 'Запитання';
 
   @override
+  String get nativeDashboardsConfirmOpen => 'Запитувати перед відкриттям';
+
+  @override
+  String get nativeDashboardsConfirmClose => 'Запитувати перед закриттям';
+
+  @override
   String get nativeDashboardsConfirmDefault => 'Ви впевнені?';
 
   @override

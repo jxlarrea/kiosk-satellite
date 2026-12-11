@@ -376,6 +376,8 @@
   "nativeDashboardsActionData": "Дані (необов'язково)",
   "nativeDashboardsConfirmAction": "Запитувати підтвердження",
   "nativeDashboardsConfirmQuestion": "Запитання",
+  "nativeDashboardsConfirmOpen": "Запитувати перед відкриттям",
+  "nativeDashboardsConfirmClose": "Запитувати перед закриттям",
   "nativeDashboardsConfirmDefault": "Ви впевнені?",
   "nativeDashboardsActionDataInvalid": "Дані мають бути об'єктом JSON.",
   "nativeDashboardsFleetShared": "Спільні для групи. Зміни спершу зберігаються на головному пристрої групи.",

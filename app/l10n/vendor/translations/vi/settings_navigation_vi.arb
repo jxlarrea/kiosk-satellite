@@ -376,6 +376,8 @@
   "nativeDashboardsActionData": "Dữ liệu (tùy chọn)",
   "nativeDashboardsConfirmAction": "Hỏi xác nhận",
   "nativeDashboardsConfirmQuestion": "Câu hỏi",
+  "nativeDashboardsConfirmOpen": "Hỏi trước khi mở",
+  "nativeDashboardsConfirmClose": "Hỏi trước khi đóng",
   "nativeDashboardsConfirmDefault": "Bạn có chắc không?",
   "nativeDashboardsActionDataInvalid": "Dữ liệu phải là một đối tượng JSON.",
   "nativeDashboardsFleetShared": "Chia sẻ với đội thiết bị. Thay đổi được lưu trên thiết bị dẫn đầu trước.",
