@@ -6093,6 +6093,330 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a badge wears its own icon color and its own colors by '
+        'state', (tester) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'sensor.loft': {
+            's': '21.4',
+            'a': {'friendly_name': 'Loft', 'unit_of_measurement': '°C'},
+          },
+          'sensor.gone': {'s': 'unavailable', 'a': <String, Object?>{}},
+        },
+      });
+      setState('binary_sensor.window', 'off');
+      setState('binary_sensor.door', 'on');
+      const red = Color(0xFFFF0000), green = Color(0xFF00C853);
+      const navy = Color(0xFF102040), amber = Color(0xFFFFAB00);
+      Map<String, Object?> badges({bool whenOff = false}) => {
+        'type': 'badges',
+        'show_state': false,
+        'color_when_off': ?(whenOff ? true : null),
+        'entities': [
+          {'entity': 'sensor.loft', 'name': 'Reading', 'color': '#ff0000'},
+          {'entity': 'sensor.gone', 'name': 'Gone', 'color': '#ff0000'},
+          {'entity': 'binary_sensor.door', 'name': 'Open', 'color': '#ff0000'},
+          {
+            'entity': 'binary_sensor.window',
+            'name': 'Shut',
+            'color': '#ff0000',
+          },
+          // Its own colors while it is off, before the card's.
+          {
+            'entity': 'binary_sensor.window',
+            'name': 'Ruled',
+            'color_rules': [
+              {
+                'conditions': [
+                  {'condition': 'state', 'state': 'off'},
+                ],
+                'color': '#00c853',
+                'background_color': '#102040',
+              },
+            ],
+          },
+          // And one that asks about another entity.
+          {
+            'entity': 'sensor.loft',
+            'name': 'Follows',
+            'color_rules': [
+              {
+                'conditions': [
+                  {
+                    'condition': 'state',
+                    'entity': 'binary_sensor.door',
+                    'state': 'on',
+                  },
+                ],
+                'background_color': '#102040',
+              },
+            ],
+          },
+        ],
+        // The card's colors, for every badge by its own entity.
+        'color_rules': [
+          {
+            'conditions': [
+              {'condition': 'state', 'state': 'on'},
+            ],
+            'background_color': '#ffab00',
+          },
+        ],
+      };
+      Color iconOf(String name) => tester
+          .widget<MdiIcon>(
+            find
+                .descendant(
+                  of: find
+                      .ancestor(
+                        of: find.text(name),
+                        matching: find.byType(InkWell),
+                      )
+                      .first,
+                  matching: find.byType(MdiIcon),
+                )
+                .first,
+          )
+          .color;
+      await pumpCard(tester, badges(), width: 900);
+      // A sensor is neither on nor off: its own color shows whatever it
+      // reads. One that cannot be reached stays muted.
+      expect(iconOf('Reading'), red);
+      expect(iconOf('Gone'), isNot(red));
+      // An entity that is on or off shows it while on, and off only when
+      // the card keeps the colors then.
+      expect(iconOf('Open'), red);
+      expect(iconOf('Shut'), isNot(red));
+      // A badge's own rules color it, and the card's where its own give
+      // nothing: the window is off, so the card's rule is not met.
+      expect(iconOf('Ruled'), green);
+      expect(cardFillOf(tester, 'Ruled'), navy);
+      expect(cardFillOf(tester, 'Open'), amber);
+      expect(cardFillOf(tester, 'Shut'), isNot(amber));
+      // A rule that names another entity follows that one.
+      expect(cardFillOf(tester, 'Follows'), navy);
+      setState('binary_sensor.door', 'off');
+      await tester.pump();
+      expect(cardFillOf(tester, 'Follows'), isNot(navy));
+      // The window opens: its own rule lets go and the card's takes over.
+      setState('binary_sensor.window', 'on');
+      await tester.pump();
+      expect(iconOf('Ruled'), isNot(green));
+      expect(cardFillOf(tester, 'Ruled'), amber);
+      expect(iconOf('Shut'), red);
+      // Icon colors when off keeps an off entity's own color.
+      setState('binary_sensor.window', 'off');
+      await pumpCard(tester, badges(whenOff: true), width: 900);
+      expect(iconOf('Shut'), red);
+      expect(iconOf('Gone'), red);
+      // What a badge's own rules read is among what the card watches.
+      expect(
+        DashboardCard.fromJson(badges(), 'b').entityIds,
+        containsAll(['sensor.loft', 'binary_sensor.door']),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Grid card puts its cards in rows of its columns', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          for (final id in ['a', 'b', 'c', 'd', 'e'])
+            'light.grid_$id': {
+              's': 'on',
+              'a': {'friendly_name': 'Lamp ${id.toUpperCase()}'},
+            },
+        },
+      });
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      Map<String, Object?> grid({int? columns, int count = 5}) => {
+        'type': 'grid',
+        'columns': ?columns,
+        'cards': [
+          for (final id in ['a', 'b', 'c', 'd', 'e'].take(count))
+            {'type': 'tile', 'entity': 'light.grid_$id'},
+          // A grid holds plain cards only, as a stack.
+          {'type': 'vertical-stack', 'cards': <Object?>[]},
+          {'type': 'grid', 'cards': <Object?>[]},
+        ],
+      };
+      final three = DashboardCard.fromJson(grid(), 'g');
+      expect(three.holds, isTrue);
+      expect(three.stackCards, hasLength(5));
+      expect(three.gridColumns, 3);
+      expect(three.autoHeight, isTrue);
+      expect(three.entityIds, hasLength(5));
+      // Three across by default: five cards make two rows of equal
+      // columns with a gap between.
+      final tile = m.rowHeight;
+      final laid = stackLayout(three, 600, m);
+      final w = (600 - 2 * m.gap) / 3;
+      expect(laid.height, tile * 2 + m.gap);
+      expect(cardAutoHeight(three, 600, m), laid.height);
+      expect(laid.cards[0].$2, Rect.fromLTWH(0, 0, w, tile));
+      expect(laid.cards[2].$2.left, closeTo(2 * (w + m.gap), .001));
+      expect(laid.cards[3].$2, Rect.fromLTWH(0, tile + m.gap, w, tile));
+      expect(laid.cards[4].$2.left, closeTo(w + m.gap, .001));
+      // Two columns make three rows, and one column is a vertical stack.
+      final two = DashboardCard.fromJson(grid(columns: 2), 'g');
+      expect(stackLayout(two, 600, m).height, tile * 3 + m.gap * 2);
+      expect(stackLayout(two, 600, m).cards[1].$2.width, (600 - m.gap) / 2);
+      final one = DashboardCard.fromJson(grid(columns: 1, count: 2), 'g');
+      expect(stackLayout(one, 600, m).height, tile * 2 + m.gap);
+      // A number out of range is three again.
+      expect(DashboardCard.fromJson(grid(columns: 0), 'g').gridColumns, 3);
+      expect(DashboardCard.fromJson(grid(columns: 9), 'g').gridColumns, 3);
+      // A row is as tall as its tallest card.
+      final mixed = DashboardCard.fromJson({
+        'type': 'grid',
+        'columns': 2,
+        'cards': [
+          {'type': 'tile', 'entity': 'light.grid_a'},
+          {'type': 'sensor', 'entity': 'light.grid_b'},
+          {'type': 'tile', 'entity': 'light.grid_c'},
+        ],
+      }, 'g');
+      final rows = stackLayout(mixed, 600, m);
+      expect(rows.cards[0].$2.height, rows.cards[1].$2.height);
+      expect(rows.cards[0].$2.height, greaterThan(tile));
+      expect(rows.cards[2].$2.height, tile);
+      // Square cells: every row as tall as a column is wide, whatever its
+      // cards. Only true makes them so.
+      final square = DashboardCard.fromJson({...grid(), 'square': true}, 'g');
+      expect(square.gridSquare, isTrue);
+      final squares = stackLayout(square, 600, m);
+      for (final (_, at) in squares.cards) {
+        expect(at.width, closeTo(w, .001));
+        expect(at.height, closeTo(w, .001));
+      }
+      expect(squares.cards[3].$2.top, closeTo(w + m.gap, .001));
+      expect(squares.height, closeTo(w * 2 + m.gap, .001));
+      expect(cardAutoHeight(square, 600, m), squares.height);
+      for (final not in [false, 'yes', 1, null]) {
+        expect(
+          DashboardCard.fromJson({...grid(), 'square': not}, 'g').gridSquare,
+          isFalse,
+          reason: '$not',
+        );
+      }
+      // The key means nothing on another card.
+      expect(
+        DashboardCard.fromJson({
+          'type': 'vertical-stack',
+          'square': true,
+          'cards': <Object?>[],
+        }, 's').gridSquare,
+        isFalse,
+      );
+      // What may go where: a grid inside a tab, a page or a popup, and no
+      // holder inside a grid or a grid inside a stack.
+      expect(fitsInside('tabs', 'grid'), isTrue);
+      expect(fitsInside('swipe', 'grid'), isTrue);
+      expect(fitsInside('popup', 'grid'), isTrue);
+      expect(fitsInside('grid', 'tile'), isTrue);
+      expect(fitsInside('grid', 'vertical-stack'), isFalse);
+      expect(fitsInside('grid', 'grid'), isFalse);
+      expect(fitsInside('vertical-stack', 'grid'), isFalse);
+      expect(newCard('grid'), {'type': 'grid', 'cards': <Object?>[]});
+
+      // Drawn: the first three side by side, the fourth under the first.
+      await pumpCard(tester, grid(), height: 2 * tile + m.gap);
+      Rect at(String name) => tester.getRect(
+        find
+            .ancestor(of: find.text(name), matching: find.byType(CardShell))
+            .first,
+      );
+      expect(at('Lamp B').left, greaterThan(at('Lamp A').right));
+      expect(at('Lamp C').left, greaterThan(at('Lamp B').right));
+      expect(at('Lamp A').top, at('Lamp C').top);
+      expect(at('Lamp D').left, at('Lamp A').left);
+      expect(at('Lamp D').top, closeTo(at('Lamp A').bottom + m.gap, .01));
+      expect(at('Lamp E').left, at('Lamp B').left);
+      expect(at('Lamp A').width, closeTo(w, .01));
+      expect(at('Lamp A').height, tile);
+      // Drawn with square cells.
+      await pumpCard(tester, {
+        ...grid(),
+        'square': true,
+      }, height: 2 * w + m.gap);
+      expect(at('Lamp A').width, closeTo(w, .01));
+      expect(at('Lamp A').height, closeTo(w, .01));
+      expect(at('Lamp D').top, closeTo(at('Lamp A').bottom + m.gap, .01));
+      // As a tab of a Tabs card, which is what a grid was asked for.
+      await pumpCard(tester, {
+        'type': 'tabs',
+        'cards': [
+          {...grid(columns: 2, count: 4), 'tab_name': 'Lamps'},
+          {'type': 'tile', 'entity': 'light.grid_e', 'tab_name': 'One'},
+        ],
+      }, height: 400);
+      expect(at('Lamp B').left, greaterThan(at('Lamp A').right));
+      expect(at('Lamp C').left, at('Lamp A').left);
+      expect(at('Lamp C').top, greaterThan(at('Lamp A').bottom));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Tabs card puts its tabs at the start, in the middle or at '
+        'the end', (tester) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'light.tab_a': {
+            's': 'on',
+            'a': {'friendly_name': 'Lamp A'},
+          },
+        },
+      });
+      Map<String, Object?> tabs([Object? alignment, int count = 2]) => {
+        'type': 'tabs',
+        'alignment': ?alignment,
+        'cards': [
+          for (var i = 0; i < count; i++)
+            {'type': 'tile', 'entity': 'light.tab_a', 'tab_name': 'Tab $i'},
+        ],
+      };
+      Rect tab(int i) => tester.getRect(
+        find
+            .ancestor(of: find.text('Tab $i'), matching: find.byType(CardShell))
+            .first,
+      );
+      // At the start with nothing set, as before, and with what is no
+      // alignment.
+      final bar = tabBarHeight(DashboardMetrics.of(ScreenClass.regular));
+      for (final start in [null, 'start', 'top', 4]) {
+        await pumpCard(tester, tabs(start));
+        final card = tester.getRect(find.byType(TabsCard));
+        // Each tab is as tall as the row of tabs.
+        expect(tab(0).height, bar, reason: '$start');
+        expect(tab(1).height, bar, reason: '$start');
+        expect(tab(0).top, card.top, reason: '$start');
+        expect(tab(0).left, card.left, reason: '$start');
+        expect(tab(1).right, lessThan(card.center.dx), reason: '$start');
+      }
+      await pumpCard(tester, tabs('center'));
+      var card = tester.getRect(find.byType(TabsCard));
+      expect((tab(0).left + tab(1).right) / 2, closeTo(card.center.dx, .01));
+      expect(tab(0).height, bar);
+      await pumpCard(tester, tabs('end'));
+      card = tester.getRect(find.byType(TabsCard));
+      expect(tab(1).height, bar);
+      expect(tab(1).right, closeTo(card.right, .01));
+      expect(tab(0).left, greaterThan(card.center.dx));
+      // A tap still picks the tab.
+      await tester.tap(find.text('Tab 1'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      // More tabs than fit start at the left edge whatever the alignment
+      // and scroll sideways.
+      await pumpCard(tester, tabs('center', 14), width: 300);
+      card = tester.getRect(find.byType(TabsCard));
+      expect(tab(0).left, card.left);
+      await tester.drag(find.text('Tab 1'), const Offset(-200, 0));
+      await tester.pump();
+      expect(tab(1).left, lessThan(card.left));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a clock and weather card lists the days ahead', (
       tester,
     ) async {

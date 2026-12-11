@@ -13317,6 +13317,19 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsPeriodLastYear => 'Прошлый год';
 
   @override
+  String get nativeDashboardsGrid => 'Сетка';
+
+  @override
+  String get nativeDashboardsGridHint =>
+      'Карточки в строках из равных столбцов, собранные в одну карточку.';
+
+  @override
+  String get nativeDashboardsBadgeEntity => 'Сущность значка';
+
+  @override
+  String get nativeDashboardsGridSquare => 'Квадратные ячейки';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

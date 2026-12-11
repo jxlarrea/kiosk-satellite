@@ -551,5 +551,9 @@
   "nativeDashboardsPeriodThisMonth": "Цей місяць",
   "nativeDashboardsPeriodLastMonth": "Минулий місяць",
   "nativeDashboardsPeriodThisYear": "Цей рік",
-  "nativeDashboardsPeriodLastYear": "Минулий рік"
+  "nativeDashboardsPeriodLastYear": "Минулий рік",
+  "nativeDashboardsGrid": "Сітка",
+  "nativeDashboardsGridHint": "Картки в рядах із рівних стовпців, зібрані в одну картку.",
+  "nativeDashboardsBadgeEntity": "Сутність значка",
+  "nativeDashboardsGridSquare": "Квадратні клітинки"
 }

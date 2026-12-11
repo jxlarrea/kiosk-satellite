@@ -519,6 +519,7 @@ final Map<String, Map<String, Field>> cardFields = {
       'show_icon': _flag,
       'show_entity_picture': _flag,
       'visibility': _conditions,
+      'color_rules': _colorRules,
       ..._tapAndHold,
     }),
     'alignment': _ends,
@@ -755,7 +756,16 @@ final Map<String, Map<String, Field>> cardFields = {
     'show_dots': _flag,
     'loop': _flag,
   },
-  'tabs': const {'cards': Field('l'), 'default_tab': Field('i', min: 0)},
+  'tabs': const {
+    'cards': Field('l'),
+    'default_tab': Field('i', min: 0),
+    'alignment': _ends,
+  },
+  'grid': const {
+    'cards': Field('l'),
+    'columns': Field('i', min: 1, max: 6),
+    'square': _flag,
+  },
   'vertical-stack': const {'cards': Field('l'), 'frame': _flag},
   'horizontal-stack': const {'cards': Field('l'), 'frame': _flag},
   'navigation': const {

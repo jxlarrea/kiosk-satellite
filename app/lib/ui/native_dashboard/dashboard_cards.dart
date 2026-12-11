@@ -243,7 +243,8 @@ class DashboardCardView extends StatelessWidget {
 
   Widget _builtIn(CardScope scope) => switch (card.type) {
     'vertical-stack' ||
-    'horizontal-stack' => StackCard(card: card, scope: scope),
+    'horizontal-stack' ||
+    'grid' => StackCard(card: card, scope: scope),
     'heading' => _HeadingCard(card, scope),
     'button' => _ButtonCard(card, scope),
     'sensor' => _SensorCard(card, scope),

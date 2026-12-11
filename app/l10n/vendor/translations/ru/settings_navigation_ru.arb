@@ -551,5 +551,9 @@
   "nativeDashboardsPeriodThisMonth": "Этот месяц",
   "nativeDashboardsPeriodLastMonth": "Прошлый месяц",
   "nativeDashboardsPeriodThisYear": "Этот год",
-  "nativeDashboardsPeriodLastYear": "Прошлый год"
+  "nativeDashboardsPeriodLastYear": "Прошлый год",
+  "nativeDashboardsGrid": "Сетка",
+  "nativeDashboardsGridHint": "Карточки в строках из равных столбцов, собранные в одну карточку.",
+  "nativeDashboardsBadgeEntity": "Сущность значка",
+  "nativeDashboardsGridSquare": "Квадратные ячейки"
 }

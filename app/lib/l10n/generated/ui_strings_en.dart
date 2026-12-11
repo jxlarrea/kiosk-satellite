@@ -13205,6 +13205,19 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsPeriodLastYear => 'Last year';
 
   @override
+  String get nativeDashboardsGrid => 'Grid';
+
+  @override
+  String get nativeDashboardsGridHint =>
+      'Cards in rows of equal columns, kept together as one card.';
+
+  @override
+  String get nativeDashboardsBadgeEntity => 'The badge\'s entity';
+
+  @override
+  String get nativeDashboardsGridSquare => 'Square cells';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
 
   @override

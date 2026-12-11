@@ -13474,6 +13474,19 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsPeriodLastYear => 'Letztes Jahr';
 
   @override
+  String get nativeDashboardsGrid => 'Raster';
+
+  @override
+  String get nativeDashboardsGridHint =>
+      'Karten in Zeilen mit gleich breiten Spalten, zusammengehalten als eine Karte.';
+
+  @override
+  String get nativeDashboardsBadgeEntity => 'Die Entität des Badges';
+
+  @override
+  String get nativeDashboardsGridSquare => 'Quadratische Zellen';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';
 
   @override

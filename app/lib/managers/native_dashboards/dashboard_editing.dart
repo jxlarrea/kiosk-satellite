@@ -761,6 +761,7 @@ const editableCardTypes = [
   'template',
   'vertical-stack',
   'horizontal-stack',
+  'grid',
   'gauge',
   'separator',
   'pill',
@@ -817,6 +818,7 @@ Map<String, Object?> newCard(String type) => switch (type) {
   'statistic' => {'type': 'statistic', 'period': statisticPeriodOf('today')},
   'vertical-stack' ||
   'horizontal-stack' ||
+  'grid' ||
   'popup' ||
   'swipe' ||
   'tabs' => {'type': type, 'cards': <Object?>[]},

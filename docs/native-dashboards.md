@@ -82,7 +82,7 @@ A setting with a number has a minus and a plus button around it. Tap the number 
 | --- | --- |
 | Controls | Tile, Pill, Light, Thermostat, Cover, Button and Mini media player |
 | Information | Sensor, Statistic, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Camera, Glance, Badges, Map and Template |
-| Layout | Heading, Separator, Navigation, Picture, Markdown, Stack, Swipe, Tabs and Popup |
+| Layout | Heading, Separator, Navigation, Picture, Markdown, Stack, Grid, Swipe, Tabs and Popup |
 
 Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout.
 
@@ -143,7 +143,7 @@ Most cards have a **Background color** and many have an **Icon color**. Tap the 
 
 On **Glass**, the opacity sets how strongly the color tints the glass. At 100% the tint is as strong as before, and lower values let more of the glass show through. On **Notebook** it sets how strongly the marker covers the paper. On **Wood** the color stains the wood, the grain shows through it and the opacity sets how deep the stain is.
 
-In an Entities, Glance or Badges card, each entity can have an **Icon color** of its own. It shows while the entity is on. Turn on **Icon colors when off** to keep each entity's own color while it is off too. A badge can have a **Background color** of its own as well.
+In an Entities, Glance or Badges card, each entity can have an **Icon color** of its own. It shows while the entity is on. Turn on **Icon colors when off** to keep each entity's own color while it is off too. An entity that is neither on nor off, such as a sensor, always shows its color. A badge can have a **Background color** of its own as well.
 
 ### Colors by state
 
@@ -156,6 +156,7 @@ Tap **Add color**, pick an **Icon color**, a **Background color** or both and se
 - An icon color from this list shows whatever the state, also while the entity is off.
 - Tile, Button, Cover and Pill cards take both colors. Other cards that have a **Background color** take only that one.
 - On an Entities, Glance or Badges card, the colors apply to each entity of the list by its own state, so one list covers every window on a Badges card. Entities and Glance cards color the icon. A badge takes a background color too.
+- A badge also has **Colors by state** of its own in its settings, for one badge that follows other colors than the rest. They are checked before the card's, and a condition with no entity picked reads the badge's entity.
 
 A dashboard written by hand keeps the list as `color_rules` on the card:
 
@@ -179,6 +180,7 @@ Tap a badge in the card's **Entities** list to open its own settings, with **Bac
 
 - **General** sets its entity, name, icon, icon color and background color, and whether it shows its name, icon, entity picture and state. These start as the card's and follow it until the badge sets its own. A **Background color** makes one badge stand out from the rest, such as a red one for a warning, while the others keep the card's. Its name, state and icon stay readable on the color in every skin.
 - **Actions** sets what a tap and a hold on the badge run, such as a script or a view. **Default** runs the card's action.
+- **Colors by state** changes the badge's icon color and background color with its state, as described under [Colors by state](#colors-by-state).
 - **Visibility** shows the badge only while its conditions are met, such as a garage door badge only while the door is open or a weather alert badge only while an alert is active. The badges around it close the gap. When none of the card's badges show, the card takes no room.
 
 The editor shows every badge, its conditions met or not.
@@ -286,7 +288,7 @@ A **Pill** card is a rounded button: the icon in a circle at its start, the name
 
 A **Swipe** card holds several cards in one place and shows one at a time. Swipe sideways to go to the next or the previous one, or tap a dot under them. **Auto advance** goes to the next one on its own every so many seconds, back to the first after the last. **Page dots** shows or hides the dots. **Loop pages** lets a swipe on the last card go on to the first and a swipe back on the first go to the last, so a set of cameras can be gone through in one direction without an end. It is off unless you turn it on.
 
-A **Tabs** card shows a row of tabs over its cards, one tab at a time. Each tab is one card. To put several cards on one tab, make that tab a stack. A tab takes its card's name, title or heading unless you set **Name** and **Icon** under **Tab** in that card's settings. **Default tab** is the tab it opens on.
+A **Tabs** card shows a row of tabs over its cards, one tab at a time. Each tab is one card. To put several cards on one tab, make that tab a stack or a grid. A tab takes its card's name, title or heading unless you set **Name** and **Icon** under **Tab** in that card's settings. **Default tab** is the tab it opens on. **Alignment** puts the row of tabs on the **Left**, in the **Center** or on the **Right** of the card. Tabs that do not fit in the row scroll sideways.
 
 Both are as tall as their tallest card, so they keep their size from page to page and from tab to tab. Their **Cards** and **Tabs** lists add, order and remove their cards. Tap one to open its settings. A stack on a tab opens the same way, with its own cards one level further down, and **Back** goes up a level. A Swipe or Tabs card holds any card except a popup.
 
@@ -309,6 +311,8 @@ A **Stack** keeps several cards together as one card, which moves, sizes and cop
 The stack's **Cards** list adds, orders and removes its cards. Tap one to open its own settings, then **Back** to return to the stack. Each card keeps its own tap and hold actions and its visibility conditions. A stack cannot hold another stack.
 
 A dashboard with Home Assistant's `vertical-stack` and `horizontal-stack` cards shows them as stacks.
+
+A **Grid** keeps several cards together in rows, as Home Assistant's grid card does. **Columns** sets how many stand side by side, from 1 to 6, and it starts at 3. The cards fill the rows in order, each column is the same width and each row is as tall as its tallest card. **Square cells** makes every cell as tall as it is wide instead, as Home Assistant's grid is by default. It suits cards that fill their cell, such as a Button, a Gauge or a Picture card, and it is off unless you turn it on. Use it for a grid of cards on a tab of a Tabs card or on a page of a Swipe card. Its **Cards** list works as a stack's does. A grid holds plain cards only, so it cannot hold a stack or another grid, and a stack cannot hold a grid.
 
 ### Tap and hold
 

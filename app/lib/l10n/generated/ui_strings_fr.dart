@@ -13438,6 +13438,19 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsPeriodLastYear => 'Année dernière';
 
   @override
+  String get nativeDashboardsGrid => 'Grille';
+
+  @override
+  String get nativeDashboardsGridHint =>
+      'Des cartes en lignes de colonnes égales, réunies en une seule carte.';
+
+  @override
+  String get nativeDashboardsBadgeEntity => 'L\'entité du badge';
+
+  @override
+  String get nativeDashboardsGridSquare => 'Cellules carrées';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
 
   @override

@@ -13341,6 +13341,19 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsPeriodLastYear => 'Минулий рік';
 
   @override
+  String get nativeDashboardsGrid => 'Сітка';
+
+  @override
+  String get nativeDashboardsGridHint =>
+      'Картки в рядах із рівних стовпців, зібрані в одну картку.';
+
+  @override
+  String get nativeDashboardsBadgeEntity => 'Сутність значка';
+
+  @override
+  String get nativeDashboardsGridSquare => 'Квадратні клітинки';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
 
   @override

@@ -13362,6 +13362,19 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsPeriodLastYear => 'Vorig jaar';
 
   @override
+  String get nativeDashboardsGrid => 'Raster';
+
+  @override
+  String get nativeDashboardsGridHint =>
+      'Kaarten in rijen met gelijke kolommen, samen als één kaart.';
+
+  @override
+  String get nativeDashboardsBadgeEntity => 'De entiteit van de badge';
+
+  @override
+  String get nativeDashboardsGridSquare => 'Vierkante cellen';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
 
   @override

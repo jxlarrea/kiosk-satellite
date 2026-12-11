@@ -47,6 +47,7 @@ const nativeCardTypes = {
   'tabs',
   'map',
   'statistic',
+  'grid',
 };
 
 /// What a Statistic card can show of its entity over its period, as Home
@@ -623,6 +624,18 @@ class DashboardCard {
   /// A stack drawn as one card, its cards inside one frame with no gaps
   /// between them.
   bool get framed => isStack && config['frame'] == true;
+
+  /// Whether a Grid card's cells are as tall as they are wide, from its
+  /// `square`. Only `true` makes them so. Home Assistant's own grid card
+  /// is square unless it says otherwise, and a grid here is not, since
+  /// most cards are made wider than tall.
+  bool get gridSquare => type == 'grid' && config['square'] == true;
+
+  /// How many cards a Grid card puts side by side, from its `columns`.
+  int get gridColumns => switch (config['columns']) {
+    final int n when n >= 1 && n <= gridColumnsMost => n,
+    _ => gridColumnsDefault,
+  };
   String? get entity => _string(config['entity']);
   String? get name => _string(config['name'])?.trim();
   String? get icon => _string(config['icon']);
@@ -671,6 +684,7 @@ class DashboardCard {
     'tabs',
     'vertical-stack',
     'horizontal-stack',
+    'grid',
     'button',
     'mini-graph',
     'clock-weather',
@@ -704,7 +718,7 @@ class DashboardCard {
   (int, int) get _defaultGrid => switch (type) {
     'heading' => (12, 1),
     // A stack across the section, as tall as its cards.
-    'vertical-stack' || 'horizontal-stack' => (12, 2),
+    'vertical-stack' || 'horizontal-stack' || 'grid' => (12, 2),
     'button' => (3, 2),
     'sensor' || 'statistic' => (6, 2),
     // A line across the section, as tall as it draws.
@@ -841,6 +855,11 @@ class DashboardCard {
         if (b is Map && b['entity'] is String) b['entity'] as String,
     // What its color rules read besides its own entity.
     for (final rule in colorRules) ...conditionEntities(rule['conditions']),
+    // And a badge's own color rules.
+    if (type == 'badges')
+      for (final row in _entityRows)
+        for (final rule in colorRulesOf(row['color_rules']))
+          ...conditionEntities(rule['conditions']),
   };
 }
 
@@ -906,17 +925,26 @@ const rowRuledCardTypes = {'entities', 'glance', 'badges'};
 const holderCardTypes = {
   'vertical-stack',
   'horizontal-stack',
+  'grid',
   'popup',
   'swipe',
   'tabs',
 };
 
+/// The columns a Grid card has with no `columns` of its own, as Home
+/// Assistant's grid card, and the most it takes.
+const gridColumnsDefault = 3;
+const gridColumnsMost = 6;
+
 /// Whether a card of [type] may go inside a card of [holder]. A stack
 /// holds plain cards only, as its cards stand side by side or one under
-/// the other. A popup, a Swipe or a Tabs card holds any card but a popup,
-/// so a tab or a page can be a stack of several.
+/// the other, and so does a grid, whose cards stand in rows. A popup, a
+/// Swipe or a Tabs card holds any card but a popup, so a tab or a page
+/// can be a stack or a grid of several.
 bool fitsInside(String holder, String type) => switch (holder) {
-  'vertical-stack' || 'horizontal-stack' => !holderCardTypes.contains(type),
+  'vertical-stack' ||
+  'horizontal-stack' ||
+  'grid' => !holderCardTypes.contains(type),
   _ => type != 'popup',
 };
 

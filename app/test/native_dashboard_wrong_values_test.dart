@@ -139,6 +139,13 @@ final _samples = <String, Map<String, Object?>>{
         'show_icon': true,
         'show_entity_picture': true,
         'visibility': [_state],
+        'color_rules': [
+          {
+            'color': 'green',
+            'background_color': 'blue',
+            'conditions': [_state],
+          },
+        ],
         'tap_action': _tap,
         'hold_action': _hold,
       },
@@ -410,6 +417,16 @@ final _samples = <String, Map<String, Object?>>{
       {'type': 'clock', 'tab_icon': 'mdi:clock'},
     ],
     'default_tab': 1,
+    'alignment': 'center',
+  },
+  'grid': {
+    'cards': [
+      {'type': 'tile', 'entity': 'light.a'},
+      {'type': 'clock'},
+      {'type': 'tile', 'entity': 'light.a'},
+    ],
+    'columns': 2,
+    'square': true,
   },
   'vertical-stack': {
     'cards': [

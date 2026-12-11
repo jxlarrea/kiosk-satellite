@@ -1448,6 +1448,40 @@ bool entityIsActive(EntityState? s) {
   };
 }
 
+/// Whether [s] is of a kind that is on or off, so its icon has an off look
+/// to fall back to: a light, a door, a person home or away. A sensor's
+/// reading, the weather or the sun is neither, as in Home Assistant, where
+/// such an entity always counts as active.
+bool entityTurnsOnAndOff(EntityState? s) => const {
+  'alarm_control_panel',
+  'automation',
+  'binary_sensor',
+  'calendar',
+  'camera',
+  'climate',
+  'cover',
+  'device_tracker',
+  'fan',
+  'group',
+  'humidifier',
+  'input_boolean',
+  'lawn_mower',
+  'light',
+  'lock',
+  'media_player',
+  'person',
+  'remote',
+  'schedule',
+  'script',
+  'siren',
+  'switch',
+  'timer',
+  'update',
+  'vacuum',
+  'valve',
+  'water_heater',
+}.contains(s?.domain);
+
 /// The MDI icon Home Assistant shows for an entity that sets none.
 String domainIcon(EntityState? s, {String? fallbackDomain}) {
   final active = entityIsActive(s);

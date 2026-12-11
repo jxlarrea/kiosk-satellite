@@ -271,7 +271,9 @@ class _SwipeCardState extends State<SwipeCard> {
 
 /// A row of tabs over its cards, one tab's card at a time. Each tab is
 /// one card, such as a stack of several, named by its `tab_name` and
-/// `tab_icon`. It opens on `default_tab`, the first unless set.
+/// `tab_icon`. It opens on `default_tab`, the first unless set. The tabs
+/// stand at the start of their row, or in its middle or at its end as
+/// `alignment` says, and scroll sideways when they do not fit.
 class TabsCard extends StatefulWidget {
   const TabsCard({super.key, required this.card, required this.scope});
 
@@ -310,24 +312,39 @@ class _TabsCardState extends State<TabsCard> {
           children: [
             SizedBox(
               height: bar,
-              child: ListView(
+              child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                children: [
-                  for (final (i, c) in tabs.indexed) ...[
-                    if (i > 0) SizedBox(width: m.gap * .75),
-                    _Tab(
-                      scope: scope,
-                      label: tabLabel(c.config, i),
-                      icon: tabIcon(c.config),
-                      picked: i == at,
-                      height: bar,
-                      onTap: () {
-                        scope.feedback(TouchFeedback.tap);
-                        setState(() => _tab = i);
-                      },
-                    ),
-                  ],
-                ],
+                // As wide as the card at least, so tabs that leave room
+                // have a row to stand in the middle or at the end of.
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: box.maxWidth),
+                  child: Row(
+                    // Each tab as tall as the row, as its list made them.
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisAlignment:
+                        switch (widget.card.config['alignment']) {
+                          'center' => MainAxisAlignment.center,
+                          'end' => MainAxisAlignment.end,
+                          _ => MainAxisAlignment.start,
+                        },
+                    children: [
+                      for (final (i, c) in tabs.indexed) ...[
+                        if (i > 0) SizedBox(width: m.gap * .75),
+                        _Tab(
+                          scope: scope,
+                          label: tabLabel(c.config, i),
+                          icon: tabIcon(c.config),
+                          picked: i == at,
+                          height: bar,
+                          onTap: () {
+                            scope.feedback(TouchFeedback.tap);
+                            setState(() => _tab = i);
+                          },
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ),
             ),
             SizedBox(height: m.gap),

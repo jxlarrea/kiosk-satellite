@@ -551,5 +551,9 @@
   "nativeDashboardsPeriodThisMonth": "本月",
   "nativeDashboardsPeriodLastMonth": "上月",
   "nativeDashboardsPeriodThisYear": "今年",
-  "nativeDashboardsPeriodLastYear": "去年"
+  "nativeDashboardsPeriodLastYear": "去年",
+  "nativeDashboardsGrid": "网格",
+  "nativeDashboardsGridHint": "按等宽的列排成多行的卡片，组合成一张卡片。",
+  "nativeDashboardsBadgeEntity": "徽章的实体",
+  "nativeDashboardsGridSquare": "正方形单元格"
 }

@@ -13297,6 +13297,19 @@ class UiStringsVi extends UiStrings {
   String get nativeDashboardsPeriodLastYear => 'Năm ngoái';
 
   @override
+  String get nativeDashboardsGrid => 'Lưới';
+
+  @override
+  String get nativeDashboardsGridHint =>
+      'Các thẻ xếp thành hàng với các cột bằng nhau, gộp lại thành một thẻ.';
+
+  @override
+  String get nativeDashboardsBadgeEntity => 'Thực thể của huy hiệu';
+
+  @override
+  String get nativeDashboardsGridSquare => 'Ô vuông';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Độ sáng thích ứng';
 
   @override

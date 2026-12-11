@@ -230,6 +230,10 @@ The keys of each card type, besides those of every card.
 | `entities[].show_icon` | `true` or `false` |
 | `entities[].show_entity_picture` | `true` or `false` |
 | `entities[].visibility` | list of [conditions](#visibility-conditions) |
+| `entities[].color_rules` | list of objects |
+| `entities[].color_rules[].conditions` | list of [conditions](#visibility-conditions) |
+| `entities[].color_rules[].color` | color |
+| `entities[].color_rules[].background_color` | color |
 | `entities[].tap_action` | an [action](#actions) |
 | `entities[].hold_action` | an [action](#actions) |
 | `alignment` | `start`, `center`, `end` |
@@ -565,6 +569,17 @@ Takes any other key too, for its templates to read as `config`.
 | --- | --- |
 | `cards` | list of cards |
 | `default_tab` | whole number, at least 0 |
+| `alignment` | `start`, `center`, `end` |
+
+### Grid
+
+`type: grid`
+
+| Key | Value |
+| --- | --- |
+| `cards` | list of cards |
+| `columns` | whole number, 1 to 6 |
+| `square` | `true` or `false` |
 
 ### Vertical stack
 

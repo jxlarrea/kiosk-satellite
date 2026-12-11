@@ -36,6 +36,7 @@ const _cardNames = {
   'popup': 'Popup',
   'swipe': 'Swipe',
   'tabs': 'Tabs',
+  'grid': 'Grid',
   'vertical-stack': 'Vertical stack',
   'horizontal-stack': 'Horizontal stack',
   'navigation': 'Navigation',

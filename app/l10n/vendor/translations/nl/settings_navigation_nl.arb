@@ -551,5 +551,9 @@
   "nativeDashboardsPeriodThisMonth": "Deze maand",
   "nativeDashboardsPeriodLastMonth": "Vorige maand",
   "nativeDashboardsPeriodThisYear": "Dit jaar",
-  "nativeDashboardsPeriodLastYear": "Vorig jaar"
+  "nativeDashboardsPeriodLastYear": "Vorig jaar",
+  "nativeDashboardsGrid": "Raster",
+  "nativeDashboardsGridHint": "Kaarten in rijen met gelijke kolommen, samen als één kaart.",
+  "nativeDashboardsBadgeEntity": "De entiteit van de badge",
+  "nativeDashboardsGridSquare": "Vierkante cellen"
 }

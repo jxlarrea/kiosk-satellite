@@ -69,7 +69,9 @@ double glanceItemHeight(DashboardCard card, DashboardMetrics m) {
 /// The icon color of an entity row of an Entities, Glance or Badges
 /// [card]: the row's own color while the entity is on, else the state's.
 /// While it is off the icon is muted, unless the card's
-/// `color_when_off` keeps the row's own color then too. A lock and a
+/// `color_when_off` keeps the row's own color then too. An entity that is
+/// neither on nor off, such as a sensor, shows the row's own color
+/// whatever it reads ([entityTurnsOnAndOff]). A lock and a
 /// battery are never muted: they wear their state's color off as well
 /// (see [wearsStateColor]). [ruled] is the color the card's color rules
 /// give the row, which shows whatever the state.
@@ -85,6 +87,10 @@ Color rowIconColor(
   final own = settingColor(row['color']);
   if (entityIsActive(s)) return own ?? t.domainColor(s);
   if (own != null && card['color_when_off'] == true) return own;
+  // A sensor has no off for its color to wait out.
+  if (own != null && s != null && !s.unavailable && !entityTurnsOnAndOff(s)) {
+    return own;
+  }
   // A locked lock and a battery wear their state's color, on or not.
   return wearsStateColor(s) ? t.domainColor(s) : t.muted;
 }
@@ -544,15 +550,36 @@ class _Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The card's color rules give the badge its colors by its entity.
-    if (card.colorRules.isEmpty) {
+    // The badge's own color rules give it its colors, then the card's, by
+    // the badge's entity. Each color is the first one a rule gives.
+    final own = colorRulesOf(row['color_rules']);
+    if (card.colorRules.isEmpty && own.isEmpty) {
       return _draw(context, const (color: null, background: null));
     }
     final id = row['entity'] as String;
-    return ValueListenableBuilder<EntityState?>(
-      valueListenable: scope.manager.entities.watch(id),
-      builder: (context, _, _) =>
-          _draw(context, scope.rowColors(context, card, id)),
+    final manager = scope.manager;
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        manager.entities.watch(id),
+        // What the badge's own rules read besides its entity.
+        if (own.isNotEmpty)
+          manager.conditionChanges([
+            for (final rule in own) rule['conditions'],
+          ], subject: id),
+      ]),
+      builder: (context, _) {
+        final cards = scope.rowColors(context, card, id);
+        if (own.isEmpty) return _draw(context, cards);
+        final mine = ruledColors(
+          own,
+          id,
+          manager.visibilityInputs(MediaQuery.sizeOf(context).width),
+        );
+        return _draw(context, (
+          color: mine.color ?? cards.color,
+          background: mine.background ?? cards.background,
+        ));
+      },
     );
   }
 

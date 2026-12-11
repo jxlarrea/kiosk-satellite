@@ -246,7 +246,8 @@ double cardAutoHeight(
   bool Function(Object? visibility)? shows,
 }) => switch (card.type) {
   'vertical-stack' ||
-  'horizontal-stack' => stackLayout(card, width, m, shows: shows).height,
+  'horizontal-stack' ||
+  'grid' => stackLayout(card, width, m, shows: shows).height,
   'separator' => separatorHeight(card, m),
   'swipe' => swipeHeight(card, width, m, shows: shows),
   'tabs' => tabsHeight(card, width, m, shows: shows),
@@ -286,8 +287,11 @@ double stackedHeight(DashboardCard card, double width, DashboardMetrics m) {
 /// Where the cards of [stack] stand at [width], from its top left corner,
 /// and its height. A vertical stack puts them one under the other, a
 /// horizontal one side by side in equal widths, as tall as the tallest.
-/// Drawn as one card, they meet with no gap. [shows] leaves out the cards
-/// whose visibility conditions are not met, none when null.
+/// A grid puts them in rows of its columns, each of the same width and
+/// each row as tall as its tallest card, or as tall as a column is wide
+/// when its cells are square, as Home Assistant's grid card. Drawn as one card, a stack's cards meet with
+/// no gap. [shows] leaves out the cards whose visibility conditions are
+/// not met, none when null, and the cards after one close up.
 ({List<(DashboardCard, Rect)> cards, double height}) stackLayout(
   DashboardCard stack,
   double width,
@@ -301,6 +305,22 @@ double stackedHeight(DashboardCard card, double width, DashboardMetrics m) {
   if (cards.isEmpty) return (cards: const [], height: m.rowHeight);
   final gap = stack.framed ? 0.0 : m.gap;
   final out = <(DashboardCard, Rect)>[];
+  if (stack.type == 'grid') {
+    final columns = stack.gridColumns;
+    final w = (width - gap * (columns - 1)) / columns;
+    var y = 0.0;
+    for (var from = 0; from < cards.length; from += columns) {
+      final row = cards.skip(from).take(columns).toList();
+      final tall = stack.gridSquare
+          ? w
+          : row.map((c) => stackedHeight(c, w, m)).reduce(math.max);
+      for (final (i, c) in row.indexed) {
+        out.add((c, Rect.fromLTWH(i * (w + gap), y, w, tall)));
+      }
+      y += tall + gap;
+    }
+    return (cards: out, height: y - gap);
+  }
   if (stack.type == 'horizontal-stack') {
     final w = (width - gap * (cards.length - 1)) / cards.length;
     final tall = cards.map((c) => stackedHeight(c, w, m)).reduce(math.max);

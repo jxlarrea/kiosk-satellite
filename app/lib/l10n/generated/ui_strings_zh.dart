@@ -12648,6 +12648,18 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsPeriodLastYear => '去年';
 
   @override
+  String get nativeDashboardsGrid => '网格';
+
+  @override
+  String get nativeDashboardsGridHint => '按等宽的列排成多行的卡片，组合成一张卡片。';
+
+  @override
+  String get nativeDashboardsBadgeEntity => '徽章的实体';
+
+  @override
+  String get nativeDashboardsGridSquare => '正方形单元格';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -31367,6 +31379,18 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsPeriodLastYear => '去年';
+
+  @override
+  String get nativeDashboardsGrid => '网格';
+
+  @override
+  String get nativeDashboardsGridHint => '按等宽的列排成多行的卡片，组合成一张卡片。';
+
+  @override
+  String get nativeDashboardsBadgeEntity => '徽章的实体';
+
+  @override
+  String get nativeDashboardsGridSquare => '正方形单元格';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

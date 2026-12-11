@@ -37,6 +37,7 @@ String cardTypeName(BuildContext context, String type) {
   final l = l10n(context);
   return switch (type) {
     'vertical-stack' || 'horizontal-stack' => l.nativeDashboardsStack,
+    'grid' => l.nativeDashboardsGrid,
     'tile' => l.nativeDashboardsTile,
     'light' => l.nativeDashboardsLightCard,
     'thermostat' => l.nativeDashboardsThermostat,
@@ -74,6 +75,7 @@ String _cardTypeHint(BuildContext context, String type) {
   final l = l10n(context);
   return switch (type) {
     'vertical-stack' || 'horizontal-stack' => l.nativeDashboardsStackHint,
+    'grid' => l.nativeDashboardsGridHint,
     'tile' => l.nativeDashboardsTileHint,
     'light' => l.nativeDashboardsLightHint,
     'thermostat' => l.nativeDashboardsThermostatHint,
@@ -115,6 +117,7 @@ String _cardTypeIcon(String type) =>
 const _cardTypeIcons = {
   'vertical-stack': 'mdi:view-agenda-outline',
   'horizontal-stack': 'mdi:view-agenda-outline',
+  'grid': 'mdi:grid-large',
   'tile': 'mdi:card-outline',
   'light': 'mdi:lightbulb',
   'thermostat': 'mdi:thermostat',
@@ -178,6 +181,7 @@ const cardTypeGroups = {
     'picture',
     'markdown',
     'vertical-stack',
+    'grid',
     'swipe',
     'tabs',
     'popup',

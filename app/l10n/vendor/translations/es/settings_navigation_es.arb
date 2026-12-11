@@ -551,5 +551,9 @@
   "nativeDashboardsPeriodThisMonth": "Este mes",
   "nativeDashboardsPeriodLastMonth": "Mes pasado",
   "nativeDashboardsPeriodThisYear": "Este año",
-  "nativeDashboardsPeriodLastYear": "Año pasado"
+  "nativeDashboardsPeriodLastYear": "Año pasado",
+  "nativeDashboardsGrid": "Cuadrícula",
+  "nativeDashboardsGridHint": "Tarjetas en filas de columnas iguales, juntas como una sola tarjeta.",
+  "nativeDashboardsBadgeEntity": "La entidad de la insignia",
+  "nativeDashboardsGridSquare": "Celdas cuadradas"
 }

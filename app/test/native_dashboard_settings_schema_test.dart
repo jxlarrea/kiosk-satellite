@@ -238,6 +238,144 @@ void main() {
     expect(defaultHoldKind('picture', 'light.desk'), 'more-info');
   });
 
+  testWidgets('a Grid card sets its columns and a Tabs card its alignment', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    List<SettingGroup> of(Map<String, Object?> card) =>
+        cardSettings(context, card, h24: false);
+    bool has(List<SettingGroup> groups, String id) =>
+        groups.expand((g) => g.rows).any((r) => r.id == id);
+    // A grid has its columns and its cards, and no entity or name.
+    final grid = newCard('grid');
+    final groups = of(grid);
+    expect(groups.first.key, 'general');
+    expect(groups.map((g) => g.key), contains('cards'));
+    expect(has(groups, 'entity'), isFalse);
+    expect(has(groups, 'name'), isFalse);
+    final columns = row(groups, 'grid_columns');
+    expect(columns.kind, 'step');
+    expect(columns.title, 'Columns');
+    expect(columns.value, 3);
+    expect((columns.least, columns.most), (1, 6));
+    expect(columns.apply!(2)['columns'], 2);
+    // Three is the default, left out.
+    expect(row(of(columns.apply!(2)), 'grid_columns').apply!(3), grid);
+    expect(row(groups, 'cards').holder, 'grid');
+    // Square cells are off until asked, and only on is written.
+    final square = row(groups, 'square');
+    expect(square.kind, 'switch');
+    expect(square.title, 'Square cells');
+    expect(square.value, isFalse);
+    final squared = square.apply!(true);
+    expect(squared['square'], isTrue);
+    expect(row(of(squared), 'square').value, isTrue);
+    expect(row(of(squared), 'square').apply!(false), grid);
+    expect(has(of({'type': 'vertical-stack', 'cards': []}), 'square'), false);
+    // No other card has the row.
+    expect(
+      has(of({'type': 'vertical-stack', 'cards': []}), 'grid_columns'),
+      false,
+    );
+
+    // A Tabs card's row of tabs starts on the left.
+    const tabs = <String, Object?>{'type': 'tabs', 'cards': <Object?>[]};
+    final alignment = row(of(tabs), 'alignment');
+    expect(alignment.kind, 'choice');
+    expect(alignment.title, 'Alignment');
+    expect(alignment.value, 'start');
+    expect(alignment.options, [
+      ('start', 'Left'),
+      ('center', 'Center'),
+      ('end', 'Right'),
+    ]);
+    final centered = alignment.apply!('center');
+    expect(centered['alignment'], 'center');
+    expect(row(of(centered), 'alignment').value, 'center');
+    expect(alignment.apply!('end')['alignment'], 'end');
+    // Left writes nothing, so a card that never set it keeps its document.
+    expect(row(of(centered), 'alignment').apply!('start'), tabs);
+    expect(has(of({'type': 'swipe', 'cards': []}), 'alignment'), isFalse);
+  });
+
+  testWidgets('a badge has colors by state of its own', (tester) async {
+    final context = await contextOf(tester);
+    const card = <String, Object?>{
+      'type': 'badges',
+      'entities': [
+        'binary_sensor.window',
+        {'entity': 'binary_sensor.door', 'name': 'Door'},
+      ],
+    };
+    List<SettingGroup> of(Map<String, Object?> c, int i) =>
+        badgeSettings(context, c, i);
+    final groups = of(card, 1);
+    expect(groups.map((g) => g.key), [
+      'general',
+      'actions',
+      'colors',
+      'visibility',
+    ]);
+    final colors = groups.singleWhere((g) => g.key == 'colors');
+    expect(colors.title, 'Colors by state');
+    final rules = colors.rows.single;
+    expect(rules.id, 'color_rules');
+    expect(rules.kind, 'color_rules');
+    expect(rules.value, isEmpty);
+    // Both colors, about the badge's own entity until a condition names
+    // another.
+    expect(rules.options, [
+      ('color', 'Icon color'),
+      ('background_color', 'Background color'),
+    ]);
+    expect(rules.shown, 'binary_sensor.door');
+    expect(rules.placeholder, "The badge's entity");
+    // A rule goes on that badge alone, and the card keeps the rest.
+    final next = rules.apply!([
+      {
+        'conditions': [
+          {'condition': 'state', 'state': 'on'},
+        ],
+        'color': 'red',
+        'background_color': '',
+      },
+    ]);
+    expect(next['entities'], [
+      {'entity': 'binary_sensor.window'},
+      {
+        'entity': 'binary_sensor.door',
+        'name': 'Door',
+        'color_rules': [
+          {
+            'conditions': [
+              {'condition': 'state', 'state': 'on'},
+            ],
+            'color': 'red',
+          },
+        ],
+      },
+    ]);
+    expect(next.containsKey('color_rules'), isFalse);
+    expect(row(of(next, 1), 'color_rules').value, hasLength(1));
+    expect(row(of(next, 0), 'color_rules').value, isEmpty);
+    // The last rule removed leaves the badge as it was.
+    expect(
+      (row(of(next, 1), 'color_rules').apply!(const <Object?>[])['entities']
+          as List)[1],
+      {'entity': 'binary_sensor.door', 'name': 'Door'},
+    );
+    // A badge written as its entity ID alone takes rules too.
+    final first = row(of(card, 0), 'color_rules').apply!([
+      {'color': 'green'},
+    ]);
+    expect((first['entities'] as List).first, {
+      'entity': 'binary_sensor.window',
+      'color_rules': [
+        {'color': 'green'},
+      ],
+    });
+  });
+
   testWidgets('a clock follows its format and a view its margins', (
     tester,
   ) async {
@@ -1456,7 +1594,12 @@ void main() {
     expect(row(groups, 'hold_action').options.first.$2, contains('Nothing'));
 
     groups = badgeSettings(context, card, 1);
-    expect(groups.map((g) => g.key), ['general', 'actions', 'visibility']);
+    expect(groups.map((g) => g.key), [
+      'general',
+      'actions',
+      'colors',
+      'visibility',
+    ]);
     expect(row(groups, 'name').value, 'Alerts');
     // Each change gives the card with that badge changed.
     var next = row(groups, 'name').apply!('NWS');

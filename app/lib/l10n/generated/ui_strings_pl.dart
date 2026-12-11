@@ -13350,6 +13350,19 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsPeriodLastYear => 'Zeszły rok';
 
   @override
+  String get nativeDashboardsGrid => 'Siatka';
+
+  @override
+  String get nativeDashboardsGridHint =>
+      'Karty w wierszach o równych kolumnach, połączone w jedną kartę.';
+
+  @override
+  String get nativeDashboardsBadgeEntity => 'Encja plakietki';
+
+  @override
+  String get nativeDashboardsGridSquare => 'Kwadratowe komórki';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
 
   @override

@@ -551,5 +551,9 @@
   "nativeDashboardsPeriodThisMonth": "Tháng này",
   "nativeDashboardsPeriodLastMonth": "Tháng trước",
   "nativeDashboardsPeriodThisYear": "Năm nay",
-  "nativeDashboardsPeriodLastYear": "Năm ngoái"
+  "nativeDashboardsPeriodLastYear": "Năm ngoái",
+  "nativeDashboardsGrid": "Lưới",
+  "nativeDashboardsGridHint": "Các thẻ xếp thành hàng với các cột bằng nhau, gộp lại thành một thẻ.",
+  "nativeDashboardsBadgeEntity": "Thực thể của huy hiệu",
+  "nativeDashboardsGridSquare": "Ô vuông"
 }

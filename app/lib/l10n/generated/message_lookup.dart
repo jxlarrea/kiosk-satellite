@@ -3980,6 +3980,10 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsPeriodLastMonth': (s) => s.nativeDashboardsPeriodLastMonth,
   'nativeDashboardsPeriodThisYear': (s) => s.nativeDashboardsPeriodThisYear,
   'nativeDashboardsPeriodLastYear': (s) => s.nativeDashboardsPeriodLastYear,
+  'nativeDashboardsGrid': (s) => s.nativeDashboardsGrid,
+  'nativeDashboardsGridHint': (s) => s.nativeDashboardsGridHint,
+  'nativeDashboardsBadgeEntity': (s) => s.nativeDashboardsBadgeEntity,
+  'nativeDashboardsGridSquare': (s) => s.nativeDashboardsGridSquare,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

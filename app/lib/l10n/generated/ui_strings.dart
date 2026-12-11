@@ -23181,6 +23181,30 @@ abstract class UiStrings {
   /// **'Last year'**
   String get nativeDashboardsPeriodLastYear;
 
+  /// The Grid card in Add card, as Home Assistant's grid card: several cards kept together as one card, in rows of a set number of columns.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid'**
+  String get nativeDashboardsGrid;
+
+  /// What the Grid card does, under its name in Add card.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards in rows of equal columns, kept together as one card.'**
+  String get nativeDashboardsGridHint;
+
+  /// Placeholder in the Entity field of a condition under Colors by state in the settings of one badge of a Badges card, shown while no entity is picked: the condition is then about the entity of that badge.
+  ///
+  /// In en, this message translates to:
+  /// **'The badge\'s entity'**
+  String get nativeDashboardsBadgeEntity;
+
+  /// Switch in a Grid card's settings on a native dashboard, under Columns: each cell of the grid is as tall as it is wide, so the cards in it are squares. Off, a row is as tall as its tallest card.
+  ///
+  /// In en, this message translates to:
+  /// **'Square cells'**
+  String get nativeDashboardsGridSquare;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

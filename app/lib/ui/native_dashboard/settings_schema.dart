@@ -599,6 +599,7 @@ List<SettingGroup> cardSettings(
           'markdown',
           'vertical-stack',
           'horizontal-stack',
+          'grid',
           'separator',
           'swipe',
           'tabs',
@@ -632,6 +633,7 @@ List<SettingGroup> cardSettings(
           'template',
           'vertical-stack',
           'horizontal-stack',
+          'grid',
           'separator',
           'swipe',
           'tabs',
@@ -801,6 +803,45 @@ List<SettingGroup> cardSettings(
         store: (v) => v ? true : null,
       ),
     ],
+    // How many of a Grid card's cards stand side by side.
+    if (type == 'grid')
+      SettingRow(
+        // Not `columns`, which is the row of the card's own width.
+        id: 'grid_columns',
+        kind: 'step',
+        title: l.nativeDashboardsColumns,
+        value: DashboardCard.fromJson(card, '').gridColumns,
+        min: 1,
+        max: gridColumnsMost,
+        // Three is Home Assistant's default, left out.
+        apply: (v) => set('columns', v == gridColumnsDefault ? null : v),
+      ),
+    // Each cell as tall as it is wide.
+    if (type == 'grid')
+      toggle(
+        'square',
+        l.nativeDashboardsGridSquare,
+        on: card['square'] == true,
+        store: (v) => v ? true : null,
+      ),
+    // Where a Tabs card's row of tabs stands when it leaves room.
+    if (tabs)
+      SettingRow(
+        id: 'alignment',
+        kind: 'choice',
+        title: l.nativeDashboardsAlignment,
+        value: switch (card['alignment']) {
+          'center' => 'center',
+          'end' => 'end',
+          _ => 'start',
+        },
+        options: [
+          ('start', l.nativeDashboardsAlignLeft),
+          ('center', l.nativeDashboardsAlignCenter),
+          ('end', l.nativeDashboardsAlignRight),
+        ],
+        apply: (v) => set('alignment', v == 'start' ? null : v),
+      ),
     // A Tabs card opens on its first tab unless another is picked.
     if (tabs && card['cards'] is List && (card['cards'] as List).length > 1)
       SettingRow(
@@ -2470,42 +2511,23 @@ List<SettingGroup> cardSettings(
           final String id when id.isNotEmpty => id,
           _ => null,
         };
-  final colorRules = SettingRow(
-    id: 'color_rules',
-    kind: 'color_rules',
-    title: l.nativeDashboardsColorRules,
-    value: colorRulesOf(card['color_rules']),
+  final colorRules = colorRulesRow(
+    context,
+    card['color_rules'],
     options: [
       if (const {'tile', 'button', 'cover', 'pill'}.contains(type) || rowsRuled)
         ('color', l.nativeDashboardsIconColor),
       if (type != 'entities' && type != 'glance')
         ('background_color', l.nativeDashboardsCardBackground),
     ],
-    shown: ruleSubject,
+    subject: ruleSubject,
     placeholder: rowsRuled
         ? l.nativeDashboardsEachEntity
         : ruleSubject == null
         ? null
         : l.nativeDashboardsCardEntity,
-    apply: (v) => set('color_rules', [
-      if (v is List)
-        for (final rule in v)
-          if (rule is Map)
-            {
-              // A state condition added without a state starts at the one
-              // its entity has now.
-              if (rule['conditions'] case final List list when list.isNotEmpty)
-                'conditions': manager == null
-                    ? list
-                    : withStartStates(
-                        list,
-                        ruleSubject,
-                        (id) => manager.entities[id],
-                      ),
-              for (final key in const ['color', 'background_color'])
-                if (rule[key] case final String c when c.isNotEmpty) key: c,
-            },
-    ]),
+    manager: manager,
+    set: (rules) => set('color_rules', rules),
   );
 
   return [
@@ -3514,6 +3536,48 @@ List<SettingRow> actionRows(
   ];
 }
 
+/// The Colors by state row of a card or a badge: [rules], its
+/// `color_rules`, each a color or two with the conditions it shows under.
+/// [options] are the colors a rule can give, [subject] the entity a
+/// condition that names none is about and [placeholder] what its Entity
+/// field says then. [set] gives the part with the new rules.
+SettingRow colorRulesRow(
+  BuildContext context,
+  Object? rules, {
+  required List<(String, String)> options,
+  required Map<String, Object?> Function(List<Object?> rules) set,
+  String? subject,
+  String? placeholder,
+  NativeDashboardManager? manager,
+}) => SettingRow(
+  id: 'color_rules',
+  kind: 'color_rules',
+  title: l10n(context).nativeDashboardsColorRules,
+  value: colorRulesOf(rules),
+  options: options,
+  shown: subject,
+  placeholder: placeholder,
+  apply: (v) => set([
+    if (v is List)
+      for (final rule in v)
+        if (rule is Map)
+          {
+            // A state condition added without a state starts at the one
+            // its entity has now.
+            if (rule['conditions'] case final List list when list.isNotEmpty)
+              'conditions': manager == null
+                  ? list
+                  : withStartStates(
+                      list,
+                      subject,
+                      (id) => manager.entities[id],
+                    ),
+            for (final key in const ['color', 'background_color'])
+              if (rule[key] case final String c when c.isNotEmpty) key: c,
+          },
+  ]),
+);
+
 /// The settings of the badge at [index] of the Badges card [card], one
 /// level down from the card's Entities: what it shows, what a tap and a
 /// hold run and when it shows. Each row gives the card with the badge
@@ -3673,6 +3737,26 @@ List<SettingGroup> badgeSettings(
             manager: manager,
             defaultLabel: defaultOf(key),
           ),
+      ]),
+    ),
+    // The badge's own colors by state, before its card's: each color is
+    // the first one a rule of either gives.
+    SettingGroup(
+      'colors',
+      l.nativeDashboardsColorRules,
+      wrap([
+        colorRulesRow(
+          context,
+          badge['color_rules'],
+          options: [
+            ('color', l.nativeDashboardsIconColor),
+            ('background_color', l.nativeDashboardsCardBackground),
+          ],
+          subject: entity.isEmpty ? null : entity,
+          placeholder: l.nativeDashboardsBadgeEntity,
+          manager: manager,
+          set: (rules) => set('color_rules', rules),
+        ),
       ]),
     ),
     SettingGroup('visibility', l.screensaverOverlayVisibility, [
