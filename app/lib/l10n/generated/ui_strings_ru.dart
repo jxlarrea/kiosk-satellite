@@ -17557,6 +17557,9 @@ class UiStringsRu extends UiStrings {
   String get voiceSectionTrimming => 'Trimming';
 
   @override
+  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
+
+  @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
 
   @override
@@ -18477,6 +18480,56 @@ class UiStringsRu extends UiStrings {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       'Другие голоса, например телевизор или другие люди, вырезаются между словами того, кто сказал слово активации, и команда заканчивается, когда он замолкает.';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierTitle =>
+      'Включить Wake Word Verifier';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierDescription =>
+      'Слово пробуждения проверяется сразу после того, как киоск просыпается. Если его разбудило что-то другое, например голос из телевизора или фраза, похожая на слово пробуждения, он перестаёт слушать без единого звука. Нужно включить Wake Word Verifier в Ground Control.';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledTitle =>
+      'Доверять записанным голосам';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
+      'Слово пробуждения, сказанное голосом человека, чей голос записан, всегда проходит проверку, даже если оно прозвучало нечётко. Так сохраняется больше слов пробуждения, сказанных поверх громкого телевизора. Фраза, которая лишь похожа на слово пробуждения, тоже проходит проверку, если её говорит человек, чей голос записан.';
+
+  @override
+  String get settingVoiceMatchVerifierStrictnessTitle => 'Строгость';
+
+  @override
+  String get settingVoiceMatchVerifierStrictnessDescription =>
+      'Насколько фраза должна быть похожа на слово пробуждения. Более строгая настройка отсекает больше фраз, которые лишь похожи на слово пробуждения, и больше настоящих слов пробуждения, сказанных нечётко или в шуме. С вариантом Настройка Ground Control действует строгость, выбранная в Ground Control.';
+
+  @override
+  String get voiceMatchOptionStrictnessGroundControl =>
+      'Настройка Ground Control';
+
+  @override
+  String get voiceMatchOptionStrictnessLenient => 'Мягкая';
+
+  @override
+  String get voiceMatchOptionStrictnessFairlyLenient => 'Довольно мягкая';
+
+  @override
+  String get voiceMatchOptionStrictnessMedium => 'Средняя';
+
+  @override
+  String get voiceMatchOptionStrictnessFairlyStrict => 'Довольно строгая';
+
+  @override
+  String get voiceMatchOptionStrictnessStrict => 'Строгая';
+
+  @override
+  String get settingVoiceMatchVerifierWaitTitle =>
+      'Ждать проверки слова пробуждения';
+
+  @override
+  String get settingVoiceMatchVerifierWaitDescription =>
+      'Слово пробуждения проверяется до того, как прозвучит сигнал и голосовой сеанс появится на экране. Это уменьшает число ложных срабатываний слова пробуждения, но может добавить небольшую задержку перед началом голосового сеанса.';
 
   @override
   String get settingVoiceMatchWakeWordAlignerTitle =>

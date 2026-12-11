@@ -17646,6 +17646,9 @@ class UiStringsNl extends UiStrings {
   String get voiceSectionTrimming => 'Trimming';
 
   @override
+  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
+
+  @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
 
   @override
@@ -18572,6 +18575,56 @@ class UiStringsNl extends UiStrings {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       'Andere stemmen, zoals een tv of andere mensen, worden weggeknipt tussen de woorden van de persoon die het activatiewoord zei, en het commando stopt als die stopt met praten.';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierTitle =>
+      'Wake Word Verifier inschakelen';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierDescription =>
+      'Het wekwoord wordt gecontroleerd kort nadat de kiosk wakker wordt. Als iets anders hem wekte, zoals een stem op tv of een zin die op het wekwoord lijkt, stopt hij zonder geluid met luisteren. Vereist Wake Word Verifier in Ground Control.';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledTitle =>
+      'Ingeschreven stemmen vertrouwen';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
+      'Een wekwoord in de stem van iemand die is ingeschreven, komt altijd door de controle, hoe onduidelijk het ook was. Zo blijven meer wekwoorden behouden die boven een luide tv uit zijn gezegd. Een zin die alleen op het wekwoord lijkt, komt er ook door wanneer iemand die is ingeschreven hem zegt.';
+
+  @override
+  String get settingVoiceMatchVerifierStrictnessTitle => 'Strengheid';
+
+  @override
+  String get settingVoiceMatchVerifierStrictnessDescription =>
+      'Hoe sterk een zin op het wekwoord moet lijken. Een strengere instelling stopt meer zinnen die alleen op het wekwoord lijken en meer echte wekwoorden die onduidelijk of bij lawaai zijn gezegd. Met Instelling van Ground Control geldt de strengheid die in Ground Control is gekozen.';
+
+  @override
+  String get voiceMatchOptionStrictnessGroundControl =>
+      'Instelling van Ground Control';
+
+  @override
+  String get voiceMatchOptionStrictnessLenient => 'Soepel';
+
+  @override
+  String get voiceMatchOptionStrictnessFairlyLenient => 'Vrij soepel';
+
+  @override
+  String get voiceMatchOptionStrictnessMedium => 'Gemiddeld';
+
+  @override
+  String get voiceMatchOptionStrictnessFairlyStrict => 'Vrij streng';
+
+  @override
+  String get voiceMatchOptionStrictnessStrict => 'Streng';
+
+  @override
+  String get settingVoiceMatchVerifierWaitTitle =>
+      'Wachten op controle van het wekwoord';
+
+  @override
+  String get settingVoiceMatchVerifierWaitDescription =>
+      'Het wekwoord wordt gecontroleerd voordat het geluidssignaal klinkt en de spraaksessie op het scherm verschijnt. Dit vermindert valse activeringen van het wekwoord, maar kan een kleine vertraging geven voordat de spraaksessie begint.';
 
   @override
   String get settingVoiceMatchWakeWordAlignerTitle =>

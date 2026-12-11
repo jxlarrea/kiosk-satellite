@@ -645,6 +645,14 @@ const settingOptionMessageIds = <String, Map<String, String>>{
     "anyone": "voiceMatchOptionAnyone",
     "people": "voiceMatchOptionPeople"
   },
+  "voice_match.verifier_strictness": {
+    "ground_control": "voiceMatchOptionStrictnessGroundControl",
+    "lenient": "voiceMatchOptionStrictnessLenient",
+    "fairly_lenient": "voiceMatchOptionStrictnessFairlyLenient",
+    "medium": "voiceMatchOptionStrictnessMedium",
+    "fairly_strict": "voiceMatchOptionStrictnessFairlyStrict",
+    "strict": "voiceMatchOptionStrictnessStrict"
+  },
   "voice_match.rejected": {
     "quiet": "voiceMatchOptionQuiet",
     "chime": "voiceMatchOptionChime"

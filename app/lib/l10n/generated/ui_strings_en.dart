@@ -17438,6 +17438,9 @@ class UiStringsEn extends UiStrings {
   String get voiceSectionTrimming => 'Trimming';
 
   @override
+  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
+
+  @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
 
   @override
@@ -18353,6 +18356,56 @@ class UiStringsEn extends UiStrings {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       'Other voices, like a TV or other people, are cut out between the words of the person who said the wake word, and the command ends when they stop.';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierTitle =>
+      'Enable Wake Word Verifier';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierDescription =>
+      'The wake word is checked a moment after the kiosk wakes up. If something else woke it up, like a voice on TV or a phrase that sounds like the wake word, it stops listening without a sound. Needs the Wake Word Verifier on in Ground Control.';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledTitle =>
+      'Trust enrolled voices';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
+      'A wake word in the voice of someone enrolled always passes the check, however unclear it was. More wake words said over a loud TV are kept. A phrase that only sounds like the wake word passes too when someone enrolled says it.';
+
+  @override
+  String get settingVoiceMatchVerifierStrictnessTitle => 'Strictness';
+
+  @override
+  String get settingVoiceMatchVerifierStrictnessDescription =>
+      'How close to the wake word a phrase has to sound. A stricter setting stops more phrases that only sound like the wake word and more real wake words said unclearly or over noise. Ground Control\'s setting follows the Strictness set in Ground Control.';
+
+  @override
+  String get voiceMatchOptionStrictnessGroundControl =>
+      'Ground Control\'s setting';
+
+  @override
+  String get voiceMatchOptionStrictnessLenient => 'Lenient';
+
+  @override
+  String get voiceMatchOptionStrictnessFairlyLenient => 'Fairly lenient';
+
+  @override
+  String get voiceMatchOptionStrictnessMedium => 'Medium';
+
+  @override
+  String get voiceMatchOptionStrictnessFairlyStrict => 'Fairly strict';
+
+  @override
+  String get voiceMatchOptionStrictnessStrict => 'Strict';
+
+  @override
+  String get settingVoiceMatchVerifierWaitTitle =>
+      'Wait for wake word verification';
+
+  @override
+  String get settingVoiceMatchVerifierWaitDescription =>
+      'The wake word is verified before the chime plays and the voice session shows on the screen. This reduces false wake word positives but can add a small delay before the voice session starts.';
 
   @override
   String get settingVoiceMatchWakeWordAlignerTitle =>

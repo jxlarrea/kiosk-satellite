@@ -17618,6 +17618,9 @@ class UiStringsUk extends UiStrings {
   String get voiceSectionTrimming => 'Trimming';
 
   @override
+  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
+
+  @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
 
   @override
@@ -18541,6 +18544,56 @@ class UiStringsUk extends UiStrings {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       'Інші голоси, наприклад телевізор або інші люди, вирізаються між словами людини, яка сказала слово активації, і команда завершується, коли вона замовкає.';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierTitle =>
+      'Увімкнути Wake Word Verifier';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierDescription =>
+      'Слово активації перевіряється за мить після того, як кіоск прокидається. Якщо його розбудило щось інше, наприклад голос із телевізора або фраза, схожа на слово активації, він перестає слухати без жодного звуку. Потрібно увімкнути Wake Word Verifier у Ground Control.';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledTitle =>
+      'Довіряти зареєстрованим голосам';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
+      'Слово активації, сказане голосом когось із зареєстрованих, завжди проходить перевірку, навіть якщо воно прозвучало нечітко. Так зберігається більше слів активації, сказаних поверх гучного телевізора. Фраза, яка лише схожа на слово активації, теж проходить перевірку, якщо її каже хтось із зареєстрованих.';
+
+  @override
+  String get settingVoiceMatchVerifierStrictnessTitle => 'Суворість';
+
+  @override
+  String get settingVoiceMatchVerifierStrictnessDescription =>
+      'Наскільки фраза має бути схожа на слово активації. Суворіше налаштування відсіює більше фраз, які лише схожі на слово активації, і більше справжніх слів активації, сказаних нечітко або в шумі. З варіантом Налаштування Ground Control діє суворість, вибрана в Ground Control.';
+
+  @override
+  String get voiceMatchOptionStrictnessGroundControl =>
+      'Налаштування Ground Control';
+
+  @override
+  String get voiceMatchOptionStrictnessLenient => 'М\'яка';
+
+  @override
+  String get voiceMatchOptionStrictnessFairlyLenient => 'Досить м\'яка';
+
+  @override
+  String get voiceMatchOptionStrictnessMedium => 'Середня';
+
+  @override
+  String get voiceMatchOptionStrictnessFairlyStrict => 'Досить сувора';
+
+  @override
+  String get voiceMatchOptionStrictnessStrict => 'Сувора';
+
+  @override
+  String get settingVoiceMatchVerifierWaitTitle =>
+      'Чекати на перевірку слова активації';
+
+  @override
+  String get settingVoiceMatchVerifierWaitDescription =>
+      'Слово активації перевіряється до того, як пролунає звуковий сигнал і голосовий сеанс з\'явиться на екрані. Це зменшує кількість хибних спрацювань слова активації, але може додати невелику затримку перед початком голосового сеансу.';
 
   @override
   String get settingVoiceMatchWakeWordAlignerTitle =>

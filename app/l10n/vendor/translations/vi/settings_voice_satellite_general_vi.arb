@@ -44,6 +44,7 @@
   "voiceSectionSpeaker": "Loa",
   "voiceSectionRecognition": "Recognition",
   "voiceSectionTrimming": "Trimming",
+  "voiceSectionWakeWordVerifier": "Wake Word Verifier",
   "voiceSectionWakeWordAligner": "Wake Word Aligner",
   "voiceSectionIsolation": "Isolation",
   "voiceSectionWakeCommand": "Từ đánh thức và lệnh",

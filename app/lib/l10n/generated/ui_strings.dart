@@ -30540,6 +30540,12 @@ abstract class UiStrings {
   /// A section heading of the Ground Control Voice Match page. It is a Voice Match feature name: keep it in English.
   ///
   /// In en, this message translates to:
+  /// **'Wake Word Verifier'**
+  String get voiceSectionWakeWordVerifier;
+
+  /// A section heading of the Ground Control Voice Match page. It is a Voice Match feature name: keep it in English.
+  ///
+  /// In en, this message translates to:
   /// **'Wake Word Aligner'**
   String get voiceSectionWakeWordAligner;
 
@@ -32132,6 +32138,90 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Other voices, like a TV or other people, are cut out between the words of the person who said the wake word, and the command ends when they stop.'**
   String get settingVoiceMatchTrimmingDescription;
+
+  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Wake Word Verifier'**
+  String get settingVoiceMatchWakeWordVerifierTitle;
+
+  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The wake word is checked a moment after the kiosk wakes up. If something else woke it up, like a voice on TV or a phrase that sounds like the wake word, it stops listening without a sound. Needs the Wake Word Verifier on in Ground Control.'**
+  String get settingVoiceMatchWakeWordVerifierDescription;
+
+  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust enrolled voices'**
+  String get settingVoiceMatchVerifierTrustEnrolledTitle;
+
+  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'A wake word in the voice of someone enrolled always passes the check, however unclear it was. More wake words said over a loud TV are kept. A phrase that only sounds like the wake word passes too when someone enrolled says it.'**
+  String get settingVoiceMatchVerifierTrustEnrolledDescription;
+
+  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Strictness'**
+  String get settingVoiceMatchVerifierStrictnessTitle;
+
+  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'How close to the wake word a phrase has to sound. A stricter setting stops more phrases that only sound like the wake word and more real wake words said unclearly or over noise. Ground Control\'s setting follows the Strictness set in Ground Control.'**
+  String get settingVoiceMatchVerifierStrictnessDescription;
+
+  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Ground Control\'s setting'**
+  String get voiceMatchOptionStrictnessGroundControl;
+
+  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Lenient'**
+  String get voiceMatchOptionStrictnessLenient;
+
+  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Fairly lenient'**
+  String get voiceMatchOptionStrictnessFairlyLenient;
+
+  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get voiceMatchOptionStrictnessMedium;
+
+  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Fairly strict'**
+  String get voiceMatchOptionStrictnessFairlyStrict;
+
+  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict'**
+  String get voiceMatchOptionStrictnessStrict;
+
+  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for wake word verification'**
+  String get settingVoiceMatchVerifierWaitTitle;
+
+  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The wake word is verified before the chime plays and the voice session shows on the screen. This reduces false wake word positives but can add a small delay before the voice session starts.'**
+  String get settingVoiceMatchVerifierWaitDescription;
 
   /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
   ///

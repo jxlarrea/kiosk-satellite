@@ -29,6 +29,7 @@ With **Enable Trimming** on, everything the microphone hears goes to Ground Cont
 - **The command ends when the user stops.** The kiosk ends it once the user has been quiet for 0.7 seconds, whatever the TV does, instead of waiting for Home Assistant's or the provider's own silence detection, which a TV keeps open.
 - **Who is talking** is known about a second into the command, while the person is still talking.
 - **A short reply to a question is taken.** When Home Assistant asks something (`assist_satellite.ask_question`, `assist_satellite.start_conversation`), there is no wake word and a reply like "yes" is too short to recognize anyone. On a kiosk that answers chosen people, Ground Control 2026.11.13 or newer takes it when it sounds like one of them. See [Short Answers](https://github.com/jxlarrea/kiosk-satellite-ground-control/blob/main/docs/voice-match.md#short-answers).
+- **A wake word that wasn't said is stopped.** See [Wake Word Verifier](#wake-word-verifier).
 - **The end of the wake word is left out.** With **Talk right after the wake word** on, the command's audio starts the moment the wake word is recognized, which is before the word is over. The "xa" of "Alexa" then reaches the assistant in front of the command: "So what time is it". With Ground Control 2026.11.12 or newer, the command starts where the wake word ends, with any wake word and any wake word engine. See [Wake Word Aligner](https://github.com/jxlarrea/kiosk-satellite-ground-control/blob/main/docs/voice-match.md#wake-word-aligner).
 
 The assistant hears the user about a second late while they talk, the time Ground Control needs to tell voices apart. The end of the command is not delayed by it.
@@ -36,6 +37,24 @@ The assistant hears the user about a second late while they talk, the time Groun
 Without Isolation, two voices at the same moment both reach the assistant: Trimming cuts out a voice between the user's words, not under them. A guest who is not enrolled and sounds much like the TV voice is harder to tell apart than an enrolled person.
 
 If Ground Control is not reachable, or stops answering mid-command, commands work as they do without it.
+
+## Wake Word Verifier
+
+A wake word engine now and then wakes the kiosk up to speech that isn't its wake word. Most often it is a voice on TV or a phrase that sounds like the wake word. With **Enable Wake Word Verifier** on, Ground Control checks the wake word 0.3 seconds after the kiosk wakes up. If it wasn't said, the kiosk stops listening without a sound and nothing reaches the assistant. Ground Control shows the session as a **False positive**.
+
+- **It needs Trimming on here** and the Wake Word Verifier on in Ground Control's own settings. It also needs a Ground Control with the Wake Word Verifier.
+- **It works with every wake word and every wake word engine.**
+- **It doesn't stop a TV that says the wake word itself.** Set **Answer** to **Chosen people** for that.
+
+**Wait for wake word verification** is off by default. With it on, the wake word is verified before the chime plays and the voice session shows on the screen. A false positive then plays no sound and shows nothing. This reduces false wake word positives but can add a small delay before the voice session starts: the kiosk waits for the 0.3 seconds after the wake word that the check listens to and then for Ground Control's answer, which takes about 20 ms on a fast PC and a quarter of a second on a Raspberry Pi 4. What you say during the wait is kept. Without an answer within 0.3 seconds, the session starts and the wake word is checked a moment in.
+
+**Trust enrolled voices** is off by default. With it on, a wake word in the voice of someone enrolled always passes the check, however unclear it was. More wake words said over a loud TV are kept that way. A phrase that only sounds like the wake word passes too when someone enrolled says it.
+
+**Strictness** sets how close to the wake word a phrase has to sound. By default the kiosk follows the Strictness set in Ground Control. Pick one of the five steps from **Lenient** to **Strict** to give this kiosk its own. A stricter setting stops more phrases that only sound like the wake word and more real wake words said unclearly or over noise.
+
+## Wake Word Aligner
+
+With **Talk right after the wake word** on, the command's audio starts the moment the wake word is recognized, which is before the word is over. With **Enable Wake Word Aligner** on, Ground Control leaves that end out of the command, like the "xa" of "Alexa". It needs Trimming on here and the Wake Word Aligner on in Ground Control's own settings. The group shows only while **Talk right after the wake word** is on.
 
 ## Isolation
 
@@ -67,6 +86,11 @@ If Ground Control goes away mid-conversation, the provider's own speech detectio
 | Allow enrollment here | on | Lets the Ground Control app record a person's voice with this kiosk's microphone. |
 | **Trimming** | | |
 | Enable Trimming | on | Other voices are cut out between the words of the person who said the wake word, and the command ends when they stop. Off, Voice Match only says who is talking. |
+| **Wake Word Verifier** | | |
+| Enable Wake Word Verifier | on | The wake word is checked a moment after the kiosk wakes up. If something else woke it up, like a voice on TV or a phrase that sounds like the wake word, it stops listening without a sound. Needs Trimming on and the Wake Word Verifier on in Ground Control. |
+| Trust enrolled voices | off | A wake word in the voice of someone enrolled always passes the check, however unclear it was. A phrase that only sounds like the wake word passes too when someone enrolled says it. |
+| Strictness | Ground Control's setting | How close to the wake word a phrase has to sound: Ground Control's own setting or one of five steps from Lenient to Strict. |
+| Wait for wake word verification | off | The wake word is verified before the chime plays and the voice session shows on the screen. This reduces false wake word positives but can add a small delay before the voice session starts. |
 | **Wake Word Aligner** | | |
 | Enable Wake Word Aligner | on | The end of the wake word is left out of the command. Shows with **Talk right after the wake word** on. Needs Trimming on and the Wake Word Aligner on in Ground Control. |
 | **Isolation** | | |

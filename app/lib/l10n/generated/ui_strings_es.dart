@@ -17762,6 +17762,9 @@ class UiStringsEs extends UiStrings {
   String get voiceSectionTrimming => 'Trimming';
 
   @override
+  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
+
+  @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
 
   @override
@@ -18697,6 +18700,56 @@ class UiStringsEs extends UiStrings {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       'Otras voces, como una tele u otras personas, se recortan entre las palabras de quien dijo la palabra de activación, y el comando termina cuando deja de hablar.';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierTitle =>
+      'Activar Wake Word Verifier';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierDescription =>
+      'La palabra de activación se comprueba un momento después de que el kiosko se despierta. Si lo despertó otra cosa, como una voz en la tele o una frase que suena como la palabra de activación, deja de escuchar sin hacer ningún sonido. Necesita Wake Word Verifier activado en Ground Control.';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledTitle =>
+      'Confiar en las voces registradas';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
+      'Una palabra de activación dicha con la voz de una persona registrada siempre pasa la comprobación, por poco clara que haya sonado. Así se conservan más palabras de activación dichas con la tele a mucho volumen. Una frase que solo suena como la palabra de activación también pasa si la dice una persona registrada.';
+
+  @override
+  String get settingVoiceMatchVerifierStrictnessTitle => 'Rigurosidad';
+
+  @override
+  String get settingVoiceMatchVerifierStrictnessDescription =>
+      'Cuánto debe parecerse una frase a la palabra de activación. Un ajuste más estricto detiene más frases que solo suenan como la palabra de activación y más palabras de activación reales dichas con poca claridad o con ruido. Con Ajuste de Ground Control se usa la rigurosidad elegida en Ground Control.';
+
+  @override
+  String get voiceMatchOptionStrictnessGroundControl =>
+      'Ajuste de Ground Control';
+
+  @override
+  String get voiceMatchOptionStrictnessLenient => 'Permisivo';
+
+  @override
+  String get voiceMatchOptionStrictnessFairlyLenient => 'Bastante permisivo';
+
+  @override
+  String get voiceMatchOptionStrictnessMedium => 'Medio';
+
+  @override
+  String get voiceMatchOptionStrictnessFairlyStrict => 'Bastante estricto';
+
+  @override
+  String get voiceMatchOptionStrictnessStrict => 'Estricto';
+
+  @override
+  String get settingVoiceMatchVerifierWaitTitle =>
+      'Esperar la verificación de la palabra de activación';
+
+  @override
+  String get settingVoiceMatchVerifierWaitDescription =>
+      'La palabra de activación se verifica antes de que suene el tono y de que la interacción de voz aparezca en la pantalla. Esto reduce las activaciones falsas de la palabra de activación, pero puede añadir un pequeño retraso antes de que empiece la interacción de voz.';
 
   @override
   String get settingVoiceMatchWakeWordAlignerTitle =>

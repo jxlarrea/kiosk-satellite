@@ -17765,6 +17765,9 @@ class UiStringsFr extends UiStrings {
   String get voiceSectionTrimming => 'Trimming';
 
   @override
+  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
+
+  @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
 
   @override
@@ -18696,6 +18699,56 @@ class UiStringsFr extends UiStrings {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       'Les autres voix, comme une télé ou d\'autres personnes, sont coupées entre les mots de la personne qui a dit le mot d\'activation, et la commande se termine quand elle s\'arrête.';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierTitle =>
+      'Activer Wake Word Verifier';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierDescription =>
+      'Le mot de réveil est vérifié un instant après le réveil du kiosque. Si autre chose l\'a réveillé, comme une voix à la télévision ou une phrase qui ressemble au mot de réveil, il cesse d\'écouter sans émettre de son. Nécessite Wake Word Verifier activé dans Ground Control.';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledTitle =>
+      'Faire confiance aux voix enregistrées';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
+      'Un mot de réveil prononcé avec la voix d\'une personne enregistrée passe toujours la vérification, même s\'il était peu clair. Davantage de mots de réveil prononcés par-dessus une télévision forte sont conservés. Une phrase qui ressemble seulement au mot de réveil passe aussi lorsqu\'une personne enregistrée la prononce.';
+
+  @override
+  String get settingVoiceMatchVerifierStrictnessTitle => 'Sévérité';
+
+  @override
+  String get settingVoiceMatchVerifierStrictnessDescription =>
+      'À quel point une phrase doit ressembler au mot de réveil. Un réglage plus strict arrête davantage de phrases qui ressemblent seulement au mot de réveil et davantage de vrais mots de réveil prononcés peu clairement ou dans le bruit. Avec Réglage de Ground Control, la sévérité choisie dans Ground Control s\'applique.';
+
+  @override
+  String get voiceMatchOptionStrictnessGroundControl =>
+      'Réglage de Ground Control';
+
+  @override
+  String get voiceMatchOptionStrictnessLenient => 'Indulgent';
+
+  @override
+  String get voiceMatchOptionStrictnessFairlyLenient => 'Plutôt indulgent';
+
+  @override
+  String get voiceMatchOptionStrictnessMedium => 'Moyen';
+
+  @override
+  String get voiceMatchOptionStrictnessFairlyStrict => 'Plutôt strict';
+
+  @override
+  String get voiceMatchOptionStrictnessStrict => 'Strict';
+
+  @override
+  String get settingVoiceMatchVerifierWaitTitle =>
+      'Attendre la vérification du mot de réveil';
+
+  @override
+  String get settingVoiceMatchVerifierWaitDescription =>
+      'Le mot de réveil est vérifié avant que le carillon retentisse et que la session vocale s\'affiche à l\'écran. Cela réduit les faux déclenchements du mot de réveil, mais peut ajouter un léger délai avant le début de la session vocale.';
 
   @override
   String get settingVoiceMatchWakeWordAlignerTitle =>

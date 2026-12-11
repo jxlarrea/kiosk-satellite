@@ -4872,7 +4872,13 @@ class _VoiceMatch implements VoiceMatchPort {
       policy: policy,
       people: people,
       isolation: s.get(defs.voiceMatchIsolation),
+      wakeWordVerifier: s.get(defs.voiceMatchWakeWordVerifier),
+      verifierTrustsEnrolled: s.get(defs.voiceMatchVerifierTrustEnrolled),
+      verifierStrictness: defs.verifierStrictnessStep(
+        s.get(defs.voiceMatchVerifierStrictness),
+      ),
       wakeWordAligner: s.get(defs.voiceMatchWakeWordAligner),
+      wakeVerified: clip == null ? null : _voice._wakeWord.wakeVerified,
       onEvent: (e) {
         if (e['type'] == 'speaker' && e['id'] is String) {
           _speaker = e['id'] as String;

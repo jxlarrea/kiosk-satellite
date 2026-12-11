@@ -17566,6 +17566,9 @@ class UiStringsVi extends UiStrings {
   String get voiceSectionTrimming => 'Trimming';
 
   @override
+  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
+
+  @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
 
   @override
@@ -18490,6 +18493,54 @@ class UiStringsVi extends UiStrings {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       'Các giọng nói khác, như TV hoặc người khác, sẽ bị cắt bỏ giữa các từ của người đã nói từ đánh thức và câu lệnh sẽ kết thúc khi họ ngừng nói.';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierTitle => 'Bật Wake Word Verifier';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierDescription =>
+      'Từ đánh thức được kiểm tra ngay sau khi kiosk thức dậy. Nếu thứ khác đã đánh thức kiosk, như giọng nói trên TV hoặc một cụm từ nghe giống từ đánh thức, kiosk sẽ ngừng nghe mà không phát ra âm thanh nào. Cần bật Wake Word Verifier trong Ground Control.';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledTitle =>
+      'Tin tưởng giọng nói đã đăng ký';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
+      'Từ đánh thức được nói bằng giọng của người đã đăng ký luôn vượt qua bước kiểm tra, dù nói không rõ đến đâu. Nhờ đó giữ lại được nhiều từ đánh thức hơn khi nói trong lúc TV đang mở to. Một cụm từ chỉ nghe giống từ đánh thức cũng sẽ vượt qua khi người đã đăng ký nói ra.';
+
+  @override
+  String get settingVoiceMatchVerifierStrictnessTitle => 'Mức độ nghiêm ngặt';
+
+  @override
+  String get settingVoiceMatchVerifierStrictnessDescription =>
+      'Một cụm từ phải nghe giống từ đánh thức đến mức nào. Cài đặt nghiêm ngặt hơn sẽ chặn nhiều cụm từ chỉ nghe giống từ đánh thức hơn và cũng chặn nhiều từ đánh thức thật được nói không rõ hoặc trong tiếng ồn hơn. Cài đặt của Ground Control sẽ dùng mức độ nghiêm ngặt đã đặt trong Ground Control.';
+
+  @override
+  String get voiceMatchOptionStrictnessGroundControl =>
+      'Cài đặt của Ground Control';
+
+  @override
+  String get voiceMatchOptionStrictnessLenient => 'Dễ';
+
+  @override
+  String get voiceMatchOptionStrictnessFairlyLenient => 'Khá dễ';
+
+  @override
+  String get voiceMatchOptionStrictnessMedium => 'Trung bình';
+
+  @override
+  String get voiceMatchOptionStrictnessFairlyStrict => 'Khá nghiêm ngặt';
+
+  @override
+  String get voiceMatchOptionStrictnessStrict => 'Nghiêm ngặt';
+
+  @override
+  String get settingVoiceMatchVerifierWaitTitle => 'Chờ xác minh từ đánh thức';
+
+  @override
+  String get settingVoiceMatchVerifierWaitDescription =>
+      'Từ đánh thức được xác minh trước khi âm báo phát và phiên giọng nói hiển thị trên màn hình. Điều này giảm kích hoạt nhầm từ đánh thức nhưng có thể thêm một chút độ trễ trước khi phiên giọng nói bắt đầu.';
 
   @override
   String get settingVoiceMatchWakeWordAlignerTitle => 'Bật Wake Word Aligner';
