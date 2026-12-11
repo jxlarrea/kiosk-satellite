@@ -477,6 +477,8 @@
   "nativeDashboardsCloseButton": "Pulsante di chiusura",
   "nativeDashboardsShowCloseButton": "Mostra il pulsante di chiusura",
   "nativeDashboardsShowCloseButtonHint": "La X di una plancia aperta sopra un'altra pagina. Senza di essa, chiudi la plancia con il tasto Indietro.",
+  "nativeDashboardsPopupPosition": "Posizione",
+  "nativeDashboardsPopupPositionDashboard": "Come la plancia",
   "nativeDashboardsEditCode": "Modifica come codice",
   "nativeDashboardsCodeDashboard": "Codice della plancia",
   "nativeDashboardsCodeView": "Codice della vista",

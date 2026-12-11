@@ -279,8 +279,9 @@ A **Popup** holds cards that show in a sheet over the dashboard. It takes no roo
 - Its **Cards** list adds, orders and removes its cards, which lay out on the same 12 column grid as a section. A popup holds any card except another popup, a stack of several included.
 - An **Entity** and an **Icon** put that entity's state in the popup's header, and a tap on the icon toggles it.
 - **Close after** closes the popup on its own after that many seconds with no touch.
+- **Position** sets where this popup opens: **Bottom**, **Center** or **Dashboard default**, which follows **Position** in [Dashboard settings](#dashboard-settings). It starts at **Dashboard default**.
 
-The sheet slides up from the bottom. A swipe down on its header, a tap outside it, its close button or back closes it, and so does moving to another view.
+The sheet slides up from the bottom. A swipe down on its header, a tap outside it or back closes it, and so does moving to another view. To open a dashboard's popups in the middle of the screen, set **Position** to **Center** in its [Dashboard settings](#dashboard-settings). To do it for one popup, set its own **Position**.
 
 ### Stacks
 
@@ -358,6 +359,15 @@ A view takes the same conditions in **View settings**. While they are not met, N
 - Back still closes the dashboard, and so does opening a Home Assistant view with the kiosk's **Dashboard view** select.
 - Each dashboard has its own setting, and it is shared with the dashboard in a fleet.
 - A dashboard that is the **Default dashboard** or a view in the Compass layout has no close button either way.
+
+**Popup** has **Position**, which sets where the dashboard's [popups](#popups) open. It starts at **Bottom**: a popup is a sheet that slides up from the bottom edge. **Center** opens it in the middle of the screen with all four corners round. Use it for a tablet on a wall, where a sheet at the bottom edge sits below eye level.
+
+- A centered popup fades in. It has no handle and no swipe down to close. It has a close button in its top right corner, which the sheet does not have, and a tap outside it or back closes it too.
+- It is as wide as the sheet. On a phone, where the sheet is as wide as the screen, it keeps a margin on each side.
+- A Popup card with its own **Position** set to **Bottom** or **Center** opens there, whatever the dashboard's setting is.
+- A popup that a plugin card brings follows the dashboard's setting.
+- Each dashboard has its own setting, and it is shared with the dashboard in a fleet.
+- More info opens as before.
 
 In a dashboard's file the setting is `idle_return`, with the view's path as `view` and the time as `seconds`.
 

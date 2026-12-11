@@ -264,6 +264,7 @@ const dashboardFields = <String, Field>{
     },
   ),
   'close_button': _flag,
+  'popup_position': Field('s', values: ['bottom', 'center']),
   'created_size': Field(
     'm',
     shape: {'width': Field('n', min: 1), 'height': Field('n', min: 1)},
@@ -690,6 +691,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'entity': _entity,
     'hash': _text,
     'auto_close': Field('n', min: 1000, max: 86400000),
+    'position': Field('s', values: ['bottom', 'center']),
     'tap_action': _action,
   },
   'swipe': const {

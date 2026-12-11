@@ -633,6 +633,26 @@ List<SettingGroup> cardSettings(
         apply: (v) =>
             set('auto_close', v is num && v > 0 ? v.round() * 1000 : null),
       ),
+      // Its own place on the screen. With none it opens where Dashboard
+      // settings put the dashboard's popups. A list, since the three
+      // names do not fit side by side in every language.
+      SettingRow(
+        id: 'position',
+        kind: 'select',
+        title: l.nativeDashboardsPopupPosition,
+        value: switch (card['position']) {
+          'bottom' => 'bottom',
+          'center' => 'center',
+          _ => 'default',
+        },
+        options: [
+          ('default', l.nativeDashboardsPopupPositionDashboard),
+          ('bottom', l.nativeDashboardsMarginBottom),
+          ('center', l.nativeDashboardsAlignCenter),
+        ],
+        apply: (v) =>
+            set('position', v == 'bottom' || v == 'center' ? v : null),
+      ),
     ],
     // A Swipe card turns its pages on its own every few seconds when
     // asked, shows a dot for each page under them, and goes round from
@@ -2775,6 +2795,22 @@ List<SettingGroup> dashboardSettings(BuildContext context, NativeDashboard d) {
         id: 'close_button_note',
         kind: 'note',
         title: l.nativeDashboardsShowCloseButtonHint,
+      ),
+    ]),
+    // Where the dashboard's popups open, but for a Popup card with a
+    // position of its own. The group is there with no Popup card too,
+    // since a plugin card can bring a popup of its own.
+    SettingGroup('popup', l.nativeDashboardsPopup, [
+      SettingRow(
+        id: 'popup_position',
+        kind: 'choice',
+        title: l.nativeDashboardsPopupPosition,
+        value: d.popupsCentered ? 'center' : 'bottom',
+        options: [
+          ('bottom', l.nativeDashboardsMarginBottom),
+          ('center', l.nativeDashboardsAlignCenter),
+        ],
+        applyDoc: (doc, v) => withPopupPosition(doc, centered: v == 'center'),
       ),
     ]),
   ];

@@ -13033,6 +13033,12 @@ class UiStringsPl extends UiStrings {
       'Znak X na pulpicie otwartym nad inną stroną. Bez niego pulpit zamyka się przyciskiem „Wstecz”.';
 
   @override
+  String get nativeDashboardsPopupPosition => 'Położenie';
+
+  @override
+  String get nativeDashboardsPopupPositionDashboard => 'Jak w pulpicie';
+
+  @override
   String get nativeDashboardsEditCode => 'Edytuj jako kod';
 
   @override

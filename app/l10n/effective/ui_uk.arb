@@ -48816,6 +48816,32 @@
       ]
     }
   },
+  "nativeDashboardsPopupPosition": "Розташування",
+  "@nativeDashboardsPopupPosition": {
+    "context": "Native Dashboards:Editor",
+    "description": "Row in the Popup group of Dashboard settings and in a Popup card's settings: where on the screen popups open. Its choices are Bottom and Center.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupPositionDashboard": "Як у панелі",
+  "@nativeDashboardsPopupPositionDashboard": {
+    "context": "Native Dashboards:Editor",
+    "description": "First choice of the Position list in a Popup card's settings, before Bottom and Center: this popup opens where the Position row of Dashboard settings puts the dashboard's popups. It is not about the kiosk's default dashboard.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsEditCode": "Редагувати як код",
   "@nativeDashboardsEditCode": {
     "context": "Native Dashboards:Remote editor",

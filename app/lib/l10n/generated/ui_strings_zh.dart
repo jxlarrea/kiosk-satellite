@@ -12339,6 +12339,12 @@ class UiStringsZh extends UiStrings {
       '仪表板在其他页面上方打开时显示的 X。隐藏后可用返回键关闭仪表板。';
 
   @override
+  String get nativeDashboardsPopupPosition => '位置';
+
+  @override
+  String get nativeDashboardsPopupPositionDashboard => '跟随仪表板';
+
+  @override
   String get nativeDashboardsEditCode => '以代码编辑';
 
   @override
@@ -31003,6 +31009,12 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get nativeDashboardsShowCloseButtonHint =>
       '仪表板在其他页面上方打开时显示的 X。隐藏后可用返回键关闭仪表板。';
+
+  @override
+  String get nativeDashboardsPopupPosition => '位置';
+
+  @override
+  String get nativeDashboardsPopupPositionDashboard => '跟随仪表板';
 
   @override
   String get nativeDashboardsEditCode => '以代码编辑';

@@ -13114,6 +13114,12 @@ class UiStringsEs extends UiStrings {
       'La X de un panel abierto sobre otra página. Sin él, el panel se cierra con el botón Atrás.';
 
   @override
+  String get nativeDashboardsPopupPosition => 'Posición';
+
+  @override
+  String get nativeDashboardsPopupPositionDashboard => 'Según el panel';
+
+  @override
   String get nativeDashboardsEditCode => 'Editar como código';
 
   @override

@@ -477,6 +477,8 @@
   "nativeDashboardsCloseButton": "Bouton de fermeture",
   "nativeDashboardsShowCloseButton": "Afficher le bouton de fermeture",
   "nativeDashboardsShowCloseButtonHint": "Le X d'un tableau de bord ouvert par-dessus une autre page. Sans lui, le bouton retour ferme le tableau de bord.",
+  "nativeDashboardsPopupPosition": "Position",
+  "nativeDashboardsPopupPositionDashboard": "Comme le tableau de bord",
   "nativeDashboardsEditCode": "Modifier en code",
   "nativeDashboardsCodeDashboard": "Code du tableau de bord",
   "nativeDashboardsCodeView": "Code de la vue",

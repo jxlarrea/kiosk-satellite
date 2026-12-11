@@ -13044,6 +13044,12 @@ class UiStringsNl extends UiStrings {
       'De X van een dashboard dat over een andere pagina is geopend. Zonder deze knop sluit je het dashboard met de terugknop.';
 
   @override
+  String get nativeDashboardsPopupPosition => 'Positie';
+
+  @override
+  String get nativeDashboardsPopupPositionDashboard => 'Zoals het dashboard';
+
+  @override
   String get nativeDashboardsEditCode => 'Bewerken als code';
 
   @override

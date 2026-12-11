@@ -12888,6 +12888,12 @@ class UiStringsEn extends UiStrings {
       'The X of a dashboard opened over another page. Without it, the back button closes the dashboard.';
 
   @override
+  String get nativeDashboardsPopupPosition => 'Position';
+
+  @override
+  String get nativeDashboardsPopupPositionDashboard => 'Dashboard default';
+
+  @override
   String get nativeDashboardsEditCode => 'Edit as code';
 
   @override

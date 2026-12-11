@@ -13156,6 +13156,12 @@ class UiStringsDe extends UiStrings {
       'Das X eines Dashboards, das über einer anderen Seite geöffnet wurde. Ohne die Schaltfläche lässt sich das Dashboard mit der Zurück-Taste schließen.';
 
   @override
+  String get nativeDashboardsPopupPosition => 'Position';
+
+  @override
+  String get nativeDashboardsPopupPositionDashboard => 'Wie im Dashboard';
+
+  @override
   String get nativeDashboardsEditCode => 'Als Code bearbeiten';
 
   @override

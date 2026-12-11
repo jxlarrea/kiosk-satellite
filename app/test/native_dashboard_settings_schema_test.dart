@@ -158,13 +158,19 @@ void main() {
     expect(dashboardSettings(context, dashboard(['home'])).map((g) => g.key), [
       'idle_return',
       'close_button',
+      'popup',
     ]);
     final views = dashboard(['home', 'lights', 'climate']).views;
     final ordered = dashboardSettings(
       context,
       dashboard(['home', 'lights', 'climate']),
     );
-    expect(ordered.map((g) => g.key), ['order', 'idle_return', 'close_button']);
+    expect(ordered.map((g) => g.key), [
+      'order',
+      'idle_return',
+      'close_button',
+      'popup',
+    ]);
     final order = row(ordered, 'view_order');
     expect(
       [for (final v in order.value as List) (v as Map)['path']],
@@ -256,6 +262,52 @@ void main() {
     expect(NativeDashboard.fromJson(doc(true)).closeButton, isTrue);
   });
 
+  testWidgets('Dashboard settings put a dashboard\'s popups at the bottom or '
+      'in the center', (tester) async {
+    final context = await contextOf(tester);
+    Map<String, Object?> doc([Object? position]) => {
+      'schema': 1,
+      'id': 'd',
+      'path': 'd',
+      'views': [
+        {'path': 'home', 'title': 'Home', 'sections': <Object?>[]},
+      ],
+      'popup_position': ?position,
+    };
+    List<SettingGroup> of(Map<String, Object?> d) =>
+        dashboardSettings(context, NativeDashboard.fromJson(d));
+
+    // A dashboard that never set it opens its popups at the bottom.
+    expect(NativeDashboard.fromJson(doc()).popupsCentered, isFalse);
+    final group = of(doc()).singleWhere((g) => g.key == 'popup');
+    expect(group.title, 'Popup');
+    expect([for (final r in group.rows) r.id], ['popup_position']);
+    final bottom = row(of(doc()), 'popup_position');
+    expect(bottom.kind, 'choice');
+    expect(bottom.title, 'Position');
+    expect(bottom.value, 'bottom');
+    expect(bottom.options, [('bottom', 'Bottom'), ('center', 'Center')]);
+
+    // Center is the only value written.
+    final center = bottom.applyDoc!(doc(), 'center');
+    expect(center['popup_position'], 'center');
+    expect(NativeDashboard.fromJson(center).popupsCentered, isTrue);
+    expect(row(of(center), 'popup_position').value, 'center');
+    // Bottom again leaves the document as it was before.
+    expect(
+      row(of(center), 'popup_position').applyDoc!(center, 'bottom'),
+      doc(),
+    );
+    // Picking the bottom for popups already there writes nothing.
+    expect(bottom.applyDoc!(doc(), 'bottom'), doc());
+    // Bottom typed in the dashboard's code reads as the bottom, and so
+    // does anything else in a file changed by hand.
+    expect(NativeDashboard.fromJson(doc('bottom')).popupsCentered, isFalse);
+    expect(row(of(doc('bottom')), 'popup_position').value, 'bottom');
+    expect(NativeDashboard.fromJson(doc('top')).popupsCentered, isFalse);
+    expect(NativeDashboard.fromJson(doc(true)).popupsCentered, isFalse);
+  });
+
   testWidgets('Dashboard settings pick the view a dashboard goes back to '
       'when idle and how long it waits', (tester) async {
     final context = await contextOf(tester);
@@ -281,6 +333,7 @@ void main() {
       'idle_return_note',
       'close_button',
       'close_button_note',
+      'popup_position',
     ]);
     // On starts with the first view and two minutes.
     final on = row(off, 'idle_return').applyDoc!(doc(), true);
@@ -604,6 +657,38 @@ void main() {
     expect(
       row(groups, 'auto_close').apply!(0).containsKey('auto_close'),
       isFalse,
+    );
+    // Its own position: the dashboard's until it has one, and the
+    // dashboard's again leaves nothing behind.
+    final position = row(groups, 'position');
+    expect(position.kind, 'select');
+    expect(position.title, 'Position');
+    expect(position.value, 'default');
+    expect(position.options, [
+      ('default', 'Dashboard default'),
+      ('bottom', 'Bottom'),
+      ('center', 'Center'),
+    ]);
+    expect(DashboardCard.fromJson(popup, 'p').popupCentered, isNull);
+    for (final (value, centered) in [('center', true), ('bottom', false)]) {
+      final own = position.apply!(value);
+      expect(own['position'], value);
+      expect(DashboardCard.fromJson(own, 'p').popupCentered, centered);
+      final again = row(cardSettings(context, own, h24: false), 'position');
+      expect(again.value, value);
+      expect(again.apply!('default'), popup);
+    }
+    // Anything else in a file changed by hand is no position of its own.
+    expect(
+      DashboardCard.fromJson({...popup, 'position': 'top'}, 'p').popupCentered,
+      isNull,
+    );
+    expect(
+      row(
+        cardSettings(context, {...popup, 'position': 7}, h24: false),
+        'position',
+      ).value,
+      'default',
     );
 
     // A navigate action can go to the dashboard's popups by their links.

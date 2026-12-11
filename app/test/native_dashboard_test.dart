@@ -4630,8 +4630,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Inside'), findsOneWidget);
       expect(find.text('Lights'), findsOneWidget);
-      // The close button closes it.
-      await tester.tap(find.byTooltip('Close'));
+      // A sheet has no close button. A tap outside it closes it.
+      expect(find.byTooltip('Close'), findsNothing);
+      await tester.tapAt(const Offset(40, 40));
       await tester.pumpAndSettle();
       expect(manager.popup.value, isNull);
       expect(find.text('Inside'), findsNothing);
@@ -4641,6 +4642,158 @@ void main() {
       manager.viewPath.value = 'other';
       expect(manager.popup.value, isNull);
       manager.close();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a popup opens at the bottom, or centered on a dashboard set '
+        'that way', (tester) async {
+      // [own] is the popup's own position, when it has one.
+      Map<String, Object?> doc({bool centered = false, String? own}) => {
+        'schema': 1,
+        'id': 'place',
+        'path': 'place',
+        'title': 'Place',
+        'popup_position': ?(centered ? 'center' : null),
+        'views': [
+          {
+            'path': 'main',
+            'title': 'Main',
+            'sections': [
+              {
+                'cards': [
+                  {
+                    'type': 'popup',
+                    'name': 'Lights',
+                    'hash': 'lights',
+                    'position': ?own,
+                    'cards': [
+                      {'type': 'heading', 'heading': 'Inside'},
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      };
+      // The popup's surface, and the screen it is on.
+      final surface = find.descendant(
+        of: find.byType(NativePopupLayer),
+        matching: find.byType(Material),
+      );
+      Future<Rect> opened(
+        Size screen, {
+        required bool centered,
+        String? own,
+      }) async {
+        tester.view.physicalSize = screen;
+        tester.view.devicePixelRatio = 1;
+        await tester.runAsync(
+          () => manager.put(doc(centered: centered, own: own)),
+        );
+        expect(manager.open('place'), isTrue);
+        expect(manager.openPopup('lights'), isTrue);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            home: Scaffold(body: NativePopupLayer(manager: manager)),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Inside'), findsOneWidget);
+        return tester.getRect(surface.first);
+      }
+
+      Future<void> closed() async {
+        manager.closePopup();
+        await tester.pumpAndSettle();
+        manager.close();
+      }
+
+      BorderRadiusGeometry corners() =>
+          (tester.widget<Material>(surface.first).shape!
+                  as RoundedRectangleBorder)
+              .borderRadius;
+      addTearDown(tester.view.reset);
+
+      // A wall tablet: a sheet against the bottom edge with its top
+      // corners round, dragged down by its header to close, with no close
+      // button.
+      const tablet = Size(1280, 800);
+      final sheet = await opened(tablet, centered: false);
+      expect(sheet.bottom, tablet.height);
+      expect(sheet.width, 760);
+      expect(sheet.center.dx, tablet.width / 2);
+      expect(corners(), const BorderRadius.vertical(top: Radius.circular(28)));
+      expect(find.byTooltip('Close'), findsNothing);
+      await tester.drag(find.text('Lights'), const Offset(0, 200));
+      await tester.pumpAndSettle();
+      expect(manager.popup.value, isNull);
+      await closed();
+
+      // Centered: in the middle of the screen, as wide, with every corner
+      // round, and under the same limit on its height.
+      final dialog = await opened(tablet, centered: true);
+      expect(dialog.center, tablet.center(Offset.zero));
+      expect(dialog.width, 760);
+      expect(dialog.height, lessThanOrEqualTo(tablet.height * .88));
+      expect(corners(), BorderRadius.circular(28));
+      // It is not dragged away. Its close button and a tap outside it
+      // close it.
+      await tester.drag(find.text('Lights'), const Offset(0, 200));
+      await tester.pumpAndSettle();
+      expect(manager.popup.value, isNotNull);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(manager.popup.value, isNull);
+      expect(manager.openPopup('lights'), isTrue);
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(40, 40));
+      await tester.pumpAndSettle();
+      expect(manager.popup.value, isNull);
+      await closed();
+
+      // It fades in as it grows: partway in it is not all there yet.
+      expect(manager.open('place'), isTrue);
+      expect(manager.openPopup('lights'), isTrue);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      final fading = tester.widget<Opacity>(
+        find.descendant(
+          of: find.byType(NativePopupLayer),
+          matching: find.byType(Opacity),
+        ),
+      );
+      expect(fading.opacity, inExclusiveRange(0, 1));
+      expect(tester.getRect(surface.first).width, lessThan(760));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(surface.first), dialog);
+      await closed();
+
+      // A popup with a position of its own opens there whatever its
+      // dashboard says: centered on a dashboard of sheets, and a sheet on a
+      // dashboard of centered popups.
+      expect(await opened(tablet, centered: false, own: 'center'), dialog);
+      expect(corners(), BorderRadius.circular(28));
+      await closed();
+      expect(await opened(tablet, centered: true, own: 'bottom'), sheet);
+      await closed();
+      expect(await opened(tablet, centered: true, own: 'center'), dialog);
+      await closed();
+      expect(await opened(tablet, centered: false, own: 'bottom'), sheet);
+      await closed();
+
+      // A phone: the sheet is as wide as the screen, and a centered popup
+      // keeps a margin on each side.
+      const phone = Size(400, 860);
+      final phoneSheet = await opened(phone, centered: false);
+      expect(phoneSheet.width, phone.width);
+      expect(phoneSheet.bottom, phone.height);
+      await closed();
+      final phoneDialog = await opened(phone, centered: true);
+      expect(phoneDialog.width, phone.width - 32);
+      expect(phoneDialog.center, phone.center(Offset.zero));
+      await closed();
       expect(tester.takeException(), isNull);
     });
 

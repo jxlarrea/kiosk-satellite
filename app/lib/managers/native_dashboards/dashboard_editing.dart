@@ -578,6 +578,22 @@ Map<String, Object?> withCloseButton(Map<String, Object?> doc, bool shown) {
   return next;
 }
 
+/// [doc] with its popups in the middle of the screen or against the bottom
+/// edge. Only the middle is written (`popup_position: center`), so a
+/// dashboard that never changed it keeps its document.
+Map<String, Object?> withPopupPosition(
+  Map<String, Object?> doc, {
+  required bool centered,
+}) {
+  final next = copyDashboardDoc(doc);
+  if (centered) {
+    next['popup_position'] = 'center';
+  } else {
+    next.remove('popup_position');
+  }
+  return next;
+}
+
 /// [doc] with the view at [view] one place earlier ([by] -1) or later (1),
 /// or null at the start or end.
 Map<String, Object?>? moveView(Map<String, Object?> doc, int view, int by) {

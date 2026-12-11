@@ -477,6 +477,8 @@
   "nativeDashboardsCloseButton": "Кнопка закриття",
   "nativeDashboardsShowCloseButton": "Показувати кнопку закриття",
   "nativeDashboardsShowCloseButtonHint": "Хрестик панелі, відкритої поверх іншої сторінки. Без нього панель закривається кнопкою «Назад».",
+  "nativeDashboardsPopupPosition": "Розташування",
+  "nativeDashboardsPopupPositionDashboard": "Як у панелі",
   "nativeDashboardsEditCode": "Редагувати як код",
   "nativeDashboardsCodeDashboard": "Код панелі",
   "nativeDashboardsCodeView": "Код подання",

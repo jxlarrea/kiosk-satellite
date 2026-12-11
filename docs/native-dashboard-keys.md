@@ -19,6 +19,7 @@ The app sets `schema`, `id` and `path`. They are not shown in the editor.
 | `idle_return.view` | text |
 | `idle_return.seconds` | number, 10 to 86400 |
 | `close_button` | `true` or `false` |
+| `popup_position` | `bottom`, `center` |
 | `created_size` | object |
 | `created_size.width` | number, at least 1 |
 | `created_size.height` | number, at least 1 |
@@ -503,6 +504,7 @@ Takes any other key too, for its templates to read as `config`.
 | `entity` | entity ID |
 | `hash` | text |
 | `auto_close` | number, 1000 to 86400000 |
+| `position` | `bottom`, `center` |
 | `tap_action` | an [action](#actions) |
 
 ### Swipe

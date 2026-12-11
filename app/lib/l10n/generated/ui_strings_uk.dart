@@ -13025,6 +13025,12 @@ class UiStringsUk extends UiStrings {
       'Хрестик панелі, відкритої поверх іншої сторінки. Без нього панель закривається кнопкою «Назад».';
 
   @override
+  String get nativeDashboardsPopupPosition => 'Розташування';
+
+  @override
+  String get nativeDashboardsPopupPositionDashboard => 'Як у панелі';
+
+  @override
   String get nativeDashboardsEditCode => 'Редагувати як код';
 
   @override

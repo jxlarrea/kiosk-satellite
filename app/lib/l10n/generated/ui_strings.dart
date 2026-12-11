@@ -22727,6 +22727,18 @@ abstract class UiStrings {
   /// **'The X of a dashboard opened over another page. Without it, the back button closes the dashboard.'**
   String get nativeDashboardsShowCloseButtonHint;
 
+  /// Row in the Popup group of Dashboard settings and in a Popup card's settings: where on the screen popups open. Its choices are Bottom and Center.
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get nativeDashboardsPopupPosition;
+
+  /// First choice of the Position list in a Popup card's settings, before Bottom and Center: this popup opens where the Position row of Dashboard settings puts the dashboard's popups. It is not about the kiosk's default dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard default'**
+  String get nativeDashboardsPopupPositionDashboard;
+
   /// Button at the top of a settings panel of the remote dashboard editor: opens the dashboard, the view or the card as YAML code.
   ///
   /// In en, this message translates to:

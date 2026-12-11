@@ -477,6 +477,8 @@
   "nativeDashboardsCloseButton": "Schließen-Schaltfläche",
   "nativeDashboardsShowCloseButton": "Schließen-Schaltfläche anzeigen",
   "nativeDashboardsShowCloseButtonHint": "Das X eines Dashboards, das über einer anderen Seite geöffnet wurde. Ohne die Schaltfläche lässt sich das Dashboard mit der Zurück-Taste schließen.",
+  "nativeDashboardsPopupPosition": "Position",
+  "nativeDashboardsPopupPositionDashboard": "Wie im Dashboard",
   "nativeDashboardsEditCode": "Als Code bearbeiten",
   "nativeDashboardsCodeDashboard": "Dashboard-Code",
   "nativeDashboardsCodeView": "Ansichtscode",

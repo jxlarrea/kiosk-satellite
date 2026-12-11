@@ -12981,6 +12981,12 @@ class UiStringsVi extends UiStrings {
       'Dấu X của bảng điều khiển được mở đè lên một trang khác. Khi ẩn nút này, hãy đóng bảng điều khiển bằng nút quay lại.';
 
   @override
+  String get nativeDashboardsPopupPosition => 'Vị trí';
+
+  @override
+  String get nativeDashboardsPopupPositionDashboard => 'Theo bảng điều khiển';
+
+  @override
   String get nativeDashboardsEditCode => 'Chỉnh sửa dưới dạng mã';
 
   @override

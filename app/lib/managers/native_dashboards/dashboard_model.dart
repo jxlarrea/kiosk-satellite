@@ -189,6 +189,12 @@ class NativeDashboard {
   /// it.
   bool get closeButton => raw['close_button'] != false;
 
+  /// Whether the dashboard's popups open in the middle of the screen, from
+  /// its `popup_position`. Only `center` does that. With `bottom` or no
+  /// value a popup is a sheet against the bottom edge. A popup with a
+  /// `position` of its own opens there ([DashboardCard.popupCentered]).
+  bool get popupsCentered => raw['popup_position'] == 'center';
+
   Map<String, Object?> toJson() => raw;
 }
 
@@ -470,6 +476,15 @@ class DashboardCard {
     final own = _string(config['hash'])?.trim() ?? name ?? '';
     return own.startsWith('#') ? own.substring(1) : own;
   }
+
+  /// Where a popup opens, from its own `position`: true for `center`,
+  /// false for `bottom`, and null with neither, when it opens where its
+  /// dashboard's popups do ([NativeDashboard.popupsCentered]).
+  bool? get popupCentered => switch (config['position']) {
+    'center' => true,
+    'bottom' => false,
+    _ => null,
+  };
 
   /// Whether the card holds cards of its own under `cards`: a stack, a
   /// popup, a Swipe or a Tabs card.

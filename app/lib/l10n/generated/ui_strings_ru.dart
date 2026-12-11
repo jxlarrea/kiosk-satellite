@@ -13000,6 +13000,12 @@ class UiStringsRu extends UiStrings {
       'Крестик панели, открытой поверх другой страницы. Без него панель закрывается кнопкой «Назад».';
 
   @override
+  String get nativeDashboardsPopupPosition => 'Расположение';
+
+  @override
+  String get nativeDashboardsPopupPositionDashboard => 'Как у панели';
+
+  @override
   String get nativeDashboardsEditCode => 'Редактировать как код';
 
   @override

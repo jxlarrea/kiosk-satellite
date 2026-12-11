@@ -477,6 +477,8 @@
   "nativeDashboardsCloseButton": "Botón de cierre",
   "nativeDashboardsShowCloseButton": "Mostrar el botón de cierre",
   "nativeDashboardsShowCloseButtonHint": "La X de un panel abierto sobre otra página. Sin él, el panel se cierra con el botón Atrás.",
+  "nativeDashboardsPopupPosition": "Posición",
+  "nativeDashboardsPopupPositionDashboard": "Según el panel",
   "nativeDashboardsEditCode": "Editar como código",
   "nativeDashboardsCodeDashboard": "Código del panel",
   "nativeDashboardsCodeView": "Código de la vista",

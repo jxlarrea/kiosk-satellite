@@ -374,6 +374,7 @@ final _samples = <String, Map<String, Object?>>{
     'entity': 'light.a',
     'hash': 'lights',
     'auto_close': 5000,
+    'position': 'center',
     'tap_action': _tap,
   },
   'swipe': {
@@ -738,6 +739,7 @@ void main() {
     'icon': 'mdi:home',
     'theme': 'default',
     'close_button': false,
+    'popup_position': 'center',
     'created_size': {'width': 1280, 'height': 800},
     'idle_return': {'view': 'main', 'seconds': 60},
     'views': [

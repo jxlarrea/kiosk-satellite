@@ -79,7 +79,11 @@ class PopupPlaceholder extends StatelessWidget {
 /// The popup open over the native dashboard: a
 /// sheet that slides up from the bottom with its header and its cards laid
 /// out as a section lays them out. A swipe down on its header, a tap
-/// outside it, its close button or back closes it.
+/// outside it or back closes it, and it has no close button. A popup that
+/// is centered, by its own position ([DashboardCard.popupCentered]) or its
+/// dashboard's ([NativeDashboard.popupsCentered]), is a dialog in the
+/// middle of the screen, with a close button in place of the handle and
+/// the swipe.
 class NativePopupLayer extends StatelessWidget {
   const NativePopupLayer({super.key, required this.manager});
 
@@ -157,11 +161,12 @@ class _PopupSheetState extends State<_PopupSheet>
     ).withTextScale(m.textScale.value);
     final t = DashboardTheme.of(context, id: m.themeId.value);
     final radius = t.cardRadius;
+    final dashboard = m.current.value ?? m.home.value;
     final scope = CardScope(
       m,
       t,
       radius == null ? metrics : metrics.withRadius(radius),
-      dashboard: m.current.value ?? m.home.value,
+      dashboard: dashboard,
       viewPath: m.current.value != null ? m.viewPath : m.homeViewPath,
     );
     final card = widget.card;
@@ -170,8 +175,19 @@ class _PopupSheetState extends State<_PopupSheet>
         : t.wood
         ? 20.0
         : 28.0;
+    // In the middle of the screen it is a dialog with four round corners
+    // and a margin on every screen. At the bottom it is a sheet, as wide
+    // as the screen on a phone.
+    // The popup's own position, else its dashboard's.
+    final centered =
+        widget.card.popupCentered ?? dashboard?.popupsCentered ?? false;
+    final corners = centered
+        ? BorderRadius.circular(round)
+        : BorderRadius.vertical(top: Radius.circular(round));
     final phone = screen == ScreenClass.phone;
-    final width = phone ? size.width : math.min(size.width - 32, 760.0);
+    final width = phone && !centered
+        ? size.width
+        : math.min(size.width - 32, 760.0);
     final inner = width - metrics.padding * 2;
     final sheetColor = t.glass ? (t.dialog ?? t.card) : t.background;
     final visibilityIds = {
@@ -179,7 +195,12 @@ class _PopupSheetState extends State<_PopupSheet>
         ...conditionEntities(c.config['visibility']),
     };
 
-    final header = _Header(scope: scope, card: card, onClose: m.closePopup);
+    final header = _Header(
+      scope: scope,
+      card: card,
+      onClose: m.closePopup,
+      sheet: !centered,
+    );
     final body = ListenableBuilder(
       listenable: Listenable.merge([
         m.words,
@@ -221,9 +242,7 @@ class _PopupSheetState extends State<_PopupSheet>
     Widget sheet = Material(
       // On wood the board under it is the surface.
       color: t.glass || t.wood ? Colors.transparent : sheetColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(round)),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: corners),
       clipBehavior: Clip.antiAlias,
       textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
         color: t.text,
@@ -236,27 +255,35 @@ class _PopupSheetState extends State<_PopupSheet>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // The header is where the sheet is dragged down to close.
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onVerticalDragUpdate: (d) =>
-                  setState(() => _dragged = math.max(0, _dragged + d.delta.dy)),
-              onVerticalDragEnd: (d) {
-                if (_dragged > 80 || (d.primaryVelocity ?? 0) > 700) {
-                  m.closePopup();
-                } else {
-                  setState(() => _dragged = 0);
-                }
-              },
-              child: header,
-            ),
+            // The header is where the sheet is dragged down to close. A
+            // centered popup has nowhere to be dragged to.
+            if (centered)
+              header
+            else
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onVerticalDragUpdate: (d) => setState(
+                  () => _dragged = math.max(0, _dragged + d.delta.dy),
+                ),
+                onVerticalDragEnd: (d) {
+                  if (_dragged > 80 || (d.primaryVelocity ?? 0) > 700) {
+                    m.closePopup();
+                  } else {
+                    setState(() => _dragged = 0);
+                  }
+                },
+                child: header,
+              ),
             Flexible(
               child: SingleChildScrollView(
                 padding: EdgeInsets.fromLTRB(
                   metrics.padding,
                   0,
                   metrics.padding,
-                  metrics.padding + MediaQuery.paddingOf(context).bottom,
+                  // A sheet reaches the screen's edge, under what the
+                  // system draws there.
+                  metrics.padding +
+                      (centered ? 0 : MediaQuery.paddingOf(context).bottom),
                 ),
                 child: body,
               ),
@@ -266,13 +293,12 @@ class _PopupSheetState extends State<_PopupSheet>
       ),
     );
     if (t.glass) {
-      final r = BorderRadius.vertical(top: Radius.circular(round));
       sheet = GlassBody(
-        radius: r,
+        radius: corners,
         tint: sheetColor,
         fallback: BoxDecoration(
           color: sheetColor,
-          borderRadius: r,
+          borderRadius: corners,
           border: Border.all(color: Colors.white.withValues(alpha: .22)),
         ),
         child: sheet,
@@ -288,7 +314,7 @@ class _PopupSheetState extends State<_PopupSheet>
     if (t.wood) {
       sheet = WoodBody(
         dark: !t.daylight,
-        radius: BorderRadius.vertical(top: Radius.circular(round)),
+        radius: corners,
         raised: 2,
         child: sheet,
       );
@@ -315,21 +341,29 @@ class _PopupSheetState extends State<_PopupSheet>
           ),
         ),
         Align(
-          alignment: Alignment.bottomCenter,
+          alignment: centered ? Alignment.center : Alignment.bottomCenter,
           child: SizedBox(
             width: width,
             child: AnimatedBuilder(
               animation: _enter,
-              builder: (context, child) => Transform.translate(
-                offset: Offset(
-                  0,
-                  _dragged +
-                      (1 - Curves.easeOutCubic.transform(_enter.value)) *
-                          size.height *
-                          .5,
-                ),
-                child: child,
-              ),
+              builder: (context, child) {
+                final shown = Curves.easeOutCubic.transform(_enter.value);
+                // A centered popup fades in as it grows to its size. A
+                // sheet slides up from the bottom edge.
+                if (centered) {
+                  return Opacity(
+                    opacity: math.min(1, _enter.value / .6),
+                    child: Transform.scale(
+                      scale: .94 + .06 * shown,
+                      child: child,
+                    ),
+                  );
+                }
+                return Transform.translate(
+                  offset: Offset(0, _dragged + (1 - shown) * size.height * .5),
+                  child: child,
+                );
+              },
               // A touch on the sheet starts the auto close over.
               child: Listener(
                 onPointerDown: (_) => _armAutoClose(),
@@ -349,18 +383,21 @@ class _PopupSheetState extends State<_PopupSheet>
   }
 }
 
-/// The popup's header: a handle to drag it down by, its icon and name,
-/// its entity's state, and the close button.
+/// The popup's header: its icon and name and its entity's state, under a
+/// handle to drag it down by when it is a [sheet], and with a close button
+/// when it is a dialog, which cannot be dragged away.
 class _Header extends StatelessWidget {
   const _Header({
     required this.scope,
     required this.card,
     required this.onClose,
+    required this.sheet,
   });
 
   final CardScope scope;
   final DashboardCard card;
   final VoidCallback onClose;
+  final bool sheet;
 
   @override
   Widget build(BuildContext context) {
@@ -424,30 +461,39 @@ class _Header extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
-            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-            color: t.muted,
-            onPressed: onClose,
-            icon: const Icon(Icons.close),
-          ),
+          if (!sheet)
+            IconButton(
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              color: t.muted,
+              onPressed: onClose,
+              icon: const Icon(Icons.close),
+            ),
         ],
       );
     }
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(m.padding, 8, m.padding / 2, m.gap),
+      // Without the handle the row keeps about the room it had under it.
+      // The close button brings its own room on the right.
+      padding: EdgeInsets.fromLTRB(
+        m.padding,
+        sheet ? 8 : 16,
+        sheet ? m.padding : m.padding / 2,
+        m.gap,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 36,
-            height: 4,
-            margin: const EdgeInsets.only(bottom: 8),
-            decoration: BoxDecoration(
-              color: t.muted.withValues(alpha: .4),
-              borderRadius: BorderRadius.circular(2),
+          if (sheet)
+            Container(
+              width: 36,
+              height: 4,
+              margin: const EdgeInsets.only(bottom: 8),
+              decoration: BoxDecoration(
+                color: t.muted.withValues(alpha: .4),
+                borderRadius: BorderRadius.circular(2),
+              ),
             ),
-          ),
           if (id == null)
             row(null)
           else

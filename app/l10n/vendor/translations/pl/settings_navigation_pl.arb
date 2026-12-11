@@ -477,6 +477,8 @@
   "nativeDashboardsCloseButton": "Przycisk zamykania",
   "nativeDashboardsShowCloseButton": "Pokaż przycisk zamykania",
   "nativeDashboardsShowCloseButtonHint": "Znak X na pulpicie otwartym nad inną stroną. Bez niego pulpit zamyka się przyciskiem „Wstecz”.",
+  "nativeDashboardsPopupPosition": "Położenie",
+  "nativeDashboardsPopupPositionDashboard": "Jak w pulpicie",
   "nativeDashboardsEditCode": "Edytuj jako kod",
   "nativeDashboardsCodeDashboard": "Kod pulpitu",
   "nativeDashboardsCodeView": "Kod widoku",

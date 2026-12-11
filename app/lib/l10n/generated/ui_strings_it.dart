@@ -13093,6 +13093,12 @@ class UiStringsIt extends UiStrings {
       'La X di una plancia aperta sopra un\'altra pagina. Senza di essa, chiudi la plancia con il tasto Indietro.';
 
   @override
+  String get nativeDashboardsPopupPosition => 'Posizione';
+
+  @override
+  String get nativeDashboardsPopupPositionDashboard => 'Come la plancia';
+
+  @override
   String get nativeDashboardsEditCode => 'Modifica come codice';
 
   @override

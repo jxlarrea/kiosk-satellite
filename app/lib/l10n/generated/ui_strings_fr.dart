@@ -13118,6 +13118,13 @@ class UiStringsFr extends UiStrings {
       'Le X d\'un tableau de bord ouvert par-dessus une autre page. Sans lui, le bouton retour ferme le tableau de bord.';
 
   @override
+  String get nativeDashboardsPopupPosition => 'Position';
+
+  @override
+  String get nativeDashboardsPopupPositionDashboard =>
+      'Comme le tableau de bord';
+
+  @override
   String get nativeDashboardsEditCode => 'Modifier en code';
 
   @override
