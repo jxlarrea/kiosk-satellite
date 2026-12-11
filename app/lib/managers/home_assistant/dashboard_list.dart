@@ -31,10 +31,19 @@ List<Map<String, Object?>> dashboardsFromWsList(List<dynamic> result) {
 /// icons from these, so it needs no icon set of its own.
 Future<List<Map<String, Object?>>> withIconPaths(
   List<Map<String, Object?>> entries,
-) async => [
-  for (final e in entries)
-    {
-      ...e,
-      if (e['icon'] is String) 'icon_path': await MdiIcons.path('${e['icon']}'),
-    },
-];
+) async {
+  // Asked for together, so the icons share one read per letter and the
+  // ones of a set Home Assistant loads go to it in one question.
+  final icons = {
+    for (final e in entries)
+      if (e['icon'] is String) '${e['icon']}',
+  }.toList();
+  final paths = Map.fromIterables(
+    icons,
+    await Future.wait(icons.map(MdiIcons.path)),
+  );
+  return [
+    for (final e in entries)
+      {...e, if (e['icon'] is String) 'icon_path': paths['${e['icon']}']},
+  ];
+}

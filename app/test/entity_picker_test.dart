@@ -281,6 +281,69 @@ void main() {
     expect(outcomes.single?.id, 'mdi:garage-open');
   });
 
+  testWidgets('a grid picker filters by set and takes up a later list', (
+    tester,
+  ) async {
+    // The icon picker's shape: the bundled icons first, then the sets
+    // Home Assistant loads, which answer after the picker has opened.
+    final bundled = [for (var i = 59; i >= 10; i--) 'icon-$i'];
+    var other = const <String>[];
+    Future<PickList> load() async => PickList([
+      for (final name in bundled)
+        PickItem(id: 'mdi:$name', name: name, sub: name, chip: 'mdi'),
+      for (final name in other)
+        PickItem(id: 'phu:$name', name: name, sub: name, chip: 'phu'),
+    ]);
+    final spec = PickSpec(
+      key: 'gridSets',
+      loader: load,
+      searchHint: 'Search icons',
+      noGroup: '',
+      headings: false,
+      byGroupName: false,
+      grid: true,
+      limit: 12,
+    );
+    final outcomes = <PickOutcome?>[];
+    await _pump(
+      tester,
+      const Size(1200, 800),
+      (context) => TextButton(
+        onPressed: () async => outcomes.add(
+          await showItemPicker(context, title: 'Icon', spec: spec),
+        ),
+        child: const Text('open'),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    // One set: no chips. The tiles keep the source's order, here the
+    // reverse of their names, however long the list is.
+    expect(find.text('All'), findsNothing);
+    expect(find.text('icon-59'), findsOneWidget);
+    expect(find.text('icon-48'), findsOneWidget);
+    expect(find.text('icon-47'), findsNothing);
+    expect(
+      tester.getTopLeft(find.text('icon-59')).dx,
+      lessThan(tester.getTopLeft(find.text('icon-58')).dx),
+    );
+
+    // The other set is listed while the picker is open.
+    other = ['nanoleaf', 'hue-go'];
+    await PickCatalog.load('gridSets', load);
+    await tester.pumpAndSettle();
+    expect(find.text('All'), findsOneWidget);
+    expect(find.text('mdi'), findsOneWidget);
+    expect(find.text('nanoleaf'), findsNothing);
+    await tester.tap(find.text('phu'));
+    await tester.pumpAndSettle();
+    expect(find.text('icon-59'), findsNothing);
+    expect(find.text('hue-go'), findsOneWidget);
+    await tester.tap(find.text('nanoleaf'));
+    await tester.pumpAndSettle();
+    expect(outcomes.single?.id, 'phu:nanoleaf');
+  });
+
   testWidgets('several picks stop at the limit and come back in order', (
     tester,
   ) async {

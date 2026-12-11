@@ -98,6 +98,16 @@ An entity with a picture, such as a person with a photo, shows the picture in pl
 
 An input select or a select picks its option from a list, as in Home Assistant. In an Entities card its row shows the option with a drop arrow. A Tile card can show it under the name with the **Select options** feature. Its more info lists every option with the one picked checked. A tap on any of them picks it.
 
+### Icons
+
+Icons are [Material Design Icons](https://pictogrammers.com/library/mdi/), the set Home Assistant uses. The whole set is in the app, so an `mdi:` icon shows with no network.
+
+Icons from [Custom brand icons](https://github.com/elax46/custom-brand-icons) show too. If an entity has a `phu:` icon in Home Assistant, the same icon shows on the kiosk: on cards, in the pickers, in At a Glance and in notifications. Once Home Assistant has the pack, the icon picker lists its icons under a **phu** chip next to **mdi**.
+
+- The pack must be version 2026.11.1 or newer, installed as a dashboard resource the way HACS installs it.
+- The kiosk reads an icon from Home Assistant the first time it shows and keeps it. After that it shows at once, also while Home Assistant cannot be reached.
+- Icons from other icon packs are not read and show a default icon in their place.
+
 ### Colors
 
 Most cards have a **Background color** and many have an **Icon color**. Tap the color circle to pick one. To type a color, tap the values at the top of the color picker and enter it as hex, such as `#FFB347`, or as RGB, such as `255, 179, 71`. An opacity can follow, as in `#FFB34780`, `rgba(255, 179, 71, 0.5)` or `255, 179, 71, 50%`. **Opacity** in the color picker makes the color see-through, so the dashboard's background shows through the card. A see-through color under **Recent** shows over a checkerboard, and a tap on it sets its opacity too. A see-through color is saved as `#rrggbbaa`, the hex color with its opacity last, as CSS writes it. Cards written by hand can also use `rgba(30, 136, 229, 0.5)`.

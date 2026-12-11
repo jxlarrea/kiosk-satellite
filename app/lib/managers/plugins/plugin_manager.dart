@@ -1047,26 +1047,48 @@ class PluginManager extends Manager implements FleetPluginHost {
     );
     register(
       'searchIcons',
-      'Find Material Design Icons by name, with their SVG paths, for icon settings.',
+      'Find icons by name, with their SVG paths on a 24 by 24 grid, for icon settings: Material Design Icons and the icon sets Home Assistant loads.',
       (p) async {
         final names = p['names'];
+        final set = p['set'];
         final picked = names is List
             ? [for (final name in names.take(100)) '$name']
             : await MdiIcons.search(
                 '${p['query'] ?? ''}',
                 limit: ((p['limit'] as num?)?.toInt() ?? 60).clamp(1, 200),
+                set: set is String && set.isNotEmpty ? set : null,
               );
         final paths = await MdiIcons.paths(picked);
         return [
           for (final name in picked.map(MdiIcons.normalize))
-            if (paths[name] != null) {'name': 'mdi:$name', 'path': paths[name]},
+            if (paths[name] != null)
+              {'name': MdiIcons.full(name), 'path': paths[name]},
         ];
       },
       const {
         'query': 'Words the icon name contains. Empty lists the first icons.',
         'names': 'Exact icon names to resolve instead of a search, at most 100',
         'limit': 'Most results to return, 60 unless set, at most 200',
+        'set': 'One set to search, by its prefix: mdi or one iconSets lists',
       },
+    );
+    register(
+      'iconSets',
+      'List the icon sets searchIcons finds icons in: mdi and the sets among the dashboard resources of Home Assistant, each with its prefix and how many icons it lists.',
+      (_) async {
+        try {
+          await MdiIcons.sets?.refresh();
+        } catch (_) {}
+        final other =
+            await MdiIcons.sets?.names() ?? const <String, List<String>>{};
+        return [
+          {'set': 'mdi', 'icons': (await MdiIcons.names()).length},
+          for (final set in other.keys.toList()..sort())
+            if (other[set]!.isNotEmpty)
+              {'set': set, 'icons': other[set]!.length},
+        ];
+      },
+      const {},
     );
     register(
       'getPluginSetup',

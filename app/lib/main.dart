@@ -58,6 +58,12 @@ Future<void> main() async {
         File('${support.path}/mdi_icons.json'),
       );
       container.log.debug('icons', '$kept icons kept from earlier runs');
+      // The icons of the sets Home Assistant loads beside its own: the
+      // ones drawn before now, the rest read from its files when asked.
+      final sets = container.homeAssistant.iconSets;
+      final other = await sets.restore(support);
+      MdiIcons.sets = sets;
+      container.log.debug('icons', '$other icons of other sets kept');
     } catch (_) {}
   }
   // Self-signed certificates are the norm for LAN Home Assistant servers;

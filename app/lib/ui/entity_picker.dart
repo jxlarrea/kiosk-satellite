@@ -609,14 +609,24 @@ class _ItemPickerState extends State<ItemPicker> {
   @override
   void initState() {
     super.initState();
+    PickCatalog.of(widget.spec.key).addListener(_listed);
     _reload();
   }
 
   @override
   void dispose() {
+    PickCatalog.of(widget.spec.key).removeListener(_listed);
     _search.dispose();
     _scroll.dispose();
     super.dispose();
+  }
+
+  /// The source was listed again while the picker is open, as when Home
+  /// Assistant's icon sets answer after the icons the app carries.
+  void _listed() {
+    final list = PickCatalog.of(widget.spec.key).value;
+    if (list == null || identical(list, _list) || !mounted) return;
+    setState(() => _list = list);
   }
 
   Future<void> _reload() async {
@@ -730,11 +740,15 @@ class _ItemPickerState extends State<ItemPicker> {
           _Entry.note(
             widget.spec.noteText?.call(context, notes[g]!) ?? notes[g]!,
           ),
+        // The source's order is kept by not sorting at all: a sort that
+        // calls every pair equal keeps the order of a short list only.
         for (final i
-            in groups[g]!..sort((a, b) {
-              if (!widget.spec.byGroupName) return 0;
-              return a.name.toLowerCase().compareTo(b.name.toLowerCase());
-            }))
+            in widget.spec.byGroupName
+                ? (groups[g]!..sort(
+                    (a, b) =>
+                        a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+                  ))
+                : groups[g]!)
           _Entry.item(i),
       ],
     ];

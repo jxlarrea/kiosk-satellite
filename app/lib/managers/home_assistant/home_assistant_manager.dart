@@ -18,6 +18,7 @@ import '../browser/rotation_fade_script.dart';
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
 import 'camera_signaling.dart';
+import 'custom_icons.dart';
 import 'custom_pages.dart';
 import 'dashboard_list.dart';
 import 'entity_list.dart';
@@ -46,6 +47,14 @@ class HomeAssistantManager extends Manager {
           ? const RemoteStatusChanged('voice')
           : PluginHaStateChanged(owner, id, state),
     ),
+  );
+
+  /// The icon sets Home Assistant's frontend loads beside Material Design
+  /// Icons, for an icon such as "phu:nanoleaf" (custom_icons.dart).
+  late final iconSets = CustomIconSets.http(
+    origin: () => configured ? baseUrl : '',
+    listResources: () => _wsCommand({'type': 'lovelace/resources'}),
+    log: log,
   );
 
   /// One "minute" of the hold auto-release clock; injectable so tests can
@@ -127,6 +136,7 @@ class HomeAssistantManager extends Manager {
     connectionOk.addListener(() {
       bus.publish(const RemoteStatusChanged('ha'));
       if (connectionOk.value) unawaited(_leaveDashboardRuntime());
+      if (connectionOk.value) iconSets.homeAssistantBack();
     });
     commands.register(
       Command(
@@ -3527,6 +3537,7 @@ class HomeAssistantManager extends Manager {
     _returnHomeTimer?.cancel();
     _holdReleaseTimer?.cancel();
     _cameraSignaling.close();
+    await iconSets.dispose();
     WidgetsBinding.instance.removeObserver(_brightnessWatch);
   }
 }
