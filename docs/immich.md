@@ -49,6 +49,8 @@ The settings page is organized into five main sections: Server Connection, Media
 
 Your playlist refreshes from the server every time the screensaver starts. Any newly uploaded photos or album edits will show up during the next screensaver session.
 
+The playlist holds up to 10,000 photos and videos. If the albums, people and tags you picked match more than that, each of them gets an equal share of the playlist, starting with its newest media. A pick with less media than its share leaves the rest to the others.
+
 ## Filters
 
 A full phone backup often contains receipts, documents, and screenshots alongside family memories. The **Filters** settings let you refine your source media so your screen displays only what belongs on a photo frame. Every active filter must be satisfied for a photo to appear, and photos are never duplicated. Archived media never appears, even inside a selected album, since Immich keeps it out of the timeline too.

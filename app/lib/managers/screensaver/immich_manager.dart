@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection' show Queue;
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' show Random;
@@ -424,6 +425,33 @@ List<ImmichAsset> arrangeImmichPairs(
     if (partner >= 0) out.add(remaining.removeAt(partner));
   }
   return out;
+}
+
+/// One album, person and tag combination of the playlist's listing: how
+/// far it has been read and what it read that the playlist has yet to
+/// take.
+class _Listing {
+  _Listing(this.albumId, this.personId, this.tagId);
+
+  final String? albumId;
+  final String? personId;
+  final String? tagId;
+
+  /// The search's next page, null once it answered its last.
+  int? page = 1;
+
+  /// How many assets the search answered.
+  int found = 0;
+
+  /// The months of the album's timeline still to read, null until the
+  /// search is done and the timeline is asked.
+  Queue<String>? months;
+
+  /// Read from the server and not offered to the playlist yet.
+  final held = Queue<Map>();
+
+  /// How many assets the playlist took from the timeline.
+  int fromTimeline = 0;
 }
 
 /// The Immich Media screensaver's server side: connection validation, album
@@ -1180,7 +1208,11 @@ class ImmichManager extends Manager {
   /// Several albums, people or tags mean "any of these", so the search runs
   /// once per album, person and tag combination and the answers are merged
   /// by id, then put back in newest-first order since each run was sorted
-  /// on its own. Excluded people cannot be asked of the server on this API,
+  /// on its own. A selection larger than [_maxPlaylist] is shared equally
+  /// between the combinations, each giving its newest: read one after the
+  /// other to the end, the first picks of the alphabetical lists filled
+  /// the playlist and the last ones never showed (issue #1863). Excluded
+  /// people cannot be asked of the server on this API,
   /// so every asset comes back with its people and the ones carrying an
   /// excluded person are dropped here (issue #345). Excluded tags cannot be
   /// asked of it either, and an asset's tags do not come back with a
@@ -1262,62 +1294,101 @@ class ImmichManager extends Manager {
     }
 
     final ownedOnly = albums.isNotEmpty && await _searchIsOwnedOnly();
-    var merged = albumIds.length * personIds.length * tagIds.length > 1;
-    for (final albumId in albumIds) {
-      for (final personId in personIds) {
-        for (final tagId in tagIds) {
-          var page = 1;
-          var found = 0;
-          while (assets.length < _maxPlaylist) {
-            final result = await _search(
-              page: page,
-              size: 500,
-              albumId: albumId,
-              withExif: withExif,
-              personId: personId,
-              tagId: tagId,
-              favorite: favorite,
-              takenAfter: takenAfter,
-              takenBefore: takenBefore,
-              withPeople: excluded.isNotEmpty,
-            );
-            final items = (result['items'] as List).cast<Map>();
-            found += items.length;
-            items.forEach(take);
-            final next = result['nextPage'];
-            if (next == null) break;
-            page = next is num
-                ? next.toInt()
-                : int.tryParse('$next') ?? page + 1;
+
+    // More of what [listing] holds: the next page of its search, then, for
+    // an album whose search leaves out what other people added, a month of
+    // its timeline at a time. False once it has no more.
+    Future<bool> more(_Listing listing) async {
+      final page = listing.page;
+      if (page != null) {
+        final result = await _search(
+          page: page,
+          size: 500,
+          albumId: listing.albumId,
+          withExif: withExif,
+          personId: listing.personId,
+          tagId: listing.tagId,
+          favorite: favorite,
+          takenAfter: takenAfter,
+          takenBefore: takenBefore,
+          withPeople: excluded.isNotEmpty,
+        );
+        final items = (result['items'] as List).cast<Map>();
+        listing.found += items.length;
+        listing.held.addAll(items);
+        final next = result['nextPage'];
+        listing.page = next == null
+            ? null
+            : next is num
+            ? next.toInt()
+            : int.tryParse('$next') ?? page + 1;
+        return true;
+      }
+      final albumId = listing.albumId;
+      if (albumId == null || !ownedOnly) return false;
+      try {
+        final months = listing.months ??= Queue.of(
+          await _timelineMonths(
+            listing,
+            favorite: favorite,
+            takenAfter: takenAfter,
+            takenBefore: takenBefore,
+          ),
+        );
+        if (months.isEmpty) return false;
+        listing.held.addAll(
+          await _timelineMonth(
+            listing,
+            months.removeFirst(),
+            favorite: favorite,
+            takenAfter: takenAfter,
+            takenBefore: takenBefore,
+          ),
+        );
+        return true;
+      } catch (e) {
+        // The search's answer stands: what the key's user added still
+        // shows, as it did before the timeline was read at all.
+        log.warn(name, 'album $albumId: timeline not read ($e)');
+        return false;
+      }
+    }
+
+    final listings = [
+      for (final albumId in albumIds)
+        for (final personId in personIds)
+          for (final tagId in tagIds) _Listing(albumId, personId, tagId),
+    ];
+    var merged = listings.length > 1;
+    final open = [...listings];
+    while (open.isNotEmpty && assets.length < _maxPlaylist) {
+      // Each listing still open gets an equal share of the room left. One
+      // that ends short of its share leaves the rest to the next round, so
+      // a selection that fits is read whole, one listing after the other.
+      final room = _maxPlaylist - assets.length;
+      final share = room < open.length ? 1 : room ~/ open.length;
+      for (final listing in [...open]) {
+        var taken = 0;
+        while (taken < share && assets.length < _maxPlaylist) {
+          if (listing.held.isEmpty) {
+            if (await more(listing)) continue;
+            open.remove(listing);
+            break;
           }
-          if (albumId == null || !ownedOnly) continue;
-          try {
-            final added = await _takeFromTimeline(
-              albumId: albumId,
-              personId: personId,
-              tagId: tagId,
-              favorite: favorite,
-              takenAfter: takenAfter,
-              takenBefore: takenBefore,
-              found: found,
-              take: take,
-              room: () => assets.length < _maxPlaylist,
-            );
-            if (added > 0) {
-              merged = true;
-              log.debug(
-                name,
-                'album $albumId: $added assets the search left out, '
-                'read from its timeline',
-              );
-            }
-          } catch (e) {
-            // The search's answer stands: what the key's user added still
-            // shows, as it did before the timeline was read at all.
-            log.warn(name, 'album $albumId: timeline not read ($e)');
-          }
+          if (!take(listing.held.removeFirst())) continue;
+          taken++;
+          if (listing.months != null) listing.fromTimeline++;
         }
       }
+    }
+    for (final listing in listings) {
+      if (listing.fromTimeline == 0) continue;
+      merged = true;
+      log.debug(
+        name,
+        'album ${listing.albumId}: ${listing.fromTimeline} assets the '
+        'search left out, read from its timeline',
+      );
     }
     if (merged) {
       // ISO 8601 timestamps sort as strings; the server's own order is
@@ -1350,62 +1421,78 @@ class ImmichManager extends Manager {
     }
   }
 
-  /// Hands [take] what an album holds that its search left out, and
-  /// answers how many it took. The album's timeline lists every asset in
-  /// it whoever owns it, a month at a time, and takes the same person, tag
-  /// and favorite filters as the search. It has no date filter, so the
-  /// months outside the window are skipped and the rest checked here.
+  /// The months of an album's timeline to read for what its search left
+  /// out. The timeline lists every asset in the album whoever owns it, a
+  /// month at a time, and takes the same person, tag and favorite filters
+  /// as the search. It has no date filter, so the months outside the
+  /// window are skipped here and the rest checked in [_timelineMonth].
   ///
-  /// [found] is how many assets the search answered. With no date window
-  /// the timeline's own count says whether it holds any more, and an album
-  /// with nothing missing costs this one request.
-  Future<int> _takeFromTimeline({
-    required String albumId,
-    required String? personId,
-    required String? tagId,
+  /// With no date window the timeline's own count says whether it holds
+  /// more than the search answered, and an album with nothing missing
+  /// costs this one request.
+  Future<List<String>> _timelineMonths(
+    _Listing listing, {
     required bool favorite,
     required DateTime? takenAfter,
     required DateTime? takenBefore,
-    required int found,
-    required bool Function(Map item) take,
-    required bool Function() room,
   }) async {
-    Future<Object?> read(String path, [String? bucket]) => _timeline(
-      path,
-      albumId: albumId,
-      personId: personId,
-      tagId: tagId,
-      favorite: favorite,
-      bucket: bucket,
-    );
     final buckets = [
-      for (final bucket in await read('buckets') as List)
+      for (final bucket
+          in await _timeline(
+                'buckets',
+                albumId: listing.albumId!,
+                personId: listing.personId,
+                tagId: listing.tagId,
+                favorite: favorite,
+              )
+              as List)
         if (bucket is Map) bucket,
     ];
-    final dated = takenAfter != null || takenBefore != null;
-    if (!dated) {
+    if (takenAfter == null && takenBefore == null) {
       var held = 0;
       for (final bucket in buckets) {
         held += (bucket['count'] as num?)?.toInt() ?? 0;
       }
-      if (held <= found) return 0;
+      if (held <= listing.found) return const [];
     }
-    var added = 0;
-    for (final bucket in buckets) {
-      if (!room()) break;
-      final month = '${bucket['timeBucket']}';
-      if (!immichBucketInWindow(month, takenAfter, takenBefore)) continue;
-      for (final item in immichBucketItems(await read('bucket', month))) {
-        if (dated) {
-          final at = immichUtc(item['fileCreatedAt']);
-          if (at == null) continue;
-          if (takenAfter != null && at.isBefore(takenAfter)) continue;
-          if (takenBefore != null && at.isAfter(takenBefore)) continue;
-        }
-        if (take(item)) added++;
-      }
-    }
-    return added;
+    return [
+      for (final bucket in buckets)
+        if (immichBucketInWindow(
+          '${bucket['timeBucket']}',
+          takenAfter,
+          takenBefore,
+        ))
+          '${bucket['timeBucket']}',
+    ];
+  }
+
+  /// The assets of one [month] of an album's timeline, inside the date
+  /// window.
+  Future<List<Map>> _timelineMonth(
+    _Listing listing,
+    String month, {
+    required bool favorite,
+    required DateTime? takenAfter,
+    required DateTime? takenBefore,
+  }) async {
+    final items = immichBucketItems(
+      await _timeline(
+        'bucket',
+        albumId: listing.albumId!,
+        personId: listing.personId,
+        tagId: listing.tagId,
+        favorite: favorite,
+        bucket: month,
+      ),
+    );
+    if (takenAfter == null && takenBefore == null) return items;
+    return [
+      for (final item in items)
+        if (immichUtc(item['fileCreatedAt']) case final at?)
+          if ((takenAfter == null || !at.isBefore(takenAfter)) &&
+              (takenBefore == null || !at.isAfter(takenBefore)))
+            item,
+    ];
   }
 
   /// One answer from an album's timeline: its months with `buckets`, or
