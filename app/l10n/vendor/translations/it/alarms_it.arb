@@ -41,6 +41,7 @@
   "alarmsSnoozed": "Sveglia posticipata",
   "alarmsSunriseRunning": "Alba prima di una sveglia",
   "alarmsSunriseHint": "Lo schermo si illumina gradualmente per {minutes} minuti prima che suoni.",
+  "alarmsSunriseHintOneMinute": "Lo schermo si illumina gradualmente per 1 minuto prima che suoni.",
   "alarmsDeleteFailed": "Impossibile eliminare la sveglia.",
   "alarmsDuplicate": "Hai già una sveglia alle {time}",
   "alarmsEaseIn": "Aumenta gradualmente il volume",

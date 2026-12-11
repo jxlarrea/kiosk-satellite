@@ -246,6 +246,10 @@ class UiStringsFr extends UiStrings {
   }
 
   @override
+  String get alarmsSunriseHintOneMinute =>
+      'L\'écran s\'éclaircit pendant 1 minute avant la sonnerie.';
+
+  @override
   String get alarmsDeleteFailed => 'Impossible de supprimer l\'alarme.';
 
   @override

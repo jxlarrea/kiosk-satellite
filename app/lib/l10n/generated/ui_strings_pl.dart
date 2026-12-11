@@ -246,6 +246,10 @@ class UiStringsPl extends UiStrings {
   }
 
   @override
+  String get alarmsSunriseHintOneMinute =>
+      'Przez 1 min przed dzwonieniem ekran stopniowo się rozjaśnia.';
+
+  @override
   String get alarmsDeleteFailed => 'Nie udało się usunąć budzika.';
 
   @override

@@ -384,7 +384,7 @@ function openEditor(existing) {
 
   const minutes = Number(byKey('alarms.sunrise_minutes')?.value) || 30;
   const sunrise = cameraToggle(t('alarmsSunrise'), existing?.sunrise === true,
-    t('alarmsSunriseHint', { minutes }));
+    minutes === 1 ? t('alarmsSunriseHintOneMinute') : t('alarmsSunriseHint', { minutes }));
 
   // Shows what the alarm does now. An alarm that never chose follows the
   // default switch, and keeps following it until this switch is touched.

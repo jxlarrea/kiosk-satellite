@@ -241,6 +241,9 @@ class UiStringsZh extends UiStrings {
   }
 
   @override
+  String get alarmsSunriseHintOneMinute => '屏幕会在闹钟响铃前的 1 分钟内逐渐变亮。';
+
+  @override
   String get alarmsDeleteFailed => '无法删除闹钟。';
 
   @override
@@ -19021,6 +19024,9 @@ class UiStringsZhCn extends UiStringsZh {
   String alarmsSunriseHint(String minutes) {
     return '屏幕会在闹钟响铃前的 $minutes 分钟内逐渐变亮。';
   }
+
+  @override
+  String get alarmsSunriseHintOneMinute => '屏幕会在闹钟响铃前的 1 分钟内逐渐变亮。';
 
   @override
   String get alarmsDeleteFailed => '无法删除闹钟。';

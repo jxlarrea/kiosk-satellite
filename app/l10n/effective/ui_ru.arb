@@ -891,6 +891,16 @@
       }
     }
   },
+  "alarmsSunriseHintOneMinute": "Экран плавно светлеет в течение 1 мин перед звонком.",
+  "@alarmsSunriseHintOneMinute": {
+    "context": "Remote admin alarms",
+    "description": "Description of the Sunrise switch when Sunrise length is 1 minute.",
+    "x-locations": {
+      "remoteAdmin": [
+        "Alarms > Set an alarm"
+      ]
+    }
+  },
   "alarmsDeleteFailed": "Не удалось удалить будильник.",
   "@alarmsDeleteFailed": {
     "context": "Remote admin alarms",

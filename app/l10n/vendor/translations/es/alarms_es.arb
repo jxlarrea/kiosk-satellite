@@ -40,6 +40,7 @@
   "alarmsSnoozed": "Alarma pospuesta",
   "alarmsSunriseRunning": "Amanecer antes de una alarma",
   "alarmsSunriseHint": "La pantalla se ilumina durante {minutes} minutos antes de que suene.",
+  "alarmsSunriseHintOneMinute": "La pantalla se ilumina durante 1 minuto antes de que suene.",
   "alarmsDeleteFailed": "No se pudo eliminar la alarma.",
   "alarmsDuplicate": "Ya hay una alarma a esa hora: {time}",
   "alarmsEaseIn": "Subir el volumen poco a poco",

@@ -41,6 +41,7 @@
   "alarmsSnoozed": "闹钟已延后提醒",
   "alarmsSunriseRunning": "闹钟响铃前的模拟日出",
   "alarmsSunriseHint": "屏幕会在闹钟响铃前的 {minutes} 分钟内逐渐变亮。",
+  "alarmsSunriseHintOneMinute": "屏幕会在闹钟响铃前的 1 分钟内逐渐变亮。",
   "alarmsDeleteFailed": "无法删除闹钟。",
   "alarmsDuplicate": "你已设置 {time} 的闹钟",
   "alarmsEaseIn": "音量渐强",

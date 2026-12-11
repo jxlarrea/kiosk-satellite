@@ -41,6 +41,7 @@
   "alarmsSnoozed": "Alarm uitgesteld",
   "alarmsSunriseRunning": "Zonsopgang voor een alarm",
   "alarmsSunriseHint": "Het scherm wordt gedurende {minutes} minuten steeds helderder voordat het alarm afgaat.",
+  "alarmsSunriseHintOneMinute": "Het scherm wordt gedurende 1 minuut steeds helderder voordat het alarm afgaat.",
   "alarmsDeleteFailed": "Kon het alarm niet verwijderen.",
   "alarmsDuplicate": "Er is al een alarm ingesteld om {time}",
   "alarmsEaseIn": "Volume geleidelijk verhogen",

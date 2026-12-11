@@ -530,6 +530,12 @@ abstract class UiStrings {
   /// **'The screen brightens over {minutes} minutes before it rings.'**
   String alarmsSunriseHint(String minutes);
 
+  /// Description of the Sunrise switch when Sunrise length is 1 minute.
+  ///
+  /// In en, this message translates to:
+  /// **'The screen brightens over 1 minute before it rings.'**
+  String get alarmsSunriseHintOneMinute;
+
   /// Error toast.
   ///
   /// In en, this message translates to:

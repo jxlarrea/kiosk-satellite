@@ -40,6 +40,7 @@
   "alarmsSnoozed": "Wecker schlummert",
   "alarmsSunriseRunning": "Sonnenaufgang vor einem Wecker",
   "alarmsSunriseHint": "Der Bildschirm wird {minutes} Minuten lang heller, bevor er klingelt.",
+  "alarmsSunriseHintOneMinute": "Der Bildschirm wird 1 Minute lang heller, bevor er klingelt.",
   "alarmsDeleteFailed": "Der Wecker konnte nicht gelöscht werden.",
   "alarmsDuplicate": "Es gibt bereits einen Wecker um {time}",
   "alarmsEaseIn": "Lautstärke langsam steigern",

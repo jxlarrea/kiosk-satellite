@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -380,6 +381,73 @@ void main() {
       calls.lastWhere((c) => c.$1 == 'alarmBrightness').$2['level'],
       isNull,
     );
+  });
+
+  test('a 1 minute sunrise starts a minute ahead', () async {
+    now = DateTime(2026, 10, 2, 6, 58, 59);
+    await build(
+      [daily('07:00', sunrise: true)],
+      extra: {'ks.alarms.sunrise_minutes': '1'},
+    );
+    expect(alarms.status.value.phase, AlarmPhase.idle);
+    now = DateTime(2026, 10, 2, 6, 59, 30);
+    await alarms.check();
+    final s = alarms.status.value;
+    expect(s.phase, AlarmPhase.sunrise);
+    expect(s.sunriseStart, DateTime(2026, 10, 2, 6, 59));
+    final level = calls.lastWhere((c) => c.$1 == 'alarmBrightness').$2['level'];
+    expect(level, closeTo(0.02 + 0.98 * 0.5, 0.01));
+    now = DateTime(2026, 10, 2, 7, 0, 1);
+    await alarms.check();
+    expect(alarms.status.value.phase, AlarmPhase.ringing);
+    expect(calls.lastWhere((c) => c.$1 == 'alarmBrightness').$2['level'], 1);
+  });
+
+  test('a 5 minute sunrise starts 5 minutes ahead', () async {
+    now = DateTime(2026, 10, 2, 6, 56);
+    await build(
+      [daily('07:00', sunrise: true)],
+      extra: {'ks.alarms.sunrise_minutes': '5'},
+    );
+    final s = alarms.status.value;
+    expect(s.phase, AlarmPhase.sunrise);
+    expect(s.sunriseStart, DateTime(2026, 10, 2, 6, 55));
+  });
+
+  test('a short sunrise moves the brightness more often', () async {
+    now = DateTime(2026, 10, 2, 6, 0);
+    await build([]);
+    Duration step(int minutes) =>
+        AlarmManager.sunriseStep(Duration(minutes: minutes));
+    expect(step(1), const Duration(seconds: 1));
+    expect(step(5), const Duration(seconds: 5));
+    // 10 minutes and longer keep the pace they had.
+    expect(step(10), const Duration(seconds: 10));
+    expect(step(30), const Duration(seconds: 10));
+    expect(AlarmManager.sunriseStep(Duration.zero), const Duration(seconds: 1));
+  });
+
+  test('a 1 minute sunrise climbs every second', () {
+    fakeAsync((async) {
+      now = DateTime(2026, 10, 2, 6, 59);
+      build(
+        [daily('07:00', sunrise: true)],
+        extra: {'ks.alarms.sunrise_minutes': '1'},
+      );
+      async.elapse(const Duration(milliseconds: 10));
+      expect(alarms.status.value.phase, AlarmPhase.sunrise);
+      final before = calls.where((c) => c.$1 == 'alarmBrightness').length;
+      for (var i = 1; i <= 5; i++) {
+        now = DateTime(2026, 10, 2, 6, 59, i);
+        async.elapse(const Duration(seconds: 1));
+      }
+      final levels = [
+        for (final c in calls)
+          if (c.$1 == 'alarmBrightness') c.$2['level'] as double,
+      ];
+      expect(levels.length - before, 5);
+      expect(levels.last, closeTo(0.02 + 0.98 * 5 / 60, 0.001));
+    });
   });
 
   test('stopping a sunrise skips its ring', () async {

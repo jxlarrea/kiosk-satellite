@@ -64,6 +64,7 @@ final _messages = <String, String Function(UiStrings)>{
   'alarmsRinging': (s) => s.alarmsRinging,
   'alarmsSnoozed': (s) => s.alarmsSnoozed,
   'alarmsSunriseRunning': (s) => s.alarmsSunriseRunning,
+  'alarmsSunriseHintOneMinute': (s) => s.alarmsSunriseHintOneMinute,
   'alarmsDeleteFailed': (s) => s.alarmsDeleteFailed,
   'alarmsEaseIn': (s) => s.alarmsEaseIn,
   'alarmsSpeak': (s) => s.alarmsSpeak,

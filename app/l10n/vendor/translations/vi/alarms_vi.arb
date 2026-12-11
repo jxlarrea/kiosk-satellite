@@ -41,6 +41,7 @@
   "alarmsSnoozed": "Đã tạm hoãn báo thức",
   "alarmsSunriseRunning": "Bình minh trước khi báo thức",
   "alarmsSunriseHint": "Màn hình sáng dần trong {minutes} phút trước khi reo.",
+  "alarmsSunriseHintOneMinute": "Màn hình sáng dần trong 1 phút trước khi reo.",
   "alarmsDeleteFailed": "Không thể xóa báo thức.",
   "alarmsDuplicate": "Bạn đã có báo thức lúc {time}",
   "alarmsEaseIn": "Tăng dần âm lượng",

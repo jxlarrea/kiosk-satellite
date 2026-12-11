@@ -40,6 +40,7 @@
   "alarmsSnoozed": "Alarme reportée",
   "alarmsSunriseRunning": "Lever du soleil avant une alarme",
   "alarmsSunriseHint": "L'écran s'éclaircit pendant {minutes} minutes avant la sonnerie.",
+  "alarmsSunriseHintOneMinute": "L'écran s'éclaircit pendant 1 minute avant la sonnerie.",
   "alarmsDeleteFailed": "Impossible de supprimer l'alarme.",
   "alarmsDuplicate": "Une alarme est déjà réglée à {time}",
   "alarmsEaseIn": "Augmenter le volume progressivement",

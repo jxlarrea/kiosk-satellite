@@ -41,6 +41,7 @@
   "alarmsSnoozed": "Будильник отложен",
   "alarmsSunriseRunning": "Рассвет перед будильником",
   "alarmsSunriseHint": "Экран плавно светлеет в течение {minutes} мин перед звонком.",
+  "alarmsSunriseHintOneMinute": "Экран плавно светлеет в течение 1 мин перед звонком.",
   "alarmsDeleteFailed": "Не удалось удалить будильник.",
   "alarmsDuplicate": "У вас уже есть будильник на {time}",
   "alarmsEaseIn": "Плавное нарастание громкости",

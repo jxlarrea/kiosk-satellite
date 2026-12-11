@@ -891,6 +891,16 @@
       }
     }
   },
+  "alarmsSunriseHintOneMinute": "Het scherm wordt gedurende 1 minuut steeds helderder voordat het alarm afgaat.",
+  "@alarmsSunriseHintOneMinute": {
+    "context": "Remote admin alarms",
+    "description": "Description of the Sunrise switch when Sunrise length is 1 minute.",
+    "x-locations": {
+      "remoteAdmin": [
+        "Alarms > Set an alarm"
+      ]
+    }
+  },
   "alarmsDeleteFailed": "Kon het alarm niet verwijderen.",
   "@alarmsDeleteFailed": {
     "context": "Remote admin alarms",

@@ -40,6 +40,7 @@
   "alarmsSnoozed": "Будильник відкладено",
   "alarmsSunriseRunning": "Світанок перед будильником",
   "alarmsSunriseHint": "Екран поступово яскравішає протягом {minutes} хв перед сигналом.",
+  "alarmsSunriseHintOneMinute": "Екран поступово яскравішає протягом 1 хв перед сигналом.",
   "alarmsDeleteFailed": "Не вдалося видалити будильник.",
   "alarmsDuplicate": "Будильник на {time} вже встановлено",
   "alarmsEaseIn": "Поступово збільшувати гучність",

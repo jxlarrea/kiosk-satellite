@@ -891,6 +891,16 @@
       }
     }
   },
+  "alarmsSunriseHintOneMinute": "Екран поступово яскравішає протягом 1 хв перед сигналом.",
+  "@alarmsSunriseHintOneMinute": {
+    "context": "Remote admin alarms",
+    "description": "Description of the Sunrise switch when Sunrise length is 1 minute.",
+    "x-locations": {
+      "remoteAdmin": [
+        "Alarms > Set an alarm"
+      ]
+    }
+  },
   "alarmsDeleteFailed": "Не вдалося видалити будильник.",
   "@alarmsDeleteFailed": {
     "context": "Remote admin alarms",

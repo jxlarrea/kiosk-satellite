@@ -246,6 +246,10 @@ class UiStringsIt extends UiStrings {
   }
 
   @override
+  String get alarmsSunriseHintOneMinute =>
+      'Lo schermo si illumina gradualmente per 1 minuto prima che suoni.';
+
+  @override
   String get alarmsDeleteFailed => 'Impossibile eliminare la sveglia.';
 
   @override

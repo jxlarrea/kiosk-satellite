@@ -14209,8 +14209,10 @@ const alarmsSunriseMinutes = SettingDef<String>(
   description: 'How long the screen takes to brighten before a sunrise alarm.',
   category: 'Alarms',
   section: 'Defaults',
-  options: ['10', '15', '20', '25', '30'],
+  options: ['1', '5', '10', '15', '20', '25', '30'],
   optionLabels: {
+    '1': '1 minute',
+    '5': '5 minutes',
     '10': '10 minutes',
     '15': '15 minutes',
     '20': '20 minutes',

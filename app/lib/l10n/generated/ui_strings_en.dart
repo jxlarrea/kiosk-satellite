@@ -246,6 +246,10 @@ class UiStringsEn extends UiStrings {
   }
 
   @override
+  String get alarmsSunriseHintOneMinute =>
+      'The screen brightens over 1 minute before it rings.';
+
+  @override
   String get alarmsDeleteFailed => 'Could not delete the alarm.';
 
   @override

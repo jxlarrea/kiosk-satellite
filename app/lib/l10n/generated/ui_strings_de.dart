@@ -247,6 +247,10 @@ class UiStringsDe extends UiStrings {
   }
 
   @override
+  String get alarmsSunriseHintOneMinute =>
+      'Der Bildschirm wird 1 Minute lang heller, bevor er klingelt.';
+
+  @override
   String get alarmsDeleteFailed => 'Der Wecker konnte nicht gelöscht werden.';
 
   @override

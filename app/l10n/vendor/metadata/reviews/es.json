@@ -30063,5 +30063,10 @@
     "source": "b029afcb01841956807f8ffe17f3d9205294b9c63b7d5c1cf8496fa23966e33d",
     "translation": "9b065f16a81c7d52dbc3d68ffffd0d7b7c1bb6c619a60202c57b06ed87667798",
     "author": "Xavier Larrea"
+  },
+  "alarmsSunriseHintOneMinute": {
+    "source": "c8d1e59e1e26976b2684e34968f9c9e9be6a2d47d63a6dc1a102aab239021729",
+    "translation": "30aef5c0e3c8fea4011c217ddb66e0a20d11c74b221d9e41a303aa371f059876",
+    "author": "Xavier Larrea"
   }
 }

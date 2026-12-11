@@ -246,6 +246,10 @@ class UiStringsVi extends UiStrings {
   }
 
   @override
+  String get alarmsSunriseHintOneMinute =>
+      'Màn hình sáng dần trong 1 phút trước khi reo.';
+
+  @override
   String get alarmsDeleteFailed => 'Không thể xóa báo thức.';
 
   @override

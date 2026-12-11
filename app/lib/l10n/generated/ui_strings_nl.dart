@@ -246,6 +246,10 @@ class UiStringsNl extends UiStrings {
   }
 
   @override
+  String get alarmsSunriseHintOneMinute =>
+      'Het scherm wordt gedurende 1 minuut steeds helderder voordat het alarm afgaat.';
+
+  @override
   String get alarmsDeleteFailed => 'Kon het alarm niet verwijderen.';
 
   @override

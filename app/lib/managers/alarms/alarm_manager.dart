@@ -658,6 +658,14 @@ class AlarmManager extends Manager {
 
   // ── Sunrise ───────────────────────────────────────────────────────────
 
+  /// How often the brightness moves during a sunrise of [length]: about 60
+  /// steps over the whole sunrise, so a 1 minute one climbs every second
+  /// instead of in seven jumps. Never slower than every 10 seconds, the
+  /// pace of a sunrise of 10 minutes or more.
+  @visibleForTesting
+  static Duration sunriseStep(Duration length) =>
+      Duration(seconds: (length.inSeconds ~/ 60).clamp(1, 10));
+
   Future<void> _startSunrise(
     List<String> ids,
     DateTime at,
@@ -705,7 +713,12 @@ class AlarmManager extends Manager {
     }
 
     unawaited(step());
-    _ramp = Timer.periodic(const Duration(seconds: 10), (_) {
+    final start = _s.sunriseStart;
+    final at = _s.at;
+    final length = start == null || at == null
+        ? _sunriseLength
+        : at.difference(start);
+    _ramp = Timer.periodic(sunriseStep(length), (_) {
       if (_s.phase != AlarmPhase.sunrise) {
         _ramp?.cancel();
         return;

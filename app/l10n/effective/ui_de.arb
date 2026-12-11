@@ -891,6 +891,16 @@
       }
     }
   },
+  "alarmsSunriseHintOneMinute": "Der Bildschirm wird 1 Minute lang heller, bevor er klingelt.",
+  "@alarmsSunriseHintOneMinute": {
+    "context": "Remote admin alarms",
+    "description": "Description of the Sunrise switch when Sunrise length is 1 minute.",
+    "x-locations": {
+      "remoteAdmin": [
+        "Alarms > Set an alarm"
+      ]
+    }
+  },
   "alarmsDeleteFailed": "Der Wecker konnte nicht gelöscht werden.",
   "@alarmsDeleteFailed": {
     "context": "Remote admin alarms",

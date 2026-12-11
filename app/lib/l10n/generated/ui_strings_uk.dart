@@ -246,6 +246,10 @@ class UiStringsUk extends UiStrings {
   }
 
   @override
+  String get alarmsSunriseHintOneMinute =>
+      'Екран поступово яскравішає протягом 1 хв перед сигналом.';
+
+  @override
   String get alarmsDeleteFailed => 'Не вдалося видалити будильник.';
 
   @override

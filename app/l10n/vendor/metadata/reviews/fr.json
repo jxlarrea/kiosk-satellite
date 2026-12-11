@@ -36126,5 +36126,11 @@
     "translation": "28eca2c0e210fb647e2f7d9288b3e24a1bf764001c6c43961a5305fb82284eff",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "alarmsSunriseHintOneMinute": {
+    "source": "c8d1e59e1e26976b2684e34968f9c9e9be6a2d47d63a6dc1a102aab239021729",
+    "translation": "20b6c73abc61f626aed0b7fd23731241734ab45b9c153b26c9520a3ab515ae3d",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

@@ -411,6 +411,8 @@ const settingOptionMessageIds = <String, Map<String, String>>{
     "30": "alarmsOption30Minutes"
   },
   "alarms.sunrise_minutes": {
+    "1": "calendarIdle1Minute",
+    "5": "alarmsOption5Minutes",
     "10": "alarmsOption10Minutes",
     "15": "alarmsOption15Minutes",
     "20": "alarmsOption20Minutes",

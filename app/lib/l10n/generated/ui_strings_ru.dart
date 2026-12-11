@@ -245,6 +245,10 @@ class UiStringsRu extends UiStrings {
   }
 
   @override
+  String get alarmsSunriseHintOneMinute =>
+      'Экран плавно светлеет в течение 1 мин перед звонком.';
+
+  @override
   String get alarmsDeleteFailed => 'Не удалось удалить будильник.';
 
   @override

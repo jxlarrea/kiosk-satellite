@@ -548,6 +548,16 @@
       }
     }
   },
+  "alarmsSunriseHintOneMinute": "The screen brightens over 1 minute before it rings.",
+  "@alarmsSunriseHintOneMinute": {
+    "context": "Remote admin alarms",
+    "description": "Description of the Sunrise switch when Sunrise length is 1 minute.",
+    "x-locations": {
+      "remoteAdmin": [
+        "Alarms > Set an alarm"
+      ]
+    }
+  },
   "alarmsDeleteFailed": "Could not delete the alarm.",
   "@alarmsDeleteFailed": {
     "context": "Remote admin alarms",

@@ -41,6 +41,7 @@
   "alarmsSnoozed": "Drzemka budzika",
   "alarmsSunriseRunning": "Wschód słońca przed budzikiem",
   "alarmsSunriseHint": "Przez {minutes} min przed dzwonieniem ekran stopniowo się rozjaśnia.",
+  "alarmsSunriseHintOneMinute": "Przez 1 min przed dzwonieniem ekran stopniowo się rozjaśnia.",
   "alarmsDeleteFailed": "Nie udało się usunąć budzika.",
   "alarmsDuplicate": "Budzik o {time} już istnieje",
   "alarmsEaseIn": "Stopniowo zwiększaj głośność",
