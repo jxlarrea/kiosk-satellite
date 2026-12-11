@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.13 - 2026-12-10
 
 ### Added
 - **Icons from Custom brand icons.** An entity with a `phu:` icon in Home Assistant now shows that icon on the kiosk: on native dashboard cards, in the pickers, in At a Glance and in notifications. Before, it showed a default icon. The icon picker in the native dashboard editor and in plugin settings lists the pack's icons under a **phu** chip next to **mdi**, on the device and in the remote admin, and a search with no chip picked finds icons of both. The kiosk reads an icon from Home Assistant the first time it shows and keeps it, so it shows at once after that and while Home Assistant cannot be reached. [Custom brand icons](https://github.com/elax46/custom-brand-icons) must be version 2026.11.1 or newer and installed as a dashboard resource, the way HACS installs it. Icons from other icon packs are not read.
