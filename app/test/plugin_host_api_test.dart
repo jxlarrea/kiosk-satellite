@@ -147,6 +147,7 @@ void main() {
         'snoozeAlarm': 'alarmSnooze',
         'stopAlarm': 'alarmStop',
         'skipNextAlarm': 'alarmSkip',
+        'endAlarmSunrise': 'alarmEndSunrise',
         'sayAlarm': 'alarmSay',
       };
       // The timer controls reach their commands with numbers.
@@ -270,6 +271,9 @@ void main() {
           {'alarm': 'next', 'view': 'list'},
         ],
         'snoozeAlarm': [
+          {'minutes': '5'},
+        ],
+        'endAlarmSunrise': [
           {'minutes': '5'},
         ],
         'sayAlarm': [

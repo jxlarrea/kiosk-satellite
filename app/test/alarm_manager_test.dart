@@ -472,6 +472,97 @@ void main() {
     expect(alarms.status.value.next, isNull);
   });
 
+  group('Ending a sunrise early (#1878)', () {
+    Future<void> clockSunrise() async {
+      takeoverOk = true;
+      now = DateTime(2026, 10, 2, 6, 45);
+      await build(
+        [daily('07:00', sunrise: true)],
+        extra: {'ks.screensaver.enabled': true, 'ks.screensaver.mode': 'clock'},
+      );
+      expect(alarms.status.value.phase, AlarmPhase.sunrise);
+      expect(alarms.status.value.takeover, 'clock');
+    }
+
+    test('a touch on the screensaver ends it for good and the alarm still '
+        'rings', () async {
+      await clockSunrise();
+      bus.publish(const ScreensaverStateChanged(active: false));
+      await pumpEventQueue();
+      expect(alarms.status.value.phase, AlarmPhase.idle);
+      expect(
+        calls.lastWhere((c) => c.$1 == 'alarmBrightness').$2['level'],
+        isNull,
+      );
+      // The next checks leave the sunrise off.
+      for (final second in [15, 30, 45]) {
+        now = DateTime(2026, 10, 2, 6, 45, second);
+        await alarms.check();
+        expect(alarms.status.value.phase, AlarmPhase.idle);
+      }
+      expect(alarms.status.value.next?.at, DateTime(2026, 10, 2, 7));
+      now = DateTime(2026, 10, 2, 7, 0, 1);
+      await alarms.check();
+      expect(alarms.status.value.phase, AlarmPhase.ringing);
+    });
+
+    test('alarmEndSunrise ends it, keeps the ring and survives a '
+        'restart', () async {
+      await clockSunrise();
+      haEvents.clear();
+      final result = await registry.execute('alarmEndSunrise', const {
+        'source': 'plugin:tap',
+      });
+      expect(result.ok, isTrue);
+      expect(alarms.status.value.phase, AlarmPhase.idle);
+      expect(named('alarmTakeover').last, '{"phase":null}');
+      expect(haEvents, isEmpty);
+      await pumpEventQueue();
+      final runtime = settings.get(defs.alarmsRuntime);
+      await alarms.dispose();
+      now = DateTime(2026, 10, 2, 6, 50);
+      await build(
+        [daily('07:00', sunrise: true)],
+        extra: {
+          'ks.alarms.runtime': runtime,
+          'ks.screensaver.enabled': true,
+          'ks.screensaver.mode': 'clock',
+        },
+      );
+      expect(alarms.status.value.phase, AlarmPhase.idle);
+      now = DateTime(2026, 10, 2, 7, 0, 1);
+      await alarms.check();
+      expect(alarms.status.value.phase, AlarmPhase.ringing);
+      // The next day's sunrise starts as usual.
+      await alarms.stop();
+      now = DateTime(2026, 10, 3, 6, 45);
+      await alarms.check();
+      expect(alarms.status.value.phase, AlarmPhase.sunrise);
+    });
+
+    test('alarmEndSunrise on the own view ends it too', () async {
+      now = DateTime(2026, 10, 2, 6, 45);
+      await build([daily('07:00', sunrise: true)]);
+      expect(alarms.status.value.ownView, isTrue);
+      expect(await alarms.endSunrise(), isTrue);
+      expect(alarms.status.value.phase, AlarmPhase.idle);
+      expect(alarms.status.value.ownView, isFalse);
+    });
+
+    test('alarmEndSunrise fails with no sunrise going', () async {
+      now = DateTime(2026, 10, 2, 6, 0);
+      await build([daily('07:00', sunrise: true)]);
+      final idle = await registry.execute('alarmEndSunrise', const {});
+      expect(idle.ok, isFalse);
+      expect(idle.error, 'no sunrise is going');
+      now = DateTime(2026, 10, 2, 7, 0, 1);
+      await alarms.check();
+      expect(alarms.status.value.phase, AlarmPhase.ringing);
+      expect((await registry.execute('alarmEndSunrise', const {})).ok, isFalse);
+      expect(alarms.status.value.phase, AlarmPhase.ringing);
+    });
+  });
+
   group('Skip before an alarm (#1479)', () {
     test('shows inside the window only, and not with it Off', () async {
       now = DateTime(2026, 10, 2, 6, 49);

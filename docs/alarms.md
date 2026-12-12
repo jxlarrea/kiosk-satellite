@@ -74,7 +74,7 @@ The alarm rings its tone instead when the music cannot play: the source or the s
 
 A sunrise alarm starts before its time, as long as **Sunrise length** says: 30 minutes by default, or as little as 1 minute for a short fade in right before the alarm. On the alarm's own view a glow rises from deep red to warm white while the screen brightens from its lowest level to full, then the alarm rings on the last color. A touch during the sunrise shows a **Stop** button for a few seconds, and Stop skips the ring too.
 
-On a Clock or Weather Mood screensaver that lets alarms take over, and on a plugin's screensaver that shows alarms, the screensaver shows through the sunrise and only the brightness climbs. A touch that dismisses the screensaver ends the sunrise, and the alarm still rings at its time.
+On a Clock or Weather Mood screensaver that lets alarms take over, and on a plugin's screensaver that shows alarms, the screensaver shows through the sunrise and only the brightness climbs. A touch that dismisses the screensaver ends the sunrise, and the alarm still rings at its time. A plugin can end the sunrise the same way with `endAlarmSunrise`, such as from a tap on the device.
 
 ## Spoken phrase
 

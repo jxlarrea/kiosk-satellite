@@ -231,6 +231,7 @@ class PluginHostApi {
     'snoozeAlarm',
     'stopAlarm',
     'skipNextAlarm',
+    'endAlarmSunrise',
     'sayAlarm',
     'startTimer',
     'controlTimer',
@@ -494,6 +495,7 @@ class PluginHostApi {
     'snoozeAlarm': 'alarmSnooze',
     'stopAlarm': 'alarmStop',
     'skipNextAlarm': 'alarmSkip',
+    'endAlarmSunrise': 'alarmEndSunrise',
     'sayAlarm': 'alarmSay',
   };
 

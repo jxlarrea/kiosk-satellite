@@ -216,6 +216,11 @@ class AlarmManager extends Manager {
   /// not take that ring's mark away, or the check rings it a second time,
   /// and a second skip must not bring the first one's ring back.
   final _skipped = <String, Set<int>>{};
+
+  /// The ring time, in milliseconds, whose sunrise was ended early by a
+  /// touch or [endSunrise]. Its ring still comes, but its sunrise does not
+  /// start again on the next check (issue #1878).
+  int? _sunriseEnded;
   DateTime? _ringStarted;
   bool _held = false;
   String? _heldSource;
@@ -296,7 +301,7 @@ class AlarmManager extends Manager {
           if (e.active && !compassView.value) visible.value = false;
           if (e.active || _s.takeover == null) return;
           if (_s.phase == AlarmPhase.sunrise) {
-            unawaited(_endSunriseEarly());
+            unawaited(endSunrise(source: 'touch'));
           } else if (_s.phase == AlarmPhase.ringing) {
             // Home or back took the screensaver away mid ring: the ring
             // carries on over the alarm's own view.
@@ -581,6 +586,7 @@ class AlarmManager extends Manager {
     final start = next.at.subtract(_sunriseLength);
     if (now.isBefore(start)) return;
     if (_done(next.alarm.id, next.at)) return;
+    if (_sunriseEnded == next.at.millisecondsSinceEpoch) return;
     // Every alarm set to that same minute rides the same sunrise.
     final ids = [
       for (final a in alarms.value)
@@ -601,7 +607,10 @@ class AlarmManager extends Manager {
         for (final a in alarms.value)
           if (a.sunrise) a,
       ], now);
-      if (sunrise != null) {
+      // A sunrise ended early has no start left to wake for, and its past
+      // start would arm the check again and again.
+      if (sunrise != null &&
+          _sunriseEnded != sunrise.at.millisecondsSinceEpoch) {
         wakeAt = sunrise.at.subtract(_sunriseLength).millisecondsSinceEpoch;
       }
     }
@@ -727,17 +736,22 @@ class AlarmManager extends Manager {
     });
   }
 
-  /// A touch dismissed the takeover screensaver mid sunrise: the kiosk is
-  /// in use, so the glow and the brightness hand back. The ring itself
-  /// still comes at its time.
-  Future<void> _endSunriseEarly() async {
-    log.info(name, 'sunrise ended by a touch; the alarm still rings');
+  /// End the sunrise going and keep its ring: the glow and the brightness
+  /// hand back and the alarm rings at its time. A touch that dismisses a
+  /// takeover screensaver does this, and plugins can (issue #1878).
+  Future<bool> endSunrise({String source = 'button'}) async {
+    final s = _s;
+    if (s.phase != AlarmPhase.sunrise || s.at == null) return false;
+    log.info(name, 'sunrise ended ($source); the alarm still rings');
+    _sunriseEnded = s.at!.millisecondsSinceEpoch;
     _ramp?.cancel();
     await _brightness(null);
     await _release();
     status.value = AlarmStatus(next: _s.next);
     _persist();
     _publish();
+    await _schedule(_clock());
+    return true;
   }
 
   // ── Ringing ───────────────────────────────────────────────────────────
@@ -1612,6 +1626,7 @@ class AlarmManager extends Manager {
         defs.alarmsRuntime,
         jsonEncode({
           'handled': _handled,
+          'sunriseEnded': ?_sunriseEnded,
           if (_skipped.isNotEmpty)
             'skipped': {
               for (final e in _skipped.entries) e.key: e.value.toList(),
@@ -1633,9 +1648,10 @@ class AlarmManager extends Manager {
     );
   }
 
-  /// Back from a restart: the handled marks, the skipped rings and a
-  /// snooze in progress. A ring that was going when the app died rings
-  /// again from the start if it is still inside its Silence after window.
+  /// Back from a restart: the handled marks, the skipped rings, a sunrise
+  /// ended early and a snooze in progress. A ring that was going when the
+  /// app died rings again from the start if it is still inside its Silence
+  /// after window.
   void _restore() {
     try {
       final raw = jsonDecode(_settings.get(defs.alarmsRuntime));
@@ -1646,6 +1662,8 @@ class AlarmManager extends Manager {
           if (e.value is num) _handled['${e.key}'] = (e.value as num).toInt();
         }
       }
+      final ended = raw['sunriseEnded'];
+      if (ended is num) _sunriseEnded = ended.toInt();
       final skipped = raw['skipped'];
       if (skipped is Map) {
         for (final e in skipped.entries) {
@@ -1854,6 +1872,18 @@ class AlarmManager extends Manager {
               await snooze(source: '${p['source'] ?? 'command'}')
               ? const CommandResult.ok()
               : const CommandResult.fail('no alarm is ringing'),
+        ),
+      )
+      ..register(
+        Command(
+          name: 'alarmEndSunrise',
+          description:
+              'End the sunrise going and keep its ring: the screen goes back '
+              'to its brightness and the alarm rings at its time.',
+          handler: (p) async =>
+              await endSunrise(source: '${p['source'] ?? 'command'}')
+              ? const CommandResult.ok()
+              : const CommandResult.fail('no sunrise is going'),
         ),
       )
       ..register(
