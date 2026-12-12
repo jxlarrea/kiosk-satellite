@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.16 - 2026-12-12
 
 ### Added
 - **Plugins can tell how Now Playing is drawn (#1893).** A plugin that draws over Now Playing had no way to know whether the lyrics were on screen, so it needed a setting of its own kept in step with **Show lyrics**. `getNavigationView` and the `navigation.view` event now include four fields while the view is `now_playing`. `nowPlayingPanel` is `lyrics` or `queue` while one of them shows beside or under the cover and null otherwise, so a track without lyrics, **Hide lyrics** beside the screensaver and an open queue all count. `nowPlayingLayout` is the layout on screen (`vertical`, `horizontal` or `art_only`), `nowPlayingSide` is `right` or `bottom` while the player shares the screen with the screensaver and `nowPlayingControls` says whether the player has its transport. `navigation.view` fires when any of them changes. They are the same in Classic and Compass navigation.
