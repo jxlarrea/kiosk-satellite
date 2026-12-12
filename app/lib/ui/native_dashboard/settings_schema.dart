@@ -1256,6 +1256,24 @@ List<SettingGroup> cardSettings(
         on: card['show_date'] == true,
         store: (v) => v ? true : null,
       ),
+      // The title, the time and the date at the card's left or right
+      // edge, centered until set (#1884).
+      SettingRow(
+        id: 'alignment',
+        kind: 'choice',
+        title: l.nativeDashboardsAlignment,
+        value: switch (card['alignment']) {
+          'start' => 'start',
+          'end' => 'end',
+          _ => 'center',
+        },
+        options: [
+          ('start', l.nativeDashboardsAlignLeft),
+          ('center', l.nativeDashboardsAlignCenter),
+          ('end', l.nativeDashboardsAlignRight),
+        ],
+        apply: (v) => set('alignment', v == 'center' ? null : v),
+      ),
     ] else if (type == 'timers') ...[
       // How each timer shows what it has left, in rows or tiles.
       SettingRow(

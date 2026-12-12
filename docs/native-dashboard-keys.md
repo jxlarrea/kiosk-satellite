@@ -448,6 +448,7 @@ Takes any other key too, for its templates to read as `config`.
 | `time_format` | `12`, `24` |
 | `show_seconds` | `true` or `false` |
 | `show_date` | `true` or `false` |
+| `alignment` | `start`, `center`, `end` |
 
 ### Gauge
 

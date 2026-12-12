@@ -7047,6 +7047,76 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a digital clock lines up its title, time and date', (
+      tester,
+    ) async {
+      // Centered until set, then on the card's left or right edge with
+      // the title, the time and the date on the same one (#1884).
+      const title = 'Kitchen time';
+      final time = find.byWidgetPredicate(
+        (w) =>
+            w is RichText &&
+            RegExp(r'^\d\d:\d\d$').hasMatch(w.text.toPlainText()),
+      );
+      Future<List<Rect>> lines(String? alignment) async {
+        await pumpCard(tester, {
+          'type': 'clock',
+          'title': title,
+          'time_format': '24',
+          'show_date': true,
+          'alignment': ?alignment,
+        });
+        expect(time, findsOneWidget);
+        final card = tester.getRect(find.byType(DashboardCardView));
+        final date = find.text(fullDate(DateTime.now()));
+        expect(date, findsOneWidget);
+        expect(tester.takeException(), isNull);
+        return [
+          card,
+          tester.getRect(find.text(title)),
+          tester.getRect(time),
+          tester.getRect(date),
+        ];
+      }
+
+      final inset = DashboardMetrics.of(ScreenClass.regular).inset;
+      for (final alignment in [null, 'center']) {
+        final [card, ...rows] = await lines(alignment);
+        for (final r in rows) {
+          expect(r.center.dx, moreOrLessEquals(card.center.dx, epsilon: 1));
+        }
+      }
+      final [card, ...left] = await lines('start');
+      for (final r in left) {
+        expect(r.left, moreOrLessEquals(card.left + inset, epsilon: 1));
+      }
+      final [_, ...right] = await lines('end');
+      for (final r in right) {
+        expect(r.right, moreOrLessEquals(card.right - inset, epsilon: 1));
+      }
+      // A time too wide for its card is made smaller and still starts at
+      // the edge.
+      await pumpCard(tester, {
+        'type': 'clock',
+        'clock_size': 'large',
+        'time_format': '24',
+        'show_seconds': true,
+        'alignment': 'start',
+      }, width: 120);
+      final wide = find.byWidgetPredicate(
+        (w) =>
+            w is RichText &&
+            RegExp(r'^\d\d:\d\d:\d\d$').hasMatch(w.text.toPlainText()),
+      );
+      final narrow = tester.getRect(find.byType(DashboardCardView));
+      expect(
+        tester.getRect(wide).left,
+        moreOrLessEquals(narrow.left + inset, epsilon: 1),
+      );
+      expect(tester.getRect(wide).right, lessThanOrEqualTo(narrow.right));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a clock and weather card follows its clock options', (
       tester,
     ) async {

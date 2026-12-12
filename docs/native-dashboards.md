@@ -127,6 +127,8 @@ The Mini media player card shows and controls the player the kiosk follows, the 
 
 The Clock and weather card lists the days of the weather entity's daily forecast. For an integration with no daily forecast, the days come from its twice daily forecast or else from its hourly one, as in the screensaver's [Weather forecast](screensavers.md#weather-forecast) widget.
 
+The Digital clock card centers its title, its time and its date. **Alignment** in its settings puts all three on the **Left** or the **Right** edge of the card, such as a large clock on the left of a view with the weather on its right.
+
 An entity with a picture, such as a person with a photo, shows the picture in place of its icon in Entities and Glance cards, as in Home Assistant. A Tile card shows it with **Show entity picture**. An icon set on the card or the entity in the card's list replaces the picture.
 
 A Button card shows its entity's icon and name. **Show name**, **Show icon** and **Show state** under **Appearance** pick what it shows, such as the icon alone on a small button or the name alone on a wide one.

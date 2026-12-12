@@ -296,6 +296,24 @@ void main() {
     // Left writes nothing, so a card that never set it keeps its document.
     expect(row(of(centered), 'alignment').apply!('start'), tabs);
     expect(has(of({'type': 'swipe', 'cards': []}), 'alignment'), isFalse);
+
+    // A Digital clock's lines are centered until set (#1884).
+    const clock = <String, Object?>{'type': 'clock'};
+    final clockAlignment = row(of(clock), 'alignment');
+    expect(clockAlignment.kind, 'choice');
+    expect(clockAlignment.title, 'Alignment');
+    expect(clockAlignment.value, 'center');
+    expect(clockAlignment.options, [
+      ('start', 'Left'),
+      ('center', 'Center'),
+      ('end', 'Right'),
+    ]);
+    final left = clockAlignment.apply!('start');
+    expect(left['alignment'], 'start');
+    expect(row(of(left), 'alignment').value, 'start');
+    expect(clockAlignment.apply!('end')['alignment'], 'end');
+    // Center writes nothing.
+    expect(row(of(left), 'alignment').apply!('center'), clock);
   });
 
   testWidgets('a badge has colors by state of its own', (tester) async {

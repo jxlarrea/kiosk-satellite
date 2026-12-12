@@ -49,8 +49,10 @@ double clockHeight(DashboardCard card, DashboardMetrics m) =>
 /// A digital clock, as Home Assistant's Clock card: an optional `title`,
 /// the time at its `clock_size`, with seconds (`show_seconds`) and in the
 /// device's format unless `time_format` is 12 or 24, and the date under
-/// it with `show_date`. It ticks on the second only while it shows
-/// seconds, and not at all while its view is offstage.
+/// it with `show_date`. Its lines are centered, or share the card's left
+/// or right edge with an `alignment` of `start` or `end`. It ticks on the
+/// second only while it shows seconds, and not at all while its view is
+/// offstage.
 class DigitalClockCard extends StatefulWidget {
   const DigitalClockCard({super.key, required this.card, required this.scope});
 
@@ -124,6 +126,13 @@ class _DigitalClockCardState extends State<DigitalClockCard> {
     ).format(now);
     final amPm = h24 ? null : DateFormat('a').format(now);
     final title = '${config['title'] ?? ''}'.trim();
+    // The title, the time and the date on one edge of the card or centered
+    // (#1884).
+    final side = switch (config['alignment']) {
+      'start' => Alignment.centerLeft,
+      'end' => Alignment.centerRight,
+      _ => Alignment.center,
+    };
     return CardShell(
       scope: scope,
       child: Padding(
@@ -132,54 +141,64 @@ class _DigitalClockCardState extends State<DigitalClockCard> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (title.isNotEmpty) ...[
-              SizedBox(
-                height: z.titleLine,
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: scope.secondaryText,
+              Align(
+                alignment: side,
+                child: SizedBox(
+                  height: z.titleLine,
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: scope.secondaryText,
+                  ),
                 ),
               ),
               const SizedBox(height: 4),
             ],
             // Smaller rather than cut on a narrow card.
-            SizedBox(
-              height: z.timeFont * 1.1,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text.rich(
-                  TextSpan(
-                    text: time,
-                    children: [
-                      if (amPm != null)
-                        TextSpan(
-                          text: ' $amPm',
-                          style: TextStyle(fontSize: z.timeFont * .36),
-                        ),
-                    ],
-                  ),
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: z.timeFont,
-                    fontWeight: FontWeight.w300,
-                    color: t.text,
-                    height: 1,
-                    // The digits keep their width as they change.
-                    fontFeatures: const [FontFeature.tabularFigures()],
+            Align(
+              alignment: side,
+              child: SizedBox(
+                height: z.timeFont * 1.1,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: side,
+                  child: Text.rich(
+                    TextSpan(
+                      text: time,
+                      children: [
+                        if (amPm != null)
+                          TextSpan(
+                            text: ' $amPm',
+                            style: TextStyle(fontSize: z.timeFont * .36),
+                          ),
+                      ],
+                    ),
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: z.timeFont,
+                      fontWeight: FontWeight.w300,
+                      color: t.text,
+                      height: 1,
+                      // The digits keep their width as they change.
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
               ),
             ),
             if (z.dated) ...[
               const SizedBox(height: 2),
-              SizedBox(
-                height: z.dateLine,
-                child: Text(
-                  fullDate(now),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: scope.bodyText.copyWith(color: t.muted),
+              Align(
+                alignment: side,
+                child: SizedBox(
+                  height: z.dateLine,
+                  child: Text(
+                    fullDate(now),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: scope.bodyText.copyWith(color: t.muted),
+                  ),
                 ),
               ),
             ],

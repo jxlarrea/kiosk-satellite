@@ -670,6 +670,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'time_format': _clockFormat,
     'show_seconds': _flag,
     'show_date': _flag,
+    'alignment': _ends,
   },
   'gauge': const {
     'entity': _entity,
