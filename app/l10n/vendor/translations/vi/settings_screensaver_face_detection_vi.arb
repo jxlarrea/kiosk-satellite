@@ -23,5 +23,16 @@
   "screensaverFacePeopleNone": "Bất kỳ ai được nhận diện",
   "screensaverGroundControlVisionMatch": "Ground Control Vision Match",
   "settingScreensaverFaceLockTitle": "Chỉ người được chọn mới tắt được",
-  "settingScreensaverFaceLockDescription": "Thao tác chạm, nút bấm, chuyển động, cảm biến và cử chỉ từ người khác sẽ không còn tắt được trình bảo vệ màn hình. Kiosk Satellite và Home Assistant vẫn có thể tắt."
+  "settingScreensaverFaceLockDescription": "Thao tác chạm, nút bấm, chuyển động, cảm biến và cử chỉ từ người khác sẽ không còn tắt được trình bảo vệ màn hình. Kiosk Satellite và Home Assistant vẫn có thể tắt.",
+  "settingScreensaverFaceDarkLooksTitle": "Tìm khuôn mặt trong bóng tối",
+  "settingScreensaverFaceDarkLooksDescription": "Kiểm tra khuôn mặt mỗi giây khi phòng tối, ngay cả khi không có gì chuyển động.",
+  "settingScreensaverFaceLightTitle": "Đèn chiếu khuôn mặt",
+  "settingScreensaverFaceLightDescription": "Bật đèn khi khuôn mặt đang nhìn vào kiosk quá tối để nhận diện.",
+  "settingScreensaverFaceLightSourceTitle": "Đèn",
+  "settingScreensaverFaceLightSourceDescription": "Đèn màn hình hiển thị phía trên trình bảo vệ màn hình. Đèn pin là đèn flash camera.",
+  "screensaverFaceLightScreen": "Đèn màn hình",
+  "settingScreensaverFaceLightBrightnessTitle": "Độ sáng đèn màn hình",
+  "settingScreensaverFaceLightBrightnessDescription": "Độ sáng cao nhất mà đèn màn hình đạt tới.",
+  "settingScreensaverFaceLightFadeTitle": "Thời gian sáng dần của đèn màn hình",
+  "settingScreensaverFaceLightFadeDescription": "Thời gian để đèn màn hình đạt tới độ sáng đã đặt."
 }

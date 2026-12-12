@@ -14899,6 +14899,46 @@ class UiStringsIt extends UiStrings {
       'Il tocco, i pulsanti, il movimento, i sensori e i gesti di chiunque altro non chiudono più il salvaschermo. Kiosk Satellite e Home Assistant possono ancora farlo.';
 
   @override
+  String get settingScreensaverFaceDarkLooksTitle => 'Cerca i volti al buio';
+
+  @override
+  String get settingScreensaverFaceDarkLooksDescription =>
+      'Cerca i volti ogni secondo mentre la stanza è al buio, anche se nulla si muove.';
+
+  @override
+  String get settingScreensaverFaceLightTitle => 'Luce per il volto';
+
+  @override
+  String get settingScreensaverFaceLightDescription =>
+      'Accende una luce quando un volto che guarda il kiosk è troppo scuro per essere riconosciuto.';
+
+  @override
+  String get settingScreensaverFaceLightSourceTitle => 'Luce';
+
+  @override
+  String get settingScreensaverFaceLightSourceDescription =>
+      'La luce dello schermo viene mostrata sopra il salvaschermo. La torcia è il flash della fotocamera.';
+
+  @override
+  String get screensaverFaceLightScreen => 'Luce dello schermo';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessTitle =>
+      'Luminosità della luce dello schermo';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessDescription =>
+      'La luminosità massima raggiunta dalla luce dello schermo.';
+
+  @override
+  String get settingScreensaverFaceLightFadeTitle =>
+      'Accensione graduale della luce dello schermo';
+
+  @override
+  String get settingScreensaverFaceLightFadeDescription =>
+      'Quanto tempo impiega la luce dello schermo a raggiungere la sua luminosità.';
+
+  @override
   String get settingFacePreviewTitle => 'Mostra l\'anteprima della fotocamera';
 
   @override

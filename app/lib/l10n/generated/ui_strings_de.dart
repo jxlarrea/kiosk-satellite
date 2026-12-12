@@ -14955,6 +14955,47 @@ class UiStringsDe extends UiStrings {
       'Berührungen, Tasten, Bewegung, Sensoren und Gesten anderer Personen schließen den Bildschirmschoner nicht mehr. Kiosk Satellite und Home Assistant können es weiterhin.';
 
   @override
+  String get settingScreensaverFaceDarkLooksTitle =>
+      'Gesichter im Dunkeln suchen';
+
+  @override
+  String get settingScreensaverFaceDarkLooksDescription =>
+      'Sucht jede Sekunde nach Gesichtern, solange der Raum dunkel ist, auch wenn sich nichts bewegt.';
+
+  @override
+  String get settingScreensaverFaceLightTitle => 'Gesichtslicht';
+
+  @override
+  String get settingScreensaverFaceLightDescription =>
+      'Schaltet ein Licht ein, wenn ein Gesicht, das auf den Kiosk blickt, zu dunkel zum Erkennen ist.';
+
+  @override
+  String get settingScreensaverFaceLightSourceTitle => 'Licht';
+
+  @override
+  String get settingScreensaverFaceLightSourceDescription =>
+      'Das Bildschirmlicht wird über dem Bildschirmschoner angezeigt. Die Taschenlampe ist der Kamerablitz.';
+
+  @override
+  String get screensaverFaceLightScreen => 'Bildschirmlicht';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessTitle =>
+      'Helligkeit des Bildschirmlichts';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessDescription =>
+      'Die höchste Helligkeit, die das Bildschirmlicht erreicht.';
+
+  @override
+  String get settingScreensaverFaceLightFadeTitle =>
+      'Einblenden des Bildschirmlichts';
+
+  @override
+  String get settingScreensaverFaceLightFadeDescription =>
+      'Wie lange das Bildschirmlicht braucht, um seine Helligkeit zu erreichen.';
+
+  @override
   String get settingFacePreviewTitle => 'Kameravorschau anzeigen';
 
   @override

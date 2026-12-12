@@ -11,6 +11,7 @@ import '../../core/manager.dart';
 import '../../core/permissions.dart';
 import '../device_camera/native_camera.dart' show snapshotResolution;
 import '../ground_control/face_enroll.dart';
+import '../ground_control/face_light.dart';
 import '../ground_control/vision_match_client.dart';
 import '../device_camera/camera_resolutions.dart';
 import '../gestures/gesture_mappings.dart';
@@ -556,6 +557,30 @@ class MotionManager extends Manager {
       _settings.get(defs.cameraEnabled) &&
       _settings.get(defs.visionMatchFaceRecognition);
 
+  /// Vision Match > Face light: Ground Control says when a light would
+  /// help name a dark face. [faceLight] turns it on.
+  bool get _faceLightOn =>
+      _recognize && _settings.get(defs.screensaverFaceLight);
+
+  /// Look for faces in the dark: face looks go to Ground Control with
+  /// nothing moving while the camera's frame is dark.
+  bool get _darkLooks =>
+      _remoteFaces && _settings.get(defs.screensaverFaceDarkLooks);
+
+  /// The face light, set by the container. Null in tests without one.
+  FaceLight? get faceLight => _faceLight;
+  FaceLight? _faceLight;
+  set faceLight(FaceLight? light) {
+    _faceLight = light;
+    // While the light is on the looks go on with nothing moving: its fade
+    // is a change the motion gate rejects as lighting.
+    light?.keepLooking = () => unawaited(_nudge(FaceLight.lookSpan));
+  }
+
+  /// How long a touch on a screensaver that waits for a face keeps the
+  /// face looks going.
+  static const touchLookSpan = Duration(seconds: 5);
+
   /// Vision Match > Presence sensors: face looks go to Ground Control
   /// after motion whatever the screen does, for the Presence and Looking at
   /// the kiosk sensors.
@@ -761,6 +786,9 @@ class MotionManager extends Manager {
         stopFaceEnroll();
       }
     });
+    // A touch on a screensaver only chosen people dismiss: someone is
+    // there, so look for their face now.
+    bus.on<FaceLockTouched>().listen((_) => unawaited(_touched()));
     bus.on<FaceDismissedScreensaver>().listen((_) {
       _showPreview();
       if (_streamRemoteFaces) _visionSocket?.outcome('screensaver_dismissed');
@@ -840,6 +868,21 @@ class MotionManager extends Manager {
           e.key == defs.deviceName.key ||
           e.key == defs.cameraEnabled.key) {
         _configureRtsp();
+      }
+      // Face light only changes what the vision socket asks Ground Control
+      // for: a new socket says it, the camera stays as it is.
+      if (e.key == defs.screensaverFaceLight.key) {
+        if (_camera != null && _streamRemoteVision) _openVision();
+        return;
+      }
+      // Look for faces in the dark is a session option: a new session
+      // takes it.
+      if (e.key == defs.screensaverFaceDarkLooks.key) {
+        if (_camera != null && _streamRemoteFaces) {
+          _stop();
+          _sync();
+        }
+        return;
       }
       final isGate =
           e.key == defs.screensaverDismissOnMotion.key ||
@@ -1117,6 +1160,7 @@ class MotionManager extends Manager {
         '${palms ? (_streamHandsHeld ? ' hands held' : ' hands') : ''}'
         '${remoteFaces ? ' faces on Ground Control' : ''}'
         '${remoteHands ? ' hands on Ground Control' : ''}'
+        '${remoteFaces && _darkLooks ? ' looks in the dark' : ''}'
         '${preview ? ' preview' : ''}'
         '${_streamEnroll ? ' face capture' : ''}'
         '${plugin == null ? '' : ' plugin ${plugin.width}x${plugin.height}'}'
@@ -1142,6 +1186,7 @@ class MotionManager extends Manager {
             remoteFaces: remoteFaces,
             enroll: _streamEnroll,
             remoteHands: remoteHands,
+            darkLooks: remoteFaces && _darkLooks,
             paused: _voiceTurn,
             handsHeld: _streamHandsHeld,
             preview: preview,
@@ -1315,6 +1360,8 @@ class MotionManager extends Manager {
       want: [if (_streamRemoteFaces) 'face', if (_streamRemoteHands) 'hands'],
       recognize: _streamRemoteFaces && _recognize,
       onPerson: _inView,
+      light: _streamRemoteFaces && _faceLightOn,
+      onLight: () => unawaited(_lightFace(socket)),
       onReady: (face, hands) {
         _visionRetrySeconds = 5;
         if (_visionDownSaid) {
@@ -1330,6 +1377,12 @@ class MotionManager extends Manager {
       },
       onResult: (answer) {
         if (_presenceSensors) _presence.look(answer);
+        final faces = answer['faces'];
+        if (faces is List) {
+          faceLight?.look(
+            facing: faces.any((f) => f is Map && f['frontal'] == true),
+          );
+        }
         unawaited(_native(() => NativeMotion.visionResult(answer)));
       },
       onLost: () {
@@ -1347,6 +1400,44 @@ class MotionManager extends Manager {
       log: (line) => log.info(name, line),
     );
     _visionSocket = socket;
+  }
+
+  /// Keep the face looks of the running session going for [span] with
+  /// nothing moving. Answers the frame's average brightness out of 255, or
+  /// null without a session that looks for faces.
+  Future<int?> _nudge(Duration span) async {
+    if (_camera == null || !_streamFaces) return null;
+    try {
+      return await NativeMotion.visionNudge(span);
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Someone touched a screensaver only chosen people dismiss. The motion
+  /// gate needs a change a person standing in the dark does not make, so
+  /// the looks start from the touch. In a dark room the face light comes
+  /// on with them: a face the detector cannot see gets no look that finds
+  /// it.
+  Future<void> _touched() async {
+    final mean = await _nudge(touchLookSpan);
+    if (mean == null || mean >= NativeMotion.darkFrameMean) return;
+    if (!_faceLightOn || !_streamRemoteFaces || _enrolling) return;
+    final light = await faceLight?.touched();
+    if (light == null) return;
+    log.info(name, 'touched in the dark (frame $mean of 255): face light on');
+    _visionSocket?.outcome('face_light', extra: {'light': light});
+  }
+
+  /// Ground Control says a light would help name the face looking at the
+  /// kiosk: turn the face light on and tell Ground Control which light it
+  /// was, for its vision session. A guided capture has its own hints and
+  /// its own screen, so it gets no light.
+  Future<void> _lightFace(VisionMatchSocket socket) async {
+    if (_enrolling) return;
+    final light = await faceLight?.wanted();
+    if (light == null || !identical(_visionSocket, socket)) return;
+    socket.outcome('face_light', extra: {'light': light});
   }
 
   // ── Face Recognition's guided capture ──────────────────────────────────

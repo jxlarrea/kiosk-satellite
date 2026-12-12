@@ -685,6 +685,10 @@ const settingOptionMessageIds = <String, Map<String, String>>{
     "bottom_left": "screensaverMediaBottomLeft",
     "bottom_right": "screensaverMediaBottomRight"
   },
+  "screensaver.face_light_source": {
+    "screen": "screensaverFaceLightScreen",
+    "flashlight": "cameraFlashlightHeading"
+  },
   "gestures.face_who": {
     "anyone": "gesturesFaceWhoOptionAnyone",
     "people": "gesturesFaceWhoOptionPeople"

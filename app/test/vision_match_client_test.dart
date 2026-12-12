@@ -254,4 +254,123 @@ void main() {
     expect(seen, ['ana: ana', 'ana: ana, leo', 'leo: leo', 'null: ']);
     await socket.close();
   });
+
+  test('with a face light the start asks for it and an answer that wants '
+      'a light says so', () async {
+    var lights = 0;
+    final answers = <Map<String, Object?>>[];
+    final ready = Completer<void>();
+    final socket = VisionMatchSocket.open(
+      baseUrl: 'http://127.0.0.1:${server.port}',
+      token: 'tok',
+      deviceId: 'kitchen',
+      deviceName: 'Kitchen',
+      want: const ['face'],
+      recognize: true,
+      light: true,
+      onLight: () => lights++,
+      onReady: (_, _) => ready.complete(),
+      onResult: answers.add,
+      onLost: () {},
+    );
+    final gc = await sockets.stream.first;
+    final messages = StreamIterator(gc);
+    expect(await messages.moveNext(), isTrue);
+    final start = jsonDecode(messages.current as String) as Map;
+    expect(start['recognize'], isTrue);
+    expect(start['light'], isTrue);
+    gc.add(jsonEncode({'type': 'ready', 'recognize': true, 'light': true}));
+    await ready.future;
+
+    final jpeg = Uint8List.fromList([0xff, 0xd8, 1]);
+    Future<void> look(int id, Map<String, Object?> extra) async {
+      expect(
+        socket.send(id: id, rotation: 0, want: const ['face'], jpeg: jpeg),
+        isTrue,
+      );
+      expect(await messages.moveNext(), isTrue);
+      expect(await messages.moveNext(), isTrue);
+      gc.add(
+        jsonEncode({
+          'type': 'result',
+          'id': id,
+          'faces': const <Object?>[],
+          'person': {'id': null, 'name': null, 'score': 0.2},
+          'people': const <Object?>[],
+          ...extra,
+        }),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+
+    await look(1, const {});
+    expect(lights, 0);
+    await look(2, const {'light': true});
+    expect(lights, 1);
+    expect(answers, hasLength(2));
+    await socket.close();
+  });
+
+  test('without a face light the start does not ask and a light in an '
+      'answer is left alone', () async {
+    var lights = 0;
+    final ready = Completer<void>();
+    final socket = VisionMatchSocket.open(
+      baseUrl: 'http://127.0.0.1:${server.port}',
+      token: 'tok',
+      deviceId: 'kitchen',
+      deviceName: 'Kitchen',
+      want: const ['face'],
+      recognize: true,
+      onLight: () => lights++,
+      onReady: (_, _) => ready.complete(),
+      onResult: (_) {},
+      onLost: () {},
+    );
+    final gc = await sockets.stream.first;
+    final messages = StreamIterator(gc);
+    expect(await messages.moveNext(), isTrue);
+    final start = jsonDecode(messages.current as String) as Map;
+    expect(start.containsKey('light'), isFalse);
+    gc.add(jsonEncode({'type': 'ready', 'recognize': true}));
+    await ready.future;
+    expect(
+      socket.send(
+        id: 1,
+        rotation: 0,
+        want: const ['face'],
+        jpeg: Uint8List.fromList([0xff, 0xd8, 1]),
+      ),
+      isTrue,
+    );
+    expect(await messages.moveNext(), isTrue);
+    expect(await messages.moveNext(), isTrue);
+    gc.add(jsonEncode({'type': 'result', 'id': 1, 'light': true}));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(lights, 0);
+    await socket.close();
+  });
+
+  test('a Ground Control from before the face light is logged once', () async {
+    final lines = <String>[];
+    final ready = Completer<void>();
+    final socket = VisionMatchSocket.open(
+      baseUrl: 'http://127.0.0.1:${server.port}',
+      token: 'tok',
+      deviceId: 'kitchen',
+      deviceName: 'Kitchen',
+      want: const ['face'],
+      recognize: true,
+      light: true,
+      onReady: (_, _) => ready.complete(),
+      onResult: (_) {},
+      onLost: () {},
+      log: lines.add,
+    );
+    final gc = await sockets.stream.first;
+    gc.add(jsonEncode({'type': 'ready', 'recognize': true}));
+    await ready.future;
+    expect(lines.where((l) => l.contains('no face light')), hasLength(1));
+    await socket.close();
+  });
 }

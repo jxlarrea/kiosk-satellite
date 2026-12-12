@@ -123,6 +123,25 @@ void main() {
     });
   });
 
+  test('an ignored touch still says someone is there, other sources do '
+      'not', () {
+    fakeAsync((async) {
+      up(async);
+      var touched = 0;
+      bus.on<FaceLockTouched>().listen((_) => touched++);
+      for (final source in ['key', 'close', 'motion', 'proximity', 'person']) {
+        saver.notifyActivity(source);
+      }
+      async.flushMicrotasks();
+      expect(touched, 0);
+      saver.notifyActivity('touch');
+      saver.notifyActivity('screensaver_touch');
+      async.flushMicrotasks();
+      expect(touched, 2);
+      expect(saver.isActive, isTrue);
+    });
+  });
+
   test('Kiosk Satellite and Home Assistant still end it', () {
     fakeAsync((async) {
       up(async);

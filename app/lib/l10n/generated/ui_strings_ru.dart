@@ -14785,6 +14785,46 @@ class UiStringsRu extends UiStrings {
       'Касания, кнопки, движение, датчики и жесты других людей больше не закрывают заставку. Kiosk Satellite и Home Assistant по-прежнему могут.';
 
   @override
+  String get settingScreensaverFaceDarkLooksTitle => 'Искать лица в темноте';
+
+  @override
+  String get settingScreensaverFaceDarkLooksDescription =>
+      'Искать лица каждую секунду, пока в комнате темно, даже если ничего не движется.';
+
+  @override
+  String get settingScreensaverFaceLightTitle => 'Подсветка лица';
+
+  @override
+  String get settingScreensaverFaceLightDescription =>
+      'Включать свет, когда лицо, смотрящее на киоск, слишком темное для распознавания.';
+
+  @override
+  String get settingScreensaverFaceLightSourceTitle => 'Свет';
+
+  @override
+  String get settingScreensaverFaceLightSourceDescription =>
+      'Свет экрана показывается поверх заставки. Фонарик использует вспышку камеры.';
+
+  @override
+  String get screensaverFaceLightScreen => 'Свет экрана';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessTitle =>
+      'Яркость света экрана';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessDescription =>
+      'Наибольшая яркость, которой достигает свет экрана.';
+
+  @override
+  String get settingScreensaverFaceLightFadeTitle =>
+      'Плавное включение света экрана';
+
+  @override
+  String get settingScreensaverFaceLightFadeDescription =>
+      'За какое время свет экрана набирает свою яркость.';
+
+  @override
   String get settingFacePreviewTitle => 'Показывать превью камеры';
 
   @override

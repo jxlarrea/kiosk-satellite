@@ -446,15 +446,20 @@ Under [Lockdown Mode](kiosk.md), face events will neither dismiss nor postpone s
 
 ### Ground Control Vision Match
 
-With [Face Recognition](vision-match.md#face-recognition) on Ground Control, the **Ground Control Vision Match** group on the Face Detection page sets whose face dismisses or postpones the screensaver. It works like **Answer** on the Voice Match page.
+With [Face Recognition](vision-match.md#face-recognition) on Ground Control, the **Ground Control Vision Match** group on the Face Detection page sets whose face dismisses or postpones the screensaver. It works like **Answer** on the Voice Match page. The group also has the settings for a dark room.
 
 | Setting | What it does |
 | --- | --- |
 | Detect faces | **Anyone**, the default, counts any face looking at the kiosk. With **Chosen people**, only the people picked under **People** dismiss or postpone the screensaver. A guest or a passing child looking at the kiosk doesn't. |
 | People | Shown on Chosen people. Pick people from Ground Control in the same list as Voice Match's **People**. If nobody is picked, anyone recognized counts. |
 | Only chosen people dismiss it | Shown on Chosen people. Off by default. Nothing at the kiosk but a chosen person's face dismisses the screensaver. See [Only chosen people dismiss it](#only-chosen-people-dismiss-it). |
+| Look for faces in the dark | Off by default. Checks for faces every second while the room is dark, even when nothing moves. Needs Face Detection on Ground Control. See [In the Dark](#in-the-dark). |
+| Face light | Off by default. Turns on a light when a face looking at the kiosk is too dark to recognize. See [In the Dark](#in-the-dark). |
+| Light | The light **Face light** turns on: **Screen light**, the default, or **Flashlight**. Only on devices with a camera flash. Other devices use the screen light. |
+| Screen light brightness | 25% by default. The brightest the screen light gets, from 5% to 100% of the screen's brightness. |
+| Screen light fade-in | 3 seconds by default. How long the screen light takes to reach its brightness, from 0 to 10 seconds. |
 
-A face counts once Ground Control recognizes it. That takes a look or two, so the screensaver is dismissed a little later than with Anyone. The kiosk looks up to 5 times a second while a face in view has no name yet and the screensaver is dismissed by the look that brings the name. A chosen person still counts when someone else is in view too. The group appears only while Face Recognition is on.
+A face counts once Ground Control recognizes it. That takes a look or two, so the screensaver is dismissed a little later than with Anyone. The kiosk looks up to 5 times a second while a face in view has no name yet and the screensaver is dismissed by the look that brings the name. A chosen person still counts when someone else is in view too. The group appears while Face Detection runs on Ground Control. Without Face Recognition it only has **Look for faces in the dark**.
 
 #### Only chosen people dismiss it
 
@@ -469,6 +474,36 @@ Some screensavers stay up when a chosen person looks at them: a full screen Now 
 - **Without Face Recognition:** if Ground Control can't be reached or the camera is off, the screensaver stays locked and only Kiosk Satellite and Home Assistant can end it.
 
 A photo of a chosen person can be recognized as them. It keeps children and guests from using the kiosk, not a determined person. See [Face Recognition Is Not Security](vision-match.md#face-recognition-is-not-security).
+
+#### In the Dark
+
+Two things get in the way of Face Detection and Face Recognition in a dark room. **Look for faces in the dark** and **Face light** each handle one.
+
+**Nobody is looked for.** The kiosk looks for faces when something moves in front of the camera. In a dark room the camera sees too little of a person standing still to count it as motion, so the screensaver stays up until they move a hand past the camera. With **Look for faces in the dark** on, the kiosk checks for faces every second while the camera's picture is dark, whether or not something moves. It is off by default because a kiosk in a dark room then sends a look to Ground Control every second all night. That is light work for a GPU. Leave it off on a kiosk whose Ground Control runs on a small computer such as a Raspberry Pi.
+
+A touch on a screensaver with **Only chosen people dismiss it** on also starts the looks at once and keeps them going for 5 seconds. This needs no setting.
+
+**A face is seen but not recognized.** A dark face scores lower against the enrolled one, so the name can take several seconds or never come. With **Face light** on, the kiosk turns on a light for that face until it is recognized. It needs Ground Control 2026.12.8 or later.
+
+**Light** picks the light:
+
+- **Screen light:** a warm white view fades in over the screensaver. **Screen light fade-in** sets how slowly and **Screen light brightness** how bright. It shows over every screensaver including **Black**, whose screen is raised to that brightness for the light and put back after. If the screen is already brighter, it stays as it is and the light stops at the same amount of light. The screen light only shows while a screensaver is up because a dashboard on screen already lights the face. Touches go through it to the screensaver.
+- **Flashlight:** the camera flash, also without a screensaver. On a wall-mounted tablet the flash is on the back, so its light reaches the face off the wall. The **Turn on flashlight** switch under **Settings > Camera** stays as it is. A flashlight that is already on stays on.
+
+The light comes on in two cases:
+
+- **Ground Control asks for it.** A face looks at the kiosk, is close (about a meter or less from a tablet), is dark, partly matches someone enrolled and still has no name after about a second. A guest gets no light. Most dark faces are named within a second, so the light stays off for them.
+- **Someone touches a screensaver that only chosen people dismiss while the camera's picture is dark.** In a room that dark the camera may see no face at all, so the touch is what says someone is there.
+
+Motion alone, someone walking by and a face far away or turned away never turn it on.
+
+The light goes off when someone is recognized, when the face that was looking at the kiosk has been gone for 2.5 seconds, when the screensaver is dismissed (screen light) and after 8 seconds at the latest. After a light that Ground Control asked for, it stays off for a minute so a face that is never recognized can't make it blink. A touch turns it on again at any time. A guided face capture and a ringing alarm or its sunrise get no light.
+
+Ground Control's vision session shows **Face light on** with the light used and keeps the frame it was turned on for.
+
+**Face light** and its three settings are per device and Fleet Management never syncs them, so a light can be on for a hallway kiosk and off for a bedroom one.
+
+To see the light as it is set, run the `faceLightPreview` command through the [Remote API](remote-api.md). It turns the light on for 8 seconds whatever is on screen.
 
 ### Camera Preview
 

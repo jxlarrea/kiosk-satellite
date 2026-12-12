@@ -42,6 +42,27 @@ private const val VISION_ACTIVITY_CELLS = 4
 internal fun isVisionActivity(changedCells: Int, illumination: Boolean): Boolean =
     changedCells >= VISION_ACTIVITY_CELLS && !illumination
 
+/** A frame darker than this on average, out of 255, is a dark room: someone
+ *  standing in it changes too few cells to open the vision gate. A Tab S8's
+ *  front camera gave 5 to 13 with the lights off and 68 and more with one
+ *  lamp on. */
+internal const val DARK_FRAME_MEAN = 40
+
+/** Look for faces in the dark: how far apart the face looks are that go to
+ *  Ground Control with nothing moving. */
+internal const val DARK_LOOK_INTERVAL_NS = 1_000_000_000L
+
+/**
+ * Look for faces in the dark: whether a face look is due with no activity
+ * on the grid. The motion gate needs four changed cells, which a person
+ * standing in a nearly black frame does not give, so the kiosk never looked
+ * at someone waiting in front of it in the dark until they moved a hand
+ * past the camera. [frameMean] is the grid's average, negative before the
+ * first frame.
+ */
+internal fun darkLookDue(enabled: Boolean, frameMean: Int, sinceLastLookNs: Long): Boolean =
+    enabled && frameMean in 0 until DARK_FRAME_MEAN && sinceLastLookNs >= DARK_LOOK_INTERVAL_NS
+
 /**
  * Camera motion detection that stays cheap enough to leave running.
  *
@@ -514,6 +535,18 @@ class CameraMotion(
      * other legs.
      */
     @Volatile private var remoteFaces = false
+
+    /** Look for faces in the dark (see [darkLookDue]): a session option. */
+    @Volatile private var darkLooks = false
+
+    /** The grid's average brightness in the last analyzed frame, out of
+     *  255, or -1 before the first one. Read by [nudgeVision] for the Dart
+     *  side, which asks whether the room is dark. */
+    @Volatile private var frameMean = -1
+
+    /** Until when the vision gate is held open from outside (see
+     *  [nudgeVision]), in [System.nanoTime]. */
+    @Volatile private var nudgeUntilNs = 0L
     @Volatile private var remoteHands = false
 
     /**
@@ -923,6 +956,14 @@ class CameraMotion(
                 onAnalysis { onGroundControlLook(args) }
                 result.success(null)
             }
+            // A touch on a screensaver that waits for a face, or the face
+            // light: look for faces for a while with nothing moving. The
+            // answer says how bright the frame is.
+            "visionNudge" -> {
+                val ms = ((call.arguments as? Map<*, *>)?.get("ms") as? Number)
+                    ?.toLong()?.coerceIn(0L, 30_000L) ?: 0L
+                result.success(nudgeVision(ms))
+            }
             "showPreview" -> {
                 val ms = ((call.arguments as? Map<*, *>)?.get("ms") as? Number)
                     ?.toLong()?.coerceIn(0L, 60_000L) ?: 0L
@@ -948,6 +989,21 @@ class CameraMotion(
         paused = on
         Log.i(TAG, if (on) "paused (voice interaction)" else "resumed")
         if (on) onAnalysis { clearPresence() }
+    }
+
+    /**
+     * Hold the vision gate open for [ms] with nothing moving, so the paced
+     * face looks go on: for a touch on a screensaver only chosen people
+     * dismiss, which says someone is there, and while the face light is on,
+     * whose fade is a uniform change the gate rejects as lighting. Answers
+     * the frame's average brightness out of 255 ([frameMean]), or null with
+     * no frame analyzed yet.
+     */
+    private fun nudgeVision(ms: Long): Map<String, Any?> {
+        nudgeUntilNs = System.nanoTime() + ms * 1_000_000L
+        val mean = frameMean
+        Log.d(TAG, "vision nudged for ${ms}ms, frame mean $mean")
+        return mapOf("mean" to if (mean >= 0) mean else null)
     }
 
     /** Hold or release the hand looks (see [handsHeld]). Holding forgets the
@@ -1020,6 +1076,9 @@ class CameraMotion(
             palmsWanted = fingersWanted
             remoteFaces = args?.get("remoteFaces") == true
             remoteHands = args?.get("remoteHands") == true
+            darkLooks = args?.get("darkLooks") == true
+            frameMean = -1
+            nudgeUntilNs = 0L
             enrollFrames = args?.get("enroll") == true
             lastEnrollNs = 0L
             groundControl.reset()
@@ -1751,6 +1810,9 @@ class CameraMotion(
             for (i in 0 until CELLS) sumDelta += grid[i] - prev[i]
             val meanDelta = sumDelta / CELLS.toFloat()
             if (palmsWanted || facesWanted) steerExposure(grid, now)
+            var sumGrid = 0L
+            for (i in 0 until CELLS) sumGrid += grid[i]
+            frameMean = (sumGrid / CELLS).toInt()
 
             var changed = 0
             var rawChanged = 0
@@ -1905,12 +1967,22 @@ class CameraMotion(
                         if (feedHands(image, now)) lastSightingNs = now
                     }
                 }
-                if (face != null && (due || burst) && worthIt) {
+                // Someone touched a screensaver that waits for a face, or
+                // the face light is on: the looks go on with nothing moving
+                // (see [nudgeVision]).
+                val nudged = now < nudgeUntilNs
+                if (face != null && (due || burst) && (worthIt || nudged)) {
                     burstCredit = !burst
                     lastVisionRunNs = now
                     if (detectFace(face, image, now, sink)) lastSightingNs = now
                 }
-                if (remoteFaces && facesWanted && (due || burst) && worthIt && !groundControl.busy(now)) {
+                // Look for faces in the dark: a paced look with the gate
+                // shut (see [darkLookDue]).
+                val dark = remoteFaces && facesWanted &&
+                    darkLookDue(darkLooks, frameMean, now - lastVisionRunNs)
+                if (remoteFaces && facesWanted && (((due || burst) && (worthIt || nudged)) || dark) &&
+                    !groundControl.busy(now)
+                ) {
                     burstCredit = !burst
                     lastVisionRunNs = now
                     remoteFace = true

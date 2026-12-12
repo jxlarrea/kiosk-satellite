@@ -23,5 +23,16 @@
   "screensaverFacePeopleNone": "Każda rozpoznana osoba",
   "screensaverGroundControlVisionMatch": "Ground Control Vision Match",
   "settingScreensaverFaceLockTitle": "Zamykają tylko wybrane osoby",
-  "settingScreensaverFaceLockDescription": "Dotyk, przyciski, ruch, czujniki i gesty innych osób nie zamykają już wygaszacza ekranu. Kiosk Satellite i Home Assistant nadal mogą."
+  "settingScreensaverFaceLockDescription": "Dotyk, przyciski, ruch, czujniki i gesty innych osób nie zamykają już wygaszacza ekranu. Kiosk Satellite i Home Assistant nadal mogą.",
+  "settingScreensaverFaceDarkLooksTitle": "Szukaj twarzy w ciemności",
+  "settingScreensaverFaceDarkLooksDescription": "Szuka twarzy co sekundę, gdy w pokoju jest ciemno, nawet jeśli nic się nie porusza.",
+  "settingScreensaverFaceLightTitle": "Światło dla twarzy",
+  "settingScreensaverFaceLightDescription": "Włącza światło, gdy twarz zwrócona w stronę kiosku jest zbyt ciemna, aby ją rozpoznać.",
+  "settingScreensaverFaceLightSourceTitle": "Światło",
+  "settingScreensaverFaceLightSourceDescription": "Światło ekranu wyświetla się nad wygaszaczem ekranu. Latarka to lampa błyskowa kamery.",
+  "screensaverFaceLightScreen": "Światło ekranu",
+  "settingScreensaverFaceLightBrightnessTitle": "Jasność światła ekranu",
+  "settingScreensaverFaceLightBrightnessDescription": "Największa jasność, jaką osiąga światło ekranu.",
+  "settingScreensaverFaceLightFadeTitle": "Stopniowe włączanie światła ekranu",
+  "settingScreensaverFaceLightFadeDescription": "Jak długo światło ekranu osiąga swoją jasność."
 }

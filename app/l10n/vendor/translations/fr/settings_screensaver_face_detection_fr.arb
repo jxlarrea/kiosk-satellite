@@ -23,5 +23,16 @@
   "screensaverFacePeopleNone": "Toute personne reconnue",
   "screensaverGroundControlVisionMatch": "Ground Control Vision Match",
   "settingScreensaverFaceLockTitle": "Seules les personnes choisies le ferment",
-  "settingScreensaverFaceLockDescription": "Le toucher, les boutons, le mouvement, les capteurs et les gestes de toute autre personne ne ferment plus l'économiseur d'écran. Kiosk Satellite et Home Assistant le peuvent toujours."
+  "settingScreensaverFaceLockDescription": "Le toucher, les boutons, le mouvement, les capteurs et les gestes de toute autre personne ne ferment plus l'économiseur d'écran. Kiosk Satellite et Home Assistant le peuvent toujours.",
+  "settingScreensaverFaceDarkLooksTitle": "Rechercher les visages dans le noir",
+  "settingScreensaverFaceDarkLooksDescription": "Rechercher les visages chaque seconde tant que la pièce est sombre, même si rien ne bouge.",
+  "settingScreensaverFaceLightTitle": "Éclairage du visage",
+  "settingScreensaverFaceLightDescription": "Allumer une lumière quand un visage tourné vers le kiosque est trop sombre pour être reconnu.",
+  "settingScreensaverFaceLightSourceTitle": "Lumière",
+  "settingScreensaverFaceLightSourceDescription": "L'éclairage par l'écran s'affiche par-dessus l'économiseur d'écran. La lampe torche est le flash de la caméra.",
+  "screensaverFaceLightScreen": "Éclairage par l'écran",
+  "settingScreensaverFaceLightBrightnessTitle": "Luminosité de l'éclairage par l'écran",
+  "settingScreensaverFaceLightBrightnessDescription": "La luminosité maximale de l'éclairage par l'écran.",
+  "settingScreensaverFaceLightFadeTitle": "Apparition progressive de l'éclairage par l'écran",
+  "settingScreensaverFaceLightFadeDescription": "Le temps que met l'éclairage par l'écran à atteindre sa luminosité."
 }

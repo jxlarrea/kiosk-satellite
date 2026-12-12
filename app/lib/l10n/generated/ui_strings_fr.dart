@@ -14925,6 +14925,47 @@ class UiStringsFr extends UiStrings {
       'Le toucher, les boutons, le mouvement, les capteurs et les gestes de toute autre personne ne ferment plus l\'économiseur d\'écran. Kiosk Satellite et Home Assistant le peuvent toujours.';
 
   @override
+  String get settingScreensaverFaceDarkLooksTitle =>
+      'Rechercher les visages dans le noir';
+
+  @override
+  String get settingScreensaverFaceDarkLooksDescription =>
+      'Rechercher les visages chaque seconde tant que la pièce est sombre, même si rien ne bouge.';
+
+  @override
+  String get settingScreensaverFaceLightTitle => 'Éclairage du visage';
+
+  @override
+  String get settingScreensaverFaceLightDescription =>
+      'Allumer une lumière quand un visage tourné vers le kiosque est trop sombre pour être reconnu.';
+
+  @override
+  String get settingScreensaverFaceLightSourceTitle => 'Lumière';
+
+  @override
+  String get settingScreensaverFaceLightSourceDescription =>
+      'L\'éclairage par l\'écran s\'affiche par-dessus l\'économiseur d\'écran. La lampe torche est le flash de la caméra.';
+
+  @override
+  String get screensaverFaceLightScreen => 'Éclairage par l\'écran';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessTitle =>
+      'Luminosité de l\'éclairage par l\'écran';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessDescription =>
+      'La luminosité maximale de l\'éclairage par l\'écran.';
+
+  @override
+  String get settingScreensaverFaceLightFadeTitle =>
+      'Apparition progressive de l\'éclairage par l\'écran';
+
+  @override
+  String get settingScreensaverFaceLightFadeDescription =>
+      'Le temps que met l\'éclairage par l\'écran à atteindre sa luminosité.';
+
+  @override
   String get settingFacePreviewTitle => 'Afficher l\'aperçu caméra';
 
   @override

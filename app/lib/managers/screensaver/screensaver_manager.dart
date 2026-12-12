@@ -1558,6 +1558,8 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     if (_active && _faceLockOn && _faceLockIgnores.contains(source)) {
       if (faceLocked.value) {
         log.debug(name, 'only the chosen people dismiss it: $source ignored');
+        // The touch still says someone is there: look for their face.
+        if (_isTouch(source)) bus.publish(const FaceLockTouched());
         return;
       }
       // Open for a chosen person who is out of view: their touch keeps it

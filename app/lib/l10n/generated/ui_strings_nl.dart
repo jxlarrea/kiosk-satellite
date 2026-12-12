@@ -14842,6 +14842,47 @@ class UiStringsNl extends UiStrings {
       'Aanraken, knoppen, beweging, sensoren en gebaren van iemand anders sluiten de schermbeveiliging niet meer. Kiosk Satellite en Home Assistant kunnen dat nog wel.';
 
   @override
+  String get settingScreensaverFaceDarkLooksTitle =>
+      'Gezichten zoeken in het donker';
+
+  @override
+  String get settingScreensaverFaceDarkLooksDescription =>
+      'Zoekt elke seconde naar gezichten zolang de kamer donker is, ook als er niets beweegt.';
+
+  @override
+  String get settingScreensaverFaceLightTitle => 'Gezichtslicht';
+
+  @override
+  String get settingScreensaverFaceLightDescription =>
+      'Zet een licht aan wanneer een gezicht dat naar de kiosk kijkt te donker is om te herkennen.';
+
+  @override
+  String get settingScreensaverFaceLightSourceTitle => 'Licht';
+
+  @override
+  String get settingScreensaverFaceLightSourceDescription =>
+      'Het schermlicht wordt over de schermbeveiliging getoond. De zaklamp is de cameraflitser.';
+
+  @override
+  String get screensaverFaceLightScreen => 'Schermlicht';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessTitle =>
+      'Helderheid van het schermlicht';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessDescription =>
+      'De hoogste helderheid die het schermlicht bereikt.';
+
+  @override
+  String get settingScreensaverFaceLightFadeTitle =>
+      'Infaden van het schermlicht';
+
+  @override
+  String get settingScreensaverFaceLightFadeDescription =>
+      'Hoe lang het schermlicht erover doet om zijn helderheid te bereiken.';
+
+  @override
   String get settingFacePreviewTitle => 'Cameravoorbeeld tonen';
 
   @override

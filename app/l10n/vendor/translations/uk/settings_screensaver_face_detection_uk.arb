@@ -23,5 +23,16 @@
   "screensaverFacePeopleNone": "Будь-хто впізнаний",
   "screensaverGroundControlVisionMatch": "Ground Control Vision Match",
   "settingScreensaverFaceLockTitle": "Вимикають лише вибрані люди",
-  "settingScreensaverFaceLockDescription": "Дотик, кнопки, рух, датчики та жести будь-кого іншого більше не вимикають заставку. Kiosk Satellite і Home Assistant усе ще можуть це зробити."
+  "settingScreensaverFaceLockDescription": "Дотик, кнопки, рух, датчики та жести будь-кого іншого більше не вимикають заставку. Kiosk Satellite і Home Assistant усе ще можуть це зробити.",
+  "settingScreensaverFaceDarkLooksTitle": "Шукати обличчя в темряві",
+  "settingScreensaverFaceDarkLooksDescription": "Шукати обличчя щосекунди, поки в кімнаті темно, навіть якщо нічого не рухається.",
+  "settingScreensaverFaceLightTitle": "Підсвічування обличчя",
+  "settingScreensaverFaceLightDescription": "Вмикати світло, коли обличчя, що дивиться на кіоск, надто темне для розпізнавання.",
+  "settingScreensaverFaceLightSourceTitle": "Світло",
+  "settingScreensaverFaceLightSourceDescription": "Світло екрана показується поверх заставки. Ліхтарик використовує спалах камери.",
+  "screensaverFaceLightScreen": "Світло екрана",
+  "settingScreensaverFaceLightBrightnessTitle": "Яскравість світла екрана",
+  "settingScreensaverFaceLightBrightnessDescription": "Найбільша яскравість, якої досягає світло екрана.",
+  "settingScreensaverFaceLightFadeTitle": "Плавне ввімкнення світла екрана",
+  "settingScreensaverFaceLightFadeDescription": "Скільки часу світло екрана набирає свою яскравість."
 }

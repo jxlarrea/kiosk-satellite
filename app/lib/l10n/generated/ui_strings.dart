@@ -25725,6 +25725,72 @@ abstract class UiStrings {
   /// **'Touch, buttons, motion, sensors and gestures from anyone else no longer dismiss the screensaver. Kiosk Satellite and Home Assistant still can.'**
   String get settingScreensaverFaceLockDescription;
 
+  /// Setting label, a switch: the kiosk checks for faces in a dark room without waiting for something to move.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for faces in the dark'**
+  String get settingScreensaverFaceDarkLooksTitle;
+
+  /// Setting help.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for faces every second while the room is dark, even when nothing moves.'**
+  String get settingScreensaverFaceDarkLooksDescription;
+
+  /// Setting label, a switch: a light that helps Face Recognition with a dark face.
+  ///
+  /// In en, this message translates to:
+  /// **'Face light'**
+  String get settingScreensaverFaceLightTitle;
+
+  /// Setting help.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on a light when a face looking at the kiosk is too dark to recognize.'**
+  String get settingScreensaverFaceLightDescription;
+
+  /// Setting label. Which light the face light turns on: the screen light or the flashlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get settingScreensaverFaceLightSourceTitle;
+
+  /// Setting help.
+  ///
+  /// In en, this message translates to:
+  /// **'The screen light shows over the screensaver. The flashlight is the camera flash.'**
+  String get settingScreensaverFaceLightSourceDescription;
+
+  /// Option of the Light setting: the screen itself used as a soft light.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen light'**
+  String get screensaverFaceLightScreen;
+
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen light brightness'**
+  String get settingScreensaverFaceLightBrightnessTitle;
+
+  /// Setting help.
+  ///
+  /// In en, this message translates to:
+  /// **'The brightest the screen light gets.'**
+  String get settingScreensaverFaceLightBrightnessDescription;
+
+  /// Setting label. How long the screen light takes to come on.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen light fade-in'**
+  String get settingScreensaverFaceLightFadeTitle;
+
+  /// Setting help.
+  ///
+  /// In en, this message translates to:
+  /// **'How long the screen light takes to reach its brightness.'**
+  String get settingScreensaverFaceLightFadeDescription;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

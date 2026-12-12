@@ -14823,6 +14823,47 @@ class UiStringsPl extends UiStrings {
       'Dotyk, przyciski, ruch, czujniki i gesty innych osób nie zamykają już wygaszacza ekranu. Kiosk Satellite i Home Assistant nadal mogą.';
 
   @override
+  String get settingScreensaverFaceDarkLooksTitle =>
+      'Szukaj twarzy w ciemności';
+
+  @override
+  String get settingScreensaverFaceDarkLooksDescription =>
+      'Szuka twarzy co sekundę, gdy w pokoju jest ciemno, nawet jeśli nic się nie porusza.';
+
+  @override
+  String get settingScreensaverFaceLightTitle => 'Światło dla twarzy';
+
+  @override
+  String get settingScreensaverFaceLightDescription =>
+      'Włącza światło, gdy twarz zwrócona w stronę kiosku jest zbyt ciemna, aby ją rozpoznać.';
+
+  @override
+  String get settingScreensaverFaceLightSourceTitle => 'Światło';
+
+  @override
+  String get settingScreensaverFaceLightSourceDescription =>
+      'Światło ekranu wyświetla się nad wygaszaczem ekranu. Latarka to lampa błyskowa kamery.';
+
+  @override
+  String get screensaverFaceLightScreen => 'Światło ekranu';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessTitle =>
+      'Jasność światła ekranu';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessDescription =>
+      'Największa jasność, jaką osiąga światło ekranu.';
+
+  @override
+  String get settingScreensaverFaceLightFadeTitle =>
+      'Stopniowe włączanie światła ekranu';
+
+  @override
+  String get settingScreensaverFaceLightFadeDescription =>
+      'Jak długo światło ekranu osiąga swoją jasność.';
+
+  @override
   String get settingFacePreviewTitle => 'Pokazuj podgląd z kamery';
 
   @override

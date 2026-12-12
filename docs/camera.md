@@ -100,7 +100,7 @@ On a Meta Portal, **Camera > Person Sensor** exposes the Portal's built-in perso
 
 ## Flashlight
 
-On a device with a camera flash, **Camera > Flashlight** has a **Turn on flashlight** switch that turns the flash on as a steady light, for example to see a 3D printer on the RTSP stream at night. It does not need **Enable camera** and works while the camera streams, detects motion or takes snapshots. The light comes back on after another app or the barcode scanner releases the camera, and after the app restarts. If the quick settings tile turns the flashlight on or off, the switch follows. The switch is per device and Fleet Management never syncs it. The Flashlight group is hidden on devices without a flash.
+On a device with a camera flash, **Camera > Flashlight** has a **Turn on flashlight** switch that turns the flash on as a steady light, for example to see a 3D printer on the RTSP stream at night. It does not need **Enable camera** and works while the camera streams, detects motion or takes snapshots. The light comes back on after another app or the barcode scanner releases the camera, and after the app restarts. If the quick settings tile turns the flashlight on or off, the switch follows. The switch is per device and Fleet Management never syncs it. The Flashlight group is hidden on devices without a flash. **Face light** under **Settings > Screensaver > Face Detection** can turn the flashlight on for a face that is too dark to recognize, without changing this switch. See [In the Dark](screensavers.md#in-the-dark).
 
 ## RTSP & ONVIF Streaming
 

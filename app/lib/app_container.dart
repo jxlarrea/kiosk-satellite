@@ -51,6 +51,7 @@ import 'managers/launcher/app_launcher_manager.dart';
 import 'managers/launcher/home_launcher_manager.dart';
 import 'managers/led/led_manager.dart';
 import 'managers/flashlight/flashlight_manager.dart';
+import 'managers/ground_control/face_light.dart';
 import 'managers/motion/motion_entity_manager.dart';
 import 'managers/motion/motion_manager.dart';
 import 'managers/motion/onvif_events_manager.dart';
@@ -153,6 +154,10 @@ class AppContainer {
     deviceCamera = DeviceCameraManager(bus, commands, log, settings);
     flashlight = FlashlightManager(bus, commands, log, settings);
     motion = MotionManager(bus, commands, log, settings);
+    // Vision Match > Face light: Ground Control says when a face is too
+    // dark to recognize, through the motion manager's vision socket.
+    faceLight = FaceLight(bus, commands, log, settings, flashlight);
+    motion.faceLight = faceLight;
     // It watches the motion sensor entity through homeAssistant.
     motionEntity = MotionEntityManager(
       bus,
@@ -490,6 +495,7 @@ class AppContainer {
   late final ImmichManager immich;
   late final DeviceCameraManager deviceCamera;
   late final FlashlightManager flashlight;
+  late final FaceLight faceLight;
   late final MotionManager motion;
   late final MotionEntityManager motionEntity;
   late final ProximityManager proximity;
@@ -782,6 +788,8 @@ class AppContainer {
     // Before btProxy, whose first catalog lists the Flashlight switch only
     // where there is one, and before the remote admin reads its hidden rows.
     flashlight,
+    // After flashlight: it hides its Light choice where there is no flash.
+    faceLight,
     motion,
     // After screensaver, which takes its motion.
     motionEntity,

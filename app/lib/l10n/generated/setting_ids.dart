@@ -3060,8 +3060,36 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingScreensaverFaceLockTitle",
     "description": "settingScreensaverFaceLockDescription",
   },
+  "screensaver.face_dark_looks": {
+    "title": "settingScreensaverFaceDarkLooksTitle",
+    "description": "settingScreensaverFaceDarkLooksDescription",
+  },
+  "screensaver.face_light": {
+    "title": "settingScreensaverFaceLightTitle",
+    "description": "settingScreensaverFaceLightDescription",
+  },
+  "screensaver.face_light_source": {
+    "title": "settingScreensaverFaceLightSourceTitle",
+    "description": "settingScreensaverFaceLightSourceDescription",
+  },
+  "screensaver.face_light_brightness": {
+    "title": "settingScreensaverFaceLightBrightnessTitle",
+    "description": "settingScreensaverFaceLightBrightnessDescription",
+  },
+  "screensaver.face_light_fade": {
+    "title": "settingScreensaverFaceLightFadeTitle",
+    "description": "settingScreensaverFaceLightFadeDescription",
+  },
   "vision_match.link_screensaver_lock": {
     "title": "settingScreensaverFaceLockTitle",
+    "description": "settingVisionMatchLinkFaceWhoDescription",
+  },
+  "vision_match.link_face_dark_looks": {
+    "title": "settingScreensaverFaceDarkLooksTitle",
+    "description": "settingVisionMatchLinkFaceWhoDescription",
+  },
+  "vision_match.link_face_light": {
+    "title": "settingScreensaverFaceLightTitle",
     "description": "settingVisionMatchLinkFaceWhoDescription",
   },
   "kiosk.face_skip_pin": {

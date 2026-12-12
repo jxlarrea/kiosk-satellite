@@ -14820,6 +14820,46 @@ class UiStringsUk extends UiStrings {
       'Дотик, кнопки, рух, датчики та жести будь-кого іншого більше не вимикають заставку. Kiosk Satellite і Home Assistant усе ще можуть це зробити.';
 
   @override
+  String get settingScreensaverFaceDarkLooksTitle => 'Шукати обличчя в темряві';
+
+  @override
+  String get settingScreensaverFaceDarkLooksDescription =>
+      'Шукати обличчя щосекунди, поки в кімнаті темно, навіть якщо нічого не рухається.';
+
+  @override
+  String get settingScreensaverFaceLightTitle => 'Підсвічування обличчя';
+
+  @override
+  String get settingScreensaverFaceLightDescription =>
+      'Вмикати світло, коли обличчя, що дивиться на кіоск, надто темне для розпізнавання.';
+
+  @override
+  String get settingScreensaverFaceLightSourceTitle => 'Світло';
+
+  @override
+  String get settingScreensaverFaceLightSourceDescription =>
+      'Світло екрана показується поверх заставки. Ліхтарик використовує спалах камери.';
+
+  @override
+  String get screensaverFaceLightScreen => 'Світло екрана';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessTitle =>
+      'Яскравість світла екрана';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessDescription =>
+      'Найбільша яскравість, якої досягає світло екрана.';
+
+  @override
+  String get settingScreensaverFaceLightFadeTitle =>
+      'Плавне ввімкнення світла екрана';
+
+  @override
+  String get settingScreensaverFaceLightFadeDescription =>
+      'Скільки часу світло екрана набирає свою яскравість.';
+
+  @override
   String get settingFacePreviewTitle => 'Показувати попередній перегляд камери';
 
   @override

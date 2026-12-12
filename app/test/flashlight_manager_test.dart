@@ -88,4 +88,37 @@ void main() {
   test('Fleet Management never syncs it', () {
     expect(defs.cameraFlashlight.perDevice, true);
   });
+
+  test('a hold lights it without touching the setting and lets it go', () async {
+    final manager = await start(present: true);
+    expect(await manager.hold(true), isTrue);
+    await pumpEventQueue();
+    expect(sets, [true]);
+    expect(settings.get(defs.cameraFlashlight), isFalse);
+    expect(await manager.hold(false), isTrue);
+    await pumpEventQueue();
+    expect(sets, [true, false]);
+  });
+
+  test('a hold on a light that is on by the setting switches nothing and '
+      'the setting turned off under a hold keeps it lit', () async {
+    final manager = await start(present: true, stored: true);
+    sets.clear();
+    await manager.hold(true);
+    await pumpEventQueue();
+    expect(sets, isEmpty);
+    await settings.set(defs.cameraFlashlight, false);
+    await pumpEventQueue();
+    expect(sets, [true]);
+    await manager.hold(false);
+    await pumpEventQueue();
+    expect(sets, [true, false]);
+  });
+
+  test('no hold on a device without a flash', () async {
+    final manager = await start(present: false);
+    expect(await manager.hold(true), isFalse);
+    await pumpEventQueue();
+    expect(sets, isEmpty);
+  });
 }

@@ -64,15 +64,69 @@ void main() {
     expect(find.byType(VoiceMatchPeopleRow), findsNothing);
   });
 
-  testWidgets('without Face Recognition the group is not there', (
-    tester,
-  ) async {
+  /// A row whose title carries the GC tag: the tag is part of the title's
+  /// text, so the title is not the whole of it.
+  Finder tagged(String title) => find.textContaining(
+    RegExp('^${RegExp.escape(title)}'),
+    findRichText: true,
+  );
+
+  testWidgets('without Face Recognition the group only has Look for faces in '
+      'the dark, which needs no names', (tester) async {
     await open(tester, {
       'ks.vision_match.face_recognition': false,
       'ks.screensaver.face_who': 'people',
+      'ks.screensaver.face_light': true,
+    });
+    expect(find.text('Ground Control Vision Match'), findsOneWidget);
+    expect(tagged('Look for faces in the dark'), findsWidgets);
+    expect(find.text('Detect faces'), findsNothing);
+    expect(tagged('Face light'), findsNothing);
+    expect(tagged('Screen light brightness'), findsNothing);
+    expect(find.byType(VoiceMatchPeopleRow), findsNothing);
+  });
+
+  testWidgets('without Face Detection on Ground Control the group is not '
+      'there', (tester) async {
+    await open(tester, {
+      'ks.vision_match.face_detection': false,
+      'ks.vision_match.face_recognition': true,
+      'ks.screensaver.face_who': 'people',
+      'ks.screensaver.face_dark_looks': true,
+      'ks.screensaver.face_light': true,
     });
     expect(find.text('Ground Control Vision Match'), findsNothing);
+    expect(tagged('Look for faces in the dark'), findsNothing);
     expect(find.text('Detect faces'), findsNothing);
-    expect(find.byType(VoiceMatchPeopleRow), findsNothing);
+    expect(tagged('Face light'), findsNothing);
+  });
+
+  testWidgets('Face light shows its light, brightness and fade once it is '
+      'on, and the screen light rows go with the flashlight', (tester) async {
+    await open(tester, {'ks.vision_match.face_recognition': true});
+    expect(tagged('Face light'), findsWidgets);
+    expect(find.text('Light'), findsNothing);
+    expect(tagged('Screen light brightness'), findsNothing);
+  });
+
+  testWidgets('Face light on with the screen light', (tester) async {
+    await open(tester, {
+      'ks.vision_match.face_recognition': true,
+      'ks.screensaver.face_light': true,
+    });
+    expect(find.text('Light'), findsOneWidget);
+    expect(tagged('Screen light brightness'), findsWidgets);
+    expect(tagged('Screen light fade-in'), findsWidgets);
+  });
+
+  testWidgets('Face light on with the flashlight', (tester) async {
+    await open(tester, {
+      'ks.vision_match.face_recognition': true,
+      'ks.screensaver.face_light': true,
+      'ks.screensaver.face_light_source': 'flashlight',
+    });
+    expect(find.text('Light'), findsOneWidget);
+    expect(tagged('Screen light brightness'), findsNothing);
+    expect(tagged('Screen light fade-in'), findsNothing);
   });
 }

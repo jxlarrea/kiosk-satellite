@@ -911,6 +911,14 @@ class FaceDismissedScreensaver extends AppEvent {
   const FaceDismissedScreensaver();
 }
 
+/// A touch on a screensaver only chosen people dismiss, ignored while none
+/// of them is recognized. Someone is at the kiosk: the motion manager looks
+/// for their face at once with nothing moving, and in a dark room the face
+/// light comes on. Internal.
+class FaceLockTouched extends AppEvent {
+  const FaceLockTouched();
+}
+
 /// Face Recognition: who Ground Control sees at the kiosk, or nobody
 /// ([name] empty), and everyone it names in view ([people], the person at
 /// the kiosk first). Feeds the Face and People in view sensors, Faces that

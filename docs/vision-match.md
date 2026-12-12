@@ -38,13 +38,13 @@ Vision Match runs on [Ground Control](ground-control.md), a Home Assistant app o
 | **Hand Gestures** | | |
 | Enable Hand Gestures | on | Runs palm and finger gesture detection on Ground Control. When it is off, gesture detection runs on the device. |
 | **Used in other settings** | | |
-| Detect faces, Only chosen people dismiss it, Skip the PIN for, Disable Lockdown Mode for, Turn Lockdown Mode back on, Finger gestures for, Focus on who is at the kiosk | | The settings on other pages that use Face Recognition, with their values. Tap one to go to that setting. See [Settings That Work With Ground Control](ground-control.md#settings-that-work-with-ground-control). |
+| Detect faces, Only chosen people dismiss it, Look for faces in the dark, Face light, Skip the PIN for, Disable Lockdown Mode for, Turn Lockdown Mode back on, Finger gestures for, Focus on who is at the kiosk | | The settings on other pages that use Face Recognition, with their values. Tap one to go to that setting. See [Settings That Work With Ground Control](ground-control.md#settings-that-work-with-ground-control). |
 
 Choose the model for each feature in Ground Control under **Settings > Vision Match**. Each feature has a Light and an Accurate model. On an NVIDIA GPU every feature uses Accurate. On a CPU, Face Detection and Hand Gestures use Light. Face Recognition uses Accurate on an x86 CPU or an Apple M-series chip and Light on other ARM CPUs. See [Vision Models](https://github.com/jxlarrea/kiosk-satellite-ground-control/blob/main/docs/vision-match.md#vision-models).
 
 ## How It Works
 
-- **Frames go to Ground Control one at a time and only when something moves in front of the camera.** Each frame is a 640x480 JPEG.
+- **Frames go to Ground Control one at a time and only when something moves in front of the camera.** Each frame is a 640x480 JPEG. With **Look for faces in the dark** on, a frame also goes every second while the room is dark. See [In the Dark](screensavers.md#in-the-dark).
 - **Looks are paced to what the machine running Ground Control can keep up with.** The kiosk looks at most 2 times a second for faces and 4 times a second for hands. With Face Recognition on, it looks up to 5 times a second for the first 2 seconds a face is in view without a name, since a name often takes a second look.
 - **A feature on Ground Control also works on devices that can't run it on their own.** Examples are Android 7 devices for any feature and x86 devices for Hand Gestures.
 - **When Ground Control doesn't answer,** looks for the features on Ground Control wait until it answers again. The log records this once. The models on the device run only for a feature that is turned off on this page.
@@ -91,6 +91,8 @@ With Face Recognition on, these settings on other pages can act on who is at the
 | --- | --- | --- |
 | Detect faces | **Settings > Screensaver > Face Detection** | Only the chosen people dismiss or postpone the screensaver. See [Screensavers](screensavers.md#ground-control-vision-match). |
 | Only chosen people dismiss it | **Settings > Screensaver > Face Detection** | Nothing at the kiosk but a chosen person's face dismisses the screensaver. Kiosk Satellite and Home Assistant still can. See [Only chosen people dismiss it](screensavers.md#only-chosen-people-dismiss-it). |
+| Look for faces in the dark | **Settings > Screensaver > Face Detection** | Faces are checked every second in a dark room without waiting for motion. See [In the Dark](screensavers.md#in-the-dark). |
+| Face light | **Settings > Screensaver > Face Detection** | A screen light or the flashlight turns on when a face is too dark to recognize. See [In the Dark](screensavers.md#in-the-dark). |
 | Skip the PIN for | **Settings > Kiosk Mode** | The menu opens after the exit gesture without the PIN for the chosen people. See [Kiosk Mode](kiosk.md#ground-control-vision-match). |
 | Finger gestures for | **Settings > Gestures** | Show fingers gestures run only while one of the chosen people is recognized. See [Show Fingers](gestures.md#show-fingers). |
 | Detect faces | **Settings > Screensaver > At a Glance** | An entity's tap action runs only while one of the chosen people is recognized. See [At a Glance](at-a-glance.md#ground-control-vision-match). |

@@ -14019,6 +14019,42 @@ class UiStringsZh extends UiStrings {
       '其他人的触摸、按键、移动、传感器和手势不再关闭屏保。Kiosk Satellite 和 Home Assistant 仍可关闭。';
 
   @override
+  String get settingScreensaverFaceDarkLooksTitle => '在黑暗中检测人脸';
+
+  @override
+  String get settingScreensaverFaceDarkLooksDescription =>
+      '房间较暗时，即使没有任何移动，也每秒检测一次人脸。';
+
+  @override
+  String get settingScreensaverFaceLightTitle => '面部补光';
+
+  @override
+  String get settingScreensaverFaceLightDescription =>
+      '当看向 Kiosk 的面部太暗而无法识别时，打开灯光。';
+
+  @override
+  String get settingScreensaverFaceLightSourceTitle => '灯光';
+
+  @override
+  String get settingScreensaverFaceLightSourceDescription =>
+      '屏幕补光会显示在屏保之上。手电筒即摄像头闪光灯。';
+
+  @override
+  String get screensaverFaceLightScreen => '屏幕补光';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessTitle => '屏幕补光亮度';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessDescription => '屏幕补光的最高亮度。';
+
+  @override
+  String get settingScreensaverFaceLightFadeTitle => '屏幕补光渐亮时间';
+
+  @override
+  String get settingScreensaverFaceLightFadeDescription => '屏幕补光达到设定亮度所需的时间。';
+
+  @override
   String get settingFacePreviewTitle => '显示摄像头预览';
 
   @override
@@ -32881,6 +32917,42 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get settingScreensaverFaceLockDescription =>
       '其他人的触摸、按键、移动、传感器和手势不再关闭屏保。Kiosk Satellite 和 Home Assistant 仍可关闭。';
+
+  @override
+  String get settingScreensaverFaceDarkLooksTitle => '在黑暗中检测人脸';
+
+  @override
+  String get settingScreensaverFaceDarkLooksDescription =>
+      '房间较暗时，即使没有任何移动，也每秒检测一次人脸。';
+
+  @override
+  String get settingScreensaverFaceLightTitle => '面部补光';
+
+  @override
+  String get settingScreensaverFaceLightDescription =>
+      '当看向 Kiosk 的面部太暗而无法识别时，打开灯光。';
+
+  @override
+  String get settingScreensaverFaceLightSourceTitle => '灯光';
+
+  @override
+  String get settingScreensaverFaceLightSourceDescription =>
+      '屏幕补光会显示在屏保之上。手电筒即摄像头闪光灯。';
+
+  @override
+  String get screensaverFaceLightScreen => '屏幕补光';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessTitle => '屏幕补光亮度';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessDescription => '屏幕补光的最高亮度。';
+
+  @override
+  String get settingScreensaverFaceLightFadeTitle => '屏幕补光渐亮时间';
+
+  @override
+  String get settingScreensaverFaceLightFadeDescription => '屏幕补光达到设定亮度所需的时间。';
 
   @override
   String get settingFacePreviewTitle => '显示摄像头预览';

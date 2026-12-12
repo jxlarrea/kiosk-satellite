@@ -6726,6 +6726,117 @@ const screensaverFaceLock = SettingDef<bool>(
   groundControl: 'vision',
 );
 
+/// Ground Control Vision Match > Look for faces in the dark: a face look a
+/// second goes to Ground Control while the camera's frame is dark, with
+/// nothing moving. The motion gate needs a change a person standing in a
+/// dark room does not make, so the kiosk did not look at someone waiting in
+/// front of it until they moved. Off by default: a kiosk in a dark room
+/// then sends looks all night.
+const screensaverFaceDarkLooks = SettingDef<bool>(
+  key: 'screensaver.face_dark_looks',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Look for faces in the dark',
+  description:
+      'Check for faces every second while the room is dark, even when '
+      'nothing moves.',
+  category: 'Screensaver',
+  section: 'Ground Control Vision Match',
+  subpage: 'Face Detection',
+  alsoDependsOn: 'vision_match.face_detection',
+  groundControl: 'vision',
+);
+
+/// Ground Control Vision Match > Face light: a light for a face that is too
+/// dark to recognize (FaceLight). Ground Control asks for it when a face
+/// looking at the kiosk is close, dark and partly matches someone enrolled
+/// but still has no name. A touch on a screensaver only chosen people
+/// dismiss turns it on in a dark room too. Off by default and per device,
+/// with its brightness and its fade: a light that comes on by itself is
+/// chosen room by room, and what is gentle on one panel is not on another.
+const screensaverFaceLight = SettingDef<bool>(
+  key: 'screensaver.face_light',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Face light',
+  description:
+      'Turn on a light when a face looking at the kiosk is too dark to '
+      'recognize.',
+  category: 'Screensaver',
+  section: 'Ground Control Vision Match',
+  subpage: 'Face Detection',
+  alsoDependsOn: 'vision_match.face_recognition',
+  perDevice: true,
+  groundControl: 'vision',
+);
+
+/// The light the face light turns on: a soft white view over the
+/// screensaver or the camera flash. Hidden where the device has no flash
+/// (deviceHiddenKeys, filled at boot by FaceLight), which leaves the screen
+/// light. Per device: it is a pick of this kiosk's hardware and of where
+/// its flash points.
+const screensaverFaceLightSource = SettingDef<String>(
+  key: 'screensaver.face_light_source',
+  type: SettingType.select,
+  defaultValue: 'screen',
+  title: 'Light',
+  description:
+      'The screen light shows over the screensaver. The flashlight is the '
+      'camera flash.',
+  category: 'Screensaver',
+  section: 'Ground Control Vision Match',
+  subpage: 'Face Detection',
+  options: ['screen', 'flashlight'],
+  optionLabels: {'screen': 'Screen light', 'flashlight': 'Flashlight'},
+  perDevice: true,
+  dependsOn: 'screensaver.face_light',
+  groundControl: 'vision',
+);
+
+/// The panel brightness the screen light stops at. Low by default: it comes
+/// on in a dark room, where a little light is a lot.
+const screensaverFaceLightBrightness = SettingDef<num>(
+  key: 'screensaver.face_light_brightness',
+  type: SettingType.number,
+  defaultValue: 0.25,
+  title: 'Screen light brightness',
+  description: 'The brightest the screen light gets.',
+  category: 'Screensaver',
+  section: 'Ground Control Vision Match',
+  subpage: 'Face Detection',
+  min: 0.05,
+  max: 1,
+  step: 0.05,
+  unit: '%',
+  dependsOn: 'screensaver.face_light_source',
+  dependsOnValue: 'screen',
+  alsoDependsOn: 'screensaver.face_light',
+  perDevice: true,
+  groundControl: 'vision',
+);
+
+/// How long the screen light takes to fade in, so it never comes on as a
+/// flash.
+const screensaverFaceLightFade = SettingDef<num>(
+  key: 'screensaver.face_light_fade',
+  type: SettingType.number,
+  defaultValue: 3,
+  title: 'Screen light fade-in',
+  description: 'How long the screen light takes to reach its brightness.',
+  category: 'Screensaver',
+  section: 'Ground Control Vision Match',
+  subpage: 'Face Detection',
+  min: 0,
+  max: 10,
+  step: 0.5,
+  unit: 's',
+  dependsOn: 'screensaver.face_light_source',
+  dependsOnValue: 'screen',
+  alsoDependsOn: 'screensaver.face_light',
+  perDevice: true,
+  groundControl: 'vision',
+);
+
 const facePreviewSeconds = SettingDef<num>(
   key: 'face.preview_seconds',
   type: SettingType.number,
@@ -9068,6 +9179,32 @@ const visionMatchLinkScreensaverLock = SettingDef<String>(
   section: 'Used in other settings',
   dependsOn: 'vision_match.face_recognition',
   linksTo: 'screensaver.face_lock',
+);
+
+const visionMatchLinkFaceDarkLooks = SettingDef<String>(
+  key: 'vision_match.link_face_dark_looks',
+  type: SettingType.string,
+  defaultValue: '',
+  title: 'Look for faces in the dark',
+  description: 'Screensaver > Face Detection > Ground Control Vision Match',
+  category: 'Ground Control',
+  subpage: 'Vision Match',
+  section: 'Used in other settings',
+  dependsOn: 'vision_match.face_detection',
+  linksTo: 'screensaver.face_dark_looks',
+);
+
+const visionMatchLinkFaceLight = SettingDef<String>(
+  key: 'vision_match.link_face_light',
+  type: SettingType.string,
+  defaultValue: '',
+  title: 'Face light',
+  description: 'Screensaver > Face Detection > Ground Control Vision Match',
+  category: 'Ground Control',
+  subpage: 'Vision Match',
+  section: 'Used in other settings',
+  dependsOn: 'vision_match.face_recognition',
+  linksTo: 'screensaver.face_light',
 );
 
 const visionMatchLinkKioskPin = SettingDef<String>(
@@ -17036,6 +17173,11 @@ const List<SettingDef<Object>> allSettings = [
   screensaverFaceWho,
   screensaverFacePeople,
   screensaverFaceLock,
+  screensaverFaceDarkLooks,
+  screensaverFaceLight,
+  screensaverFaceLightSource,
+  screensaverFaceLightBrightness,
+  screensaverFaceLightFade,
   faceSensitivity,
   facePreview,
   facePreviewSeconds,
@@ -17175,6 +17317,8 @@ const List<SettingDef<Object>> allSettings = [
   // Used in other settings stays the last group on the page.
   visionMatchLinkFaceWho,
   visionMatchLinkScreensaverLock,
+  visionMatchLinkFaceDarkLooks,
+  visionMatchLinkFaceLight,
   visionMatchLinkKioskPin,
   visionMatchLinkLockdownDisable,
   visionMatchLinkLockdownRelock,

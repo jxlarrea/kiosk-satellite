@@ -14767,6 +14767,47 @@ class UiStringsVi extends UiStrings {
       'Thao tác chạm, nút bấm, chuyển động, cảm biến và cử chỉ từ người khác sẽ không còn tắt được trình bảo vệ màn hình. Kiosk Satellite và Home Assistant vẫn có thể tắt.';
 
   @override
+  String get settingScreensaverFaceDarkLooksTitle =>
+      'Tìm khuôn mặt trong bóng tối';
+
+  @override
+  String get settingScreensaverFaceDarkLooksDescription =>
+      'Kiểm tra khuôn mặt mỗi giây khi phòng tối, ngay cả khi không có gì chuyển động.';
+
+  @override
+  String get settingScreensaverFaceLightTitle => 'Đèn chiếu khuôn mặt';
+
+  @override
+  String get settingScreensaverFaceLightDescription =>
+      'Bật đèn khi khuôn mặt đang nhìn vào kiosk quá tối để nhận diện.';
+
+  @override
+  String get settingScreensaverFaceLightSourceTitle => 'Đèn';
+
+  @override
+  String get settingScreensaverFaceLightSourceDescription =>
+      'Đèn màn hình hiển thị phía trên trình bảo vệ màn hình. Đèn pin là đèn flash camera.';
+
+  @override
+  String get screensaverFaceLightScreen => 'Đèn màn hình';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessTitle =>
+      'Độ sáng đèn màn hình';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessDescription =>
+      'Độ sáng cao nhất mà đèn màn hình đạt tới.';
+
+  @override
+  String get settingScreensaverFaceLightFadeTitle =>
+      'Thời gian sáng dần của đèn màn hình';
+
+  @override
+  String get settingScreensaverFaceLightFadeDescription =>
+      'Thời gian để đèn màn hình đạt tới độ sáng đã đặt.';
+
+  @override
   String get settingFacePreviewTitle => 'Hiển thị bản xem trước camera';
 
   @override

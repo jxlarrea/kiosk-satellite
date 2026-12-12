@@ -23,5 +23,16 @@
   "screensaverFacePeopleNone": "Iedereen die herkend wordt",
   "screensaverGroundControlVisionMatch": "Ground Control Vision Match",
   "settingScreensaverFaceLockTitle": "Alleen gekozen personen sluiten hem",
-  "settingScreensaverFaceLockDescription": "Aanraken, knoppen, beweging, sensoren en gebaren van iemand anders sluiten de schermbeveiliging niet meer. Kiosk Satellite en Home Assistant kunnen dat nog wel."
+  "settingScreensaverFaceLockDescription": "Aanraken, knoppen, beweging, sensoren en gebaren van iemand anders sluiten de schermbeveiliging niet meer. Kiosk Satellite en Home Assistant kunnen dat nog wel.",
+  "settingScreensaverFaceDarkLooksTitle": "Gezichten zoeken in het donker",
+  "settingScreensaverFaceDarkLooksDescription": "Zoekt elke seconde naar gezichten zolang de kamer donker is, ook als er niets beweegt.",
+  "settingScreensaverFaceLightTitle": "Gezichtslicht",
+  "settingScreensaverFaceLightDescription": "Zet een licht aan wanneer een gezicht dat naar de kiosk kijkt te donker is om te herkennen.",
+  "settingScreensaverFaceLightSourceTitle": "Licht",
+  "settingScreensaverFaceLightSourceDescription": "Het schermlicht wordt over de schermbeveiliging getoond. De zaklamp is de cameraflitser.",
+  "screensaverFaceLightScreen": "Schermlicht",
+  "settingScreensaverFaceLightBrightnessTitle": "Helderheid van het schermlicht",
+  "settingScreensaverFaceLightBrightnessDescription": "De hoogste helderheid die het schermlicht bereikt.",
+  "settingScreensaverFaceLightFadeTitle": "Infaden van het schermlicht",
+  "settingScreensaverFaceLightFadeDescription": "Hoe lang het schermlicht erover doet om zijn helderheid te bereiken."
 }

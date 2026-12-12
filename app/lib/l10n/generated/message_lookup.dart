@@ -4575,6 +4575,26 @@ final _messages = <String, String Function(UiStrings)>{
   'settingScreensaverFaceLockTitle': (s) => s.settingScreensaverFaceLockTitle,
   'settingScreensaverFaceLockDescription': (s) =>
       s.settingScreensaverFaceLockDescription,
+  'settingScreensaverFaceDarkLooksTitle': (s) =>
+      s.settingScreensaverFaceDarkLooksTitle,
+  'settingScreensaverFaceDarkLooksDescription': (s) =>
+      s.settingScreensaverFaceDarkLooksDescription,
+  'settingScreensaverFaceLightTitle': (s) => s.settingScreensaverFaceLightTitle,
+  'settingScreensaverFaceLightDescription': (s) =>
+      s.settingScreensaverFaceLightDescription,
+  'settingScreensaverFaceLightSourceTitle': (s) =>
+      s.settingScreensaverFaceLightSourceTitle,
+  'settingScreensaverFaceLightSourceDescription': (s) =>
+      s.settingScreensaverFaceLightSourceDescription,
+  'screensaverFaceLightScreen': (s) => s.screensaverFaceLightScreen,
+  'settingScreensaverFaceLightBrightnessTitle': (s) =>
+      s.settingScreensaverFaceLightBrightnessTitle,
+  'settingScreensaverFaceLightBrightnessDescription': (s) =>
+      s.settingScreensaverFaceLightBrightnessDescription,
+  'settingScreensaverFaceLightFadeTitle': (s) =>
+      s.settingScreensaverFaceLightFadeTitle,
+  'settingScreensaverFaceLightFadeDescription': (s) =>
+      s.settingScreensaverFaceLightFadeDescription,
   'settingFacePreviewTitle': (s) => s.settingFacePreviewTitle,
   'settingFacePreviewDescription': (s) => s.settingFacePreviewDescription,
   'settingFacePreviewSecondsTitle': (s) => s.settingFacePreviewSecondsTitle,

@@ -14917,6 +14917,46 @@ class UiStringsEs extends UiStrings {
       'El toque, los botones, el movimiento, los sensores y los gestos de cualquier otra persona ya no cierran el protector de pantalla. Kiosk Satellite y Home Assistant sí pueden.';
 
   @override
+  String get settingScreensaverFaceDarkLooksTitle => 'Buscar rostros a oscuras';
+
+  @override
+  String get settingScreensaverFaceDarkLooksDescription =>
+      'Busca rostros cada segundo mientras la habitación está a oscuras, aunque nada se mueva.';
+
+  @override
+  String get settingScreensaverFaceLightTitle => 'Luz para rostros';
+
+  @override
+  String get settingScreensaverFaceLightDescription =>
+      'Enciende una luz cuando un rostro que mira al kiosko está demasiado oscuro para reconocerlo.';
+
+  @override
+  String get settingScreensaverFaceLightSourceTitle => 'Luz';
+
+  @override
+  String get settingScreensaverFaceLightSourceDescription =>
+      'La luz de pantalla se muestra sobre el protector de pantalla. La linterna es el flash de la cámara.';
+
+  @override
+  String get screensaverFaceLightScreen => 'Luz de pantalla';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessTitle =>
+      'Brillo de la luz de pantalla';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessDescription =>
+      'El brillo máximo que alcanza la luz de pantalla.';
+
+  @override
+  String get settingScreensaverFaceLightFadeTitle =>
+      'Encendido gradual de la luz de pantalla';
+
+  @override
+  String get settingScreensaverFaceLightFadeDescription =>
+      'Cuánto tarda la luz de pantalla en alcanzar su brillo.';
+
+  @override
   String get settingFacePreviewTitle => 'Mostrar vista previa de la cámara';
 
   @override

@@ -23,5 +23,16 @@
   "screensaverFacePeopleNone": "Любой распознанный человек",
   "screensaverGroundControlVisionMatch": "Ground Control Vision Match",
   "settingScreensaverFaceLockTitle": "Закрывают только выбранные люди",
-  "settingScreensaverFaceLockDescription": "Касания, кнопки, движение, датчики и жесты других людей больше не закрывают заставку. Kiosk Satellite и Home Assistant по-прежнему могут."
+  "settingScreensaverFaceLockDescription": "Касания, кнопки, движение, датчики и жесты других людей больше не закрывают заставку. Kiosk Satellite и Home Assistant по-прежнему могут.",
+  "settingScreensaverFaceDarkLooksTitle": "Искать лица в темноте",
+  "settingScreensaverFaceDarkLooksDescription": "Искать лица каждую секунду, пока в комнате темно, даже если ничего не движется.",
+  "settingScreensaverFaceLightTitle": "Подсветка лица",
+  "settingScreensaverFaceLightDescription": "Включать свет, когда лицо, смотрящее на киоск, слишком темное для распознавания.",
+  "settingScreensaverFaceLightSourceTitle": "Свет",
+  "settingScreensaverFaceLightSourceDescription": "Свет экрана показывается поверх заставки. Фонарик использует вспышку камеры.",
+  "screensaverFaceLightScreen": "Свет экрана",
+  "settingScreensaverFaceLightBrightnessTitle": "Яркость света экрана",
+  "settingScreensaverFaceLightBrightnessDescription": "Наибольшая яркость, которой достигает свет экрана.",
+  "settingScreensaverFaceLightFadeTitle": "Плавное включение света экрана",
+  "settingScreensaverFaceLightFadeDescription": "За какое время свет экрана набирает свою яркость."
 }

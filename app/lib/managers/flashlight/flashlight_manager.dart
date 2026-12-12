@@ -16,6 +16,10 @@ import '../settings/settings_manager.dart';
 /// the quick settings tile, comes back as `changed` and lands in the
 /// setting, so every surface shows the light as it is.
 ///
+/// The face light (FaceLight) borrows the light with [hold] without
+/// touching the setting: the light is on while the setting or the hold
+/// asks for it.
+///
 /// On a device without a flash the Flashlight group is hidden everywhere
 /// and nothing runs.
 class FlashlightManager extends Manager {
@@ -26,6 +30,9 @@ class FlashlightManager extends Manager {
 
   bool _present = false;
   bool get present => _present;
+
+  /// Whether the face light has the light on for itself.
+  bool _held = false;
   StreamSubscription<SettingChanged>? _sub;
 
   @override
@@ -62,11 +69,22 @@ class FlashlightManager extends Manager {
     });
     _sub = bus.on<SettingChanged>().listen((e) {
       if (e.key == defs.cameraFlashlight.key) {
-        unawaited(_apply(e.value == true));
+        unawaited(_apply(e.value == true || _held));
       }
     });
     // Off at boot leaves the light alone: something else may have it on.
     if (_settings.get(defs.cameraFlashlight)) await _apply(true);
+  }
+
+  /// Turn the light on for a while or let it go back to what the setting
+  /// says. False on a device without a flash.
+  Future<bool> hold(bool on) async {
+    if (!_present) return false;
+    if (_held == on) return true;
+    _held = on;
+    // On by the setting already: nothing to switch either way.
+    if (!_settings.get(defs.cameraFlashlight)) await _apply(on);
+    return true;
   }
 
   Future<void> _apply(bool on) async {

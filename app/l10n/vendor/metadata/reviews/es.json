@@ -30188,5 +30188,60 @@
     "source": "4507a5fc91db5a2a048d6430f3d1e22fa9720ae887817c5574c3b1071579296d",
     "translation": "4c6c13236013807a178d6f12a5c165b298769c1b4c3d149cdc3a9a375002d916",
     "author": "Xavier Larrea"
+  },
+  "settingScreensaverFaceDarkLooksTitle": {
+    "source": "352092892c13403ad6e9b8c9cf9cd317a2b2c664ebc62a0bff7f3b6816f15393",
+    "translation": "bf3d294c7b5c7f310d8b4098d9a63b0da630548fffd9c5124dcb18684ccfd495",
+    "author": "Xavier Larrea"
+  },
+  "settingScreensaverFaceLightSourceDescription": {
+    "source": "fed22d5ff24ca2b327fbfbfa83e9dcf939da5200a9296467ee2a58f5043ffe7f",
+    "translation": "458700994cee0907471507d7eb7c6fe8d6a1979d71101135761b052aceda7713",
+    "author": "Xavier Larrea"
+  },
+  "settingScreensaverFaceLightDescription": {
+    "source": "75bdad778451f48873834a605738fad20398749775ecc5deb5430ac831cbdf35",
+    "translation": "030fbe98c7d0ae1d7cdb15ce1c349c511d6767e4a9527783967170e2a6553a48",
+    "author": "Xavier Larrea"
+  },
+  "settingScreensaverFaceLightFadeDescription": {
+    "source": "9fc7bd67d20727a1e3248b279dbd67b4c3ce25a78aa9e0f654a4637973e0342b",
+    "translation": "9e48fa32a981f0435f3c18f02e59af7538bec13047f200617abc0b2d1572fac9",
+    "author": "Xavier Larrea"
+  },
+  "settingScreensaverFaceLightBrightnessDescription": {
+    "source": "14a28f5250dff33236566df2e4874d143a334d7f444781a11553592bae706c95",
+    "translation": "e887de5b345bb14521d7cbe87b098261a7e60dd226e6c72418c57ecc01aa5170",
+    "author": "Xavier Larrea"
+  },
+  "screensaverFaceLightScreen": {
+    "source": "1471a2772f2fc74294d714ba96c64c9b9ad9d682d0ff67750159ad452fe54765",
+    "translation": "b399a53c62aa039ece3e1393c9cba55cfc8c0159000b74abb25d8718faf79186",
+    "author": "Xavier Larrea"
+  },
+  "settingScreensaverFaceDarkLooksDescription": {
+    "source": "b77bfc63552c5afeb52a24788752afc405b6f4f24eb8d249ec0de7619490ab48",
+    "translation": "e96208d82c135aa0da9bb13db9d63cec8f28785f72fab62eb20b3b11e20e9652",
+    "author": "Xavier Larrea"
+  },
+  "settingScreensaverFaceLightFadeTitle": {
+    "source": "e07042539a9e8377515a24af217fc1a1d91b50e4d0ea8dc328c3825c6b9cf4c3",
+    "translation": "e14c1dbd36ef169b1fc39c6911cc9dd151aa125d3f87efc9c00aaad98afadf47",
+    "author": "Xavier Larrea"
+  },
+  "settingScreensaverFaceLightSourceTitle": {
+    "source": "e6f2808b935ebdb9c8068134967c42ff5ea30605d5438674c80c61d157b53482",
+    "translation": "10ee0862a25f22b9fa72fe548fb258a4a6b025618fe45f026ad97356deb9757f",
+    "author": "Xavier Larrea"
+  },
+  "settingScreensaverFaceLightTitle": {
+    "source": "6fc177d2ebd8b899669129487faede0ac8b38051c2135cad026d9dc247dbbd1f",
+    "translation": "776d207396f0d69c695e9a5b974efc6e42693d12e6e9145a4d03e2b95f1eaa97",
+    "author": "Xavier Larrea"
+  },
+  "settingScreensaverFaceLightBrightnessTitle": {
+    "source": "23639358ed8421078a0f340f50bad74abd6be395decfca85b5e57ba5683b0a23",
+    "translation": "e2d4bd12144d64eb65c28afcf3f5524e368c6aca42857efd955cf83aafc38aa8",
+    "author": "Xavier Larrea"
   }
 }

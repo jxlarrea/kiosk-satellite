@@ -52,6 +52,24 @@ class NativeMotion {
   static Future<void> visionReady(double? face, double? hands) => _control
       .invokeMethod<void>('visionReady', {'face': face, 'hands': hands});
 
+  /// Hold the vision gate of a running session open for [duration] with
+  /// nothing moving, so its paced face looks go on: after a touch on a
+  /// screensaver that waits for a face and while the face light is on.
+  /// Answers the frame's average brightness out of 255, or null with no
+  /// frame analyzed yet or no session. Throws where the plugin is missing;
+  /// callers treat that as best effort.
+  static Future<int?> visionNudge(Duration duration) async {
+    final answer = await _control.invokeMapMethod<String, Object?>(
+      'visionNudge',
+      {'ms': duration.inMilliseconds},
+    );
+    return (answer?['mean'] as num?)?.toInt();
+  }
+
+  /// A frame darker than this on average, out of 255, is a dark room
+  /// (DARK_FRAME_MEAN in CameraMotion.kt).
+  static const darkFrameMean = 40;
+
   /// Vision Match: Ground Control's answer to a look ([VisionLook.id]):
   /// `faces` and `hand` as the vision socket sent them, or `failed: true`
   /// when the look got no answer. Throws where the plugin is missing;
@@ -73,6 +91,7 @@ class NativeMotion {
     bool fingers = false,
     bool remoteFaces = false,
     bool remoteHands = false,
+    bool darkLooks = false,
     bool enroll = false,
     bool paused = false,
     bool handsHeld = false,
@@ -114,6 +133,9 @@ class NativeMotion {
           // vision tick instead of running its own models for them.
           'remoteFaces': remoteFaces,
           'remoteHands': remoteHands,
+          // Look for faces in the dark: a face look a second to Ground
+          // Control while the frame is dark, with nothing moving.
+          if (darkLooks) 'darkLooks': true,
           // Face Recognition's guided capture: a frame every quarter second.
           if (enroll) 'enroll': true,
           // Whether a voice interaction is running as the session starts

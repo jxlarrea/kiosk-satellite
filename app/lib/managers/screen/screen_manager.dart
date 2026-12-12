@@ -105,9 +105,15 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
 
   /// The level an alarm's sunrise has put on the panel, or null. While
   /// set, every other write is remembered in [_heldLevel] instead of
-  /// landing, and that level comes back when the alarm lets go.
+  /// landing, and that level comes back when the alarm lets go. The face
+  /// light's screen light holds the panel the same way
+  /// ([_faceLightHolds]) and makes way for an alarm.
   double? _alarmLevel;
   double? _heldLevel;
+
+  /// Whether the level in [_alarmLevel] is the face light's and not an
+  /// alarm's.
+  bool _faceLightHolds = false;
 
   @override
   Future<void> init() async {
@@ -400,19 +406,40 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
           handler: (p) async {
             final level = (p['level'] as num?)?.toDouble();
             if (level == null) {
-              if (_alarmLevel == null) return const CommandResult.ok();
-              _alarmLevel = null;
-              final back = _heldLevel ?? _lastWrittenBeforeAlarm;
-              _heldLevel = null;
-              _lastWrittenBeforeAlarm = null;
-              if (back != null) await _write(back);
+              // The face light's hold is not the alarm's to end.
+              if (_faceLightHolds) return const CommandResult.ok();
+              await _releasePanel();
               return const CommandResult.ok();
             }
-            if (_alarmLevel == null) {
-              _lastWrittenBeforeAlarm = _lastWritten ?? await _readPanel();
+            // An alarm takes the panel over from the face light and gives
+            // back what the face light would have.
+            _faceLightHolds = false;
+            await _holdPanel(level);
+            return const CommandResult.ok();
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'faceLightBrightness',
+          description:
+              "The face light's screen light takes the panel: a level "
+              '0..1 to show or null to hand it back to whatever set it '
+              'last. Refused while an alarm holds the panel.',
+          params: const {'level': '0..1 or null to let go'},
+          handler: (p) async {
+            final level = (p['level'] as num?)?.toDouble();
+            if (level == null) {
+              if (!_faceLightHolds) return const CommandResult.ok();
+              _faceLightHolds = false;
+              await _releasePanel();
+              return const CommandResult.ok();
             }
-            _alarmLevel = level.clamp(0.0, 1.0);
-            await _write(_alarmLevel!, alarm: true);
+            if (_alarmLevel != null && !_faceLightHolds) {
+              return const CommandResult.fail('An alarm holds the panel.');
+            }
+            _faceLightHolds = true;
+            await _holdPanel(level);
             return const CommandResult.ok();
           },
         ),
@@ -908,6 +935,27 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
     if (!await _write(panel)) return false;
     bus.publish(BrightnessChanged(level: _levelFor(panel), panel: panel));
     return true;
+  }
+
+  /// Put [level] on the panel and keep every other write from it until
+  /// [_releasePanel].
+  Future<void> _holdPanel(double level) async {
+    if (_alarmLevel == null) {
+      _lastWrittenBeforeAlarm = _lastWritten ?? await _readPanel();
+    }
+    _alarmLevel = level.clamp(0.0, 1.0);
+    await _write(_alarmLevel!, alarm: true);
+  }
+
+  /// Hand the panel back: the last level something else asked for while it
+  /// was held, else the one from before.
+  Future<void> _releasePanel() async {
+    if (_alarmLevel == null) return;
+    _alarmLevel = null;
+    final back = _heldLevel ?? _lastWrittenBeforeAlarm;
+    _heldLevel = null;
+    _lastWrittenBeforeAlarm = null;
+    if (back != null) await _write(back);
   }
 
   Future<bool> _write(double level, {bool alarm = false}) async {

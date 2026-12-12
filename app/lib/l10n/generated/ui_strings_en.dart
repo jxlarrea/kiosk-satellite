@@ -14665,6 +14665,46 @@ class UiStringsEn extends UiStrings {
       'Touch, buttons, motion, sensors and gestures from anyone else no longer dismiss the screensaver. Kiosk Satellite and Home Assistant still can.';
 
   @override
+  String get settingScreensaverFaceDarkLooksTitle =>
+      'Look for faces in the dark';
+
+  @override
+  String get settingScreensaverFaceDarkLooksDescription =>
+      'Check for faces every second while the room is dark, even when nothing moves.';
+
+  @override
+  String get settingScreensaverFaceLightTitle => 'Face light';
+
+  @override
+  String get settingScreensaverFaceLightDescription =>
+      'Turn on a light when a face looking at the kiosk is too dark to recognize.';
+
+  @override
+  String get settingScreensaverFaceLightSourceTitle => 'Light';
+
+  @override
+  String get settingScreensaverFaceLightSourceDescription =>
+      'The screen light shows over the screensaver. The flashlight is the camera flash.';
+
+  @override
+  String get screensaverFaceLightScreen => 'Screen light';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessTitle =>
+      'Screen light brightness';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessDescription =>
+      'The brightest the screen light gets.';
+
+  @override
+  String get settingScreensaverFaceLightFadeTitle => 'Screen light fade-in';
+
+  @override
+  String get settingScreensaverFaceLightFadeDescription =>
+      'How long the screen light takes to reach its brightness.';
+
+  @override
   String get settingFacePreviewTitle => 'Show camera preview';
 
   @override

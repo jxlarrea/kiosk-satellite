@@ -77,6 +77,7 @@ import 'dlna_media_overlay.dart';
 import 'camera_view_overlay.dart';
 import 'code_scanner.dart';
 import 'face_preview_overlay.dart';
+import 'face_light_overlay.dart';
 import 'recognition_card_overlay.dart';
 import 'companion_settings.dart';
 import 'fleet_settings.dart';
@@ -2526,6 +2527,10 @@ class _KioskScreenState extends State<KioskScreen>
                           glanceThrough: through,
                         ),
                       ),
+                    // Vision Match > Face light: its screen light, over the
+                    // screensaver and the shield and under the recognition
+                    // cards, so the card of who was recognized shows on it.
+                    FaceLightOverlay(light: c.faceLight),
                     // Vision Match > Recognition cards: over everything but
                     // an alarm, including the lockdown shield and the voice
                     // overlay, so the person in front sees when Face

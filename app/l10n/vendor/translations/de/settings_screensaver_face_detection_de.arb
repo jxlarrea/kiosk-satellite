@@ -23,5 +23,16 @@
   "screensaverFacePeopleNone": "Alle erkannten Personen",
   "screensaverGroundControlVisionMatch": "Ground Control Vision Match",
   "settingScreensaverFaceLockTitle": "Nur ausgewählte Personen schließen ihn",
-  "settingScreensaverFaceLockDescription": "Berührungen, Tasten, Bewegung, Sensoren und Gesten anderer Personen schließen den Bildschirmschoner nicht mehr. Kiosk Satellite und Home Assistant können es weiterhin."
+  "settingScreensaverFaceLockDescription": "Berührungen, Tasten, Bewegung, Sensoren und Gesten anderer Personen schließen den Bildschirmschoner nicht mehr. Kiosk Satellite und Home Assistant können es weiterhin.",
+  "settingScreensaverFaceDarkLooksTitle": "Gesichter im Dunkeln suchen",
+  "settingScreensaverFaceDarkLooksDescription": "Sucht jede Sekunde nach Gesichtern, solange der Raum dunkel ist, auch wenn sich nichts bewegt.",
+  "settingScreensaverFaceLightTitle": "Gesichtslicht",
+  "settingScreensaverFaceLightDescription": "Schaltet ein Licht ein, wenn ein Gesicht, das auf den Kiosk blickt, zu dunkel zum Erkennen ist.",
+  "settingScreensaverFaceLightSourceTitle": "Licht",
+  "settingScreensaverFaceLightSourceDescription": "Das Bildschirmlicht wird über dem Bildschirmschoner angezeigt. Die Taschenlampe ist der Kamerablitz.",
+  "screensaverFaceLightScreen": "Bildschirmlicht",
+  "settingScreensaverFaceLightBrightnessTitle": "Helligkeit des Bildschirmlichts",
+  "settingScreensaverFaceLightBrightnessDescription": "Die höchste Helligkeit, die das Bildschirmlicht erreicht.",
+  "settingScreensaverFaceLightFadeTitle": "Einblenden des Bildschirmlichts",
+  "settingScreensaverFaceLightFadeDescription": "Wie lange das Bildschirmlicht braucht, um seine Helligkeit zu erreichen."
 }

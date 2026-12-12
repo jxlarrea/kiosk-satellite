@@ -63,6 +63,8 @@ class HeadlessSettings {
     defs.visionMatchFaceConfirmsVoice.key,
     defs.visionMatchLinkFaceWho.key,
     defs.visionMatchLinkScreensaverLock.key,
+    defs.visionMatchLinkFaceDarkLooks.key,
+    defs.visionMatchLinkFaceLight.key,
     defs.visionMatchShowArrivals.key,
     defs.visionMatchShowActions.key,
     defs.visionMatchCardPosition.key,

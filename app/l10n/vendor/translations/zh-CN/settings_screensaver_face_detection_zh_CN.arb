@@ -23,5 +23,16 @@
   "screensaverFacePeopleNone": "任何已识别的人",
   "screensaverGroundControlVisionMatch": "Ground Control Vision Match",
   "settingScreensaverFaceLockTitle": "仅指定人员可关闭",
-  "settingScreensaverFaceLockDescription": "其他人的触摸、按键、移动、传感器和手势不再关闭屏保。Kiosk Satellite 和 Home Assistant 仍可关闭。"
+  "settingScreensaverFaceLockDescription": "其他人的触摸、按键、移动、传感器和手势不再关闭屏保。Kiosk Satellite 和 Home Assistant 仍可关闭。",
+  "settingScreensaverFaceDarkLooksTitle": "在黑暗中检测人脸",
+  "settingScreensaverFaceDarkLooksDescription": "房间较暗时，即使没有任何移动，也每秒检测一次人脸。",
+  "settingScreensaverFaceLightTitle": "面部补光",
+  "settingScreensaverFaceLightDescription": "当看向 Kiosk 的面部太暗而无法识别时，打开灯光。",
+  "settingScreensaverFaceLightSourceTitle": "灯光",
+  "settingScreensaverFaceLightSourceDescription": "屏幕补光会显示在屏保之上。手电筒即摄像头闪光灯。",
+  "screensaverFaceLightScreen": "屏幕补光",
+  "settingScreensaverFaceLightBrightnessTitle": "屏幕补光亮度",
+  "settingScreensaverFaceLightBrightnessDescription": "屏幕补光的最高亮度。",
+  "settingScreensaverFaceLightFadeTitle": "屏幕补光渐亮时间",
+  "settingScreensaverFaceLightFadeDescription": "屏幕补光达到设定亮度所需的时间。"
 }

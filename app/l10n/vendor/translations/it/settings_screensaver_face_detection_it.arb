@@ -23,5 +23,16 @@
   "screensaverFacePeopleNone": "Chiunque venga riconosciuto",
   "screensaverGroundControlVisionMatch": "Ground Control Vision Match",
   "settingScreensaverFaceLockTitle": "Solo le persone scelte lo chiudono",
-  "settingScreensaverFaceLockDescription": "Il tocco, i pulsanti, il movimento, i sensori e i gesti di chiunque altro non chiudono più il salvaschermo. Kiosk Satellite e Home Assistant possono ancora farlo."
+  "settingScreensaverFaceLockDescription": "Il tocco, i pulsanti, il movimento, i sensori e i gesti di chiunque altro non chiudono più il salvaschermo. Kiosk Satellite e Home Assistant possono ancora farlo.",
+  "settingScreensaverFaceDarkLooksTitle": "Cerca i volti al buio",
+  "settingScreensaverFaceDarkLooksDescription": "Cerca i volti ogni secondo mentre la stanza è al buio, anche se nulla si muove.",
+  "settingScreensaverFaceLightTitle": "Luce per il volto",
+  "settingScreensaverFaceLightDescription": "Accende una luce quando un volto che guarda il kiosk è troppo scuro per essere riconosciuto.",
+  "settingScreensaverFaceLightSourceTitle": "Luce",
+  "settingScreensaverFaceLightSourceDescription": "La luce dello schermo viene mostrata sopra il salvaschermo. La torcia è il flash della fotocamera.",
+  "screensaverFaceLightScreen": "Luce dello schermo",
+  "settingScreensaverFaceLightBrightnessTitle": "Luminosità della luce dello schermo",
+  "settingScreensaverFaceLightBrightnessDescription": "La luminosità massima raggiunta dalla luce dello schermo.",
+  "settingScreensaverFaceLightFadeTitle": "Accensione graduale della luce dello schermo",
+  "settingScreensaverFaceLightFadeDescription": "Quanto tempo impiega la luce dello schermo a raggiungere la sua luminosità."
 }

@@ -498,4 +498,62 @@ void main() {
     await settle();
     expect(writes.last, 0.0);
   });
+
+  // Vision Match > Face light: its screen light borrows the panel the way
+  // an alarm's sunrise does.
+  test('the face light holds the panel, keeps what was written meanwhile '
+      'and hands it back', () async {
+    await build({}, startPanel: 0.0);
+    final before = writes.length;
+    expect(
+      (await commands.execute('faceLightBrightness', {'level': 0.25})).ok,
+      isTrue,
+    );
+    expect(writes.last, 0.25);
+    // The screensaver restoring its level under the light waits for it.
+    await screen.setBrightness(0.8, ceiling: true);
+    await settle();
+    expect(writes.last, 0.25);
+    await commands.execute('faceLightBrightness', const {'level': null});
+    expect(writes.last, 0.8);
+    expect(writes.length, before + 2);
+  });
+
+  test('the face light with nothing written meanwhile goes back to the '
+      'level from before', () async {
+    await build({}, startPanel: 0.1);
+    await commands.execute('faceLightBrightness', {'level': 0.3});
+    expect(writes.last, 0.3);
+    await commands.execute('faceLightBrightness', const {'level': null});
+    expect(writes.last, closeTo(0.1, 0.001));
+    // Letting go twice writes nothing more.
+    final count = writes.length;
+    await commands.execute('faceLightBrightness', const {'level': null});
+    expect(writes.length, count);
+  });
+
+  test('an alarm keeps the panel from the face light and takes it over '
+      'from one that is on', () async {
+    await build({}, startPanel: 0.1);
+    await commands.execute('alarmBrightness', {'level': 0.6});
+    expect(
+      (await commands.execute('faceLightBrightness', {'level': 0.25})).ok,
+      isFalse,
+    );
+    expect(writes.last, 0.6);
+    // The face light letting go of a hold it never had changes nothing.
+    await commands.execute('faceLightBrightness', const {'level': null});
+    expect(writes.last, 0.6);
+    await commands.execute('alarmBrightness', const {'level': null});
+    expect(writes.last, closeTo(0.1, 0.001));
+
+    await commands.execute('faceLightBrightness', {'level': 0.25});
+    await commands.execute('alarmBrightness', {'level': 0.7});
+    expect(writes.last, 0.7);
+    // The alarm has it now: the face light's end does not drop the panel.
+    await commands.execute('faceLightBrightness', const {'level': null});
+    expect(writes.last, 0.7);
+    await commands.execute('alarmBrightness', const {'level': null});
+    expect(writes.last, closeTo(0.1, 0.001));
+  });
 }
