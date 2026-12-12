@@ -47423,6 +47423,87 @@
       ]
     }
   },
+  "nativeDashboardsCalendarHint": "Coming events from your calendars",
+  "@nativeDashboardsCalendarHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Calendar card shows, under its name in the Add card picker: the next events of the calendars set under Settings > Calendar.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsCalendarAgenda": "Agenda",
+  "@nativeDashboardsCalendarAgenda": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Calendar card's Layout setting: the coming days down the card, each with its date beside its events.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCalendarWeekStrip": "Week strip",
+  "@nativeDashboardsCalendarWeekStrip": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Calendar card's Layout setting: a row of the next seven days, each with a dot for every calendar that has an event that day, over today's events.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCalendarDays": "Days to show",
+  "@nativeDashboardsCalendarDays": {
+    "context": "Native Dashboards:Editor",
+    "description": "Calendar card setting: how many days the Agenda layout lists, today counting as one. A number from 1 to 7.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCalendarEvents": "Events to show",
+  "@nativeDashboardsCalendarEvents": {
+    "context": "Native Dashboards:Editor",
+    "description": "Calendar card setting: the most events the card lists. The rest are counted in a line such as +3 more.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCalendarTimeLeft": "{duration} left",
+  "@nativeDashboardsCalendarTimeLeft": {
+    "context": "Native Dashboards:Editor",
+    "description": "On the Calendar card, how much of the event that is on now is left. {duration} reads like 50 min or 2 h 10 min.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "description": "A span like 50 min."
+      }
+    }
+  },
   "nativeDashboardsQuickTimers": "Quick timers",
   "@nativeDashboardsQuickTimers": {
     "context": "Native Dashboards:Editor",

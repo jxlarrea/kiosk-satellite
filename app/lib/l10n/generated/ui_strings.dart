@@ -22115,6 +22115,42 @@ abstract class UiStrings {
   /// **'This kiosk\'s timers, with quick ones to start'**
   String get nativeDashboardsTimersHint;
 
+  /// What the Calendar card shows, under its name in the Add card picker: the next events of the calendars set under Settings > Calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming events from your calendars'**
+  String get nativeDashboardsCalendarHint;
+
+  /// Option of the Calendar card's Layout setting: the coming days down the card, each with its date beside its events.
+  ///
+  /// In en, this message translates to:
+  /// **'Agenda'**
+  String get nativeDashboardsCalendarAgenda;
+
+  /// Option of the Calendar card's Layout setting: a row of the next seven days, each with a dot for every calendar that has an event that day, over today's events.
+  ///
+  /// In en, this message translates to:
+  /// **'Week strip'**
+  String get nativeDashboardsCalendarWeekStrip;
+
+  /// Calendar card setting: how many days the Agenda layout lists, today counting as one. A number from 1 to 7.
+  ///
+  /// In en, this message translates to:
+  /// **'Days to show'**
+  String get nativeDashboardsCalendarDays;
+
+  /// Calendar card setting: the most events the card lists. The rest are counted in a line such as +3 more.
+  ///
+  /// In en, this message translates to:
+  /// **'Events to show'**
+  String get nativeDashboardsCalendarEvents;
+
+  /// On the Calendar card, how much of the event that is on now is left. {duration} reads like 50 min or 2 h 10 min.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} left'**
+  String nativeDashboardsCalendarTimeLeft(String duration);
+
   /// Timers card setting: the lengths offered as buttons under the timers, each starting a timer of that length with one tap.
   ///
   /// In en, this message translates to:

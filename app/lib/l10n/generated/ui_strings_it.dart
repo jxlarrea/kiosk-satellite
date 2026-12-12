@@ -12730,6 +12730,27 @@ class UiStringsIt extends UiStrings {
       'I timer di questo kiosk, con avvio rapido';
 
   @override
+  String get nativeDashboardsCalendarHint =>
+      'I prossimi eventi dei tuoi calendari';
+
+  @override
+  String get nativeDashboardsCalendarAgenda => 'Elenco';
+
+  @override
+  String get nativeDashboardsCalendarWeekStrip => 'Striscia settimanale';
+
+  @override
+  String get nativeDashboardsCalendarDays => 'Giorni da mostrare';
+
+  @override
+  String get nativeDashboardsCalendarEvents => 'Eventi da mostrare';
+
+  @override
+  String nativeDashboardsCalendarTimeLeft(String duration) {
+    return 'ancora $duration';
+  }
+
+  @override
   String get nativeDashboardsQuickTimers => 'Timer rapidi';
 
   @override

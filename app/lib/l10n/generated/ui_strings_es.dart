@@ -12752,6 +12752,27 @@ class UiStringsEs extends UiStrings {
       'Los temporizadores de este kiosko, con atajos para iniciar uno';
 
   @override
+  String get nativeDashboardsCalendarHint =>
+      'Próximos eventos de tus calendarios';
+
+  @override
+  String get nativeDashboardsCalendarAgenda => 'Lista';
+
+  @override
+  String get nativeDashboardsCalendarWeekStrip => 'Tira semanal';
+
+  @override
+  String get nativeDashboardsCalendarDays => 'Días a mostrar';
+
+  @override
+  String get nativeDashboardsCalendarEvents => 'Eventos a mostrar';
+
+  @override
+  String nativeDashboardsCalendarTimeLeft(String duration) {
+    return 'Quedan $duration';
+  }
+
+  @override
   String get nativeDashboardsQuickTimers => 'Temporizadores rápidos';
 
   @override

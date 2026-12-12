@@ -36275,5 +36275,41 @@
     "translation": "3cdc82bff96851966c6f762551ce659f88c962fdc9e82c8d0f101bb54325349f",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "nativeDashboardsCalendarAgenda": {
+    "source": "cffada4b343ea05a43109ddc9b7baf2f6163b8144315a0b34eafdd92b0e5114c",
+    "translation": "3b526e6a76e3cdccf53c1b8fdc65a6480c3e7b760ecee261c0131f64b6c333c5",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsCalendarHint": {
+    "source": "cab6b6a56e31b0003e859e12d97dce8903ebebb8cd4ed7386e5390c3217d0ed9",
+    "translation": "10036af8a3a91633f58fd08d2c46048d2579389f5311f2e3330374af058404cc",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsCalendarWeekStrip": {
+    "source": "4507a5fc91db5a2a048d6430f3d1e22fa9720ae887817c5574c3b1071579296d",
+    "translation": "a0e4b6192aed30919f8b41fd8d4a6b06a150e16effedb7480e3cd71be5c4c64e",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsCalendarEvents": {
+    "source": "8f389d7f5fe214f87d2517115ae74ea3775e8cab15a27e8f8452c8fe582dba1e",
+    "translation": "8365bbf9294882906004dd38fd4f359524c1f6c761cd84e49f381ddd3ebd4c99",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsCalendarDays": {
+    "source": "960316d49fc397bd7a12f927335c4b2c37df9ad7a14ffff0e31c455e093ebb41",
+    "translation": "1cca9f81028a29cc11c81bb0b4ac038ae64297fe750c8827a8c1129d3f119e5c",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsCalendarTimeLeft": {
+    "source": "3de0d560ab6eabe21d4c1ce649ca3b03b8c92e2529e169c69e80a2f7bd93f60e",
+    "translation": "4ae5d5b4bd4c62b3cbac20f004ea67043336f657806e25ec244e863c6776ca2a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

@@ -809,6 +809,16 @@ final Map<String, Map<String, Field>> cardFields = {
     'timer_input': Field('s', values: ['buttons', 'keypad']),
     'quick_timers': Field('lb', items: Field('n', min: 1, max: 1439)),
   },
+  'calendar': const {
+    'title': _textOrNumber,
+    'layout': Field('s', values: ['agenda', 'up-next', 'week', 'compact']),
+    'calendars': Field('l', items: Field('s', format: 'entity')),
+    'days': Field('i', min: 1, max: 7),
+    'events': Field('i', min: 1, max: 12),
+    'show_location': _flag,
+    'calendar_view': Field('s', values: ['day', 'week', 'month', 'schedule']),
+    ..._tapAndHold,
+  },
 };
 
 /// The names a color can be given by, besides `#rrggbb` and `#rrggbbaa`.

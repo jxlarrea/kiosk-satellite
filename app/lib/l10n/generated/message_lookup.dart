@@ -3830,6 +3830,12 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsMiniMediaPlayerHint': (s) =>
       s.nativeDashboardsMiniMediaPlayerHint,
   'nativeDashboardsTimersHint': (s) => s.nativeDashboardsTimersHint,
+  'nativeDashboardsCalendarHint': (s) => s.nativeDashboardsCalendarHint,
+  'nativeDashboardsCalendarAgenda': (s) => s.nativeDashboardsCalendarAgenda,
+  'nativeDashboardsCalendarWeekStrip': (s) =>
+      s.nativeDashboardsCalendarWeekStrip,
+  'nativeDashboardsCalendarDays': (s) => s.nativeDashboardsCalendarDays,
+  'nativeDashboardsCalendarEvents': (s) => s.nativeDashboardsCalendarEvents,
   'nativeDashboardsQuickTimers': (s) => s.nativeDashboardsQuickTimers,
   'nativeDashboardsTimerInput': (s) => s.nativeDashboardsTimerInput,
   'nativeDashboardsTimerKeypad': (s) => s.nativeDashboardsTimerKeypad,

@@ -644,6 +644,22 @@ Takes any other key too, for its templates to read as `config`.
 | `timer_input` | `buttons`, `keypad` |
 | `quick_timers` | list of numbers, 1 to 1439 or `true` or `false` |
 
+### Calendar
+
+`type: calendar`
+
+| Key | Value |
+| --- | --- |
+| `title` | text or number |
+| `layout` | `agenda`, `up-next`, `week`, `compact` |
+| `calendars` | list of texts |
+| `days` | whole number, 1 to 7 |
+| `events` | whole number, 1 to 12 |
+| `show_location` | `true` or `false` |
+| `calendar_view` | `day`, `week`, `month`, `schedule` |
+| `tap_action` | an [action](#actions) |
+| `hold_action` | an [action](#actions) |
+
 ### Plugin cards
 
 `type: plugin:<plugin>/<card>`. A plugin's card takes `entity`, `forecast_entity`, `tap_action`, `hold_action` and the keys of its own settings.

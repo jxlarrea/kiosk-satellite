@@ -12000,6 +12000,26 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsTimersHint => '此 Kiosk 设备的计时器，可快速启动';
 
   @override
+  String get nativeDashboardsCalendarHint => '日历中即将到来的日程';
+
+  @override
+  String get nativeDashboardsCalendarAgenda => '日程列表';
+
+  @override
+  String get nativeDashboardsCalendarWeekStrip => '一周横条';
+
+  @override
+  String get nativeDashboardsCalendarDays => '显示天数';
+
+  @override
+  String get nativeDashboardsCalendarEvents => '显示日程数';
+
+  @override
+  String nativeDashboardsCalendarTimeLeft(String duration) {
+    return '还剩 $duration';
+  }
+
+  @override
   String get nativeDashboardsQuickTimers => '快速计时器';
 
   @override
@@ -30842,6 +30862,26 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsTimersHint => '此 Kiosk 设备的计时器，可快速启动';
+
+  @override
+  String get nativeDashboardsCalendarHint => '日历中即将到来的日程';
+
+  @override
+  String get nativeDashboardsCalendarAgenda => '日程列表';
+
+  @override
+  String get nativeDashboardsCalendarWeekStrip => '一周横条';
+
+  @override
+  String get nativeDashboardsCalendarDays => '显示天数';
+
+  @override
+  String get nativeDashboardsCalendarEvents => '显示日程数';
+
+  @override
+  String nativeDashboardsCalendarTimeLeft(String duration) {
+    return '还剩 $duration';
+  }
 
   @override
   String get nativeDashboardsQuickTimers => '快速计时器';

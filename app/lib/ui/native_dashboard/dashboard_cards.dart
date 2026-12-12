@@ -6,12 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../compass/compass_touch_claims.dart';
+import '../../managers/native_dashboards/dashboard_calendar.dart';
 import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
 import '../mdi_icon.dart';
+import 'calendar_card.dart';
 import 'camera_card.dart';
 import 'card_picture.dart';
 import 'clock_card.dart';
@@ -300,6 +302,7 @@ class DashboardCardView extends StatelessWidget {
     'clock' => DigitalClockCard(card: card, scope: scope),
     'mini-media-player' => MiniMediaPlayerCard(card: card, scope: scope),
     'timers' => TimersCard(card: card, scope: scope),
+    'calendar' => CalendarCard(card: card, scope: scope),
     'markdown' => MarkdownCard(card: card, scope: scope),
     'template' => TemplateCard(card: card, scope: scope),
     _ => CardShell(
@@ -641,13 +644,19 @@ String stateNumber(CardScope scope, EntityState s, {int? decimals}) {
 }
 
 /// The action a tap runs: the card's `tap_action`, else a toggle for what
-/// can be toggled or run and more info for the rest.
+/// can be toggled or run, the Calendar view for a Calendar card and more
+/// info for the rest.
 Map<String, Object?>? tapAction(DashboardCard card, String? entity) {
   final own = card.config['tap_action'];
   if (own is Map) return own.cast<String, Object?>();
   return switch (defaultTapKind(card.type, entity)) {
     null => null,
     'more-info' => const {'action': 'more-info'},
+    // The Calendar view, on the view the card names.
+    'calendar' => {
+      'action': 'navigate',
+      'navigation_path': calendarCardLink(card.config),
+    },
     // Its plugin's popup, with the card's settings. The card drawn in
     // that popup has none to open.
     'popup' =>

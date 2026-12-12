@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../l10n/messages.dart';
 import '../../managers/camera/kiosk_cameras.dart';
+import '../../managers/native_dashboards/dashboard_calendar.dart';
 import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
@@ -509,7 +510,9 @@ List<SettingGroup> cardSettings(
     if (type == 'glance' ||
         type == 'clock' ||
         type == 'map' ||
-        type == 'timers')
+        type == 'timers' ||
+        // One row for the next event has no room for a title.
+        (type == 'calendar' && calendarLayoutOf(card) != 'compact'))
       SettingRow(
         id: 'title',
         kind: 'text',
@@ -618,6 +621,7 @@ List<SettingGroup> cardSettings(
           'clock',
           'mini-media-player',
           'timers',
+          'calendar',
           'markdown',
           'vertical-stack',
           'horizontal-stack',
@@ -651,6 +655,7 @@ List<SettingGroup> cardSettings(
           'clock',
           'mini-media-player',
           'timers',
+          'calendar',
           'markdown',
           'template',
           'vertical-stack',
@@ -1364,6 +1369,79 @@ List<SettingGroup> cardSettings(
         on: card['show_library'] != false,
         store: (v) => v ? null : false,
       ),
+    ] else if (type == 'calendar') ...[
+      // How the card lays its events out.
+      SettingRow(
+        id: 'layout',
+        kind: 'select',
+        title: l.nativeDashboardsLayout,
+        value: calendarLayoutOf(card),
+        options: [
+          ('agenda', l.nativeDashboardsCalendarAgenda),
+          ('up-next', l.calendarUpNext),
+          ('week', l.nativeDashboardsCalendarWeekStrip),
+          ('compact', l.mediaCompact),
+        ],
+        // A count of events kept for one layout is not another's.
+        apply: (v) =>
+            withField(set('layout', v == 'agenda' ? null : v), 'events', null),
+      ),
+      // The calendars of Settings > Calendar the card keeps to: all of
+      // them until some are taken out.
+      if (manager?.calendar?.calendars case final calendars?
+          when calendars.isNotEmpty)
+        SettingRow(
+          id: 'calendars',
+          kind: 'chips',
+          title: l.calendarCalendarsSection,
+          value: calendarPickOf(card) ?? [for (final c in calendars) c.entity],
+          options: [
+            for (final c in calendars)
+              (c.entity, c.name.isEmpty ? c.entity : c.name),
+          ],
+          apply: (v) {
+            final picked = {if (v is List) ...v.map((e) => '$e')};
+            final kept = [
+              for (final c in calendars)
+                if (picked.contains(c.entity)) c.entity,
+            ];
+            // All of them, or none, is every calendar.
+            return set(
+              'calendars',
+              kept.isEmpty || kept.length == calendars.length ? null : kept,
+            );
+          },
+        ),
+      if (calendarLayoutOf(card) == 'agenda')
+        SettingRow(
+          id: 'days',
+          kind: 'step',
+          title: l.nativeDashboardsCalendarDays,
+          value: calendarDaysOf(card),
+          min: 1,
+          max: 7,
+          apply: (v) => set('days', v == 3 ? null : v),
+        ),
+      if (calendarLayoutOf(card) != 'compact') ...[
+        SettingRow(
+          id: 'events',
+          kind: 'step',
+          title: l.nativeDashboardsCalendarEvents,
+          value: calendarEventsOf(card),
+          min: 1,
+          max: 12,
+          apply: (v) => set(
+            'events',
+            v == calendarDefaultEvents(calendarLayoutOf(card)) ? null : v,
+          ),
+        ),
+        toggle(
+          'show_location',
+          l.calendarFieldLocation,
+          on: calendarShowsLocation(card),
+          store: (v) => v ? null : false,
+        ),
+      ],
     ] else if (type == 'thermostat') ...[
       // A row with the target between minus and plus, as Mushroom's
       // climate card, in place of the dial.
@@ -2529,6 +2607,7 @@ List<SettingGroup> cardSettings(
         'pill',
         'badges',
         'clock-weather',
+        'calendar',
       }.contains(type);
   final parsed = DashboardCard.fromJson(card, '');
   final grid = parsed.grid;
@@ -2678,6 +2757,26 @@ List<SettingGroup> cardSettings(
     if (hasActions)
       SettingGroup('actions', l.pluginActions, [
         ...action('tap_action', l.nativeDashboardsTap),
+        // The view of the Calendar view a Calendar card's own tap opens
+        // on.
+        if (type == 'calendar' && card['tap_action'] is! Map)
+          SettingRow(
+            id: 'calendar_view',
+            parent: 'tap_action',
+            kind: 'select',
+            title: l.settingScreensaverCalendarViewTitle,
+            value: calendarCardViews.contains(card['calendar_view'])
+                ? card['calendar_view']
+                : 'default',
+            options: [
+              ('default', l.settingCalendarDefaultViewTitle),
+              ('day', l.calendarViewDay),
+              ('week', l.calendarViewWeek),
+              ('month', l.calendarViewMonth),
+              ('schedule', l.calendarViewSchedule),
+            ],
+            apply: (v) => set('calendar_view', v == 'default' ? null : v),
+          ),
         ...action('hold_action', l.gestureHoldPress),
       ]),
     // Any card with a background or an icon to color.
@@ -3578,6 +3677,7 @@ List<SettingRow> actionRows(
                 'press' => l.nativeDashboardsActionPress,
                 'more-info' => l.nativeDashboardsMoreInfo,
                 'popup' => l.nativeDashboardsPopup,
+                'calendar' => l.gestureOpenCalendar,
                 _ => l.fleetNothing,
               }),
         ),

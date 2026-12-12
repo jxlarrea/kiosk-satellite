@@ -473,6 +473,17 @@ final _samples = <String, Map<String, Object?>>{
     'timer_input': 'keypad',
     'quick_timers': [1, 5, 10],
   },
+  'calendar': {
+    'title': 'Family',
+    'layout': 'up-next',
+    'calendars': ['calendar.sam'],
+    'days': 5,
+    'events': 4,
+    'show_location': false,
+    'calendar_view': 'week',
+    'tap_action': {'action': 'none'},
+    'hold_action': {'action': 'none'},
+  },
 };
 
 /// A value of each kind, to put where another kind belongs.

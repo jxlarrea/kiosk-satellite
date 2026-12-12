@@ -64,6 +64,7 @@ String cardTypeName(BuildContext context, String type) {
     'clock' => l.nativeDashboardsDigitalClock,
     'mini-media-player' => l.nativeDashboardsMiniMediaPlayer,
     'timers' => l.voiceTimers,
+    'calendar' => l.calendarTitle,
     'markdown' => l.nativeDashboardsMarkdown,
     'template' => l.nativeDashboardsTemplateCard,
     // A plugin's card by the name it gives.
@@ -102,6 +103,7 @@ String _cardTypeHint(BuildContext context, String type) {
     'clock' => l.nativeDashboardsDigitalClockHint,
     'mini-media-player' => l.nativeDashboardsMiniMediaPlayerHint,
     'timers' => l.nativeDashboardsTimersHint,
+    'calendar' => l.nativeDashboardsCalendarHint,
     'markdown' => l.nativeDashboardsMarkdownHint,
     'template' => l.nativeDashboardsTemplateCardHint,
     _ => dashboardPluginCards[type]?.description ?? '',
@@ -144,6 +146,7 @@ const _cardTypeIcons = {
   'clock': 'mdi:clock-digital',
   'mini-media-player': 'mdi:music-box-outline',
   'timers': 'mdi:timer-outline',
+  'calendar': 'mdi:calendar',
   'markdown': 'mdi:language-markdown-outline',
   'template': 'mdi:code-braces',
 };
@@ -168,6 +171,7 @@ const cardTypeGroups = {
     'mini-graph',
     'clock-weather',
     'clock',
+    'calendar',
     'picture-entity',
     'glance',
     'badges',

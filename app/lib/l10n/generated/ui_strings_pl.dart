@@ -12676,6 +12676,27 @@ class UiStringsPl extends UiStrings {
       'Minutniki tego kiosku, z szybkim uruchamianiem';
 
   @override
+  String get nativeDashboardsCalendarHint =>
+      'Nadchodzące wydarzenia z twoich kalendarzy';
+
+  @override
+  String get nativeDashboardsCalendarAgenda => 'Agenda';
+
+  @override
+  String get nativeDashboardsCalendarWeekStrip => 'Pasek tygodnia';
+
+  @override
+  String get nativeDashboardsCalendarDays => 'Dni do pokazania';
+
+  @override
+  String get nativeDashboardsCalendarEvents => 'Wydarzenia do pokazania';
+
+  @override
+  String nativeDashboardsCalendarTimeLeft(String duration) {
+    return 'jeszcze $duration';
+  }
+
+  @override
   String get nativeDashboardsQuickTimers => 'Szybkie minutniki';
 
   @override

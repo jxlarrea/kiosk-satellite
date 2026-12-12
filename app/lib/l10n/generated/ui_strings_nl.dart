@@ -12684,6 +12684,27 @@ class UiStringsNl extends UiStrings {
       'De timers van deze kiosk, met snelle timers om te starten';
 
   @override
+  String get nativeDashboardsCalendarHint =>
+      'Komende afspraken uit je agenda\'s';
+
+  @override
+  String get nativeDashboardsCalendarAgenda => 'Lijst';
+
+  @override
+  String get nativeDashboardsCalendarWeekStrip => 'Weekstrook';
+
+  @override
+  String get nativeDashboardsCalendarDays => 'Dagen om te tonen';
+
+  @override
+  String get nativeDashboardsCalendarEvents => 'Afspraken om te tonen';
+
+  @override
+  String nativeDashboardsCalendarTimeLeft(String duration) {
+    return 'nog $duration';
+  }
+
+  @override
   String get nativeDashboardsQuickTimers => 'Snelle timers';
 
   @override

@@ -12531,6 +12531,27 @@ class UiStringsEn extends UiStrings {
       'This kiosk\'s timers, with quick ones to start';
 
   @override
+  String get nativeDashboardsCalendarHint =>
+      'Coming events from your calendars';
+
+  @override
+  String get nativeDashboardsCalendarAgenda => 'Agenda';
+
+  @override
+  String get nativeDashboardsCalendarWeekStrip => 'Week strip';
+
+  @override
+  String get nativeDashboardsCalendarDays => 'Days to show';
+
+  @override
+  String get nativeDashboardsCalendarEvents => 'Events to show';
+
+  @override
+  String nativeDashboardsCalendarTimeLeft(String duration) {
+    return '$duration left';
+  }
+
+  @override
   String get nativeDashboardsQuickTimers => 'Quick timers';
 
   @override

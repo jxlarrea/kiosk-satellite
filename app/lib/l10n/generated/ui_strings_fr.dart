@@ -12755,6 +12755,27 @@ class UiStringsFr extends UiStrings {
       'Les minuteurs de ce kiosque, avec des raccourcis pour en lancer un';
 
   @override
+  String get nativeDashboardsCalendarHint =>
+      'Les prochains événements de vos calendriers';
+
+  @override
+  String get nativeDashboardsCalendarAgenda => 'Agenda';
+
+  @override
+  String get nativeDashboardsCalendarWeekStrip => 'Bandeau de la semaine';
+
+  @override
+  String get nativeDashboardsCalendarDays => 'Jours à afficher';
+
+  @override
+  String get nativeDashboardsCalendarEvents => 'Événements à afficher';
+
+  @override
+  String nativeDashboardsCalendarTimeLeft(String duration) {
+    return 'Encore $duration';
+  }
+
+  @override
   String get nativeDashboardsQuickTimers => 'Minuteurs rapides';
 
   @override

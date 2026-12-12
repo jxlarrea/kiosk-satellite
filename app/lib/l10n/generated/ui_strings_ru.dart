@@ -12640,6 +12640,27 @@ class UiStringsRu extends UiStrings {
       'Таймеры этого киоска, с быстрым запуском';
 
   @override
+  String get nativeDashboardsCalendarHint =>
+      'Ближайшие события из ваших календарей';
+
+  @override
+  String get nativeDashboardsCalendarAgenda => 'Список событий';
+
+  @override
+  String get nativeDashboardsCalendarWeekStrip => 'Лента недели';
+
+  @override
+  String get nativeDashboardsCalendarDays => 'Дней для показа';
+
+  @override
+  String get nativeDashboardsCalendarEvents => 'Событий для показа';
+
+  @override
+  String nativeDashboardsCalendarTimeLeft(String duration) {
+    return 'ещё $duration';
+  }
+
+  @override
   String get nativeDashboardsQuickTimers => 'Быстрые таймеры';
 
   @override

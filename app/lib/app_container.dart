@@ -60,8 +60,10 @@ import 'managers/fleet/fleet_sync_manager.dart';
 import 'managers/intercom/intercom_manager.dart';
 import 'managers/alarms/alarm_manager.dart';
 import 'managers/calendar/calendar_manager.dart';
+import 'managers/calendar/calendar_model.dart';
 import 'managers/camera/kiosk_cameras.dart';
 import 'managers/native_dashboards/dashboard_media.dart';
+import 'managers/native_dashboards/dashboard_calendar.dart';
 import 'managers/native_dashboards/dashboard_timers.dart';
 import 'managers/native_dashboards/native_dashboard_manager.dart';
 import 'managers/music_library/music_library_manager.dart';
@@ -340,6 +342,7 @@ class AppContainer {
           ..runKioskAction = gestures.runGestureAction
           ..media = kioskMedia
           ..timers = _KioskDashboardTimers(this)
+          ..calendar = _KioskDashboardCalendar(this)
           ..onFeedback = _nativeDashboardFeedback
           ..cameraStream = homeAssistant.cameraStreamUrl
           ..cameraSnapshot = homeAssistant.cameraSnapshotTarget
@@ -1272,6 +1275,50 @@ class _KioskDashboardTimers implements DashboardTimers {
   @override
   void setRemaining(String id, int seconds) =>
       c.voiceTimers.setRemaining(id, seconds);
+}
+
+class _KioskDashboardCalendar implements DashboardCalendar {
+  _KioskDashboardCalendar(this.c);
+
+  final AppContainer c;
+
+  @override
+  late final Listenable changes = Listenable.merge([
+    c.calendar.snapshot,
+    c.calendar.calendars,
+    c.calendar.hidden,
+    c.calendar.pictures,
+  ]);
+
+  @override
+  List<CalendarSource> get calendars => c.calendar.enabled;
+
+  @override
+  Set<String> get hidden => c.calendar.hidden.value;
+
+  @override
+  List<CalendarEvent> get events => c.calendar.snapshot.value.events;
+
+  @override
+  bool get clock24h => c.settings.get(calendarClock24h);
+
+  @override
+  ({String url, Map<String, String> headers})? picture(String entity) {
+    final person = c.calendar.source(entity)?.person ?? '';
+    final url = person.isEmpty ? null : c.calendar.pictures.value[person];
+    if (url == null) return null;
+    return (
+      url: url,
+      headers: {'Authorization': 'Bearer ${c.settings.get(haToken)}'},
+    );
+  }
+
+  @override
+  void watch(Object holder, DateTime from, DateTime to) =>
+      c.calendar.watch(holder, from, to);
+
+  @override
+  void unwatch(Object holder) => c.calendar.unwatch(holder);
 }
 
 class _KioskDashboardMedia implements DashboardMedia {

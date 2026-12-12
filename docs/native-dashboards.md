@@ -87,7 +87,7 @@ A setting with a number has a minus and a plus button around it. Tap the number 
 | Group | Cards |
 | --- | --- |
 | Controls | Tile, Pill, Light, Thermostat, Cover, Button and Mini media player |
-| Information | Sensor, Statistic, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Camera, Glance, Badges, Map and Template |
+| Information | Sensor, Statistic, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Calendar, Camera, Glance, Badges, Map and Template |
 | Layout | Heading, Separator, Navigation, Picture, Markdown, Stack, Grid, Swipe, Tabs and Popup |
 
 Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout.
@@ -256,6 +256,33 @@ A **Timers** card, under **Controls** in **Add card**, shows the kiosk's timers 
 - Starting timers needs native Voice Satellite on the kiosk, as in the Timers view. Without it the card still lists and controls the timers.
 - The card is as tall as what it shows and grows and shrinks as timers come and go. Add a **Kiosk state** condition with **Timer running** under **Visibility** to show it only while one runs.
 
+### Calendar card
+
+A **Calendar** card, under **Information** in **Add card**, shows the coming events of the calendars set under [Settings > Calendar](calendar.md#adding-calendars). Each calendar keeps the name, the color and the person it has there. A tap on the card opens the [calendar](calendar.md).
+
+**Layout** picks how the events show:
+
+| Layout | What it shows |
+| --- | --- |
+| Agenda | Today and the days after it, each date beside its events. Every event has a bar in its calendar's color, its time and its location. Today's date is tinted. |
+| Up next | The next event in large text, with the time until it starts and the people it is for. The events after it take one line each. While an event is on, the card shows **Now**, the time left and a bar that fills as the event passes. |
+| Week strip | Today and the six days after it in a row, each with a dot for every calendar with an event that day, over what is left of today. |
+| Compact | The next event on one row, the size of a Tile card. A card half a section wide leaves out the time until the event starts, and shows the time left in place of the times of an event that is on. |
+
+- **Calendars** picks the calendars the card shows. With all of them picked, the calendars hidden with their chips in the calendar are left out, as in the Up next widget.
+- **Days to show** sets how many days Agenda lists, from 1 to 7. It starts at 3. A day with no events is left out, except today. The other layouts look 7 days ahead.
+- **Events to show** sets the most events listed. It starts at 6 in Agenda and at 3 in Up next and Week strip. The rest are counted in a line such as **+3 more**. Set it to 1 in Up next to show the large event alone.
+- **Location** off leaves out where each event is.
+- **Title** puts a title over the events.
+- An event that is over is left out. An event on several calendars shows once, with each calendar's color in its bar. An event that runs over several days is listed on its first day, and on today once it started.
+- Times follow **24-hour clock** under **Settings > Calendar**.
+- Agenda, Up next and Week strip are as tall as what they show. Compact is always one row.
+- With no events in its days the card shows **Nothing planned**. Add a condition under **Visibility** to hide it instead.
+
+**Tap** under **Actions** starts at **Default (Open the calendar)**. **Calendar view** under it picks the view the calendar opens on: **Default view**, **Day**, **Week**, **Month** or **Schedule**. Any other [action](#tap-and-hold) takes its place.
+
+In a dashboard's code the card is `type: calendar` with `layout` (`agenda`, `up-next`, `week` or `compact`), `calendars`, `days`, `events`, `show_location`, `title` and `calendar_view`.
+
 ### Mini graphs
 
 A **Mini graph** draws the history of one or more sensors over **Hours to show**, all on one value scale. Two choices under **Show** add axes, both off by default:
@@ -340,7 +367,7 @@ Each card's **Tap** and **Hold** pick what it does:
 
 | Action | What it does |
 | --- | --- |
-| Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. A Clock and weather card opens its weather's more info. |
+| Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. A Clock and weather card opens its weather's more info. A Calendar card opens the calendar. |
 | Toggle | Turns the entity on or off. |
 | More info | Opens the entity's details, with its controls. |
 | Perform action | Runs a Home Assistant action, with its target and data. |

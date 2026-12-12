@@ -2,7 +2,7 @@
 
 Kiosk Satellite shows your Home Assistant calendars as a family calendar on the kiosk. Each calendar gets a color and an optional person, and an event that is on more than one calendar is drawn once with its background split on a diagonal between their colors. Turn on [Editing](#adding-and-changing-events) to add, change and delete events on the touch screen. They can also be changed in Home Assistant, in the calendar apps it syncs with or [by voice](#managing-the-calendar-by-voice).
 
-Open it from **Calendar** in the kiosk menu, from **Open calendar** under **Settings, Calendar**, from the **Up next** screensaver widget, from an **Open the calendar** [gesture](gestures.md), from a dashboard button pointed at `ks://calendar` (see [Dashboard Links](dashboard-links.md)), from Home Assistant with the ESPHome **Calendar view** select (see [ESPHome](esphome.md)) or [by voice](#managing-the-calendar-by-voice). Pick **Calendar** under **Screensaver mode** to make it the [screensaver](screensavers.md#calendar) too.
+Open it from **Calendar** in the kiosk menu, from **Open calendar** under **Settings, Calendar**, from the **Up next** screensaver widget, from a [Calendar card](native-dashboards.md#calendar-card) on a native dashboard, from an **Open the calendar** [gesture](gestures.md), from a dashboard button pointed at `ks://calendar` (see [Dashboard Links](dashboard-links.md)), from Home Assistant with the ESPHome **Calendar view** select (see [ESPHome](esphome.md)) or [by voice](#managing-the-calendar-by-voice). Pick **Calendar** under **Screensaver mode** to make it the [screensaver](screensavers.md#calendar) too.
 
 ## Adding calendars
 

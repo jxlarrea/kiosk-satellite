@@ -42,6 +42,7 @@ const _cardNames = {
   'navigation': 'Navigation',
   'mini-media-player': 'Mini media player',
   'timers': 'Timers',
+  'calendar': 'Calendar',
 };
 
 const _kinds = {

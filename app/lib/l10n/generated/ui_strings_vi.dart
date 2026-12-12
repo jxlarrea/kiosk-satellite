@@ -12621,6 +12621,27 @@ class UiStringsVi extends UiStrings {
       'Các bộ hẹn giờ của kiosk này, kèm nút bắt đầu nhanh';
 
   @override
+  String get nativeDashboardsCalendarHint =>
+      'Các sự kiện sắp tới từ lịch của bạn';
+
+  @override
+  String get nativeDashboardsCalendarAgenda => 'Danh sách sự kiện';
+
+  @override
+  String get nativeDashboardsCalendarWeekStrip => 'Dải tuần';
+
+  @override
+  String get nativeDashboardsCalendarDays => 'Số ngày hiển thị';
+
+  @override
+  String get nativeDashboardsCalendarEvents => 'Số sự kiện hiển thị';
+
+  @override
+  String nativeDashboardsCalendarTimeLeft(String duration) {
+    return 'còn $duration';
+  }
+
+  @override
   String get nativeDashboardsQuickTimers => 'Hẹn giờ nhanh';
 
   @override

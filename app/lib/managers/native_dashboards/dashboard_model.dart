@@ -37,6 +37,7 @@ const nativeCardTypes = {
   'clock',
   'mini-media-player',
   'timers',
+  'calendar',
   'markdown',
   'template',
   'gauge',
@@ -750,6 +751,7 @@ class DashboardCard {
     'clock',
     'mini-media-player',
     'timers',
+    'calendar',
     'markdown',
   };
 
@@ -806,6 +808,9 @@ class DashboardCard {
     // The kiosk's timers across the section, as tall as the timers it
     // lists.
     'timers' => (12, 2),
+    // The kiosk's calendars across the section, as tall as the events
+    // they list, or one row for the next event alone.
+    'calendar' => (12, config['layout'] == 'compact' ? 1 : 3),
     // A picture across the section, as Home Assistant's.
     'picture-entity' => (12, 4),
     'cover' => (6, 2),
@@ -1012,13 +1017,15 @@ bool fitsInside(String holder, String type) => switch (holder) {
 };
 
 /// What a tap on a card runs when it sets no `tap_action`: `toggle`, `run`
-/// (a script or scene), `press` (a button), `more-info`, or null for
-/// nothing. Light and Thermostat cards open more info, as their controls
+/// (a script or scene), `press` (a button), `more-info`, `calendar` (the
+/// Calendar view), or null for nothing. Light and Thermostat cards open more info, as their controls
 /// are on the card. The cards run it and the editor names it, so the two
 /// never part.
 String? defaultTapKind(String type, String? entity) {
   // A badge opens its entity's more info, as in Home Assistant.
   if (type == 'badges') return 'more-info';
+  // A Calendar card opens the Calendar view.
+  if (type == 'calendar') return 'calendar';
   // A plugin's card with a popup of its own opens it.
   if (dashboardPluginCards[type]?.popup != null) return 'popup';
   if (entity == null || entity.isEmpty) return null;

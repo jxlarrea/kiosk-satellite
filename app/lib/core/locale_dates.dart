@@ -95,6 +95,10 @@ String weekdayName(DateTime date) =>
 String shortWeekdayName(DateTime date) =>
     _safe((locale) => DateFormat.E(locale), date);
 
+/// "S" / "z" (the Calendar card's week strip).
+String narrowWeekdayName(DateTime date) =>
+    _safe((locale) => DateFormat('EEEEE', locale), date);
+
 /// "August 2, 2026" / "2 augustus 2026" (Immich photo metadata).
 String longDate(DateTime date) =>
     _safe((locale) => DateFormat.yMMMMd(locale), date);
