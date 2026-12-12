@@ -1338,9 +1338,15 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
         // Seconds small and high after the minutes, as Home Assistant's
         // clock shows them.
         final seconds = _seconds ? DateFormat('ss').format(now) : null;
-        // The weather now in Home Assistant's words, and the temperature.
+        // The weather now in Home Assistant's words, and the temperature,
+        // under the clock. A card without its clock already has both in
+        // the clock's place, and its settings have no Show current weather
+        // to turn a kept show_current off with (#1886).
         final current =
-            z.weather && config['show_current'] == true && condition != null
+            z.weather &&
+                z.clock &&
+                config['show_current'] == true &&
+                condition != null
             ? [
                 scope.manager.stateWord('weather', condition),
                 if (nowTemp != null) '${nowTemp.round()}$unit',

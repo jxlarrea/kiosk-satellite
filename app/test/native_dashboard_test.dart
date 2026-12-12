@@ -7106,6 +7106,18 @@ void main() {
         'show_seconds': true,
       });
       expect(twoDigits, findsNothing);
+      // Nor the weather now a second time: the temperature and the
+      // weather in words are in the clock's place, and show_current kept
+      // from when the card had its clock adds no line under them (#1886).
+      await pumpCard(tester, {
+        'type': 'clock-weather',
+        'entity': 'weather.home',
+        'hide_clock': true,
+        'show_current': true,
+      });
+      expect(find.text('27°C'), findsOneWidget);
+      expect(find.text('Rainy'), findsOneWidget);
+      expect(find.text('Rainy · 27°C'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
