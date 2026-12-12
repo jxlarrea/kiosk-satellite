@@ -149,6 +149,14 @@ On **Glass**, the opacity sets how strongly the color tints the glass. At 100% t
 
 In an Entities, Glance or Badges card, each entity can have an **Icon color** of its own. It shows while the entity is on. Turn on **Icon colors when off** to keep each entity's own color while it is off too. An entity that is neither on nor off, such as a sensor, always shows its color. A badge can have a **Background color** of its own as well.
 
+A dashboard written by hand can give a color by name, such as `red`, `amber` or `black`. Four names stand for a color of the skin, so they change with the skin and with light and dark mode:
+
+- `text` is the color of the text on a card.
+- `primary` and `accent` are the skin's accent color.
+- `disabled` is the color of an icon whose entity is off.
+
+Use them as the `color` and `background_color` of a card, of an entity in an Entities, Glance or Badges card and of an entry of `color_rules`. To keep an icon dark on a light skin and light on a dark one, use `text`. `black` stays black on both.
+
 ### Colors by state
 
 **Colors by state** in a card's settings changes the card's colors with the state of its entity. A window's card can be green while the window is closed, amber while it is open and red while Home Assistant cannot reach it.

@@ -17,6 +17,7 @@ import 'package:kiosk_satellite/core/locale_dates.dart';
 import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_editing.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_media.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_fields.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/managers/voice_timers/voice_timer_manager.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_timers.dart';
@@ -1133,6 +1134,16 @@ void main() {
       rowIconColor(t, const {'color_when_off': true}, const {}, off),
       t.muted,
     );
+    // A color of the skin, which a rule holds whatever the state. For a
+    // row `disabled` is the muted color an off row has.
+    expect(rowIconColor(t, const {}, const {}, on, ruled: 'disabled'), t.muted);
+    expect(rowIconColor(t, const {}, const {}, off, ruled: 'text'), t.text);
+    expect(rowIconColor(t, const {}, const {}, on, ruled: 'accent'), t.primary);
+    expect(rowIconColor(t, const {}, const {'color': 'text'}, on), t.text);
+    expect(t.namedColor('text'), t.text);
+    expect(t.namedColor('disabled'), t.inactive ?? t.muted);
+    expect(t.skinColor('black'), isNull);
+    expect(isCardColor('text'), isTrue);
     expect(rowIconColor(t, const {}, const {}, on), t.domainColor(on));
   });
 
@@ -3110,6 +3121,99 @@ void main() {
       expect(stainOf('Door'), green);
       final ink = tester.widget<Text>(find.text('Window')).style!.color!;
       expect(ink.computeLuminance(), lessThan(.2));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a color rule can name a color of the skin, on a card and '
+        'on a row (issue #1881)', (tester) async {
+      final doc = officeDoc();
+      final view = (doc['views'] as List).first as Map;
+      // On reads as off and off wears the skin's text color.
+      final rules = [
+        {
+          'conditions': [
+            {'condition': 'state', 'state': 'on'},
+          ],
+          'color': 'disabled',
+        },
+        {
+          'conditions': [
+            {'condition': 'state', 'state': 'off'},
+          ],
+          'color': 'text',
+        },
+      ];
+      ((view['sections'] as List).first as Map)['cards'] = [
+        {
+          'type': 'tile',
+          'entity': 'binary_sensor.window',
+          'name': 'Window',
+          'color_rules': rules,
+        },
+        {
+          'type': 'entities',
+          'entities': [
+            {'entity': 'binary_sensor.window', 'name': 'Window row'},
+          ],
+          'color_rules': [rules.first],
+        },
+        {
+          'type': 'entities',
+          'entities': [
+            {
+              'entity': 'binary_sensor.door',
+              'name': 'Door row',
+              'color': 'primary',
+            },
+          ],
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      seedStates();
+      setState('binary_sensor.window', 'on');
+      setState('binary_sensor.door', 'off');
+      Color iconOf(String name, [Type within = InkWell]) => tester
+          .widget<MdiIcon>(
+            find
+                .descendant(
+                  of: find
+                      .ancestor(
+                        of: find.text(name),
+                        matching: find.byType(within),
+                      )
+                      .first,
+                  matching: find.byType(MdiIcon),
+                )
+                .first,
+          )
+          .color!;
+      for (final id in ['default', 'wood']) {
+        manager.themeId.value = id;
+        setState('binary_sensor.window', 'on');
+        setState('binary_sensor.door', 'off');
+        await pumpScreen(tester, const Size(1280, 800));
+        final t = DashboardTheme.of(
+          tester.element(find.text('Window row')),
+          id: id,
+        );
+        // The window is open and looks off: the tile's icon as an off
+        // tile's, the row's as the off rows around it.
+        expect(
+          iconOf('Window', DashboardCardView),
+          t.inactive ?? t.muted,
+          reason: id,
+        );
+        expect(iconOf('Window row'), t.muted, reason: id);
+        // A row's own color waits for its entity to be on, a skin's too.
+        expect(iconOf('Door row'), t.muted, reason: id);
+
+        setState('binary_sensor.window', 'off');
+        setState('binary_sensor.door', 'on');
+        await tester.pump();
+        expect(iconOf('Window', DashboardCardView), t.text, reason: id);
+        expect(iconOf('Door row'), t.primary, reason: id);
+      }
       expect(tester.takeException(), isNull);
     });
 

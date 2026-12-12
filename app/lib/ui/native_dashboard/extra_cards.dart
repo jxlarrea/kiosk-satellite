@@ -75,6 +75,11 @@ double glanceItemHeight(DashboardCard card, DashboardMetrics m) {
 /// battery are never muted: they wear their state's color off as well
 /// (see [wearsStateColor]). [ruled] is the color the card's color rules
 /// give the row, which shows whatever the state.
+///
+/// Either color can name one of the skin's, as [DashboardTheme.skinColor]
+/// reads them. `disabled` is the muted color a row's icon has while its
+/// entity is off, so a row a rule turns off looks like the off rows
+/// around it.
 Color rowIconColor(
   DashboardTheme t,
   Map<String, Object?> card,
@@ -82,9 +87,11 @@ Color rowIconColor(
   EntityState? s, {
   String? ruled,
 }) {
-  final held = settingColor(ruled);
+  Color? named(Object? name) =>
+      name == 'disabled' ? t.muted : t.skinColor(name) ?? settingColor(name);
+  final held = named(ruled);
   if (held != null) return held;
-  final own = settingColor(row['color']);
+  final own = named(row['color']);
   if (entityIsActive(s)) return own ?? t.domainColor(s);
   if (own != null && card['color_when_off'] == true) return own;
   // A sensor has no off for its color to wait out.

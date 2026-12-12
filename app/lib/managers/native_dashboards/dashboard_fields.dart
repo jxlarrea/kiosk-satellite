@@ -810,6 +810,7 @@ final Map<String, Map<String, Field>> cardFields = {
 const cardColorNames = {
   'primary',
   'accent',
+  'text',
   'disabled',
   'state',
   'red',

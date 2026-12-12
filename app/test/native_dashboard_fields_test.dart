@@ -1032,7 +1032,13 @@ idle_return:
 
     test('the names of the colors are the ones the theme draws', () {
       expect(
-        cardColorNames.difference({'primary', 'accent', 'disabled', 'state'}),
+        cardColorNames.difference({
+          'primary',
+          'accent',
+          'text',
+          'disabled',
+          'state',
+        }),
         namedCardColors.keys.toSet(),
       );
     });

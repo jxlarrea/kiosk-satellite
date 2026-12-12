@@ -725,17 +725,29 @@ class DashboardTheme {
   Color headingColor({required bool subtitle}) =>
       subtitle && !wood ? muted : text;
 
+  /// The color of the skin [name] stands for, which follows the skin and
+  /// its light or dark mode where a named color such as `black` is the
+  /// same everywhere: `primary` or `accent` for the accent, `text` for the
+  /// text on a card and `disabled` for an icon whose entity is off. Null
+  /// for any other name.
+  Color? skinColor(Object? name) => switch (name) {
+    'primary' || 'accent' => primary,
+    'text' => text,
+    'disabled' => inactive ?? muted,
+    _ => null,
+  };
+
   /// The color a card's `color` names, as Home Assistant's tile `color`
-  /// does: one of its named colors, `primary` or `accent`, `disabled`, or
-  /// a `#rrggbb` hex, or `#rrggbbaa` with its opacity. Null for none, `state` or anything else, which leave
-  /// the state's own color.
+  /// does: one of its named colors, a color of the skin ([skinColor]), or
+  /// a `#rrggbb` hex, or `#rrggbbaa` with its opacity. Null for none,
+  /// `state` or anything else, which leave the state's own color.
   Color? namedColor(Object? name) {
     if (name is! String || name.isEmpty || name == 'state') return null;
     if (name.startsWith('#')) return hexCardColor(name);
+    final skin = skinColor(name);
+    if (skin != null) return skin;
     final p = dark ? _googleHomeDark : _googleHomeLight;
     return switch (name) {
-      'primary' || 'accent' => primary,
-      'disabled' => inactive ?? muted,
       'amber' when haColors => p.amber,
       'blue' || 'indigo' when haColors => p.blue,
       'red' || 'deep-orange' when haColors => p.red,
