@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.15 - 2026-12-11
 
 ### Added
 - **Move music to another speaker (#1857).** Tapping a speaker under **Other speakers** changes the speaker the kiosk follows, but music that is playing stays where it plays. The **Playing on** card of the Music Library's Speakers sheet now has **Move**, which lists the speakers the music can move to. Tap one and the queue continues there from the same point, playing if it was playing and paused if it was paused. On the Now Playing view, **Move music to** under the speaker menu's list opens the same speakers. The kiosk keeps following the speaker it followed, so a kiosk that plays on its own Sendspin player stays a speaker in Music Assistant. **Move** shows while the kiosk follows a Music Assistant player, or plays on its own Sendspin player, with something in the queue.
