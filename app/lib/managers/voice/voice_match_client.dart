@@ -4,6 +4,8 @@ import 'dart:typed_data';
 
 import 'package:web_socket_channel/web_socket_channel.dart';
 
+import '../ground_control/ground_control_socket.dart';
+
 /// One Voice Match session on Kiosk Satellite Ground Control: one voice
 /// turn, or a whole realtime conversation.
 ///
@@ -166,8 +168,10 @@ class VoiceMatchTurn {
 
   Future<void> _connect(Uri uri, Map<String, Object?> start) async {
     try {
-      final socket = WebSocketChannel.connect(uri);
-      await socket.ready.timeout(const Duration(seconds: 3));
+      final socket = await openGroundControlSocket(
+        uri,
+        timeout: const Duration(seconds: 3),
+      );
       if (_ended) {
         await socket.sink.close();
         return;

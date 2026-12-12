@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../../l10n/generated/ui_strings.dart';
+import '../ground_control/ground_control_socket.dart';
 import 'voice_session.dart' show VoiceMicPort;
 
 /// Where an enrollment is: getting ready, recording, saving what was
@@ -507,8 +508,10 @@ class EnrollSocket implements EnrollSocketPort {
 
   Future<void> _connect(Uri uri, Map<String, Object?> start) async {
     try {
-      final socket = WebSocketChannel.connect(uri);
-      await socket.ready.timeout(const Duration(seconds: 5));
+      final socket = await openGroundControlSocket(
+        uri,
+        timeout: const Duration(seconds: 5),
+      );
       if (_closed) {
         await socket.sink.close();
         return;

@@ -13,6 +13,7 @@ import '../gestures/gesture_mappings.dart';
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
 import 'client_key.dart';
+import 'ground_control_socket.dart';
 import 'mine.dart';
 
 /// Kiosk Satellite Ground Control: finds the service, keeps this kiosk's
@@ -660,8 +661,10 @@ class GroundControlManager extends Manager {
       final hello = await _hello();
       if (gen != _generation) return;
       try {
-        final socket = WebSocketChannel.connect(uri);
-        await socket.ready.timeout(const Duration(seconds: 8));
+        final socket = await openGroundControlSocket(
+          uri,
+          timeout: const Duration(seconds: 8),
+        );
         if (gen != _generation) {
           await socket.sink.close();
           return;
@@ -949,8 +952,9 @@ class GroundControlManager extends Manager {
     _retry?.cancel();
     _retry = Timer(wait, () {
       if (gen != _generation || !_enabled) return;
-      if (baseUrl == null && _discovered.isNotEmpty)
+      if (baseUrl == null && _discovered.isNotEmpty) {
         baseUrl = _discovered.values.first;
+      }
       _connect(gen);
     });
   }

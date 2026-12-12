@@ -11,6 +11,7 @@ import 'package:kiosk_satellite/core/events.dart';
 import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/ground_control/client_key.dart';
 import 'package:kiosk_satellite/managers/ground_control/ground_control_manager.dart';
+import 'package:kiosk_satellite/managers/ground_control/ground_control_socket.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/managers/settings/settings_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,7 +26,8 @@ void main() {
   final seed = List<int>.generate(32, (i) => i);
   late HttpServer server;
   late List<Map<String, Object?>> received;
-  late StreamController<String> toKiosk;
+  late WebSocket toKiosk;
+  late StreamSubscription<dynamic> fromKiosk;
   late SimplePublicKey public;
 
   setUp(() async {
@@ -39,19 +41,17 @@ void main() {
       seed,
     )).extractPublicKey();
     received = [];
-    toKiosk = StreamController<String>();
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((req) async {
-      final ws = await WebSocketTransformer.upgrade(req);
-      ws.add(jsonEncode({'type': 'challenge', 'nonce': 'n0nce'}));
-      toKiosk.stream.listen(ws.add);
-      ws.listen((m) => received.add((jsonDecode(m as String) as Map).cast()));
+      toKiosk = await WebSocketTransformer.upgrade(req);
+      toKiosk.add(jsonEncode({'type': 'challenge', 'nonce': 'n0nce'}));
+      fromKiosk = toKiosk.listen(
+        (m) => received.add((jsonDecode(m as String) as Map).cast()),
+      );
     });
   });
 
   tearDown(() async {
-    // Nobody listens when no kiosk connected: closing would wait forever.
-    unawaited(toKiosk.close());
     await server.close(force: true);
   });
 
@@ -167,6 +167,42 @@ void main() {
       expect(gc.ticket, isNull);
     },
   );
+
+  test('replaces the ticket after a silent disconnect (#1872)', () async {
+    // Speed up the ping, pong deadline and first retry on the real socket.
+    final (gc, published) = await runZoned(
+      () => start(key: ClientKey('test', seed)),
+      zoneSpecification: ZoneSpecification(
+        createTimer: (self, parent, zone, duration, callback) {
+          if (duration == groundControlPingInterval ||
+              duration == const Duration(seconds: 2)) {
+            duration = const Duration(milliseconds: 150);
+          }
+          return parent.createTimer(zone, duration, callback);
+        },
+      ),
+    );
+    void approve(String ticket) {
+      toKiosk.add(jsonEncode({'type': 'ticket', 'ticket': ticket}));
+      toKiosk.add(jsonEncode({'type': 'people', 'people': []}));
+    }
+
+    await until(() => received.isNotEmpty);
+    approve('first');
+    await until(() => published.isNotEmpty);
+    expect(published.single.ticket, 'first');
+
+    // Stop answering pings without sending a close frame or closing TCP.
+    final stalled = fromKiosk..pause();
+    addTearDown(stalled.resume);
+    await until(() => published.length >= 2);
+    expect(published[1].baseUrl, isNull);
+    expect(gc.ticket, isNull);
+    await until(() => received.where((m) => m['type'] == 'hello').length == 2);
+    approve('second');
+    await until(() => published.last.ticket == 'second');
+    expect(gc.status, 'connected');
+  });
 
   test('asks Ground Control about a wake word before its session', () async {
     // Wait for wake word verification.

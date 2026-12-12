@@ -4,6 +4,8 @@ import 'dart:typed_data';
 
 import 'package:web_socket_channel/web_socket_channel.dart';
 
+import 'ground_control_socket.dart';
+
 /// Vision Match on Kiosk Satellite Ground Control: the camera's face and
 /// hand looks, done on Ground Control instead of the models on the device.
 ///
@@ -107,8 +109,10 @@ class VisionMatchSocket {
 
   Future<void> _connect(Uri uri, Map<String, Object?> start) async {
     try {
-      final socket = WebSocketChannel.connect(uri);
-      await socket.ready.timeout(const Duration(seconds: 3));
+      final socket = await openGroundControlSocket(
+        uri,
+        timeout: const Duration(seconds: 3),
+      );
       if (_closed) {
         await socket.sink.close();
         return;
