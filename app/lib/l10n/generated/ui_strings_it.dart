@@ -3316,6 +3316,20 @@ class UiStringsIt extends UiStrings {
       'Dimensione dei riquadri nella libreria. Compatta ne mostra di più per riga.';
 
   @override
+  String get settingLibraryPlaylistOrderTitle =>
+      'Ordine dei brani delle playlist';
+
+  @override
+  String get settingLibraryPlaylistOrderDescription =>
+      'Ordine dei brani nelle playlist di Music Assistant, nell\'elenco e durante la riproduzione.';
+
+  @override
+  String get libraryPlaylistOrderPlaylist => 'Ordine della playlist';
+
+  @override
+  String get libraryPlaylistOrderNewest => 'Prima i più recenti';
+
+  @override
   String get settingLibrarySourcePickerTitle =>
       'Mostra la selezione della sorgente';
 

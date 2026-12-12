@@ -5889,6 +5889,30 @@ abstract class UiStrings {
   /// **'Size of the tiles in the library. Compact fits more in a row.'**
   String get settingLibraryGridDensityDescription;
 
+  /// Setting label: the order in which the tracks of a Music Assistant playlist are listed and played.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist track order'**
+  String get settingLibraryPlaylistOrderTitle;
+
+  /// Setting description.
+  ///
+  /// In en, this message translates to:
+  /// **'Order of the tracks in Music Assistant playlists, in the list and when played.'**
+  String get settingLibraryPlaylistOrderDescription;
+
+  /// Playlist track order option: the order the playlist was saved in, oldest added track first. The default.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist order'**
+  String get libraryPlaylistOrderPlaylist;
+
+  /// Playlist track order option: the track added to the playlist last comes first.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get libraryPlaylistOrderNewest;
+
   /// Setting label: show the picker in the library that switches between Music Assistant, Home Assistant and Sonos.
   ///
   /// In en, this message translates to:

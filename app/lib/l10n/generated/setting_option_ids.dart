@@ -620,6 +620,10 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   "library.source": {
     "": "screenAudioAutomatic"
   },
+  "library.playlist_order": {
+    "playlist": "libraryPlaylistOrderPlaylist",
+    "newest": "libraryPlaylistOrderNewest"
+  },
   "library.grid_density": {
     "comfortable": "libraryDensityComfortable",
     "standard": "libraryDensityStandard",

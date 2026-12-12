@@ -3294,6 +3294,19 @@ class UiStringsEn extends UiStrings {
       'Size of the tiles in the library. Compact fits more in a row.';
 
   @override
+  String get settingLibraryPlaylistOrderTitle => 'Playlist track order';
+
+  @override
+  String get settingLibraryPlaylistOrderDescription =>
+      'Order of the tracks in Music Assistant playlists, in the list and when played.';
+
+  @override
+  String get libraryPlaylistOrderPlaylist => 'Playlist order';
+
+  @override
+  String get libraryPlaylistOrderNewest => 'Newest first';
+
+  @override
   String get settingLibrarySourcePickerTitle => 'Show source selection';
 
   @override

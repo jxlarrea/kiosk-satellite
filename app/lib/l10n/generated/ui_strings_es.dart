@@ -3323,6 +3323,20 @@ class UiStringsEs extends UiStrings {
       'Tamaño de los mosaicos de la biblioteca. Compacta muestra más por fila.';
 
   @override
+  String get settingLibraryPlaylistOrderTitle =>
+      'Orden de las canciones de las listas';
+
+  @override
+  String get settingLibraryPlaylistOrderDescription =>
+      'Orden de las canciones en las listas de reproducción de Music Assistant, en la lista y al reproducirlas.';
+
+  @override
+  String get libraryPlaylistOrderPlaylist => 'Orden de la lista';
+
+  @override
+  String get libraryPlaylistOrderNewest => 'Más recientes primero';
+
+  @override
   String get settingLibrarySourcePickerTitle => 'Mostrar selector de fuente';
 
   @override

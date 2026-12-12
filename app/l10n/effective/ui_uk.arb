@@ -12608,6 +12608,58 @@
       ]
     }
   },
+  "settingLibraryPlaylistOrderTitle": "Порядок треків у плейлистах",
+  "@settingLibraryPlaylistOrderTitle": {
+    "context": "Music Library",
+    "description": "Setting label: the order in which the tracks of a Music Assistant playlist are listed and played.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "settingLibraryPlaylistOrderDescription": "Порядок треків у плейлистах Music Assistant, у списку та під час відтворення.",
+  "@settingLibraryPlaylistOrderDescription": {
+    "context": "Music Library",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "libraryPlaylistOrderPlaylist": "Порядок плейлиста",
+  "@libraryPlaylistOrderPlaylist": {
+    "context": "Music Library",
+    "description": "Playlist track order option: the order the playlist was saved in, oldest added track first. The default.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "libraryPlaylistOrderNewest": "Спочатку нові",
+  "@libraryPlaylistOrderNewest": {
+    "context": "Music Library",
+    "description": "Playlist track order option: the track added to the playlist last comes first.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
   "settingLibrarySourcePickerTitle": "Показувати вибір джерела",
   "@settingLibrarySourcePickerTitle": {
     "context": "Music Library",

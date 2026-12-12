@@ -78,6 +78,8 @@ If a move fails, the list stays open and says why. A move is sent once. When the
 
 - Tap an album, playlist, artist or folder to open it. Tap **Play** to replace the queue with it.
 - Tap a track in an album or playlist to play the album or playlist from that track.
+
+On Music Assistant, a playlist lists all of its tracks in the playlist's order. New tracks go to the end of a playlist, so the most recent ones are last. To have them first, set **Playlist track order** to **Newest first** under [Settings](#settings). The playlist then lists and plays from its last track to its first, and a tapped track plays on toward the first. The setting applies to every Music Assistant playlist. Shuffle is not affected.
 - Tap a radio station, a podcast episode or a track in a list to play it.
 - Tap the menu button on a row, or long press a card, for **Play now**, **Play next**, **Add to queue**, **Start radio**, **Go to artist** and **Add to favorites**. Start radio and favorites are Music Assistant only. Start radio keeps playing similar music after the track, album, artist or playlist ends.
 
@@ -162,6 +164,7 @@ Under **Settings > Media Player > Music Library**:
 | Setting | What it does |
 | --- | --- |
 | Source | The source the library opens on. **Automatic** starts with the source of the speaker Now Playing follows, else the first one set up. Picking a source in the library changes it too. |
+| Playlist track order | The order of the tracks in Music Assistant playlists, in the list and when played. **Playlist order** keeps the playlist's own order and is the default. **Newest first** turns it around, so the tracks added last come first. |
 | Show on Now Playing | Adds the library button next to the close button on the Now Playing view. On by default. |
 | Close when idle | Returns to the dashboard after no touch for this long. Two minutes by default. The screensaver waits while the library is open. In the [Compass](navigation.md) layout, Return to center applies instead and the screensaver starts over the library. |
 | Show in the kiosk menu | Opens [Device > User Interface > Drawer menu items](drawer-menu.md), where the Music Library entry is turned on or off. On by default. |

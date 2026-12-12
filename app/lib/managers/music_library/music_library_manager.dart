@@ -404,6 +404,8 @@ class MusicLibraryManager extends Manager {
       webBase: () => musicAssistantWebUrl(_settings.get(defs.sendspinMaUrl)),
       ownQueueId: _ownQueueId,
       preferences: () => _ma.userPreferences,
+      playlistNewestFirst: () =>
+          _settings.get(defs.libraryPlaylistOrder) == 'newest',
     ),
   };
 

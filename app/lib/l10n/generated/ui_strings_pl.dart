@@ -3316,6 +3316,20 @@ class UiStringsPl extends UiStrings {
       'Rozmiar kafelków w bibliotece. Opcja „Kompaktowa” mieści więcej kafelków w rzędzie.';
 
   @override
+  String get settingLibraryPlaylistOrderTitle =>
+      'Kolejność utworów w playlistach';
+
+  @override
+  String get settingLibraryPlaylistOrderDescription =>
+      'Kolejność utworów w playlistach Music Assistant, na liście i podczas odtwarzania.';
+
+  @override
+  String get libraryPlaylistOrderPlaylist => 'Kolejność playlisty';
+
+  @override
+  String get libraryPlaylistOrderNewest => 'Najnowsze najpierw';
+
+  @override
   String get settingLibrarySourcePickerTitle => 'Pokazuj wybór źródła';
 
   @override

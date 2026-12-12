@@ -58,12 +58,16 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('Music Assistant source', () {
-    MaLibrarySource source(_FakeMa ma, {String own = 'up-own'}) =>
-        MaLibrarySource(
-          call: ma.call,
-          webBase: () => 'https://ma.local',
-          ownQueueId: () async => own,
-        );
+    MaLibrarySource source(
+      _FakeMa ma, {
+      String own = 'up-own',
+      bool newestFirst = false,
+    }) => MaLibrarySource(
+      call: ma.call,
+      webBase: () => 'https://ma.local',
+      ownQueueId: () async => own,
+      playlistNewestFirst: () => newestFirst,
+    );
 
     test('lists entries with their covers through the image proxy', () async {
       final ma = _FakeMa()
@@ -588,6 +592,103 @@ void main() {
       expect(args['media'], 'library://playlist/5');
       expect(args['start_item'], '7');
       expect(args['option'], 'replace');
+    });
+
+    group('a playlist', () {
+      final playlist = LibraryItem(
+        id: 'library://playlist/5',
+        kind: LibraryKind.playlist,
+        title: 'Night Shift',
+        raw: const {'item_id': '5', 'provider': 'library'},
+      );
+      final track = LibraryItem(
+        id: 'library://track/7',
+        kind: LibraryKind.track,
+        title: 'Tidelines',
+        raw: _track('7', 'Tidelines'),
+      );
+      _FakeMa withTracks() => _FakeMa()
+        ..answers['music/playlists/playlist_tracks'] = [
+          _track('1', 'Oldest'),
+          _track('2', 'Middle'),
+          _track('3', 'Newest'),
+        ]
+        ..answers['player_queues/play_media'] = null;
+
+      test('is listed whole, past the 500 tracks of 2.11', () async {
+        final ma = withTracks();
+        await source(ma).open(playlist);
+        final (command, args) = ma.calls.single;
+        expect(command, 'music/playlists/playlist_tracks');
+        expect(args, {
+          'item_id': '5',
+          'provider_instance_id_or_domain': 'library',
+          'limit': 0,
+        });
+      });
+
+      test('lists and plays in its own order by default', () async {
+        final ma = withTracks();
+        final detail = await source(ma).open(playlist);
+        expect(
+          [for (final t in detail.tracks) t.title],
+          ['Oldest', 'Middle', 'Newest'],
+        );
+        await source(ma).play(playlist, PlayMode.replace, pick: 'ma:living');
+        await source(
+          ma,
+        ).play(track, PlayMode.replace, pick: 'ma:living', within: playlist);
+        for (final (_, args) in ma.calls.skip(1)) {
+          expect(args.keys, isNot(contains('sort_field')));
+          expect(args.keys, isNot(contains('sort_by')));
+        }
+      });
+
+      test('lists newest first and plays in that order', () async {
+        final ma = withTracks();
+        final s = source(ma, newestFirst: true);
+        final detail = await s.open(playlist);
+        expect(
+          [for (final t in detail.tracks) t.title],
+          ['Newest', 'Middle', 'Oldest'],
+        );
+        // 2.10 takes no sort for the list, so the server is not asked.
+        expect(ma.calls.single.$2.keys, isNot(contains('sort_field')));
+
+        await s.play(playlist, PlayMode.replace, pick: 'ma:living');
+        await s.play(
+          track,
+          PlayMode.replace,
+          pick: 'ma:living',
+          within: playlist,
+        );
+        final plays = [for (final (_, args) in ma.calls.skip(1)) args];
+        expect(plays, hasLength(2));
+        for (final args in plays) {
+          expect(args['media'], 'library://playlist/5');
+          expect(args['sort_field'], 'position');
+          expect(args['sort_direction'], 'desc');
+          expect(args['sort_by'], 'position_desc');
+        }
+        expect(plays.last['start_item'], '7');
+      });
+
+      test('newest first leaves albums and lone tracks alone', () async {
+        final ma = _FakeMa()..answers['player_queues/play_media'] = null;
+        final s = source(ma, newestFirst: true);
+        final album = LibraryItem(
+          id: 'library://album/3',
+          kind: LibraryKind.album,
+          title: 'Glass Harbor',
+        );
+        await s.play(album, PlayMode.replace, pick: 'ma:living');
+        await s.play(track, PlayMode.replace, pick: 'ma:living', within: album);
+        await s.play(track, PlayMode.replace, pick: 'ma:living');
+        for (final (_, args) in ma.calls) {
+          expect(args.keys, isNot(contains('sort_field')));
+          expect(args.keys, isNot(contains('sort_by')));
+        }
+      });
     });
 
     test('plays on this device through its own queue', () async {

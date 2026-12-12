@@ -867,6 +867,11 @@ final _messages = <String, String Function(UiStrings)>{
   'settingLibraryGridDensityTitle': (s) => s.settingLibraryGridDensityTitle,
   'settingLibraryGridDensityDescription': (s) =>
       s.settingLibraryGridDensityDescription,
+  'settingLibraryPlaylistOrderTitle': (s) => s.settingLibraryPlaylistOrderTitle,
+  'settingLibraryPlaylistOrderDescription': (s) =>
+      s.settingLibraryPlaylistOrderDescription,
+  'libraryPlaylistOrderPlaylist': (s) => s.libraryPlaylistOrderPlaylist,
+  'libraryPlaylistOrderNewest': (s) => s.libraryPlaylistOrderNewest,
   'settingLibrarySourcePickerTitle': (s) => s.settingLibrarySourcePickerTitle,
   'settingLibrarySourcePickerDescription': (s) =>
       s.settingLibrarySourcePickerDescription,

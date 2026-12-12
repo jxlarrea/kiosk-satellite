@@ -3313,6 +3313,20 @@ class UiStringsNl extends UiStrings {
       'Grootte van de tegels in de bibliotheek. Compact toont meer per rij.';
 
   @override
+  String get settingLibraryPlaylistOrderTitle =>
+      'Volgorde van nummers in afspeellijsten';
+
+  @override
+  String get settingLibraryPlaylistOrderDescription =>
+      'Volgorde van de nummers in Music Assistant-afspeellijsten, in de lijst en bij het afspelen.';
+
+  @override
+  String get libraryPlaylistOrderPlaylist => 'Volgorde van de afspeellijst';
+
+  @override
+  String get libraryPlaylistOrderNewest => 'Nieuwste eerst';
+
+  @override
   String get settingLibrarySourcePickerTitle => 'Bronkeuze tonen';
 
   @override

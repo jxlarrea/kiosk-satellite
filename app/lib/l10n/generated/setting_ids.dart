@@ -2836,6 +2836,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "librarySource",
     "description": "settingLibrarySourceDescription",
   },
+  "library.playlist_order": {
+    "title": "settingLibraryPlaylistOrderTitle",
+    "description": "settingLibraryPlaylistOrderDescription",
+  },
   "library.now_playing_button": {
     "title": "settingLibraryNowPlayingButtonTitle",
     "description": "settingLibraryNowPlayingButtonDescription",

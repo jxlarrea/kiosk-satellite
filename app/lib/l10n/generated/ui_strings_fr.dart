@@ -3324,6 +3324,20 @@ class UiStringsFr extends UiStrings {
       'Taille des vignettes de la bibliothèque. Compacte en affiche plus par ligne.';
 
   @override
+  String get settingLibraryPlaylistOrderTitle =>
+      'Ordre des titres des playlists';
+
+  @override
+  String get settingLibraryPlaylistOrderDescription =>
+      'Ordre des titres dans les playlists Music Assistant, dans la liste et à la lecture.';
+
+  @override
+  String get libraryPlaylistOrderPlaylist => 'Ordre de la playlist';
+
+  @override
+  String get libraryPlaylistOrderNewest => 'Plus récents d’abord';
+
+  @override
   String get settingLibrarySourcePickerTitle =>
       'Afficher le choix de la source';
 

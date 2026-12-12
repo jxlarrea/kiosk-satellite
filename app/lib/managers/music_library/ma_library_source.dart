@@ -14,6 +14,7 @@ class MaLibrarySource extends LibrarySource {
     required this.webBase,
     required this.ownQueueId,
     this.preferences = _noPreferences,
+    this.playlistNewestFirst = _playlistOrder,
   });
 
   /// One Music Assistant command, answered `{ok, result}` or `{ok: false,
@@ -36,6 +37,12 @@ class MaLibrarySource extends LibrarySource {
   final Map<String, Object?> Function() preferences;
 
   static Map<String, Object?> _noPreferences() => const {};
+
+  /// Whether a playlist lists and plays its last added track first
+  /// (library.playlist_order, issue #1887).
+  final bool Function() playlistNewestFirst;
+
+  static bool _playlistOrder() => false;
 
   static const pageSize = 60;
 
@@ -543,11 +550,19 @@ class MaLibrarySource extends LibrarySource {
           tracks: tracks,
         );
       case LibraryKind.playlist:
+        // limit 0 is the whole playlist: from 2.11 the server stops at 500
+        // without it. 2.10 lists the whole playlist and ignores the key.
+        // Both list it in the playlist's order, which newest first turns
+        // around here, as 2.10 takes no sort.
+        final tracks = _items(
+          await _call('music/playlists/playlist_tracks', {
+            ..._ref(item),
+            'limit': 0,
+          }),
+        );
         return LibraryDetail(
           item: item,
-          tracks: _items(
-            await _call('music/playlists/playlist_tracks', _ref(item)),
-          ),
+          tracks: playlistNewestFirst() ? tracks.reversed.toList() : tracks,
         );
       case LibraryKind.podcast:
         return LibraryDetail(
@@ -606,6 +621,12 @@ class MaLibrarySource extends LibrarySource {
     // A track tapped inside an album or playlist plays the rest of it
     // from there.
     final inside = within != null && item.kind == LibraryKind.track;
+    // A playlist plays in the order its page lists it. sort_field and
+    // sort_direction are 2.11's, sort_by is what 2.10 takes and 2.11
+    // reads when sort_field is missing.
+    final newest =
+        (inside ? within.kind : item.kind) == LibraryKind.playlist &&
+        playlistNewestFirst();
     try {
       await _call('player_queues/play_media', {
         'queue_id': queue,
@@ -618,6 +639,11 @@ class MaLibrarySource extends LibrarySource {
         },
         'radio_mode': mode == PlayMode.radio,
         if (inside) 'start_item': (item.raw as Map?)?['item_id'],
+        if (newest) ...{
+          'sort_field': 'position',
+          'sort_direction': 'desc',
+          'sort_by': 'position_desc',
+        },
       });
       return null;
     } on LibraryError catch (e) {

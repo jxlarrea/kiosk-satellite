@@ -3217,6 +3217,19 @@ class UiStringsZh extends UiStrings {
   String get settingLibraryGridDensityDescription => '音乐库中卡片的大小。紧凑可在每行显示更多。';
 
   @override
+  String get settingLibraryPlaylistOrderTitle => '播放列表曲目顺序';
+
+  @override
+  String get settingLibraryPlaylistOrderDescription =>
+      'Music Assistant 播放列表中曲目的顺序，适用于列表和播放。';
+
+  @override
+  String get libraryPlaylistOrderPlaylist => '播放列表顺序';
+
+  @override
+  String get libraryPlaylistOrderNewest => '最新的在前';
+
+  @override
   String get settingLibrarySourcePickerTitle => '显示来源选择';
 
   @override
@@ -22046,6 +22059,19 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get settingLibraryGridDensityDescription => '音乐库中卡片的大小。紧凑可在每行显示更多。';
+
+  @override
+  String get settingLibraryPlaylistOrderTitle => '播放列表曲目顺序';
+
+  @override
+  String get settingLibraryPlaylistOrderDescription =>
+      'Music Assistant 播放列表中曲目的顺序，适用于列表和播放。';
+
+  @override
+  String get libraryPlaylistOrderPlaylist => '播放列表顺序';
+
+  @override
+  String get libraryPlaylistOrderNewest => '最新的在前';
 
   @override
   String get settingLibrarySourcePickerTitle => '显示来源选择';

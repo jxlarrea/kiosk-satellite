@@ -3301,6 +3301,20 @@ class UiStringsVi extends UiStrings {
       'Kích thước các ô trong thư viện. Chế độ Thu gọn hiển thị được nhiều ô hơn trên một hàng.';
 
   @override
+  String get settingLibraryPlaylistOrderTitle =>
+      'Thứ tự bài hát trong danh sách phát';
+
+  @override
+  String get settingLibraryPlaylistOrderDescription =>
+      'Thứ tự các bài hát trong danh sách phát của Music Assistant, trong danh sách và khi phát.';
+
+  @override
+  String get libraryPlaylistOrderPlaylist => 'Thứ tự danh sách phát';
+
+  @override
+  String get libraryPlaylistOrderNewest => 'Mới nhất trước';
+
+  @override
   String get settingLibrarySourcePickerTitle => 'Hiển thị lựa chọn nguồn';
 
   @override

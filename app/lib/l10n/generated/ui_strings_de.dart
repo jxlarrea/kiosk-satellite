@@ -3337,6 +3337,20 @@ class UiStringsDe extends UiStrings {
       'Größe der Kacheln in der Bibliothek. Kompakt zeigt mehr pro Reihe.';
 
   @override
+  String get settingLibraryPlaylistOrderTitle =>
+      'Titelreihenfolge in Playlists';
+
+  @override
+  String get settingLibraryPlaylistOrderDescription =>
+      'Reihenfolge der Titel in Music Assistant-Playlists, in der Liste und bei der Wiedergabe.';
+
+  @override
+  String get libraryPlaylistOrderPlaylist => 'Playlist-Reihenfolge';
+
+  @override
+  String get libraryPlaylistOrderNewest => 'Neueste zuerst';
+
+  @override
   String get settingLibrarySourcePickerTitle => 'Quellenauswahl anzeigen';
 
   @override

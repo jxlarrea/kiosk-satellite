@@ -3309,6 +3309,19 @@ class UiStringsUk extends UiStrings {
       'Розмір плиток у бібліотеці. Компактна вміщує більше в ряд.';
 
   @override
+  String get settingLibraryPlaylistOrderTitle => 'Порядок треків у плейлистах';
+
+  @override
+  String get settingLibraryPlaylistOrderDescription =>
+      'Порядок треків у плейлистах Music Assistant, у списку та під час відтворення.';
+
+  @override
+  String get libraryPlaylistOrderPlaylist => 'Порядок плейлиста';
+
+  @override
+  String get libraryPlaylistOrderNewest => 'Спочатку нові';
+
+  @override
   String get settingLibrarySourcePickerTitle => 'Показувати вибір джерела';
 
   @override

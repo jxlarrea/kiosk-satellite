@@ -12592,6 +12592,24 @@ const librarySource = SettingDef<String>(
   },
 );
 
+/// The order a Music Assistant playlist lists and plays its tracks in
+/// (issue #1887): playlist keeps the playlist's own order, newest puts
+/// the last added track first. A tap on a track plays on in that order.
+const libraryPlaylistOrder = SettingDef<String>(
+  key: 'library.playlist_order',
+  type: SettingType.select,
+  defaultValue: 'playlist',
+  title: 'Playlist track order',
+  description:
+      'Order of the tracks in Music Assistant playlists, in the list and '
+      'when played.',
+  category: 'Sendspin',
+  subpage: 'Music Library',
+  section: 'Music Library',
+  options: ['playlist', 'newest'],
+  optionLabels: {'playlist': 'Playlist order', 'newest': 'Newest first'},
+);
+
 /// The library button beside the close button on the Now Playing view.
 const libraryNowPlayingButton = SettingDef<bool>(
   key: 'library.now_playing_button',
@@ -17297,6 +17315,7 @@ const List<SettingDef<Object>> allSettings = [
   sendspinMaZoom,
   sendspinSonosGroupVolume,
   librarySource,
+  libraryPlaylistOrder,
   libraryNowPlayingButton,
   libraryIdleCloseMinutes,
   libraryMenu,
