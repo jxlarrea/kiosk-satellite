@@ -64038,6 +64038,16 @@
     "context": "Settings > Voice Satellite > Assistant",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
+  "settingVoiceTtsOutputVolumeTitle": "Âm lượng thông báo",
+  "@settingVoiceTtsOutputVolumeTitle": {
+    "context": "Settings > Voice Satellite > Assistant",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  },
+  "settingVoiceTtsOutputVolumeDescription": "Loa Sonos và Music Assistant phát âm thanh ở mức âm lượng này rồi trở về âm lượng của chúng. Đặt 0 để giữ âm lượng của loa.",
+  "@settingVoiceTtsOutputVolumeDescription": {
+    "context": "Settings > Voice Satellite > Assistant",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  },
   "voiceOptionAnnouncement": "Thông báo",
   "@voiceOptionAnnouncement": {
     "context": "Settings > Voice Satellite > Assistant",

@@ -17235,6 +17235,13 @@ class UiStringsUk extends UiStrings {
       'Оголошення дає динаміку змогу призупинити музику й відновити її. Звичайне відтворення потім запускає музику знову, для динаміків, які ігнорують оголошення.';
 
   @override
+  String get settingVoiceTtsOutputVolumeTitle => 'Гучність оголошень';
+
+  @override
+  String get settingVoiceTtsOutputVolumeDescription =>
+      'Динаміки Sonos і Music Assistant відтворюють звуки з цією гучністю, а потім повертаються до своєї. Установіть 0, щоб залишити гучність динаміка.';
+
+  @override
   String get voiceOptionAnnouncement => 'Оголошення';
 
   @override

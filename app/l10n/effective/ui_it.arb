@@ -64038,6 +64038,16 @@
     "context": "Settings > Voice Satellite > Assistant",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
+  "settingVoiceTtsOutputVolumeTitle": "Volume degli annunci",
+  "@settingVoiceTtsOutputVolumeTitle": {
+    "context": "Settings > Voice Satellite > Assistant",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  },
+  "settingVoiceTtsOutputVolumeDescription": "Gli altoparlanti Sonos e Music Assistant riproducono i suoni a questo volume, poi tornano al proprio. Imposta 0 per mantenere il volume dell'altoparlante.",
+  "@settingVoiceTtsOutputVolumeDescription": {
+    "context": "Settings > Voice Satellite > Assistant",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  },
   "voiceOptionAnnouncement": "Annuncio",
   "@voiceOptionAnnouncement": {
     "context": "Settings > Voice Satellite > Assistant",

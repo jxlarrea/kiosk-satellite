@@ -17178,6 +17178,13 @@ class UiStringsRu extends UiStrings {
       '«Объявление» позволяет колонке приостановить музыку и продолжить её. «Обычное воспроизведение» затем снова запускает музыку, для колонок, игнорирующих объявления.';
 
   @override
+  String get settingVoiceTtsOutputVolumeTitle => 'Громкость объявлений';
+
+  @override
+  String get settingVoiceTtsOutputVolumeDescription =>
+      'Колонки Sonos и Music Assistant проигрывают звуки с этой громкостью, а затем возвращаются к своей. Установите 0, чтобы оставить громкость колонки.';
+
+  @override
   String get voiceOptionAnnouncement => 'Объявление';
 
   @override

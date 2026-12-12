@@ -29862,6 +29862,18 @@ abstract class UiStrings {
   /// Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged.
   ///
   /// In en, this message translates to:
+  /// **'Announcement volume'**
+  String get settingVoiceTtsOutputVolumeTitle;
+
+  /// Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Sonos and Music Assistant speakers play the sounds at this volume, then go back to their own. Set to 0 to keep the speaker volume.'**
+  String get settingVoiceTtsOutputVolumeDescription;
+
+  /// Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged.
+  ///
+  /// In en, this message translates to:
   /// **'Announcement'**
   String get voiceOptionAnnouncement;
 

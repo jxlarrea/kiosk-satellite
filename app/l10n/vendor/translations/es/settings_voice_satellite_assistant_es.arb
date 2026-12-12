@@ -19,6 +19,8 @@
   "settingVoiceTtsOutputDescription": "Los sonidos, respuestas, anuncios y alertas de temporizador se reproducen en este altavoz.",
   "settingVoiceTtsOutputModeTitle": "Reproducir como",
   "settingVoiceTtsOutputModeDescription": "Un anuncio permite que el altavoz pause su música y la reanude. La reproducción normal vuelve a iniciar la música después, para altavoces que ignoran los anuncios.",
+  "settingVoiceTtsOutputVolumeTitle": "Volumen del anuncio",
+  "settingVoiceTtsOutputVolumeDescription": "Los altavoces Sonos y Music Assistant reproducen los sonidos a este volumen y luego vuelven al suyo. Pon 0 para mantener el volumen del altavoz.",
   "voiceOptionAnnouncement": "Anuncio",
   "voiceOptionNormalPlayback": "Reproducción normal"
 }

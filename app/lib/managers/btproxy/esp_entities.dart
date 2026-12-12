@@ -537,6 +537,14 @@ class EspEntitySurface {
       deviceClass: 'duration',
       mode: 2,
     ),
+    // The volume the speaker of Play sounds on announces at (issue #1882):
+    // an automation can follow a room's target volume, such as a lower one
+    // at night. 0 is the speaker's own volume.
+    'vs_announcement_volume': _percent(
+      'VS Announcement volume',
+      'mdi:speaker-message',
+      defs.voiceTtsOutputVolume,
+    ),
   };
 
   /// A 0-100 percent slider in 5% steps.

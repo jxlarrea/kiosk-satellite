@@ -19,6 +19,8 @@
   "settingVoiceTtsOutputDescription": "Сигналы, ответы, объявления и оповещения таймеров играют на этой колонке.",
   "settingVoiceTtsOutputModeTitle": "Проигрывать как",
   "settingVoiceTtsOutputModeDescription": "«Объявление» позволяет колонке приостановить музыку и продолжить её. «Обычное воспроизведение» затем снова запускает музыку, для колонок, игнорирующих объявления.",
+  "settingVoiceTtsOutputVolumeTitle": "Громкость объявлений",
+  "settingVoiceTtsOutputVolumeDescription": "Колонки Sonos и Music Assistant проигрывают звуки с этой громкостью, а затем возвращаются к своей. Установите 0, чтобы оставить громкость колонки.",
   "voiceOptionAnnouncement": "Объявление",
   "voiceOptionNormalPlayback": "Обычное воспроизведение"
 }

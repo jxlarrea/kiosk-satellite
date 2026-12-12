@@ -19,6 +19,8 @@
   "settingVoiceTtsOutputDescription": "Звуки, відповіді, оголошення та сповіщення таймерів відтворюються на цьому динаміку.",
   "settingVoiceTtsOutputModeTitle": "Відтворювати як",
   "settingVoiceTtsOutputModeDescription": "Оголошення дає динаміку змогу призупинити музику й відновити її. Звичайне відтворення потім запускає музику знову, для динаміків, які ігнорують оголошення.",
+  "settingVoiceTtsOutputVolumeTitle": "Гучність оголошень",
+  "settingVoiceTtsOutputVolumeDescription": "Динаміки Sonos і Music Assistant відтворюють звуки з цією гучністю, а потім повертаються до своєї. Установіть 0, щоб залишити гучність динаміка.",
   "voiceOptionAnnouncement": "Оголошення",
   "voiceOptionNormalPlayback": "Звичайне відтворення"
 }

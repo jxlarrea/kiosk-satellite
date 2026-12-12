@@ -8048,6 +8048,32 @@ const voiceTtsOutputMode = SettingDef<String>(
   dependsOnValue: {'ne': ''},
 );
 
+/// The volume the speaker plays the kiosk's sounds at as announcements
+/// (issue #1882), or 0 for the speaker's own volume. Home Assistant's
+/// Sonos integration takes it as `extra.volume` and Music Assistant's as
+/// `extra.announce_volume`. Both put the speaker's volume back after the
+/// sound. Other speakers ignore it, and normal playback never sends it.
+const voiceTtsOutputVolume = SettingDef<num>(
+  key: 'voice.tts_output_volume',
+  type: SettingType.number,
+  defaultValue: 0,
+  min: 0,
+  max: 100,
+  step: 5,
+  unit: '%',
+  title: 'Announcement volume',
+  description:
+      'Sonos and Music Assistant speakers play the sounds at this volume, '
+      'then go back to their own. Set to 0 to keep the speaker volume.',
+  category: 'Voice Satellite',
+  subpage: 'Assistant',
+  section: 'Speaker',
+  dependsOn: 'voice.tts_output_mode',
+  dependsOnValue: 'announcement',
+  alsoDependsOn: 'voice.tts_output',
+  alsoDependsOnValue: {'ne': ''},
+);
+
 const voiceWakeWordEngine = SettingDef<String>(
   key: 'voice.wake_word_engine',
   type: SettingType.select,
@@ -14718,6 +14744,8 @@ const fleetDefaultExcluded = {
   // on its own speaker.
   'voice.mute',
   'voice.tts_output',
+  // The speaker's announcement volume, like the speaker it is for.
+  'voice.tts_output_volume',
   // The native dashboards' sizing is this screen's, as Scale UI is.
   'dashboards.ui_scale',
   'dashboards.text_scale',
@@ -15207,6 +15235,60 @@ const fleetFormerDefaultExcluded = <Set<String>>[
     'voice.tts_output',
     'dashboards.ui_scale',
     'dashboards.text_scale',
+  },
+  // Before the announcement volume joined (issue #1882).
+  {
+    'browser.zoom',
+    'screensaver.website_zoom',
+    'screensaver.clock_scale',
+    'screensaver.widget_scale',
+    'screensaver.immich_metadata_scale',
+    'screensaver.glance_scale',
+    'face.preview_scale',
+    'sendspin.player_size',
+    'screen.default_brightness',
+    'screen.adaptive_min_brightness',
+    'screen.adaptive_max_brightness',
+    'screen.adaptive_dark_lux',
+    'screen.adaptive_bright_lux',
+    'screen.adaptive_use_entity',
+    'screen.adaptive_light_entity',
+    'screensaver.brightness_level',
+    'screensaver.dim_level',
+    'audio.media_volume',
+    'audio.assistant_volume',
+    'notifications.volume',
+    'ha.tap_sound_volume',
+    'voice_chimes.wake_volume',
+    'voice_chimes.done_volume',
+    'voice_chimes.error_volume',
+    'voice_chimes.alert_volume',
+    'voice_chimes.announce_volume',
+    'audio.adaptive_volume_assistant',
+    'audio.adaptive_volume_media',
+    'audio.adaptive_volume_intercom',
+    'audio.adaptive_volume_curve',
+    'screensaver.gallery_items',
+    'screensaver.local_folder',
+    'screensaver.clock_background',
+    'notifications.chime_file',
+    'launcher.apps',
+    'motion.sensitivity',
+    'motion.fps',
+    'face.sensitivity',
+    'camera.snapshot_resolution',
+    'motion.use_entity',
+    'motion.entity',
+    'browser.cutout_mode',
+    'screen.orientation',
+    'intercom.volume',
+    'intercom.ring_volume',
+    'intercom.answer_mode',
+    'voice.mute',
+    'voice.tts_output',
+    'dashboards.ui_scale',
+    'dashboards.text_scale',
+    'browser.render_scale',
   },
 ];
 
@@ -16997,6 +17079,7 @@ const List<SettingDef<Object>> allSettings = [
   voiceFollowupChime,
   voiceTtsOutput,
   voiceTtsOutputMode,
+  voiceTtsOutputVolume,
   voiceWakeWordEngine,
   voiceAmazonLocale,
   voiceWakeWords,

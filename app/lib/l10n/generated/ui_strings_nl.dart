@@ -17258,6 +17258,13 @@ class UiStringsNl extends UiStrings {
       'Bij een aankondiging kan de luidspreker de muziek pauzeren en daarna hervatten. Bij normaal afspelen start de muziek achteraf opnieuw. Gebruik dit voor luidsprekers die aankondigingen niet ondersteunen.';
 
   @override
+  String get settingVoiceTtsOutputVolumeTitle => 'Volume van aankondigingen';
+
+  @override
+  String get settingVoiceTtsOutputVolumeDescription =>
+      'Sonos- en Music Assistant-luidsprekers spelen de geluiden af op dit volume en gaan daarna terug naar hun eigen volume. Zet op 0 om het volume van de luidspreker te houden.';
+
+  @override
   String get voiceOptionAnnouncement => 'Aankondiging';
 
   @override

@@ -64038,6 +64038,16 @@
     "context": "Settings > Voice Satellite > Assistant",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
+  "settingVoiceTtsOutputVolumeTitle": "Гучність оголошень",
+  "@settingVoiceTtsOutputVolumeTitle": {
+    "context": "Settings > Voice Satellite > Assistant",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  },
+  "settingVoiceTtsOutputVolumeDescription": "Динаміки Sonos і Music Assistant відтворюють звуки з цією гучністю, а потім повертаються до своєї. Установіть 0, щоб залишити гучність динаміка.",
+  "@settingVoiceTtsOutputVolumeDescription": {
+    "context": "Settings > Voice Satellite > Assistant",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  },
   "voiceOptionAnnouncement": "Оголошення",
   "@voiceOptionAnnouncement": {
     "context": "Settings > Voice Satellite > Assistant",

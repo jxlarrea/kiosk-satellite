@@ -16235,6 +16235,13 @@ class UiStringsZh extends UiStrings {
       '“播报”允许扬声器暂停音乐并在之后恢复。对忽略播报的扬声器，可使用“普通播放”，结束后重新启动音乐。';
 
   @override
+  String get settingVoiceTtsOutputVolumeTitle => '播报音量';
+
+  @override
+  String get settingVoiceTtsOutputVolumeDescription =>
+      'Sonos 和 Music Assistant 扬声器以此音量播放声音，之后恢复其原有音量。设为 0 则保持扬声器音量。';
+
+  @override
   String get voiceOptionAnnouncement => '播报';
 
   @override
@@ -35057,6 +35064,13 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get settingVoiceTtsOutputModeDescription =>
       '“播报”允许扬声器暂停音乐并在之后恢复。对忽略播报的扬声器，可使用“普通播放”，结束后重新启动音乐。';
+
+  @override
+  String get settingVoiceTtsOutputVolumeTitle => '播报音量';
+
+  @override
+  String get settingVoiceTtsOutputVolumeDescription =>
+      'Sonos 和 Music Assistant 扬声器以此音量播放声音，之后恢复其原有音量。设为 0 则保持扬声器音量。';
 
   @override
   String get voiceOptionAnnouncement => '播报';

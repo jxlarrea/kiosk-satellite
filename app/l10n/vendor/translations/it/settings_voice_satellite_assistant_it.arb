@@ -19,6 +19,8 @@
   "settingVoiceTtsOutputDescription": "Segnali acustici, risposte, annunci e avvisi dei timer vengono riprodotti su questo altoparlante.",
   "settingVoiceTtsOutputModeTitle": "Riproduci come",
   "settingVoiceTtsOutputModeDescription": "Un annuncio consente all'altoparlante di mettere in pausa la musica e poi riprenderla. La riproduzione normale fa ripartire la musica al termine, per gli altoparlanti che ignorano gli annunci.",
+  "settingVoiceTtsOutputVolumeTitle": "Volume degli annunci",
+  "settingVoiceTtsOutputVolumeDescription": "Gli altoparlanti Sonos e Music Assistant riproducono i suoni a questo volume, poi tornano al proprio. Imposta 0 per mantenere il volume dell'altoparlante.",
   "voiceOptionAnnouncement": "Annuncio",
   "voiceOptionNormalPlayback": "Riproduzione normale"
 }

@@ -17398,6 +17398,13 @@ class UiStringsDe extends UiStrings {
       'Eine Durchsage lässt den Lautsprecher seine Musik pausieren und fortsetzen. Normale Wiedergabe startet die Musik danach neu, für Lautsprecher, die Durchsagen ignorieren.';
 
   @override
+  String get settingVoiceTtsOutputVolumeTitle => 'Durchsagelautstärke';
+
+  @override
+  String get settingVoiceTtsOutputVolumeDescription =>
+      'Sonos- und Music-Assistant-Lautsprecher spielen die Töne mit dieser Lautstärke ab und kehren danach zu ihrer eigenen zurück. 0 behält die Lautstärke des Lautsprechers bei.';
+
+  @override
   String get voiceOptionAnnouncement => 'Durchsage';
 
   @override

@@ -5564,6 +5564,9 @@ final _messages = <String, String Function(UiStrings)>{
   'settingVoiceTtsOutputModeTitle': (s) => s.settingVoiceTtsOutputModeTitle,
   'settingVoiceTtsOutputModeDescription': (s) =>
       s.settingVoiceTtsOutputModeDescription,
+  'settingVoiceTtsOutputVolumeTitle': (s) => s.settingVoiceTtsOutputVolumeTitle,
+  'settingVoiceTtsOutputVolumeDescription': (s) =>
+      s.settingVoiceTtsOutputVolumeDescription,
   'voiceOptionAnnouncement': (s) => s.voiceOptionAnnouncement,
   'voiceOptionNormalPlayback': (s) => s.voiceOptionNormalPlayback,
   'voiceChimesPage': (s) => s.voiceChimesPage,

@@ -2056,6 +2056,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingVoiceTtsOutputModeTitle",
     "description": "settingVoiceTtsOutputModeDescription",
   },
+  "voice.tts_output_volume": {
+    "title": "settingVoiceTtsOutputVolumeTitle",
+    "description": "settingVoiceTtsOutputVolumeDescription",
+  },
   "voice.wake_word_engine": {
     "title": "voiceWakeEngine",
     "description": "settingVoiceWakeWordEngineDescription",

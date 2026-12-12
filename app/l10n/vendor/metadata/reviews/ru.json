@@ -36615,5 +36615,17 @@
     "translation": "fac7927ccc7ca958f47b4b9837203cf3fb4903ade45939f4f1dbe03c786c447d",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "settingVoiceTtsOutputVolumeTitle": {
+    "source": "690269b8ef2766b3d3ce87b7144f2e751588005c7f5446598ecd07db460d6b7a",
+    "translation": "041ba3f4691b5aebb4a7ddc6b7b02c131c40562e9c6742da0c67e0c8384c7987",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingVoiceTtsOutputVolumeDescription": {
+    "source": "a0291a8e1d3c76e28fc31e2ad8fe6533332fe8f71e747545948a09238e5f9959",
+    "translation": "a2981debf1c6129b37f9bf6a9c61dc50c18119101c0ce40dc4439540531d63c2",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

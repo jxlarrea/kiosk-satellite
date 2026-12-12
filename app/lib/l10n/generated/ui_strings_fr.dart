@@ -17377,6 +17377,13 @@ class UiStringsFr extends UiStrings {
       'Une annonce permet à l\'enceinte de mettre sa musique en pause et de la reprendre. La lecture normale relance la musique ensuite, pour les enceintes qui ignorent les annonces.';
 
   @override
+  String get settingVoiceTtsOutputVolumeTitle => 'Volume des annonces';
+
+  @override
+  String get settingVoiceTtsOutputVolumeDescription =>
+      'Les enceintes Sonos et Music Assistant jouent les sons à ce volume, puis reviennent au leur. Réglez sur 0 pour garder le volume de l\'enceinte.';
+
+  @override
   String get voiceOptionAnnouncement => 'Annonce';
 
   @override

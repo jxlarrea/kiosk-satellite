@@ -17243,6 +17243,13 @@ class UiStringsPl extends UiStrings {
       'Ogłoszenie pozwala głośnikowi wstrzymać muzykę i ją wznowić. Zwykłe odtwarzanie jest dla głośników, które ignorują ogłoszenia: muzyka jest potem uruchamiana ponownie.';
 
   @override
+  String get settingVoiceTtsOutputVolumeTitle => 'Głośność ogłoszeń';
+
+  @override
+  String get settingVoiceTtsOutputVolumeDescription =>
+      'Głośniki Sonos i Music Assistant odtwarzają dźwięki z tą głośnością, a potem wracają do własnej. Ustaw 0, aby zachować głośność głośnika.';
+
+  @override
   String get voiceOptionAnnouncement => 'Ogłoszenie';
 
   @override

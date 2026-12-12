@@ -17369,6 +17369,13 @@ class UiStringsEs extends UiStrings {
       'Un anuncio permite que el altavoz pause su música y la reanude. La reproducción normal vuelve a iniciar la música después, para altavoces que ignoran los anuncios.';
 
   @override
+  String get settingVoiceTtsOutputVolumeTitle => 'Volumen del anuncio';
+
+  @override
+  String get settingVoiceTtsOutputVolumeDescription =>
+      'Los altavoces Sonos y Music Assistant reproducen los sonidos a este volumen y luego vuelven al suyo. Pon 0 para mantener el volumen del altavoz.';
+
+  @override
   String get voiceOptionAnnouncement => 'Anuncio';
 
   @override

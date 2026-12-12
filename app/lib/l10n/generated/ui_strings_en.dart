@@ -17062,6 +17062,13 @@ class UiStringsEn extends UiStrings {
       'An announcement lets the speaker pause its music and resume it. Normal playback starts the music again afterward, for speakers that ignore announcements.';
 
   @override
+  String get settingVoiceTtsOutputVolumeTitle => 'Announcement volume';
+
+  @override
+  String get settingVoiceTtsOutputVolumeDescription =>
+      'Sonos and Music Assistant speakers play the sounds at this volume, then go back to their own. Set to 0 to keep the speaker volume.';
+
+  @override
   String get voiceOptionAnnouncement => 'Announcement';
 
   @override

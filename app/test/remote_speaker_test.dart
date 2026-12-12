@@ -103,11 +103,13 @@ void main() {
     Future<double?> Function(String, Duration)? measure,
     List<Duration>? progress,
     FakeAsync? time,
+    int Function()? volume,
   }) => RemoteSpeaker(
     ha: ha,
     onEnded: (id, {error}) => ended.add(id),
     onProgress: (id, position, length) => progress?.add(length),
     measure: measure,
+    volume: volume,
     log: (_) {},
     now: time == null ? null : () => DateTime(2026).add(time.elapsed),
   );
@@ -762,6 +764,81 @@ void main() {
       async.flushMicrotasks();
       expect(ended, hasLength(2));
       expect(ha.services.last, 'media_stop');
+    });
+  });
+
+  // Announcement volume (issue #1882): Home Assistant's Sonos integration
+  // reads extra.volume and Music Assistant's extra.announce_volume, both
+  // only for an announcement.
+  group('announcement volume', () {
+    List<Map<Object?, Object?>> playData(_Ha ha) => [
+      for (final c in ha.calls)
+        if (c['service'] == 'play_media') c['service_data']! as Map,
+    ];
+
+    test('0 sends no extra, as before', () {
+      fakeAsync((async) {
+        final ha = _Ha({'s': 'idle', 'a': <String, Object?>{}});
+        final speaker = speakerFor(ha, [], volume: () => 0);
+        speaker.play(_Ha.entity, url, normal: false);
+        speaker.chime(_Ha.entity, chime, 0.3, normal: false);
+        async.flushMicrotasks();
+        expect(playData(ha), hasLength(2));
+        for (final data in playData(ha)) {
+          expect(data.containsKey('extra'), isFalse);
+        }
+      });
+    });
+
+    test('a Sonos player gets it as volume on the answer and the chime', () {
+      fakeAsync((async) {
+        final ha = _Ha({'s': 'idle', 'a': <String, Object?>{}});
+        var level = 35;
+        final speaker = speakerFor(ha, [], volume: () => level);
+        speaker.play(_Ha.entity, url, normal: false);
+        async.flushMicrotasks();
+        // Read for every sound.
+        level = 60;
+        speaker.chime(_Ha.entity, chime, 0.3, normal: false);
+        async.flushMicrotasks();
+        expect(playData(ha).map((d) => d['extra']), [
+          {'volume': 35},
+          {'volume': 60},
+        ]);
+      });
+    });
+
+    test('a Music Assistant player gets it as announce_volume', () {
+      fakeAsync((async) {
+        final ha = _Ha({
+          's': 'idle',
+          'a': {'mass_player_type': 'player'},
+        });
+        final speaker = speakerFor(ha, [], volume: () => 40);
+        // A chime first: the player's kind is read before it plays.
+        speaker.chime(_Ha.entity, chime, 0.3, normal: false);
+        async.flushMicrotasks();
+        speaker.play(_Ha.entity, url, normal: false);
+        async.flushMicrotasks();
+        expect(playData(ha).map((d) => d['extra']), [
+          {'announce_volume': 40},
+          {'announce_volume': 40},
+        ]);
+      });
+    });
+
+    test('normal playback never sends it', () {
+      fakeAsync((async) {
+        final ha = _Ha(_music);
+        final speaker = speakerFor(ha, [], volume: () => 50);
+        speaker.play(_Ha.entity, url, normal: true);
+        speaker.chime(_Ha.entity, chime, 0.3, normal: true);
+        async.flushMicrotasks();
+        expect(playData(ha), isNotEmpty);
+        for (final data in playData(ha)) {
+          expect(data.containsKey('extra'), isFalse);
+        }
+      });
     });
   });
 }

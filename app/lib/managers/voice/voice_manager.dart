@@ -191,6 +191,7 @@ class VoiceManager extends Manager implements CompanionVoice {
       SoundProgress(id: id, position: position, duration: length),
     ),
     measure: _measure,
+    volume: () => _settings.get(defs.voiceTtsOutputVolume).round(),
     log: (line) => log.info(name, 'speaker: $line'),
   );
 

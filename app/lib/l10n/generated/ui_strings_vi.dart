@@ -17182,6 +17182,13 @@ class UiStringsVi extends UiStrings {
       'Thông báo cho phép loa tạm dừng nhạc và tiếp tục phát lại sau đó. Phát bình thường sẽ bắt đầu phát lại nhạc sau khi kết thúc, dành cho các loa bỏ qua thông báo.';
 
   @override
+  String get settingVoiceTtsOutputVolumeTitle => 'Âm lượng thông báo';
+
+  @override
+  String get settingVoiceTtsOutputVolumeDescription =>
+      'Loa Sonos và Music Assistant phát âm thanh ở mức âm lượng này rồi trở về âm lượng của chúng. Đặt 0 để giữ âm lượng của loa.';
+
+  @override
   String get voiceOptionAnnouncement => 'Thông báo';
 
   @override

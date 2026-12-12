@@ -72,13 +72,11 @@ void main() {
     test('stays out of a new fleet profile', () {
       expect(defs.fleetDefaultExcluded, contains(defs.browserRenderScale.key));
       // A profile still on the list from before the setting moves to the
-      // new default, which is that list plus the setting.
-      expect(
-        defs.fleetDefaultExcluded.difference(
-          defs.fleetFormerDefaultExcluded.last,
-        ),
-        {defs.browserRenderScale.key},
-      );
+      // list that added it, which is that list plus the setting.
+      final formers = defs.fleetFormerDefaultExcluded;
+      expect(formers.last.difference(formers[formers.length - 2]), {
+        defs.browserRenderScale.key,
+      });
     });
   });
 

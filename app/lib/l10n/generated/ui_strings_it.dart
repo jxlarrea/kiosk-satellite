@@ -17346,6 +17346,13 @@ class UiStringsIt extends UiStrings {
       'Un annuncio consente all\'altoparlante di mettere in pausa la musica e poi riprenderla. La riproduzione normale fa ripartire la musica al termine, per gli altoparlanti che ignorano gli annunci.';
 
   @override
+  String get settingVoiceTtsOutputVolumeTitle => 'Volume degli annunci';
+
+  @override
+  String get settingVoiceTtsOutputVolumeDescription =>
+      'Gli altoparlanti Sonos e Music Assistant riproducono i suoni a questo volume, poi tornano al proprio. Imposta 0 per mantenere il volume dell\'altoparlante.';
+
+  @override
   String get voiceOptionAnnouncement => 'Annuncio';
 
   @override

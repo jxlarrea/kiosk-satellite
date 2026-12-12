@@ -971,7 +971,7 @@ void main() {
             'categories': [],
             'credentials': ['ha.token', 'bogus'],
           })!.describe(),
-          'Categories: 0 of 23. Credentials: 1 of 10. Excluded: 51.',
+          'Categories: 0 of 23. Credentials: 1 of 10. Excluded: 52.',
         );
         expect(
           withCreds['browser.start_url'],
@@ -2451,20 +2451,28 @@ void main() {
     // lacks the
     // intercom's ring volume and the one before that the per-chime
     // volumes too (issue #998).
-    // The native dashboards' sizing joined after it, and the render scale
-    // after that (issue #1846).
+    // The native dashboards' sizing joined after it, the render scale
+    // after that (issue #1846) and the announcement volume last (issue
+    // #1882).
     final formers = defs.fleetFormerDefaultExcluded;
     expect(
       formers.last,
-      defs.fleetDefaultExcluded.difference({'browser.render_scale'}),
+      defs.fleetDefaultExcluded.difference({'voice.tts_output_volume'}),
     );
     expect(
       formers[formers.length - 2],
-      formers.last.difference({'dashboards.ui_scale', 'dashboards.text_scale'}),
+      formers.last.difference({'browser.render_scale'}),
     );
     expect(
       formers[formers.length - 3],
       formers[formers.length - 2].difference({
+        'dashboards.ui_scale',
+        'dashboards.text_scale',
+      }),
+    );
+    expect(
+      formers[formers.length - 4],
+      formers[formers.length - 3].difference({
         'audio.adaptive_volume_assistant',
         'audio.adaptive_volume_media',
         'audio.adaptive_volume_intercom',
@@ -2472,12 +2480,12 @@ void main() {
       }),
     );
     expect(
-      formers[formers.length - 4],
-      formers[formers.length - 3].difference({'intercom.ring_volume'}),
+      formers[formers.length - 5],
+      formers[formers.length - 4].difference({'intercom.ring_volume'}),
     );
     expect(
-      formers[formers.length - 5],
-      formers[formers.length - 4].difference({
+      formers[formers.length - 6],
+      formers[formers.length - 5].difference({
         'voice_chimes.wake_volume',
         'voice_chimes.done_volume',
         'voice_chimes.error_volume',

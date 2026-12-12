@@ -38,6 +38,7 @@ class RemoteSpeaker {
     required this.log,
     this.onProgress,
     this.measure,
+    this.volume,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
 
@@ -54,6 +55,11 @@ class RemoteSpeaker {
   /// How long the audio at a URL plays, in seconds, or null. Home Assistant
   /// measured it for the dashboard integration (tts-audio-duration).
   final Future<double?> Function(String url, Duration timeout)? measure;
+
+  /// The volume announcements play at, 1 to 100, or 0 for the player's
+  /// own (issue #1882). Read for every sound, so a change from Home
+  /// Assistant applies to the next one.
+  final int Function()? volume;
 
   /// The time, for tests to run on fake time.
   final DateTime Function() _now;
@@ -86,6 +92,10 @@ class RemoteSpeaker {
   /// own chime or speech for the user's music.
   final _sent = <String>[];
 
+  /// Whether each player seen is a Music Assistant player, which takes
+  /// the announcement volume under its own key.
+  final _massPlayer = <String, bool>{};
+
   bool owns(String id) => id.startsWith('remote-');
 
   /// Plays [url] on [entity] as the answer or an announcement. [normal] is
@@ -117,6 +127,7 @@ class RemoteSpeaker {
     }
     play.watch = watch;
     final state = watch?.state;
+    _noteType(entity, state);
     play.initialState = state?.state;
     play.initialContent = state?.content;
     play.answersAtEnd =
@@ -341,7 +352,25 @@ class RemoteSpeaker {
   Future<_State?> _stateOf(String entity) async {
     final watch = await _Watch.open(ha, entity, log);
     unawaited(watch?.close());
+    _noteType(entity, watch?.state);
     return watch?.state;
+  }
+
+  void _noteType(String entity, _State? state) {
+    if (state == null || state.state == 'unavailable') return;
+    _massPlayer[entity] = state.attributes['mass_player_type'] != null;
+  }
+
+  /// The `extra` that sets an announcement's volume on [entity], or null
+  /// for the player's own volume. Home Assistant's Sonos integration reads
+  /// `volume` and Music Assistant's `announce_volume`, both 0 to 100, and
+  /// both put the speaker's volume back after the sound.
+  Future<Map<String, Object?>?> _volumeExtra(String entity) async {
+    final level = volume?.call() ?? 0;
+    if (level <= 0) return null;
+    if (!_massPlayer.containsKey(entity)) await _stateOf(entity);
+    final mass = _massPlayer[entity] ?? false;
+    return {mass ? 'announce_volume' : 'volume': level.clamp(1, 100)};
   }
 
   bool _isOurs(String content) =>
@@ -396,15 +425,17 @@ class RemoteSpeaker {
     String media, {
     required bool announce,
     Duration? timeout,
-  }) {
+  }) async {
     _sent
       ..add(Uri.tryParse(media)?.path ?? media)
       ..removeRange(0, _sent.length > 20 ? _sent.length - 20 : 0);
+    final extra = announce ? await _volumeExtra(entity) : null;
     return _call('play_media', {
       'entity_id': entity,
       'media_content_id': media,
       'media_content_type': 'music',
       'announce': announce,
+      'extra': ?extra,
     }, timeout: timeout);
   }
 
