@@ -402,6 +402,13 @@ A view takes the same conditions in **View settings**. While they are not met, N
 - Each dashboard has its own setting, and it is shared with the dashboard in a fleet.
 - A dashboard that is the **Default dashboard** or a view in the Compass layout has no close button either way.
 
+**Entity names** has **Short entity names**, which is on to begin with. A card with no **Name** typed in its settings shows its entity's own name, as Home Assistant's entity picker does: the power sensor of a device called Freezer shows as **Power**. Turn the switch off to show Home Assistant's full name on the dashboard's cards, which is the device's name followed by the entity's: **Freezer Power**. Use that on a dashboard whose views mix devices with the same entities, such as an overview of every room's temperature.
+
+- An entity with no name of its own, such as the main light of a lamp, shows its device's name either way.
+- A **Name** typed on a card always shows. Type one where the short name does not say enough, such as on two cards for sensors both called **Temperature**.
+- The switch also sets the name in badges, rows, markers, more info and popups.
+- The short name is the same on every Home Assistant version. On one from before 2026.6, an entity that carries its device's name in its own has it taken off, as Home Assistant itself does since then.
+
 **Popup** has **Position**, which sets where the dashboard's [popups](#popups) open. It starts at **Bottom**: a popup is a sheet that slides up from the bottom edge. **Center** opens it in the middle of the screen with all four corners round. Use it for a tablet on a wall, where a sheet at the bottom edge sits below eye level.
 
 - A centered popup fades in. It has no handle and no swipe down to close. It has a close button in its top right corner, which the sheet does not have, and a tap outside it or back closes it too.

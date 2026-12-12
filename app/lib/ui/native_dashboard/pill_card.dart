@@ -313,7 +313,7 @@ class _PillBodyState extends State<_PillBody> {
           changedAgo(context, s.lastChanged!),
       ].where((x) => x.isNotEmpty).join(' · ');
     }
-    final name = card.name ?? s?.friendlyName ?? card.entity ?? '';
+    final name = card.name ?? scope.nameOf(s) ?? card.entity ?? '';
     final icon =
         card.icon ??
         s?.icon ??
@@ -588,7 +588,7 @@ class _SubButton extends StatelessWidget {
         s?.icon ??
         domainIcon(s, fallbackDomain: id?.split('.').first);
     final words = [
-      if (sub.showName) sub.name ?? s?.friendlyName ?? '',
+      if (sub.showName) sub.name ?? scope.nameOf(s) ?? '',
       if (sub.showState && s != null) stateText(scope, s),
     ].where((w) => w.isNotEmpty).join(' · ');
     final tap =

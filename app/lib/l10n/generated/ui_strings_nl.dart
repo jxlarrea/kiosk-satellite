@@ -13075,6 +13075,16 @@ class UiStringsNl extends UiStrings {
       'De X van een dashboard dat over een andere pagina is geopend. Zonder deze knop sluit je het dashboard met de terugknop.';
 
   @override
+  String get nativeDashboardsEntityNames => 'Entiteitsnamen';
+
+  @override
+  String get nativeDashboardsShortNames => 'Korte entiteitsnamen';
+
+  @override
+  String get nativeDashboardsShortNamesHint =>
+      'De eigen naam van elke entiteit zonder die van het apparaat, zoals Vermogen in plaats van Vriezer Vermogen. Een kaart met een eigen naam houdt die.';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Positie';
 
   @override

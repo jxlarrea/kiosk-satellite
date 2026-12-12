@@ -1514,6 +1514,95 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets("a card with no name of its own shows its entity's own "
+        'name, and Home Assistant\'s full name on a dashboard with Short '
+        'entity names off (#1875)', (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const rgb = 'light.woonkamer_vitrines_rgbw_ledcontroller_rgb';
+      const main = 'light.woonkamer_vitrines_rgbw_ledcontroller';
+      const device = 'Woonkamer Vitrines RGBW Ledcontroller';
+      Map<String, Object?> doc({required bool short}) => {
+        'schema': 1,
+        'id': 'names',
+        'path': 'names',
+        'title': 'Names',
+        'short_names': ?(short ? null : false),
+        'views': [
+          {
+            'path': 'main',
+            'title': 'Names',
+            'sections': [
+              {
+                'cards': [
+                  {'type': 'tile', 'entity': rgb},
+                  {'type': 'tile', 'entity': main},
+                  {'type': 'tile', 'entity': rgb, 'name': 'Typed'},
+                ],
+              },
+            ],
+          },
+        ],
+      };
+      Future<void> show({required bool short}) async {
+        await tester.runAsync(() => manager.put(doc(short: short)));
+        manager.close();
+        expect(manager.open('names'), isTrue);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            home: Stack(
+              children: [
+                NativeDashboardScreen(
+                  key: ValueKey(short),
+                  manager: manager,
+                  dashboard: manager.current.value!,
+                  viewPath: manager.viewPath,
+                  onClose: manager.close,
+                ),
+              ],
+            ),
+          ),
+        );
+        await tester.pump();
+      }
+
+      manager.entities.applyCompressed({
+        'a': {
+          rgb: {
+            's': 'on',
+            'a': {'friendly_name': '$device Vitrines RGB'},
+          },
+          main: {
+            's': 'on',
+            'a': {'friendly_name': device},
+          },
+        },
+      });
+      // The registry says the light's own name and that the main light
+      // has none.
+      manager.applyNames({rgb: 'Vitrines RGB', main: null});
+
+      // A dashboard that never set it: the entity's own name. An entity
+      // with no name of its own keeps its device's, and a name typed on
+      // the card stays.
+      await show(short: true);
+      expect(find.text('Vitrines RGB'), findsOneWidget);
+      expect(find.text('$device Vitrines RGB'), findsNothing);
+      expect(find.text(device), findsOneWidget);
+      expect(find.text('Typed'), findsOneWidget);
+
+      // Short entity names off: the device's name and the entity's
+      // together, as Home Assistant names the entity.
+      await show(short: false);
+      expect(find.text('$device Vitrines RGB'), findsOneWidget);
+      expect(find.text('Vitrines RGB'), findsNothing);
+      expect(find.text(device), findsOneWidget);
+      expect(find.text('Typed'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a dashboard opened over the kiosk draws its close button '
         'unless its settings turn it off', (tester) async {
       tester.view.physicalSize = const Size(1280, 800);

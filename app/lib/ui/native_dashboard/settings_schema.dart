@@ -3160,6 +3160,23 @@ List<SettingGroup> dashboardSettings(BuildContext context, NativeDashboard d) {
         title: l.nativeDashboardsShowCloseButtonHint,
       ),
     ]),
+    // What a card with no name of its own calls its entity: the entity's
+    // own name, or with the switch off Home Assistant's full one, which
+    // has the device's name in front.
+    SettingGroup('entity_names', l.nativeDashboardsEntityNames, [
+      SettingRow(
+        id: 'short_names',
+        kind: 'switch',
+        title: l.nativeDashboardsShortNames,
+        value: d.shortNames,
+        applyDoc: (doc, v) => withShortNames(doc, on: v != false),
+      ),
+      SettingRow(
+        id: 'short_names_note',
+        kind: 'note',
+        title: l.nativeDashboardsShortNamesHint,
+      ),
+    ]),
     // Where the dashboard's popups open, but for a Popup card with a
     // position of its own. The group is there with no Popup card too,
     // since a plugin card can bring a popup of its own.

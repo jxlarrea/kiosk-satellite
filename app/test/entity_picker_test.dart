@@ -152,6 +152,76 @@ void main() {
     expect(outcome?.id, 'sensor.kitchen_illuminance');
   });
 
+  testWidgets("an entity's device shows after its name and is searched "
+      '(#1875)', (tester) async {
+    final commands = CommandRegistry(Logger())
+      ..register(
+        Command(
+          name: 'haListEntities',
+          description: 'fake',
+          handler: (_) async => const CommandResult.ok([
+            // Two entities with the same name of their own, each with its
+            // device.
+            {
+              'entity_id': 'sensor.freezer_power',
+              'name': 'Power',
+              'device': 'Freezer',
+              'state': '120 W',
+              'domain': 'sensor',
+              'domain_title': 'Sensor',
+              'area': 'Kitchen',
+            },
+            {
+              'entity_id': 'sensor.oven_power',
+              'name': 'Power',
+              'device': 'Bosch HBG',
+              'state': '0 W',
+              'domain': 'sensor',
+              'domain_title': 'Sensor',
+              'area': 'Kitchen',
+            },
+            {
+              'entity_id': 'sensor.kitchen_illuminance',
+              'name': 'Kitchen Light Level',
+              'state': '312 lx',
+              'domain': 'sensor',
+              'domain_title': 'Sensor',
+              'area': 'Kitchen',
+            },
+          ]),
+        ),
+      );
+    PickOutcome? outcome;
+    await _pump(
+      tester,
+      const Size(1200, 800),
+      (context) => TextButton(
+        onPressed: () async => outcome = await showItemPicker(
+          context,
+          title: 'Entity',
+          spec: entitySpec(context, commands),
+        ),
+        child: const Text('open'),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    // The name the entity has of its own, then its device.
+    expect(find.text('Power · Freezer'), findsOneWidget);
+    expect(find.text('Power · Bosch HBG'), findsOneWidget);
+    // An entity listed with no device shows its name alone.
+    expect(find.text('Kitchen Light Level'), findsOneWidget);
+    // The device's name finds its entity, though neither the entity's name
+    // nor its id has it.
+    await tester.enterText(find.byType(TextField), 'bosch');
+    await tester.pumpAndSettle();
+    expect(find.text('Power · Bosch HBG'), findsOneWidget);
+    expect(find.text('Power · Freezer'), findsNothing);
+    await tester.tap(find.text('Power · Bosch HBG'));
+    await tester.pumpAndSettle();
+    expect(outcome?.id, 'sensor.oven_power');
+  });
+
   testWidgets('hidden entities stay out unless the picker asks for them, '
       'and then carry the hidden mark', (tester) async {
     final commands = _commands();

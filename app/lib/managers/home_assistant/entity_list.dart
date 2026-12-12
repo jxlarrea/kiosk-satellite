@@ -38,6 +38,91 @@ List<Map<String, Object?>> filterEntities(
       e,
 ];
 
+/// [name] without [device]'s name at its front: "Power" for "Kitchen Light
+/// Power" on a device called Kitchen Light. Empty when nothing is left,
+/// and null when [name] does not start with the device's name and a
+/// space, a dash or a colon. A first word in lowercase gets a capital.
+///
+/// Home Assistant does this itself since 2026.6, for the entities that
+/// carry their device's name in their own. Before that its frontend did,
+/// so the app does it for those versions ([entityOwnName]). The rule is
+/// the one of Home Assistant's `_async_strip_prefix_from_entity_name`.
+String? withoutDevicePrefix(String? name, String? device) {
+  if (name == null || device == null || name.isEmpty || device.isEmpty) {
+    return null;
+  }
+  if (name.length < device.length ||
+      name.substring(0, device.length).toLowerCase() != device.toLowerCase()) {
+    return null;
+  }
+  final rest = name.substring(device.length);
+  final left = rest.replaceFirst(RegExp(r'^[ \-:]+'), '');
+  if (left.isEmpty) return '';
+  // "Kitchen Lights" does not start with the device Kitchen Light.
+  if (left.length == rest.length) return null;
+  final first = left.split(' ').first;
+  final lowercase =
+      first == first.toLowerCase() && first != first.toUpperCase();
+  return lowercase ? left[0].toUpperCase() + left.substring(1) : left;
+}
+
+/// An entity's own name from its entity registry entry: [name], the one
+/// a person gave it, else [originalName], the integration's. Null for an
+/// entity with neither, as a device's main entity, and for one whose name
+/// a person set to nothing.
+///
+/// [carriesDevice] is for an entity whose entry says `has_entity_name` is
+/// false: its name may start with [deviceName], which then comes off
+/// ([withoutDevicePrefix]), so the name is the same on a Home Assistant
+/// from before 2026.6 as on a newer one.
+String? entityOwnName({
+  Object? name,
+  Object? originalName,
+  bool carriesDevice = false,
+  String? deviceName,
+}) {
+  final raw = name ?? originalName;
+  if (raw == null) return null;
+  var own = '$raw'.trim();
+  if (carriesDevice) {
+    own = withoutDevicePrefix(own, deviceName?.trim()) ?? own;
+  }
+  return own.isEmpty ? null : own;
+}
+
+/// What an entity is called in a list, the way Home Assistant's own entity
+/// picker names it: `name` is the entity's own name ([ownName], from the
+/// entity registry), "Power" for the entity whose [friendlyName] is
+/// "Freezer Power". `device` is the device it belongs to, to tell two
+/// entities called Power apart.
+///
+/// An entity with no name of its own, as a device's main entity, goes by
+/// its [friendlyName], which is then its device's name, and has no
+/// `device`. So does an entity the registry does not hold.
+({String name, String? device}) entityListName({
+  required String fallback,
+  String? friendlyName,
+  String? ownName,
+  String? deviceName,
+}) {
+  String? text(String? value) {
+    final trimmed = value?.trim() ?? '';
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  final own = text(ownName);
+  final device = text(deviceName);
+  return (
+    name: own ?? text(friendlyName) ?? device ?? fallback,
+    device:
+        own != null &&
+            device != null &&
+            own.toLowerCase() != device.toLowerCase()
+        ? device
+        : null,
+  );
+}
+
 /// Domains whose state is only when the entity was last used (a TTS
 /// engine, a button, a scene): a timestamp, not something to show.
 const _lastUsedDomains = {

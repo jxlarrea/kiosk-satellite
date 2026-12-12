@@ -411,7 +411,7 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
           return stateNumber(scope, s, decimals: decimals);
         }
 
-        final name = textOf(_config['name']) ?? first?.friendlyName ?? '';
+        final name = textOf(_config['name']) ?? scope.nameOf(first) ?? '';
         final icon = textOf(_config['icon']) ?? domainIcon(first);
         final align = switch (_config['align_state']) {
           'center' => MainAxisAlignment.center,
@@ -565,7 +565,7 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
                         const SizedBox(width: 7),
                         Text(
                           textOf(_rows[i]['name']) ??
-                              states[i]?.friendlyName ??
+                              scope.nameOf(states[i]) ??
                               _ids[i],
                           style: TextStyle(
                             fontSize: z.legendFont,

@@ -535,7 +535,7 @@ class _MemberRow extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            s?.friendlyName ?? id,
+                            scope.nameOf(s) ?? id,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(

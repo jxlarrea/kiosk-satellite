@@ -26,7 +26,7 @@ Under the **Appearance** section:
 | Monochromatic icons | Keeps all icons a neutral grey instead of their state-based color. |
 | Floating text style | Uses floating text instead of chips (the row's original style). |
 
-When you select **Entities**, a picker opens where you can search your Home Assistant setup by name or entity ID, so there is no need to type from memory. Your chosen entities will sit at the top and can be easily reordered. This exact same picker is also available in the remote admin's Screensaver tab. Tap a chosen entity to give it a custom name, pick the value it displays or choose a tap action.
+When you select **Entities**, a picker opens where you can search your Home Assistant setup by name, device or entity ID, so there is no need to type from memory. Your chosen entities will sit at the top and can be easily reordered. This exact same picker is also available in the remote admin's Screensaver tab. Tap a chosen entity to give it a custom name, pick the value it displays or choose a tap action.
 
 > Note: The row requires an active Home Assistant connection (Settings → Home Assistant Configuration).
 

@@ -350,7 +350,7 @@ class _Scope implements TemplateScope {
           'state': st.state,
           'attributes': st.attributes,
           'domain': st.domain,
-          'name': st.friendlyName,
+          'name': card.nameOf(st),
           'icon': st.icon ?? domainIcon(st),
           'active': entityIsActive(st),
           'unavailable': st.unavailable,
@@ -464,7 +464,7 @@ class _Scope implements TemplateScope {
       case 'active':
         return entityIsActive(_state(id(0)));
       case 'name':
-        return _state(id(0))?.friendlyName;
+        return card.nameOf(_state(id(0)));
       case 'icon':
         final st = _state(id(0));
         return st?.icon ??
@@ -554,7 +554,7 @@ class _Scope implements TemplateScope {
     }
     return {
       ...helpers,
-      'name': config['name'] ?? st?.friendlyName ?? entityId ?? '',
+      'name': config['name'] ?? card.nameOf(st) ?? entityId ?? '',
       'icon':
           config['icon'] ??
           st?.icon ??

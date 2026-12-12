@@ -554,6 +554,7 @@ void main() {
     expect(dashboardSettings(context, dashboard(['home'])).map((g) => g.key), [
       'idle_return',
       'close_button',
+      'entity_names',
       'popup',
       'background',
     ]);
@@ -566,6 +567,7 @@ void main() {
       'order',
       'idle_return',
       'close_button',
+      'entity_names',
       'popup',
       'background',
     ]);
@@ -616,6 +618,47 @@ void main() {
       ],
       ['climate', 'ks://calendar', 'home', 'lights'],
     );
+  });
+
+  testWidgets('Dashboard settings turn Short entity names off and back on '
+      '(#1875)', (tester) async {
+    final context = await contextOf(tester);
+    Map<String, Object?> doc([Object? short]) => {
+      'schema': 1,
+      'id': 'd',
+      'path': 'd',
+      'views': [
+        {'path': 'home', 'title': 'Home', 'sections': <Object?>[]},
+      ],
+      'short_names': ?short,
+    };
+    List<SettingGroup> of(Map<String, Object?> d) =>
+        dashboardSettings(context, NativeDashboard.fromJson(d));
+
+    // A dashboard that never set it shows each entity's own name.
+    expect(NativeDashboard.fromJson(doc()).shortNames, isTrue);
+    final group = of(doc()).singleWhere((g) => g.key == 'entity_names');
+    expect(group.title, 'Entity names');
+    expect(
+      [for (final r in group.rows) r.id],
+      ['short_names', 'short_names_note'],
+    );
+    final shown = row(of(doc()), 'short_names');
+    expect(shown.kind, 'switch');
+    expect(shown.title, 'Short entity names');
+    expect(shown.value, isTrue);
+
+    // Off is the only value written.
+    final off = shown.applyDoc!(doc(), false);
+    expect(off['short_names'], isFalse);
+    expect(NativeDashboard.fromJson(off).shortNames, isFalse);
+    expect(row(of(off), 'short_names').value, isFalse);
+    // On again leaves the document as it was before.
+    expect(row(of(off), 'short_names').applyDoc!(off, true), doc());
+    expect(shown.applyDoc!(doc(), true), doc());
+    // Anything but false in a file changed by hand keeps the short names.
+    expect(NativeDashboard.fromJson(doc('no')).shortNames, isTrue);
+    expect(NativeDashboard.fromJson(doc(true)).shortNames, isTrue);
   });
 
   testWidgets('Dashboard settings turn a dashboard\'s close button off and '
@@ -839,6 +882,8 @@ void main() {
       'idle_return_note',
       'close_button',
       'close_button_note',
+      'short_names',
+      'short_names_note',
       'popup_position',
       'background',
     ]);

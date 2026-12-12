@@ -13011,6 +13011,16 @@ class UiStringsVi extends UiStrings {
       'Dấu X của bảng điều khiển được mở đè lên một trang khác. Khi ẩn nút này, hãy đóng bảng điều khiển bằng nút quay lại.';
 
   @override
+  String get nativeDashboardsEntityNames => 'Tên thực thể';
+
+  @override
+  String get nativeDashboardsShortNames => 'Tên thực thể ngắn';
+
+  @override
+  String get nativeDashboardsShortNamesHint =>
+      'Tên riêng của từng thực thể, không kèm tên thiết bị, ví dụ Công suất thay cho Tủ đông Công suất. Thẻ đã có tên riêng vẫn giữ tên đó.';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Vị trí';
 
   @override

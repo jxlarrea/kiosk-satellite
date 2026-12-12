@@ -70,6 +70,16 @@ class CardScope {
   final NativeDashboard? dashboard;
   final ValueListenable<String?>? viewPath;
 
+  /// What a card with no name of its own calls [state]'s entity: the
+  /// entity's own name, or Home Assistant's full one on a dashboard with
+  /// Short entity names off ([NativeDashboard.shortNames]). Null with no
+  /// state.
+  String? nameOf(EntityState? state) => state == null
+      ? null
+      : (dashboard?.shortNames ?? true)
+      ? state.shortName
+      : state.friendlyName;
+
   /// The type scale every card draws its words in, so a name or a state
   /// reads alike from card to card: [titleText] for a card's name or
   /// title, [bodyText] for an entity's name in a list, [captionText] for
@@ -779,7 +789,7 @@ class _TileCard extends StatelessWidget {
     final name = !showsOwnName(card.config)
         ? null
         : Text(
-            card.name ?? s?.friendlyName ?? card.entity ?? '',
+            card.name ?? scope.nameOf(s) ?? card.entity ?? '',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: scope.titleText,
@@ -1352,7 +1362,7 @@ class _ButtonCard extends StatelessWidget {
     final nameWidget = card.config['show_name'] == false
         ? null
         : Text(
-            card.name ?? s?.friendlyName ?? '',
+            card.name ?? scope.nameOf(s) ?? '',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: horizontal ? TextAlign.start : TextAlign.center,
@@ -1489,7 +1499,7 @@ class _SensorCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  card.name ?? s?.friendlyName ?? '',
+                  card.name ?? scope.nameOf(s) ?? '',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: scope.secondaryText,
@@ -1633,7 +1643,7 @@ class _EntitiesCard extends StatelessWidget {
                                     !showsOwnName(row)
                                         ? ''
                                         : textOf(row['name']) ??
-                                              s?.friendlyName ??
+                                              scope.nameOf(s) ??
                                               '',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,

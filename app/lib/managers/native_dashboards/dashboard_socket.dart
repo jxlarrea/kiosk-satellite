@@ -7,6 +7,7 @@ import 'package:web_socket_channel/io.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../../core/logging.dart';
+import '../home_assistant/entity_list.dart';
 
 /// The native dashboards' own Home Assistant connection. It subscribes to
 /// the entities of what is on screen, calls services for the cards and
@@ -22,6 +23,7 @@ class DashboardHaSocket {
     required this.onEntities,
     this.onTranslations,
     this.onPrecisions,
+    this.onNames,
     this.language,
     WebSocketChannel Function(Uri uri)? channelFactory,
   }) : _channelFactory =
@@ -80,6 +82,14 @@ class DashboardHaSocket {
   /// suggestion. Entities with neither are absent.
   final void Function(Map<String, int> precisions)? onPrecisions;
 
+  /// The own names of the entities just read from Home Assistant's entity
+  /// registry: the one a person gave the entity, else the integration's.
+  /// That is "Power" for the entity whose `friendly_name` is "Freezer
+  /// Power". Null for an entity with no name of its own, as a device's
+  /// main entity. Only the entities whose name is new or changed are in
+  /// it.
+  final void Function(Map<String, String?> names)? onNames;
+
   /// The app's language, for the state words.
   final String Function()? language;
 
@@ -129,13 +139,15 @@ class DashboardHaSocket {
   int? _entitySub;
 
   /// The subscription to entity registry changes, which can change a
-  /// display precision.
+  /// display precision or a name.
   int? _registrySub;
   Timer? _precisionsSoon;
 
-  /// The display precisions known, by sensor, the sensors already asked
-  /// about on this connection and those whose registry entry changed since.
+  /// The display precisions known, by sensor, and the names as last told
+  /// to [onNames], by entity. Then the entities already asked about on
+  /// this connection and those whose registry entry changed since.
   final _precisions = <String, int>{};
+  final _names = <String, String?>{};
   final _precisionsAsked = <String>{};
   final _precisionsDue = <String>{};
   Set<String> _subscribed = const {};
@@ -441,12 +453,12 @@ class DashboardHaSocket {
         if (frame['id'] == _entitySub && frame['event'] is Map) {
           onEntities(frame['event'] as Map);
         } else if (frame['id'] == _registrySub) {
-          // A sensor on screen whose entry changed, perhaps its Display
-          // precision. A run of changes, as while an integration loads,
-          // asks once.
+          // An entity on screen whose entry changed, perhaps its name or
+          // its Display precision. A run of changes, as while an
+          // integration loads, asks once.
           if (frame['event'] case {
             'data': {'entity_id': final String id},
-          } when _wanted.contains(id) && _hasPrecision(id)) {
+          } when _wanted.contains(id) && _inRegistryAsk(id)) {
             _precisionsDue.add(id);
             _precisionsSoon?.cancel();
             _precisionsSoon = Timer(const Duration(seconds: 2), () {
@@ -590,12 +602,14 @@ class DashboardHaSocket {
     onTranslations!(words);
   }
 
-  /// Fetches the display precisions of the sensors on screen now, of those
-  /// that come on screen later and of those whose registry entry changes.
+  /// Fetches the names and the display precisions of the entities on
+  /// screen now, of those that come on screen later and of those whose
+  /// registry entry changes.
   void _watchPrecisions() {
     final channel = _channel;
-    if (onPrecisions == null || channel == null) return;
+    if ((onPrecisions == null && onNames == null) || channel == null) return;
     _precisionsAsked.clear();
+    _deviceNames = null;
     _askPrecisions();
     final id = _nextId++;
     _registrySub = id;
@@ -611,14 +625,44 @@ class DashboardHaSocket {
   /// Only a sensor has a display precision in Home Assistant.
   static bool _hasPrecision(String id) => id.startsWith('sensor.');
 
-  /// Asks for the display precision of the sensors on screen not asked
+  /// Whether [id]'s registry entry is read: every entity's for its name,
+  /// and a sensor's alone when only the precisions are wanted.
+  bool _inRegistryAsk(String id) =>
+      onNames != null || (onPrecisions != null && _hasPrecision(id));
+
+  /// Whether registry [entry] is of an entity that may carry its device's
+  /// name in its own, which Home Assistant takes off itself since 2026.6.
+  static bool _carriesDevice(Object? entry) =>
+      entry is Map &&
+      entry['has_entity_name'] == false &&
+      entry['device_id'] is String;
+
+  /// The devices' names by id, read once a connection and only for an
+  /// entity on screen that may carry its device's name in its own
+  /// ([_carriesDevice]). Null until read. A Home Assistant from 2026.12 on
+  /// never has such an entry, so the device registry is not read there.
+  Map<String, String>? _deviceNames;
+
+  Future<void> _fetchDeviceNames() async {
+    final result = await call({'type': 'config/device_registry/list'});
+    final devices = result?['result'];
+    if (devices is! List) return;
+    _deviceNames = {
+      for (final d in devices)
+        if (d is Map && d['id'] is String)
+          if (d['name_by_user'] ?? d['name'] case final Object name)
+            d['id'] as String: '$name',
+    };
+  }
+
+  /// Asks for the registry entry of the entities on screen not asked
   /// about yet on this connection.
   void _askPrecisions() {
-    if (onPrecisions == null || !connected.value) return;
+    if (!connected.value) return;
     final ids = [
       for (final id in _wanted)
-        if (_hasPrecision(id) && !_precisionsAsked.contains(id)) id,
-    ];
+        if (_inRegistryAsk(id) && !_precisionsAsked.contains(id)) id,
+    ]..sort();
     if (ids.isEmpty) return;
     _precisionsAsked.addAll(ids);
     unawaited(_fetchPrecisions(ids));
@@ -641,7 +685,27 @@ class DashboardHaSocket {
       return;
     }
     var changed = false;
+    if (onNames != null &&
+        _deviceNames == null &&
+        entries.values.any(_carriesDevice)) {
+      await _fetchDeviceNames();
+    }
+    final renamed = <String, String?>{};
     for (final id in ids) {
+      final entry = entries[id];
+      final own = entry is Map
+          ? entityOwnName(
+              name: entry['name'],
+              originalName: entry['original_name'],
+              carriesDevice: _carriesDevice(entry),
+              deviceName: _deviceNames?[entry['device_id']],
+            )
+          : null;
+      if (!_names.containsKey(id) || _names[id] != own) {
+        _names[id] = own;
+        renamed[id] = own;
+      }
+      if (!_hasPrecision(id)) continue;
       final precision = switch (entries[id]) {
         {'options': {'sensor': final Map sensor}} =>
           sensor['display_precision'] ?? sensor['suggested_display_precision'],
@@ -656,7 +720,8 @@ class DashboardHaSocket {
         changed = true;
       }
     }
-    if (changed) onPrecisions!(Map.unmodifiable(_precisions));
+    if (changed) onPrecisions?.call(Map.unmodifiable(_precisions));
+    if (renamed.isNotEmpty) onNames?.call(renamed);
   }
 
   void _drop() {

@@ -12,6 +12,7 @@ class EntityState {
     this.attributes = const {},
     this.lastChanged,
     this.confirmed = true,
+    this.ownName,
   });
 
   final String entityId;
@@ -23,11 +24,28 @@ class EntityState {
   /// not confirmed since the app started.
   final bool confirmed;
 
+  /// The entity's own name in Home Assistant's entity registry: "Power"
+  /// for the entity whose `friendly_name` is "Freezer Power". Null for an
+  /// entity with no name of its own, and until Home Assistant has said.
+  final String? ownName;
+
   String get domain => entityId.split('.').first;
   bool get unavailable => state == 'unavailable' || state == 'unknown';
+
+  /// Home Assistant's full name for the entity, its device's name and its
+  /// own together: "Freezer Power".
   String get friendlyName => switch (attributes['friendly_name']) {
     final String n when n.isNotEmpty => n,
     _ => entityId,
+  };
+
+  /// The entity's own name, which a card shows unless its dashboard has
+  /// Short entity names off: "Power". An entity with none, as a device's
+  /// main entity, goes by its [friendlyName], which is then its device's
+  /// name.
+  String get shortName => switch (ownName) {
+    final String n when n.isNotEmpty => n,
+    _ => friendlyName,
   };
   String? get icon => switch (attributes['icon']) {
     final String i when i.isNotEmpty => i,
@@ -45,6 +63,17 @@ class EntityState {
     attributes: attributes ?? this.attributes,
     lastChanged: lastChanged ?? this.lastChanged,
     confirmed: confirmed ?? this.confirmed,
+    ownName: ownName,
+  );
+
+  /// This state under another name of its own.
+  EntityState named(String? name) => EntityState(
+    entityId: entityId,
+    state: state,
+    attributes: attributes,
+    lastChanged: lastChanged,
+    confirmed: confirmed,
+    ownName: name,
   );
 
   Map<String, Object?> toJson() => {
@@ -57,6 +86,7 @@ class EntityState {
     String id,
     Object? raw, {
     bool confirmed = true,
+    String? ownName,
   }) {
     if (raw is! Map || raw['s'] is! String) return null;
     return EntityState(
@@ -67,6 +97,7 @@ class EntityState {
           : const {},
       lastChanged: _time(raw['lc']),
       confirmed: confirmed,
+      ownName: ownName,
     );
   }
 }
@@ -79,6 +110,28 @@ DateTime? _time(Object? seconds) => seconds is num
 /// change rebuilds only the cards that read that entity.
 class EntityStore {
   final _notifiers = <String, ValueNotifier<EntityState?>>{};
+
+  /// Each entity's own name from Home Assistant's entity registry.
+  final _names = <String, String>{};
+
+  /// Takes the own names of the entities in [names], null for an entity
+  /// that has none, and gives them to the states held.
+  void applyNames(Map<String, String?> names) {
+    for (final MapEntry(:key, :value) in names.entries) {
+      if (value == null || value.isEmpty) {
+        _names.remove(key);
+      } else {
+        _names[key] = value;
+      }
+      final current = this[key];
+      if (current != null && current.ownName != _names[key]) {
+        _set(key, current.named(_names[key]));
+      }
+    }
+  }
+
+  /// Every own name known, for the disk cache.
+  Map<String, String> get names => Map.unmodifiable(_names);
 
   /// The listenable for [entityId], made on first ask.
   ValueListenable<EntityState?> watch(String entityId) =>
@@ -101,7 +154,11 @@ class EntityStore {
     final added = event['a'];
     if (added is Map) {
       for (final MapEntry(:key, :value) in added.entries) {
-        final state = EntityState.fromCompressed('$key', value);
+        final state = EntityState.fromCompressed(
+          '$key',
+          value,
+          ownName: _names['$key'],
+        );
         if (state != null) _set('$key', state);
       }
     }
@@ -146,7 +203,12 @@ class EntityStore {
   void seed(Map<String, Object?> cached) {
     for (final MapEntry(:key, :value) in cached.entries) {
       if (this[key]?.confirmed ?? false) continue;
-      final state = EntityState.fromCompressed(key, value, confirmed: false);
+      final state = EntityState.fromCompressed(
+        key,
+        value,
+        confirmed: false,
+        ownName: _names[key],
+      );
       if (state != null) _set(key, state);
     }
   }

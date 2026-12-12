@@ -20,6 +20,7 @@ The app sets `schema`, `id` and `path`. They are not shown in the editor.
 | `idle_return.seconds` | number, 10 to 86400 |
 | `close_button` | `true` or `false` |
 | `popup_position` | `bottom`, `center` |
+| `short_names` | `true` or `false` |
 | `background` | object. Needs `type`. |
 | `background.type` | `skin`, `color`, `image` |
 | `background.color` | color |

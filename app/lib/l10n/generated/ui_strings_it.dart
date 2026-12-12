@@ -13124,6 +13124,16 @@ class UiStringsIt extends UiStrings {
       'La X di una plancia aperta sopra un\'altra pagina. Senza di essa, chiudi la plancia con il tasto Indietro.';
 
   @override
+  String get nativeDashboardsEntityNames => 'Nomi delle entità';
+
+  @override
+  String get nativeDashboardsShortNames => 'Nomi brevi delle entità';
+
+  @override
+  String get nativeDashboardsShortNamesHint =>
+      'Il nome proprio di ogni entità senza quello del dispositivo, come Potenza al posto di Congelatore Potenza. Una scheda con un nome proprio lo mantiene.';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Posizione';
 
   @override

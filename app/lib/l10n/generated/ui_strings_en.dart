@@ -12918,6 +12918,16 @@ class UiStringsEn extends UiStrings {
       'The X of a dashboard opened over another page. Without it, the back button closes the dashboard.';
 
   @override
+  String get nativeDashboardsEntityNames => 'Entity names';
+
+  @override
+  String get nativeDashboardsShortNames => 'Short entity names';
+
+  @override
+  String get nativeDashboardsShortNamesHint =>
+      'Each entity\'s own name without its device\'s, such as Power in place of Freezer Power. A card with a name of its own keeps it.';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Position';
 
   @override

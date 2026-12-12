@@ -405,7 +405,7 @@ class _Header extends StatelessWidget {
     final id = card.entity;
     Widget row(EntityState? s) {
       final icon = card.icon ?? s?.icon;
-      final name = card.name ?? s?.friendlyName ?? '';
+      final name = card.name ?? scope.nameOf(s) ?? '';
       final tap = id == null ? null : tapAction(card, id);
       return Row(
         children: [

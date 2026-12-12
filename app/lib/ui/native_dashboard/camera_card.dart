@@ -395,7 +395,7 @@ class _CameraCardState extends State<CameraCard> {
                   widget.card.name ??
                   (entity == null
                       ? null
-                      : scope.manager.entities[entity]?.friendlyName),
+                      : scope.nameOf(scope.manager.entities[entity])),
             ),
           );
     return CardShell(
@@ -557,7 +557,7 @@ class _Footer extends StatelessWidget {
               if (showName)
                 Expanded(
                   child: Text(
-                    card.name ?? name ?? s?.friendlyName ?? id ?? '',
+                    card.name ?? name ?? scope.nameOf(s) ?? id ?? '',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

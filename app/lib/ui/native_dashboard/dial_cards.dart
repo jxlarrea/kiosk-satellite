@@ -626,7 +626,7 @@ class _ThermostatCardState extends State<ThermostatCard> {
         final doing = action is String
             ? mgr.attributeWord('climate', 'hvac_action', action)
             : mgr.stateWord('climate', s?.state ?? '');
-        final name = card.name ?? s?.friendlyName ?? id;
+        final name = card.name ?? scope.nameOf(s) ?? id;
         final compact = card.config['layout'] == 'compact';
         final step = ClimateTargetDraft.step(s);
         final setName = mgr.serviceName(

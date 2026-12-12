@@ -61,6 +61,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
           onEntities: _onEntities,
           onTranslations: _onWords,
           onPrecisions: _onPrecisions,
+          onNames: _onNames,
         );
     dashboards.addListener(_countPluginCards);
   }
@@ -99,14 +100,25 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     unawaited(_writeWords());
   }
 
+  /// Takes the entities' own names as the socket read them from Home
+  /// Assistant's entity registry, null for an entity with none.
+  @visibleForTesting
+  void applyNames(Map<String, String?> names) => _onNames(names);
+
+  void _onNames(Map<String, String?> fresh) {
+    final before = entities.names;
+    entities.applyNames(fresh);
+    if (!mapEquals(before, entities.names)) unawaited(_writeWords());
+  }
+
   /// The language [words] are in.
   String? _wordsLanguage;
 
-  /// Home Assistant's words and display precisions as last fetched, kept
-  /// in `ha_words.json` so the first frame after a restart is drawn with
-  /// them. Without them a state reads "on" until Home Assistant answers.
-  /// Every card is then built again for the words and once more for the
-  /// precisions.
+  /// Home Assistant's words, display precisions and entity names as last
+  /// fetched, kept in `ha_words.json` so the first frame after a restart
+  /// is drawn with them. Without them a state reads "on" and a card shows
+  /// its entity's `friendly_name` until Home Assistant answers. Every card
+  /// is then built again for the words and once more for the precisions.
   Future<void> _readWords() async {
     final file = File('${_dir!.path}/ha_words.json');
     if (!await file.exists()) return;
@@ -127,10 +139,22 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
           if (key is String && value is int) key: value,
       };
     }
+    final named = raw['names'];
+    if (named is Map) {
+      // Only the entities a stored dashboard still shows: a name kept for
+      // a card removed since would otherwise be written for good.
+      final shown = _storedEntityIds;
+      entities.applyNames({
+        for (final MapEntry(:key, :value) in named.entries)
+          if (key is String && value is String && shown.contains(key))
+            key: value,
+      });
+    }
     log.debug(
       name,
-      'Kept from the last run: ${words.value.length} Home Assistant words '
-      'and ${precisions.value.length} display precisions',
+      'Kept from the last run: ${words.value.length} Home Assistant words, '
+      '${precisions.value.length} display precisions and '
+      '${entities.names.length} entity names',
     );
   }
 
@@ -155,6 +179,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
             'language': _wordsLanguage,
             'words': words.value,
             'precisions': precisions.value,
+            'names': entities.names,
           }),
         );
         await temp.rename(file.path);
@@ -224,6 +249,11 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     final on = _onScreen;
     return on == null ? null : shownView(on.dashboard, on.path);
   }
+
+  /// The dashboard on screen: the Native Dashboard screensaver's while it
+  /// is up, else the one opened over the kiosk, else the start dashboard.
+  NativeDashboard? get dashboardOnScreen =>
+      screensaver.value ?? _onScreen?.dashboard;
 
   /// Moves when the scales of a view on screen may have: one of the two
   /// settings, the dashboard or the view on screen, or an edit.
@@ -1740,6 +1770,16 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     }
   }
 
+  /// Every entity a stored dashboard shows: on its views, in its docks
+  /// and in what decides which views show.
+  Set<String> get _storedEntityIds => {
+    for (final d in dashboards.value.values) ...[
+      ...d.dockEntityIds,
+      ...d.viewVisibilityEntityIds,
+      for (final v in d.views) ...v.entityIds,
+    ],
+  };
+
   /// Whether the pending cache write is the one due in a few seconds.
   bool _cacheWriteSoon = false;
 
@@ -1762,14 +1802,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     // Only what a stored dashboard still shows stays. Entities of cards
     // and dashboards removed since would otherwise be kept and written
     // for good.
-    final shown = {
-      ...ids,
-      for (final d in dashboards.value.values) ...[
-        ...d.dockEntityIds,
-        ...d.viewVisibilityEntityIds,
-        for (final v in d.views) ...v.entityIds,
-      ],
-    };
+    final shown = {...ids, ..._storedEntityIds};
     _stateCache.removeWhere(
       (key, _) => !key.startsWith('template:') && !shown.contains(key),
     );

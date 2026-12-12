@@ -292,6 +292,190 @@ void main() {
     expect(got.last, {'sensor.power': 0});
   });
 
+  test("each entity on screen is asked for its own name, and a changed or "
+      'cleared name is told once (#1875)', () async {
+    final channels = <_FakeChannel>[];
+    final got = <Map<String, String?>>[];
+    final precisions = <Map<String, int>>[];
+    final socket = DashboardHaSocket(
+      baseUrl: () => 'http://ha.local:8123',
+      token: () => 'secret',
+      log: Logger(),
+      onEntities: (_) {},
+      onPrecisions: precisions.add,
+      onNames: got.add,
+      channelFactory: (_) {
+        final c = _FakeChannel();
+        channels.add(c);
+        return c;
+      },
+    );
+    addTearDown(socket.dispose);
+    socket.watch({'sensor.freezer_power', 'light.freezer', 'light.yaml'});
+    await Future<void>.delayed(Duration.zero);
+    final ha = channels.single;
+    ha.reply({'type': 'auth_required'});
+    ha.reply({'type': 'auth_ok'});
+    await Future<void>.delayed(Duration.zero);
+    List<Map> asks() => [
+      for (final m in ha.sent)
+        if (m['type'] == 'config/entity_registry/get_entries') m,
+    ];
+    void answer(Map asked, Map<String, Object?> entries) => ha.reply({
+      'id': asked['id'],
+      'type': 'result',
+      'success': true,
+      'result': entries,
+    });
+    // Every entity on screen in one ask, never the whole registry.
+    expect(asks().single['entity_ids'], [
+      'light.freezer',
+      'light.yaml',
+      'sensor.freezer_power',
+    ]);
+    expect(
+      ha.sent.where(
+        (m) =>
+            m['type'] == 'config/entity_registry/list_for_display' ||
+            m['type'] == 'config/device_registry/list',
+      ),
+      isEmpty,
+    );
+    answer(asks().single, {
+      // The integration's name, with a precision in the same entry.
+      'sensor.freezer_power': {
+        'name': null,
+        'original_name': 'Power',
+        'options': {
+          'sensor': {'suggested_display_precision': 1},
+        },
+      },
+      // The device's main entity: no name of its own.
+      'light.freezer': {'name': null, 'original_name': null},
+      // Not in the registry.
+      'light.yaml': null,
+    });
+    await Future<void>.delayed(Duration.zero);
+    expect(got.single, {
+      'sensor.freezer_power': 'Power',
+      'light.freezer': null,
+      'light.yaml': null,
+    });
+    expect(precisions.single, {'sensor.freezer_power': 1});
+
+    // A person renames the sensor: asked again, and only it is told.
+    final sub = ha.sent.singleWhere(
+      (m) => m['event_type'] == 'entity_registry_updated',
+    );
+    void changed(String id) => ha.reply({
+      'id': sub['id'],
+      'type': 'event',
+      'event': {
+        'event_type': 'entity_registry_updated',
+        'data': {'action': 'update', 'entity_id': id},
+      },
+    });
+    changed('sensor.freezer_power');
+    changed('light.freezer');
+    await Future<void>.delayed(const Duration(milliseconds: 2100));
+    expect(asks().last['entity_ids'], [
+      'sensor.freezer_power',
+      'light.freezer',
+    ]);
+    answer(asks().last, {
+      'sensor.freezer_power': {
+        'name': 'Freezer draw',
+        'original_name': 'Power',
+        'options': {
+          'sensor': {'suggested_display_precision': 1},
+        },
+      },
+      'light.freezer': {'name': null, 'original_name': null},
+    });
+    await Future<void>.delayed(Duration.zero);
+    expect(got, hasLength(2));
+    expect(got.last, {'sensor.freezer_power': 'Freezer draw'});
+    // The precision did not change: not told again.
+    expect(precisions, hasLength(1));
+
+    // A name set to nothing in Home Assistant leaves the entity with its
+    // device's name, as a null says.
+    changed('sensor.freezer_power');
+    await Future<void>.delayed(const Duration(milliseconds: 2100));
+    answer(asks().last, {
+      'sensor.freezer_power': {'name': '', 'original_name': 'Power'},
+    });
+    await Future<void>.delayed(Duration.zero);
+    expect(got.last, {'sensor.freezer_power': null});
+  });
+
+  test("an older Home Assistant's entity that carries its device's name "
+      'has it taken off, with the device registry read once (#1875)', () async {
+    final channels = <_FakeChannel>[];
+    final got = <Map<String, String?>>[];
+    final socket = DashboardHaSocket(
+      baseUrl: () => 'http://ha.local:8123',
+      token: () => 'secret',
+      log: Logger(),
+      onEntities: (_) {},
+      onNames: got.add,
+      channelFactory: (_) {
+        final c = _FakeChannel();
+        channels.add(c);
+        return c;
+      },
+    );
+    addTearDown(socket.dispose);
+    socket.watch({'sensor.kitchen_light_power'});
+    await Future<void>.delayed(Duration.zero);
+    final ha = channels.single;
+    ha.reply({'type': 'auth_required'});
+    ha.reply({'type': 'auth_ok'});
+    await Future<void>.delayed(Duration.zero);
+    List<Map> sent(String type) => [
+      for (final m in ha.sent)
+        if (m['type'] == type) m,
+    ];
+    void answer(Map asked, Object? result) => ha.reply({
+      'id': asked['id'],
+      'type': 'result',
+      'success': true,
+      'result': result,
+    });
+    // Before 2026.6 the registry says which kind the entity is and gives
+    // its name with the device's in front.
+    answer(sent('config/entity_registry/get_entries').single, {
+      'sensor.kitchen_light_power': {
+        'device_id': 'dev1',
+        'has_entity_name': false,
+        'name': null,
+        'original_name': 'Kitchen Light power',
+      },
+    });
+    await Future<void>.delayed(Duration.zero);
+    // Only now is the device registry read, for the device's name.
+    answer(sent('config/device_registry/list').single, [
+      {'id': 'dev1', 'name': 'ZB-01', 'name_by_user': 'Kitchen Light'},
+    ]);
+    await Future<void>.delayed(Duration.zero);
+    expect(got.single, {'sensor.kitchen_light_power': 'Power'});
+
+    // Another such entity on the same connection: not read again.
+    socket.watch({'sensor.kitchen_light_power', 'sensor.kitchen_light_lqi'});
+    await Future<void>.delayed(Duration.zero);
+    answer(sent('config/entity_registry/get_entries').last, {
+      'sensor.kitchen_light_lqi': {
+        'device_id': 'dev1',
+        'has_entity_name': false,
+        'name': null,
+        'original_name': 'Kitchen Light LQI',
+      },
+    });
+    await Future<void>.delayed(Duration.zero);
+    expect(sent('config/device_registry/list'), hasLength(1));
+    expect(got.last, {'sensor.kitchen_light_lqi': 'LQI'});
+  });
+
   test(
     'a connection that fails says why in the log, once per reason',
     () async {

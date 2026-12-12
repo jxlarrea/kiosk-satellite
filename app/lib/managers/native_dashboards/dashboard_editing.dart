@@ -595,6 +595,22 @@ Map<String, Object?>? withCoverConfirmation(
   return next['open'] == true || next['close'] == true ? next : null;
 }
 
+/// [doc] with its cards showing each entity's own name ([on]) or Home
+/// Assistant's full one. Only the full names are written (`short_names:
+/// false`), so a dashboard that never changed it keeps its document.
+Map<String, Object?> withShortNames(
+  Map<String, Object?> doc, {
+  required bool on,
+}) {
+  final next = copyDashboardDoc(doc);
+  if (on) {
+    next.remove('short_names');
+  } else {
+    next['short_names'] = false;
+  }
+  return next;
+}
+
 /// [doc] with its popups in the middle of the screen or against the bottom
 /// edge. Only the middle is written (`popup_position: center`), so a
 /// dashboard that never changed it keeps its document.

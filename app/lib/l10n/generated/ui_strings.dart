@@ -22781,6 +22781,24 @@ abstract class UiStrings {
   /// **'The X of a dashboard opened over another page. Without it, the back button closes the dashboard.'**
   String get nativeDashboardsShowCloseButtonHint;
 
+  /// Group of Dashboard settings for what a card calls its entity when the card has no name of its own.
+  ///
+  /// In en, this message translates to:
+  /// **'Entity names'**
+  String get nativeDashboardsEntityNames;
+
+  /// Dashboard settings switch: cards with no name of their own show the entity's own name, without the name of the device it belongs to. On by default.
+  ///
+  /// In en, this message translates to:
+  /// **'Short entity names'**
+  String get nativeDashboardsShortNames;
+
+  /// Hint under the Short entity names switch in Dashboard settings. Power and Freezer Power are example names: a sensor called Power on a device called Freezer, which Home Assistant names Freezer Power. Translate both.
+  ///
+  /// In en, this message translates to:
+  /// **'Each entity\'s own name without its device\'s, such as Power in place of Freezer Power. A card with a name of its own keeps it.'**
+  String get nativeDashboardsShortNamesHint;
+
   /// Row in the Popup group of Dashboard settings and in a Popup card's settings: where on the screen popups open. Its choices are Bottom and Center.
   ///
   /// In en, this message translates to:

@@ -166,7 +166,8 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
       screen,
     ).withTextScale(m.textScaleOf(m.viewOnScreen));
     final t = DashboardTheme.of(context, id: m.themeId.value);
-    final scope = CardScope(m, t, metrics);
+    // The dashboard on screen, for the name its entities go by.
+    final scope = CardScope(m, t, metrics, dashboard: m.dashboardOnScreen);
     // The dialog is a card of the theme: its surface and its colors.
     final panelColor = t.dialog ?? t.card;
     final dialog = Stack(
@@ -400,7 +401,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                 },
               ),
               Text(
-                s?.friendlyName ?? widget.entityId,
+                scope.nameOf(s) ?? widget.entityId,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

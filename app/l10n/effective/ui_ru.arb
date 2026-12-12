@@ -48923,6 +48923,45 @@
       ]
     }
   },
+  "nativeDashboardsEntityNames": "Названия сущностей",
+  "@nativeDashboardsEntityNames": {
+    "context": "Native Dashboards:Editor",
+    "description": "Group of Dashboard settings for what a card calls its entity when the card has no name of its own.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsShortNames": "Короткие названия сущностей",
+  "@nativeDashboardsShortNames": {
+    "context": "Native Dashboards:Editor",
+    "description": "Dashboard settings switch: cards with no name of their own show the entity's own name, without the name of the device it belongs to. On by default.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsShortNamesHint": "Собственное название каждой сущности без названия её устройства, например «Мощность» вместо «Морозильник Мощность». Карточка со своим названием сохраняет его.",
+  "@nativeDashboardsShortNamesHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Hint under the Short entity names switch in Dashboard settings. Power and Freezer Power are example names: a sensor called Power on a device called Freezer, which Home Assistant names Freezer Power. Translate both.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsPopupPosition": "Расположение",
   "@nativeDashboardsPopupPosition": {
     "context": "Native Dashboards:Editor",

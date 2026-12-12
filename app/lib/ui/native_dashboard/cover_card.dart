@@ -168,7 +168,7 @@ class _CoverCardState extends State<CoverCard> {
       active: active || card.holdsColor,
     );
     final name = Text(
-      card.name ?? s?.friendlyName ?? id ?? '',
+      card.name ?? scope.nameOf(s) ?? id ?? '',
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       textAlign: vertical ? TextAlign.center : TextAlign.start,

@@ -555,5 +555,8 @@
   "nativeDashboardsGrid": "Raster",
   "nativeDashboardsGridHint": "Kaarten in rijen met gelijke kolommen, samen als één kaart.",
   "nativeDashboardsBadgeEntity": "De entiteit van de badge",
-  "nativeDashboardsGridSquare": "Vierkante cellen"
+  "nativeDashboardsGridSquare": "Vierkante cellen",
+  "nativeDashboardsEntityNames": "Entiteitsnamen",
+  "nativeDashboardsShortNames": "Korte entiteitsnamen",
+  "nativeDashboardsShortNamesHint": "De eigen naam van elke entiteit zonder die van het apparaat, zoals Vermogen in plaats van Vriezer Vermogen. Een kaart met een eigen naam houdt die."
 }

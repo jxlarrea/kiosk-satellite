@@ -106,6 +106,8 @@ async function loadEntities() {
     items: r.data.map((e) => ({
       id: String(e.entity_id),
       name: e.name || e.entity_id,
+      // The device, to tell two entities with the same name apart.
+      context: e.device || null,
       sub: String(e.entity_id),
       subMono: true,
       state: e.state == null ? null : String(e.state),
@@ -317,6 +319,24 @@ function highlighted(text, query, cls) {
   return span;
 }
 
+// After a row's name and quieter: what tells it from another row with the
+// same name, as the device of an entity called Temperature.
+function contextSpans(item, query = '') {
+  if (!item?.context) return [];
+  return [el('span', 'dp-sep', ' · '), highlighted(item.context, query, 'ep-context')];
+}
+
+// A pick's name in the Showing column, with its context under it: beside
+// the name, the narrow column would cut it to a letter or two.
+function showingName(item, id) {
+  const name = el('span', 'ep-showing-name', item?.name || id);
+  if (!item?.context) return name;
+  const box = el('span', 'ep-showing-text');
+  name.classList.add('stacked');
+  box.append(name, el('span', 'ep-showing-context', item.context));
+  return box;
+}
+
 // What shows on the right: the state, or Offline for a player that is.
 function itemState(item) {
   return item.state || (item.available === false ? mediaText('Offline') : null);
@@ -336,6 +356,7 @@ function itemRow(item, { picked, multiple, disabled, query, onClick }) {
   b.appendChild(disc(item));
   const text = el('span', 'dp-text');
   const title = highlighted(item.name, query, 'dp-title');
+  title.append(...contextSpans(item, query));
   // An entity Home Assistant hides, marked the way Home Assistant marks it.
   if (item.raw?.hidden === true) {
     const line = el('span', 'ep-title-line');
@@ -378,7 +399,7 @@ function keysOf(item) {
   if (!k) {
     const sub = (item.sub || '').toLowerCase();
     k = { name: item.name.toLowerCase(), sub, tail: sub.split('.').pop(),
-      group: (item.group || '').toLowerCase() };
+      group: (item.group || '').toLowerCase(), context: (item.context || '').toLowerCase() };
     searchKeys.set(item, k);
   }
   return k;
@@ -458,7 +479,8 @@ function buildPicker({ title, spec, selected = [], multiple = false, max = null,
       const hits = [];
       for (const i of rows) {
         const k = keysOf(i);
-        if (!k.name.includes(q) && !k.sub.includes(q) && !k.group.includes(q)) continue;
+        if (!k.name.includes(q) && !k.sub.includes(q) && !k.group.includes(q)
+          && !k.context.includes(q)) continue;
         const rank = k.name.startsWith(q) || k.tail.startsWith(q) ? 0 : k.name.includes(q) ? 1 : 2;
         hits.push([rank, i]);
       }
@@ -524,7 +546,7 @@ function buildPicker({ title, spec, selected = [], multiple = false, max = null,
       if (spec.ordered === false) {
         row.style.cursor = 'default';
         row.appendChild(disc(item, 'ep-disc small'));
-        row.appendChild(el('span', 'ep-showing-name', item?.name || id));
+        row.appendChild(showingName(item, id));
         showing.appendChild(row);
         return;
       }
@@ -534,7 +556,7 @@ function buildPicker({ title, spec, selected = [], multiple = false, max = null,
       grip.appendChild(svgPath(ICONS.drag, 18));
       row.appendChild(grip);
       row.appendChild(disc(item, 'ep-disc small'));
-      row.appendChild(el('span', 'ep-showing-name', item?.name || id));
+      row.appendChild(showingName(item, id));
       const move = (to) => {
         st.picked.splice(to, 0, st.picked.splice(i, 1)[0]);
         render();
@@ -831,7 +853,7 @@ export function pickField({ spec, value = '', placeholder = null, detail = null,
     } else {
       lead.appendChild(svgPath(item.iconPath || ICONS.generic, 20));
       lead.classList.add('primary');
-      text.append(item.name);
+      text.append(item.name, ...contextSpans(item));
       if (detail) text.append(el('span', 'dp-sep', ' · '), el('span', 'dp-field-dash', detail));
       else trailing = itemState(item);
     }

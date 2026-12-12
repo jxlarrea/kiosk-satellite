@@ -555,5 +555,8 @@
   "nativeDashboardsGrid": "Grille",
   "nativeDashboardsGridHint": "Des cartes en lignes de colonnes égales, réunies en une seule carte.",
   "nativeDashboardsBadgeEntity": "L'entité du badge",
-  "nativeDashboardsGridSquare": "Cellules carrées"
+  "nativeDashboardsGridSquare": "Cellules carrées",
+  "nativeDashboardsEntityNames": "Noms des entités",
+  "nativeDashboardsShortNames": "Noms d'entité courts",
+  "nativeDashboardsShortNamesHint": "Le nom propre de chaque entité sans celui de son appareil, comme Puissance au lieu de Congélateur Puissance. Une carte qui a son propre nom le garde."
 }

@@ -13055,6 +13055,16 @@ class UiStringsUk extends UiStrings {
       'Хрестик панелі, відкритої поверх іншої сторінки. Без нього панель закривається кнопкою «Назад».';
 
   @override
+  String get nativeDashboardsEntityNames => 'Назви сутностей';
+
+  @override
+  String get nativeDashboardsShortNames => 'Короткі назви сутностей';
+
+  @override
+  String get nativeDashboardsShortNamesHint =>
+      'Власна назва кожної сутності без назви її пристрою, наприклад «Потужність» замість «Морозильник Потужність». Картка з власною назвою зберігає її.';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Розташування';
 
   @override

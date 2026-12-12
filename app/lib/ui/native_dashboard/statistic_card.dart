@@ -154,7 +154,7 @@ class _StatisticCardState extends State<StatisticCard> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            _card.name ?? s?.friendlyName ?? '',
+                            _card.name ?? scope.nameOf(s) ?? '',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: scope.secondaryText,

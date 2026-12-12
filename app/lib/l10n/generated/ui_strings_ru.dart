@@ -13030,6 +13030,16 @@ class UiStringsRu extends UiStrings {
       'Крестик панели, открытой поверх другой страницы. Без него панель закрывается кнопкой «Назад».';
 
   @override
+  String get nativeDashboardsEntityNames => 'Названия сущностей';
+
+  @override
+  String get nativeDashboardsShortNames => 'Короткие названия сущностей';
+
+  @override
+  String get nativeDashboardsShortNamesHint =>
+      'Собственное название каждой сущности без названия её устройства, например «Мощность» вместо «Морозильник Мощность». Карточка со своим названием сохраняет его.';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Расположение';
 
   @override

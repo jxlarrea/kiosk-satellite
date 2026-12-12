@@ -555,5 +555,8 @@
   "nativeDashboardsGrid": "Сітка",
   "nativeDashboardsGridHint": "Картки в рядах із рівних стовпців, зібрані в одну картку.",
   "nativeDashboardsBadgeEntity": "Сутність значка",
-  "nativeDashboardsGridSquare": "Квадратні клітинки"
+  "nativeDashboardsGridSquare": "Квадратні клітинки",
+  "nativeDashboardsEntityNames": "Назви сутностей",
+  "nativeDashboardsShortNames": "Короткі назви сутностей",
+  "nativeDashboardsShortNamesHint": "Власна назва кожної сутності без назви її пристрою, наприклад «Потужність» замість «Морозильник Потужність». Картка з власною назвою зберігає її."
 }

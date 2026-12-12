@@ -2,6 +2,15 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Added
+- **Short entity names switch for a native dashboard (#1875).** **Dashboard settings** now has **Short entity names** under **Entity names**, on by default. Turn it off for a dashboard to show Home Assistant's full name on its cards again, which is the device's name followed by the entity's. Use that on a dashboard whose views mix devices with the same entities, such as an overview of every room's temperature. In a dashboard's code the key is `short_names`.
+
+### Changed
+- **Native dashboard cards show the entity's own name (#1875).** A card with no name of its own showed Home Assistant's full name for its entity, which is the device's name followed by the entity's: a light called **Vitrines RGB** on a device called **Woonkamer Vitrines RGBW Ledcontroller** showed as **Woonkamer Vitrines RGBW Ledcontroller Vitrines RGB**. Cards, badges, rows, markers, more info and popups now show the entity's own name, **Vitrines RGB**, as Home Assistant's entity picker does. An entity with no name of its own, such as the main light of a lamp, still shows its device's name. A **Name** typed on a card shows as before. Existing dashboards change with this update: a card that read **Kitchen Sensor Temperature** now reads **Temperature**. Type a **Name** on a card that needs more, or turn **Short entity names** off under **Dashboard settings** to get the full names back. The short name is the same on every Home Assistant version.
+- **Entity names in the entity picker (#1875).** The entity picker on the kiosk and in the remote admin listed each entity by Home Assistant's full name, which starts with the device's. In a narrow list the entity's own part was the piece that got cut off. Each entity is now listed by its own name with its device after it, such as **Vitrines RGB · Woonkamer Vitrines RGBW Ledcontroller**, as Home Assistant's own entity picker does. The search also matches the device.
+
 ## v2026.12.15 - 2026-12-11
 
 ### Added

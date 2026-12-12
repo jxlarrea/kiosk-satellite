@@ -13187,6 +13187,16 @@ class UiStringsDe extends UiStrings {
       'Das X eines Dashboards, das über einer anderen Seite geöffnet wurde. Ohne die Schaltfläche lässt sich das Dashboard mit der Zurück-Taste schließen.';
 
   @override
+  String get nativeDashboardsEntityNames => 'Entitätsnamen';
+
+  @override
+  String get nativeDashboardsShortNames => 'Kurze Entitätsnamen';
+
+  @override
+  String get nativeDashboardsShortNamesHint =>
+      'Der eigene Name jeder Entität ohne den ihres Geräts, etwa Leistung statt Gefrierschrank Leistung. Eine Karte mit eigenem Namen behält ihn.';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Position';
 
   @override

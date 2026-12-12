@@ -268,6 +268,13 @@ class NativeDashboard {
   /// it.
   bool get closeButton => raw['close_button'] != false;
 
+  /// Whether a card with no name of its own shows its entity's own name
+  /// in place of Home Assistant's full one, from the dashboard's
+  /// `short_names`: "Power" for the entity Home Assistant calls "Freezer
+  /// Power". Only `false` turns it off, for a dashboard that tells its
+  /// entities apart by their devices.
+  bool get shortNames => raw['short_names'] != false;
+
   /// Whether the dashboard's popups open in the middle of the screen, from
   /// its `popup_position`. Only `center` does that. With `bottom` or no
   /// value a popup is a sheet against the bottom edge. A popup with a

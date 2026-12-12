@@ -13144,6 +13144,16 @@ class UiStringsEs extends UiStrings {
       'La X de un panel abierto sobre otra página. Sin él, el panel se cierra con el botón Atrás.';
 
   @override
+  String get nativeDashboardsEntityNames => 'Nombres de entidades';
+
+  @override
+  String get nativeDashboardsShortNames => 'Nombres cortos de entidades';
+
+  @override
+  String get nativeDashboardsShortNamesHint =>
+      'El nombre propio de cada entidad sin el de su dispositivo, como Potencia en lugar de Congelador Potencia. Una tarjeta con nombre propio lo conserva.';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Posición';
 
   @override

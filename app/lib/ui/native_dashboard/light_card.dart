@@ -187,7 +187,7 @@ class _LightCardState extends State<LightCard> {
         final own = card.name;
         final name = own != null && own.isNotEmpty
             ? own
-            : s?.friendlyName ?? id;
+            : scope.nameOf(s) ?? id;
         final scenes = lightScenes(card);
         final temperature =
             card.config['show_color_temp_control'] != false &&
@@ -334,7 +334,7 @@ class _LightCardState extends State<LightCard> {
                               accent:
                                   settingColor(card.config['toggle_color']) ??
                                   const Color(0xFFFFC107),
-                              label: x?.friendlyName ?? extra,
+                              label: scope.nameOf(x) ?? extra,
                               onTap: x == null || x.unavailable
                                   ? null
                                   : scope.tapped(
@@ -715,7 +715,7 @@ class _SceneChip extends StatelessWidget {
                   ),
                   SizedBox(width: h * .18),
                   Text(
-                    textOf(row['name']) ?? s?.friendlyName ?? id,
+                    textOf(row['name']) ?? scope.nameOf(s) ?? id,
                     maxLines: 1,
                     style: scope.captionText,
                   ),

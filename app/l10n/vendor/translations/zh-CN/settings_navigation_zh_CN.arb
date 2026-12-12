@@ -555,5 +555,8 @@
   "nativeDashboardsGrid": "网格",
   "nativeDashboardsGridHint": "按等宽的列排成多行的卡片，组合成一张卡片。",
   "nativeDashboardsBadgeEntity": "徽章的实体",
-  "nativeDashboardsGridSquare": "正方形单元格"
+  "nativeDashboardsGridSquare": "正方形单元格",
+  "nativeDashboardsEntityNames": "实体名称",
+  "nativeDashboardsShortNames": "简短实体名称",
+  "nativeDashboardsShortNamesHint": "显示每个实体自己的名称，不带设备名称，例如显示“功率”而不是“冰柜 功率”。已有自己名称的卡片保持不变。"
 }

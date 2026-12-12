@@ -555,5 +555,8 @@
   "nativeDashboardsGrid": "Сетка",
   "nativeDashboardsGridHint": "Карточки в строках из равных столбцов, собранные в одну карточку.",
   "nativeDashboardsBadgeEntity": "Сущность значка",
-  "nativeDashboardsGridSquare": "Квадратные ячейки"
+  "nativeDashboardsGridSquare": "Квадратные ячейки",
+  "nativeDashboardsEntityNames": "Названия сущностей",
+  "nativeDashboardsShortNames": "Короткие названия сущностей",
+  "nativeDashboardsShortNamesHint": "Собственное название каждой сущности без названия её устройства, например «Мощность» вместо «Морозильник Мощность». Карточка со своим названием сохраняет его."
 }

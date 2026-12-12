@@ -18,6 +18,7 @@ class PickItem {
   const PickItem({
     required this.id,
     required this.name,
+    this.context,
     this.sub,
     this.subMono = false,
     this.state,
@@ -31,6 +32,10 @@ class PickItem {
   /// What the setting stores: the entity id, the player id.
   final String id;
   final String name;
+
+  /// What tells this row from another with the same name, shown after the
+  /// name: the device an entity called Temperature belongs to.
+  final String? context;
 
   /// The second line: the entity id (mono), a player's members or model.
   final String? sub;
@@ -196,6 +201,10 @@ Future<PickList?> _loadEntities(CommandRegistry commands) async {
       PickItem(
         id: '${e['entity_id']}',
         name: '${e['name'] ?? e['entity_id']}',
+        context: switch (e['device']) {
+          final String d when d.isNotEmpty => d,
+          _ => null,
+        },
         sub: '${e['entity_id']}',
         subMono: true,
         state: e['state'] == null ? null : '${e['state']}',
@@ -681,7 +690,11 @@ class _ItemPickerState extends State<ItemPicker> {
         final name = i.name.toLowerCase();
         final sub = (i.sub ?? '').toLowerCase();
         final group = i.group.toLowerCase();
-        if (!name.contains(q) && !sub.contains(q) && !group.contains(q)) {
+        final context = (i.context ?? '').toLowerCase();
+        if (!name.contains(q) &&
+            !sub.contains(q) &&
+            !group.contains(q) &&
+            !context.contains(q)) {
           continue;
         }
         final rank = name.startsWith(q) || sub.split('.').last.startsWith(q)
@@ -1313,37 +1326,78 @@ Widget _disc(
   );
 }
 
+/// A row's name and, after it and quieter, what tells it from another
+/// row with the same name ([PickItem.context]).
+List<InlineSpan> _nameSpans(ColorScheme scheme, String name, String? context) =>
+    [
+      TextSpan(text: name),
+      if (context != null && context.isNotEmpty) ...[
+        TextSpan(
+          text: ' · ',
+          style: TextStyle(color: scheme.outline, fontWeight: FontWeight.w400),
+        ),
+        TextSpan(
+          text: context,
+          style: TextStyle(
+            color: scheme.onSurfaceVariant,
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+      ],
+    ];
+
 class _Highlighted extends StatelessWidget {
-  const _Highlighted(this.text, this.query, {required this.style});
+  const _Highlighted(this.text, this.query, {required this.style, this.tail});
 
   final String text;
   final String query;
   final TextStyle style;
 
-  @override
-  Widget build(BuildContext context) {
+  /// Shown after [text] and quieter: a row's [PickItem.context].
+  final String? tail;
+
+  /// [value] with the part the search matched tinted.
+  List<InlineSpan> _marked(String value, Color tint) {
     final i = query.isEmpty
         ? -1
-        : text.toLowerCase().indexOf(query.toLowerCase());
-    if (i < 0) {
-      return Text(
-        text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: style,
-      );
-    }
-    final tint = Theme.of(context).colorScheme.primaryContainer;
+        : value.toLowerCase().indexOf(query.toLowerCase());
+    if (i < 0) return [TextSpan(text: value)];
+    return [
+      TextSpan(text: value.substring(0, i)),
+      TextSpan(
+        text: value.substring(i, i + query.length),
+        style: TextStyle(backgroundColor: tint),
+      ),
+      TextSpan(text: value.substring(i + query.length)),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final tint = scheme.primaryContainer;
+    final tail = this.tail;
     return Text.rich(
       TextSpan(
         style: style,
         children: [
-          TextSpan(text: text.substring(0, i)),
-          TextSpan(
-            text: text.substring(i, i + query.length),
-            style: TextStyle(backgroundColor: tint),
-          ),
-          TextSpan(text: text.substring(i + query.length)),
+          ..._marked(text, tint),
+          if (tail != null && tail.isNotEmpty) ...[
+            TextSpan(
+              text: ' · ',
+              style: TextStyle(
+                color: scheme.outline,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+            TextSpan(
+              style: TextStyle(
+                color: scheme.onSurfaceVariant,
+                fontWeight: FontWeight.w400,
+              ),
+              children: _marked(tail, tint),
+            ),
+          ],
         ],
       ),
       maxLines: 1,
@@ -1415,6 +1469,7 @@ class _ItemRow extends StatelessWidget {
                               child: _Highlighted(
                                 item.name,
                                 query,
+                                tail: item.context,
                                 style: TextStyle(
                                   fontSize: 15.5,
                                   fontWeight: picked
@@ -1640,15 +1695,34 @@ class _ShowingRow extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              item?.name ?? id,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: scheme.onSurface,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  item?.name ?? id,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: scheme.onSurface,
+                  ),
+                ),
+                // Under the name: beside it, this narrow column would
+                // cut it to a letter or two.
+                if (item?.context case final String context
+                    when context.isNotEmpty)
+                  Text(
+                    context,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
             ),
           ),
           if (ordered) ...[
@@ -2161,7 +2235,7 @@ class PickField extends StatelessWidget {
       text = Text.rich(
         TextSpan(
           children: [
-            TextSpan(text: item.name),
+            ..._nameSpans(scheme, item.name, item.context),
             if (detail != null && detail!.isNotEmpty) ...[
               TextSpan(
                 text: ' · ',

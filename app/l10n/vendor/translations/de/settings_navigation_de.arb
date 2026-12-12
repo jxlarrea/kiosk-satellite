@@ -555,5 +555,8 @@
   "nativeDashboardsGrid": "Raster",
   "nativeDashboardsGridHint": "Karten in Zeilen mit gleich breiten Spalten, zusammengehalten als eine Karte.",
   "nativeDashboardsBadgeEntity": "Die Entität des Badges",
-  "nativeDashboardsGridSquare": "Quadratische Zellen"
+  "nativeDashboardsGridSquare": "Quadratische Zellen",
+  "nativeDashboardsEntityNames": "Entitätsnamen",
+  "nativeDashboardsShortNames": "Kurze Entitätsnamen",
+  "nativeDashboardsShortNamesHint": "Der eigene Name jeder Entität ohne den ihres Geräts, etwa Leistung statt Gefrierschrank Leistung. Eine Karte mit eigenem Namen behält ihn."
 }

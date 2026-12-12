@@ -119,7 +119,7 @@ class GaugeCard extends StatelessWidget {
     final unit = config['unit'] is String
         ? config['unit'] as String
         : s?.attributes['unit_of_measurement'] as String?;
-    final name = card.name ?? s?.friendlyName ?? '';
+    final name = card.name ?? scope.nameOf(s) ?? '';
     // A segment's label stands for the value, as in Home Assistant. A state
     // that is not a number shows in Home Assistant's words.
     final reading = switch ((s, value)) {

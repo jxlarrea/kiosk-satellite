@@ -254,11 +254,13 @@ class MapPlace {
 /// The places a Map card's [rows] are at now: each row's entity with a
 /// `latitude` and `longitude`, a zone with its radius. A row can name its
 /// marker's `name`, `label`, `icon` and `color`, and `focus: false` keeps
-/// it out of the fit.
+/// it out of the fit. A marker with no name of its own takes [nameOf]'s
+/// for its entity, Home Assistant's full name when there is none.
 List<MapPlace> mapPlaces(
   List<Map<String, Object?>> rows,
-  EntityState? Function(String id) state,
-) => [
+  EntityState? Function(String id) state, {
+  String? Function(EntityState state)? nameOf,
+}) => [
   for (final row in rows)
     if (state('${row['entity']}') case final s?)
       if ((
@@ -266,7 +268,7 @@ List<MapPlace> mapPlaces(
             _number(s.attributes['longitude']),
           )
           case (final num lat, final num lon))
-        _place(row, s, lat.toDouble(), lon.toDouble()),
+        _place(row, s, lat.toDouble(), lon.toDouble(), nameOf),
 ];
 
 MapPlace _place(
@@ -274,6 +276,7 @@ MapPlace _place(
   EntityState s,
   double lat,
   double lon,
+  String? Function(EntityState state)? nameOf,
 ) {
   final zone = s.domain == 'zone';
   final passive = s.attributes['passive'] == true;
@@ -281,6 +284,7 @@ MapPlace _place(
       (row['name'] is String && (row['name'] as String).trim().isNotEmpty
           ? row['name'] as String
           : null) ??
+      nameOf?.call(s) ??
       s.friendlyName;
   final label = row['label'];
   return MapPlace(
@@ -902,6 +906,7 @@ class _MapViewState extends State<MapView> {
     final places = mapPlaces(
       widget.card.entityRows,
       (id) => scope.manager.entities[id],
+      nameOf: scope.nameOf,
     );
     _size = size;
     _fit(places, size);

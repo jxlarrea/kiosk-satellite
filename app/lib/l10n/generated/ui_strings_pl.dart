@@ -13064,6 +13064,16 @@ class UiStringsPl extends UiStrings {
       'Znak X na pulpicie otwartym nad inną stroną. Bez niego pulpit zamyka się przyciskiem „Wstecz”.';
 
   @override
+  String get nativeDashboardsEntityNames => 'Nazwy encji';
+
+  @override
+  String get nativeDashboardsShortNames => 'Krótkie nazwy encji';
+
+  @override
+  String get nativeDashboardsShortNamesHint =>
+      'Własna nazwa każdej encji bez nazwy jej urządzenia, na przykład Moc zamiast Zamrażarka Moc. Karta z własną nazwą ją zachowuje.';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Położenie';
 
   @override

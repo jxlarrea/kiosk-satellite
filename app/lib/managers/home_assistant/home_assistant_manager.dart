@@ -2346,8 +2346,10 @@ class HomeAssistantManager extends Manager {
     return [for (final match in matches.take(50)) match.$3];
   }
 
-  /// Every entity, once, for the entity picker: id, name, the state as
-  /// Home Assistant formats it, icon (the entity's own, else the one Home
+  /// Every entity, once, for the entity picker: id, name (the entity's
+  /// own, as Home Assistant's entity picker shows it, see
+  /// [entityListName]), the device it belongs to, the state as Home
+  /// Assistant formats it, icon (the entity's own, else the one Home
   /// Assistant would draw), device class, unit, domain with its title in
   /// Home Assistant's language, area, and whether Home Assistant hides it.
   /// The pickers leave hidden entities out unless they ask for them. Null
@@ -2474,6 +2476,7 @@ class HomeAssistantManager extends Manager {
     if (states == null) return null;
     final areas = <String, String>{};
     final deviceAreas = <String, String>{};
+    final deviceNames = <String, String>{};
     final registry = <String, Map>{};
     try {
       final list = await _wsCommand({'type': 'config/area_registry/list'});
@@ -2488,6 +2491,8 @@ class HomeAssistantManager extends Manager {
           if (d['area_id'] != null) {
             deviceAreas['${d['id']}'] = '${d['area_id']}';
           }
+          final deviceName = d['name_by_user'] ?? d['name'];
+          if (deviceName != null) deviceNames['${d['id']}'] = '$deviceName';
         }
       }
       final entities = await _wsCommand({
@@ -2511,9 +2516,22 @@ class HomeAssistantManager extends Manager {
             final areaId =
                 reg?['area_id'] ?? deviceAreas['${reg?['device_id']}'];
             final unit = a['unit_of_measurement'] as String?;
+            final deviceName = deviceNames['${reg?['device_id']}'];
+            final named = entityListName(
+              fallback: _prettifyEntityId(id),
+              friendlyName: a['friendly_name']?.toString(),
+              ownName: entityOwnName(
+                name: reg?['name'],
+                originalName: reg?['original_name'],
+                carriesDevice: reg?['has_entity_name'] == false,
+                deviceName: deviceName,
+              ),
+              deviceName: deviceName,
+            );
             return _entityRow({
               'entity_id': id,
-              'name': '${a['friendly_name'] ?? _prettifyEntityId(id)}',
+              'name': named.name,
+              'device': named.device,
               'state': formatStateFallback('${state['state'] ?? ''}', unit),
               'icon': a['icon'] ?? reg?['icon'],
               'device_class': a['device_class'],

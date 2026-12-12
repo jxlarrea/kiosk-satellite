@@ -12368,6 +12368,16 @@ class UiStringsZh extends UiStrings {
       '仪表板在其他页面上方打开时显示的 X。隐藏后可用返回键关闭仪表板。';
 
   @override
+  String get nativeDashboardsEntityNames => '实体名称';
+
+  @override
+  String get nativeDashboardsShortNames => '简短实体名称';
+
+  @override
+  String get nativeDashboardsShortNamesHint =>
+      '显示每个实体自己的名称，不带设备名称，例如显示“功率”而不是“冰柜 功率”。已有自己名称的卡片保持不变。';
+
+  @override
   String get nativeDashboardsPopupPosition => '位置';
 
   @override
@@ -31174,6 +31184,16 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get nativeDashboardsShowCloseButtonHint =>
       '仪表板在其他页面上方打开时显示的 X。隐藏后可用返回键关闭仪表板。';
+
+  @override
+  String get nativeDashboardsEntityNames => '实体名称';
+
+  @override
+  String get nativeDashboardsShortNames => '简短实体名称';
+
+  @override
+  String get nativeDashboardsShortNamesHint =>
+      '显示每个实体自己的名称，不带设备名称，例如显示“功率”而不是“冰柜 功率”。已有自己名称的卡片保持不变。';
 
   @override
   String get nativeDashboardsPopupPosition => '位置';

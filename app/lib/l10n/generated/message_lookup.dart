@@ -3951,6 +3951,9 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsShowCloseButton': (s) => s.nativeDashboardsShowCloseButton,
   'nativeDashboardsShowCloseButtonHint': (s) =>
       s.nativeDashboardsShowCloseButtonHint,
+  'nativeDashboardsEntityNames': (s) => s.nativeDashboardsEntityNames,
+  'nativeDashboardsShortNames': (s) => s.nativeDashboardsShortNames,
+  'nativeDashboardsShortNamesHint': (s) => s.nativeDashboardsShortNamesHint,
   'nativeDashboardsPopupPosition': (s) => s.nativeDashboardsPopupPosition,
   'nativeDashboardsPopupPositionDashboard': (s) =>
       s.nativeDashboardsPopupPositionDashboard,

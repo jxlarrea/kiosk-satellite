@@ -555,5 +555,8 @@
   "nativeDashboardsGrid": "Lưới",
   "nativeDashboardsGridHint": "Các thẻ xếp thành hàng với các cột bằng nhau, gộp lại thành một thẻ.",
   "nativeDashboardsBadgeEntity": "Thực thể của huy hiệu",
-  "nativeDashboardsGridSquare": "Ô vuông"
+  "nativeDashboardsGridSquare": "Ô vuông",
+  "nativeDashboardsEntityNames": "Tên thực thể",
+  "nativeDashboardsShortNames": "Tên thực thể ngắn",
+  "nativeDashboardsShortNamesHint": "Tên riêng của từng thực thể, không kèm tên thiết bị, ví dụ Công suất thay cho Tủ đông Công suất. Thẻ đã có tên riêng vẫn giữ tên đó."
 }

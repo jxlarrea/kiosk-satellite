@@ -13149,6 +13149,16 @@ class UiStringsFr extends UiStrings {
       'Le X d\'un tableau de bord ouvert par-dessus une autre page. Sans lui, le bouton retour ferme le tableau de bord.';
 
   @override
+  String get nativeDashboardsEntityNames => 'Noms des entités';
+
+  @override
+  String get nativeDashboardsShortNames => 'Noms d\'entité courts';
+
+  @override
+  String get nativeDashboardsShortNamesHint =>
+      'Le nom propre de chaque entité sans celui de son appareil, comme Puissance au lieu de Congélateur Puissance. Une carte qui a son propre nom le garde.';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Position';
 
   @override

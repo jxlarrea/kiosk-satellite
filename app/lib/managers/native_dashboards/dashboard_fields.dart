@@ -286,6 +286,7 @@ const dashboardFields = <String, Field>{
   ),
   'close_button': _flag,
   'popup_position': Field('s', values: ['bottom', 'center']),
+  'short_names': _flag,
   'background': _ownBackground,
   'created_size': Field(
     'm',

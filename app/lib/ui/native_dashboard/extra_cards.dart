@@ -218,7 +218,7 @@ class _GlanceItem extends StatelessWidget {
                 for (final (i, part) in [
                   if (names)
                     Text(
-                      textOf(row['name']) ?? s?.friendlyName ?? id,
+                      textOf(row['name']) ?? scope.nameOf(s) ?? id,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
@@ -398,7 +398,7 @@ class _PictureFooter extends StatelessWidget {
     return ValueListenableBuilder<EntityState?>(
       valueListenable: scope.manager.entities.watch(entity),
       builder: (context, s, _) {
-        final name = card.name ?? s?.friendlyName ?? entity;
+        final name = card.name ?? scope.nameOf(s) ?? entity;
         final state = s == null ? '' : stateText(scope, s);
         return Container(
           color: const Color(0x4D000000),
@@ -614,7 +614,7 @@ class _Badge extends StatelessWidget {
     return ValueListenableBuilder<EntityState?>(
       valueListenable: scope.manager.entities.watch(id),
       builder: (context, s, _) {
-        final name = textOf(row['name']) ?? s?.friendlyName ?? id;
+        final name = textOf(row['name']) ?? scope.nameOf(s) ?? id;
         final state = stateText(scope, s);
         final glyphSize = m.rowHeight < 56 ? 20.0 : 22.0;
         final pictureSize = m.rowHeight < 56 ? 26.0 : 30.0;
