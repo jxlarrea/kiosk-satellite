@@ -480,6 +480,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingScreensaverClockSecondsTitle",
     "description": "settingScreensaverClockSecondsDescription",
   },
+  "screensaver.flip_seconds": {
+    "title": "settingScreensaverClockSecondsTitle",
+    "description": "settingScreensaverClockSecondsDescription",
+  },
   "screensaver.clock_show_date": {
     "title": "settingScreensaverClockDateTitle",
     "description": "settingScreensaverClockDateDescription",

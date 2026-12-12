@@ -3882,6 +3882,22 @@ const screensaverClockSeconds = SettingDef<bool>(
   dependsOnValue: 'digital',
 );
 
+// The Flip Clock's seconds (issue #1866), a third card after the minutes.
+// A switch of its own, like the hand clock's: a kiosk that had seconds on
+// for the digital face and now shows the flip face keeps its two cards.
+const screensaverFlipSeconds = SettingDef<bool>(
+  key: 'screensaver.flip_seconds',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Show seconds',
+  description: 'Include seconds in the clock.',
+  category: 'Screensaver',
+  section: 'Clock screensaver',
+  subpage: 'Clock screensaver',
+  dependsOn: 'screensaver.clock_style',
+  dependsOnValue: 'flip',
+);
+
 const screensaverClockDate = SettingDef<bool>(
   key: 'screensaver.clock_show_date',
   type: SettingType.boolean,
@@ -16748,6 +16764,7 @@ const List<SettingDef<Object>> allSettings = [
   screensaverClock24h,
   screensaverClockAmPm,
   screensaverClockSeconds,
+  screensaverFlipSeconds,
   screensaverClockDate,
   screensaverClockScale,
   screensaverClockBackground,

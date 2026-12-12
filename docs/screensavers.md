@@ -130,7 +130,7 @@ Renders a full screen clock with four selectable styles via **Style**: **Digital
 | Font weight | Available across all faces. Default matches the face's native style. Options include Light, Regular, Medium, Bold, or Black. The LCD font uses a single fixed weight. |
 | 24-hour clock | Applies to every clock face except Hand Clock. |
 | Show AM/PM | Digital face only. Appears when **24-hour clock** is off. Turn it off to show the time as 7:45 instead of 7:45 PM. |
-| Show seconds | Digital face only. |
+| Show seconds | Digital and Flip faces, each with its own switch. The Flip Clock shows the seconds on a third card. The three cards are smaller than the two, so they fit across the screen, or down it with **Vertical mode** on. |
 | Show date | Digital face only (enabled by default). |
 | Clock size | Scales the display size from 50% to 300%. |
 | Numbers | Hand Clock only. Shows numbers at 12, 3, 6 and 9 (default) or at every hour. |

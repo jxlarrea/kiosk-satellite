@@ -74,7 +74,8 @@ String? clockFontFamily(String font) => switch (font) {
 };
 
 /// A split-flap clock: two rounded cards (hours, minutes) with a hinge line
-/// across the middle. A changing card animates the classic two-phase flip —
+/// across the middle, and a third for the seconds when [seconds] is on
+/// (issue #1866). A changing card animates the classic two-phase flip —
 /// the top half of the old value folds down over the hinge, then the bottom
 /// half of the new value unfolds from it.
 ///
@@ -95,10 +96,20 @@ class FlipClockFace extends StatelessWidget {
     this.weight,
     this.opticalSize,
     this.vertical = false,
+    this.seconds = false,
+    this.room = 1,
   });
 
   final DateTime now;
   final bool use24h;
+
+  /// Whether a third card shows the seconds. The three cards are the size
+  /// that fits them in the room two cards take.
+  final bool seconds;
+
+  /// How much of its size the face keeps when something under it needs
+  /// room, the At a Glance row: 1 for all of it.
+  final double room;
 
   /// Whether the hours card sits above the minutes card instead of beside
   /// it (issue #767), so a portrait screen's height sizes the cards.
@@ -124,16 +135,47 @@ class FlipClockFace extends StatelessWidget {
 
   String get _minutes => now.minute.toString().padLeft(2, '0');
 
+  String get _seconds => now.second.toString().padLeft(2, '0');
+
+  /// A card's height on a [size] screen. A card is 0.84 of its height
+  /// wide and the gap between two cards 0.08 of it.
+  ///
+  /// Two cards are noticeably taller than wide, as the reference cards
+  /// are. Stacked, they and the gap between them share the height, and a
+  /// card may take most of the width.
+  ///
+  /// Three cards take the room two take at their largest: 0.81 of the
+  /// width side by side and 0.89 of the height stacked. [room] is there
+  /// for the row under the face, so it comes off the height alone. Cards
+  /// the width already holds below that height keep their size.
+  static double cardHeight(
+    Size size, {
+    required double scale,
+    bool vertical = false,
+    bool seconds = false,
+    double room = 1,
+  }) {
+    if (!seconds) {
+      final fit = vertical
+          ? min(size.height * 0.43, size.width * 0.9 / 0.84)
+          : min(size.height * 0.72, size.width * 0.46);
+      return (fit * (scale * room)).clamp(60.0, 2000.0);
+    }
+    final fit = vertical
+        ? min(size.height * 0.43 * 2.08 / 3.16 * room, size.width * 0.9 / 0.84)
+        : min(size.height * 0.72 * room, size.width * 0.46 * 1.76 / 2.68);
+    return (fit * scale).clamp(60.0, 2000.0);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    // Noticeably taller than wide, as the reference cards are. Stacked,
-    // the two cards and the gap between them share the height, and a card
-    // may take most of the width.
-    final fit = vertical
-        ? min(size.height * 0.43, size.width * 0.9 / 0.84)
-        : min(size.height * 0.72, size.width * 0.46);
-    final cardH = (fit * scale).clamp(60.0, 2000.0);
+    final cardH = cardHeight(
+      MediaQuery.of(context).size,
+      scale: scale,
+      vertical: vertical,
+      seconds: seconds,
+      room: room,
+    );
     final cardW = cardH * 0.84;
     final gap = cardH * 0.08;
     final fontSize = _fontSize(cardW, cardH);
@@ -141,31 +183,25 @@ class FlipClockFace extends StatelessWidget {
       direction: vertical ? Axis.vertical : Axis.horizontal,
       mainAxisSize: MainAxisSize.min,
       children: [
-        FlipCard(
-          value: _hours,
-          width: cardW,
-          height: cardH,
-          fontSize: fontSize,
-          digitColor: digitColor,
-          cardColor: cardColor,
-          backdropColor: backdropColor,
-          fontFamily: fontFamily,
-          weight: weight,
-          opticalSize: opticalSize,
-        ),
-        SizedBox(width: gap, height: gap),
-        FlipCard(
-          value: _minutes,
-          width: cardW,
-          height: cardH,
-          fontSize: fontSize,
-          digitColor: digitColor,
-          cardColor: cardColor,
-          backdropColor: backdropColor,
-          fontFamily: fontFamily,
-          weight: weight,
-          opticalSize: opticalSize,
-        ),
+        for (final (i, value) in [
+          _hours,
+          _minutes,
+          if (seconds) _seconds,
+        ].indexed) ...[
+          if (i > 0) SizedBox(width: gap, height: gap),
+          FlipCard(
+            value: value,
+            width: cardW,
+            height: cardH,
+            fontSize: fontSize,
+            digitColor: digitColor,
+            cardColor: cardColor,
+            backdropColor: backdropColor,
+            fontFamily: fontFamily,
+            weight: weight,
+            opticalSize: opticalSize,
+          ),
+        ],
       ],
     );
   }
