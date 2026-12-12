@@ -12928,6 +12928,9 @@ class UiStringsEn extends UiStrings {
       'Each entity\'s own name without its device\'s, such as Power in place of Freezer Power. A card with a name of its own keeps it.';
 
   @override
+  String get nativeDashboardsSkinSameAsSettings => 'Same as Settings';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Position';
 
   @override

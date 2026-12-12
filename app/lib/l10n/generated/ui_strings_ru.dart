@@ -13040,6 +13040,9 @@ class UiStringsRu extends UiStrings {
       'Собственное название каждой сущности без названия её устройства, например «Мощность» вместо «Морозильник Мощность». Карточка со своим названием сохраняет его.';
 
   @override
+  String get nativeDashboardsSkinSameAsSettings => 'Как в настройках';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Расположение';
 
   @override

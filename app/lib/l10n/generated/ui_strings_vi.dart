@@ -13021,6 +13021,9 @@ class UiStringsVi extends UiStrings {
       'Tên riêng của từng thực thể, không kèm tên thiết bị, ví dụ Công suất thay cho Tủ đông Công suất. Thẻ đã có tên riêng vẫn giữ tên đó.';
 
   @override
+  String get nativeDashboardsSkinSameAsSettings => 'Giống trong Cài đặt';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Vị trí';
 
   @override

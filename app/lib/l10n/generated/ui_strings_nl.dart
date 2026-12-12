@@ -13085,6 +13085,9 @@ class UiStringsNl extends UiStrings {
       'De eigen naam van elke entiteit zonder die van het apparaat, zoals Vermogen in plaats van Vriezer Vermogen. Een kaart met een eigen naam houdt die.';
 
   @override
+  String get nativeDashboardsSkinSameAsSettings => 'Zelfde als Instellingen';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Positie';
 
   @override

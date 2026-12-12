@@ -48962,6 +48962,19 @@
       ]
     }
   },
+  "nativeDashboardsSkinSameAsSettings": "Comme dans les paramètres",
+  "@nativeDashboardsSkinSameAsSettings": {
+    "context": "Native Dashboards:Editor",
+    "description": "First choice of the Skin list in a native dashboard's Dashboard settings: the dashboard has no skin of its own and wears the one picked under Settings > Native Dashboards. Settings is the app's Settings screen. The other choices are the skins: Default, Glass, Notebook, Wood and the ones plugins bring.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsPopupPosition": "Position",
   "@nativeDashboardsPopupPosition": {
     "context": "Native Dashboards:Editor",

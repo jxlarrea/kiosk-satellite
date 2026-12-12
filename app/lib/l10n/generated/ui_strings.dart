@@ -22799,6 +22799,12 @@ abstract class UiStrings {
   /// **'Each entity\'s own name without its device\'s, such as Power in place of Freezer Power. A card with a name of its own keeps it.'**
   String get nativeDashboardsShortNamesHint;
 
+  /// First choice of the Skin list in a native dashboard's Dashboard settings: the dashboard has no skin of its own and wears the one picked under Settings > Native Dashboards. Settings is the app's Settings screen. The other choices are the skins: Default, Glass, Notebook, Wood and the ones plugins bring.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as Settings'**
+  String get nativeDashboardsSkinSameAsSettings;
+
   /// Row in the Popup group of Dashboard settings and in a Popup card's settings: where on the screen popups open. Its choices are Bottom and Center.
   ///
   /// In en, this message translates to:

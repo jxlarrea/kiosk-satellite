@@ -275,6 +275,15 @@ class NativeDashboard {
   /// until it asks for the short ones.
   bool get shortNames => raw['short_names'] == true;
 
+  /// The skin the dashboard wears in place of the one under Settings >
+  /// Native Dashboards, from its `skin`: `default`, `glass`, `notebook`,
+  /// `wood` or a plugin's skin as the Skin setting stores it. Null takes
+  /// the one of Settings.
+  String? get skin => switch (raw['skin']) {
+    final String s when s.trim().isNotEmpty => s.trim(),
+    _ => null,
+  };
+
   /// Whether the dashboard's popups open in the middle of the screen, from
   /// its `popup_position`. Only `center` does that. With `bottom` or no
   /// value a popup is a sheet against the bottom edge. A popup with a

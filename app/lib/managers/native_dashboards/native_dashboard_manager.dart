@@ -368,9 +368,24 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// decimals its state shows with.
   final precisions = ValueNotifier<Map<String, int>>(const {});
 
-  /// The theme native dashboards wear, from Settings > Native Dashboards >
-  /// Theme: `default` or `glass`. Set by the container.
+  /// The skin native dashboards wear, from Settings > Native Dashboards >
+  /// User Interface > Skin. Set by the container. A dashboard with a skin
+  /// of its own wears that one ([skinOf]).
   final themeId = ValueNotifier<String>('default');
+
+  /// The skin [dashboard] is drawn in: its own ([NativeDashboard.skin]),
+  /// else the one of Settings. From the working copy while that dashboard
+  /// is in edit mode, so a skin picked there shows at once.
+  String skinOf(NativeDashboard? dashboard) {
+    if (dashboard == null) return themeId.value;
+    final edited = editor.value?.dashboard;
+    final d = edited != null && edited.id == dashboard.id ? edited : dashboard;
+    return d.skin ?? themeId.value;
+  }
+
+  /// The skin of the dashboard on screen ([dashboardOnScreen]). A popup, a
+  /// more info dialog and a question are drawn in it.
+  String get skinOnScreen => skinOf(dashboardOnScreen);
 
   /// A Home Assistant camera's HLS playlist URL, signed by Home Assistant,
   /// and its still picture's request with the token it carries. Set by the

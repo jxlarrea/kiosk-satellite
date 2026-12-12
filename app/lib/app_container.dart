@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'ui/native_dashboard/dashboard_skins.dart';
-import 'ui/native_dashboard/skin_material.dart';
-import 'ui/native_dashboard/wood_material.dart';
+import 'ui/native_dashboard/skins_worn.dart';
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
@@ -1112,10 +1111,9 @@ class AppContainer {
       if (e.key == navStyle.key) nativeDashboards.placeHome();
       if (e.key == nativeDashboardsTheme.key) {
         nativeDashboards.themeId.value = settings.get(nativeDashboardsTheme);
-        // Only the skin worn keeps its images and baked cards in memory.
-        forgetSkinImages();
-        SkinMaterialPainter.forgetBakes();
-        woodBoards.forget();
+        // Only the skins worn keep their images and baked cards in
+        // memory: a dashboard with a skin of its own keeps wearing it.
+        skinsWorn.sweep();
       }
       if (e.key.startsWith('dashboards.background')) {
         _followDashboardBackground();

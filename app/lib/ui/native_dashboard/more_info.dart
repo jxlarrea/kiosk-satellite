@@ -165,7 +165,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
     final metrics = DashboardMetrics.of(
       screen,
     ).withTextScale(m.textScaleOf(m.viewOnScreen));
-    final t = DashboardTheme.of(context, id: m.themeId.value);
+    final t = DashboardTheme.of(context, id: m.skinOnScreen);
     // The dashboard on screen, for the name its entities go by.
     final scope = CardScope(m, t, metrics, dashboard: m.dashboardOnScreen);
     // The dialog is a card of the theme: its surface and its colors.

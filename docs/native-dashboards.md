@@ -22,7 +22,7 @@ Manage them under **Settings > Native Dashboards** on the kiosk or on the **Nati
 
 Each template has an Overview, a Lights view and a Climate view, filled with entities from your home: a weather entity, your thermostats, the scenes you used last, lights room by room and a camera at a door. Entities Home Assistant hides and those out of reach for more than a few minutes are left out. A card or section with nothing to show goes with them. The dashboard is laid out for the template's screen, whichever kiosk makes it. Change anything afterwards in the editor.
 
-A template made for a plugin's skin offers to switch **Skin** to it once the dashboard is made. The skin applies to every native dashboard.
+A template made for a plugin's skin offers to switch **Skin** to it once the dashboard is made. The skin applies to every native dashboard that has no [skin of its own](#dashboard-settings).
 
 **Import from file** makes a dashboard from a file exported with **Export as file**. See [Sharing a dashboard](#sharing-a-dashboard).
 
@@ -435,6 +435,13 @@ A view takes the same conditions in **View settings**. While they are not met, N
 - Each dashboard has its own setting, and it is shared with the dashboard in a fleet.
 - More info opens as before.
 
+**Skin** gives the dashboard a skin of its own, in place of the one under [User Interface](#user-interface). It starts at **Same as Settings**, which follows that setting. Pick **Default**, **Glass**, **Notebook**, **Wood** or a plugin's skin and the dashboard keeps it when the setting changes. Use it to give one dashboard another look, such as a plain skin for the dashboard that is the [screensaver](screensavers.md) while the dashboard of controls stays on Glass.
+
+- All views of the dashboard wear its skin, and so do its docks, its popups and more info. A view cannot have a skin of its own.
+- **Skin** under **Background** shows the background of the dashboard's skin.
+- The skin is part of the dashboard, so it is shared with the dashboard in a fleet. A kiosk without the plugin of a plugin's skin shows the dashboard in the Default skin.
+- Two dashboards in two skins use more memory while both are open, such as the start dashboard under a Native Dashboard screensaver. A skin's images are released when the last dashboard in it closes.
+
 **Background** gives the dashboard a background of its own, in place of the one under [User Interface](#user-interface). It starts at **Default**, which follows that setting. **Skin** shows the skin's own background, **Color** shows a color and **Image URL** shows an image from a full address or from a path on Home Assistant, such as `/local/wall.jpg`.
 
 - Each view has the same setting under **Background** in **View settings**. It starts at **Dashboard default**. A view with a background of its own shows it in place of the dashboard's.
@@ -442,7 +449,7 @@ A view takes the same conditions in **View settings**. While they are not met, N
 - **Refresh image** applies only to the image under User Interface.
 - If the image cannot be loaded, the skin's own background shows.
 
-In a dashboard's file the return setting is `idle_return`, with the view's path as `view` and the time as `seconds`. The background is `background` on the dashboard or on a view, with `type` (`skin`, `color` or `image`) and its `color` or `image`.
+In a dashboard's file the return setting is `idle_return`, with the view's path as `view` and the time as `seconds`. The background is `background` on the dashboard or on a view, with `type` (`skin`, `color` or `image`) and its `color` or `image`. The dashboard's own skin is `skin`: `default`, `glass`, `notebook`, `wood` or a plugin's skin as `plugin:` followed by the plugin's id, `/` and the skin's key.
 
 ### Docks
 
@@ -526,7 +533,7 @@ The file also names the skin the dashboard was made with and the plugins its car
 - **Use them** brings the dashboard back as it was, for a dashboard from this home.
 - **Pick from this home** fills its cards with your own entities, as [Start from template](#creating-a-dashboard) does: a light card gets one of your lights, a temperature card one of your temperature sensors. Two cards that showed the same entity show the same one again. Two light cards get two different lights. Cards whose kind of entity this home does not have are left out. The result is a starting point to adjust in the editor.
 
-A file without entity IDs is always filled from this home. Either way the import asks for a name. It then names any plugin the dashboard needs that is not installed. When the skin it was made with is installed and another is worn, it offers to switch.
+A file without entity IDs is always filled from this home. Either way the import asks for a name. It then names any plugin the dashboard needs that is not installed. When the skin it was made with is installed and another is worn, it offers to switch. A dashboard with a skin of its own brings it along and wears it without asking.
 
 ### Replacing a dashboard from a file
 
@@ -558,7 +565,7 @@ In a fleet that shares native dashboards, the new dashboard is saved on the flee
 
 | Setting | What it does |
 | --- | --- |
-| Skin | The look of the cards: **Default**, **Glass**, **Notebook**, **Wood** or a skin from a plugin. |
+| Skin | The look of the cards: **Default**, **Glass**, **Notebook**, **Wood** or a skin from a plugin. A dashboard can have its own under **Skin** in [Dashboard settings](#dashboard-settings). |
 | Background | The skin's own background, a color, an image on the kiosk or an image URL. A dashboard or a view can have its own under **Background** in [Dashboard settings](#dashboard-settings) and **View settings**. |
 | Refresh image | For an image URL, the minutes between fetches of the image, such as a new photo from a service like Picsum. 0 fetches it only when the address is saved. |
 | UI scale | The size of the cards and everything in them. A view can have its own under **Sizing** in [View settings](#views). |

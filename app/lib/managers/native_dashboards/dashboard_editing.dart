@@ -611,6 +611,20 @@ Map<String, Object?> withShortNames(
   return next;
 }
 
+/// [doc] wearing [skin] in place of the skin under Settings > Native
+/// Dashboards, or that one again with null. Only a skin of its own is
+/// written (`skin: wood`), so a dashboard that never changed it keeps its
+/// document.
+Map<String, Object?> withSkin(Map<String, Object?> doc, String? skin) {
+  final next = copyDashboardDoc(doc);
+  if (skin != null && skin.trim().isNotEmpty) {
+    next['skin'] = skin.trim();
+  } else {
+    next.remove('skin');
+  }
+  return next;
+}
+
 /// [doc] with its popups in the middle of the screen or against the bottom
 /// edge. Only the middle is written (`popup_position: center`), so a
 /// dashboard that never changed it keeps its document.

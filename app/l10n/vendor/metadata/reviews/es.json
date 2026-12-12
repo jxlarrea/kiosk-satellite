@@ -30118,5 +30118,10 @@
     "source": "77b95dbcc5728b2b89be5f172565bebaa55f87d752f3ae821b2227a05c0d839a",
     "translation": "11598481108da9201dd549e34cccce1dc79f60cafba4529abd38a98dd2212a85",
     "author": "Xavier Larrea"
+  },
+  "nativeDashboardsSkinSameAsSettings": {
+    "source": "a944fee4af92f94556b2e29389dd89cc3b937415b40ff9af01fe3684948c55fe",
+    "translation": "2043c67678c0114d1f7cedb111b3347c0eb5d508133bf58ea85da74c18997ebe",
+    "author": "Xavier Larrea"
   }
 }

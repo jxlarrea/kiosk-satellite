@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_editing.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/dashboard_skins.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
 
@@ -574,6 +575,7 @@ void main() {
       'close_button',
       'entity_names',
       'popup',
+      'skin',
       'background',
     ]);
     final views = dashboard(['home', 'lights', 'climate']).views;
@@ -587,6 +589,7 @@ void main() {
       'close_button',
       'entity_names',
       'popup',
+      'skin',
       'background',
     ]);
     final order = row(ordered, 'view_order');
@@ -636,6 +639,68 @@ void main() {
       ],
       ['climate', 'ks://calendar', 'home', 'lights'],
     );
+  });
+
+  testWidgets('Dashboard settings give a dashboard a skin of its own '
+      '(#1883)', (tester) async {
+    final context = await contextOf(tester);
+    dashboardSkins.replaceAll({
+      'plugin:neon-skins/neon': const DashboardSkin(
+        name: 'Neon',
+        light: SkinMode(dark: false),
+        dark: SkinMode(dark: true),
+      ),
+    });
+    addTearDown(() => dashboardSkins.replaceAll(const {}));
+    Map<String, Object?> doc([Object? skin]) => {
+      'schema': 1,
+      'id': 'd',
+      'path': 'd',
+      'views': [
+        {'path': 'home', 'title': 'Home', 'sections': <Object?>[]},
+      ],
+      'skin': ?skin,
+    };
+    List<SettingGroup> of(Map<String, Object?> d) =>
+        dashboardSettings(context, NativeDashboard.fromJson(d));
+
+    // A dashboard that never set one wears the skin of Settings.
+    expect(NativeDashboard.fromJson(doc()).skin, isNull);
+    final group = of(doc()).singleWhere((g) => g.key == 'skin');
+    expect(group.title, 'Skin');
+    expect([for (final r in group.rows) r.id], ['skin']);
+    final shown = row(of(doc()), 'skin');
+    expect(shown.kind, 'select');
+    expect(shown.title, 'Skin');
+    expect(shown.value, '');
+    // The skin of Settings first, then every skin, a plugin's included.
+    expect(shown.options, [
+      ('', 'Same as Settings'),
+      ('default', 'Default'),
+      ('glass', 'Glass'),
+      ('notebook', 'Notebook'),
+      ('wood', 'Wood'),
+      ('plugin:neon-skins/neon', 'Neon'),
+    ]);
+
+    // A skin of its own is the only value written.
+    final wood = shown.applyDoc!(doc(), 'wood');
+    expect(wood['skin'], 'wood');
+    expect(NativeDashboard.fromJson(wood).skin, 'wood');
+    expect(row(of(wood), 'skin').value, 'wood');
+    // The Default skin is a skin of its own too, not the one of Settings.
+    expect(shown.applyDoc!(doc(), 'default')['skin'], 'default');
+    // Same as Settings leaves the document as it was before.
+    expect(row(of(wood), 'skin').applyDoc!(wood, ''), doc());
+    expect(shown.applyDoc!(doc(), ''), doc());
+
+    // A plugin's skin whose plugin is gone stays in the list, named so.
+    final gone = row(of(doc('plugin:gone/skin')), 'skin');
+    expect(gone.value, 'plugin:gone/skin');
+    expect(gone.options.last, ('plugin:gone/skin', 'Unavailable plugin skin'));
+    // Nothing but text names a skin in a file changed by hand.
+    expect(NativeDashboard.fromJson(doc(true)).skin, isNull);
+    expect(NativeDashboard.fromJson(doc(' ')).skin, isNull);
   });
 
   testWidgets('Dashboard settings turn Short entity names on and back off '
@@ -903,6 +968,7 @@ void main() {
       'short_names',
       'short_names_note',
       'popup_position',
+      'skin',
       'background',
     ]);
     // On starts with the first view and two minutes.

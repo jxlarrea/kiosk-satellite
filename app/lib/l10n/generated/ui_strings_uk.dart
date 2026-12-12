@@ -13065,6 +13065,9 @@ class UiStringsUk extends UiStrings {
       'Власна назва кожної сутності без назви її пристрою, наприклад «Потужність» замість «Морозильник Потужність». Картка з власною назвою зберігає її.';
 
   @override
+  String get nativeDashboardsSkinSameAsSettings => 'Як у налаштуваннях';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Розташування';
 
   @override

@@ -14,6 +14,8 @@
 /// when one writes a key that is not here.
 library;
 
+import '../settings/definitions.dart'
+    show isPluginDashboardSkin, nativeDashboardsTheme;
 import 'dashboard_editing.dart' show cardEntityDomains, cardNeedsEntity;
 import 'dashboard_model.dart';
 import 'dashboard_yaml.dart';
@@ -287,6 +289,7 @@ const dashboardFields = <String, Field>{
   'close_button': _flag,
   'popup_position': Field('s', values: ['bottom', 'center']),
   'short_names': _flag,
+  'skin': Field('s', format: 'skin'),
   'background': _ownBackground,
   'created_size': Field(
     'm',
@@ -1596,6 +1599,21 @@ class _Checker {
             at,
             where,
             args: {'value': value},
+          );
+        }
+      case 'skin':
+        // A plugin's skin is taken by its shape: the plugin may be on
+        // another kiosk of the fleet, and without it the dashboard wears
+        // the Default skin.
+        final builtIn = nativeDashboardsTheme.options ?? const <String>[];
+        if (!builtIn.contains(value) && !isPluginDashboardSkin(value)) {
+          final values = [...builtIn, 'plugin:id/key'].join(', ');
+          _add(
+            'unknownValue',
+            '"$key" does not take "$value". It takes $values.',
+            at,
+            where,
+            args: {'key': key, 'value': value, 'values': values},
           );
         }
       case 'time':

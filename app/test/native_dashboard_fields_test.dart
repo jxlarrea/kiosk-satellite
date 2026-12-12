@@ -970,6 +970,29 @@ idle_return:
       ]);
     });
 
+    test('a dashboard names a skin the app has or a plugin brings', () {
+      List<CodeIssue> skin(String value) => check(
+        'title: Home\nskin: $value\nviews:\n  - path: a\n',
+        scope: CodeScope.dashboard,
+      );
+      for (final id in ['default', 'glass', 'notebook', 'wood']) {
+        expect(skin(id), isEmpty, reason: id);
+      }
+      // A plugin's skin by its shape: the plugin may be on another kiosk.
+      expect(skin('plugin:neon-skins/neon'), isEmpty);
+      final issue = skin('woood').single;
+      expect(issue.warning, isFalse);
+      expect(issue.code, 'unknownValue');
+      expect(issue.args, {
+        'key': 'skin',
+        'value': 'woood',
+        'values': 'default, glass, notebook, wood, plugin:id/key',
+      });
+      expect(issue.line, 2);
+      expect(errors(skin('plugin:Neon')), [('unknownValue', 'skin', 2)]);
+      expect(errors(skin('3')), [('expectText', 'skin', 2)]);
+    });
+
     test('what a dashboard goes to and gives ids to', () {
       const doc = {
         'views': [

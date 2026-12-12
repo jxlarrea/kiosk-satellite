@@ -558,5 +558,6 @@
   "nativeDashboardsGridSquare": "Celdas cuadradas",
   "nativeDashboardsEntityNames": "Nombres de entidades",
   "nativeDashboardsShortNames": "Nombres cortos de entidades",
-  "nativeDashboardsShortNamesHint": "El nombre propio de cada entidad sin el de su dispositivo, como Potencia en lugar de Congelador Potencia. Una tarjeta con nombre propio lo conserva."
+  "nativeDashboardsShortNamesHint": "El nombre propio de cada entidad sin el de su dispositivo, como Potencia en lugar de Congelador Potencia. Una tarjeta con nombre propio lo conserva.",
+  "nativeDashboardsSkinSameAsSettings": "Igual que en Configuración"
 }

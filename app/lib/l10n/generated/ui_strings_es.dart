@@ -13154,6 +13154,9 @@ class UiStringsEs extends UiStrings {
       'El nombre propio de cada entidad sin el de su dispositivo, como Potencia en lugar de Congelador Potencia. Una tarjeta con nombre propio lo conserva.';
 
   @override
+  String get nativeDashboardsSkinSameAsSettings => 'Igual que en Configuración';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Posición';
 
   @override

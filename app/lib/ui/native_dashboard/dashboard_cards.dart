@@ -392,6 +392,7 @@ class CardShell extends StatelessWidget {
     if (material != null) {
       SkinMaterialPainter.small = scope.manager.smallDevice;
       return SkinCardShell(
+        skin: scope.theme.id,
         material: material,
         radius: scope.metrics.radius,
         on: on,

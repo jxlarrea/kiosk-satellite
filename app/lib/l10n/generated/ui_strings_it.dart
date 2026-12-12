@@ -13134,6 +13134,9 @@ class UiStringsIt extends UiStrings {
       'Il nome proprio di ogni entità senza quello del dispositivo, come Potenza al posto di Congelatore Potenza. Una scheda con un nome proprio lo mantiene.';
 
   @override
+  String get nativeDashboardsSkinSameAsSettings => 'Come nelle impostazioni';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Posizione';
 
   @override

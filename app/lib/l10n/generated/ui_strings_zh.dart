@@ -12378,6 +12378,9 @@ class UiStringsZh extends UiStrings {
       '显示每个实体自己的名称，不带设备名称，例如显示“功率”而不是“冰柜 功率”。已有自己名称的卡片保持不变。';
 
   @override
+  String get nativeDashboardsSkinSameAsSettings => '与设置相同';
+
+  @override
   String get nativeDashboardsPopupPosition => '位置';
 
   @override
@@ -31194,6 +31197,9 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get nativeDashboardsShortNamesHint =>
       '显示每个实体自己的名称，不带设备名称，例如显示“功率”而不是“冰柜 功率”。已有自己名称的卡片保持不变。';
+
+  @override
+  String get nativeDashboardsSkinSameAsSettings => '与设置相同';
 
   @override
   String get nativeDashboardsPopupPosition => '位置';

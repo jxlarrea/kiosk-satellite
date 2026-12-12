@@ -13074,6 +13074,9 @@ class UiStringsPl extends UiStrings {
       'Własna nazwa każdej encji bez nazwy jej urządzenia, na przykład Moc zamiast Zamrażarka Moc. Karta z własną nazwą ją zachowuje.';
 
   @override
+  String get nativeDashboardsSkinSameAsSettings => 'Jak w ustawieniach';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Położenie';
 
   @override

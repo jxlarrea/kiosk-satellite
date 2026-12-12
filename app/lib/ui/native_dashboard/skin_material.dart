@@ -22,7 +22,12 @@ class SkinCardShell extends StatefulWidget {
     this.blur = true,
     this.smooth = true,
     this.fill,
+    this.skin = '',
   });
+
+  /// The skin the material is of, by the Skin setting's value: what it
+  /// bakes is let go with that skin ([SkinMaterialPainter.forgetBakesExcept]).
+  final String skin;
 
   final SkinMaterial material;
   final double radius;
@@ -82,6 +87,7 @@ class _SkinCardShellState extends State<SkinCardShell> {
     // skin and size: its state and own color. The layers under the
     // content are baked once per key and size.
     final key =
+        '${widget.skin}\n'
         '${identityHashCode(widget.material)}|${widget.on}|$_pressed|'
         '${widget.unavailable}|${own?.toARGB32()}|${widget.smooth}|'
         // An image that finished decoding bakes the material again.
@@ -157,13 +163,20 @@ class SkinMaterialPainter extends CustomPainter {
   static final _bakes = <String, ui.Image>{};
 
   /// Bytes the baked materials may take together, newest kept: less on a
-  /// device with little memory ([small]).
-  static int get _bakeBudget => (small ? 12 : 32) * 1024 * 1024;
+  /// device with little memory ([small]), and that much again for each
+  /// plugin skin worn at once ([skins]). One budget for two skins had
+  /// each push the other's shadows out, baked again every time its
+  /// dashboard took the screen.
+  static int get _bakeBudget => (small ? 12 : 32) * 1024 * 1024 * skins;
+
+  /// How many plugin skins the dashboards wear at once, 1 at least. Set by
+  /// the skins worn.
+  static int skins = 1;
 
   /// Set by the cards from the dashboards' manager.
   static bool small = false;
 
-  /// Lets go of every baked material, as when the dashboards change skin.
+  /// Lets go of every baked material.
   static void forgetBakes() {
     for (final image in _bakes.values) {
       image.dispose();
@@ -171,6 +184,26 @@ class SkinMaterialPainter extends CustomPainter {
     _bakes.clear();
     _bakeBytes = 0;
   }
+
+  /// Lets go of the baked materials of every skin but those in [worn], as
+  /// when the last dashboard in a skin closes. A bake's key starts with
+  /// its skin ([SkinCardShell.skin]).
+  static void forgetBakesExcept(Set<String> worn) {
+    _bakes.removeWhere((id, image) {
+      final end = id.indexOf('\n');
+      if (end >= 0 && worn.contains(id.substring(0, end))) return false;
+      _bakeBytes -= _bytes(image);
+      image.dispose();
+      return true;
+    });
+  }
+
+  /// The skins with baked materials kept, for the tests.
+  @visibleForTesting
+  static Set<String> get bakedSkins => {
+    for (final id in _bakes.keys)
+      if (id.indexOf('\n') case final end when end >= 0) id.substring(0, end),
+  };
 
   static var _bakeBytes = 0;
 

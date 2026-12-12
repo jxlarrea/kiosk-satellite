@@ -13159,6 +13159,9 @@ class UiStringsFr extends UiStrings {
       'Le nom propre de chaque entité sans celui de son appareil, comme Puissance au lieu de Congélateur Puissance. Une carte qui a son propre nom le garde.';
 
   @override
+  String get nativeDashboardsSkinSameAsSettings => 'Comme dans les paramètres';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Position';
 
   @override

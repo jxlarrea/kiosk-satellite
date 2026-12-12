@@ -56,6 +56,7 @@ import 'package:kiosk_satellite/ui/native_dashboard/light_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/navigation_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/statistic_card.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/skins_worn.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/wood_material.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
 
@@ -2199,6 +2200,113 @@ void main() {
       expect(card.dark, isFalse);
       final name = tester.renderObject<RenderParagraph>(find.text('Stained'));
       expect(name.text.style?.color?.computeLuminance(), greaterThan(.7));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a dashboard wears a skin of its own', (tester) async {
+      // Its own skin in place of the one of Settings, which the other
+      // dashboards keep wearing (#1883).
+      await tester.runAsync(
+        () => manager.put({...officeDoc(), 'skin': 'notebook'}),
+      );
+      manager.open('office');
+      seedStates();
+      manager.themeId.value = 'wood';
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(manager.current.value!.skin, 'notebook');
+      expect(manager.skinOf(manager.current.value), 'notebook');
+      expect(manager.skinOnScreen, 'notebook');
+      expect(find.byType(NotebookBackground), findsOneWidget);
+      expect(find.byType(WoodBackground), findsNothing);
+      expect(find.byType(WoodBody), findsNothing);
+      expect(skinsWorn.ids, {'notebook'});
+      // The skin of Settings changes under it and it stays as it is.
+      manager.themeId.value = 'glass';
+      await tester.pump();
+      expect(find.byType(NotebookBackground), findsOneWidget);
+      expect(find.byType(GlassBackground), findsNothing);
+      expect(skinsWorn.ids, {'notebook'});
+      // Its more info dialog is drawn in its skin too.
+      manager.showMoreInfo('cover.office_curtains');
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(MoreInfoDialog),
+          matching: find.byType(GlassBody),
+        ),
+        findsNothing,
+      );
+      manager.closeMoreInfo();
+      await tester.pumpAndSettle();
+      // Saved with no skin of its own, it follows Settings again.
+      await tester.runAsync(() => manager.put(officeDoc()));
+      manager.themeId.value = 'wood';
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(manager.current.value!.skin, isNull);
+      expect(find.byType(NotebookBackground), findsNothing);
+      expect(find.byType(WoodBackground), findsOneWidget);
+      expect(skinsWorn.ids, {'wood'});
+      // A screen that closes wears nothing.
+      await tester.pumpWidget(const SizedBox());
+      expect(skinsWorn.ids, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('two dashboards up at once each wear their skin', (
+      tester,
+    ) async {
+      // As a start dashboard under the Native Dashboard screensaver's.
+      await tester.runAsync(
+        () => manager.put({
+          ...officeDoc(),
+          'id': 'saver',
+          'path': 'saver',
+          'title': 'Saver',
+          'skin': 'notebook',
+        }),
+      );
+      manager.open('office');
+      seedStates();
+      manager.themeId.value = 'wood';
+      final saver = manager.byPath('saver')!;
+      final saverView = ValueNotifier<String?>(null);
+      addTearDown(saverView.dispose);
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Widget screens({required bool both}) => MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: Stack(
+          children: [
+            NativeDashboardScreen(
+              key: const ValueKey('start'),
+              manager: manager,
+              dashboard: manager.current.value!,
+              viewPath: manager.viewPath,
+            ),
+            if (both)
+              NativeDashboardScreen(
+                key: const ValueKey('saver'),
+                manager: manager,
+                dashboard: saver,
+                viewPath: saverView,
+              ),
+          ],
+        ),
+      );
+      await tester.pumpWidget(screens(both: true));
+      await tester.pump();
+      expect(find.byType(WoodBackground), findsOneWidget);
+      expect(find.byType(NotebookBackground), findsOneWidget);
+      expect(skinsWorn.ids, {'wood', 'notebook'});
+      // The one on top closes: the one under it keeps its skin.
+      await tester.pumpWidget(screens(both: false));
+      await tester.pump();
+      expect(find.byType(WoodBackground), findsOneWidget);
+      expect(find.byType(NotebookBackground), findsNothing);
+      expect(skinsWorn.ids, {'wood'});
+      await tester.pumpWidget(const SizedBox());
+      expect(skinsWorn.ids, isEmpty);
       expect(tester.takeException(), isNull);
     });
 

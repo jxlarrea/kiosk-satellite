@@ -21,6 +21,7 @@ The app sets `schema`, `id` and `path`. They are not shown in the editor.
 | `close_button` | `true` or `false` |
 | `popup_position` | `bottom`, `center` |
 | `short_names` | `true` or `false` |
+| `skin` | text |
 | `background` | object. Needs `type`. |
 | `background.type` | `skin`, `color`, `image` |
 | `background.color` | color |

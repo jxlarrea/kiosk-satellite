@@ -647,14 +647,35 @@ final _skinImageFiles = <String, Uint8List>{};
 final _skinImagesDecoded = <String, ui.Image>{};
 final _skinImagesDecoding = <String>{};
 
-/// Lets go of every decoded skin image, as when the dashboards change
-/// skin: the one worn decodes its own again on its first draw.
+/// The images each skin draws with, by the skin's id, and the ones plugin
+/// cards show, which are drawn in every skin.
+final _skinImagesOf = <String, Set<String>>{};
+final _cardImages = <String>{};
+
+/// Lets go of every decoded skin image.
 void forgetSkinImages() {
   for (final image in _skinImagesDecoded.values) {
     image.dispose();
   }
   _skinImagesDecoded.clear();
 }
+
+/// Lets go of the decoded images of every skin but those in [worn], as
+/// when the last dashboard in a skin closes: a skin worn again decodes its
+/// own on its first draw. An image a worn skin or a plugin card also
+/// draws with stays.
+void forgetSkinImagesExcept(Set<String> worn) {
+  final kept = {..._cardImages, for (final id in worn) ...?_skinImagesOf[id]};
+  _skinImagesDecoded.removeWhere((key, image) {
+    if (kept.contains(key)) return false;
+    image.dispose();
+    return true;
+  });
+}
+
+/// The registry keys of the skin images decoded now, for the tests.
+@visibleForTesting
+Set<String> get decodedSkinImages => {..._skinImagesDecoded.keys};
 
 /// The image [key] names, decoded, or null while it decodes. The skins
 /// registry notifies once it is ready, so what drew without it draws again.
@@ -696,11 +717,20 @@ Future<void> loadPluginSkins(
   final skins = <String, DashboardSkin>{};
   final cards = <String, PluginCard>{};
   final keep = <String>{};
+  // Which skin draws with which image, and the ones plugin cards show.
+  final imagesOf = <String, Set<String>>{};
+  final cardImages = <String>{};
   // An image under a plugin's assets, read once, decoded when first drawn.
-  Future<void> image(Map plugin, String name) async {
+  // [skin] is the skin that draws with it, null for a plugin card's.
+  Future<void> image(Map plugin, String name, {String? skin}) async {
     final id = '${plugin['id']}';
     final k = '$id/$name@${plugin['sha256']}';
     keep.add(k);
+    if (skin == null) {
+      cardImages.add(k);
+    } else {
+      (imagesOf[skin] ??= {}).add(k);
+    }
     if (_skinImageFiles.containsKey(k)) return;
     final data = await asset(id, name);
     if (data != null) _skinImageFiles[k] = data;
@@ -817,7 +847,7 @@ Future<void> loadPluginSkins(
           for (final t in cards.values) ...templateImages(t),
         };
         for (final name in images) {
-          await image(plugin, name);
+          await image(plugin, name, skin: skinId);
         }
         skins[skinId] = parseSkin(
           '${entry['name'] ?? key}',
@@ -837,6 +867,12 @@ Future<void> loadPluginSkins(
     _skinImageFiles.remove(k);
     _skinImagesDecoded.remove(k)?.dispose();
   }
+  _skinImagesOf
+    ..clear()
+    ..addAll(imagesOf);
+  _cardImages
+    ..clear()
+    ..addAll(cardImages);
   pluginDashboardTemplates.value = Map.unmodifiable(templates);
   final cardsChanged = cards.isNotEmpty || dashboardPluginCards.all.isNotEmpty;
   dashboardPluginCards.replaceAll(cards);

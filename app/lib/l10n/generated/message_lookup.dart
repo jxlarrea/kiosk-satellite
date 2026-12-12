@@ -3954,6 +3954,8 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsEntityNames': (s) => s.nativeDashboardsEntityNames,
   'nativeDashboardsShortNames': (s) => s.nativeDashboardsShortNames,
   'nativeDashboardsShortNamesHint': (s) => s.nativeDashboardsShortNamesHint,
+  'nativeDashboardsSkinSameAsSettings': (s) =>
+      s.nativeDashboardsSkinSameAsSettings,
   'nativeDashboardsPopupPosition': (s) => s.nativeDashboardsPopupPosition,
   'nativeDashboardsPopupPositionDashboard': (s) =>
       s.nativeDashboardsPopupPositionDashboard,

@@ -11,10 +11,12 @@ import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
+import '../../managers/settings/definitions.dart' as defs;
 import '../entity_picker.dart';
 import 'cover_card.dart';
 import 'dashboard_editor.dart' show cardTypeName;
 import 'dashboard_layout.dart';
+import 'dashboard_skins.dart';
 import 'dashboard_theme.dart';
 import 'gauge_card.dart' show gaugeSegments, gaugeStyle;
 import 'holder_cards.dart' show tabLabel;
@@ -3125,6 +3127,21 @@ List<SettingRow> backgroundRows(
   ];
 }
 
+/// The skins a dashboard can wear, by the Skin setting's value with their
+/// names: the built-in ones, then the ones plugins bring.
+List<(String, String)> dashboardSkinChoices(BuildContext context) => [
+  for (final id in defs.nativeDashboardsTheme.options ?? const <String>[])
+    (
+      id,
+      defs.nativeDashboardsTheme.localizedOption(
+        context,
+        id,
+        defs.nativeDashboardsTheme.optionLabels?[id] ?? id,
+      ),
+    ),
+  for (final e in dashboardSkins.names.entries) (e.key, e.value),
+];
+
 /// The settings of the whole dashboard [d], as the Dashboard settings
 /// panel groups them: the order of its views, and the view it goes back to
 /// when no one uses it with how long it waits. Each row changes the
@@ -3133,6 +3150,15 @@ List<SettingGroup> dashboardSettings(BuildContext context, NativeDashboard d) {
   final l = l10n(context);
   final views = d.views;
   final back = d.idleReturn;
+  // The skin of Settings first, then every skin, then the dashboard's own
+  // when the kiosk lacks it.
+  final known = dashboardSkinChoices(context);
+  final skins = [
+    ('', l.nativeDashboardsSkinSameAsSettings),
+    ...known,
+    if (d.skin case final own? when !known.any((o) => o.$1 == own))
+      (own, isPluginDashboardSkin(own) ? l.voiceSkinUnavailablePlugin : own),
+  ];
   return [
     // The order of the view tabs, dragged in a list.
     if (views.length > 1)
@@ -3248,6 +3274,23 @@ List<SettingGroup> dashboardSettings(BuildContext context, NativeDashboard d) {
           ('center', l.nativeDashboardsAlignCenter),
         ],
         applyDoc: (doc, v) => withPopupPosition(doc, centered: v == 'center'),
+      ),
+    ]),
+    // The dashboard's own skin, in place of the one of Settings > Native
+    // Dashboards. A skin the dashboard names and the kiosk lacks, such as
+    // a plugin's whose plugin is gone, stays in the list so it shows what
+    // the dashboard holds.
+    SettingGroup('skin', l.nativeDashboardsSkin, [
+      SettingRow(
+        id: 'skin',
+        kind: 'select',
+        title: l.nativeDashboardsSkin,
+        value: d.skin ?? '',
+        options: skins,
+        // Only a skin of the list is written.
+        applyDoc: (doc, v) => skins.any((o) => o.$1 == v)
+            ? withSkin(doc, v is String && v.isNotEmpty ? v : null)
+            : doc,
       ),
     ]),
     // The dashboard's own background, over the one of Settings > Native

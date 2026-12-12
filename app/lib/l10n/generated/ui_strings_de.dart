@@ -13197,6 +13197,9 @@ class UiStringsDe extends UiStrings {
       'Der eigene Name jeder Entität ohne den ihres Geräts, etwa Leistung statt Gefrierschrank Leistung. Eine Karte mit eigenem Namen behält ihn.';
 
   @override
+  String get nativeDashboardsSkinSameAsSettings => 'Wie in den Einstellungen';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Position';
 
   @override

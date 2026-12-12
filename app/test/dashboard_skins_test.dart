@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
@@ -8,7 +11,14 @@ import 'package:kiosk_satellite/managers/settings/settings_manager.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_skins.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/skin_material.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/skins_worn.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+/// A PNG of one pixel.
+final _png = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9'
+  'awAAAABJRU5ErkJggg==',
+);
 
 DashboardSkin neon() => parseSkin(
   'Neon',
@@ -179,6 +189,157 @@ void main() {
     await tester.pump();
     expect(opacity(), 1);
     expect(tester.takeException(), isNull);
+  });
+
+  test('each plugin skin worn gets room for its baked shadows', () {
+    // Two dashboards in two skins must not push each other's shadows out
+    // of one budget and bake them again each time one shows (#1883).
+    final worn = SkinsWorn();
+    addTearDown(() => SkinMaterialPainter.skins = 1);
+    worn.wear('wood');
+    expect(SkinMaterialPainter.skins, 1);
+    worn.wear('plugin:neon-skins/neon');
+    expect(SkinMaterialPainter.skins, 1);
+    // The same skin on a second screen is still one skin.
+    worn.wear('plugin:neon-skins/neon');
+    expect(SkinMaterialPainter.skins, 1);
+    worn.wear('plugin:neon-skins/dusk');
+    expect(SkinMaterialPainter.skins, 2);
+    worn
+      ..wear('plugin:a/a')
+      ..wear('plugin:b/b');
+    expect(SkinMaterialPainter.skins, maxSkinsBudgeted);
+    worn
+      ..shed('plugin:a/a')
+      ..shed('plugin:b/b')
+      ..shed('plugin:neon-skins/dusk');
+    expect(SkinMaterialPainter.skins, 1);
+    worn.shed('plugin:neon-skins/neon');
+    expect(worn.ids, {'wood', 'plugin:neon-skins/neon'});
+    worn
+      ..shed('plugin:neon-skins/neon')
+      ..shed('wood');
+    expect(worn.ids, isEmpty);
+    expect(SkinMaterialPainter.skins, 1);
+  });
+
+  testWidgets('a skin no longer worn lets go of its baked shadows alone', (
+    tester,
+  ) async {
+    addTearDown(SkinMaterialPainter.forgetBakes);
+    final material = neon().light.material!;
+    Widget card(String skin) => SizedBox(
+      width: 200,
+      height: 120,
+      child: SkinCardShell(
+        skin: skin,
+        material: material,
+        radius: 16,
+        child: const SizedBox.expand(),
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Column(
+          children: [card('plugin:neon-skins/neon'), card('plugin:b/b')],
+        ),
+      ),
+    );
+    expect(SkinMaterialPainter.bakedSkins, {
+      'plugin:neon-skins/neon',
+      'plugin:b/b',
+    });
+    SkinMaterialPainter.forgetBakesExcept({'plugin:b/b', 'wood'});
+    expect(SkinMaterialPainter.bakedSkins, {'plugin:b/b'});
+    SkinMaterialPainter.forgetBakesExcept(const {});
+    expect(SkinMaterialPainter.bakedSkins, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a skin no longer worn lets go of its decoded images alone', (
+    tester,
+  ) async {
+    // Two skins of one plugin with an image each, one they share and a
+    // plugin card's image, which every skin draws.
+    final files = <String, List<int>>{
+      'neon.json': utf8.encode(
+        jsonEncode({
+          'background': {'image': 'neon.png'},
+          'material': {
+            'fill': {'image': 'shared.png'},
+          },
+        }),
+      ),
+      'dusk.json': utf8.encode(
+        jsonEncode({
+          'background': {'image': 'dusk.png'},
+          'material': {
+            'fill': {'image': 'shared.png'},
+          },
+        }),
+      ),
+      'card.json': utf8.encode(
+        jsonEncode({'type': 'image', 'src': 'asset:card.png'}),
+      ),
+      for (final name in ['neon.png', 'dusk.png', 'shared.png', 'card.png'])
+        name: _png,
+    };
+    await tester.runAsync(
+      () => loadPluginSkins(
+        [
+          {
+            'id': 'two-skins',
+            'sha256': 'abc',
+            'dashboard': {
+              'cards': [
+                {'key': 'badge', 'name': 'Badge', 'template': 'card.json'},
+              ],
+              'skins': [
+                {'key': 'neon', 'name': 'Neon', 'skin': 'neon.json'},
+                {'key': 'dusk', 'name': 'Dusk', 'skin': 'dusk.json'},
+              ],
+            },
+          },
+        ],
+        (plugin, name) async => switch (files[name]) {
+          final List<int> bytes => Uint8List.fromList(bytes),
+          _ => null,
+        },
+      ),
+    );
+    addTearDown(() async {
+      forgetSkinImages();
+      await loadPluginSkins(const [], (_, _) async => null);
+    });
+    expect(dashboardSkins.names.keys, {
+      'plugin:two-skins/neon',
+      'plugin:two-skins/dusk',
+    });
+    String key(String name) => 'two-skins/$name@abc';
+    final all = {
+      for (final name in ['neon.png', 'dusk.png', 'shared.png', 'card.png'])
+        key(name),
+    };
+    // Each decodes the first time it is drawn.
+    Future<void> decodeAll() => tester.runAsync(() async {
+      for (var i = 0; i < 50 && !setEquals(decodedSkinImages, all); i++) {
+        all.forEach(skinImage);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
+    await decodeAll();
+    expect(decodedSkinImages, all);
+    // Dusk is worn no more: its own image goes, and the one it shares
+    // with Neon and the card's stay.
+    forgetSkinImagesExcept({'plugin:two-skins/neon', 'wood'});
+    expect(decodedSkinImages, {
+      key('neon.png'),
+      key('shared.png'),
+      key('card.png'),
+    });
+    // No skin worn: only what plugin cards show is kept.
+    forgetSkinImagesExcept(const {});
+    expect(decodedSkinImages, {key('card.png')});
   });
 
   test('the Skin setting offers the skins plugins bring', () async {
