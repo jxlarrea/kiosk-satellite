@@ -55,9 +55,6 @@ void main() {
     await server.close(force: true);
   });
 
-  /// The settings of the kiosk [start] made last.
-  late SettingsManager started;
-
   Future<(GroundControlManager, List<GroundControlServiceChanged>)> start({
     ClientKey? key,
     String deviceName = '',
@@ -67,7 +64,6 @@ void main() {
     final log = Logger();
     final commands = CommandRegistry(log);
     final settings = SettingsManager(bus, commands, log);
-    started = settings;
     await settings.init();
     await settings.set(defs.voiceEnabled, true);
     await settings.set(defs.voiceMatchEnabled, true);
@@ -118,16 +114,16 @@ void main() {
       expect(ok, isTrue);
       expect((hello['features'] as Map)['trimming'], isTrue);
       expect((hello['features'] as Map)['isolation'], isTrue);
-      expect((hello['features'] as Map)['wake_word_verifier'], isTrue);
-      // Trust enrolled voices is on by default, and the kiosk follows
-      // Ground Control's Strictness unless it sets its own.
-      expect((hello['features'] as Map)['verifier_trusts_enrolled'], isTrue);
-      expect(
-        (hello['features'] as Map).containsKey('verifier_strictness'),
-        isFalse,
-      );
-      expect((hello['features'] as Map)['verifier_waits'], isFalse);
       expect((hello['features'] as Map)['wake_word_aligner'], isTrue);
+      // An older Ground Control with a Wake Word Verifier is told no.
+      expect((hello['features'] as Map)['wake_word_verifier'], isFalse);
+      for (final key in [
+        'verifier_trusts_enrolled',
+        'verifier_strictness',
+        'verifier_waits',
+      ]) {
+        expect((hello['features'] as Map).containsKey(key), isFalse);
+      }
 
       toKiosk.add(jsonEncode({'type': 'pending'}));
       await until(() => gc.status == 'pending');
@@ -202,87 +198,6 @@ void main() {
     approve('second');
     await until(() => published.last.ticket == 'second');
     expect(gc.status, 'connected');
-  });
-
-  test('asks Ground Control about a wake word before its session', () async {
-    // Wait for wake word verification.
-    final (gc, _) = await start(key: ClientKey('test', seed));
-    await until(() => received.isNotEmpty);
-    Future<Object?> ask(String id, {int timeoutMs = 300}) async {
-      final r = await gc.commands.execute('groundControlVerifyWakeWord', {
-        'id': id,
-        'clip': Uint8List(64000),
-        'tailMs': 300,
-        'wakeWord': 'Okay Nabu',
-        'engine': 'microWakeWord',
-        'model': 'okay_nabu',
-        'timeoutMs': timeoutMs,
-      });
-      expect(r.ok, isTrue);
-      return (r.data as Map)['said'];
-    }
-
-    // Not connected yet: nothing to ask.
-    expect(await ask('c0'), isNull);
-    toKiosk.add(jsonEncode({'type': 'ticket', 'ticket': 't1'}));
-    Map<String, Object?> people({bool? verify}) => {
-      'type': 'people',
-      'people': <Object>[],
-      'install': 'docker',
-      'wake_word_verifier': true,
-      'wake_word_verify': ?verify,
-    };
-    // A Ground Control from before it doesn't say it answers.
-    toKiosk.add(jsonEncode(people()));
-    await until(() => gc.status == 'connected');
-    expect(await ask('c1'), isNull);
-    expect(received.where((m) => m['type'] == 'verify'), isEmpty);
-
-    toKiosk.add(jsonEncode(people(verify: true)));
-    await until(
-      () => (gc.describe()['install'] as Map)['wakeWordVerify'] == true,
-    );
-    for (final said in [false, true]) {
-      final id = 'c2$said';
-      final answer = ask(id);
-      await until(() => received.any((m) => m['id'] == id));
-      final sent = received.firstWhere((m) => m['id'] == id);
-      expect(sent['type'], 'verify');
-      expect(base64Decode('${sent['clip']}'), hasLength(64000));
-      expect(sent['tail_ms'], 300);
-      expect(sent['wake_word'], 'Okay Nabu');
-      expect(sent['wake_word_engine'], 'microWakeWord');
-      expect(sent['trusts_enrolled'], isTrue);
-      expect(sent.containsKey('strictness'), isFalse);
-      expect(sent['policy'], 'anyone');
-      toKiosk.add(jsonEncode({'type': 'verified', 'id': id, 'said': said}));
-      expect(await answer, said);
-    }
-    // Nothing to judge it by, or no answer in time: the turn goes on.
-    final unsure = ask('c3');
-    await until(() => received.any((m) => m['id'] == 'c3'));
-    toKiosk.add(jsonEncode({'type': 'verified', 'id': 'c3', 'said': null}));
-    expect(await unsure, isNull);
-    expect(await ask('c4', timeoutMs: 50), isNull);
-
-    // A kiosk with Trust enrolled voices off and its own Strictness says so.
-    await started.set(defs.voiceMatchVerifierTrustEnrolled, false);
-    await started.set(defs.voiceMatchVerifierStrictness, 'fairly_strict');
-    final own = ask('c5');
-    await until(() => received.any((m) => m['id'] == 'c5'));
-    final sent = received.firstWhere((m) => m['id'] == 'c5');
-    expect(sent['trusts_enrolled'], isFalse);
-    expect(sent['strictness'], 4);
-    toKiosk.add(jsonEncode({'type': 'verified', 'id': 'c5', 'said': true}));
-    expect(await own, isTrue);
-    // The kiosk's features follow, for its page in Ground Control.
-    await until(
-      () => received.any(
-        (m) =>
-            m['features'] is Map &&
-            (m['features'] as Map)['verifier_strictness'] == 4,
-      ),
-    );
   });
 
   test('goes by a name made from the device id without a name (#15)', () async {
