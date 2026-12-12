@@ -72,7 +72,13 @@ The editor's bar has **Dashboard settings**, the view you are editing and its **
 
 Undo and Discard are not available after the dashboard also changes elsewhere during the session, such as on another kiosk of the fleet.
 
-Tap a card to select it and open its settings beside the picture. Drag a selected card to another place or move it with its arrows. Its size is under **Sizing** in its settings. **Remove** takes it away. Undo brings it back until you tap **Done**.
+Tap a card to select it and open its settings beside the picture. Drag a selected card to another place or move it with its arrows. Its size is under **Size** in its settings. **Remove** takes it away. Undo brings it back until you tap **Done**.
+
+**Text scale** under **Size** gives a card a text size of its own, in place of its view's. Use it to make a reading such as the day's energy cost easy to see from across the room while the cards around it keep their size. It starts at **Default**, which follows the view. Pick **Custom** and set **Scale** from 50% to 200%. It starts at the view's scale, so nothing changes until you set it.
+
+- Only the text changes, not the card's size. Give the card more **Rows** or more width when larger text no longer fits.
+- A stack, a Swipe card or a Tabs card passes its Text scale to the cards it holds. A card inside with a Text scale of its own keeps it.
+- In a dashboard's file it is `text_scale` on the card, in percent.
 
 A setting with a number has a minus and a plus button around it. Tap the number to type it instead. It is set when you tap **Done** on the keyboard, press Enter or tap anywhere else. A number the setting does not take becomes the closest one it does, so 500 typed where the most is 60 gives 60.
 
@@ -386,6 +392,7 @@ A view takes the same conditions in **View settings**. While they are not met, N
 **Sizing** in **View settings** gives the view a **UI scale** and a **Text scale** of its own, in place of the two under [User Interface](#user-interface). Use it to fit more controls on one view or to make another readable from across the room. Both start at **Default**, which follows those settings. Pick **Custom** and set **Scale** from 50% to 200%. It starts at the value of the setting, so nothing changes until you set it.
 
 - The view's scales apply while the view is on screen: to its cards, the docks and the popups and dialogs opened on it. The docks change size between two views with different UI scales.
+- A card with a **Text scale** of its own, under **Size** in its settings, keeps it whatever the view's is.
 - The scales are part of the dashboard, so they are shared with the dashboard in a fleet. Every kiosk shows the view at its scale, whatever the kiosk's own settings are.
 - In a dashboard's file they are `ui_scale` and `text_scale` on the view, in percent.
 
@@ -553,7 +560,7 @@ In a fleet that shares native dashboards, the new dashboard is saved on the flee
 | Background | The skin's own background, a color, an image on the kiosk or an image URL. A dashboard or a view can have its own under **Background** in [Dashboard settings](#dashboard-settings) and **View settings**. |
 | Refresh image | For an image URL, the minutes between fetches of the image, such as a new photo from a service like Picsum. 0 fetches it only when the address is saved. |
 | UI scale | The size of the cards and everything in them. A view can have its own under **Sizing** in [View settings](#views). |
-| Text scale | The size of the text. A view can have its own under **Sizing** in [View settings](#views). |
+| Text scale | The size of the text. A view can have its own under **Sizing** in [View settings](#views) and a card under **Size** in its settings. |
 | Enable haptics | A short vibration on a tap, with its strength. |
 | Play tap sounds | A sound on a tap, with its volume. |
 

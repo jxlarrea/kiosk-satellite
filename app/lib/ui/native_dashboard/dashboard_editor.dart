@@ -2936,6 +2936,9 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
                 context,
                 _card,
                 h24: MediaQuery.alwaysUse24HourFormatOf(context),
+                textScale:
+                    heldTextScale(_picked, _path) ??
+                    (widget.scope.metrics.textScale * 100).round(),
                 views: editor.dashboard.views,
                 manager: widget.scope.manager,
                 holder: _holder,

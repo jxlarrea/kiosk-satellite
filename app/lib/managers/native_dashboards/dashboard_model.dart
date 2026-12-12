@@ -320,14 +320,15 @@ class NativeDashboard {
 /// The kinds of background a dashboard or a view can have of its own.
 const ownBackgroundKinds = ['skin', 'color', 'image'];
 
-/// The least and the most a view's own `ui_scale` and `text_scale` can be,
-/// in percent: the range of the two settings under Settings > Native
-/// Dashboards.
+/// The least and the most a view's own `ui_scale` and `text_scale` and a
+/// card's own `text_scale` can be, in percent: the range of the two
+/// settings under Settings > Native Dashboards.
 const ownScaleLeast = 50;
 const ownScaleMost = 200;
 
-/// A view's own `ui_scale` or `text_scale` ([raw]) as a whole percent from
-/// [ownScaleLeast] to [ownScaleMost], or null when it has none.
+/// A view's own `ui_scale` or `text_scale`, or a card's own `text_scale`
+/// ([raw]), as a whole percent from [ownScaleLeast] to [ownScaleMost], or
+/// null when it has none.
 int? ownScalePercent(Object? raw) => raw is num && raw.isFinite
     ? raw.round().clamp(ownScaleLeast, ownScaleMost)
     : null;
@@ -670,6 +671,16 @@ class DashboardCard {
   };
   String? get entity => _string(config['entity']);
   String? get name => _string(config['name'])?.trim();
+
+  /// The Text scale of this card alone as a fraction, from its
+  /// `text_scale` in percent, in place of its view's and of the one under
+  /// Settings > Native Dashboards. The cards a stack, a Swipe or a Tabs
+  /// card holds take it too, unless they have their own. Null takes the
+  /// scale of what the card is in.
+  double? get textScale => switch (ownScalePercent(config['text_scale'])) {
+    final int percent => percent / 100,
+    null => null,
+  };
   String? get icon => _string(config['icon']);
 
   /// The card's features, as Home Assistant's `features` list of

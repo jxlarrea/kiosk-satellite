@@ -49,6 +49,7 @@ const _common = <String, Object?>{
     },
   ],
   'grid_options': {'columns': 6, 'rows': 2},
+  'text_scale': 90,
   'tab_name': 'Tab',
   'tab_icon': 'mdi:tab',
 };
@@ -690,17 +691,21 @@ void main() {
       final thrown = <String>[];
       // What a wrong value throws, wherever it is thrown, build or not. A
       // card too large for its box is a matter of the sample's size, not
-      // of its values.
-      void collect() {
+      // of its values. Several errors in one frame come back as one line
+      // that names none of them: true then, for the frame to be drawn
+      // again with each one kept.
+      bool collect() {
         final e = tester.takeException();
-        if (e == null) return;
+        if (e == null) return false;
         final text = '$e'.split('\n').first;
+        if (text.startsWith('Multiple exceptions')) return true;
         if (!text.contains('overflowed')) thrown.add(text);
+        return false;
       }
 
       final whole = <String, Object?>{'type': type, ..._common, ...sample};
       late BuildContext context;
-      Future<void> draw(Map<String, Object?> config) async {
+      Future<void> pumpCard(Map<String, Object?> config) async {
         final card = DashboardCard.fromJson(config, 'card');
         await tester.pumpWidget(
           MaterialApp(
@@ -729,7 +734,25 @@ void main() {
           ),
         );
         await tester.pump();
-        collect();
+      }
+
+      Future<void> draw(Map<String, Object?> config) async {
+        await pumpCard(config);
+        if (collect()) {
+          // Drawn again with every error of the frame kept, as a card at
+          // the largest Text scale overflows more than one of its rows.
+          final handler = FlutterError.onError;
+          final each = <String>[];
+          FlutterError.onError = (details) =>
+              each.add(details.exceptionAsString().split('\n').first);
+          try {
+            await pumpCard(config);
+          } finally {
+            FlutterError.onError = handler;
+          }
+          thrown.addAll(each.where((text) => !text.contains('overflowed')));
+          collect();
+        }
         // The card's settings open on the same values.
         try {
           cardSettings(context, config, h24: false, manager: manager);

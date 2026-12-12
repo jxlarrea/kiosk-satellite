@@ -1266,6 +1266,17 @@ Map<String, Object?>? cardInside(Map<String, Object?> card, List<int> path) {
   return at;
 }
 
+/// The Text scale in percent the card at [path] inside [card] takes from
+/// the cards that hold it: the `text_scale` of the nearest one with its
+/// own. Null when none has one, and the card takes its view's.
+int? heldTextScale(Map<String, Object?> card, List<int> path) {
+  for (var n = path.length - 1; n >= 0; n--) {
+    final holder = cardInside(card, path.sublist(0, n));
+    if (ownScalePercent(holder?['text_scale']) case final own?) return own;
+  }
+  return null;
+}
+
 /// [card] with the card at [path] inside it replaced by [next].
 Map<String, Object?> withCardInside(
   Map<String, Object?> card,

@@ -357,6 +357,7 @@ const commonCardFields = <String, Field>{
   'visibility': _conditions,
   'color_rules': _colorRules,
   'grid_options': _gridOptions,
+  'text_scale': _ownScale,
   'tab_name': _text,
   'tab_icon': _icon,
 };

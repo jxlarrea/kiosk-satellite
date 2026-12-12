@@ -145,6 +145,12 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
       switch (p['target']) {
         case 'card':
           final a = p['at'] as Map;
+          // The view the card is on, whose Text scale the card's own
+          // starts from unless a card that holds it has one.
+          final view = switch ((a['view'] as num).toInt()) {
+            final int i when i >= 0 && i < d.views.length => d.views[i],
+            _ => null,
+          };
           final picked = cardAt(doc, (
             view: (a['view'] as num).toInt(),
             section: (a['section'] as num).toInt(),
@@ -176,6 +182,9 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
               context,
               card,
               h24: MediaQuery.alwaysUse24HourFormatOf(context),
+              textScale:
+                  heldTextScale(picked, path) ??
+                  (widget.manager.textScaleOf(view) * 100).round(),
               views: d.views,
               manager: widget.manager,
               holder: holder is String ? holder : null,

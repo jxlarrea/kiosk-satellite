@@ -107,6 +107,22 @@ class CardScope {
     color: theme.text,
   );
 
+  /// This scope for [card]: with the card's own Text scale when it has
+  /// one, which the cards it holds then take too.
+  CardScope forCard(DashboardCard card) {
+    final own = metrics.forCard(card);
+    return identical(own, metrics)
+        ? this
+        : CardScope(
+            manager,
+            theme,
+            own,
+            preview: preview,
+            dashboard: dashboard,
+            viewPath: viewPath,
+          );
+  }
+
   /// This scope with square cards, for a flat dock.
   CardScope get square => CardScope(
     manager,
@@ -202,6 +218,8 @@ class DashboardCardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A card of its own Text scale draws its words at it.
+    final scope = this.scope.forCard(card);
     // Its color rules pick its colors first, as what they read changes.
     if (card.ruled == null && card.colorRules.isNotEmpty) {
       return _ColorRuled(card: card, scope: scope);

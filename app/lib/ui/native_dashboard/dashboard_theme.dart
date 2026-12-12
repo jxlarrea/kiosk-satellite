@@ -48,6 +48,7 @@ class DashboardMetrics {
     required this.ring,
     required this.big,
     this.spread = 0,
+    this.textScale = 1,
   });
 
   factory DashboardMetrics.of(ScreenClass c) => switch (c) {
@@ -109,6 +110,10 @@ class DashboardMetrics {
   /// own margins keep their place inside the outlines.
   final double spread;
 
+  /// The Text scale [title], [name], [state] and [big] are drawn at, 1 for
+  /// the sizes of the screen class as they are.
+  final double textScale;
+
   /// The room [view] keeps from the screen's edge on [side], its own margin
   /// or the usual room, with edit mode's spread.
   double edge(DashboardView view, String side) => switch (view.margin(side)) {
@@ -126,29 +131,41 @@ class DashboardMetrics {
   double get editInset => gap + 4;
   double get editTab => rowHeight < 56 ? 34 : 38;
 
-  /// These metrics with their text [scale] times its size, Settings >
-  /// Native Dashboards' Text scale: the names, states, titles and large
-  /// readings. Cards that size themselves by their text grow with it.
-  DashboardMetrics withTextScale(double scale) => scale == 1
-      ? this
-      : DashboardMetrics._(
-          rowHeight: rowHeight,
-          gap: gap,
-          padding: padding,
-          sectionGap: sectionGap,
-          columnGap: columnGap,
-          headingHeight: headingHeight,
-          radius: radius,
-          disc: disc,
-          featureHeight: featureHeight,
-          inset: inset,
-          title: title * scale,
-          name: name * scale,
-          state: state * scale,
-          ring: ring,
-          big: big * scale,
-          spread: spread,
-        );
+  /// These metrics with their text at [scale], Settings > Native
+  /// Dashboards' Text scale, a view's own or a card's own: the names,
+  /// states, titles and large readings. Cards that size themselves by
+  /// their text grow with it. The scale takes the place of the one the
+  /// text was at and never adds to it.
+  DashboardMetrics withTextScale(double scale) {
+    if (scale == textScale) return this;
+    final by = scale / textScale;
+    return DashboardMetrics._(
+      rowHeight: rowHeight,
+      gap: gap,
+      padding: padding,
+      sectionGap: sectionGap,
+      columnGap: columnGap,
+      headingHeight: headingHeight,
+      radius: radius,
+      disc: disc,
+      featureHeight: featureHeight,
+      inset: inset,
+      title: title * by,
+      name: name * by,
+      state: state * by,
+      ring: ring,
+      big: big * by,
+      spread: spread,
+      textScale: scale,
+    );
+  }
+
+  /// These metrics for [card]: with its own Text scale when it has one
+  /// ([DashboardCard.textScale]), else as they are.
+  DashboardMetrics forCard(DashboardCard card) => switch (card.textScale) {
+    final double scale => withTextScale(scale),
+    null => this,
+  };
 
   /// These metrics with cards of corner [radius], as a theme sets it.
   DashboardMetrics withRadius(double radius) => DashboardMetrics._(
@@ -168,6 +185,7 @@ class DashboardMetrics {
     ring: ring,
     big: big,
     spread: spread,
+    textScale: textScale,
   );
 
   /// The grid in edit mode, as Home Assistant spreads it: the outlines
@@ -190,6 +208,7 @@ class DashboardMetrics {
     state: state,
     ring: ring,
     big: big,
+    textScale: textScale,
   );
 }
 

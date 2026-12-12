@@ -300,11 +300,14 @@ Map<String, Object?> withCardEntity(Map<String, Object?> card, String? id) {
 
 /// The settings of [card], as the card settings panel groups them.
 /// [h24] is the device's own clock format, for a Clock and weather card
-/// that sets none.
+/// that sets none. [textScale] is the Text scale the card has with none
+/// of its own, in percent: its view's, or that of a card that holds it.
+/// A scale of the card's own starts from it.
 List<SettingGroup> cardSettings(
   BuildContext context,
   Map<String, Object?> card, {
   required bool h24,
+  int textScale = 100,
   List<DashboardView> views = const [],
   NativeDashboardManager? manager,
   // The type of the card this one is inside, such as `tabs` for a tab's
@@ -2701,6 +2704,42 @@ List<SettingGroup> cardSettings(
             parent: fits ? 'fit' : null,
             apply: (v) => withGrid(card, grid.columns, v as int),
           ),
+        // The card's own Text scale, in place of its view's. Default
+        // writes nothing, so the card follows its view. A Picture card
+        // has no words to size.
+        if (type != 'picture') ...[
+          SettingRow(
+            id: 'text_scale',
+            kind: 'select',
+            title: l.settingSendspinFullscreenTextScaleTitle,
+            value: ownScalePercent(card['text_scale']) == null ? '' : 'own',
+            options: [
+              ('', l.nativeDashboardsThemeDefault),
+              ('own', l.calendarColorCustom),
+            ],
+            // Its own starts at the one it had, so nothing moves until it
+            // is changed.
+            apply: (v) => set(
+              'text_scale',
+              v == 'own'
+                  ? ownScalePercent(card['text_scale']) ?? textScale
+                  : null,
+            ),
+          ),
+          if (ownScalePercent(card['text_scale']) case final own?)
+            SettingRow(
+              id: 'text_scale_value',
+              kind: 'step',
+              title: l.screensaverOverlayScale,
+              value: own,
+              shown: '$own %',
+              min: ownScaleLeast,
+              max: ownScaleMost,
+              step: 5,
+              parent: 'text_scale',
+              apply: (v) => set('text_scale', v),
+            ),
+        ],
       ]),
   ];
 }
