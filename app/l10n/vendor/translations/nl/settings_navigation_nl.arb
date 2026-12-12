@@ -559,5 +559,6 @@
   "nativeDashboardsEntityNames": "Entiteitsnamen",
   "nativeDashboardsShortNames": "Korte entiteitsnamen",
   "nativeDashboardsShortNamesHint": "De eigen naam van elke entiteit zonder die van het apparaat, zoals Vermogen in plaats van Vriezer Vermogen. Een kaart met een eigen naam houdt die.",
-  "nativeDashboardsSkinSameAsSettings": "Zelfde als Instellingen"
+  "nativeDashboardsSkinSameAsSettings": "Zelfde als Instellingen",
+  "nativeDashboardsVisibility": "Zichtbaarheid"
 }

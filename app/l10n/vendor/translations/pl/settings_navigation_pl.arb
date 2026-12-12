@@ -559,5 +559,6 @@
   "nativeDashboardsEntityNames": "Nazwy encji",
   "nativeDashboardsShortNames": "Krótkie nazwy encji",
   "nativeDashboardsShortNamesHint": "Własna nazwa każdej encji bez nazwy jej urządzenia, na przykład Moc zamiast Zamrażarka Moc. Karta z własną nazwą ją zachowuje.",
-  "nativeDashboardsSkinSameAsSettings": "Jak w ustawieniach"
+  "nativeDashboardsSkinSameAsSettings": "Jak w ustawieniach",
+  "nativeDashboardsVisibility": "Widoczność"
 }

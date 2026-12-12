@@ -13077,6 +13077,9 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsSkinSameAsSettings => 'Jak w ustawieniach';
 
   @override
+  String get nativeDashboardsVisibility => 'Widoczność';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Położenie';
 
   @override

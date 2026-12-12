@@ -559,5 +559,6 @@
   "nativeDashboardsEntityNames": "Назви сутностей",
   "nativeDashboardsShortNames": "Короткі назви сутностей",
   "nativeDashboardsShortNamesHint": "Власна назва кожної сутності без назви її пристрою, наприклад «Потужність» замість «Морозильник Потужність». Картка з власною назвою зберігає її.",
-  "nativeDashboardsSkinSameAsSettings": "Як у налаштуваннях"
+  "nativeDashboardsSkinSameAsSettings": "Як у налаштуваннях",
+  "nativeDashboardsVisibility": "Видимість"
 }

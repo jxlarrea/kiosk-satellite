@@ -13024,6 +13024,9 @@ class UiStringsVi extends UiStrings {
   String get nativeDashboardsSkinSameAsSettings => 'Giống trong Cài đặt';
 
   @override
+  String get nativeDashboardsVisibility => 'Khả năng hiển thị';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Vị trí';
 
   @override

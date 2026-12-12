@@ -22805,6 +22805,12 @@ abstract class UiStrings {
   /// **'Same as Settings'**
   String get nativeDashboardsSkinSameAsSettings;
 
+  /// Title of the group in the settings of a card, section, view, dock or badge that holds the conditions under which it is shown, as in visible or hidden. Not visibility as in weather.
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility'**
+  String get nativeDashboardsVisibility;
+
   /// Row in the Popup group of Dashboard settings and in a Popup card's settings: where on the screen popups open. Its choices are Bottom and Center.
   ///
   /// In en, this message translates to:

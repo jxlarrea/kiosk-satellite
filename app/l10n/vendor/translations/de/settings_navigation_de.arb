@@ -559,5 +559,6 @@
   "nativeDashboardsEntityNames": "Entitätsnamen",
   "nativeDashboardsShortNames": "Kurze Entitätsnamen",
   "nativeDashboardsShortNamesHint": "Der eigene Name jeder Entität ohne den ihres Geräts, etwa Leistung statt Gefrierschrank Leistung. Eine Karte mit eigenem Namen behält ihn.",
-  "nativeDashboardsSkinSameAsSettings": "Wie in den Einstellungen"
+  "nativeDashboardsSkinSameAsSettings": "Wie in den Einstellungen",
+  "nativeDashboardsVisibility": "Sichtbarkeit"
 }

@@ -13200,6 +13200,9 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsSkinSameAsSettings => 'Wie in den Einstellungen';
 
   @override
+  String get nativeDashboardsVisibility => 'Sichtbarkeit';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Position';
 
   @override

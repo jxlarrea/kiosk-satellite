@@ -48975,6 +48975,19 @@
       ]
     }
   },
+  "nativeDashboardsVisibility": "Visibilité",
+  "@nativeDashboardsVisibility": {
+    "context": "Native Dashboards:Editor",
+    "description": "Title of the group in the settings of a card, section, view, dock or badge that holds the conditions under which it is shown, as in visible or hidden. Not visibility as in weather.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsPopupPosition": "Position",
   "@nativeDashboardsPopupPosition": {
     "context": "Native Dashboards:Editor",

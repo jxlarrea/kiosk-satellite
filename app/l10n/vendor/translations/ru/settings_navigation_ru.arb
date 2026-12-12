@@ -559,5 +559,6 @@
   "nativeDashboardsEntityNames": "Названия сущностей",
   "nativeDashboardsShortNames": "Короткие названия сущностей",
   "nativeDashboardsShortNamesHint": "Собственное название каждой сущности без названия её устройства, например «Мощность» вместо «Морозильник Мощность». Карточка со своим названием сохраняет его.",
-  "nativeDashboardsSkinSameAsSettings": "Как в настройках"
+  "nativeDashboardsSkinSameAsSettings": "Как в настройках",
+  "nativeDashboardsVisibility": "Видимость"
 }

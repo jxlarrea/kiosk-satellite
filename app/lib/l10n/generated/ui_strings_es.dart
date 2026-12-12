@@ -13157,6 +13157,9 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsSkinSameAsSettings => 'Igual que en Configuración';
 
   @override
+  String get nativeDashboardsVisibility => 'Visibilidad';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Posición';
 
   @override

@@ -559,5 +559,6 @@
   "nativeDashboardsEntityNames": "Nomi delle entità",
   "nativeDashboardsShortNames": "Nomi brevi delle entità",
   "nativeDashboardsShortNamesHint": "Il nome proprio di ogni entità senza quello del dispositivo, come Potenza al posto di Congelatore Potenza. Una scheda con un nome proprio lo mantiene.",
-  "nativeDashboardsSkinSameAsSettings": "Come nelle impostazioni"
+  "nativeDashboardsSkinSameAsSettings": "Come nelle impostazioni",
+  "nativeDashboardsVisibility": "Visibilità"
 }

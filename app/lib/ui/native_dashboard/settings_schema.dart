@@ -2686,7 +2686,7 @@ List<SettingGroup> cardSettings(
     // A popup is never drawn in its section, so it has no place to size
     // or hide.
     if (!popup)
-      SettingGroup('visibility', l.screensaverOverlayVisibility, [
+      SettingGroup('visibility', l.nativeDashboardsVisibility, [
         _visibility(context, card),
       ]),
     if (!popup)
@@ -2858,7 +2858,7 @@ SettingRow _visibility(BuildContext context, Map<String, Object?> part) =>
     SettingRow(
       id: 'visibility',
       kind: 'visibility',
-      title: l10n(context).screensaverOverlayVisibility,
+      title: l10n(context).nativeDashboardsVisibility,
       value: [
         if (part['visibility'] case final List list)
           for (final c in list)
@@ -2900,7 +2900,7 @@ List<SettingGroup> sectionSettings(
         title: l.nativeDashboardsSectionWidthHint,
       ),
     ]),
-    SettingGroup('visibility', l.screensaverOverlayVisibility, [
+    SettingGroup('visibility', l.nativeDashboardsVisibility, [
       _visibility(context, section),
     ]),
   ];
@@ -3038,7 +3038,7 @@ List<SettingGroup> viewSettings(
         part: (background) => set('background', background),
       ),
     ),
-    SettingGroup('visibility', l.screensaverOverlayVisibility, [
+    SettingGroup('visibility', l.nativeDashboardsVisibility, [
       _visibility(context, raw),
     ]),
   ];
@@ -3464,7 +3464,7 @@ List<SettingGroup> dockSettings(
         title: l.nativeDashboardsDockOrderHint,
       ),
     ]),
-    SettingGroup('visibility', l.screensaverOverlayVisibility, [
+    SettingGroup('visibility', l.nativeDashboardsVisibility, [
       _visibility(context, dock),
     ]),
   ];
@@ -3955,7 +3955,7 @@ List<SettingGroup> badgeSettings(
         ),
       ]),
     ),
-    SettingGroup('visibility', l.screensaverOverlayVisibility, [
+    SettingGroup('visibility', l.nativeDashboardsVisibility, [
       ...wrap([_visibility(context, badge)]),
     ]),
   ];

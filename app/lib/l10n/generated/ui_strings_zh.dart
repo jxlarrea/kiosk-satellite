@@ -12381,6 +12381,9 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsSkinSameAsSettings => '与设置相同';
 
   @override
+  String get nativeDashboardsVisibility => '可见性';
+
+  @override
   String get nativeDashboardsPopupPosition => '位置';
 
   @override
@@ -31200,6 +31203,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsSkinSameAsSettings => '与设置相同';
+
+  @override
+  String get nativeDashboardsVisibility => '可见性';
 
   @override
   String get nativeDashboardsPopupPosition => '位置';

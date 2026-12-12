@@ -13088,6 +13088,9 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsSkinSameAsSettings => 'Zelfde als Instellingen';
 
   @override
+  String get nativeDashboardsVisibility => 'Zichtbaarheid';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Positie';
 
   @override

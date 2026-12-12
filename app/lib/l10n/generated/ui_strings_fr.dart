@@ -13162,6 +13162,9 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsSkinSameAsSettings => 'Comme dans les paramètres';
 
   @override
+  String get nativeDashboardsVisibility => 'Visibilité';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Position';
 
   @override

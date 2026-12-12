@@ -559,5 +559,6 @@
   "nativeDashboardsEntityNames": "Noms des entités",
   "nativeDashboardsShortNames": "Noms d'entité courts",
   "nativeDashboardsShortNamesHint": "Le nom propre de chaque entité sans celui de son appareil, comme Puissance au lieu de Congélateur Puissance. Une carte qui a son propre nom le garde.",
-  "nativeDashboardsSkinSameAsSettings": "Comme dans les paramètres"
+  "nativeDashboardsSkinSameAsSettings": "Comme dans les paramètres",
+  "nativeDashboardsVisibility": "Visibilité"
 }

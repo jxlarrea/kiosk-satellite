@@ -13043,6 +13043,9 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsSkinSameAsSettings => 'Как в настройках';
 
   @override
+  String get nativeDashboardsVisibility => 'Видимость';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Расположение';
 
   @override

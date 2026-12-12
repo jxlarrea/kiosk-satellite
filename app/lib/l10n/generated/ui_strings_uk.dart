@@ -13068,6 +13068,9 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsSkinSameAsSettings => 'Як у налаштуваннях';
 
   @override
+  String get nativeDashboardsVisibility => 'Видимість';
+
+  @override
   String get nativeDashboardsPopupPosition => 'Розташування';
 
   @override
