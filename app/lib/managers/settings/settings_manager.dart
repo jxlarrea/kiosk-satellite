@@ -908,6 +908,19 @@ class SettingsManager extends Manager {
         'migrated $timersRetiredPillsKey -> ${timersDisplay.key} ($pills)',
       );
     }
+    // Trust enrolled voices started off and is now on by default: the Wake
+    // Word Verifier stopped too many real wake words of the people
+    // enrolled. A stored value is dropped once, so every install starts
+    // with it on. It can be turned off again after that.
+    const trustEnrolledMigration =
+        'voice_match.verifier_trust_enrolled_on.migrated';
+    if (internal(trustEnrolledMigration).isEmpty) {
+      if (_prefs.get(_prefix + voiceMatchVerifierTrustEnrolled.key) != null) {
+        await _prefs.remove(_prefix + voiceMatchVerifierTrustEnrolled.key);
+        log.info(name, 'turned Trust enrolled voices on on upgrade');
+      }
+      await setInternal(trustEnrolledMigration, '1');
+    }
   }
 
   /// Voice Satellite is on and this kiosk runs it: the microphone, the

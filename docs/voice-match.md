@@ -48,7 +48,7 @@ A wake word engine now and then wakes the kiosk up to speech that isn't its wake
 
 **Wait for wake word verification** is off by default. With it on, the wake word is verified before the chime plays and the voice session shows on the screen. A false positive then plays no sound and shows nothing. This reduces false wake word positives but can add a small delay before the voice session starts: the kiosk waits for the 0.3 seconds after the wake word that the check listens to and then for Ground Control's answer, which takes about 20 ms on a fast PC and a quarter of a second on a Raspberry Pi 4. What you say during the wait is kept. Without an answer within 0.3 seconds, the session starts and the wake word is checked a moment in.
 
-**Trust enrolled voices** is off by default. With it on, a wake word in the voice of someone enrolled always passes the check, however unclear it was. More wake words said over a loud TV are kept that way. A phrase that only sounds like the wake word passes too when someone enrolled says it.
+**Trust enrolled voices** is on by default. With it on, a wake word in the voice of someone enrolled always passes the check, however unclear it was. More wake words said over a loud TV are kept that way. A phrase that only sounds like the wake word passes too when someone enrolled says it. Turn it off to have every wake word checked, whoever says it.
 
 **Strictness** sets how close to the wake word a phrase has to sound. By default the kiosk follows the Strictness set in Ground Control. Pick one of the five steps from **Lenient** to **Strict** to give this kiosk its own. A stricter setting stops more phrases that only sound like the wake word and more real wake words said unclearly or over noise.
 
@@ -88,7 +88,7 @@ If Ground Control goes away mid-conversation, the provider's own speech detectio
 | Enable Trimming | on | Other voices are cut out between the words of the person who said the wake word, and the command ends when they stop. Off, Voice Match only says who is talking. |
 | **Wake Word Verifier** | | |
 | Enable Wake Word Verifier | on | The wake word is checked a moment after the kiosk wakes up. If something else woke it up, like a voice on TV or a phrase that sounds like the wake word, it stops listening without a sound. Needs Trimming on and the Wake Word Verifier on in Ground Control. |
-| Trust enrolled voices | off | A wake word in the voice of someone enrolled always passes the check, however unclear it was. A phrase that only sounds like the wake word passes too when someone enrolled says it. |
+| Trust enrolled voices | on | A wake word in the voice of someone enrolled always passes the check, however unclear it was. A phrase that only sounds like the wake word passes too when someone enrolled says it. |
 | Strictness | Ground Control's setting | How close to the wake word a phrase has to sound: Ground Control's own setting or one of five steps from Lenient to Strict. |
 | Wait for wake word verification | off | The wake word is verified before the chime plays and the voice session shows on the screen. This reduces false wake word positives but can add a small delay before the voice session starts. |
 | **Wake Word Aligner** | | |

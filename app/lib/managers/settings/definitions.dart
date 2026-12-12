@@ -9359,13 +9359,15 @@ const voiceMatchWakeWordVerifier = SettingDef<bool>(
 );
 
 /// Whether the Wake Word Verifier lets a wake word in the voice of someone
-/// enrolled pass whatever the check says. Off by default: a phrase that only
-/// sounds like the wake word passes too when someone enrolled says it. Sent
-/// as `verifier_trusts_enrolled`.
+/// enrolled pass whatever the check says. On by default, since the check
+/// stopped too many of their real wake words. A phrase that only sounds like
+/// the wake word passes too when someone enrolled says it. It started off:
+/// SettingsManager's migration drops a value stored then, once. Sent as
+/// `verifier_trusts_enrolled`.
 const voiceMatchVerifierTrustEnrolled = SettingDef<bool>(
   key: 'voice_match.verifier_trust_enrolled',
   type: SettingType.boolean,
-  defaultValue: false,
+  defaultValue: true,
   title: 'Trust enrolled voices',
   description:
       'A wake word in the voice of someone enrolled always passes the check, '

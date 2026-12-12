@@ -119,9 +119,9 @@ void main() {
       expect((hello['features'] as Map)['trimming'], isTrue);
       expect((hello['features'] as Map)['isolation'], isTrue);
       expect((hello['features'] as Map)['wake_word_verifier'], isTrue);
-      // Trust enrolled voices is off by default, and the kiosk follows
+      // Trust enrolled voices is on by default, and the kiosk follows
       // Ground Control's Strictness unless it sets its own.
-      expect((hello['features'] as Map)['verifier_trusts_enrolled'], isFalse);
+      expect((hello['features'] as Map)['verifier_trusts_enrolled'], isTrue);
       expect(
         (hello['features'] as Map).containsKey('verifier_strictness'),
         isFalse,
@@ -252,7 +252,7 @@ void main() {
       expect(sent['tail_ms'], 300);
       expect(sent['wake_word'], 'Okay Nabu');
       expect(sent['wake_word_engine'], 'microWakeWord');
-      expect(sent['trusts_enrolled'], isFalse);
+      expect(sent['trusts_enrolled'], isTrue);
       expect(sent.containsKey('strictness'), isFalse);
       expect(sent['policy'], 'anyone');
       toKiosk.add(jsonEncode({'type': 'verified', 'id': id, 'said': said}));
@@ -265,13 +265,13 @@ void main() {
     expect(await unsure, isNull);
     expect(await ask('c4', timeoutMs: 50), isNull);
 
-    // A kiosk with Trust enrolled voices on and its own Strictness says so.
-    await started.set(defs.voiceMatchVerifierTrustEnrolled, true);
+    // A kiosk with Trust enrolled voices off and its own Strictness says so.
+    await started.set(defs.voiceMatchVerifierTrustEnrolled, false);
     await started.set(defs.voiceMatchVerifierStrictness, 'fairly_strict');
     final own = ask('c5');
     await until(() => received.any((m) => m['id'] == 'c5'));
     final sent = received.firstWhere((m) => m['id'] == 'c5');
-    expect(sent['trusts_enrolled'], isTrue);
+    expect(sent['trusts_enrolled'], isFalse);
     expect(sent['strictness'], 4);
     toKiosk.add(jsonEncode({'type': 'verified', 'id': 'c5', 'said': true}));
     expect(await own, isTrue);

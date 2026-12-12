@@ -23,6 +23,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 - **`primary`, `accent` and `disabled` did nothing on the entities of an Entities, Glance or Badges card (#1881).** The code editor took these names as an entity's `color` and in the card's `color_rules`, but the icon kept its default color. They now show there as on a Tile card. On these cards `disabled` is the muted color the other off icons of the card have.
 
 ### Changed
+- **Trust enrolled voices is on by default.** The Wake Word Verifier stopped too many real wake words, so a wake word in the voice of someone enrolled now always passes the check. This update turns **Trust enrolled voices** on once for every kiosk, including the ones that had it off. Turn it off again under **Settings > Ground Control > Voice Match** to have every wake word checked, whoever says it. Wake words of people who are not enrolled are checked as before.
 - **Entity names in the entity picker (#1875).** The entity picker on the kiosk and in the remote admin listed each entity by Home Assistant's full name, which starts with the device's. In a narrow list the entity's own part was the piece that got cut off. Each entity is now listed by its own name with its device after it, such as **Vitrines RGB · Woonkamer Vitrines RGBW Ledcontroller**, as Home Assistant's own entity picker does. The search also matches the device.
 
 ## v2026.12.15 - 2026-12-11
