@@ -2039,6 +2039,10 @@ void main() {
         'view': 'dashboard',
         'id': null,
         'dialog': null,
+        'nowPlayingLayout': null,
+        'nowPlayingPanel': null,
+        'nowPlayingSide': null,
+        'nowPlayingControls': null,
       });
       bus.publish(
         const NavigationViewChanged(mode: 'compass', view: 'camera', id: 'a1'),
@@ -2049,6 +2053,10 @@ void main() {
         'view': 'camera',
         'id': 'a1',
         'dialog': null,
+        'nowPlayingLayout': null,
+        'nowPlayingPanel': null,
+        'nowPlayingSide': null,
+        'nowPlayingControls': null,
       });
       expect(executed, isEmpty);
     });
@@ -2069,8 +2077,47 @@ void main() {
         'view': 'dashboard',
         'id': null,
         'dialog': 'popup',
+        'nowPlayingLayout': null,
+        'nowPlayingPanel': null,
+        'nowPlayingSide': null,
+        'nowPlayingControls': null,
         'time': (sent.single['payload'] as Map)['time'],
       });
+    });
+
+    // How Now Playing is drawn (issue #1893).
+    test('navigation.view carries how Now Playing is drawn', () async {
+      subscribe('navigation.view');
+      const layout = NowPlayingLayout(
+        layout: 'vertical',
+        panel: 'lyrics',
+        side: 'bottom',
+        controls: true,
+      );
+      bus.publish(
+        const NavigationViewChanged(
+          mode: 'compass',
+          view: 'now_playing',
+          nowPlaying: layout,
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 180));
+      const drawn = {
+        'mode': 'compass',
+        'view': 'now_playing',
+        'id': null,
+        'dialog': null,
+        'nowPlayingLayout': 'vertical',
+        'nowPlayingPanel': 'lyrics',
+        'nowPlayingSide': 'bottom',
+        'nowPlayingControls': true,
+      };
+      expect(sent.single['event'], 'navigation.view');
+      expect(sent.single['payload'], {
+        ...drawn,
+        'time': (sent.single['payload'] as Map)['time'],
+      });
+      expect((await read('getNavigationView'))['data'], drawn);
     });
   });
 

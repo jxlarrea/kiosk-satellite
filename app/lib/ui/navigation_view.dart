@@ -13,9 +13,9 @@ import 'compass/compass_controller.dart';
 ///
 /// The view is the topmost surface in the kiosk's stack, the screensaver
 /// left out (plugins hear it through screensaver.state) except Now
-/// Playing, which reports itself while it is on screen. On the dashboard it
-/// also names a native dashboard's confirmation, more info dialog or popup
-/// when one is up. Each change is published as [NavigationViewChanged].
+/// Playing, which reports itself while it is on screen with how it is
+/// drawn. On the dashboard it also names a native dashboard's
+/// confirmation, more info dialog or popup when one is up. Each change is published as [NavigationViewChanged].
 class NavigationViewTracker {
   NavigationViewTracker(this.c, this.compass, this.drawer);
 
@@ -45,6 +45,7 @@ class NavigationViewTracker {
     c.browser.overlayUrl,
     c.screensaver.activeView,
     c.screensaver.nowPlayingCovers,
+    c.sendspin.fullscreenLayout,
     compass.menuVisible,
     compass.current,
     compass.overlaysHidden,
@@ -88,7 +89,13 @@ class NavigationViewTracker {
     // Top to bottom, as kiosk_screen.dart stacks them.
     final camera = c.camera.activeViewId.value;
     if (camera != null) return at('camera', camera);
-    if (_nowPlayingUp) return at('now_playing');
+    if (_nowPlayingUp) {
+      return NavigationViewChanged(
+        mode: mode,
+        view: 'now_playing',
+        nowPlaying: c.sendspin.fullscreenLayout.value,
+      );
+    }
     if (c.musicLibrary.visible.value) return at('music_library');
     if (c.calendar.visible.value) return at('calendar');
     if (c.voiceTimers.visible.value) return at('timers');

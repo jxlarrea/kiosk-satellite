@@ -100,6 +100,11 @@ class SendspinManager extends Manager {
   /// on this, never on the raw playing flag.
   final fullscreenActive = ValueNotifier<bool>(false);
 
+  /// How the Now Playing view is drawn, published by the view after each
+  /// frame that changes it and cleared when it goes. Plugins read it
+  /// through navigation.view (issue #1893).
+  final fullscreenLayout = ValueNotifier<NowPlayingLayout?>(null);
+
   /// The Now Playing view's queue panel: the items from the playing one
   /// on, fetched while sendspin.fullscreen_queue is on. The panel takes
   /// the lyrics' place while it is.

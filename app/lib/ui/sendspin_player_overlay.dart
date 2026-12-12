@@ -209,13 +209,17 @@ class SendspinFullscreenView extends StatefulWidget {
   const SendspinFullscreenView({
     super.key,
     required this.container,
-    this.alongsideScreensaver = false,
+    this.sharedSide,
   });
 
   final AppContainer container;
 
-  /// The host supplies a panel-sized MediaQuery while sharing the display.
-  final bool alongsideScreensaver;
+  /// The side the player takes while it shares the display with the
+  /// screensaver, `right` or `bottom`, null when it fills it. The host
+  /// supplies a panel-sized MediaQuery while sharing.
+  final String? sharedSide;
+
+  bool get alongsideScreensaver => sharedSide != null;
 
   @override
   State<SendspinFullscreenView> createState() => _SendspinFullscreenViewState();
@@ -236,6 +240,20 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
   /// with lyrics on and their lookup still out, the layout holds rather
   /// than dropping to the plain look and back for the beat it takes.
   bool _panelShown = false;
+
+  /// What this view last reported to [SendspinManager.fullscreenLayout].
+  NowPlayingLayout? _published;
+
+  /// Reports how the view is drawn once the frame is done, since a
+  /// listener may rebuild other widgets (issue #1893).
+  void _publish(NowPlayingLayout layout) {
+    if (layout == _published) return;
+    _published = layout;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !identical(_published, layout)) return;
+      c.sendspin.fullscreenLayout.value = layout;
+    });
+  }
 
   /// The lyrics and queue settings decide the layout, so a flip from the
   /// view's own buttons or either settings surface rebuilds it.
@@ -274,6 +292,15 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
 
   @override
   void dispose() {
+    // Cleared after the frame, and only if no view took over the report
+    // since: a view mounted in the same frame publishes its own first.
+    final published = _published;
+    final layout = c.sendspin.fullscreenLayout;
+    if (published != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (identical(layout.value, published)) layout.value = null;
+      });
+    }
     c.sendspin.nowPlaying.removeListener(_onNowPlaying);
     c.sendspin.lyrics.removeListener(_onLayoutChanged);
     c.sendspin.lyricsPending.removeListener(_onLayoutChanged);
@@ -430,6 +457,22 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
         : const <String>[];
     _panelShown =
         sideBySide || stacked || panelOnly || (horizontal && havePanel);
+    _publish(
+      NowPlayingLayout(
+        layout: horizontal
+            ? 'horizontal'
+            : artOnly
+            ? 'art_only'
+            : 'vertical',
+        panel: !_panelShown
+            ? null
+            : queue
+            ? 'queue'
+            : 'lyrics',
+        side: widget.sharedSide,
+        controls: controls,
+      ),
+    );
 
     // On a Material of its own: the rows are ink wells, and their focus
     // highlight only paints on one.

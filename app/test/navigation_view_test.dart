@@ -49,6 +49,10 @@ void main() {
       'view': 'dashboard',
       'id': null,
       'dialog': null,
+      'nowPlayingLayout': null,
+      'nowPlayingPanel': null,
+      'nowPlayingSide': null,
+      'nowPlayingControls': null,
     });
     expect(tracker.viewsLayerHidden.value, isFalse);
 
@@ -63,6 +67,10 @@ void main() {
       'view': 'camera',
       'id': 'a1',
       'dialog': null,
+      'nowPlayingLayout': null,
+      'nowPlayingPanel': null,
+      'nowPlayingSide': null,
+      'nowPlayingControls': null,
     });
     expect(tracker.viewsLayerHidden.value, isFalse);
     c.camera.activeViewId.value = null;
@@ -118,6 +126,60 @@ void main() {
         'confirmation',
         'popup',
         'dashboard',
+      ],
+    );
+  });
+
+  // Plugins read how Now Playing is drawn (issue #1893).
+  test('names Now Playing with how it is drawn', () async {
+    await c.settings.set(defs.sendspinFullscreen, true);
+    await c.screensaver.init();
+    addTearDown(c.screensaver.dispose);
+    c.bus.publish(const SendspinNowPlayingChanged(active: true, playing: true));
+    await Future<void>.delayed(Duration.zero);
+    await c.screensaver.start();
+    await Future<void>.delayed(Duration.zero);
+    expect(c.screensaver.nowPlayingShown, isTrue);
+    // Up before the view's first frame reports how it is drawn.
+    expect(now()['view'], 'now_playing');
+    expect(now()['nowPlayingLayout'], isNull);
+
+    const lyrics = NowPlayingLayout(
+      layout: 'vertical',
+      panel: 'lyrics',
+      controls: true,
+    );
+    c.sendspin.fullscreenLayout.value = lyrics;
+    expect(now(), {
+      'mode': 'classic',
+      'view': 'now_playing',
+      'id': null,
+      'dialog': null,
+      'nowPlayingLayout': 'vertical',
+      'nowPlayingPanel': 'lyrics',
+      'nowPlayingSide': null,
+      'nowPlayingControls': true,
+    });
+    c.sendspin.fullscreenLayout.value = const NowPlayingLayout(
+      layout: 'vertical',
+      panel: 'queue',
+      controls: true,
+    );
+    expect(now()['nowPlayingPanel'], 'queue');
+    // A view over Now Playing leaves it out.
+    c.camera.activeViewId.value = 'a1';
+    expect(now()['view'], 'camera');
+    expect(now()['nowPlayingPanel'], isNull);
+    c.camera.activeViewId.value = null;
+    await Future<void>.delayed(Duration.zero);
+    expect(
+      [for (final e in published) (e.view, e.nowPlaying?.panel)],
+      [
+        ('now_playing', null),
+        ('now_playing', 'lyrics'),
+        ('now_playing', 'queue'),
+        ('camera', null),
+        ('now_playing', 'queue'),
       ],
     );
   });

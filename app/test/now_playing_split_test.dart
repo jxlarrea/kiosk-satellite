@@ -568,6 +568,39 @@ void main() {
     await c.screensaver.dispose();
   });
 
+  // Plugins read the side through navigation.view (issue #1893).
+  for (final (size, split, side, controls) in [
+    (const Size(1280, 800), true, 'right', true),
+    (const Size(800, 1280), true, 'bottom', true),
+    (const Size(640, 480), true, null, true),
+    (const Size(1280, 800), false, null, true),
+    (const Size(1280, 800), false, null, false),
+  ]) {
+    testWidgets('the player reports side $side at $size, split $split, '
+        'controls $controls', (tester) async {
+      await boot(
+        tester,
+        size: size,
+        split: split,
+        controls: controls,
+        prefs: {'ks.sendspin.fullscreen_layout': 'horizontal'},
+      );
+      expect(
+        c.sendspin.fullscreenLayout.value,
+        NowPlayingLayout(
+          // Beside the screensaver the player is always vertical.
+          layout: side == null ? 'horizontal' : 'vertical',
+          side: side,
+          controls: controls,
+        ),
+      );
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+      expect(c.sendspin.fullscreenLayout.value, isNull);
+      await c.screensaver.dispose();
+    });
+  }
+
   testWidgets('photo fill override only applies to the shared screensaver', (
     tester,
   ) async {

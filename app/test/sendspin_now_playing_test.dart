@@ -2016,7 +2016,7 @@ void main() {
         home: Scaffold(
           body: SendspinFullscreenView(
             container: container,
-            alongsideScreensaver: alongsideScreensaver,
+            sharedSide: alongsideScreensaver ? 'right' : null,
           ),
         ),
       );
@@ -2701,7 +2701,7 @@ void main() {
             home: Scaffold(
               body: SendspinFullscreenView(
                 container: container,
-                alongsideScreensaver: true,
+                sharedSide: 'right',
               ),
             ),
           ),
@@ -2909,6 +2909,84 @@ void main() {
       await tester.pump();
       expect(repeatColor(Icons.repeat_rounded), Colors.white38);
       await settle(tester);
+    });
+
+    // Plugins read how the view is drawn through navigation.view (issue
+    // #1893): the layout, what fills the panel and the transport.
+    testWidgets('reports how it is drawn', (tester) async {
+      await pump(tester, settings: ma);
+      await settle(tester);
+      NowPlayingLayout? drawn() => container.sendspin.fullscreenLayout.value;
+      expect(
+        drawn(),
+        const NowPlayingLayout(layout: 'vertical', controls: true),
+      );
+      const words = [
+        LyricLine(Duration.zero, 'First lyric'),
+        LyricLine(Duration(seconds: 60), 'Second lyric'),
+      ];
+      // The words go in once the lookup that Show lyrics starts is done.
+      await container.settings.set(defs.sendspinLyrics, true);
+      await settle(tester);
+      container.sendspin.lyrics.value = words;
+      await settle(tester);
+      expect(drawn()?.panel, 'lyrics');
+      // The queue takes the lyrics' place while it is open.
+      await tester.tap(find.byIcon(Icons.queue_music_rounded));
+      await settle(tester);
+      expect(drawn()?.panel, 'queue');
+      // The queue turned Show lyrics off, so closing it leaves no panel.
+      await tester.tap(find.byIcon(Icons.queue_music_rounded));
+      await settle(tester);
+      expect(drawn()?.panel, isNull);
+      // Show lyrics on, but a track without any leaves no panel.
+      await container.settings.set(defs.sendspinLyrics, true);
+      await settle(tester);
+      container.sendspin.lyrics.value = const [];
+      await settle(tester);
+      expect(drawn()?.panel, isNull);
+
+      await container.settings.set(defs.sendspinFullscreenLayout, 'horizontal');
+      await settle(tester);
+      expect(drawn()?.layout, 'horizontal');
+      await container.settings.set(defs.sendspinFullscreenLayout, 'art_only');
+      await settle(tester);
+      expect(drawn()?.layout, 'art_only');
+      // A panel moves Art only to the vertical layout.
+      container.sendspin.lyrics.value = words;
+      await settle(tester);
+      expect(
+        drawn(),
+        const NowPlayingLayout(
+          layout: 'vertical',
+          panel: 'lyrics',
+          controls: true,
+        ),
+      );
+      // The report goes with the view.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+      expect(drawn(), isNull);
+    });
+
+    testWidgets('a shared player reports its side and the vertical layout', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        settings: {...ma, 'ks.sendspin.fullscreen_layout': 'horizontal'},
+        size: const Size(280, 480),
+        alongsideScreensaver: true,
+      );
+      await settle(tester);
+      expect(
+        container.sendspin.fullscreenLayout.value,
+        const NowPlayingLayout(
+          layout: 'vertical',
+          side: 'right',
+          controls: true,
+        ),
+      );
     });
 
     testWidgets('a narrow shared panel keeps transport and queue usable', (
