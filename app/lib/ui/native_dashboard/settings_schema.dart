@@ -3160,16 +3160,16 @@ List<SettingGroup> dashboardSettings(BuildContext context, NativeDashboard d) {
         title: l.nativeDashboardsShowCloseButtonHint,
       ),
     ]),
-    // What a card with no name of its own calls its entity: the entity's
-    // own name, or with the switch off Home Assistant's full one, which
-    // has the device's name in front.
+    // What a card with no name of its own calls its entity: Home
+    // Assistant's full name, which has the device's name in front, or
+    // with the switch on the entity's own.
     SettingGroup('entity_names', l.nativeDashboardsEntityNames, [
       SettingRow(
         id: 'short_names',
         kind: 'switch',
         title: l.nativeDashboardsShortNames,
         value: d.shortNames,
-        applyDoc: (doc, v) => withShortNames(doc, on: v != false),
+        applyDoc: (doc, v) => withShortNames(doc, on: v == true),
       ),
       SettingRow(
         id: 'short_names_note',

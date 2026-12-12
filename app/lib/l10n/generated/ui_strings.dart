@@ -22787,7 +22787,7 @@ abstract class UiStrings {
   /// **'Entity names'**
   String get nativeDashboardsEntityNames;
 
-  /// Dashboard settings switch: cards with no name of their own show the entity's own name, without the name of the device it belongs to. On by default.
+  /// Dashboard settings switch: cards with no name of their own show the entity's own name, without the name of the device it belongs to. Off by default.
   ///
   /// In en, this message translates to:
   /// **'Short entity names'**

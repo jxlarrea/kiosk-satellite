@@ -402,7 +402,7 @@ A view takes the same conditions in **View settings**. While they are not met, N
 - Each dashboard has its own setting, and it is shared with the dashboard in a fleet.
 - A dashboard that is the **Default dashboard** or a view in the Compass layout has no close button either way.
 
-**Entity names** has **Short entity names**, which is on to begin with. A card with no **Name** typed in its settings shows its entity's own name, as Home Assistant's entity picker does: the power sensor of a device called Freezer shows as **Power**. Turn the switch off to show Home Assistant's full name on the dashboard's cards, which is the device's name followed by the entity's: **Freezer Power**. Use that on a dashboard whose views mix devices with the same entities, such as an overview of every room's temperature.
+**Entity names** has **Short entity names**, which is off to begin with. A card with no **Name** typed in its settings shows Home Assistant's full name for its entity, which is the device's name followed by the entity's: the power sensor of a device called Freezer shows as **Freezer Power**. With the switch on, the cards of the dashboard show the entity's own name, **Power**, as Home Assistant's entity picker does. Use it when your devices have technical names and your entities have the names you want to read.
 
 - An entity with no name of its own, such as the main light of a lamp, shows its device's name either way.
 - A **Name** typed on a card always shows. Type one where the short name does not say enough, such as on two cards for sensors both called **Temperature**.

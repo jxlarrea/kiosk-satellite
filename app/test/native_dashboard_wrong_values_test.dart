@@ -780,7 +780,7 @@ void main() {
     'theme': 'default',
     'close_button': false,
     'popup_position': 'center',
-    'short_names': false,
+    'short_names': true,
     'background': {'type': 'color', 'color': '#112233'},
     'created_size': {'width': 1280, 'height': 800},
     'idle_return': {'view': 'main', 'seconds': 60},

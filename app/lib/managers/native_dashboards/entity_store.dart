@@ -39,10 +39,9 @@ class EntityState {
     _ => entityId,
   };
 
-  /// The entity's own name, which a card shows unless its dashboard has
-  /// Short entity names off: "Power". An entity with none, as a device's
-  /// main entity, goes by its [friendlyName], which is then its device's
-  /// name.
+  /// The entity's own name, for a dashboard with Short entity names on:
+  /// "Power". An entity with none, as a device's main entity, goes by its
+  /// [friendlyName], which is then its device's name.
   String get shortName => switch (ownName) {
     final String n when n.isNotEmpty => n,
     _ => friendlyName,

@@ -596,17 +596,17 @@ Map<String, Object?>? withCoverConfirmation(
 }
 
 /// [doc] with its cards showing each entity's own name ([on]) or Home
-/// Assistant's full one. Only the full names are written (`short_names:
-/// false`), so a dashboard that never changed it keeps its document.
+/// Assistant's full one. Only the short names are written (`short_names:
+/// true`), so a dashboard that never changed it keeps its document.
 Map<String, Object?> withShortNames(
   Map<String, Object?> doc, {
   required bool on,
 }) {
   final next = copyDashboardDoc(doc);
   if (on) {
-    next.remove('short_names');
+    next['short_names'] = true;
   } else {
-    next['short_names'] = false;
+    next.remove('short_names');
   }
   return next;
 }

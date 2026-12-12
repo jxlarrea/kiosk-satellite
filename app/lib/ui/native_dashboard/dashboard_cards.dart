@@ -70,13 +70,12 @@ class CardScope {
   final NativeDashboard? dashboard;
   final ValueListenable<String?>? viewPath;
 
-  /// What a card with no name of its own calls [state]'s entity: the
-  /// entity's own name, or Home Assistant's full one on a dashboard with
-  /// Short entity names off ([NativeDashboard.shortNames]). Null with no
-  /// state.
+  /// What a card with no name of its own calls [state]'s entity: Home
+  /// Assistant's full name, or the entity's own on a dashboard with Short
+  /// entity names on ([NativeDashboard.shortNames]). Null with no state.
   String? nameOf(EntityState? state) => state == null
       ? null
-      : (dashboard?.shortNames ?? true)
+      : (dashboard?.shortNames ?? false)
       ? state.shortName
       : state.friendlyName;
 

@@ -620,7 +620,7 @@ void main() {
     );
   });
 
-  testWidgets('Dashboard settings turn Short entity names off and back on '
+  testWidgets('Dashboard settings turn Short entity names on and back off '
       '(#1875)', (tester) async {
     final context = await contextOf(tester);
     Map<String, Object?> doc([Object? short]) => {
@@ -635,8 +635,8 @@ void main() {
     List<SettingGroup> of(Map<String, Object?> d) =>
         dashboardSettings(context, NativeDashboard.fromJson(d));
 
-    // A dashboard that never set it shows each entity's own name.
-    expect(NativeDashboard.fromJson(doc()).shortNames, isTrue);
+    // A dashboard that never set it shows Home Assistant's full names.
+    expect(NativeDashboard.fromJson(doc()).shortNames, isFalse);
     final group = of(doc()).singleWhere((g) => g.key == 'entity_names');
     expect(group.title, 'Entity names');
     expect(
@@ -646,19 +646,19 @@ void main() {
     final shown = row(of(doc()), 'short_names');
     expect(shown.kind, 'switch');
     expect(shown.title, 'Short entity names');
-    expect(shown.value, isTrue);
+    expect(shown.value, isFalse);
 
-    // Off is the only value written.
-    final off = shown.applyDoc!(doc(), false);
-    expect(off['short_names'], isFalse);
-    expect(NativeDashboard.fromJson(off).shortNames, isFalse);
-    expect(row(of(off), 'short_names').value, isFalse);
-    // On again leaves the document as it was before.
-    expect(row(of(off), 'short_names').applyDoc!(off, true), doc());
-    expect(shown.applyDoc!(doc(), true), doc());
-    // Anything but false in a file changed by hand keeps the short names.
-    expect(NativeDashboard.fromJson(doc('no')).shortNames, isTrue);
-    expect(NativeDashboard.fromJson(doc(true)).shortNames, isTrue);
+    // On is the only value written.
+    final on = shown.applyDoc!(doc(), true);
+    expect(on['short_names'], isTrue);
+    expect(NativeDashboard.fromJson(on).shortNames, isTrue);
+    expect(row(of(on), 'short_names').value, isTrue);
+    // Off again leaves the document as it was before.
+    expect(row(of(on), 'short_names').applyDoc!(on, false), doc());
+    expect(shown.applyDoc!(doc(), false), doc());
+    // Anything but true in a file changed by hand keeps the full names.
+    expect(NativeDashboard.fromJson(doc('yes')).shortNames, isFalse);
+    expect(NativeDashboard.fromJson(doc(false)).shortNames, isFalse);
   });
 
   testWidgets('Dashboard settings turn a dashboard\'s close button off and '

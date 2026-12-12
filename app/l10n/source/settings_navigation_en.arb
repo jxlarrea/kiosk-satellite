@@ -5943,7 +5943,7 @@
   "nativeDashboardsShortNames": "Short entity names",
   "@nativeDashboardsShortNames": {
     "context": "Native Dashboards:Editor",
-    "description": "Dashboard settings switch: cards with no name of their own show the entity's own name, without the name of the device it belongs to. On by default.",
+    "description": "Dashboard settings switch: cards with no name of their own show the entity's own name, without the name of the device it belongs to. Off by default.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"

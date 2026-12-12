@@ -1514,9 +1514,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets("a card with no name of its own shows its entity's own "
-        'name, and Home Assistant\'s full name on a dashboard with Short '
-        'entity names off (#1875)', (tester) async {
+    testWidgets('a card with no name of its own shows Home Assistant\'s '
+        "full name, and its entity's own name on a dashboard with Short "
+        'entity names on (#1875)', (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -1528,7 +1528,7 @@ void main() {
         'id': 'names',
         'path': 'names',
         'title': 'Names',
-        'short_names': ?(short ? null : false),
+        'short_names': ?(short ? true : null),
         'views': [
           {
             'path': 'main',
@@ -1584,20 +1584,19 @@ void main() {
       // has none.
       manager.applyNames({rgb: 'Vitrines RGB', main: null});
 
-      // A dashboard that never set it: the entity's own name. An entity
-      // with no name of its own keeps its device's, and a name typed on
-      // the card stays.
-      await show(short: true);
-      expect(find.text('Vitrines RGB'), findsOneWidget);
-      expect(find.text('$device Vitrines RGB'), findsNothing);
-      expect(find.text(device), findsOneWidget);
-      expect(find.text('Typed'), findsOneWidget);
-
-      // Short entity names off: the device's name and the entity's
-      // together, as Home Assistant names the entity.
+      // A dashboard that never set it, as it always was: the device's
+      // name and the entity's together.
       await show(short: false);
       expect(find.text('$device Vitrines RGB'), findsOneWidget);
       expect(find.text('Vitrines RGB'), findsNothing);
+      expect(find.text(device), findsOneWidget);
+      expect(find.text('Typed'), findsOneWidget);
+
+      // Short entity names: the entity's own. An entity with no name of
+      // its own keeps its device's, and a name typed on the card stays.
+      await show(short: true);
+      expect(find.text('Vitrines RGB'), findsOneWidget);
+      expect(find.text('$device Vitrines RGB'), findsNothing);
       expect(find.text(device), findsOneWidget);
       expect(find.text('Typed'), findsOneWidget);
       expect(tester.takeException(), isNull);
