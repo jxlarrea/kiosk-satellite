@@ -5329,6 +5329,13 @@ class UiStringsVi extends UiStrings {
       'Báo thức không có ai tắt sẽ tự im lặng sau khoảng thời gian này.';
 
   @override
+  String get settingAlarmsSunriseOnNewTitle => 'Bình minh cho báo thức mới';
+
+  @override
+  String get settingAlarmsSunriseOnNewDescription =>
+      'Bật bình minh cho mọi báo thức mới, kể cả báo thức đặt bằng giọng nói.';
+
+  @override
   String get settingAlarmsSunriseMinutesTitle => 'Thời lượng bình minh';
 
   @override

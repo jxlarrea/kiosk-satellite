@@ -5142,6 +5142,12 @@ class UiStringsZh extends UiStrings {
       '闹钟响铃达到设定时长后，如果仍无人关闭，就会自动停止响铃。';
 
   @override
+  String get settingAlarmsSunriseOnNewTitle => '新闹钟启用模拟日出';
+
+  @override
+  String get settingAlarmsSunriseOnNewDescription => '为每个新闹钟开启模拟日出，包括语音设置的闹钟。';
+
+  @override
   String get settingAlarmsSunriseMinutesTitle => '模拟日出时长';
 
   @override
@@ -23994,6 +24000,12 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get settingAlarmsSilenceAfterMinutesDescription =>
       '闹钟响铃达到设定时长后，如果仍无人关闭，就会自动停止响铃。';
+
+  @override
+  String get settingAlarmsSunriseOnNewTitle => '新闹钟启用模拟日出';
+
+  @override
+  String get settingAlarmsSunriseOnNewDescription => '为每个新闹钟开启模拟日出，包括语音设置的闹钟。';
 
   @override
   String get settingAlarmsSunriseMinutesTitle => '模拟日出时长';

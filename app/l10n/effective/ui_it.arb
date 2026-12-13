@@ -19973,6 +19973,32 @@
       ]
     }
   },
+  "settingAlarmsSunriseOnNewTitle": "Alba nelle nuove sveglie",
+  "@settingAlarmsSunriseOnNewTitle": {
+    "context": "Settings > Alarms",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Sunrise on new alarms"
+      ],
+      "remoteAdmin": [
+        "Alarms > Sunrise on new alarms"
+      ]
+    }
+  },
+  "settingAlarmsSunriseOnNewDescription": "Attiva l'alba per ogni nuova sveglia, anche quelle impostate a voce.",
+  "@settingAlarmsSunriseOnNewDescription": {
+    "context": "Settings > Alarms",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Sunrise on new alarms"
+      ],
+      "remoteAdmin": [
+        "Alarms > Sunrise on new alarms"
+      ]
+    }
+  },
   "settingAlarmsSunriseMinutesTitle": "Durata dell'alba",
   "@settingAlarmsSunriseMinutesTitle": {
     "context": "Settings > Alarms",

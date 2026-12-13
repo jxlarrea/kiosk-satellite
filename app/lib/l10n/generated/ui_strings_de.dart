@@ -5416,6 +5416,14 @@ class UiStringsDe extends UiStrings {
       'Ein Wecker, den niemand stoppt, verstummt nach dieser Zeit.';
 
   @override
+  String get settingAlarmsSunriseOnNewTitle =>
+      'Sonnenaufgang bei neuen Weckern';
+
+  @override
+  String get settingAlarmsSunriseOnNewDescription =>
+      'Schaltet den Sonnenaufgang für jeden neuen Wecker ein, auch für per Sprache gestellte.';
+
+  @override
   String get settingAlarmsSunriseMinutesTitle => 'Sonnenaufgangsdauer';
 
   @override

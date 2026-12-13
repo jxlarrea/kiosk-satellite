@@ -1420,6 +1420,9 @@ final _messages = <String, String Function(UiStrings)>{
       s.settingAlarmsSilenceAfterMinutesTitle,
   'settingAlarmsSilenceAfterMinutesDescription': (s) =>
       s.settingAlarmsSilenceAfterMinutesDescription,
+  'settingAlarmsSunriseOnNewTitle': (s) => s.settingAlarmsSunriseOnNewTitle,
+  'settingAlarmsSunriseOnNewDescription': (s) =>
+      s.settingAlarmsSunriseOnNewDescription,
   'settingAlarmsSunriseMinutesTitle': (s) => s.settingAlarmsSunriseMinutesTitle,
   'settingAlarmsSunriseMinutesDescription': (s) =>
       s.settingAlarmsSunriseMinutesDescription,

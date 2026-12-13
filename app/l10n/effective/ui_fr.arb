@@ -19973,6 +19973,32 @@
       ]
     }
   },
+  "settingAlarmsSunriseOnNewTitle": "Lever du soleil pour les nouvelles alarmes",
+  "@settingAlarmsSunriseOnNewTitle": {
+    "context": "Settings > Alarms",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Sunrise on new alarms"
+      ],
+      "remoteAdmin": [
+        "Alarms > Sunrise on new alarms"
+      ]
+    }
+  },
+  "settingAlarmsSunriseOnNewDescription": "Active le lever du soleil pour chaque nouvelle alarme, y compris celles réglées à la voix.",
+  "@settingAlarmsSunriseOnNewDescription": {
+    "context": "Settings > Alarms",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Sunrise on new alarms"
+      ],
+      "remoteAdmin": [
+        "Alarms > Sunrise on new alarms"
+      ]
+    }
+  },
   "settingAlarmsSunriseMinutesTitle": "Durée du lever du soleil",
   "@settingAlarmsSunriseMinutesTitle": {
     "context": "Settings > Alarms",

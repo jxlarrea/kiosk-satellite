@@ -2272,6 +2272,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingAlarmsSilenceAfterMinutesTitle",
     "description": "settingAlarmsSilenceAfterMinutesDescription",
   },
+  "alarms.sunrise_on_new": {
+    "title": "settingAlarmsSunriseOnNewTitle",
+    "description": "settingAlarmsSunriseOnNewDescription",
+  },
   "alarms.sunrise_minutes": {
     "title": "settingAlarmsSunriseMinutesTitle",
     "description": "settingAlarmsSunriseMinutesDescription",

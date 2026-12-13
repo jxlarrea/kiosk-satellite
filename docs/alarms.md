@@ -115,6 +115,7 @@ Home Assistant makes the speech with the **Text to speech engine**, **Language**
 | Alarm music | The music an alarm set to Default rings with instead of the tone, picked in the music picker. None by default. The tone rings when the music cannot play. |
 | Snooze length | How long Snooze holds an alarm off, 1 to 60 minutes. 10 minutes by default. |
 | Silence after | How long an alarm rings when nobody stops it, 5 to 30 minutes. |
+| Sunrise on new alarms | Turns on Sunrise for every new alarm: alarms set on the kiosk, in the remote admin and by voice. Each alarm keeps its own Sunrise switch after that, so turning this off leaves the alarms already set as they are. Off by default. |
 | Sunrise length | How long the screen takes to brighten before a sunrise alarm, from 1 to 30 minutes. |
 | Skip button | How long before an alarm the Clock and Weather Mood screensavers show a button to skip it, 5 to 60 minutes or Off. 10 minutes by default. See [Skipping the next alarm](#skipping-the-next-alarm). |
 | Phrase | The default phrase for alarms that speak. |
@@ -163,6 +164,7 @@ Nothing new appears in ESPHome.
 - **Another room.** Name a kiosk to set its alarm from anywhere: tell the kitchen kiosk "set an alarm on the bedroom kiosk for 6:30 tomorrow" and the bedroom kiosk takes it.
 - **One specific day.** A one time alarm rings the next time the clock reads its time, so "set an alarm for Friday at 7" usually becomes an alarm that repeats every Friday. Turn it off or delete it after it rings if you only needed it once.
 - **Skipping a morning.** Turning off a repeating alarm stops it on every day until you turn it back on, with "turn my 6:30 alarm back on". There is no skip for one day only by voice. The screensaver and Home Assistant have one, see [Skipping the next alarm](#skipping-the-next-alarm).
+- **Waking up with a sunrise.** Alarms set by voice start with Sunrise off. Turn on **Sunrise on new alarms** under **Settings > Alarms** and every alarm set by voice gets a [sunrise](#sunrise).
 - **Moving an alarm.** There is no edit, so ask for both steps in one sentence: "delete my 6:30 alarm and set one for 7".
 - **Automations.** The script works outside Assist too. Call it from an automation or a script with `kiosk` set, for example to set tomorrow's wake up from a calendar event. With a response variable, `action: list` returns the kiosk's alarms and when each rings next.
 

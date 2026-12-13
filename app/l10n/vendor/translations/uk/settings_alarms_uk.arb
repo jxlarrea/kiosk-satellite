@@ -14,6 +14,8 @@
   "settingAlarmsSnoozeMinutesDescription": "На скільки кнопка «Відкласти» відкладає будильник.",
   "settingAlarmsSilenceAfterMinutesTitle": "Вимкнути через",
   "settingAlarmsSilenceAfterMinutesDescription": "Будильник, який ніхто не зупинив, замовкає через цей час.",
+  "settingAlarmsSunriseOnNewTitle": "Світанок для нових будильників",
+  "settingAlarmsSunriseOnNewDescription": "Вмикає світанок для кожного нового будильника, зокрема встановленого голосом.",
   "settingAlarmsSunriseMinutesTitle": "Тривалість світанку",
   "settingAlarmsSunriseMinutesDescription": "Скільки часу екран яскравішає перед будильником зі світанком.",
   "settingAlarmsSkipMinutesTitle": "Кнопка «Пропустити»",

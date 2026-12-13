@@ -14,6 +14,8 @@
   "settingAlarmsSnoozeMinutesDescription": "Hoelang een alarm wordt uitgesteld met Sluimeren.",
   "settingAlarmsSilenceAfterMinutesTitle": "Dempen na",
   "settingAlarmsSilenceAfterMinutesDescription": "Een alarm dat niet wordt gestopt, wordt na deze tijd automatisch stil.",
+  "settingAlarmsSunriseOnNewTitle": "Zonsopgang bij nieuwe alarmen",
+  "settingAlarmsSunriseOnNewDescription": "Zet zonsopgang aan voor elk nieuw alarm, ook voor alarmen die met je stem zijn ingesteld.",
   "settingAlarmsSunriseMinutesTitle": "Duur van zonsopgang",
   "settingAlarmsSunriseMinutesDescription": "Hoelang het scherm vóór een zonsopgangsalarm nodig heeft om volledig helder te worden.",
   "settingAlarmsSkipMinutesTitle": "Knop Overslaan",

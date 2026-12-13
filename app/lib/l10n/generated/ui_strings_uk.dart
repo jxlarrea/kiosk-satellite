@@ -5348,6 +5348,13 @@ class UiStringsUk extends UiStrings {
       'Будильник, який ніхто не зупинив, замовкає через цей час.';
 
   @override
+  String get settingAlarmsSunriseOnNewTitle => 'Світанок для нових будильників';
+
+  @override
+  String get settingAlarmsSunriseOnNewDescription =>
+      'Вмикає світанок для кожного нового будильника, зокрема встановленого голосом.';
+
+  @override
   String get settingAlarmsSunriseMinutesTitle => 'Тривалість світанку';
 
   @override

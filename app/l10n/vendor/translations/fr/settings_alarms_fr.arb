@@ -14,6 +14,8 @@
   "settingAlarmsSnoozeMinutesDescription": "Durée pendant laquelle Reporter retarde une alarme.",
   "settingAlarmsSilenceAfterMinutesTitle": "Silence après",
   "settingAlarmsSilenceAfterMinutesDescription": "Une alarme que personne n'arrête se tait après cette durée.",
+  "settingAlarmsSunriseOnNewTitle": "Lever du soleil pour les nouvelles alarmes",
+  "settingAlarmsSunriseOnNewDescription": "Active le lever du soleil pour chaque nouvelle alarme, y compris celles réglées à la voix.",
   "settingAlarmsSunriseMinutesTitle": "Durée du lever du soleil",
   "settingAlarmsSunriseMinutesDescription": "Le temps que met l'écran à s'éclaircir avant une alarme avec lever du soleil.",
   "settingAlarmsSkipMinutesTitle": "Bouton Passer",

@@ -16,6 +16,8 @@
   "settingAlarmsSnoozeMinutesDescription": "Per quanto tempo Posticipa rimanda una sveglia.",
   "settingAlarmsSilenceAfterMinutesTitle": "Silenzia dopo",
   "settingAlarmsSilenceAfterMinutesDescription": "Una sveglia che nessuno ferma si silenzia dopo questo tempo.",
+  "settingAlarmsSunriseOnNewTitle": "Alba nelle nuove sveglie",
+  "settingAlarmsSunriseOnNewDescription": "Attiva l'alba per ogni nuova sveglia, anche quelle impostate a voce.",
   "settingAlarmsSunriseMinutesTitle": "Durata dell'alba",
   "settingAlarmsSunriseMinutesDescription": "Quanto tempo impiega lo schermo a schiarirsi prima di una sveglia con alba.",
   "settingAlarmsSkipMinutesTitle": "Pulsante Salta",

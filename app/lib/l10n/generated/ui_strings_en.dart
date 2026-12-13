@@ -5313,6 +5313,13 @@ class UiStringsEn extends UiStrings {
       'An alarm nobody stops goes quiet after this long.';
 
   @override
+  String get settingAlarmsSunriseOnNewTitle => 'Sunrise on new alarms';
+
+  @override
+  String get settingAlarmsSunriseOnNewDescription =>
+      'Turns on Sunrise for every new alarm, including alarms set by voice.';
+
+  @override
   String get settingAlarmsSunriseMinutesTitle => 'Sunrise length';
 
   @override

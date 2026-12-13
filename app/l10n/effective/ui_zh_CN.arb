@@ -19973,6 +19973,32 @@
       ]
     }
   },
+  "settingAlarmsSunriseOnNewTitle": "新闹钟启用模拟日出",
+  "@settingAlarmsSunriseOnNewTitle": {
+    "context": "Settings > Alarms",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Sunrise on new alarms"
+      ],
+      "remoteAdmin": [
+        "Alarms > Sunrise on new alarms"
+      ]
+    }
+  },
+  "settingAlarmsSunriseOnNewDescription": "为每个新闹钟开启模拟日出，包括语音设置的闹钟。",
+  "@settingAlarmsSunriseOnNewDescription": {
+    "context": "Settings > Alarms",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Sunrise on new alarms"
+      ],
+      "remoteAdmin": [
+        "Alarms > Sunrise on new alarms"
+      ]
+    }
+  },
   "settingAlarmsSunriseMinutesTitle": "模拟日出时长",
   "@settingAlarmsSunriseMinutesTitle": {
     "context": "Settings > Alarms",

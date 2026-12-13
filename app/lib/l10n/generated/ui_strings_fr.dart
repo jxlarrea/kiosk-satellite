@@ -5381,6 +5381,14 @@ class UiStringsFr extends UiStrings {
       'Une alarme que personne n\'arrête se tait après cette durée.';
 
   @override
+  String get settingAlarmsSunriseOnNewTitle =>
+      'Lever du soleil pour les nouvelles alarmes';
+
+  @override
+  String get settingAlarmsSunriseOnNewDescription =>
+      'Active le lever du soleil pour chaque nouvelle alarme, y compris celles réglées à la voix.';
+
+  @override
   String get settingAlarmsSunriseMinutesTitle => 'Durée du lever du soleil';
 
   @override

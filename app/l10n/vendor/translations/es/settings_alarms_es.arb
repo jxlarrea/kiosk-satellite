@@ -14,6 +14,8 @@
   "settingAlarmsSnoozeMinutesDescription": "Cuánto tiempo pospone una alarma el botón Posponer.",
   "settingAlarmsSilenceAfterMinutesTitle": "Silenciar después de",
   "settingAlarmsSilenceAfterMinutesDescription": "Una alarma que nadie detiene se silencia pasado este tiempo.",
+  "settingAlarmsSunriseOnNewTitle": "Amanecer en las alarmas nuevas",
+  "settingAlarmsSunriseOnNewDescription": "Activa el amanecer en cada alarma nueva, también en las que se crean por voz.",
   "settingAlarmsSunriseMinutesTitle": "Duración del amanecer",
   "settingAlarmsSunriseMinutesDescription": "Cuánto tarda la pantalla en iluminarse antes de una alarma con amanecer.",
   "settingAlarmsSkipMinutesTitle": "Botón Omitir",

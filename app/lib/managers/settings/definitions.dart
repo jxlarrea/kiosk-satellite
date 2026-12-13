@@ -14291,6 +14291,21 @@ const alarmsSilenceAfterMinutes = SettingDef<String>(
   },
 );
 
+/// New alarms start with Sunrise on: the Set button on the device, the
+/// remote admin's Set an alarm and alarms set by voice (issue #1902). An
+/// alarm keeps its own Sunrise switch after that, so turning this off never
+/// changes the alarms already set.
+const alarmsSunriseOnNew = SettingDef<bool>(
+  key: 'alarms.sunrise_on_new',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Sunrise on new alarms',
+  description:
+      'Turns on Sunrise for every new alarm, including alarms set by voice.',
+  category: 'Alarms',
+  section: 'Defaults',
+);
+
 const alarmsSunriseMinutes = SettingDef<String>(
   key: 'alarms.sunrise_minutes',
   type: SettingType.select,
@@ -17514,6 +17529,7 @@ const List<SettingDef<Object>> allSettings = [
   alarmsMusic,
   alarmsSnoozeMinutes,
   alarmsSilenceAfterMinutes,
+  alarmsSunriseOnNew,
   alarmsSunriseMinutes,
   alarmsSkipMinutes,
   alarmsPhrase,

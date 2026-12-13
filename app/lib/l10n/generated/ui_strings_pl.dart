@@ -5358,6 +5358,14 @@ class UiStringsPl extends UiStrings {
       'Budzik, którego nikt nie wyłączy, ucichnie po tym czasie.';
 
   @override
+  String get settingAlarmsSunriseOnNewTitle =>
+      'Wschód słońca w nowych budzikach';
+
+  @override
+  String get settingAlarmsSunriseOnNewDescription =>
+      'Włącza wschód słońca w każdym nowym budziku, także ustawionym głosem.';
+
+  @override
   String get settingAlarmsSunriseMinutesTitle => 'Długość wschodu słońca';
 
   @override

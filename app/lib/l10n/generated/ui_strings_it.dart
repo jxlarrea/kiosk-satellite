@@ -5370,6 +5370,13 @@ class UiStringsIt extends UiStrings {
       'Una sveglia che nessuno ferma si silenzia dopo questo tempo.';
 
   @override
+  String get settingAlarmsSunriseOnNewTitle => 'Alba nelle nuove sveglie';
+
+  @override
+  String get settingAlarmsSunriseOnNewDescription =>
+      'Attiva l\'alba per ogni nuova sveglia, anche quelle impostate a voce.';
+
+  @override
   String get settingAlarmsSunriseMinutesTitle => 'Durata dell\'alba';
 
   @override

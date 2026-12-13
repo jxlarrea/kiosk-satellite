@@ -931,6 +931,7 @@ class AnalyticsManager extends Manager {
       // A string like before the slider, so earlier reports group with it.
       'alarms_snooze_minutes': '${s.get(defs.alarmsSnoozeMinutes).round()}',
       'alarms_silence_after_minutes': s.get(defs.alarmsSilenceAfterMinutes),
+      'alarms_sunrise_on_new': s.get(defs.alarmsSunriseOnNew),
       'alarms_sunrise_minutes': s.get(defs.alarmsSunriseMinutes),
       'alarms_skip_minutes': s.get(defs.alarmsSkipMinutes),
       // Calendar: counts and picks only, never the calendars, their names

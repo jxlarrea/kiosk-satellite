@@ -16,6 +16,8 @@
   "settingAlarmsSnoozeMinutesDescription": "Thời gian Báo lại tạm tắt báo thức.",
   "settingAlarmsSilenceAfterMinutesTitle": "Tắt tiếng sau",
   "settingAlarmsSilenceAfterMinutesDescription": "Báo thức không có ai tắt sẽ tự im lặng sau khoảng thời gian này.",
+  "settingAlarmsSunriseOnNewTitle": "Bình minh cho báo thức mới",
+  "settingAlarmsSunriseOnNewDescription": "Bật bình minh cho mọi báo thức mới, kể cả báo thức đặt bằng giọng nói.",
   "settingAlarmsSunriseMinutesTitle": "Thời lượng bình minh",
   "settingAlarmsSunriseMinutesDescription": "Thời gian màn hình sáng dần trước khi báo thức bình minh reo.",
   "settingAlarmsSkipMinutesTitle": "Nút bỏ qua",

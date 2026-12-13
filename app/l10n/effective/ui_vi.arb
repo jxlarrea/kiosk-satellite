@@ -19973,6 +19973,32 @@
       ]
     }
   },
+  "settingAlarmsSunriseOnNewTitle": "Bình minh cho báo thức mới",
+  "@settingAlarmsSunriseOnNewTitle": {
+    "context": "Settings > Alarms",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Sunrise on new alarms"
+      ],
+      "remoteAdmin": [
+        "Alarms > Sunrise on new alarms"
+      ]
+    }
+  },
+  "settingAlarmsSunriseOnNewDescription": "Bật bình minh cho mọi báo thức mới, kể cả báo thức đặt bằng giọng nói.",
+  "@settingAlarmsSunriseOnNewDescription": {
+    "context": "Settings > Alarms",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Sunrise on new alarms"
+      ],
+      "remoteAdmin": [
+        "Alarms > Sunrise on new alarms"
+      ]
+    }
+  },
   "settingAlarmsSunriseMinutesTitle": "Thời lượng bình minh",
   "@settingAlarmsSunriseMinutesTitle": {
     "context": "Settings > Alarms",

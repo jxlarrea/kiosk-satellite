@@ -285,7 +285,12 @@ class _AlarmsScreenState extends State<_AlarmsScreen> {
     final Alarm saved;
     try {
       saved = await alarms.save(
-        Alarm(id: newAlarmId(), hour: _hour, minute: _minute),
+        Alarm(
+          id: newAlarmId(),
+          hour: _hour,
+          minute: _minute,
+          sunrise: c.settings.get(defs.alarmsSunriseOnNew),
+        ),
       );
     } on DuplicateAlarm catch (e) {
       // That alarm exists: open it, set to ring, instead of a second one.

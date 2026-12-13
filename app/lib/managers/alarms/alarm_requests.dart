@@ -59,6 +59,7 @@ class AlarmRequests {
           minute: time.minute,
           days: days,
           label: label.length > 40 ? label.substring(0, 40) : label,
+          sunrise: _settings.get(defs.alarmsSunriseOnNew),
         );
         final existing = _alarms.duplicateOf(alarm);
         if (existing != null) {

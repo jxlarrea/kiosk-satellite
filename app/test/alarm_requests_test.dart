@@ -21,10 +21,14 @@ void main() {
   late SettingsManager settings;
   var now = DateTime(2026, 10, 2, 9);
 
-  Future<void> build(List<Map<String, Object?>> list) async {
+  Future<void> build(
+    List<Map<String, Object?>> list, {
+    Map<String, Object> prefs = const {},
+  }) async {
     SharedPreferences.setMockInitialValues({
       'ks.alarms.list': jsonEncode(list),
       'ks.device.name': 'Bedroom Kiosk',
+      ...prefs,
     });
     bus = EventBus();
     final log = Logger();
@@ -103,6 +107,30 @@ void main() {
       expect(r['result'], 'already_existed_now_on');
       expect(alarms.alarms.value.single.on, isTrue);
       expect(alarms.alarms.value, hasLength(1));
+    });
+
+    test('set leaves Sunrise off by default', () async {
+      await build([]);
+      await requests.handle({'action': 'set', 'time': '07:00'});
+      expect(alarms.alarms.value.single.sunrise, isFalse);
+    });
+
+    test('set follows Sunrise on new alarms (issue #1902)', () async {
+      await build([], prefs: {'ks.alarms.sunrise_on_new': true});
+      await requests.handle({'action': 'set', 'time': '07:00'});
+      expect(alarms.alarms.value.single.sunrise, isTrue);
+    });
+
+    test('set on an existing alarm keeps its own Sunrise', () async {
+      await build(
+        [
+          {'id': 'a', 'time': '06:30', 'on': false},
+        ],
+        prefs: {'ks.alarms.sunrise_on_new': true},
+      );
+      final r = await requests.handle({'action': 'set', 'time': '06:30'});
+      expect(r['result'], 'already_existed_now_on');
+      expect(alarms.alarms.value.single.sunrise, isFalse);
     });
 
     test('set refuses a time it cannot read', () async {

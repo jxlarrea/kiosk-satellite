@@ -14,6 +14,8 @@
   "settingAlarmsSnoozeMinutesDescription": "Wie lange Schlummern einen Wecker aufschiebt.",
   "settingAlarmsSilenceAfterMinutesTitle": "Stumm nach",
   "settingAlarmsSilenceAfterMinutesDescription": "Ein Wecker, den niemand stoppt, verstummt nach dieser Zeit.",
+  "settingAlarmsSunriseOnNewTitle": "Sonnenaufgang bei neuen Weckern",
+  "settingAlarmsSunriseOnNewDescription": "Schaltet den Sonnenaufgang für jeden neuen Wecker ein, auch für per Sprache gestellte.",
   "settingAlarmsSunriseMinutesTitle": "Sonnenaufgangsdauer",
   "settingAlarmsSunriseMinutesDescription": "Wie lange der Bildschirm vor einem Sonnenaufgangswecker heller wird.",
   "settingAlarmsSkipMinutesTitle": "Überspringen-Taste",

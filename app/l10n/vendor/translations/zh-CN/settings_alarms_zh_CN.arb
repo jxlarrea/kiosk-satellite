@@ -14,6 +14,8 @@
   "settingAlarmsSnoozeMinutesDescription": "选择“稍后提醒”后延迟响铃的时长。",
   "settingAlarmsSilenceAfterMinutesTitle": "自动静音时间",
   "settingAlarmsSilenceAfterMinutesDescription": "闹钟响铃达到设定时长后，如果仍无人关闭，就会自动停止响铃。",
+  "settingAlarmsSunriseOnNewTitle": "新闹钟启用模拟日出",
+  "settingAlarmsSunriseOnNewDescription": "为每个新闹钟开启模拟日出，包括语音设置的闹钟。",
   "settingAlarmsSunriseMinutesTitle": "模拟日出时长",
   "settingAlarmsSunriseMinutesDescription": "模拟日出闹钟响铃前，屏幕逐渐变亮所需的时长。",
   "settingAlarmsSkipMinutesTitle": "“跳过”按钮",

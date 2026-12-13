@@ -5366,6 +5366,13 @@ class UiStringsNl extends UiStrings {
       'Een alarm dat niet wordt gestopt, wordt na deze tijd automatisch stil.';
 
   @override
+  String get settingAlarmsSunriseOnNewTitle => 'Zonsopgang bij nieuwe alarmen';
+
+  @override
+  String get settingAlarmsSunriseOnNewDescription =>
+      'Zet zonsopgang aan voor elk nieuw alarm, ook voor alarmen die met je stem zijn ingesteld.';
+
+  @override
   String get settingAlarmsSunriseMinutesTitle => 'Duur van zonsopgang';
 
   @override

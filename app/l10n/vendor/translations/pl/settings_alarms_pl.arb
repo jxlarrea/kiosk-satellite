@@ -16,6 +16,8 @@
   "settingAlarmsSnoozeMinutesDescription": "Na jak długo „Drzemka” odsuwa budzik.",
   "settingAlarmsSilenceAfterMinutesTitle": "Wyciszenie po",
   "settingAlarmsSilenceAfterMinutesDescription": "Budzik, którego nikt nie wyłączy, ucichnie po tym czasie.",
+  "settingAlarmsSunriseOnNewTitle": "Wschód słońca w nowych budzikach",
+  "settingAlarmsSunriseOnNewDescription": "Włącza wschód słońca w każdym nowym budziku, także ustawionym głosem.",
   "settingAlarmsSunriseMinutesTitle": "Długość wschodu słońca",
   "settingAlarmsSunriseMinutesDescription": "Jak długo ekran rozjaśnia się przed budzikiem ze wschodem słońca.",
   "settingAlarmsSkipMinutesTitle": "Przycisk pomijania",

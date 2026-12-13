@@ -5380,6 +5380,13 @@ class UiStringsEs extends UiStrings {
       'Una alarma que nadie detiene se silencia pasado este tiempo.';
 
   @override
+  String get settingAlarmsSunriseOnNewTitle => 'Amanecer en las alarmas nuevas';
+
+  @override
+  String get settingAlarmsSunriseOnNewDescription =>
+      'Activa el amanecer en cada alarma nueva, también en las que se crean por voz.';
+
+  @override
   String get settingAlarmsSunriseMinutesTitle => 'Duración del amanecer';
 
   @override

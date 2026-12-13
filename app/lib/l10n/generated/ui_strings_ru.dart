@@ -5341,6 +5341,13 @@ class UiStringsRu extends UiStrings {
       'Будильник, который никто не остановил, замолкает по прошествии этого времени.';
 
   @override
+  String get settingAlarmsSunriseOnNewTitle => 'Рассвет для новых будильников';
+
+  @override
+  String get settingAlarmsSunriseOnNewDescription =>
+      'Включает рассвет для каждого нового будильника, в том числе установленного голосом.';
+
+  @override
   String get settingAlarmsSunriseMinutesTitle => 'Длительность рассвета';
 
   @override

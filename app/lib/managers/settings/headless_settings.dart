@@ -92,6 +92,7 @@ class HeadlessSettings {
     defs.intercomAutoAnswerCamera.key,
     defs.intercomVideoQuality.key,
     // Alarms: no panel to light, and no screensaver to skip from.
+    defs.alarmsSunriseOnNew.key,
     defs.alarmsSunriseMinutes.key,
     defs.alarmsSkipMinutes.key,
     // Gestures: the hand hold needs the camera.

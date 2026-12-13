@@ -36254,5 +36254,17 @@
     "translation": "32fb610f59233c186e9f9026ed7eb66f07f9be064e2606caa5c7ef571e013181",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "settingAlarmsSunriseOnNewTitle": {
+    "source": "39436e00e9f760dc0779c4653c5730ee24123946bab0ea3df56f37bce94049b6",
+    "translation": "12187fea6c7a6d3769e86daa2590fc55b1bc25098207adb224572a7dccc54ad0",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingAlarmsSunriseOnNewDescription": {
+    "source": "98541905cf512fba68b74cf57dd6a00702a654be3b7f716dc1cf3d3e93d0577e",
+    "translation": "800273618b7d1446e51ebbb02a291420fc39b2030795d6a48d7945eac2d12875",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

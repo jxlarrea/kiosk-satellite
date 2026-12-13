@@ -9373,6 +9373,18 @@ abstract class UiStrings {
   /// Setting label.
   ///
   /// In en, this message translates to:
+  /// **'Sunrise on new alarms'**
+  String get settingAlarmsSunriseOnNewTitle;
+
+  /// Setting description.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns on Sunrise for every new alarm, including alarms set by voice.'**
+  String get settingAlarmsSunriseOnNewDescription;
+
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
   /// **'Sunrise length'**
   String get settingAlarmsSunriseMinutesTitle;
 
