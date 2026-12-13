@@ -113,7 +113,7 @@ class _TemplatedBuilderState extends State<TemplatedBuilder> {
 }
 
 /// Whether a card's edit mode is on, where a template's error shows.
-bool _editing(CardScope scope) =>
+bool cardEditing(CardScope scope) =>
     scope.preview || scope.manager.editor.value != null;
 
 /// Home Assistant's Markdown card: an optional `title` over `content`,
@@ -174,7 +174,7 @@ class MarkdownCard extends StatelessWidget {
                 },
                 imageBuilder: (uri, _, alt) => _image(uri, alt),
               ),
-              if (error != null && _editing(scope)) ...[
+              if (error != null && cardEditing(scope)) ...[
                 SizedBox(height: m.gap),
                 Text(
                   error,
@@ -484,7 +484,7 @@ class TemplateCard extends StatelessWidget {
               textAlign: align,
               style: scope.secondaryText,
             ),
-          if (error != null && _editing(scope))
+          if (error != null && cardEditing(scope))
             Text(
               error,
               maxLines: 2,

@@ -11,6 +11,18 @@ class _Scope implements TemplateScope {
       basicTemplateFunction(fn, args);
 }
 
+/// A scope that keeps what it is told failed. Its `broken` function
+/// throws.
+class _Told extends _Scope implements TemplateFailures {
+  _Told() : super({'x': 1});
+  final failures = <String, String>{};
+  @override
+  void failed(String expression, String error) => failures[expression] = error;
+  @override
+  Object? call(String fn, List<Object?> args) =>
+      fn == 'broken' ? throw StateError('no such thing') : super.call(fn, args);
+}
+
 void main() {
   final scope = _Scope({
     'entity': {
@@ -141,5 +153,25 @@ void main() {
     expect(bad.of(scope), isNull);
     expect(TemplateValue("='open").error, isNotNull);
     expect(TemplateValue('=a b').error, isNotNull);
+  });
+
+  test('a scope that asks hears which expression failed and why', () {
+    final told = _Told();
+    // One that does not parse: the language has lists and no maps.
+    expect(TemplateValue('=x ?? {}').of(told), isNull);
+    expect(told.failures, {'=x ?? {}': 'Unexpected "{"'});
+    // One that threw while it was worked out, inside a list function too.
+    expect(TemplateValue('=broken()').of(told), isNull);
+    expect(told.failures['=broken()'], contains('no such thing'));
+    expect(TemplateValue('=count([1], d => broken())').of(told), isNull);
+    expect(told.failures, hasLength(3));
+    // Null for a name with no value is no failure. Neither is a value
+    // that is no expression.
+    expect(TemplateValue('=missing.name').of(told), isNull);
+    expect(TemplateValue('=x + 1').of(told), 2);
+    expect(TemplateValue('{').of(told), '{');
+    expect(told.failures, hasLength(3));
+    // A scope that does not ask still reads null.
+    expect(TemplateValue('=x ?? {}').of(scope), isNull);
   });
 }

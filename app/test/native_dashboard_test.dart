@@ -9874,6 +9874,109 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('edit mode and the log name an expression that does not work', (
+      tester,
+    ) async {
+      PluginCard make(String key, String monitors, String row) =>
+          PluginCard.fromManifest(
+            'uptime',
+            {'key': key, 'name': 'Uptime'},
+            {
+              'type': 'column',
+              'let': {'monitors': monitors},
+              'children': [
+                {'type': 'text', 'text': 'Monitors'},
+                {
+                  'type': 'repeat',
+                  'items': '=[1, 2, 3]',
+                  'template': {'type': 'text', 'text': row},
+                },
+              ],
+            },
+          )!;
+      // The language has lists and no maps. The row's sum has no end.
+      final broken = make('broken', '=data.uptime ?? {}', '=item +');
+      final fine = make('fine', '=data.uptime ?? []', "='Row ' + item");
+      dashboardPluginCards.replaceAll({broken.type: broken, fine.type: fine});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      Future<void> draw(
+        PluginCard card, {
+        bool preview = false,
+        double height = 200,
+        bool again = true,
+      }) async {
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            home: Builder(
+              builder: (c) => SizedBox(
+                width: 300,
+                height: height,
+                child: DashboardCardView(
+                  card: DashboardCard.fromJson({'type': card.type}, 'card'),
+                  scope: CardScope(
+                    manager,
+                    DashboardTheme.of(c),
+                    DashboardMetrics.of(ScreenClass.regular),
+                    preview: preview,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        // The log has what failed once the card has drawn.
+        if (again) await tester.pump();
+      }
+
+      final said = find.textContaining('=data.uptime ?? {}');
+      List<String> logged() => [
+        for (final entry in manager.log.recent)
+          if (entry.message.contains('does not work')) entry.message,
+      ];
+      // On the dashboard the card draws what it can and says nothing.
+      await draw(broken);
+      expect(find.text('Monitors'), findsOneWidget);
+      expect(said, findsNothing);
+      // The log has each expression once, with the card it is on, however
+      // many rows and draws it failed in.
+      await draw(broken);
+      expect(logged(), hasLength(2));
+      expect(
+        logged().first,
+        allOf(
+          contains('plugin:uptime/broken'),
+          contains('=data.uptime ?? {}'),
+          contains('Unexpected "{"'),
+        ),
+      );
+      expect(logged().last, contains('=item + (Ends too soon)'));
+      // Edit mode shows the first of them over the card, with why.
+      await draw(broken, preview: true);
+      expect(said, findsOneWidget);
+      expect(
+        tester.widget<Text>(said).data,
+        '=data.uptime ?? {}\nUnexpected "{"',
+      );
+      expect(logged(), hasLength(2));
+      // It is there in the card's first draw, which is all an editor's
+      // preview picture gets. On a card too short for all of it the
+      // expression is the line that stays.
+      await draw(broken, preview: true, height: 48, again: false);
+      expect(said, findsOneWidget);
+      expect(
+        tester.getTopLeft(said).dy,
+        greaterThanOrEqualTo(tester.getTopLeft(find.byType(CardShell)).dy),
+      );
+      // A template that works shows nothing there and logs nothing.
+      await draw(fine, preview: true);
+      expect(find.text('Row 2'), findsOneWidget);
+      expect(find.textContaining('Unexpected'), findsNothing);
+      expect(logged(), hasLength(2));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a plugin card shows and steers the kiosk\'s player', (
       tester,
     ) async {

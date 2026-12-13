@@ -422,10 +422,15 @@ class _VectorViewState extends State<VectorView>
 
 /// The card's scope with each name read once per build, since a drawing
 /// reads the same names every frame.
-class _Memo implements TemplateScope {
+class _Memo implements TemplateScope, TemplateFailures {
   _Memo(this.parent);
   final TemplateScope parent;
   final _names = <String, Object?>{};
+
+  @override
+  void failed(String expression, String error) {
+    if (parent case final TemplateFailures to) to.failed(expression, error);
+  }
 
   @override
   Object? name(String name) => _names.containsKey(name)
@@ -438,10 +443,15 @@ class _Memo implements TemplateScope {
 
 /// [parent] with [locals] over it: a repeat's item, a frame's channels or
 /// a drag's value.
-class _Locals implements TemplateScope {
+class _Locals implements TemplateScope, TemplateFailures {
   _Locals(this.parent, this.locals);
   final TemplateScope parent;
   final Map<String, Object?> locals;
+
+  @override
+  void failed(String expression, String error) {
+    if (parent case final TemplateFailures to) to.failed(expression, error);
+  }
 
   @override
   Object? name(String name) =>

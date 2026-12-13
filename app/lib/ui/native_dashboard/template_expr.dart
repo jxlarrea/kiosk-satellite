@@ -30,17 +30,27 @@ abstract class TemplateScope {
   Object? call(String fn, List<Object?> args);
 }
 
+/// A scope that hears of the expressions that do not work: those that do
+/// not parse and those that threw while they were worked out. Both read as
+/// null, as a name with no value does, so what draws them tells its author
+/// which one it was.
+abstract class TemplateFailures {
+  /// [expression] as the template has it and why it has no value.
+  void failed(String expression, String error);
+}
+
 /// The parse of an expression, or of a value that is none: a value that
 /// does not start with `=` is itself.
 class TemplateValue {
-  TemplateValue._(this.expr, this.literal, this.error);
+  TemplateValue._(this.expr, this.literal, this.error, [this.source]);
 
   factory TemplateValue(Object? raw) {
     if (raw is String && raw.startsWith('=')) {
       try {
-        return TemplateValue._(_Parser(raw.substring(1)).parse(), null, null);
+        final expr = _Parser(raw.substring(1)).parse();
+        return TemplateValue._(expr, null, null, raw);
       } on FormatException catch (e) {
-        return TemplateValue._(null, null, e.message);
+        return TemplateValue._(null, null, e.message, raw);
       }
     }
     return TemplateValue._(null, raw, null);
@@ -64,15 +74,29 @@ class TemplateValue {
   /// Why the expression does not parse, or null.
   final String? error;
 
+  /// The expression as written with its `=`. Null for a plain value.
+  final String? source;
+
   bool get isExpression => expr != null;
 
   Object? of(TemplateScope scope) {
     final e = expr;
-    if (e == null) return literal;
+    if (e == null) {
+      final why = error;
+      if (why != null) _failed(scope, why);
+      return literal;
+    }
     try {
       return e.eval(scope);
-    } catch (_) {
+    } catch (err) {
+      _failed(scope, '$err');
       return null;
+    }
+  }
+
+  void _failed(TemplateScope scope, String why) {
+    if (scope case final TemplateFailures to) {
+      to.failed(source ?? '', why.length > 200 ? why.substring(0, 200) : why);
     }
   }
 }
@@ -487,6 +511,8 @@ class _Parser {
         _expect(']');
         return _ListLit(items);
     }
+    // An expression that stops short, such as `=item +`, has nothing to name.
+    if (t.kind == 'end') throw const FormatException('Ends too soon');
     throw FormatException('Unexpected "${t.text}"');
   }
 }
