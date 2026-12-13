@@ -11,6 +11,7 @@
 #include <cstring>
 #include <mutex>
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 
 #include <memory>
@@ -284,9 +285,10 @@ void vqeFrame(Vqe* v, int16_t* block, bool work) {
 
 }  // namespace
 
-// Whether this ABI has enough CPU headroom for LocalVQE's 200K echo-only
-// DeepVQE mask (1.26 ms/hop on Cortex-A710, 8.85 ms on Cortex-A510; 32-bit
-// ARMv7 Cortex-A53 stays on the 49K GTCRN model at 11.2 ms/hop).
+// Whether this ABI is eligible to try LocalVQE's 200K echo-only model
+// (0.69 ms/hop on Cortex-A710, 1.83 ms on Fire HD 10 A76, 5.70 ms on A55
+// with the NEON FP16 native engine; SoftwareEcho also micro-benchmarks it
+// on first load and falls back to 49K if a slow 64-bit CPU exceeds 8 ms/hop).
 extern "C" JNIEXPORT jboolean JNICALL
 Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqePrefer200K(JNIEnv*, jclass) {
 #if defined(__aarch64__) || defined(__x86_64__)
@@ -337,6 +339,32 @@ Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeCreate(JNIEnv* env, jclass, j
 extern "C" JNIEXPORT jint JNICALL
 Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeLatencyFrames(JNIEnv*, jclass) {
     return kLatency / kFrame;
+}
+
+// Micro-benchmark 8 hops (after 2 warmup hops) on a newly created canceller
+// and reset its state before returning the median hop time in microseconds.
+extern "C" JNIEXPORT jint JNICALL
+Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeBenchHopUs(JNIEnv*, jclass, jlong handle) {
+    auto* v = vqe(handle);
+    std::lock_guard<std::mutex> guard(v->lock);
+    float mic[kHop] = {}, ref[kHop] = {}, out[kHop] = {};
+    for (int i = 0; i < kHop; ++i) {
+        ref[i] = 0.05f * std::sin(i * 0.1f);
+        mic[i] = 0.04f * std::sin(i * 0.1f);
+    }
+    constexpr int kWarmup = 2, kRuns = 8;
+    int64_t times[kRuns];
+    for (int i = 0; i < kWarmup + kRuns; ++i) {
+        auto t0 = std::chrono::steady_clock::now();
+        localvqe_process_frame_f32(v->ctx, mic, ref, kHop, out);
+        auto us = std::chrono::duration_cast<std::chrono::microseconds>(
+                      std::chrono::steady_clock::now() - t0)
+                      .count();
+        if (i >= kWarmup) times[i - kWarmup] = us;
+    }
+    localvqe_reset(v->ctx);
+    std::sort(times, times + kRuns);
+    return static_cast<jint>(times[kRuns / 2]);
 }
 
 // One 10 ms reference frame for the next capture frame.

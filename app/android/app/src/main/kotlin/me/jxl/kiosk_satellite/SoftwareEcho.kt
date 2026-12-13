@@ -49,18 +49,32 @@ object SoftwareEcho {
 
     /**
      * LocalVQE models shipped as assets and copied to app storage on first use:
-     * 200K DeepVQE echo-only mask on 64-bit ABIs (1.26 ms/hop on Cortex-A710,
-     * +14-27 dB higher ERLE and +20-30 dB higher barge-in SRER than 49K GTCRN),
-     * 49K GTCRN-AEC on 32-bit ARMv7 where CPU headroom is tighter.
+     * 200K echo-only model on fast 64-bit ABIs (NEON FP32 + runtime ARMv8.2
+     * FP16 native engine: 0.69 ms/hop on Tab S8, 1.83 ms on Fire HD 10 A76,
+     * 5.70 ms on A55), with automatic startup + runtime fallback to 49K
+     * GTCRN-AEC on slow 64-bit CPUs or 32-bit ARMv7.
      */
     private const val VQE_MODEL_200K = "localvqe-v1.4-aec-200K-f32.gguf"
     private const val VQE_MODEL_49K = "localvqe-pi-aec-v1-49k-f32.gguf"
+
+    /** Median hop budget (us) for accepting 200K at first load (50% of 16 ms hop). */
+    private const val VQE_200K_MAX_BENCH_US = 8_000
+    /** Consecutive active chunks exceeding 75% real-time before stepping down 200K -> 49K. */
+    private const val VQE_200K_SLOW_CHUNKS = 20
 
     private val prefer200K: Boolean = loaded && try {
         nativeVqePrefer200K()
     } catch (_: UnsatisfiedLinkError) {
         false
     }
+
+    /** Null until first 200K load benchmarks this CPU; false if too slow for 200K. */
+    @Volatile private var vqe200KAllowed: Boolean? = null
+    @Volatile private var vqe200KBenchMs = Double.NaN
+    private var vqe49kPending = false
+    private var slowChunks = 0
+    private var slowChunkNs = 0L
+    private var slowChunkFrames = 0
 
     @Volatile private var vqeModelName = ""
 
@@ -291,11 +305,31 @@ object SoftwareEcho {
         detected(AEC3)
     }
 
+    /** Step down from 200K to 49K between sounds if 200K sustained CPU overrun (under [lock]). */
+    private fun switchTo49K() {
+        vqe49kPending = false
+        val avgHopMs = if (slowChunkFrames > 0) (slowChunkNs / 1_000_000.0) * 1.6 / slowChunkFrames else 0.0
+        slowChunks = 0
+        slowChunkNs = 0L
+        slowChunkFrames = 0
+        val file = vqeModelFile(VQE_MODEL_49K) ?: return
+        val created = nativeVqeCreate(file.path)
+        if (created == 0L) return
+        nativeVqeDestroy(vqe)
+        vqe = created
+        vqeModelName = VQE_MODEL_49K
+        val seeded = rememberedDelaySamples
+        if (seeded >= 0) nativeVqeSeedDelay(created, seeded)
+        updateFastSettle()
+        report("echo cancellation: stepped down to LocalVQE 49K (200K sustained %.1f ms/hop)".format(avgHopMs))
+    }
+
     /** A LocalVQE canceller, or 0 when this device or build cannot run it. */
     private fun createVqe(): Long {
         vqeUnavailable?.let { vqeWhyNot = it; return 0L }
         if (customDuplex || customRealtime) { vqeWhyNot = "the echo prototype build uses AEC3"; return 0L }
-        val candidates = if (prefer200K) listOf(VQE_MODEL_200K, VQE_MODEL_49K) else listOf(VQE_MODEL_49K)
+        val try200K = prefer200K && vqe200KAllowed != false
+        val candidates = if (try200K) listOf(VQE_MODEL_200K, VQE_MODEL_49K) else listOf(VQE_MODEL_49K)
         for (name in candidates) {
             val file = vqeModelFile(name) ?: continue
             var created = nativeVqeCreate(file.path)
@@ -306,7 +340,31 @@ object SoftwareEcho {
                 created = nativeVqeCreate(again.path)
             }
             if (created != 0L) {
+                if (name == VQE_MODEL_200K && vqe200KAllowed == null) {
+                    val hopUs = try {
+                        nativeVqeBenchHopUs(created)
+                    } catch (_: UnsatisfiedLinkError) {
+                        0
+                    }
+                    if (hopUs > VQE_200K_MAX_BENCH_US) {
+                        vqe200KAllowed = false
+                        nativeVqeDestroy(created)
+                        report(
+                            "LocalVQE 200K too slow for this CPU (%.1f ms/hop > %.1f ms), using 49K".format(
+                                hopUs / 1000.0,
+                                VQE_200K_MAX_BENCH_US / 1000.0,
+                            ),
+                        )
+                        continue
+                    }
+                    vqe200KAllowed = true
+                    vqe200KBenchMs = hopUs / 1000.0
+                }
                 vqeModelName = name
+                vqe49kPending = false
+                slowChunks = 0
+                slowChunkNs = 0L
+                slowChunkFrames = 0
                 val seeded = rememberedDelaySamples
                 if (seeded >= 0) {
                     nativeVqeSeedDelay(created, seeded)
@@ -512,7 +570,10 @@ object SoftwareEcho {
                     ran(GTCRN, if (checking) "testing" else if (method.startsWith(DETECTED)) "detected" else "picked")
                     EchoCheck.started()
                     val testing = if (checking) ", ${EchoCheck.progress()}" else ""
-                    val variant = if (vqeModelName == VQE_MODEL_200K) "LocalVQE 200K" else "LocalVQE 49K"
+                    val variant = if (vqeModelName == VQE_MODEL_200K) {
+                        if (vqe200KBenchMs.isNaN()) "LocalVQE 200K"
+                        else "LocalVQE 200K, %.1f ms/hop".format(vqe200KBenchMs)
+                    } else "LocalVQE 49K"
                     report("echo cancellation: GTCRN ($variant, $why$testing), capture ${vqeDelay * 10} ms late")
                     return
                 }
@@ -620,6 +681,7 @@ object SoftwareEcho {
                 // Echo Show 8 it found a delay of 0 to 16 ms against the real 96
                 // and let the answer through.
                 if (aec3Pending && vqe != 0L) switchToAec3()
+                else if (vqe49kPending && vqe != 0L) switchTo49K()
                 if (vqe != 0L) idleThroughVqe(chunk)
                 return false
             }
@@ -650,6 +712,8 @@ object SoftwareEcho {
             }
             var at = 0
             var switchTo = false
+            val watchCpu = vqe != 0L && vqeModelName == VQE_MODEL_200K && !vqe49kPending && !aec3Pending
+            val chunkStartNs = if (watchCpu) System.nanoTime() else 0L
             for (f in 0 until frames) {
                 mixFrame(f)
                 for (i in 0 until FRAME) {
@@ -688,6 +752,22 @@ object SoftwareEcho {
                     java.util.Arrays.fill(chunk, at, at + FRAME_BYTES, 0)
                 }
                 at += FRAME_BYTES
+            }
+            if (watchCpu && frames > 0) {
+                val elapsedNs = System.nanoTime() - chunkStartNs
+                if (elapsedNs > frames * 7_500_000L) {
+                    slowChunks++
+                    slowChunkNs += elapsedNs
+                    slowChunkFrames += frames
+                    if (slowChunks >= VQE_200K_SLOW_CHUNKS) {
+                        vqe200KAllowed = false
+                        vqe49kPending = true
+                    }
+                } else if (slowChunks > 0) {
+                    slowChunks = 0
+                    slowChunkNs = 0L
+                    slowChunkFrames = 0
+                }
             }
             for (stream in streams.values) stream.cursor.advance(need)
             if (vqe != 0L) reportDelay()
@@ -854,6 +934,7 @@ object SoftwareEcho {
     @JvmStatic private external fun nativeVqeSupported(): Boolean
     @JvmStatic private external fun nativeVqeCreate(modelPath: String): Long
     @JvmStatic private external fun nativeVqeLatencyFrames(): Int
+    @JvmStatic private external fun nativeVqeBenchHopUs(handle: Long): Int
     @JvmStatic private external fun nativeVqeRender(handle: Long, pcm: ByteArray, offset: Int)
     @JvmStatic private external fun nativeVqeCapture(handle: Long, pcm: ByteArray, offset: Int, work: Boolean)
     @JvmStatic private external fun nativeVqeDelayMs(handle: Long): Double
