@@ -258,21 +258,30 @@ class PluginManifest(val json: JSONObject) {
 
     /**
      * The saved settings a new version of the plugin keeps: the settings it still declares, with list rows keeping
-     * only the fields it still declares. A setting whose type changed still fails in [config].
+     * only the fields it still declares. A choice its select no longer offers is left out, so the setting goes back
+     * to its default and the update installs. A setting whose type changed still fails in [config].
      */
     fun kept(saved: JSONObject): JSONObject = JSONObject().also { kept ->
-        for ((key, setting) in topLevel) if (saved.has(key)) kept.put(key, keptValue(setting, saved.get(key)))
+        for ((key, setting) in topLevel) if (saved.has(key)) keptValue(setting, saved.get(key))?.let { kept.put(key, it) }
     }
 
-    private fun keptValue(setting: JSONObject, value: Any): Any {
-        if (setting.getString("type") != "list" || value !is JSONArray) return value
+    /** [value] as the new version keeps it. Null for a choice that [setting], a select, no longer offers. */
+    private fun keptValue(setting: JSONObject, value: Any): Any? {
+        val type = setting.getString("type")
+        if (type == "select" && value is String) {
+            val options = setting.getJSONArray("options")
+            return value.takeIf { (0 until options.length()).any { i -> options.opt(i) == value } }
+        }
+        if (type != "list" || value !is JSONArray) return value
         val fields = setting.getJSONArray("fields")
         val byKey = (0 until fields.length()).associate { fields.getJSONObject(it).let { f -> f.getString("key") to f } }
         return JSONArray().also { rows ->
             for (i in 0 until value.length()) {
                 val row = value.get(i)
                 if (row !is JSONObject) rows.put(row)
-                else rows.put(JSONObject().also { out -> for ((key, field) in byKey) if (row.has(key)) out.put(key, keptValue(field, row.get(key))) })
+                else rows.put(JSONObject().also { out ->
+                    for ((key, field) in byKey) if (row.has(key)) keptValue(field, row.get(key))?.let { out.put(key, it) }
+                })
             }
         }
     }

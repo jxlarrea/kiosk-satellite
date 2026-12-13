@@ -227,6 +227,25 @@ class PluginSetupTest {
         rejects { value.config(value.kept(JSONObject().put("timeout", "slow"))) }
     }
 
+    @Test fun updatesPutAChoiceTheSelectNoLongerOffersBackToItsDefault() {
+        val provider = """{"key":"provider","type":"select","title":"Provider","options":["Uptime Kuma","Checkmate"],"default":"Checkmate"}"""
+        val list = """{"key":"monitors","type":"list","title":"Monitors","default":[],"fields":[{"key":"name","type":"string","title":"Name"},
+          {"key":"shape","type":"select","title":"Shape","options":["Bar","Dot"]}]}"""
+        val value = PluginManifest(manifest { it.getJSONArray("settings").put(JSONObject(provider)).put(JSONObject(list)) })
+        // The release before named its options kuma and checkmate, with bars and dots in each row.
+        val saved = JSONObject().put("host", "bridge.local").put("provider", "kuma")
+            .put("monitors", JSONArray().put(JSONObject().put("name", "NAS").put("shape", "dots")).put(JSONObject().put("name", "Router").put("shape", "Dot")))
+        rejects { value.config(saved) }
+        val kept = value.config(value.kept(saved))
+        assertEquals("bridge.local", kept["host"])
+        assertEquals("Checkmate", kept["provider"])
+        // A row field with no default goes back to its first option.
+        assertEquals(listOf(mapOf("name" to "NAS", "shape" to "Bar"), mapOf("name" to "Router", "shape" to "Dot")), kept["monitors"])
+        // A choice the select still offers stays. A value that is no text still fails.
+        assertEquals("Uptime Kuma", value.config(value.kept(JSONObject().put("provider", "Uptime Kuma")))["provider"])
+        rejects { value.config(value.kept(JSONObject().put("provider", 3))) }
+    }
+
     @Test fun partialUpdatesKeepEverySavedValue() {
         val value = PluginManifest(manifest())
         val saved = JSONObject(value.config(JSONObject().put("host", "bridge.local").put("token", "secret").put("timeout", 120)))
