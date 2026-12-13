@@ -86,4 +86,18 @@ class ReferenceCursorTest {
     @Test fun nothingIsPlacedBeforeTheFirstChunk() {
         assertEquals(ReferenceCursor.UNPLACED, ReferenceCursor().at)
     }
+
+    @Test fun resetReturnsToUnplacedAndAdvanceIsANoOpWhileUnplaced() {
+        val cursor = ReferenceCursor()
+        cursor.advance(chunk)
+        assertEquals(ReferenceCursor.UNPLACED, cursor.at)
+        cursor.place(1_000)
+        cursor.advance(chunk)
+        cursor.reset()
+        assertEquals(ReferenceCursor.UNPLACED, cursor.at)
+        cursor.advance(chunk)
+        assertEquals(ReferenceCursor.UNPLACED, cursor.at)
+        assertTrue(cursor.place(5_000))
+        assertEquals(5_000, cursor.at)
+    }
 }

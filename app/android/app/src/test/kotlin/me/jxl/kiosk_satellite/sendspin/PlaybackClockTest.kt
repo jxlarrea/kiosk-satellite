@@ -64,4 +64,14 @@ class PlaybackClockTest {
         }
         assertTrue(kotlin.math.abs(run(1) - run(5)) < 100)
     }
+
+    @Test fun resumingAfterAnIdleStallSnapsToTheNewHeadWithoutOvershoot() {
+        position(48_000, 1_000)
+        // Track sits idle for 2 seconds between realtime answers.
+        position(48_000, 1_500)
+        position(48_000, 3_000)
+        // Next answer starts: head moves by 960 frames (20 ms) while 80 ms elapsed since last poll.
+        val resumed = position(48_960, 3_080)
+        assertEquals(48_960, resumed)
+    }
 }

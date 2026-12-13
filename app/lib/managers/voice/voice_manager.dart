@@ -20,6 +20,7 @@ import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
 import '../wake_word/engine.dart';
 import '../wake_word/pryon/pryon_catalog.dart';
+import '../wake_word/vsww/native_mic.dart';
 import '../wake_word/wake_word_manager.dart';
 import 'assist_view.dart';
 import 'companion_voice.dart';
@@ -2443,6 +2444,7 @@ class VoiceManager extends Manager implements CompanionVoice {
     historyHours: _settings.get(defs.voiceRealtimeHistoryHours).toDouble(),
     follow: _settings.get(defs.voiceMatchEndOnOtherVoice),
     rejectChime: _settings.get(defs.voiceMatchRejected) == 'chime',
+    fastEchoSettle: NativeMic.fastEchoSettle,
   );
 
   String _location = '';

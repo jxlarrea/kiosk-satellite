@@ -49,9 +49,17 @@ internal class PlaybackClock {
 
         val elapsed = (nowNs - lastSampleNs).coerceAtLeast(0)
         lastSampleNs = nowNs
+        val wasStalled = nowNs - headChangedNs >= 300_000_000L
         if (head != lastHead) {
             lastHead = head
             headChangedNs = nowNs
+            // Resuming after an idle pause (e.g. a realtime AudioTrack waking
+            // up for the next answer): snap to the new head instead of
+            // extrapolating across the gap and overshooting by tens of ms.
+            if (wasStalled) {
+                smoothFrames = head.toDouble().coerceAtMost(written.toDouble())
+                return smoothFrames.toLong()
+            }
         }
         // Interpolate mixer strides but stop extrapolating a stalled output.
         if (nowNs - headChangedNs < 300_000_000L) {

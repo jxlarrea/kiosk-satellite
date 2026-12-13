@@ -84,6 +84,8 @@ class AudioRoutingManager extends Manager {
       } else if (call.method == 'echoMethodDetected' &&
           call.arguments is String) {
         await _echoMethodDetected(call.arguments as String);
+      } else if (call.method == 'echoFastSettle' && call.arguments is bool) {
+        NativeMic.fastEchoSettle = call.arguments as bool;
       }
       if (call.method == 'devicesChanged') {
         // Connect/disconnect fires several callbacks in a burst (each
@@ -96,6 +98,11 @@ class AudioRoutingManager extends Manager {
       }
       return null;
     });
+
+    try {
+      final state = await _channel.invokeMapMethod<String, Object?>('echoState');
+      NativeMic.fastEchoSettle = state?['fastSettle'] == true;
+    } catch (_) {}
 
     bus.on<SettingChanged>().listen((e) async {
       if (e.key == defs.audioMicDevice.key) {

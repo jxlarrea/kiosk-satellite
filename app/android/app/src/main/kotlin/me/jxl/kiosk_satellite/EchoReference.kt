@@ -25,6 +25,13 @@ object EchoReference {
     interface Source {
         /** 16 kHz mono samples presented since the last call, volume applied. */
         fun take(): ShortArray?
+
+        /**
+         * True when the last [take] drained all queued audio and tail, so the
+         * final sample may have ended before [take] was called rather than at
+         * the exact instant of [take].
+         */
+        val drained: Boolean get() = false
     }
 
     private val sources = CopyOnWriteArrayList<Source>()
@@ -119,6 +126,9 @@ abstract class PresentedQueue(rate: Int) : EchoReference.Source {
 
     /** Closed by its player: it leaves [EchoReference] once its tail is handed out. */
     @Volatile private var closed = false
+
+    @Volatile private var isDrained = false
+    override val drained: Boolean get() = isDrained
 
     /** Source frames written since the stream (re)started. */
     protected var written = 0L
@@ -258,7 +268,10 @@ abstract class PresentedQueue(rate: Int) : EchoReference.Source {
         val due = dueLocked(nowNs)
         val presented16 = presented * EchoReference.RATE / rate
         val upto = if (queuedLength == 0) 0 else (presented16 - queuedFrom).coerceIn(0L, queuedLength.toLong()).toInt()
-        if (due + upto == 0) return null
+        if (due + upto == 0) {
+            isDrained = queuedLength == 0 && tailGiven >= tailLength
+            return null
+        }
         val out = ShortArray(due + upto)
         System.arraycopy(tail, tailGiven, out, 0, due)
         tailGiven += due
@@ -268,6 +281,7 @@ abstract class PresentedQueue(rate: Int) : EchoReference.Source {
         System.arraycopy(queued, upto, queued, 0, queuedLength - upto)
         queuedLength -= upto
         queuedFrom += upto
+        isDrained = queuedLength == 0 && tailGiven >= tailLength
         return out
     }
 

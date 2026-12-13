@@ -3352,6 +3352,95 @@ void main() {
       });
     });
 
+    test(
+      'fastEchoSettle ends settling in the first half-second on locked 200K',
+      () {
+        fakeAsync((time) {
+          final h = _Harness(
+            time,
+            options: const RealtimeOptions(fastEchoSettle: true),
+          );
+          h.backend.clientTurns = true;
+          h.wakeAndConnect();
+          h.answer('a1', seconds: 5);
+          // Before fastSettleAtLeast (350 ms), even quiet chunks keep settling.
+          for (var i = 0; i < 4; i++) {
+            time.elapse(const Duration(milliseconds: 80));
+            h.mic.speak(value: 10);
+          }
+          expect(h.traces, isNot(contains(startsWith('echo settled after'))));
+          // Past 350 ms (400 ms) with >= fastSettledAfter quiet voiced chunks:
+          // settling ends and early user barge-in passes straight through.
+          time.elapse(const Duration(milliseconds: 80));
+          h.mic.speak(value: 10);
+          expect(
+            h.traces,
+            contains(
+              allOf(startsWith('echo settled after'), endsWith(' (fast)')),
+            ),
+          );
+          h.backend.audio.clear();
+          h.mic.speak(value: 2000);
+          expect(
+            RealtimeSession.meanAbs(h.backend.audio.single),
+            closeTo(2000, 2),
+          );
+          h.session.cancel();
+          time.flushMicrotasks();
+        });
+      },
+    );
+
+    test(
+      'fastEchoSettle still holds back the microphone when echo leaks',
+      () {
+        fakeAsync((time) {
+          final h = _Harness(
+            time,
+            options: const RealtimeOptions(fastEchoSettle: true),
+          );
+          h.backend.clientTurns = true;
+          h.wakeAndConnect();
+          h.answer('a1', seconds: 5);
+          // Loud residual echo past 350 ms resets quiet count: stays settling.
+          for (var i = 0; i < 6; i++) {
+            time.elapse(const Duration(milliseconds: 80));
+            h.mic.speak(value: 900);
+          }
+          expect(h.traces, isNot(contains(startsWith('echo settled after'))));
+          h.backend.audio.clear();
+          h.mic.speak(value: 900);
+          expect(h.backend.audio.single.every((b) => b == 0), isTrue);
+          h.session.cancel();
+          time.flushMicrotasks();
+        });
+      },
+    );
+
+    test(
+      'default settling keeps the full one-second floor for AEC3 and others',
+      () {
+        fakeAsync((time) {
+          final h = _Harness(time);
+          h.backend.clientTurns = true;
+          h.wakeAndConnect();
+          h.answer('a1', seconds: 5);
+          // 640 ms of quiet chunks is well past fastSettleAtLeast, yet default
+          // (fastEchoSettle: false) stays settling until settleAtLeast (1 s).
+          for (var i = 0; i < 8; i++) {
+            time.elapse(const Duration(milliseconds: 80));
+            h.mic.speak(value: 10);
+          }
+          expect(h.traces, isNot(contains(startsWith('echo settled after'))));
+          h.backend.audio.clear();
+          h.mic.speak(value: 2000);
+          expect(h.backend.audio.single.every((b) => b == 0), isTrue);
+          h.session.cancel();
+          time.flushMicrotasks();
+        });
+      },
+    );
+
     test('the room\'s noise stands in while the canceller mutes it', () {
       fakeAsync((time) {
         // A noise floor (an air conditioner) that comes back all at once

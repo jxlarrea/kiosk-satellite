@@ -42,8 +42,15 @@ internal class ReferenceCursor {
 
     /** The chunk of [length] samples was read. */
     fun advance(length: Int) {
+        if (at == UNPLACED) return
         at += length
         if (settling > 0) settling -= length
+    }
+
+    /** Forget the placement before a new sound starts after a silence gap. */
+    fun reset() {
+        at = UNPLACED
+        settling = 0
     }
 
     companion object {

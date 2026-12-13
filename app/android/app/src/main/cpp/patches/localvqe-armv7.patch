@@ -127,7 +127,7 @@ index 0000000..28a13c0
 +    for (int m = 0; m < h; m++) { out[2*m] = zr[m] * s; out[2*m + 1] = zi[m] * s; }
 +}
 diff --git a/ggml/daf_frontend.cpp b/ggml/daf_frontend.cpp
-index 23ad059..aaf1dfa 100644
+index 23ad059..9618ebc 100644
 --- a/ggml/daf_frontend.cpp
 +++ b/ggml/daf_frontend.cpp
 @@ -3,55 +3,186 @@
@@ -284,21 +284,21 @@ index 23ad059..aaf1dfa 100644
          }
 +        vst1q_f32(out + k, s0); vst1q_f32(out + k + 4, s1);
 +        vst1q_f32(out + k + 8, s2); vst1q_f32(out + k + 12, s3);
-     }
--    if (inv) {
--        const float s = 1.0f / (float)n;
--        for (size_t i = 0; i < n; i++) { re[i] *= s; im[i] *= s; }
++    }
 +    for (; k < c4; k += 4) {
 +        float32x4_t s = vdupq_n_f32(b);
 +        for (int i = 0; i < n; i++) s = vmlaq_n_f32(s, vld1q_f32(x + (size_t)i * S + k), w[i]);
 +        vst1q_f32(out + k, s);
      }
+-    if (inv) {
+-        const float s = 1.0f / (float)n;
+-        for (size_t i = 0; i < n; i++) { re[i] *= s; im[i] *= s; }
 +#else
 +    for (int k = 0; k < cnt; k++) {
 +        float s = b;
 +        for (int i = 0; i < n; i++) s += w[i] * x[(size_t)i * S + k];
 +        out[k] = s;
-+    }
+     }
 +#endif
  }
  
@@ -418,7 +418,61 @@ index 23ad059..aaf1dfa 100644
          h[i] = (1.0f - z) * n + z * h[i];
      }
  }
-@@ -206,15 +362,23 @@ static void gcc_update(daf_frontend& fe) {
+@@ -200,21 +356,77 @@ static void cos_ln(const float* in, float* out, const float* w, const float* b,
+ static inline float log10e(float x) { return log10f(x + 1e-10f); }
+ 
+ // ── GCC-PHAT (gated growing sum); updates fe.cur_shift every hop ───────────
++static inline size_t xrow(const daf_frontend& fe, int p);
++
++// Shift the filter taps, Kalman covariance, partition controller state and
++// reference spectrum ring when cur_shift moves by dp = (new - old) / M
++// partitions, preserving the converged room impulse response across shift
++// updates instead of leaving a ghost anti-echo at the old lag.
++static void daf_apply_shift(daf_frontend& fe, int new_shift) {
++    const int M = daf_frontend::M, N = daf_frontend::N, NB = daf_frontend::NB;
++    const int max_shift = std::max(0, (daf_frontend::G_MAXLAG - 2 * M) / M * M);
++    new_shift = std::min(max_shift, std::max(0, new_shift / M * M));
++    if (new_shift == fe.cur_shift) return;
++    const int dp = (new_shift - fe.cur_shift) / M;
++    std::vector<float> nHr(fe.Hr.size(), 0.0f), nHi(fe.Hi.size(), 0.0f);
++    std::vector<float> nP(fe.P.size(), daf_frontend::P_INIT);
++    std::vector<float> nhp(fe.hp.size(), 0.0f);
++    for (int p = 0; p < N; p++) {
++        const int src_p = p + dp;
++        if (src_p >= 0 && src_p < N) {
++            std::memcpy(&nHr[(size_t)p * NB], &fe.Hr[(size_t)src_p * NB], NB * sizeof(float));
++            std::memcpy(&nHi[(size_t)p * NB], &fe.Hi[(size_t)src_p * NB], NB * sizeof(float));
++            std::memcpy(&nP[(size_t)p * NB],  &fe.P[(size_t)src_p * NB],  NB * sizeof(float));
++            std::memcpy(&nhp[(size_t)p * 8],  &fe.hp[(size_t)src_p * 8],  8 * sizeof(float));
++        }
++    }
++    fe.Hr.swap(nHr); fe.Hi.swap(nHi); fe.P.swap(nP); fe.hp.swap(nhp);
++    if (dp > 0 && dp < N) {
++        fe.x_head = (fe.x_head + dp) & (N - 1);
++        for (int p = N - dp; p < N; p++) {
++            std::memset(&fe.Xr_r[xrow(fe, p)], 0, NB * sizeof(float));
++            std::memset(&fe.Xr_i[xrow(fe, p)], 0, NB * sizeof(float));
++        }
++    } else if (dp < 0 && -dp < N) {
++        fe.x_head = (fe.x_head + N + dp) & (N - 1);
++        for (int p = 0; p < -dp; p++) {
++            std::memset(&fe.Xr_r[xrow(fe, p)], 0, NB * sizeof(float));
++            std::memset(&fe.Xr_i[xrow(fe, p)], 0, NB * sizeof(float));
++        }
++    } else {
++        std::fill(fe.Xr_r.begin(), fe.Xr_r.end(), 0.0f);
++        std::fill(fe.Xr_i.begin(), fe.Xr_i.end(), 0.0f);
++    }
++    fe.cur_shift = new_shift;
++}
++
++void daf_seed_delay(daf_frontend& fe, int shift_samples) {
++    daf_apply_shift(fe, shift_samples);
++}
++
+ static void gcc_update(daf_frontend& fe) {
+     if (fe.gcc_locked) return;
+     const int W = daf_frontend::G_WIN, NF = daf_frontend::G_NFFT;
      static thread_local std::vector<float> Xr(NF/2+1), Xi(NF/2+1), Dr(NF/2+1), Di(NF/2+1);
      static thread_local std::vector<float> pad(NF), c(NF);
      float rms = 0;
@@ -447,7 +501,7 @@ index 23ad059..aaf1dfa 100644
          std::memset(pad.data() + W, 0, (NF - W) * sizeof(float));
          rfft(pad.data(), NF, Dr.data(), Di.data());
          for (int k = 0; k <= NF/2; k++) {
-@@ -225,6 +389,7 @@ static void gcc_update(daf_frontend& fe) {
+@@ -225,6 +437,7 @@ static void gcc_update(daf_frontend& fe) {
              fe.gcc_Si[k] += si / mag;
          }
      }
@@ -455,15 +509,21 @@ index 23ad059..aaf1dfa 100644
      irfft(fe.gcc_Sr.data(), fe.gcc_Si.data(), NF, c.data());
      int best = 0; float peak = c[0], asum = 0;
      for (int l = 0; l < daf_frontend::G_MAXLAG; l++) {
-@@ -233,22 +398,272 @@ static void gcc_update(daf_frontend& fe) {
+@@ -233,22 +446,275 @@ static void gcc_update(daf_frontend& fe) {
      }
      const float conf = peak / (asum / daf_frontend::G_MAXLAG + 1e-12f);
      fe.gcc_conf = conf;
-+    fe.gcc_lag = best;
-     fe.cur_shift = (conf > daf_frontend::G_CONF_THR)
-         ? std::max(0, best - daf_frontend::M) / daf_frontend::M * daf_frontend::M
-         : 0;
+-    fe.cur_shift = (conf > daf_frontend::G_CONF_THR)
+-        ? std::max(0, best - daf_frontend::M) / daf_frontend::M * daf_frontend::M
+-        : 0;
 -    if (conf > daf_frontend::G_CONF_THR && fe.n_seen >= daf_frontend::LOCK_AFTER)
++    fe.gcc_lag = best;
++    if (conf > daf_frontend::G_CONF_THR) {
++        // Leave 2*M (16 ms) of causal headroom so ±10 ms reference jitter
++        // never pushes the direct echo path before cur_shift.
++        const int target = std::max(0, best - 2 * daf_frontend::M) / daf_frontend::M * daf_frontend::M;
++        daf_apply_shift(fe, target);
++    }
 +    // Locked on evidence, not on time: the samples seen include the silence
 +    // before a sound and the tail after it, and a stream that ended right
 +    // after it started once decided the delay for good.
@@ -731,7 +791,7 @@ index 23ad059..aaf1dfa 100644
  
      // analysis
      std::memcpy(xn.data(), fe.x_old.data(), M * sizeof(float));
-@@ -256,32 +671,13 @@ static void daf_block(daf_frontend& fe, const float* d_cur, const float* x_cur,
+@@ -256,32 +722,13 @@ static void daf_block(daf_frontend& fe, const float* d_cur, const float* x_cur,
      std::memcpy(fe.x_old.data(), x_cur, M * sizeof(float));
      rfft(xn.data(), NF, Xr_.data(), Xi_.data());
  
@@ -770,7 +830,7 @@ index 23ad059..aaf1dfa 100644
      irfft(Yr.data(), Yi.data(), NF, buf.data());
      for (int i = 0; i < M; i++) e_out[i] = d_cur[i] - buf[M + i];
  
-@@ -291,25 +687,6 @@ static void daf_block(daf_frontend& fe, const float* d_cur, const float* x_cur,
+@@ -291,25 +738,6 @@ static void daf_block(daf_frontend& fe, const float* d_cur, const float* x_cur,
      rfft(xn.data(), NF, Er.data(), Ei.data());
      std::memcpy(xn.data() + M, d_cur, M * sizeof(float));
      rfft(xn.data(), NF, Dr.data(), Di.data());
@@ -796,7 +856,7 @@ index 23ad059..aaf1dfa 100644
      for (int k = 0; k < NB; k++) meanP[k] /= (float)N;
  
      // ── controller features ──
-@@ -336,95 +713,58 @@ static void daf_block(daf_frontend& fe, const float* d_cur, const float* x_cur,
+@@ -336,95 +764,58 @@ static void daf_block(daf_frontend& fe, const float* d_cur, const float* x_cur,
      gru_cell(fb.data(), 10, fe.hg.data(), 8,
               fe.g_wih.data(), fe.g_whh.data(), fe.g_bih.data(), fe.g_bhh.data(),
               gi.data(), gh.data());
@@ -815,15 +875,15 @@ index 23ad059..aaf1dfa 100644
 +        for (int i = 0; i < 10; i++) xb[(size_t)i*SB + k] = fbn[i];
 +        for (int i = 0; i < 8; i++) xb[(size_t)(10+i)*SB + k] = fe.hg[i];
 +        for (int i = 0; i < 16; i++) hbS[(size_t)i*SB + k] = fe.hb[(size_t)k*16 + i];
-     }
--    // per-partition branch: [LN2(logH2,logP)|ctx8] -> GRU(10->8) -> s = 2σ
++    }
 +    gru_batch(xb.data(), 18, hbS.data(), 16, SB, NB,
 +              fe.b_wih.data(), fe.b_whh.data(), fe.b_bih.data(), fe.b_bhh.data(),
 +              gib.data(), ghb.data());
 +    lane_dot(hbS.data(), 16, SB, NB, fe.head_w.data(), fe.head_b[0], zb.data());
 +    for (int k = 0; k < NB; k++) {
 +        for (int i = 0; i < 16; i++) fe.hb[(size_t)k*16 + i] = hbS[(size_t)i*SB + k];
-+    }
+     }
+-    // per-partition branch: [LN2(logH2,logP)|ctx8] -> GRU(10->8) -> s = 2σ
 +    daf_sigmoid2_lanes(zb.data(), NB, gbin.data());
 +    // per-partition branch: [LN2(logH2,logP)|ctx8] -> GRU(10->8) -> s = 2σ,
 +    // all partitions at once like the bins
@@ -933,7 +993,7 @@ index 23ad059..aaf1dfa 100644
      }
      // round-robin overlap-save constraint
      {
-@@ -442,10 +782,10 @@ void daf_process(daf_frontend& fe, const float* mic, const float* ref,
+@@ -442,10 +833,10 @@ void daf_process(daf_frontend& fe, const float* mic, const float* ref,
      const int DL = (int)fe.ref_dline.size();
      for (int o = 0; o < hop; o += M) {
          // GCC rings + hop cadence
@@ -948,7 +1008,7 @@ index 23ad059..aaf1dfa 100644
          // ref delay line (linear ring)
          for (int i = 0; i < M; i++)
              fe.ref_dline[(fe.ref_dpos + i) % DL] = ref[o + i];
-@@ -479,10 +819,10 @@ void daf_prime_delay(daf_frontend& fe, const float* mic, const float* ref, int n
+@@ -479,10 +870,10 @@ void daf_prime_delay(daf_frontend& fe, const float* mic, const float* ref, int n
      int best_shift = 0;
      float best_conf = 0.0f;
      for (int o = 0; o + M <= n; o += M) {
@@ -964,7 +1024,7 @@ index 23ad059..aaf1dfa 100644
          if (fe.n_seen >= W && ((fe.n_seen - W) % daf_frontend::G_HOP) < M) {
              gcc_update(fe);
 diff --git a/ggml/daf_frontend.h b/ggml/daf_frontend.h
-index f86c597..3ddfce8 100644
+index f86c597..bef1eb0 100644
 --- a/ggml/daf_frontend.h
 +++ b/ggml/daf_frontend.h
 @@ -48,6 +48,7 @@ struct daf_frontend {
@@ -1010,7 +1070,7 @@ index f86c597..3ddfce8 100644
  
      // ref delay line for shift application
      std::vector<float> ref_dline;          // G_MAXLAG + M
-@@ -91,6 +105,18 @@ bool daf_init_tensors(daf_frontend& fe, const std::map<std::string, NpyArray>& t
+@@ -91,6 +105,23 @@ bool daf_init_tensors(daf_frontend& fe, const std::map<std::string, NpyArray>& t
  /// Reset all online state (new utterance).
  void daf_reset(daf_frontend& fe);
  
@@ -1025,6 +1085,11 @@ index f86c597..3ddfce8 100644
 +/// device, so the echo arrives at another delay). The filter taps stay and
 +/// adapt to the new path.
 +void daf_relock(daf_frontend& fe);
++
++/// Seed cur_shift from a previously measured delay on the same output device
++/// without locking it, so GCC still verifies over G_LOCK_WINDOWS windows and
++/// can adjust seamlessly if the delay changed.
++void daf_seed_delay(daf_frontend& fe, int shift_samples);
 +
  /// One-shot global bulk-delay estimate over the whole (already-available)
  /// mic/ref signal, for non-real-time callers (file/demo). Seeds cur_shift and
@@ -1218,10 +1283,30 @@ index dcb4aea..6ff7bda 100644
      cp.mem_size = (size_t)n_op * (ggml_tensor_overhead() + 32) + ggml_graph_overhead_custom(n_op, false);
      cp.mem_buffer = nullptr;
 diff --git a/ggml/localvqe_api.cpp b/ggml/localvqe_api.cpp
-index 7feffba..0a4c671 100644
+index 7feffba..71b3f55 100644
 --- a/ggml/localvqe_api.cpp
 +++ b/ggml/localvqe_api.cpp
-@@ -593,8 +593,7 @@ static int process_gtcrn_frame(localvqe_ctx* ctx, const float* mic,
+@@ -575,11 +575,15 @@ static int process_gtcrn_frame(localvqe_ctx* ctx, const float* mic,
+     double p = 0.0;
+     for (int i = 0; i < H; ++i) p += (double)e[i] * e[i];
+     p /= H;
+-    const float A = 0.95f;
+-    ctx->gt_pow = ctx->gt_pow_init ? (A * ctx->gt_pow + (1.0f - A) * (float)p) : (float)p;
++    // Fast attack on echo/barge-in onset avoids +20-30 dB overdrive after
++    // silence; slow release keeps gain steady through speech pauses.
++    const float A = ((float)p > ctx->gt_pow) ? 0.25f : 0.95f;
++    ctx->gt_pow = ctx->gt_pow_init
++        ? (A * ctx->gt_pow + (1.0f - A) * (float)p)
++        : std::max((float)p, 1e-5f);
+     ctx->gt_pow_init = true;
+-    float gain = 0.05f / ((float)std::sqrt(ctx->gt_pow) + 1e-6f);
+-    gain = std::min(50.0f, std::max(0.05f, gain));
++    float gain = 0.05f / ((float)std::sqrt(std::max(ctx->gt_pow, 1e-5f)) + 1e-6f);
++    gain = std::min(16.0f, std::max(0.05f, gain));
+ 
+     // 3. slide the 512-sample analysis buffers, append this hop RAW. The gain is
+     //    applied uniformly to the whole window below, so a frame is never split
+@@ -593,8 +597,7 @@ static int process_gtcrn_frame(localvqe_ctx* ctx, const float* mic,
      float winE[512], winY[512];
      for (int n = 0; n < N; ++n) { winE[n] = bE[n] * gain; winY[n] = bY[n] * gain; }
      float re_e[257], im_e[257], re_y[257], im_y[257], spe[514], spy[514], osp[514];
@@ -1231,7 +1316,7 @@ index 7feffba..0a4c671 100644
      for (int f = 0; f < 257; ++f) {
          spe[f * 2] = re_e[f]; spe[f * 2 + 1] = im_e[f];
          spy[f * 2] = re_y[f]; spy[f * 2 + 1] = im_y[f];
-@@ -790,6 +789,60 @@ LOCALVQE_API void localvqe_reset(localvqe_ctx_t handle) {
+@@ -790,6 +793,66 @@ LOCALVQE_API void localvqe_reset(localvqe_ctx_t handle) {
      // policy, not stream state.
  }
  
@@ -1289,14 +1374,20 @@ index 7feffba..0a4c671 100644
 +    if (ctx->daf.loaded) daf_relock(ctx->daf);
 +}
 +
++LOCALVQE_API void localvqe_seed_delay(localvqe_ctx_t handle, int shift_samples) {
++    if (!handle) return;
++    auto* ctx = reinterpret_cast<localvqe_ctx*>(handle);
++    if (ctx->daf.loaded) daf_seed_delay(ctx->daf, shift_samples);
++}
++
  LOCALVQE_API int localvqe_set_noise_gate(localvqe_ctx_t handle,
                                          int enabled,
                                          float threshold_dbfs) {
 diff --git a/ggml/localvqe_api.h b/ggml/localvqe_api.h
-index 841f050..81e1259 100644
+index 841f050..d18bfc4 100644
 --- a/ggml/localvqe_api.h
 +++ b/ggml/localvqe_api.h
-@@ -240,6 +240,48 @@ LOCALVQE_API int localvqe_process_frame_s16(localvqe_ctx_t ctx,
+@@ -240,6 +240,54 @@ LOCALVQE_API int localvqe_process_frame_s16(localvqe_ctx_t ctx,
   */
  LOCALVQE_API void localvqe_reset(localvqe_ctx_t ctx);
  
@@ -1342,6 +1433,12 @@ index 841f050..81e1259 100644
 + */
 +LOCALVQE_API void localvqe_relock(localvqe_ctx_t ctx);
 +
++/**
++ * Seed the front-end's bulk echo delay (samples at 16 kHz) without locking
++ * it, so a reopened capture starts aligned while GCC still verifies it.
++ */
++LOCALVQE_API void localvqe_seed_delay(localvqe_ctx_t ctx, int shift_samples);
++
  /**
   * Configure the residual-echo noise gate.
   *
@@ -1359,3 +1456,9 @@ index e9188e9..b6f5d75 100644
  
      FILE* f = fopen(path, "rb");
      if (!f) {
+diff --git a/ggml/vendor/ggml b/ggml/vendor/ggml
+--- a/ggml/vendor/ggml
++++ b/ggml/vendor/ggml
+@@ -1 +1 @@
+-Subproject commit c044a8eeae2591faa0950c8b5e514cbc4bbfc4ca
++Subproject commit c044a8eeae2591faa0950c8b5e514cbc4bbfc4ca-dirty

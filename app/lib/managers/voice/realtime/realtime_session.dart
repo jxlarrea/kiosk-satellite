@@ -22,6 +22,7 @@ class RealtimeOptions {
     this.historyHours = 0,
     this.follow = true,
     this.rejectChime = false,
+    this.fastEchoSettle = false,
   });
 
   /// The wake chime (Play chimes). Talk right after the wake word does not
@@ -58,6 +59,13 @@ class RealtimeOptions {
   /// With Chosen people: a voice that is not chosen ends the
   /// conversation with the error chime instead of quietly.
   final bool rejectChime;
+
+  /// Verified 64-bit LocalVQE 200K is running with a locked acoustic delay:
+  /// echo is cancelled from the first words, so realtime settling can finish
+  /// after [RealtimeSession.fastSettleAtLeast] and
+  /// [RealtimeSession.fastSettledAfter] quiet chunks instead of waiting a full
+  /// second. Always false for AEC3, 49K GTCRN, vendor AEC, and unlocked starts.
+  final bool fastEchoSettle;
 }
 
 /// One realtime voice conversation: from the wake word until the user goes
@@ -570,10 +578,20 @@ class RealtimeSession {
   /// Quiet chunks under a speaking voice that show the echo is out.
   static const settledAfter = 6;
 
+  /// Shorter quiet-chunk count when [RealtimeOptions.fastEchoSettle] is true
+  /// (verified 64-bit LocalVQE 200K with a locked acoustic delay): 3 x 80 ms
+  /// chunks confirm the first syllable's echo is already suppressed.
+  static const fastSettledAfter = 3;
+
   /// The settling never ends sooner: the echo of an answer's first words
   /// reaches the microphone a moment after they play, and a microphone
   /// still waiting for it is quiet for the wrong reason.
   static const settleAtLeast = Duration(seconds: 1);
+
+  /// Minimum settling wait when [RealtimeOptions.fastEchoSettle] is true:
+  /// covers playback-to-mic round-trip so at least one echoed chunk is
+  /// observed, while letting the user barge in within the first half-second.
+  static const fastSettleAtLeast = Duration(milliseconds: 350);
 
   /// How far back the voice counts as speaking for a quiet chunk: its echo
   /// comes back this much later.
@@ -808,12 +826,16 @@ class RealtimeSession {
         );
     _quietVoiced = quiet ? _quietVoiced + 1 : 0;
     final from = _answerFrom;
-    if (_quietVoiced >= settledAfter &&
+    final fast = options().fastEchoSettle;
+    final needChunks = fast ? fastSettledAfter : settledAfter;
+    final minWait = fast ? fastSettleAtLeast : settleAtLeast;
+    if (_quietVoiced >= needChunks &&
         from != null &&
-        _now().difference(from) >= settleAtLeast) {
+        _now().difference(from) >= minWait) {
       _settled = true;
       onTrace?.call(
-        'echo settled after ${_now().difference(from).inMilliseconds}ms',
+        'echo settled after ${_now().difference(from).inMilliseconds}ms'
+        '${fast ? ' (fast)' : ''}',
       );
     }
   }

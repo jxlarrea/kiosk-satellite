@@ -37,6 +37,12 @@ class NativeMic {
   /// 'auto:aec3').
   static String echoMethod = 'auto';
 
+  /// True only when verified 64-bit LocalVQE 200K is actively running with a
+  /// locked acoustic delay on the current output (pushed by AudioRoutingManager).
+  /// False for AEC3, 32-bit 49K GTCRN, vendor AEC, Automatic testing, and
+  /// cold-boot / post-output-change before delay lock.
+  static bool fastEchoSettle = false;
+
   /// WebRTC's noise suppressor over the capture.
   static bool noiseSuppression = false;
 

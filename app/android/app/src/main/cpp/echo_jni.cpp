@@ -284,6 +284,18 @@ void vqeFrame(Vqe* v, int16_t* block, bool work) {
 
 }  // namespace
 
+// Whether this ABI has enough CPU headroom for LocalVQE's 200K echo-only
+// DeepVQE mask (1.26 ms/hop on Cortex-A710, 8.85 ms on Cortex-A510; 32-bit
+// ARMv7 Cortex-A53 stays on the 49K GTCRN model at 11.2 ms/hop).
+extern "C" JNIEXPORT jboolean JNICALL
+Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqePrefer200K(JNIEnv*, jclass) {
+#if defined(__aarch64__) || defined(__x86_64__)
+    return JNI_TRUE;
+#else
+    return JNI_FALSE;
+#endif
+}
+
 // Whether this CPU can run the canceller: 32-bit ARM needs VFPv4 (the build
 // uses its fused multiply-add for ggml's NEON path).
 extern "C" JNIEXPORT jboolean JNICALL
@@ -386,6 +398,15 @@ Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeRelock(JNIEnv*, jclass, jlong
     auto* v = vqe(handle);
     std::lock_guard<std::mutex> guard(v->lock);
     localvqe_relock(v->ctx);
+}
+
+// Seed the bulk echo delay (samples at 16 kHz) from a previous capture on the
+// same output device, without locking it so GCC still verifies over 10 windows.
+extern "C" JNIEXPORT void JNICALL
+Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeSeedDelay(JNIEnv*, jclass, jlong handle, jint delaySamples) {
+    auto* v = vqe(handle);
+    std::lock_guard<std::mutex> guard(v->lock);
+    localvqe_seed_delay(v->ctx, delaySamples);
 }
 
 extern "C" JNIEXPORT void JNICALL
