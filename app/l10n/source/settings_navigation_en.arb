@@ -1264,6 +1264,17 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsCoverInvertPosition": "Invert slider",
+  "@nativeDashboardsCoverInvertPosition": {
+    "context": "Native Dashboards:Editor",
+    "description": "Cover card switch under Position slider: the slider fills as the cover closes instead of as it opens, so the fill shows how much of the window is covered.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsCoverTilt": "Tilt slider",
   "@nativeDashboardsCoverTilt": {
     "context": "Native Dashboards:Editor",

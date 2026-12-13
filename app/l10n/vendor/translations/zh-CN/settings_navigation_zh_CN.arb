@@ -223,6 +223,7 @@
   "nativeDashboardsControls": "控制",
   "nativeDashboardsCoverButtons": "按钮",
   "nativeDashboardsCoverPosition": "位置滑块",
+  "nativeDashboardsCoverInvertPosition": "反转滑块",
   "nativeDashboardsCoverTilt": "倾斜滑块",
   "nativeDashboardsGraph": "图表",
   "nativeDashboardsLayout": "布局",

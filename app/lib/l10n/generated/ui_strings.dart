@@ -20513,6 +20513,12 @@ abstract class UiStrings {
   /// **'Position slider'**
   String get nativeDashboardsCoverPosition;
 
+  /// Cover card switch under Position slider: the slider fills as the cover closes instead of as it opens, so the fill shows how much of the window is covered.
+  ///
+  /// In en, this message translates to:
+  /// **'Invert slider'**
+  String get nativeDashboardsCoverInvertPosition;
+
   /// Cover card switch: show a slider that sets its tilt.
   ///
   /// In en, this message translates to:

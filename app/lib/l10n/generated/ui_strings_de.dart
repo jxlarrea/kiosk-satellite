@@ -11954,6 +11954,9 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsCoverPosition => 'Positionsregler';
 
   @override
+  String get nativeDashboardsCoverInvertPosition => 'Regler umkehren';
+
+  @override
   String get nativeDashboardsCoverTilt => 'Neigungsregler';
 
   @override

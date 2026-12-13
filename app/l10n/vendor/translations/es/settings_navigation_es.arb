@@ -223,6 +223,7 @@
   "nativeDashboardsControls": "Controles",
   "nativeDashboardsCoverButtons": "Botones",
   "nativeDashboardsCoverPosition": "Deslizador de posición",
+  "nativeDashboardsCoverInvertPosition": "Invertir deslizador",
   "nativeDashboardsCoverTilt": "Deslizador de inclinación",
   "nativeDashboardsGraph": "Gráfico",
   "nativeDashboardsLayout": "Diseño",

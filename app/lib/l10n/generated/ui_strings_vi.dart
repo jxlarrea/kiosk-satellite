@@ -11781,6 +11781,9 @@ class UiStringsVi extends UiStrings {
   String get nativeDashboardsCoverPosition => 'Thanh trượt vị trí';
 
   @override
+  String get nativeDashboardsCoverInvertPosition => 'Đảo ngược thanh trượt';
+
+  @override
   String get nativeDashboardsCoverTilt => 'Thanh trượt độ nghiêng';
 
   @override

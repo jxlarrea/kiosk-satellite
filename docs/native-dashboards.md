@@ -120,6 +120,8 @@ Cards from plugins join the group their plugin picks. Each card's settings follo
 
 If an alarm or a lock needs a code, a tap on its button opens a keypad to type it. A code that is not made of digits is typed on the keyboard. **Cancel**, a tap outside the dialog and back leave it and change nothing. A lock with a default code saved in Home Assistant asks for none.
 
+A Cover card's **Position slider** fills as the cover opens. Turn on **Invert slider** under it to fill it as the cover closes, so the fill shows how much of the window is covered, as for a roller shutter. The position sent to Home Assistant and read by a screen reader stays the same. In a dashboard's code the key is `invert_position`.
+
 A fan's Tile card can show **Fan speed** under its name. A fan with four speeds or fewer gets a button for off and one for each speed, with the speed it runs at filled in. A fan with more speeds gets a bar to drag, which stops at the nearest speed. A fan's more info has the same bar and a power button. A fan with no speed control keeps its on and off toggle.
 
 A lock shows its state's color whether it is locked or not: green while locked, red while unlocked or jammed and orange while it locks or unlocks. A battery sensor is green from 70%, orange from 30% and red under that, and its icon follows the charge. Both apply in every theme and on Tile, Pill, Entities, Glance and Badges cards. [Colors by state](#colors-by-state) replaces these colors with others.

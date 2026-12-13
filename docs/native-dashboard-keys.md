@@ -376,6 +376,7 @@ Takes any other key too, for its templates to read as `config`.
 | `secondary_info` | `state`, `last-changed`, `none` |
 | `show_buttons_control` | `true` or `false` |
 | `show_position_control` | `true` or `false` |
+| `invert_position` | `true` or `false` |
 | `show_tilt_position_control` | `true` or `false` |
 | `opens` | `left`, `right`, `both`, `up`, `down` |
 | `confirmation` | object |

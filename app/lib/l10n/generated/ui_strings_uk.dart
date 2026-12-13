@@ -11826,6 +11826,9 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsCoverPosition => 'Повзунок положення';
 
   @override
+  String get nativeDashboardsCoverInvertPosition => 'Інвертувати повзунок';
+
+  @override
   String get nativeDashboardsCoverTilt => 'Повзунок нахилу';
 
   @override

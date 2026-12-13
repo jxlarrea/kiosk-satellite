@@ -11916,6 +11916,9 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsCoverPosition => 'Curseur de position';
 
   @override
+  String get nativeDashboardsCoverInvertPosition => 'Inverser le curseur';
+
+  @override
   String get nativeDashboardsCoverTilt => 'Curseur d\'inclinaison';
 
   @override

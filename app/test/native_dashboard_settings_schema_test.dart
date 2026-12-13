@@ -857,6 +857,19 @@ void main() {
     expect(asks['confirmation'], {'text': 'Open the garage?', 'close': true});
     expect(of(asks, 'confirm_close').apply!(false), buttons);
 
+    // Invert slider shows under the position slider and is kept only on.
+    expect(ids(cover), isNot(contains('invert_position')));
+    final slider = {...cover, 'show_position_control': true};
+    final invert = of(slider, 'invert_position');
+    expect(
+      (invert.kind, invert.title, invert.value, invert.parent),
+      ('switch', 'Invert slider', false, 'show_position_control'),
+    );
+    final inverted = invert.apply!(true);
+    expect(inverted['invert_position'], isTrue);
+    expect(of(inverted, 'invert_position').value, isTrue);
+    expect(of(inverted, 'invert_position').apply!(false), slider);
+
     // A Tile: the same rows under its Cover open and close feature, kept
     // on the feature.
     const f = 'cover-open-close';

@@ -11194,6 +11194,9 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsCoverPosition => '位置滑块';
 
   @override
+  String get nativeDashboardsCoverInvertPosition => '反转滑块';
+
+  @override
   String get nativeDashboardsCoverTilt => '倾斜滑块';
 
   @override
@@ -30043,6 +30046,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsCoverPosition => '位置滑块';
+
+  @override
+  String get nativeDashboardsCoverInvertPosition => '反转滑块';
 
   @override
   String get nativeDashboardsCoverTilt => '倾斜滑块';

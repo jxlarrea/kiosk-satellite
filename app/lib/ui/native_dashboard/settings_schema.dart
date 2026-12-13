@@ -2003,6 +2003,15 @@ List<SettingGroup> cardSettings(
       ('show_tilt_position_control', l.nativeDashboardsCoverTilt),
     ])
       toggle(key, title, on: card[key] == true, store: (v) => v ? true : null),
+    // A position slider that fills as the cover closes.
+    if (card['show_position_control'] == true)
+      toggle(
+        'invert_position',
+        l.nativeDashboardsCoverInvertPosition,
+        on: card['invert_position'] == true,
+        store: (v) => v ? true : null,
+        parent: 'show_position_control',
+      ),
     // The buttons that ask first, while the card shows its buttons.
     if (card['show_buttons_control'] == true)
       ...coverConfirm(

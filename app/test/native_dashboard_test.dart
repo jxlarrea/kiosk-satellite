@@ -7619,6 +7619,68 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('an inverted position slider fills as the cover closes', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          // A shutter a quarter open, and one that only says it is closed.
+          'cover.shutter': {
+            's': 'open',
+            'a': {
+              'friendly_name': 'Shutter',
+              'device_class': 'shutter',
+              'supported_features': 15,
+              'current_position': 25,
+            },
+          },
+          'cover.blind': {
+            's': 'closed',
+            'a': {'friendly_name': 'Blind', 'supported_features': 15},
+          },
+        },
+      });
+      Map<String, Object?> card(String entity, {bool? invert}) => {
+        'type': 'cover',
+        'entity': entity,
+        'show_position_control': true,
+        'invert_position': ?invert,
+      };
+      FeatureSlider slider() =>
+          tester.widget<FeatureSlider>(find.byType(FeatureSlider));
+      Future<void> slide(double fraction) async {
+        final bar = tester.getRect(find.byType(FeatureSlider));
+        await tester.tapAt(
+          Offset(bar.left + bar.width * fraction, bar.center.dy),
+        );
+        await tester.pump();
+      }
+
+      // Not set: the slider fills as the cover opens, as it always did.
+      await pumpCard(tester, card('cover.shutter'));
+      expect(slider().value, closeTo(.25, .001));
+      expect(slider().describe, isNull);
+
+      // Inverted: three quarters covered is three quarters full, and a
+      // screen reader still hears the position.
+      await pumpCard(tester, card('cover.shutter', invert: true));
+      expect(slider().value, closeTo(.75, .001));
+      expect(slider().describe!(.75), '25%');
+      // A tap a fifth of the way along covers a fifth of the window.
+      await slide(.2);
+      expect(
+        socket.calls.last,
+        'cover.set_cover_position cover.shutter {position: 80}',
+      );
+
+      // A closed cover with no position is a full slider.
+      await pumpCard(tester, card('cover.blind', invert: true));
+      expect(slider().value, 1);
+      await pumpCard(tester, card('cover.blind', invert: false));
+      expect(slider().value, 0);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a cover\'s Open and Close buttons ask first where set, and '
         'Stop never does', (tester) async {
       manager.entities.applyCompressed({

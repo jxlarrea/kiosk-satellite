@@ -97,6 +97,7 @@
   "nativeDashboardsControls": "Điều khiển",
   "nativeDashboardsCoverButtons": "Nút bấm",
   "nativeDashboardsCoverPosition": "Thanh trượt vị trí",
+  "nativeDashboardsCoverInvertPosition": "Đảo ngược thanh trượt",
   "nativeDashboardsCoverTilt": "Thanh trượt độ nghiêng",
   "nativeDashboardsViewOrder": "Thứ tự chế độ xem",
   "nativeDashboardsMargins": "Lề",

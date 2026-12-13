@@ -223,6 +223,7 @@
   "nativeDashboardsControls": "Steuerung",
   "nativeDashboardsCoverButtons": "Tasten",
   "nativeDashboardsCoverPosition": "Positionsregler",
+  "nativeDashboardsCoverInvertPosition": "Regler umkehren",
   "nativeDashboardsCoverTilt": "Neigungsregler",
   "nativeDashboardsGraph": "Diagramm",
   "nativeDashboardsLayout": "Layout",

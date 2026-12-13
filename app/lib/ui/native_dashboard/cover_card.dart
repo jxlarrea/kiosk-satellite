@@ -276,15 +276,21 @@ class _CoverCardState extends State<CoverCard> {
     final tilt = (s?.attributes['current_tilt_position'] as num?)?.toDouble();
     switch (mode) {
       case 'position':
+        // An inverted slider fills as the cover closes, so the fill is
+        // the part of the window it covers. The position sent and read
+        // out stays the cover's own.
+        final invert = card.config['invert_position'] == true;
+        double flip(double v) => invert ? 1 - v : v;
         return FeatureSlider(
           scope: scope,
-          value: ((position ?? (s?.state == 'open' ? 100 : 0)) / 100).clamp(
-            0,
-            1,
+          value: flip(
+            ((position ?? (s?.state == 'open' ? 100 : 0)) / 100).clamp(0, 1),
           ),
           color: color,
-          onSet: (v) =>
-              _call('set_cover_position', {'position': (v * 100).round()}),
+          describe: invert ? (v) => '${(flip(v) * 100).round()}%' : null,
+          onSet: (v) => _call('set_cover_position', {
+            'position': (flip(v) * 100).round(),
+          }),
         );
       case 'tilt':
         return FeatureSlider(

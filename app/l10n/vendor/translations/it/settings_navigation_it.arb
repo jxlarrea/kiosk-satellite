@@ -223,6 +223,7 @@
   "nativeDashboardsControls": "Controlli",
   "nativeDashboardsCoverButtons": "Pulsanti",
   "nativeDashboardsCoverPosition": "Cursore della posizione",
+  "nativeDashboardsCoverInvertPosition": "Inverti il cursore",
   "nativeDashboardsCoverTilt": "Cursore dell'inclinazione",
   "nativeDashboardsGraph": "Grafico",
   "nativeDashboardsLayout": "Disposizione",

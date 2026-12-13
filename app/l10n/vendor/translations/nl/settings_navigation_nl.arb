@@ -223,6 +223,7 @@
   "nativeDashboardsControls": "Bediening",
   "nativeDashboardsCoverButtons": "Knoppen",
   "nativeDashboardsCoverPosition": "Positieschuif",
+  "nativeDashboardsCoverInvertPosition": "Schuif omkeren",
   "nativeDashboardsCoverTilt": "Kantelschuif",
   "nativeDashboardsGraph": "Grafiek",
   "nativeDashboardsLayout": "Indeling",

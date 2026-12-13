@@ -11914,6 +11914,9 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsCoverPosition => 'Deslizador de posición';
 
   @override
+  String get nativeDashboardsCoverInvertPosition => 'Invertir deslizador';
+
+  @override
   String get nativeDashboardsCoverTilt => 'Deslizador de inclinación';
 
   @override

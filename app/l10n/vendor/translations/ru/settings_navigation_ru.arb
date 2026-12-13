@@ -223,6 +223,7 @@
   "nativeDashboardsControls": "Управление",
   "nativeDashboardsCoverButtons": "Кнопки",
   "nativeDashboardsCoverPosition": "Ползунок положения",
+  "nativeDashboardsCoverInvertPosition": "Инвертировать ползунок",
   "nativeDashboardsCoverTilt": "Ползунок наклона",
   "nativeDashboardsGraph": "График",
   "nativeDashboardsLayout": "Расположение",

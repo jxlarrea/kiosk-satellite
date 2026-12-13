@@ -267,6 +267,7 @@ final _samples = <String, Map<String, Object?>>{
     'secondary_info': 'last-changed',
     'show_buttons_control': true,
     'show_position_control': true,
+    'invert_position': true,
     'show_tilt_position_control': true,
     'opens': 'both',
     'confirmation': {'open': true, 'close': true, 'text': 'Move it?'},

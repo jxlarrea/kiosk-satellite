@@ -614,6 +614,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'secondary_info': Field('s', values: ['state', 'last-changed', 'none']),
     'show_buttons_control': _flag,
     'show_position_control': _flag,
+    'invert_position': _flag,
     'show_tilt_position_control': _flag,
     'opens': Field('s', values: ['left', 'right', 'both', 'up', 'down']),
     'confirmation': _coverConfirmation,

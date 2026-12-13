@@ -11701,6 +11701,9 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsCoverPosition => 'Position slider';
 
   @override
+  String get nativeDashboardsCoverInvertPosition => 'Invert slider';
+
+  @override
   String get nativeDashboardsCoverTilt => 'Tilt slider';
 
   @override

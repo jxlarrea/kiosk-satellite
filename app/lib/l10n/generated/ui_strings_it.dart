@@ -11889,6 +11889,9 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsCoverPosition => 'Cursore della posizione';
 
   @override
+  String get nativeDashboardsCoverInvertPosition => 'Inverti il cursore';
+
+  @override
   String get nativeDashboardsCoverTilt => 'Cursore dell\'inclinazione';
 
   @override

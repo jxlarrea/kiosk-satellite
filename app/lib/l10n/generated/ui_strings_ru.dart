@@ -11804,6 +11804,9 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsCoverPosition => 'Ползунок положения';
 
   @override
+  String get nativeDashboardsCoverInvertPosition => 'Инвертировать ползунок';
+
+  @override
   String get nativeDashboardsCoverTilt => 'Ползунок наклона';
 
   @override

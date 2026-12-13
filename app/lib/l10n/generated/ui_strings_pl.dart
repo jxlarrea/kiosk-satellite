@@ -11841,6 +11841,9 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsCoverPosition => 'Suwak położenia';
 
   @override
+  String get nativeDashboardsCoverInvertPosition => 'Odwróć suwak';
+
+  @override
   String get nativeDashboardsCoverTilt => 'Suwak nachylenia';
 
   @override

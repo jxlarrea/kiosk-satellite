@@ -11843,6 +11843,9 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsCoverPosition => 'Positieschuif';
 
   @override
+  String get nativeDashboardsCoverInvertPosition => 'Schuif omkeren';
+
+  @override
   String get nativeDashboardsCoverTilt => 'Kantelschuif';
 
   @override
