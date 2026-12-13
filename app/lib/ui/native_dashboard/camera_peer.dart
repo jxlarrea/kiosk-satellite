@@ -187,7 +187,7 @@ class CameraPeer {
           'iceServers': servers,
       });
       if (_closed) {
-        await pc.close();
+        await pc.dispose();
         return;
       }
       _pc = pc;
@@ -549,7 +549,7 @@ class CameraPeer {
       renderer.srcObject = null;
     } catch (_) {}
     await _closeSignal?.call().catchError((Object _) {});
-    await pc?.close().catchError((Object _) {});
+    await pc?.dispose().catchError((Object _) {});
     await renderer.dispose().catchError((Object _) {});
     showing.dispose();
   }

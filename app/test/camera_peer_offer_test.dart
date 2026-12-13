@@ -23,6 +23,9 @@ class _Platform {
   /// Whether the camera's answer was taken.
   bool answered = false;
 
+  /// The peer connections released for good.
+  final disposed = <String>[];
+
   static const _method = MethodChannel('FlutterWebRTC.Method');
   static const _events = [
     'FlutterWebRTC/Texture1',
@@ -102,6 +105,8 @@ class _Platform {
           });
         case 'setRemoteDescription':
           answered = true;
+        case 'peerConnectionDispose':
+          disposed.add('${args['peerConnectionId']}');
         case 'getReceivers':
           return {
             'receivers': [
@@ -256,6 +261,13 @@ void main() {
     await connect(null, audio: true);
     expect(platform.asked, ['video', 'audio']);
     expect(platform.silenced, isEmpty);
+  });
+
+  test('a closed connection is released, not only closed', () async {
+    // A peer connection that is closed and not disposed stays with the
+    // platform for as long as the app runs, with what it allocated.
+    await connect(null, audio: false);
+    expect(platform.disposed, ['pc']);
   });
 
   test('the data channel a configuration names', () {
