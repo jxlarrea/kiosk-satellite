@@ -87,8 +87,8 @@ With **Animate effects** off, each one holds a single still frame.
 
 With [ESPHome](esphome.md) on, LED Control shows up in Home Assistant as three entities:
 
-- **LED Control** is a light. Turning it on or off switches **Enable LED Control**, and its brightness sets the page's **Brightness**. The brightness moves in 5% steps and never goes below 5%. Use it to turn the lights off at night, the muted light included, or to dim them.
-- **LED Control Idle** is a light. Turning it on or off switches **Light up when idle**, and its brightness and color set the group's **Brightness** and **Color**. The brightness moves in 5% steps and never goes below 5%. Its effect list has every [idle effect](#idle-effects), so an automation can set the color, brightness and effect in one `light.turn_on` action. The effect name is not case sensitive.
+- **LED Control** is a light. Turning it on or off switches **Enable LED Control**, and its brightness sets the page's **Brightness**. The brightness moves in 1% steps and never goes below 5%. Use it to turn the lights off at night, the muted light included, or to dim them.
+- **LED Control Idle** is a light. Turning it on or off switches **Light up when idle**, and its brightness and color set the group's **Brightness** and **Color**. The brightness moves in 1% steps and never goes below 5%. Its effect list has every [idle effect](#idle-effects), so an automation can set the color, brightness and effect in one `light.turn_on` action. The effect name is not case sensitive.
 - **LED Control Idle Effect** is a select with the same effects.
 
 All three stay listed while **Enable LED Control** is off. A change from Home Assistant does not show a preview on the lights, so an automation that dims them at night does not light them up first.

@@ -10,6 +10,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 - **Volume range for media player sliders on native dashboards (#1895).** A Pill card's slider and a Tile card's **Media player volume slider** always covered the whole volume, so a drag to the far end set a speaker to full volume. Both now take **Min** and **Max** in percent. With **Max** at 50, the slider covers 0% to 50% and its far end sets 50%. A volume set past either end elsewhere shows at that end and is not changed until the slider is moved. While dragged, a Pill card shows the volume it sets. Without **Min** and **Max**, both cover 0% to 100% as before. In a dashboard's code the keys are `min_value`, `max_value` and `step` on the Pill card and on the Tile feature.
 
 ### Changed
+- **Brightness in 1% steps (#1898).** Every brightness slider moved in 5% steps, so a screensaver could not be set to 2% at night. The screen, adaptive, screensaver, Dim, scheduled screensaver, screen light and LED Control brightness sliders now move in 1% steps on the device and in the remote admin. The **Screensaver brightness level** number in Home Assistant and the **LED Control** lights through ESPHome do the same. The LED lights still never go below 5%.
 - **More natural skies in Weather Mood.** Clouds have softer edges and more depth, especially in the light at sunrise and sunset. Wind streaks take less CPU time to draw, particularly on the Echo Show 5 with the Legacy renderer.
 
 ### Fixed

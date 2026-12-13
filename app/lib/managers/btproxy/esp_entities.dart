@@ -436,6 +436,7 @@ class EspEntitySurface {
       'mdi:brightness-6',
       defs.screensaverBrightnessLevel,
       fraction: true,
+      step: 1,
     ),
     // The idle timeout in seconds (issue #516): an automation can cut it
     // short at night and stretch it back by day. A box rather than a
@@ -547,12 +548,15 @@ class EspEntitySurface {
     ),
   };
 
-  /// A 0-100 percent slider in 5% steps.
+  /// A 0-100 percent slider, in 5% steps unless [step] says otherwise.
+  /// Brightness takes 1% steps, the same as its settings slider: the low
+  /// end is where a night screensaver is tuned.
   static _SettingNumber _percent(
     String name,
     String icon,
     defs.SettingDef<num> def, {
     bool fraction = false,
+    num step = 5,
   }) => (
     name: name,
     icon: icon,
@@ -560,7 +564,7 @@ class EspEntitySurface {
     fraction: fraction,
     min: 0,
     max: 100,
-    step: 5,
+    step: step,
     unit: '%',
     deviceClass: null,
     mode: 2,

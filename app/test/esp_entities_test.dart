@@ -1746,11 +1746,11 @@ void main() {
 
       await surface.handleCommand('led_control', {
         'on': true,
-        'brightness': 0.33,
+        'brightness': 0.333,
       });
       expect(settings.get(defs.ledEnabled), isTrue);
-      expect(settings.get(defs.ledBrightness), 35);
-      expect(led(), {'on': true, 'brightness': 0.35});
+      expect(settings.get(defs.ledBrightness), 33);
+      expect(led(), {'on': true, 'brightness': 0.33});
 
       // Dimmed all the way down, the lights still show at the lowest step.
       await surface.handleCommand('led_control', {'brightness': 0.0});
@@ -1778,18 +1778,18 @@ void main() {
 
       await surface.handleCommand('led_idle', {
         'on': true,
-        'brightness': 0.52,
+        'brightness': 0.524,
         'red': 1.0,
         'green': 0.5,
         'blue': 0.0,
       });
       expect(settings.get(defs.ledIdleEnabled), isTrue);
-      expect(settings.get(defs.ledIdleBrightness), 50);
+      expect(settings.get(defs.ledIdleBrightness), 52);
       expect(settings.get(defs.ledIdleLightColor), '255,128,0');
       expect(led(), {
         'on': true,
         'effect': 'Solid',
-        'brightness': 0.5,
+        'brightness': 0.52,
         'red': 1.0,
         'green': 128 / 255,
         'blue': 0.0,
@@ -2356,6 +2356,19 @@ void main() {
     expect(pushed, contains(('screensaver_timeout', 600)));
   });
 
+  test('screensaver brightness level moves in 1% steps, volumes in 5% '
+      '(issue #1898)', () async {
+    final catalog = await surface.build();
+    final brightness = catalog.firstWhere(
+      (e) => e['objectId'] == 'screensaver_brightness_level',
+    );
+    expect(brightness['min'], 0);
+    expect(brightness['max'], 100);
+    expect(brightness['step'], 1);
+    final volume = catalog.firstWhere((e) => e['objectId'] == 'media_volume');
+    expect(volume['step'], 5);
+  });
+
   test(
     'screensaver timeout is a seconds box clamped to its own range',
     () async {
@@ -2911,7 +2924,7 @@ void main() {
           {'source': 'music_assistant', 'id': 'patio', 'name': 'Patio'},
         );
         expect(executed.last.$1, 'mediaPlayerMove');
-      expect(executed.last.$2, {'player': 'Patio'});
+        expect(executed.last.$2, {'player': 'Patio'});
         // What the kiosk refused reaches the automation as the error.
         refuse = 'Nothing from Music Assistant to move.';
         await expectLater(

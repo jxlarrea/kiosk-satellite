@@ -6004,8 +6004,11 @@ class _ScheduleEditorState extends State<_ScheduleEditor> {
                           Expanded(
                             child: Slider(
                               value: level.clamp(0.0, 1.0),
-                              onChanged: (v) =>
-                                  setDialogState(() => entry['brightness'] = v),
+                              divisions: 100,
+                              onChanged: (v) => setDialogState(
+                                () => entry['brightness'] =
+                                    (v * 100).round() / 100,
+                              ),
                             ),
                           ),
                           SizedBox(

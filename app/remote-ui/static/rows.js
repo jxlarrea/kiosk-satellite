@@ -1071,7 +1071,7 @@ export function settingRow(s) {
       brightLine.style.cssText = 'display:flex; align-items:center; gap:10px;';
       const rng = document.createElement('input');
       rng.type = 'range'; rng.className = 'range';
-      rng.min = '0'; rng.max = '100'; rng.step = '5';
+      rng.min = '0'; rng.max = '100'; rng.step = '1';
       rng.value = String(Math.round((hasLevel ? start.brightness : globalLevel) * 100));
       rng.style.cssText = 'flex:1;';
       const pct = document.createElement('span');
