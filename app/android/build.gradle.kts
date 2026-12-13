@@ -3,14 +3,11 @@ allprojects {
         google()
         mavenCentral()
     }
-    // Keep CameraX on the legacy camera2 backend everywhere. Plugins pull
-    // 1.6.x (mobile_scanner asks for 1.6.1), whose Camera2Config is the
-    // camera-pipe rewrite with no way back to the old implementation; on
-    // some LIMITED-level camera HALs that backend burns a full core while
-    // the motion camera is bound (issue #164). Forcing the version at
-    // resolution time also makes plugins compile against 1.5.1, so an API
-    // they need that 1.5.1 lacks fails the build instead of crashing at
-    // runtime. Keep in lockstep with cameraxVersion in app/build.gradle.kts.
+    // Keep CameraX on the legacy camera2 backend everywhere. 1.6.x replaced
+    // Camera2Config with the camera-pipe rewrite with no way back to the old
+    // implementation. On some LIMITED-level camera HALs that backend
+    // burns a full core while the motion camera is bound (issue #164). Keep
+    // in lockstep with cameraxVersion in app/build.gradle.kts.
     configurations.all {
         resolutionStrategy {
             force(

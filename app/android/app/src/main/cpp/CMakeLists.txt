@@ -5,6 +5,15 @@
 cmake_minimum_required(VERSION 3.22)
 project(kiosk_satellite_native LANGUAGES C CXX ASM)
 
+# Hide internal symbols across static dependencies so the linker drops
+# unreferenced functions, data and symbol tables while keeping JNIEXPORT
+# and explicit default-visibility FFI entry points.
+set(CMAKE_C_VISIBILITY_PRESET hidden)
+set(CMAKE_CXX_VISIBILITY_PRESET hidden)
+set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
+add_compile_options(-ffunction-sections -fdata-sections)
+add_link_options(-Wl,--gc-sections -Wl,--exclude-libs,ALL)
+
 include(FetchContent)
 
 # v0.7.0
@@ -82,6 +91,35 @@ add_library(kiosk_wake_fft SHARED
 target_compile_features(kiosk_wake_fft PRIVATE cxx_std_17)
 target_compile_options(kiosk_wake_fft PRIVATE
     -Wall -Wextra -fno-fast-math -ffp-contract=off)
+
+# QR and 1D/2D barcode reader (BarcodeScanner.kt) backed by zxing-cpp v2.3.0.
+# Writers stay available as static objects only for EXCLUDE_FROM_ALL tests.
+# --gc-sections strips all unreferenced writer code out of libkiosk_barcode.so.
+set(ZXING_READERS ON CACHE BOOL "" FORCE)
+set(ZXING_WRITERS "OLD" CACHE STRING "" FORCE)
+set(ZXING_USE_BUNDLED_ZINT OFF CACHE BOOL "" FORCE)
+set(ZXING_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(ZXING_BLACKBOX_TESTS OFF CACHE BOOL "" FORCE)
+set(ZXING_UNIT_TESTS OFF CACHE BOOL "" FORCE)
+set(ZXING_PYTHON_MODULE OFF CACHE BOOL "" FORCE)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(
+    zxing_cpp
+    GIT_REPOSITORY https://github.com/zxing-cpp/zxing-cpp.git
+    GIT_TAG        d6068bcebeb8fd9f0d35a99b00d202be86a14dbe
+)
+FetchContent_MakeAvailable(zxing_cpp)
+
+add_library(kiosk_barcode SHARED barcode_jni.cpp)
+target_compile_features(kiosk_barcode PRIVATE cxx_std_20)
+target_compile_options(kiosk_barcode PRIVATE -Wall -Wextra)
+target_link_libraries(kiosk_barcode PRIVATE ZXing::ZXing ${log-lib})
+
+# Standalone barcode decoder check. Build this target explicitly and run it on Android.
+add_executable(kiosk_barcode_test EXCLUDE_FROM_ALL
+    ../../test/cpp/barcode_decode_test.cpp)
+target_compile_features(kiosk_barcode_test PRIVATE cxx_std_20)
+target_link_libraries(kiosk_barcode_test PRIVATE ZXing::ZXing)
 
 # Software echo cancellation for realtime conversations (SoftwareEcho.kt):
 # WebRTC's audio processing module and a JNI bridge.

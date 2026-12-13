@@ -18,6 +18,7 @@ import '../../core/headless.dart';
 import '../../core/command_registry.dart';
 import '../../core/events.dart';
 import '../../core/manager.dart';
+import '../../l10n/generated/ui_strings.dart';
 import '../intercom/intercom_routes.dart';
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
@@ -1675,6 +1676,13 @@ class RemoteManager extends Manager {
         files[key.substring(prefix.length)] = bytes;
         hashed.add(bytes);
       }
+      final compressedCatalogs = await UiStrings.loadCompressedCatalogs(
+        _assetBundle,
+      );
+      for (final entry in compressedCatalogs.entries) {
+        hashed.add(utf8.encode(entry.key));
+        hashed.add(entry.value);
+      }
       final version = md5
           .convert(hashed.takeBytes())
           .toString()
@@ -1697,11 +1705,14 @@ class RemoteManager extends Manager {
         );
       }
       final page = index.replaceAll('__KSV__', version);
-      // Off the UI isolate: deflating the bundle takes a noticeable slice
-      // of a low-end panel's core, and the kiosk keeps drawing meanwhile.
-      final gzipped = await Isolate.run(
-        () => _gzipAll({...files, _indexKey: utf8.encode(page)}),
-      );
+      // Off the UI isolate, inflate the catalogs and deflate the static bundle
+      // so the kiosk keeps drawing without dropping frames on low-end panels.
+      final (catalogsJs, gzipped) = await Isolate.run(() {
+        final js = UiStrings.encodeCatalogsJsFromCompressed(compressedCatalogs);
+        final all = {...files, 'catalogs.js': js, _indexKey: utf8.encode(page)};
+        return (js, _gzipAll(all));
+      });
+      files['catalogs.js'] = catalogsJs;
       // Publish only the complete bundle so a failed load exposes no partial files.
       _staticFiles.addAll(files);
       _indexHtml = page;

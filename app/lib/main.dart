@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'app_container.dart';
 import 'core/app_identity.dart';
 import 'core/app_locales.dart';
+import 'l10n/generated/ui_strings.dart';
 import 'core/certificate_log.dart';
 import 'core/error_log.dart';
 import 'core/events.dart';
@@ -33,6 +34,7 @@ import 'package:kiosk_satellite/core/lifecycle.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await UiStrings.ensureInitialized();
 
   // The engine's decoded-image cache defaults to 100MB — a quarter of a
   // low-RAM device's whole app budget, sitting alongside the Chromium

@@ -2,10 +2,10 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:kiosk_satellite/core/app_locales.dart';
 import 'package:kiosk_satellite/l10n/generated/ui_strings.dart';
 import 'package:kiosk_satellite/l10n/generated/ui_strings_en.dart';
+import 'package:kiosk_satellite/ui/code_scanner.dart';
 import 'package:kiosk_satellite/ui/token_qr_scanner.dart';
 
 class _Spanish extends UiStringsEn {
@@ -42,8 +42,8 @@ class _Delegate extends LocalizationsDelegate<UiStrings> {
   bool shouldReload(_Delegate old) => false;
 }
 
-class _Scanner extends MobileScannerPlatform {
-  final captures = StreamController<BarcodeCapture?>.broadcast();
+class _Scanner extends BarcodeScannerBackend {
+  final captures = StreamController<List<ScannedBarcode>>.broadcast();
   final torch = StreamController<TorchState>.broadcast();
   var starts = 0;
   var toggles = 0;
@@ -52,46 +52,47 @@ class _Scanner extends MobileScannerPlatform {
   var cameras = 2;
   final missing = <CameraFacing>{};
   Completer<void>? startGate;
+
   @override
-  Stream<BarcodeCapture?> get barcodesStream => captures.stream;
+  Stream<List<ScannedBarcode>> get barcodes => captures.stream;
+
   @override
-  Stream<TorchState> get torchStateStream => torch.stream;
+  Stream<TorchState> get torchState => torch.stream;
+
   @override
-  Stream<double> get zoomScaleStateStream => const Stream.empty();
-  @override
-  Widget buildCameraView() => const ColoredBox(color: Colors.black);
-  @override
-  Future<MobileScannerViewAttributes> start(StartOptions options) async {
+  Future<BarcodeScannerSession> start({
+    required CameraFacing facing,
+    required List<BarcodeFormat> formats,
+  }) async {
     starts++;
-    directions.add(options.cameraDirection);
-    expectSync(options.formats, [BarcodeFormat.qrCode]);
+    directions.add(facing);
+    expectSync(formats, [BarcodeFormat.qrCode]);
     await startGate?.future;
     if (failed) {
-      throw const MobileScannerException(
-        errorCode: MobileScannerErrorCode.permissionDenied,
-      );
+      throw const BarcodeScannerException('permission');
     }
-    if (missing.contains(options.cameraDirection)) {
-      throw const MobileScannerException(
-        errorCode: MobileScannerErrorCode.unsupported,
-      );
+    if (missing.contains(facing)) {
+      throw const BarcodeScannerException('unsupported');
     }
-    return MobileScannerViewAttributes(
-      cameraDirection: options.cameraDirection,
-      numberOfCameras: cameras,
-      currentTorchMode: options.cameraDirection == CameraFacing.front
+    return BarcodeScannerSession(
+      facing: facing,
+      availableCameras: cameras,
+      torch: facing == CameraFacing.front
           ? TorchState.unavailable
           : TorchState.off,
-      size: const Size(320, 600),
+      transform: const BarcodePreviewTransform(
+        bufferWidth: 1280,
+        bufferHeight: 720,
+        rotationDegrees: 0,
+        mirror: false,
+        handlesCropAndRotation: false,
+      ),
     );
   }
 
   @override
   Future<void> stop() async {}
-  @override
-  Future<void> dispose() async {}
-  @override
-  Future<void> updateScanWindow(Rect? window) async {}
+
   @override
   Future<void> toggleTorch() async {
     toggles++;
@@ -109,7 +110,7 @@ void main() {
   late ValueNotifier<Locale> language;
   setUp(() {
     scanner = _Scanner();
-    MobileScannerPlatform.instance = scanner;
+    BarcodeScannerBackend.instance = scanner;
     language = ValueNotifier(const Locale('es'));
   });
   tearDown(() async {
@@ -117,6 +118,30 @@ void main() {
     await scanner.captures.close();
     await scanner.torch.close();
   });
+
+  test('codeScanFormats maps all 13 plugin SDK formats and bitmasks', () {
+    const allNames = [
+      'qr_code',
+      'aztec',
+      'data_matrix',
+      'pdf417',
+      'ean_13',
+      'ean_8',
+      'upc_a',
+      'upc_e',
+      'code_128',
+      'code_39',
+      'code_93',
+      'codabar',
+      'itf',
+    ];
+    final parsed = codeScanFormats(allNames);
+    expect(parsed, hasLength(13));
+    expect(parsed.map((f) => f.sdkName).toList(), allNames);
+    expect(barcodeFormatMask(const []), 0);
+    expect(barcodeFormatMask(parsed), (1 << 13) - 1);
+  });
+
   Future<void> show(
     WidgetTester tester,
     void Function(String?) result, {
@@ -195,14 +220,10 @@ void main() {
       await tester.tap(action('Cambiar de cámara'));
       await tester.pumpAndSettle();
       expect(scanner.directions.last, CameraFacing.front);
-      scanner.captures.add(
-        const BarcodeCapture(
-          barcodes: [
-            Barcode(rawValue: '  Raw.Token+KeepCase  '),
-            Barcode(rawValue: 'second'),
-          ],
-        ),
-      );
+      scanner.captures.add(const [
+        ScannedBarcode(value: '  Raw.Token+KeepCase  '),
+        ScannedBarcode(value: 'second'),
+      ]);
       await tester.pumpAndSettle();
       expect(result, 'Raw.Token+KeepCase');
       expect(returns, 1);
@@ -306,19 +327,23 @@ void main() {
     Color background() =>
         tester.widget<Scaffold>(find.byType(Scaffold).last).backgroundColor!;
     expect(background(), Colors.black);
-    expect(tester.getSize(find.byType(MobileScanner)), const Size(320, 600));
+    expect(
+      tester.getSize(find.byType(CodeScannerPreview)),
+      const Size(320, 600),
+    );
     await tester.tap(action('Encender la luz de pantalla'));
     await tester.pumpAndSettle();
     expect(background(), Colors.white);
     // A QR code scan keeps a square preview, scaled down on a small screen.
-    expect(tester.getSize(find.byType(MobileScanner)), const Size(144, 144));
+    expect(
+      tester.getSize(find.byType(CodeScannerPreview)),
+      const Size(144, 144),
+    );
     expect(find.byTooltip('Apagar la luz de pantalla'), findsOneWidget);
     expect(lights, [true]);
     expect(bright, [true]);
     expect(scanner.starts, 1);
-    scanner.captures.add(
-      const BarcodeCapture(barcodes: [Barcode(rawValue: '0012345')]),
-    );
+    scanner.captures.add(const [ScannedBarcode(value: '0012345')]);
     await tester.pumpAndSettle();
     expect(result, '0012345');
     expect(bright, [true, false], reason: 'a read lets go of the panel');
@@ -336,11 +361,17 @@ void main() {
       onScreenLight: lights.add,
       lightScreen: bright.add,
     );
-    expect(tester.getSize(find.byType(MobileScanner)), const Size(144, 144));
+    expect(
+      tester.getSize(find.byType(CodeScannerPreview)),
+      const Size(144, 144),
+    );
     expect(bright, [true]);
     await tester.tap(action('Apagar la luz de pantalla'));
     await tester.pumpAndSettle();
-    expect(tester.getSize(find.byType(MobileScanner)), const Size(320, 600));
+    expect(
+      tester.getSize(find.byType(CodeScannerPreview)),
+      const Size(320, 600),
+    );
     expect(lights, [false]);
     expect(bright, [true, false]);
     expect(scanner.starts, 1);

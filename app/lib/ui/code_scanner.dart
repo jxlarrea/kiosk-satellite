@@ -2,10 +2,35 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:flutter/services.dart';
 
-import 'theme.dart';
 import '../l10n/messages.dart';
+import 'theme.dart';
+
+enum CameraFacing { front, back }
+
+enum TorchState { unavailable, off, on }
+
+enum BarcodeFormat {
+  qrCode(1 << 0, 'qr_code'),
+  aztec(1 << 1, 'aztec'),
+  dataMatrix(1 << 2, 'data_matrix'),
+  pdf417(1 << 3, 'pdf417'),
+  ean13(1 << 4, 'ean_13'),
+  ean8(1 << 5, 'ean_8'),
+  upcA(1 << 6, 'upc_a'),
+  upcE(1 << 7, 'upc_e'),
+  code128(1 << 8, 'code_128'),
+  code39(1 << 9, 'code_39'),
+  code93(1 << 10, 'code_93'),
+  codabar(1 << 11, 'codabar'),
+  itf(1 << 12, 'itf');
+
+  const BarcodeFormat(this.bit, this.sdkName);
+
+  final int bit;
+  final String sdkName;
+}
 
 /// What a scan ended with: the code and its format, or why there is none.
 /// The format and error names are the plugin SDK's.
@@ -23,28 +48,227 @@ class CodeScanOutcome {
       : {'ok': false, 'error': error};
 }
 
-/// The SDK's format names by ML Kit's format values.
-const _formatNames = {
-  256: 'qr_code',
-  4096: 'aztec',
-  16: 'data_matrix',
-  2048: 'pdf417',
-  32: 'ean_13',
-  64: 'ean_8',
-  512: 'upc_a',
-  1024: 'upc_e',
-  1: 'code_128',
-  2: 'code_39',
-  4: 'code_93',
-  8: 'codabar',
-  128: 'itf',
-};
-
 /// The scanner formats for SDK format names. Empty reads every format.
 List<BarcodeFormat> codeScanFormats(List<String> names) => [
-  for (final entry in _formatNames.entries)
-    if (names.contains(entry.value)) BarcodeFormat.fromRawValue(entry.key),
+  for (final format in BarcodeFormat.values)
+    if (names.contains(format.sdkName)) format,
 ];
+
+/// Bitmask sent to the native zxing-cpp reader. Zero enables every format.
+int barcodeFormatMask(List<BarcodeFormat> formats) =>
+    formats.fold<int>(0, (mask, format) => mask | format.bit);
+
+class ScannedBarcode {
+  const ScannedBarcode({required this.value, this.format = 'qr_code'});
+
+  final String value;
+  final String format;
+}
+
+class BarcodePreviewTransform {
+  const BarcodePreviewTransform({
+    required this.bufferWidth,
+    required this.bufferHeight,
+    required this.rotationDegrees,
+    required this.mirror,
+    required this.handlesCropAndRotation,
+  });
+
+  final double bufferWidth;
+  final double bufferHeight;
+  final int rotationDegrees;
+  final bool mirror;
+  final bool handlesCropAndRotation;
+}
+
+class BarcodeScannerSession {
+  const BarcodeScannerSession({
+    required this.facing,
+    required this.availableCameras,
+    required this.torch,
+    required this.transform,
+    this.textureId,
+  });
+
+  final int? textureId;
+  final CameraFacing facing;
+  final int availableCameras;
+  final TorchState torch;
+  final BarcodePreviewTransform transform;
+}
+
+class BarcodeScannerException implements Exception {
+  const BarcodeScannerException(this.code, [this.message]);
+
+  final String code;
+  final String? message;
+}
+
+abstract class BarcodeScannerBackend {
+  static BarcodeScannerBackend instance = MethodChannelBarcodeScanner();
+
+  Stream<List<ScannedBarcode>> get barcodes;
+  Stream<TorchState> get torchState;
+  Stream<BarcodePreviewTransform> get transforms => const Stream.empty();
+
+  Future<BarcodeScannerSession> start({
+    required CameraFacing facing,
+    required List<BarcodeFormat> formats,
+  });
+
+  Future<void> toggleTorch();
+
+  Future<void> stop();
+
+  Widget buildPreview(
+    BarcodeScannerSession session,
+    BarcodePreviewTransform transform,
+  ) {
+    final id = session.textureId;
+    if (id == null) return const ColoredBox(color: Colors.black);
+    final rawW = transform.bufferWidth > 0 ? transform.bufferWidth : 1280.0;
+    final rawH = transform.bufferHeight > 0 ? transform.bufferHeight : 720.0;
+    final turns = ((transform.rotationDegrees ~/ 90) % 4 + 4) % 4;
+    if (transform.handlesCropAndRotation) {
+      final swapped = turns.isOdd;
+      return FittedBox(
+        fit: BoxFit.cover,
+        clipBehavior: Clip.hardEdge,
+        child: SizedBox(
+          width: swapped ? rawH : rawW,
+          height: swapped ? rawW : rawH,
+          child: Texture(textureId: id),
+        ),
+      );
+    }
+    Widget view = SizedBox(
+      width: rawW,
+      height: rawH,
+      child: Texture(textureId: id),
+    );
+    if (turns != 0) {
+      view = RotatedBox(quarterTurns: turns, child: view);
+    }
+    if (transform.mirror) {
+      view = Transform.flip(flipX: true, child: view);
+    }
+    return FittedBox(
+      fit: BoxFit.cover,
+      clipBehavior: Clip.hardEdge,
+      child: view,
+    );
+  }
+}
+
+class MethodChannelBarcodeScanner extends BarcodeScannerBackend {
+  MethodChannelBarcodeScanner() {
+    _channel.setMethodCallHandler(_onCall);
+  }
+
+  static const _channel = MethodChannel('kiosk_satellite/barcode_scanner');
+
+  final _barcodes = StreamController<List<ScannedBarcode>>.broadcast();
+  final _torch = StreamController<TorchState>.broadcast();
+  final _transforms = StreamController<BarcodePreviewTransform>.broadcast();
+
+  @override
+  Stream<List<ScannedBarcode>> get barcodes => _barcodes.stream;
+
+  @override
+  Stream<TorchState> get torchState => _torch.stream;
+
+  @override
+  Stream<BarcodePreviewTransform> get transforms => _transforms.stream;
+
+  Future<void> _onCall(MethodCall call) async {
+    switch (call.method) {
+      case 'barcodes':
+        final list = call.arguments as List?;
+        if (list == null || list.isEmpty) return;
+        final parsed = <ScannedBarcode>[];
+        for (final item in list) {
+          if (item is Map) {
+            final value = item['value'];
+            final format = item['format'];
+            if (value is String) {
+              parsed.add(
+                ScannedBarcode(
+                  value: value,
+                  format: format is String ? format : 'unknown',
+                ),
+              );
+            }
+          }
+        }
+        if (parsed.isNotEmpty) _barcodes.add(parsed);
+      case 'torch':
+        _torch.add(_parseTorch(call.arguments as String?));
+      case 'transform':
+        final map = call.arguments as Map?;
+        if (map != null) {
+          _transforms.add(_parseTransform(map));
+        }
+    }
+  }
+
+  static TorchState _parseTorch(String? raw) => switch (raw) {
+    'on' => TorchState.on,
+    'off' => TorchState.off,
+    _ => TorchState.unavailable,
+  };
+
+  static BarcodePreviewTransform _parseTransform(Map<dynamic, dynamic> map) =>
+      BarcodePreviewTransform(
+        bufferWidth: (map['bufferWidth'] as num?)?.toDouble() ?? 1280.0,
+        bufferHeight: (map['bufferHeight'] as num?)?.toDouble() ?? 720.0,
+        rotationDegrees: (map['rotationDegrees'] as num?)?.toInt() ?? 0,
+        mirror: map['mirror'] as bool? ?? false,
+        handlesCropAndRotation: map['handlesCropAndRotation'] as bool? ?? false,
+      );
+
+  @override
+  Future<BarcodeScannerSession> start({
+    required CameraFacing facing,
+    required List<BarcodeFormat> formats,
+  }) async {
+    try {
+      final reply = await _channel.invokeMapMethod<String, Object?>('start', {
+        'facing': facing == CameraFacing.back ? 'back' : 'front',
+        'formatMask': barcodeFormatMask(formats),
+      });
+      if (reply == null) {
+        throw const BarcodeScannerException('camera_failed');
+      }
+      return BarcodeScannerSession(
+        textureId: (reply['textureId'] as num?)?.toInt(),
+        facing: reply['facing'] == 'back'
+            ? CameraFacing.back
+            : CameraFacing.front,
+        availableCameras: (reply['cameras'] as num?)?.toInt() ?? 1,
+        torch: _parseTorch(reply['torch'] as String?),
+        transform: _parseTransform(reply),
+      );
+    } on PlatformException catch (e) {
+      throw BarcodeScannerException(e.code, e.message);
+    }
+  }
+
+  @override
+  Future<void> toggleTorch() => _channel.invokeMethod<void>('toggleTorch');
+
+  @override
+  Future<void> stop() => _channel.invokeMethod<void>('stop');
+}
+
+/// Camera preview surface inside [CodeScanner].
+class CodeScannerPreview extends StatelessWidget {
+  const CodeScannerPreview({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.expand(child: child);
+}
 
 /// Full-screen scanner for QR codes and barcodes. The setup wizard reads
 /// the token QR code Home Assistant shows next to a new long-lived access
@@ -102,15 +326,20 @@ class CodeScanner extends StatefulWidget {
 }
 
 class _CodeScannerState extends State<CodeScanner> {
-  late final _controller = MobileScannerController(
-    facing: widget.facing,
-    formats: widget.formats,
-  );
+  late final BarcodeScannerBackend _backend = BarcodeScannerBackend.instance;
+  StreamSubscription<List<ScannedBarcode>>? _barcodeSub;
+  StreamSubscription<TorchState>? _torchSub;
+  StreamSubscription<BarcodePreviewTransform>? _transformSub;
 
-  /// A capture can carry several frames' worth of hits; pop exactly once.
+  BarcodeScannerSession? _session;
+  BarcodePreviewTransform? _transform;
+  TorchState _torch = TorchState.unavailable;
+  String? _error;
+
+  /// A capture can carry several frames' worth of hits. Pop exactly once.
   bool _done = false;
   bool _switching = false;
-  bool _initialCamera = true;
+  int _epoch = 0;
   late bool _light = widget.screenLight;
   bool _lit = false;
   Timer? _timeout;
@@ -130,7 +359,13 @@ class _CodeScannerState extends State<CodeScanner> {
   @override
   void initState() {
     super.initState();
-    _controller.addListener(_onCameraChanged);
+    _barcodeSub = _backend.barcodes.listen(_onDetect);
+    _torchSub = _backend.torchState.listen((state) {
+      if (mounted && !_done) setState(() => _torch = state);
+    });
+    _transformSub = _backend.transforms.listen((transform) {
+      if (mounted && !_done) setState(() => _transform = transform);
+    });
     final timeout = widget.timeout;
     if (timeout != null) {
       _timeout = Timer(
@@ -140,6 +375,7 @@ class _CodeScannerState extends State<CodeScanner> {
     }
     widget.cancel?.then((reason) => _finish(CodeScanOutcome.failed(reason)));
     _syncBrightness();
+    unawaited(_startCamera(widget.facing, allowFallback: true));
   }
 
   /// Full brightness only while the light shows and the scanner is open.
@@ -150,48 +386,77 @@ class _CodeScannerState extends State<CodeScanner> {
     widget.lightScreen?.call(lit);
   }
 
-  void _onCameraChanged() {
-    final state = _controller.value;
-    if (_initialCamera) {
-      if (state.isRunning) {
-        _initialCamera = false;
-      } else if (state.error?.errorCode == MobileScannerErrorCode.unsupported) {
-        // A device with only the other camera must still be able to scan.
-        _initialCamera = false;
-        scheduleMicrotask(() {
-          if (mounted && !_done) {
-            unawaited(
-              _controller.start(
-                cameraDirection: widget.facing == CameraFacing.front
-                    ? CameraFacing.back
-                    : CameraFacing.front,
-              ),
-            );
-          }
-        });
+  Future<void> _startCamera(
+    CameraFacing target, {
+    required bool allowFallback,
+  }) async {
+    final epoch = ++_epoch;
+    try {
+      final session = await _backend.start(
+        facing: target,
+        formats: widget.formats,
+      );
+      if (!mounted || _done || epoch != _epoch) return;
+      setState(() {
+        _session = session;
+        _transform = session.transform;
+        _torch = session.torch;
+        _error = null;
+      });
+    } on BarcodeScannerException catch (e) {
+      if (!mounted || _done || epoch != _epoch || e.code == 'canceled') return;
+      if (allowFallback && e.code == 'unsupported') {
+        final fallback = target == CameraFacing.front
+            ? CameraFacing.back
+            : CameraFacing.front;
+        await _startCamera(fallback, allowFallback: false);
         return;
       }
-    }
-    // The message stays up for a moment, so the person sees why it closed.
-    if (widget.closeOnError && state.error != null && _failure == null) {
-      _failure = Timer(
-        const Duration(seconds: 3),
-        () => _finish(const CodeScanOutcome.failed('camera_failed')),
-      );
+      setState(() {
+        _session = null;
+        _torch = TorchState.unavailable;
+        _error = e.code;
+      });
+      // The message stays up for a moment, so the person sees why it closed.
+      if (widget.closeOnError && _failure == null) {
+        _failure = Timer(
+          const Duration(seconds: 3),
+          () => _finish(const CodeScanOutcome.failed('camera_failed')),
+        );
+      }
+    } catch (_) {
+      if (!mounted || _done || epoch != _epoch) return;
+      setState(() {
+        _session = null;
+        _torch = TorchState.unavailable;
+        _error = 'camera_failed';
+      });
+      if (widget.closeOnError && _failure == null) {
+        _failure = Timer(
+          const Duration(seconds: 3),
+          () => _finish(const CodeScanOutcome.failed('camera_failed')),
+        );
+      }
     }
   }
 
   Future<void> _flipCamera() async {
-    if (_switching || _done || !_controller.value.isRunning) return;
+    final session = _session;
+    if (_switching || _done || session == null || session.availableCameras <= 1) {
+      return;
+    }
     setState(() => _switching = true);
     try {
-      await _controller.switchCamera();
+      final next = session.facing == CameraFacing.front
+          ? CameraFacing.back
+          : CameraFacing.front;
+      await _startCamera(next, allowFallback: false);
     } finally {
       if (mounted) setState(() => _switching = false);
     }
   }
 
-  /// Only the layout changes: the camera keeps running and the timeout
+  /// Only the layout changes. The camera keeps running and the timeout
   /// keeps counting.
   void _toggleLight() {
     setState(() => _light = !_light);
@@ -203,23 +468,23 @@ class _CodeScannerState extends State<CodeScanner> {
   void dispose() {
     _timeout?.cancel();
     _failure?.cancel();
-    _controller.removeListener(_onCameraChanged);
-    _controller.dispose();
-    _done = true;
+    unawaited(_barcodeSub?.cancel());
+    unawaited(_torchSub?.cancel());
+    unawaited(_transformSub?.cancel());
+    if (!_done) {
+      _done = true;
+      _epoch++;
+      unawaited(_backend.stop().catchError((_) {}));
+    }
     _syncBrightness();
     super.dispose();
   }
 
-  void _onDetect(BarcodeCapture capture) {
-    for (final barcode in capture.barcodes) {
-      final value = barcode.rawValue?.trim();
-      if (value != null && value.isNotEmpty) {
-        _finish(
-          CodeScanOutcome.read(
-            value,
-            _formatNames[barcode.format.rawValue] ?? 'unknown',
-          ),
-        );
+  void _onDetect(List<ScannedBarcode> barcodes) {
+    for (final barcode in barcodes) {
+      final value = barcode.value.trim();
+      if (value.isNotEmpty) {
+        _finish(CodeScanOutcome.read(value, barcode.format));
         return;
       }
     }
@@ -228,11 +493,12 @@ class _CodeScannerState extends State<CodeScanner> {
   Future<void> _finish(CodeScanOutcome outcome) async {
     if (_done) return;
     _done = true;
+    _epoch++;
     _syncBrightness();
     _timeout?.cancel();
     _failure?.cancel();
     try {
-      await _controller.stop();
+      await _backend.stop();
     } catch (_) {
       // A camera that never started has nothing to stop.
     }
@@ -253,6 +519,7 @@ class _CodeScannerState extends State<CodeScanner> {
     // mounts, which must not happen during layout.
     final full = MediaQuery.sizeOf(context);
     final small = _previewSize(full);
+    final session = _session;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -264,7 +531,7 @@ class _CodeScannerState extends State<CodeScanner> {
           fit: StackFit.expand,
           children: [
             // The preview keeps its place in the tree in both layouts and
-            // only changes size, because a remounted MobileScanner restarts
+            // only changes size so toggling the screen light never restarts
             // the camera.
             Center(
               child: AnimatedContainer(
@@ -279,21 +546,26 @@ class _CodeScannerState extends State<CodeScanner> {
                     _light ? Ks.radiusCard : 0,
                   ),
                 ),
-                child: MobileScanner(
-                  controller: _controller,
-                  onDetect: _onDetect,
-                  errorBuilder: (context, error) => Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Text(
-                        l10n(context).setupQrCameraFailed,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: Colors.white,
+                child: CodeScannerPreview(
+                  child: _error != null
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(32),
+                            child: Text(
+                              l10n(context).setupQrCameraFailed,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        )
+                      : session == null
+                      ? const ColoredBox(color: Colors.black)
+                      : _backend.buildPreview(
+                          session,
+                          _transform ?? session.transform,
                         ),
-                      ),
-                    ),
-                  ),
                 ),
               ),
             ),
@@ -361,40 +633,29 @@ class _CodeScannerState extends State<CodeScanner> {
                           onTap: () =>
                               _finish(const CodeScanOutcome.failed('canceled')),
                         ),
-                        ValueListenableBuilder(
-                          valueListenable: _controller,
-                          builder: (context, state, _) => _RoundAction(
-                            icon: Icons.flip_camera_android_outlined,
-                            tooltip: l10n(context).setupQrFlipCamera,
-                            onTap:
-                                state.isRunning &&
-                                    !_switching &&
-                                    (state.availableCameras == null ||
-                                        state.availableCameras! > 1) &&
-                                    (state.cameraDirection ==
-                                            CameraFacing.front ||
-                                        state.cameraDirection ==
-                                            CameraFacing.back)
-                                ? _flipCamera
-                                : null,
-                          ),
+                        _RoundAction(
+                          icon: Icons.flip_camera_android_outlined,
+                          tooltip: l10n(context).setupQrFlipCamera,
+                          onTap:
+                              session != null &&
+                                  !_switching &&
+                                  session.availableCameras > 1
+                              ? _flipCamera
+                              : null,
                         ),
-                        ValueListenableBuilder(
-                          valueListenable: _controller,
-                          builder: (context, state, _) => _RoundAction(
-                            icon: state.torchState == TorchState.on
-                                ? Icons.flashlight_off_outlined
-                                : Icons.flashlight_on_outlined,
-                            tooltip: state.torchState == TorchState.on
-                                ? l10n(context).setupQrFlashOff
-                                : l10n(context).setupQrFlashOn,
-                            onTap:
-                                state.isRunning &&
-                                    !_switching &&
-                                    state.torchState != TorchState.unavailable
-                                ? _controller.toggleTorch
-                                : null,
-                          ),
+                        _RoundAction(
+                          icon: _torch == TorchState.on
+                              ? Icons.flashlight_off_outlined
+                              : Icons.flashlight_on_outlined,
+                          tooltip: _torch == TorchState.on
+                              ? l10n(context).setupQrFlashOff
+                              : l10n(context).setupQrFlashOn,
+                          onTap:
+                              session != null &&
+                                  !_switching &&
+                                  _torch != TorchState.unavailable
+                              ? () => unawaited(_backend.toggleTorch())
+                              : null,
                         ),
                         _RoundAction(
                           icon: _light

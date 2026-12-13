@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/core/event_bus.dart';
 import 'package:kiosk_satellite/core/logging.dart';
+import 'package:kiosk_satellite/l10n/generated/ui_strings.dart';
 import 'package:kiosk_satellite/managers/remote/remote_manager.dart';
 import 'package:kiosk_satellite/managers/settings/settings_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -85,7 +86,9 @@ void main() {
         } else {
           final asset = path == '/' ? 'index.html' : path.substring(1);
           try {
-            var source = await rootBundle.loadString('assets/remote-ui/$asset');
+            var source = asset == 'static/catalogs.js'
+                ? utf8.decode(await UiStrings.buildRemoteCatalogsJs(rootBundle))
+                : await rootBundle.loadString('assets/remote-ui/$asset');
             request.response.headers.set(
               'cache-control',
               path == '/' ? 'no-store' : 'public, max-age=31536000, immutable',

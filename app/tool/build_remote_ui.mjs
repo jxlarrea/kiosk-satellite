@@ -36,7 +36,10 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(path.join(out, 'static'), { recursive: true });
 cpSync(path.join(src, 'index.html'), path.join(out, 'index.html'));
 
-const files = readdirSync(path.join(src, 'static')).sort();
+// catalogs.js stays in remote-ui/static/ for direct Node and Python browser
+// tests. In the app, RemoteManager synthesizes /static/catalogs.js from
+// assets/l10n/catalogs/ so the APK does not bundle the catalogs twice.
+const files = readdirSync(path.join(src, 'static')).filter((f) => f !== 'catalogs.js').sort();
 const minified = files.filter((f) => /\.(js|css)$/.test(f));
 for (const f of files) {
   if (!minified.includes(f)) cpSync(path.join(src, 'static', f), path.join(out, 'static', f));

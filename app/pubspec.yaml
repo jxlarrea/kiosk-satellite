@@ -12,7 +12,6 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  cupertino_icons: ^1.0.8
 
   # WebView + JS bridge. Beta needed: 6.1.x's Android gradle file is
   # incompatible with the AGP 9 the current Flutter template uses.
@@ -62,7 +61,6 @@ dependencies:
   tflite_flutter: ^0.12.1
   # flutter_localizations pins intl, so this floor has to stay at or below its pin.
   intl: ^0.20.2
-  mobile_scanner: ^7.4.0
   flutter_markdown_plus: ^1.0.12
   url_launcher: ^6.3.2
   cryptography: ^2.9.0
@@ -102,7 +100,6 @@ flutter_launcher_icons:
   remove_alpha_ios: true
 
 flutter:
-  generate: true
   uses-material-design: true
   shaders:
     - shaders/weather_mood_sky.frag
@@ -127,6 +124,7 @@ flutter:
     - shaders/ink_advect_dye.frag
   assets:
     - assets/l10n/
+    - assets/l10n/catalogs/
     - assets/remote-ui/index.html
     # Includes the README renderers and their bundled license texts.
     - assets/remote-ui/static/

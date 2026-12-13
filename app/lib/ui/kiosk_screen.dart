@@ -63,7 +63,6 @@ import '../managers/gestures/gesture_mappings.dart';
 import '../managers/browser/browser_manager.dart';
 import '../managers/plugins/plugin_camera.dart';
 import '../managers/plugins/plugin_manager.dart' show PluginOverlayLayer;
-import 'package:mobile_scanner/mobile_scanner.dart' show CameraFacing;
 import '../managers/settings/definitions.dart' as defs;
 import 'app_launcher_overlay.dart';
 import 'render_scale.dart';

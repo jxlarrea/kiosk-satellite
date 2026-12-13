@@ -14,7 +14,6 @@
 # ... and its logger (flogger) finds its caller by walking the stack for a
 # class by name, which renaming breaks in Graph's static init.
 -keep class com.google.common.flogger.** { *; }
--keep class com.google.common.** { *; }
 -dontwarn com.google.common.**
 
 # ADB starts this entry point directly from the installed APK.

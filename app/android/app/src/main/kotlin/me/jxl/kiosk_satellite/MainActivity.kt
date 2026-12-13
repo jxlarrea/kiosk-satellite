@@ -70,6 +70,7 @@ class MainActivity : FlutterActivity() {
     private var adminChannel: MethodChannel? = null
     private var deviceCamera: DeviceCamera? = null
     private var cameraMotion: CameraMotion? = null
+    private var barcodeScanner: BarcodeScanner? = null
     private var screenCapture: ScreenCapture? = null
     private var kioskLock: KioskLock? = null
     private var webViewFreeze: WebViewFreeze? = null
@@ -302,6 +303,7 @@ class MainActivity : FlutterActivity() {
         // use case so the two share one camera session.
         deviceCamera = DeviceCamera(this, messenger)
         cameraMotion = CameraMotion(this, messenger, deviceCamera)
+        barcodeScanner = BarcodeScanner(this, messenger, flutterEngine.renderer)
         screenCapture = ScreenCapture(this, messenger)
         kioskLock = KioskLock(this, messenger)
         webViewFreeze = WebViewFreeze(this, messenger)
@@ -376,6 +378,8 @@ class MainActivity : FlutterActivity() {
         // Counterpart to configureFlutterEngine: drop the Activity-scoped
         // bridges as we detach. The engine (and its Dart isolate) stays.
         ActivityState.attached = false
+        barcodeScanner?.dispose()
+        barcodeScanner = null
         cameraMotion?.dispose()
         cameraMotion = null
         deviceCamera?.dispose()

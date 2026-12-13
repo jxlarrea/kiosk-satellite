@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
 
 import 'code_scanner.dart';
 import '../l10n/messages.dart';
@@ -8,7 +7,7 @@ import '../l10n/messages.dart';
 /// created long-lived access token, so the token never has to be typed on
 /// the device. Pops with the decoded text on the first hit, or null when
 /// closed. Only reachable from the setup wizard, and only on devices with a
-/// camera; the remote admin's wizard keeps paste, where it belongs.
+/// camera. The remote admin's wizard keeps paste, where it belongs.
 class TokenQrScanner extends StatelessWidget {
   const TokenQrScanner({
     super.key,
