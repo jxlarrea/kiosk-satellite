@@ -5,9 +5,7 @@ import android.os.Looper
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
-import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import io.flutter.embedding.engine.FlutterEngine
@@ -45,23 +43,15 @@ class WebViewRecovery(private val engine: FlutterEngine) {
     }
 
     private fun prepare(view: WebView) {
-        // The plugin disposes by loading about:blank and waiting for
-        // onPageFinished. A dead renderer cannot finish that load. Let
-        // Flutter dispose its channels first then destroy the detached view.
+        // If the renderer exited before disposal began, the plugin may
+        // receive neither a renderer callback nor a finished blank page.
+        // Let Flutter dispose its channels before this fallback runs.
         view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) {}
 
             override fun onViewDetachedFromWindow(v: View) {
                 view.removeOnAttachStateChangeListener(this)
                 handler.post {
-                    // The plugin replaces its client during disposal. Keep
-                    // a late renderer death handled until destroy completes.
-                    view.webViewClient = object : WebViewClient() {
-                        override fun onRenderProcessGone(
-                            view: WebView, detail: RenderProcessGoneDetail,
-                        ): Boolean = true
-                    }
-                    (view.parent as? ViewGroup)?.removeView(view)
                     view.destroy()
                     Log.i("KSWebViewRecovery", "Destroyed detached failed WebView")
                 }

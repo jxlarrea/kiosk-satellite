@@ -46,6 +46,7 @@ import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.URLUtil;
 import android.webkit.ValueCallback;
 import android.webkit.WebBackForwardList;
@@ -141,6 +142,7 @@ final public class InAppWebView extends InputAwareWebView implements InAppWebVie
   public JavaScriptBridgeInterface javaScriptBridgeInterface;
   public InAppWebViewSettings customSettings = new InAppWebViewSettings();
   public boolean isLoading = false;
+  private boolean destroyed = false;
   private boolean inFullscreen = false;
   public float zoomScale = 1.0f;
   public ContentBlockerHandler contentBlockerHandler = new ContentBlockerHandler();
@@ -2180,6 +2182,23 @@ final public class InAppWebView extends InputAwareWebView implements InAppWebVie
 
   @Override
   public void dispose() {
+    // A dashboard switch can terminate a renderer shared with a closing
+    // overlay. Keep handling its exit even after the Flutter channel is gone.
+    setWebViewClient(new WebViewClient() {
+      @Override
+      public void onPageFinished(WebView view, String url) {
+        destroy();
+      }
+
+      @RequiresApi(Build.VERSION_CODES.O)
+      @Override
+      public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+        // The renderer can no longer finish the about:blank load.
+        Log.i(LOG_TAG, "Renderer exited during WebView disposal");
+        destroy();
+        return true;
+      }
+    });
     if (channelDelegate != null) {
       channelDelegate.dispose();
       channelDelegate = null;
@@ -2192,11 +2211,6 @@ final public class InAppWebView extends InputAwareWebView implements InAppWebVie
       WebViewCompat.setWebViewRenderProcessClient(this, null);
     }
     setWebChromeClient(new WebChromeClient());
-    setWebViewClient(new WebViewClient() {
-      public void onPageFinished(WebView view, String url) {
-        destroy();
-      }
-    });
     interceptOnlyAsyncAjaxRequestsPluginScript = null;
     userContentController.dispose();
     if (findInteractionController != null) {
@@ -2248,6 +2262,13 @@ final public class InAppWebView extends InputAwareWebView implements InAppWebVie
 
   @Override
   public void destroy() {
+    // WebViewRecovery may also have queued destruction after detachment.
+    if (destroyed) return;
+    destroyed = true;
+    ViewParent parent = getParent();
+    if (parent instanceof ViewGroup) {
+      ((ViewGroup) parent).removeView(this);
+    }
     super.destroy();
   }
 }

@@ -11,6 +11,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 - **More natural skies in Weather Mood.** Clouds have softer edges and more depth, especially in the light at sunrise and sunset. Wind streaks take less CPU time to draw, particularly on the Echo Show 5 with the Legacy renderer.
 
 ### Fixed
+- **App restart when switching to a native dashboard (#1894).** Changing the start URL from Home Assistant to a native dashboard could restart the app and interrupt voice service if another WebView was closing at the same time.
 - **Blurry clouds on high refresh rate displays.** On a 120 Hz display, Weather Mood could miss a refresh and reduce cloud resolution even when the GPU had time to spare. Frames now start earlier on displays running at 100 Hz or faster. On low-power devices, cloud rendering spreads across more frames when the Windy scene starts to stutter.
 
 ## v2026.12.16 - 2026-12-12
