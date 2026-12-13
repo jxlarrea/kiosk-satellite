@@ -117,6 +117,12 @@ final _samples = <String, Map<String, Object?>>{
         'type': 'alarm-modes',
         'modes': ['armed_home', 'disarmed'],
       },
+      {
+        'type': 'media-player-volume-slider',
+        'min_value': 10,
+        'max_value': 50,
+        'step': 5,
+      },
     ],
     'features_position': 'inline',
     'tap_action': _tap,

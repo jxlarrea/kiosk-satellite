@@ -1022,14 +1022,11 @@ List<SettingGroup> cardSettings(
             : 'switch';
         final slider = kind == 'slider';
         // The entity's domain decides what a slider sets: a number of any
-        // other kind takes its range from Min and Max.
+        // other kind takes its range from Min and Max, and so does a media
+        // player's volume, in percent.
         final domain = '${card['entity'] ?? ''}'.split('.').first;
-        final ranged = !const {
-          'light',
-          'cover',
-          'media_player',
-          'fan',
-        }.contains(domain);
+        final ranged = !const {'light', 'cover', 'fan'}.contains(domain);
+        final volume = domain == 'media_player';
         return [
           SettingRow(
             id: 'button_type',
@@ -1107,8 +1104,16 @@ List<SettingGroup> cardSettings(
           ),
           if (slider) ...[
             if (ranged) ...[
-              numberField('min_value', l.nativeDashboardsGraphMin),
-              numberField('max_value', l.nativeDashboardsGraphMax),
+              numberField(
+                'min_value',
+                l.nativeDashboardsGraphMin,
+                placeholder: volume ? '0' : null,
+              ),
+              numberField(
+                'max_value',
+                l.nativeDashboardsGraphMax,
+                placeholder: volume ? '100' : null,
+              ),
             ],
             if (domain == 'light')
               toggle(
@@ -2510,6 +2515,34 @@ List<SettingGroup> cardSettings(
           apply: (v) =>
               withFeature(f, 'style', v == 'slider' ? 'slider' : null),
         ),
+      // Volume: the part of the range the bar covers, in percent.
+      if (featureOn.contains(f) && f == 'media-player-volume-slider')
+        ...() {
+          final feature = [
+            for (final x in listOf(card['features']))
+              if (x is Map && x['type'] == f) x.cast<String, Object?>(),
+          ].first;
+          SettingRow bound(String key, String title, String placeholder) =>
+              SettingRow(
+                id: '$key:$f',
+                parent: 'feature:$f',
+                kind: 'text',
+                title: title,
+                value: switch (feature[key]) {
+                  final num n when n == n.roundToDouble() => '${n.round()}',
+                  final num n => '$n',
+                  _ => '',
+                },
+                placeholder: placeholder,
+                merge: true,
+                apply: (v) =>
+                    withFeature(f, key, num.tryParse('${v ?? ''}'.trim())),
+              );
+          return [
+            bound('min_value', l.nativeDashboardsGraphMin, '0'),
+            bound('max_value', l.nativeDashboardsGraphMax, '100'),
+          ];
+        }(),
       // Alarm modes: which of the alarm's modes it offers.
       if (featureOn.contains(f) && f == 'alarm-modes')
         ...() {

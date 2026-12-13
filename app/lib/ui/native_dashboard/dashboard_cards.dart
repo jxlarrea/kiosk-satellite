@@ -1134,11 +1134,16 @@ class FeatureSlider extends StatefulWidget {
     this.gradient,
     this.unset = false,
     this.enabled = true,
+    this.describe,
   });
   final CardScope scope;
 
   /// From 0 to 1.
   final double value;
+
+  /// What a screen reader says for a value from 0 to 1, a percent of the
+  /// bar unless set, such as the volume a part of the range sets.
+  final String Function(double value)? describe;
   final Color color;
   final ValueChanged<double> onSet;
 
@@ -1188,7 +1193,7 @@ class _FeatureSliderState extends State<FeatureSlider> {
           double at(Offset p) => (p.dx / box.maxWidth).clamp(0, 1).toDouble();
           return Semantics(
             slider: true,
-            value: '${(value * 100).round()}%',
+            value: widget.describe?.call(value) ?? '${(value * 100).round()}%',
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onHorizontalDragStart: !widget.enabled

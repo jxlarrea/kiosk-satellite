@@ -14,6 +14,7 @@ import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 import 'light_card.dart' show lightColor;
 import 'more_info.dart' show changedAgo;
+import 'volume_range.dart';
 
 /// What a Pill card is, by its `button_type`:
 /// `switch` (the default) turns its entity on and off and fills with its
@@ -106,15 +107,18 @@ class PillLevel {
                 }),
         );
       case 'media_player':
+        // In percent, and the whole range unless the card keeps it to a
+        // part of it, such as up to 50%.
+        final range = VolumeRange.of(config);
         return PillLevel._(
-          attr('volume_level', 0).clamp(0, 1),
-          0,
-          100,
-          1,
+          range.fractionOf(attr('volume_level', 0)),
+          range.min,
+          range.max,
+          range.step,
           readOnly || down
               ? null
               : (f) => call('media_player.volume_set', {
-                  'volume_level': (f * 100).round() / 100,
+                  'volume_level': range.levelAt(f),
                 }),
         );
       case 'fan':
@@ -302,7 +306,9 @@ class _PillBodyState extends State<_PillBody> {
         'media_player',
         'fan',
       }.contains(s?.domain);
-      info = pct
+      info = s?.domain == 'media_player'
+          ? VolumeRange.of(_config).textAt(_dragging!)
+          : pct
           ? '${(_dragging! * 100).round()}%'
           : '${NumberFormat.decimalPattern().format(v)}'
                 '${unit is String ? ' $unit' : ''}';

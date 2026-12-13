@@ -5179,6 +5179,65 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a Pill volume slider keeps to its range', (tester) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'media_player.tv': {
+            's': 'playing',
+            'a': {'friendly_name': 'TV', 'volume_level': .7},
+          },
+        },
+      });
+      final tv = manager.entities['media_player.tv'];
+      // The whole range unless set.
+      var level = PillLevel.of(tv, const {});
+      expect(level.fraction, closeTo(.7, 1e-9));
+      expect(level.actionFor(1)?['data'], {'volume_level': 1.0});
+      // Up to 50%: 70% set elsewhere shows a full card, and the far end
+      // sends 0.5.
+      level = PillLevel.of(tv, const {'max_value': 50});
+      expect(level.fraction, 1.0);
+      expect(level.actionFor(1)?['data'], {'volume_level': .5});
+      expect(level.actionFor(.5)?['data'], {'volume_level': .25});
+      // From 20% to 60% in steps of 5.
+      level = PillLevel.of(tv, const {
+        'min_value': 20,
+        'max_value': 60,
+        'step': 5,
+      });
+      expect(level.actionFor(0)?['data'], {'volume_level': .2});
+      expect(level.actionFor(.33)?['data'], {'volume_level': .35});
+      // A Max not over Min, or past 100, gives the whole range back.
+      expect(
+        PillLevel.of(tv, const {'min_value': 60, 'max_value': 40}).max,
+        100,
+      );
+      expect(PillLevel.of(tv, const {'max_value': 400}).max, 100);
+
+      // While dragged the card shows the volume it sets, not how far
+      // along the card the finger is.
+      await pumpCard(tester, {
+        'type': 'pill',
+        'entity': 'media_player.tv',
+        'button_type': 'slider',
+        'max_value': 50,
+      });
+      final box = tester.getRect(find.byType(PillCard));
+      final gesture = await tester.startGesture(
+        box.centerLeft + const Offset(10, 0),
+      );
+      await gesture.moveTo(box.centerRight - const Offset(2, 0));
+      await tester.pump();
+      expect(find.text('50%'), findsOneWidget);
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(
+        socket.calls.last,
+        'media_player.volume_set media_player.tv {volume_level: 0.5}',
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a popup fits a card that measures itself once drawn', (
       tester,
     ) async {
@@ -5808,6 +5867,51 @@ void main() {
       expect(
         socket.calls.last,
         'media_player.volume_set media_player.den {volume_level: 0.5}',
+      );
+      // Kept to 50%: the end of the bar sends 0.5, and 30% stands past
+      // the middle of it.
+      await pumpCard(
+        tester,
+        tile('media_player.den', [
+          {'type': 'media-player-volume-slider', 'max_value': 50},
+        ]),
+      );
+      expect(
+        tester.widget<FeatureSlider>(find.byType(FeatureSlider)).value,
+        closeTo(.6, .001),
+      );
+      await slide(.999);
+      expect(
+        socket.calls.last,
+        'media_player.volume_set media_player.den {volume_level: 0.5}',
+      );
+      await slide(.5);
+      expect(
+        socket.calls.last,
+        'media_player.volume_set media_player.den {volume_level: 0.25}',
+      );
+      // Under a range from 10% to 20%, 30% shows a full bar and the bar
+      // sets nothing until it is touched.
+      final calls = socket.calls.length;
+      await pumpCard(
+        tester,
+        tile('media_player.den', [
+          {
+            'type': 'media-player-volume-slider',
+            'min_value': 10,
+            'max_value': 20,
+          },
+        ]),
+      );
+      expect(
+        tester.widget<FeatureSlider>(find.byType(FeatureSlider)).value,
+        1.0,
+      );
+      expect(socket.calls.length, calls);
+      await slide(.001);
+      expect(
+        socket.calls.last,
+        'media_player.volume_set media_player.den {volume_level: 0.1}',
       );
 
       // Numeric input as a slider, on the number's own steps.

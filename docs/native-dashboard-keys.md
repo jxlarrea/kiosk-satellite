@@ -191,6 +191,9 @@ The keys of each card type, besides those of every card.
 | `features` | list of objects. Needs `type`. |
 | `features[].type` | `light-brightness`, `light-color-temp`, `cover-open-close`, `cover-position`, `select-options`, `fan-speed`, `toggle`, `climate-hvac-modes`, `target-temperature`, `lock-commands`, `alarm-modes`, `numeric-input`, `media-player-volume-slider` |
 | `features[].style` | `icons`, `dropdown`, `buttons`, `slider` |
+| `features[].min_value` | number, 0 to 100 |
+| `features[].max_value` | number, 0 to 100 |
+| `features[].step` | number, at least 0.001 |
 | `features[].hvac_modes` | list of texts |
 | `features[].confirmation` | object |
 | `features[].confirmation.open` | `true` or `false` |

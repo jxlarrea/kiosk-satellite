@@ -8,6 +8,7 @@ import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
 import 'dial_cards.dart';
 import 'light_more_info.dart';
+import 'volume_range.dart';
 
 /// A Tile card's features this file draws, each as Home Assistant's tile
 /// feature of the same name. The light brightness, cover open and close,
@@ -82,7 +83,7 @@ Widget tileFeature(
         color: color,
       ),
     'media-player-volume-slider' when domain == 'media_player' =>
-      _VolumeFeature(scope, entity, s, color),
+      _VolumeFeature(scope, feature, entity, s, color),
     _ => const SizedBox.shrink(),
   };
 }
@@ -850,10 +851,18 @@ class _NumericInputFeatureState extends State<_NumericInputFeature> {
   }
 }
 
-/// Media player volume: a bar from silent to full.
+/// Media player volume: a bar from silent to full, or over the part of
+/// the range the feature's `min_value` and `max_value` keep it to.
 class _VolumeFeature extends StatelessWidget {
-  const _VolumeFeature(this.scope, this.entity, this.state, this.color);
+  const _VolumeFeature(
+    this.scope,
+    this.feature,
+    this.entity,
+    this.state,
+    this.color,
+  );
   final CardScope scope;
+  final Map<String, Object?> feature;
   final String? entity;
   final EntityState? state;
   final Color color;
@@ -862,17 +871,19 @@ class _VolumeFeature extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = state, id = entity;
     final level = _number(s, 'volume_level');
+    final range = VolumeRange.of(feature);
     return FeatureSlider(
       scope: scope,
-      value: (level ?? 0).clamp(0, 1).toDouble(),
+      value: range.fractionOf(level ?? 0),
       unset: level == null,
       color: color,
       enabled: s != null && !s.unavailable && id != null,
+      describe: range.textAt,
       onSet: (fraction) {
         if (id == null) return;
         unawaited(
           _call(scope, 'media_player.volume_set', id, {
-            'volume_level': (fraction * 100).round() / 100,
+            'volume_level': range.levelAt(fraction),
           }),
         );
       },

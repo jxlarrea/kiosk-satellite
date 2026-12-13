@@ -115,6 +115,7 @@ Cards from plugins join the group their plugin picks. Each card's settings follo
 - **Lock commands** shows a lock button and an unlock button.
 - **Alarm modes** shows a button for each mode the alarm arms in and one to disarm it. **Modes** picks which ones.
 - **Numeric input** shows the value between a step down and a step up. Set **Style** to **Slider** for a bar across the number's range.
+- **Media player volume slider** is a bar from 0% to 100%. **Min** and **Max** under it set the part of the volume the bar covers, in percent, such as up to 50% for a loud speaker. A volume set past either end elsewhere shows at that end and stays as it is until the bar is moved.
 - A run of taps on a step button sends one change to Home Assistant, a moment after the last tap.
 
 If an alarm or a lock needs a code, a tap on its button opens a keypad to type it. A code that is not made of digits is typed on the keyboard. **Cancel**, a tap outside the dialog and back leave it and change nothing. A lock with a default code saved in Home Assistant asks for none.
@@ -325,7 +326,7 @@ A **Separator** sets cards apart. Its **Style** is a **Line** or an empty **Spac
 A **Pill** card is a rounded button: the icon in a circle at its start, the name and state beside it and its sub-buttons at its end. Its **Type** sets what it does:
 
 - **Switch** turns its entity on and off, and fills with its color while on. A light fills with its own color.
-- **Slider** sets a level by a drag anywhere across the card: a light's brightness, a cover's position, a media player's volume, a fan's speed, a thermostat's target or an input number's value. The card fills up to the level, and the entity gets one call when the finger lifts. A sensor shows its value as a fill between **Min** and **Max**. A light's slider stops at 1% unless **Slide to turn off** is on.
+- **Slider** sets a level by a drag anywhere across the card: a light's brightness, a cover's position, a media player's volume, a fan's speed, a thermostat's target or an input number's value. The card fills up to the level, and the entity gets one call when the finger lifts. A sensor shows its value as a fill between **Min** and **Max**. For a media player, **Min** and **Max** set the part of the volume the card covers, in percent. With **Max** at 50, a drag to the far end sets 50%. A volume set above 50% elsewhere shows as a full card and stays as it is until the card is dragged. A light's slider stops at 1% unless **Slide to turn off** is on.
 - **State** only shows its entity. A tap opens its more info dialog.
 - **Name** is a title with no entity, with any tap action, such as opening a popup.
 

@@ -1264,6 +1264,22 @@ void main() {
       isFalse,
     );
     expect(row(groups, 'min_value').apply!('5')['min_value'], 5);
+    // A media player's volume takes a range too, in percent, and a light's
+    // brightness does not.
+    var volume = cardSettings(context, {
+      ...pill,
+      'entity': 'media_player.den',
+      'max_value': 50,
+    }, h24: false);
+    expect(row(volume, 'max_value').value, '50');
+    expect(row(volume, 'max_value').placeholder, '100');
+    expect(row(volume, 'min_value').placeholder, '0');
+    expect(row(volume, 'max_value').apply!('').containsKey('max_value'), false);
+    volume = cardSettings(context, {
+      ...pill,
+      'entity': 'light.desk',
+    }, h24: false);
+    expect(volume.expand((g) => g.rows).any((r) => r.id == 'max_value'), false);
     expect(row(groups, 'pill_show').value, ['name', 'icon', 'state']);
     final shown = row(groups, 'pill_show').apply!(['name', 'last_changed']);
     expect(shown['show_icon'], false);
@@ -2032,6 +2048,47 @@ void main() {
     expect(row(groups, 'style:numeric-input').apply!('buttons')['features'], [
       {'type': 'numeric-input'},
     ]);
+
+    // Volume: Min and Max in percent under the feature, the whole range
+    // while empty.
+    final volume = {
+      'type': 'tile',
+      'entity': 'media_player.a',
+      'features': [
+        {'type': 'media-player-volume-slider'},
+      ],
+    };
+    groups = cardSettings(context, volume, h24: false);
+    final max = row(groups, 'max_value:media-player-volume-slider');
+    expect(max.parent, 'feature:media-player-volume-slider');
+    expect(max.value, '');
+    expect(max.placeholder, '100');
+    final capped = max.apply!('50');
+    expect(capped['features'], [
+      {'type': 'media-player-volume-slider', 'max_value': 50},
+    ]);
+    groups = cardSettings(context, capped, h24: false);
+    expect(row(groups, 'max_value:media-player-volume-slider').value, '50');
+    expect(
+      row(groups, 'min_value:media-player-volume-slider').apply!(
+        '10',
+      )['features'],
+      [
+        {
+          'type': 'media-player-volume-slider',
+          'max_value': 50,
+          'min_value': 10,
+        },
+      ],
+    );
+    expect(
+      row(groups, 'max_value:media-player-volume-slider').apply!(
+        '',
+      )['features'],
+      [
+        {'type': 'media-player-volume-slider'},
+      ],
+    );
   });
 
   testWidgets('a person shows their photo where asked', (tester) async {

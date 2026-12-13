@@ -402,6 +402,11 @@ const _tileFeatures = Field(
       // HVAC modes: buttons or a dropdown. Numeric input: buttons or a
       // slider.
       'style': Field('s', values: ['icons', 'dropdown', 'buttons', 'slider']),
+      // Media player volume: the part of the range the bar covers, in
+      // percent.
+      'min_value': Field('n', min: 0, max: 100),
+      'max_value': Field('n', min: 0, max: 100),
+      'step': Field('n', min: 0.001),
       'hvac_modes': _textList,
       // Cover open and close: the buttons that ask first.
       'confirmation': _coverConfirmation,
