@@ -101,9 +101,11 @@ const _disconnectGrace = Duration(seconds: 4);
 
 /// One WebRTC connection to a kiosk camera, receiving its video, drawn
 /// into [renderer] by the platform's own decoder, and its sound when
-/// [audio] asks for it. It signals through the app as the camera view
-/// does: the whole offer once its ICE candidates are gathered, the answer
-/// back, and for a Home Assistant camera, candidates trickled after it.
+/// [audio] asks for it. A camera whose configuration names a data channel
+/// ([cameraDataChannel]) gets one in the offer as well. It signals through
+/// the app as the camera view does: the whole offer once its ICE candidates
+/// are gathered, the answer back, and for a Home Assistant camera,
+/// candidates trickled after it.
 class CameraPeer {
   CameraPeer({
     required this.cameras,
@@ -190,18 +192,29 @@ class CameraPeer {
       }
       _pc = pc;
       step('peer');
-      final video = await pc.addTransceiver(
-        kind: RTCRtpMediaType.RTCRtpMediaTypeVideo,
-        init: RTCRtpTransceiverInit(direction: TransceiverDirection.RecvOnly),
-      );
+      Future<RTCRtpTransceiver> receive(RTCRtpMediaType kind) =>
+          pc.addTransceiver(
+            kind: kind,
+            init: RTCRtpTransceiverInit(
+              direction: TransceiverDirection.RecvOnly,
+            ),
+          );
+      // A camera that names a data channel gets the offer Home Assistant's
+      // own player makes: the sound, the picture and the data channel, in
+      // that order. Google takes no other for a Nest camera. The sound is
+      // then in the offer whether or not it plays here.
+      final channel = cameraDataChannel(config);
+      if (channel != null) await receive(RTCRtpMediaType.RTCRtpMediaTypeAudio);
+      final video = await receive(RTCRtpMediaType.RTCRtpMediaTypeVideo);
       // H.265 out of the offer unless Settings > Cameras allows it, as the
       // camera view does: the server then sends H.264 or says it cannot.
       if (!cameras.allowH265) await _withoutH265(video);
-      if (audio) {
-        await pc.addTransceiver(
-          kind: RTCRtpMediaType.RTCRtpMediaTypeAudio,
-          init: RTCRtpTransceiverInit(direction: TransceiverDirection.RecvOnly),
-        );
+      if (channel == null && audio) {
+        await receive(RTCRtpMediaType.RTCRtpMediaTypeAudio);
+      }
+      // Nothing is sent on the channel. It only has to be in the offer.
+      if (channel != null) {
+        await pc.createDataChannel(channel, RTCDataChannelInit());
       }
       pc.onTrack = (event) {
         if (_closed || event.track.kind != 'video') return;
@@ -265,6 +278,9 @@ class CameraPeer {
         RTCSessionDescription(cleanAnswer(signal.answer), 'answer'),
       );
       step('remote');
+      // Sound that was asked for only to make the offer whole stays
+      // silent. Nothing has arrived yet: the connection is not up.
+      if (channel != null && !audio) await _playSound(pc, false);
       pc.onIceConnectionState = (state) {
         if (state == RTCIceConnectionState.RTCIceConnectionStateConnected &&
             !steps.any((s) => s.startsWith('connected'))) {
@@ -342,10 +358,14 @@ class CameraPeer {
   Future<void> muteSound(bool muted) async {
     final pc = _pc;
     if (pc == null || !audio) return;
+    await _playSound(pc, !muted);
+  }
+
+  Future<void> _playSound(RTCPeerConnection pc, bool plays) async {
     try {
       for (final receiver in await pc.getReceivers()) {
         final track = receiver.track;
-        if (track != null && track.kind == 'audio') track.enabled = !muted;
+        if (track != null && track.kind == 'audio') track.enabled = plays;
       }
     } catch (_) {}
   }
@@ -554,6 +574,15 @@ Set<String> iceWants(Object? iceServers) {
   }
   return wants;
 }
+
+/// The name of the data channel [config], a camera's
+/// [KioskCameras.rtcConfig], asks for in the offer, or null when it asks
+/// for none.
+String? cameraDataChannel(Map<String, Object?>? config) =>
+    switch (config?['dataChannel']) {
+      final String name when name.isNotEmpty => name,
+      _ => null,
+    };
 
 /// Why a [CameraPeer] gave up.
 class CameraPeerFailure {

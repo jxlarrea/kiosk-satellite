@@ -11,7 +11,8 @@ import '../../core/logging.dart';
 /// websocket every camera connection shares.
 ///
 /// A camera asks two things of Home Assistant before it plays: the ICE
-/// servers to use (`camera/webrtc/get_client_config`) and the answer to
+/// servers to use, with the data channel its offer has to carry if it
+/// needs one (`camera/webrtc/get_client_config`), and the answer to
 /// its offer (`camera/webrtc/offer`, HA 2024.11+, issue #124). Each used
 /// to open a websocket of its own, so a grid of four cameras made eight
 /// TLS handshakes and signed in eight times, and on a slow kiosk those
@@ -62,6 +63,10 @@ class HaCameraSignaling {
   /// [entityId]: ICE servers, which matter beyond the LAN (cloud TURN).
   /// Null when it has none, and the caller streams with the defaults,
   /// which is what a LAN needs. Throws when Home Assistant cannot be asked.
+  ///
+  /// It also carries `dataChannel`, the name of the data channel Home
+  /// Assistant asks the client to open, for the cameras that need one. A
+  /// Google Nest camera does: Google refuses an offer without it.
   Future<Map<String, Object?>?> clientConfig(String entityId) async {
     final key = '${baseUrl()} $entityId';
     final cached = _configs[key];
@@ -77,8 +82,16 @@ class HaCameraSignaling {
           })
           .timeout(_commandTimeout);
       final configuration = result is Map ? result['configuration'] : null;
-      final config = configuration is Map
-          ? configuration.cast<String, Object?>()
+      final channel = switch (result is Map ? result['dataChannel'] : null) {
+        final String name when name.isNotEmpty => name,
+        _ => null,
+      };
+      final config = configuration is Map || channel != null
+          ? <String, Object?>{
+              if (configuration is Map)
+                ...configuration.cast<String, Object?>(),
+              'dataChannel': ?channel,
+            }
           : null;
       _configs[key] = (at: DateTime.now(), config: config);
       return config;

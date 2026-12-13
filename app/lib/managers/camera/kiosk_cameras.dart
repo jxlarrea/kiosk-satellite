@@ -17,7 +17,9 @@ abstract interface class KioskCameras {
   List<String> transports(String id);
 
   /// The peer connection's configuration (ICE servers), or null for the
-  /// defaults a camera on the local network needs.
+  /// defaults a camera on the local network needs. `dataChannel` in it
+  /// names the data channel the camera's offer has to carry (see
+  /// [cameraDataChannel] in camera_peer.dart).
   Future<Map<String, Object?>?> rtcConfig(String id);
 
   /// Sends the WebRTC [offer] for [id] and answers with the camera's SDP

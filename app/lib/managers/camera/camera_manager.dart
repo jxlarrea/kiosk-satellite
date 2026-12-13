@@ -1037,7 +1037,8 @@ class CameraManager extends Manager {
   /// The RTCConfiguration a camera's peer connection is built with, or
   /// null for the defaults. Only `ha` cameras carry one: Home
   /// Assistant hands out the ICE servers its backend expects (TURN for
-  /// cloud setups); Go2RTC and WHEP on the LAN need nothing.
+  /// cloud setups) and names the data channel a camera's offer has to
+  /// carry (`dataChannel`). Go2RTC and WHEP on the LAN need nothing.
   Future<Map<String, Object?>?> rtcConfigFor(String cameraId) async {
     final camera = cameraById(cameraId);
     final entityId = camera?.entityId;

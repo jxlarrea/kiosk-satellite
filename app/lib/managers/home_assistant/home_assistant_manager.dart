@@ -3408,8 +3408,9 @@ class HomeAssistantManager extends Manager {
 
   /// The RTCConfiguration Home Assistant asks WebRTC clients to use for
   /// [entityId] (`camera/webrtc/get_client_config`): ICE servers, which
-  /// matter beyond the LAN (cloud TURN). Null when unavailable — the
-  /// caller streams with browser defaults, which is what LAN needs.
+  /// matter beyond the LAN (cloud TURN), and `dataChannel` for a camera
+  /// whose offer has to carry one. Null when unavailable: the caller
+  /// streams with the defaults, which is what a LAN needs.
   Future<Map<String, Object?>?> webRtcClientConfig(String entityId) async {
     if (!configured) return null;
     try {

@@ -19,6 +19,10 @@ class _FakeHomeAssistant {
   /// Entities whose offer is refused.
   final refused = <String>{};
 
+  /// The data channel each of these entities asks for in its offer, as a
+  /// Google Nest camera does.
+  final dataChannels = <String, String>{};
+
   String get url => 'http://127.0.0.1:${_server.port}';
 
   Future<void> start() async {
@@ -52,6 +56,7 @@ class _FakeHomeAssistant {
                     {'urls': 'stun:stun.example:3478'},
                   ],
                 },
+                'dataChannel': ?dataChannels[msg['entity_id']],
               },
             });
           case 'camera/webrtc/offer':
@@ -161,6 +166,19 @@ void main() {
     await signaling.clientConfig('camera.a');
     expect(ha.configAsked, 3);
   });
+
+  test(
+    'the data channel a camera asks for comes with its ICE servers',
+    () async {
+      ha.dataChannels['camera.nest'] = 'dataSendChannel';
+      final nest = await signaling.clientConfig('camera.nest');
+      expect(nest!['dataChannel'], 'dataSendChannel');
+      expect(nest['iceServers'], isNotEmpty);
+      final other = await signaling.clientConfig('camera.a');
+      expect(other!.containsKey('dataChannel'), isFalse);
+      expect(other['iceServers'], isNotEmpty);
+    },
+  );
 
   test('closing a session ends the stream on Home Assistant', () async {
     final a = await signaling.offer(
