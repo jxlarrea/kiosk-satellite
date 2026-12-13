@@ -1159,11 +1159,58 @@ class FeatureSlider extends StatefulWidget {
   State<FeatureSlider> createState() => _FeatureSliderState();
 }
 
+/// Where a slider's last drag or tap ended, shown in place of the state
+/// until Home Assistant reports the change, so the bar does not jump back
+/// to the old value and then on to the new one. The state taking any
+/// other value ends it, as does no change within 5 s, as when a fan
+/// rounds the pick to the speed it already runs at.
+class SentLevel {
+  double? _sent;
+  double? _from;
+  Timer? _expiry;
+
+  /// Holds [fraction], sent with the state at [live]. A pick the state is
+  /// already at changes nothing to wait for. [expired] rebuilds the bar
+  /// once the hold runs out.
+  void sent(double fraction, double live, VoidCallback expired) {
+    clear();
+    if ((live - fraction).abs() < .02) return;
+    _sent = fraction;
+    _from = live;
+    _expiry = Timer(const Duration(seconds: 5), () {
+      _sent = null;
+      expired();
+    });
+  }
+
+  /// What the bar shows with the state at [live].
+  double of(double live) {
+    final s = _sent;
+    if (s != null && ((live - s).abs() < .02 || live != _from)) clear();
+    return _sent ?? live;
+  }
+
+  bool get held => _sent != null;
+
+  void clear() {
+    _expiry?.cancel();
+    _expiry = null;
+    _sent = null;
+  }
+}
+
 class _FeatureSliderState extends State<FeatureSlider> {
   double? _dragging;
+  final _held = SentLevel();
   late final _ticks = StepTicks(
     () => widget.scope.feedback(TouchFeedback.tick),
   );
+
+  @override
+  void dispose() {
+    _held.clear();
+    super.dispose();
+  }
 
   void _drag(double v) {
     _ticks.move(v);
@@ -1171,17 +1218,22 @@ class _FeatureSliderState extends State<FeatureSlider> {
   }
 
   void _set(double fraction) {
-    setState(() => _dragging = null);
+    setState(() {
+      _dragging = null;
+      _held.sent(fraction, widget.value, () {
+        if (mounted) setState(() {});
+      });
+    });
     widget.onSet(fraction);
   }
 
   @override
   Widget build(BuildContext context) {
     final t = widget.scope.theme, ctl = t.controls;
-    final value = _dragging ?? widget.value;
+    final value = _dragging ?? _held.of(widget.value);
     final gradient = widget.gradient;
     // A value not known shows once a finger gives the bar one.
-    final shown = _dragging != null || !widget.unset;
+    final shown = _dragging != null || _held.held || !widget.unset;
     // A drag on the slider moves it, never a Compass swipe.
     return CompassClaimTouches(
       child: LayoutBuilder(

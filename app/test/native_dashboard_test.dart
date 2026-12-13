@@ -5304,6 +5304,105 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a slider holds where it was let go until the state arrives', (
+      tester,
+    ) async {
+      void brightness(int b) => manager.entities.applyCompressed({
+        'c': {
+          'light.desk': {
+            '+': {
+              'a': {'brightness': b},
+            },
+          },
+        },
+      });
+      manager.entities.applyCompressed({
+        'a': {
+          'light.desk': {
+            's': 'on',
+            'a': {'brightness': 64, 'friendly_name': 'Desk'},
+          },
+        },
+      });
+
+      // A Tile brightness bar.
+      await pumpCard(tester, {
+        'type': 'tile',
+        'entity': 'light.desk',
+        'features': [
+          {'type': 'light-brightness'},
+        ],
+      });
+      String? shown() => tester
+          .widget<Semantics>(
+            find.descendant(
+              of: find.byType(FeatureSlider),
+              matching: find.byWidgetPredicate(
+                (w) => w is Semantics && w.properties.slider == true,
+              ),
+            ),
+          )
+          .properties
+          .value;
+      expect(shown(), '25%');
+      final bar = tester.getRect(find.byType(FeatureSlider));
+      await tester.dragFrom(
+        Offset(bar.left + bar.width * .25, bar.center.dy),
+        Offset(bar.width * .5, 0),
+      );
+      await tester.pump();
+      expect(socket.calls.last, contains('brightness_pct: 75'));
+      // Lifted before Home Assistant reports it: still where it was let go.
+      expect(shown(), '75%');
+      brightness(191);
+      await tester.pump();
+      expect(shown(), '75%');
+      // A pick the state never takes lets go after 5 s.
+      await tester.tapAt(Offset(bar.left + bar.width * .9, bar.center.dy));
+      await tester.pump();
+      expect(shown(), '90%');
+      await tester.pump(const Duration(seconds: 5));
+      expect(shown(), '75%');
+      // The state moving anywhere else shows at once.
+      await tester.tapAt(Offset(bar.left + bar.width * .9, bar.center.dy));
+      await tester.pump();
+      brightness(102);
+      await tester.pump();
+      expect(shown(), '40%');
+
+      // A Pill slider, its fill held the same way.
+      brightness(64);
+      await pumpCard(tester, {
+        'type': 'pill',
+        'entity': 'light.desk',
+        'button_type': 'slider',
+      });
+      double fill() =>
+          tester
+              .widget<TweenAnimationBuilder<double>>(
+                find.descendant(
+                  of: find.byType(PillCard),
+                  matching: find.byType(TweenAnimationBuilder<double>),
+                ),
+              )
+              .tween
+              .end ??
+          0;
+      expect(fill(), closeTo(64 / 255, .01));
+      final box = tester.getRect(find.byType(PillCard));
+      await tester.dragFrom(
+        Offset(box.left + box.width * .25, box.center.dy - 60),
+        Offset(box.width * .5, 0),
+      );
+      await tester.pump();
+      expect(socket.calls.last, startsWith('light.turn_on light.desk'));
+      expect(fill(), closeTo(.75, .02));
+      brightness(191);
+      await tester.pumpAndSettle();
+      expect(fill(), closeTo(191 / 255, .01));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a Pill volume slider keeps to its range', (tester) async {
       manager.entities.applyCompressed({
         'a': {

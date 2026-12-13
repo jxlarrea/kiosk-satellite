@@ -265,9 +265,16 @@ class _PillBody extends StatefulWidget {
 class _PillBodyState extends State<_PillBody> {
   /// The level under the finger while a slider is dragged.
   double? _dragging;
+  final _held = SentLevel();
   late final _ticks = StepTicks(
     () => widget.scope.feedback(TouchFeedback.tick),
   );
+
+  @override
+  void dispose() {
+    _held.clear();
+    super.dispose();
+  }
 
   Map<String, Object?> get _config => widget.card.config;
 
@@ -287,7 +294,8 @@ class _PillBodyState extends State<_PillBody> {
             : t.domainColor(s));
     final active = entityIsActive(s);
     final level = type == 'slider' ? PillLevel.of(s, _config) : null;
-    final fraction = _dragging ?? level?.fraction ?? 0;
+    final fraction =
+        _dragging ?? (level == null ? 0.0 : _held.of(level.fraction));
     final showName = _config['show_name'] != false;
     final showIcon = _config['show_icon'] != false;
     final showState =
@@ -448,8 +456,15 @@ class _PillBodyState extends State<_PillBody> {
               onHorizontalDragEnd: (_) {
                 _ticks.end();
                 final v = _dragging;
-                setState(() => _dragging = null);
                 final action = v == null ? null : level.actionFor(v);
+                setState(() {
+                  _dragging = null;
+                  if (v != null && action != null) {
+                    _held.sent(v, level.fraction, () {
+                      if (mounted) setState(() {});
+                    });
+                  }
+                });
                 if (action != null) {
                   unawaited(scope.manager.runAction(action));
                 }
