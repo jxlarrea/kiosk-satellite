@@ -5094,6 +5094,129 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('Swipe, Tabs and stack cards follow their cards\' conditions', (
+      tester,
+    ) async {
+      void setTest(String state) => manager.entities.applyCompressed({
+        'c': {
+          'input_boolean.test': {
+            '+': {'s': state},
+          },
+        },
+      });
+      manager.entities.applyCompressed({
+        'a': {
+          'input_boolean.test': {'s': 'on', 'a': {}},
+          'light.a': {
+            's': 'on',
+            'a': {'friendly_name': 'Lamp A'},
+          },
+          'light.b': {
+            's': 'on',
+            'a': {'friendly_name': 'Lamp B'},
+          },
+        },
+      });
+      const shown = [
+        {'condition': 'state', 'entity': 'input_boolean.test', 'state': 'on'},
+      ];
+      int dots() => tester
+          .widgetList<AnimatedContainer>(find.byType(AnimatedContainer))
+          .length;
+
+      // The pages are as tall as each other, so the card keeps its size
+      // when the first one hides: it has to follow it on its own.
+      await pumpCard(tester, {
+        'type': 'swipe',
+        'loop': true,
+        'cards': [
+          {
+            'type': 'tile',
+            'entity': 'light.a',
+            'name': 'First',
+            'visibility': shown,
+          },
+          {'type': 'tile', 'entity': 'light.b', 'name': 'Second'},
+        ],
+      });
+      expect(find.text('First'), findsOneWidget);
+      expect(dots(), 2);
+      setTest('off');
+      await tester.pumpAndSettle();
+      expect(find.text('First'), findsNothing);
+      expect(find.text('Second'), findsOneWidget);
+      expect(dots(), 0);
+      // And back, the first page can be swiped to again.
+      setTest('on');
+      await tester.pumpAndSettle();
+      expect(dots(), 2);
+      final on = find.text('Second').evaluate().isEmpty ? 'First' : 'Second';
+      await tester.dragFrom(
+        tester.getCenter(find.text(on)),
+        const Offset(-500, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(on == 'First' ? 'Second' : 'First'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      setTest('on');
+      await pumpCard(tester, {
+        'type': 'tabs',
+        'cards': [
+          {
+            'type': 'tile',
+            'entity': 'light.a',
+            'name': 'Sofa lamp',
+            'tab_name': 'Living',
+            'visibility': shown,
+          },
+          {
+            'type': 'tile',
+            'entity': 'light.b',
+            'name': 'Desk lamp',
+            'tab_name': 'Office',
+          },
+        ],
+      });
+      expect(find.text('Living'), findsOneWidget);
+      expect(find.text('Sofa lamp'), findsOneWidget);
+      setTest('off');
+      await tester.pumpAndSettle();
+      expect(find.text('Living'), findsNothing);
+      expect(find.text('Desk lamp'), findsOneWidget);
+      setTest('on');
+      await tester.pumpAndSettle();
+      expect(find.text('Living'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      setTest('on');
+      await pumpCard(tester, {
+        'type': 'horizontal-stack',
+        'cards': [
+          {
+            'type': 'tile',
+            'entity': 'light.a',
+            'name': 'Left',
+            'visibility': shown,
+          },
+          {'type': 'tile', 'entity': 'light.b', 'name': 'Right'},
+        ],
+      });
+      final half = tester.getSize(find.byType(DashboardCardView).last).width;
+      setTest('off');
+      await tester.pumpAndSettle();
+      expect(find.text('Left'), findsNothing);
+      // The card left takes the whole row.
+      expect(
+        tester.getSize(find.byType(DashboardCardView).last).width,
+        greaterThan(half * 1.5),
+      );
+      setTest('on');
+      await tester.pumpAndSettle();
+      expect(find.text('Left'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a separator draws a line, a titled line or a space', (
       tester,
     ) async {

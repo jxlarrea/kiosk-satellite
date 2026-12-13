@@ -472,43 +472,39 @@ class StackCard extends StatelessWidget {
   final CardScope scope;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      final editing = scope.preview || scope.manager.editor.value != null;
-      final inputs = scope.manager.visibilityInputs(
-        MediaQuery.sizeOf(context).width,
-      );
-      final laid = stackLayout(
-        card,
-        box.maxWidth,
-        scope.metrics,
-        shows: editing ? null : (v) => visibilityMet(v, inputs),
-      );
-      final body = Stack(
-        children: [
-          for (final (c, at) in laid.cards)
-            Positioned.fromRect(
-              rect: at,
-              // Inside one card a heading lines up with the cards'
-              // contents, not with the frame's edge.
-              child: card.framed && c.type == 'heading'
-                  ? Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: scope.metrics.inset,
-                      ),
-                      child: DashboardCardView(card: c, scope: scope),
-                    )
-                  : DashboardCardView(card: c, scope: scope),
-            ),
-        ],
-      );
-      if (!card.framed) return body;
-      return CardShell(
-        scope: scope,
-        child: _InFrame(child: body),
-      );
-    },
+  Widget build(BuildContext context) => ShownCardsBuilder(
+    card: card,
+    scope: scope,
+    builder: (context, shows) =>
+        LayoutBuilder(builder: (context, box) => _build(box, shows)),
   );
+
+  Widget _build(BoxConstraints box, bool Function(Object? visibility)? shows) {
+    final laid = stackLayout(card, box.maxWidth, scope.metrics, shows: shows);
+    final body = Stack(
+      children: [
+        for (final (c, at) in laid.cards)
+          Positioned.fromRect(
+            rect: at,
+            // Inside one card a heading lines up with the cards'
+            // contents, not with the frame's edge.
+            child: card.framed && c.type == 'heading'
+                ? Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: scope.metrics.inset,
+                    ),
+                    child: DashboardCardView(card: c, scope: scope),
+                  )
+                : DashboardCardView(card: c, scope: scope),
+          ),
+      ],
+    );
+    if (!card.framed) return body;
+    return CardShell(
+      scope: scope,
+      child: _InFrame(child: body),
+    );
+  }
 }
 
 /// Rebuilds [builder] when [entity] changes, and only then.

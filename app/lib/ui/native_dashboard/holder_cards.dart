@@ -78,6 +78,46 @@ String? tabIcon(Map<String, Object?> card) {
   return null;
 }
 
+/// Builds a card that holds others with the test of which of its cards
+/// show: none in the editor, which shows them all, else their visibility
+/// conditions, tested again whenever what they read changes. A view keeps
+/// its built cards while they stay in the same places, so a holder that
+/// keeps its size when one of its cards hides or comes back has to follow
+/// its cards itself.
+class ShownCardsBuilder extends StatelessWidget {
+  const ShownCardsBuilder({
+    super.key,
+    required this.card,
+    required this.scope,
+    required this.builder,
+  });
+
+  final DashboardCard card;
+  final CardScope scope;
+  final Widget Function(
+    BuildContext context,
+    bool Function(Object? visibility)? shows,
+  )
+  builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final manager = scope.manager;
+    final editing = scope.preview || manager.editor.value != null;
+    final width = MediaQuery.sizeOf(context).width;
+    return ListenableBuilder(
+      listenable: editing
+          ? const AlwaysStoppedAnimation(0)
+          : manager.conditionChanges(card.innerVisibilityLists),
+      builder: (context, _) {
+        if (editing) return builder(context, null);
+        final inputs = manager.visibilityInputs(width);
+        return builder(context, (v) => visibilityMet(v, inputs));
+      },
+    );
+  }
+}
+
 /// Its cards one at a time, swiped through sideways, with a dot for each
 /// page under them that also turns to it. `autoplay` turns the pages on
 /// its own every that many seconds, back to the first after the last.
@@ -168,16 +208,18 @@ class _SwipeCardState extends State<SwipeCard> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ShownCardsBuilder(
+    card: widget.card,
+    scope: widget.scope,
+    builder: _build,
+  );
+
+  Widget _build(
+    BuildContext context,
+    bool Function(Object? visibility)? shows,
+  ) {
     final scope = widget.scope, m = scope.metrics, t = scope.theme;
-    final editing = scope.preview || scope.manager.editor.value != null;
-    final inputs = scope.manager.visibilityInputs(
-      MediaQuery.sizeOf(context).width,
-    );
-    final pages = _shown(
-      widget.card,
-      editing ? null : (v) => visibilityMet(v, inputs),
-    );
+    final pages = _shown(widget.card, shows);
     if (pages.isEmpty) {
       _count = 0;
       return const SizedBox.shrink();
@@ -291,16 +333,18 @@ class _TabsCardState extends State<TabsCard> {
   };
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ShownCardsBuilder(
+    card: widget.card,
+    scope: widget.scope,
+    builder: _build,
+  );
+
+  Widget _build(
+    BuildContext context,
+    bool Function(Object? visibility)? shows,
+  ) {
     final scope = widget.scope, m = scope.metrics;
-    final editing = scope.preview || scope.manager.editor.value != null;
-    final inputs = scope.manager.visibilityInputs(
-      MediaQuery.sizeOf(context).width,
-    );
-    final tabs = _shown(
-      widget.card,
-      editing ? null : (v) => visibilityMet(v, inputs),
-    );
+    final tabs = _shown(widget.card, shows);
     if (tabs.isEmpty) return const SizedBox.shrink();
     final at = _tab.clamp(0, tabs.length - 1);
     final bar = tabBarHeight(m);
