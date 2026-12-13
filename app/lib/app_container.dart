@@ -335,6 +335,10 @@ class AppContainer {
       () => unawaited(alarms.screensaversChanged()),
     );
     calendar = CalendarManager(bus, commands, log, settings);
+    plugins.calendar = PluginCalendarFeed(
+      calendars: calendar.calendars,
+      hidden: calendar.hidden,
+    );
     nativeDashboards =
         NativeDashboardManager(
             bus,

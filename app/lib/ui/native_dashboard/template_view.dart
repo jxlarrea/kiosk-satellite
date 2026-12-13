@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../managers/calendar/calendar_model.dart';
 import '../../managers/native_dashboards/dashboard_media.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
@@ -89,6 +90,12 @@ class _TemplateCardViewState extends State<TemplateCardView> {
   /// The player whose queue the template reads, held fetched meanwhile.
   DashboardMedia? _queueOf;
 
+  /// The kiosk's calendars, followed while the template reads `calendars`,
+  /// and the list last drawn. Their events move it too, so a change
+  /// redraws only when the list itself changed.
+  Listenable? _calendars;
+  String? _calendarsDrawn;
+
   @override
   void initState() {
     super.initState();
@@ -135,6 +142,7 @@ class _TemplateCardViewState extends State<TemplateCardView> {
     _data?.removeListener(_changed);
     _view?.removeListener(_changed);
     _player?.removeListener(_changed);
+    _calendars?.removeListener(_calendarsChanged);
     _releaseQueue();
     _tick?.cancel();
     for (final w in _watched.values) {
@@ -150,6 +158,15 @@ class _TemplateCardViewState extends State<TemplateCardView> {
 
   void _changed() {
     if (mounted) setState(() {});
+  }
+
+  void _calendarsChanged() {
+    if (_calendarList() != _calendarsDrawn) _changed();
+  }
+
+  String _calendarList() {
+    final cal = widget.scope.manager.calendar;
+    return cal == null ? '' : '${pluginCalendars(cal.calendars, cal.hidden)}';
   }
 
   /// Follows what the build just read: its entities, the time and the
@@ -183,6 +200,14 @@ class _TemplateCardViewState extends State<TemplateCardView> {
       _player?.removeListener(_changed);
       _player = player?..addListener(_changed);
     }
+    final calendars = s.calendars
+        ? widget.scope.manager.calendar?.changes
+        : null;
+    if (calendars != _calendars) {
+      _calendars?.removeListener(_calendarsChanged);
+      _calendars = calendars?..addListener(_calendarsChanged);
+    }
+    if (calendars != null) _calendarsDrawn = _calendarList();
     final queueOf = s.queue ? widget.scope.manager.media : null;
     if (queueOf != _queueOf) {
       _releaseQueue();
@@ -315,6 +340,7 @@ class _Scope implements TemplateScope {
   bool views = false;
   bool player = false;
   bool queue = false;
+  bool calendars = false;
   String? forecastOf;
 
   _Scope with_(Map<String, Object?> more) {
@@ -447,6 +473,12 @@ class _Scope implements TemplateScope {
       case 'player':
         _root.player = true;
         return _PlayerMap(this);
+      case 'calendars':
+        _root.calendars = true;
+        final cal = card.manager.calendar;
+        return cal == null
+            ? const []
+            : pluginCalendars(cal.calendars, cal.hidden);
     }
     return null;
   }

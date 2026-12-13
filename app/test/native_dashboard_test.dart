@@ -15,6 +15,8 @@ import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/core/event_bus.dart';
 import 'package:kiosk_satellite/core/locale_dates.dart';
 import 'package:kiosk_satellite/core/logging.dart';
+import 'package:kiosk_satellite/managers/calendar/calendar_model.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_calendar.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_editing.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_media.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_fields.dart';
@@ -9706,6 +9708,83 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a plugin card lists the kiosk\'s calendars (issue #1899)', (
+      tester,
+    ) async {
+      final card = PluginCard.fromManifest(
+        'trash',
+        {'key': 'trash', 'name': 'Trash'},
+        {
+          'type': 'column',
+          'children': [
+            {'type': 'text', 'text': '="Calendars " + len(calendars)'},
+            {
+              'type': 'repeat',
+              'items': '=calendars',
+              'template': {
+                'type': 'text',
+                'text':
+                    '=item.name + " " + item.entity + " " + item.color + " " + '
+                    '(item.person ?? "nobody") + (item.hidden ? " hidden" : "")',
+              },
+            },
+          ],
+        },
+      )!;
+      dashboardPluginCards.replaceAll({card.type: card});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      Future<void> draw() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            home: Builder(
+              builder: (c) => Center(
+                child: SizedBox(
+                  width: 400,
+                  height: 600,
+                  child: DashboardCardView(
+                    card: DashboardCard.fromJson({'type': card.type}, 'card'),
+                    scope: CardScope(
+                      manager,
+                      DashboardTheme.of(c),
+                      DashboardMetrics.of(ScreenClass.regular),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+      }
+
+      // A kiosk without the calendars lists none.
+      await draw();
+      expect(find.text('Calendars 0'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      final calendar = _FakeTemplateCalendar();
+      manager.calendar = calendar;
+      await draw();
+      expect(find.text('Calendars 2'), findsOneWidget);
+      expect(find.text('Sam calendar.sam #c0613a person.sam'), findsOneWidget);
+      expect(find.text('Home calendar.home #488284 nobody'), findsOneWidget);
+      // The card follows a chip hidden on the kiosk.
+      calendar.hidden = {'calendar.home'};
+      calendar.changed();
+      await tester.pump();
+      expect(
+        find.text('Home calendar.home #488284 nobody hidden'),
+        findsOneWidget,
+      );
+      // And a calendar taken off the list.
+      calendar.calendars = [calendar.calendars.first];
+      calendar.changed();
+      await tester.pump();
+      expect(find.text('Calendars 1'), findsOneWidget);
+      expect(find.textContaining('Home'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a plugin card lists the player\'s queue and plays from it', (
       tester,
     ) async {
@@ -10598,4 +10677,43 @@ class _FakeTimers implements DashboardTimers {
   final set = <(String, int)>[];
   @override
   void setRemaining(String id, int seconds) => set.add((id, seconds));
+}
+
+/// The calendars of Settings > Calendar as a plugin card's template reads
+/// them, Home with no person.
+class _FakeTemplateCalendar extends ChangeNotifier
+    implements DashboardCalendar {
+  @override
+  Listenable get changes => this;
+
+  @override
+  List<CalendarSource> calendars = const [
+    CalendarSource(
+      entity: 'calendar.sam',
+      name: 'Sam',
+      color: '192,97,58',
+      person: 'person.sam',
+    ),
+    CalendarSource(entity: 'calendar.home', name: 'Home', color: '72,130,132'),
+  ];
+
+  @override
+  Set<String> hidden = const {};
+
+  @override
+  List<CalendarEvent> get events => const [];
+
+  @override
+  bool get clock24h => false;
+
+  @override
+  ({String url, Map<String, String> headers})? picture(String entity) => null;
+
+  @override
+  void watch(Object holder, DateTime from, DateTime to) {}
+
+  @override
+  void unwatch(Object holder) {}
+
+  void changed() => notifyListeners();
 }

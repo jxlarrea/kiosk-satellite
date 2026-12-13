@@ -10,6 +10,7 @@ import '../../core/event_bus.dart';
 import '../../core/events.dart';
 import '../alarms/alarm_manager.dart';
 import '../browser/dashboard_state.dart';
+import '../calendar/calendar_model.dart';
 import '../home_assistant/plugin_entities.dart';
 import '../home_assistant/plugin_ha_socket.dart';
 import '../intercom/intercom_sensors.dart';
@@ -32,6 +33,15 @@ class PluginVoiceFeed {
   final ValueListenable<AssistView> view;
   final ValueListenable<double> level;
   final SettingsManager settings;
+}
+
+/// The calendars of Settings > Calendar and the ones hidden with their
+/// chips on this kiosk, for getCalendars and calendars.state.
+class PluginCalendarFeed {
+  const PluginCalendarFeed({required this.calendars, required this.hidden});
+
+  final ValueListenable<List<CalendarSource>> calendars;
+  final ValueListenable<Set<String>> hidden;
 }
 
 /// The screensaver mode plugins with the screensaver.mode capability read
@@ -98,6 +108,7 @@ class PluginHostApi {
     this.screensaverModes,
     this.screensaver,
     this.player,
+    this.calendar,
   }) {
     _events = bus.stream.listen(_onEvent);
     ha?.emit = _onHaEvent;
@@ -111,6 +122,9 @@ class PluginHostApi {
     player?.queue.addListener(_onQueue);
     player?.queueUpNext.addListener(_onQueue);
     pluginCardPresence.state.addListener(_onCards);
+    calendar?.calendars.addListener(_onCalendars);
+    calendar?.hidden.addListener(_onCalendars);
+    _calendarsSent = jsonEncode(_calendars());
   }
 
   final CommandRegistry commands;
@@ -136,6 +150,9 @@ class PluginHostApi {
   /// The player Now Playing shows, for getNowPlaying, the queue and the
   /// player controls.
   final DashboardMedia? player;
+
+  /// The calendars, for getCalendars and calendars.state.
+  final PluginCalendarFeed? calendar;
   late final StreamSubscription<AppEvent> _events;
   final _sessions = <String, _HostSession>{};
   bool _disposed = false;
@@ -187,6 +204,7 @@ class PluginHostApi {
     'getAlarmState',
     'getCardState',
     'getTimers',
+    'getCalendars',
   ];
 
   /// The player Now Playing shows and its queue, read and steered here
@@ -487,6 +505,7 @@ class PluginHostApi {
     'player.state',
     'player.queue',
     'dashboard.cards',
+    'calendars.state',
   ];
 
   /// The controls that run an alarm command. They answer with the reason
@@ -954,6 +973,18 @@ class PluginHostApi {
     }
     if (name == 'getNavigationView') {
       return CommandResult.ok(_navigationView.toJson()).toJson();
+    }
+    if (name == 'getCalendars') {
+      final state = _calendars();
+      if (state == null) {
+        return const CommandResult.fail(
+          'KS could not complete this command. The feature may be unavailable.',
+        ).toJson();
+      }
+      if (utf8.encode(jsonEncode(state)).length > 32768) {
+        return const CommandResult.fail('Read response is too large').toJson();
+      }
+      return CommandResult.ok(state).toJson();
     }
     if (name == 'getScreensaverAppearance') {
       final appearance = _screensaverAppearance();
@@ -1898,6 +1929,39 @@ class PluginHostApi {
     }
   }
 
+  /// What getCalendars gives, or null without the calendars.
+  Map<String, Object?>? _calendars() {
+    final feed = calendar;
+    if (feed == null) return null;
+    return {
+      'calendars': pluginCalendars(feed.calendars.value, feed.hidden.value),
+    };
+  }
+
+  String? _calendarsSent;
+
+  /// A calendar was added, changed, turned off or hidden with its chip.
+  /// The calendars carry a list, so they go around the scalar check.
+  void _onCalendars() {
+    final state = _calendars();
+    if (state == null) return;
+    final sig = jsonEncode(state);
+    if (sig == _calendarsSent) return;
+    _calendarsSent = sig;
+    if (utf8.encode(sig).length > 30000) return;
+    for (final session in _sessions.values) {
+      if (!session.canRead ||
+          !session.subscriptions.contains('calendars.state')) {
+        continue;
+      }
+      session.pending['calendars.state'] = {
+        ...state,
+        'time': DateTime.now().toUtc().toIso8601String(),
+      };
+      _schedule(session);
+    }
+  }
+
   String? _queueSent;
 
   /// The queue changed while a plugin holds it.
@@ -2198,6 +2262,8 @@ class PluginHostApi {
     player?.queue.removeListener(_onQueue);
     player?.queueUpNext.removeListener(_onQueue);
     pluginCardPresence.state.removeListener(_onCards);
+    calendar?.calendars.removeListener(_onCalendars);
+    calendar?.hidden.removeListener(_onCalendars);
     for (final session in _sessions.values) {
       player?.releaseQueue(session);
     }

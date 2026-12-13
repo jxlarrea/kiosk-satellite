@@ -5,6 +5,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ## Unreleased
 
 ### Added
+- **Calendar colors for plugins (#1899).** Plugins can read the calendars under **Settings > Calendar** with each one's name, color, person and whether its chip hides it on the kiosk, so a plugin can draw events in the same colors as the Calendar view. Code plugins read them with `getCalendars` and the `calendars.state` event, and dashboard card templates read them as `calendars`. The events still come from Home Assistant.
 - **Volume range for media player sliders on native dashboards (#1895).** A Pill card's slider and a Tile card's **Media player volume slider** always covered the whole volume, so a drag to the far end set a speaker to full volume. Both now take **Min** and **Max** in percent. With **Max** at 50, the slider covers 0% to 50% and its far end sets 50%. A volume set past either end elsewhere shows at that end and is not changed until the slider is moved. While dragged, a Pill card shows the volume it sets. Without **Min** and **Max**, both cover 0% to 100% as before. In a dashboard's code the keys are `min_value`, `max_value` and `step` on the Pill card and on the Tile feature.
 
 ### Changed
