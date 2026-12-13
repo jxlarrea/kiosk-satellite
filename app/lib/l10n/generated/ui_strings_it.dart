@@ -12870,6 +12870,25 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsSizing => 'Dimensioni';
 
   @override
+  String get nativeDashboardsCarousel => 'Carosello della plancia';
+
+  @override
+  String get settingNativeDashboardsCarouselDescription =>
+      'Scorri su una plancia nativa per passare da una vista all\'altra. Gli scorrimenti su cursori, manopole, mappe e schede scorrevoli non vengono intercettati.';
+
+  @override
+  String get settingNativeDashboardsCarouselDirectionTitle =>
+      'Direzione dello scorrimento';
+
+  @override
+  String get settingNativeDashboardsCarouselDirectionDescription =>
+      'Scorri a sinistra e a destra oppure in alto e in basso per cambiare vista.';
+
+  @override
+  String get nativeDashboardsUserInterfaceCarouselHint =>
+      'Stile, dimensioni, carosello, vibrazione e suoni al tocco';
+
+  @override
   String get compassKindNativeDashboard => 'Plancia nativa';
 
   @override

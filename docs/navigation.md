@@ -66,6 +66,10 @@ A swipe that starts on a slider, a map or a card that scrolls sideways stays wit
 
 A swipe only works while the view on screen is the one in the layout. A camera view opened by a doorbell, a ringing alarm, an intercom call, an opened link or the screensaver keep the swipe off until they close.
 
+### Native dashboard views
+
+With **Enable dashboard carousel** on under **Settings > Native Dashboards > User Interface**, a swipe along its **Swipe direction** moves between the views of a native dashboard first. Past its first or last view, the swipe moves to the Compass view on that side. See [Dashboard carousel](native-dashboards.md#dashboard-carousel).
+
 ### Plugin overlays
 
 A swipe that starts on a plugin overlay, such as a navigation bar, stays with the plugin. Overlays drawn over the dashboard show on dashboard views only. Overlays a plugin draws on top show over every view and move with the view while you swipe. A plugin's window shows over dashboard views, where swipes wait until you close it.
@@ -96,6 +100,6 @@ While [Kiosk Mode](kiosk.md) is on, **Kiosk Mode > Allowed Actions** decides wha
 - **Return to center** goes back to the center view after no touch for this long. Set it to 0 to stay on the view. It waits while Hold Mode is on and while the Timers view shows a timer that has finished or reached the **Show Timers view when near completion** mark.
 - **Menu items** opens **Drawer menu items**. The Quick Controls view and the drawer menu share the same list.
 
-With Compass on, pull to refresh, the dashboard carousel and the edge swipe that opens the drawer menu are off. Settings > Navigation says so under the style cards. Their settings stay in place, greyed out with "Off while Compass navigation is on." under them, and come back as they were when you switch to Classic.
+With Compass on, pull to refresh, the Home Assistant dashboard carousel and the edge swipe that opens the drawer menu are off. Settings > Navigation says so under the style cards. Their settings stay in place, greyed out with "Off while Compass navigation is on." under them, and come back as they were when you switch to Classic.
 
 [Fleet Management](fleet.md) syncs Navigation with the other settings of its category.

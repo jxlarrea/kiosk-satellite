@@ -12816,6 +12816,25 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsSizing => 'Rozmiar';
 
   @override
+  String get nativeDashboardsCarousel => 'Karuzela pulpitów';
+
+  @override
+  String get settingNativeDashboardsCarouselDescription =>
+      'Przesuń palcem po natywnym pulpicie, aby przechodzić między jego widokami. Przesunięcia na suwakach, pokrętłach, mapach i przewijanych kartach są ignorowane.';
+
+  @override
+  String get settingNativeDashboardsCarouselDirectionTitle =>
+      'Kierunek przesuwania';
+
+  @override
+  String get settingNativeDashboardsCarouselDirectionDescription =>
+      'Przesuwaj w lewo i w prawo lub w górę i w dół, aby zmieniać widoki.';
+
+  @override
+  String get nativeDashboardsUserInterfaceCarouselHint =>
+      'Skórka, rozmiar, karuzela, wibracje i dźwięki dotknięć';
+
+  @override
   String get compassKindNativeDashboard => 'Natywny pulpit';
 
   @override

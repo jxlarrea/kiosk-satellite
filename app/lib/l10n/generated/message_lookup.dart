@@ -3871,6 +3871,15 @@ final _messages = <String, String Function(UiStrings)>{
   'settingNativeDashboardsTextScaleDescription': (s) =>
       s.settingNativeDashboardsTextScaleDescription,
   'nativeDashboardsSizing': (s) => s.nativeDashboardsSizing,
+  'nativeDashboardsCarousel': (s) => s.nativeDashboardsCarousel,
+  'settingNativeDashboardsCarouselDescription': (s) =>
+      s.settingNativeDashboardsCarouselDescription,
+  'settingNativeDashboardsCarouselDirectionTitle': (s) =>
+      s.settingNativeDashboardsCarouselDirectionTitle,
+  'settingNativeDashboardsCarouselDirectionDescription': (s) =>
+      s.settingNativeDashboardsCarouselDirectionDescription,
+  'nativeDashboardsUserInterfaceCarouselHint': (s) =>
+      s.nativeDashboardsUserInterfaceCarouselHint,
   'compassKindNativeDashboard': (s) => s.compassKindNativeDashboard,
   'compassKindNativeDashboardHint': (s) => s.compassKindNativeDashboardHint,
   'nativeDashboardsCoverOpens': (s) => s.nativeDashboardsCoverOpens,

@@ -12802,6 +12802,25 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsSizing => 'Розміри';
 
   @override
+  String get nativeDashboardsCarousel => 'Карусель панелі керування';
+
+  @override
+  String get settingNativeDashboardsCarouselDescription =>
+      'Проведіть пальцем по нативній панелі керування, щоб перемикатися між її видами. Проведення пальцем по повзунках, регуляторах, картах і прокручуваних картках не зачіпається.';
+
+  @override
+  String get settingNativeDashboardsCarouselDirectionTitle =>
+      'Напрямок проведення';
+
+  @override
+  String get settingNativeDashboardsCarouselDirectionDescription =>
+      'Проводьте ліворуч і праворуч або вгору і вниз, щоб змінювати види.';
+
+  @override
+  String get nativeDashboardsUserInterfaceCarouselHint =>
+      'Оформлення, розміри, карусель, вібрація та звуки дотику';
+
+  @override
   String get compassKindNativeDashboard => 'Нативна панель керування';
 
   @override

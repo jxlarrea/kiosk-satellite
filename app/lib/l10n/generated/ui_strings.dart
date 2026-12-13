@@ -22355,6 +22355,36 @@ abstract class UiStrings {
   /// **'Sizing'**
   String get nativeDashboardsSizing;
 
+  /// Heading of the group with Enable dashboard carousel and Swipe direction in Settings > Native Dashboards > User Interface. The carousel is the swipe that moves a native dashboard to its next or previous view, the same word as the dashboard carousel of the Home Assistant dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard carousel'**
+  String get nativeDashboardsCarousel;
+
+  /// Help below Enable dashboard carousel in Settings > Native Dashboards > User Interface.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe on a native dashboard to move between its views. Swipes on sliders, dials, maps and scrolling cards are left alone.'**
+  String get settingNativeDashboardsCarouselDescription;
+
+  /// Setting under Dashboard carousel in Settings > Native Dashboards > User Interface: whether a swipe left and right or a swipe up and down moves between the views of a native dashboard. Its choices are Horizontal and Vertical.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe direction'**
+  String get settingNativeDashboardsCarouselDirectionTitle;
+
+  /// Help below Swipe direction in Settings > Native Dashboards > User Interface.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe left and right or up and down to change views.'**
+  String get settingNativeDashboardsCarouselDirectionDescription;
+
+  /// What the User Interface page of Settings > Native Dashboards holds, under its name in the list. Skin is the look of native dashboards, sizing their UI scale and Text scale, carousel the swipe between a dashboard's views.
+  ///
+  /// In en, this message translates to:
+  /// **'Skin, sizing, carousel, haptics and tap sounds'**
+  String get nativeDashboardsUserInterfaceCarouselHint;
+
   /// A kind of Compass view: one of the kiosk's native dashboards, which the app draws without a WebView.
   ///
   /// In en, this message translates to:

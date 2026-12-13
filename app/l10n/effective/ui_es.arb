@@ -47980,6 +47980,71 @@
       ]
     }
   },
+  "nativeDashboardsCarousel": "Carrusel del panel de control",
+  "@nativeDashboardsCarousel": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Heading of the group with Enable dashboard carousel and Swipe direction in Settings > Native Dashboards > User Interface. The carousel is the swipe that moves a native dashboard to its next or previous view, the same word as the dashboard carousel of the Home Assistant dashboard.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "settingNativeDashboardsCarouselDescription": "Desliza sobre un panel nativo para cambiar de vista. No afecta a los gestos sobre controles deslizantes, diales, mapas y tarjetas con desplazamiento.",
+  "@settingNativeDashboardsCarouselDescription": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Help below Enable dashboard carousel in Settings > Native Dashboards > User Interface.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "settingNativeDashboardsCarouselDirectionTitle": "Dirección del deslizamiento",
+  "@settingNativeDashboardsCarouselDirectionTitle": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Setting under Dashboard carousel in Settings > Native Dashboards > User Interface: whether a swipe left and right or a swipe up and down moves between the views of a native dashboard. Its choices are Horizontal and Vertical.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "settingNativeDashboardsCarouselDirectionDescription": "Desliza a izquierda y derecha o arriba y abajo para cambiar de vista.",
+  "@settingNativeDashboardsCarouselDirectionDescription": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Help below Swipe direction in Settings > Native Dashboards > User Interface.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "nativeDashboardsUserInterfaceCarouselHint": "Estilo, tamaño, carrusel, vibración y sonidos al tocar",
+  "@nativeDashboardsUserInterfaceCarouselHint": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "What the User Interface page of Settings > Native Dashboards holds, under its name in the list. Skin is the look of native dashboards, sizing their UI scale and Text scale, carousel the swipe between a dashboard's views.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
   "compassKindNativeDashboard": "Panel nativo",
   "@compassKindNativeDashboard": {
     "context": "Settings:Navigation",

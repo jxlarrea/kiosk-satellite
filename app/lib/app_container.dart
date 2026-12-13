@@ -955,6 +955,20 @@ class AppContainer {
         followScales();
       }
     });
+    // Settings > Native Dashboards > User Interface > Dashboard carousel.
+    void followCarousel() {
+      nativeDashboards.carousel.value = settings.get(nativeDashboardsCarousel);
+      nativeDashboards.carouselVertical.value =
+          settings.get(nativeDashboardsCarouselDirection) == 'vertical';
+    }
+
+    followCarousel();
+    bus.on<SettingChanged>().listen((e) {
+      if (e.key == nativeDashboardsCarousel.key ||
+          e.key == nativeDashboardsCarouselDirection.key) {
+        followCarousel();
+      }
+    });
     _followDashboardBackground();
     _armDashboardBackgroundRefresh();
     // A refresh missed under the screensaver happens once it ends.

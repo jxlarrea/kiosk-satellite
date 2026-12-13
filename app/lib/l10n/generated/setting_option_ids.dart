@@ -689,6 +689,10 @@ const settingOptionMessageIds = <String, Map<String, String>>{
     "anyone": "screensaverFaceWhoOptionAnyone",
     "people": "screensaverFaceWhoOptionPeople"
   },
+  "dashboards.carousel_direction": {
+    "horizontal": "nativeDashboardsHorizontal",
+    "vertical": "nativeDashboardsVertical"
+  },
   "dashboards.haptics_strength": {
     "light": "haVibrationLight",
     "medium": "haVibrationMedium",

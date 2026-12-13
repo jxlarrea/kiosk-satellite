@@ -12896,6 +12896,25 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsSizing => 'Dimensions';
 
   @override
+  String get nativeDashboardsCarousel => 'Carrousel de tableau de bord';
+
+  @override
+  String get settingNativeDashboardsCarouselDescription =>
+      'Balayez un tableau de bord natif pour passer d\'une vue à l\'autre. Les balayages sur les curseurs, cadrans, cartes et éléments défilants ne sont pas concernés.';
+
+  @override
+  String get settingNativeDashboardsCarouselDirectionTitle =>
+      'Direction du balayage';
+
+  @override
+  String get settingNativeDashboardsCarouselDirectionDescription =>
+      'Balayez vers la gauche et la droite ou vers le haut et le bas pour changer de vue.';
+
+  @override
+  String get nativeDashboardsUserInterfaceCarouselHint =>
+      'Habillage, dimensions, carrousel, vibrations et sons des appuis';
+
+  @override
   String get compassKindNativeDashboard => 'Tableau de bord natif';
 
   @override

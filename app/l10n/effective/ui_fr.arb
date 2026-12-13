@@ -47980,6 +47980,71 @@
       ]
     }
   },
+  "nativeDashboardsCarousel": "Carrousel de tableau de bord",
+  "@nativeDashboardsCarousel": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Heading of the group with Enable dashboard carousel and Swipe direction in Settings > Native Dashboards > User Interface. The carousel is the swipe that moves a native dashboard to its next or previous view, the same word as the dashboard carousel of the Home Assistant dashboard.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "settingNativeDashboardsCarouselDescription": "Balayez un tableau de bord natif pour passer d'une vue à l'autre. Les balayages sur les curseurs, cadrans, cartes et éléments défilants ne sont pas concernés.",
+  "@settingNativeDashboardsCarouselDescription": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Help below Enable dashboard carousel in Settings > Native Dashboards > User Interface.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "settingNativeDashboardsCarouselDirectionTitle": "Direction du balayage",
+  "@settingNativeDashboardsCarouselDirectionTitle": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Setting under Dashboard carousel in Settings > Native Dashboards > User Interface: whether a swipe left and right or a swipe up and down moves between the views of a native dashboard. Its choices are Horizontal and Vertical.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "settingNativeDashboardsCarouselDirectionDescription": "Balayez vers la gauche et la droite ou vers le haut et le bas pour changer de vue.",
+  "@settingNativeDashboardsCarouselDirectionDescription": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Help below Swipe direction in Settings > Native Dashboards > User Interface.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "nativeDashboardsUserInterfaceCarouselHint": "Habillage, dimensions, carrousel, vibrations et sons des appuis",
+  "@nativeDashboardsUserInterfaceCarouselHint": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "What the User Interface page of Settings > Native Dashboards holds, under its name in the list. Skin is the look of native dashboards, sizing their UI scale and Text scale, carousel the swipe between a dashboard's views.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
   "compassKindNativeDashboard": "Tableau de bord natif",
   "@compassKindNativeDashboard": {
     "context": "Settings:Navigation",

@@ -429,12 +429,56 @@ class CompassController {
     return null;
   }
 
+  // ── The dashboard carousel ──────────────────────────────────────────
+  // Settings > Native Dashboards > User Interface > Dashboard carousel: a
+  // swipe along its direction slides the native dashboard on screen to
+  // its next or previous view. The dashboard reads and draws that swipe
+  // itself (NativeDashboardScreen). Compass only stands down for it, and
+  // takes the swipe past the dashboard's first or last view as it always
+  // did.
+
+  /// Whether a swipe toward [move] belongs to the dashboard carousel: it
+  /// is on, the swipe runs along its direction and the native dashboard
+  /// on screen has a view that way.
+  bool carouselTakes(CompassMove move) {
+    final dashboards = c.nativeDashboards;
+    final shown = dashboards.carouselShown;
+    if (shown == null) return false;
+    final sideways = move == CompassMove.left || move == CompassMove.right;
+    if (sideways == dashboards.carouselVertical.value) return false;
+    return dashboards.carouselNeighbor(
+          shown.dashboard,
+          shown.view,
+          forward: move == CompassMove.right || move == CompassMove.down,
+        ) !=
+        null;
+  }
+
+  /// The view a Compass swipe toward [move] opens the native dashboard
+  /// [view] on, with the dashboard carousel on: its last view when the
+  /// swipe comes in from past it, so the swipe back out of a dashboard
+  /// lands on the view it left. Null for the view it starts on.
+  String? carouselEntry(CompassView view, CompassMove move) {
+    final dashboards = c.nativeDashboards;
+    if (!dashboards.carousel.value || !view.isNative) return null;
+    final back = dashboards.carouselVertical.value
+        ? move == CompassMove.up
+        : move == CompassMove.left;
+    if (!back) return null;
+    final dashboard = dashboards.byPath(view.path);
+    if (dashboard == null) return null;
+    final views = dashboards.carouselViews(dashboard);
+    return views.isEmpty ? null : views.last.path;
+  }
+
   // ── Moving ──────────────────────────────────────────────────────────
 
   /// Brings the view at [slot] up and puts every other Compass view away.
   /// Completes once the view has been asked to show; a dashboard view
-  /// completes when the page has moved.
-  Future<void> show(CompassSlot slot) async {
+  /// completes when the page has moved. [part] is the view a native
+  /// dashboard opens on ([carouselEntry]). Without it the dashboard opens
+  /// on the view it starts on.
+  Future<void> show(CompassSlot slot, {String? part}) async {
     final view = _layout.viewAt(slot);
     if (view == null) return;
     current.value = slot;
@@ -448,7 +492,7 @@ class CompassController {
         await Future<void>.delayed(Duration.zero);
         await _open(view);
       } else {
-        await _open(view);
+        await _open(view, part: part);
         await _closeAllBut(view);
       }
     } finally {
@@ -555,7 +599,7 @@ class CompassController {
     menuUnlocked.value = unlocked;
   }
 
-  Future<void> _open(CompassView view) async {
+  Future<void> _open(CompassView view, {String? part}) async {
     switch (view.kind) {
       case 'menu':
         menuVisible.value = true;
@@ -581,7 +625,7 @@ class CompassController {
         await c.commands.execute('intercomOpen', const {});
       case 'native_dashboard':
         if (c.nativeDashboards.current.value?.path != view.path) {
-          c.nativeDashboards.open(view.path);
+          c.nativeDashboards.open(view.path, view: part);
         }
     }
   }
@@ -1147,12 +1191,17 @@ class CompassStageModel extends ChangeNotifier {
     required this.travel,
     required this.tiles,
     required this.zoom,
+    this.part,
   });
 
   /// The slot the swipe started on.
   final CompassSlot from;
   final CompassMove move;
   final CompassSlot target;
+
+  /// The view the native dashboard at [target] opens on, null for the one
+  /// it starts on ([CompassController.carouselEntry]).
+  final String? part;
 
   /// Where [target] lies from [from], in view widths and heights.
   final Offset travel;

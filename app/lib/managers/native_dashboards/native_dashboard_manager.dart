@@ -974,6 +974,69 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     return d.views.first;
   }
 
+  // ── The dashboard carousel ──────────────────────────────────────────
+  // Settings > Native Dashboards > User Interface > Dashboard carousel: a
+  // swipe slides the dashboard on screen to the next or previous of its
+  // views. The dashboard's screen reads the drag and slides its views
+  // (NativeDashboardScreen).
+
+  /// Whether a swipe moves between a dashboard's views. The views lie one
+  /// under the other with [carouselVertical] and side by side otherwise.
+  /// Set by the container.
+  final carousel = ValueNotifier<bool>(false);
+  final carouselVertical = ValueNotifier<bool>(false);
+
+  /// The views of [d] a swipe moves between, in the dashboard's order:
+  /// those whose conditions are met as they read now. The view at the
+  /// path [shown], the one it is on, counts met or not, so it has its
+  /// place.
+  List<DashboardView> carouselViews(NativeDashboard d, {String? shown}) {
+    final inputs = _ownInputs(_screenWidth);
+    return [
+      for (final view in d.views)
+        if (view.path == shown || visibilityMet(view.raw['visibility'], inputs))
+          view,
+    ];
+  }
+
+  /// The view a swipe [forward] (to the next view) or back leads [d] to
+  /// from its view at [shown]. Null at its first and last view.
+  DashboardView? carouselNeighbor(
+    NativeDashboard d,
+    String? shown, {
+    required bool forward,
+  }) {
+    final at = d.view(shown).path;
+    final views = carouselViews(d, shown: at);
+    final i = views.indexWhere((v) => v.path == at) + (forward ? 1 : -1);
+    return i < 0 || i >= views.length ? null : views[i];
+  }
+
+  /// The dashboard a swipe would move and the path of its view: the one
+  /// opened over the kiosk, else the start dashboard. Null with the
+  /// carousel off, with none on screen and while one is edited, as edit
+  /// mode keeps its drags.
+  ({NativeDashboard dashboard, String view})? get carouselShown {
+    if (!carousel.value || editor.value != null) return null;
+    final on = _onScreen;
+    if (on == null) return null;
+    return (
+      dashboard: on.dashboard,
+      view: on.dashboard.view(on.path.value).path,
+    );
+  }
+
+  /// Puts the dashboard on screen on its view [view], as a swipe lands on
+  /// it. False when [path] is not the dashboard on screen or has no such
+  /// view.
+  bool carouselShow(String path, String view) {
+    final on = _onScreen;
+    if (on == null || on.dashboard.path != path) return false;
+    if (!on.dashboard.views.any((v) => v.path == view)) return false;
+    _show(on.dashboard, view, on.path);
+    return true;
+  }
+
   /// The screen's width in logical pixels, for a `screen` condition read
   /// before a dashboard is drawn.
   double get _screenWidth {

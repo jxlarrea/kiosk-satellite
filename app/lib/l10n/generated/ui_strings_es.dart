@@ -12891,6 +12891,25 @@ class UiStringsEs extends UiStrings {
   String get nativeDashboardsSizing => 'Tamaño';
 
   @override
+  String get nativeDashboardsCarousel => 'Carrusel del panel de control';
+
+  @override
+  String get settingNativeDashboardsCarouselDescription =>
+      'Desliza sobre un panel nativo para cambiar de vista. No afecta a los gestos sobre controles deslizantes, diales, mapas y tarjetas con desplazamiento.';
+
+  @override
+  String get settingNativeDashboardsCarouselDirectionTitle =>
+      'Dirección del deslizamiento';
+
+  @override
+  String get settingNativeDashboardsCarouselDirectionDescription =>
+      'Desliza a izquierda y derecha o arriba y abajo para cambiar de vista.';
+
+  @override
+  String get nativeDashboardsUserInterfaceCarouselHint =>
+      'Estilo, tamaño, carrusel, vibración y sonidos al tocar';
+
+  @override
   String get compassKindNativeDashboard => 'Panel nativo';
 
   @override

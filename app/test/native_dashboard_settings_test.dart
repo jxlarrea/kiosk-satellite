@@ -42,7 +42,10 @@ void main() {
     expect(find.text('Import from Home Assistant'), findsNothing);
     // Below the list, the User Interface entry, with its own hint rather
     // than the Home Assistant User Interface page's.
-    expect(find.text('Skin, sizing, haptics and tap sounds'), findsOneWidget);
+    expect(
+      find.text('Skin, sizing, carousel, haptics and tap sounds'),
+      findsOneWidget,
+    );
     expect(
       find.text('Kiosk mode, dashboard carousel, haptics, tap sounds'),
       findsNothing,
@@ -60,6 +63,26 @@ void main() {
     final haptics = tester.getTopLeft(find.text('Haptics'));
     expect(theme.dy, lessThan(sizing.dy));
     expect(sizing.dy, lessThan(haptics.dy));
+    // The Dashboard carousel group between the two, off, with its
+    // direction only once it is on.
+    final carousel = tester.getTopLeft(find.text('Dashboard carousel'));
+    expect(sizing.dy, lessThan(carousel.dy));
+    expect(carousel.dy, lessThan(haptics.dy));
+    expect(find.text('Enable dashboard carousel'), findsOneWidget);
+    expect(find.text('Swipe direction'), findsNothing);
+    expect(container.settings.get(defs.nativeDashboardsCarousel), isFalse);
+    await tester.tap(find.text('Enable dashboard carousel'));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    expect(container.settings.get(defs.nativeDashboardsCarousel), isTrue);
+    expect(find.text('Swipe direction'), findsOneWidget);
+    expect(find.text('Horizontal'), findsOneWidget);
+    await tester.tap(find.text('Enable dashboard carousel'));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    expect(find.text('Swipe direction'), findsNothing);
     expect(find.text('UI scale'), findsOneWidget);
     expect(find.text('Text scale'), findsOneWidget);
     expect(find.text('Default'), findsOneWidget);
@@ -132,7 +155,7 @@ void main() {
   test('the hint of a shared subpage name follows its category', () {
     expect(
       defs.subpageHintFor('Native Dashboards', 'User Interface'),
-      'Skin, sizing, haptics and tap sounds',
+      'Skin, sizing, carousel, haptics and tap sounds',
     );
     expect(
       defs.subpageHintFor('Home Assistant', 'User Interface'),

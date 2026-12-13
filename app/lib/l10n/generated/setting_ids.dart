@@ -3148,6 +3148,14 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingHaHapticsTitle",
     "description": "settingNativeDashboardsHapticsDescription",
   },
+  "dashboards.carousel": {
+    "title": "settingHaDashboardCarouselTitle",
+    "description": "settingNativeDashboardsCarouselDescription",
+  },
+  "dashboards.carousel_direction": {
+    "title": "settingNativeDashboardsCarouselDirectionTitle",
+    "description": "settingNativeDashboardsCarouselDirectionDescription",
+  },
   "dashboards.haptics_strength": {
     "title": "settingHaHapticsStrengthTitle",
     "description": "settingHaHapticsStrengthDescription",

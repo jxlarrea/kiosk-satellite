@@ -182,5 +182,7 @@ const haTextMessageIds = <String, String>{
   "Enter a full image URL": "screensaverImageUrlError",
   "Sizing": "nativeDashboardsSizing",
   "Skin, sizing, haptics and tap sounds": "nativeDashboardsUserInterfaceSkinHint",
+  "Dashboard carousel": "nativeDashboardsCarousel",
+  "Skin, sizing, carousel, haptics and tap sounds": "nativeDashboardsUserInterfaceCarouselHint",
   "Skin": "nativeDashboardsSkin"
 };

@@ -275,7 +275,8 @@ const Map<String, String> subpageHints = {
   'User Interface': 'Kiosk mode, dashboard carousel, haptics, tap sounds',
   'Theme': 'Match the app, or switch dark and light on a schedule',
   // A subpage name two categories share takes its category first.
-  'Native Dashboards/User Interface': 'Skin, sizing, haptics and tap sounds',
+  'Native Dashboards/User Interface':
+      'Skin, sizing, carousel, haptics and tap sounds',
   'Custom Pages': 'Your custom HTML pages served as a dashboard',
   // Web Browsing.
   'URL Filter': 'Block or allow pages by address pattern or regular expression',
@@ -16599,6 +16600,40 @@ const nativeDashboardsTextScale = SettingDef<num>(
   unit: '%',
 );
 
+/// Settings > Native Dashboards > User Interface > Dashboard carousel: a
+/// swipe on a native dashboard slides it to the next or previous of its
+/// views, in Classic and in Compass alike. Under Compass a swipe past the
+/// first or the last view moves on to the Compass view that way. Off by
+/// default: the views change by the Navigation card and by links, as
+/// before.
+const nativeDashboardsCarousel = SettingDef<bool>(
+  key: 'dashboards.carousel',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Enable dashboard carousel',
+  description:
+      'Swipe on a native dashboard to move between its views. Swipes on '
+      'sliders, dials, maps and scrolling cards are left alone.',
+  category: 'Native Dashboards',
+  section: 'Dashboard carousel',
+  subpage: 'User Interface',
+);
+
+/// The way the views lie: side by side or one under the other.
+const nativeDashboardsCarouselDirection = SettingDef<String>(
+  key: 'dashboards.carousel_direction',
+  type: SettingType.select,
+  defaultValue: 'horizontal',
+  title: 'Swipe direction',
+  description: 'Swipe left and right or up and down to change views.',
+  category: 'Native Dashboards',
+  section: 'Dashboard carousel',
+  subpage: 'User Interface',
+  options: ['horizontal', 'vertical'],
+  optionLabels: {'horizontal': 'Horizontal', 'vertical': 'Vertical'},
+  dependsOn: 'dashboards.carousel',
+);
+
 /// Settings > Native Dashboards > User Interface > Haptics: the feedback
 /// a press, a hold or a drag on a native dashboard gives. A buzz from the vibration motor and the
 /// skin's tap sound, both on by default, as on the Home Assistant
@@ -16674,6 +16709,8 @@ const List<SettingDef<Object>> allSettings = [
   nativeDashboardsBackgroundRefresh,
   nativeDashboardsUiScale,
   nativeDashboardsTextScale,
+  nativeDashboardsCarousel,
+  nativeDashboardsCarouselDirection,
   nativeDashboardsHaptics,
   nativeDashboardsHapticsStrength,
   nativeDashboardsTapSound,

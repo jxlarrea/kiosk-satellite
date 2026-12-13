@@ -12935,6 +12935,24 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsSizing => 'Größe';
 
   @override
+  String get nativeDashboardsCarousel => 'Dashboard-Karussell';
+
+  @override
+  String get settingNativeDashboardsCarouselDescription =>
+      'Wische auf einem nativen Dashboard, um die Ansicht zu wechseln. Gesten auf Schiebereglern, Reglern, Karten mit Kartenmaterial und Karten mit Bildlauf bleiben davon unberührt.';
+
+  @override
+  String get settingNativeDashboardsCarouselDirectionTitle => 'Wischrichtung';
+
+  @override
+  String get settingNativeDashboardsCarouselDirectionDescription =>
+      'Wische nach links und rechts oder nach oben und unten, um die Ansicht zu wechseln.';
+
+  @override
+  String get nativeDashboardsUserInterfaceCarouselHint =>
+      'Design, Größe, Karussell, Vibration und Tippgeräusche';
+
+  @override
   String get compassKindNativeDashboard => 'Native Dashboard';
 
   @override

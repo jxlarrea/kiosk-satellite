@@ -12823,6 +12823,24 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsSizing => 'Grootte';
 
   @override
+  String get nativeDashboardsCarousel => 'Dashboardcarrousel';
+
+  @override
+  String get settingNativeDashboardsCarouselDescription =>
+      'Veeg op een native dashboard om tussen de weergaven te wisselen. Veegbewegingen op schuifregelaars, draaiknoppen, plattegronden en kaarten waarin je kunt scrollen blijven ongemoeid.';
+
+  @override
+  String get settingNativeDashboardsCarouselDirectionTitle => 'Veegrichting';
+
+  @override
+  String get settingNativeDashboardsCarouselDirectionDescription =>
+      'Veeg naar links en rechts of omhoog en omlaag om van weergave te wisselen.';
+
+  @override
+  String get nativeDashboardsUserInterfaceCarouselHint =>
+      'Vormgeving, grootte, carrousel, trillen en tikgeluiden';
+
+  @override
   String get compassKindNativeDashboard => 'Native dashboard';
 
   @override

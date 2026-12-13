@@ -50,3 +50,11 @@ class CompassClaimTouches extends StatelessWidget {
     child: child,
   );
 }
+
+/// Whether a Compass swipe is under a finger or settling. The dashboard
+/// carousel is a gesture recognizer on a native dashboard and Compass reads
+/// the raw touches, so the carousel is told here that a drag is Compass's:
+/// one finger never slides the dashboard's views and moves Compass too.
+abstract final class CompassSwipe {
+  static bool active = false;
+}

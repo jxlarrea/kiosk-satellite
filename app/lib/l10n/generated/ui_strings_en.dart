@@ -12669,6 +12669,24 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsSizing => 'Sizing';
 
   @override
+  String get nativeDashboardsCarousel => 'Dashboard carousel';
+
+  @override
+  String get settingNativeDashboardsCarouselDescription =>
+      'Swipe on a native dashboard to move between its views. Swipes on sliders, dials, maps and scrolling cards are left alone.';
+
+  @override
+  String get settingNativeDashboardsCarouselDirectionTitle => 'Swipe direction';
+
+  @override
+  String get settingNativeDashboardsCarouselDirectionDescription =>
+      'Swipe left and right or up and down to change views.';
+
+  @override
+  String get nativeDashboardsUserInterfaceCarouselHint =>
+      'Skin, sizing, carousel, haptics and tap sounds';
+
+  @override
   String get compassKindNativeDashboard => 'Native dashboard';
 
   @override

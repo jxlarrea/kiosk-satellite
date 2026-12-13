@@ -12,6 +12,7 @@ import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../l10n/messages.dart';
+import '../compass/compass_touch_claims.dart';
 import '../theme.dart';
 import '../toast.dart';
 import 'dashboard_cards.dart';
@@ -57,6 +58,7 @@ class NativeDashboardOverlay extends StatelessWidget {
             manager: container.nativeDashboards,
             dashboard: dashboard,
             viewPath: container.nativeDashboards.viewPath,
+            carousel: true,
             // As a Compass view it is left with a swipe. Another one
             // opened over that view blocks the swipe, so it keeps its
             // close button.
@@ -115,6 +117,7 @@ class NativeDashboardHome extends StatelessWidget {
           manager: manager,
           dashboard: dashboard,
           viewPath: manager.homeViewPath,
+          carousel: true,
           editor: editor?.dashboard.id == dashboard.id ? editor : null,
         ),
       );
@@ -239,10 +242,17 @@ class NativeDashboardScreen extends StatefulWidget {
     required this.viewPath,
     this.onClose,
     this.editor,
+    this.carousel = false,
   });
 
   final NativeDashboardManager manager;
   final NativeDashboard dashboard;
+
+  /// Whether a swipe slides it to its next or previous view while the
+  /// Dashboard carousel setting is on. For a dashboard someone uses: the
+  /// one opened over the kiosk and the start dashboard. The screensaver's
+  /// dashboard takes no swipes.
+  final bool carousel;
 
   /// The working copy while the dashboard is in edit mode, which it then
   /// draws with the edit bar and its cards picked by a tap.
@@ -259,8 +269,339 @@ class NativeDashboardScreen extends StatefulWidget {
   State<NativeDashboardScreen> createState() => _NativeDashboardScreenState();
 }
 
-class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
+class _NativeDashboardScreenState extends State<NativeDashboardScreen>
+    with SingleTickerProviderStateMixin {
   final _canvas = GlobalKey<DashboardEditCanvasState>();
+
+  // ── The dashboard carousel ──────────────────────────────────────────
+  // With the setting on, a drag along its direction slides the view on
+  // screen away with the finger and the next or previous view in beside
+  // it, as pages turn. Both are the views themselves, kept built, so the
+  // slide starts with the drag and costs no snapshot. Letting go past
+  // [_carouselCommit] of the way lands on the other view, as does a
+  // flick. A shorter drag slides back.
+
+  /// How far the slide is, in view sizes: toward the next view above 0,
+  /// toward the previous one below, 0 at rest. The views are moved by it
+  /// as they are painted and never built again while it changes.
+  final _slide = ValueNotifier<double>(0);
+
+  /// The view sliding in beside the one on screen, null at rest.
+  String? _beside;
+
+  /// Runs the slide to its end once the finger lifts. Made in initState,
+  /// never lazily: a first use in dispose would look up a deactivated
+  /// ancestor.
+  late final AnimationController _settle;
+
+  /// The view on screen slides in from where the finger came, after a
+  /// swipe to a view that could not slide in beside the one before it: a
+  /// view at a UI scale or a Text scale of its own is only built at that
+  /// size, which the screen takes once it shows.
+  bool _entering = false;
+
+  /// A finger holds the slide.
+  bool _dragging = false;
+
+  /// The dashboard and view on screen and the size of the room the views
+  /// have, as last built.
+  NativeDashboard? _shown;
+  DashboardView? _shownView;
+  Size _room = Size.zero;
+
+  static const _carouselCommit = 0.3;
+  static const _carouselFlick = 500.0;
+
+  bool get _carouselOn =>
+      widget.carousel && widget.editor == null && widget.manager.carousel.value;
+
+  bool get _vertical => widget.manager.carouselVertical.value;
+
+  DashboardView? _neighbor(bool forward) {
+    final d = _shown, view = _shownView;
+    if (d == null || view == null) return null;
+    return widget.manager.carouselNeighbor(d, view.path, forward: forward);
+  }
+
+  /// Whether [view] can slide in beside the one on screen: it is drawn at
+  /// the same scales.
+  bool _slidesBeside(DashboardView view) {
+    final now = _shownView;
+    return now != null && _scalesOf(view) == _scalesOf(now);
+  }
+
+  void _dragStart(DragStartDetails _) {
+    if (!_carouselOn || CompassSwipe.active) return;
+    // A drag that starts while the last one still settles: that one ends
+    // where it was going first.
+    if (_settle.isAnimating) {
+      _settle.stop();
+      final done = _settleDone;
+      _settleDone = null;
+      if (_settleTo case final to?) _slide.value = to;
+      done?.call();
+      // A view that slides in after it landed is simply there.
+      if (_settle.isAnimating) {
+        _settle.stop();
+        _rest();
+      }
+    }
+    _dragging = true;
+  }
+
+  void _dragUpdate(DragUpdateDetails details) {
+    if (!_dragging) return;
+    // Compass took this finger for a swipe of its own.
+    if (CompassSwipe.active) {
+      _dragCancel();
+      return;
+    }
+    final extent = _vertical ? _room.height : _room.width;
+    if (extent <= 0) return;
+    // The finger going left or up asks for the next view.
+    var next = _slide.value - (details.primaryDelta ?? 0) / extent;
+    final toward = next > 0
+        ? _neighbor(true)
+        : next < 0
+        ? _neighbor(false)
+        : null;
+    // No view that way: the dashboard stays put.
+    if (toward == null) next = 0;
+    final beside = toward != null && _slidesBeside(toward) ? toward.path : null;
+    if (beside != _beside) setState(() => _beside = beside);
+    _slideTo = toward?.path;
+    _slide.value = next.clamp(-1.0, 1.0);
+  }
+
+  /// The view the slide leads to, which is [_beside] when it can show
+  /// beside the one on screen.
+  String? _slideTo;
+
+  void _dragEnd(DragEndDetails details) {
+    if (!_dragging) return;
+    _dragging = false;
+    final at = _slide.value;
+    if (at == 0 || _slideTo == null) {
+      _rest();
+      return;
+    }
+    // The speed along the way the slide goes.
+    final speed = -(details.primaryVelocity ?? 0) * at.sign;
+    final lands =
+        at.abs() > _carouselCommit ||
+        (speed > _carouselFlick && at.abs() > .04);
+    _run(from: at, to: lands ? at.sign : 0, onDone: lands ? _land : _rest);
+  }
+
+  void _dragCancel() {
+    if (!_dragging) return;
+    _dragging = false;
+    final at = _slide.value;
+    if (at == 0) {
+      _rest();
+    } else {
+      _run(from: at, to: 0, onDone: _rest);
+    }
+  }
+
+  VoidCallback? _settleTick;
+
+  /// Slides from [from] to [to], for a time that follows how far that is.
+  void _run({
+    required double from,
+    required double to,
+    required VoidCallback onDone,
+  }) {
+    _settle.stop();
+    if (_settleTick case final tick?) _settle.removeListener(tick);
+    void tick() {
+      final t = Curves.easeOutCubic.transform(_settle.value);
+      _slide.value = from + (to - from) * t;
+    }
+
+    _settleTick = tick;
+    _settleTo = to;
+    _settle
+      ..duration = Duration(
+        milliseconds: (120 + 140 * (to - from).abs()).round(),
+      )
+      ..addListener(tick);
+    _settleDone = onDone;
+    _settle.forward(from: 0).whenComplete(() {
+      if (!mounted || _settleDone != onDone) return;
+      _settleDone = null;
+      _slide.value = to;
+      onDone();
+    });
+  }
+
+  /// What the settling slide does when it ends, null when none runs, and
+  /// where it is going.
+  VoidCallback? _settleDone;
+  double? _settleTo;
+
+  /// The slide reached the other view: the dashboard is on it now.
+  void _land() {
+    final to = _slideTo;
+    final at = _slide.value;
+    _settleDone = null;
+    if (to == null || at.abs() < 1 || _shown == null) {
+      _rest();
+      return;
+    }
+    final beside = _beside == to;
+    _landing = true;
+    widget.manager.carouselShow(_shown!.path, to);
+    _landing = false;
+    if (beside) {
+      _rest();
+      return;
+    }
+    // It could not show beside the view before it: it slides in now, from
+    // the side the finger came from.
+    setState(() {
+      _beside = null;
+      _slideTo = null;
+      _entering = true;
+    });
+    _slide.value = -at.sign;
+    _run(from: -at.sign, to: 0, onDone: _rest);
+  }
+
+  /// This screen is moving the dashboard to the view a slide landed on.
+  bool _landing = false;
+
+  void _rest() {
+    _settleDone = null;
+    _slideTo = null;
+    _slide.value = 0;
+    if (_beside != null || _entering) {
+      setState(() {
+        _beside = null;
+        _entering = false;
+      });
+    }
+  }
+
+  /// The view changed under a slide, from a Navigation button, a link or
+  /// the idle return: the slide is over.
+  void _viewMoved() {
+    if (_landing) return;
+    if (_slide.value == 0 && _beside == null && !_entering) return;
+    _settle.stop();
+    _dragging = false;
+    _rest();
+  }
+
+  /// How far [path] is drawn from its place, in view sizes along the way
+  /// the views lie.
+  double _offsetOf(String path) {
+    final slide = _slide.value;
+    if (slide == 0) return 0;
+    if (path == _shownView?.path) return -slide;
+    if (path == _beside) return slide.sign - slide;
+    return 0;
+  }
+
+  /// [child], a view, moved by the slide. The same widgets wrap every
+  /// view at rest too, so a slide never builds a view again.
+  Widget _slid(String path, Widget child) => ListenableBuilder(
+    listenable: _slide,
+    child: child,
+    builder: (context, child) {
+      final at = _offsetOf(path);
+      return FractionalTranslation(
+        translation: _vertical ? Offset(0, at) : Offset(at, 0),
+        child: child,
+      );
+    },
+  );
+
+  /// [child], the room the views have, with the carousel's drag read over
+  /// it. Sliders, dials, maps and Swipe cards mark their touches
+  /// ([CompassTouchClaims]) and keep them. A card that scrolls the same
+  /// way is deeper in the tree and wins the drag as any nested scroller
+  /// does.
+  Widget _carouselDrags(Widget child) {
+    if (!_carouselOn) return child;
+    final vertical = _vertical;
+    // The slop the cards' taps have here (withTapSlop), so a tap that
+    // slides a little stays a tap.
+    final own = MediaQuery.maybeGestureSettingsOf(context)?.touchSlop ?? 0;
+    final settings = DeviceGestureSettings(
+      touchSlop: own > kTouchSlop ? own : kTouchSlop,
+    );
+    void set(DragGestureRecognizer r) => r
+      ..onStart = _dragStart
+      ..onUpdate = _dragUpdate
+      ..onEnd = _dragEnd
+      ..onCancel = _dragCancel
+      // Won by default, as on bare background, it still waits for a real
+      // drag before the view moves.
+      ..onlyAcceptDragOnThreshold = true
+      ..gestureSettings = settings;
+    return RawGestureDetector(
+      behavior: HitTestBehavior.translucent,
+      gestures: {
+        if (vertical)
+          _CarouselVerticalDrag:
+              GestureRecognizerFactoryWithHandlers<_CarouselVerticalDrag>(
+                _CarouselVerticalDrag.new,
+                set,
+              )
+        else
+          _CarouselHorizontalDrag:
+              GestureRecognizerFactoryWithHandlers<_CarouselHorizontalDrag>(
+                _CarouselHorizontalDrag.new,
+                set,
+              ),
+      },
+      child: child,
+    );
+  }
+
+  /// [child], the cards of a view inside its scroller, with the drag that
+  /// moves on from the view's top or bottom when the views lie one under
+  /// the other. The scroller would win every drag along its own way, so
+  /// this one sits under it and takes only the drag it cannot use: down
+  /// at its top with a view before this one, up at its bottom with a view
+  /// after it.
+  Widget _carouselEdgeDrags(Widget child) {
+    if (!_carouselOn || !_vertical) return child;
+    return Builder(
+      builder: (context) {
+        final settings = MediaQuery.maybeGestureSettingsOf(context);
+        return RawGestureDetector(
+          behavior: HitTestBehavior.translucent,
+          gestures: {
+            _CarouselVerticalDrag:
+                GestureRecognizerFactoryWithHandlers<_CarouselVerticalDrag>(
+                  _CarouselVerticalDrag.new,
+                  (r) => r
+                    ..onStart = _dragStart
+                    ..onUpdate = _dragUpdate
+                    ..onEnd = _dragEnd
+                    ..onCancel = _dragCancel
+                    ..gestureSettings = settings
+                    ..takes = (moved) {
+                      final position = Scrollable.maybeOf(context)?.position;
+                      if (position == null || !position.hasContentDimensions) {
+                        return false;
+                      }
+                      // The finger going down shows the view before.
+                      return moved > 0
+                          ? position.pixels <= position.minScrollExtent &&
+                                _neighbor(false) != null
+                          : position.pixels >= position.maxScrollExtent &&
+                                _neighbor(true) != null;
+                    },
+                ),
+          },
+          child: child,
+        );
+      },
+    );
+  }
 
   /// The views kept built, the one on screen last: a switch to one of them
   /// shows it at once, its cards as they were, with nothing to load again.
@@ -313,8 +654,38 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
     _kept
       ..removeWhere((p) => !paths.contains(p) || p == current)
       ..add(current);
+    // With the dashboard carousel on, the views either side of the one on
+    // screen are the ones a swipe slides in: they are the last to go, and
+    // one not built yet is built after this frame, ahead of the swipe.
+    final beside = !_carouselOn
+        ? const <String>[]
+        : [
+            for (final forward in const [false, true])
+              ?widget.manager
+                  .carouselNeighbor(d, current, forward: forward)
+                  ?.path,
+          ];
+    for (final p in beside) {
+      if (_kept.remove(p)) _kept.insert(_kept.length - 1, p);
+    }
     while (_kept.length > limit) {
       _kept.removeAt(0);
+    }
+    // Only while there is room for one more of them beside the view on
+    // screen. Without room this would ask for it again every frame.
+    final room = limit - 1 - beside.where(_kept.contains).length;
+    if (_warmed && room > 0 && beside.any((p) => !_kept.contains(p))) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || d.view(widget.viewPath.value).path != current) return;
+        setState(() {
+          for (final p in beside) {
+            if (!_kept.contains(p)) _kept.insert(_kept.length - 1, p);
+          }
+          while (_kept.length > limit) {
+            _kept.removeAt(0);
+          }
+        });
+      });
     }
     if (!_warmed) {
       _warmed = true;
@@ -341,6 +712,14 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
     if (old.manager != widget.manager) {
       old.manager.themeId.removeListener(_reskin);
       widget.manager.themeId.addListener(_reskin);
+      old.manager.carousel.removeListener(_carouselSet);
+      old.manager.carouselVertical.removeListener(_carouselSet);
+      widget.manager.carousel.addListener(_carouselSet);
+      widget.manager.carouselVertical.addListener(_carouselSet);
+    }
+    if (old.viewPath != widget.viewPath) {
+      old.viewPath.removeListener(_viewMoved);
+      widget.viewPath.addListener(_viewMoved);
     }
     if (old.editor != widget.editor) {
       old.editor?.removeListener(_reskin);
@@ -369,9 +748,29 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
     measuredCardHeights.removeListener(_measured);
     widget.manager.themeId.removeListener(_reskin);
     widget.editor?.removeListener(_reskin);
+    widget.viewPath.removeListener(_viewMoved);
+    widget.manager.carousel.removeListener(_carouselSet);
+    widget.manager.carouselVertical.removeListener(_carouselSet);
+    _settle.dispose();
+    _slide.dispose();
     skinsWorn.shed(_skin);
     widget.manager.forgetViews(widget.dashboard.id);
     super.dispose();
+  }
+
+  /// The Dashboard carousel setting or its direction changed: a slide
+  /// under way is over and the views take or drop the drag.
+  void _carouselSet() {
+    if (!mounted) return;
+    _settle.stop();
+    _dragging = false;
+    _settleDone = null;
+    _slideTo = null;
+    _slide.value = 0;
+    setState(() {
+      _beside = null;
+      _entering = false;
+    });
   }
 
   /// A card sized by what it shows measured a new height: the views lay
@@ -383,10 +782,14 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
   @override
   void initState() {
     super.initState();
+    _settle = AnimationController(vsync: this);
     measuredCardHeights.addListener(_measured);
     skinsWorn.wear(_skin);
     widget.manager.themeId.addListener(_reskin);
     widget.editor?.addListener(_reskin);
+    widget.viewPath.addListener(_viewMoved);
+    widget.manager.carousel.addListener(_carouselSet);
+    widget.manager.carouselVertical.addListener(_carouselSet);
     // How long the open took to reach the screen, for the baseline.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final opened = widget.manager.openedAt;
@@ -492,6 +895,12 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                     final box = BoxConstraints.tight(
                                       docks.free.size,
                                     );
+                                    // What the carousel's drag reads.
+                                    _shown = dashboard;
+                                    _shownView = view;
+                                    _room = docks.free.size;
+                                    final carousel = _carouselOn;
+                                    final vertical = _vertical;
                                     Widget docked(Widget child) => Stack(
                                       children: [
                                         Positioned.fromRect(
@@ -601,6 +1010,9 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                         box.maxWidth,
                                         layout.height,
                                         _Placements(layout.cards),
+                                        // The drag at a view's top and
+                                        // bottom is built into it.
+                                        carousel && vertical,
                                       );
                                       if (kept != null && kept.$1 == made) {
                                         return kept.$2;
@@ -614,21 +1026,25 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                         ),
                                         // Moved as one painted layer while
                                         // it scrolls.
-                                        child: RepaintBoundary(
-                                          child: SizedBox(
-                                            height: layout.height,
-                                            child: Stack(
-                                              children: [
-                                                for (final p in layout.cards)
-                                                  Positioned.fromRect(
-                                                    rect: p.rect,
-                                                    child: DashboardCardView(
-                                                      key: ValueKey(p.card.id),
-                                                      card: p.card,
-                                                      scope: scope,
+                                        child: _carouselEdgeDrags(
+                                          RepaintBoundary(
+                                            child: SizedBox(
+                                              height: layout.height,
+                                              child: Stack(
+                                                children: [
+                                                  for (final p in layout.cards)
+                                                    Positioned.fromRect(
+                                                      rect: p.rect,
+                                                      child: DashboardCardView(
+                                                        key: ValueKey(
+                                                          p.card.id,
+                                                        ),
+                                                        card: p.card,
+                                                        scope: scope,
+                                                      ),
                                                     ),
-                                                  ),
-                                              ],
+                                                ],
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -648,6 +1064,20 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                     // built wait offstage, still and with
                                     // their video stopped.
                                     final keep = _keep(dashboard, view.path);
+                                    // The view a carousel swipe slides in
+                                    // shows beside the one on screen, built
+                                    // now if it was not kept.
+                                    final beside =
+                                        carousel &&
+                                            dashboard.views.any(
+                                              (v) => v.path == _beside,
+                                            )
+                                        ? _beside
+                                        : null;
+                                    if (beside != null &&
+                                        !keep.contains(beside)) {
+                                      keep.insert(0, beside);
+                                    }
                                     _bodies.removeWhere(
                                       (p, _) => !keep.contains(p),
                                     );
@@ -655,23 +1085,38 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                       context,
                                       kTouchSlop,
                                       docked(
-                                        Stack(
-                                          fit: StackFit.expand,
-                                          children: [
-                                            for (final p in keep)
-                                              KeyedSubtree(
-                                                key: ValueKey('view-$p'),
-                                                child: Offstage(
-                                                  offstage: p != view.path,
-                                                  child: TickerMode(
-                                                    enabled: p == view.path,
-                                                    child: body(
-                                                      dashboard.view(p),
+                                        // A view on its way in or out stays
+                                        // inside the room the docks leave.
+                                        ClipRect(
+                                          clipBehavior: carousel
+                                              ? Clip.hardEdge
+                                              : Clip.none,
+                                          child: _carouselDrags(
+                                            Stack(
+                                              fit: StackFit.expand,
+                                              children: [
+                                                for (final p in keep)
+                                                  KeyedSubtree(
+                                                    key: ValueKey('view-$p'),
+                                                    child: Offstage(
+                                                      offstage:
+                                                          p != view.path &&
+                                                          p != beside,
+                                                      child: _slid(
+                                                        p,
+                                                        TickerMode(
+                                                          enabled:
+                                                              p == view.path,
+                                                          child: body(
+                                                            dashboard.view(p),
+                                                          ),
+                                                        ),
+                                                      ),
                                                     ),
                                                   ),
-                                                ),
-                                              ),
-                                          ],
+                                              ],
+                                            ),
+                                          ),
                                         ),
                                       ),
                                     );
@@ -915,4 +1360,37 @@ class _Placements {
   int get hashCode => Object.hashAll([
     for (final c in cards) Object.hash(identityHashCode(c.card), c.rect),
   ]);
+}
+
+/// The dashboard carousel's drag where the views lie side by side. A touch
+/// a card marked as its own, a slider's or a dial's, is left to the card.
+class _CarouselHorizontalDrag extends HorizontalDragGestureRecognizer {
+  @override
+  bool isPointerAllowed(PointerEvent event) =>
+      !CompassTouchClaims.claimed(event.pointer) &&
+      super.isPointerAllowed(event);
+}
+
+/// The same where the views lie one under the other. With [takes], it
+/// wants only the drags that says it does, by how far the finger went
+/// down the screen (up below 0): the one under a view's scroller, which
+/// leaves every other drag to the scroller.
+class _CarouselVerticalDrag extends VerticalDragGestureRecognizer {
+  bool Function(double moved)? takes;
+
+  @override
+  bool isPointerAllowed(PointerEvent event) =>
+      !CompassTouchClaims.claimed(event.pointer) &&
+      super.isPointerAllowed(event);
+
+  @override
+  bool hasSufficientGlobalDistanceToAccept(
+    PointerDeviceKind pointerDeviceKind,
+    double? deviceTouchSlop,
+  ) =>
+      super.hasSufficientGlobalDistanceToAccept(
+        pointerDeviceKind,
+        deviceTouchSlop,
+      ) &&
+      (takes?.call(globalDistanceMoved) ?? true);
 }

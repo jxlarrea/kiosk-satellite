@@ -265,6 +265,13 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
       _gaveUp = true;
       return;
     }
+    // The dashboard carousel slides the native dashboard on screen to its
+    // next or previous view. The dashboard reads that drag itself. Past
+    // its first or last view the swipe is Compass's, as below.
+    if (ctrl.carouselTakes(move)) {
+      _gaveUp = true;
+      return;
+    }
     final blocked = _blocked;
     if (blocked != null) {
       _refuse(move, blocked);
@@ -378,6 +385,7 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
       if (!isTarget && (!zoom || !ctrl.available(view))) continue;
       tiles.add(tile(view, place(slot)));
     }
+    final landing = layout.viewAt(target);
     final model = CompassStageModel(
       from: from,
       move: move,
@@ -385,8 +393,10 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
       travel: place(target),
       tiles: tiles,
       zoom: zoom,
+      part: landing == null ? null : ctrl.carouselEntry(landing, move),
     );
     _model = model;
+    CompassSwipe.active = true;
     ctrl.stage.value = model;
     _clock
       ..reset()
@@ -469,7 +479,7 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
     _follow.stop();
     if (!model.ready) {
       // No snapshot to draw: switch straight away.
-      await ctrl.show(model.target);
+      await ctrl.show(model.target, part: model.part);
       _end();
       return;
     }
@@ -495,7 +505,7 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
     // Only now, under a still full-screen frame of the target: the view
     // building or the page moving mid-slide would cost the motion frames.
     await ctrl
-        .show(model.target)
+        .show(model.target, part: model.part)
         .timeout(const Duration(seconds: 2), onTimeout: () {});
     final dashboard = ctrl.layout.viewAt(model.target)?.isDashboard == true;
     // A dashboard view the page had to move to: the snapshot stays up
@@ -580,6 +590,7 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
     final model = _model;
     _model = null;
     _settling = false;
+    CompassSwipe.active = false;
     ctrl.overlaysHidden.value = false;
     if (model == null) return;
     _report(model);

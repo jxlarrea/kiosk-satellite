@@ -12760,6 +12760,24 @@ class UiStringsVi extends UiStrings {
   String get nativeDashboardsSizing => 'Kích cỡ';
 
   @override
+  String get nativeDashboardsCarousel => 'Băng chuyền bảng điều khiển';
+
+  @override
+  String get settingNativeDashboardsCarouselDescription =>
+      'Vuốt trên bảng điều khiển gốc để di chuyển giữa các chế độ xem. Thao tác vuốt trên thanh trượt, núm xoay, bản đồ và thẻ cuộn vẫn giữ nguyên.';
+
+  @override
+  String get settingNativeDashboardsCarouselDirectionTitle => 'Hướng vuốt';
+
+  @override
+  String get settingNativeDashboardsCarouselDirectionDescription =>
+      'Vuốt sang trái và phải hoặc lên và xuống để đổi chế độ xem.';
+
+  @override
+  String get nativeDashboardsUserInterfaceCarouselHint =>
+      'Giao diện trang trí, kích cỡ, băng chuyền, phản hồi xúc giác và âm thanh chạm';
+
+  @override
   String get compassKindNativeDashboard => 'Bảng điều khiển gốc';
 
   @override

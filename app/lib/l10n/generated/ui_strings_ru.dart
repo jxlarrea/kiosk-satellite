@@ -12779,6 +12779,25 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsSizing => 'Размеры';
 
   @override
+  String get nativeDashboardsCarousel => 'Карусель панели';
+
+  @override
+  String get settingNativeDashboardsCarouselDescription =>
+      'Свайп по нативной панели перемещает между её видами. Свайпы по ползункам, регуляторам, картам и прокручиваемым карточкам не трогаются.';
+
+  @override
+  String get settingNativeDashboardsCarouselDirectionTitle =>
+      'Направление свайпа';
+
+  @override
+  String get settingNativeDashboardsCarouselDirectionDescription =>
+      'Свайп влево и вправо или вверх и вниз меняет вид.';
+
+  @override
+  String get nativeDashboardsUserInterfaceCarouselHint =>
+      'Облик, размеры, карусель, вибрация и звуки нажатий';
+
+  @override
   String get compassKindNativeDashboard => 'Нативная панель';
 
   @override

@@ -600,12 +600,29 @@ In a fleet that shares native dashboards, the new dashboard is saved on the flee
 | Refresh image | For an image URL, the minutes between fetches of the image, such as a new photo from a service like Picsum. 0 fetches it only when the address is saved. |
 | UI scale | The size of the cards and everything in them. A view can have its own under **Sizing** in [View settings](#views). |
 | Text scale | The size of the text. A view can have its own under **Sizing** in [View settings](#views) and a card under **Size** in its settings. |
+| Enable dashboard carousel | Swipe on a dashboard to move between its views. See [Dashboard carousel](#dashboard-carousel). Off by default. |
+| Swipe direction | **Horizontal** to swipe left and right or **Vertical** to swipe up and down. |
 | Enable haptics | A short vibration on a tap, with its strength. |
 | Play tap sounds | A sound on a tap, with its volume. |
 
 The **Glass** skin draws its cards and the more info dialog as thick glass. A card frosts what lies behind it, bends it along its rim and catches light from the upper left. Its own background is graphite with ribbons of silk, lighter in the app's light theme and darker in its dark one. Pick a color or an image under **Background** and the glass frosts and bends that instead. It works the same on every device, with **Legacy renderer** on or off.
 
 The **Wood** skin draws its cards as panels of wood on a wooden page: walnut on a slightly darker page in the app's dark theme and pale maple on oak in its light one. Each card has its own stretch of grain, a soft shadow under it and a lit upper left edge. Buttons, sliders and switches are cut into the wood and fill with color when on. The more info dialog, popups and option lists are panels of the same wood over the page. Pick a color or an image under **Background** to put the wooden cards over that instead.
+
+### Dashboard carousel
+
+Turn on **Enable dashboard carousel** to move between a dashboard's views with a swipe. The view slides away with your finger and the next one slides in beside it. Let go past a third of the way or flick to land on it. A shorter swipe slides back. One swipe moves one view. It works with Classic and Compass navigation.
+
+**Swipe direction** sets where the views are: **Horizontal** puts them side by side and **Vertical** puts one under the other. Swipe left or up for the next view and swipe right or down for the previous one.
+
+- The views are in the order they have in the dashboard. A view hidden by its [visibility](#visibility) conditions is skipped.
+- Docks stay where they are while the views slide. A Navigation card highlights the view on screen after a swipe and its buttons still go straight to a view.
+- A swipe that starts on a slider, a media player's seek or volume bar, a dial, a map, a Swipe card or a row that scrolls inside a card stays with that control.
+- With **Vertical**, a view taller than the screen scrolls first. Swipe up at its bottom for the next view and swipe down at its top for the previous one.
+- Swipes wait in edit mode and while a popup, a more info dialog or a confirmation is open.
+- In Classic, a swipe from the left edge still opens the drawer menu.
+
+With [Compass](navigation.md#compass), a swipe past the first or last view moves to the Compass view on that side, with the Compass swipe animation. The swipe back lands on the view you left. A swipe across the carousel's direction moves between Compass views from any view of the dashboard. When you come back that way, the dashboard opens on its first view. A dashboard opened over the layout by a link moves between its own views only.
 
 ## Plugins
 

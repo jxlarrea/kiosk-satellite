@@ -12132,6 +12132,23 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsSizing => '尺寸';
 
   @override
+  String get nativeDashboardsCarousel => '仪表盘滑动切换';
+
+  @override
+  String get settingNativeDashboardsCarouselDescription =>
+      '在原生仪表盘上滑动可切换页面。在滑块、旋钮、地图或可滚动卡片上滑动时，仍执行控件自身的操作。';
+
+  @override
+  String get settingNativeDashboardsCarouselDirectionTitle => '滑动方向';
+
+  @override
+  String get settingNativeDashboardsCarouselDirectionDescription =>
+      '左右滑动或上下滑动来切换页面。';
+
+  @override
+  String get nativeDashboardsUserInterfaceCarouselHint => '皮肤、尺寸、滑动切换、振动和点按音';
+
+  @override
   String get compassKindNativeDashboard => '原生仪表盘';
 
   @override
@@ -30990,6 +31007,23 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsSizing => '尺寸';
+
+  @override
+  String get nativeDashboardsCarousel => '仪表盘滑动切换';
+
+  @override
+  String get settingNativeDashboardsCarouselDescription =>
+      '在原生仪表盘上滑动可切换页面。在滑块、旋钮、地图或可滚动卡片上滑动时，仍执行控件自身的操作。';
+
+  @override
+  String get settingNativeDashboardsCarouselDirectionTitle => '滑动方向';
+
+  @override
+  String get settingNativeDashboardsCarouselDirectionDescription =>
+      '左右滑动或上下滑动来切换页面。';
+
+  @override
+  String get nativeDashboardsUserInterfaceCarouselHint => '皮肤、尺寸、滑动切换、振动和点按音';
 
   @override
   String get compassKindNativeDashboard => '原生仪表盘';
