@@ -24,6 +24,7 @@ app/android/app/upload-keystore.jks
 app/android/ground_control_client.properties
 
 .claude/
+.gemini/
 .vscode/
 .codex/
 .remember/
