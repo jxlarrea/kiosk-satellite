@@ -116,8 +116,8 @@ class WeatherMoodParticles {
     ..style = ui.PaintingStyle.stroke
     ..strokeCap = ui.StrokeCap.round;
   final _sprites = <ui.Image>[];
-  // Snow, hail, close rain and drops on the glass share one texture, so each
-  // frame draws all of them in a single call.
+  // Snow, hail, wind, close rain and drops on the glass share one texture
+  // so each frame draws all of them in a single call.
   ui.Image? _atlas;
   ui.ImageShader? _atlasShader;
   final _atlasPaint = ui.Paint()..filterQuality = ui.FilterQuality.low;
@@ -208,6 +208,19 @@ class WeatherMoodParticles {
     drop.dispose();
     trail.dispose();
     mote.dispose();
+    // Match the stroke to the screen so bilinear filtering softens the
+    // edges without losing thin streaks between pixels on small displays.
+    for (final cell in _windCells) {
+      final stroke = cell.width / 3;
+      canvas.drawLine(
+        ui.Offset(cell.center.dx, cell.top + stroke),
+        ui.Offset(cell.center.dx, cell.bottom - stroke),
+        ui.Paint()
+          ..color = const ui.Color(0xFFFFFFFF)
+          ..strokeWidth = stroke
+          ..strokeCap = ui.StrokeCap.round,
+      );
+    }
     final atlasPicture = recorder.endRecording();
     try {
       _atlas = await atlasPicture.toImage(512, 164);
@@ -227,6 +240,12 @@ class WeatherMoodParticles {
 
   static const _dropCell = ui.Rect.fromLTWH(388, 0, 64, 64);
   static const _trailCell = ui.Rect.fromLTWH(460, 0, 24, 96);
+  // The strip beside the glass trail fits three sizes of the same line.
+  static const _windCells = [
+    ui.Rect.fromLTWH(488, 4, 3, 8),
+    ui.Rect.fromLTWH(488, 16, 6, 16),
+    ui.Rect.fromLTWH(488, 36, 9, 24),
+  ];
   static const _moteCell = ui.Rect.fromLTWH(416, 100, 64, 64);
   static ui.Rect _shapeCell(int i) =>
       ui.Rect.fromLTWH(4 + i * 68.0, 100, 64, 64);
@@ -523,6 +542,7 @@ class WeatherMoodParticles {
     double t,
     double windTime,
     WeatherMoodLightning lightning, {
+    required double pixelRatio,
     double twilight = 0,
   }) {
     final scale = size.height / 720, width = size.width / scale;
@@ -748,8 +768,8 @@ class WeatherMoodParticles {
         (1 - rainStrength) *
         (1 - snowStrength) *
         (1 - hailStrength);
-    _stroke.shader = null;
     if (air > .002) {
+      final pixel = 1 / (scale * pixelRatio);
       for (final p in _wind.take((52 * math.min(1.4, width / 1280)).round())) {
         final x =
             (p.x * (width + 140) - windTravel * (1.7 + p.depth * 2.5)) %
@@ -758,18 +778,22 @@ class WeatherMoodParticles {
         final y =
             (p.y * height + math.sin(t * .42 + p.phase) * (8 + p.depth * 15)) %
             height;
-        _stroke
-          ..color = ui.Color.fromRGBO(
-            227,
-            232,
-            224,
-            air * (.06 + p.variation * .10),
-          )
-          ..strokeWidth = .6 + p.depth;
-        canvas.drawLine(
-          ui.Offset(x, y),
-          ui.Offset(x + 3 + p.depth * 7, y - 1),
-          _stroke,
+        final dx = 3 + p.depth * 7;
+        final stroke = .6 + p.depth;
+        final thickness = math.max(stroke, pixel);
+        final cell = (stroke / pixel).round().clamp(1, _windCells.length);
+        // Fade subpixel lines in proportion to their coverage. Each sprite
+        // has one stroke of padding at each end of a six-stroke line.
+        final opacity = air * (.06 + p.variation * .10) * stroke / thickness;
+        final alpha = (opacity * 255).round();
+        _batch.segment(
+          _windCells[cell - 1],
+          x - dx / 6,
+          y + 1 / 6,
+          x + dx * 7 / 6,
+          y - 7 / 6,
+          3 * thickness,
+          (alpha << 24) | 0xE3E8E0,
         );
       }
     }

@@ -9,41 +9,38 @@ uniform sampler2D moonMap;
       vec2 uv=vec2(pixel.x/resolution.x,1.-pixel.y/resolution.y);
       float night=weather.y*(1.-twilight);
       float wet=weather.z;
-      float fog=weather.w;
       vec2 screen=vec2((uv.x-.5)*resolution.x/resolution.y,uv.y);
-      vec3 ray=normalize(vec3(screen.x*.9,.28+uv.y*.9,1.35));
-      float aspect=resolution.x/resolution.y;
-      vec2 lightCenter=weatherLightCenter(aspect);
-      vec3 sunDir=normalize(vec3(lightCenter.x*.9,.28+lightCenter.y*.9,1.35));
-      float sunDistance=length(screen-lightCenter);
-      vec3 sky=mix(vec3(.60,.78,.91),vec3(.075,.32,.63),pow(uv.y,.55));
-      sky=mix(sky,mix(vec3(.31,.39,.48),vec3(.12,.18,.26),uv.y),weather.x*.53+wet*.28);
-      vec3 nightSky=mix(vec3(.080,.086,.102),vec3(.014,.017,.024),uv.y);
+      vec2 toSun=screen-weatherLightCenter(resolution.x/resolution.y);
+      float sunDistance=length(toSun);
+      // Haze collects low in the sky. Near sunset the long path through
+      // it gives a band of rose away from the sun and gold closer to it.
+      float haze=exp(-uv.y*3.6);
+      float glow=exp(-sunDistance*sunDistance/.30);
+      vec3 zenith=mix(vec3(.045,.285,.57),vec3(.055,.205,.435),twilight);
+      vec3 horizon=mix(vec3(.78,.87,.93),vec3(1.,.52,.36),twilight);
+      vec3 sky=mix(zenith,horizon,haze);
+      sky+=vec3(.09,.17,.21)*uv.y*(1.-uv.y);
+      sky=mix(sky,vec3(.97,.57,.51),twilight*haze*(1.-haze)*1.55);
+      sky=mix(sky,vec3(1.,.69,.34),twilight*glow*.74);
+      vec3 overcast=mix(vec3(.15,.21,.30),vec3(.54,.60,.66),haze);
+      sky=mix(sky,overcast,weather.x*.48+wet*.28);
+      vec3 nightSky=mix(vec3(.012,.018,.042),vec3(.095,.115,.15),haze);
       sky=mix(sky,nightSky,night);
-      // Keep blue overhead, with a pastel glow near the horizon and low sun.
-      vec3 warmSky=mix(vec3(.66,.77,.86),vec3(.13,.32,.57),pow(uv.y,.65));
-      float horizon=1.-smoothstep(.02,.55,uv.y);
-      float sunsetGlow=exp(-sunDistance*sunDistance/.36);
-      float warmBand=clamp(horizon*(.50+.22*sunsetGlow)+sunsetGlow*.14,0.,1.);
-      warmSky=mix(warmSky,vec3(.98,.69,.48),warmBand);
-      vec3 overcastWarm=mix(vec3(.53,.53,.55),vec3(.19,.26,.36),uv.y);
-      warmSky=mix(warmSky,overcastWarm,weather.x*.45+wet*.25);
-      sky=mix(sky,warmSky,twilight);
       sky*=1.-storm*.30;
       float sunVisibility=(1.-night)*(1.-wet)*(1.-snowfall)*(1.-storm);
       float warmth=.985+.015*sin(time*.21);
       // Forward scattering pales the sky around the sun.
-      sky=mix(sky,mix(vec3(.92,.96,1.),vec3(1.,.87,.68),twilight),exp(-sunDistance/.2)*.28*sunVisibility);
-      sky+=mix(vec3(1.,.76,.43),vec3(1.,.68,.38),twilight)*exp(-sunDistance*sunDistance/.108)*.12*sunVisibility;
+      sky=mix(sky,mix(vec3(.92,.96,1.),vec3(1.,.87,.68),twilight),glow*.36*sunVisibility);
+      sky+=mix(vec3(1.,.76,.43),vec3(1.,.68,.38),twilight)*exp(-sunDistance/.18)*.25*sunVisibility;
       // Glare keeps a long faint tail around the sun.
-      float halo=exp(-sunDistance/.065)*.34*sunVisibility*warmth;
+      float halo=exp(-sunDistance/.060)*.46*sunVisibility*warmth;
       sky=mix(sky,mix(vec3(1.,.96,.86),vec3(1.,.81,.54),twilight),halo);
       // Light clips to white at the disk and falls off steeply but without
       // a visible edge, like an overexposed photo.
-      float bloom=exp(-max(sunDistance-.016,0.)/.013)*sunVisibility*warmth;
+      float bloom=exp(-max(sunDistance-.013,0.)/.017)*sunVisibility*warmth;
       sky+=mix(vec3(1.,.95,.84),vec3(1.,.84,.6),twilight)*bloom*1.1;
       float sun=(1.-smoothstep(.009,.021,sunDistance))*sunVisibility;
-      vec2 moonP=(screen-lightCenter)/.044;
+      vec2 moonP=toSun/.044;
       float moonDistance=length(moonP);
       float moonMask=1.-smoothstep(.97,1.02,moonDistance);
       vec3 moonColor=vec3(0.);

@@ -2,6 +2,14 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Changed
+- **More natural skies in Weather Mood.** Clouds have softer edges and more depth, especially in the light at sunrise and sunset. Wind streaks take less CPU time to draw, particularly on the Echo Show 5 with the Legacy renderer.
+
+### Fixed
+- **Blurry clouds on high refresh rate displays.** On a 120 Hz display, Weather Mood could miss a refresh and reduce cloud resolution even when the GPU had time to spare. Frames now start earlier on displays running at 100 Hz or faster. On low-power devices, cloud rendering spreads across more frames when the Windy scene starts to stutter.
+
 ## v2026.12.16 - 2026-12-12
 
 ### Added

@@ -286,6 +286,14 @@ class WeatherMoodQuality {
       math.max(1, (1000000 / fps / period.inMicroseconds).round());
   Duration get interval => period * vsyncs;
 
+  bool get _highRefresh => period <= const Duration(milliseconds: 10);
+
+  /// At 120 Hz, half a refresh leaves only 4 ms for timer jitter and
+  /// frame preparation. Start earlier so a late submission does not
+  /// look like GPU overload and cause a drop in cloud resolution.
+  Duration get renderDelay =>
+      interval - (_highRefresh ? period * .8 : period ~/ 2);
+
   /// Ray samples a single band may take. One draw over the whole cloud
   /// image ran long enough on a busy Portal Go for the GPU driver to reset
   /// the GPU and kill the app, so every device splits keyframes at least
@@ -309,6 +317,16 @@ class WeatherMoodQuality {
     (1200000 * (1 - wind.clamp(0.0, 1.0) * .5) / interval.inMicroseconds)
         .round(),
   );
+
+  /// On fast displays, use the full time between cloud images once the
+  /// first one is visible. This keeps the earlier timer from increasing
+  /// the amount of cloud work per frame. Keep the learned count separate
+  /// so the next session can still show its first image quickly.
+  int cloudBands(int width, int height, {required bool first}) {
+    final limit = maxTiles;
+    tiles = math.max(minimumTiles(width, height), math.min(tiles, limit));
+    return _highRefresh && !first ? math.max(tiles, limit) : tiles;
+  }
 
   /// Leaves out the next few frame intervals, which carry deliberate one-off
   /// work such as the first full cloud image after a settings change.
@@ -342,6 +360,16 @@ class WeatherMoodQuality {
         scale = math.max(.5, scale * .8);
         _slowWindows = 0;
       }
+    } else if (lowPower &&
+        _slow > 0 &&
+        tiles < maxTiles &&
+        raster > interval * .8) {
+      // On the Echo Show 5, a busy raster thread can miss a refresh
+      // every few frames without reaching four misses in one window.
+      // Spread the work a little more before reducing resolution.
+      _quiet = 0;
+      _slowAt = math.max(_slowAt, tiles);
+      tiles++;
     } else if (_slow == 0 && raster < interval * .4 && tiles - 1 > _slowAt) {
       // Only give back frames that never proved too slow on this device.
       if (++_quiet >= 3) {

@@ -57,6 +57,33 @@ class WeatherMoodRenderer extends StatefulWidget {
 @visibleForTesting
 void resetWeatherMoodPrograms() => _Programs._cache.clear();
 
+/// The cloud and fog noise texture sampled in weather_mood_common.glsl.
+@visibleForTesting
+Uint8List weatherMoodNoisePixels() {
+  // Red and green store consecutive depth slices of the noise field.
+  // Repeat the first row and column at the far edges so bilinear filtering
+  // crosses the seam even with a clamped sampler.
+  final pixels = Uint8List(256 * 256 * 4);
+  final texels = pixels.buffer.asUint32List();
+  var seed = 71;
+  for (var y = 0; y < 255; y++) {
+    final previousRow = ((y + 255 - 17) % 255) * 256;
+    for (var x = 0; x < 255; x++) {
+      seed = (seed * 1664525 + 1013904223) & 0xffffffff;
+      final i = (y * 256 + x) * 4;
+      pixels[i] = seed >> 24;
+      final previousX = x < 37 ? x + 255 - 37 : x - 37;
+      pixels[(previousRow + previousX) * 4 + 1] = seed >> 24;
+      pixels[i + 3] = 255;
+    }
+  }
+  for (var y = 0; y < 255; y++) {
+    texels[y * 256 + 255] = texels[y * 256];
+  }
+  texels.setRange(255 * 256, 256 * 256, texels);
+  return pixels;
+}
+
 class _Programs {
   _Programs(
     this.sky,
@@ -175,20 +202,7 @@ class _Programs {
   }
 
   static Future<ui.Image> _noise() async {
-    final values = Uint8List(256 * 256), pixels = Uint8List(256 * 256 * 4);
-    var seed = 71;
-    for (var i = 0; i < values.length; i++) {
-      seed = (seed * 1664525 + 1013904223) & 0xffffffff;
-      values[i] = seed >> 24;
-    }
-    for (var y = 0; y < 256; y++) {
-      for (var x = 0; x < 256; x++) {
-        final i = (y * 256 + x) * 4;
-        pixels[i] = values[y * 256 + x];
-        pixels[i + 1] = values[((y + 17) % 256) * 256 + (x + 37) % 256];
-        pixels[i + 3] = 255;
-      }
-    }
+    final pixels = weatherMoodNoisePixels();
     final result = Completer<ui.Image>();
     ui.decodeImageFromPixels(
       pixels,
@@ -400,16 +414,14 @@ class _WeatherMoodRendererState extends State<WeatherMoodRenderer> {
     _frameCallback = null;
   }
 
-  /// Wakes half a refresh before the frame [vsyncs] refreshes after the one
-  /// that shows this render, so timer jitter never shifts the cadence.
+  /// Schedule the next render relative to the refresh showing this one.
   void _frameStarted(Duration timeStamp) {
     _frameCallback = null;
     final last = _lastFrame;
     _lastFrame = _animate ? timeStamp : null;
     if (!mounted || _failed || _paused || !(_animate || _requested)) return;
     if (_animate && last != null) _quality.recordTick(timeStamp - last);
-    final wait = _quality.period * _quality.vsyncs - _quality.period ~/ 2;
-    _timer = Timer(_requested ? Duration.zero : wait, _render);
+    _timer = Timer(_requested ? Duration.zero : _quality.renderDelay, _render);
   }
 
   void _render() {
@@ -456,7 +468,7 @@ class _WeatherMoodRendererState extends State<WeatherMoodRenderer> {
         if (now - _diagnosticTime >= 15) {
           final seconds = now - _diagnosticTime;
           debugPrint(
-            'WeatherMoodNative fps=${(_diagnosticFrames / seconds).toStringAsFixed(1)} cloudFps=${(_diagnosticClouds / seconds).toStringAsFixed(1)} clouds=${_cloudNext?.image.width}x${_cloudNext?.image.height} tiles=${_quality.tiles} scale=${_quality.scale.toStringAsFixed(2)} steps=${_quality.steps}',
+            'WeatherMoodNative fps=${(_diagnosticFrames / seconds).toStringAsFixed(1)} cloudFps=${(_diagnosticClouds / seconds).toStringAsFixed(1)} clouds=${_cloudNext?.image.width}x${_cloudNext?.image.height} tiles=$_cycleTiles scale=${_quality.scale.toStringAsFixed(2)} steps=${_quality.steps}',
           );
           _diagnosticTime = now;
           _diagnosticFrames = 0;
@@ -534,12 +546,10 @@ class _WeatherMoodRendererState extends State<WeatherMoodRenderer> {
     );
     final width = math.max(1, (size.width * scale).round()),
         height = math.max(1, (size.height * scale).round());
-    // The controller adapts upward from the floor, not from below it, and
-    // no further than the longest keyframe interval allows.
-    final floor = _quality.minimumTiles(width, height);
-    final bands = _quality.tiles = math.max(
-      floor,
-      math.min(_quality.tiles, _quality.maxTiles),
+    final bands = _quality.cloudBands(
+      width,
+      height,
+      first: !_animate || !_keyframeSinceSnap || _cloudNext == null,
     );
     if (!_animate) {
       // Paused scenes still render everything at once, but as separate
@@ -1115,6 +1125,7 @@ class _WeatherPainter extends CustomPainter {
       frame.time,
       frame.windTime,
       frame.lightning,
+      pixelRatio: owner._pixelRatio,
       twilight: frame.twilight,
     );
     canvas.restore();

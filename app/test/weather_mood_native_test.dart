@@ -4,11 +4,31 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kiosk_satellite/ui/weather_mood_particles.dart';
 import 'package:kiosk_satellite/ui/weather_mood_renderer.dart';
 import 'package:kiosk_satellite/ui/weather_mood_scene.dart';
 import 'package:kiosk_satellite/ui/weather_mood_screensaver.dart';
 
 void main() {
+  test('cloud noise wraps across the texture edges and depth slices', () {
+    final pixels = weatherMoodNoisePixels();
+    int red(int x, int y) => pixels[(y * 256 + x) * 4];
+    int green(int x, int y) => pixels[(y * 256 + x) * 4 + 1];
+
+    for (var i = 0; i < 256; i++) {
+      expect(red(i, 255), red(i, 0));
+      expect(red(255, i), red(0, i));
+      expect(green(i, 255), green(i, 0));
+      expect(green(255, i), green(0, i));
+    }
+    // At the next depth the shader advances 37 columns and 17 rows.
+    for (final x in [0, 117, 217, 218, 254, 255]) {
+      for (final y in [0, 99, 237, 238, 254, 255]) {
+        expect(green(x, y), red((x + 37) % 255, (y + 17) % 255));
+      }
+    }
+  });
+
   test('native presets cover every Home Assistant condition', () {
     expect(weatherMoodPresets.keys.toSet(), weatherMoodConditions);
     final scene = WeatherMoodScene();
@@ -156,6 +176,105 @@ void main() {
     expect(overcast.y, lessThan(0));
     expect(weatherMoodCloudSource(.5, .9, overcast, 1.6).y, greaterThan(.9));
   });
+
+  test(
+    'wind streaks keep their coverage at different display densities',
+    () async {
+      final particles = WeatherMoodParticles();
+      addTearDown(particles.dispose);
+      await particles.load();
+      // Compare the same 2:1 field on a small display and a dense tablet.
+      for (final ratio in [1.0, 3.0]) {
+        final recorder = ui.PictureRecorder();
+        final canvas = ui.Canvas(recorder)..scale(ratio);
+        particles.paint(
+          canvas,
+          const Size(960, 480),
+          weatherMoodPresets['windy']!,
+          0,
+          0,
+          WeatherMoodLightning.none,
+          pixelRatio: ratio,
+        );
+        final picture = recorder.endRecording();
+        addTearDown(picture.dispose);
+        final image = await picture.toImage(
+          (960 * ratio).round(),
+          (480 * ratio).round(),
+        );
+        addTearDown(image.dispose);
+        final pixels = (await image.toByteData())!;
+        var alpha = 0;
+        for (var i = 3; i < pixels.lengthInBytes; i += 4) {
+          alpha += pixels.getUint8(i);
+        }
+        // The individual strokes covered about 26 opaque logical pixels.
+        expect(alpha / (255 * ratio * ratio), closeTo(26, 3));
+      }
+    },
+  );
+
+  test('high refresh displays get more time to prepare the same frame', () {
+    final quality = WeatherMoodQuality(lowPower: false);
+    expect(quality.renderDelay, quality.interval - quality.period ~/ 2);
+    quality.period = const Duration(microseconds: 8333);
+    expect(quality.vsyncs, 4);
+    expect(quality.renderDelay.inMilliseconds, 26);
+    expect(quality.renderDelay, greaterThan(quality.period * 3));
+    expect(quality.interval, quality.period * 4);
+    final echo = WeatherMoodQuality(lowPower: true)
+      ..period = const Duration(microseconds: 16062);
+    expect(echo.renderDelay, echo.interval - echo.period ~/ 2);
+  });
+
+  test('fast displays spread out cloud updates after the first image', () {
+    WeatherMoodQuality.resetLearned();
+    addTearDown(WeatherMoodQuality.resetLearned);
+    final quality = WeatherMoodQuality(lowPower: false)
+      ..period = const Duration(microseconds: 8333);
+    int bands({bool first = false}) =>
+        quality.cloudBands(1100, 688, first: first);
+    expect(bands(first: true), 13);
+    expect(bands(), 36);
+    quality.wind = 1;
+    expect(bands(), 18);
+    expect(bands(first: true), 13);
+    quality.period = const Duration(microseconds: 16667);
+    expect(bands(), 13);
+  });
+
+  test(
+    'a busy low-power renderer gets another band after a missed refresh',
+    () {
+      WeatherMoodQuality.resetLearned();
+      addTearDown(WeatherMoodQuality.resetLearned);
+      final quality = WeatherMoodQuality(lowPower: true)
+        ..period = const Duration(microseconds: 16062)
+        ..wind = 1
+        ..tiles = 9;
+      void window(int rasterMs, {bool miss = true}) {
+        for (var i = 0; i < 10; i++) {
+          quality.recordFrame(Duration(milliseconds: rasterMs));
+          quality.recordTick(
+            miss && i == 0
+                ? quality.interval + quality.period
+                : quality.interval,
+          );
+        }
+      }
+
+      window(43, miss: false);
+      window(10);
+      expect(quality.tiles, 9);
+      window(43);
+      expect(quality.tiles, 10);
+      for (var i = 0; i < 8; i++) {
+        window(43);
+      }
+      expect(quality.tiles, quality.maxTiles);
+      expect(quality.scale, .64);
+    },
+  );
 
   test('quality spreads clouds over frames before shrinking them', () {
     WeatherMoodQuality.resetLearned();

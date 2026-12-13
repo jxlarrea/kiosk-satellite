@@ -23,12 +23,21 @@ out vec4 fragColor;
       return vec2(.34*aspect,mix(.76,.28,twilight));
     }
     float hash(vec2 p) { return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+    // The last texel repeats the first. Wrap at 255 and sample between
+    // texel centers so the edge blends with the start of the next tile.
+    float noiseSlice(vec2 xy,float z,float blend) {
+      vec2 st=fract((xy+vec2(37.,17.)*z)/255.);
+      vec2 n=texture(noiseMap,(st*255.+.5)/256.).rg;
+      return mix(n.r,n.g,blend);
+    }
     float noise(vec3 p) {
       vec3 i=floor(p), f=fract(p);
       f=f*f*(3.-2.*f);
-      vec2 st=i.xy+vec2(37.,17.)*i.z+f.xy;
-      vec2 n=texture(noiseMap,fract((st+.5)/256.)).rg;
-      return mix(n.r,n.g,f.z);
+      return noiseSlice(i.xy+f.xy,i.z,f.z);
+    }
+    // At small scales the sampler's linear interpolation is enough.
+    float fineNoise(vec3 p) {
+      return noiseSlice(p.xy,floor(p.z),fract(p.z));
     }
     float fbm(vec3 p) {
       return noise(p)*.45 + noise(p*2.02+13.1)*.28 + noise(p*4.03+27.7)*.17 + noise(p*8.07+9.2)*.10;
@@ -41,22 +50,28 @@ out vec4 fragColor;
     // same size can differ.
     float cumulus(vec3 p,vec3 center,float size,vec3 proportions,vec3 seed) {
       vec3 q=(p-center)/(size*proportions);
-      if(any(greaterThan(abs(q),vec3(1.9,1.6,1.5)))) return 0.;
+      // The vertical warp can lift a sample by at most .065. Below this
+      // point it still falls under the base at -.37.
+      if(q.y<-.44 || any(greaterThan(abs(q),vec3(1.9,1.6,1.5)))) return 0.;
       float variation=hash(seed.xz);
       float leftShape=hash(seed.xz+13.);
       float rightShape=hash(seed.xz+39.);
       float evolution=time*.009;
-      q.x+=(noise(q*1.7+seed+evolution)-.5)*.30;
-      q.y+=(noise(q*2.1+seed*3.-evolution)-.5)*.18;
+      q.x+=(noise(q*1.7+seed+evolution)-.5)*.21;
+      q.y+=(noise(q*2.1+seed*3.-evolution)-.5)*.13;
       float base=length(q/vec3(1.0,.29,.55))-1.;
       float left=length((q-vec3(-.60+leftShape*.18,.08+leftShape*.31,.02))/vec3(.37+leftShape*.28,.29+leftShape*.31,.53))-1.;
       float top=length((q-vec3(-.35+variation*.65,.20+variation*.20,-.03))/vec3(.39+variation*.20,.38+variation*.26,.59))-1.;
       float right=length((q-vec3(.43+rightShape*.22,.06+rightShape*.30,.04))/vec3(.34+rightShape*.31,.26+rightShape*.26,.49))-1.;
       float shape=softUnion(softUnion(base,left),softUnion(top,right));
-      float detail=noise(q*4.3+seed*7.)*.65+noise(q*8.1+23.)*.35;
-      shape+=(detail-.5)*.85;
-      float billows=.20+noise(q*3.1+seed*5.)*.95;
-      return (1.-smoothstep(-.42,.34,shape))*smoothstep(-.44,-.12,q.y)*billows;
+      // Detail can lower shape by at most .435. Skip the last three
+      // noise samples when the result must stay outside the .13 edge.
+      if(shape>.57) return 0.;
+      // Keep most of the variation in broad billows so the edges stay rounded.
+      float detail=noise(q*4.95+seed*7.)*.73+fineNoise(q*11.8+23.)*.27;
+      shape+=(detail-.5)*.87;
+      float billows=.75+noise(q*3.1+seed*5.)*1.55;
+      return (1.-smoothstep(-.205,.13,shape))*smoothstep(-.37,-.17,q.y)*billows;
     }
     float density(vec3 p) {
       float sparse=0.;
@@ -84,9 +99,10 @@ out vec4 fragColor;
       q.x+=windTime*.17;
       // Filter detail finer than the distance between volume samples.
       float fine=1.-smoothstep(.10,.32,cloudFootprint);
-      float shape=(noise(q)*.55+noise(q*2.02+13.1)*.30+noise(q*4.03+27.7)*.15*fine)/(.85+.15*fine);
-      float threshold=mix(.64,.37,weather.x);
+      float shape=noise(q)*.55+fineNoise(q*2.84+13.1)*.29;
+      shape+=.16*mix(.5,fineNoise(q*6.5+27.7),fine);
+      float threshold=mix(.70,.38,weather.x);
       threshold+=.085*(1.-smoothstep(.10,.45,weather.x));
-      float overcast=smoothstep(threshold,threshold+.17,shape)*band*mix(2.8,3.5,weather.x)*smoothstep(0.,.12,weather.x);
+      float overcast=smoothstep(threshold,threshold+.118,shape)*band*mix(2.8,3.5,weather.x)*smoothstep(0.,.12,weather.x);
       return mix(sparse,overcast,smoothstep(.10,.40,weather.x));
     }

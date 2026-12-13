@@ -10,73 +10,57 @@
       float aspect=resolution.x/resolution.y;
       vec2 lightCenter=weatherLightCenter(aspect);
       vec3 sunDir=normalize(vec3(lightCenter.x*.9,.28+lightCenter.y*.9,1.35));
-      float sunDistance=length(screen-lightCenter);
-      vec3 color=vec3(0.);
+      vec2 toSun=screen-lightCenter;
       float transmission=1.;
       float start=1.16/ray.y;
       float end=2.54/ray.y;
       float stride=(end-start)/float(CLOUD_STEPS);
       cloudFootprint=stride*2.1;
-      vec3 cloudColor=vec3(0.);
-      float exposedCloud=0.;
-      float fairCloud=(1.-smoothstep(.10,.40,weather.x))*(1.-wet)*(1.-fog);
-      float backlight=.18+.82*exp(-sunDistance*sunDistance/.65);
-      float twilightLight=twilight*(.20+.45*exp(-sunDistance*sunDistance/.65));
-      float fairAmbient=(1.-smoothstep(.10,.40,weather.x))*.75;
-      // Dry skies without storm darkness keep light, fair weather clouds,
-      // however much of the sky they cover. Rain, snow, hail, fog and
-      // storms keep their heavier shading.
+      float lit=0.,height=0.;
       float fair=(1.-wet)*(1.-snowfall)*(1.-effects.w)*(1.-fog)*(1.-smoothstep(.20,.50,storm));
-      fairAmbient=max(fairAmbient,.5*fair);
-      // Every lighting tint scales each sample the same way, so apply the
-      // product once after the loop instead of on every sample.
-      // Backlit interiors stay shaded so thin edges can catch the light.
-      vec3 tint=vec3(1.-fairCloud*backlight*mix(.26,.14,fair));
-      tint*=mix(vec3(1.),vec3(.48,.56,.66),wet*.7);
-      tint*=mix(vec3(1.),vec3(.185,.195,.215),night);
-      tint*=mix(vec3(1.),vec3(1.04,.83,.71),twilightLight);
-      tint*=1.-storm*.36;
-#ifdef CLOUD_LOW_NOISE
-      // Few steps leave visible grain. Interleaved gradient noise with a
-      // golden ratio step spreads each pixel's samples evenly through the
-      // cloud and pushes the remaining error to fine detail the keyframe
-      // blur removes.
+      float backlight=exp(-dot(toSun,toSun)/.34);
+      float twilightLight=twilight*(.20+.45*backlight);
+      // Stagger samples across the ray without a separate hash per step.
       float dither=fract(52.9829189*fract(dot(pixel,vec2(.06711056,.00583715))));
-#endif
       if(weather.x>=.001) {
         for(int i=0;i<CLOUD_STEPS;i++) {
-          // Independently stagger each sample to break coherent cloud bands.
-  #ifdef CLOUD_LOW_NOISE
-        float offset=fract(dither+float(i)*.618034);
-#else
-        float offset=hash(vec2(pixel.x,resolution.y-pixel.y)+vec2(float(i)*31.7,float(i)*17.3));
+          float offset=fract(dither+float(i)*.618034);
+#ifndef CLOUD_LOW_NOISE
+          // With closely spaced samples, less jitter keeps fine edges crisp.
+          offset=.24+.52*offset;
 #endif
           vec3 p=ray*(start+(float(i)+offset)*stride);
           float d=density(p);
           if(d>.005) {
-            float shade=density(p+sunDir*.26);
-            float light=exp(-shade*mix(1.9,1.45,fair));
-            vec3 ambient=mix(vec3(.30,.38,.49),vec3(.59,.65,.72),smoothstep(1.2,2.5,p.y));
-            ambient=mix(ambient,vec3(.68,.73,.79),fairAmbient);
-            vec3 direct=vec3(1.0,.94,.83)*light*.56;
+            // Accumulate the visible height and sunlight with the same
+            // weights as opacity. The colors only need mixing once per ray.
+            float shade=density(p+sunDir*.16);
             float alpha=1.-exp(-d*stride*3.2);
-            cloudColor+=transmission*alpha*(ambient+direct);
-            exposedCloud+=transmission*alpha*light;
-            transmission*=1.-alpha;
+            float weight=transmission*alpha;
+            height+=weight*(p.y-1.16);
+            lit+=weight*exp(-shade*1.55);
+            transmission-=weight;
             if(transmission<.012) break;
           }
         }
       }
-      cloudColor*=tint;
-      // Reuse the light samples and accumulated depth for a soft silver lining.
-      // Thin cloud lets light through, while dense interiors suppress the glow.
-      float silver=exposedCloud*pow(transmission,1.4)*fairCloud*backlight;
-      vec3 rimColor=mix(vec3(1.,.94,.80),vec3(.96,.97,1.),night);
-      rimColor=mix(rimColor,vec3(1.,.86,.69),twilightLight);
-      cloudColor+=rimColor*silver*mix(1.8,.85,night);
-      color=cloudColor;
-      // Fog fills the view with overlapping banks instead of a flat tint.
-      float mist=fbm(vec3(screen.x*2.-time*.018,uv.y*3.,time*.009));
+      // Cool skylight fills the shadows. The low sun warms the illuminated
+      // faces much more than the undersides.
+      float cover=1.-transmission;
+      vec3 base=mix(vec3(.27,.33,.41),vec3(.465,.54,.635),fair);
+      base=mix(base,vec3(.39,.38,.49),twilight*fair);
+      vec3 ambient=base*cover+vec3(.23,.21,.18)*height;
+      vec3 sunlight=mix(vec3(1.,.96,.88),vec3(1.,.57,.27),twilight);
+      // The brightest edges are thin clouds close to the light source.
+      float rim=transmission*backlight*fair;
+      vec3 color=ambient+sunlight*lit*(.33+.045*fair+.125*backlight+.86*rim);
+      color*=mix(vec3(1.),vec3(.66,.73,.80),wet)*(1.-storm*.36);
+      color*=mix(vec3(1.),vec3(.17,.19,.23),night);
+      // Fog, hail and driving rain share the same banks of mist.
+      float mist=0.;
+      if(fog+effects.y+effects.w>0.) {
+        mist=fbm(vec3(screen.x*2.-time*.018,uv.y*3.,time*.009));
+      }
       float veil=fog*(.68+.24*mist);
       vec3 fogColor=mix(vec3(.48,.57,.64),vec3(.80,.84,.86),uv.y*.55+mist*.45);
       fogColor=mix(fogColor,fogColor*vec3(.25,.255,.27),night);
