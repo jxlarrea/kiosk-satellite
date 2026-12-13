@@ -206,6 +206,7 @@ class CompassController {
     _lifecycle = AppLifecycleListener(onStateChange: _onLifecycle);
     _urlSub = c.bus.on<UrlChanged>().listen((e) => _onPageMoved(e.url));
     c.homeAssistant.returnHomeOverride = _returnHomePath;
+    c.homeAssistant.compassNavigate = showPage;
     c.compassCloseToCenter = closeToCenter;
     c.compassCloseOverlays = closeOverlays;
     c.compassShowView = showView;
@@ -283,6 +284,9 @@ class CompassController {
     _urlSub?.cancel();
     if (c.homeAssistant.returnHomeOverride == _returnHomePath) {
       c.homeAssistant.returnHomeOverride = null;
+    }
+    if (c.homeAssistant.compassNavigate == showPage) {
+      c.homeAssistant.compassNavigate = null;
     }
     _returnTimer?.cancel();
     _lifecycle?.dispose();
@@ -498,6 +502,7 @@ class CompassController {
     } finally {
       _switching = false;
       _lastUp = _upKeys();
+      _nativeSeen = c.nativeDashboards.current.value?.path;
     }
     // Moved without a swipe (back, the timer, a page closed by hand): a
     // plane a swipe left out comes back if this view shows the dashboard.
@@ -811,6 +816,72 @@ class CompassController {
   String? _routeOf(CompassView view) =>
       compassRouteOfPath(view.path.isEmpty ? homePath : view.path);
 
+  /// The place that shows the page at [path]: the dashboard view in hand
+  /// when the path is its own, else the place that holds the path. A path
+  /// the layout does not hold shows in the dashboard view in hand, as it
+  /// does when a navigation card leads there, else in the center, else in
+  /// the first dashboard view placed. Null when the layout holds no
+  /// dashboard view.
+  CompassSlot? _pageSlot(String path) {
+    final route = compassRouteOfPath(path);
+    if (route == null) return null;
+    final view = currentView;
+    if (view.isDashboard) {
+      final here = _routeOf(view);
+      if (here != null && (route == here || route.startsWith('$here/'))) {
+        return current.value;
+      }
+    }
+    CompassSlot? first;
+    for (final slot in _layout.slots) {
+      final candidate = _layout.viewAt(slot);
+      if (candidate == null || !candidate.isDashboard) continue;
+      if (_routeOf(candidate) == route) return slot;
+      first ??= slot;
+    }
+    return view.isDashboard ? current.value : first;
+  }
+
+  /// haNavigate asked for the dashboard view at [path], from a plugin, a
+  /// gesture or the Dashboard view select in Home Assistant. The kiosk
+  /// goes to the place that shows it ([_pageSlot]) and every other view
+  /// closes, a page opened over the layout too: from the Timers view the
+  /// page only moved underneath, and the way back to the center moved it
+  /// off the view again (issue #1909). The page moves first, under the
+  /// view on screen, which closes once the page is there and stays up
+  /// when the page did not move.
+  ///
+  /// Answers what the move did, as navigateToViewPath does. Null leaves
+  /// the move to the command: Compass is off or moving, the layout holds
+  /// no dashboard view, or the kiosk is on that view with nothing over it.
+  Future<String?> showPage(String path) async {
+    if (!enabled || _switching || stage.value != null) return null;
+    final slot = _pageSlot(path);
+    if (slot == null) return null;
+    if (slot == current.value && !_anythingUp) return null;
+    final view = _layout.viewAt(slot)!;
+    final String moved;
+    _switching = true;
+    try {
+      moved = await c.homeAssistant.navigateToViewPath(
+        path,
+        awaitSelfHeal: false,
+      );
+      if (moved != 'navigated' && moved != 'already') return moved;
+      current.value = slot;
+      await _closeAllBut(view);
+    } finally {
+      _switching = false;
+      _lastUp = _upKeys();
+      _nativeSeen = c.nativeDashboards.current.value?.path;
+    }
+    // A swipe that landed on the calendar, say, left the page out of the
+    // frame.
+    if (stage.value == null) await settlePlane();
+    _armReturn();
+    return moved;
+  }
+
   /// Someone else opened or closed a page: a gesture, Home Assistant, the
   /// page's own close button. Opening a view the layout holds makes it the
   /// current one. Closing the view on screen lands on the center, which
@@ -823,6 +894,10 @@ class CompassController {
   /// The layout views up at the last look, for telling which one just came
   /// up when two are.
   Set<String> _lastUp = const {};
+
+  /// The native dashboard open at the last look, by its path, for telling
+  /// one that just opened.
+  String? _nativeSeen;
 
   Set<String> _upKeys() => {
     for (final slot in _layout.slots)
@@ -855,7 +930,16 @@ class CompassController {
       _returnOnWake = false;
     }
     _settleTimer?.cancel();
-    _settleTimer = Timer(const Duration(milliseconds: 300), _settle);
+    // A native dashboard opens in one step, so the kiosk goes to it at
+    // once: it draws under most views, and a link to it from the Timers
+    // view would show nothing for the wait.
+    final native = c.nativeDashboards.current.value;
+    _settleTimer = Timer(
+      native != null && native.path != _nativeSeen
+          ? Duration.zero
+          : const Duration(milliseconds: 300),
+      _settle,
+    );
   }
 
   /// A swipe ended. A view that opened or closed while it moved was left
@@ -880,6 +964,9 @@ class CompassController {
     final up = _upKeys();
     final before = _lastUp;
     _lastUp = up;
+    final native = c.nativeDashboards.current.value;
+    final nativeOpened = native != null && native.path != _nativeSeen;
+    _nativeSeen = native?.path;
     CompassSlot? picked;
     for (final slot in _layout.slots) {
       final candidate = _layout.viewAt(slot);
@@ -899,6 +986,21 @@ class CompassController {
       // Nobody touched the screen to get here: a timer opened its view, or
       // Home Assistant opened one. The countdown starts with the view, or
       // the view stayed until the next touch (issue #1575).
+      _armReturn();
+      return;
+    }
+    // A native dashboard the layout does not hold just opened, from a link
+    // or Home Assistant, under the view in hand: every view but a
+    // dashboard and the Menu draws over it. The view closes and the
+    // dashboard keeps the screen over the center, where the kiosk lands
+    // once it closes.
+    if (nativeOpened &&
+        !view.isDashboard &&
+        !view.isNative &&
+        !view.isMenu &&
+        _isUp(view)) {
+      current.value = CompassSlot.center;
+      unawaited(_close(view));
       _armReturn();
       return;
     }

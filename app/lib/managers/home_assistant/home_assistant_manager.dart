@@ -530,10 +530,15 @@ class HomeAssistantManager extends Manager {
               return const CommandResult.fail('no dashboard page');
             }
             await commands.execute('stopScreensaver', const {});
-            await commands.execute('hideCameraView', const {});
             // A commanded view should not instantly rotate away: give it the
             // same grace window a touch gets.
             if (_rotationTimer != null) _pauseRotationForTouch();
+            // Under Compass the page is one view among others. Moved under
+            // the Timers view, say, it was never seen, and the way back to
+            // the center moved it off the view again (issue #1909).
+            final shown = await compassNavigate?.call(path);
+            if (shown != null) return CommandResult.ok(shown);
+            await commands.execute('hideCameraView', const {});
             final moved = await navigateToViewPath(path);
             // A native dashboard opened over the page hides the view, so
             // it closes once the page is on it. It stays up when the page
@@ -1266,6 +1271,14 @@ class HomeAssistantManager extends Manager {
 
   /// Where Return to home dashboard view lands right now.
   String? _returnHomePath() => returnHomeOverride?.call() ?? homeViewPath();
+
+  /// Compass navigation's turn at haNavigate: it moves the page to the
+  /// path, takes the kiosk to the dashboard view that shows it and puts
+  /// every other view away, then answers what [navigateToViewPath] did.
+  /// Null, or no answer, leaves the move to the command: Compass is off,
+  /// its layout holds no dashboard view, or the kiosk is on that view
+  /// already with nothing over it.
+  Future<String?> Function(String path)? compassNavigate;
 
   /// (Re)start the idle countdown, or stop it while it cannot apply: every
   /// activity edge and every gate change lands here.

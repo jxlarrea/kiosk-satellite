@@ -50,6 +50,14 @@ That setting is for Home Assistant dashboard views. A native dashboard goes back
 
 If the page moves to a dashboard view of the layout on its own, such as through a navigation card or the Dashboard view select in Home Assistant, the layout follows: that view is the one you swipe from next.
 
+### Going to a dashboard from another view
+
+A command that asks for a dashboard view takes the kiosk there from any view. The Dashboard view select in Home Assistant, the **Go to a dashboard view** gesture action and a plugin's `haNavigate` move the kiosk to the dashboard view that holds the path. The view that was on screen, such as Timers or the calendar, closes.
+
+A path the layout does not hold shows in the dashboard view on screen. From any other view it shows in the center if the center is a dashboard view. Otherwise it shows in the first dashboard view of the layout, counted up, right, down and then left.
+
+A link to a native dashboard, such as `ks://dashboard/office`, works the same way. A native dashboard of the layout becomes the view on screen. One the layout does not hold closes the view on screen and shows over the center until you close it.
+
 ### A layout without dashboard views
 
 With no dashboard view in the layout, Home Assistant's page is not loaded at all, so it takes no memory or processing. Commands that move the page, such as the Dashboard view select in Home Assistant, do nothing then and leave the screensaver up. The Current page sensor and the Dashboard view select show unknown. The page still loads when the screensaver is **Home Assistant Dashboard**, also on the schedule, and when Voice Satellite runs in the dashboard. Add a dashboard view and the page loads on it. Removing the last one at run time frees most of the page's memory, and the rest is freed when the app next starts. The page's saved data, such as its Home Assistant login, stays on the device either way. A backup includes it and a restore writes it back, with or without a dashboard view in the layout.

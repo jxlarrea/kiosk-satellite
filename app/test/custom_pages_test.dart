@@ -501,6 +501,56 @@ void main() {
       expect(closed, 1);
     });
 
+    test('haNavigate under Compass hands the move to it, and moves the '
+        'page itself when Compass has no answer (issue #1909)', () async {
+      await build([]);
+      final ran = <String>[];
+      for (final name in const ['hideCameraView', 'closeNativeDashboard']) {
+        commands.register(
+          Command(
+            name: name,
+            description: 'stub',
+            handler: (_) async {
+              ran.add(name);
+              return const CommandResult.ok();
+            },
+          ),
+        );
+      }
+      // Compass takes the kiosk to the view and closes the rest itself.
+      final asked = <String>[];
+      String? answer = 'navigated';
+      ha.compassNavigate = (path) async {
+        asked.add(path);
+        return answer;
+      };
+      final shown = await commands.execute('haNavigate', {
+        'path': '/lovelace/lights/',
+      });
+      expect(asked, ['lovelace/lights']);
+      expect(shown.data, 'navigated');
+      expect(ran, isEmpty);
+      expect(location, 'http://ha.test:8123/lovelace/home');
+
+      // A page that did not move is reported as such.
+      answer = 'off-origin';
+      final stayed = await commands.execute('haNavigate', {
+        'path': 'lovelace/lights',
+      });
+      expect(stayed.data, 'off-origin');
+      expect(ran, isEmpty);
+
+      // No answer: the command moves the page as it does in Classic.
+      answer = null;
+      location = 'http://ha.test:8123/local/kitchen.html';
+      final moved = await commands.execute('haNavigate', {
+        'path': 'lovelace/lights',
+      });
+      expect(moved.data, 'navigated');
+      expect(ran, ['hideCameraView', 'closeNativeDashboard']);
+      expect(loads.last, 'http://ha.test:8123/lovelace/lights');
+    });
+
     test('a start page on another server is its custom page', () async {
       await build([
         {'name': 'Wall', 'path': 'https://pages.lan/wall.html#den'},
