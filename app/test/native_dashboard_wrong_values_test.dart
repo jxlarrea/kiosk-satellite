@@ -501,6 +501,24 @@ final _samples = <String, Map<String, Object?>>{
   'energy-flow': {
     'title': 'Energy',
     'layout': 'list',
+    'period': {
+      'calendar': {'period': 'week', 'offset': -1},
+    },
+    'source': 'energy',
+    'gas': {
+      'entity': 'sensor.gas',
+      'name': 'Boiler',
+      'icon': 'mdi:fire',
+      'color': 'red',
+      'detail': 'sensor.gas_price',
+    },
+    'water': {
+      'entity': 'sensor.water',
+      'name': 'Mains',
+      'icon': 'mdi:water',
+      'color': '#00a6d6',
+      'detail': 'sensor.water_price',
+    },
     'grid': {
       'entity': 'sensor.grid_power',
       'return_entity': 'sensor.grid_return',
@@ -536,6 +554,7 @@ final _samples = <String, Map<String, Object?>>{
       'entity': 'sensor.home_power',
       'name': 'House',
       'icon': 'mdi:home',
+      'color': 'teal',
       'detail': 'sensor.indoor_temperature',
     },
     'low_carbon': {

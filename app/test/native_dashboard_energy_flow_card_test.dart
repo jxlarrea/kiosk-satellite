@@ -12,6 +12,7 @@ import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart
 import 'package:kiosk_satellite/managers/native_dashboards/entity_store.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_cards.dart';
+import 'package:kiosk_satellite/ui/mdi_icon.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/energy_flow_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
@@ -78,11 +79,91 @@ class _FakeSocket extends DashboardHaSocket {
   @override
   void watch(Set<String> ids, {bool keepOpen = false}) {}
 
+  /// What Home Assistant's statistics say each meter changed by in each
+  /// hour of the period asked for, in kWh for a meter of energy, and the
+  /// unit of each meter that is not one of energy.
+  Map<String, List<double>> statistics = const {};
+  Map<String, String> units = const {};
+
+  /// Home Assistant's Energy settings, or null for none saved yet.
+  Map<String, Object?>? prefs;
+
+  /// The fossil part of the grid's energy, in kWh, by hour.
+  List<double>? fossil;
+
+  /// The connection is not up: nothing is answered.
+  bool down = false;
+  final asks = <Map<String, Object?>>[];
+
+  /// The asks of one type.
+  List<Map<String, Object?>> asked(String type) => [
+    for (final m in asks)
+      if (m['type'] == type) m,
+  ];
+
+  static const _hour = 3600000;
+  static final _base = DateTime(2026, 12, 14).millisecondsSinceEpoch;
+
   @override
   Future<Map?> call(
     Map<String, Object?> message, {
     Duration timeout = const Duration(seconds: 15),
-  }) async => null;
+  }) async {
+    asks.add(message);
+    if (down) return null;
+    switch (message['type']) {
+      case 'energy/get_prefs':
+        return prefs == null
+            ? {
+                'success': false,
+                'error': {'code': 'not_found'},
+              }
+            : {'success': true, 'result': prefs};
+      case 'recorder/statistics_during_period':
+        return {
+          'success': true,
+          'result': {
+            for (final id in message['statistic_ids'] as List)
+              if (statistics[id] case final changes?)
+                id: [
+                  for (final (i, change) in changes.indexed)
+                    {
+                      'start': _base + i * _hour,
+                      'end': _base + (i + 1) * _hour,
+                      'change': change,
+                    },
+                ],
+          },
+        };
+      case 'recorder/get_statistics_metadata':
+        return {
+          'success': true,
+          'result': [
+            for (final id in message['statistic_ids'] as List)
+              if (statistics.containsKey(id))
+                {
+                  'statistic_id': id,
+                  'unit_class': units.containsKey(id) ? 'volume' : 'energy',
+                  'statistics_unit_of_measurement': units[id] ?? 'kWh',
+                  'display_unit_of_measurement': units[id] ?? 'kWh',
+                },
+          ],
+        };
+      case 'energy/fossil_energy_consumption':
+        return fossil == null
+            ? {'success': false}
+            : {
+                'success': true,
+                'result': {
+                  for (final (i, part) in fossil!.indexed)
+                    DateTime.fromMillisecondsSinceEpoch(
+                      _base + i * _hour,
+                    ).toUtc().toIso8601String(): part,
+                },
+              };
+    }
+    return null;
+  }
 
   @override
   int subscribe(
@@ -663,9 +744,618 @@ void main() {
     });
   });
 
+  group('energy', () {
+    const from = 'sensor.grid_energy_from';
+    const to = 'sensor.grid_energy_to';
+    const sun = 'sensor.solar_energy';
+    const out = 'sensor.battery_energy_out';
+    const into = 'sensor.battery_energy_in';
+    final meters = <String, Object?>{
+      'grid': {'entity': from, 'return_entity': to},
+      'solar': {'entity': sun},
+      'battery': {'entity': out, 'charging_entity': into},
+    };
+    // A day as Home Assistant's energy distribution card shows one.
+    const day = <String, Object>{
+      from: ('6.61', 'kWh'),
+      to: ('0', 'kWh'),
+      sun: ('1.32', 'kWh'),
+      out: ('0.01', 'kWh'),
+      into: ('440', 'Wh'),
+    };
+
+    test('an energy sensor reads watt hours by its unit', () {
+      expect(
+        energyWatts(_sensor('sensor.e', '6.61', 'kWh')),
+        closeTo(6610, 1e-9),
+      );
+      expect(energyWatts(_sensor('sensor.e', '440', 'Wh')), 440);
+      expect(
+        energyWatts(_sensor('sensor.e', '1.2', 'MWh')),
+        closeTo(1.2e6, 1e-6),
+      );
+      expect(
+        energyWatts(_sensor('sensor.e', '3.6', 'MJ')),
+        closeTo(1000, 1e-9),
+      );
+      expect(energyIsEnergy(_sensor('sensor.e', '1', 'kWh')), isTrue);
+      expect(energyIsEnergy(_sensor('sensor.p', '1', 'kW')), isFalse);
+      expect(energyIsEnergy(null), isFalse);
+      // An energy unit is one the card adds up, not a unit of its own.
+      expect(energyOwnUnit(_sensor('sensor.e', '1', 'kWh')), isNull);
+      expect(energyOwnUnit(_sensor('sensor.gas', '1', 'm³')), 'm³');
+    });
+
+    test('energy is written in kWh, finer under 10', () {
+      (String, String) write(double wh, {int decimals = 1}) =>
+          energyPower(wh, energy: true, decimals: decimals);
+      expect(write(440), ('0.44', 'kWh'));
+      expect(write(7500), ('7.50', 'kWh'));
+      expect(write(36300), ('36.3', 'kWh'));
+      // From 100 kWh on a decimal fewer, as Home Assistant writes it.
+      expect(write(124000), ('124', 'kWh'));
+      expect(write(124000, decimals: 2), ('124.0', 'kWh'));
+      expect(write(6), ('0.01', 'kWh'));
+      // None is a plain 0, and so is what rounds to none.
+      expect(write(0), ('0', 'kWh'));
+      expect(write(4), ('0', 'kWh'));
+      // The threshold of kW does not apply: 440 Wh is not written in Wh.
+      expect(energyPower(440, energy: true, kiloFrom: 10000).$2, 'kWh');
+      expect(write(7500, decimals: 0), ('7.5', 'kWh'));
+      expect(write(36300, decimals: 0), ('36', 'kWh'));
+    });
+
+    test('energy sensors make a card of energy', () {
+      final f = energyFlows(meters, _states(day));
+      expect(f.energy, isTrue);
+      expect(f.fromGrid, closeTo(6610, 1e-9));
+      expect(f.solar, closeTo(1320, 1e-9));
+      expect(f.charging, 440);
+      expect(f.discharging, closeTo(10, 1e-9));
+      expect(f.solarToBattery, 440);
+      expect(f.solarToHome, closeTo(880, 1e-9));
+      expect(f.batteryToHome, closeTo(10, 1e-9));
+      expect(f.gridToHome, closeTo(6610, 1e-9));
+      expect(f.home, closeTo(7500, 1e-9));
+      expect(f.onLines, closeTo(7940, 1e-9));
+      // Both ways at once: it charged more than it gave.
+      expect(f.batteryCharging, isTrue);
+      expect(energyFlows(_full, _states(_evening)).energy, isFalse);
+    });
+
+    test('a device keeps what its own sensor measures', () {
+      // An energy meter on a card of power, and a power sensor on a card
+      // of energy.
+      final power = energyFlows({
+        'grid': {'entity': _grid},
+        'devices': [
+          {'entity': 'sensor.car_energy'},
+        ],
+      }, _states({_grid: 740, 'sensor.car_energy': ('7.2', 'kWh')}));
+      expect(power.energy, isFalse);
+      expect(power.devices.single.energy, isTrue);
+      expect(power.devices.single.watts, closeTo(7200, 1e-9));
+      final line = energyLayout(power, 400).lines.last;
+      expect(line.key, 'home>device:0');
+      // Its dot keeps a steady pace: watt hours are no watts.
+      expect(line.on, isTrue);
+      final energy = energyFlows({
+        ...meters,
+        'devices': [
+          {'entity': _ac},
+          {'entity': 'sensor.car_energy'},
+        ],
+      }, _states({...day, _ac: 640, 'sensor.car_energy': ('7.2', 'kWh')}));
+      expect(energy.devices.map((d) => d.energy), [true, false]);
+      final lines = energyLayout(energy, 400).lines;
+      expect(lines.firstWhere((l) => l.key == 'home>device:1').on, isNull);
+      expect(lines.firstWhere((l) => l.key == 'home>device:0').on, isTrue);
+    });
+
+    test('a period and where its meters come from', () {
+      expect(energyPeriodOf(meters), isNull);
+      expect(energyPeriodName(meters), 'now');
+      final today = {...meters, 'period': statisticPeriodOf('today')};
+      expect(energyPeriodOf(today), {
+        'calendar': {'period': 'day'},
+      });
+      expect(energyPeriodName(today), 'today');
+      expect(
+        energyPeriodName({
+          'period': {
+            'rolling_window': {
+              'duration': {'hours': 6},
+            },
+          },
+        }),
+        'custom',
+      );
+      // Home Assistant's meters only count up, so they always have a
+      // period: today unless the card names another.
+      expect(energySourceOf(meters), 'card');
+      expect(energySourceOf({'source': 'energy'}), 'energy');
+      expect(energyPeriodName({'source': 'energy'}), 'today');
+      expect(
+        energyPeriodName({
+          'source': 'energy',
+          'period': statisticPeriodOf('last_week'),
+        }),
+        'last_week',
+      );
+      expect(energyIsSetUp({'source': 'energy'}), isTrue);
+      // The question changes with the period and the meters, not with a
+      // name or a color.
+      expect(
+        energyPeriodQuestion(today),
+        energyPeriodQuestion({
+          ...today,
+          'solar': {'entity': sun, 'name': 'Roof', 'color': 'red'},
+        }),
+      );
+      expect(
+        energyPeriodQuestion(today),
+        isNot(
+          energyPeriodQuestion({
+            ...today,
+            'period': statisticPeriodOf('yesterday'),
+          }),
+        ),
+      );
+      expect(
+        energyPeriodQuestion(today),
+        isNot(
+          energyPeriodQuestion({
+            ...today,
+            'solar': {'entity': 'sensor.other'},
+          }),
+        ),
+      );
+    });
+
+    test('the meters of the card and of Home Assistant', () {
+      final own = energyMetersOf({
+        ...meters,
+        'home': {'entity': 'sensor.home_energy'},
+        'gas': {'entity': 'sensor.gas'},
+        'water': {'entity': 'sensor.water'},
+        'low_carbon': {'entity': _fossil},
+        'devices': [
+          {'entity': 'sensor.car_energy'},
+        ],
+      });
+      expect(own.fromGrid, [from]);
+      expect(own.toGrid, [to]);
+      expect(own.solar, [sun]);
+      expect(own.fromBattery, [out]);
+      expect(own.toBattery, [into]);
+      expect(own.home, 'sensor.home_energy');
+      expect(own.gas, ['sensor.gas']);
+      expect(own.water, ['sensor.water']);
+      expect(own.fossil, _fossil);
+      expect(own.gridSign, 0);
+      expect(own.ids, {
+        from,
+        to,
+        sun,
+        out,
+        into,
+        'sensor.home_energy',
+        'sensor.gas',
+        'sensor.water',
+        'sensor.car_energy',
+      });
+      // One meter that counts both ways, and one that counts the other
+      // way around.
+      final net = energyMetersOf({
+        'grid': {'entity': 'sensor.net'},
+        'battery': {'entity': 'sensor.bat', 'invert': true},
+      });
+      expect((net.gridSign, net.batterySign), (1, -1));
+      expect(net.toGrid, isEmpty);
+
+      // Home Assistant's Energy settings, as it keeps them now and as it
+      // kept a grid before, with several sources of a kind.
+      final prefs = {
+        'energy_sources': [
+          {
+            'type': 'grid',
+            'stat_energy_from': 'sensor.import',
+            'stat_energy_to': 'sensor.export',
+          },
+          {
+            'type': 'grid',
+            'flow_from': [
+              {'stat_energy_from': 'sensor.import_2'},
+            ],
+            'flow_to': [
+              {'stat_energy_to': 'sensor.export_2'},
+            ],
+          },
+          {'type': 'solar', 'stat_energy_from': 'sensor.roof'},
+          {'type': 'solar', 'stat_energy_from': 'sensor.garage'},
+          {
+            'type': 'battery',
+            'stat_energy_from': 'sensor.bat_out',
+            'stat_energy_to': 'sensor.bat_in',
+          },
+          {
+            'type': 'battery',
+            'stat_energy_from_grid': 'sensor.b2_from_grid',
+            'stat_energy_from_solar': 'sensor.b2_from_solar',
+            'stat_energy_to_home': 'sensor.b2_to_home',
+            'stat_energy_to_grid': 'sensor.b2_to_grid',
+          },
+          {'type': 'home', 'stat_energy_to': 'sensor.house'},
+          {'type': 'gas', 'stat_energy_from': 'sensor.gas_meter'},
+          {'type': 'water', 'stat_energy_from': 'sensor.water_meter'},
+          {'type': 'heat', 'stat_energy_from': 'sensor.heat'},
+        ],
+        'device_consumption': [
+          {'stat_consumption': 'sensor.oven'},
+        ],
+      };
+      final theirs = energyMetersOf({
+        'source': 'energy',
+        // The card's own sensors stand aside, but for its devices and the
+        // fossil fuel percentage.
+        ...meters,
+        'low_carbon': {'entity': _fossil},
+        'devices': [
+          {'entity': 'sensor.car_energy'},
+        ],
+      }, prefs: prefs);
+      expect(theirs.fromGrid, ['sensor.import', 'sensor.import_2']);
+      expect(theirs.toGrid, ['sensor.export', 'sensor.export_2']);
+      expect(theirs.solar, ['sensor.roof', 'sensor.garage']);
+      expect(theirs.fromBattery, [
+        'sensor.bat_out',
+        'sensor.b2_to_home',
+        'sensor.b2_to_grid',
+      ]);
+      expect(theirs.toBattery, [
+        'sensor.bat_in',
+        'sensor.b2_from_grid',
+        'sensor.b2_from_solar',
+      ]);
+      expect(theirs.home, 'sensor.house');
+      expect(theirs.gas, ['sensor.gas_meter']);
+      expect(theirs.water, ['sensor.water_meter']);
+      expect(theirs.fossil, _fossil);
+      expect(theirs.devices, ['sensor.car_energy']);
+      expect(theirs.any, isTrue);
+      // Settings never saved hold nothing.
+      expect(energyMetersOf({'source': 'energy'}, prefs: {}).any, isFalse);
+    });
+
+    test('when a period starts and ends', () {
+      // A Wednesday.
+      final now = DateTime(2026, 12, 16, 15, 30);
+      (DateTime, DateTime)? range(String name) =>
+          switch (energyPeriodRange(statisticPeriodOf(name), now)) {
+            null => null,
+            final r => (r.start, r.end),
+          };
+      expect(range('today'), (DateTime(2026, 12, 16), DateTime(2026, 12, 17)));
+      expect(range('yesterday'), (
+        DateTime(2026, 12, 15),
+        DateTime(2026, 12, 16),
+      ));
+      // A week starts on Monday, as a Statistic card's.
+      expect(range('this_week'), (
+        DateTime(2026, 12, 14),
+        DateTime(2026, 12, 21),
+      ));
+      expect(range('last_week'), (
+        DateTime(2026, 12, 7),
+        DateTime(2026, 12, 14),
+      ));
+      expect(range('this_month'), (DateTime(2026, 12), DateTime(2027)));
+      expect(range('last_month'), (DateTime(2026, 11), DateTime(2026, 12)));
+      expect(range('this_year'), (DateTime(2026), DateTime(2027)));
+      expect(range('last_year'), (DateTime(2025), DateTime(2026)));
+      expect(
+        energyPeriodRange({
+          'rolling_window': {
+            'duration': {'hours': 6},
+          },
+        }, now),
+        (start: DateTime(2026, 12, 16, 9, 30), end: now),
+      );
+      expect(
+        energyPeriodRange({
+          'fixed_period': {
+            'start_time': '2026-12-01T00:00:00',
+            'end_time': '2026-12-04T00:00:00',
+          },
+        }, now),
+        (start: DateTime(2026, 12), end: DateTime(2026, 12, 4)),
+      );
+      expect(
+        energyPeriodRange({'rolling_window': <String, Object?>{}}, now),
+        isNull,
+      );
+      expect(energyPeriodRange({}, now), isNull);
+
+      // Rows of an hour up to three days, of a day up to five weeks, and
+      // of a month for whole months beyond.
+      String bucket(String name) => switch (range(name)!) {
+        (final start, final end) => energyBucketOf(start, end),
+      };
+      expect(bucket('today'), 'hour');
+      expect(bucket('this_week'), 'day');
+      expect(bucket('this_month'), 'day');
+      expect(bucket('this_year'), 'month');
+      expect(energyBucketOf(DateTime(2026, 12), DateTime(2026, 12, 4)), 'hour');
+      expect(energyBucketOf(DateTime(2026, 12), DateTime(2026, 12, 5)), 'day');
+      expect(
+        energyBucketOf(DateTime(2026, 10, 3), DateTime(2026, 12, 3)),
+        'day',
+      );
+    });
+
+    test('one row is split as Home Assistant splits it', () {
+      // Solar covers the home and the rest goes to the grid.
+      var s = energySplit(solar: 5, toGrid: 3);
+      expect((s.usedSolar, s.solarToGrid, s.usedTotal), (2, 3, 2));
+      // Solar charges the battery before it goes to the grid.
+      s = energySplit(solar: 5, toGrid: 2, toBattery: 2);
+      expect((s.solarToBattery, s.solarToGrid, s.usedSolar), (2, 2, 1));
+      // What the grid gives beyond what the home uses charges the battery.
+      s = energySplit(fromGrid: 4, toBattery: 3);
+      expect((s.gridToBattery, s.usedGrid, s.usedTotal), (3, 1, 1));
+      // The battery gives the grid what solar did not.
+      s = energySplit(solar: 1, fromBattery: 3, toGrid: 2);
+      expect((s.solarToGrid, s.batteryToGrid, s.usedBattery), (1, 1, 2));
+      // The home takes solar first, then the battery, then the grid.
+      s = energySplit(solar: 1, fromBattery: 2, fromGrid: 4);
+      expect(
+        (s.usedSolar, s.usedBattery, s.usedGrid, s.usedTotal),
+        (1, 2, 4, 7),
+      );
+      // The home's own meter says what it used.
+      s = energySplit(fromGrid: 4, usedTotal: 3);
+      expect((s.usedGrid, s.usedTotal), (3, 3));
+      // A meter that ran backwards counts as nothing.
+      s = energySplit(fromGrid: -1, solar: 2);
+      expect((s.usedGrid, s.usedSolar), (0, 2));
+    });
+
+    test('a period adds up its rows, each split on its own', () {
+      final config = {...meters, 'period': statisticPeriodOf('today')};
+      // At noon solar feeds the grid. At night the grid charges the
+      // battery. Added up first, solar would seem to charge it.
+      final f = energyFlows(
+        config,
+        _states({}),
+        over: EnergyPeriod(
+          meters: energyMetersOf(config),
+          rows: {
+            sun: {12: 5.0},
+            to: {12: 4.0},
+            from: {12: 0.0, 23: 3.5},
+            into: {23: 3.0},
+            out: {12: 0.0, 23: 0.0},
+          },
+        ),
+      );
+      expect(f.energy, isTrue);
+      expect(f.solar, 5000);
+      expect(f.toGrid, 4000);
+      expect(f.fromGrid, 3500);
+      expect(f.charging, 3000);
+      expect(f.solarToGrid, 4000);
+      expect(f.solarToBattery, 0);
+      expect(f.gridToBattery, 3000);
+      expect(f.solarToHome, 1000);
+      expect(f.gridToHome, 500);
+      expect(f.home, 1500);
+      expect(f.silent, isEmpty);
+    });
+
+    test('a period is read from the statistics, not the states', () {
+      final config = {
+        ...meters,
+        'grid': {
+          'entity': from,
+          'return_entity': to,
+          'outage_entity': 'binary_sensor.grid',
+        },
+        'battery': {
+          'entity': out,
+          'charging_entity': into,
+          'level_entity': _level,
+        },
+        'low_carbon': {'entity': _fossil},
+        'gas': {'entity': 'sensor.gas'},
+        'devices': [
+          {'entity': 'sensor.car_energy'},
+          {'entity': 'sensor.pool'},
+        ],
+        'period': statisticPeriodOf('today'),
+      };
+      // The meters stand at their lifetime totals, in units of their own.
+      final states = _states({
+        from: ('18230.4', 'kWh'),
+        into: ('900000', 'Wh'),
+        'sensor.gas': ('4410', 'm³'),
+        'sensor.pool': ('120', 'L'),
+        _level: ('76', '%'),
+        _fossil: ('80', '%'),
+        'binary_sensor.grid': 'off',
+      });
+      EnergyPeriod period({bool current = true, double? fossil = 2.5}) =>
+          EnergyPeriod(
+            meters: energyMetersOf(config),
+            rows: {
+              from: {0: 6.0, 1: .61},
+              to: {0: 0.0},
+              sun: {0: 1.32},
+              out: {0: .01},
+              into: {0: .44},
+              'sensor.car_energy': {0: 1.0, 1: 2.0},
+              'sensor.gas': {0: 3.0, 1: .4},
+              'sensor.pool': {1: 40.0},
+            },
+            energy: {from, to, sun, out, into, 'sensor.car_energy'},
+            units: {'sensor.gas': 'm³'},
+            fossil: fossil,
+            current: current,
+          );
+      final f = energyFlows(config, states, over: period());
+      expect(f.energy, isTrue);
+      // Energy comes in kWh whatever the sensor's own unit.
+      expect(f.fromGrid, closeTo(6610, 1e-9));
+      expect(f.charging, closeTo(440, 1e-9));
+      expect(f.home, closeTo(7500, 1e-9));
+      // What the grid gave less its fossil part.
+      expect(f.lowCarbonShare, closeTo((6.61 - 2.5) / 6.61, 1e-9));
+      expect(f.level, 76);
+      // An outage now takes nothing from what the period counted.
+      expect(f.outage, isTrue);
+      expect(f.fromGrid, closeTo(6610, 1e-9));
+      expect(f.devices.map((d) => (d.entity, d.watts, d.unit, d.energy)), [
+        ('sensor.car_energy', 3000.0, null, true),
+        // With no record of its unit at Home Assistant, its sensor's.
+        ('sensor.pool', 40.0, 'L', false),
+      ]);
+      expect(f.gas!.part, 'gas');
+      expect(f.gas!.watts, closeTo(3.4, 1e-9));
+      expect(
+        (f.gas!.unit, f.gas!.energy, f.gas!.entity),
+        ('m³', false, 'sensor.gas'),
+      );
+      expect(f.water, isNull);
+      // A sensor of the low-carbon share is the part itself.
+      final own = energyFlows(
+        {
+          ...config,
+          'low_carbon': {'entity': _fossil, 'invert': true},
+        },
+        states,
+        over: period(),
+      );
+      expect(own.lowCarbonShare, closeTo(2.5 / 6.61, 1e-9));
+      // No answer for it leaves the circle with no number.
+      final none = energyFlows(config, states, over: period(fossil: null));
+      expect(none.silent, contains('low_carbon'));
+      // A period that is over has no charge of now to show.
+      expect(
+        energyFlows(config, states, over: period(current: false)).level,
+        isNull,
+      );
+      // Until Home Assistant answers there is nothing to show.
+      final waiting = energyFlows(
+        config,
+        states,
+        over: EnergyPeriod(meters: energyMetersOf(config)),
+      );
+      expect(waiting.energy, isTrue);
+      expect(waiting.silent, containsAll(['grid', 'solar', 'battery', 'home']));
+      expect(waiting.devices.every((d) => d.watts == null), isTrue);
+      expect(waiting.gas!.watts, isNull);
+    });
+
+    test('one meter that counts both ways, over a period', () {
+      final config = {
+        'grid': {'entity': 'sensor.net'},
+        'period': statisticPeriodOf('today'),
+      };
+      final f = energyFlows(
+        config,
+        _states({}),
+        over: EnergyPeriod(
+          meters: energyMetersOf(config),
+          rows: {
+            'sensor.net': {0: 2.0, 1: -1.5, 2: .5},
+          },
+        ),
+      );
+      expect(f.fromGrid, 2500);
+      expect(f.toGrid, 1500);
+      // The hour that went to the grid with no solar takes from the home,
+      // as on Home Assistant's card.
+      expect(f.home, 1000);
+    });
+
+    test('gas and water stand by the home and feed it', () {
+      final config = {
+        'grid': {'entity': _grid},
+        'gas': {'entity': 'sensor.gas_flow'},
+        'water': {'entity': 'sensor.water_flow'},
+        'devices': [
+          {'entity': _ac},
+          {'entity': _washer},
+        ],
+      };
+      final f = energyFlows(
+        config,
+        _states({
+          _grid: 740,
+          'sensor.gas_flow': ('0.4', 'm³/h'),
+          'sensor.water_flow': ('0', 'L/min'),
+          _ac: 640,
+          _washer: 410,
+        }),
+      );
+      expect(f.feeds.map((d) => (d.key, d.watts, d.unit, d.live)), [
+        ('gas', .4, 'm³/h', true),
+        ('water', 0.0, 'L/min', false),
+      ]);
+      final lay = energyLayout(f, 500);
+      EnergyNode node(String key) => lay.nodes.firstWhere((n) => n.key == key);
+      // Gas over the home and water under it, and the devices one column
+      // further out.
+      expect(node('gas').x, node('home').x);
+      expect(node('gas').y, lessThan(node('home').y));
+      expect(node('water').x, node('home').x);
+      expect(node('water').y, greaterThan(node('home').y));
+      expect(node('device:0').x, greaterThan(node('home').x));
+      expect(node('device:1').x, node('device:0').x);
+      // Their lines run to the home.
+      final gas = lay.lines.firstWhere((l) => l.key == 'gas>home');
+      expect(gas.points.first.$2, lessThan(gas.points.last.$2));
+      expect(
+        gas.points.last.$2,
+        closeTo(node('home').y - lay.circle / 2, 1e-9),
+      );
+      expect((gas.color, gas.live), ('gas', true));
+      final water = lay.lines.firstWhere((l) => l.key == 'water>home');
+      expect(water.points.first.$2, greaterThan(water.points.last.$2));
+      expect(water.live, isFalse);
+      expect(lay.lines.any((l) => l.key == 'home>device:0'), isTrue);
+      // Water alone stands over the home, as on Home Assistant's card.
+      final alone = energyLayout(
+        energyFlows({
+          'grid': {'entity': _grid},
+          'water': {'entity': 'sensor.water_flow'},
+        }, _states({_grid: 740, 'sensor.water_flow': ('3', 'L/min')})),
+        400,
+      );
+      expect(
+        alone.nodes.firstWhere((n) => n.key == 'water').y,
+        lessThan(alone.nodes.firstWhere((n) => n.key == 'home').y),
+      );
+    });
+
+    test('a dot paces itself by its line\'s share of the energy', () {
+      final f = energyFlows(meters, _states(day));
+      // The whole of it on one line is the fastest a dot goes, and none
+      // of it the slowest.
+      expect(energyDotSeconds(f.onLines, 175, f.onLines), closeTo(.75, 1e-9));
+      expect(energyDotSeconds(0, 175, f.onLines), closeTo(6, 1e-9));
+      expect(
+        energyDotSeconds(f.gridToHome, 175, f.onLines),
+        lessThan(energyDotSeconds(f.solarToHome, 175, f.onLines)),
+      );
+      // Nothing on any line divides by nothing.
+      expect(energyDotSeconds(0, 175, 0), closeTo(6, 1e-9));
+    });
+  });
+
   group('the card', () {
     late Directory dir;
     late NativeDashboardManager manager;
+    late _FakeSocket socket;
     final ran = <Map<String, Object?>>[];
 
     setUpAll(() async {
@@ -682,7 +1372,7 @@ void main() {
         token: () => '',
         language: () => 'en',
         directory: () async => dir,
-        socket: _FakeSocket(log),
+        socket: socket = _FakeSocket(log),
       );
       await manager.init();
       manager.runKioskAction = (action) async {
@@ -712,6 +1402,13 @@ void main() {
 
     setUp(() {
       ran.clear();
+      socket
+        ..statistics = const {}
+        ..units = const {}
+        ..prefs = null
+        ..fossil = null
+        ..down = false
+        ..asks.clear();
       manager.moreInfo.value = null;
       manager.entities.applyCompressed({
         'r': [for (final s in manager.entities.states) s.entityId],
@@ -913,6 +1610,329 @@ void main() {
       });
       expect(find.text('Gas'), findsOneWidget);
       expect(reading('0.4 m³/h'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('energy sensors read in kWh', (tester) async {
+      say({
+        'sensor.grid_energy_from': ('6.61', 'kWh'),
+        'sensor.grid_energy_to': ('0', 'kWh'),
+        'sensor.solar_energy': ('1.32', 'kWh'),
+        'sensor.battery_energy_out': ('0.01', 'kWh'),
+        'sensor.battery_energy_in': ('440', 'Wh'),
+        'sensor.car_energy': ('36.3', 'kWh'),
+      });
+      final config = {
+        'grid': {
+          'entity': 'sensor.grid_energy_from',
+          'return_entity': 'sensor.grid_energy_to',
+        },
+        'solar': {'entity': 'sensor.solar_energy'},
+        'battery': {
+          'entity': 'sensor.battery_energy_out',
+          'charging_entity': 'sensor.battery_energy_in',
+          'level_entity': _level,
+        },
+        'devices': [
+          {'entity': 'sensor.car_energy', 'name': 'Car'},
+        ],
+      };
+      await pumpCard(tester, config);
+      expect(reading('6.61 kWh'), findsOneWidget);
+      expect(reading('1.32 kWh'), findsOneWidget);
+      // The battery shows what went in and what came out.
+      expect(reading('0.44 kWh'), findsOneWidget);
+      expect(reading('0.01 kWh'), findsOneWidget);
+      expect(reading('7.50 kWh'), findsOneWidget);
+      expect(reading('36.3 kWh'), findsOneWidget);
+      expect(find.text('76%'), findsOneWidget);
+      // The bolt is for a battery that charges now.
+      expect(
+        tester
+            .widgetList<MdiIcon>(find.byType(MdiIcon))
+            .map((i) => i.name)
+            .where((n) => n.startsWith('mdi:battery')),
+        ['mdi:battery-80'],
+      );
+      expect(socket.asks, isEmpty);
+      // The rows and the one row write the same.
+      await pumpCard(tester, {...config, 'layout': 'list'});
+      expect(reading('7.50 kWh'), findsOneWidget);
+      expect(reading('0.44 kWh'), findsOneWidget);
+      expect(reading('0.01 kWh'), findsOneWidget);
+      await pumpCard(tester, {...config, 'layout': 'compact'}, width: 400);
+      expect(find.text('7.50 kWh'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a period shows what the meters counted over it', (
+      tester,
+    ) async {
+      // The meters stand at their lifetime totals.
+      say({
+        'sensor.grid_energy_from': ('182.4', 'kWh'),
+        'sensor.grid_energy_to': ('12', 'kWh'),
+        'sensor.solar_energy': ('5400', 'kWh'),
+        'sensor.car_energy': ('2100', 'kWh'),
+        'sensor.gas': ('4410', 'm³'),
+      });
+      socket
+        ..statistics = {
+          'sensor.grid_energy_from': [6, .61],
+          'sensor.grid_energy_to': [0, 0],
+          'sensor.solar_energy': [1.32],
+          'sensor.car_energy': [1, 2],
+          'sensor.gas': [3, .4],
+        }
+        ..units = {'sensor.gas': 'm³'}
+        ..fossil = [2, .5];
+      final config = {
+        'grid': {
+          'entity': 'sensor.grid_energy_from',
+          'return_entity': 'sensor.grid_energy_to',
+        },
+        'solar': {'entity': 'sensor.solar_energy'},
+        'low_carbon': {'entity': _fossil},
+        'gas': {'entity': 'sensor.gas'},
+        'devices': [
+          {'entity': 'sensor.car_energy', 'name': 'Car'},
+        ],
+        'period': statisticPeriodOf('today'),
+      };
+      await pumpCard(tester, config, width: 500);
+      expect(reading('6.61 kWh'), findsOneWidget);
+      expect(reading('1.32 kWh'), findsOneWidget);
+      expect(reading('7.93 kWh'), findsOneWidget);
+      expect(reading('3.00 kWh'), findsOneWidget);
+      // What the grid gave less its fossil part.
+      expect(reading('4.11 kWh'), findsOneWidget);
+      // Gas has a circle of its own, with what its meter counted and not
+      // where it stands.
+      expect(find.text('Gas'), findsOneWidget);
+      expect(reading('3.40 m³'), findsOneWidget);
+      expect(reading('182 kWh'), findsNothing);
+      // Asked as Home Assistant's energy cards ask.
+      final ask = socket.asked('recorder/statistics_during_period').single;
+      expect(ask['statistic_ids'], [
+        'sensor.grid_energy_from',
+        'sensor.grid_energy_to',
+        'sensor.solar_energy',
+        'sensor.gas',
+        'sensor.car_energy',
+      ]);
+      expect(ask['period'], 'hour');
+      expect(ask['types'], ['change']);
+      expect(ask['units'], {'energy': 'kWh'});
+      final start = DateTime.parse(ask['start_time'] as String).toLocal();
+      final end = DateTime.parse(ask['end_time'] as String).toLocal();
+      final now = DateTime.now();
+      expect(start, DateTime(now.year, now.month, now.day));
+      expect(end, DateTime(now.year, now.month, now.day + 1));
+      final fossil = socket.asked('energy/fossil_energy_consumption').single;
+      expect(fossil['energy_statistic_ids'], ['sensor.grid_energy_from']);
+      expect(fossil['co2_statistic_id'], _fossil);
+      expect(fossil['period'], 'hour');
+      expect(fossil['start_time'], ask['start_time']);
+      expect(socket.asked('energy/get_prefs'), isEmpty);
+
+      // Another period asks again, in rows of a day.
+      socket.asks.clear();
+      socket.statistics = {
+        'sensor.grid_energy_from': [41.2],
+        'sensor.grid_energy_to': [3.1],
+        'sensor.solar_energy': [20],
+      };
+      await pumpCard(tester, {
+        ...config,
+        'period': statisticPeriodOf('last_week'),
+      }, width: 500);
+      expect(
+        socket.asked('recorder/statistics_during_period').single['period'],
+        'day',
+      );
+      // What a meter counted has both ways at once.
+      expect(reading('41.2 kWh'), findsOneWidget);
+      expect(reading('3.10 kWh'), findsOneWidget);
+      expect(reading('20.0 kWh'), findsOneWidget);
+      expect(energyDotsMoving, 1);
+      // With no period the card reads the states again.
+      await pumpCard(tester, {...config}..remove('period'), width: 500);
+      expect(reading('182 kWh'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a period with no statistics shows no number', (tester) async {
+      say({'sensor.grid_energy_from': ('182.4', 'kWh')});
+      await pumpCard(tester, {
+        'grid': {'entity': 'sensor.grid_energy_from'},
+        'period': statisticPeriodOf('yesterday'),
+      });
+      expect(find.text('Grid'), findsOneWidget);
+      // Not where the meter stands, and no home made of nothing.
+      expect(reading('182 kWh'), findsNothing);
+      expect(find.textContaining('kWh', findRichText: true), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a card that comes up before the connection asks again', (
+      tester,
+    ) async {
+      socket
+        ..down = true
+        ..statistics = {
+          'sensor.grid_energy_from': [6, .61],
+        };
+      await pumpCard(tester, {
+        'grid': {'entity': 'sensor.grid_energy_from'},
+        'period': statisticPeriodOf('today'),
+      });
+      expect(find.text('Grid'), findsOneWidget);
+      expect(find.textContaining('kWh', findRichText: true), findsNothing);
+      // After 2 seconds, then 4.
+      await tester.pump(const Duration(seconds: 2));
+      expect(socket.asked('recorder/statistics_during_period'), hasLength(2));
+      socket.down = false;
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pump();
+      expect(socket.asked('recorder/statistics_during_period'), hasLength(3));
+      expect(reading('6.61 kWh'), findsNWidgets(2));
+      // An answer ends it: the next ask is the one every five minutes.
+      await tester.pump(const Duration(seconds: 30));
+      expect(socket.asked('recorder/statistics_during_period'), hasLength(3));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the home\'s icon goes with its ring', (tester) async {
+      Color? homeIcon() => tester
+          .widgetList<MdiIcon>(find.byType(MdiIcon))
+          .firstWhere((i) => i.name == 'mdi:home')
+          .color;
+      Color? iconOf(String name) => tester
+          .widgetList<MdiIcon>(find.byType(MdiIcon))
+          .firstWhere((i) => i.name == name)
+          .color;
+      // The grid gives the most of what reaches the home.
+      await pumpCard(tester, _full);
+      expect(homeIcon(), iconOf('mdi:transmission-tower'));
+      // Then solar does.
+      say({_solar: 2400});
+      await pumpCard(tester, _full);
+      expect(homeIcon(), iconOf('mdi:solar-power'));
+      expect(homeIcon(), isNot(iconOf('mdi:transmission-tower')));
+      // With nothing reaching it, the color of the card's text.
+      say({_grid: 0, _solar: 0, _battery: 0});
+      await pumpCard(tester, _full);
+      final context = tester.element(find.byType(EnergyFlowCard));
+      expect(homeIcon(), DashboardTheme.of(context).text);
+      // A color of the home's own is that of its icon and its number.
+      // Its ring stays split by what feeds it.
+      say(_evening);
+      await pumpCard(tester, {
+        ..._full,
+        'home': {'color': '#8E44AD'},
+      });
+      expect(homeIcon(), const Color(0xFF8E44AD));
+      Color? numberOf(String text) =>
+          tester.widget<RichText>(reading(text)).text.style?.color;
+      expect(numberOf('1.8 kW'), const Color(0xFF8E44AD));
+      expect(numberOf('620 W'), isNot(const Color(0xFF8E44AD)));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a card on Home Assistant\'s Energy settings', (tester) async {
+      socket
+        ..prefs = {
+          'energy_sources': [
+            {
+              'type': 'grid',
+              'stat_energy_from': 'sensor.import',
+              'stat_energy_to': 'sensor.export',
+            },
+            {'type': 'solar', 'stat_energy_from': 'sensor.roof'},
+            {'type': 'solar', 'stat_energy_from': 'sensor.garage'},
+            {
+              'type': 'battery',
+              'stat_energy_from': 'sensor.bat_out',
+              'stat_energy_to': 'sensor.bat_in',
+            },
+            {'type': 'gas', 'stat_energy_from': 'sensor.gas_meter'},
+            {'type': 'water', 'stat_energy_from': 'sensor.water_meter'},
+          ],
+          'device_consumption': <Object?>[],
+        }
+        // The day of the request this card was made for.
+        ..statistics = {
+          'sensor.import': [6, .61],
+          'sensor.export': [0, 0],
+          'sensor.roof': [1, .12],
+          'sensor.garage': [.2],
+          'sensor.bat_out': [.01],
+          'sensor.bat_in': [.44],
+          'sensor.gas_meter': [36.3],
+          'sensor.water_meter': [120],
+        }
+        ..units = {'sensor.water_meter': 'L'};
+      // Nothing to pick on the card, and today with no period named.
+      final config = <String, Object?>{'source': 'energy'};
+      await pumpCard(tester, config, width: 500);
+      for (final name in ['Grid', 'Solar', 'Battery', 'Home', 'Gas', 'Water']) {
+        expect(find.text(name), findsOneWidget, reason: name);
+      }
+      expect(reading('6.61 kWh'), findsOneWidget);
+      // Two solar sources are one circle.
+      expect(reading('1.32 kWh'), findsOneWidget);
+      expect(reading('0.44 kWh'), findsOneWidget);
+      expect(reading('0.01 kWh'), findsOneWidget);
+      expect(reading('7.50 kWh'), findsOneWidget);
+      // A gas meter of energy reads in kWh, and the water meter in its
+      // own unit.
+      expect(reading('36.3 kWh'), findsOneWidget);
+      expect(reading('120.0 L'), findsOneWidget);
+      expect(socket.asked('energy/get_prefs'), hasLength(1));
+      final ask = socket.asked('recorder/statistics_during_period').single;
+      expect(ask['statistic_ids'], [
+        'sensor.import',
+        'sensor.export',
+        'sensor.roof',
+        'sensor.garage',
+        'sensor.bat_out',
+        'sensor.bat_in',
+        'sensor.gas_meter',
+        'sensor.water_meter',
+      ]);
+      // A tap on a circle opens more info for its first meter.
+      await tester.tap(find.text('7.50 kWh', findRichText: true));
+      await tester.pump();
+      expect(manager.moreInfo.value, isNull);
+      await tester.tap(find.text('6.61 kWh', findRichText: true));
+      await tester.pump();
+      expect(manager.moreInfo.value, 'sensor.import');
+      manager.moreInfo.value = null;
+      // The rows show the same.
+      await pumpCard(tester, {...config, 'layout': 'list'});
+      expect(reading('7.50 kWh'), findsOneWidget);
+      expect(reading('36.3 kWh'), findsOneWidget);
+      expect(find.text('Water'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Energy settings with no sources say so', (tester) async {
+      // Never saved, and saved with nothing in them.
+      await pumpCard(tester, {'source': 'energy'});
+      expect(
+        find.text("Home Assistant's Energy settings have no sources yet"),
+        findsOneWidget,
+      );
+      socket.prefs = {'energy_sources': <Object?>[]};
+      await pumpCard(tester, {
+        'source': 'energy',
+        'period': statisticPeriodOf('yesterday'),
+      });
+      expect(
+        find.text("Home Assistant's Energy settings have no sources yet"),
+        findsOneWidget,
+      );
+      expect(socket.asked('recorder/statistics_during_period'), isEmpty);
       expect(tester.takeException(), isNull);
     });
 
@@ -1165,14 +2185,166 @@ void main() {
       ]);
       expect(layout.apply!('list')['layout'], 'list');
       expect(layout.apply!('flow').containsKey('layout'), isFalse);
-      // One row has no room for a title.
-      expect(has({}, 'title'), isTrue);
-      expect(has({'layout': 'compact'}, 'title'), isFalse);
+      // Now, or a period that energy sensors are added up over.
+      final period = row({}, 'period');
+      expect(period.value, 'now');
+      expect(period.options.map((o) => o.$1), [
+        'now',
+        'today',
+        'yesterday',
+        'this_week',
+        'last_week',
+        'this_month',
+        'last_month',
+        'this_year',
+        'last_year',
+      ]);
+      expect(period.options.first.$2, 'Now');
+      expect(period.apply!('today')['period'], {
+        'calendar': {'period': 'day'},
+      });
+      final today = {'period': statisticPeriodOf('today')};
+      expect(row(today, 'period').value, 'today');
+      expect(row(today, 'period').apply!('now').containsKey('period'), isFalse);
+      final rolling = {
+        'period': {
+          'rolling_window': {
+            'duration': {'hours': 6},
+          },
+        },
+      };
+      expect(row(rolling, 'period').value, 'custom');
+      expect(row(rolling, 'period').options.last.$1, 'custom');
+      expect(
+        row({}, 'period.note').title,
+        startsWith('Now shows what each sensor reads.'),
+      );
+      // Over a period a dot's pace needs no fastest power.
+      expect(has({}, 'max_power'), isTrue);
+      expect(has(today, 'max_power'), isFalse);
+      // Over a period the sensors are meters of energy, one each way.
+      expect(row({}, 'grid.entity').title, 'Power');
+      expect(row({}, 'grid.return_entity').title, 'Power to the grid');
+      expect(row({}, 'battery.charging_entity').title, 'Power while charging');
+      expect(has({}, 'grid.note'), isTrue);
+      expect(row(today, 'grid.entity').title, 'Energy');
+      expect(row(today, 'grid.return_entity').title, 'Energy to the grid');
+      expect(
+        row(today, 'battery.charging_entity').title,
+        'Energy while charging',
+      );
+      expect(row(today, 'solar.entity').title, 'Energy');
+      expect(row(today, 'home.entity').title, 'Energy');
+      expect(has(today, 'grid.note'), isFalse);
+      expect(has(today, 'battery.note'), isFalse);
 
-      // A part's sensor first, and its look once it has one.
+      // The card's own sensors, or Home Assistant's Energy settings.
+      final source = row({}, 'source');
+      expect(source.title, 'Sensors');
+      expect(source.value, 'card');
+      expect(source.options, [
+        ('card', 'Set on this card'),
+        ('energy', "Home Assistant's Energy settings"),
+      ]);
+      expect(source.apply!('energy')['source'], 'energy');
+      final theirs = <String, Object?>{'source': 'energy'};
+      expect(
+        row(theirs, 'source').apply!('card').containsKey('source'),
+        isFalse,
+      );
+      // Their meters only count up: today unless set, and never Now.
+      expect(row(theirs, 'period').value, 'today');
+      expect(row(theirs, 'period').options.first.$1, 'today');
+      expect(
+        row(theirs, 'period.note').title,
+        startsWith('Uses the grid, solar, battery, gas and water sources'),
+      );
+      // Nothing to pick: each part keeps its look.
+      for (final id in [
+        'grid.entity',
+        'grid.return_entity',
+        'solar.entity',
+        'battery.entity',
+        'battery.charging_entity',
+        'home.entity',
+        'gas.entity',
+        'water.entity',
+      ]) {
+        expect(has(theirs, id), isFalse, reason: id);
+      }
+      for (final id in [
+        'grid.name',
+        'grid.color',
+        'grid.outage_entity',
+        'solar.color',
+        'battery.level_entity',
+        'battery.charging_color',
+        'gas.name',
+        'gas.icon',
+        'gas.color',
+        'water.name',
+        'low_carbon.entity',
+        'devices',
+      ]) {
+        expect(has(theirs, id), isTrue, reason: id);
+      }
+
+      // The home takes a color of its own, with or without a sensor.
+      expect(row({}, 'home.color').apply!('#8E44AD')['home'], {
+        'color': '#8E44AD',
+      });
+
+      // Gas and water: a sensor, then a look.
+      expect(
+        groups({}).map((g) => (g.key, g.title)),
+        containsAllInOrder([('gas', 'Gas'), ('water', 'Water')]),
+      );
+      expect(row({}, 'gas.entity').title, 'Sensor');
+      // Its name, icon and color are there before it has one.
+      expect(has({}, 'gas.name'), isTrue);
+      expect(has({}, 'gas.color'), isTrue);
+      expect(has({}, 'gas.detail'), isFalse);
+      expect(row({}, 'water.color').apply!('teal')['water'], {'color': 'teal'});
+      final gas = {
+        'gas': {'entity': 'sensor.gas'},
+      };
+      expect(row(gas, 'gas.name').placeholder, 'Gas');
+      expect(has(gas, 'gas.color'), isTrue);
+      expect(row(gas, 'gas.color').apply!('red')['gas'], {
+        'entity': 'sensor.gas',
+        'color': 'red',
+      });
+
+      // A part's sensor first, then its name, icon and colors, which are
+      // there before it has one, and the rest once it does.
       expect(has({}, 'grid.entity'), isTrue);
-      expect(has({}, 'grid.name'), isFalse);
-      expect(has({}, 'grid.invert'), isFalse);
+      for (final id in [
+        'grid.name',
+        'grid.icon',
+        'grid.color',
+        'grid.return_color',
+        'solar.name',
+        'solar.color',
+        'battery.color',
+        'battery.charging_color',
+        'home.color',
+        'low_carbon.name',
+        'low_carbon.color',
+      ]) {
+        expect(has({}, id), isTrue, reason: id);
+      }
+      for (final id in [
+        'grid.invert',
+        'grid.both_directions',
+        'grid.detail',
+        'grid.outage_entity',
+        'solar.detail',
+        'battery.level_entity',
+        'battery.detail',
+      ]) {
+        expect(has({}, id), isFalse, reason: id);
+      }
+      expect(row({}, 'solar.color').apply!('red')['solar'], {'color': 'red'});
       final grid = {
         'grid': {'entity': _grid},
       };

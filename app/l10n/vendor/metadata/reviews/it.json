@@ -35337,5 +35337,77 @@
     "translation": "e5ca2805fb65ba381aae41b221c5404b6297bf195e01bcf0e08ce25c3d5fd962",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "nativeDashboardsEnergyPeriodNote": {
+    "source": "70b5d6154c2b1fbae286630175848f20401ec08ec4a3527aab227d2e5f326b03",
+    "translation": "ea313c45bf5b349134d522fe427ef470d25f0663f9a73f1e7072e2d7dcac0628",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsEnergyPeriodNow": {
+    "source": "92f780cabc73ca1f0917da638664cfde3088fe72c0f0c15d2124630e8beeec6d",
+    "translation": "9ea834acba5ff986b1af375aea5d2ccc3d75c8c5e1c61a3983e126ac2501e97e",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsEnergyChargingEnergy": {
+    "source": "5a3738cc9a8c513d4c98c767c0bd9141e1c7914d0a7db7fed91696548598f173",
+    "translation": "92b4182865c93be808e6ce8d2e00d008c3ca8dc2be9a846e4c60a2fa4d214a22",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsEnergyWater": {
+    "source": "c465c11899c21d8b95c38d31aa7b2fb8b646d5b37d593e740597828e2dd7f78c",
+    "translation": "2048324a3a059ffdf59ee1d37d05f05adbe3378b51213271055383bfb2f1c575",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsEnergySourceCard": {
+    "source": "c32a310a6cd4e78440821a0903e51a948f2bd1e81488a80666f2766b1b08b5e0",
+    "translation": "8a1f26e5c093546ad33de2ca90e23749420b5cff895781ea0138afe57485baf1",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsEnergySourceNote": {
+    "source": "f3689a6cd4fed33507f532897ab0e521fa6ee6528f4fbb417cbd52a5118ba514",
+    "translation": "b0f64c0e618f4fea1ad357f9e8c35e62774ea8363d961879dbe7e7d74e94f692",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsEnergySourceEnergy": {
+    "source": "bde56cc527c3f34ad231a323af824eb950ba0fe1cd3a42ca378a2024564254e7",
+    "translation": "636418ab5c4c7577ae23031ec2520305be76e01e3997c46e7f73929273c57705",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsEnergyGas": {
+    "source": "8e4cd158e1e37c8cde42ea942f18dd07f35ff24b34c8930b79d7ea607aaf2fa5",
+    "translation": "e23a445d0fa70aa809addfa60760f564ab40a28474b6b47c22a4f699b512458e",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsEnergyReturnEnergy": {
+    "source": "53d3be8158238103eaebf3654d7390071e0ea85eb263174a9416f7fd91c57b40",
+    "translation": "c05e550a1f901f04b4e35d8a7efd24e27b50db742ae13bf6357a9260bc900fa9",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsEnergyNoSources": {
+    "source": "7d932cff20d0b9ee75ae635c48a72663693453429773b903688d9c060759e36d",
+    "translation": "04171094c606435b5866c885e880cde6923c13971a01c89ee799d026e5fead88",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsEnergyEnergy": {
+    "source": "457044fdb001a489289abf64b9b20d107ea390f2b757b89bad307d14dabe302f",
+    "translation": "2ced24713ba057c98e46722f1cb321df2d437a94c9b61d799b0a287a63b0d4e9",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsEnergySensors": {
+    "source": "82ebdeea3d5e9396b31b3553c62a72f18fa542d3674f5f1e6105898d3ade77e8",
+    "translation": "7e7d87142ceb6c5e83c1087b107ee67f097ed978f5b148938e639c3f7df54196",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

@@ -675,6 +675,15 @@ Takes any other key too, for its templates to read as `config`.
 | --- | --- |
 | `title` | text or number |
 | `layout` | `flow`, `list`, `compact` |
+| `period` | object |
+| `period.calendar` | object. Needs `period`. |
+| `period.calendar.period` | `hour`, `day`, `week`, `month`, `year` |
+| `period.calendar.offset` | whole number |
+| `period.fixed_period` | object |
+| `period.fixed_period.start_time` | text |
+| `period.fixed_period.end_time` | text |
+| `period.rolling_window` | object |
+| `source` | `card`, `energy` |
 | `grid` | object |
 | `grid.entity` | entity ID |
 | `grid.return_entity` | entity ID |
@@ -707,6 +716,7 @@ Takes any other key too, for its templates to read as `config`.
 | `home.entity` | entity ID |
 | `home.name` | text or number |
 | `home.icon` | icon |
+| `home.color` | color |
 | `home.detail` | entity ID |
 | `low_carbon` | object |
 | `low_carbon.entity` | entity ID |
@@ -714,6 +724,18 @@ Takes any other key too, for its templates to read as `config`.
 | `low_carbon.name` | text or number |
 | `low_carbon.icon` | icon |
 | `low_carbon.color` | color |
+| `gas` | object |
+| `gas.entity` | entity ID |
+| `gas.name` | text or number |
+| `gas.icon` | icon |
+| `gas.color` | color |
+| `gas.detail` | entity ID |
+| `water` | object |
+| `water.entity` | entity ID |
+| `water.name` | text or number |
+| `water.icon` | icon |
+| `water.color` | color |
+| `water.detail` | entity ID |
 | `devices` | list of objects. Needs `entity`. |
 | `devices[].entity` | entity ID |
 | `devices[].name` | text or number |

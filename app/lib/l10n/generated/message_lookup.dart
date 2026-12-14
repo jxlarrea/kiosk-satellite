@@ -3919,6 +3919,21 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsEnergyKiloFrom': (s) => s.nativeDashboardsEnergyKiloFrom,
   'nativeDashboardsEnergyMaxPower': (s) => s.nativeDashboardsEnergyMaxPower,
   'nativeDashboardsEnergySetup': (s) => s.nativeDashboardsEnergySetup,
+  'nativeDashboardsEnergyPeriodNow': (s) => s.nativeDashboardsEnergyPeriodNow,
+  'nativeDashboardsEnergyPeriodNote': (s) => s.nativeDashboardsEnergyPeriodNote,
+  'nativeDashboardsEnergyGas': (s) => s.nativeDashboardsEnergyGas,
+  'nativeDashboardsEnergyWater': (s) => s.nativeDashboardsEnergyWater,
+  'nativeDashboardsEnergySensors': (s) => s.nativeDashboardsEnergySensors,
+  'nativeDashboardsEnergySourceCard': (s) => s.nativeDashboardsEnergySourceCard,
+  'nativeDashboardsEnergySourceEnergy': (s) =>
+      s.nativeDashboardsEnergySourceEnergy,
+  'nativeDashboardsEnergySourceNote': (s) => s.nativeDashboardsEnergySourceNote,
+  'nativeDashboardsEnergyNoSources': (s) => s.nativeDashboardsEnergyNoSources,
+  'nativeDashboardsEnergyEnergy': (s) => s.nativeDashboardsEnergyEnergy,
+  'nativeDashboardsEnergyReturnEnergy': (s) =>
+      s.nativeDashboardsEnergyReturnEnergy,
+  'nativeDashboardsEnergyChargingEnergy': (s) =>
+      s.nativeDashboardsEnergyChargingEnergy,
   'nativeDashboardsQuickTimers': (s) => s.nativeDashboardsQuickTimers,
   'nativeDashboardsTimerInput': (s) => s.nativeDashboardsTimerInput,
   'nativeDashboardsTimerKeypad': (s) => s.nativeDashboardsTimerKeypad,

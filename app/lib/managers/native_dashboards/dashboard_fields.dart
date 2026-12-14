@@ -366,6 +366,25 @@ const commonCardFields = <String, Field>{
   'tab_icon': _icon,
 };
 
+/// Home Assistant's period, over which a Statistic card and an Energy
+/// flow card ask for statistics: a calendar one, as the settings write
+/// it, or a fixed or a rolling one written by hand.
+const _period = Field(
+  'm',
+  shape: {
+    'calendar': Field(
+      'm',
+      needs: ['period'],
+      shape: {
+        'period': Field('s', values: ['hour', 'day', 'week', 'month', 'year']),
+        'offset': Field('i'),
+      },
+    ),
+    'fixed_period': Field('m', shape: {'start_time': _text, 'end_time': _text}),
+    'rolling_window': Field('m'),
+  },
+);
+
 const _tapAndHold = <String, Field>{
   'tap_action': _action,
   'hold_action': _action,
@@ -485,29 +504,7 @@ final Map<String, Map<String, Field>> cardFields = {
   'statistic': const {
     'entity': _entity,
     'stat_type': Field('s', values: statisticTypes),
-    // Home Assistant's period: a calendar one, as the settings write it,
-    // or a fixed or a rolling one written by hand.
-    'period': Field(
-      'm',
-      shape: {
-        'calendar': Field(
-          'm',
-          needs: ['period'],
-          shape: {
-            'period': Field(
-              's',
-              values: ['hour', 'day', 'week', 'month', 'year'],
-            ),
-            'offset': Field('i'),
-          },
-        ),
-        'fixed_period': Field(
-          'm',
-          shape: {'start_time': _text, 'end_time': _text},
-        ),
-        'rolling_window': Field('m'),
-      },
-    ),
+    'period': _period,
     'unit': _text,
     ..._tapAndHold,
   },
@@ -842,6 +839,9 @@ final Map<String, Map<String, Field>> cardFields = {
   'energy-flow': const {
     'title': _textOrNumber,
     'layout': Field('s', values: energyLayouts),
+    // With none the card shows what each sensor reads now.
+    'period': _period,
+    'source': Field('s', values: energySources),
     'grid': Field(
       'm',
       shape: {
@@ -888,6 +888,7 @@ final Map<String, Map<String, Field>> cardFields = {
         'entity': _entity,
         'name': _textOrNumber,
         'icon': _icon,
+        'color': _color,
         'detail': _entity,
       },
     ),
@@ -899,6 +900,26 @@ final Map<String, Map<String, Field>> cardFields = {
         'name': _textOrNumber,
         'icon': _icon,
         'color': _color,
+      },
+    ),
+    'gas': Field(
+      'm',
+      shape: {
+        'entity': _entity,
+        'name': _textOrNumber,
+        'icon': _icon,
+        'color': _color,
+        'detail': _entity,
+      },
+    ),
+    'water': Field(
+      'm',
+      shape: {
+        'entity': _entity,
+        'name': _textOrNumber,
+        'icon': _icon,
+        'color': _color,
+        'detail': _entity,
       },
     ),
     'devices': Field(

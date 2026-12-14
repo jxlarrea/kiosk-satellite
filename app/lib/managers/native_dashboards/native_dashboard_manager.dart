@@ -19,6 +19,7 @@ import 'dashboard_builder.dart';
 import 'dashboard_calendar.dart';
 import 'dashboard_conditions.dart';
 import 'dashboard_editing.dart';
+import 'dashboard_energy.dart';
 import 'dashboard_media.dart';
 import 'dashboard_timers.dart';
 import 'dashboard_model.dart';
@@ -2173,6 +2174,136 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     );
     _statistics[_statisticKey(entity, type, period)] = (at: now, value: value);
     return (value: value);
+  }
+
+  final _energyPeriods = <String, ({DateTime at, EnergyPeriod data})>{};
+
+  /// What [energyPeriod] last brought for [config]'s Energy flow card,
+  /// while it is under five minutes old, so a card drawn again shows its
+  /// numbers at once. Null when there is none to show yet.
+  EnergyPeriod? energyPeriodNow(Map<String, Object?> config) {
+    final kept = _energyPeriods[energyPeriodQuestion(config)];
+    if (kept == null ||
+        DateTime.now().difference(kept.at) >= const Duration(minutes: 5)) {
+      return null;
+    }
+    return kept.data;
+  }
+
+  /// Home Assistant's Energy settings, as `energy/get_prefs` gives them.
+  /// Empty when none were ever saved, and null while Home Assistant does
+  /// not answer.
+  Future<Map<Object?, Object?>?> energyPrefs() async {
+    final reply = await socket.call({'type': 'energy/get_prefs'});
+    if (reply == null) return null;
+    // Home Assistant answers with an error until its Energy settings
+    // were saved once.
+    return switch (reply['result']) {
+      final Map result when reply['success'] != false => result,
+      _ => const <Object?, Object?>{},
+    };
+  }
+
+  /// What the meters of [config]'s Energy flow card did over its period,
+  /// from Home Assistant's long term statistics, asked the way Home
+  /// Assistant's energy cards ask: the change of every meter in rows of
+  /// an hour, a day or a month, with energy in kWh, and the fossil part
+  /// of what the grid gave. The meters are the card's own, or those of
+  /// Home Assistant's Energy settings. Null for a card with no period
+  /// and while Home Assistant does not answer.
+  Future<EnergyPeriod?> energyPeriod(Map<String, Object?> config) async {
+    final period = energyPeriodOf(config);
+    if (period == null) return null;
+    Map<Object?, Object?>? prefs;
+    if (energySourceOf(config) == 'energy') {
+      prefs = await energyPrefs();
+      if (prefs == null) return null;
+    }
+    final meters = energyMetersOf(config, prefs: prefs);
+    final now = DateTime.now();
+    final range = energyPeriodRange(period, now);
+    final ids = meters.ids.toList();
+    var data = EnergyPeriod(meters: meters);
+    if (range != null && ids.isNotEmpty) {
+      final start = range.start.toUtc().toIso8601String();
+      final end = range.end.toUtc().toIso8601String();
+      final bucket = energyBucketOf(range.start, range.end);
+      final (stats, about, fossil) = await (
+        socket.call({
+          'type': 'recorder/statistics_during_period',
+          'start_time': start,
+          'end_time': end,
+          'statistic_ids': ids,
+          'period': bucket,
+          'units': {'energy': 'kWh'},
+          'types': ['change'],
+        }, timeout: const Duration(seconds: 30)),
+        socket.call({
+          'type': 'recorder/get_statistics_metadata',
+          'statistic_ids': ids,
+        }, timeout: const Duration(seconds: 20)),
+        meters.fossil == null || meters.fromGrid.isEmpty
+            ? Future<Map?>.value()
+            : socket.call({
+                'type': 'energy/fossil_energy_consumption',
+                'start_time': start,
+                'end_time': end,
+                'energy_statistic_ids': meters.fromGrid,
+                'co2_statistic_id': meters.fossil,
+                'period': bucket,
+              }, timeout: const Duration(seconds: 30)),
+      ).wait;
+      final result = stats?['result'];
+      if (stats?['success'] == false || result is! Map) return null;
+      data = EnergyPeriod(
+        meters: meters,
+        rows: {
+          for (final id in ids)
+            if (result[id] case final List rows)
+              id: {
+                for (final row in rows)
+                  if (row case {
+                    'start': final num at,
+                    'change': final num change,
+                  } when change.isFinite)
+                    at.round(): change.toDouble(),
+              },
+        },
+        energy: {
+          if (about?['result'] case final List list)
+            for (final one in list)
+              if (one case {
+                'statistic_id': final String id,
+                'unit_class': 'energy',
+              })
+                id,
+        },
+        units: {
+          if (about?['result'] case final List list)
+            for (final one in list)
+              if (one case {
+                'statistic_id': final String id,
+              } when one['unit_class'] != 'energy')
+                if (one['display_unit_of_measurement'] ??
+                        one['statistics_unit_of_measurement']
+                    case final String unit when unit.isNotEmpty)
+                  id: unit,
+        },
+        fossil: switch (fossil?['result']) {
+          final Map parts when fossil?['success'] != false =>
+            parts.values.whereType<num>().fold<double>(0, (a, b) => a + b),
+          _ => null,
+        },
+        current: !now.isBefore(range.start) && now.isBefore(range.end),
+      );
+    }
+    // A few cards at most ask, and each is asked again every five
+    // minutes: old answers are let go so the list stays small.
+    _energyPeriods.removeWhere(
+      (_, kept) => now.difference(kept.at) > const Duration(minutes: 30),
+    );
+    _energyPeriods[energyPeriodQuestion(config)] = (at: now, data: data);
+    return data;
   }
 
   /// Where each of [ids] was over the last [span], oldest first, from

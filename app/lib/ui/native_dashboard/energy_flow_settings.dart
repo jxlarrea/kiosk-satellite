@@ -8,8 +8,9 @@ import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import 'settings_schema.dart';
 
 /// The groups of an Energy flow card's settings after General: one for
-/// each part of the diagram, with its sensor first and its name, icon and
-/// colors once it has one, then the devices and how the card draws.
+/// each part of the diagram, with its sensor first, then its name, icon
+/// and colors, and what else it takes once it has a sensor. Then the
+/// devices and how the card draws.
 List<SettingGroup> energyFlowGroups(
   BuildContext context,
   Map<String, Object?> card, {
@@ -81,9 +82,17 @@ List<SettingGroup> energyFlowGroups(
   SettingRow detail(String of) =>
       sensor(of, 'detail', l.nativeDashboardsEnergyDetail, domains: null);
 
-  final hasGrid = has('grid', 'entity') || has('grid', 'return_entity');
+  // A card on Home Assistant's Energy settings takes its meters from
+  // there: its parts keep their look and have no sensor to pick.
+  final own = energySourceOf(card) == 'card';
+  // Over a period the sensors are meters of energy, one for each way.
+  final period = energyPeriodOf(card) != null;
+  final power = period
+      ? l.nativeDashboardsEnergyEnergy
+      : l.nativeDashboardsEnergyPower;
+  final hasGrid = !own || has('grid', 'entity') || has('grid', 'return_entity');
   final hasBattery =
-      has('battery', 'entity') || has('battery', 'charging_entity');
+      !own || has('battery', 'entity') || has('battery', 'charging_entity');
   final devices = [
     if (card['devices'] case final List list)
       for (final d in list)
@@ -97,16 +106,24 @@ List<SettingGroup> energyFlowGroups(
 
   return [
     SettingGroup('grid', l.nativeDashboardsEnergyGrid, [
-      sensor('grid', 'entity', l.nativeDashboardsEnergyPower),
-      sensor('grid', 'return_entity', l.nativeDashboardsEnergyReturnPower),
-      // One sensor for both ways can read either way around.
-      if (has('grid', 'entity') && !has('grid', 'return_entity'))
-        flag('grid', 'invert', l.nativeDashboardsEnergyFlip),
-      note('grid.note', l.nativeDashboardsEnergyGridNote),
+      if (own) ...[
+        sensor('grid', 'entity', power),
+        sensor(
+          'grid',
+          'return_entity',
+          period
+              ? l.nativeDashboardsEnergyReturnEnergy
+              : l.nativeDashboardsEnergyReturnPower,
+        ),
+        // One sensor for both ways can read either way around.
+        if (has('grid', 'entity') && !has('grid', 'return_entity'))
+          flag('grid', 'invert', l.nativeDashboardsEnergyFlip),
+        if (!period) note('grid.note', l.nativeDashboardsEnergyGridNote),
+      ],
+      ...look('grid', l.nativeDashboardsEnergyGrid),
+      color('grid', 'color', l.nativeDashboardsEnergyColorFromGrid),
+      color('grid', 'return_color', l.nativeDashboardsEnergyColorToGrid),
       if (hasGrid) ...[
-        ...look('grid', l.nativeDashboardsEnergyGrid),
-        color('grid', 'color', l.nativeDashboardsEnergyColorFromGrid),
-        color('grid', 'return_color', l.nativeDashboardsEnergyColorToGrid),
         flag('grid', 'both_directions', l.nativeDashboardsEnergyBothDirections),
         detail('grid'),
         sensor(
@@ -128,54 +145,66 @@ List<SettingGroup> energyFlowGroups(
       ],
     ]),
     SettingGroup('solar', l.nativeDashboardsEnergySolar, [
-      sensor('solar', 'entity', l.nativeDashboardsEnergyPower),
-      if (has('solar', 'entity')) ...[
-        ...look('solar', l.nativeDashboardsEnergySolar),
-        color('solar', 'color', l.calendarEditColor),
-        detail('solar'),
-      ],
+      if (own) sensor('solar', 'entity', power),
+      ...look('solar', l.nativeDashboardsEnergySolar),
+      color('solar', 'color', l.calendarEditColor),
+      if (!own || has('solar', 'entity')) detail('solar'),
     ]),
     SettingGroup('battery', l.nativeDashboardsEnergyBattery, [
-      sensor('battery', 'entity', l.nativeDashboardsEnergyPower),
-      sensor(
-        'battery',
-        'charging_entity',
-        l.nativeDashboardsEnergyChargingPower,
-      ),
-      if (has('battery', 'entity') && !has('battery', 'charging_entity'))
-        flag('battery', 'invert', l.nativeDashboardsEnergyFlip),
-      note('battery.note', l.nativeDashboardsEnergyBatteryNote),
-      if (hasBattery) ...[
-        sensor('battery', 'level_entity', l.nativeDashboardsEnergyChargeLevel),
-        ...look('battery', l.nativeDashboardsEnergyBattery),
-        color('battery', 'color', l.nativeDashboardsEnergyColorDischarging),
-        color(
+      if (own) ...[
+        sensor('battery', 'entity', power),
+        sensor(
           'battery',
-          'charging_color',
-          l.nativeDashboardsEnergyColorCharging,
+          'charging_entity',
+          period
+              ? l.nativeDashboardsEnergyChargingEnergy
+              : l.nativeDashboardsEnergyChargingPower,
         ),
-        detail('battery'),
+        if (has('battery', 'entity') && !has('battery', 'charging_entity'))
+          flag('battery', 'invert', l.nativeDashboardsEnergyFlip),
+        if (!period) note('battery.note', l.nativeDashboardsEnergyBatteryNote),
       ],
+      if (hasBattery)
+        sensor('battery', 'level_entity', l.nativeDashboardsEnergyChargeLevel),
+      ...look('battery', l.nativeDashboardsEnergyBattery),
+      color('battery', 'color', l.nativeDashboardsEnergyColorDischarging),
+      color('battery', 'charging_color', l.nativeDashboardsEnergyColorCharging),
+      if (hasBattery) detail('battery'),
     ]),
     SettingGroup('home', l.nativeDashboardsEnergyHome, [
-      sensor('home', 'entity', l.nativeDashboardsEnergyPower),
-      note('home.note', l.nativeDashboardsEnergyHomeNote),
+      if (own) ...[
+        sensor('home', 'entity', power),
+        if (!period) note('home.note', l.nativeDashboardsEnergyHomeNote),
+      ],
       ...look('home', l.nativeDashboardsEnergyHome),
+      // Of its icon and its number: its ring is split by what feeds it.
+      color('home', 'color', l.calendarEditColor),
       detail('home'),
     ]),
     SettingGroup('low_carbon', l.nativeDashboardsEnergyLowCarbon, [
       sensor('low_carbon', 'entity', l.nativeDashboardsEnergyFossilSensor),
       note('low_carbon.note', l.nativeDashboardsEnergyLowCarbonNote),
-      if (has('low_carbon', 'entity')) ...[
+      if (has('low_carbon', 'entity'))
         flag(
           'low_carbon',
           'invert',
           l.nativeDashboardsEnergyLowCarbonPercentage,
         ),
-        ...look('low_carbon', l.nativeDashboardsEnergyLowCarbon),
-        color('low_carbon', 'color', l.calendarEditColor),
-      ],
+      ...look('low_carbon', l.nativeDashboardsEnergyLowCarbon),
+      color('low_carbon', 'color', l.calendarEditColor),
     ]),
+    // Gas and water stand by the home and feed it, as on Home Assistant's
+    // energy distribution card.
+    for (final (key, title) in [
+      ('gas', l.nativeDashboardsEnergyGas),
+      ('water', l.nativeDashboardsEnergyWater),
+    ])
+      SettingGroup(key, title, [
+        if (own) sensor(key, 'entity', l.screensaverDetectionSensor),
+        ...look(key, title),
+        color(key, 'color', l.calendarEditColor),
+        if (!own || has(key, 'entity')) detail(key),
+      ]),
     SettingGroup('devices', l.nativeDashboardsEnergyDevices, [
       SettingRow(
         id: 'devices',
@@ -276,7 +305,8 @@ List<SettingGroup> energyFlowGroups(
         max: 3,
         apply: (v) => withField(card, 'kw_decimals', v == 1 ? null : v),
       ),
-      if (card['dots'] != false)
+      // Over a period a dot's pace is its line's share of the energy.
+      if (card['dots'] != false && energyPeriodOf(card) == null)
         SettingRow(
           id: 'max_power',
           kind: 'step',
@@ -324,7 +354,9 @@ List<SettingGroup> energyDeviceSettings(
       SettingRow(
         id: 'entity',
         kind: 'entity',
-        title: l.nativeDashboardsEnergyPower,
+        title: energyPeriodOf(card) != null
+            ? l.nativeDashboardsEnergyEnergy
+            : l.nativeDashboardsEnergyPower,
         value: entity,
         domains: const ['sensor'],
         placeholder: l.entityPickerChoose,

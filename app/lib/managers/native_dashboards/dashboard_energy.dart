@@ -1,11 +1,13 @@
 /// What an Energy flow card reads and how it adds it up: the card's parts
-/// and devices as its settings write them, the watts of a power sensor,
-/// and the power on each line between solar, the grid, the battery and
-/// the home.
+/// and devices as its settings write them, the watts of a power sensor or
+/// the watt hours of an energy sensor, and what moves on each line between
+/// solar, the grid, the battery and the home.
 library;
 
+import 'dart:convert';
 import 'dart:math' as math;
 
+import 'dashboard_model.dart';
 import 'entity_store.dart';
 
 /// The ways an Energy flow card lays itself out: the diagram, the same
@@ -18,7 +20,15 @@ String energyLayoutOf(Map<String, Object?> config) =>
 
 /// The parts of the card that are not devices, each an object of its own
 /// in the card's settings.
-const energyParts = ['grid', 'solar', 'battery', 'home', 'low_carbon'];
+const energyParts = [
+  'grid',
+  'solar',
+  'battery',
+  'home',
+  'low_carbon',
+  'gas',
+  'water',
+];
 
 /// How lines with no power on them draw: dimmed unless set.
 const energyIdleLines = ['dim', 'show', 'hide'];
@@ -67,7 +77,35 @@ double energyCircleWidthOf(Map<String, Object?> config) =>
       _ => energyCircleWidth.toDouble(),
     };
 
-/// The decimals of a reading in kW: 1 unless set, 0 to 3.
+/// Where a card with a period takes its meters from: its own settings
+/// (`card`), or the sources of Home Assistant's Energy settings
+/// (`energy`), as Home Assistant's energy distribution card does.
+const energySources = ['card', 'energy'];
+
+String energySourceOf(Map<String, Object?> config) =>
+    config['source'] == 'energy' ? 'energy' : 'card';
+
+/// The period the card adds up, as Home Assistant writes one and a
+/// Statistic card keeps it, such as `{calendar: {period: day}}` for today.
+/// Null with none: the card then shows what each sensor reads now. A card
+/// on Home Assistant's Energy settings always has one, today unless set,
+/// since those meters only count up.
+Map<String, Object?>? energyPeriodOf(Map<String, Object?> config) =>
+    switch (config['period']) {
+      final Map p when p.isNotEmpty => p.cast<String, Object?>(),
+      _ =>
+        energySourceOf(config) == 'energy' ? statisticPeriodOf('today') : null,
+    };
+
+/// Which period the card's settings show for it: `now` with none, one of
+/// [statisticPeriods], or `custom` for one written by hand.
+String energyPeriodName(Map<String, Object?> config) =>
+    switch (energyPeriodOf(config)) {
+      null => 'now',
+      final period => statisticPeriodName(period) ?? 'custom',
+    };
+
+/// The decimals of a reading in kW or kWh: 1 unless set, 0 to 3.
 int energyKiloDecimalsOf(Map<String, Object?> config) =>
     switch (config['kw_decimals']) {
       final num n when n.isFinite => n.round().clamp(0, 3),
@@ -100,6 +138,353 @@ const _partEntities = [
   'detail',
 ];
 
+/// The meters a card with a period adds up, each a statistic of Home
+/// Assistant: the card's own sensors, or the sources of Home Assistant's
+/// Energy settings, which can hold several of a kind.
+class EnergyMeters {
+  const EnergyMeters({
+    this.fromGrid = const [],
+    this.toGrid = const [],
+    this.gridSign = 0,
+    this.solar = const [],
+    this.fromBattery = const [],
+    this.toBattery = const [],
+    this.batterySign = 0,
+    this.home,
+    this.gas = const [],
+    this.water = const [],
+    this.fossil,
+    this.devices = const [],
+  });
+
+  final List<String> fromGrid;
+  final List<String> toGrid;
+  final List<String> solar;
+  final List<String> fromBattery;
+  final List<String> toBattery;
+  final List<String> gas;
+  final List<String> water;
+  final List<String> devices;
+
+  /// A meter of what the home uses, in place of adding it up.
+  final String? home;
+
+  /// The fossil fuel percentage of the grid's power.
+  final String? fossil;
+
+  /// 0 for a meter each way. 1 for one meter that counts both ways, up
+  /// from the grid and down to it, and -1 for one that counts the other
+  /// way around. The battery's likewise: up as it discharges.
+  final int gridSign;
+  final int batterySign;
+
+  bool get hasGrid => fromGrid.isNotEmpty || toGrid.isNotEmpty;
+  bool get hasSolar => solar.isNotEmpty;
+  bool get hasBattery => fromBattery.isNotEmpty || toBattery.isNotEmpty;
+
+  /// Whether there is anything to draw.
+  bool get any =>
+      hasGrid || hasSolar || hasBattery || gas.isNotEmpty || water.isNotEmpty;
+
+  /// Every statistic the card asks the change of.
+  Set<String> get ids => {
+    ...fromGrid,
+    ...toGrid,
+    ...solar,
+    ...fromBattery,
+    ...toBattery,
+    ?home,
+    ...gas,
+    ...water,
+    ...devices,
+  };
+}
+
+/// The meters of [config]'s card. With [prefs], what Home Assistant's
+/// `energy/get_prefs` answers, the grid, solar, the battery, the home, gas
+/// and water come from its sources, and the card keeps its own devices
+/// and fossil fuel sensor.
+EnergyMeters energyMetersOf(
+  Map<String, Object?> config, {
+  Map<Object?, Object?>? prefs,
+}) {
+  final devices = [
+    for (final d in energyDevicesOf(config)) d['entity'] as String,
+  ];
+  final fossil = _id(energyPart(config, 'low_carbon')['entity']);
+  if (prefs == null) {
+    final grid = energyPart(config, 'grid');
+    final battery = energyPart(config, 'battery');
+    int sign(Map<String, Object?> part, String other) =>
+        _id(part['entity']) == null || _id(part[other]) != null
+        ? 0
+        : part['invert'] == true
+        ? -1
+        : 1;
+    return EnergyMeters(
+      fromGrid: [?_id(grid['entity'])],
+      toGrid: [?_id(grid['return_entity'])],
+      gridSign: sign(grid, 'return_entity'),
+      solar: [?_id(energyPart(config, 'solar')['entity'])],
+      fromBattery: [?_id(battery['entity'])],
+      toBattery: [?_id(battery['charging_entity'])],
+      batterySign: sign(battery, 'charging_entity'),
+      home: _id(energyPart(config, 'home')['entity']),
+      gas: [?_id(energyPart(config, 'gas')['entity'])],
+      water: [?_id(energyPart(config, 'water')['entity'])],
+      fossil: fossil,
+      devices: devices,
+    );
+  }
+  final fromGrid = <String>[], toGrid = <String>[], solar = <String>[];
+  final fromBattery = <String>[], toBattery = <String>[];
+  final gas = <String>[], water = <String>[];
+  String? home;
+  void add(List<String> to, Object? id) {
+    if (_id(id) case final id? when !to.contains(id)) to.add(id);
+  }
+
+  for (final source in prefs['energy_sources'] as List? ?? const []) {
+    if (source is! Map) continue;
+    switch (source['type']) {
+      case 'grid':
+        add(fromGrid, source['stat_energy_from']);
+        add(toGrid, source['stat_energy_to']);
+        // As Home Assistant kept a grid before 2026: a list each way.
+        for (final flow in source['flow_from'] as List? ?? const []) {
+          if (flow is Map) add(fromGrid, flow['stat_energy_from']);
+        }
+        for (final flow in source['flow_to'] as List? ?? const []) {
+          if (flow is Map) add(toGrid, flow['stat_energy_to']);
+        }
+      case 'solar':
+        add(solar, source['stat_energy_from']);
+      case 'battery':
+        add(fromBattery, source['stat_energy_from']);
+        add(toBattery, source['stat_energy_to']);
+        // A battery with a meter for each way it charges and discharges.
+        add(toBattery, source['stat_energy_from_grid']);
+        add(toBattery, source['stat_energy_from_solar']);
+        add(fromBattery, source['stat_energy_to_home']);
+        add(fromBattery, source['stat_energy_to_grid']);
+      case 'home':
+        home ??= _id(source['stat_energy_to']);
+      case 'gas':
+        add(gas, source['stat_energy_from']);
+      case 'water':
+        add(water, source['stat_energy_from']);
+    }
+  }
+  return EnergyMeters(
+    fromGrid: fromGrid,
+    toGrid: toGrid,
+    solar: solar,
+    fromBattery: fromBattery,
+    toBattery: toBattery,
+    home: home,
+    gas: gas,
+    water: water,
+    fossil: fossil,
+    devices: devices,
+  );
+}
+
+/// What decides what a card with a period asks Home Assistant: its
+/// period, where its meters come from and the meters of its own. The
+/// answer is kept under it, and a card whose question changes asks again.
+String energyPeriodQuestion(Map<String, Object?> config) {
+  final meters = energyMetersOf(config);
+  return jsonEncode([
+    energyPeriodOf(config),
+    energySourceOf(config),
+    if (energySourceOf(config) == 'card') ...[
+      meters.fromGrid,
+      meters.toGrid,
+      meters.gridSign,
+      meters.solar,
+      meters.fromBattery,
+      meters.toBattery,
+      meters.batterySign,
+      meters.home,
+      meters.gas,
+      meters.water,
+    ],
+    meters.fossil,
+    meters.devices,
+  ]);
+}
+
+/// When a period starts and ends at [now], the end not included: Home
+/// Assistant's `calendar` period with its `offset`, where a week starts on
+/// Monday as a Statistic card's does, a `fixed_period` or a
+/// `rolling_window`. Null for one that names none of them.
+({DateTime start, DateTime end})? energyPeriodRange(
+  Map<String, Object?> period,
+  DateTime now,
+) {
+  int whole(Object? v) => v is num && v.isFinite ? v.round() : 0;
+  Duration span(Object? v) => v is! Map
+      ? Duration.zero
+      : Duration(
+          days: whole(v['days']),
+          hours: whole(v['hours']),
+          minutes: whole(v['minutes']),
+          seconds: whole(v['seconds']),
+        );
+  if (period['calendar'] case final Map calendar) {
+    final by = whole(calendar['offset']);
+    final (y, m, d, h) = (now.year, now.month, now.day, now.hour);
+    return switch (calendar['period']) {
+      'hour' => (
+        start: DateTime(y, m, d, h + by),
+        end: DateTime(y, m, d, h + by + 1),
+      ),
+      'day' => (start: DateTime(y, m, d + by), end: DateTime(y, m, d + by + 1)),
+      'week' => (
+        start: DateTime(y, m, d - (now.weekday - 1) + 7 * by),
+        end: DateTime(y, m, d - (now.weekday - 1) + 7 * (by + 1)),
+      ),
+      'month' => (start: DateTime(y, m + by), end: DateTime(y, m + by + 1)),
+      'year' => (start: DateTime(y + by), end: DateTime(y + by + 1)),
+      _ => null,
+    };
+  }
+  if (period['fixed_period'] case final Map fixed) {
+    final start = DateTime.tryParse('${fixed['start_time'] ?? ''}');
+    if (start == null) return null;
+    return (
+      start: start,
+      end: DateTime.tryParse('${fixed['end_time'] ?? ''}') ?? now,
+    );
+  }
+  if (period['rolling_window'] case final Map rolling) {
+    final length = span(rolling['duration']);
+    if (length <= Duration.zero) return null;
+    final end = now.add(span(rolling['offset']));
+    return (start: end.subtract(length), end: end);
+  }
+  return null;
+}
+
+/// How long each row of statistics asked for a period is, as Home
+/// Assistant's energy cards pick it: an hour up to three days, a day up
+/// to five weeks, and a month for whole months beyond that. The card
+/// splits each row on its own, so shorter rows tell better where the
+/// energy went.
+String energyBucketOf(DateTime start, DateTime end) {
+  final days =
+      end.difference(start).inMinutes ~/ (24 * 60) -
+      (end.difference(start).inMinutes % (24 * 60) == 0 ? 1 : 0);
+  if (days > 35 && start.day == 1 && end.day == 1) return 'month';
+  return days > 2 ? 'day' : 'hour';
+}
+
+/// What Home Assistant's statistics say the [meters] of a card did over
+/// its period.
+class EnergyPeriod {
+  const EnergyPeriod({
+    required this.meters,
+    this.rows = const {},
+    this.energy = const {},
+    this.units = const {},
+    this.fossil,
+    this.current = true,
+  });
+
+  final EnergyMeters meters;
+
+  /// What each statistic changed by in each row of the period, by the
+  /// row's start: energy in kWh, and anything else in the statistic's own
+  /// unit. A statistic Home Assistant has no rows for is not in it.
+  final Map<String, Map<int, double>> rows;
+
+  /// The statistics that are meters of energy, and the units of those
+  /// that are not, as a gas meter's `m³`, both by Home Assistant's own
+  /// records. A statistic in neither is told by its sensor's unit.
+  final Set<String> energy;
+  final Map<String, String> units;
+
+  /// The fossil part of what the grid gave, in kWh, or null with no
+  /// answer for it.
+  final double? fossil;
+
+  /// The period has not ended: the battery's charge now belongs on it.
+  final bool current;
+}
+
+/// Where the energy of one row of a period went, as Home Assistant's
+/// energy cards work it out from the five readings of that row. What the
+/// grid gives beyond what the home uses charges the battery. Solar then
+/// charges the battery and what is left of it goes to the grid, the
+/// battery gives the grid what solar did not, and the grid charges what
+/// is left of the battery. The home takes solar first, then the battery,
+/// then the grid. [usedTotal] is the home's own meter, when it has one.
+({
+  double usedSolar,
+  double usedGrid,
+  double usedBattery,
+  double usedTotal,
+  double gridToBattery,
+  double batteryToGrid,
+  double solarToBattery,
+  double solarToGrid,
+})
+energySplit({
+  double fromGrid = 0,
+  double toGrid = 0,
+  double solar = 0,
+  double toBattery = 0,
+  double fromBattery = 0,
+  double? usedTotal,
+}) {
+  double least(double a, double b) => a < b ? a : b;
+  double none(double v) => v.isFinite && v > 0 ? v : 0;
+  toGrid = none(toGrid);
+  toBattery = none(toBattery);
+  solar = none(solar);
+  fromGrid = none(fromGrid);
+  fromBattery = none(fromBattery);
+  final total =
+      usedTotal ?? fromGrid + solar + fromBattery - toGrid - toBattery;
+  var left = none(total);
+
+  final excess = none(least(toBattery, fromGrid - left));
+  var gridToBattery = excess;
+  toBattery -= excess;
+  fromGrid -= excess;
+
+  final solarToBattery = least(solar, toBattery);
+  toBattery -= solarToBattery;
+  solar -= solarToBattery;
+
+  final solarToGrid = least(solar, toGrid);
+  toGrid -= solarToGrid;
+  solar -= solarToGrid;
+
+  final batteryToGrid = least(fromBattery, toGrid);
+  fromBattery -= batteryToGrid;
+
+  final more = least(fromGrid, toBattery);
+  gridToBattery += more;
+  fromGrid -= more;
+
+  final usedSolar = least(left, solar);
+  left -= usedSolar;
+  final usedBattery = least(fromBattery, left);
+  left -= usedBattery;
+  final usedGrid = least(left, fromGrid);
+  return (
+    usedSolar: usedSolar,
+    usedGrid: usedGrid,
+    usedBattery: usedBattery,
+    usedTotal: total,
+    gridToBattery: gridToBattery,
+    batteryToGrid: batteryToGrid,
+    solarToBattery: solarToBattery,
+    solarToGrid: solarToGrid,
+  );
+}
+
 /// Every entity the card reads.
 Set<String> energyEntityIds(Map<String, Object?> config) => {
   for (final part in energyParts)
@@ -111,7 +496,9 @@ Set<String> energyEntityIds(Map<String, Object?> config) => {
 };
 
 /// Whether the card has enough to draw: a grid, solar or battery sensor.
+/// A card on Home Assistant's Energy settings has what those hold.
 bool energyIsSetUp(Map<String, Object?> config) =>
+    energySourceOf(config) == 'energy' ||
     _id(energyPart(config, 'grid')['entity']) != null ||
     _id(energyPart(config, 'grid')['return_entity']) != null ||
     _id(energyPart(config, 'solar')['entity']) != null ||
@@ -121,43 +508,90 @@ bool energyIsSetUp(Map<String, Object?> config) =>
 /// The units of power the card adds up, each as watts.
 const _powerUnits = {'W': 1.0, 'kW': 1e3, 'MW': 1e6, 'GW': 1e9, 'mW': 1e-3};
 
-/// The unit of a sensor that is not one of power, such as a gas meter's
-/// `m³/h`: a device with one shows its own number and unit. Null for a
-/// power sensor and for one with no unit, which is read as watts.
+/// The units of energy the card adds up, each as watt hours.
+const _energyUnits = {
+  'Wh': 1.0,
+  'kWh': 1e3,
+  'MWh': 1e6,
+  'GWh': 1e9,
+  'TWh': 1e12,
+  'mWh': 1e-3,
+  'J': 1 / 3600,
+  'kJ': 1 / 3.6,
+  'MJ': 1e3 / 3.6,
+  'GJ': 1e6 / 3.6,
+};
+
+/// Whether [s] is an energy sensor, such as a meter in kWh, and not one
+/// of power.
+bool energyIsEnergy(EntityState? s) =>
+    _energyUnits.containsKey(s?.attributes['unit_of_measurement']);
+
+/// The unit of a sensor that is neither one of power nor one of energy,
+/// such as a gas meter's `m³`: a device with one shows its own number and
+/// unit. Null for a power or an energy sensor and for one with no unit,
+/// which is read as watts.
 String? energyOwnUnit(EntityState? s) =>
     switch (s?.attributes['unit_of_measurement']) {
       final String unit
-          when unit.isNotEmpty && !_powerUnits.containsKey(unit) =>
+          when unit.isNotEmpty &&
+              !_powerUnits.containsKey(unit) &&
+              !_energyUnits.containsKey(unit) =>
         unit,
       _ => null,
     };
 
-/// The watts a power sensor reads, by its unit: W, kW, MW, GW or mW, and
-/// watts for any other. Null for a sensor with no state, an unavailable
-/// one and a state that is no number.
+/// What [value] in the unit of [s] is in watts, or in watt hours for an
+/// energy sensor. A value in any other unit stays as it is.
+double energyInBase(double value, EntityState? s) {
+  final unit = s?.attributes['unit_of_measurement'];
+  return value * (_powerUnits[unit] ?? _energyUnits[unit] ?? 1);
+}
+
+/// The watts a power sensor reads, by its unit: W, kW, MW, GW or mW. An
+/// energy sensor gives watt hours the same way, from Wh, kWh, MWh, GWh,
+/// TWh, mWh, J, kJ, MJ or GJ. Any other unit is read as watts. Null for
+/// a sensor with no state, an unavailable one and a state that is no
+/// number.
 double? energyWatts(EntityState? s) {
   if (s == null || s.unavailable) return null;
   final v = double.tryParse(s.state);
   if (v == null || !v.isFinite) return null;
-  return v * (_powerUnits[s.attributes['unit_of_measurement']] ?? 1);
+  return energyInBase(v, s);
 }
 
 /// A reading as the card writes it: its number and its unit. Watts with
 /// no decimals under [kiloFrom], kW with [decimals] from there on.
+///
+/// With [energy] the reading is one of watt hours and is always written
+/// in kWh, with the decimals Home Assistant's energy cards give it: one
+/// more under 10 kWh, where a tenth says too little, one fewer from 100
+/// kWh on, and a plain 0 for none.
 (String, String) energyPower(
   double watts, {
   int kiloFrom = energyKiloFrom,
   int decimals = 1,
+  bool energy = false,
   String Function(double value, int decimals)? format,
 }) {
   final write = format ?? (v, d) => v.toStringAsFixed(d);
+  if (energy) {
+    final kilo = watts.abs() / 1000;
+    final places = kilo < 10
+        ? decimals + 1
+        : kilo < 100
+        ? decimals
+        : math.max(0, decimals - 1);
+    final none = kilo < .5 * math.pow(10, -places);
+    return (none ? write(0, 0) : write(kilo, places), 'kWh');
+  }
   final whole = watts.abs().roundToDouble();
   if (whole >= kiloFrom) return (write(watts.abs() / 1000, decimals), 'kW');
   return (write(whole, 0), 'W');
 }
 
-/// Less than this many watts is none: a sensor at rest often reads a
-/// fraction of a watt.
+/// Less than this many watts, or watt hours, is none: a sensor at rest
+/// often reads a fraction of a watt.
 const energyNone = .5;
 
 /// One device as the card shows it now.
@@ -167,6 +601,9 @@ class EnergyDevice {
     required this.config,
     required this.watts,
     this.unit,
+    this.energy = false,
+    this.part,
+    this.sensor,
   });
 
   /// Its place in the card's `devices`.
@@ -174,24 +611,42 @@ class EnergyDevice {
   final Map<String, Object?> config;
 
   /// What it uses, or null while its sensor has nothing to say. In watts,
-  /// or in [unit] for a sensor that is not one of power.
+  /// in watt hours for an [energy] sensor, or in [unit] for a sensor that
+  /// is neither.
   final double? watts;
 
-  /// The sensor's own unit when it is not one of power, as a gas or a
-  /// water meter's: the card then writes the reading as the sensor has it.
+  /// The sensor's own unit when it is not one of power or energy, as a
+  /// gas or a water meter's: the card then writes the reading with it.
   final String? unit;
 
-  String get entity => config['entity'] as String;
+  /// Its sensor is one of energy, so [watts] holds watt hours.
+  final bool energy;
+
+  /// `gas` or `water` for the meter of one, which stands by the home as
+  /// a device does and feeds it. Null for a device.
+  final String? part;
+
+  /// Its sensor when its settings name none: a meter of Home Assistant's
+  /// Energy settings. Null where Home Assistant's settings name none
+  /// either.
+  final String? sensor;
+
+  String? get entity => sensor ?? config['entity'] as String?;
+
+  /// What names it in the diagram: `gas`, `water` or `device:<index>`.
+  String get key => part ?? 'device:$index';
 
   /// Whether it uses anything now. A reading in a unit of its own counts
   /// from anything over zero, since half a cubic meter an hour is a lot.
   bool get live => unit == null ? (watts ?? 0) >= energyNone : (watts ?? 0) > 0;
 }
 
-/// The power an Energy flow card shows now: what each source gives and
-/// takes, what moves on each line and what the home uses.
+/// What an Energy flow card shows: what each source gives and takes, what
+/// moves on each line and what the home uses. Power now, in watts, or
+/// with [energy] the energy its sensors counted, in watt hours.
 class EnergyFlows {
   const EnergyFlows({
+    this.energy = false,
     this.hasGrid = false,
     this.hasSolar = false,
     this.hasBattery = false,
@@ -213,7 +668,13 @@ class EnergyFlows {
     this.outage = false,
     this.silent = const {},
     this.devices = const [],
+    this.gas,
+    this.water,
   });
+
+  /// The card adds up energy, not power: it has a period, or its sensors
+  /// are energy sensors. Every number here is then in watt hours.
+  final bool energy;
 
   final bool hasGrid;
   final bool hasSolar;
@@ -260,23 +721,138 @@ class EnergyFlows {
   /// The devices to show, in the order to show them.
   final List<EnergyDevice> devices;
 
+  /// The gas and the water meter, each with a circle by the home, or null
+  /// with none.
+  final EnergyDevice? gas;
+  final EnergyDevice? water;
+
+  /// The meters that feed the home from beside it, in the order they
+  /// take their places.
+  List<EnergyDevice> get feeds => [?gas, ?water];
+
   bool get exporting => toGrid >= energyNone && fromGrid < energyNone;
-  bool get batteryCharging => charging >= energyNone;
+
+  /// The battery charges now. A card that adds up energy has both ways
+  /// at once, and the battery then counts as charging when more went in
+  /// than came out.
+  bool get batteryCharging =>
+      charging >= energyNone && (!energy || charging > discharging);
+
+  /// What moves on the seven lines between the sources and the home, all
+  /// together. The dots of a card that adds up energy pace themselves by
+  /// their line's share of it, as those of Home Assistant's energy
+  /// distribution card do.
+  double get onLines =>
+      solarToHome +
+      solarToGrid +
+      solarToBattery +
+      gridToHome +
+      gridToBattery +
+      batteryToHome +
+      batteryToGrid;
 }
 
-/// What [config]'s card shows now, by the states [state] gives.
-///
-/// Solar goes to the grid first, then into the battery and the rest to
-/// the home. What the grid takes beyond solar comes from the battery, and
-/// what the battery takes beyond solar comes from the grid. That is how
-/// Home Assistant's own energy cards split the same five readings.
-EnergyFlows energyFlows(
+/// The gas or the water meter of [config]'s card as its sensor reads now,
+/// or null with none.
+EnergyDevice? _feedNow(
+  Map<String, Object?> config,
+  String part,
+  EntityState? Function(String id) state,
+) {
+  final id = _id(energyPart(config, part)['entity']);
+  if (id == null) return null;
+  final s = state(id);
+  return EnergyDevice(
+    index: part == 'gas' ? -1 : -2,
+    part: part,
+    config: energyPart(config, part),
+    watts: energyWatts(s)?.abs(),
+    unit: energyOwnUnit(s),
+    energy: energyIsEnergy(s),
+  );
+}
+
+/// The devices to show of [all]: without those hidden at nothing, the one
+/// using the most first unless the card keeps its own order.
+List<EnergyDevice> _shownDevices(
+  Map<String, Object?> config,
+  List<EnergyDevice> all,
+) {
+  final devices = [
+    for (final d in all)
+      if (d.config['hide_at_zero'] != true || d.live) d,
+  ];
+  if (config['sort_devices'] == false) return devices;
+  // The one using the most first, and the rest as the card lists them.
+  final order = [for (var i = 0; i < devices.length; i++) i]
+    ..sort((a, b) {
+      final by = (devices[b].watts ?? 0).compareTo(devices[a].watts ?? 0);
+      return by != 0 ? by : a.compareTo(b);
+    });
+  return [for (final i in order) devices[i]];
+}
+
+/// Whether the grid is out, by the card's outage sensor.
+bool _outage(
   Map<String, Object?> config,
   EntityState? Function(String id) state,
 ) {
+  final grid = energyPart(config, 'grid');
+  final id = _id(grid['outage_entity']);
+  return id != null &&
+      state(id)?.state ==
+          switch (grid['outage_state']) {
+            // Written without quotes in code, on and off can arrive as
+            // true and false.
+            true => 'on',
+            false || null || '' => 'off',
+            final own => '$own',
+          };
+}
+
+/// The battery's charge by the card's sensor for it, or null with none.
+double? _level(
+  Map<String, Object?> config,
+  EntityState? Function(String id) state,
+) => switch (_id(energyPart(config, 'battery')['level_entity'])) {
+  null => null,
+  final id => switch (state(id)) {
+    final EntityState s when !s.unavailable => double.tryParse(s.state),
+    _ => null,
+  },
+};
+
+/// What [config]'s card shows, by the states [state] gives.
+///
+/// Solar goes to the grid first, then into the battery and the rest to
+/// the home. What the grid takes beyond solar comes from the battery, and
+/// what the battery takes beyond solar comes from the grid.
+///
+/// A card with a period takes its readings from [over] and not from the
+/// states: what Home Assistant's statistics say its meters did over the
+/// period. Each row of them is split by [energySplit] and the rows are
+/// added up, as Home Assistant's energy distribution card does. The
+/// battery's charge and the outage sensor are read as they stand now.
+EnergyFlows energyFlows(
+  Map<String, Object?> config,
+  EntityState? Function(String id) state, {
+  EnergyPeriod? over,
+}) {
+  if (over != null) return _periodFlows(config, state, over);
   double? read(Object? id) =>
       _id(id) == null ? null : energyWatts(state(id as String));
   final silent = <String>{};
+  // Energy sensors make a card of energy.
+  final energy = [
+    for (final (part, key) in const [
+      ('grid', 'entity'),
+      ('grid', 'return_entity'),
+      ('solar', 'entity'),
+      ('battery', 'entity'),
+      ('battery', 'charging_entity'),
+    ])
+      ?_id(energyPart(config, part)[key]),
+  ].any((id) => energyIsEnergy(state(id)));
 
   // The grid: one sensor that goes below zero as power leaves, or one for
   // each way.
@@ -299,18 +875,7 @@ EnergyFlows energyFlows(
       toGrid = signed < 0 ? -signed : 0;
     }
   }
-  final outageId = _id(grid['outage_entity']);
-  final outage =
-      hasGrid &&
-      outageId != null &&
-      state(outageId)?.state ==
-          switch (grid['outage_state']) {
-            // Written without quotes in code, on and off can arrive as
-            // true and false.
-            true => 'on',
-            false || null || '' => 'off',
-            final own => '$own',
-          };
+  final outage = hasGrid && _outage(config, state);
   if (outage) fromGrid = toGrid = 0;
 
   final solarPart = energyPart(config, 'solar');
@@ -342,13 +907,6 @@ EnergyFlows energyFlows(
       charging = signed < 0 ? -signed : 0;
     }
   }
-  final levelId = _id(battery['level_entity']);
-  final level = levelId == null
-      ? null
-      : switch (state(levelId)) {
-          final EntityState s when !s.unavailable => double.tryParse(s.state),
-          _ => null,
-        };
 
   double least(double a, double b) => a < b ? a : b;
   final solarToGrid = least(solar, toGrid);
@@ -368,6 +926,15 @@ EnergyFlows energyFlows(
     } else {
       home = v.abs();
     }
+  } else if ([
+        if (hasGrid) 'grid',
+        if (hasSolar) 'solar',
+        if (hasBattery) 'battery',
+      ]
+      case final sources
+      when sources.isNotEmpty && silent.containsAll(sources)) {
+    // With no source to add up there is nothing to say of the home.
+    silent.add('home');
   }
 
   // A fossil fuel percentage, as Electricity Maps gives, or the
@@ -386,30 +953,8 @@ EnergyFlows energyFlows(
     }
   }
 
-  var devices = [
-    for (final (i, d) in energyDevicesOf(config).indexed)
-      EnergyDevice(
-        index: i,
-        config: d,
-        watts: read(d['entity'])?.abs(),
-        unit: energyOwnUnit(state(d['entity'] as String)),
-      ),
-  ];
-  devices = [
-    for (final d in devices)
-      if (d.config['hide_at_zero'] != true || d.live) d,
-  ];
-  if (config['sort_devices'] != false) {
-    // The one using the most first, and the rest as the card lists them.
-    final order = [for (var i = 0; i < devices.length; i++) i]
-      ..sort((a, b) {
-        final by = (devices[b].watts ?? 0).compareTo(devices[a].watts ?? 0);
-        return by != 0 ? by : a.compareTo(b);
-      });
-    devices = [for (final i in order) devices[i]];
-  }
-
   return EnergyFlows(
+    energy: energy,
     hasGrid: hasGrid,
     hasSolar: hasSolar,
     hasBattery: hasBattery,
@@ -426,11 +971,216 @@ EnergyFlows energyFlows(
     batteryToHome: batteryToHome,
     batteryToGrid: batteryToGrid,
     home: home,
-    level: level,
+    level: _level(config, state),
     lowCarbonShare: share,
     outage: outage,
     silent: silent,
-    devices: devices,
+    devices: _shownDevices(config, [
+      for (final (i, d) in energyDevicesOf(config).indexed)
+        EnergyDevice(
+          index: i,
+          config: d,
+          watts: read(d['entity'])?.abs(),
+          unit: energyOwnUnit(state(d['entity'] as String)),
+          energy: energyIsEnergy(state(d['entity'] as String)),
+        ),
+    ]),
+    gas: _feedNow(config, 'gas', state),
+    water: _feedNow(config, 'water', state),
+  );
+}
+
+/// What a card with a period shows: [over]'s rows, each split on its own
+/// and added up, in watt hours.
+EnergyFlows _periodFlows(
+  Map<String, Object?> config,
+  EntityState? Function(String id) state,
+  EnergyPeriod over,
+) {
+  final m = over.meters;
+  bool known(Iterable<String> ids) => ids.any(over.rows.containsKey);
+  // Energy comes in kWh, whatever the sensor's own unit.
+  Map<int, double> rows(Iterable<String> ids, {double times = 1000}) {
+    final out = <int, double>{};
+    for (final id in ids) {
+      over.rows[id]?.forEach((t, v) => out[t] = (out[t] ?? 0) + v * times);
+    }
+    return out;
+  }
+
+  // One meter that counts both ways is a row each way.
+  (Map<int, double>, Map<int, double>) ways(
+    List<String> up,
+    List<String> down,
+    int sign,
+  ) {
+    if (sign == 0) return (rows(up), rows(down));
+    final a = <int, double>{}, b = <int, double>{};
+    rows(up).forEach((t, v) {
+      final signed = v * sign;
+      a[t] = signed > 0 ? signed : 0;
+      b[t] = signed < 0 ? -signed : 0;
+    });
+    return (a, b);
+  }
+
+  final (fromGrid, toGrid) = ways(m.fromGrid, m.toGrid, m.gridSign);
+  final (fromBattery, toBattery) = ways(
+    m.fromBattery,
+    m.toBattery,
+    m.batterySign,
+  );
+  final solar = rows(m.solar);
+  final homeKnown = m.home != null && known([m.home!]);
+  final home = homeKnown ? rows([m.home!]) : const <int, double>{};
+
+  var sums = (
+    fromGrid: 0.0,
+    toGrid: 0.0,
+    solar: 0.0,
+    charging: 0.0,
+    discharging: 0.0,
+    home: 0.0,
+    solarToHome: 0.0,
+    solarToGrid: 0.0,
+    solarToBattery: 0.0,
+    gridToHome: 0.0,
+    gridToBattery: 0.0,
+    batteryToHome: 0.0,
+    batteryToGrid: 0.0,
+  );
+  for (final t in {
+    ...fromGrid.keys,
+    ...toGrid.keys,
+    ...solar.keys,
+    ...fromBattery.keys,
+    ...toBattery.keys,
+    ...home.keys,
+  }) {
+    final split = energySplit(
+      fromGrid: fromGrid[t] ?? 0,
+      toGrid: toGrid[t] ?? 0,
+      solar: solar[t] ?? 0,
+      toBattery: toBattery[t] ?? 0,
+      fromBattery: fromBattery[t] ?? 0,
+      usedTotal: switch (home[t]) {
+        null => null,
+        final used => used > 0 ? used : 0,
+      },
+    );
+    sums = (
+      fromGrid: sums.fromGrid + (fromGrid[t] ?? 0),
+      toGrid: sums.toGrid + (toGrid[t] ?? 0),
+      solar: sums.solar + (solar[t] ?? 0),
+      charging: sums.charging + (toBattery[t] ?? 0),
+      discharging: sums.discharging + (fromBattery[t] ?? 0),
+      home: sums.home + split.usedTotal,
+      solarToHome: sums.solarToHome + split.usedSolar,
+      solarToGrid: sums.solarToGrid + split.solarToGrid,
+      solarToBattery: sums.solarToBattery + split.solarToBattery,
+      gridToHome: sums.gridToHome + split.usedGrid,
+      gridToBattery: sums.gridToBattery + split.gridToBattery,
+      batteryToHome: sums.batteryToHome + split.usedBattery,
+      batteryToGrid: sums.batteryToGrid + split.batteryToGrid,
+    );
+  }
+  double none(double v) => v > 0 ? v : 0;
+
+  final silent = <String>{
+    if (m.hasGrid && !known([...m.fromGrid, ...m.toGrid])) 'grid',
+    if (m.hasSolar && !known(m.solar)) 'solar',
+    if (m.hasBattery && !known([...m.fromBattery, ...m.toBattery])) 'battery',
+  };
+  final sources = [
+    if (m.hasGrid) 'grid',
+    if (m.hasSolar) 'solar',
+    if (m.hasBattery) 'battery',
+  ];
+  if (m.home != null ? !homeKnown : silent.containsAll(sources)) {
+    silent.add('home');
+  }
+
+  // What the grid gave less its fossil part, or the part itself for a
+  // sensor of the low-carbon share.
+  double? share;
+  if (m.hasGrid && m.fossil != null) {
+    final fossil = over.fossil;
+    final given = none(sums.fromGrid);
+    if (fossil == null || silent.contains('grid')) {
+      silent.add('low_carbon');
+      share = 0;
+    } else if (given <= 0) {
+      share = 0;
+    } else {
+      final part = energyPart(config, 'low_carbon')['invert'] == true
+          ? fossil * 1000
+          : given - fossil * 1000;
+      share = (part / given).clamp(0, 1).toDouble();
+    }
+  }
+
+  // A meter of anything but energy keeps its own unit: Home Assistant's
+  // record of it, else its sensor's.
+  EnergyDevice meter(
+    List<String> ids,
+    Map<String, Object?> part, {
+    required int index,
+    String? name,
+  }) {
+    final first = ids.first;
+    final unit = over.energy.contains(first)
+        ? null
+        : over.units[first] ?? energyOwnUnit(state(first));
+    return EnergyDevice(
+      index: index,
+      part: name,
+      sensor: first,
+      config: part,
+      watts: known(ids)
+          ? rows(
+              ids,
+              times: unit == null ? 1000 : 1,
+            ).values.fold(0.0, (a, b) => a + b).abs()
+          : null,
+      unit: unit,
+      energy: unit == null,
+    );
+  }
+
+  return EnergyFlows(
+    energy: true,
+    hasGrid: m.hasGrid,
+    hasSolar: m.hasSolar,
+    hasBattery: m.hasBattery,
+    fromGrid: none(sums.fromGrid),
+    toGrid: none(sums.toGrid),
+    solar: none(sums.solar),
+    charging: none(sums.charging),
+    discharging: none(sums.discharging),
+    solarToHome: sums.solarToHome,
+    solarToGrid: sums.solarToGrid,
+    solarToBattery: sums.solarToBattery,
+    gridToHome: sums.gridToHome,
+    gridToBattery: sums.gridToBattery,
+    batteryToHome: sums.batteryToHome,
+    batteryToGrid: sums.batteryToGrid,
+    home: none(sums.home),
+    // A period that is over has no charge of now to show.
+    level: over.current ? _level(config, state) : null,
+    lowCarbonShare: share,
+    // An outage now takes nothing from what the period counted.
+    outage: m.hasGrid && _outage(config, state),
+    silent: silent,
+    devices: _shownDevices(config, [
+      for (final (i, d) in energyDevicesOf(config).indexed)
+        meter([d['entity'] as String], d, index: i),
+    ]),
+    gas: m.gas.isEmpty
+        ? null
+        : meter(m.gas, energyPart(config, 'gas'), index: -1, name: 'gas'),
+    water: m.water.isEmpty
+        ? null
+        : meter(m.water, energyPart(config, 'water'), index: -2, name: 'water'),
   );
 }
 
@@ -447,7 +1197,8 @@ String energyBatteryIcon(double? level, {bool charging = false}) {
 class EnergyNode {
   const EnergyNode(this.key, this.x, this.y, {this.labelAbove = false});
 
-  /// `grid`, `solar`, `battery`, `home`, `low_carbon` or `device:<index>`.
+  /// `grid`, `solar`, `battery`, `home`, `low_carbon`, `gas`, `water` or
+  /// `device:<index>`.
   final String key;
 
   /// Its circle's center.
@@ -460,7 +1211,7 @@ class EnergyNode {
 /// reaches: its points in turn, where a turn between two is rounded by
 /// [radius], the watts on it and the color it takes by [color], one of
 /// `solar`, `from_grid`, `to_grid`, `charging`, `discharging`,
-/// `low_carbon` or `device:<index>`.
+/// `low_carbon`, `gas`, `water` or `device:<index>`.
 class EnergyLine {
   const EnergyLine(
     this.key,
@@ -477,8 +1228,9 @@ class EnergyLine {
   final String color;
   final double radius;
 
-  /// For a line whose reading is not in watts, as to a gas meter: whether
-  /// anything moves on it. Its dot then keeps a steady pace.
+  /// For a line whose reading is not in what the card adds up, as to a
+  /// gas meter, or to an energy meter on a card of power: whether anything
+  /// moves on it. Its dot then keeps a steady pace.
   final bool? on;
 
   bool get live => on ?? watts >= energyNone;
@@ -542,14 +1294,20 @@ EnergyLayout energyLayout(
   double lineWidth = 2,
 }) {
   final leastColumn = compact ? 74.0 : 84.0;
-  var deviceColumns = (f.devices.length / 2).ceil();
+  // The gas and the water meter take the places by the home first, gas
+  // over it, and the devices the ones after them.
+  final feeds = f.feeds;
+  var deviceColumns = ((feeds.length + f.devices.length) / 2).ceil();
   var columns = 3 + (deviceColumns > 1 ? deviceColumns - 1 : 0);
   while (columns > 3 && columns * leastColumn > room) {
     columns--;
     deviceColumns--;
   }
-  final shown = f.devices.take(2 * deviceColumns).toList();
-  final rest = f.devices.skip(shown.length).toList();
+  final shown = [
+    ...feeds,
+    ...f.devices.take(math.max(0, 2 * deviceColumns - feeds.length)),
+  ];
+  final rest = f.devices.skip(shown.length - feeds.length).toList();
   final most = compact ? 150.0 : 168.0;
   final column = room / columns < most ? room / columns : most;
   final circle = compact
@@ -562,7 +1320,7 @@ EnergyLayout energyLayout(
   // Where each device stands: over and under the home's line, from the
   // home's own column outward.
   final slots = [for (var i = 0; i < shown.length; i++) (2 + i ~/ 2, i.isEven)];
-  if (shown.length == 1 && !(f.hasSolar || f.hasLowCarbon)) {
+  if (shown.length == 1 && feeds.isEmpty && !(f.hasSolar || f.hasLowCarbon)) {
     slots[0] = (2, false);
   }
   final top = f.hasSolar || f.hasLowCarbon || slots.any((s) => s.$2);
@@ -679,24 +1437,37 @@ EnergyLayout energyLayout(
       ),
     for (final (i, d) in shown.indexed)
       if (slots[i] case (final c, final above))
-        EnergyLine(
-          'home>device:${d.index}',
-          c == 2
-              ? [
-                  // Under the home it starts below the home's name.
-                  (homeX, above ? midY - r : midY + r + label),
-                  (homeX, above ? topY + r : bottomY - r),
-                ]
-              : [
-                  (leaves(laneOf(c, above)), midY + laneOf(c, above)),
-                  (cx(c), midY + laneOf(c, above)),
-                  (cx(c), above ? topY + r : bottomY - r),
-                ],
-          d.watts ?? 0,
-          'device:${d.index}',
-          radius: 18,
-          on: d.unit == null ? null : d.live,
-        ),
+        if ([
+              if (c == 2) ...[
+                // Under the home it starts below the home's name.
+                (homeX, above ? midY - r : midY + r + label),
+                (homeX, above ? topY + r : bottomY - r),
+              ] else ...[
+                (leaves(laneOf(c, above)), midY + laneOf(c, above)),
+                (cx(c), midY + laneOf(c, above)),
+                (cx(c), above ? topY + r : bottomY - r),
+              ],
+            ]
+            case final points)
+          // Gas and water run to the home, at a steady pace as on Home
+          // Assistant's card. A device takes from it.
+          d.part != null
+              ? EnergyLine(
+                  '${d.key}>home',
+                  points.reversed.toList(),
+                  d.watts ?? 0,
+                  d.key,
+                  radius: 18,
+                  on: d.live,
+                )
+              : EnergyLine(
+                  'home>${d.key}',
+                  points,
+                  d.watts ?? 0,
+                  d.key,
+                  radius: 18,
+                  on: d.unit == null && d.energy == f.energy ? null : d.live,
+                ),
   ];
 
   final nodes = [
@@ -708,7 +1479,7 @@ EnergyLayout energyLayout(
     EnergyNode('home', homeX, midY),
     for (final (i, d) in shown.indexed)
       EnergyNode(
-        'device:${d.index}',
+        d.key,
         cx(slots[i].$1),
         slots[i].$2 ? topY : bottomY,
         labelAbove: slots[i].$2,
@@ -729,8 +1500,8 @@ EnergyLayout energyLayout(
 /// The seconds a dot takes along a line of [length] with [watts] on it:
 /// 6 at no power and .75 at [maxPower], over a line 175 long. A longer
 /// line takes the square root longer, so its dot does not crawl.
-double energyDotSeconds(double watts, double length, int maxPower) {
-  final share = (watts / maxPower).clamp(0, 1);
+double energyDotSeconds(double watts, double length, num maxPower) {
+  final share = maxPower > 0 ? (watts / maxPower).clamp(0, 1) : 0;
   final over = (length < 40 ? 40 : length) / 175;
   return (6 - share * 5.25) * math.sqrt(over);
 }

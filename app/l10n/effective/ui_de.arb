@@ -48196,6 +48196,162 @@
       ]
     }
   },
+  "nativeDashboardsEnergyPeriodNow": "Jetzt",
+  "@nativeDashboardsEnergyPeriodNow": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Energy flow card's Period setting, beside Today, Yesterday and This week: the card shows what each sensor reads at this moment and adds up no period. The Energy flow card of a native dashboard draws electricity between the power grid, solar panels, a home battery, the home and single devices: live power in watts, or energy in kWh over a period.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyPeriodNote": "Jetzt zeigt, was jeder Sensor gerade misst. Jeder andere Zeitraum zeigt, was Energiesensoren in Wh oder kWh in dieser Zeit gezählt haben.",
+  "@nativeDashboardsEnergyPeriodNote": {
+    "context": "Native Dashboards:Editor",
+    "description": "Note under the Energy flow card's Period setting. Now is the name of that setting's first option and must match its translation. An energy sensor is a meter that counts energy in Wh or kWh, as opposed to a power sensor in W. Keep Wh and kWh as they are. The Energy flow card of a native dashboard draws electricity between the power grid, solar panels, a home battery, the home and single devices: live power in watts, or energy in kWh over a period.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyGas": "Gas",
+  "@nativeDashboardsEnergyGas": {
+    "context": "Native Dashboards:Editor",
+    "description": "Natural gas used for heating and cooking, read from a gas meter. Name of a circle on the Energy flow card and of the group of its settings. The Energy flow card of a native dashboard draws electricity between the power grid, solar panels, a home battery, the home and single devices: live power in watts, or energy in kWh over a period.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyWater": "Wasser",
+  "@nativeDashboardsEnergyWater": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tap water, read from a water meter. Name of a circle on the Energy flow card and of the group of its settings. The Energy flow card of a native dashboard draws electricity between the power grid, solar panels, a home battery, the home and single devices: live power in watts, or energy in kWh over a period.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergySensors": "Sensoren",
+  "@nativeDashboardsEnergySensors": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Energy flow card that picks where the card takes its sensors from: the ones set on the card itself, or the ones of Home Assistant's Energy settings. The Energy flow card of a native dashboard draws electricity between the power grid, solar panels, a home battery, the home and single devices: live power in watts, or energy in kWh over a period.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergySourceCard": "In dieser Karte festgelegt",
+  "@nativeDashboardsEnergySourceCard": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Energy flow card's Sensors setting: the card uses the sensors picked in its own settings. The Energy flow card of a native dashboard draws electricity between the power grid, solar panels, a home battery, the home and single devices: live power in watts, or energy in kWh over a period.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergySourceEnergy": "Energie-Einstellungen von Home Assistant",
+  "@nativeDashboardsEnergySourceEnergy": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Energy flow card's Sensors setting: the card uses the energy sources configured in Home Assistant's own Energy settings page, with nothing to pick on the card. Energy is the name of that page in Home Assistant. The Energy flow card of a native dashboard draws electricity between the power grid, solar panels, a home battery, the home and single devices: live power in watts, or energy in kWh over a period.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergySourceNote": "Verwendet die Quellen für Netz, Solar, Batterie, Gas und Wasser aus den Energie-Einstellungen von Home Assistant.",
+  "@nativeDashboardsEnergySourceNote": {
+    "context": "Native Dashboards:Editor",
+    "description": "Note under the Energy flow card's Sensors setting while it is set to Home Assistant's Energy settings. Grid is the power grid. The Energy flow card of a native dashboard draws electricity between the power grid, solar panels, a home battery, the home and single devices: live power in watts, or energy in kWh over a period.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyNoSources": "Die Energie-Einstellungen von Home Assistant haben noch keine Quellen",
+  "@nativeDashboardsEnergyNoSources": {
+    "context": "Native Dashboards:Editor",
+    "description": "Shown on an Energy flow card that takes its sensors from Home Assistant's Energy settings while nothing is configured there. The Energy flow card of a native dashboard draws electricity between the power grid, solar panels, a home battery, the home and single devices: live power in watts, or energy in kWh over a period.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyEnergy": "Energie",
+  "@nativeDashboardsEnergyEnergy": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of the sensor of a part of the Energy flow card (the grid, solar, the battery, the home or a device) while the card shows energy over a period: an energy meter in kWh. It takes the place of the label Power. The Energy flow card of a native dashboard draws electricity between the power grid, solar panels, a home battery, the home and single devices: live power in watts, or energy in kWh over a period.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyReturnEnergy": "Energie ins Netz",
+  "@nativeDashboardsEnergyReturnEnergy": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of the Energy flow card's sensor for the energy returned to the power grid, in kWh, while the card shows energy over a period. It takes the place of the label Power to the grid. The Energy flow card of a native dashboard draws electricity between the power grid, solar panels, a home battery, the home and single devices: live power in watts, or energy in kWh over a period.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyChargingEnergy": "Energie beim Laden",
+  "@nativeDashboardsEnergyChargingEnergy": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of the Energy flow card's sensor for the energy that went into the home battery, in kWh, while the card shows energy over a period. It takes the place of the label Power while charging. The Energy flow card of a native dashboard draws electricity between the power grid, solar panels, a home battery, the home and single devices: live power in watts, or energy in kWh over a period.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsQuickTimers": "Schnelltimer",
   "@nativeDashboardsQuickTimers": {
     "context": "Native Dashboards:Editor",

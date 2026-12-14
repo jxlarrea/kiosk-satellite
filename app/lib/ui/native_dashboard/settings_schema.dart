@@ -1533,6 +1533,53 @@ List<SettingGroup> cardSettings(
         ],
         apply: (v) => set('layout', v == 'flow' ? null : v),
       ),
+      // The card's own sensors, or the sources of Home Assistant's Energy
+      // settings, which always add up a period.
+      SettingRow(
+        id: 'source',
+        kind: 'select',
+        title: l.nativeDashboardsEnergySensors,
+        value: energySourceOf(card),
+        options: [
+          ('card', l.nativeDashboardsEnergySourceCard),
+          ('energy', l.nativeDashboardsEnergySourceEnergy),
+        ],
+        apply: (v) => set('source', v == 'energy' ? 'energy' : null),
+      ),
+      // What each sensor reads now, or what energy sensors counted over
+      // a period, as Home Assistant's energy distribution card shows.
+      SettingRow(
+        id: 'period',
+        kind: 'select',
+        title: l.nativeDashboardsStatisticPeriod,
+        value: energyPeriodName(card),
+        options: [
+          if (energySourceOf(card) == 'card')
+            ('now', l.nativeDashboardsEnergyPeriodNow),
+          ('today', l.calendarToday),
+          ('yesterday', l.nativeDashboardsPeriodYesterday),
+          ('this_week', l.nativeDashboardsPeriodThisWeek),
+          ('last_week', l.nativeDashboardsPeriodLastWeek),
+          ('this_month', l.nativeDashboardsPeriodThisMonth),
+          ('last_month', l.nativeDashboardsPeriodLastMonth),
+          ('this_year', l.nativeDashboardsPeriodThisYear),
+          ('last_year', l.nativeDashboardsPeriodLastYear),
+          if (energyPeriodName(card) == 'custom')
+            ('custom', l.calendarColorCustom),
+        ],
+        apply: (v) => switch (v) {
+          'custom' => card,
+          'now' => set('period', null),
+          _ => set('period', statisticPeriodOf('$v')),
+        },
+      ),
+      SettingRow(
+        id: 'period.note',
+        kind: 'note',
+        title: energySourceOf(card) == 'energy'
+            ? l.nativeDashboardsEnergySourceNote
+            : l.nativeDashboardsEnergyPeriodNote,
+      ),
     ] else if (type == 'thermostat') ...[
       // A row with the target between minus and plus, as Mushroom's
       // climate card, in place of the dial.

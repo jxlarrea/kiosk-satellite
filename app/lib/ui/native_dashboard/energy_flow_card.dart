@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show Float64List;
@@ -13,6 +14,7 @@ import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_layout.dart' show measuredCardHeights;
 import 'dashboard_theme.dart';
+import 'statistic_card.dart' show statisticRefresh;
 import 'template_cards.dart' show reportCardHeight;
 
 /// An Energy flow card's measures, which it draws by and the layout
@@ -56,7 +58,8 @@ class EnergySizes {
         (f.hasSolar ? 1 : 0) +
         (f.hasGrid ? 1 : 0) +
         (f.hasBattery ? 1 : 0) +
-        (f.hasLowCarbon ? 1 : 0);
+        (f.hasLowCarbon ? 1 : 0) +
+        f.feeds.length;
     return head +
         8 +
         row * (sources + f.devices.length) +
@@ -118,6 +121,13 @@ class EnergyColors {
       lowCarbon =
           _t.namedColor(energyPart(config, 'low_carbon')['color']) ??
           Color(lifted ? 0xFF4CC38A : 0xFF0F9D58),
+      home = _t.namedColor(energyPart(config, 'home')['color']),
+      gas =
+          _t.namedColor(energyPart(config, 'gas')['color']) ??
+          Color(lifted ? 0xFFE57373 : 0xFF8E021B),
+      water =
+          _t.namedColor(energyPart(config, 'water')['color']) ??
+          Color(lifted ? 0xFF4FC3F7 : 0xFF00A6D6),
       // On glass a gray of its own is lost against the card.
       device = _t.glass
           ? _t.text.withValues(alpha: .78)
@@ -132,6 +142,13 @@ class EnergyColors {
   final Color discharging;
   final Color charging;
   final Color lowCarbon;
+
+  /// The color of the home's icon and number when it has one of its own.
+  /// Null for an icon that follows the home's sources. Its ring is split
+  /// by what feeds it either way.
+  final Color? home;
+  final Color gas;
+  final Color water;
   final Color device;
   final Color alert;
 
@@ -139,7 +156,11 @@ class EnergyColors {
   /// say.
   final Color idle;
 
-  Color ofDevice(EnergyDevice d) => _t.namedColor(d.config['color']) ?? device;
+  Color ofDevice(EnergyDevice d) => switch (d.part) {
+    'gas' => gas,
+    'water' => water,
+    _ => _t.namedColor(d.config['color']) ?? device,
+  };
 
   /// The color an [EnergyLine.color] names.
   Color of(String key, List<EnergyDevice> devices) => switch (key) {
@@ -149,7 +170,7 @@ class EnergyColors {
     'discharging' => discharging,
     'charging' => charging,
     'low_carbon' => lowCarbon,
-    _ => switch (devices.where((d) => 'device:${d.index}' == key).firstOrNull) {
+    _ => switch (devices.where((d) => d.key == key).firstOrNull) {
       final EnergyDevice d => ofDevice(d),
       null => device,
     },
@@ -286,17 +307,114 @@ Path energyLinePath(EnergyLine line) => _LineTrack.of(line).path;
 /// carries power, the same numbers as rows, or one row of the grid. A
 /// tap on a circle or a row opens more info for its sensor. A Kiosk
 /// Satellite card, not one of Home Assistant's.
-class EnergyFlowCard extends StatelessWidget {
+///
+/// With energy sensors it shows energy in kWh the same way, and with a
+/// `period` what they counted over it, such as today, from Home
+/// Assistant's statistics, as Home Assistant's energy distribution card
+/// does.
+class EnergyFlowCard extends StatefulWidget {
   const EnergyFlowCard({super.key, required this.card, required this.scope});
 
   final DashboardCard card;
   final CardScope scope;
 
   @override
+  State<EnergyFlowCard> createState() => _EnergyFlowCardState();
+}
+
+class _EnergyFlowCardState extends State<EnergyFlowCard> {
+  /// What the card's meters did over its period, by Home Assistant's
+  /// statistics. Null for a card with no period, which reads the states,
+  /// and until Home Assistant answers.
+  EnergyPeriod? _over;
+
+  /// What [_over] was asked with.
+  String _asked = '';
+  Timer? _timer;
+
+  /// Asks again soon after Home Assistant gave no answer, as when the
+  /// card comes up before the connection does.
+  Timer? _retry;
+  int _unanswered = 0;
+
+  DashboardCard get card => widget.card;
+  CardScope get scope => widget.scope;
+
+  String get _question => energyPeriodOf(card.config) == null
+      ? ''
+      : energyPeriodQuestion(card.config);
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  @override
+  void didUpdateWidget(EnergyFlowCard old) {
+    super.didUpdateWidget(old);
+    if (_question != _asked) _start();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _retry?.cancel();
+    super.dispose();
+  }
+
+  /// Shows what was last brought for the card's period and asks again,
+  /// then every five minutes, as a Statistic card does.
+  void _start() {
+    _timer?.cancel();
+    _timer = null;
+    _retry?.cancel();
+    _retry = null;
+    _unanswered = 0;
+    _asked = _question;
+    if (energyPeriodOf(card.config) == null) {
+      _over = null;
+      return;
+    }
+    _over = scope.manager.energyPeriodNow(card.config);
+    unawaited(_load());
+    _timer = Timer.periodic(statisticRefresh, (_) => unawaited(_load()));
+  }
+
+  Future<void> _load() async {
+    final asked = _question;
+    final got = await scope.manager.energyPeriod(card.config);
+    if (!mounted || asked != _question) return;
+    _retry?.cancel();
+    _retry = null;
+    if (got == null) {
+      // No answer keeps the numbers on screen, and the card asks again
+      // after 2 seconds, then 4, up to a minute apart.
+      final wait = Duration(
+        seconds: math.min(60, 2 << math.min(_unanswered, 5)),
+      );
+      _unanswered++;
+      _retry = Timer(wait, () => unawaited(_load()));
+      return;
+    }
+    _unanswered = 0;
+    setState(() => _over = got);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final config = card.config;
     final store = scope.manager.entities;
     final layout = energyLayoutOf(config);
+    final period = energyPeriodOf(config) != null;
+    // Until Home Assistant answers, a card with meters of its own shows
+    // them with no numbers. One on Home Assistant's Energy settings does
+    // not know its meters yet.
+    final over =
+        _over ??
+        (period && energySourceOf(config) == 'card'
+            ? EnergyPeriod(meters: energyMetersOf(config))
+            : null);
     // As tall as what it shows: it measures itself once drawn and the
     // view lays out around it. One row, or rows set on the card, is the
     // room it is given.
@@ -308,7 +426,9 @@ class EnergyFlowCard extends StatelessWidget {
       builder: (context, _) => _EnergyBody(
         card: card,
         scope: scope,
-        flows: energyFlows(config, (id) => store[id]),
+        flows: energyFlows(config, (id) => store[id], over: over),
+        meters: over?.meters,
+        waiting: period && over == null,
         layout: layout,
         sized: sized,
       ),
@@ -332,11 +452,20 @@ class _EnergyBody extends StatelessWidget {
     required this.flows,
     required this.layout,
     required this.sized,
+    this.meters,
+    this.waiting = false,
   });
 
   final DashboardCard card;
   final CardScope scope;
   final EnergyFlows flows;
+
+  /// The meters of a card with a period, which are Home Assistant's own
+  /// for a card on its Energy settings.
+  final EnergyMeters? meters;
+
+  /// Home Assistant has not said yet which meters the card has.
+  final bool waiting;
   final String layout;
   final bool sized;
 
@@ -353,12 +482,7 @@ class _EnergyBody extends StatelessWidget {
   /// whole: the home's, else the first source's.
   String? get _mainEntity {
     for (final part in const ['home', 'grid', 'solar', 'battery']) {
-      for (final key in const ['entity', 'return_entity', 'charging_entity']) {
-        if (energyPart(config, part)[key] case final String id
-            when id.isNotEmpty) {
-          return id;
-        }
-      }
+      if (_entityOf(part) case final id?) return id;
     }
     return null;
   }
@@ -374,7 +498,16 @@ class _EnergyBody extends StatelessWidget {
     for (final key in const ['entity', 'return_entity', 'charging_entity']) {
       if (p[key] case final String id when id.isNotEmpty) return id;
     }
-    return null;
+    // A card on Home Assistant's Energy settings: the first meter there.
+    final m = meters;
+    if (m == null) return null;
+    return switch (part) {
+      'grid' => m.fromGrid.firstOrNull ?? m.toGrid.firstOrNull,
+      'solar' => m.solar.firstOrNull,
+      'battery' => m.fromBattery.firstOrNull ?? m.toBattery.firstOrNull,
+      'home' => m.home,
+      _ => null,
+    };
   }
 
   String _partName(UiStrings l, String part) {
@@ -396,22 +529,39 @@ class _EnergyBody extends StatelessWidget {
     return switch (part) {
       'grid' => 'mdi:transmission-tower',
       'solar' => 'mdi:solar-power',
-      'battery' => energyBatteryIcon(f.level, charging: f.batteryCharging),
+      // The bolt is for a battery that charges now.
+      'battery' => energyBatteryIcon(
+        f.level,
+        charging: !f.energy && f.batteryCharging,
+      ),
       'low_carbon' => 'mdi:leaf',
       _ => 'mdi:home',
     };
   }
 
-  EntityState? _state(String id) => scope.manager.entities[id];
+  EntityState? _state(String? id) =>
+      id == null ? null : scope.manager.entities[id];
 
-  String _deviceName(EnergyDevice d) {
+  /// A device's own name, else its sensor's. Gas and water have a name
+  /// of their own.
+  String _deviceName(UiStrings l, EnergyDevice d) {
     final own = textOf(d.config['name'])?.trim() ?? '';
-    return own.isNotEmpty ? own : scope.nameOf(_state(d.entity)) ?? d.entity;
+    if (own.isNotEmpty) return own;
+    return switch (d.part) {
+      'gas' => l.nativeDashboardsEnergyGas,
+      'water' => l.nativeDashboardsEnergyWater,
+      _ => scope.nameOf(_state(d.entity)) ?? d.entity ?? '',
+    };
   }
 
   String _deviceIcon(EnergyDevice d) {
     final own = textOf(d.config['icon'])?.trim() ?? '';
-    return own.isNotEmpty ? own : _state(d.entity)?.icon ?? 'mdi:flash';
+    if (own.isNotEmpty) return own;
+    return switch (d.part) {
+      'gas' => 'mdi:fire',
+      'water' => 'mdi:water',
+      _ => _state(d.entity)?.icon ?? 'mdi:flash',
+    };
   }
 
   /// A part's or a device's detail sensor as words, empty with none.
@@ -422,10 +572,12 @@ class _EnergyBody extends StatelessWidget {
 
   String _number(double value, int decimals) => formatDecimal(value, decimals);
 
-  (String, String) _power(double watts) => energyPower(
+  /// A reading of what the card adds up: power, or energy in kWh.
+  (String, String) _power(double watts, {bool? energy}) => energyPower(
     watts,
     kiloFrom: energyKiloFromOf(config),
     decimals: energyKiloDecimalsOf(config),
+    energy: energy ?? f.energy,
     format: _number,
   );
 
@@ -437,12 +589,17 @@ class _EnergyBody extends StatelessWidget {
     return '$number $unit';
   }
 
-  /// What a device reads: watts or kW, or its sensor's own number and
-  /// unit when that is not one of power, as a gas meter's.
+  /// What a device reads: watts or kW, kWh for an energy sensor, or its
+  /// sensor's own number and unit when that is neither, as a gas meter's.
   (String, String) _devicePower(EnergyDevice d) {
     final unit = d.unit;
+    if (unit == null) return _power(d.watts ?? 0, energy: d.energy);
+    // Over a period, what the meter counted and not where it stands.
+    if (energyPeriodOf(config) != null && d.watts != null) {
+      return (_number(d.watts!, d.watts! < 10 ? 2 : 1), unit);
+    }
     final s = _state(d.entity);
-    if (unit == null || s == null) return _power(d.watts ?? 0);
+    if (s == null) return (_number(d.watts ?? 0, 1), unit);
     return (stateNumber(scope, s), unit);
   }
 
@@ -458,9 +615,17 @@ class _EnergyBody extends StatelessWidget {
     double size, {
     IconData? arrow,
     Color? arrowColor,
+    Color? color,
   }) {
     final (number, unit) = _power(watts);
-    return _reading(number, unit, size, arrow: arrow, arrowColor: arrowColor);
+    return _reading(
+      number,
+      unit,
+      size,
+      arrow: arrow,
+      arrowColor: arrowColor,
+      color: color,
+    );
   }
 
   Widget _reading(
@@ -469,6 +634,7 @@ class _EnergyBody extends StatelessWidget {
     double size, {
     IconData? arrow,
     Color? arrowColor,
+    Color? color,
   }) {
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -494,7 +660,7 @@ class _EnergyBody extends StatelessWidget {
             fontSize: size,
             height: 1.2,
             fontWeight: FontWeight.w600,
-            color: t.text,
+            color: color ?? t.text,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
@@ -518,7 +684,9 @@ class _EnergyBody extends StatelessWidget {
       arrow: f.fromGrid >= energyNone ? Icons.arrow_forward : null,
       arrowColor: c.fromGrid,
     );
-    if (energyPart(config, 'grid')['both_directions'] == true) {
+    // What a meter counted has both ways at once.
+    final both = f.energy && f.toGrid >= energyNone && f.fromGrid >= energyNone;
+    if (both || energyPart(config, 'grid')['both_directions'] == true) {
       return [
         out,
         _value(
@@ -533,7 +701,29 @@ class _EnergyBody extends StatelessWidget {
   }
 
   /// What the battery reads: an arrow down as it charges, up as it
-  /// discharges.
+  /// discharges. A card that adds up energy shows what went in and what
+  /// came out.
+  List<Widget> _batteryValues(EnergyColors c, double size) {
+    if (f.silent.contains('battery')) return const [];
+    if (f.energy && f.charging >= energyNone && f.discharging >= energyNone) {
+      return [
+        _value(
+          f.charging,
+          size,
+          arrow: Icons.arrow_downward,
+          arrowColor: c.charging,
+        ),
+        _value(
+          f.discharging,
+          size,
+          arrow: Icons.arrow_upward,
+          arrowColor: c.discharging,
+        ),
+      ];
+    }
+    return [?_batteryValue(c, size)];
+  }
+
   Widget? _batteryValue(EnergyColors c, double size) {
     if (f.silent.contains('battery')) return null;
     if (f.batteryCharging) {
@@ -654,14 +844,34 @@ class _EnergyBody extends StatelessWidget {
     );
   }
 
+  /// The color of the home's icon: that of the source that gives it the
+  /// most, so the icon goes with its ring as every other circle's does.
+  /// The grid counts as one source, low-carbon or not. Null while nothing
+  /// reaches the home. A color of the home's own takes its place, and
+  /// its number takes that one too.
+  Color? _homeColor(EnergyColors c) {
+    if (c.home case final own?) return own;
+    (Color, double)? most;
+    for (final part in [
+      (c.solar, f.solarToHome),
+      (c.discharging, f.batteryToHome),
+      (c.fromGrid, f.gridToHome),
+    ]) {
+      if (part.$2 >= energyNone && (most == null || part.$2 > most.$2)) {
+        most = part;
+      }
+    }
+    return most?.$1;
+  }
+
   /// The home's disc alone, for the list's head and the compact row.
   Widget _homeDisc(EnergyColors c, double size, {double? ring}) => _disc(
     size: size,
-    color: t.text,
+    color: _homeColor(c) ?? t.text,
     idle: c.idle,
     icon: _partIcon('home'),
     parts: _homeParts(c),
-    plain: true,
+    plain: _homeColor(c) == null,
     iconSize: size * .46,
     ring: ring,
     onTap: _open(_entityOf('home')),
@@ -704,9 +914,10 @@ class _EnergyBody extends StatelessWidget {
     final d = lay.circle, r = d / 2;
     final size = z.value(d);
     final idle = energyIdleLinesOf(config);
+    final all = [...f.feeds, ...f.devices];
     final lines = [
       for (final line in lay.lines)
-        (line, _LineTrack.of(line), c.of(line.color, f.devices)),
+        (line, _LineTrack.of(line), c.of(line.color, all)),
     ];
     final moving =
         config['dots'] != false && !MediaQuery.disableAnimationsOf(context);
@@ -789,7 +1000,7 @@ class _EnergyBody extends StatelessWidget {
                       : f.level == null
                       ? ''
                       : _level(f.level!),
-                  values: [?_batteryValue(c, size)],
+                  values: _batteryValues(c, size),
                   onTap: _open(_entityOf('battery')),
                 ),
               ),
@@ -819,23 +1030,21 @@ class _EnergyBody extends StatelessWidget {
                 n,
                 _disc(
                   size: d,
-                  color: t.text,
+                  color: _homeColor(c) ?? t.text,
                   idle: c.idle,
                   icon: _partIcon('home'),
                   parts: _homeParts(c),
-                  plain: true,
+                  plain: _homeColor(c) == null,
                   silent: f.silent.contains('home'),
                   top: _detail(energyPart(config, 'home')),
-                  values: [_value(f.home, size)],
+                  values: [_value(f.home, size, color: c.home)],
                   onTap: _open(_entityOf('home')),
                 ),
               ),
             )
             ..add(name(n, _partName(l, 'home')));
         default:
-          final device = f.devices
-              .where((e) => 'device:${e.index}' == n.key)
-              .firstOrNull;
+          final device = all.where((e) => e.key == n.key).firstOrNull;
           if (device == null) continue;
           parts
             ..add(
@@ -853,11 +1062,13 @@ class _EnergyBody extends StatelessWidget {
                 ),
               ),
             )
-            ..add(name(n, _deviceName(device)));
+            ..add(name(n, _deviceName(l, device)));
       }
     }
 
-    final maxPower = energyMaxPowerOf(config);
+    // The pace of a dot: by its line's watts against the card's fastest
+    // power, or by its line's share of the energy on every line.
+    final num maxPower = f.energy ? f.onLines : energyMaxPowerOf(config);
     final diagram = SizedBox(
       width: lay.width,
       height: lay.height,
@@ -908,7 +1119,7 @@ class _EnergyBody extends StatelessWidget {
         ],
       ),
     );
-    final rest = lay.rest.isEmpty ? null : _chips(c, lay.rest);
+    final rest = lay.rest.isEmpty ? null : _chips(l, c, lay.rest);
     return Padding(
       padding: EdgeInsets.all(z.pad),
       child: Column(
@@ -933,7 +1144,11 @@ class _EnergyBody extends StatelessWidget {
   }
 
   /// The devices the diagram has no column for, as chips under it.
-  Widget _chips(EnergyColors c, List<EnergyDevice> devices) => Padding(
+  Widget _chips(
+    UiStrings l,
+    EnergyColors c,
+    List<EnergyDevice> devices,
+  ) => Padding(
     padding: const EdgeInsets.only(top: EnergySizes.chipsTop),
     child: Wrap(
       spacing: EnergySizes.chipGap,
@@ -961,7 +1176,7 @@ class _EnergyBody extends StatelessWidget {
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        _deviceName(d),
+                        _deviceName(l, d),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: m.state, color: t.text),
@@ -1090,7 +1305,7 @@ class _EnergyBody extends StatelessWidget {
                               fontSize: m.title * 1.1,
                               height: 1.15,
                               fontWeight: FontWeight.w500,
-                              color: t.text,
+                              color: c.home ?? t.text,
                               fontFeatures: const [
                                 FontFeature.tabularFigures(),
                               ],
@@ -1140,7 +1355,14 @@ class _EnergyBody extends StatelessWidget {
                   if (battery.isNotEmpty) battery,
                 ].join(' · '),
                 silent: f.silent.contains('battery'),
-                value: _batteryValue(c, size),
+                value: switch (_batteryValues(c, size)) {
+                  [] => null,
+                  [final one] => one,
+                  final both => Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [both.first, const SizedBox(width: 8), both.last],
+                  ),
+                },
                 entity: _entityOf('battery'),
               ),
             if (f.hasLowCarbon)
@@ -1151,6 +1373,16 @@ class _EnergyBody extends StatelessWidget {
                 silent: f.silent.contains('low_carbon'),
                 value: _value(f.lowCarbon, size),
                 entity: _entityOf('low_carbon'),
+              ),
+            for (final d in f.feeds)
+              row(
+                icon: _deviceIcon(d),
+                color: c.ofDevice(d),
+                name: _deviceName(l, d),
+                note: _detail(d.config),
+                silent: d.watts == null,
+                value: _deviceValue(d, size),
+                entity: d.entity,
               ),
             if (f.devices.isNotEmpty)
               SizedBox(
@@ -1166,7 +1398,7 @@ class _EnergyBody extends StatelessWidget {
               row(
                 icon: _deviceIcon(d),
                 color: c.ofDevice(d),
-                name: _deviceName(d),
+                name: _deviceName(l, d),
                 note: _detail(d.config),
                 silent: d.watts == null,
                 value: _deviceValue(d, size),
@@ -1303,7 +1535,9 @@ class _EnergyBody extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: Text(
-            l10n(context).nativeDashboardsEnergySetup,
+            energySourceOf(config) == 'energy'
+                ? l10n(context).nativeDashboardsEnergyNoSources
+                : l10n(context).nativeDashboardsEnergySetup,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: scope.secondaryText,
@@ -1318,7 +1552,10 @@ class _EnergyBody extends StatelessWidget {
     builder: (context, box) {
       final room = box.maxWidth - 2 * z.pad;
       final Widget body;
-      if (!energyIsSetUp(config)) {
+      if (waiting) {
+        // As tall as the line it may yet have to show.
+        body = SizedBox(height: layout == 'compact' ? null : z.row * 2);
+      } else if (!(meters?.any ?? energyIsSetUp(config))) {
         body = _setUp(context);
       } else if (layout == 'compact') {
         body = _compact(context, box.maxWidth);
@@ -1569,7 +1806,7 @@ class _FlowDots extends StatefulWidget {
 
   /// A line's key, its pre-measured track, its color and the watts on it.
   final List<(String, _LineTrack, Color, double)> dots;
-  final int maxPower;
+  final num maxPower;
   final double radius;
 
   @override
