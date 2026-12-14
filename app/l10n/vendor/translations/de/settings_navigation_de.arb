@@ -167,6 +167,7 @@
   "nativeDashboardsTabs": "Tabs",
   "nativeDashboardsTabsHint": "Karten unter einer Reihe von Tabs, jeweils ein Tab.",
   "nativeDashboardsAutoAdvance": "Automatisch weiter",
+  "nativeDashboardsRefreshInterval": "Aktualisierungsintervall",
   "nativeDashboardsPageDots": "Seitenpunkte",
   "nativeDashboardsLoopPages": "Seiten in Endlosschleife",
   "nativeDashboardsDefaultTab": "Standard-Tab",

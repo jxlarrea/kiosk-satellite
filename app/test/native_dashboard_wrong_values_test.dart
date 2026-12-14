@@ -196,7 +196,12 @@ final _samples = <String, Map<String, Object?>>{
     'tap_action': _tap,
     'hold_action': _hold,
   },
-  'markdown': {'title': 'Note', 'content': '# Hello', 'text_only': true},
+  'markdown': {
+    'title': 'Note',
+    'content': '# Hello',
+    'text_only': true,
+    'refresh_interval': 5,
+  },
   'template': {
     'entity': 'light.a',
     'primary': 'Hello',
@@ -207,6 +212,7 @@ final _samples = <String, Map<String, Object?>>{
     'badge_color': 'red',
     'layout': 'vertical',
     'multiline_secondary': true,
+    'refresh_interval': 5,
     'double_tap_action': _tap,
     'tap_action': _tap,
     'hold_action': _hold,

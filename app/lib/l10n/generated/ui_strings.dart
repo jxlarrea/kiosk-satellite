@@ -3623,6 +3623,7 @@ class UiStrings {
   String get nativeDashboardsTabs => _msg('nativeDashboardsTabs');
   String get nativeDashboardsTabsHint => _msg('nativeDashboardsTabsHint');
   String get nativeDashboardsAutoAdvance => _msg('nativeDashboardsAutoAdvance');
+  String get nativeDashboardsRefreshInterval => _msg('nativeDashboardsRefreshInterval');
   String get nativeDashboardsPageDots => _msg('nativeDashboardsPageDots');
   String get nativeDashboardsLoopPages => _msg('nativeDashboardsLoopPages');
   String get nativeDashboardsDefaultTab => _msg('nativeDashboardsDefaultTab');

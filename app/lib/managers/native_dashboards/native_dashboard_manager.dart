@@ -2239,6 +2239,23 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// minutes, as a forecast is.
   final _templateLetGo = <String, DateTime>{};
 
+  /// What Home Assistant is asked for each watched template, by
+  /// [templateKey], to ask it again in [refreshTemplate].
+  final _templateAsks =
+      <
+        String,
+        ({
+          Map<String, Object?> message,
+          void Function(Map event) onEvent,
+          void Function(String error) onError,
+        })
+      >{};
+
+  /// The watched templates that read the time, by [templateKey], as Home
+  /// Assistant says with each result. It renders those once a minute on
+  /// its own.
+  final _clockTemplates = <String>{};
+
   /// The key a template is watched and cached by: the template and the
   /// variables it renders with.
   static String templateKey(String template, Map<String, Object?> variables) =>
@@ -2281,29 +2298,59 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       }
     }
 
-    final handle = socket.subscribe(
-      {
-        'type': 'render_template',
-        'template': template,
-        'variables': variables,
-        'strict': false,
-        'report_errors': true,
-      },
-      (event) {
-        if (event.containsKey('result')) {
-          set(TemplateResult(templateText(event['result'])));
-        } else if (event['error'] != null &&
-            '${event['level'] ?? 'ERROR'}' == 'ERROR') {
-          set(
-            TemplateResult(value.value?.text ?? '', error: '${event['error']}'),
-          );
+    final message = <String, Object?>{
+      'type': 'render_template',
+      'template': template,
+      'variables': variables,
+      'strict': false,
+      'report_errors': true,
+    };
+    void onEvent(Map event) {
+      if (event.containsKey('result')) {
+        final listeners = event['listeners'];
+        if (listeners is Map && listeners['time'] == true) {
+          _clockTemplates.add(key);
+        } else {
+          _clockTemplates.remove(key);
         }
-      },
-      onError: (error) =>
-          set(TemplateResult(value.value?.text ?? '', error: error)),
-    );
+        set(TemplateResult(templateText(event['result'])));
+      } else if (event['error'] != null &&
+          '${event['level'] ?? 'ERROR'}' == 'ERROR') {
+        set(
+          TemplateResult(value.value?.text ?? '', error: '${event['error']}'),
+        );
+      }
+    }
+
+    void onError(String error) =>
+        set(TemplateResult(value.value?.text ?? '', error: error));
+    final handle = socket.subscribe(message, onEvent, onError: onError);
     _templates[key] = (value: value, handle: handle, refs: 1);
+    _templateAsks[key] = (message: message, onEvent: onEvent, onError: onError);
     return value;
+  }
+
+  /// Has Home Assistant render the watched template keyed [key] again
+  /// now, for a card with a refresh interval of its own. Only a template
+  /// that reads the time is asked again: any other one changes with the
+  /// entities it reads, which Home Assistant already sends at once. Home
+  /// Assistant has no call that renders a watched template again, so the
+  /// template is subscribed to anew and the subscription before it
+  /// closed.
+  void refreshTemplate(String key) {
+    final kept = _templates[key];
+    final ask = _templateAsks[key];
+    if (kept == null || ask == null || kept.refs == 0) return;
+    if (!_clockTemplates.contains(key) || !socket.connected.value) return;
+    // The new one first: closing the only subscription would let the
+    // connection go.
+    final handle = socket.subscribe(
+      ask.message,
+      ask.onEvent,
+      onError: ask.onError,
+    );
+    socket.unsubscribe(kept.handle);
+    _templates[key] = (value: kept.value, handle: handle, refs: kept.refs);
   }
 
   /// Ends one watch of the template [watchTemplate] keyed [key].
@@ -2329,6 +2376,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       if (now.difference(at) < const Duration(minutes: 2)) continue;
       _templateLetGo.remove(key);
       final kept = _templates.remove(key);
+      _templateAsks.remove(key);
+      _clockTemplates.remove(key);
       if (kept == null) continue;
       socket.unsubscribe(kept.handle);
       kept.value.dispose();

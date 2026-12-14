@@ -301,6 +301,7 @@ Takes any other key too, for its templates to read as `config`.
 | `title` | text or number |
 | `content` | text or number |
 | `text_only` | `true` or `false` |
+| `refresh_interval` | whole number, 1 to 60 |
 
 ### Template
 
@@ -320,6 +321,7 @@ Takes any other key too, for its templates to read as `config`.
 | `badge_color` | text |
 | `layout` | `horizontal`, `vertical` |
 | `multiline_secondary` | `true` or `false` |
+| `refresh_interval` | whole number, 1 to 60 |
 | `double_tap_action` | an [action](#actions) |
 | `tap_action` | an [action](#actions) |
 | `hold_action` | an [action](#actions) |

@@ -167,6 +167,7 @@
   "nativeDashboardsTabs": "Tabbladen",
   "nativeDashboardsTabsHint": "Kaarten onder een rij tabbladen, één tabblad tegelijk.",
   "nativeDashboardsAutoAdvance": "Automatisch verder",
+  "nativeDashboardsRefreshInterval": "Vernieuwingsinterval",
   "nativeDashboardsPageDots": "Paginapunten",
   "nativeDashboardsLoopPages": "Pagina's doorlopend",
   "nativeDashboardsDefaultTab": "Standaardtabblad",

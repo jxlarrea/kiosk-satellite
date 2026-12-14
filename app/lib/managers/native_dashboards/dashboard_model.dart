@@ -345,6 +345,22 @@ int? ownScalePercent(Object? raw) => raw is num && raw.isFinite
     ? raw.round().clamp(ownScaleLeast, ownScaleMost)
     : null;
 
+/// The least and the most seconds a Markdown or Template card's own
+/// `refresh_interval` can be. Home Assistant renders a template that
+/// reads the time once a minute by itself.
+const templateRefreshLeast = 1;
+const templateRefreshMost = 60;
+
+/// The seconds between renders of the templates of a Markdown or Template
+/// card ([config]) that read the time, from its `refresh_interval`, or 0
+/// when it leaves them to Home Assistant.
+int templateRefreshSeconds(Map config) {
+  final raw = config['refresh_interval'];
+  return raw is num && raw.isFinite && raw >= templateRefreshLeast
+      ? raw.round().clamp(templateRefreshLeast, templateRefreshMost)
+      : 0;
+}
+
 class DashboardView {
   DashboardView._(this.raw, this.path, this.sections, this.header, this.footer);
 

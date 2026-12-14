@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -18,18 +19,24 @@ import 'card_picture.dart';
 /// Home Assistant renders it with [variables], kept current, and the rest
 /// as written. Plain words never reach Home Assistant. [builder] also gets
 /// the first error Home Assistant reported, for edit mode to show.
+///
+/// Home Assistant renders a template that reads the time once a minute.
+/// With [refreshSeconds] above 0 those are rendered again that often
+/// while the card shows, for a countdown that moves each second.
 class TemplatedBuilder extends StatefulWidget {
   const TemplatedBuilder({
     super.key,
     required this.manager,
     required this.fields,
     required this.variables,
+    this.refreshSeconds = 0,
     required this.builder,
   });
 
   final NativeDashboardManager manager;
   final Map<String, String> fields;
   final Map<String, Object?> variables;
+  final int refreshSeconds;
   final Widget Function(
     BuildContext context,
     Map<String, String> values,
@@ -47,10 +54,22 @@ class _TemplatedBuilderState extends State<TemplatedBuilder> {
       <String, ({String key, ValueListenable<TemplateResult?> value})>{};
   String _variables = '';
 
+  /// Asks for the templates again, every [TemplatedBuilder.refreshSeconds]
+  /// while the card shows.
+  Timer? _refresh;
+  bool _shown = true;
+
   @override
   void initState() {
     super.initState();
     _watch();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _shown = TickerMode.valuesOf(context).enabled;
+    _pace();
   }
 
   @override
@@ -61,12 +80,35 @@ class _TemplatedBuilderState extends State<TemplatedBuilder> {
       _release();
       _watch();
     }
+    if (old.refreshSeconds != widget.refreshSeconds) {
+      _refresh?.cancel();
+      _refresh = null;
+    }
+    _pace();
   }
 
   @override
   void dispose() {
+    _refresh?.cancel();
     _release();
     super.dispose();
+  }
+
+  /// Runs the refresh while the card shows, has an interval and holds a
+  /// template, and stops it otherwise.
+  void _pace() {
+    final seconds = widget.refreshSeconds;
+    if (!_shown || seconds <= 0 || _watched.isEmpty) {
+      _refresh?.cancel();
+      _refresh = null;
+      return;
+    }
+    _refresh ??= Timer.periodic(Duration(seconds: seconds), (_) {
+      // Once each: two fields of a card can hold the same template.
+      for (final key in {for (final w in _watched.values) w.key}) {
+        widget.manager.refreshTemplate(key);
+      }
+    });
   }
 
   void _watch() {
@@ -142,6 +184,7 @@ class MarkdownCard extends StatelessWidget {
       manager: scope.manager,
       fields: {'content': '${config['content'] ?? ''}'},
       variables: {'config': config},
+      refreshSeconds: scope.preview ? 0 : templateRefreshSeconds(config),
       builder: (context, values, error) {
         // An icon tag becomes an inline image of the mdi scheme, which
         // the image builder draws as the icon. Blank lines around the text
@@ -403,6 +446,7 @@ class TemplateCard extends StatelessWidget {
             f: config[f] as String,
       },
       variables: {'config': config, 'entity': ?entity},
+      refreshSeconds: scope.preview ? 0 : templateRefreshSeconds(config),
       builder: (context, v, error) {
         final m = scope.metrics, t = scope.theme;
         final iconColor = cardColor(t, v['icon_color']);

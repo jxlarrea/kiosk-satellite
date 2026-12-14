@@ -167,6 +167,7 @@
   "nativeDashboardsTabs": "Pestañas",
   "nativeDashboardsTabsHint": "Tarjetas bajo una fila de pestañas, una pestaña a la vez.",
   "nativeDashboardsAutoAdvance": "Avance automático",
+  "nativeDashboardsRefreshInterval": "Intervalo de actualización",
   "nativeDashboardsPageDots": "Puntos de página",
   "nativeDashboardsLoopPages": "Páginas en bucle",
   "nativeDashboardsDefaultTab": "Pestaña predeterminada",

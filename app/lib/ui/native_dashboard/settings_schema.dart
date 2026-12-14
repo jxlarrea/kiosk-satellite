@@ -353,6 +353,34 @@ List<SettingGroup> cardSettings(
           return set(key, text.trim().isEmpty ? null : text);
         },
       );
+  // How often Home Assistant renders a card's templates that read the
+  // time again. Auto leaves it to Home Assistant, which does once a
+  // minute. A number of seconds written by hand stays in the list.
+  SettingRow refreshInterval() {
+    final seconds = templateRefreshSeconds(card);
+    return SettingRow(
+      id: 'refresh_interval',
+      kind: 'select',
+      title: l.nativeDashboardsRefreshInterval,
+      value: '$seconds',
+      options: [
+        ('0', l.nativeDashboardsAuto),
+        for (final n in {
+          1,
+          5,
+          10,
+          30,
+          if (seconds > 0) seconds,
+        }.toList()..sort())
+          ('$n', '$n s'),
+      ],
+      apply: (v) {
+        final n = int.tryParse('${v ?? ''}') ?? 0;
+        return set('refresh_interval', n > 0 ? n : null);
+      },
+    );
+  }
+
   // A cover's own Open and Close buttons asking before they run: a switch
   // for each and, once one is on, the question of both. [raw] is the
   // `confirmation` of what draws the buttons and [store] puts a new one
@@ -549,6 +577,7 @@ List<SettingGroup> cardSettings(
         l.nativeDashboardsContent,
         placeholder: '## {{ now().strftime("%A") }}',
       ),
+      refreshInterval(),
     ],
     if (type == 'picture') ...[
       SettingRow(
@@ -777,6 +806,7 @@ List<SettingGroup> cardSettings(
         placeholder: "{{ states('sensor.temperature') }} °C",
       ),
       template('secondary', l.nativeDashboardsSecondaryInfo),
+      refreshInterval(),
     ],
     // A popup's icon in its header, the name a link opens it by and how
     // long it stays open on its own.

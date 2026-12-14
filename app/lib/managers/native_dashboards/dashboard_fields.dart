@@ -372,6 +372,14 @@ const _tapAndHold = <String, Field>{
 };
 
 const _fits = Field('s', values: ['cover', 'contain', 'fill']);
+
+/// The seconds between renders of a Markdown or Template card's
+/// templates that read the time.
+const _templateRefresh = Field(
+  'i',
+  min: templateRefreshLeast,
+  max: templateRefreshMost,
+);
 const _ends = Field('s', values: ['start', 'center', 'end']);
 const _clockFormat = Field('sn', values: ['12', '24'], numbersToo: true);
 
@@ -574,6 +582,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'title': _textOrNumber,
     'content': _textOrNumber,
     'text_only': _flag,
+    'refresh_interval': _templateRefresh,
   },
   'template': const {
     'entity': _entity,
@@ -588,6 +597,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'badge_color': _text,
     'layout': Field('s', values: ['horizontal', 'vertical']),
     'multiline_secondary': _flag,
+    'refresh_interval': _templateRefresh,
     'double_tap_action': _action,
     ..._tapAndHold,
   },

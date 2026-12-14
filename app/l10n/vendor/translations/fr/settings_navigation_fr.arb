@@ -167,6 +167,7 @@
   "nativeDashboardsTabs": "Onglets",
   "nativeDashboardsTabsHint": "Des cartes sous une rangée d'onglets, un onglet à la fois.",
   "nativeDashboardsAutoAdvance": "Défilement automatique",
+  "nativeDashboardsRefreshInterval": "Intervalle d'actualisation",
   "nativeDashboardsPageDots": "Points de page",
   "nativeDashboardsLoopPages": "Pages en boucle",
   "nativeDashboardsDefaultTab": "Onglet par défaut",

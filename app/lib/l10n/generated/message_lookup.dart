@@ -3643,6 +3643,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsTabs': (s) => s.nativeDashboardsTabs,
   'nativeDashboardsTabsHint': (s) => s.nativeDashboardsTabsHint,
   'nativeDashboardsAutoAdvance': (s) => s.nativeDashboardsAutoAdvance,
+  'nativeDashboardsRefreshInterval': (s) => s.nativeDashboardsRefreshInterval,
   'nativeDashboardsPageDots': (s) => s.nativeDashboardsPageDots,
   'nativeDashboardsLoopPages': (s) => s.nativeDashboardsLoopPages,
   'nativeDashboardsDefaultTab': (s) => s.nativeDashboardsDefaultTab,

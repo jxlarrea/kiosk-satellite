@@ -651,11 +651,17 @@ void main() {
           h24: false,
           manager: manager,
         ).firstWhere((g) => g.key == key).rows;
-    // A Template card: the entity first, then its lines, each a template.
+    // A Template card: the entity first, then its lines, each a template,
+    // and how often the ones that read the time are rendered again.
     var card = <String, Object?>{'type': 'template'};
     final general = group(card, 'general');
-    expect(general.map((r) => r.id), ['entity', 'primary', 'secondary']);
-    expect(general.skip(1).every((r) => r.kind == 'template'), isTrue);
+    expect(general.map((r) => r.id), [
+      'entity',
+      'primary',
+      'secondary',
+      'refresh_interval',
+    ]);
+    expect(general.skip(1).take(2).every((r) => r.kind == 'template'), isTrue);
     card = general[1].apply!("{{ states('sun.sun') }}");
     expect(card['primary'], "{{ states('sun.sun') }}");
     card = group(card, 'general')[1].apply!('  ');
@@ -667,7 +673,11 @@ void main() {
     // A Markdown card: a title over its content, on a card unless text
     // only.
     card = {'type': 'markdown'};
-    expect(group(card, 'general').map((r) => r.id), ['title', 'content']);
+    expect(group(card, 'general').map((r) => r.id), [
+      'title',
+      'content',
+      'refresh_interval',
+    ]);
     final background = group(
       card,
       'appearance',

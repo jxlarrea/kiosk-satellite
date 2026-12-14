@@ -358,6 +358,28 @@ Tap an entity in the list to give its marker its own name, icon and color. A das
 
 The map comes from Home Assistant, which serves OpenStreetMap's map to its own map card since 2026.9, so the kiosk needs no internet of its own. With an older Home Assistant, the card shows the zones and markers on a plain background, unless **Custom** points it at a tile server.
 
+### Markdown and Template cards
+
+A **Markdown** card shows text written in Markdown and a **Template** card shows an icon with two lines. Both take Home Assistant templates. Home Assistant renders them and sends each new result to the kiosk:
+
+- A template that reads an entity changes as soon as the entity does.
+- A template that reads the time, such as one with `now()`, changes once a minute.
+
+**Refresh interval** renders the templates that read the time again every 1, 5, 10 or 30 seconds, for text such as the time left on a timer. **Auto** leaves it to Home Assistant.
+
+```yaml
+type: markdown
+refresh_interval: 1
+content: >-
+  {% set end = state_attr('timer.laundry', 'finishes_at') %}
+  {{ ((as_datetime(end) - now()).total_seconds() | int | timestamp_custom('%M:%S', false)) if end else 'Idle' }}
+```
+
+- Home Assistant renders the template again at each refresh, so set an interval only on the cards that need one.
+- The templates are refreshed only while the card is on screen.
+- A template that reads no time is not refreshed. It already changes as soon as its entities do.
+- In a dashboard's file the key is `refresh_interval`, in whole seconds from 1 to 60.
+
 ### Separators
 
 A **Separator** sets cards apart. Its **Style** is a **Line** or an empty **Space** of the **Height** you pick.

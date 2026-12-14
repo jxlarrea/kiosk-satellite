@@ -339,15 +339,23 @@ class _FakeSocket extends DashboardHaSocket {
       final template = '${message['template']}';
       templates[template] = (onEvent, onError);
       _templateOf[handle] = template;
+      templateAsks.add(template);
     }
     return handle;
   }
+
+  /// Every template subscribed to, in order, one entry each time.
+  final templateAsks = <String>[];
 
   @override
   void unsubscribe(int handle) {
     unsubscribed.add(handle);
     final template = _templateOf.remove(handle);
-    if (template != null) templates.remove(template);
+    // A template asked again is subscribed to anew before the
+    // subscription it had closes.
+    if (template != null && !_templateOf.containsValue(template)) {
+      templates.remove(template);
+    }
   }
 
   @override
@@ -3657,6 +3665,96 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets('a Markdown card with a refresh interval asks again for a '
+        'template that reads the time', (tester) async {
+      const clock = "{{ (as_timestamp(now()) % 60) | int }} s";
+      const lights = "{{ states('light.office_cove_lights') }}";
+      final doc = officeDoc();
+      final view = (doc['views'] as List).first as Map;
+      ((view['sections'] as List).first as Map)['cards'] = [
+        {'type': 'markdown', 'content': clock, 'refresh_interval': 5},
+        {'type': 'markdown', 'content': lights, 'refresh_interval': 5},
+        // A template that reads the time on a card with no interval is
+        // left to Home Assistant.
+        {'type': 'markdown', 'content': '$clock '},
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      socket.connected.value = true;
+      addTearDown(() => socket.connected.value = false);
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(socket.templateAsks, [clock, lights, '$clock ']);
+      bool shows(String words) => find
+          .byWidgetPredicate(
+            (w) => w is RichText && w.text.toPlainText().contains(words),
+          )
+          .evaluate()
+          .isNotEmpty;
+      // Home Assistant says with each result whether the template reads
+      // the time.
+      socket.templates[clock]!.$1({
+        'result': '12 s',
+        'listeners': {
+          'all': false,
+          'domains': [],
+          'entities': [],
+          'time': true,
+        },
+      });
+      socket.templates['$clock ']!.$1({
+        'result': '12 s',
+        'listeners': {
+          'all': false,
+          'domains': [],
+          'entities': [],
+          'time': true,
+        },
+      });
+      socket.templates[lights]!.$1({
+        'result': 'on',
+        'listeners': {
+          'all': false,
+          'domains': [],
+          'entities': ['light.office_cove_lights'],
+          'time': false,
+        },
+      });
+      await tester.pump();
+      expect(shows('12 s'), isTrue);
+      // Not before the interval has passed.
+      await tester.pump(const Duration(seconds: 4));
+      expect(socket.templateAsks.length, 3);
+      await tester.pump(const Duration(seconds: 1));
+      // Only the clock template of the card with an interval: the new
+      // subscription opens, then the one before it closes.
+      expect(socket.templateAsks, [clock, lights, '$clock ', clock]);
+      expect(socket.unsubscribed.length, 1);
+      expect(socket.templates.containsKey(clock), isTrue);
+      socket.templates[clock]!.$1({
+        'result': '17 s',
+        'listeners': {
+          'all': false,
+          'domains': [],
+          'entities': [],
+          'time': true,
+        },
+      });
+      await tester.pump();
+      expect(shows('17 s'), isTrue);
+      await tester.pump(const Duration(seconds: 5));
+      expect(socket.templateAsks.where((t) => t == clock).length, 3);
+      // Nothing is asked while Home Assistant cannot be reached.
+      socket.connected.value = false;
+      await tester.pump(const Duration(seconds: 10));
+      expect(socket.templateAsks.where((t) => t == clock).length, 3);
+      socket.connected.value = true;
+      // A card taken off the screen stops asking.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 10));
+      expect(socket.templateAsks.where((t) => t == clock).length, 3);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('a Template card draws its templates and opens more info', (
       tester,

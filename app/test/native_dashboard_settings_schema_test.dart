@@ -1463,6 +1463,55 @@ void main() {
     expect(groups.any((g) => g.key == 'tab'), isFalse);
   });
 
+  testWidgets('a Markdown and a Template card set a refresh interval', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    for (final type in ['markdown', 'template']) {
+      var groups = cardSettings(context, {'type': type}, h24: false);
+      var refresh = row(groups, 'refresh_interval');
+      // Auto until one is picked, and Auto leaves nothing on the card.
+      expect(refresh.value, '0');
+      expect(refresh.options.map((o) => o.$1), ['0', '1', '5', '10', '30']);
+      expect(refresh.options.map((o) => o.$2).skip(1), [
+        '1 s',
+        '5 s',
+        '10 s',
+        '30 s',
+      ]);
+      expect(refresh.apply!('5')['refresh_interval'], 5);
+      expect(refresh.apply!('0').containsKey('refresh_interval'), isFalse);
+      // A number of seconds written by hand stays in the list.
+      groups = cardSettings(context, {
+        'type': type,
+        'refresh_interval': 2,
+      }, h24: false);
+      refresh = row(groups, 'refresh_interval');
+      expect(refresh.value, '2');
+      expect(refresh.options.map((o) => o.$1), [
+        '0',
+        '1',
+        '2',
+        '5',
+        '10',
+        '30',
+      ]);
+    }
+    // No other card has the row.
+    final tile = cardSettings(context, {
+      'type': 'tile',
+      'entity': 'light.desk',
+    }, h24: false);
+    expect(
+      tile.expand((g) => g.rows).any((r) => r.id == 'refresh_interval'),
+      isFalse,
+    );
+    expect(templateRefreshSeconds({'refresh_interval': 500}), 60);
+    expect(templateRefreshSeconds({'refresh_interval': 0}), 0);
+    expect(templateRefreshSeconds({'refresh_interval': '5'}), 0);
+    expect(templateRefreshSeconds({}), 0);
+  });
+
   testWidgets('a number row holds a typed number to its bounds', (
     tester,
   ) async {

@@ -2204,6 +2204,19 @@
       ]
     }
   },
+  "nativeDashboardsRefreshInterval": "Refresh interval",
+  "@nativeDashboardsRefreshInterval": {
+    "context": "Native Dashboards:Editor",
+    "description": "Markdown and Template card setting: how often Home Assistant renders the card's templates that read the time again, picked from a list of seconds. Auto leaves it to Home Assistant, once a minute.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "nativeDashboardsPageDots": "Page dots",
   "@nativeDashboardsPageDots": {
     "context": "Native Dashboards:Editor",
