@@ -617,22 +617,22 @@ class SendspinBridge(
         }
     }
 
-    private fun buildStatus(): Map<String, Any?> = mapOf(
-        "connected" to connected,
-        "paired" to (connected && paired),
-        "hasPairingRecord" to hasPairingRecord,
-        "serverName" to serverName,
-        "playbackState" to playbackState,
-        "title" to title,
-        "artist" to artist,
-        "album" to album,
-        "volume" to deviceVolumePct(),
-        "muted" to deviceMuted(),
-        "synced" to (session?.isTimeSynced ?: false),
+    private fun buildStatus(): Map<String, Any?> = buildMap {
+        put("connected", connected)
+        put("paired", connected && paired)
+        put("hasPairingRecord", hasPairingRecord)
+        put("serverName", serverName)
+        put("playbackState", playbackState)
+        if (title != null) put("title", title)
+        if (artist != null) put("artist", artist)
+        if (album != null) put("album", album)
+        put("volume", deviceVolumePct())
+        put("muted", deviceMuted())
+        put("synced", session?.isTimeSynced ?: false)
         // Pipeline health, for diagnosing stutter reports without an adb
         // cable: what the shell can see around the native engine.
-        "stats" to session?.buildStats(),
-    )
+        put("stats", session?.buildStats())
+    }
 
     // ==================================================================
     // Session events
@@ -652,8 +652,14 @@ class SendspinBridge(
             if (connected) {
                 if (serverName != null) this@SendspinBridge.serverName = serverName
                 mainHandler.removeCallbacks(discoveryRestart)
-            } else if (started && discoveryMode) {
-                scheduleDiscoveryRestart()
+            } else {
+                playbackState = null
+                title = null
+                artist = null
+                album = null
+                if (started && discoveryMode) {
+                    scheduleDiscoveryRestart()
+                }
             }
             media.onConnectionChanged(connected)
             emitState()

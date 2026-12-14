@@ -1184,6 +1184,10 @@ class SendspinManager extends Manager {
   /// Start Screensaver uses, with every refusal that has, marked as a
   /// session for the view so it ends when the view does.
   Future<void> showFullscreen() async {
+    if (nowPlaying.value == null && _remote == null && queued.value != null) {
+      _uiPlaying = false;
+      _setNowPlaying({..._status, 'playing': false});
+    }
     final now = nowPlaying.value;
     if (now == null) return;
     if (now['playing'] != true &&
@@ -1252,8 +1256,18 @@ class SendspinManager extends Manager {
   void _publishNowPlaying() {
     final connected = _status['connected'] == true;
     final hasTrack = _status['title'] != null;
+    final queuedCommands =
+        _status['supportedCommands'] ??
+        _localQueueSnapshot?['supportedCommands'];
     queued.value = connected && hasTrack
-        ? {..._status, 'playing': _playing}
+        ? {
+            ..._status,
+            if (queuedCommands != null)
+              'supportedCommands': _offered(queuedCommands),
+            'groupVolume': _localQueueSnapshot?['groupVolume'],
+            'groupMuted': _localQueueSnapshot?['groupMuted'],
+            'playing': _playing,
+          }
         : null;
     if (_playing) {
       _idleGrace?.cancel();
@@ -1305,6 +1319,7 @@ class SendspinManager extends Manager {
     // starts over, so the kiosk goes back to its own player first.
     await handoff.recover();
     nowPlaying.addListener(_remoteMediaChanged);
+    queued.addListener(_remoteMediaChanged);
     nowPlaying.addListener(_onTrackChanged);
     nowPlaying.addListener(_publishMediaSummary);
     _channel.setMethodCallHandler((call) async {
@@ -1866,7 +1881,9 @@ class SendspinManager extends Manager {
                 .cast<String, Object?>();
           } catch (_) {}
           final localCommands = _remote == null
-              ? live['supportedCommands'] ?? _status['supportedCommands']
+              ? (live['supportedCommands'] ??
+                    _status['supportedCommands'] ??
+                    _localQueueSnapshot?['supportedCommands'])
               : null;
           return CommandResult.ok({
             'enabled': _settings.get(defs.sendspinEnabled),
@@ -1879,7 +1896,10 @@ class SendspinManager extends Manager {
             if (_remote != null)
               'remotePlayer': _settings.get(defs.sendspinPlayerName),
             ..._status,
-            ...live,
+            for (final e in live.entries)
+              if (!const {'title', 'artist', 'album'}.contains(e.key) ||
+                  (_playing && e.value != null))
+                e.key: e.value,
             if (localCommands != null)
               'supportedCommands': _offered(localCommands),
             // A followed player's track over the local client's, which
@@ -1936,7 +1956,7 @@ class SendspinManager extends Manager {
             'play button when the music is. Nothing happens with no track '
             'loaded.',
         handler: (_) async {
-          if (nowPlaying.value == null) {
+          if (nowPlaying.value == null && queued.value == null) {
             return const CommandResult.fail('nothing to show');
           }
           await showFullscreen();
@@ -3102,6 +3122,7 @@ class SendspinManager extends Manager {
   Future<void> dispose() async {
     AirPlayManager.albumCoverAdded.removeListener(_onAirPlayCover);
     nowPlaying.removeListener(_remoteMediaChanged);
+    queued.removeListener(_remoteMediaChanged);
     nowPlaying.removeListener(_publishMediaSummary);
     _restartDebounce?.cancel();
     _pausedHoldTimer?.cancel();
@@ -3162,6 +3183,7 @@ class SendspinManager extends Manager {
         'receivedAt': DateTime.now().millisecondsSinceEpoch,
       };
       _uiPlaying = false;
+      _publishNowPlaying();
       _setNowPlaying({..._status, 'playing': false});
       log.info(
         name,
@@ -3182,19 +3204,41 @@ class SendspinManager extends Manager {
   /// Now Playing button reads.
   Future<bool> control(String command) async {
     if (command == 'toggle') {
-      command = nowPlaying.value?['playing'] == true ? 'pause' : 'play';
+      command =
+          (_remote == null ? _playing : nowPlaying.value?['playing'] == true)
+          ? 'pause'
+          : 'play';
     }
     if (_remote case final remote?) return remote.control(command);
     if (command == 'previous') _jumpSent();
+    // While the local stream is stopped, a Sendspin protocol player behind a
+    // Music Assistant universal player is not attached to the idle queue yet,
+    // so Sendspin's own controller command is ignored on the server.
+    if (!_playing &&
+        _status['playbackState'] != 'playing' &&
+        _watcher?.session != null) {
+      if (await _watcher!.control(command)) return true;
+    }
+    var ok = false;
     try {
-      return await _channel.invokeMethod<bool>('control', {
-            'command': command,
-          }) ??
+      ok =
+          await _channel.invokeMethod<bool>('control', {'command': command}) ??
           false;
     } catch (e) {
       log.warn(name, 'control $command failed: $e');
-      return false;
     }
+    if (!ok &&
+        !_playing &&
+        _maConfigured &&
+        _localMaPlayerId.isNotEmpty &&
+        const {'play', 'pause', 'stop', 'next', 'previous'}.contains(command)) {
+      final res = await _api().call(
+        'players/cmd/$command',
+        args: {'player_id': _localMaPlayerId},
+      );
+      ok = res.ok;
+    }
+    return ok;
   }
 
   /// The local player asked the server to jump within the track. The
@@ -3439,6 +3483,7 @@ class SendspinManager extends Manager {
             token: _settings.get(defs.sendspinMaToken),
             playerId: resolvedTarget,
             ownName: _settings.get(defs.sendspinLocalPlayerName),
+            includeIdleQueue: true,
             onSnapshot: _onWatchSnapshot,
             log: log,
             label: 'queue watcher',
@@ -3517,6 +3562,58 @@ class SendspinManager extends Manager {
         nowPlaying.value = {...nowPlaying.value!, 'repeat': repeat};
       }
     }
+    if (_remote == null && !_playing && snapshot['playing'] != true) {
+      final title = '${snapshot['title'] ?? ''}'.trim();
+      if (title.isNotEmpty) {
+        final sameTrack =
+            _status['title'] == title &&
+            '${_status['artist'] ?? ''}' == '${snapshot['artist'] ?? ''}';
+        final keepSessionArt = sameTrack && _sessionArtShown != null;
+        final posChanged =
+            snapshot['timeFresh'] == true &&
+            snapshot['positionMs'] is num &&
+            (_status['positionMs'] == null ||
+                ((snapshot['positionMs'] as num).toInt() -
+                            ((_status['positionMs'] as num?)?.toInt() ?? 0))
+                        .abs() >=
+                    1000);
+        if (!sameTrack || _status['title'] == null || posChanged) {
+          _status = {
+            for (final e in _status.entries)
+              if (!const {
+                'title',
+                'artist',
+                'album',
+                'artworkUrl',
+                'positionMs',
+                'durationMs',
+              }.contains(e.key))
+                e.key: e.value,
+            'title': title,
+            if ('${snapshot['artist'] ?? ''}'.isNotEmpty)
+              'artist': snapshot['artist'],
+            if ('${snapshot['album'] ?? ''}'.isNotEmpty)
+              'album': snapshot['album'],
+            if (keepSessionArt)
+              'artworkUrl': _sessionArtShown
+            else if ('${snapshot['artworkUrl'] ?? ''}'.isNotEmpty)
+              'artworkUrl': snapshot['artworkUrl'],
+            if (snapshot['positionMs'] is num)
+              'positionMs': (snapshot['positionMs'] as num).toInt(),
+            if (snapshot['durationMs'] is num)
+              'durationMs': (snapshot['durationMs'] as num).toInt(),
+            'receivedAt':
+                (snapshot['receivedAt'] as num?)?.toInt() ??
+                DateTime.now().millisecondsSinceEpoch,
+          };
+          if (snapshot['positionMs'] is num) {
+            _maPositionAt = DateTime.now().millisecondsSinceEpoch;
+          }
+          _publishNowPlaying();
+          unawaited(_refreshLyrics());
+        }
+      }
+    }
     final sig =
         '${snapshot['queueItemId']}|${snapshot['currentIndex']}|'
         '${snapshot['queueLength']}|$shuffle';
@@ -3533,7 +3630,7 @@ class SendspinManager extends Manager {
       _remote == null &&
       _watcher?.queueEmpty == true &&
       !_playing &&
-      nowPlaying.value != null;
+      (nowPlaying.value != null || queued.value != null);
 
   /// The queue cleared in Music Assistant: the stream merely ended, which
   /// read as a pause, and the last track sat on the card and the view
@@ -4282,7 +4379,10 @@ class SendspinManager extends Manager {
     _idleGrace = null;
     _uiPlaying = false;
     // A remote follower owns the card; a local restart must not blank it.
-    if (_remote == null) _setNowPlaying(null);
+    if (_remote == null) {
+      queued.value = null;
+      _setNowPlaying(null);
+    }
   }
 }
 

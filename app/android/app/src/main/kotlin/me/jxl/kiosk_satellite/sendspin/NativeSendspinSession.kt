@@ -549,6 +549,7 @@ class NativeSendspinSession(
         override fun onStreamStart(sampleRate: Int, channels: Int, bitDepth: Int) {
             val outDepth = if (bitDepth == 24) 32 else bitDepth
             Log.i(TAG, "Stream start sr=$sampleRate ch=$channels bd=$bitDepth (out=$outDepth)")
+            acquireWifiLock()
             // Only warm up AudioTrack when idle; a mid-stream format change
             // reconfigures inside onAudioWrite after the prior format drains.
             if (!output.isStarted && output.start(sampleRate, channels, outDepth)) {
@@ -575,6 +576,7 @@ class NativeSendspinSession(
             controlHandler.post { stopPositionPush() }
             anchor.setRunning(false, SystemClock.elapsedRealtime())
             output.pause()
+            releaseWifiLock()
             events.onStreamActiveChanged(false)
         }
 
@@ -643,6 +645,7 @@ class NativeSendspinSession(
                 controlHandler.post { stopPositionPush() }
                 anchor.setRunning(false, SystemClock.elapsedRealtime())
                 output.pause()
+                releaseWifiLock()
                 events.onStreamActiveChanged(false)
                 if (!destroyed.get() && serverUrl != null) {
                     controlHandler.post { scheduleReconnect() }
@@ -653,14 +656,8 @@ class NativeSendspinSession(
 
         override fun onPersistenceChanged() = events.onPersistenceChanged()
 
-        override fun onRequestHighPerformance() {
-            Log.d(TAG, "High-performance networking requested")
-            acquireWifiLock()
-        }
+        override fun onRequestHighPerformance() {}
 
-        override fun onReleaseHighPerformance() {
-            Log.d(TAG, "High-performance networking released")
-            releaseWifiLock()
-        }
+        override fun onReleaseHighPerformance() {}
     }
 }

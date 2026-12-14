@@ -36,6 +36,7 @@ class MaRemotePlayer implements RemotePlayer {
     required this.log,
     this.label = 'remote player',
     this.ownName = '',
+    this.includeIdleQueue = false,
     this.showInputs = false,
     this.showBluetooth = true,
   }) : _api = MusicAssistantApi(baseUrl: baseUrl, token: token);
@@ -48,6 +49,12 @@ class MaRemotePlayer implements RemotePlayer {
   /// Optional fallback display name when [playerId] is a Sendspin protocol id
   /// whose Music Assistant player id has not been resolved yet.
   final String ownName;
+
+  /// Whether an idle queue with a loaded current item still emits a paused
+  /// snapshot before any playback has been seen. Enabled for the local
+  /// player's queue watcher so Overview and dashboard media cards keep the
+  /// queued track after a restart without raising the floating card.
+  final bool includeIdleQueue;
 
   /// Whether a TV or line-in input shows as a card named for the input.
   /// Off, the room reads as idle while one plays, so a soundbar under a
@@ -215,6 +222,8 @@ class MaRemotePlayer implements RemotePlayer {
 
   String get ownerPlayerId => _ownerId;
 
+  String get _queuePlayerId => _ownerId.isNotEmpty ? _ownerId : effectivePlayerId;
+
   bool _isStale(MaSession session) => _stopped || !identical(_session, session);
 
   /// The queue currently followed — a synced player's active queue is
@@ -361,6 +370,11 @@ class MaRemotePlayer implements RemotePlayer {
       queue = await session.send('player_queues/get_active_queue', {
         'player_id': effectivePlayerId,
       });
+      if (queue == null && _ownerId.isNotEmpty && !_isStale(session)) {
+        queue = await session.send('player_queues/get_active_queue', {
+          'player_id': _ownerId,
+        });
+      }
     } catch (e) {
       if (_isStale(session)) return;
       log.warn(_name, '$label queue lookup failed: $e');
@@ -369,7 +383,7 @@ class MaRemotePlayer implements RemotePlayer {
     publishQueue(queue);
   }
 
-  /// Lightweight queue-only read for periodic playback timing checks; player
+  /// Lightweight queue-only read for periodic playback timing checks. Player
   /// state changes already stream over player_updated events.
   Future<void> pollQueue() async {
     final session = _session;
@@ -380,6 +394,11 @@ class MaRemotePlayer implements RemotePlayer {
       queue = await session.send('player_queues/get_active_queue', {
         'player_id': effectivePlayerId,
       });
+      if (queue == null && _ownerId.isNotEmpty && !_isStale(session)) {
+        queue = await session.send('player_queues/get_active_queue', {
+          'player_id': _ownerId,
+        });
+      }
     } catch (e) {
       if (_isStale(session)) return;
       log.warn(_name, '$label queue poll failed: $e');
@@ -627,7 +646,7 @@ class MaRemotePlayer implements RemotePlayer {
     if (session == null || !_transport.contains(command)) return false;
     try {
       await session.send('players/cmd/$command', {
-        'player_id': effectivePlayerId,
+        'player_id': _queuePlayerId,
       });
       return true;
     } catch (e) {
@@ -690,7 +709,7 @@ class MaRemotePlayer implements RemotePlayer {
     if (session == null) return false;
     try {
       await session.send('players/cmd/seek', {
-        'player_id': effectivePlayerId,
+        'player_id': _queuePlayerId,
         'position': (positionMs / 1000).round(),
       });
       return true;
@@ -889,6 +908,11 @@ class MaRemotePlayer implements RemotePlayer {
         if (_usingPlayerMedia || _hasExternalSource) {
           _publishSnapshot(preservePosition: true);
         }
+        _refreshDebounce?.cancel();
+        _refreshDebounce = Timer(
+          const Duration(milliseconds: 400),
+          () => unawaited(refresh()),
+        );
       case 'player_removed'
           when objectId == effectivePlayerId || objectId == playerId:
         _player = null;
@@ -913,7 +937,8 @@ class MaRemotePlayer implements RemotePlayer {
   void _publishSnapshot({bool preservePosition = false}) {
     final queue = _queue;
     final snap = queueTrackSnapshot(
-      _hasExternalSource || (queue is Map && queue['active'] == false)
+      _hasExternalSource ||
+              (queue is Map && queue['active'] == false && _playerMediaActive)
           ? null
           : queue,
       webBase: musicAssistantWebUrl(_api.baseUrl),
@@ -928,7 +953,8 @@ class MaRemotePlayer implements RemotePlayer {
     }
     final playing = snap['state'] == 'playing';
     if (playing) _sawPlayback = true;
-    final show = playing || snap['state'] == 'paused' || _sawPlayback;
+    final show =
+        includeIdleQueue || playing || snap['state'] == 'paused' || _sawPlayback;
     if (!show) {
       _emit(null);
       return;
@@ -1001,8 +1027,24 @@ class MaRemotePlayer implements RemotePlayer {
         source != _queueId &&
         source != effectivePlayerId &&
         source != playerId &&
+        (_ownerId.isEmpty || source != _ownerId) &&
         source != _player?['synced_to'] &&
         source != _player?['active_group'];
+  }
+
+  /// Whether [_player] actively plays or holds paused media outside the queue,
+  /// so an inactive queue must yield to [_publishPlayerMedia].
+  bool get _playerMediaActive {
+    final player = _player;
+    if (player == null || player['available'] == false) return false;
+    final state = player['playback_state'] ?? player['state'];
+    if (state != 'playing' && state != 'paused') return false;
+    if (inputOf(player['active_source']) != null) return showInputs;
+    if (!showBluetooth && bluetoothOf(player, [_owner, _sourceHolder])) {
+      return false;
+    }
+    final media = player['current_media'];
+    return media is Map && '${media['title'] ?? ''}'.trim().isNotEmpty;
   }
 
   /// The position and the time it was measured at, both from one place.
