@@ -3347,6 +3347,13 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'mediaFlac': (s) => s.mediaFlac,
   'mediaOpus': (s) => s.mediaOpus,
   'mediaPcm': (s) => s.mediaPcm,
+  'settingSendspinRequirePairingTitle': (s) =>
+      s.settingSendspinRequirePairingTitle,
+  'settingSendspinRequirePairingDescription': (s) =>
+      s.settingSendspinRequirePairingDescription,
+  'mediaSendspinPairingTokenTitle': (s) => s.mediaSendspinPairingTokenTitle,
+  'mediaSendspinPairingTokenHint': (s) => s.mediaSendspinPairingTokenHint,
+  'mediaSendspinPairingTokenStored': (s) => s.mediaSendspinPairingTokenStored,
   'settingSendspinSonosGroupVolumeTitle': (s) =>
       s.settingSendspinSonosGroupVolumeTitle,
   'settingSendspinSonosGroupVolumeDescription': (s) =>

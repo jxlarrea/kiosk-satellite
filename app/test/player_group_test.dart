@@ -189,6 +189,39 @@ void main() {
       expect(MusicAssistantApi.standsFor(byId['up9498417e']!, ''), isFalse);
     });
 
+    test('a Music Assistant 2.11 pl player matches X25519 protocol ids and '
+        'legacy_ids', () {
+      const x25519Id = '9kT7xV1_mP3qR8wN2zL5aB4cD6eF0gH1iJ2kL3mN4oP';
+      final byId = <String, Map<Object?, Object?>>{
+        'pl8f12ab34cd56': {
+          'player_id': 'pl8f12ab34cd56',
+          'name': 'Tablet S8',
+          'provider': 'sendspin--main',
+          'legacy_ids': ['up9498417e', 'sendspin--b9d9137b42c0'],
+          'protocols': [
+            {'protocol_id': x25519Id, 'protocol_domain': 'sendspin'},
+          ],
+        },
+        'pl001122334455': {
+          'player_id': 'pl001122334455',
+          'name': 'Echo Dot',
+          'provider': 'sendspin--main',
+          'protocols': [
+            {'protocol_id': 'other_id', 'protocol_domain': 'sendspin'},
+          ],
+        },
+      };
+      expect(MusicAssistantApi.ownPlayerId(byId, x25519Id), 'pl8f12ab34cd56');
+      expect(
+        MusicAssistantApi.ownPlayerId(byId, 'up9498417e'),
+        'pl8f12ab34cd56',
+      );
+      expect(
+        MusicAssistantApi.ownPlayerId(byId, 'b9d9137b42c0'),
+        'pl8f12ab34cd56',
+      );
+    });
+
     test('a player the list lacks is named with what the list holds', () async {
       final api = _ListingApi(players);
       expect(await api.fetchGroup('tablet-x'), isNull);

@@ -35,6 +35,7 @@ class MaRemotePlayer implements RemotePlayer {
     required this.onSnapshot,
     required this.log,
     this.label = 'remote player',
+    this.ownName = '',
     this.showInputs = false,
     this.showBluetooth = true,
   }) : _api = MusicAssistantApi(baseUrl: baseUrl, token: token);
@@ -43,6 +44,10 @@ class MaRemotePlayer implements RemotePlayer {
   /// or the watcher that keeps the local player's queue state (shuffle,
   /// the queue panel) in step with Music Assistant.
   final String label;
+
+  /// Optional fallback display name when [playerId] is a Sendspin protocol id
+  /// whose Music Assistant player id has not been resolved yet.
+  final String ownName;
 
   /// Whether a TV or line-in input shows as a card named for the input.
   /// Off, the room reads as idle while one plays, so a soundbar under a
@@ -151,19 +156,29 @@ class MaRemotePlayer implements RemotePlayer {
 
   @override
   Future<RemoteGroup?> fetchGroup() async {
-    final group = await _api.fetchGroup(playerId);
+    final api = MusicAssistantApi(
+      baseUrl: _api.baseUrl,
+      token: _api.token,
+      session: session,
+    );
+    final group = await api.fetchGroup(effectivePlayerId, ownName: ownName);
     if (group != null) {
       _leaderId = group.leaderId;
     } else {
-      log.warn(_name, '$label group read failed: ${_api.groupProblem}');
+      log.warn(_name, '$label group read failed: ${api.groupProblem}');
     }
     return group;
   }
 
   @override
   Future<bool> setGrouped(String id, bool grouped) async {
-    final error = await _api.setGrouped(
-      leaderId: _leaderId.isNotEmpty ? _leaderId : playerId,
+    final api = MusicAssistantApi(
+      baseUrl: _api.baseUrl,
+      token: _api.token,
+      session: session,
+    );
+    final error = await api.setGrouped(
+      leaderId: _leaderId.isNotEmpty ? _leaderId : effectivePlayerId,
       memberId: id,
       grouped: grouped,
     );
@@ -182,8 +197,25 @@ class MaRemotePlayer implements RemotePlayer {
   HttpClient? _client;
   WebSocket? _socket;
   MaSession? _session;
+  bool _authenticated = false;
   Timer? _retry;
   int _attempts = 0;
+
+  /// The authenticated WebSocket session when open, for sharing one-shot API
+  /// calls without opening extra connections.
+  MaSession? get session => _authenticated ? _session : null;
+
+  /// The Music Assistant player id resolved for [playerId] when [playerId] is
+  /// a Sendspin protocol id rather than a top-level player id.
+  String _resolvedId = '';
+  bool _resolvedAttempted = false;
+
+  String get effectivePlayerId =>
+      _resolvedId.isNotEmpty ? _resolvedId : playerId;
+
+  String get ownerPlayerId => _ownerId;
+
+  bool _isStale(MaSession session) => _stopped || !identical(_session, session);
 
   /// The queue currently followed — a synced player's active queue is
   /// another player's, so it is whatever the last lookup answered, not
@@ -276,28 +308,84 @@ class MaRemotePlayer implements RemotePlayer {
   Future<void> refresh() async {
     final session = _session;
     if (session == null) return;
+    Object? player;
+    try {
+      player = await session.send('players/get', {
+        'player_id': effectivePlayerId,
+      });
+    } catch (e) {
+      if (_isStale(session)) return;
+      if (_resolvedId.isNotEmpty || _resolvedAttempted) {
+        log.warn(_name, '$label player lookup failed: $e');
+      }
+    }
+    if (_isStale(session)) return;
+    if (player is! Map && _resolvedId.isEmpty && !_resolvedAttempted) {
+      _resolvedAttempted = true;
+      try {
+        final players = await session.send('players/all', const {});
+        if (players is List) {
+          final found = MusicAssistantApi.ownPlayerId(
+            {
+              for (final p in players)
+                if (p is Map) '${p['player_id'] ?? ''}': p,
+            },
+            playerId,
+            ownName: ownName,
+          );
+          if (found.isNotEmpty && found != playerId) {
+            _resolvedId = found;
+            log.info(_name, '$label: resolved $playerId to $found');
+            player = await session.send('players/get', {'player_id': found});
+          }
+        }
+      } catch (e) {
+        if (_isStale(session)) return;
+        log.warn(_name, '$label player id resolution failed: $e');
+      }
+    }
+    if (_isStale(session)) return;
+    if (player is Map) {
+      _player = player;
+      _readVolume(player);
+      _readMembers(player);
+      await _readGroup(session, player);
+      if (_isStale(session)) return;
+      await _readOwner(session, player);
+      if (_isStale(session)) return;
+      await _readSourceHolder(session, player);
+      if (_isStale(session)) return;
+    }
     Object? queue;
     try {
       queue = await session.send('player_queues/get_active_queue', {
-        'player_id': playerId,
+        'player_id': effectivePlayerId,
       });
     } catch (e) {
+      if (_isStale(session)) return;
       log.warn(_name, '$label queue lookup failed: $e');
     }
+    if (_isStale(session)) return;
+    publishQueue(queue);
+  }
+
+  /// Lightweight queue-only read for periodic playback timing checks; player
+  /// state changes already stream over player_updated events.
+  Future<void> pollQueue() async {
+    final session = _session;
+    if (session == null) return;
+    if (_player == null || _usingPlayerMedia) return refresh();
+    Object? queue;
     try {
-      final player = await session.send('players/get', {'player_id': playerId});
-      if (player is Map) {
-        _player = player;
-        _readVolume(player);
-        _readMembers(player);
-        await _readGroup(session, player);
-        await _readOwner(session, player);
-        await _readSourceHolder(session, player);
-      }
+      queue = await session.send('player_queues/get_active_queue', {
+        'player_id': effectivePlayerId,
+      });
     } catch (e) {
-      log.warn(_name, '$label player lookup failed: $e');
+      if (_isStale(session)) return;
+      log.warn(_name, '$label queue poll failed: $e');
+      return;
     }
-    if (_stopped || !identical(_session, session)) return;
+    if (_isStale(session)) return;
     publishQueue(queue);
   }
 
@@ -315,10 +403,11 @@ class MaRemotePlayer implements RemotePlayer {
         final players = await session.send('players/all', const {});
         _ownerId = players is List ? ownerOf(players, playerId) : '';
       }
-      if (_ownerId.isEmpty) return;
+      if (_ownerId.isEmpty || _isStale(session)) return;
       final owner = await session.send('players/get', {'player_id': _ownerId});
       _owner = owner is Map ? owner : null;
     } catch (e) {
+      if (_isStale(session)) return;
       log.warn(_name, '$label owner lookup failed: $e');
     }
   }
@@ -333,7 +422,9 @@ class MaRemotePlayer implements RemotePlayer {
     final media = player['current_media'];
     if (media is! Map || media['media_type'] != 'audio_source') return '';
     final id = '${media['source_id'] ?? ''}';
-    return id == playerId || id == _ownerId ? '' : id;
+    return id == effectivePlayerId || id == playerId || id == _ownerId
+        ? ''
+        : id;
   }
 
   /// Follow the player that holds the live source [player] plays (see
@@ -349,6 +440,7 @@ class MaRemotePlayer implements RemotePlayer {
       final holder = await session.send('players/get', {'player_id': id});
       _sourceHolder = holder is Map ? holder : null;
     } catch (e) {
+      if (_isStale(session)) return;
       log.warn(_name, '$label source holder lookup failed: $e');
     }
   }
@@ -403,8 +495,10 @@ class MaRemotePlayer implements RemotePlayer {
     final synced = '${player['synced_to'] ?? ''}';
     if (synced.isNotEmpty) return synced;
     final members = player['group_members'];
-    return members is List && members.any((m) => '$m' != playerId)
-        ? playerId
+    final self = effectivePlayerId;
+    return members is List &&
+            members.any((m) => '$m' != self && '$m' != playerId)
+        ? self
         : '';
   }
 
@@ -415,10 +509,11 @@ class MaRemotePlayer implements RemotePlayer {
     Object? leader = player;
     if (_groupLeader.isEmpty) {
       leader = null;
-    } else if (_groupLeader != playerId) {
+    } else if (_groupLeader != effectivePlayerId && _groupLeader != playerId) {
       try {
         leader = await session.send('players/get', {'player_id': _groupLeader});
       } catch (e) {
+        if (_isStale(session)) return;
         log.warn(_name, '$label group leader lookup failed: $e');
         leader = null;
       }
@@ -458,7 +553,7 @@ class MaRemotePlayer implements RemotePlayer {
     final level = percent.clamp(0, 100);
     try {
       await session.send('players/cmd/group_volume', {
-        'player_id': playerId,
+        'player_id': effectivePlayerId,
         'volume_level': level,
       });
     } catch (e) {
@@ -480,7 +575,7 @@ class MaRemotePlayer implements RemotePlayer {
     if (session == null) return false;
     try {
       await session.send('players/cmd/group_volume_mute', {
-        'player_id': playerId,
+        'player_id': effectivePlayerId,
         'muted': muted,
       });
     } catch (e) {
@@ -514,7 +609,7 @@ class MaRemotePlayer implements RemotePlayer {
     if (session == null) return false;
     try {
       await session.send('players/cmd/volume_mute', {
-        'player_id': playerId,
+        'player_id': effectivePlayerId,
         'muted': muted,
       });
       return true;
@@ -531,7 +626,9 @@ class MaRemotePlayer implements RemotePlayer {
     final session = _session;
     if (session == null || !_transport.contains(command)) return false;
     try {
-      await session.send('players/cmd/$command', {'player_id': playerId});
+      await session.send('players/cmd/$command', {
+        'player_id': effectivePlayerId,
+      });
       return true;
     } catch (e) {
       log.warn(_name, 'remote $command failed: $e');
@@ -593,7 +690,7 @@ class MaRemotePlayer implements RemotePlayer {
     if (session == null) return false;
     try {
       await session.send('players/cmd/seek', {
-        'player_id': playerId,
+        'player_id': effectivePlayerId,
         'position': (positionMs / 1000).round(),
       });
       return true;
@@ -611,7 +708,7 @@ class MaRemotePlayer implements RemotePlayer {
     if (session == null) return false;
     try {
       await session.send('players/cmd/volume_set', {
-        'player_id': playerId,
+        'player_id': effectivePlayerId,
         'volume_level': percent.clamp(0, 100),
       });
       return true;
@@ -643,11 +740,13 @@ class MaRemotePlayer implements RemotePlayer {
       final session = MaSession(socket, onEvent: handleEvent, onDone: _onDone);
       _session = session;
       await session.send('auth', {'token': _api.token});
+      _authenticated = true;
       _attempts = 0;
       log.info(_name, '$label: following $playerId');
       await _readProviderNames(session);
       await refresh();
     } catch (e) {
+      if (_stopped) return;
       log.warn(_name, '$label connect failed: $e');
       await _close();
       _scheduleRetry();
@@ -665,6 +764,7 @@ class MaRemotePlayer implements RemotePlayer {
             '${p['instance_id']}': '${p['name']}',
       };
     } catch (e) {
+      if (_isStale(session)) return;
       log.warn(_name, '$label provider lookup failed: $e');
     }
   }
@@ -693,8 +793,11 @@ class MaRemotePlayer implements RemotePlayer {
     final client = _client;
     _socket = null;
     _session = null;
+    _authenticated = false;
     _client = null;
     _player = null;
+    _resolvedId = '';
+    _resolvedAttempted = false;
     _owner = null;
     _ownerId = '';
     _sourceHolder = null;
@@ -741,7 +844,8 @@ class MaRemotePlayer implements RemotePlayer {
             'timeFresh': true,
           });
         }
-      case 'player_updated' when objectId == playerId:
+      case 'player_updated'
+          when objectId == effectivePlayerId || objectId == playerId:
         // External sources report track changes here without queue events.
         // Publish their metadata now and refresh the queue for handoffs.
         if (data is Map) _player = data;
@@ -752,7 +856,9 @@ class MaRemotePlayer implements RemotePlayer {
         // leader.
         if (data is Map) {
           final leader = _leaderOf(data);
-          if (leader.isEmpty || leader == playerId) {
+          if (leader.isEmpty ||
+              leader == effectivePlayerId ||
+              leader == playerId) {
             _groupLeader = leader;
             _readGroupVolume(leader.isEmpty ? null : data);
           }
@@ -783,7 +889,8 @@ class MaRemotePlayer implements RemotePlayer {
         if (_usingPlayerMedia || _hasExternalSource) {
           _publishSnapshot(preservePosition: true);
         }
-      case 'player_removed' when objectId == playerId:
+      case 'player_removed'
+          when objectId == effectivePlayerId || objectId == playerId:
         _player = null;
         _queue = null;
         _queueId = '';
@@ -892,6 +999,7 @@ class MaRemotePlayer implements RemotePlayer {
     // while get_active_queue resolves the leader's or parent's queue.
     return source.isNotEmpty &&
         source != _queueId &&
+        source != effectivePlayerId &&
         source != playerId &&
         source != _player?['synced_to'] &&
         source != _player?['active_group'];

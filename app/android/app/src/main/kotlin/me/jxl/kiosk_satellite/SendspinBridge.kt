@@ -8,7 +8,9 @@ import android.os.Looper
 import android.util.Log
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
 import me.jxl.kiosk_satellite.sendspin.NativeSendspinSession
+import me.jxl.kiosk_satellite.sendspin.SendspinIdentityStore
 import me.jxl.kiosk_satellite.sendspin.SendspinMediaSession
 import me.jxl.kiosk_satellite.sendspin.discovery.NsdDiscoveryManager
 import me.jxl.kiosk_satellite.sendspin.network.WebSocketUrlBuilder
@@ -63,6 +65,7 @@ class SendspinBridge(
 
     private val channel = MethodChannel(messenger, "kiosk_satellite/sendspin")
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val storageDir = File(context.noBackupFilesDir, "sendspin")
 
     private val versionName: String = try {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "unknown"
@@ -78,6 +81,9 @@ class SendspinBridge(
 
     // Status mirrors for getStatus / event payloads
     @Volatile private var connected = false
+    @Volatile private var paired = false
+    @Volatile private var hasPairingRecord = false
+    @Volatile private var pairingToken = ""
     @Volatile private var serverName: String? = null
     @Volatile private var playbackState: String? = null
     @Volatile private var supportedCommands: List<String> = emptyList()
@@ -98,6 +104,7 @@ class SendspinBridge(
     @Volatile private var lastPlaying = false
     @Volatile private var syncOffsetMs = 0L
     @Volatile private var masterVolume = false
+    @Volatile private var requirePairing = false
 
     @Volatile private var lastReportedVolume = -1
     @Volatile private var lastReportedMuted = false
@@ -187,11 +194,28 @@ class SendspinBridge(
                     val serverUrl = call.argument<String>("serverUrl")
                     val playerName = call.argument<String>("playerName") ?: "Kiosk Satellite"
                     val clientId = call.argument<String>("clientId") ?: "kiosk-satellite"
+                    val resetIdentity = call.argument<Boolean>("resetIdentity") ?: false
+                    val restoreIdentity = call.argument<Boolean>("restoreIdentity") ?: false
+                    val identityState = call.argument<String>("identityState") ?: ""
                     val preferredCodec =
                         (call.argument<String>("preferredCodec") ?: "flac").lowercase()
                     syncOffsetMs = (call.argument<Number>("syncOffsetMs") ?: 0).toLong()
                     masterVolume = call.argument<Boolean>("masterVolume") ?: false
-                    startSession(serverUrl, playerName, clientId, preferredCodec)
+                    requirePairing = call.argument<Boolean>("requirePairing") ?: false
+                    val startedInfo = startSession(
+                        serverUrl = serverUrl,
+                        playerName = playerName,
+                        clientId = clientId,
+                        resetIdentity = resetIdentity,
+                        restoreIdentity = restoreIdentity,
+                        identityState = identityState,
+                        preferredCodec = preferredCodec,
+                    )
+                    result.success(startedInfo)
+                }
+                "setRequirePairing" -> {
+                    requirePairing = call.argument<Boolean>("enabled") ?: false
+                    session?.setRequirePairing(requirePairing)
                     result.success(true)
                 }
                 // Applied live, no session restart: a slider being tuned by
@@ -289,26 +313,44 @@ class SendspinBridge(
         serverUrl: String?,
         playerName: String,
         clientId: String,
+        resetIdentity: Boolean,
+        restoreIdentity: Boolean,
+        identityState: String,
         preferredCodec: String,
-    ) {
+    ): Map<String, Any?> {
         if (started) stopSession()
         started = true
 
+        if (resetIdentity) {
+            runCatching { storageDir.deleteRecursively() }
+        } else if (
+            identityState.isNotEmpty() &&
+            (restoreIdentity || !SendspinIdentityStore.keypairMatches(storageDir, identityState))
+        ) {
+            if (SendspinIdentityStore.restore(storageDir, identityState)) {
+                Log.i(TAG, "start: restored Sendspin identity state from backup")
+            }
+        }
+
         val newSession = NativeSendspinSession(
             context = context,
+            persistenceDir = storageDir,
             playerName = playerName,
-            clientId = clientId,
             preferredCodec = preferredCodec,
             softwareVersion = versionName,
             initialSyncOffsetMs = syncOffsetMs,
             initialDuckFactor = duckFactor,
             initialMediaGain = VolumeController.mediaGain,
+            initialRequirePairing = requirePairing,
             events = SessionEvents(),
         )
         newSession.publishVolume(deviceVolumePct(), deviceMuted())
         lastReportedVolume = deviceVolumePct()
         lastReportedMuted = deviceMuted()
         session = newSession
+        pairingToken = newSession.pairingToken
+        val snap = SendspinIdentityStore.snapshot(storageDir, pairingToken)
+        hasPairingRecord = snap.hasPairingRecord
         // Dart shows the master from these reports, so it needs the first
         // one before anything moves.
         if (masterVolume) emitVolume()
@@ -327,6 +369,13 @@ class SendspinBridge(
         }
 
         registerNetworkCallback()
+        return mapOf(
+            "clientId" to newSession.clientId.ifEmpty { clientId },
+            "pairingToken" to pairingToken,
+            "paired" to false,
+            "hasPairingRecord" to hasPairingRecord,
+            "identityState" to snap.json,
+        )
     }
 
     private fun stopSession() {
@@ -342,6 +391,7 @@ class SendspinBridge(
         session = null
 
         connected = false
+        paired = false
         serverName = null
         playbackState = null
         title = null
@@ -549,6 +599,8 @@ class SendspinBridge(
             "stateChanged",
             mapOf(
                 "connected" to connected,
+                "paired" to (connected && paired),
+                "hasPairingRecord" to hasPairingRecord,
                 "serverName" to serverName,
                 "playbackState" to playbackState,
                 "synced" to (session?.isTimeSynced ?: false),
@@ -567,6 +619,8 @@ class SendspinBridge(
 
     private fun buildStatus(): Map<String, Any?> = mapOf(
         "connected" to connected,
+        "paired" to (connected && paired),
+        "hasPairingRecord" to hasPairingRecord,
         "serverName" to serverName,
         "playbackState" to playbackState,
         "title" to title,
@@ -592,8 +646,9 @@ class SendspinBridge(
      */
     private inner class SessionEvents : NativeSendspinSession.Events {
 
-        override fun onConnectionChanged(connected: Boolean, serverName: String?) {
+        override fun onConnectionChanged(connected: Boolean, paired: Boolean, serverName: String?) {
             this@SendspinBridge.connected = connected
+            this@SendspinBridge.paired = connected && paired
             if (connected) {
                 if (serverName != null) this@SendspinBridge.serverName = serverName
                 mainHandler.removeCallbacks(discoveryRestart)
@@ -601,6 +656,22 @@ class SendspinBridge(
                 scheduleDiscoveryRestart()
             }
             media.onConnectionChanged(connected)
+            emitState()
+        }
+
+        override fun onPersistenceChanged() {
+            val snap = SendspinIdentityStore.snapshot(storageDir, pairingToken)
+            hasPairingRecord = snap.hasPairingRecord
+            if (snap.json.isNotEmpty()) {
+                emit(
+                    "identityChanged",
+                    mapOf(
+                        "identityState" to snap.json,
+                        "hasPairingRecord" to snap.hasPairingRecord,
+                        "pairingToken" to pairingToken,
+                    ),
+                )
+            }
             emitState()
         }
 

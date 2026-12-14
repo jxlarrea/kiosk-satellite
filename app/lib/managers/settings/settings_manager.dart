@@ -1313,6 +1313,8 @@ class SettingsManager extends Manager {
     }
     final importedName = map.remove(deviceName.key);
     final importedPlayer = map.remove(sendspinClientId.key);
+    final importedSendspinIdentity = map.remove(sendspinIdentityState.key);
+    map.remove(sendspinRequirePairing.key);
     final importedNode = map.remove(esphomeNodeName.key);
     final importedHost = map.remove(deviceHostname.key);
     if (importedName is String &&
@@ -1320,10 +1322,17 @@ class SettingsManager extends Manager {
         get(deviceName) == importedName) {
       await set(deviceName, '');
     }
-    if (importedPlayer is String &&
-        importedPlayer.isNotEmpty &&
-        get(sendspinClientId) == importedPlayer) {
+    final inheritedSendspin =
+        (importedPlayer is String &&
+            importedPlayer.isNotEmpty &&
+            get(sendspinClientId) == importedPlayer) ||
+        (importedSendspinIdentity is String &&
+            importedSendspinIdentity.isNotEmpty &&
+            get(sendspinIdentityState) == importedSendspinIdentity);
+    if (inheritedSendspin) {
       await set(sendspinClientId, '');
+      await set(sendspinIdentityState, '');
+      await set(sendspinRequirePairing, false);
     }
     if (importedNode is String &&
         importedNode.isNotEmpty &&

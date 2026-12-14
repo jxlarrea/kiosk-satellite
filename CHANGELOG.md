@@ -2,6 +2,14 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Added
+- **Sendspin server pairing.** **Settings > Media Player > Sendspin Player** now includes a copyable **Pairing token** (`SP:...`) for Music Assistant's **Reconfigure Player** pairing flow, live paired status and a **Require pairing** switch that limits playback to paired Sendspin servers. **Require pairing** applies live and stays per device in Fleet Management. Full configuration backups include the player's cryptographic identity and pairing records, so importing a backup with **Adopt device identity** enabled restores the same player and pairing in Music Assistant, while importing as a clone leaves them out so the second device generates its own player identity.
+
+### Changed
+- **Sendspin 1.0, Music Assistant 2.11 compatibility and lower playback overhead.** The native Sendspin engine is updated to Sendspin 1.0 with Noise KKpsk2 transport encryption and outbound-only connections. Music Assistant player discovery, queue watching and group matching now support Music Assistant 2.11 `pl` player IDs, `legacy_ids` and `protocols` alongside older `universal_player` setups while reusing one authenticated WebSocket session and lightweight 5-second queue time polls. Playback on Android aligns presentation timestamps on `CLOCK_MONOTONIC_RAW`, parks the feedback thread while idle, reuses one direct PCM staging buffer including 24-bit audio, holds a low-latency Wi-Fi lock during clock synchronization bursts and raises the cover art slot limit to 1 MB for high-DPI tablet screens.
+
 ## v2026.12.17 - 2026-12-13
 
 ### Added

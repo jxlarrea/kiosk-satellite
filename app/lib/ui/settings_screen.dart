@@ -37,7 +37,8 @@ import '../managers/kiosk/drawer_items.dart';
 import '../managers/settings/definitions.dart';
 import '../managers/person/person_sensor_manager.dart' show LogAccess;
 import '../managers/sendspin/session_player.dart' show SessionPlayer;
-import '../managers/sendspin/sendspin_manager.dart' show SendspinManager;
+import '../managers/sendspin/sendspin_manager.dart'
+    show SendspinManager, SendspinPairingInfo;
 import '../managers/music_library/library_hidden.dart';
 import '../managers/music_library/library_model.dart' show LibrarySource;
 import '../managers/music_library/music_library_manager.dart'
@@ -3509,8 +3510,13 @@ class _CategoryContentState extends State<_CategoryContent> {
     // Under Enable Face Recognition: start the guided capture here.
     if (container.settings.get(visionMatchFaceRecognition))
       visionMatchFaceRecognition.key: FaceEnrollRow(container: container),
-    if (widget.category == 'Sendspin')
+    if (widget.category == 'Sendspin') ...{
       sendspinDuckPercent.key: AlbumArtCacheRow(container: container),
+      sendspinMasterVolume.key: SearchLandingTarget(
+        id: 'x:sendspin_pairing_token',
+        child: _SendspinPairingTokenRow(container: container),
+      ),
+    },
     // Under the key's copy box: paste one from another kiosk or make a
     // new one. Mirrored on the remote (intercom.js).
     if (widget.category == 'Intercom')
@@ -8162,6 +8168,46 @@ String? _offlineNotice(BuildContext context, AppContainer container) {
       : sendspinOff
       ? strings.mediaOfflineSendspin(player)
       : strings.mediaOfflineAirplay(player);
+}
+
+/// Read-only copy box for the local Sendspin player's 107-char `SP:` pairing
+/// token, with live status when a server is paired. Mirrored on the remote
+/// (`updateSendspinPairingRow` in `panels.js`).
+class _SendspinPairingTokenRow extends StatelessWidget {
+  const _SendspinPairingTokenRow({required this.container});
+
+  final AppContainer container;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<SendspinPairingInfo>(
+      valueListenable: container.sendspin.pairing,
+      builder: (context, info, _) {
+        final subtitle = info.paired && info.serverName.isNotEmpty
+            ? l10n(context).mediaSendspinPairedServer(info.serverName)
+            : info.paired || info.hasPairingRecord
+            ? mediaText(
+                context,
+                'Paired. Paste into Reconfigure Player in Music Assistant to '
+                'pair another server.',
+              )
+            : mediaText(
+                context,
+                'Paste into Reconfigure Player in Music Assistant to pair '
+                'this player.',
+              );
+        return SettingsRow(
+          stack: true,
+          title: Text(mediaText(context, 'Pairing token')),
+          subtitle: Text(subtitle),
+          trailing: CopyBox(
+            value: info.pairingToken,
+            placeholder: mediaText(context, 'Generated on first start'),
+          ),
+        );
+      },
+    );
+  }
 }
 
 /// Whether this device's AirPlay receiver is the pick: the surfaces follow

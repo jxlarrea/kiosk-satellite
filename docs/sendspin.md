@@ -44,8 +44,10 @@ Configures the kiosk as a synchronized Music Assistant audio player. These setti
 | Audio sync offset | 0 ms | Adjusts audio timing in milliseconds. Use negative values if local output lags behind other speakers in a group (e.g., when outputting to Bluetooth). Applies live. |
 | Adjust the group volume | on | While this device plays in a Music Assistant group, the Now Playing volume slider and mute button control the whole group, the way Music Assistant's own group slider does. So do the volume buttons with **Volume buttons control the player** on. Each room keeps its balance with the others. Off, they control only this device. Needs the Music Assistant page's server address and token. |
 | Control the device volume | off | Music Assistant sets the device's own volume, the one the hardware volume buttons change, instead of the media volume. The two then stay in step, and a button press shows up in Music Assistant. The media volume stays where you set it, so set it to 100% for the full range. The device volume also sets how loud the assistant, alarms and the intercom play, so turning music down in Music Assistant turns them down too. The Now Playing slider and mute button change the device volume as well. Mute from Music Assistant still mutes only the music. |
+| Pairing token | auto-generated | Read-only `SP:` token for pairing this player with a Sendspin server. Tap the box to copy it and paste it into **Reconfigure Player** in Music Assistant. |
+| Require pairing | off | Admits playback only from paired Sendspin servers. Pair the player in Music Assistant before turning this on. Stays per device in Fleet Management and applies live. |
 
-Music Assistant includes native Sendspin support enabled by default, and players register automatically upon connection without requiring server side setup.
+Music Assistant includes native Sendspin support enabled by default, and players register automatically upon connection without requiring server side setup. Full configuration backups include the player's cryptographic identity and pairing records, so importing a backup with **Adopt device identity** enabled restores the same player and pairing in Music Assistant. Importing as a clone leaves them out so the second device generates its own player identity.
 
 ### Audio synchronization
 

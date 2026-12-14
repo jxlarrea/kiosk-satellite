@@ -1296,6 +1296,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingSendspinMasterVolumeTitle",
     "description": "settingSendspinMasterVolumeDescription",
   },
+  "sendspin.require_pairing": {
+    "title": "settingSendspinRequirePairingTitle",
+    "description": "settingSendspinRequirePairingDescription",
+  },
   "airplay.enabled": {
     "title": "settingAirplayEnabledTitle",
     "description": "settingAirplayEnabledDescription",

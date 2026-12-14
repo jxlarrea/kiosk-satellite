@@ -20,6 +20,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.ContextCompat
+import java.util.concurrent.atomic.AtomicInteger
 import me.jxl.kiosk_satellite.HomeRole
 import me.jxl.kiosk_satellite.MainActivity
 import me.jxl.kiosk_satellite.NativeMessages
@@ -114,6 +115,7 @@ class SendspinMediaSession(
     private var commands: List<String> = emptyList()
     private var artUrl = ""
     private var art: Bitmap? = null
+    private val artGeneration = AtomicInteger(0)
     private var metadataKey = ""
     private var notificationKey = ""
     private var channelReady = false
@@ -181,13 +183,22 @@ class SendspinMediaSession(
 
     /** Cover bytes for [url], fetched by Dart; null when there are none. */
     fun setArtwork(url: String, bytes: ByteArray?) {
+        val gen = artGeneration.incrementAndGet()
         if (bytes == null || bytes.isEmpty()) {
-            main.post { if (artUrl == url) { artUrl = ""; art = null; refresh() } }
+            main.post {
+                if (gen != artGeneration.get()) return@post
+                if (artUrl == url) {
+                    artUrl = ""
+                    art = null
+                    refresh()
+                }
+            }
             return
         }
         Thread {
             val bitmap = decode(bytes)
             main.post {
+                if (gen != artGeneration.get()) return@post
                 artUrl = if (bitmap != null) url else ""
                 art = bitmap
                 refresh()

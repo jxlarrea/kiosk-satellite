@@ -3347,6 +3347,12 @@ class UiStrings {
   String get mediaFlac => _msg('mediaFlac');
   String get mediaOpus => _msg('mediaOpus');
   String get mediaPcm => _msg('mediaPcm');
+  String get settingSendspinRequirePairingTitle => _msg('settingSendspinRequirePairingTitle');
+  String get settingSendspinRequirePairingDescription => _msg('settingSendspinRequirePairingDescription');
+  String get mediaSendspinPairingTokenTitle => _msg('mediaSendspinPairingTokenTitle');
+  String get mediaSendspinPairingTokenHint => _msg('mediaSendspinPairingTokenHint');
+  String get mediaSendspinPairingTokenStored => _msg('mediaSendspinPairingTokenStored');
+  String mediaSendspinPairedServer(String server) => _fmt('mediaSendspinPairedServer', <String, String>{'server': server});
   String get settingSendspinSonosGroupVolumeTitle => _msg('settingSendspinSonosGroupVolumeTitle');
   String get settingSendspinSonosGroupVolumeDescription => _msg('settingSendspinSonosGroupVolumeDescription');
   String get settingSendspinSonosInputsTitle => _msg('settingSendspinSonosInputsTitle');

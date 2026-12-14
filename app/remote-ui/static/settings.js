@@ -45,6 +45,7 @@ import {
   updateSonosPage,
   updateMusicLibraryPage,
   updateMaValidateRow,
+  updateSendspinPairingRow,
 } from './panels.js';
 import { applyManagedBanners, renderFleetPage } from './fleetsync.js';
 import { decorateAnnouncementsPage, renderIntercomPage } from './intercom.js';
@@ -426,6 +427,9 @@ async function flushSettingsUpdates() {
   // repaint off this instead of re-reading the device.
   document.dispatchEvent(new CustomEvent('ks-settings', { detail: changed.map(s => s.key) }));
   syncOffRows();
+  if (changed.some(s => s.key === 'sendspin.enabled' || s.key === 'sendspin.require_pairing')) {
+    updateSendspinPairingRow();
+  }
   if (!rebuild) return;
   liveSettingsRendering = true;
   const restoreDraft = preserveDraft();
@@ -1692,6 +1696,7 @@ kioskText('Lockdown Mode makes the dashboard non-interactive, arms every ' +
   updateAutoReloadOverlayNotice();
   updateImmichValidateRow();
   updateMaValidateRow();
+  updateSendspinPairingRow();
   updatePlayerRow();
   updateSonosPage();
   updateMusicLibraryPage();

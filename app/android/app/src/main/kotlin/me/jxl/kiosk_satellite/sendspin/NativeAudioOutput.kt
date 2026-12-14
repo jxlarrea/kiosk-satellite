@@ -47,6 +47,10 @@ class NativeAudioOutput {
 
         /** How much the equalizer works on at a time, 85 ms at 48 kHz. */
         private const val EQUALIZER_SLICE_FRAMES = 4096
+
+        private val getLatencyMethod = runCatching {
+            AudioTrack::class.java.getMethod("getLatency")
+        }.getOrNull()
     }
 
     private val lock = Any()
@@ -64,9 +68,9 @@ class NativeAudioOutput {
     private var equalized: ByteBuffer = ByteBuffer.allocate(0)
     @Volatile private var started = false
 
-    private var sampleRate = 48000
-    private var channels = 2
-    private var bitDepth = 16
+    @Volatile private var sampleRate = 48000
+    @Volatile private var channels = 2
+    @Volatile private var bitDepth = 16
 
     private val bytesPerFrame: Int
         get() = channels * (bitDepth / 8)
@@ -100,6 +104,23 @@ class NativeAudioOutput {
     @Volatile private var softStartBeganMs = 0L
 
     val isStarted: Boolean get() = started
+
+    fun matchesFormat(sampleRate: Int, channels: Int, bitDepth: Int): Boolean =
+        started &&
+            this.sampleRate == sampleRate &&
+            this.channels == channels &&
+            this.bitDepth == bitDepth
+
+    /**
+     * Unreported written frames still accounted to the active track before a
+     * mid-stream format switch flushes and recreates it.
+     */
+    fun takeUnreportedFrames(): Long = synchronized(lock) {
+        if (!started) return@synchronized 0L
+        val remaining = (framesWritten.get() - lastReportedFrames).coerceAtLeast(0L)
+        lastReportedFrames += remaining
+        remaining
+    }
 
     fun start(sampleRate: Int, channels: Int, bitDepth: Int): Boolean {
         synchronized(lock) {
@@ -336,6 +357,7 @@ class NativeAudioOutput {
         synchronized(lock) {
             if (!started) return null
             val sampledAtNs = System.nanoTime()
+            val sampledAtUs = NativeSendspin.nativeMonotonicTimeUs()
             val presented = presentedFramesLocked(sampledAtNs)
             if (audioStartFrame >= 0 && presented >= audioStartFrame) {
                 audioStartFrame = -1
@@ -345,7 +367,7 @@ class NativeAudioOutput {
             if (delta <= 0) return null
             lastReportedFrames = presented
             lastFeedbackNs = sampledAtNs
-            return Progress(delta, sampledAtNs / 1000)
+            return Progress(delta, sampledAtUs)
         }
     }
 
@@ -388,9 +410,9 @@ class NativeAudioOutput {
         val timestamp = AudioTimestamp()
         val valid = runCatching { t.getTimestamp(timestamp) }.getOrDefault(false)
         val nowNs = System.nanoTime()
-        val latencyMs = runCatching {
-            AudioTrack::class.java.getMethod("getLatency").invoke(t) as Int
-        }.getOrNull()
+        val latencyMs = getLatencyMethod?.let { method ->
+            runCatching { method.invoke(t) as Int }.getOrNull()
+        }
         mapOf(
             "clockSource" to presentationClock.source,
             "fallbackReason" to presentationClock.fallbackReason,
@@ -503,8 +525,8 @@ class NativeAudioOutput {
     private fun measureSinkLatencyUs(t: AudioTrack, bufferBytes: Int, frameBytes: Int): Long {
         val bufferUs = bufferBytes.toLong() * 1_000_000 / (sampleRate.toLong() * frameBytes)
         val fallback = halBufferUs
+        val method = getLatencyMethod ?: return fallback
         return try {
-            val method = AudioTrack::class.java.getMethod("getLatency")
             val totalUs = (method.invoke(t) as Int).toLong() * 1000
             (totalUs - bufferUs).takeIf { it in 0..1_000_000L } ?: fallback
         } catch (e: Exception) {

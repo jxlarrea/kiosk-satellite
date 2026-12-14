@@ -1,8 +1,8 @@
 diff --git a/src/sync_task.cpp b/src/sync_task.cpp
-index 0b318b2..8fd0d31 100644
+index 854b779..031a3f1 100644
 --- a/src/sync_task.cpp
 +++ b/src/sync_task.cpp
-@@ -38,6 +38,16 @@ static constexpr int64_t HARD_SYNC_SETTLE_THRESHOLD_US =
+@@ -41,6 +41,16 @@ static constexpr int64_t HARD_SYNC_SETTLE_THRESHOLD_US =
      500;  // Tighter threshold used while settling after a hard sync
  static constexpr int64_t SOFT_SYNC_THRESHOLD_US = 100;
  
@@ -16,10 +16,10 @@ index 0b318b2..8fd0d31 100644
 +/// @brief Most frames a chunk gains or loses. The decode buffer reserves this many spare frames.
 +static constexpr uint32_t SOFT_SYNC_MAX_FRAMES = 16;
 +
- static constexpr uint32_t INITIAL_SYNC_ZEROS_DURATION_MS = 25;
- 
  static constexpr size_t SYNC_TASK_STACK_SIZE = 6192;  // Opus uses more stack than FLAC
-@@ -73,6 +83,16 @@ static constexpr size_t SILENCE_SCRATCH_BYTES = 1024;
+ 
+ /// @brief Wait time (ms) between retries when time sync is not yet available
+@@ -83,6 +93,16 @@ static_assert(SILENCE_SCRATCH_BYTES >= UINT8_MAX * 4, "the widest PCM frame must
  /// flood. .bss costs no heap and no flash; it is reserved and zeroed once at startup.
  static uint8_t silence_scratch[SILENCE_SCRATCH_BYTES] = {};
  
@@ -36,22 +36,28 @@ index 0b318b2..8fd0d31 100644
  /// @brief Byte count for `duration_ms` of silence, rounded down to whole frames so per-write chunks
  /// and track_sent_audio() accounting stay on frame boundaries (the ms->bytes result need not
  /// align).
-@@ -331,12 +351,12 @@ SyncTaskState SyncTask::handle_synchronize_audio(SyncContext& sync_context) {
+@@ -437,14 +457,14 @@ SyncTaskState SyncTask::handle_synchronize_audio(SyncContext& sync_context) {
+         }
+ 
          if (raw_error > SOFT_SYNC_THRESHOLD_US) {
-             // Slightly behind - add one interpolated frame between the last two decoded frames
-             // Playtime estimate is advanced by transfer_audio() when the extra frame is sent
+-            // Slightly behind: add one interpolated frame between the last two decoded frames
+-            // Playtime estimate is advanced by transfer_audio() when the extra frame is sent
 -            this->soft_sync_insert_frame(sync_context);
++            // Slightly behind: add interpolated frames so playtime stays aligned
++            // Playtime estimate is advanced by transfer_audio() when the extra frames are sent
 +            this->soft_sync_insert_frames(sync_context, soft_sync_frames(raw_error));
          } else if (raw_error < -SOFT_SYNC_THRESHOLD_US) {
-             // Slightly ahead - remove last frame, blend into second-to-last
-             // Playtime estimate naturally reflects the removed frame: transfer_audio() sends
+-            // Slightly ahead: remove first frame, blend into second
+-            // Playtime estimate naturally reflects the removed frame: transfer_audio() sends
++            // Slightly ahead: remove frames and blend neighbors
++            // Playtime estimate naturally reflects the removed frames: transfer_audio() sends
              // fewer bytes
 -            this->soft_sync_drop_frame(sync_context);
 +            this->soft_sync_drop_frames(sync_context, soft_sync_frames(-raw_error));
          }
          // else: Dead zone - pass decoded audio through directly
          sync_context.release_chunk = true;
-@@ -525,6 +545,71 @@ int32_t SyncTask::soft_sync_insert_frame(SyncContext& sync_context) {
+@@ -674,6 +694,71 @@ int32_t SyncTask::soft_sync_insert_frame(SyncContext& sync_context) {
      return 1;
  }
  
@@ -59,16 +65,16 @@ index 0b318b2..8fd0d31 100644
 +    // Spreads several inserted frames evenly through the chunk, each the average of its neighbors.
 +    // Working from the end keeps the earlier positions valid.
 +    const size_t frame_bytes = sync_context.bytes_per_frame;
-+    const size_t frames = sync_context.decode_buffer->available() / frame_bytes;
++    const size_t frames = sync_context.decode_buffer.available() / frame_bytes;
 +    if ((count <= 1) || (frames < 2 * (static_cast<size_t>(count) + 1)) ||
-+        (sync_context.decode_buffer->free() < count * frame_bytes)) {
++        (sync_context.decode_buffer.free() < count * frame_bytes)) {
 +        this->soft_sync_insert_frame(sync_context);
 +        return;
 +    }
 +
 +    const uint32_t num_channels = sync_context.current_stream_info.get_channels();
 +    const uint32_t bytes_per_sample = sync_context.bytes_per_frame / num_channels;
-+    uint8_t* start = sync_context.decode_buffer->get_buffer_start();
++    uint8_t* start = sync_context.decode_buffer.get_buffer_start();
 +    size_t current = frames;
 +    for (uint32_t k = count; k >= 1; --k) {
 +        const size_t position = frames * k / (static_cast<size_t>(count) + 1);
@@ -84,7 +90,7 @@ index 0b318b2..8fd0d31 100644
 +            pack_q31_as_audio_sample(before / 2 + after / 2, frame + chan_offset, bytes_per_sample);
 +        }
 +        ++current;
-+        sync_context.decode_buffer->increase_buffer_length(frame_bytes);
++        sync_context.decode_buffer.increase_buffer_length(frame_bytes);
 +    }
 +}
 +
@@ -93,7 +99,7 @@ index 0b318b2..8fd0d31 100644
 +    // it. decrease_buffer_length() releases bytes from the front, so the frames ahead of a removed
 +    // one slide forward over it. Working from the end keeps the earlier positions valid.
 +    const size_t frame_bytes = sync_context.bytes_per_frame;
-+    const size_t frames = sync_context.decode_buffer->available() / frame_bytes;
++    const size_t frames = sync_context.decode_buffer.available() / frame_bytes;
 +    if ((count <= 1) || (frames < 2 * (static_cast<size_t>(count) + 1))) {
 +        this->soft_sync_drop_frame(sync_context);
 +        return;
@@ -103,7 +109,7 @@ index 0b318b2..8fd0d31 100644
 +    const uint32_t bytes_per_sample = sync_context.bytes_per_frame / num_channels;
 +    for (uint32_t k = count; k >= 1; --k) {
 +        const size_t position = frames * k / (static_cast<size_t>(count) + 1);
-+        uint8_t* start = sync_context.decode_buffer->get_buffer_start();
++        uint8_t* start = sync_context.decode_buffer.get_buffer_start();
 +        uint8_t* frame = start + position * frame_bytes;
 +        for (uint32_t chan = 0; chan < num_channels; ++chan) {
 +            const size_t chan_offset =
@@ -116,14 +122,14 @@ index 0b318b2..8fd0d31 100644
 +                                     bytes_per_sample);
 +        }
 +        std::memmove(start + frame_bytes, start, position * frame_bytes);
-+        sync_context.decode_buffer->decrease_buffer_length(frame_bytes);
++        sync_context.decode_buffer.decrease_buffer_length(frame_bytes);
 +    }
 +}
 +
  DecodeResult SyncTask::decode_chunk(SyncContext& sync_context) {
-     if (sync_context.encoded_entry != nullptr &&
-         sync_context.encoded_entry->chunk_type == CHUNK_TYPE_STREAM_CLEAR_MARKER) {
-@@ -562,10 +647,10 @@ DecodeResult SyncTask::decode_chunk(SyncContext& sync_context) {
+     if (sync_context.encoded_item != nullptr &&
+         chunk_type(sync_context.encoded_item) == CHUNK_TYPE_STREAM_CLEAR_MARKER) {
+@@ -714,10 +799,10 @@ DecodeResult SyncTask::decode_chunk(SyncContext& sync_context) {
              }
  
              // Create or resize the decode buffer using the decoder's current required size
@@ -135,27 +141,36 @@ index 0b318b2..8fd0d31 100644
 +            // frames are reserved past the decoded data for soft-sync frame insertion.
 +            size_t needed = sync_context.decoder->get_decode_buffer_size() +
 +                            SOFT_SYNC_MAX_FRAMES * sync_context.bytes_per_frame;
-             if (sync_context.decode_buffer == nullptr) {
-                 sync_context.decode_buffer = TransferBuffer::create(
-                     needed, this->player_impl_->config.decode_buffer_location);
-@@ -608,9 +693,9 @@ DecodeResult SyncTask::decode_chunk(SyncContext& sync_context) {
-         if (!decoded) {
-             // The decoder raises its decoded-size estimate when it meets an unusually large chunk
-             // (e.g. a multi-frame Opus packet bigger than the typical 20ms buffer). Grow the
--            // buffer to the new estimate (plus the reserved spare frame) and retry once.
--            size_t needed =
--                sync_context.decoder->get_decode_buffer_size() + sync_context.bytes_per_frame;
-+            // buffer to the new estimate (plus the reserved spare frames) and retry once.
-+            size_t needed = sync_context.decoder->get_decode_buffer_size() +
-+                            SOFT_SYNC_MAX_FRAMES * sync_context.bytes_per_frame;
-             if (needed > sync_context.decode_buffer->capacity() &&
-                 sync_context.decode_buffer->reallocate(needed)) {
-                 decoded = sync_context.decoder->decode_audio_chunk(
+             if (!sync_context.decode_buffer.is_allocated()) {
+                 if (!sync_context.decode_buffer.allocate(
+                         needed, this->player_impl_->config.decode_buffer_location)) {
+@@ -791,9 +876,10 @@ DecodeResult SyncTask::decode_whole_chunk(SyncContext& sync_context) {
+     // also caps the buffer at 150 ms plus one decoder unit.
+     const size_t max_produced = sync_context.current_stream_info.ms_to_bytes(MAX_AUDIO_CHUNK_MS);
+     while (remaining > 0 && produced <= max_produced) {
+-        // Room for the decoder's next unit, plus the spare frame soft sync inserts into.
++        // Room for the decoder's next unit, plus the spare frames soft sync inserts into.
+         const size_t unit_size = sync_context.decoder->get_decode_buffer_size();
+-        const size_t needed_free = unit_size + sync_context.bytes_per_frame;
++        const size_t spare = SOFT_SYNC_MAX_FRAMES * sync_context.bytes_per_frame;
++        const size_t needed_free = unit_size + spare;
+         if (sync_context.decode_buffer.free() < needed_free &&
+             !sync_context.decode_buffer.reallocate(sync_context.decode_buffer.available() +
+                                                    needed_free)) {
+@@ -806,7 +892,7 @@ DecodeResult SyncTask::decode_whole_chunk(SyncContext& sync_context) {
+         size_t decoded_size = 0;
+         if (!sync_context.decoder->decode_audio_chunk(
+                 input, remaining, sync_context.decode_buffer.get_buffer_end(),
+-                sync_context.decode_buffer.free() - sync_context.bytes_per_frame, &consumed,
++                sync_context.decode_buffer.free() - spare, &consumed,
+                 &decoded_size)) {
+             break;
+         }
 diff --git a/src/sync_task.h b/src/sync_task.h
-index 3f621b0..eb6a0d3 100644
+index 8a2849d..3ba2421 100644
 --- a/src/sync_task.h
 +++ b/src/sync_task.h
-@@ -233,6 +233,12 @@ protected:
+@@ -337,6 +337,12 @@ protected:
      /// Returns 1 if a frame was added, 0 if preconditions not met.
      int32_t soft_sync_insert_frame(SyncContext& sync_context);
  

@@ -207,5 +207,88 @@
         "Media Player > Sendspin Player"
       ]
     }
+  },
+  "settingSendspinRequirePairingTitle": "Require pairing",
+  "@settingSendspinRequirePairingTitle": {
+    "context": "Settings > Media Player > Sendspin Player",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Sendspin Player"
+      ],
+      "remoteAdmin": [
+        "Media Player > Sendspin Player"
+      ]
+    }
+  },
+  "settingSendspinRequirePairingDescription": "Only paired Sendspin servers can play on this device. Pair the player in Music Assistant before turning this on.",
+  "@settingSendspinRequirePairingDescription": {
+    "context": "Settings > Media Player > Sendspin Player",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Sendspin Player"
+      ],
+      "remoteAdmin": [
+        "Media Player > Sendspin Player"
+      ]
+    }
+  },
+  "mediaSendspinPairingTokenTitle": "Pairing token",
+  "@mediaSendspinPairingTokenTitle": {
+    "context": "Settings > Media Player > Sendspin Player",
+    "description": "Label for the read-only copyable Sendspin pairing token.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Sendspin Player"
+      ],
+      "remoteAdmin": [
+        "Media Player > Sendspin Player"
+      ]
+    }
+  },
+  "mediaSendspinPairingTokenHint": "Paste into Reconfigure Player in Music Assistant to pair this player.",
+  "@mediaSendspinPairingTokenHint": {
+    "context": "Settings > Media Player > Sendspin Player",
+    "description": "Help below the Sendspin pairing token before any server is paired.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Sendspin Player"
+      ],
+      "remoteAdmin": [
+        "Media Player > Sendspin Player"
+      ]
+    }
+  },
+  "mediaSendspinPairingTokenStored": "Paired. Paste into Reconfigure Player in Music Assistant to pair another server.",
+  "@mediaSendspinPairingTokenStored": {
+    "context": "Settings > Media Player > Sendspin Player",
+    "description": "Help below the Sendspin pairing token when a pairing record is stored.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Sendspin Player"
+      ],
+      "remoteAdmin": [
+        "Media Player > Sendspin Player"
+      ]
+    }
+  },
+  "mediaSendspinPairedServer": "Paired with {server}.",
+  "@mediaSendspinPairedServer": {
+    "context": "Settings > Media Player > Sendspin Player",
+    "description": "Status below the Sendspin pairing token when connected to a paired server.",
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    },
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Sendspin Player"
+      ],
+      "remoteAdmin": [
+        "Media Player > Sendspin Player"
+      ]
+    }
   }
 }

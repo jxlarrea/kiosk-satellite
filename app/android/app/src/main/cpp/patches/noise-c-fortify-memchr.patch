@@ -1,0 +1,19 @@
+--- a/src/protocol/patterns.c
++++ b/src/protocol/patterns.c
+@@ -687,9 +687,13 @@ int noise_pattern_expand
+         return NOISE_ERROR_UNKNOWN_NAME;
+ 
+     /* Copy the base pattern into the return buffer */
+-    pattern_end = (const uint8_t *)memchr
+-        (base_pattern + 2, NOISE_TOKEN_END,
+-         NOISE_MAX_TOKENS - NOISE_PATTERN_HEADER_LEN);
++    pattern_end = NULL;
++    for (index = NOISE_PATTERN_HEADER_LEN; index < NOISE_MAX_TOKENS; ++index) {
++        if (base_pattern[index] == NOISE_TOKEN_END) {
++            pattern_end = base_pattern + index;
++            break;
++        }
++    }
+     if (!pattern_end)
+         return NOISE_ERROR_INVALID_LENGTH;
+     pattern_len = pattern_end + 1 - base_pattern;

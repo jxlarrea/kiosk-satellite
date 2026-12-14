@@ -117,10 +117,21 @@ bool isMusicAssistantOrigin(String url, String serverAddress) {
 /// other (`auth` with a `token` arg) and must come first, since anything
 /// with a required scope is refused until it lands.
 class MusicAssistantApi {
-  MusicAssistantApi({required this.baseUrl, required this.token});
+  MusicAssistantApi({
+    required this.baseUrl,
+    required this.token,
+    this.session,
+    this.ownName = '',
+  });
 
   final String baseUrl;
   final String token;
+
+  /// An already-authenticated session to reuse before opening a one-shot socket.
+  final MaSession? session;
+
+  /// Local display name fallback when resolving this device's player id.
+  final String ownName;
 
   /// A Music Assistant address is typically https with a self-signed
   /// certificate (the add-on generates its own), so a normal client refuses
@@ -151,11 +162,8 @@ class MusicAssistantApi {
     );
   }
 
-  /// Opens, authenticates, runs [command], and closes.
-  ///
-  /// One connection per call: the only caller so far asks once per track,
-  /// and a socket held open for that would be a socket to keep alive,
-  /// reconnect and account for on a device that spends its life idle.
+  /// Runs [command] over the shared [session] when one is live, otherwise
+  /// opens, authenticates, runs [command] and closes a one-shot socket.
   Future<MusicAssistantResult> call(
     String command, {
     Map<String, Object?> args = const {},
@@ -166,6 +174,24 @@ class MusicAssistantApi {
     }
     if (token.trim().isEmpty) {
       return const MusicAssistantResult.failure('No auth token set.');
+    }
+    final live = session;
+    if (live != null && command != 'auth') {
+      try {
+        final result = await live.send(command, args, timeout: timeout);
+        return MusicAssistantResult.success(result, live.serverInfo);
+      } on MusicAssistantError catch (error) {
+        if (error.code != null) {
+          return MusicAssistantResult.failure(error.message);
+        }
+        // Connection closed under us: fall through to a fresh socket.
+      } on TimeoutException {
+        return const MusicAssistantResult.failure(
+          'Music Assistant did not answer in time.',
+        );
+      } catch (_) {
+        // Fall through to a fresh socket.
+      }
     }
     final client = newHttpClient();
     WebSocket? socket;
@@ -246,21 +272,33 @@ class MusicAssistantApi {
   String? groupProblem;
 
   /// Whether [player] from a `players/all` answer stands for the Sendspin
-  /// client [clientId]: Music Assistant hides the bare player behind a
-  /// universal one, whose id embeds the client id on some servers and is a
-  /// hash on others. Either way its output protocols name the client.
+  /// client [clientId]: its own id, a legacy id after a player merge or one
+  /// of its attached protocols (`output_protocols` or `protocols`).
   static bool standsFor(Map<Object?, Object?> player, String clientId) {
     final wanted = clientId.toLowerCase();
     if (wanted.isEmpty) return false;
     if ('${player['player_id'] ?? ''}'.toLowerCase().contains(wanted)) {
       return true;
     }
+    final legacy = player['legacy_ids'];
+    if (legacy is List &&
+        legacy.any((id) => '$id'.toLowerCase().contains(wanted))) {
+      return true;
+    }
     final outputs = player['output_protocols'];
-    return outputs is List &&
+    if (outputs is List &&
         outputs.any(
           (o) =>
               o is Map &&
               '${o['output_protocol_id'] ?? ''}'.toLowerCase() == wanted,
+        )) {
+      return true;
+    }
+    final protocols = player['protocols'];
+    return protocols is List &&
+        protocols.any(
+          (p) =>
+              p is Map && '${p['protocol_id'] ?? ''}'.toLowerCase() == wanted,
         );
   }
 
@@ -471,6 +509,42 @@ class MusicAssistantApi {
         token.trim().isEmpty) {
       return null;
     }
+    Future<Map<String, Object?>?> queryWith(MaSession s) async {
+      Object? queue;
+      try {
+        queue = await s.send('player_queues/get_active_queue', {
+          'player_id': playerId,
+        });
+      } catch (_) {}
+      if (queue == null) {
+        final players = await s.send('players/all', const {});
+        if (players is List) {
+          final resolved = ownPlayerId(
+            {
+              for (final p in players)
+                if (p is Map) '${p['player_id'] ?? ''}': p,
+            },
+            playerId,
+            ownName: ownName,
+          );
+          if (resolved.isNotEmpty && resolved != playerId) {
+            queue = await s.send('player_queues/get_active_queue', {
+              'player_id': resolved,
+            });
+          }
+        }
+      }
+      return queueTrackSnapshot(queue, webBase: musicAssistantWebUrl(baseUrl));
+    }
+
+    final live = session;
+    if (live != null) {
+      try {
+        return await queryWith(live);
+      } catch (_) {
+        // Fall through to a fresh socket.
+      }
+    }
     final client = newHttpClient();
     WebSocket? socket;
     try {
@@ -478,12 +552,9 @@ class MusicAssistantApi {
         socketUri.toString(),
         customClient: client,
       ).timeout(const Duration(seconds: 15));
-      final session = MaSession(socket);
-      await session.send('auth', {'token': token});
-      final queue = await session.send('player_queues/get_active_queue', {
-        'player_id': playerId,
-      });
-      return queueTrackSnapshot(queue, webBase: musicAssistantWebUrl(baseUrl));
+      final oneShot = MaSession(socket);
+      await oneShot.send('auth', {'token': token});
+      return await queryWith(oneShot);
     } catch (_) {
       return null;
     } finally {
@@ -509,28 +580,20 @@ class MusicAssistantApi {
     String album = '',
   }) async {
     if (title.trim().isEmpty) return null;
-    final client = newHttpClient();
-    WebSocket? socket;
-    try {
-      socket = await WebSocket.connect(
-        socketUri.toString(),
-        customClient: client,
-      ).timeout(const Duration(seconds: 15));
-      final session = MaSession(socket);
-      await session.send('auth', {'token': token});
-      var track = await session.send('music/track_by_name', {
+    Future<String?> lookupWith(MaSession s) async {
+      var track = await s.send('music/track_by_name', {
         'track_name': title,
         if (artist.isNotEmpty) 'artist_name': artist,
         if (album.isNotEmpty) 'album_name': album,
       });
       // Sendspin credits a multi-artist track as one slash-joined string
-      // ("The Porter's Gate/Liz Vice"), which track_by_name does not match
-      // — the primary artist alone does (issue #90). Retry only on a miss,
+      // ("The Porter's Gate/Liz Vice"), which track_by_name does not match;
+      // the primary artist alone does (issue #90). Retry only on a miss,
       // so an artist with a real slash in the name (AC/DC) still matches
       // whole on the first attempt.
       final primary = lyricsRetryArtist(artist);
       if (track == null && primary != null) {
-        track = await session.send('music/track_by_name', {
+        track = await s.send('music/track_by_name', {
           'track_name': title,
           'artist_name': primary,
           if (album.isNotEmpty) 'album_name': album,
@@ -539,15 +602,38 @@ class MusicAssistantApi {
       if (track == null) return null;
       // Generous: the lyrics answer rides Music Assistant's own provider
       // lookups (LRCLIB et al), measured north of 30s when a provider is
-      // slow — and lyrics arriving late still beat lyrics never arriving,
+      // slow, and lyrics arriving late still beat lyrics never arriving
       // on a track that runs minutes.
-      final result = await session.send('metadata/get_track_lyrics', {
+      final result = await s.send('metadata/get_track_lyrics', {
         'track': track,
       }, timeout: const Duration(seconds: 45));
       // The reply is (plain lyrics, LRC lyrics).
       if (result is! List || result.length < 2) return null;
       final lrc = result[1];
       return lrc is String && lrc.trim().isNotEmpty ? lrc : null;
+    }
+
+    final live = session;
+    if (live != null) {
+      try {
+        return await lookupWith(live);
+      } on MusicAssistantError catch (error) {
+        if (error.code != null) return null;
+        // Connection closed: fall through to a fresh socket.
+      } catch (_) {
+        return null;
+      }
+    }
+    final client = newHttpClient();
+    WebSocket? socket;
+    try {
+      socket = await WebSocket.connect(
+        socketUri.toString(),
+        customClient: client,
+      ).timeout(const Duration(seconds: 15));
+      final oneShot = MaSession(socket);
+      await oneShot.send('auth', {'token': token});
+      return await lookupWith(oneShot);
     } catch (_) {
       return null;
     } finally {

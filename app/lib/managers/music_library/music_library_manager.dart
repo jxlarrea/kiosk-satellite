@@ -520,6 +520,9 @@ class MusicLibraryManager extends Manager {
     await open();
   }
 
+  String _cachedOwnClientId = '';
+  String _cachedOwnPlayerId = '';
+
   /// The queue of this device's own Sendspin player in Music Assistant:
   /// the one it plays from, a group's included. Music Assistant answers
   /// none while the player is on another source, such as Spotify Connect,
@@ -527,16 +530,22 @@ class MusicLibraryManager extends Manager {
   Future<String> _ownQueueId() async {
     final self = _settings.get(defs.sendspinClientId).trim();
     if (self.isEmpty || !_settings.get(defs.sendspinEnabled)) return '';
+    if (_cachedOwnClientId != self) {
+      _cachedOwnClientId = self;
+      _cachedOwnPlayerId = '';
+    }
+    final target = _cachedOwnPlayerId.isNotEmpty ? _cachedOwnPlayerId : self;
     final res = await _ma.call('library', 'player_queues/get_active_queue', {
-      'player_id': self,
+      'player_id': target,
     });
     final queue = res['result'];
     if (res['ok'] != true) return '';
     if (queue is Map) return '${queue['queue_id'] ?? ''}';
+    if (_cachedOwnPlayerId.isNotEmpty) return _cachedOwnPlayerId;
     final listed = await _ma.call('library', 'players/all', const {});
     final players = listed['result'];
     if (listed['ok'] != true || players is! List) return '';
-    return MusicAssistantApi.ownPlayerId(
+    final own = MusicAssistantApi.ownPlayerId(
       {
         for (final p in players)
           if (p is Map) '${p['player_id'] ?? ''}': p,
@@ -544,6 +553,20 @@ class MusicLibraryManager extends Manager {
       self,
       ownName: _settings.get(defs.sendspinLocalPlayerName),
     );
+    if (own.isEmpty) return '';
+    _cachedOwnPlayerId = own;
+    if (own != self) {
+      final retry = await _ma.call(
+        'library',
+        'player_queues/get_active_queue',
+        {'player_id': own},
+      );
+      if (retry['ok'] == true) {
+        final active = retry['result'];
+        if (active is Map) return '${active['queue_id'] ?? ''}';
+      }
+    }
+    return own;
   }
 
   /// The speakers of [key]'s source, this device's own player first

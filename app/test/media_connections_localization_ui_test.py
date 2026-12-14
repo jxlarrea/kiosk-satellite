@@ -33,6 +33,9 @@ setting('sendspin.ma_token','__set__','password',subpage='Music Assistant',secti
 setting('sendspin.enabled',True,'boolean',subpage='Sendspin Player',section='Sendspin Player')
 setting('sendspin.codec','flac','select',subpage='Sendspin Player',section='Sendspin Player',
         options=['flac','opus','pcm'],optionLabels={'flac':'FLAC (lossless)','opus':'Opus (efficient)','pcm':'PCM (uncompressed)'})
+setting('sendspin.require_pairing',False,'boolean',subpage='Sendspin Player',section='Sendspin Player',
+        dependsOn='sendspin.enabled',perDevice=True)
+pairing_info = {'pairingToken':'SP:'+'K'*104,'paired':True,'hasPairingRecord':True,'serverName':'Home <img src=x>'}
 players = [dict(id='ma:raw-id',name='Offline <img src=x> {player}',group='ma',available=False)]
 requests = []
 validation = {'ok':True,'data':{'version':'2.9.0'}}
@@ -53,6 +56,7 @@ def api(route):
     if name == 'maValidate': return route.fulfill(json=validation)
     if name == 'clearAlbumArtCache': cache['bytes'] = 0
     data = {'mediaPlayers':{'players':players,'notes':{}},'albumArtCacheStats':cache,'clearAlbumArtCache':cache,
+        'sendspinPairing':pairing_info,
         'listPlugins':[],'listFiles':[],'getAudioDevices':{'inputs':[],'outputs':[]}}.get(name,{})
     route.fulfill(json={'ok':True,'data':data})
 
@@ -113,6 +117,12 @@ try:
             expected = 'TEST ' if language == 'es' else ''
             expect(field.locator('.ep-field-state')).to_have_text(expected+'Offline')
             root.locator('[data-subpage-entry="Sendspin Player"]').click()
+            pairing_row = root.locator('.sendspin-pairing-token-row')
+            expect(pairing_row.locator('.name')).to_have_text(expected+'Pairing token')
+            expect(pairing_row.locator('.copy-value')).to_have_text('SP:'+'K'*104)
+            expect(pairing_row.locator('.desc')).to_have_text(expected+'Paired with Home <img src=x>.')
+            req_pair = root.locator('[data-key="sendspin.require_pairing"]')
+            expect(req_pair.locator('.name')).to_have_text(expected+'Require pairing')
             codec = root.locator('[data-key="sendspin.codec"] select')
             expect(codec.locator('option[value="flac"]')).to_have_text(expected+'FLAC (lossless)')
             with page.expect_response('**/api/settings'):

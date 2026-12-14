@@ -659,11 +659,15 @@ void main() {
       await build({
         'ks.device.name': 'Kitchen',
         'ks.sendspin.client_id': 'own-player-id',
+        'ks.sendspin.identity_state': '{"blobs":{"keypair":"11"}}',
+        'ks.sendspin.require_pairing': false,
       });
       final map = <String, Object?>{
         'device.name': 'Living Room',
         'device.hostname': 'living-room',
         'sendspin.client_id': 'source-player-id',
+        'sendspin.identity_state': '{"blobs":{"keypair":"22"}}',
+        'sendspin.require_pairing': true,
         'screensaver.timeout_seconds': 60,
       };
       await settings.shedImportedIdentity(map);
@@ -673,6 +677,11 @@ void main() {
       // differ, so there is no inherited collision to shed.
       expect(settings.get(defs.deviceName), 'Kitchen');
       expect(settings.get(defs.sendspinClientId), 'own-player-id');
+      expect(
+        settings.get(defs.sendspinIdentityState),
+        '{"blobs":{"keypair":"11"}}',
+      );
+      expect(settings.get(defs.sendspinRequirePairing), isFalse);
     });
 
     test('a device that had cloned the incoming identity sheds it', () async {
@@ -680,11 +689,15 @@ void main() {
         'ks.device.name': 'Living Room',
         'ks.device.hostname': 'living-room',
         'ks.sendspin.client_id': 'source-player-id',
+        'ks.sendspin.identity_state': '{"blobs":{"keypair":"22"}}',
+        'ks.sendspin.require_pairing': true,
       });
       await settings.shedImportedIdentity(<String, Object?>{
         'device.name': 'Living Room',
         'device.hostname': 'living-room',
         'sendspin.client_id': 'source-player-id',
+        'sendspin.identity_state': '{"blobs":{"keypair":"22"}}',
+        'sendspin.require_pairing': true,
       });
       // "Keeping its own" would keep the collision; empty makes the ids
       // regenerate at the next Sendspin connect, and the hostname fall
@@ -692,6 +705,8 @@ void main() {
       expect(settings.get(defs.deviceName), isEmpty);
       expect(settings.get(defs.deviceHostname), isEmpty);
       expect(settings.get(defs.sendspinClientId), isEmpty);
+      expect(settings.get(defs.sendspinIdentityState), isEmpty);
+      expect(settings.get(defs.sendspinRequirePairing), isFalse);
     });
   });
 }

@@ -1,37 +1,42 @@
 package me.jxl.kiosk_satellite.sendspin
 
 import android.content.Context
+import android.media.AudioFormat
+import android.media.AudioManager
+import android.media.AudioTrack
+import android.net.wifi.WifiManager
+import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Process
 import android.os.SystemClock
 import android.util.Log
+import java.io.File
 import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * One native-engine SendSpin session: a sendspin-cpp client (protocol, time
- * sync, decode, scheduling) plus the Android audio output and the feedback
- * loop that drives the library's synchronization.
- *
- * The engine setting decides whether SendspinBridge builds this or the
- * classic Kotlin pipeline; both feed the same bridge events, so Dart cannot
- * tell them apart.
+ * One native-engine SendSpin session: a sendspin-cpp client (Noise KKpsk2
+ * transport, protocol, time sync, decode and scheduling) plus the Android
+ * audio output and the feedback loop that drives synchronization.
  */
 class NativeSendspinSession(
     context: Context,
+    persistenceDir: File,
     playerName: String,
-    clientId: String,
     preferredCodec: String,
     softwareVersion: String,
     initialSyncOffsetMs: Long,
     initialDuckFactor: Float,
     initialMediaGain: Float,
+    initialRequirePairing: Boolean,
     private val events: Events,
 ) {
     /** Bridge-facing events. All fire on native threads, never main. */
     interface Events {
-        fun onConnectionChanged(connected: Boolean, serverName: String?)
+        fun onConnectionChanged(connected: Boolean, paired: Boolean, serverName: String?)
+        fun onPersistenceChanged()
         fun onPlaybackStateChanged(state: String?)
         fun onMetadata(
             title: String?,
@@ -54,12 +59,9 @@ class NativeSendspinSession(
     companion object {
         private const val TAG = "NativeSendspin"
 
-        // Off the protocol default (8928) so a co-installed sendspinlite or
-        // other client can keep it; retried upward on bind failure.
-        private const val BASE_SERVER_PORT = 8930
-        private const val PORT_ATTEMPTS = 4
-
         private const val AUDIO_BUFFER_CAPACITY = 1_000_000
+        // 150 ms max chunk at 48 kHz stereo 32-bit + soft-sync headroom (~58 KiB).
+        private const val PCM_STAGING_BYTES = 65_536
 
         private const val FEEDBACK_INTERVAL_MS = 5L
         private const val POSITION_PUSH_INTERVAL_MS = 5_000L
@@ -77,23 +79,46 @@ class NativeSendspinSession(
         private const val PREF_STATIC_DELAY = "static_delay_ms"
     }
 
-    private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val output = NativeAudioOutput()
+    private val pcmStaging: ByteBuffer =
+        ByteBuffer.allocateDirect(PCM_STAGING_BYTES).order(ByteOrder.LITTLE_ENDIAN)
+
+    private val wifiLock: WifiManager.WifiLock? = runCatching {
+        val wm = appContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+        val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+        } else {
+            @Suppress("DEPRECATION")
+            WifiManager.WIFI_MODE_FULL_HIGH_PERF
+        }
+        wm?.createWifiLock(mode, "KioskSatellite:Sendspin")?.apply {
+            setReferenceCounted(false)
+        }
+    }.getOrNull()
 
     private val controlThread = HandlerThread("SendspinNativeControl").also { it.start() }
     private val controlHandler = Handler(controlThread.looper)
 
+    private val feedbackWake = Any()
     private val destroyed = AtomicBoolean(false)
     @Volatile private var handle = 0L
+    @Volatile private var provisionedClientId = ""
+    @Volatile private var provisionedPairingToken = ""
     @Volatile private var serverUrl: String? = null
     @Volatile private var connected = false
+    @Volatile private var paired = false
     @Volatile private var syncOffsetMs = initialSyncOffsetMs
     @Volatile private var streamActive = false
     private var reconnectAttempt = 0
 
     @Volatile private var feedbackThread: Thread? = null
 
+    val clientId: String get() = provisionedClientId
+    val pairingToken: String get() = provisionedPairingToken
     val isConnected: Boolean get() = connected
+    val isPaired: Boolean get() = paired
     val isTimeSynced: Boolean get() = handle != 0L && NativeSendspin.nativeIsTimeSynced(handle)
     val trackProgressMs: Int get() = if (handle != 0L) NativeSendspin.nativeGetTrackProgressMs(handle) else 0
 
@@ -106,9 +131,22 @@ class NativeSendspinSession(
         scheduleReconnect()
     }
 
+    private val pushPositionRunnable = object : Runnable {
+        override fun run() {
+            if (destroyed.get() || !streamActive) return
+            // Before the music plays, the position would only start the UI
+            // counting through the silence.
+            if (audible.get() && seekSentAt == 0L && handle != 0L) {
+                events.onPositionUpdate(displayedProgressMs())
+            }
+            controlHandler.postDelayed(this, POSITION_PUSH_INTERVAL_MS)
+        }
+    }
+
     init {
         output.setDuckGain(initialDuckFactor)
         output.setMediaGain(initialMediaGain)
+        runCatching { persistenceDir.mkdirs() }
 
         // Preference order is what the server picks from; preferred codec
         // first, PCM always last as the universal fallback.
@@ -122,65 +160,73 @@ class NativeSendspinSession(
             NativeSendspin.CODEC_OPUS,
             NativeSendspin.CODEC_PCM,
         )
+        val nativeRate = runCatching {
+            val am = appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            am?.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toIntOrNull()
+        }.getOrNull()
+        val sampleRates = if (nativeRate == 44_100) {
+            intArrayOf(44_100, 48_000)
+        } else {
+            intArrayOf(48_000, 44_100)
+        }
+        val supports24Bit = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && runCatching {
+            AudioTrack.getMinBufferSize(
+                48_000,
+                AudioFormat.CHANNEL_OUT_STEREO,
+                AudioFormat.ENCODING_PCM_32BIT,
+            ) > 0
+        }.getOrDefault(false)
+        val losslessDepths = if (supports24Bit) intArrayOf(16, 24) else intArrayOf(16)
+
         // Covers come at the screen's short side, which is as large as Now
         // Playing ever draws one.
         val metrics = context.resources.displayMetrics
         val artworkSize = minOf(metrics.widthPixels, metrics.heightPixels)
         val formats = ArrayList<Int>()
         for (codec in codecs) {
-            for (channels in intArrayOf(2, 1)) {
-                formats.addAll(listOf(codec, channels, 48_000, 16))
+            if (codec == NativeSendspin.CODEC_OPUS) {
+                // Opus in Sendspin always decodes at 48 kHz 16-bit.
+                for (channels in intArrayOf(2, 1)) {
+                    formats.addAll(listOf(codec, channels, 48_000, 16))
+                }
+            } else {
+                for (channels in intArrayOf(2, 1)) {
+                    for (rate in sampleRates) {
+                        for (depth in losslessDepths) {
+                            formats.addAll(listOf(codec, channels, rate, depth))
+                        }
+                    }
+                }
             }
         }
 
         handle = NativeSendspin.nativeCreate(
             callbacks = NativeCallbacks(),
-            clientId = clientId,
+            persistenceDir = persistenceDir.absolutePath,
+            pcmBuffer = pcmStaging,
             name = playerName,
             productName = "Kiosk Satellite",
             manufacturer = "Kiosk Satellite",
             softwareVersion = softwareVersion,
-            serverPort = BASE_SERVER_PORT,
             audioBufferCapacity = AUDIO_BUFFER_CAPACITY,
             fixedDelayUs = 0,
             initialStaticDelayMs = prefs.getInt(PREF_STATIC_DELAY, 0),
             formats = formats.toIntArray(),
             artworkSize = artworkSize,
+            unpairedAccessEnabled = !initialRequirePairing,
         )
         if (handle == 0L) {
             Log.e(TAG, "nativeCreate failed")
+        } else if (!NativeSendspin.nativeStart(handle)) {
+            Log.e(TAG, "Native engine failed to start")
+            NativeSendspin.nativeDestroy(handle)
+            handle = 0L
         } else {
-            var startedNative = NativeSendspin.nativeStart(handle)
-            var attempt = 1
-            while (!startedNative && attempt < PORT_ATTEMPTS) {
-                // Bind failure: recreate on the next port up.
-                NativeSendspin.nativeDestroy(handle)
-                handle = NativeSendspin.nativeCreate(
-                    callbacks = NativeCallbacks(),
-                    clientId = clientId,
-                    name = playerName,
-                    productName = "Kiosk Satellite",
-                    manufacturer = "Kiosk Satellite",
-                    softwareVersion = softwareVersion,
-                    serverPort = BASE_SERVER_PORT + attempt,
-                    audioBufferCapacity = AUDIO_BUFFER_CAPACITY,
-                    fixedDelayUs = 0,
-                    initialStaticDelayMs = prefs.getInt(PREF_STATIC_DELAY, 0),
-                    formats = formats.toIntArray(),
-                    artworkSize = artworkSize,
-                )
-                startedNative = handle != 0L && NativeSendspin.nativeStart(handle)
-                attempt++
-            }
-            if (!startedNative) {
-                Log.e(TAG, "Native engine failed to start on any port")
-                if (handle != 0L) NativeSendspin.nativeDestroy(handle)
-                handle = 0L
-            }
+            provisionedClientId = NativeSendspin.nativeGetClientId(handle)
+            provisionedPairingToken = NativeSendspin.nativeGetPairingToken(handle)
         }
 
         startFeedbackLoop()
-        controlHandler.postDelayed(::pushPosition, POSITION_PUSH_INTERVAL_MS)
     }
 
     fun connect(url: String) {
@@ -197,10 +243,15 @@ class NativeSendspinSession(
      * Live sync offset, no restart. Implemented as a bias on the playback
      * feedback timestamp: reporting audio as finishing later than it does
      * makes the library schedule everything correspondingly earlier, so a
-     * negative offset plays earlier, matching the classic engine's setting.
+     * negative offset plays earlier.
      */
     fun setSyncOffset(ms: Long) {
         syncOffsetMs = ms
+    }
+
+    fun setRequirePairing(requirePairing: Boolean) {
+        if (handle == 0L) return
+        NativeSendspin.nativeSetUnpairedAccessEnabled(handle, !requirePairing)
     }
 
     fun setDuckFactor(factor: Float) = output.setDuckGain(factor)
@@ -269,6 +320,17 @@ class NativeSendspinSession(
         controlHandler.postDelayed(audioStartTimeout, AUDIO_START_TIMEOUT_MS)
     }
 
+    private fun armPositionPush() {
+        controlHandler.removeCallbacks(pushPositionRunnable)
+        if (streamActive && !destroyed.get()) {
+            controlHandler.postDelayed(pushPositionRunnable, POSITION_PUSH_INTERVAL_MS)
+        }
+    }
+
+    private fun stopPositionPush() {
+        controlHandler.removeCallbacks(pushPositionRunnable)
+    }
+
     /** Playback reached the stream's first music, at [at] (elapsed realtime). */
     private fun onAudible(at: Long) {
         if (!streamActive || !audible.compareAndSet(false, true)) return
@@ -278,6 +340,7 @@ class NativeSendspinSession(
         anchor.setRunning(true, at)
         events.onStreamActiveChanged(true)
         anchor.current(at, durationMs)?.let { events.onPositionUpdate(it) }
+        armPositionPush()
     }
 
     /**
@@ -353,19 +416,41 @@ class NativeSendspinSession(
     fun destroy() {
         if (!destroyed.compareAndSet(false, true)) return
         controlHandler.removeCallbacksAndMessages(null)
+        wakeFeedback()
         feedbackThread?.interrupt()
         feedbackThread = null
         val h = handle
         handle = 0L
         if (h != 0L) {
-            NativeSendspin.nativeDisconnect(h, NativeSendspin.REASON_USER_REQUEST)
             NativeSendspin.nativeDestroy(h)
         }
+        releaseWifiLock()
         output.release()
         controlThread.quitSafely()
     }
 
     // ------------------------------------------------------------------
+
+    @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
+    private fun wakeFeedback() {
+        synchronized(feedbackWake) {
+            (feedbackWake as Object).notifyAll()
+        }
+    }
+
+    private fun acquireWifiLock() {
+        runCatching {
+            val lock = wifiLock ?: return
+            if (!lock.isHeld) lock.acquire()
+        }.onFailure { Log.w(TAG, "Failed to acquire WifiLock", it) }
+    }
+
+    private fun releaseWifiLock() {
+        runCatching {
+            val lock = wifiLock ?: return
+            if (lock.isHeld) lock.release()
+        }.onFailure { Log.w(TAG, "Failed to release WifiLock", it) }
+    }
 
     private fun scheduleReconnect() {
         if (destroyed.get()) return
@@ -378,6 +463,19 @@ class NativeSendspinSession(
         val thread = Thread {
             Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
             while (!destroyed.get()) {
+                if (!output.isStarted) {
+                    @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
+                    synchronized(feedbackWake) {
+                        while (!destroyed.get() && !output.isStarted) {
+                            try {
+                                (feedbackWake as Object).wait()
+                            } catch (_: InterruptedException) {
+                                return@Thread
+                            }
+                        }
+                    }
+                    if (destroyed.get()) break
+                }
                 val h = handle
                 if (h != 0L && output.isStarted) {
                     val progress = output.takePresentedFramesDelta()
@@ -406,28 +504,56 @@ class NativeSendspinSession(
         thread.start()
     }
 
-    private fun pushPosition() {
-        if (destroyed.get()) return
-        // Before the music plays, the position would only start the UI
-        // counting through the silence.
-        if (streamActive && audible.get() && seekSentAt == 0L && handle != 0L) {
-            events.onPositionUpdate(displayedProgressMs())
-        }
-        controlHandler.postDelayed(::pushPosition, POSITION_PUSH_INTERVAL_MS)
-    }
-
     // ------------------------------------------------------------------
 
     private inner class NativeCallbacks : NativeSendspinCallbacks {
 
-        override fun onAudioWrite(buffer: ByteBuffer, length: Int, timeoutMs: Int): Int =
-            output.write(buffer, length, timeoutMs)
+        override fun onAudioWrite(
+            length: Int,
+            sampleRate: Int,
+            channels: Int,
+            bitDepth: Int,
+            timeoutMs: Int,
+        ): Int {
+            if (!output.matchesFormat(sampleRate, channels, bitDepth)) {
+                if (output.isStarted) {
+                    // Mid-stream format switch: let the previous format's queued
+                    // tail finish draining while SendspinNativeFeedback reports
+                    // its played frames back to the sync task.
+                    if (output.outputQueueMs() > 12L) {
+                        try {
+                            Thread.sleep(minOf(timeoutMs.toLong().coerceAtLeast(1L), 15L))
+                        } catch (_: InterruptedException) {
+                        }
+                        return 0
+                    }
+                    val tailFrames = output.takeUnreportedFrames()
+                    val h = handle
+                    if (tailFrames > 0L && h != 0L) {
+                        NativeSendspin.nativeNotifyAudioPlayed(
+                            h,
+                            tailFrames.toInt(),
+                            NativeSendspin.nativeMonotonicTimeUs() - syncOffsetMs * 1000,
+                        )
+                    }
+                }
+                if (!output.start(sampleRate, channels, bitDepth)) return 0
+                wakeFeedback()
+            }
+            pcmStaging.position(0).limit(length)
+            return output.write(pcmStaging, length, timeoutMs)
+        }
 
         override fun onAudioStart() = output.markAudioStart()
 
         override fun onStreamStart(sampleRate: Int, channels: Int, bitDepth: Int) {
-            Log.i(TAG, "Stream start sr=$sampleRate ch=$channels bd=$bitDepth")
-            output.start(sampleRate, channels, bitDepth)
+            val outDepth = if (bitDepth == 24) 32 else bitDepth
+            Log.i(TAG, "Stream start sr=$sampleRate ch=$channels bd=$bitDepth (out=$outDepth)")
+            // Only warm up AudioTrack when idle; a mid-stream format change
+            // reconfigures inside onAudioWrite after the prior format drains.
+            if (!output.isStarted && output.start(sampleRate, channels, outDepth)) {
+                wakeFeedback()
+            }
             audible.set(false)
             streamActive = true
             streamStartedAt = SystemClock.elapsedRealtime()
@@ -436,13 +562,17 @@ class NativeSendspinSession(
             }
             // Playing as far as everything else is concerned once the
             // music does, so no surface counts through the silence.
-            controlHandler.post { armAudioStartTimeout() }
+            controlHandler.post {
+                armAudioStartTimeout()
+                armPositionPush()
+            }
         }
 
         override fun onStreamEnd() {
             Log.i(TAG, "Stream end")
             streamActive = false
             audible.set(false)
+            controlHandler.post { stopPositionPush() }
             anchor.setRunning(false, SystemClock.elapsedRealtime())
             output.pause()
             events.onStreamActiveChanged(false)
@@ -501,14 +631,16 @@ class NativeSendspinSession(
 
         override fun onTimeSyncUpdated(errorUs: Float) {}
 
-        override fun onConnectionChanged(connected: Boolean, serverName: String?) {
+        override fun onConnectionChanged(connected: Boolean, paired: Boolean, serverName: String?) {
             this@NativeSendspinSession.connected = connected
+            this@NativeSendspinSession.paired = connected && paired
             if (connected) {
                 reconnectAttempt = 0
                 controlHandler.removeCallbacks(reconnectRunnable)
             } else {
                 streamActive = false
                 audible.set(false)
+                controlHandler.post { stopPositionPush() }
                 anchor.setRunning(false, SystemClock.elapsedRealtime())
                 output.pause()
                 events.onStreamActiveChanged(false)
@@ -516,15 +648,19 @@ class NativeSendspinSession(
                     controlHandler.post { scheduleReconnect() }
                 }
             }
-            events.onConnectionChanged(connected, serverName)
+            events.onConnectionChanged(connected, connected && paired, serverName)
         }
+
+        override fun onPersistenceChanged() = events.onPersistenceChanged()
 
         override fun onRequestHighPerformance() {
             Log.d(TAG, "High-performance networking requested")
+            acquireWifiLock()
         }
 
         override fun onReleaseHighPerformance() {
             Log.d(TAG, "High-performance networking released")
+            releaseWifiLock()
         }
     }
 }

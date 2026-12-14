@@ -265,5 +265,11 @@
   "Browse music and play it on a speaker": "libraryPageHint",
   "Voice Control": "libraryVoiceSection",
   "Manage music using Voice Satellite": "libraryVoiceManage",
-  "Needs the Kiosk Satellite music blueprint and an LLM conversation agent in Home Assistant.": "libraryVoiceHint"
+  "Needs the Kiosk Satellite music blueprint and an LLM conversation agent in Home Assistant.": "libraryVoiceHint",
+  "Require pairing": "settingSendspinRequirePairingTitle",
+  "Only paired Sendspin servers can play on this device. Pair the player in Music Assistant before turning this on.": "settingSendspinRequirePairingDescription",
+  "Pairing token": "mediaSendspinPairingTokenTitle",
+  "Paste into Reconfigure Player in Music Assistant to pair this player.": "mediaSendspinPairingTokenHint",
+  "Paired. Paste into Reconfigure Player in Music Assistant to pair another server.": "mediaSendspinPairingTokenStored",
+  "Generated on first start": "settingBtproxyKeyPlaceholder"
 }

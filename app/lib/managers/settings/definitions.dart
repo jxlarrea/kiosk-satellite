@@ -11785,6 +11785,26 @@ const sendspinMasterVolume = SettingDef<bool>(
   dependsOn: 'sendspin.enabled',
 );
 
+/// Whether unpaired Sendspin servers are refused playback on this device.
+/// Off by default so Music Assistant can play to the speaker without a
+/// pairing step. When turned on, only servers paired with this player's
+/// SP: token are admitted. Kept per device because pairing records belong
+/// to each device's own identity.
+const sendspinRequirePairing = SettingDef<bool>(
+  key: 'sendspin.require_pairing',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Require pairing',
+  description:
+      'Only paired Sendspin servers can play on this device. Pair the '
+      'player in Music Assistant before turning this on.',
+  category: 'Sendspin',
+  subpage: 'Sendspin Player',
+  section: 'Sendspin Player',
+  dependsOn: 'sendspin.enabled',
+  perDevice: true,
+);
+
 // ── Music Assistant (Sendspin section) ─────────────────────────────────
 // The Sendspin player speaks Music Assistant's player protocol, which
 // carries the track but nothing about it beyond title, artist and album.
@@ -12825,6 +12845,22 @@ const sendspinClientId = SettingDef<String>(
   description: 'Internal identity for the Sendspin player.',
   category: 'Sendspin',
   hidden: true,
+  perDevice: true,
+);
+
+/// Mirrored Sendspin cryptographic identity (`keypair`, `pairing_psk` and
+/// paired server records) so configuration backups restore the same player
+/// identity and Music Assistant pairing when `adoptIdentity` is enabled.
+const sendspinIdentityState = SettingDef<String>(
+  key: 'sendspin.identity_state',
+  type: SettingType.string,
+  defaultValue: '',
+  title: 'Sendspin identity state',
+  description:
+      'Cryptographic identity and pairing records for the Sendspin player.',
+  category: 'Sendspin',
+  hidden: true,
+  secret: true,
   perDevice: true,
 );
 
@@ -14512,45 +14548,6 @@ const calendarClock24h = SettingDef<bool>(
 
 /// The weather entity whose daily forecast goes on each day's header.
 /// Picked from the list, never typed.
-const calendarWeatherEntity = SettingDef<String>(
-  key: 'calendar.weather_entity',
-  type: SettingType.string,
-  defaultValue: '',
-  title: 'Weather',
-  description: 'Adds the forecast to each day.',
-  category: 'Calendar',
-  section: 'Display',
-);
-
-/// New event, the empty-hour slot in Day and Edit on an event. Off keeps
-/// the calendar read only on the touch screen.
-const calendarAllowEdit = SettingDef<bool>(
-  key: 'calendar.allow_edit',
-  type: SettingType.boolean,
-  defaultValue: false,
-  title: 'Allow adding and editing events',
-  description: 'Adds New event and Edit to the calendar.',
-  category: 'Calendar',
-  section: 'Editing',
-);
-
-/// Delete on an event, apart from [calendarAllowEdit] so a shared kiosk
-/// can take new events without losing any.
-const calendarAllowDelete = SettingDef<bool>(
-  key: 'calendar.allow_delete',
-  type: SettingType.boolean,
-  defaultValue: false,
-  title: 'Allow deleting events',
-  description: 'Adds Delete to each event.',
-  category: 'Calendar',
-  section: 'Editing',
-);
-
-/// Calendar > Ground Control Vision Match: the calendars of the people
-/// Face Recognition names at the kiosk stand out. Their chips get a ring,
-/// their lanes come first in Day, Up next is the person at the kiosk's and
-/// New event starts on their calendar. Nothing is hidden or saved.
-const calendarFaceFocus = SettingDef<bool>(
   key: 'calendar.face_focus',
   type: SettingType.boolean,
   defaultValue: true,
@@ -17385,6 +17382,7 @@ const List<SettingDef<Object>> allSettings = [
   sendspinSyncOffset,
   sendspinGroupVolume,
   sendspinMasterVolume,
+  sendspinRequirePairing,
   // The AirPlay page takes the Sendspin Player page's place when picked.
   airplayEnabled,
   airplayName,
@@ -17449,6 +17447,7 @@ const List<SettingDef<Object>> allSettings = [
   sendspinPlayerPos,
   voiceTimerPosition,
   sendspinClientId,
+  sendspinIdentityState,
   sendspinPlayerActive,
   sendspinKeptFor,
   sendspinLocalPlayerName,

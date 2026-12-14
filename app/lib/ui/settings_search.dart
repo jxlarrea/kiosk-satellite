@@ -729,6 +729,15 @@ const List<SettingsSearchEntry> handBuiltSearchEntries = [
     subpage: 'Sonos',
   ),
   SettingsSearchEntry(
+    category: 'Sendspin',
+    title: 'Pairing token',
+    description:
+        'Paste into Reconfigure Player in Music Assistant to pair this '
+        'player.',
+    anchorId: 'x:sendspin_pairing_token',
+    subpage: 'Sendspin Player',
+  ),
+  SettingsSearchEntry(
     category: 'Device',
     title: 'Required system permissions',
     description: 'The grants the Kiosk Satellite Service needs.',
