@@ -292,15 +292,16 @@ Set<String> conditionTypes(Object? conditions) => {
       ],
 };
 
+final _mediaQueryPart = RegExp(r'\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)');
+
 /// Whether a CSS media query on width holds at [width]: comma separated
 /// alternatives, each `and` joined `(min-width: Npx)` and
 /// `(max-width: Npx)` parts, as Home Assistant's screen condition writes
 /// them. A part about something else holds.
 bool mediaQueryMet(String query, double width) {
-  final part = RegExp(r'\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)');
   for (final alternative in query.split(',')) {
     var ok = true;
-    for (final m in part.allMatches(alternative)) {
+    for (final m in _mediaQueryPart.allMatches(alternative)) {
       // A size that is no number, as `1.2.3px`, is a part about nothing.
       final px = double.tryParse(m.group(2)!);
       if (px == null) continue;

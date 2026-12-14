@@ -347,20 +347,21 @@ class ReportHeight extends SingleChildRenderObjectWidget {
 /// Reports [card]'s height at the width it is laid out at to
 /// [measuredCardHeights], for a card sized to its content.
 Widget reportCardHeight(DashboardCard card, Widget child) => LayoutBuilder(
-  builder: (context, box) => ClipRect(
-    child: ReportHeight(
-      measure: (measureKey(card), box.maxWidth.round()),
-      onHeight: (h) => measuredCardHeights.report(card, box.maxWidth, h),
-      child: child,
-    ),
+  builder: (context, box) => ReportHeight(
+    measure: (measureKey(card), box.maxWidth.round()),
+    onHeight: (h) => measuredCardHeights.report(card, box.maxWidth, h),
+    child: child,
   ),
 );
+
+final _leadingBlankLines = RegExp(r'^(?:[ \t]*\r?\n)+');
 
 class _RenderReportHeight extends RenderProxyBox {
   _RenderReportHeight(this.onHeight, this._measure);
 
   ValueChanged<double> onHeight;
   double? _told;
+  final _clipLayer = LayerHandle<ClipRectLayer>();
 
   Object? _measure;
   set measure(Object? value) {
@@ -368,6 +369,12 @@ class _RenderReportHeight extends RenderProxyBox {
     _measure = value;
     _told = null;
     markNeedsLayout();
+  }
+
+  @override
+  void dispose() {
+    _clipLayer.layer = null;
+    super.dispose();
   }
 
   @override
@@ -388,13 +395,35 @@ class _RenderReportHeight extends RenderProxyBox {
       onHeight(h);
     }
   }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final child = this.child;
+    if (child == null) {
+      _clipLayer.layer = null;
+      return;
+    }
+    // Only clip while the grid has not yet grown to the reported height.
+    if (child.size.height > size.height + .5) {
+      _clipLayer.layer = context.pushClipRect(
+        needsCompositing,
+        offset,
+        Offset.zero & size,
+        super.paint,
+        oldLayer: _clipLayer.layer,
+      );
+    } else {
+      _clipLayer.layer = null;
+      super.paint(context, offset);
+    }
+  }
 }
 
 /// A Markdown card's text without the blank lines before it and the
 /// whitespace after it. Spaces at its start stay: they can open a code
 /// block.
 String markdownText(String content) =>
-    content.replaceFirst(RegExp(r'^(?:[ \t]*\r?\n)+'), '').trimRight();
+    content.replaceFirst(_leadingBlankLines, '').trimRight();
 
 /// The height a Markdown card takes sized to its text: what it measured
 /// once drawn, or before that a guess from the lines it was given.

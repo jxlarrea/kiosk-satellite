@@ -252,6 +252,9 @@ class _Name extends StatelessWidget {
   final int lines;
   final TextStyle style;
 
+  static final _whitespace = RegExp(r'\s+');
+  static final _wordWidthCache = <Object, double>{};
+
   @override
   Widget build(BuildContext context) {
     final label = Text(
@@ -264,18 +267,32 @@ class _Name extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final scaler = MediaQuery.textScalerOf(context);
-        final style = DefaultTextStyle.of(context).style.merge(this.style);
-        final widest = text.split(RegExp(r'\s+')).fold<double>(0, (w, word) {
-          final p = TextPainter(
-            text: TextSpan(text: word, style: style),
-            textDirection: Directionality.of(context),
-            textScaler: scaler,
-            maxLines: 1,
-          )..layout();
-          final width = p.width;
-          p.dispose();
-          return width > w ? width : w;
-        });
+        final merged = DefaultTextStyle.of(context).style.merge(style);
+        final dir = Directionality.of(context);
+        final key = (
+          text,
+          merged.fontFamily,
+          merged.fontSize,
+          merged.fontWeight,
+          scaler,
+          dir,
+        );
+        var widest = _wordWidthCache[key];
+        if (widest == null) {
+          widest = text.split(_whitespace).fold<double>(0, (w, word) {
+            final p = TextPainter(
+              text: TextSpan(text: word, style: merged),
+              textDirection: dir,
+              textScaler: scaler,
+              maxLines: 1,
+            )..layout();
+            final width = p.width;
+            p.dispose();
+            return width > w ? width : w;
+          });
+          if (_wordWidthCache.length >= 128) _wordWidthCache.clear();
+          _wordWidthCache[key] = widest;
+        }
         if (!box.hasBoundedWidth || widest <= box.maxWidth) return label;
         return SizedBox(
           width: box.maxWidth,

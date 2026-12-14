@@ -253,9 +253,22 @@ class _GlassScope extends InheritedWidget {
 
 /// Something glass can come up over, such as a whole dashboard: a
 /// [GlassStill] above it looks through a picture of the one drawn last.
-/// It takes no pictures itself.
-class GlassStillSource extends SingleChildRenderObjectWidget {
-  const GlassStillSource({super.key, super.child});
+/// It takes no pictures itself. When [enabled] is false it leaves out the
+/// full-screen repaint boundary so non-glass themes pay nothing for it.
+class GlassStillSource extends StatelessWidget {
+  const GlassStillSource({super.key, this.enabled = true, this.child});
+
+  final bool enabled;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) => enabled
+      ? _GlassStillBoundary(child: child)
+      : (child ?? const SizedBox.shrink());
+}
+
+class _GlassStillBoundary extends SingleChildRenderObjectWidget {
+  const _GlassStillBoundary({super.child});
 
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderGlassStill();

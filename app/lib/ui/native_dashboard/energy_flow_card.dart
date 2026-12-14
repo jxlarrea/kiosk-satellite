@@ -1,9 +1,8 @@
-import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' show FontFeature, PathMetric;
 
+import 'package:flutter/foundation.dart' show Float64List;
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../../l10n/generated/ui_strings.dart';
 import '../../l10n/messages.dart';
@@ -157,37 +156,130 @@ class EnergyColors {
   };
 }
 
-/// A line of the diagram as a path, its turns rounded.
-Path energyLinePath(EnergyLine line) {
-  final p = line.points;
-  final path = Path()..moveTo(p.first.$1, p.first.$2);
-  for (var i = 1; i < p.length; i++) {
-    final (x, y) = p[i];
-    if (i == p.length - 1 || line.radius <= 0) {
-      path.lineTo(x, y);
-      continue;
+class _LineShape {
+  const _LineShape(this.points, this.radius);
+
+  final List<(double, double)> points;
+  final double radius;
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! _LineShape ||
+        other.radius != radius ||
+        other.points.length != points.length) {
+      return false;
     }
-    // Stop short of the corner, round it and go on toward the next point.
-    final (px, py) = p[i - 1];
-    final (nx, ny) = p[i + 1];
-    final before = math.sqrt((x - px) * (x - px) + (y - py) * (y - py));
-    final after = math.sqrt((nx - x) * (nx - x) + (ny - y) * (ny - y));
-    final r = math.min(line.radius, math.min(before, after));
-    if (r <= 0 || before == 0 || after == 0) {
-      path.lineTo(x, y);
-      continue;
+    for (var i = 0; i < points.length; i++) {
+      if (other.points[i] != points[i]) return false;
     }
-    path
-      ..lineTo(x - (x - px) / before * r, y - (y - py) / before * r)
-      ..quadraticBezierTo(
-        x,
-        y,
-        x + (nx - x) / after * r,
-        y + (ny - y) / after * r,
-      );
+    return true;
   }
-  return path;
+
+  @override
+  int get hashCode => Object.hash(Object.hashAll(points), radius);
 }
+
+/// A diagram line's cached [Path] and pre-measured polyline samples so dots
+/// find their position in pure arithmetic without native path metric calls.
+class _LineTrack {
+  _LineTrack._(this.path, this._xs, this._ys, this._cum, this.length);
+
+  static final _cache = <_LineShape, _LineTrack>{};
+
+  static _LineTrack of(EnergyLine line) {
+    final shape = _LineShape(line.points, line.radius);
+    if (_cache[shape] case final hit?) return hit;
+    if (_cache.length >= 128) _cache.clear();
+    return _cache[shape] = _build(line);
+  }
+
+  static _LineTrack _build(EnergyLine line) {
+    final p = line.points;
+    final path = Path()..moveTo(p.first.$1, p.first.$2);
+    final xs = <double>[p.first.$1];
+    final ys = <double>[p.first.$2];
+    void addPoint(double x, double y) {
+      if (xs.last == x && ys.last == y) return;
+      xs.add(x);
+      ys.add(y);
+    }
+
+    for (var i = 1; i < p.length; i++) {
+      final (x, y) = p[i];
+      if (i == p.length - 1 || line.radius <= 0) {
+        path.lineTo(x, y);
+        addPoint(x, y);
+        continue;
+      }
+      // Stop short of the corner, round it and go on toward the next point.
+      final (px, py) = p[i - 1];
+      final (nx, ny) = p[i + 1];
+      final before = math.sqrt((x - px) * (x - px) + (y - py) * (y - py));
+      final after = math.sqrt((nx - x) * (nx - x) + (ny - y) * (ny - y));
+      final r = math.min(line.radius, math.min(before, after));
+      if (r <= 0 || before == 0 || after == 0) {
+        path.lineTo(x, y);
+        addPoint(x, y);
+        continue;
+      }
+      final ax = x - (x - px) / before * r;
+      final ay = y - (y - py) / before * r;
+      final bx = x + (nx - x) / after * r;
+      final by = y + (ny - y) / after * r;
+      path
+        ..lineTo(ax, ay)
+        ..quadraticBezierTo(x, y, bx, by);
+      addPoint(ax, ay);
+      const steps = 8;
+      for (var s = 1; s <= steps; s++) {
+        final t = s / steps;
+        final u = 1 - t;
+        addPoint(
+          u * u * ax + 2 * u * t * x + t * t * bx,
+          u * u * ay + 2 * u * t * y + t * t * by,
+        );
+      }
+    }
+    final count = xs.length;
+    final fx = Float64List.fromList(xs);
+    final fy = Float64List.fromList(ys);
+    final cum = Float64List(count);
+    var total = 0.0;
+    for (var i = 1; i < count; i++) {
+      final dx = fx[i] - fx[i - 1];
+      final dy = fy[i] - fy[i - 1];
+      total += math.sqrt(dx * dx + dy * dy);
+      cum[i] = total;
+    }
+    return _LineTrack._(path, fx, fy, cum, total);
+  }
+
+  final Path path;
+  final Float64List _xs;
+  final Float64List _ys;
+  final Float64List _cum;
+  final double length;
+
+  Offset at(double fraction) {
+    final target = fraction.clamp(0.0, 1.0) * length;
+    final last = _cum.length - 1;
+    if (last <= 0) return Offset(_xs[0], _ys[0]);
+    var i = 0;
+    while (i < last - 1 && _cum[i + 1] < target) {
+      i++;
+    }
+    final span = _cum[i + 1] - _cum[i];
+    final u = span > 0 ? (target - _cum[i]) / span : 0.0;
+    return Offset(
+      _xs[i] + (_xs[i + 1] - _xs[i]) * u,
+      _ys[i] + (_ys[i + 1] - _ys[i]) * u,
+    );
+  }
+}
+
+/// A line of the diagram as a path, its turns rounded.
+Path energyLinePath(EnergyLine line) => _LineTrack.of(line).path;
 
 /// Live power between the grid, solar, a battery, the home and devices
 /// on a native dashboard: a diagram with a dot moving on each line that
@@ -221,8 +313,13 @@ class EnergyFlowCard extends StatelessWidget {
         sized: sized,
       ),
     );
+    final clipCard =
+        layout == 'compact' ||
+        config['tap_action'] is Map ||
+        config['hold_action'] is Map;
     return CardShell(
       scope: scope,
+      clip: clipCard,
       child: sized ? reportCardHeight(card, body) : body,
     );
   }
@@ -323,8 +420,7 @@ class _EnergyBody extends StatelessWidget {
     _ => '',
   };
 
-  String _number(double value, int decimals) =>
-      NumberFormat.decimalPatternDigits(decimalDigits: decimals).format(value);
+  String _number(double value, int decimals) => formatDecimal(value, decimals);
 
   (String, String) _power(double watts) => energyPower(
     watts,
@@ -486,6 +582,7 @@ class _EnergyBody extends StatelessWidget {
   Widget _disc({
     required double size,
     required Color color,
+    required Color idle,
     required String icon,
     List<(Color, double)>? parts,
     bool dashed = false,
@@ -497,7 +594,7 @@ class _EnergyBody extends StatelessWidget {
     VoidCallback? onTap,
     double? ring,
   }) {
-    final ringColor = silent ? EnergyColors(t, config).idle : color;
+    final ringColor = silent ? idle : color;
     return SizedBox(
       width: size,
       height: size,
@@ -507,7 +604,7 @@ class _EnergyBody extends StatelessWidget {
             alpha: plain ? .05 : .09,
           ),
           parts: parts ?? [(ringColor, 1)],
-          idle: EnergyColors(t, config).idle,
+          idle: idle,
           dashed: dashed,
           width: ring ?? energyCircleWidthOf(config),
         ),
@@ -561,6 +658,7 @@ class _EnergyBody extends StatelessWidget {
   Widget _homeDisc(EnergyColors c, double size, {double? ring}) => _disc(
     size: size,
     color: t.text,
+    idle: c.idle,
     icon: _partIcon('home'),
     parts: _homeParts(c),
     plain: true,
@@ -608,7 +706,7 @@ class _EnergyBody extends StatelessWidget {
     final idle = energyIdleLinesOf(config);
     final lines = [
       for (final line in lay.lines)
-        (line, energyLinePath(line), c.of(line.color, f.devices)),
+        (line, _LineTrack.of(line), c.of(line.color, f.devices)),
     ];
     final moving =
         config['dots'] != false && !MediaQuery.disableAnimationsOf(context);
@@ -644,6 +742,7 @@ class _EnergyBody extends StatelessWidget {
                 _disc(
                   size: d,
                   color: _gridColor(c),
+                  idle: c.idle,
                   icon: _partIcon('grid'),
                   dashed: f.outage,
                   silent: f.silent.contains('grid'),
@@ -662,6 +761,7 @@ class _EnergyBody extends StatelessWidget {
                 _disc(
                   size: d,
                   color: c.solar,
+                  idle: c.idle,
                   icon: _partIcon('solar'),
                   silent: f.silent.contains('solar'),
                   top: _detail(energyPart(config, 'solar')),
@@ -680,6 +780,7 @@ class _EnergyBody extends StatelessWidget {
                 _disc(
                   size: d,
                   color: _batteryColor(c),
+                  idle: c.idle,
                   icon: _partIcon('battery'),
                   silent: f.silent.contains('battery'),
                   // Its charge, or its detail sensor when it has one.
@@ -702,6 +803,7 @@ class _EnergyBody extends StatelessWidget {
                 _disc(
                   size: d,
                   color: c.lowCarbon,
+                  idle: c.idle,
                   icon: _partIcon('low_carbon'),
                   silent: f.silent.contains('low_carbon'),
                   values: [_value(f.lowCarbon, size)],
@@ -718,6 +820,7 @@ class _EnergyBody extends StatelessWidget {
                 _disc(
                   size: d,
                   color: t.text,
+                  idle: c.idle,
                   icon: _partIcon('home'),
                   parts: _homeParts(c),
                   plain: true,
@@ -741,6 +844,7 @@ class _EnergyBody extends StatelessWidget {
                 _disc(
                   size: d,
                   color: c.ofDevice(device),
+                  idle: c.idle,
                   icon: _deviceIcon(device),
                   silent: device.watts == null,
                   top: _detail(device.config),
@@ -753,6 +857,7 @@ class _EnergyBody extends StatelessWidget {
       }
     }
 
+    final maxPower = energyMaxPowerOf(config);
     final diagram = SizedBox(
       width: lay.width,
       height: lay.height,
@@ -764,8 +869,8 @@ class _EnergyBody extends StatelessWidget {
               child: CustomPaint(
                 painter: _LinesPainter(
                   [
-                    for (final (line, path, color) in lines)
-                      (path, line.live || idle == 'show' ? color : null),
+                    for (final (line, track, color) in lines)
+                      (track.path, line.live || idle == 'show' ? color : null),
                   ],
                   idle: c.idle,
                   hideIdle: idle == 'hide',
@@ -778,26 +883,28 @@ class _EnergyBody extends StatelessWidget {
             Positioned.fill(
               child: _FlowDots(
                 dots: [
-                  for (final (line, path, color) in lines)
+                  for (final (line, track, color) in lines)
                     if (line.live)
                       (
                         line.key,
-                        path,
+                        track,
                         color,
                         // A reading in a unit of its own moves its dot at
                         // a steady middle pace.
-                        line.on == null
-                            ? line.watts
-                            : energyMaxPowerOf(config) / 2,
+                        line.on == null ? line.watts : maxPower / 2,
                       ),
                 ],
-                maxPower: energyMaxPowerOf(config),
-                stepped: scope.manager.smallDevice,
+                maxPower: maxPower,
                 // A dot stands out from its line, however thick.
                 radius: math.max(3.5, thick * 1.4),
               ),
             ),
-          ...parts,
+          if (parts.isNotEmpty)
+            Positioned.fill(
+              child: RepaintBoundary(
+                child: Stack(clipBehavior: Clip.none, children: parts),
+              ),
+            ),
         ],
       ),
     );
@@ -1322,15 +1429,19 @@ class _DiscPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DiscPainter old) =>
-      fill != old.fill ||
-      idle != old.idle ||
-      dashed != old.dashed ||
-      width != old.width ||
-      parts.length != old.parts.length ||
-      [
-        for (var i = 0; i < parts.length; i++) parts[i] != old.parts[i],
-      ].contains(true);
+  bool shouldRepaint(_DiscPainter old) {
+    if (fill != old.fill ||
+        idle != old.idle ||
+        dashed != old.dashed ||
+        width != old.width ||
+        parts.length != old.parts.length) {
+      return true;
+    }
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i] != old.parts[i]) return true;
+    }
+    return false;
+  }
 }
 
 /// The diagram's lines: the ones with no power first, so a dimmed branch
@@ -1367,77 +1478,112 @@ class _LinesPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LinesPainter old) => true;
+  bool shouldRepaint(_LinesPainter old) {
+    if (idle != old.idle ||
+        hideIdle != old.hideIdle ||
+        width != old.width ||
+        lines.length != old.lines.length) {
+      return true;
+    }
+    for (var i = 0; i < lines.length; i++) {
+      if (!identical(lines[i].$1, old.lines[i].$1) ||
+          lines[i].$2 != old.lines[i].$2) {
+        return true;
+      }
+    }
+    return false;
+  }
 }
 
 /// How many cards have their dots moving now. Tests read it.
 @visibleForTesting
 int energyDotsMoving = 0;
 
-/// The one clock every card's dots move by, so several cards on a view
-/// ask for one frame between them, not one each. It runs only while a
-/// card listens.
-class _DotsClock extends ChangeNotifier {
-  _DotsClock(this.step);
+/// The one VSync clock every card's dots move by, so several cards on a
+/// view share one frame callback and step by the exact display timestamp.
+/// It runs only while a card listens.
+class _DotsClock {
+  static final instance = _DotsClock();
 
-  /// 30 times a second, and 20 for a panel with little to spare.
-  static final regular = _DotsClock(const Duration(milliseconds: 33));
-  static final slow = _DotsClock(const Duration(milliseconds: 50));
+  final _listeners = <ValueChanged<double>>[];
+  int? _frameId;
+  Duration? _last;
 
-  final Duration step;
-  Timer? _timer;
-
-  @override
-  void addListener(VoidCallback listener) {
-    super.addListener(listener);
-    _timer ??= Timer.periodic(step, (_) => notifyListeners());
+  void addListener(ValueChanged<double> listener) {
+    _listeners.add(listener);
+    _schedule();
   }
 
-  @override
-  void removeListener(VoidCallback listener) {
-    super.removeListener(listener);
-    if (!hasListeners) {
-      _timer?.cancel();
-      _timer = null;
+  void removeListener(ValueChanged<double> listener) {
+    _listeners.remove(listener);
+    if (_listeners.isEmpty) {
+      final id = _frameId;
+      if (id != null) {
+        SchedulerBinding.instance.cancelFrameCallbackWithId(id);
+        _frameId = null;
+      }
+      _last = null;
     }
+  }
+
+  void _schedule() {
+    if (_frameId != null || _listeners.isEmpty) return;
+    _frameId = SchedulerBinding.instance.scheduleFrameCallback(_onFrame);
+  }
+
+  static const _minFrameGap = Duration(microseconds: 10500);
+
+  void _onFrame(Duration timeStamp) {
+    _frameId = null;
+    if (_listeners.isEmpty) {
+      _last = null;
+      return;
+    }
+    final previous = _last;
+    if (previous == null) {
+      _last = timeStamp;
+    } else {
+      final elapsed = timeStamp - previous;
+      if (elapsed >= _minFrameGap) {
+        _last = timeStamp;
+        final dt = (elapsed.inMicroseconds / 1e6).clamp(0.0, 0.1);
+        for (final listener in List.of(_listeners)) {
+          listener(dt);
+        }
+      }
+    }
+    _schedule();
   }
 }
 
 /// The dots moving along the lines that carry power, each at the pace of
 /// its line's watts. Only this layer is drawn again as they move. They
-/// move 30 times a second, not at the screen's own rate: a wall panel
-/// draws them all day, and at 30 they cost half as much and still read as
-/// smooth at the pace a dot moves. They stop while the card is off
-/// screen and with no line carrying power.
+/// step on the display's VSync timestamps and stop while the card is off
+/// screen or with no line carrying power.
 class _FlowDots extends StatefulWidget {
   const _FlowDots({
     required this.dots,
     required this.maxPower,
-    required this.stepped,
     required this.radius,
   });
 
-  /// A line's key, its path, its color and the watts on it.
-  final List<(String, Path, Color, double)> dots;
+  /// A line's key, its pre-measured track, its color and the watts on it.
+  final List<(String, _LineTrack, Color, double)> dots;
   final int maxPower;
   final double radius;
-
-  /// Drawn 20 times a second, for a panel with little to spare.
-  final bool stepped;
 
   @override
   State<_FlowDots> createState() => _FlowDotsState();
 }
 
 class _FlowDotsState extends State<_FlowDots> {
-  /// The clock the dots move by while they move, null while they rest.
-  _DotsClock? _clock;
+  bool _listening = false;
   final _beat = ValueNotifier<int>(0);
 
   /// How far along its line each dot is, 0 to 1, by the line's key, so a
   /// dot keeps its place as readings change.
   final _along = <String, double>{};
-  var _runs = <(String, PathMetric, Color, double)>[];
+  var _runs = <(String, _LineTrack, Color, double)>[];
   bool _shown = true;
 
   @override
@@ -1451,7 +1597,6 @@ class _FlowDotsState extends State<_FlowDots> {
   @override
   void didUpdateWidget(_FlowDots old) {
     super.didUpdateWidget(old);
-    if (old.stepped != widget.stepped) _stop();
     _sync();
   }
 
@@ -1463,22 +1608,21 @@ class _FlowDotsState extends State<_FlowDots> {
   }
 
   void _stop() {
-    final clock = _clock;
-    if (clock == null) return;
-    clock.removeListener(_tick);
-    _clock = null;
+    if (!_listening) return;
+    _DotsClock.instance.removeListener(_tick);
+    _listening = false;
     energyDotsMoving--;
   }
 
   void _sync() {
     _runs = [
-      for (final (key, path, color, watts) in widget.dots)
-        if (path.computeMetrics().firstOrNull case final PathMetric metric)
+      for (final (key, track, color, watts) in widget.dots)
+        if (track.length > 0)
           (
             key,
-            metric,
+            track,
             color,
-            energyDotSeconds(watts, metric.length, widget.maxPower),
+            energyDotSeconds(watts, track.length, widget.maxPower),
           ),
     ];
     _along.removeWhere((key, _) => !_runs.any((r) => r.$1 == key));
@@ -1489,15 +1633,14 @@ class _FlowDotsState extends State<_FlowDots> {
     }
     if (_runs.isEmpty || !_shown) {
       _stop();
-    } else if (_clock == null) {
+    } else if (!_listening) {
+      _listening = true;
       energyDotsMoving++;
-      _clock = (widget.stepped ? _DotsClock.slow : _DotsClock.regular)
-        ..addListener(_tick);
+      _DotsClock.instance.addListener(_tick);
     }
   }
 
-  void _tick() {
-    final seconds = (_clock?.step.inMilliseconds ?? 0) / 1000;
+  void _tick(double seconds) {
     for (final (key, _, _, pace) in _runs) {
       _along[key] = ((_along[key] ?? 0) + seconds / pace) % 1;
     }
@@ -1516,20 +1659,35 @@ class _DotsPainter extends CustomPainter {
   _DotsPainter(this.runs, this.along, Listenable beat, this.radius)
     : super(repaint: beat);
 
-  final List<(String, PathMetric, Color, double)> runs;
+  final List<(String, _LineTrack, Color, double)> runs;
   final Map<String, double> along;
   final double radius;
+  final _paint = Paint();
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint();
-    for (final (key, metric, color, _) in runs) {
-      final at = metric.getTangentForOffset((along[key] ?? 0) * metric.length);
-      if (at == null) continue;
-      canvas.drawCircle(at.position, radius, paint..color = color);
+    final paint = _paint;
+    for (final (key, track, color, _) in runs) {
+      canvas.drawCircle(
+        track.at(along[key] ?? 0),
+        radius,
+        paint..color = color,
+      );
     }
   }
 
   @override
-  bool shouldRepaint(_DotsPainter old) => true;
+  bool shouldRepaint(_DotsPainter old) {
+    if (radius != old.radius || runs.length != old.runs.length) return true;
+    for (var i = 0; i < runs.length; i++) {
+      final a = runs[i], b = old.runs[i];
+      if (a.$1 != b.$1 ||
+          !identical(a.$2, b.$2) ||
+          a.$3 != b.$3 ||
+          a.$4 != b.$4) {
+        return true;
+      }
+    }
+    return false;
+  }
 }

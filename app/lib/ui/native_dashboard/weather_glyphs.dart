@@ -199,16 +199,34 @@ class WeatherGlyphPainter extends CustomPainter {
     );
   }
 
+  static final Path _unitMoon = Path.combine(
+    PathOperation.difference,
+    Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: 15)),
+    Path()..addOval(Rect.fromCircle(center: const Offset(9, -7), radius: 12.5)),
+  );
+
+  static final Path _unitCloud = () {
+    Rect circle(double x, double y, double r) =>
+        Rect.fromCircle(center: Offset(x, y), radius: r);
+    var shape = Path()
+      ..addRRect(RRect.fromLTRBR(10, 33, 54, 46, const Radius.circular(6.5)));
+    for (final o in [
+      circle(21, 35.5, 8.5),
+      circle(33, 29, 12),
+      circle(45.5, 36, 8.5),
+    ]) {
+      shape = Path.combine(PathOperation.union, shape, Path()..addOval(o));
+    }
+    return shape;
+  }();
+
   /// The moon: a pale blue crescent, at [at] scaled by [k].
   void _moon(Canvas c, Offset at, double k) {
     final r = 15 * k;
-    final moon = Path.combine(
-      PathOperation.difference,
-      Path()..addOval(Rect.fromCircle(center: at, radius: r)),
-      Path()..addOval(
-        Rect.fromCircle(center: at + Offset(9 * k, -7 * k), radius: 12.5 * k),
-      ),
-    );
+    final m = Matrix4.identity()
+      ..translateByDouble(at.dx, at.dy, 0, 1)
+      ..scaleByDouble(k, k, 1, 1);
+    final moon = _unitMoon.transform(m.storage);
     final box = Rect.fromCircle(center: at, radius: r);
     _fill(
       c,
@@ -237,23 +255,12 @@ class WeatherGlyphPainter extends CustomPainter {
     bool back = false,
     bool storm = false,
   }) {
-    Rect circle(double x, double y, double r) =>
-        Rect.fromCircle(center: Offset(x, y), radius: r);
-    var shape = Path()
-      ..addRRect(RRect.fromLTRBR(10, 33, 54, 46, const Radius.circular(6.5)));
-    for (final o in [
-      circle(21, 35.5, 8.5),
-      circle(33, 29, 12),
-      circle(45.5, 36, 8.5),
-    ]) {
-      shape = Path.combine(PathOperation.union, shape, Path()..addOval(o));
-    }
     const middle = Offset(32, 33);
     final m = Matrix4.identity()
       ..translateByDouble(middle.dx + by.dx, middle.dy + by.dy, 0, 1)
       ..scaleByDouble(k, k, 1, 1)
       ..translateByDouble(-middle.dx, -middle.dy, 0, 1);
-    shape = shape.transform(m.storage);
+    final shape = _unitCloud.transform(m.storage);
     final box = shape.getBounds();
     final (top, bottom, rim) = storm
         ? (

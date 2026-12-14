@@ -1051,6 +1051,28 @@ void main() {
       // Gone with the card.
       await pumpCard(tester, _full);
       expect(energyDotsMoving, 1);
+      // Equal geometry reuses its cached Path so static lines do not
+      // repaint when watt readings change.
+      const lineA = EnergyLine(
+        'solar>home',
+        [(20, 10), (20, 80), (140, 80)],
+        620,
+        'solar',
+        radius: 18,
+      );
+      const lineB = EnergyLine(
+        'solar>home',
+        [(20, 10), (20, 80), (140, 80)],
+        910,
+        'solar',
+        radius: 18,
+      );
+      expect(identical(energyLinePath(lineA), energyLinePath(lineB)), isTrue);
+      // Sub-10ms 120Hz half-frames skip work and full 16.7ms frames step
+      // smoothly without exceptions.
+      await tester.pump(const Duration(milliseconds: 8));
+      await tester.pump(const Duration(milliseconds: 9));
+      expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
       expect(energyDotsMoving, 0);
     });

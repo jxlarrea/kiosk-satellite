@@ -1438,6 +1438,74 @@ void main() {
     ).paint(Canvas(short), const Size(400, 48));
     short.endRecording().dispose();
     expect(labels, ['17', '23']);
+    // Threshold fills paint without error and skip repaints for equal inputs.
+    final thresholdPainterA = GraphPainter(
+      lines: [
+        (
+          color: const Color(0xFF03A9F4),
+          points: points,
+          thresholds: const [(18.0, Color(0xFF4CAF50)), (22.0, Color(0xFFE74C3C))],
+        ),
+      ],
+      width: 5,
+      smooth: true,
+      fill: true,
+    );
+    final thresholdPainterB = GraphPainter(
+      lines: [
+        (
+          color: const Color(0xFF03A9F4),
+          points: points,
+          thresholds: const [(18.0, Color(0xFF4CAF50)), (22.0, Color(0xFFE74C3C))],
+        ),
+      ],
+      width: 5,
+      smooth: true,
+      fill: true,
+    );
+    final rec = ui.PictureRecorder();
+    thresholdPainterA.paint(Canvas(rec), const Size(400, 120));
+    rec.endRecording().dispose();
+    expect(thresholdPainterB.shouldRepaint(thresholdPainterA), isFalse);
+  });
+
+  test('EntityStore skips notifications when compressed deltas change nothing', () {
+    final store = EntityStore();
+    var notifications = 0;
+    store.watch('sensor.grid').addListener(() => notifications++);
+    store.applyCompressed({
+      'a': {
+        'sensor.grid': {
+          's': '3200',
+          'a': {'unit_of_measurement': 'W'},
+          'lc': 1700000000,
+        },
+      },
+    });
+    expect(notifications, 1);
+    final attrsBefore = store['sensor.grid']!.attributes;
+    // A timestamp-only lu update or unchanged attribute delta notifies nobody.
+    store.applyCompressed({
+      'c': {
+        'sensor.grid': {
+          '+': {
+            'lu': 1700000005,
+            'a': {'unit_of_measurement': 'W'},
+          },
+        },
+      },
+    });
+    expect(notifications, 1);
+    // A state-only update reuses the immutable attributes map without copying.
+    store.applyCompressed({
+      'c': {
+        'sensor.grid': {
+          '+': {'s': '3215'},
+        },
+      },
+    });
+    expect(notifications, 2);
+    expect(identical(store['sensor.grid']!.attributes, attrsBefore), isTrue);
   });
 
   group('the screen', () {

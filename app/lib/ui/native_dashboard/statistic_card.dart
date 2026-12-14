@@ -13,14 +13,22 @@ import 'dashboard_theme.dart';
 /// does.
 const statisticRefresh = Duration(minutes: 5);
 
+final _statDefaultFormats = <String?, NumberFormat>{};
+
 /// The number a Statistic card shows for [value]: with the entity's
 /// display precision ([digits]) when it has one, else with up to two
 /// decimals.
-String statisticNumber(double value, int? digits) => digits != null
-    ? NumberFormat.decimalPatternDigits(
-        decimalDigits: digits.clamp(0, 10),
-      ).format(value)
-    : NumberFormat('#,##0.##').format(value);
+String statisticNumber(double value, int? digits) {
+  if (digits != null) return formatDecimal(value, digits);
+  final key = Intl.defaultLocale;
+  final fmt = _statDefaultFormats[key] ??= NumberFormat('#,##0.##');
+  if (_statDefaultFormats.length > 16) {
+    _statDefaultFormats
+      ..clear()
+      ..[key] = fmt;
+  }
+  return fmt.format(value);
+}
 
 /// Home Assistant's statistic card: one number from an entity's long term
 /// statistics, its average, minimum, maximum or change (`stat_type`) over

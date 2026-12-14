@@ -1087,10 +1087,8 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen>
                                       docked(
                                         // A view on its way in or out stays
                                         // inside the room the docks leave.
-                                        ClipRect(
-                                          clipBehavior: carousel
-                                              ? Clip.hardEdge
-                                              : Clip.none,
+                                        ListenableBuilder(
+                                          listenable: _slide,
                                           child: _carouselDrags(
                                             Stack(
                                               fit: StackFit.expand,
@@ -1116,6 +1114,15 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen>
                                                   ),
                                               ],
                                             ),
+                                          ),
+                                          builder: (context, child) => ClipRect(
+                                            clipBehavior:
+                                                carousel &&
+                                                    (_slide.value != 0 ||
+                                                        beside != null)
+                                                ? Clip.hardEdge
+                                                : Clip.none,
+                                            child: child,
                                           ),
                                         ),
                                       ),
@@ -1162,6 +1169,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen>
         // Glass cards look through pictures of the backdrop, and the more
         // info dialog's glass through a picture of all of it.
         final layers = GlassStillSource(
+          enabled: theme.glass,
           child: GlassScene(
             enabled: theme.glass,
             child: Stack(

@@ -167,26 +167,55 @@ class EntityStore {
         final id = '$key';
         final current = this[id];
         if (current == null || value is! Map) continue;
-        var next = current.copyWith(confirmed: true);
+        var nextState = current.state;
+        var nextAttrs = current.attributes;
+        var nextLastChanged = current.lastChanged;
+        Map<String, Object?>? mutableAttrs;
         final plus = value['+'];
         if (plus is Map) {
-          final attrs = Map<String, Object?>.of(next.attributes);
-          if (plus['a'] is Map) {
-            attrs.addAll((plus['a'] as Map).cast<String, Object?>());
+          if (plus['s'] is String) nextState = plus['s'] as String;
+          if (plus['lc'] != null) {
+            nextLastChanged = _time(plus['lc']) ?? nextLastChanged;
           }
-          next = next.copyWith(
-            state: plus['s'] is String ? plus['s'] as String : null,
-            attributes: attrs,
-            lastChanged: _time(plus['lc']),
-          );
+          if (plus['a'] is Map) {
+            for (final e in (plus['a'] as Map).entries) {
+              final k = '${e.key}';
+              final v = e.value;
+              if (!nextAttrs.containsKey(k) || nextAttrs[k] != v) {
+                (mutableAttrs ??= Map<String, Object?>.of(nextAttrs))[k] = v;
+              }
+            }
+          }
         }
         final minus = value['-'];
         if (minus is Map && minus['a'] is List) {
-          final attrs = Map<String, Object?>.of(next.attributes)
-            ..removeWhere((k, _) => (minus['a'] as List).contains(k));
-          next = next.copyWith(attributes: attrs);
+          for (final k in minus['a'] as List) {
+            final keyStr = '$k';
+            if ((mutableAttrs ?? nextAttrs).containsKey(keyStr)) {
+              (mutableAttrs ??= Map<String, Object?>.of(nextAttrs)).remove(
+                keyStr,
+              );
+            }
+          }
         }
-        _set(id, next);
+        if (mutableAttrs != null) {
+          nextAttrs = Map.unmodifiable(mutableAttrs);
+        }
+        if (current.confirmed &&
+            nextState == current.state &&
+            identical(nextAttrs, current.attributes) &&
+            nextLastChanged == current.lastChanged) {
+          continue;
+        }
+        _set(
+          id,
+          current.copyWith(
+            state: nextState,
+            attributes: nextAttrs,
+            lastChanged: nextLastChanged,
+            confirmed: true,
+          ),
+        );
       }
     }
     final removed = event['r'];

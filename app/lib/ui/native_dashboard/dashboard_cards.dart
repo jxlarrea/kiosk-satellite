@@ -377,6 +377,7 @@ class CardShell extends StatelessWidget {
     required this.child,
     this.on = false,
     this.unavailable = false,
+    this.clip = true,
   });
   final CardScope scope;
   final Widget child;
@@ -385,6 +386,11 @@ class CardShell extends StatelessWidget {
   /// material can look different then.
   final bool on;
   final bool unavailable;
+
+  /// Whether to clip [child] to the card's rounded corners. Cards whose
+  /// content stays inside their inset and use local ink shapes skip this so
+  /// child repaint boundaries do not push a composited clip layer each frame.
+  final bool clip;
 
   @override
   Widget build(BuildContext context) {
@@ -430,10 +436,12 @@ class CardShell extends StatelessWidget {
     }
     final box = DecoratedBox(
       decoration: scope.theme.cardDecoration(scope.metrics.radius),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(scope.metrics.radius),
-        child: child,
-      ),
+      child: clip
+          ? ClipRRect(
+              borderRadius: BorderRadius.circular(scope.metrics.radius),
+              child: child,
+            )
+          : child,
     );
     // Notebook cards are drawn by hand in ink over the page, and a card's
     // own color is marker inside the ink.
@@ -621,6 +629,24 @@ String stateText(CardScope scope, EntityState? s) {
   return word;
 }
 
+final _decimalFormats = <(String?, int), NumberFormat>{};
+
+/// Formats [value] with [decimals] places in the current locale, reusing the
+/// parsed [NumberFormat] across rebuilds.
+String formatDecimal(double value, int decimals) {
+  final clamped = decimals.clamp(0, 10);
+  final key = (Intl.defaultLocale, clamped);
+  final fmt = _decimalFormats[key] ??= NumberFormat.decimalPatternDigits(
+    decimalDigits: clamped,
+  );
+  if (_decimalFormats.length > 64) {
+    _decimalFormats
+      ..clear()
+      ..[key] = fmt;
+  }
+  return fmt.format(value);
+}
+
 /// A numeric state as Home Assistant shows it: with the entity's display
 /// precision when it has one, else as many decimals as it came with, in
 /// the app's number format. A state that is not a number comes back as
@@ -630,15 +656,11 @@ String stateNumber(CardScope scope, EntityState s, {int? decimals}) {
   if (v == null || !v.isFinite) return s.state;
   final digits = decimals ?? scope.manager.precisions.value[s.entityId];
   if (digits != null) {
-    return NumberFormat.decimalPatternDigits(
-      decimalDigits: digits.clamp(0, 10),
-    ).format(v);
+    return formatDecimal(v, digits);
   }
   final dot = s.state.indexOf('.');
   final given = dot < 0 ? 0 : s.state.length - dot - 1;
-  return NumberFormat.decimalPatternDigits(
-    decimalDigits: given.clamp(0, 10),
-  ).format(v);
+  return formatDecimal(v, given);
 }
 
 /// The action a tap runs: the card's `tap_action`, else a toggle for what

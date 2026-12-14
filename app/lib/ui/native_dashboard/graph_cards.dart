@@ -52,8 +52,62 @@ class MiniGraphCard extends StatefulWidget {
   State<MiniGraphCard> createState() => _MiniGraphCardState();
 }
 
+class _BucketCache {
+  _BucketCache({
+    required this.source,
+    required this.computedAt,
+    required this.span,
+    required this.step,
+    required this.func,
+    required this.base,
+    required this.range,
+  });
+
+  final List<HistoryPoint> source;
+  final DateTime computedAt;
+  final Duration span;
+  final Duration step;
+  final String func;
+  final List<HistoryPoint> base;
+  final double range;
+  double? lastNow;
+  DateTime? lastNowAt;
+  List<HistoryPoint>? withNow;
+}
+
+class _ExtremaCache {
+  const _ExtremaCache({
+    required this.source,
+    required this.computedAt,
+    required this.span,
+    required this.lo,
+    required this.loAt,
+    required this.hi,
+    required this.hiAt,
+    required this.sum,
+    required this.count,
+    required this.held,
+  });
+
+  final List<HistoryPoint> source;
+  final DateTime computedAt;
+  final Duration span;
+  final double? lo;
+  final DateTime? loAt;
+  final double? hi;
+  final DateTime? hiAt;
+  final double sum;
+  final int count;
+  final double? held;
+}
+
+final _avgNumberFormats = <String?, NumberFormat>{};
+final _optNumberFormats = <String?, NumberFormat>{};
+
 class _MiniGraphCardState extends State<MiniGraphCard> {
   Map<String, List<HistoryPoint>> _history = const {};
+  final _bucketCache = <String, _BucketCache>{};
+  final _extremaCache = <String, _ExtremaCache>{};
   Timer? _refresh;
   final _watched = <ValueNotifier<EntityState?>>[];
 
@@ -103,7 +157,11 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
   @override
   void didUpdateWidget(MiniGraphCard old) {
     super.didUpdateWidget(old);
-    if (old.card.config != widget.card.config) unawaited(_load());
+    if (old.card.config != widget.card.config) {
+      _bucketCache.clear();
+      _extremaCache.clear();
+      unawaited(_load());
+    }
   }
 
   @override
@@ -124,16 +182,26 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
     if (_ids.isEmpty) return;
     _loaded = DateTime.now();
     final data = await widget.scope.manager.history(_ids, _span);
-    if (mounted && data.isNotEmpty) setState(() => _history = data);
+    if (mounted && data.isNotEmpty) {
+      setState(() {
+        _bucketCache.clear();
+        _extremaCache.clear();
+        _history = data;
+      });
+    }
   }
 
   /// [points] in buckets of mini-graph-card's `points_per_hour` (0.5 by
   /// default, one each two hours), each the average, the max or the min of
   /// its readings, carried forward through buckets without one, and the
   /// newest state [now] at the end.
-  List<HistoryPoint> _bucketed(List<HistoryPoint> points, double? now) {
+  List<HistoryPoint> _bucketed(
+    String id,
+    List<HistoryPoint> points,
+    double? now,
+  ) {
     final end = DateTime.now();
-    final start = end.subtract(_span);
+    final span = _span;
     final perHour = _config['points_per_hour'];
     // From one point over the longest span to one a second.
     final pph = perHour is num && perHour.isFinite && perHour > 0
@@ -142,41 +210,82 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
     var step = Duration(seconds: (3600 / pph).round());
     // More points than any graph shows would only cost memory: past that
     // the points are spaced to fit.
-    if (_span.inSeconds ~/ step.inSeconds > _maxGraphPoints) {
-      step = Duration(seconds: (_span.inSeconds / _maxGraphPoints).ceil());
+    if (span.inSeconds ~/ step.inSeconds > _maxGraphPoints) {
+      step = Duration(seconds: (span.inSeconds / _maxGraphPoints).ceil());
     }
-    final count = math.max(2, _span.inSeconds ~/ step.inSeconds);
+    final count = math.max(2, span.inSeconds ~/ step.inSeconds);
     final func = '${_config['aggregate_func'] ?? 'avg'}';
-    final buckets = List<List<double>>.generate(count, (_) => []);
-    double? before;
-    for (final p in points) {
-      if (p.at.isBefore(start)) {
-        before = p.value;
-        continue;
+    final maxAge = step < const Duration(seconds: 15)
+        ? step
+        : const Duration(seconds: 15);
+    var cached = _bucketCache[id];
+    if (cached == null ||
+        !identical(cached.source, points) ||
+        cached.span != span ||
+        cached.step != step ||
+        cached.func != func ||
+        end.difference(cached.computedAt) >= maxAge) {
+      final start = end.subtract(span);
+      final buckets = List<List<double>>.generate(count, (_) => []);
+      double? before;
+      for (final p in points) {
+        if (p.at.isBefore(start)) {
+          before = p.value;
+          continue;
+        }
+        final i = (p.at.difference(start).inSeconds / step.inSeconds)
+            .floor()
+            .clamp(0, count - 1);
+        buckets[i].add(p.value);
       }
-      final i = (p.at.difference(start).inSeconds / step.inSeconds)
-          .floor()
-          .clamp(0, count - 1);
-      buckets[i].add(p.value);
+      final base = <HistoryPoint>[];
+      double? last = before;
+      for (var i = 0; i < count; i++) {
+        final b = buckets[i];
+        if (b.isNotEmpty) {
+          last = switch (func) {
+            'max' => b.reduce(math.max),
+            'min' => b.reduce(math.min),
+            'last' => b.last,
+            'first' => b.first,
+            _ => b.reduce((a, c) => a + c) / b.length,
+          };
+        }
+        if (last != null) {
+          base.add((at: start.add(step * i), value: last));
+        }
+      }
+      var minVal = double.infinity, maxVal = -double.infinity;
+      for (final p in base) {
+        if (p.value < minVal) minVal = p.value;
+        if (p.value > maxVal) maxVal = p.value;
+      }
+      cached = _bucketCache[id] = _BucketCache(
+        source: points,
+        computedAt: end,
+        span: span,
+        step: step,
+        func: func,
+        base: List.unmodifiable(base),
+        range: maxVal > minVal ? maxVal - minVal : 1.0,
+      );
     }
-    final out = <HistoryPoint>[];
-    double? last = before;
-    for (var i = 0; i < count; i++) {
-      final b = buckets[i];
-      if (b.isNotEmpty) {
-        last = switch (func) {
-          'max' => b.reduce(math.max),
-          'min' => b.reduce(math.min),
-          'last' => b.last,
-          'first' => b.first,
-          _ => b.reduce((a, c) => a + c) / b.length,
-        };
-      }
-      if (last != null) {
-        out.add((at: start.add(step * i), value: last));
-      }
+    if (now == null) return cached.base;
+    if (cached.lastNow != null &&
+        cached.withNow != null &&
+        cached.lastNowAt != null &&
+        end.difference(cached.lastNowAt!) < const Duration(seconds: 10) &&
+        (now - cached.lastNow!).abs() <= cached.range * .003) {
+      return cached.withNow!;
     }
-    if (now != null) out.add((at: end, value: now));
+    final out = List<HistoryPoint>.unmodifiable([
+      ...cached.base,
+      (at: end, value: now),
+    ]);
+    cached
+      ..lastNow = now
+      ..lastNowAt = end
+      ..withNow = out;
     return out;
   }
 
@@ -185,38 +294,65 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
   /// mini-graph-card's extrema and average. [now] is the state at present.
   /// Null without a reading.
   ({double min, DateTime minAt, double max, DateTime maxAt, double avg})?
-  _extrema(List<HistoryPoint> points, double? now) {
+  _extrema(String id, List<HistoryPoint> points, double? now) {
     final end = DateTime.now();
-    final start = end.subtract(_span);
-    final sorted = [...points]..sort((a, b) => a.at.compareTo(b.at));
-    double? held;
-    var sum = 0.0;
-    var count = 0;
-    double? lo, hi;
-    DateTime? loAt, hiAt;
-    void read(double v, DateTime at) {
-      if (lo == null || v < lo!) (lo, loAt) = (v, at);
-      if (hi == null || v > hi!) (hi, hiAt) = (v, at);
+    final span = _span;
+    var cached = _extremaCache[id];
+    if (cached == null ||
+        !identical(cached.source, points) ||
+        cached.span != span ||
+        end.difference(cached.computedAt) >= const Duration(seconds: 15)) {
+      final start = end.subtract(span);
+      var ordered = true;
+      for (var i = 1; i < points.length; i++) {
+        if (points[i].at.isBefore(points[i - 1].at)) {
+          ordered = false;
+          break;
+        }
+      }
+      final sorted = ordered
+          ? points
+          : ([...points]..sort((a, b) => a.at.compareTo(b.at)));
+      double? held;
+      var sum = 0.0;
+      var count = 0;
+      double? lo, hi;
+      DateTime? loAt, hiAt;
+      for (final p in sorted) {
+        if (p.at.isBefore(start)) continue;
+        if (lo == null || p.value < lo) (lo, loAt) = (p.value, p.at);
+        if (hi == null || p.value > hi) (hi, hiAt) = (p.value, p.at);
+        sum += p.value;
+        count++;
+        held = p.value;
+      }
+      cached = _extremaCache[id] = _ExtremaCache(
+        source: points,
+        computedAt: end,
+        span: span,
+        lo: lo,
+        loAt: loAt,
+        hi: hi,
+        hiAt: hiAt,
+        sum: sum,
+        count: count,
+        held: held,
+      );
     }
-
-    for (final p in sorted) {
-      if (p.at.isBefore(start)) continue;
-      read(p.value, p.at);
-      sum += p.value;
-      count++;
-      held = p.value;
-    }
+    var lo = cached.lo, hi = cached.hi, held = cached.held;
+    var loAt = cached.loAt, hiAt = cached.hiAt;
     if (now != null) {
-      read(now, end);
+      if (lo == null || now < lo) (lo, loAt) = (now, end);
+      if (hi == null || now > hi) (hi, hiAt) = (now, end);
       held ??= now;
     }
     if (lo == null || hi == null || held == null) return null;
     return (
-      min: lo!,
+      min: lo,
       minAt: loAt!,
-      max: hi!,
+      max: hi,
       maxAt: hiAt!,
-      avg: count > 0 ? sum / count : held,
+      avg: cached.count > 0 ? cached.sum / cached.count : held,
     );
   }
 
@@ -226,7 +362,7 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
     final places =
         decimals ??
         (step >= 1 ? 0 : (-math.log(step) / math.ln10).ceil().clamp(0, 4));
-    return NumberFormat.decimalPatternDigits(decimalDigits: places).format(v);
+    return formatDecimal(v, places);
   }
 
   /// The unit every line shares, for the axis, or null when they differ.
@@ -258,16 +394,32 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
     final s = id == null ? null : scope.manager.entities[id];
     final read = id == null
         ? null
-        : _extrema(_history[id] ?? const [], double.tryParse(s?.state ?? ''));
+        : _extrema(
+            id,
+            _history[id] ?? const [],
+            double.tryParse(s?.state ?? ''),
+          );
     if (read == null) return [SizedBox(height: z.infoRow)];
     final unit = '${s?.attributes['unit_of_measurement'] ?? ''}';
     // As mini-graph-card writes them: its `decimals` when set, else the
     // readings as they came and the average to two places.
     String number(double v, {bool average = false}) {
-      final f = decimals != null
-          ? NumberFormat.decimalPatternDigits(decimalDigits: decimals)
-          : NumberFormat(average ? '#,##0.00' : '#,##0.##');
-      final text = f.format(v);
+      final String text;
+      if (decimals != null) {
+        text = formatDecimal(v, decimals);
+      } else {
+        final key = Intl.defaultLocale;
+        final map = average ? _avgNumberFormats : _optNumberFormats;
+        final fmt = map[key] ??= NumberFormat(
+          average ? '#,##0.00' : '#,##0.##',
+        );
+        if (map.length > 16) {
+          map
+            ..clear()
+            ..[key] = fmt;
+        }
+        text = fmt.format(v);
+      }
       return unit.isEmpty ? text : '$text $unit';
     }
 
@@ -435,6 +587,7 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
             (
               color: colorOf(i),
               points: _bucketed(
+                _ids[i],
                 _history[_ids[i]] ?? const [],
                 double.tryParse(states[i]?.state ?? ''),
               ),
@@ -580,10 +733,7 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
               SizedBox(height: z.beforeGraph),
               if (show['graph'] != false)
                 Expanded(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.vertical(
-                      bottom: Radius.circular(m.radius),
-                    ),
+                  child: RepaintBoundary(
                     child: CustomPaint(
                       painter: GraphPainter(
                         lines: lines,
@@ -820,14 +970,63 @@ class GraphPainter extends CustomPainter {
     return out;
   }
 
+  static List<HistoryPoint> _thinPoints(List<HistoryPoint> src, int maxPoints) {
+    if (src.length <= maxPoints || maxPoints < 4) return src;
+    final out = <HistoryPoint>[src.first];
+    final interior = src.length - 2;
+    final buckets = (maxPoints - 2) ~/ 2;
+    if (buckets <= 0) return [src.first, src.last];
+    for (var b = 0; b < buckets; b++) {
+      final start = 1 + (b * interior) ~/ buckets;
+      final end = 1 + ((b + 1) * interior) ~/ buckets;
+      if (start >= end) continue;
+      var lo = src[start], hi = src[start];
+      var loIdx = start, hiIdx = start;
+      for (var i = start + 1; i < end; i++) {
+        final p = src[i];
+        if (p.value < lo.value) {
+          lo = p;
+          loIdx = i;
+        }
+        if (p.value > hi.value) {
+          hi = p;
+          hiIdx = i;
+        }
+      }
+      if (loIdx == hiIdx) {
+        out.add(lo);
+      } else if (loIdx < hiIdx) {
+        out
+          ..add(lo)
+          ..add(hi);
+      } else {
+        out
+          ..add(hi)
+          ..add(lo);
+      }
+    }
+    out.add(src.last);
+    return out;
+  }
+
   @override
   void paint(Canvas canvas, Size full) {
-    final all = [for (final l in lines) ...l.points];
-    if (all.length < 2) return;
+    var totalPoints = 0;
+    var lo = double.infinity, hi = -double.infinity;
+    var t0 = 0x7fffffffffffffff, t1 = -0x8000000000000000;
+    for (final l in lines) {
+      totalPoints += l.points.length;
+      for (final p in l.points) {
+        if (p.value < lo) lo = p.value;
+        if (p.value > hi) hi = p.value;
+        final ms = p.at.millisecondsSinceEpoch;
+        if (ms < t0) t0 = ms;
+        if (ms > t1) t1 = ms;
+      }
+    }
+    if (totalPoints < 2) return;
     // The time labels take a row under the lines.
     final size = Size(full.width, full.height - timeRow);
-    var lo = all.map((p) => p.value).reduce(math.min);
-    var hi = all.map((p) => p.value).reduce(math.max);
     if (hi - lo < 1e-6) {
       lo -= 1;
       hi += 1;
@@ -875,8 +1074,6 @@ class GraphPainter extends CustomPainter {
         valueStep = (hi - lo) < 10 ? .1 : 1;
       }
     }
-    final t0 = all.map((p) => p.at.millisecondsSinceEpoch).reduce(math.min);
-    final t1 = all.map((p) => p.at.millisecondsSinceEpoch).reduce(math.max);
     final span = math.max(1, t1 - t0);
     Offset at(HistoryPoint p) => Offset(
       (p.at.millisecondsSinceEpoch - t0) / span * size.width,
@@ -885,7 +1082,11 @@ class GraphPainter extends CustomPainter {
     // A line colored by value: each threshold's color at the height its
     // value stands on the graph, blending between them, the lowest below
     // and the highest above, as mini-graph-card's smooth transition.
-    Shader? byValue(List<(double, Color)> thresholds, {double alpha = 1}) {
+    Shader? byValue(
+      List<(double, Color)> thresholds, {
+      double alpha = 1,
+      bool fadeBottom = false,
+    }) {
       if (thresholds.isEmpty) return null;
       final usable = size.height - top - bottom;
       double fromBottom(double v) =>
@@ -896,9 +1097,42 @@ class GraphPainter extends CustomPainter {
       for (var i = 1; i < stops.length; i++) {
         if (stops[i] < stops[i - 1]) stops[i] = stops[i - 1];
       }
-      return ui.Gradient.linear(Offset(0, size.height), Offset.zero, [
-        for (final (_, c) in thresholds) c.withValues(alpha: alpha),
-      ], stops);
+      if (!fadeBottom) {
+        return ui.Gradient.linear(Offset(0, size.height), Offset.zero, [
+          for (final (_, c) in thresholds) c.withValues(alpha: alpha),
+        ], stops);
+      }
+      // Bake the top-to-bottom alpha fade directly into the vertical
+      // threshold stops so the fill paints in one pass without saveLayer.
+      double fadeAt(double s) => alpha * ((34 / 255) + (221 / 255) * s);
+      final fadedStops = <double>[];
+      final fadedColors = <Color>[];
+      void push(double s, Color c) {
+        fadedStops.add(s);
+        fadedColors.add(c.withValues(alpha: fadeAt(s)));
+      }
+
+      if (stops.first > 0) push(0, thresholds.first.$2);
+      for (var i = 0; i < stops.length; i++) {
+        push(stops[i], thresholds[i].$2);
+        if (i + 1 < stops.length) {
+          final s0 = stops[i], s1 = stops[i + 1];
+          final c0 = thresholds[i].$2, c1 = thresholds[i + 1].$2;
+          if (c0 != c1 && s1 - s0 > .15) {
+            for (var k = 1; k <= 3; k++) {
+              final t = k / 4;
+              push(s0 + (s1 - s0) * t, Color.lerp(c0, c1, t)!);
+            }
+          }
+        }
+      }
+      if (stops.last < 1) push(1, thresholds.last.$2);
+      return ui.Gradient.linear(
+        Offset(0, size.height),
+        Offset.zero,
+        fadedColors,
+        fadedStops,
+      );
     }
 
     final grid = Paint()
@@ -940,10 +1174,12 @@ class GraphPainter extends CustomPainter {
     }
 
     // Fills first, so every line draws over them.
+    final maxPts = math.max(120, (size.width * .8).ceil());
     final paths = <(Color, Shader?, Path)>[];
     for (final l in lines) {
       if (l.points.length < 2) continue;
-      final pts = [for (final p in l.points) at(p)];
+      final sampled = _thinPoints(l.points, maxPts);
+      final pts = [for (final p in sampled) at(p)];
       final path = Path()..moveTo(pts.first.dx, pts.first.dy);
       for (var i = 1; i < pts.length; i++) {
         if (!smooth) {
@@ -968,22 +1204,9 @@ class GraphPainter extends CustomPainter {
           ..lineTo(pts.last.dx, size.height)
           ..lineTo(pts.first.dx, size.height)
           ..close();
-        final colored = byValue(l.thresholds, alpha: .3);
+        final colored = byValue(l.thresholds, alpha: .3, fadeBottom: true);
         if (colored != null) {
-          // The value's colors, fading to the bottom.
-          canvas.saveLayer(Offset.zero & size, Paint());
           canvas.drawPath(area, Paint()..shader = colored);
-          canvas.drawRect(
-            Offset.zero & size,
-            Paint()
-              ..blendMode = BlendMode.dstIn
-              ..shader = const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFFFFFFFF), Color(0x22FFFFFF)],
-              ).createShader(Offset.zero & size),
-          );
-          canvas.restore();
           continue;
         }
         canvas.drawPath(
@@ -1014,11 +1237,43 @@ class GraphPainter extends CustomPainter {
     }
     for (final (t, at) in labels) {
       t.paint(canvas, at);
+      t.dispose();
     }
   }
 
   @override
-  bool shouldRepaint(GraphPainter old) => true;
+  bool shouldRepaint(GraphPainter old) {
+    if (width != old.width ||
+        smooth != old.smooth ||
+        fill != old.fill ||
+        unit != old.unit ||
+        timeRow != old.timeRow ||
+        valueRow != old.valueRow ||
+        gridColor != old.gridColor ||
+        labelStyle != old.labelStyle ||
+        (valueLabel == null) != (old.valueLabel == null) ||
+        (timeLabel == null) != (old.timeLabel == null) ||
+        lines.length != old.lines.length) {
+      return true;
+    }
+    for (var i = 0; i < lines.length; i++) {
+      final a = lines[i], b = old.lines[i];
+      if (a.color != b.color || !listEquals(a.thresholds, b.thresholds)) {
+        return true;
+      }
+      if (!identical(a.points, b.points)) {
+        if (a.points.length != b.points.length ||
+            a.points.firstOrNull != b.points.firstOrNull ||
+            a.points.lastOrNull != b.points.lastOrNull) {
+          return true;
+        }
+        for (var j = 0; j < a.points.length; j++) {
+          if (a.points[j] != b.points[j]) return true;
+        }
+      }
+    }
+    return false;
+  }
 }
 
 /// The MDI icon for a Home Assistant weather condition.
@@ -1096,6 +1351,7 @@ class ClockTime extends StatelessWidget {
 
   /// How tall digits stand over the baseline, for a size of 1.
   static const _digitHeight = .72;
+  static final _minWidthCache = <Object, double>{};
 
   @override
   Widget build(BuildContext context) {
@@ -1133,17 +1389,37 @@ class ClockTime extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     // Measured in the style the text draws in, the inherited font included.
     final inherited = DefaultTextStyle.of(context).style;
-    double width(String? text, TextStyle style) {
-      if (text == null) return 0;
-      final painter = TextPainter(
-        text: TextSpan(text: text, style: inherited.merge(style)),
-        textDirection: Directionality.of(context),
-        textScaler: scaler,
-        maxLines: 1,
-      )..layout();
-      final w = painter.width;
-      painter.dispose();
-      return w;
+    final dir = Directionality.of(context);
+    final widthKey = (
+      inherited.fontFamily,
+      inherited.fontSize,
+      inherited.fontWeight,
+      size,
+      amPm,
+      scaler,
+      dir,
+    );
+    var minWidth = _minWidthCache[widthKey];
+    if (minWidth == null) {
+      double width(String? text, TextStyle s) {
+        if (text == null) return 0;
+        final painter = TextPainter(
+          text: TextSpan(text: text, style: inherited.merge(s)),
+          textDirection: dir,
+          textScaler: scaler,
+          maxLines: 1,
+        )..layout();
+        final w = painter.width;
+        painter.dispose();
+        return w;
+      }
+
+      minWidth = [
+        width(amPm, amPmStyle),
+        for (var d = 0; d < 10; d++) width('$d$d', secondsStyle),
+      ].reduce(math.max);
+      if (_minWidthCache.length >= 64) _minWidthCache.clear();
+      _minWidthCache[widthKey] = minWidth;
     }
 
     return Row(
@@ -1163,12 +1439,7 @@ class ClockTime extends StatelessWidget {
           // wider: the clock holds still as the seconds change, also in a
           // font whose digits differ in width.
           child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: [
-                width(amPm, amPmStyle),
-                for (var d = 0; d < 10; d++) width('$d$d', secondsStyle),
-              ].reduce(math.max),
-            ),
+            constraints: BoxConstraints(minWidth: minWidth),
             child: Stack(
               clipBehavior: Clip.none,
               children: [
@@ -1213,9 +1484,90 @@ class ClockWeatherCard extends StatefulWidget {
   State<ClockWeatherCard> createState() => _ClockWeatherCardState();
 }
 
-class _ClockWeatherCardState extends State<ClockWeatherCard> {
+class _LiveClockTime extends StatefulWidget {
+  const _LiveClockTime({
+    required this.showSeconds,
+    required this.timeFormat,
+    required this.hideAmPm,
+    required this.size,
+    required this.color,
+  });
+
+  final bool showSeconds;
+  final String timeFormat;
+  final bool hideAmPm;
+  final double size;
+  final Color color;
+
+  @override
+  State<_LiveClockTime> createState() => _LiveClockTimeState();
+}
+
+class _LiveClockTimeState extends State<_LiveClockTime> {
   Timer? _tick;
   bool _shown = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _shown = TickerMode.valuesOf(context).enabled;
+    _scheduleTick();
+  }
+
+  @override
+  void didUpdateWidget(_LiveClockTime old) {
+    super.didUpdateWidget(old);
+    if (old.showSeconds != widget.showSeconds) _scheduleTick();
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  void _scheduleTick() {
+    _tick?.cancel();
+    _tick = null;
+    if (!_shown) return;
+    final now = DateTime.now();
+    final wait = widget.showSeconds
+        ? Duration(milliseconds: 1000 - now.millisecond + 5)
+        : Duration(
+            seconds: 60 - now.second,
+            milliseconds: -now.millisecond + 5,
+          );
+    _tick = Timer(wait, () {
+      if (!mounted) return;
+      setState(() {});
+      _scheduleTick();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final h24 = switch (widget.timeFormat) {
+      '24' => true,
+      '12' => false,
+      _ => MediaQuery.alwaysUse24HourFormatOf(context),
+    };
+    final time = DateFormat(h24 ? 'HH:mm' : 'h:mm').format(now);
+    final amPm = h24 || widget.hideAmPm ? null : DateFormat('a').format(now);
+    final seconds = widget.showSeconds ? DateFormat('ss').format(now) : null;
+    return RepaintBoundary(
+      child: ClockTime(
+        time: time,
+        seconds: seconds,
+        amPm: amPm,
+        size: widget.size,
+        color: widget.color,
+      ),
+    );
+  }
+}
+
+class _ClockWeatherCardState extends State<ClockWeatherCard> {
   String? _forecastOf;
   ValueListenable<List<Map>?>? _forecast;
 
@@ -1233,25 +1585,13 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _shown = TickerMode.valuesOf(context).enabled;
-    _scheduleTick();
-  }
-
-  @override
   void didUpdateWidget(ClockWeatherCard old) {
     super.didUpdateWidget(old);
     if ((_forecasting ? _entity : null) != _forecastOf) _watch();
-    if (old.card.config['show_seconds'] != widget.card.config['show_seconds'] ||
-        old.card.config['hide_clock'] != widget.card.config['hide_clock']) {
-      _scheduleTick();
-    }
   }
 
   @override
   void dispose() {
-    _tick?.cancel();
     final was = _forecastOf;
     if (was != null) widget.scope.manager.releaseForecast(was);
     super.dispose();
@@ -1267,26 +1607,6 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
     _forecast = _forecastOf == null
         ? null
         : widget.scope.manager.watchForecast(_forecastOf!);
-  }
-
-  /// Redraws at each minute's turn for the clock, or each second while
-  /// it shows seconds. None while the card is out of sight.
-  void _scheduleTick() {
-    _tick?.cancel();
-    _tick = null;
-    if (!_shown) return;
-    final now = DateTime.now();
-    final wait = _seconds
-        ? Duration(milliseconds: 1000 - now.millisecond + 5)
-        : Duration(
-            seconds: 60 - now.second,
-            milliseconds: -now.millisecond + 5,
-          );
-    _tick = Timer(wait, () {
-      if (!mounted) return;
-      setState(() {});
-      _scheduleTick();
-    });
   }
 
   @override
@@ -1323,21 +1643,7 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
                 low: (f['templow'] as num?)?.toDouble(),
               ),
         ].where((d) => d.day != null).take(rowsWanted).toList();
-        final now = DateTime.now();
-        // clock-weather-card's time_format, else the device's own.
         final config = widget.card.config;
-        final h24 = switch ('${config['time_format'] ?? ''}') {
-          '24' => true,
-          '12' => false,
-          _ => MediaQuery.alwaysUse24HourFormatOf(context),
-        };
-        final time = DateFormat(h24 ? 'HH:mm' : 'h:mm').format(now);
-        final amPm = h24 || config['hide_am_pm'] == true
-            ? null
-            : DateFormat('a').format(now);
-        // Seconds small and high after the minutes, as Home Assistant's
-        // clock shows them.
-        final seconds = _seconds ? DateFormat('ss').format(now) : null;
         // The weather now in Home Assistant's words, and the temperature,
         // under the clock. A card without its clock already has both in
         // the clock's place, and its settings have no Show current weather
@@ -1458,10 +1764,11 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
                                         ),
                                       ],
                                     ] else
-                                      ClockTime(
-                                        time: time,
-                                        seconds: seconds,
-                                        amPm: amPm,
+                                      _LiveClockTime(
+                                        showSeconds: _seconds,
+                                        timeFormat:
+                                            '${config['time_format'] ?? ''}',
+                                        hideAmPm: config['hide_am_pm'] == true,
                                         size: z.timeFont,
                                         color: t.text.withValues(alpha: .8),
                                       ),
