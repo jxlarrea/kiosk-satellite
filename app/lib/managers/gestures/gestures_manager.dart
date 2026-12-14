@@ -486,7 +486,9 @@ class GesturesManager extends Manager {
           'command': a['command'],
         });
       case 'navigate':
-        return _run('haNavigate', {'path': a['path']});
+        // Someone at the kiosk asked for the view, so a kiosk with no
+        // dashboard page shows it in the link page (issue #1934).
+        return _run('haNavigate', {'path': a['path'], 'linkPage': true});
       case 'url':
         return _run('showLinkPage', {'url': a['url']});
       case 'refresh':

@@ -379,7 +379,7 @@ void main() {
       await fire('g1');
       expect(executed, hasLength(1));
       expect(executed.single.$1, 'haNavigate');
-      expect(executed.single.$2, {'path': 'lovelace/0'});
+      expect(executed.single.$2, {'path': 'lovelace/0', 'linkPage': true});
     });
 
     test('an unknown id runs nothing', () async {
@@ -1411,7 +1411,7 @@ void main() {
       expect(mic.hasListener, isTrue, reason: 'a claps mapping opens the mic');
       await hear(clapScene(2, Random(20)));
       expect(executed.single.$1, 'haNavigate');
-      expect(executed.single.$2, {'path': 'lovelace/0'});
+      expect(executed.single.$2, {'path': 'lovelace/0', 'linkPage': true});
     });
 
     test('no clap mappings never opens the mic', () async {

@@ -513,12 +513,23 @@ class HomeAssistantManager extends Manager {
           description:
               'Navigate the kiosk to a dashboard view path, dismissing the '
               'screensaver and any overlays so the view is actually seen.',
-          params: const {'path': 'the navigation path ("url_path/view-route")'},
+          params: const {
+            'path': 'the navigation path ("url_path/view-route")',
+            'linkPage':
+                'true shows the view in the link page, with its close '
+                'button, when the kiosk has no dashboard page to move',
+          },
           handler: (p) async {
             final path = normalizeViewPath('${p['path'] ?? ''}');
             if (path.isEmpty) return const CommandResult.fail('no path');
             if (!configured) {
               return const CommandResult.fail('Home Assistant not configured');
+            }
+            // No page to move, as with a native start dashboard. An action
+            // someone runs at the kiosk still has to show the view, so it
+            // opens in the link page over what is on screen (issue #1934).
+            if (!pageInUse() && p['linkPage'] == true) {
+              return _showInLinkPage(path);
             }
             // No page to show the view in: the kiosk is left as it is,
             // screensaver and all.
@@ -1570,6 +1581,27 @@ class HomeAssistantManager extends Manager {
   /// Whether the dashboard page exists (BrowserManager.pageNeeded). Without
   /// it no navigation is tried. Wired at the composition root.
   bool Function() pageInUse = () => true;
+
+  /// Shows the view or custom page at [viewPath] in the link page, for a
+  /// kiosk with no dashboard page to move (issue #1934). The link page
+  /// floats over every view under Compass. In Classic it sits under a
+  /// native dashboard opened over the start dashboard, which closes so the
+  /// page is seen, as it does when the dashboard page moves.
+  Future<CommandResult> _showInLinkPage(String viewPath) async {
+    final url = viewPathUrl(baseUrl, viewPath);
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+      return const CommandResult.fail('no dashboard page');
+    }
+    log.info(name, 'no dashboard page in use: $viewPath opens over the view');
+    await commands.execute('stopScreensaver', const {});
+    await commands.execute('hideCameraView', const {});
+    final shown = await commands.execute('showLinkPage', {'url': url});
+    if (!shown.ok) return shown;
+    if (_settings.get(defs.navStyle) != 'compass') {
+      await commands.execute('closeNativeDashboard', const {});
+    }
+    return const CommandResult.ok('link-page');
+  }
 
   /// evalJs in the dashboard page, or a failure without running anything
   /// while there is no page.

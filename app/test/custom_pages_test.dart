@@ -551,6 +551,106 @@ void main() {
       expect(loads.last, 'http://ha.test:8123/lovelace/lights');
     });
 
+    test('haNavigate with no dashboard page shows the view in the link page '
+        'when asked to, and refuses otherwise (issue #1934)', () async {
+      await build([
+        {'name': 'Wall', 'path': 'https://pages.lan/wall.html#den'},
+      ]);
+      ha.pageInUse = () => false;
+      final ran = <(String, Map<String, Object?>)>[];
+      for (final name in const [
+        'stopScreensaver',
+        'hideCameraView',
+        'showLinkPage',
+        'closeNativeDashboard',
+      ]) {
+        commands.register(
+          Command(
+            name: name,
+            description: 'stub',
+            handler: (p) async {
+              ran.add((name, p));
+              return const CommandResult.ok();
+            },
+          ),
+        );
+      }
+      // The Dashboard view select and plugins: the kiosk is left as it is.
+      final refused = await commands.execute('haNavigate', {
+        'path': 'local/labels.html',
+      });
+      expect(refused.ok, isFalse);
+      expect(refused.error, 'no dashboard page');
+      expect(ran, isEmpty);
+
+      // A tap at the kiosk: a page in Home Assistant, over the start
+      // dashboard and anything opened over it.
+      final shown = await commands.execute('haNavigate', {
+        'path': '/local/labels.html?size=62#search',
+        'linkPage': true,
+      });
+      expect(shown.data, 'link-page');
+      expect(ran.map((r) => r.$1), [
+        'stopScreensaver',
+        'hideCameraView',
+        'showLinkPage',
+        'closeNativeDashboard',
+      ]);
+      expect(ran[2].$2, {
+        'url': 'http://ha.test:8123/local/labels.html?size=62#search',
+      });
+
+      // A dashboard view and a page on another server.
+      ran.clear();
+      await commands.execute('haNavigate', {
+        'path': 'lovelace/lights',
+        'linkPage': true,
+      });
+      await commands.execute('haNavigate', {
+        'path': 'local/https://pages.lan/wall.html#den',
+        'linkPage': true,
+      });
+      expect(
+        [
+          for (final r in ran)
+            if (r.$1 == 'showLinkPage') r.$2['url'],
+        ],
+        [
+          'http://ha.test:8123/lovelace/lights',
+          'https://pages.lan/wall.html#den',
+        ],
+      );
+
+      // Under Compass the link page floats over the views, which stay.
+      ran.clear();
+      await settings.set(defs.navStyle, 'compass');
+      await commands.execute('haNavigate', {
+        'path': 'local/labels.html',
+        'linkPage': true,
+      });
+      expect(ran.map((r) => r.$1), isNot(contains('closeNativeDashboard')));
+      expect(loads, isEmpty);
+    });
+
+    test('haNavigate asked for the link page still moves a dashboard page '
+        'that is in use', () async {
+      await build([]);
+      commands.register(
+        Command(
+          name: 'closeNativeDashboard',
+          description: 'stub',
+          handler: (_) async => const CommandResult.ok(),
+        ),
+      );
+      location = 'http://ha.test:8123/local/kitchen.html';
+      final moved = await commands.execute('haNavigate', {
+        'path': 'lovelace/home',
+        'linkPage': true,
+      });
+      expect(moved.data, 'navigated');
+      expect(loads, ['http://ha.test:8123/lovelace/home']);
+    });
+
     test('a start page on another server is its custom page', () async {
       await build([
         {'name': 'Wall', 'path': 'https://pages.lan/wall.html#den'},
