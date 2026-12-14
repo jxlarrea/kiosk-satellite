@@ -26,7 +26,7 @@ The calendar opens on the view set under **Default view**. **Today** returns to 
 | --- | --- |
 | Day | One lane per calendar with its avatar and name, an all-day row, then the hours with a line at the current time. Events that overlap in a lane sit side by side. |
 | Week | Seven columns of events, all-day events first. Today is raised with its date in a filled circle. Tap a day's header to open it in the Day view. |
-| Month | As many events per day as fit, then "+N more". Tap a day to open it. |
+| Month | As many events per day as fit, then "+N more". A title too long for its line takes a second line when the day has room for it. Tap a day to open it. |
 | Schedule | Today on the left with the date, the weather, the next event and the rest of today. The coming two weeks are on the right. |
 
 Tap any event to see its details: who it is for, the date and time, how it repeats, the location and the description. With [Editing](#adding-and-changing-events) on, the details also have **Edit** and **Delete**.

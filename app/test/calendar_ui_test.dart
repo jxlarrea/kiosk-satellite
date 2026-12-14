@@ -161,6 +161,80 @@ void main() {
     });
   }
 
+  testWidgets('a Month title takes a second line where its day has room', (
+    tester,
+  ) async {
+    final c = await container();
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final now = DateTime.now();
+    DateTime at(int day, int h) => DateTime(now.year, now.month, day, h);
+    CalendarEvent e(String title, DateTime start, {bool allDay = false}) =>
+        CalendarEvent(
+          summary: title,
+          start: start,
+          end: allDay ? addDays(start, 1) : start.add(const Duration(hours: 1)),
+          allDay: allDay,
+          calendars: const ['calendar.leo'],
+        );
+    final events = [
+      // Quiet days: the long titles wrap, the short one has no need to.
+      e('Roomy planning day', at(9, 0), allDay: true),
+      e('Roomy house meeting', at(10, 8)),
+      e('Gym', at(10, 18)),
+      // A day that drops events keeps every title on one line.
+      for (var i = 0; i < 8; i++) e('Crowded house meeting $i', at(11, 8 + i)),
+      // More long titles than the day has room to wrap: the first ones
+      // get the second line.
+      for (var i = 0; i < 3; i++) e('Tight house meeting $i', at(12, 8 + i)),
+    ]..sort(compareEvents);
+    c.calendar.opening = (view: 'month', date: null);
+    c.calendar.visible.value = true;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Stack(children: [CalendarOverlay(container: c)]),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    c.calendar.snapshot.value = CalendarSnapshot(
+      events: events,
+      link: CalendarLink.live,
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(tester.takeException(), isNull);
+
+    Finder title(String text) => find.textContaining(text, findRichText: true);
+    int lines(String text) => tester.widget<RichText>(title(text)).maxLines!;
+    double height(String text) => tester.getSize(title(text)).height;
+
+    expect(lines('Roomy planning day'), 2);
+    expect(lines('Roomy house meeting'), 2);
+    expect(lines('Gym'), 1);
+    expect(height('Roomy house meeting'), greaterThan(height('Gym') * 1.5));
+    // The time leads the first line and the title runs on under it.
+    expect(
+      tester.widget<RichText>(title('Roomy house meeting')).text.toPlainText(),
+      startsWith('8'),
+    );
+
+    expect(find.textContaining('more'), findsOneWidget);
+    expect(title('Crowded house meeting 0'), findsOneWidget);
+    for (final text in tester.widgetList<RichText>(
+      title('Crowded house meeting'),
+    )) {
+      expect(text.maxLines, 1);
+    }
+
+    final tight = [for (var i = 0; i < 3; i++) lines('Tight house meeting $i')];
+    expect(tight.first, 2);
+    expect(tight.last, 1);
+    expect([...tight]..sort((a, b) => b.compareTo(a)), tight);
+    await letGo(tester, c);
+  });
+
   for (final (name, size) in [
     ('a tablet', const Size(1280, 800)),
     ('an Echo Show 5', const Size(960, 480)),

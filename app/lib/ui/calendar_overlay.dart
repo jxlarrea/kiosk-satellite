@@ -2699,6 +2699,22 @@ class _MonthCell extends StatelessWidget {
                   ? events.length
                   : math.max(0, ((room - moreHeight) / slot).floor());
               final more = events.length - shown;
+              // The room a day leaves under its entries goes to the titles
+              // that need a second line, the earliest first. That room
+              // includes the gap after the last entry, which nothing
+              // follows. A day that already drops entries keeps them on
+              // one line.
+              final wrapped = more > 0 || events.isEmpty
+                  ? const <double>[]
+                  : _monthWraps(
+                      context,
+                      args,
+                      events,
+                      day,
+                      box.maxWidth,
+                      itemHeight,
+                      room - events.length * slot + gap,
+                    );
               // Too small to list what is on (an Echo Show 5's month): a dot
               // per event in its calendar's colors, and how many when they
               // do not all fit.
@@ -2753,14 +2769,16 @@ class _MonthCell extends StatelessWidget {
                     muted: !inMonth,
                   ),
                   SizedBox(height: gap),
-                  for (final e in events.take(shown)) ...[
+                  for (var i = 0; i < shown; i++) ...[
                     _MonthItem(
                       args: args,
-                      event: e,
+                      event: events[i],
                       day: day,
+                      width: box.maxWidth,
                       height: itemHeight,
+                      wrapped: i < wrapped.length ? wrapped[i] : 0,
                     ),
-                    SizedBox(height: gap),
+                    if (i < shown - 1 || more > 0) SizedBox(height: gap),
                   ],
                   if (more > 0)
                     Container(
@@ -2788,38 +2806,139 @@ class _MonthCell extends StatelessWidget {
   }
 }
 
+/// What a Month entry reads in a cell [width] wide and the width its text
+/// has: a timed one starts with its time, after its dot.
+({InlineSpan span, double width, bool timed}) _monthLabel(
+  BuildContext context,
+  _ViewArgs args,
+  CalendarEvent event,
+  DateTime day,
+  double width,
+) {
+  final short = args.short;
+  final size = short ? 11.5 : 12.5;
+  final title = TextSpan(
+    text: event.summary,
+    style: TextStyle(fontSize: size, fontWeight: FontWeight.w500),
+  );
+  if (event.allDay || _coversDay(event, day)) {
+    return (span: title, width: width - (short ? 10 : 16), timed: false);
+  }
+  final inner = width - (short ? 6 : 12);
+  // A narrow cell (a tablet in portrait) keeps the title and leaves the
+  // time to the event's details.
+  if (inner < 110) {
+    return (span: title, width: inner - (short ? 11 : 14), timed: true);
+  }
+  // The space after the time is as wide as the gap after the dot.
+  final time = calendarTime(context, _startOn(event, day), short: true);
+  return (
+    span: TextSpan(
+      children: [
+        TextSpan(
+          text: '$time${short ? '\u2004' : '\u2002'}',
+          style: _mutedStyle(context, size),
+        ),
+        title,
+      ],
+    ),
+    width: inner - (short ? 11 : 14),
+    timed: true,
+  );
+}
+
+/// A Month entry on two lines sets them closer than the theme does, with
+/// this much room above and below.
+const _monthWrapStyle = TextStyle(height: 1.2);
+const _monthWrapPad = 1.0;
+
+/// The height of each of a day's Month entries' text when it takes two
+/// lines, or 0 for an entry that stays on one. [spare] is the room the day
+/// has left with every entry on one line, each [height] tall. It goes to
+/// the entries whose text does not fit, in the order they are listed.
+List<double> _monthWraps(
+  BuildContext context,
+  _ViewArgs args,
+  List<CalendarEvent> events,
+  DateTime day,
+  double width,
+  double height,
+  double spare,
+) {
+  final wrapped = List<double>.filled(events.length, 0);
+  final style = DefaultTextStyle.of(context);
+  final painter = TextPainter(
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    locale: Localizations.maybeLocaleOf(context),
+    textHeightBehavior: style.textHeightBehavior,
+    maxLines: 2,
+    ellipsis: '\u2026',
+  );
+  try {
+    for (var i = 0; i < events.length; i++) {
+      final label = _monthLabel(context, args, events[i], day, width);
+      painter
+        ..text = TextSpan(
+          style: style.style.merge(_monthWrapStyle),
+          children: [label.span],
+        )
+        ..layout(maxWidth: math.max(0, label.width));
+      if (painter.computeLineMetrics().length < 2) continue;
+      final cost = painter.height + 2 * _monthWrapPad - height;
+      if (cost > spare) continue;
+      wrapped[i] = painter.height;
+      spare -= math.max(0, cost);
+    }
+  } finally {
+    painter.dispose();
+  }
+  return wrapped;
+}
+
 class _MonthItem extends StatelessWidget {
   const _MonthItem({
     required this.args,
     required this.event,
     required this.day,
+    required this.width,
     required this.height,
+    this.wrapped = 0,
   });
 
   final _ViewArgs args;
   final CalendarEvent event;
   final DateTime day;
+
+  /// The cell's width inside its padding.
+  final double width;
+
+  /// The height of an entry on one line.
   final double height;
+
+  /// The height of its text on two lines, or 0 to stay on one line.
+  final double wrapped;
 
   @override
   Widget build(BuildContext context) {
     final short = args.short;
-    final timed = !event.allDay && !_coversDay(event, day);
-    final size = short ? 11.5 : 12.5;
-    final text = Text(
-      event.summary,
-      maxLines: 1,
+    final label = _monthLabel(context, args, event, day, width);
+    final two = wrapped > 0;
+    final tall = two ? wrapped + 2 * _monthWrapPad : height;
+    final text = Text.rich(
+      label.span,
+      maxLines: two ? 2 : 1,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(fontSize: size, fontWeight: FontWeight.w500),
+      style: two ? _monthWrapStyle : null,
     );
-    if (!timed) {
+    if (!label.timed) {
       return CustomPaint(
         painter: CalendarBands(
           args.paint.strongs(event.calendars),
           radius: short ? 5 : 7,
         ),
         child: Container(
-          height: height,
+          height: tall,
           padding: EdgeInsets.symmetric(horizontal: short ? 5 : 8),
           alignment: Alignment.centerLeft,
           child: text,
@@ -2827,29 +2946,27 @@ class _MonthItem extends StatelessWidget {
       );
     }
     return SizedBox(
-      height: height,
+      height: tall,
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: short ? 3 : 6),
-        // A narrow cell (a tablet in portrait) keeps the title and leaves
-        // the time to the event's details.
-        child: LayoutBuilder(
-          builder: (context, box) => Row(
-            children: [
-              _Dot(
-                colors: args.paint.bases(event.calendars),
-                size: short ? 7 : 8,
-              ),
-              SizedBox(width: short ? 4 : 6),
-              if (box.maxWidth >= 110) ...[
-                Text(
-                  calendarTime(context, _startOn(event, day), short: true),
-                  style: _mutedStyle(context, size),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // The dot stays on the first line.
+            SizedBox(
+              height: two ? wrapped / 2 + 2 * _monthWrapPad : height,
+              child: Center(
+                child: _Dot(
+                  colors: args.paint.bases(event.calendars),
+                  size: short ? 7 : 8,
                 ),
-                SizedBox(width: short ? 4 : 6),
-              ],
-              Expanded(child: text),
-            ],
-          ),
+              ),
+            ),
+            SizedBox(width: short ? 4 : 6),
+            Expanded(
+              child: Align(alignment: Alignment.centerLeft, child: text),
+            ),
+          ],
         ),
       ),
     );
