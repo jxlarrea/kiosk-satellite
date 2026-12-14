@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.18 - 2026-12-14
 
 ### Added
 - **Text, date and time dialogs for plugin cards.** A plugin's card on a native dashboard could only run an action as it was written, so a card could not ask for the name of a new to-do item or for a due date. An action in a card's template now takes `input`, which asks for a text, a date, a time or a date and a time before the action runs. The dialog shows over the view, a popup or a more info dialog in the skin's look, with a text field, a month calendar or an hour and a minute, and the action reads the answer as `value`. A date can offer **Clear**. The dialog closes unanswered a minute after the last key or touch, and typing in it keeps the screensaver away. The new `encode` function puts the answer in a `ks://plugin/` link, so a plugin's own code can take it. See [Native dashboard cards](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/dashboard-cards.md#ask-for-a-text-a-date-or-a-time).
