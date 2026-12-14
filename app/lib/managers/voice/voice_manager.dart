@@ -3810,6 +3810,20 @@ class VoiceManager extends Manager implements CompanionVoice {
   /// it waited for Home Assistant's answer.
   int _timerEventCount = 0;
   int _timerResyncGen = 0;
+  Timer? _timerResyncRetry;
+
+  /// How long after a resync that could not finish the next try runs, one
+  /// wait per try. Home Assistant may not answer yet when it takes the
+  /// satellite after a restart.
+  @visibleForTesting
+  static List<Duration> timerResyncRetries = const [
+    Duration(seconds: 5),
+    Duration(seconds: 15),
+    Duration(seconds: 30),
+    Duration(minutes: 1),
+    Duration(minutes: 2),
+    Duration(minutes: 5),
+  ];
 
   /// Brings this kiosk's timers in line with Home Assistant's each time it
   /// takes the satellite. Home Assistant sends no timer events while the
@@ -3818,26 +3832,46 @@ class VoiceManager extends Manager implements CompanionVoice {
   /// meantime would be missed, and so would one that started while the
   /// app was not running. HassTimerStatus lists the timers on every Home
   /// Assistant version, from the intent integration or, from 2026.12, the
-  /// device's timer list.
-  Future<void> _resyncTimers() async {
-    final gen = ++_timerResyncGen;
+  /// device's timer list. A resync that could not finish runs again after
+  /// each of [timerResyncRetries]: without one, a timer Home Assistant lost
+  /// in a restart stayed on the kiosk and nothing could change it (issue
+  /// #1927).
+  Future<void> _resyncTimers() {
+    _timerResyncRetry?.cancel();
+    return _resyncTimersTry(++_timerResyncGen, 0);
+  }
+
+  Future<void> _resyncTimersTry(int gen, int attempt) async {
     if (!enabled || !_settings.get(defs.timersEnabled)) return;
+    final missing = await _resyncTimersOnce(gen);
+    if (missing == null || gen != _timerResyncGen) return;
+    if (attempt >= timerResyncRetries.length) {
+      log.warn(name, 'timer resync gave up: $missing');
+      return;
+    }
+    log.debug(name, 'timer resync not finished: $missing');
+    _timerResyncRetry?.cancel();
+    _timerResyncRetry = Timer(timerResyncRetries[attempt], () {
+      // Home Assistant dropped the satellite: the next take starts over.
+      if (gen != _timerResyncGen || !homeAssistant.value.subscribed) return;
+      unawaited(_resyncTimersTry(gen, attempt + 1));
+    });
+  }
+
+  /// One pass of the resync. Null when it finished or a newer one took
+  /// over, else what kept it from finishing.
+  Future<String?> _resyncTimersOnce(int gen) async {
     final device = await _deviceId();
-    if (device == null || gen != _timerResyncGen) return;
+    if (gen != _timerResyncGen) return null;
     final events = _timerEventCount;
-    final answer = await _intentResponse('HassTimerStatus', const {});
-    if (gen != _timerResyncGen || !_settings.get(defs.timersEnabled)) return;
+    final answer = await _haTimers();
+    if (gen != _timerResyncGen || !_settings.get(defs.timersEnabled)) {
+      return null;
+    }
     // An event that came in meanwhile is newer than the answer.
-    if (events != _timerEventCount) {
-      log.debug(name, 'timer resync skipped: a timer event came in');
-      return;
-    }
-    final slots = answer.body?['speech_slots'];
-    final listed = slots is Map ? slots['timers'] : null;
-    if (listed is! List) {
-      log.debug(name, 'timer resync skipped: ${answer.error ?? 'no list'}');
-      return;
-    }
+    if (events != _timerEventCount) return 'a timer event came in';
+    final listed = answer.timers;
+    if (listed == null) return answer.error ?? 'no list';
     final now = DateTime.now().millisecondsSinceEpoch;
     final changes = timerResync(
       device: device,
@@ -3858,19 +3892,58 @@ class VoiceManager extends Manager implements CompanionVoice {
     );
     if (changes.isEmpty) {
       log.debug(name, 'timer resync: ${_timers.length} timers in step');
-      return;
+    } else {
+      final summary = [
+        for (final c in changes)
+          '${c['id']} ${switch (c['type']) {
+            2 => 'cancelled',
+            3 => 'finished',
+            _ => 'updated',
+          }}',
+      ];
+      log.info(name, 'timer resync: ${summary.join(', ')}');
+      changes.forEach(_onTimerEvent);
     }
-    final summary = [
-      for (final c in changes)
-        '${c['id']} ${switch (c['type']) {
-          2 => 'cancelled',
-          3 => 'finished',
-          _ => 'updated',
-        }}',
-    ];
-    log.info(name, 'timer resync: ${summary.join(', ')}');
-    changes.forEach(_onTimerEvent);
+    // The timers the kiosk holds are in step either way. One it lacks
+    // waits for the device, which tells this kiosk's timers from others.
+    return device == null ? 'this kiosk\'s device is not known' : null;
   }
+
+  /// The timers Home Assistant holds, as HassTimerStatus lists them, or why
+  /// it did not answer.
+  Future<({List<Object?>? timers, String? error})> _haTimers() async {
+    final answer = await _intentResponse('HassTimerStatus', const {});
+    final slots = answer.body?['speech_slots'];
+    final listed = slots is Map ? slots['timers'] : null;
+    return (timers: listed is List ? listed : null, error: answer.error);
+  }
+
+  /// Whether Home Assistant no longer holds the timer [id], asked after it
+  /// refused a change because it found no such timer. The kiosk then drops
+  /// the timer as cancelled, so one Home Assistant lost can be cleared from
+  /// the screen.
+  Future<bool> _dropLostTimer(String id) async {
+    final listed = (await _haTimers()).timers;
+    if (listed == null) return false;
+    if (listed.any((raw) => raw is Map && '${raw['id'] ?? ''}' == id)) {
+      return false;
+    }
+    final timer = _timers[id];
+    // Gone already: a timer event removed it meanwhile.
+    if (timer == null) return true;
+    log.info(name, 'timer $id is gone from Home Assistant');
+    _onTimerEvent({
+      'type': 2,
+      'id': id,
+      'name': timer.name,
+      'totalSeconds': timer.totalSeconds,
+      'secondsLeft': 0,
+      'isActive': false,
+    });
+    return true;
+  }
+
+  static const _timerLost = 'Home Assistant no longer has that timer';
 
   /// How long after a timer ran out it still rings late, as Home
   /// Assistant's `LATE_FINISH` for a timer that ran out while the device
@@ -3883,10 +3956,12 @@ class VoiceManager extends Manager implements CompanionVoice {
   /// way comes as updated. A kiosk timer that Home Assistant no longer has
   /// comes as finished when its countdown ran out at most [lateFinish] ago,
   /// else as cancelled: Home Assistant drops a timer once it ends either
-  /// way, so the countdown is what tells them apart.
+  /// way, so the countdown is what tells them apart. Without a [device]
+  /// (its lookup failed) only the timers the kiosk holds are compared, by
+  /// their ids, and a listed timer it lacks is left out.
   @visibleForTesting
   static List<Map<String, Object?>> timerResync({
-    required String device,
+    required String? device,
     required List<Object?> listed,
     required List<
       ({String id, String name, int totalSeconds, int secondsLeft, bool active})
@@ -3899,8 +3974,11 @@ class VoiceManager extends Manager implements CompanionVoice {
     final theirs = <String>{};
     final changes = <Map<String, Object?>>[];
     for (final raw in listed) {
-      if (raw is! Map || raw['device_id'] != device) continue;
+      if (raw is! Map) continue;
       final id = '${raw['id'] ?? ''}';
+      if (device == null ? !byId.containsKey(id) : raw['device_id'] != device) {
+        continue;
+      }
       if (id.isEmpty || ringing.contains(id)) continue;
       theirs.add(id);
       final left = number(raw['total_seconds_left']);
@@ -4370,7 +4448,12 @@ class VoiceManager extends Manager implements CompanionVoice {
       action,
       seconds: hours * 3600 + minutes * 60 + seconds,
     );
-    if (byId != null) return byId.error;
+    if (byId != null) {
+      if (byId.lost && await _dropLostTimer(id)) {
+        return action == 'cancel' ? null : _timerLost;
+      }
+      return byId.error;
+    }
     // The timer intents take no id: they find a timer by its name, else by
     // the duration it was started with, split the way it was asked for,
     // and this kiosk's device narrows that down. The split is not known,
@@ -4381,6 +4464,9 @@ class VoiceManager extends Manager implements CompanionVoice {
       if (error != 'Timer not found') break;
     }
     if (error == null) return null;
+    if (error == 'Timer not found' && await _dropLostTimer(id)) {
+      return action == 'cancel' ? null : _timerLost;
+    }
     final twin = _timers.values.any(
       (t) =>
           t.id != timer.id &&
@@ -4398,8 +4484,9 @@ class VoiceManager extends Manager implements CompanionVoice {
   /// timer's [id]. Null when Home Assistant has no timer list for this
   /// kiosk (before 2026.12, or the entity is disabled) or the call did not
   /// reach it, so the intents take over. Else the call's outcome: a null
-  /// error when it worked.
-  Future<({String? error})?> _timerListControl(
+  /// error when it worked, and lost when Home Assistant has no timer with
+  /// that id.
+  Future<({String? error, bool lost})?> _timerListControl(
     String id,
     String action, {
     required int seconds,
@@ -4426,11 +4513,11 @@ class VoiceManager extends Manager implements CompanionVoice {
           if (action == 'add' || action == 'remove') 'duration': seconds,
         },
       });
-      return (error: null);
+      return (error: null, lost: false);
     } on HaError catch (e) {
       // Home Assistant ran the action and refused it.
       log.warn(name, 'timer_list.$service on $id failed: ${e.message}');
-      return (error: e.message);
+      return (error: e.message, lost: e.translationKey == 'timer_not_found');
     } catch (e) {
       log.debug(name, 'timer_list.$service not sent, using the intent: $e');
       return null;
@@ -4664,6 +4751,7 @@ class VoiceManager extends Manager implements CompanionVoice {
     _custom.dispose();
     _selectsTimer?.cancel();
     _wakeWordsTimer?.cancel();
+    _timerResyncRetry?.cancel();
     for (final sub in _subs) {
       await sub.cancel();
     }

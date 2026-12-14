@@ -84,6 +84,9 @@ class HaSocket {
                 HaError(
                   error is Map ? '${error['message'] ?? error}' : '$error',
                   code: error is Map ? error['code']?.toString() : null,
+                  translationKey: error is Map
+                      ? error['translation_key']?.toString()
+                      : null,
                 ),
               );
             }
@@ -174,8 +177,12 @@ class HaSocket {
 /// Home Assistant's answer to a command that it ran and refused, as opposed
 /// to a command that never reached it.
 class HaError extends StateError {
-  HaError(super.message, {this.code});
+  HaError(super.message, {this.code, this.translationKey});
 
   /// Home Assistant's error code, such as `service_validation_error`.
   final String? code;
+
+  /// What the error is about when Home Assistant names it, such as
+  /// `timer_not_found`.
+  final String? translationKey;
 }

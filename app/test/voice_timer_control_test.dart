@@ -70,6 +70,21 @@ void main() {
     /// for done, else the error it refuses it with.
     late String? Function(Map<String, Object?> call) refuse;
 
+    /// What a refused timer_list action is about, as Home Assistant names
+    /// it.
+    String? refusedFor;
+
+    /// The timers the fake Home Assistant holds, as HassTimerStatus lists
+    /// them. Null is a Home Assistant that fails the request.
+    List<Map<String, Object?>>? haTimers;
+
+    /// How many HassTimerStatus requests fail before one is answered.
+    var statusFailures = 0;
+    var statusRequests = 0;
+
+    /// Whether the websocket takes connections.
+    var socketUp = true;
+
     /// Serves Home Assistant's websocket: the entity registry and actions.
     Future<void> serveSocket(HttpRequest request) async {
       final ws = await WebSocketTransformer.upgrade(request);
@@ -86,6 +101,8 @@ void main() {
           case 'config/entity_registry/list':
             registryLookups++;
             result = registry;
+          case 'config/entity_registry/get':
+            result = {'device_id': 'dev1'};
           case 'call_service':
             calls.add(msg);
             error = refuse(msg);
@@ -97,7 +114,11 @@ void main() {
             'success': error == null,
             'result': result,
             if (error != null)
-              'error': {'code': 'service_validation_error', 'message': error},
+              'error': {
+                'code': 'service_validation_error',
+                'message': error,
+                'translation_key': ?refusedFor,
+              },
           }),
         );
       });
@@ -110,13 +131,44 @@ void main() {
       answer = (_) => null;
       registry = [];
       refuse = (_) => null;
+      refusedFor = null;
+      haTimers = null;
+      statusFailures = 0;
+      statusRequests = 0;
+      socketUp = true;
       server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
         if (WebSocketTransformer.isUpgradeRequest(request)) {
+          if (!socketUp) {
+            request.response.statusCode = HttpStatus.serviceUnavailable;
+            await request.response.close();
+            return;
+          }
           await serveSocket(request);
           return;
         }
         final body = jsonDecode(await utf8.decodeStream(request)) as Map;
+        if (body['name'] == 'HassTimerStatus') {
+          statusRequests++;
+          final timers = haTimers;
+          if (timers == null || statusFailures > 0) {
+            statusFailures--;
+            request.response.statusCode = HttpStatus.internalServerError;
+            await request.response.close();
+            return;
+          }
+          request.response
+            ..headers.contentType = ContentType.json
+            ..write(
+              jsonEncode({
+                'response_type': 'action_done',
+                'speech': <String, Object?>{},
+                'speech_slots': {'timers': timers},
+              }),
+            );
+          await request.response.close();
+          return;
+        }
         requests.add(body.cast<String, Object?>());
         final error = answer((body['data'] as Map).cast<String, Object?>());
         request.response
@@ -414,6 +466,139 @@ void main() {
       expect(await voice.controlTimer('t1', 'cancel'), 'Timer t1 not found');
       expect(calls, hasLength(1));
       expect(requests, isEmpty);
+    });
+
+    Map<String, Object?> held(String id, {String deviceId = 'dev1'}) => {
+      'id': id,
+      'name': '',
+      'device_id': deviceId,
+      'start_hours': 0,
+      'start_minutes': 10,
+      'start_seconds': 0,
+      'is_active': true,
+      'total_seconds_left': 600,
+    };
+
+    test('cancelling a timer Home Assistant lost removes it', () async {
+      // Issue #1927: a timer that was running when Home Assistant
+      // restarted stayed on the kiosk and no change reached it.
+      start('t1', total: 1800);
+      start('t2');
+      haTimers = [held('t2')];
+      answer = (_) => 'Timer not found';
+      expect(await voice.controlTimer('t1', 'cancel'), isNull);
+      expect([for (final t in voice.timerList()) t['timer_id']], ['t2']);
+    });
+
+    test('another change to a lost timer removes it and says so', () async {
+      start('t1');
+      haTimers = [];
+      answer = (_) => 'Timer not found';
+      expect(
+        await voice.controlTimer('t1', 'add', minutes: 1),
+        contains('no longer has'),
+      );
+      expect(voice.timerList(), isEmpty);
+    });
+
+    test('a timer Home Assistant still holds stays when not found', () async {
+      start('t1');
+      haTimers = [held('t1')];
+      answer = (_) => 'Timer not found';
+      expect(await voice.controlTimer('t1', 'cancel'), 'Timer not found');
+      expect(voice.timerList(), hasLength(1));
+    });
+
+    test('a lost timer stays while Home Assistant lists nothing', () async {
+      // The list did not come, so nothing says the timer is gone.
+      start('t1');
+      answer = (_) => 'Timer not found';
+      expect(await voice.controlTimer('t1', 'cancel'), 'Timer not found');
+      expect(voice.timerList(), hasLength(1));
+    });
+
+    test('a timer its timer list lost goes on cancel', () async {
+      registry = [timerList()];
+      refuse = (_) => 'Unable to find timer with id: t1';
+      refusedFor = 'timer_not_found';
+      haTimers = [];
+      start('t1');
+      expect(await voice.controlTimer('t1', 'cancel'), isNull);
+      expect(voice.timerList(), isEmpty);
+      expect(requests, isEmpty);
+    });
+
+    group('resync', () {
+      late List<Duration> retries;
+
+      setUp(() async {
+        retries = VoiceManager.timerResyncRetries;
+        VoiceManager.timerResyncRetries = const [
+          Duration(milliseconds: 30),
+          Duration(milliseconds: 30),
+        ];
+        await settings.set(defs.voiceRuntime, 'native');
+        await settings.set(defs.voiceEnabled, true);
+        registry = [
+          {
+            'entity_id': 'assist_satellite.kitchen',
+            'platform': 'esphome',
+            'unique_id': 'AA:BB:CC:DD:EE:FF-assist_satellite',
+          },
+        ];
+      });
+
+      tearDown(() => VoiceManager.timerResyncRetries = retries);
+
+      void take() => esphome.onVoice!('subscribed', {'subscribed': true});
+
+      Future<void> settle() =>
+          Future<void>.delayed(const Duration(milliseconds: 400));
+
+      test('drops a timer Home Assistant lost in a restart', () async {
+        start('t1', total: 1800);
+        haTimers = [];
+        take();
+        await settle();
+        expect(voice.timerList(), isEmpty);
+        expect(statusRequests, 1);
+      });
+
+      test('runs again when Home Assistant does not answer yet', () async {
+        // Issue #1927: one failed request left the timer for good.
+        start('t1', total: 1800);
+        haTimers = [];
+        statusFailures = 2;
+        take();
+        await settle();
+        expect(statusRequests, 3);
+        expect(voice.timerList(), isEmpty);
+      });
+
+      test('stops after the last retry', () async {
+        start('t1', total: 1800);
+        take();
+        await settle();
+        expect(statusRequests, 3);
+        expect(voice.timerList(), hasLength(1));
+      });
+
+      test('drops a lost timer without the device', () async {
+        // The websocket lookups fail, so the device is not known.
+        socketUp = false;
+        start('t1', total: 1800);
+        haTimers = [held('other', deviceId: 'dev2')];
+        take();
+        await settle();
+        expect(voice.timerList(), isEmpty);
+      });
+
+      test('takes a timer started while the app was away', () async {
+        haTimers = [held('t9'), held('other', deviceId: 'dev2')];
+        take();
+        await settle();
+        expect([for (final t in voice.timerList()) t['timer_id']], ['t9']);
+      });
     });
 
     test('a disabled timer list leaves it to the intents', () async {

@@ -150,4 +150,19 @@ void main() {
   test('entries that are not timers are skipped', () {
     expect(resync(['x', null, listed('')], const []), isEmpty);
   });
+
+  test('without the device only the kiosk\'s own timers are compared', () {
+    // The device lookup failed. A timer the kiosk holds is found by its
+    // id, and one it lacks may be another device's, so it is left out.
+    final changes = VoiceManager.timerResync(
+      device: null,
+      listed: [listed('t1', left: 120), listed('t9')],
+      known: [known('t1'), known('t2')],
+      ringing: const {},
+    );
+    expect(
+      [for (final c in changes) (c['id'], c['type'])],
+      [('t1', 1), ('t2', 2)],
+    );
+  });
 }

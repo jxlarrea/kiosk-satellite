@@ -13,6 +13,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 
 ### Fixed
 - **Video calls from native dashboard buttons (#1926).** A card on a native dashboard that opened `ks://intercom/<kiosk id>/video` did nothing and the app log read "a video call runs only from a dashboard tap". A tap on the card now starts the video call, as the same link does on a Home Assistant dashboard. Gestures, plugins and remote admin mappings still cannot start a video call.
+- **Timers left behind by a Home Assistant restart (#1927).** A voice timer that was running when Home Assistant restarted could stay on the kiosk, end up frozen at 00:00:00 as the main timer and refuse every change, with `Timer not found` in Home Assistant's log, until the app was restarted. The kiosk checks its timers against Home Assistant's when Home Assistant connects again, but it checked once, so a check that Home Assistant did not answer at that moment left the timer for good. The check now runs again for the next few minutes until Home Assistant answers and no longer needs the kiosk's device lookup to remove a timer Home Assistant lost. **Cancel** on a timer that Home Assistant no longer has removes it from the kiosk, and any other change to it does too.
 
 ## v2026.12.17 - 2026-12-13
 
