@@ -2680,7 +2680,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       case 'kiosk-action':
         final kiosk = action['kiosk_action'];
         if (kiosk is Map && kiosk['type'] != null) {
-          await runKioskAction?.call(kiosk.cast<String, Object?>());
+          await _runKioskLink(kiosk.cast<String, Object?>());
         }
       // The kiosk's own player, as the Mini media player card steers it.
       case 'player':
@@ -2707,7 +2707,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         if (link != null && link['type'] == 'native_dashboard') {
           open('${link['path']}', view: link['view'] as String?);
         } else if (link != null) {
-          await runKioskAction?.call(link);
+          await _runKioskLink(link);
         } else if (path.isNotEmpty) {
           // A bare view path of the dashboard on screen.
           if (current.value case final d?) {
@@ -2720,6 +2720,19 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         return true;
     }
     return true;
+  }
+
+  /// Runs a Kiosk Satellite action from a card. A video call goes to its
+  /// command here because the gesture path refuses it (issue #1926). A
+  /// card action always comes from a tap at the kiosk, which is what
+  /// turning the camera on needs, as with a dashboard link (issue #1350).
+  Future<CommandResult?> _runKioskLink(Map<String, Object?> action) async {
+    if (action['type'] == 'intercom_video_call') {
+      return commands.execute('intercomVideoCall', {
+        'id': action['kioskId'] ?? '',
+      });
+    }
+    return runKioskAction?.call(action);
   }
 
   /// Steers the kiosk's player by the action's `command`: `play`,

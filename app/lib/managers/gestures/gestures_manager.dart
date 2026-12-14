@@ -536,9 +536,10 @@ class GesturesManager extends Manager {
         // Do not disturb ends the call with the reason on the card.
         return _run('intercomCall', {'id': a['kioskId'] ?? ''});
       case 'intercom_video_call':
-        // Only the dashboard WebView runs ks://intercom/<id>/video, and
-        // only for a tap (issue #1350). A gesture, a plugin or a mapping
-        // written over the remote admin never turns the camera on.
+        // Only a tap on a dashboard runs ks://intercom/<id>/video (issue
+        // #1350): the WebView and native dashboards call the command
+        // themselves. A gesture, a plugin or a mapping written over the
+        // remote admin never turns the camera on.
         log.warn(name, 'a video call runs only from a dashboard tap');
         return const CommandResult.fail('needs a tap on the kiosk');
       case 'intercom_open':

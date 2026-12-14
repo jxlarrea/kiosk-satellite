@@ -396,6 +396,44 @@ void main() {
     expect(ran, hasLength(4));
   });
 
+  test('a video call link on a card calls the kiosk', () async {
+    // The gesture path refuses a video call (issue #1350), so a card's
+    // tap must reach the command itself (issue #1926).
+    final ran = <Map<String, Object?>>[];
+    manager.runKioskAction = (a) async {
+      ran.add(a);
+      return const CommandResult.fail('needs a tap on the kiosk');
+    };
+    final called = <String>[];
+    manager.commands.register(
+      Command(
+        name: 'intercomVideoCall',
+        description: '',
+        handler: (p) async {
+          called.add('${p['id']}');
+          return const CommandResult.ok();
+        },
+      ),
+    );
+    await manager.runAction({
+      'action': 'navigate',
+      'navigation_path': 'ks://intercom/kitchen/video',
+    });
+    await manager.runAction({
+      'action': 'kiosk-action',
+      'kiosk_action': {'type': 'intercom_video_call', 'kioskId': 'hall'},
+    });
+    expect(called, ['kitchen', 'hall']);
+    expect(ran, isEmpty);
+    // An audio call still runs as a gesture does.
+    await manager.runAction({
+      'action': 'navigate',
+      'navigation_path': 'ks://intercom/kitchen',
+    });
+    expect(ran.single, {'type': 'intercom_call', 'kioskId': 'kitchen'});
+    expect(called, hasLength(2));
+  });
+
   testWidgets('a question nobody answers goes away', (tester) async {
     var ran = 0;
     manager.runKioskAction = (a) async {
