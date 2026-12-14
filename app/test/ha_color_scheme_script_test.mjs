@@ -50,7 +50,28 @@ function haElement(selectedTheme) {
   return HomeAssistant;
 }
 
-async function page({ dark, ha = true, profile = { theme: 'default' }, os = false }) {
+// Home Assistant's loading screen, reduced to what the script touches: its
+// inline style and the <source> that picks the footer logo.
+function launchScreen() {
+  const props = new Map();
+  const source = { media: '(prefers-color-scheme: dark)' };
+  return {
+    source,
+    style: {
+      setProperty: (name, value, priority) => props.set(name, [value, priority]),
+      removeProperty: (name) => props.delete(name),
+    },
+    props,
+    querySelectorAll: (sel) => (sel === 'source[media]' ? [source] : []),
+  };
+}
+
+// [launch] 'parsed' has the loading screen in the document when the script
+// runs, 'later' adds it with parse(), as a document-start script sees it.
+async function page({
+  dark, ha = true, profile = { theme: 'default' }, os = false,
+  launch = 'none', readyState = 'loading',
+}) {
   const osDark = { value: os };
   const { matchMedia, flip } = nativeLists(osDark);
   const HomeAssistant = haElement(profile);
@@ -60,17 +81,37 @@ async function page({ dark, ha = true, profile = { theme: 'default' }, os = fals
     whenDefined: () => new Promise((resolve) => { defined = resolve; }),
     get: () => HomeAssistant,
   };
-  const window = { matchMedia, customElements };
-  const document = { querySelector: (sel) => (sel === 'home-assistant' ? el : null) };
+  const screen = launchScreen();
+  let inDocument = launch === 'parsed';
+  const observers = [];
+  class MutationObserver {
+    constructor(callback) { this.callback = callback; }
+    observe() { observers.push(this); }
+    disconnect() { observers.splice(observers.indexOf(this), 1); }
+  }
+  const window = { matchMedia, customElements, MutationObserver };
+  const loaded = [];
+  const document = {
+    readyState,
+    querySelector: (sel) => (sel === 'home-assistant' ? el : null),
+    getElementById: (id) => (id === 'ha-launch-screen' && inDocument ? screen : null),
+    addEventListener: (type, fn) => { if (type === 'DOMContentLoaded') loaded.push(fn); },
+  };
   const run = (value) => runInNewContext(
     template.replace("${dark ?? 'null'}", String(value)),
-    { window, document, customElements, EventTarget, Event },
+    { window, document, customElements, EventTarget, Event, MutationObserver },
   );
   run(dark);
   // The element gets defined after the document-start script ran.
   defined?.();
   await new Promise((resolve) => setTimeout(resolve, 0));
-  return { window, el, flip, run };
+  // The parser adds the loading screen, or takes it out as the frontend does.
+  const parse = (present = true) => {
+    inDocument = present;
+    for (const observer of [...observers]) observer.callback([]);
+  };
+  const finish = () => { for (const fn of loaded) fn(); };
+  return { window, el, flip, run, screen, parse, finish, observers };
 }
 
 test('a Home Assistant page answers with the kiosk state', async () => {
@@ -153,4 +194,80 @@ test('a second run keeps the first install', async () => {
   run(false);
   assert.equal(window.__ksHaScheme, set);
   assert.equal(window.matchMedia, matchMedia);
+});
+
+// The loading screen is plain CSS, so it is set directly (issue #1931).
+const darkColors = {
+  'background-color': ['var(--primary-background-color, #111111)', 'important'],
+  color: ['var(--primary-text-color, #e1e1e1)', 'important'],
+};
+const lightColors = {
+  'background-color': ['var(--primary-background-color, #fafafa)', 'important'],
+  color: ['var(--primary-text-color, #212121)', 'important'],
+};
+
+test('the loading screen turns dark as soon as it is parsed', async () => {
+  const { screen, parse } = await page({ dark: true, os: false, launch: 'later' });
+  assert.equal(screen.props.size, 0);
+  parse();
+  assert.deepEqual(Object.fromEntries(screen.props), darkColors);
+  // The footer logo's dark version, whatever the device says.
+  assert.equal(screen.source.media, '(min-width: 0px)');
+});
+
+test('the loading screen turns light on a dark device', async () => {
+  const { screen, parse } = await page({ dark: false, os: true, launch: 'later' });
+  parse();
+  assert.deepEqual(Object.fromEntries(screen.props), lightColors);
+  assert.equal(screen.source.media, '(max-width: -1px)');
+});
+
+test('with no kiosk state the loading screen is left alone', async () => {
+  const { screen, parse, finish } = await page({ dark: null, launch: 'later' });
+  parse();
+  finish();
+  assert.equal(screen.props.size, 0);
+  assert.equal(screen.source.media, '(prefers-color-scheme: dark)');
+  assert.equal(screen.source.__ksMedia, undefined);
+});
+
+test('a live switch reaches the loading screen', async () => {
+  const { window, screen } = await page({ dark: true, launch: 'parsed' });
+  assert.deepEqual(Object.fromEntries(screen.props), darkColors);
+  window.__ksHaScheme(false);
+  assert.deepEqual(Object.fromEntries(screen.props), lightColors);
+  assert.equal(screen.source.media, '(max-width: -1px)');
+  // Back to Home Assistant: its own CSS decides again.
+  window.__ksHaScheme(null);
+  assert.equal(screen.props.size, 0);
+  assert.equal(screen.source.media, '(prefers-color-scheme: dark)');
+  window.__ksHaScheme(true);
+  assert.deepEqual(Object.fromEntries(screen.props), darkColors);
+  assert.equal(screen.source.media, '(min-width: 0px)');
+});
+
+test('the parser is watched only until the document is parsed', async () => {
+  const { observers, finish, screen, parse } = await page({ dark: true, launch: 'later' });
+  assert.equal(observers.length, 1);
+  finish();
+  assert.equal(observers.length, 0);
+  // A page with no loading screen was never touched.
+  assert.equal(screen.props.size, 0);
+  parse();
+  assert.equal(screen.props.size, 0);
+});
+
+test('a script that runs late still sets the loading screen', async () => {
+  const { observers, screen } = await page({
+    dark: true, launch: 'parsed', readyState: 'interactive',
+  });
+  assert.equal(observers.length, 0);
+  assert.deepEqual(Object.fromEntries(screen.props), darkColors);
+});
+
+test('a switch after the frontend removed the loading screen is harmless', async () => {
+  const { window, parse, screen } = await page({ dark: true, launch: 'parsed' });
+  parse(false);
+  window.__ksHaScheme(false);
+  assert.deepEqual(Object.fromEntries(screen.props), darkColors);
 });

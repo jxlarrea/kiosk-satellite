@@ -79,6 +79,13 @@ String colorSchemeSetJs({required bool dark}) =>
 /// for the length of the call. The profile itself is never written, the
 /// theme name is kept and other browsers are left alone.
 ///
+/// Home Assistant's loading screen picks its background, its text color
+/// and its footer logo with CSS `prefers-color-scheme` alone, which no
+/// `matchMedia` stand-in reaches, so it stayed on Android's light or dark
+/// until the frontend started (issue #1931). `#ha-launch-screen` gets the
+/// same colors set inline and the media of its `<source>` rewritten as soon
+/// as the parser adds it, ahead of its first frame.
+///
 /// Acts only on pages with a `<home-assistant>` element, which sits in the
 /// markup ahead of the scripts that ask, so it can ride the dashboard
 /// WebView's document-start scripts. Custom pages have their own override
@@ -129,6 +136,52 @@ String haColorSchemeJs({required bool? dark}) =>
         return mode === null
           ? native('(prefers-color-scheme: dark)').matches : mode;
       }
+      // The loading screen, which only Home Assistant's page has. Its
+      // colors are the ones Home Assistant's own CSS uses for each scheme.
+      var feature = /\\(\\s*prefers-color-scheme\\s*:\\s*(dark|light)\\s*\\)/gi;
+      function launchScreen() {
+        var el = document.getElementById('ha-launch-screen');
+        if (!el || (mode === null && !el.__ksScheme)) return;
+        el.__ksScheme = mode !== null;
+        if (mode === null) {
+          el.style.removeProperty('background-color');
+          el.style.removeProperty('color');
+        } else {
+          el.style.setProperty(
+            'background-color',
+            'var(--primary-background-color, ' +
+              (mode ? '#111111' : '#fafafa') + ')',
+            'important');
+          el.style.setProperty(
+            'color',
+            'var(--primary-text-color, ' +
+              (mode ? '#e1e1e1' : '#212121') + ')',
+            'important');
+        }
+        var sources = el.querySelectorAll('source[media]');
+        for (var i = 0; i < sources.length; i++) {
+          var source = sources[i];
+          if (source.__ksMedia === undefined) source.__ksMedia = source.media;
+          var next = mode === null
+            ? source.__ksMedia
+            : source.__ksMedia.replace(feature, function (_, name) {
+                return (name.toLowerCase() === 'dark') === mode
+                  ? '(min-width: 0px)' : '(max-width: -1px)';
+              });
+          if (source.media !== next) source.media = next;
+        }
+      }
+      launchScreen();
+      // Observer callbacks run before the next frame, so the screen never
+      // paints in the other scheme. Its markup is complete once parsed.
+      if (document.readyState === 'loading' && window.MutationObserver) {
+        var parsing = new MutationObserver(launchScreen);
+        parsing.observe(document, { childList: true, subtree: true });
+        document.addEventListener('DOMContentLoaded', function () {
+          parsing.disconnect();
+          launchScreen();
+        });
+      }
       if (window.customElements) {
         customElements.whenDefined('home-assistant').then(function () {
           var proto = customElements.get('home-assistant').prototype;
@@ -161,6 +214,7 @@ String haColorSchemeJs({required bool? dark}) =>
         if (next === mode) return;
         var before = lists.map(function (list) { return list.matches; });
         mode = next;
+        launchScreen();
         lists.forEach(function (list, i) {
           if (list.matches !== before[i]) fire(list);
         });
