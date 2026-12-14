@@ -804,6 +804,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'icon_size': Field('n', min: 12, max: 64),
   },
   'mini-media-player': const {
+    'entity': _entity,
     'artwork': Field('s', values: ['cover']),
     'show_volume': _flag,
     'show_library': _flag,

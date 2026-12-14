@@ -3175,6 +3175,7 @@ class _SchemaRowState extends State<_SchemaRow> {
       ),
       selected: selected,
       allowClear: allowClear,
+      pinned: row.pinned,
     );
     if (picked == null || !mounted) return null;
     return picked.id ?? '';
@@ -3241,6 +3242,7 @@ class _SchemaRowState extends State<_SchemaRow> {
             ),
             value: row.value as String? ?? '',
             placeholder: row.placeholder ?? l.entityPickerChoose,
+            empty: row.pinned,
             onTap: () async {
               final id = await _pick(
                 selected: row.value as String?,

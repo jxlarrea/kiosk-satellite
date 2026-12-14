@@ -812,6 +812,7 @@ List<String> cardEntityDomains(String type) => switch (type) {
   'clock-weather' => const ['weather'],
   'picture-entity' => const ['camera'],
   'cover' => const ['cover'],
+  'mini-media-player' => const ['media_player'],
   _ => const [],
 };
 

@@ -106,6 +106,43 @@ void main() {
     expect(row(tile, 'rows').parent, isNull);
   });
 
+  testWidgets('a Mini media player follows the kiosk or a media player', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    final card = {'type': 'mini-media-player'};
+    var groups = cardSettings(context, card, h24: false);
+    final player = row(groups, 'entity');
+    expect(player.title, 'Player');
+    expect(player.value, isNull);
+    expect(player.domains, ['media_player']);
+    // This kiosk's player is a pick of its own, listed first, so going
+    // back to it needs no Clear.
+    expect(player.allowClear, isFalse);
+    expect(player.pinned?.id, '');
+    expect(player.pinned?.name, "This kiosk's player");
+    expect(player.toJson()['pinned'], {
+      'name': "This kiosk's player",
+      'sub': 'The player Now Playing shows on this kiosk.',
+      'icon': 'mdi:tablet-cellphone',
+    });
+    expect(
+      row(groups, 'player_note').title,
+      'The player Now Playing shows on this kiosk.',
+    );
+    expect(row(groups, 'show_library').value, isTrue);
+    // A Home Assistant media player has no Music Library button and no
+    // note about the kiosk's player.
+    final den = player.apply!('media_player.den');
+    expect(den['entity'], 'media_player.den');
+    groups = cardSettings(context, den, h24: false);
+    final ids = groups.expand((g) => g.rows).map((r) => r.id);
+    expect(ids, isNot(contains('show_library')));
+    expect(ids, isNot(contains('player_note')));
+    // This kiosk's player picked again, the card follows the kiosk.
+    expect(row(groups, 'entity').apply!(null), card);
+  });
+
   testWidgets('a Statistic card picks what it shows and its period', (
     tester,
   ) async {

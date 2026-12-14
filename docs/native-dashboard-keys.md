@@ -632,6 +632,7 @@ Takes any other key too, for its templates to read as `config`.
 
 | Key | Value |
 | --- | --- |
+| `entity` | entity ID |
 | `artwork` | `cover` |
 | `show_volume` | `true` or `false` |
 | `show_library` | `true` or `false` |

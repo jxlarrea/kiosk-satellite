@@ -78,6 +78,7 @@ class SettingRow {
     this.applyDoc,
     this.holder,
     this.list,
+    this.pinned,
   });
 
   final String id;
@@ -144,6 +145,11 @@ class SettingRow {
   /// the plugin settings.
   final Map<String, Object?>? list;
 
+  /// An `entity` row's choice besides the entities, which its picker lists
+  /// first and its empty value stands for: This kiosk's player on a Mini
+  /// media player card. Its id is empty.
+  final PickItem? pinned;
+
   /// This row with [apply] in place of its own, such as a badge's setting
   /// that gives the Badges card with the badge changed.
   SettingRow withApply(Map<String, Object?> Function(Object? value) apply) =>
@@ -170,6 +176,7 @@ class SettingRow {
         apply: apply,
         holder: holder,
         list: list,
+        pinned: pinned,
       );
 
   /// For a setting of the whole dashboard, as every row of Dashboard
@@ -205,6 +212,8 @@ class SettingRow {
     if (opens) 'opens': true,
     'holder': ?holder,
     'list': ?list,
+    if (pinned case final p?)
+      'pinned': {'name': p.name, 'sub': ?p.sub, 'icon': ?p.icon},
     // A named color resolves on the kiosk, so the browser gets its RGB.
     if (kind == 'color')
       if (settingColor(value) case final c?) 'rgb': _rgbText(c),
@@ -579,6 +588,31 @@ List<SettingGroup> cardSettings(
           placeholder: l.nativeDashboardsFromEntity,
           merge: true,
           apply: (v) => set('name', '${v ?? ''}'.trim()),
+        ),
+    ],
+    // The Mini media player card shows this kiosk's player, the one Now
+    // Playing shows, or the Home Assistant media player picked here. The
+    // kiosk's player leads the picker, so going back is a pick too.
+    if (type == 'mini-media-player') ...[
+      SettingRow(
+        id: 'entity',
+        kind: 'entity',
+        title: l.settingSendspinPlayerTitle,
+        value: textOf(card['entity']),
+        domains: const ['media_player'],
+        pinned: PickItem(
+          id: '',
+          name: l.nativeDashboardsKioskPlayer,
+          sub: l.nativeDashboardsKioskPlayerHint,
+          icon: 'mdi:tablet-cellphone',
+        ),
+        apply: (v) => set('entity', v as String?),
+      ),
+      if (textOf(card['entity']) == null)
+        SettingRow(
+          id: 'player_note',
+          kind: 'note',
+          title: l.nativeDashboardsKioskPlayerHint,
         ),
     ],
     // A camera card plays one of the kiosk's own cameras, from Settings >
@@ -1368,12 +1402,15 @@ List<SettingGroup> cardSettings(
         on: card['show_volume'] != false,
         store: (v) => v ? null : false,
       ),
-      toggle(
-        'show_library',
-        l.nativeDashboardsLibraryButton,
-        on: card['show_library'] != false,
-        store: (v) => v ? null : false,
-      ),
+      // The library plays on the kiosk's player, so a Home Assistant
+      // media player's card has no way into it.
+      if (textOf(card['entity']) == null)
+        toggle(
+          'show_library',
+          l.nativeDashboardsLibraryButton,
+          on: card['show_library'] != false,
+          store: (v) => v ? null : false,
+        ),
     ] else if (type == 'calendar') ...[
       // How the card lays its events out.
       SettingRow(

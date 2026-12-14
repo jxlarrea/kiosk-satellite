@@ -1,6 +1,6 @@
 import { t } from './localization.js';
 import { cmd } from './core.js';
-import { entitySpec, pickEntity, pickField, pickItem, pickItems, serviceSpec } from './entity_picker.js';
+import { entitySpec, pickEntity, pickField, pickItem, pickItems, pinnedItem, serviceSpec } from './entity_picker.js';
 import { groundControlTag } from './ground_control.js';
 import { actionField, iconField, iconPaths, listSetting } from './plugin_lists.js';
 import { orderable } from './orderable.js';
@@ -158,13 +158,18 @@ function chips(options, on, onChange) {
   return wrap;
 }
 
-function entityField({ value, placeholder, domains, title, allowClear, onPick }) {
+// [pinned]: a choice besides the entities that the empty value stands for,
+// listed first in the picker (This kiosk's player of a Mini media player).
+function entityField({ value, placeholder, domains, title, allowClear, pinned, onPick }) {
+  const lead = pinnedItem(pinned);
   return pickField({
     spec: entitySpec({ domains: domains || [] }),
     value: value || '',
     placeholder,
+    empty: lead,
     onClick: async () => {
-      const picked = await pickEntity({ title, selected: value || null, domains: domains || [], allowClear });
+      const picked = await pickEntity({ title, selected: value || null, domains: domains || [], allowClear,
+        pinned: lead });
       if (picked) onPick(picked.id || null);
     },
   }).el;
@@ -590,7 +595,7 @@ export function settingsPanel({
       }
       case 'entity':
         return rowShell(row.title, {
-          child: entityField({ value: row.value, placeholder: row.placeholder, domains: row.domains, title: row.title, allowClear: row.allowClear, onPick: send }),
+          child: entityField({ value: row.value, placeholder: row.placeholder, domains: row.domains, title: row.title, allowClear: row.allowClear, pinned: row.pinned, onPick: send }),
         });
       case 'service': {
         // Home Assistant's own actions, under their integrations.

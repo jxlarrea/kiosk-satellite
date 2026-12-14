@@ -377,6 +377,8 @@
   "nativeDashboardsTimerMinutes": "{count} мин",
   "nativeDashboardsTimerHours": "{count} ч",
   "nativeDashboardsLibraryButton": "Кнопка музыкальной библиотеки",
+  "nativeDashboardsKioskPlayer": "Плеер этого киоска",
+  "nativeDashboardsKioskPlayerHint": "Плеер, который показывает «Сейчас играет» на этом киоске.",
   "nativeDashboardsFitContent": "По содержимому",
   "nativeDashboardsPerformAction": "Выполнить действие",
   "nativeDashboardsNavigate": "Перейти",

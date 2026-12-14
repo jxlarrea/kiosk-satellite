@@ -3825,6 +3825,8 @@ class UiStrings {
   String nativeDashboardsTimerMinutes(String count) => _fmt('nativeDashboardsTimerMinutes', <String, String>{'count': count});
   String nativeDashboardsTimerHours(String count) => _fmt('nativeDashboardsTimerHours', <String, String>{'count': count});
   String get nativeDashboardsLibraryButton => _msg('nativeDashboardsLibraryButton');
+  String get nativeDashboardsKioskPlayer => _msg('nativeDashboardsKioskPlayer');
+  String get nativeDashboardsKioskPlayerHint => _msg('nativeDashboardsKioskPlayerHint');
   String get nativeDashboardsFitContent => _msg('nativeDashboardsFitContent');
   String get nativeDashboardsPerformAction => _msg('nativeDashboardsPerformAction');
   String get nativeDashboardsNavigate => _msg('nativeDashboardsNavigate');

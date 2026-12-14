@@ -3513,6 +3513,100 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a Mini media player shows a Home Assistant media player', (
+      tester,
+    ) async {
+      final media = _FakeMedia();
+      manager.media = media;
+      media.nowPlaying.value = {'title': 'On the kiosk', 'playing': true};
+      final doc = officeDoc();
+      final view = (doc['views'] as List).first as Map;
+      ((view['sections'] as List).first as Map)['cards'] = [
+        {'type': 'mini-media-player', 'entity': 'media_player.den'},
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      seedStates();
+      // Pause, volume set, mute, previous and next, and play.
+      Map<String, Object?> den(String state, {bool mute = true}) => {
+        's': state,
+        'a': {
+          'friendly_name': 'Den speaker',
+          'supported_features': 1 | 4 | (mute ? 8 : 0) | 16 | 32 | 16384,
+          'media_title': 'Teardrop',
+          'media_artist': 'Massive Attack',
+          'volume_level': .3,
+          'is_volume_muted': false,
+        },
+      };
+      manager.entities.applyCompressed({
+        'a': {'media_player.den': den('playing')},
+      });
+      await pumpScreen(tester, const Size(1280, 800));
+      // The entity's track, not the kiosk's, and no way into the library.
+      expect(find.text('Teardrop'), findsOneWidget);
+      expect(find.text('On the kiosk'), findsNothing);
+      expect(find.text('Den speaker'), findsOneWidget);
+      expect(find.bySemanticsLabel('Music Library'), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Pause'));
+      await tester.tap(find.bySemanticsLabel('Next track'));
+      await tester.tap(find.bySemanticsLabel('Mute'));
+      await tester.pump();
+      expect(media.commands, isEmpty);
+      expect(socket.calls, [
+        'media_player.media_pause media_player.den',
+        'media_player.media_next_track media_player.den',
+        'media_player.volume_mute media_player.den {is_volume_muted: true}',
+      ]);
+      // A tap on the track opens its more info.
+      await tester.tap(find.text('Teardrop'));
+      await tester.pump();
+      expect(manager.moreInfo.value, 'media_player.den');
+      manager.closeMoreInfo();
+      // A player that cannot mute keeps its volume and loses the button.
+      manager.entities.applyCompressed({
+        'a': {'media_player.den': den('paused', mute: false)},
+      });
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Play'), findsOneWidget);
+      expect(find.bySemanticsLabel('Volume'), findsOneWidget);
+      expect(find.bySemanticsLabel('Mute'), findsNothing);
+      // Playing with no title, it goes by its app's name. Idle, it does
+      // not, as nothing plays.
+      Map<String, Object?> app(String state) => {
+        's': state,
+        'a': {
+          'friendly_name': 'Den speaker',
+          'supported_features': 1 | 16384,
+          'app_name': 'Spotify',
+        },
+      };
+      manager.entities.applyCompressed({
+        'a': {'media_player.den': app('playing')},
+      });
+      await tester.pump();
+      expect(find.text('Spotify'), findsOneWidget);
+      expect(find.bySemanticsLabel('Pause'), findsOneWidget);
+      manager.entities.applyCompressed({
+        'a': {'media_player.den': app('idle')},
+      });
+      await tester.pump();
+      expect(find.text('Spotify'), findsNothing);
+      expect(find.text('Nothing playing'), findsOneWidget);
+      // Off, it says nothing plays.
+      manager.entities.applyCompressed({
+        'a': {
+          'media_player.den': {
+            's': 'off',
+            'a': {'friendly_name': 'Den speaker'},
+          },
+        },
+      });
+      await tester.pump();
+      expect(find.text('Nothing playing'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets(
       'a Markdown card shows what Home Assistant renders and sizes to it',
       (tester) async {

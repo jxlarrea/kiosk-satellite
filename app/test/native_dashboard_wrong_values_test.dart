@@ -469,6 +469,7 @@ final _samples = <String, Map<String, Object?>>{
     'icon_size': 28,
   },
   'mini-media-player': {
+    'entity': 'media_player.den',
     'artwork': 'cover',
     'show_volume': true,
     'show_library': true,

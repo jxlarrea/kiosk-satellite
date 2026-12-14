@@ -47714,6 +47714,32 @@
       ]
     }
   },
+  "nativeDashboardsKioskPlayer": "Reproductor de este kiosko",
+  "@nativeDashboardsKioskPlayer": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice in the Player setting of the Mini media player card, listed first in its picker above the Home Assistant media players: the card shows the player this kiosk's Now Playing view shows.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsKioskPlayerHint": "El reproductor que muestra Reproduciendo Ahora en este kiosko.",
+  "@nativeDashboardsKioskPlayerHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Explains This kiosk's player, under the Player setting of the Mini media player card and under the choice in its picker. Now Playing is the app's full screen player view.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "nativeDashboardsFitContent": "Ajustar al contenido",
   "@nativeDashboardsFitContent": {
     "context": "Native Dashboards:Editor",

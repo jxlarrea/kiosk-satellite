@@ -1,13 +1,15 @@
 import 'dart:async';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../compass/compass_touch_claims.dart';
 import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/dashboard_media.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
+import '../../managers/native_dashboards/entity_store.dart';
+import '../../managers/sendspin/ha_remote_player.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 import '../resized_image.dart';
@@ -49,6 +51,12 @@ double miniPlayerHeight(DashboardCard card, DashboardMetrics m) =>
 /// Library (`show_library`). A tap on the artwork or the title opens the
 /// full screen Now Playing view. With nothing playing it says so and
 /// keeps the way into the library.
+///
+/// With an `entity` it shows that Home Assistant media player instead of
+/// the one the kiosk follows. Its controls call the player's actions, a
+/// tap on the artwork or the title opens its more info and the Music
+/// Library button stays hidden, since the library plays on the kiosk's
+/// player.
 class MiniMediaPlayerCard extends StatefulWidget {
   const MiniMediaPlayerCard({
     super.key,
@@ -65,6 +73,18 @@ class MiniMediaPlayerCard extends StatefulWidget {
 
 class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
   DashboardMedia? get _media => widget.scope.manager.media;
+
+  /// The kiosk's player while the card follows it, and the Home Assistant
+  /// media player's state while the card shows one.
+  DashboardMedia? _followed;
+  ValueListenable<EntityState?>? _entity;
+
+  /// What the Home Assistant media player plays, as the kiosk's player
+  /// reports it, or null when nothing does.
+  Map<String, Object?>? _entityNow;
+
+  Map<String, Object?>? get _now =>
+      _entity == null ? _media?.nowPlaying.value : _entityNow;
 
   Uint8List? _art;
   String _artUrl = '';
@@ -85,9 +105,71 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
   @override
   void initState() {
     super.initState();
-    _media?.nowPlaying.addListener(_follow);
+    _listen();
+  }
+
+  @override
+  void didUpdateWidget(MiniMediaPlayerCard old) {
+    super.didUpdateWidget(old);
+    if (old.card.entity != widget.card.entity ||
+        old.scope.manager != widget.scope.manager) {
+      _listen();
+    }
+  }
+
+  /// Follows the card's Home Assistant media player, or the kiosk's
+  /// player when it has none.
+  void _listen() {
+    _followed?.nowPlaying.removeListener(_follow);
+    _entity?.removeListener(_entityChanged);
+    _followed = null;
+    _entity = null;
+    _entityNow = null;
+    if (widget.card.entity case final id?) {
+      _entity = widget.scope.manager.entities.watch(id)
+        ..addListener(_entityChanged);
+      _entityChanged();
+    } else {
+      _followed = _media?..nowPlaying.addListener(_follow);
+      _follow();
+    }
+  }
+
+  void _entityChanged() {
+    _entityNow = _entityPlays(_entity?.value);
     _follow();
   }
+
+  /// What [s] plays, read as the kiosk reads a Home Assistant media
+  /// player it follows, with its artwork at its full address. A player
+  /// that plays with no title, such as an Android TV app over ADB, goes by
+  /// the name of its app.
+  Map<String, Object?>? _entityPlays(EntityState? s) {
+    if (s == null || s.unavailable) return null;
+    var attributes = s.attributes;
+    final app = '${attributes['app_name'] ?? ''}'.trim();
+    if ('${attributes['media_title'] ?? ''}'.trim().isEmpty && app.isNotEmpty) {
+      attributes = {...attributes, 'media_title': app};
+    }
+    final now = HaRemotePlayer.snapshotFrom(
+      state: s.state,
+      attributes: attributes,
+      baseUrl: '',
+      showInputs: true,
+    );
+    if (now == null) return null;
+    final art = widget.scope.manager.haImage(now['artworkUrl'] as String?);
+    return {...now, 'artworkUrl': art?.uri.toString() ?? ''};
+  }
+
+  /// Calls the Home Assistant media player's [action].
+  Future<void> _call(String action, [Map<String, Object?> data = const {}]) =>
+      widget.scope.manager.runAction({
+        'action': 'perform-action',
+        'perform_action': 'media_player.$action',
+        'target': {'entity_id': widget.card.entity},
+        'data': data,
+      });
 
   @override
   void didChangeDependencies() {
@@ -98,7 +180,8 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
 
   @override
   void dispose() {
-    _media?.nowPlaying.removeListener(_follow);
+    _followed?.nowPlaying.removeListener(_follow);
+    _entity?.removeListener(_entityChanged);
     _tick?.cancel();
     _volumeSettle?.cancel();
     _backdrop?.dispose();
@@ -126,14 +209,14 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
   /// Fetches new artwork and moves the progress each second while it
   /// plays and shows.
   void _follow() {
-    final now = _media?.nowPlaying.value;
+    final now = _now;
     final url = '${now?['artworkUrl'] ?? ''}';
     if (url != _artUrl) {
       _artUrl = url;
       _art = null;
       if (url.isNotEmpty) {
         unawaited(
-          _media!.artwork(url).then((bytes) {
+          (_media?.artwork(url) ?? Future.value()).then((bytes) {
             if (mounted && _artUrl == url) setState(() => _art = bytes);
           }),
         );
@@ -173,7 +256,11 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     final now = DateTime.now();
     if (last || now.difference(_volumeSent).inMilliseconds >= 150) {
       _volumeSent = now;
-      unawaited(_media?.setVolume(v.round()));
+      unawaited(
+        _entity != null
+            ? _call('volume_set', {'volume_level': v.round() / 100})
+            : _media?.setVolume(v.round()),
+      );
     }
     _volumeSettle?.cancel();
     if (last) {
@@ -189,26 +276,54 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     final l = l10n(context);
     final z = MiniPlayerSizes(m);
     final media = _media;
-    final now = media?.nowPlaying.value;
+    final entity = _entity?.value;
+    final ha = _entity != null;
+    final now = _now;
     final playing = now?['playing'] == true;
     final config = widget.card.config;
     final supported =
         (now?['supportedCommands'] as List?)?.map((e) => '$e').toSet() ??
         const <String>{};
+    // A Home Assistant media player names all it takes, so none is none.
     bool has(String command) =>
-        now != null && (supported.isEmpty || supported.contains(command));
+        now != null &&
+        ((supported.isEmpty && !ha) || supported.contains(command));
+    final features =
+        (entity?.attributes['supported_features'] as num?)?.toInt() ?? 0;
+    Future<void> control(String command) => ha
+        ? _call(switch (command) {
+            'previous' => 'media_previous_track',
+            'next' => 'media_next_track',
+            _ => 'media_$command',
+          })
+        : media!.control(command);
     final title = '${now?['title'] ?? ''}';
     final artist = [
       now?['artist'],
       now?['album'],
     ].where((v) => v != null && '$v'.isNotEmpty).join(' · ');
-    final player = now == null ? '' : media?.playerName ?? '';
+    final player = now == null
+        ? ''
+        : ha
+        ? scope.nameOf(entity) ?? ''
+        : media?.playerName ?? '';
     final library =
-        config['show_library'] != false && (media?.libraryAvailable ?? false);
+        !ha &&
+        config['show_library'] != false &&
+        (media?.libraryAvailable ?? false);
     final volume =
         config['show_volume'] != false &&
         now != null &&
-        (media?.volumeAvailable ?? false);
+        (ha
+            ? has('volume') && now['volume'] is num
+            : media?.volumeAvailable ?? false);
+    final volumeLevel = ha
+        ? (now?['volume'] as num?)?.toInt()
+        : media?.volumeLevel;
+    final silenced = ha ? (now?['muted']) == true : media?.muted ?? false;
+    // A Home Assistant media player mutes only when it says it can.
+    final mutes =
+        volume && (!ha || features & HaRemotePlayer.featureVolumeMute != 0);
     final ctl = t.controls;
     final art = _art;
     // mini-media-player's artwork: cover lays it over the whole card as
@@ -231,9 +346,12 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
         ? Color.lerp(t.card, t.primary, .5)!
         : ctl.sliderFill(t.primary);
     final knob = quiet ? Color.lerp(t.card, t.primary, .7)! : fill;
-    // The artwork and the track open the full screen player.
+    // The artwork and the track open the full screen player, or a Home
+    // Assistant media player's more info.
     final open = now == null
         ? null
+        : ha
+        ? scope.tapped(() => scope.manager.showMoreInfo(widget.card.entity!))
         : scope.tapped(() => unawaited(media!.showNowPlaying()));
     final cache = (z.art * MediaQuery.devicePixelRatioOf(context)).round();
 
@@ -359,46 +477,46 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                 button(
                   Icons.skip_previous,
                   l.mediaPreviousTrack,
-                  has('previous')
-                      ? () => unawaited(media!.control('previous'))
-                      : null,
+                  has('previous') ? () => unawaited(control('previous')) : null,
                 ),
                 SizedBox(width: m.gap),
                 button(
                   playing ? Icons.pause : Icons.play_arrow,
                   playing ? l.mediaPause : l.mediaPlay,
                   has(playing ? 'pause' : 'play')
-                      ? () => unawaited(
-                          media!.control(playing ? 'pause' : 'play'),
-                        )
+                      ? () => unawaited(control(playing ? 'pause' : 'play'))
                       : null,
                 ),
                 SizedBox(width: m.gap),
                 button(
                   Icons.skip_next,
                   l.mediaNextTrack,
-                  has('next') ? () => unawaited(media!.control('next')) : null,
+                  has('next') ? () => unawaited(control('next')) : null,
                 ),
-                SizedBox(width: volume ? m.gap : m.inset),
+                SizedBox(width: mutes ? m.gap : m.inset),
                 // The speaker mutes and unmutes, as the one beside the
                 // Now Playing view's volume.
-                if (volume)
+                if (mutes)
                   Semantics(
                     button: true,
-                    label: media!.muted ? l.mediaUnmute : l.mediaMute,
+                    label: silenced ? l.mediaUnmute : l.mediaMute,
                     child: InkResponse(
                       onTap: scope.tapped(
                         () => unawaited(
-                          media.toggleMute().then((_) {
-                            if (mounted) setState(() {});
-                          }),
+                          ha
+                              ? _call('volume_mute', {
+                                  'is_volume_muted': !silenced,
+                                })
+                              : media!.toggleMute().then((_) {
+                                  if (mounted) setState(() {});
+                                }),
                         ),
                       ),
                       radius: z.controls * .55,
                       child: SizedBox.square(
                         dimension: z.controls,
                         child: Icon(
-                          media.muted
+                          silenced
                               ? Icons.volume_off_rounded
                               : Icons.volume_up_rounded,
                           size: z.controls * .6,
@@ -412,10 +530,7 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                       ? _VolumeSlider(
                           value:
                               _volume ??
-                              (media!.volumeLevel ?? 0).toDouble().clamp(
-                                0,
-                                100,
-                              ),
+                              (volumeLevel ?? 0).toDouble().clamp(0, 100),
                           track: track,
                           fill: fill,
                           knob: knob,

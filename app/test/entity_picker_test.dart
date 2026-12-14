@@ -291,6 +291,80 @@ void main() {
     expect(outcomes[1], isNull);
   });
 
+  testWidgets('a pinned row leads, is picked by default and is searched', (
+    tester,
+  ) async {
+    final commands = _commands();
+    const kiosk = PickItem(
+      id: '',
+      name: "This kiosk's player",
+      sub: 'The player Now Playing shows on this kiosk.',
+      icon: 'mdi:tablet-cellphone',
+    );
+    final outcomes = <PickOutcome?>[];
+    String? selected;
+    await _pump(
+      tester,
+      const Size(1200, 800),
+      (context) => TextButton(
+        onPressed: () async => outcomes.add(
+          await showItemPicker(
+            context,
+            title: 'Player',
+            spec: entitySpec(context, commands),
+            selected: selected,
+            pinned: kiosk,
+          ),
+        ),
+        child: const Text('open'),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    // First, above the areas, and picked while nothing else is.
+    final pinned = tester.getTopLeft(find.text("This kiosk's player")).dy;
+    expect(pinned, lessThan(tester.getTopLeft(find.text('Kitchen')).dy));
+    expect(find.text('Clear'), findsNothing);
+    // A search keeps it while it matches, and leaves it out otherwise.
+    await tester.enterText(find.byType(TextField), 'lamp');
+    await tester.pumpAndSettle();
+    expect(find.text("This kiosk's player"), findsNothing);
+    await tester.enterText(find.byType(TextField), 'kiosk');
+    await tester.pumpAndSettle();
+    expect(find.text("This kiosk's player"), findsOneWidget);
+    await tester.tap(find.text("This kiosk's player"));
+    await tester.pumpAndSettle();
+    expect(outcomes.single?.id, '');
+    // With an entity picked, the pinned row is one tap back.
+    selected = 'light.living_room_lamp';
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("This kiosk's player"));
+    await tester.pumpAndSettle();
+    expect(outcomes.last?.id, '');
+  });
+
+  testWidgets('an empty field shows what the pinned row picks', (tester) async {
+    const kiosk = PickItem(
+      id: '',
+      name: "This kiosk's player",
+      icon: 'mdi:tablet-cellphone',
+    );
+    await _pump(
+      tester,
+      const Size(600, 400),
+      (context) => PickField(
+        value: '',
+        list: null,
+        placeholder: 'Choose an entity',
+        empty: kiosk,
+        onTap: () {},
+      ),
+    );
+    expect(find.text("This kiosk's player"), findsOneWidget);
+    expect(find.text('Choose an entity'), findsNothing);
+  });
+
   testWidgets('a grid picker shows tiles, searches and picks one', (
     tester,
   ) async {

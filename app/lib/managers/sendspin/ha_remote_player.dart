@@ -52,6 +52,7 @@ class HaRemotePlayer implements RemotePlayer {
   static const featurePause = 1;
   static const featureSeek = 2;
   static const featureVolumeSet = 4;
+  static const featureVolumeMute = 8;
   static const featurePrevious = 16;
   static const featureNext = 32;
   static const featureStop = 4096;
@@ -337,8 +338,8 @@ class HaRemotePlayer implements RemotePlayer {
   /// The Now Playing map for an entity state: null with nothing to show.
   /// Playing and paused always show; an idle player that still carries
   /// its last track shows only after playback was seen (or a reveal), so
-  /// stale metadata at startup does not conjure a card.
-  @visibleForTesting
+  /// stale metadata at startup does not conjure a card. A native
+  /// dashboard's Mini media player card reads its own entity with it too.
   static Map<String, Object?>? snapshotFrom({
     required String state,
     required Map<String, Object?> attributes,

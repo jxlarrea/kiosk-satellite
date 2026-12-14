@@ -52,6 +52,7 @@ function load({ color = '0,200,83', picked = null } = {}) {
     entitySpec: (o) => o,
     pickField: (o) => { fields.push(o); const el = new Element('button'); el.field = o; return { el }; },
     pickEntity: async () => picked,
+    pinnedItem: (p) => (p ? { id: '', ...p } : null),
     pickColor: async () => color,
     groundControlTag: () => new Element('span'),
   });
