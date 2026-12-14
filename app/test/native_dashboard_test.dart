@@ -1444,7 +1444,10 @@ void main() {
         (
           color: const Color(0xFF03A9F4),
           points: points,
-          thresholds: const [(18.0, Color(0xFF4CAF50)), (22.0, Color(0xFFE74C3C))],
+          thresholds: const [
+            (18.0, Color(0xFF4CAF50)),
+            (22.0, Color(0xFFE74C3C)),
+          ],
         ),
       ],
       width: 5,
@@ -1456,7 +1459,10 @@ void main() {
         (
           color: const Color(0xFF03A9F4),
           points: points,
-          thresholds: const [(18.0, Color(0xFF4CAF50)), (22.0, Color(0xFFE74C3C))],
+          thresholds: const [
+            (18.0, Color(0xFF4CAF50)),
+            (22.0, Color(0xFFE74C3C)),
+          ],
         ),
       ],
       width: 5,
@@ -1469,44 +1475,47 @@ void main() {
     expect(thresholdPainterB.shouldRepaint(thresholdPainterA), isFalse);
   });
 
-  test('EntityStore skips notifications when compressed deltas change nothing', () {
-    final store = EntityStore();
-    var notifications = 0;
-    store.watch('sensor.grid').addListener(() => notifications++);
-    store.applyCompressed({
-      'a': {
-        'sensor.grid': {
-          's': '3200',
-          'a': {'unit_of_measurement': 'W'},
-          'lc': 1700000000,
-        },
-      },
-    });
-    expect(notifications, 1);
-    final attrsBefore = store['sensor.grid']!.attributes;
-    // A timestamp-only lu update or unchanged attribute delta notifies nobody.
-    store.applyCompressed({
-      'c': {
-        'sensor.grid': {
-          '+': {
-            'lu': 1700000005,
+  test(
+    'EntityStore skips notifications when compressed deltas change nothing',
+    () {
+      final store = EntityStore();
+      var notifications = 0;
+      store.watch('sensor.grid').addListener(() => notifications++);
+      store.applyCompressed({
+        'a': {
+          'sensor.grid': {
+            's': '3200',
             'a': {'unit_of_measurement': 'W'},
+            'lc': 1700000000,
           },
         },
-      },
-    });
-    expect(notifications, 1);
-    // A state-only update reuses the immutable attributes map without copying.
-    store.applyCompressed({
-      'c': {
-        'sensor.grid': {
-          '+': {'s': '3215'},
+      });
+      expect(notifications, 1);
+      final attrsBefore = store['sensor.grid']!.attributes;
+      // A timestamp-only lu update or unchanged attribute delta notifies nobody.
+      store.applyCompressed({
+        'c': {
+          'sensor.grid': {
+            '+': {
+              'lu': 1700000005,
+              'a': {'unit_of_measurement': 'W'},
+            },
+          },
         },
-      },
-    });
-    expect(notifications, 2);
-    expect(identical(store['sensor.grid']!.attributes, attrsBefore), isTrue);
-  });
+      });
+      expect(notifications, 1);
+      // A state-only update reuses the immutable attributes map without copying.
+      store.applyCompressed({
+        'c': {
+          'sensor.grid': {
+            '+': {'s': '3215'},
+          },
+        },
+      });
+      expect(notifications, 2);
+      expect(identical(store['sensor.grid']!.attributes, attrsBefore), isTrue);
+    },
+  );
 
   group('the screen', () {
     late Directory dir;
@@ -9447,6 +9456,376 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets('a card action asks for a text, a date or a time first', (
+      tester,
+    ) async {
+      final card = PluginCard.fromManifest(
+        'lists',
+        {'key': 'todo', 'name': 'To-do'},
+        {
+          'type': 'column',
+          'children': [
+            {
+              'type': 'repeat',
+              'items': '=data.items',
+              'template': {
+                'type': 'row',
+                'children': [
+                  // A plain action runs at once, as before.
+                  {
+                    'type': 'text',
+                    'text': '="check " + item.uid',
+                    'tap': {
+                      'action': 'perform-action',
+                      'perform_action': 'todo.update_item',
+                      'target': {'entity_id': '=config.entity'},
+                      'data': {'item': '=item.uid', 'status': 'completed'},
+                    },
+                  },
+                  {
+                    'type': 'text',
+                    'text': '="due " + item.uid',
+                    'tap': {
+                      'action': 'perform-action',
+                      'perform_action': 'todo.update_item',
+                      'target': {'entity_id': '=config.entity'},
+                      'data': {'item': '=item.uid', 'due_date': '=value'},
+                      'input': {
+                        'type': 'date',
+                        'title': '="Due date of " + item.summary',
+                        'value': '=item.due',
+                        'clear': true,
+                      },
+                    },
+                    'hold': {
+                      'action': 'navigate',
+                      'navigation_path':
+                          '="ks://plugin/lists/rename/" + item.uid + "/" + encode(value)',
+                      'input': {'type': 'text', 'value': '=item.summary'},
+                    },
+                  },
+                ],
+              },
+            },
+            {
+              'type': 'vector',
+              'view_box': [100, 20],
+              'height': 20,
+              'ops': [
+                {
+                  'type': 'hit',
+                  'x': 0,
+                  'y': 0,
+                  'w': 100,
+                  'h': 20,
+                  'tap': {
+                    'action': 'perform-action',
+                    'perform_action': 'todo.add_item',
+                    'target': {'entity_id': '=config.entity'},
+                    'data': {'item': '=value'},
+                    'input': {'type': 'text', 'placeholder': 'New item'},
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      )!;
+      dashboardPluginCards.replaceAll({card.type: card});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      pluginCardData.set('lists', {
+        'items': [
+          {'uid': 'a1', 'summary': 'Hook for dustpan', 'due': '2026-01-08'},
+          {'uid': 'b2', 'summary': 'Green gobbler', 'due': null},
+        ],
+      });
+      addTearDown(() => pluginCardData.set('lists', const {}));
+      // A link to a command of the plugin runs it with the link's parts
+      // after the command, not as a gesture, which carries none.
+      final ran = <Map<String, Object?>>[];
+      final gestures = <Map<String, Object?>>[];
+      manager.runKioskAction = (a) async {
+        gestures.add(a);
+        return const CommandResult.ok();
+      };
+      commands.register(
+        Command(
+          name: 'runPluginCommand',
+          description: '',
+          handler: (p) async {
+            ran.add(Map.of(p));
+            return const CommandResult.ok();
+          },
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Builder(
+            builder: (c) => Center(
+              child: SizedBox(
+                width: 400,
+                height: 300,
+                child: DashboardCardView(
+                  card: DashboardCard.fromJson({
+                    'type': card.type,
+                    'entity': 'todo.chores',
+                  }, 'card'),
+                  scope: CardScope(
+                    manager,
+                    DashboardTheme.of(c),
+                    DashboardMetrics.of(ScreenClass.regular),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      socket.calls.clear();
+      await tester.tap(find.text('check a1'));
+      await tester.pump();
+      expect(manager.confirmation.value, isNull);
+      expect(socket.calls.single, contains('todo.update_item todo.chores'));
+      expect(socket.calls.single, contains('status: completed'));
+      socket.calls.clear();
+      // A date: asked with the row's own title and day, run with the day
+      // picked as `value`.
+      await tester.tap(find.text('due a1'));
+      await tester.pump();
+      var question = manager.confirmation.value!;
+      expect(question.text, 'Due date of Hook for dustpan');
+      expect(question.input!.type, 'date');
+      expect(question.input!.value, '2026-01-08');
+      expect(question.input!.clear, isTrue);
+      expect(socket.calls, isEmpty);
+      manager.answerConfirmation(true, question, '2026-12-20');
+      await tester.pump();
+      expect(
+        socket.calls.single,
+        'todo.update_item todo.chores {item: a1, due_date: 2026-12-20}',
+      );
+      socket.calls.clear();
+      // Cleared: the action runs with a `value` of null.
+      await tester.tap(find.text('due b2'));
+      await tester.pump();
+      question = manager.confirmation.value!;
+      expect(question.input!.value, isNull);
+      manager.answerConfirmation(true, question);
+      await tester.pump();
+      expect(
+        socket.calls.single,
+        'todo.update_item todo.chores {item: b2, due_date: null}',
+      );
+      socket.calls.clear();
+      // Left: nothing runs.
+      await tester.tap(find.text('due b2'));
+      await tester.pump();
+      manager.answerConfirmation(false);
+      await tester.pump();
+      expect(socket.calls, isEmpty);
+      // A text on a hold, sent to the plugin's own code as part of a link.
+      await tester.longPress(find.text('due a1'));
+      await tester.pump();
+      question = manager.confirmation.value!;
+      expect(question.input!.isText, isTrue);
+      expect(question.input!.value, 'Hook for dustpan');
+      manager.answerConfirmation(true, question, 'Hooks/2 for dustpan?');
+      await tester.pump();
+      expect(ran.single, {
+        'id': 'lists',
+        'command': 'rename',
+        'args': ['a1', 'Hooks/2 for dustpan?'],
+      });
+      expect(gestures, isEmpty);
+      // A place to touch in a drawing asks too.
+      await tester.tap(find.byType(VectorView));
+      await tester.pump();
+      question = manager.confirmation.value!;
+      expect(question.input!.placeholder, 'New item');
+      manager.answerConfirmation(true, question, 'Buy hooks');
+      await tester.pump();
+      expect(
+        socket.calls.single,
+        'todo.add_item todo.chores {item: Buy hooks}',
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a checkbox block is drawn by the skin and runs its action', (
+      tester,
+    ) async {
+      final card = PluginCard.fromManifest(
+        'lists',
+        {'key': 'checks', 'name': 'Checks'},
+        {
+          'type': 'column',
+          'gap': 12,
+          'children': [
+            {
+              'type': 'repeat',
+              'items': '=data.items',
+              'gap': 12,
+              'template': {
+                'type': 'row',
+                'gap': 12,
+                'children': [
+                  {
+                    'type': 'checkbox',
+                    'value': '=item.status == "completed"',
+                    'size': 28,
+                    'on_change': {
+                      'action': 'perform-action',
+                      'perform_action': 'todo.update_item',
+                      'target': {'entity_id': '=config.entity'},
+                      'data': {
+                        'item': '=item.uid',
+                        'status': '=value ? "completed" : "needs_action"',
+                      },
+                    },
+                  },
+                  {'type': 'text', 'text': '=item.summary'},
+                ],
+              },
+            },
+            // With no action of its own it only shows, and the touch
+            // goes to the block's tap.
+            {
+              'type': 'checkbox',
+              'value': true,
+              'color': 'red',
+              'tap': {
+                'action': 'perform-action',
+                'perform_action': 'todo.remove_completed_items',
+                'target': {'entity_id': '=config.entity'},
+              },
+            },
+          ],
+        },
+      )!;
+      dashboardPluginCards.replaceAll({card.type: card});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      pluginCardData.set('lists', {
+        'items': [
+          {
+            'uid': 'a1',
+            'summary': 'Hook for dustpan',
+            'status': 'needs_action',
+          },
+          {'uid': 'b2', 'summary': 'Green gobbler', 'status': 'completed'},
+        ],
+      });
+      addTearDown(() => pluginCardData.set('lists', const {}));
+      // Set KS_CHECKBOX_REVIEW_DIR to keep a picture of it in each skin.
+      final review = Platform.environment['KS_CHECKBOX_REVIEW_DIR'];
+      if (review != null) {
+        await tester.runAsync(() async {
+          await (FontLoader(
+            'Rubik',
+          )..addFont(rootBundle.load('assets/fonts/Rubik.ttf'))).load();
+        });
+      }
+      final key = GlobalKey();
+      for (final skin in const ['default', 'glass', 'notebook', 'wood']) {
+        for (final brightness in Brightness.values) {
+          await tester.pumpWidget(
+            MaterialApp(
+              debugShowCheckedModeBanner: false,
+              theme: buildTheme(brightness),
+              home: Builder(
+                builder: (c) {
+                  final t = DashboardTheme.of(c, id: skin);
+                  return RepaintBoundary(
+                    key: key,
+                    child: ColoredBox(
+                      color: t.background,
+                      child: Center(
+                        child: SizedBox(
+                          width: 300,
+                          height: 170,
+                          child: DashboardCardView(
+                            card: DashboardCard.fromJson({
+                              'type': card.type,
+                              'entity': 'todo.chores',
+                            }, 'card'),
+                            scope: CardScope(
+                              manager,
+                              t,
+                              DashboardMetrics.of(ScreenClass.regular),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          );
+          await tester.pump(const Duration(seconds: 1));
+          expect(tester.takeException(), isNull, reason: skin);
+          final boxes = find.byType(DashboardCheckbox);
+          expect(boxes, findsNWidgets(3));
+          expect(tester.getSize(boxes.first), const Size(28, 28));
+          expect(
+            tester.getSemantics(boxes.at(1)),
+            matchesSemantics(
+              hasCheckedState: true,
+              isChecked: true,
+              hasEnabledState: true,
+              isEnabled: true,
+              hasTapAction: true,
+            ),
+          );
+          if (review != null) {
+            await tester.runAsync(() async {
+              final image =
+                  await (key.currentContext!.findRenderObject()!
+                          as RenderRepaintBoundary)
+                      .toImage(pixelRatio: 2);
+              final data = await image.toByteData(
+                format: ui.ImageByteFormat.png,
+              );
+              await File(
+                '$review/$skin-${brightness.name}.png',
+              ).writeAsBytes(data!.buffer.asUint8List());
+              image.dispose();
+            });
+          }
+        }
+      }
+      socket.calls.clear();
+      final boxes = find.byType(DashboardCheckbox);
+      // Ticked: its action runs with the new value.
+      await tester.tap(boxes.first);
+      await tester.pump();
+      expect(
+        socket.calls.single,
+        'todo.update_item todo.chores {item: a1, status: completed}',
+      );
+      await tester.tap(boxes.at(1));
+      await tester.pump();
+      expect(
+        socket.calls.last,
+        'todo.update_item todo.chores {item: b2, status: needs_action}',
+      );
+      // New data ticks the box.
+      pluginCardData.set('lists', {
+        'items': [
+          {'uid': 'a1', 'summary': 'Hook for dustpan', 'status': 'completed'},
+        ],
+      });
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(tester.widget<DashboardCheckbox>(boxes.first).value, isTrue);
+      // The one with no action leaves the touch to its block.
+      await tester.tap(boxes.last);
+      await tester.pump();
+      expect(socket.calls.last, 'todo.remove_completed_items todo.chores');
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('a texture card shows its renderer surface and feeds it', (
       tester,

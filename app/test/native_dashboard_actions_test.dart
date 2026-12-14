@@ -1,10 +1,14 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/core/event_bus.dart';
+import 'package:kiosk_satellite/core/events.dart';
 import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_builder.dart';
 import 'package:kiosk_satellite/managers/camera/kiosk_cameras.dart';
@@ -434,6 +438,73 @@ void main() {
     expect(called, hasLength(2));
   });
 
+  test('a plugin link on a card runs the command with its arguments', () async {
+    // The gesture path carries no arguments and tells of every run, so a
+    // card's link goes to the command itself, as a page's link does.
+    final gestures = <Map<String, Object?>>[];
+    manager.runKioskAction = (a) async {
+      gestures.add(a);
+      return const CommandResult.ok();
+    };
+    final ran = <Map<String, Object?>>[];
+    var fails = false;
+    manager.commands.register(
+      Command(
+        name: 'runPluginCommand',
+        description: '',
+        handler: (p) async {
+          ran.add(Map.of(p));
+          return fails
+              ? const CommandResult.fail('Enable the plugin first')
+              : const CommandResult.ok();
+        },
+      ),
+    );
+    final told = <GestureActionCompleted>[];
+    final sub = manager.bus.on<GestureActionCompleted>().listen(told.add);
+    addTearDown(sub.cancel);
+    await manager.runAction({
+      'action': 'navigate',
+      'navigation_path': 'ks://plugin/chores/rename/a1/Hooks%2F2%20for%20it',
+    });
+    await manager.runAction({
+      'action': 'navigate',
+      'navigation_path': 'ks://plugin/chores/refresh',
+    });
+    expect(ran, [
+      {
+        'id': 'chores',
+        'command': 'rename',
+        'args': ['a1', 'Hooks/2 for it'],
+      },
+      {'id': 'chores', 'command': 'refresh'},
+    ]);
+    await Future<void>.delayed(Duration.zero);
+    // It ran: what the plugin shows says so, and no toast does.
+    expect(told, isEmpty);
+    expect(gestures, isEmpty);
+    // A command that did not run says why.
+    fails = true;
+    await manager.runAction({
+      'action': 'navigate',
+      'navigation_path': 'ks://plugin/chores/refresh',
+    });
+    await Future<void>.delayed(Duration.zero);
+    expect(told.single.ok, isFalse);
+    expect(told.single.error, 'Enable the plugin first');
+    expect(told.single.action['type'], 'plugin_action');
+    // A Kiosk Satellite action set on a card still runs as a gesture.
+    await manager.runAction({
+      'action': 'kiosk-action',
+      'kiosk_action': {
+        'type': 'plugin_action',
+        'pluginId': 'chores',
+        'command': 'refresh',
+      },
+    });
+    expect(gestures.single['command'], 'refresh');
+  });
+
   testWidgets('a question nobody answers goes away', (tester) async {
     var ran = 0;
     manager.runKioskAction = (a) async {
@@ -502,6 +573,380 @@ void main() {
     await tester.pump();
     expect(manager.confirmation.value, isNull);
     expect(ran, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('an action with an input waits for its answer', () async {
+    // A text: the answer is what was typed.
+    var asked = manager.askInput({
+      'type': 'text',
+      'title': ' New item ',
+      'placeholder': 'Milk',
+      'value': 'Eggs',
+      'max_length': 40,
+    });
+    var question = manager.confirmation.value!;
+    expect(question.text, 'New item');
+    expect(question.input!.type, 'text');
+    expect(question.input!.value, 'Eggs');
+    expect(question.input!.placeholder, 'Milk');
+    expect(question.input!.maxLength, 40);
+    expect(question.input!.required, isTrue);
+    manager.answerConfirmation(true, question, 'Bread');
+    expect((await asked)!.value, 'Bread');
+    expect(manager.confirmation.value, isNull);
+    // Left unanswered: no answer, so no action.
+    asked = manager.askInput({'type': 'date'});
+    question = manager.confirmation.value!;
+    expect(question.text, isNull);
+    expect(question.input!.hasDate, isTrue);
+    expect(question.input!.hasTime, isFalse);
+    manager.answerConfirmation(false);
+    expect(await asked, isNull);
+    // A date that was cleared answers with null.
+    asked = manager.askInput({'type': 'date', 'clear': true});
+    expect(manager.confirmation.value!.input!.clear, isTrue);
+    manager.answerConfirmation(true, manager.confirmation.value);
+    final cleared = await asked;
+    expect(cleared, isNotNull);
+    expect(cleared!.value, isNull);
+    // No type is a text. A type nobody knows asks nothing.
+    asked = manager.askInput({});
+    expect(manager.confirmation.value!.input!.isText, isTrue);
+    manager.answerConfirmation(false);
+    expect(await asked, isNull);
+    expect(await manager.askInput({'type': 'color'}), isNull);
+    expect(manager.confirmation.value, isNull);
+    // Another view takes the question down unanswered.
+    asked = manager.askInput({'type': 'datetime'});
+    expect(manager.confirmation.value!.input!.hasTime, isTrue);
+    manager.viewPath.value = 'elsewhere again';
+    expect(await asked, isNull);
+  });
+
+  test('an input reads the time it starts on', () {
+    expect(inputTime('2026-12-14'), DateTime(2026, 12, 14));
+    expect(inputTime('2026-12-14T14:30:00'), DateTime(2026, 12, 14, 14, 30));
+    expect(
+      inputTime('2026-12-14T14:30:00Z'),
+      DateTime.utc(2026, 12, 14, 14, 30).toLocal(),
+    );
+    final clock = inputTime('07:05')!;
+    expect((clock.hour, clock.minute), (7, 5));
+    expect(inputTime('7:05:30')!.hour, 7);
+    expect(inputTime('25:00'), isNull);
+    expect(inputTime(1797258600), inputTime(1797258600000));
+    expect(inputTime('soon'), isNull);
+    expect(inputTime(null), isNull);
+    expect(ActionInput.dateText(DateTime(2026, 3, 4)), '2026-03-04');
+    expect(ActionInput.timeText(7, 5), '07:05');
+    final input = ActionInput.of({
+      'type': 'date',
+      'min': '2026-12-01T10:00:00',
+      'max': '2026-12-31',
+      'required': false,
+      'max_length': 100000,
+    })!;
+    expect(input.min, DateTime(2026, 12));
+    expect(input.max, DateTime(2026, 12, 31));
+    expect(input.required, isFalse);
+    expect(input.maxLength, 4096);
+  });
+
+  testWidgets('typing keeps an input dialog up', (tester) async {
+    final touches = <ActivityDetected>[];
+    final sub = manager.bus.on<ActivityDetected>().listen(touches.add);
+    addTearDown(sub.cancel);
+    Object? answer = 'none';
+    unawaited(manager.askInput({'type': 'text'}).then((a) => answer = a));
+    final question = manager.confirmation.value!;
+    await tester.pump(
+      NativeDashboardManager.confirmationTimeout - const Duration(seconds: 1),
+    );
+    manager.confirmationTouched(question);
+    await tester.pump(const Duration(seconds: 2));
+    // A minute from the last key, not from the tap that asked.
+    expect(manager.confirmation.value, question);
+    expect(touches, hasLength(1));
+    await tester.pump(NativeDashboardManager.confirmationTimeout);
+    expect(manager.confirmation.value, isNull);
+    expect(answer, isNull);
+  });
+
+  testWidgets('the input dialog takes a text', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: Scaffold(body: NativeConfirmLayer(manager: manager)),
+      ),
+    );
+    InputAnswer? answer;
+    var answered = false;
+    void ask(Map<String, Object?> input) {
+      answered = false;
+      unawaited(
+        manager.askInput(input).then((a) {
+          answer = a;
+          answered = true;
+        }),
+      );
+    }
+
+    ask({'type': 'text', 'title': 'New item', 'placeholder': 'Milk'});
+    await tester.pump();
+    expect(find.text('New item'), findsOneWidget);
+    expect(find.text('Milk'), findsOneWidget);
+    // Nothing typed: Confirm does nothing.
+    await tester.tap(find.byKey(const ValueKey('input-confirm')));
+    await tester.pump();
+    expect(answered, isFalse);
+    await tester.enterText(find.byKey(const ValueKey('input-text')), ' Bread ');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('input-confirm')));
+    await tester.pump();
+    expect(answered, isTrue);
+    expect(answer!.value, 'Bread');
+    expect(find.text('New item'), findsNothing);
+    // It starts on the text it is given and cuts what is too long.
+    ask({'type': 'text', 'value': 'Eggs', 'max_length': 6});
+    await tester.pump();
+    expect(find.text('Eggs'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('input-text')),
+      'Twelve eggs',
+    );
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(answer!.value, 'Twelve');
+    // A text that may be empty confirms with nothing typed.
+    ask({'type': 'text', 'value': 'Old note', 'required': false});
+    await tester.pump();
+    await tester.enterText(find.byKey(const ValueKey('input-text')), '');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('input-confirm')));
+    await tester.pump();
+    expect(answer!.value, '');
+    // Cancel leaves it.
+    ask({'type': 'text'});
+    await tester.pump();
+    await tester.tap(find.text('Cancel'));
+    await tester.pump();
+    expect(answered, isTrue);
+    expect(answer, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the input dialog picks a date and a time', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: Scaffold(body: NativeConfirmLayer(manager: manager)),
+      ),
+    );
+    InputAnswer? answer;
+    var answered = false;
+    void ask(Map<String, Object?> input) {
+      answered = false;
+      unawaited(
+        manager.askInput(input).then((a) {
+          answer = a;
+          answered = true;
+        }),
+      );
+    }
+
+    // A date starts on the day it is given.
+    ask({'type': 'date', 'title': 'Due date', 'value': '2026-12-14'});
+    await tester.pump();
+    expect(find.text('Due date'), findsOneWidget);
+    expect(find.byKey(const ValueKey('input-date')), findsOneWidget);
+    expect(find.byKey(const ValueKey('input-hour')), findsNothing);
+    expect(find.byKey(const ValueKey('input-clear')), findsNothing);
+    await tester.tap(find.text('20'));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('input-confirm')));
+    await tester.pump();
+    expect(answer!.value, '2026-12-20');
+    // Clear, where the input offers it, answers with null.
+    ask({'type': 'date', 'value': '2026-12-14', 'clear': true});
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('input-clear')));
+    await tester.pump();
+    expect(answered, isTrue);
+    expect(answer, isNotNull);
+    expect(answer!.value, isNull);
+    // A day outside the days offered opens on the nearest one.
+    ask({'type': 'date', 'value': '2026-11-02', 'min': '2026-12-10'});
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('input-confirm')));
+    await tester.pump();
+    expect(answer!.value, '2026-12-10');
+    // A time steps its hour by one and its minute by fives.
+    ask({'type': 'time', 'value': '14:31'});
+    await tester.pump();
+    expect(find.byKey(const ValueKey('input-date')), findsNothing);
+    expect(find.text('14'), findsOneWidget);
+    expect(find.text('31'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('input-hour-up')));
+    await tester.tap(find.byKey(const ValueKey('input-minute-up')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('input-confirm')));
+    await tester.pump();
+    expect(answer!.value, '15:35');
+    // Down goes to the five under a minute between two, and around the
+    // clock at its ends.
+    ask({'type': 'time', 'value': '00:31'});
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('input-hour-down')));
+    await tester.tap(find.byKey(const ValueKey('input-minute-down')));
+    await tester.pump();
+    expect(find.text('23'), findsOneWidget);
+    expect(find.text('30'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('input-minute-down')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('input-confirm')));
+    await tester.pump();
+    expect(answer!.value, '23:25');
+    // A time that is none cannot be confirmed.
+    ask({'type': 'time', 'value': '08:00'});
+    await tester.pump();
+    await tester.enterText(find.byKey(const ValueKey('input-hour')), '31');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('input-confirm')));
+    await tester.pump();
+    expect(answered, isFalse);
+    await tester.enterText(find.byKey(const ValueKey('input-hour')), '9');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('input-confirm')));
+    await tester.pump();
+    expect(answer!.value, '09:00');
+    // A date and a time answer as one.
+    ask({'type': 'datetime', 'value': '2026-12-14T23:55:00'});
+    await tester.pump();
+    expect(find.byKey(const ValueKey('input-date')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('input-minute-up')));
+    await tester.tap(find.byKey(const ValueKey('input-minute-up')));
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(const ValueKey('input-confirm')));
+    await tester.tap(find.byKey(const ValueKey('input-confirm')));
+    await tester.pump();
+    expect(answer!.value, '2026-12-14T23:00:00');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the input dialog fits small and large screens', (tester) async {
+    // Set KS_INPUT_REVIEW_DIR to keep a picture of each dialog.
+    final review = Platform.environment['KS_INPUT_REVIEW_DIR'];
+    await tester.runAsync(() async {
+      await (FontLoader(
+        'Rubik',
+      )..addFont(rootBundle.load('assets/fonts/Rubik.ttf'))).load();
+      final icons = File(
+        '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/'
+        'material_fonts/MaterialIcons-Regular.otf',
+      );
+      if (review != null && icons.existsSync()) {
+        final bytes = await icons.readAsBytes();
+        await (FontLoader(
+          'MaterialIcons',
+        )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+      }
+    });
+    addTearDown(tester.view.reset);
+    addTearDown(() => manager.themeId.value = 'default');
+    final key = GlobalKey();
+    const inputs = <String, Map<String, Object?>>{
+      'text': {
+        'type': 'text',
+        'title': 'New item',
+        'placeholder': 'Hook for dustpan',
+      },
+      'date': {
+        'type': 'date',
+        'title': 'Due date of Green gobbler',
+        'value': '2026-12-14',
+        'clear': true,
+      },
+      'time': {'type': 'time', 'title': 'Remind at', 'value': '14:31'},
+      'datetime': {
+        'type': 'datetime',
+        'title': 'Due',
+        'value': '2026-12-14T14:31:00',
+        'clear': true,
+      },
+    };
+    for (final (size, name) in const [
+      // An Echo Show 5, a phone, an Echo Show 8 and a tablet.
+      (Size(787, 393), 'show5'),
+      (Size(390, 844), 'phone'),
+      (Size(1024, 600), 'show8'),
+      (Size(1280, 800), 'tablet'),
+    ]) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      for (final skin in const ['default', 'notebook', 'glass', 'wood']) {
+        for (final brightness in Brightness.values) {
+          manager.themeId.value = skin;
+          await tester.pumpWidget(
+            MaterialApp(
+              debugShowCheckedModeBanner: false,
+              theme: buildTheme(brightness),
+              home: RepaintBoundary(
+                key: key,
+                child: Scaffold(
+                  backgroundColor: brightness == Brightness.dark
+                      ? const Color(0xFF101418)
+                      : const Color(0xFFE8ECF0),
+                  body: NativeConfirmLayer(manager: manager),
+                ),
+              ),
+            ),
+          );
+          // The app's theme eases from the one before.
+          await tester.pump(const Duration(seconds: 1));
+          for (final MapEntry(key: type, value: input) in inputs.entries) {
+            unawaited(manager.askInput(input));
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 300));
+            await tester.pump(const Duration(milliseconds: 300));
+            final what = '$name $skin ${brightness.name} $type';
+            expect(tester.takeException(), isNull, reason: what);
+            // Confirm is on screen, or a scroll away where the screen is
+            // too short for the dialog.
+            final confirm = find.byKey(const ValueKey('input-confirm'));
+            await tester.ensureVisible(confirm);
+            await tester.pump();
+            expect(
+              Offset.zero & size,
+              (Rect screen) => screen.contains(tester.getCenter(confirm)),
+              reason: what,
+            );
+            if (review != null) {
+              await tester.drag(
+                find.byType(SingleChildScrollView).first,
+                const Offset(0, 2000),
+              );
+              await tester.pump();
+              await tester.runAsync(() async {
+                final image =
+                    await (key.currentContext!.findRenderObject()!
+                            as RenderRepaintBoundary)
+                        .toImage();
+                final data = await image.toByteData(
+                  format: ui.ImageByteFormat.png,
+                );
+                await File(
+                  '$review/$name-$skin-${brightness.name}-$type.png',
+                ).writeAsBytes(data!.buffer.asUint8List());
+                image.dispose();
+              });
+            }
+            manager.answerConfirmation(false);
+            await tester.pump();
+          }
+        }
+      }
+    }
     expect(tester.takeException(), isNull);
   });
 

@@ -1796,13 +1796,115 @@ void main() {
     });
   });
 
+  test('a plugin reads what its cards are set to', () async {
+    PluginCard card(String plugin, String key) => PluginCard.fromManifest(
+      plugin,
+      {
+        'key': key,
+        'name': 'List',
+        'settings': [
+          {
+            'key': 'entity',
+            'type': 'entity',
+            'name': 'Entity',
+            'domains': ['todo'],
+          },
+          {'key': 'done', 'type': 'switch', 'name': 'Done', 'default': false},
+          {'key': 'title', 'type': 'text', 'name': 'Title'},
+        ],
+      },
+      const {'type': 'text', 'text': 'x'},
+    )!;
+    final list = card('example', 'list'), meter = card('example', 'meter');
+    final theirs = card('other', 'list');
+    dashboardPluginCards.replaceAll({
+      list.type: list,
+      meter.type: meter,
+      theirs.type: theirs,
+    });
+    addTearDown(() {
+      dashboardPluginCards.replaceAll(const {});
+      pluginCardPresence.setCards(const {});
+    });
+    // No card on a dashboard yet: each of its cards has none to name.
+    expect((await read('getCardSettings'))['data'], {
+      'cards': {'list': <Object?>[], 'meter': <Object?>[]},
+    });
+    subscribe('cards.settings');
+    pluginCardPresence.setCards({
+      list.type: [
+        {
+          'type': list.type,
+          'entity': 'todo.chores',
+          'title': 'Chores',
+          // What belongs to the dashboard is none of the plugin's.
+          'grid_options': {'columns': 12, 'rows': 'auto'},
+          'tap_action': {'action': 'none'},
+          'visibility': [
+            {'condition': 'state', 'entity': 'person.sam', 'state': 'home'},
+          ],
+        },
+        {'type': list.type, 'entity': 'todo.shopping', 'done': true},
+      ],
+      theirs.type: [
+        {'type': theirs.type, 'entity': 'todo.secret'},
+      ],
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 180));
+    // The event names no settings: the plugin reads them again.
+    expect(sent.single['event'], 'cards.settings');
+    expect((sent.single['payload'] as Map).keys, ['time']);
+    expect((await read('getCardSettings'))['data'], {
+      'cards': {
+        // Each setting as the card's template reads it, defaults included.
+        'list': [
+          {'entity': 'todo.chores', 'done': false, 'title': 'Chores'},
+          {'entity': 'todo.shopping', 'done': true},
+        ],
+        'meter': <Object?>[],
+      },
+    });
+    sent.clear();
+    // The same cards again, and another plugin's card set to something
+    // else, are no news.
+    pluginCardPresence.setCards({
+      list.type: [
+        {'type': list.type, 'entity': 'todo.chores', 'title': 'Chores'},
+        {'type': list.type, 'entity': 'todo.shopping', 'done': true},
+      ],
+      theirs.type: [
+        {'type': theirs.type, 'entity': 'todo.other'},
+      ],
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 180));
+    expect(sent, isEmpty);
+    // A card set to another list is.
+    pluginCardPresence.setCards({
+      list.type: [
+        {'type': list.type, 'entity': 'todo.garden', 'title': 'Chores'},
+        {'type': list.type, 'entity': 'todo.shopping', 'done': true},
+      ],
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 180));
+    expect(sent.single['event'], 'cards.settings');
+    final cards =
+        ((await read('getCardSettings'))['data'] as Map)['cards'] as Map;
+    expect((cards['list'] as List).first, {
+      'entity': 'todo.garden',
+      'done': false,
+      'title': 'Chores',
+    });
+    // The counts follow the same cards.
+    expect(((await read('getCardState'))['data'] as Map)['placed'], 2);
+  });
+
   test('a plugin hears where its cards are', () async {
     final holder = Object(), other = Object();
     addTearDown(() {
       pluginCardPresence
         ..shown(holder, 'plugin:example/meter', false)
         ..shown(other, 'plugin:example/meter', false)
-        ..setPlaced(const {});
+        ..setCards(const {});
     });
     expect((await read('getCardState'))['data'], {
       'placed': 0,
@@ -1811,9 +1913,9 @@ void main() {
     });
     subscribe('dashboard.cards');
     // On a dashboard, then on screen twice, then off it again.
-    pluginCardPresence.setPlaced({
-      'plugin:example/meter': 2,
-      'plugin:other/clock': 1,
+    pluginCardPresence.setCards({
+      'plugin:example/meter': [{}, {}],
+      'plugin:other/clock': [{}],
     });
     await Future<void>.delayed(const Duration(milliseconds: 180));
     expect(sent.single['event'], 'dashboard.cards');
@@ -1829,9 +1931,9 @@ void main() {
     });
     sent.clear();
     // Another plugin's cards are none of its business.
-    pluginCardPresence.setPlaced({
-      'plugin:example/meter': 2,
-      'plugin:other/clock': 3,
+    pluginCardPresence.setCards({
+      'plugin:example/meter': [{}, {}],
+      'plugin:other/clock': [{}, {}, {}],
     });
     await Future<void>.delayed(const Duration(milliseconds: 180));
     expect(sent, isEmpty);

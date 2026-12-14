@@ -1024,6 +1024,7 @@ class _Block {
       'progress' => _progress(block),
       'slider' => _slider(block),
       'toggle' => _toggle(block),
+      'checkbox' => _checkbox(block),
       'spacer' => SizedBox(width: n(block, 'size'), height: n(block, 'size')),
       'repeat' => _repeat(block),
       'vector' => _vector(block),
@@ -1051,22 +1052,61 @@ class _Block {
   }
 
   Widget _actions(Map block, Widget w) {
-    Map<String, Object?>? action(String key) {
+    final entity = s.entityId;
+    VoidCallback? gesture(String key) {
       final a = block[key];
-      return a is Map ? _carded(_resolve(a).cast<String, Object?>()) : null;
+      if (a is! Map) return null;
+      // An action that asks for a text, a date or a time first is worked
+      // out once it has the answer, which it reads as `value`.
+      final input = a['input'];
+      if (input is Map) {
+        if (a['action'] == 'none') return null;
+        final rest = {...a}..remove('input');
+        return () => _ask(
+          _resolve(input).cast<String, Object?>(),
+          (value) => s.context.mounted
+              ? _Block(
+                  s.with_({'value': value}),
+                  asset,
+                )._resolve(rest).cast<String, Object?>()
+              : null,
+        );
+      }
+      return runCardAction(
+        s.card,
+        _carded(_resolve(a).cast<String, Object?>()),
+        entity,
+      );
     }
 
-    final tap = action('tap'), hold = action('hold');
-    final doubleTap = action('double_tap');
+    final tap = gesture('tap'), hold = gesture('hold');
+    final doubleTap = gesture('double_tap');
     if (tap == null && hold == null && doubleTap == null) return w;
-    final entity = s.entityId;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: runCardAction(s.card, tap, entity),
-      onLongPress: runCardAction(s.card, hold, entity),
-      onDoubleTap: runCardAction(s.card, doubleTap, entity),
+      onTap: tap,
+      onLongPress: hold,
+      onDoubleTap: doubleTap,
       child: w,
     );
+  }
+
+  /// Asks for what [input], an action's `input`, describes, then runs the
+  /// action [then] makes of the answer. Nothing runs when the dialog is
+  /// left or [then] gives no action, as for a card that has gone since.
+  void _ask(
+    Map<String, Object?> input,
+    Map<String, Object?>? Function(String? value) then,
+  ) {
+    final manager = s.card.manager, entity = s.entityId;
+    s.card.feedback(TouchFeedback.tap);
+    unawaited(() async {
+      final answer = await manager.askInput(input);
+      if (answer == null) return;
+      final action = then(answer.value);
+      if (action == null) return;
+      await manager.runAction(_carded(action), entity: entity);
+    }());
   }
 
   /// [action] with the card's settings when it is `popup`, which opens the
@@ -1512,6 +1552,30 @@ class _Block {
     );
   }
 
+  /// A checkbox the skin draws. Its `on_change` runs with the new
+  /// `value`. Without one it only shows its value, and a touch goes to
+  /// the block's own `tap` or to the card.
+  Widget _checkbox(Map b) {
+    final on = truthy(v(b, 'value'));
+    final change = b['on_change'];
+    return DashboardCheckbox(
+      scope: s.card,
+      value: on,
+      size: n(b, 'size'),
+      accent: c(b, 'color'),
+      onChanged: change is! Map
+          ? null
+          : (next) {
+              s.card.feedback(TouchFeedback.tap);
+              final action = _Block(
+                s.with_({'value': next}),
+                asset,
+              )._resolve(change).cast<String, Object?>();
+              unawaited(s.card.manager.runAction(action, entity: s.entityId));
+            },
+    );
+  }
+
   /// A drawing the app paints and animates itself: see [VectorView].
   Widget _vector(Map b) => SizedBox(
     width: n(b, 'width'),
@@ -1528,6 +1592,7 @@ class _Block {
           s.card.manager.runAction(_carded(action), entity: s.entityId),
         );
       },
+      ask: _ask,
     ),
   );
 

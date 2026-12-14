@@ -122,6 +122,8 @@ class PluginHostApi {
     player?.queue.addListener(_onQueue);
     player?.queueUpNext.addListener(_onQueue);
     pluginCardPresence.state.addListener(_onCards);
+    pluginCardPresence.cards.addListener(_onCardSettings);
+    dashboardPluginCards.addListener(_onCardSettings);
     calendar?.calendars.addListener(_onCalendars);
     calendar?.hidden.addListener(_onCalendars);
     _calendarsSent = jsonEncode(_calendars());
@@ -203,6 +205,7 @@ class PluginHostApi {
     'getLauncherApps',
     'getAlarmState',
     'getCardState',
+    'getCardSettings',
     'getTimers',
     'getCalendars',
   ];
@@ -505,6 +508,7 @@ class PluginHostApi {
     'player.state',
     'player.queue',
     'dashboard.cards',
+    'cards.settings',
     'calendars.state',
   ];
 
@@ -852,6 +856,9 @@ class PluginHostApi {
       if (name == 'dashboard.cards') {
         _cardsSent[session.token] = jsonEncode(cardState(session.id));
       }
+      if (name == 'cards.settings') {
+        _cardSettingsSent[session.token] = jsonEncode(cardSettings(session.id));
+      }
       if (entityId != null) {
         unawaited(
           commands.execute('haPluginWatchEntity', {
@@ -970,6 +977,13 @@ class PluginHostApi {
     }
     if (name == 'getCardState') {
       return CommandResult.ok(cardState(session.id)).toJson();
+    }
+    if (name == 'getCardSettings') {
+      final settings = cardSettings(session.id);
+      if (utf8.encode(jsonEncode(settings)).length > 32768) {
+        return const CommandResult.fail('Read response is too large').toJson();
+      }
+      return CommandResult.ok(settings).toJson();
     }
     if (name == 'getNavigationView') {
       return CommandResult.ok(_navigationView.toJson()).toJson();
@@ -1908,7 +1922,46 @@ class PluginHostApi {
     return {'placed': placed, 'shown': shown, 'cards': cards};
   }
 
+  /// What plugin [id]'s cards on this kiosk's native dashboards are set
+  /// to: for each of its card keys, the settings of every such card a
+  /// dashboard holds, as the card's template reads them. A card set to
+  /// nothing is an empty map, so a key lists as many as `placed` counts.
+  static Map<String, Object?> cardSettings(String id) {
+    final prefix = 'plugin:$id/';
+    final kept = pluginCardPresence.cards.value;
+    return {
+      'cards': {
+        for (final card in dashboardPluginCards.all)
+          if (card.type.startsWith(prefix))
+            card.type.substring(prefix.length): [
+              for (final config in kept[card.type] ?? const [])
+                card.ownSettings(config),
+            ],
+      },
+    };
+  }
+
   final _cardsSent = <String, String>{};
+  final _cardSettingsSent = <String, String>{};
+
+  /// A plugin's card was added to a dashboard, removed from one or set to
+  /// something else, or a plugin's cards were read. The event names no
+  /// settings: a plugin reads them again with getCardSettings.
+  void _onCardSettings() {
+    for (final session in _sessions.values) {
+      if (!session.canRead ||
+          !session.subscriptions.contains('cards.settings')) {
+        continue;
+      }
+      final sig = jsonEncode(cardSettings(session.id));
+      if (_cardSettingsSent[session.token] == sig) continue;
+      _cardSettingsSent[session.token] = sig;
+      session.pending['cards.settings'] = {
+        'time': DateTime.now().toUtc().toIso8601String(),
+      };
+      _schedule(session);
+    }
+  }
 
   /// A plugin's cards came onto a dashboard or the screen, or left it.
   void _onCards() {
@@ -2262,6 +2315,8 @@ class PluginHostApi {
     player?.queue.removeListener(_onQueue);
     player?.queueUpNext.removeListener(_onQueue);
     pluginCardPresence.state.removeListener(_onCards);
+    pluginCardPresence.cards.removeListener(_onCardSettings);
+    dashboardPluginCards.removeListener(_onCardSettings);
     calendar?.calendars.removeListener(_onCalendars);
     calendar?.hidden.removeListener(_onCalendars);
     for (final session in _sessions.values) {

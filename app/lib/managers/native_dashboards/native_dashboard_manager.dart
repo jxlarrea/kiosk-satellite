@@ -68,13 +68,14 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     dashboards.addListener(_countPluginCards);
   }
 
-  /// Tells plugins where their cards are: how many each dashboard holds.
+  /// Tells plugins where their cards are and what they are set to: the
+  /// cards each dashboard holds.
   void _countPluginCards() {
-    final placed = <String, int>{};
+    final placed = <String, List<Map<String, Object?>>>{};
     for (final d in dashboards.value.values) {
-      PluginCardPresence.count(d.raw, placed);
+      PluginCardPresence.collect(d.raw, placed);
     }
-    pluginCardPresence.setPlaced(placed);
+    pluginCardPresence.setCards(placed);
   }
 
   static Future<Directory> _defaultDirectory() async =>
@@ -750,9 +751,48 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     return await question._answer.future ? question._code ?? '' : null;
   }
 
+  /// Asks for what an action's `input` describes before the action runs,
+  /// in the dialog a `confirmation` shows: a text field, a calendar, a
+  /// time or both. [input] is the action's `input` with its expressions
+  /// worked out. The answer holds the text typed or the date or time
+  /// picked, which is null for a date that was cleared. Null when the
+  /// dialog was left, for an `input` of no known `type` and in edit mode,
+  /// where no dialog shows. A question still up counts as refused.
+  Future<InputAnswer?> askInput(Map<String, Object?> input) async {
+    final spec = ActionInput.of(input);
+    if (spec == null || editor.value != null) return null;
+    answerConfirmation(false);
+    final title = '${input['title'] ?? ''}'.trim();
+    final question = ActionConfirmation._(
+      title.isEmpty ? null : title,
+      input: spec,
+    );
+    confirmation.value = question;
+    _confirmationTimer = Timer(
+      confirmationTimeout,
+      () => answerConfirmation(false, question),
+    );
+    return await question._answer.future ? InputAnswer(question._code) : null;
+  }
+
+  /// Someone is typing into [question] or picking in it: its minute starts
+  /// again and the kiosk counts it as a touch, since keys typed on the
+  /// keyboard are no touches of the screen and the screensaver would
+  /// otherwise start over a text half typed.
+  void confirmationTouched(ActionConfirmation question) {
+    if (confirmation.value != question) return;
+    _confirmationTimer?.cancel();
+    _confirmationTimer = Timer(
+      confirmationTimeout,
+      () => answerConfirmation(false, question),
+    );
+    bus.publish(const ActivityDetected(source: 'touch'));
+  }
+
   /// Answers the question on screen, or [question] alone when given, and
   /// takes it down. The action runs when [yes]. [code] is what was typed
-  /// into a question that asks for a code.
+  /// into a question that asks for a code, or typed or picked in one that
+  /// asks for an `input`.
   void answerConfirmation(
     bool yes, [
     ActionConfirmation? question,
@@ -2886,6 +2926,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         final link = kioskLinkAction(path);
         if (link != null && link['type'] == 'native_dashboard') {
           open('${link['path']}', view: link['view'] as String?);
+        } else if (link != null && link['type'] == 'plugin_action') {
+          await _runPluginLink(link);
         } else if (link != null) {
           await _runKioskLink(link);
         } else if (path.isNotEmpty) {
@@ -2913,6 +2955,23 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       });
     }
     return runKioskAction?.call(action);
+  }
+
+  /// Runs the plugin command a `ks://plugin/` link names, as a link on a
+  /// dashboard page runs it: with the link's parts after the command as
+  /// its `args`, which the gesture path leaves out, and with a toast only
+  /// when it failed. What the plugin then shows is the sign that it ran.
+  Future<void> _runPluginLink(Map<String, Object?> link) async {
+    final result = await commands.execute('runPluginCommand', {
+      'id': link['pluginId'],
+      'command': link['command'],
+      if (link['args'] != null) 'args': link['args'],
+    });
+    if (!result.ok) {
+      bus.publish(
+        GestureActionCompleted(action: link, ok: false, error: result.error),
+      );
+    }
   }
 
   /// Steers the kiosk's player by the action's `command`: `play`,
@@ -3559,15 +3618,130 @@ Map<String, Object?>? withoutRetiredFields(Map<String, Object?> doc) {
 /// A question an action asks before it runs, as its `confirmation` sets
 /// it: [text] is the action's own question, or null for the app's.
 class ActionConfirmation {
-  ActionConfirmation._(this.text, {this.code});
+  ActionConfirmation._(this.text, {this.code, this.input});
 
   final String? text;
 
   /// The code the question asks for: `number` for one typed on a keypad,
   /// `text` for one typed on the keyboard, null for a plain yes or no.
   final String? code;
+
+  /// What the question asks for in place of a yes or no, as the action's
+  /// `input` sets it: a text, a date, a time or both. Null for the rest.
+  final ActionInput? input;
   String? _code;
   final _answer = Completer<bool>();
+}
+
+/// What an action asks for before it runs, as its `input` sets it: a text
+/// typed into a field, a day picked on a calendar, a time or a day and a
+/// time. The action then reads it as `value`.
+@immutable
+class ActionInput {
+  const ActionInput({
+    required this.type,
+    this.value,
+    this.placeholder,
+    this.maxLength = 255,
+    this.required = true,
+    this.clear = false,
+    this.min,
+    this.max,
+  });
+
+  /// `text`, `date`, `time` or `datetime`.
+  final String type;
+
+  /// What the dialog starts on: the text in the field, or the day and the
+  /// time picked. Null for an empty field, today and now.
+  final Object? value;
+
+  /// What an empty text field says.
+  final String? placeholder;
+
+  /// The longest text the field takes.
+  final int maxLength;
+
+  /// Whether Confirm needs some text. An `input` with `required: false`
+  /// also gives a text of nothing.
+  final bool required;
+
+  /// Whether a date has a Clear button, which gives a `value` of null.
+  final bool clear;
+
+  /// The first and the last day the calendar offers, null for no limit.
+  final DateTime? min;
+  final DateTime? max;
+
+  bool get isText => type == 'text';
+  bool get hasDate => type == 'date' || type == 'datetime';
+  bool get hasTime => type == 'time' || type == 'datetime';
+
+  /// [input], an action's `input` with its expressions worked out. Null
+  /// when its `type` is none of the four.
+  static ActionInput? of(Map<String, Object?> input) {
+    final type = input['type'] ?? 'text';
+    if (!const {'text', 'date', 'time', 'datetime'}.contains(type)) {
+      return null;
+    }
+    final longest = input['max_length'];
+    final placeholder = '${input['placeholder'] ?? ''}'.trim();
+    return ActionInput(
+      type: type as String,
+      value: input['value'],
+      placeholder: placeholder.isEmpty ? null : placeholder,
+      maxLength: longest is num ? longest.round().clamp(1, 4096) : 255,
+      required: input['required'] != false,
+      clear: input['clear'] == true,
+      min: _day(inputTime(input['min'])),
+      max: _day(inputTime(input['max'])),
+    );
+  }
+
+  static DateTime? _day(DateTime? t) =>
+      t == null ? null : DateTime(t.year, t.month, t.day);
+
+  /// The day an answer starts on and the `value` a date answers with:
+  /// `2026-12-14`.
+  static String dateText(DateTime t) =>
+      '${'${t.year}'.padLeft(4, '0')}-${_two(t.month)}-${_two(t.day)}';
+
+  /// The `value` a time answers with: `14:30`.
+  static String timeText(int hour, int minute) =>
+      '${_two(hour)}:${_two(minute)}';
+
+  static String _two(int v) => '$v'.padLeft(2, '0');
+}
+
+/// A time an `input` names, in the kiosk's own time: ISO text such as
+/// `2026-12-14` or `2026-12-14T14:30:00+01:00`, a time of day such as
+/// `14:30` (today at that time) or a number of seconds or milliseconds
+/// since 1970, as a template's times are. Null for anything else.
+DateTime? inputTime(Object? v) {
+  if (v is DateTime) return v.toLocal();
+  if (v is num && v.isFinite) {
+    return DateTime.fromMillisecondsSinceEpoch(
+      (v < 1e11 ? v * 1000 : v).round(),
+    );
+  }
+  if (v is! String) return null;
+  final text = v.trim();
+  final clock = RegExp(r'^(\d{1,2}):(\d{2})(?::\d{2})?$').firstMatch(text);
+  if (clock != null) {
+    final h = int.parse(clock[1]!), m = int.parse(clock[2]!);
+    if (h > 23 || m > 59) return null;
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day, h, m);
+  }
+  return DateTime.tryParse(text)?.toLocal();
+}
+
+/// What someone answered to an action's `input`: the text typed or the
+/// date or time picked, null for a date that was cleared.
+@immutable
+class InputAnswer {
+  const InputAnswer(this.value);
+  final String? value;
 }
 
 /// A template's result as Home Assistant rendered it, and the error it

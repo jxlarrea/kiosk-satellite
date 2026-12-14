@@ -637,6 +637,9 @@ Object? basicTemplateFunction(String fn, List<Object?> a) {
       return x?.toStringAsFixed((n(1) ?? 0).toInt().clamp(0, 6));
     case 'pad':
       return toText(a.isEmpty ? null : a[0]).padLeft((n(1) ?? 2).toInt(), '0');
+    case 'encode':
+      // Text as one part of a link: encode('a/b c') is a%2Fb%20c.
+      return Uri.encodeComponent(toText(a.isEmpty ? null : a[0]));
   }
   return null;
 }

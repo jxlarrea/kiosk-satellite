@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -160,6 +162,17 @@ class PluginCard {
     ...config,
   };
 
+  /// What the card's plugin reads of a card a dashboard keeps as [config]:
+  /// the settings its manifest names, as its template reads them, without
+  /// what belongs to the dashboard, such as the card's size and actions.
+  Map<String, Object?> ownSettings(Map<String, Object?> config) {
+    final all = withDefaults(config);
+    return {
+      for (final s in settings)
+        if (all[s.key] != null) s.key: all[s.key],
+    };
+  }
+
   /// What the remote editor's picker shows for it.
   Map<String, Object?> toJson() => {
     'type': type,
@@ -299,14 +312,32 @@ class PluginCardPresence with WidgetsBindingObserver {
     const {},
   );
 
+  /// The plugin cards on the stored dashboards by type, each as its
+  /// dashboard keeps it, for plugins that read what their cards are set
+  /// to. Changes when a card is added, removed or set to something else.
+  ValueListenable<Map<String, List<Map<String, Object?>>>> get cards => _cards;
+  final _cards = ValueNotifier<Map<String, List<Map<String, Object?>>>>(
+    const {},
+  );
+  String _cardsSig = '{}';
+
   var _placed = <String, int>{};
   final _showing = <Object, String>{};
   bool _foreground = true;
 
-  /// The plugin cards on the stored dashboards, counted by type.
-  void setPlaced(Map<String, int> placed) {
+  /// The plugin cards on the stored dashboards, by type.
+  void setCards(Map<String, List<Map<String, Object?>>> cards) {
+    final sig = jsonEncode(cards);
+    if (sig != _cardsSig) {
+      _cardsSig = sig;
+      _cards.value = Map.unmodifiable(cards);
+    }
+    final placed = {
+      for (final e in cards.entries)
+        if (e.value.isNotEmpty) e.key: e.value.length,
+    };
     if (mapEquals(placed, _placed)) return;
-    _placed = Map.of(placed);
+    _placed = placed;
     _publish();
   }
 
@@ -347,18 +378,21 @@ class PluginCardPresence with WidgetsBindingObserver {
 
   /// The plugin cards [doc], a dashboard's document, holds, by type: in
   /// its views, sections, docks and the cards cards hold.
-  static void count(Object? doc, Map<String, int> into) {
+  static void collect(
+    Object? doc,
+    Map<String, List<Map<String, Object?>>> into,
+  ) {
     if (doc is Map) {
       final type = doc['type'];
       if (type is String && isPluginCardType(type)) {
-        into[type] = (into[type] ?? 0) + 1;
+        (into[type] ??= []).add(doc.cast<String, Object?>());
       }
       for (final v in doc.values) {
-        count(v, into);
+        collect(v, into);
       }
     } else if (doc is List) {
       for (final v in doc) {
-        count(v, into);
+        collect(v, into);
       }
     }
   }

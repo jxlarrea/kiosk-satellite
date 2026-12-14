@@ -723,6 +723,8 @@ A plugin's card can also keep a list of its own in its settings, such as the doo
 
 Some plugin cards bring a popup of their own, such as the details behind a summary. A tap on the card opens it, with nothing to add to the dashboard. **Tap** under **Actions** shows it as **Default (Popup)**, and any other action there takes its place.
 
+A plugin's card can ask for a text, a date or a time before it does something, such as the name of a new to-do item or its due date. The dialog shows over the dashboard in the skin's look, with **Cancel** and **Confirm**. If nobody types or picks for a minute, it closes and nothing runs.
+
 ## Fleet
 
 With [fleet management](fleet.md#native-dashboards), the kiosks of a profile share every native dashboard. The fleet leader keeps them. A change made on any kiosk or in its remote admin reaches every member. The Native Dashboards page then shows a note that changes are saved on the leader first.

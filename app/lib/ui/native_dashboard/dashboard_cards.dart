@@ -2003,6 +2003,188 @@ class _SwitchPainter extends CustomPainter {
       old.at != at || old.accent != accent || old.theme != theme;
 }
 
+/// A checkbox in the skin's own look, as [DashboardSwitch] is a switch in
+/// it: Home Assistant's box that fills with a tick on Default, a frosted
+/// box on Glass, an ink box ticked by hand on Notebook and a square cut
+/// into the panel on Wood. A plugin's skin gives it the corners, the rim
+/// and the colors of its controls. It is [size] wide and tall, and
+/// without [onChanged] it only shows its value.
+class DashboardCheckbox extends StatelessWidget {
+  const DashboardCheckbox({
+    super.key,
+    required this.scope,
+    required this.value,
+    required this.onChanged,
+    this.accent,
+    this.size,
+  });
+
+  final CardScope scope;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  /// The color it is ticked in, the theme's primary color by default.
+  final Color? accent;
+
+  /// Its width and height, an icon's by default.
+  final double? size;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = scope.theme;
+    final on = onChanged;
+    final side = size ?? scope.metrics.disc * .6;
+    final box = SizedBox.square(
+      dimension: side,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(end: value ? 1 : 0),
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOut,
+        builder: (context, at, _) => CustomPaint(
+          painter: _CheckboxPainter(
+            at: at,
+            theme: t,
+            accent: accent ?? t.primary,
+          ),
+        ),
+      ),
+    );
+    return Semantics(
+      checked: value,
+      enabled: on != null,
+      // With nothing to change, a touch goes to what the box sits in.
+      child: on == null
+          ? box
+          : GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => on(!value),
+              child: box,
+            ),
+    );
+  }
+}
+
+class _CheckboxPainter extends CustomPainter {
+  const _CheckboxPainter({
+    required this.at,
+    required this.theme,
+    required this.accent,
+  });
+
+  /// How far it is ticked: 0 empty, 1 ticked.
+  final double at;
+  final DashboardTheme theme;
+  final Color accent;
+
+  /// The tick as far as [at] has drawn it, in a box of [r]: [over] lets
+  /// its long stroke run out past the box's corner, as a pen's does.
+  void _tick(Canvas canvas, Rect r, Color color, {double over = 0}) {
+    if (at <= 0) return;
+    final w = r.width;
+    final path = Path()
+      ..moveTo(r.left + w * .24, r.top + w * .53)
+      ..lineTo(r.left + w * .43, r.top + w * .72)
+      ..lineTo(r.left + w * (.78 + over), r.top + w * (.30 - over * 1.2));
+    final metric = path.computeMetrics().first;
+    canvas.drawPath(
+      metric.extractPath(0, metric.length * at),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(1.6, w * .12)
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..color = color,
+    );
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final t = theme, ctl = t.controls;
+    // The box, with room around it for its rim and a pen's tick.
+    final r = (Offset.zero & size).deflate(size.shortestSide * .1);
+    if (t.sketch) {
+      // Notebook: an ink box, a highlighter stroke in it when ticked and
+      // a tick drawn by hand that runs out past its corner.
+      final box = RRect.fromRectAndRadius(r, const Radius.circular(2));
+      if (at > 0) {
+        canvas.drawRRect(
+          box,
+          Paint()
+            ..color = Color.lerp(
+              const Color(0x00000000),
+              ctl.onFill(accent),
+              at,
+            )!,
+        );
+      }
+      canvas.drawRRect(
+        box,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4
+          ..color = t.text,
+      );
+      _tick(canvas, r, t.text, over: .14);
+      return;
+    }
+    if (t.wood) {
+      // Wood: a square cut into the panel, inlaid in the entity's color
+      // when ticked, with an ivory tick.
+      final box = RRect.fromRectAndRadius(r, Radius.circular(r.width * .2));
+      canvas.drawRRect(
+        box,
+        Paint()..color = Color.lerp(ctl.track, ctl.onFill(accent), at)!,
+      );
+      canvas.drawRRect(
+        box.deflate(.5),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = ctl.rim ?? t.cardBorder,
+      );
+      _tick(canvas, r, ctl.knob(accent));
+      return;
+    }
+    // Home Assistant's box, frosted on Glass. A skin's own controls give
+    // it their corners, short of a circle, and their rim.
+    final own = t.ownControls;
+    final radius = own == null
+        ? r.width * .16
+        : math.min(own.corners(r.size).topLeft.x, r.width * .3);
+    final box = RRect.fromRectAndRadius(r, Radius.circular(radius));
+    final rest = t.glass ? Colors.white.withValues(alpha: .16) : own?.fill;
+    final filled = t.glass ? accent.withValues(alpha: .7) : ctl.onFill(accent);
+    final fill = Color.lerp(rest ?? filled.withValues(alpha: 0), filled, at)!;
+    canvas.drawRRect(box, Paint()..color = fill);
+    final rim = t.glass
+        ? Colors.white.withValues(alpha: .5)
+        : own?.rim ?? t.muted;
+    final width = math.max(1.5, r.width * .09);
+    canvas.drawRRect(
+      box.deflate(width / 2),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width
+        ..color = Color.lerp(rim, t.glass ? Colors.white : filled, at)!,
+    );
+    // On Glass the tick is the one of white and black that shows on the
+    // color it is ticked in, which is white itself by default.
+    _tick(
+      canvas,
+      r,
+      !t.glass
+          ? ctl.onIcon(accent)
+          : accent.computeLuminance() > .6
+          ? const Color(0xDD000000)
+          : Colors.white,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_CheckboxPainter old) =>
+      old.at != at || old.accent != accent || old.theme != theme;
+}
+
 /// Opens [options] in a list beside the widget of [context], drawn in the
 /// dashboard skin's own material: glass on Glass, a sheet of paper on
 /// Notebook and a card elsewhere, as the more info dialog is. The one

@@ -79,6 +79,13 @@ void main() {
     expect(v("=contains(['a', 'b'], 'b')"), isTrue);
     expect(v("=join(['a', 'b'], '-')"), 'a-b');
     expect(v("=pad(7, 2)"), '07');
+    // Text as one part of a link.
+    expect(v("=encode('a/b c?#')"), 'a%2Fb%20c%3F%23');
+    expect(
+      v("='ks://plugin/x/add/' + encode('Milk & eggs')"),
+      'ks://plugin/x/add/Milk%20%26%20eggs',
+    );
+    expect(v('=encode(null)'), '');
     expect(v("=slice([1, 2, 3, 4, 5], 1, 3)"), [2, 3]);
     expect(v("=slice([1, 2, 3, 4, 5], 2)"), [3, 4, 5]);
     expect(v("=slice([1, 2, 3, 4, 5], -2)"), [4, 5]);

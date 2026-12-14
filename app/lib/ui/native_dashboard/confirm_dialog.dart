@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
@@ -14,7 +15,8 @@ import 'wood_material.dart';
 /// The question in [NativeDashboardManager.confirmation], over the native
 /// dashboard, its popup and its more info dialog: an action with
 /// `confirmation` asks it before it runs. Confirm runs the action. Cancel,
-/// a tap outside the dialog and back leave it.
+/// a tap outside the dialog and back leave it. An action with `input` asks
+/// for a text, a date or a time in the same dialog.
 class NativeConfirmLayer extends StatelessWidget {
   const NativeConfirmLayer({super.key, required this.manager});
 
@@ -70,6 +72,15 @@ class _ConfirmDialog extends StatelessWidget {
           : 28,
     );
     void answer(bool yes) => manager.answerConfirmation(yes, question);
+    final input = question.input;
+    // A date and a time stand side by side where the screen is wide and
+    // too short for one over the other, as on an Echo Show.
+    final wide =
+        input != null &&
+        input.hasDate &&
+        input.hasTime &&
+        size.width >= 640 &&
+        size.height < 680;
     Widget panel = Material(
       // On glass the pane under it carries the color and the rim.
       // On wood the panel under it is the surface.
@@ -88,7 +99,23 @@ class _ConfirmDialog extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: question.code != null
+            children: input != null
+                // What an action's `input` asks for: a text, a date, a
+                // time or a date and a time.
+                ? [
+                    _InputEntry(
+                      scope: scope,
+                      title: question.text,
+                      input: input,
+                      wide: wide,
+                      room: size.height,
+                      onTouched: () => manager.confirmationTouched(question),
+                      onCancel: () => answer(false),
+                      onDone: (value) =>
+                          manager.answerConfirmation(true, question, value),
+                    ),
+                  ]
+                : question.code != null
                 // A code an alarm or a lock asks for, typed on a keypad.
                 ? [
                     _CodeEntry(
@@ -188,7 +215,15 @@ class _ConfirmDialog extends StatelessWidget {
         Center(
           child: SizedBox(
             width: math.min(
-              question.code == 'number' ? 340.0 : 420.0,
+              wide
+                  ? 620.0
+                  // A calendar is as wide as Clear, Cancel and Confirm
+                  // need to stand in one row.
+                  : input != null && input.hasDate
+                  ? 380.0
+                  : question.code == 'number'
+                  ? 340.0
+                  : 420.0,
               size.width - 32,
             ),
             child: panel,
@@ -378,6 +413,357 @@ class _CodeEntryState extends State<_CodeEntry> {
                 minimumSize: const Size(96, 48),
               ),
               onPressed: scope.tapped(() => widget.onDone(_code)),
+              child: Text(l.tlsConfirm),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// What an action's `input` asks for, with Cancel and Confirm under it: a
+/// text field, a month calendar, the hour and the minute or the calendar
+/// and the time. Confirm sends what was typed or picked: the text, a day
+/// as `2026-12-14`, a time as `14:30` or both as `2026-12-14T14:30:00`.
+/// Clear, on a date that offers it, sends null.
+class _InputEntry extends StatefulWidget {
+  const _InputEntry({
+    required this.scope,
+    required this.title,
+    required this.input,
+    required this.wide,
+    required this.room,
+    required this.onTouched,
+    required this.onCancel,
+    required this.onDone,
+  });
+
+  final CardScope scope;
+  final String? title;
+  final ActionInput input;
+
+  /// The calendar and the time side by side.
+  final bool wide;
+
+  /// The height of the screen, which the calendar fits into.
+  final double room;
+
+  /// Someone typed or picked.
+  final VoidCallback onTouched;
+  final VoidCallback onCancel;
+  final ValueChanged<String?> onDone;
+
+  @override
+  State<_InputEntry> createState() => _InputEntryState();
+}
+
+class _InputEntryState extends State<_InputEntry> {
+  late final TextEditingController _text;
+  late final TextEditingController _hour;
+  late final TextEditingController _minute;
+  late DateTime _first, _last, _day;
+
+  @override
+  void initState() {
+    super.initState();
+    final input = widget.input;
+    final typed = input.isText
+        ? switch (input.value) {
+            null => '',
+            final Object v => '$v',
+          }
+        : '';
+    _text = TextEditingController(
+      text: typed.length > input.maxLength
+          ? typed.substring(0, input.maxLength)
+          : typed,
+    );
+    final at = (input.isText ? null : inputTime(input.value)) ?? DateTime.now();
+    _hour = TextEditingController(text: _two(at.hour));
+    _minute = TextEditingController(text: _two(at.minute));
+    // The days the calendar offers. A last day before the first is no
+    // limit, and the day it opens on is one it can go to.
+    _first = input.min ?? DateTime(1900);
+    final last = input.max ?? DateTime(2200, 12, 31);
+    _last = last.isBefore(_first) ? DateTime(2200, 12, 31) : last;
+    final day = DateTime(at.year, at.month, at.day);
+    _day = day.isBefore(_first)
+        ? _first
+        : day.isAfter(_last)
+        ? _last
+        : day;
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    _hour.dispose();
+    _minute.dispose();
+    super.dispose();
+  }
+
+  static String _two(int v) => '$v'.padLeft(2, '0');
+
+  int? _read(TextEditingController c, int max) {
+    final v = int.tryParse(c.text.trim());
+    return v == null || v < 0 || v > max ? null : v;
+  }
+
+  /// Steps a box by [delta] from its value, around the clock. The minutes
+  /// go by fives: a minute between two of them goes to the five over it
+  /// or to the one under it.
+  void _step(TextEditingController c, int max, int delta) {
+    final current = _read(c, max) ?? 0;
+    final under = (current ~/ 5) * 5;
+    final next = delta.abs() == 5 && under != current
+        ? (delta > 0 ? under + 5 : under) % (max + 1)
+        : (current + delta) % (max + 1);
+    setState(() => c.text = _two(next < 0 ? next + max + 1 : next));
+    widget.onTouched();
+  }
+
+  /// What Confirm sends, or null while there is nothing to send: a text
+  /// field that needs text and has none, or a time that is no time.
+  ({String? value})? get _answer {
+    final input = widget.input;
+    if (input.isText) {
+      final text = _text.text.trim();
+      return text.isEmpty && input.required ? null : (value: text);
+    }
+    final date = ActionInput.dateText(_day);
+    if (!input.hasTime) return (value: date);
+    final h = _read(_hour, 23), m = _read(_minute, 59);
+    if (h == null || m == null) return null;
+    final time = ActionInput.timeText(h, m);
+    return (value: input.hasDate ? '${date}T$time:00' : time);
+  }
+
+  void _confirm() {
+    final answer = _answer;
+    if (answer != null) widget.onDone(answer.value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10n(context);
+    final scope = widget.scope, t = scope.theme, m = scope.metrics;
+    final input = widget.input;
+    final ctl = t.controls;
+    final fill = ctl.fill == const Color(0x00000000) ? t.box : ctl.fill;
+    final onPrimary = t.primary.computeLuminance() > .5
+        ? Colors.black
+        : Colors.white;
+
+    Widget calendar() {
+      // Material's calendar in the skin's colors. It scrolls its weeks in
+      // the height it gets, so a short screen loses rows, not the buttons.
+      final base = Theme.of(context);
+      final brightness = t.text.computeLuminance() > .5
+          ? Brightness.dark
+          : Brightness.light;
+      final scheme =
+          ColorScheme.fromSeed(
+            seedColor: t.primary,
+            brightness: brightness,
+          ).copyWith(
+            primary: t.primary,
+            onPrimary: onPrimary,
+            onSurface: t.text,
+            onSurfaceVariant: t.muted,
+            surface: Colors.transparent,
+          );
+      return SizedBox(
+        height: math.min(336, math.max(200, widget.room - 180)),
+        child: Theme(
+          // The app's own text styles, in the skin's font where it has one.
+          data: base.copyWith(
+            colorScheme: scheme,
+            textTheme: t.fontFamily == null
+                ? null
+                : base.textTheme.apply(fontFamily: t.fontFamily),
+            datePickerTheme: const DatePickerThemeData(),
+            splashFactory: NoSplash.splashFactory,
+          ),
+          child: CalendarDatePicker(
+            key: const ValueKey('input-date'),
+            initialDate: _day,
+            firstDate: _first,
+            lastDate: _last,
+            onDateChanged: (day) {
+              scope.feedback(TouchFeedback.tap);
+              setState(() => _day = day);
+              widget.onTouched();
+            },
+          ),
+        ),
+      );
+    }
+
+    Widget box(String name, String label, TextEditingController c, int max) {
+      final delta = max == 59 ? 5 : 1;
+      final wrong = _read(c, max) == null;
+      Widget step(String which, IconData icon, String tip, int by) =>
+          IconButton(
+            key: ValueKey('input-$name-$which'),
+            tooltip: tip,
+            color: ctl.icon,
+            icon: Icon(icon),
+            onPressed: scope.tapped(() => _step(c, max, by)),
+          );
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          step('up', Icons.keyboard_arrow_up, l.commonUp, delta),
+          SizedBox(
+            width: 88,
+            child: TextField(
+              key: ValueKey('input-$name'),
+              controller: c,
+              textAlign: TextAlign.center,
+              keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(2),
+              ],
+              style: scope.titleText.copyWith(
+                fontSize: 36,
+                height: 1.1,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+              cursorColor: t.primary,
+              onChanged: (_) {
+                setState(() {});
+                widget.onTouched();
+              },
+              decoration: InputDecoration(
+                isDense: true,
+                filled: true,
+                fillColor: fill,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: wrong
+                      ? BorderSide(
+                          color: Theme.of(context).colorScheme.error,
+                          width: 1.5,
+                        )
+                      : BorderSide.none,
+                ),
+              ),
+            ),
+          ),
+          step('down', Icons.keyboard_arrow_down, l.commonDown, -delta),
+          Text(label, style: scope.secondaryText),
+        ],
+      );
+    }
+
+    Widget clock() => Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        box('hour', l.commonHour, _hour, 23),
+        Padding(
+          // Level with the boxes, over the down arrows and the labels.
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
+          child: Text(':', style: scope.titleText.copyWith(fontSize: 36)),
+        ),
+        box('minute', l.commonMinute, _minute, 59),
+      ],
+    );
+
+    final title = widget.title;
+    final answer = _answer;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (title != null) ...[
+          Text(title, style: scope.titleText.copyWith(fontSize: m.title)),
+          SizedBox(height: input.isText ? 16 : 8),
+        ],
+        if (input.isText)
+          TextField(
+            key: const ValueKey('input-text'),
+            controller: _text,
+            autofocus: true,
+            textCapitalization: TextCapitalization.sentences,
+            inputFormatters: [
+              LengthLimitingTextInputFormatter(input.maxLength),
+            ],
+            style: scope.titleText,
+            cursorColor: t.primary,
+            decoration: InputDecoration(
+              isDense: true,
+              filled: true,
+              fillColor: fill,
+              hintText: input.placeholder,
+              hintStyle: scope.titleText.copyWith(color: t.muted),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none,
+              ),
+            ),
+            onChanged: (_) {
+              setState(() {});
+              widget.onTouched();
+            },
+            onSubmitted: (_) => _confirm(),
+          )
+        else if (widget.wide)
+          Row(
+            children: [
+              Expanded(child: calendar()),
+              const SizedBox(width: 16),
+              clock(),
+            ],
+          )
+        else ...[
+          if (input.hasDate) calendar(),
+          if (input.hasDate && input.hasTime) const SizedBox(height: 8),
+          if (input.hasTime) clock(),
+        ],
+        const SizedBox(height: 20),
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            if (input.clear && input.hasDate)
+              TextButton(
+                key: const ValueKey('input-clear'),
+                style: TextButton.styleFrom(
+                  foregroundColor: t.text,
+                  textStyle: scope.titleText,
+                  minimumSize: const Size(96, 48),
+                ),
+                onPressed: scope.tapped(() => widget.onDone(null)),
+                child: Text(l.commonClear),
+              ),
+            TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: t.text,
+                textStyle: scope.titleText,
+                minimumSize: const Size(96, 48),
+              ),
+              onPressed: scope.tapped(widget.onCancel),
+              child: Text(l.commonCancel),
+            ),
+            FilledButton(
+              key: const ValueKey('input-confirm'),
+              style: FilledButton.styleFrom(
+                backgroundColor: t.primary,
+                foregroundColor: onPrimary,
+                disabledBackgroundColor: fill,
+                disabledForegroundColor: t.muted,
+                textStyle: scope.titleText,
+                minimumSize: const Size(96, 48),
+              ),
+              onPressed: answer == null ? null : scope.tapped(_confirm),
               child: Text(l.tlsConfirm),
             ),
           ],
