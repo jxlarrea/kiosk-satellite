@@ -34,44 +34,202 @@ bool screensaverHidesDashboard(String? view) =>
 /// A native dashboard over the kiosk, shown while
 /// [NativeDashboardManager.current] holds one. Opened by a `ks://dashboard`
 /// link or the `openNativeDashboard` command.
-class NativeDashboardOverlay extends StatelessWidget {
+///
+/// Under Compass, dashboards placed in the layout stay mounted offstage (up
+/// to [compassWarmLimit]) once visited, with their tickers off, so swiping
+/// away and back keeps their built cards, skin textures and live entity
+/// subscriptions intact.
+class NativeDashboardOverlay extends StatefulWidget {
   const NativeDashboardOverlay({super.key, required this.container});
 
   final AppContainer container;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([
-      container.nativeDashboards.current,
-      container.nativeDashboards.editor,
-      container.nativeDashboards.compassPath,
-    ]),
-    builder: (context, _) {
-      final dashboard = container.nativeDashboards.current.value;
-      if (dashboard == null) return const SizedBox.shrink();
-      return Positioned.fill(
-        child: DashboardUiScale(
-          manager: container.nativeDashboards,
-          dashboard: dashboard,
-          viewPath: container.nativeDashboards.viewPath,
-          child: NativeDashboardScreen(
-            manager: container.nativeDashboards,
-            dashboard: dashboard,
-            viewPath: container.nativeDashboards.viewPath,
-            carousel: true,
-            // As a Compass view it is left with a swipe. Another one
-            // opened over that view blocks the swipe, so it keeps its
-            // close button.
-            onClose:
-                dashboard.path == container.nativeDashboards.compassPath.value
-                ? null
-                : container.nativeDashboards.close,
-            editor: container.nativeDashboards.editor.value,
+  State<NativeDashboardOverlay> createState() => _NativeDashboardOverlayState();
+}
+
+class _WarmDashboard {
+  _WarmDashboard({
+    required this.id,
+    required this.dashboard,
+    required String? initialView,
+    required this.onLocalViewChanged,
+  }) : viewPath = ValueNotifier<String?>(initialView) {
+    viewPath.addListener(_changed);
+  }
+
+  final String id;
+  NativeDashboard dashboard;
+  final ValueNotifier<String?> viewPath;
+  final void Function(String id, String? path) onLocalViewChanged;
+
+  void _changed() => onLocalViewChanged(id, viewPath.value);
+
+  void dispose() {
+    viewPath.removeListener(_changed);
+    viewPath.dispose();
+  }
+}
+
+class _NativeDashboardOverlayState extends State<NativeDashboardOverlay> {
+  NativeDashboardManager get _m => widget.container.nativeDashboards;
+
+  final List<_WarmDashboard> _entries = [];
+  late final Listenable _watched = Listenable.merge([
+    _m.current,
+    _m.viewPath,
+    _m.dashboards,
+    _m.editor,
+    _m.compassPath,
+    _m.compassKeptPaths,
+  ]);
+
+  int get _warmLimit => _m.smallDevice ? 1 : 2;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncEntries();
+    _watched.addListener(_onChanged);
+  }
+
+  @override
+  void didUpdateWidget(NativeDashboardOverlay old) {
+    super.didUpdateWidget(old);
+    if (old.container != widget.container) {
+      _watched.removeListener(_onChanged);
+      for (final e in _entries) {
+        e.dispose();
+      }
+      _entries.clear();
+      _syncEntries();
+      _watched.addListener(_onChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    _watched.removeListener(_onChanged);
+    for (final e in _entries) {
+      e.dispose();
+    }
+    _entries.clear();
+    super.dispose();
+  }
+
+  void _onLocalViewChanged(String id, String? path) {
+    if (_m.current.value?.id == id && _m.viewPath.value != path) {
+      _m.viewPath.value = path;
+    }
+  }
+
+  void _onChanged() {
+    _syncEntries();
+    if (mounted) setState(() {});
+  }
+
+  void _syncEntries() {
+    final stored = _m.dashboards.value;
+    final active = _m.current.value;
+    final keptPaths = _m.compassKeptPaths.value;
+    final keptSet = keptPaths.toSet();
+    final centerPath = keptPaths.isEmpty ? null : keptPaths.first;
+
+    // Refresh stored definitions and drop deleted or unkept offstage entries.
+    for (var i = _entries.length - 1; i >= 0; i--) {
+      final entry = _entries[i];
+      final latest = active?.id == entry.id ? active! : stored[entry.id];
+      if (latest == null ||
+          (active?.id != entry.id && !keptSet.contains(latest.path))) {
+        _entries.removeAt(i).dispose();
+      } else {
+        entry.dashboard = latest;
+      }
+    }
+
+    if (active != null) {
+      final existingIndex = _entries.indexWhere((e) => e.id == active.id);
+      if (existingIndex >= 0) {
+        final entry = _entries.removeAt(existingIndex);
+        entry.dashboard = active;
+        entry.viewPath.value = _m.viewPath.value;
+        _entries.add(entry);
+      } else {
+        _entries.add(
+          _WarmDashboard(
+            id: active.id,
+            dashboard: active,
+            initialView: _m.viewPath.value,
+            onLocalViewChanged: _onLocalViewChanged,
           ),
-        ),
+        );
+      }
+    }
+
+    // Trim offstage warm entries to the device memory budget, keeping the
+    // Compass center dashboard ahead of side dashboards when possible.
+    final maxEntries = active != null && !keptSet.contains(active.path)
+        ? _warmLimit + 1
+        : _warmLimit;
+    while (_entries.length > maxEntries) {
+      var dropIndex = _entries.indexWhere(
+        (e) => e.id != active?.id && e.dashboard.path != centerPath,
       );
-    },
-  );
+      if (dropIndex < 0) {
+        dropIndex = _entries.indexWhere((e) => e.id != active?.id);
+      }
+      if (dropIndex < 0) break;
+      _entries.removeAt(dropIndex).dispose();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_entries.isEmpty) return const SizedBox.shrink();
+    final active = _m.current.value;
+    return Positioned.fill(
+      child: IgnorePointer(
+        ignoring: active == null,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            for (final entry in _entries)
+              Builder(
+                key: ValueKey(entry.id),
+                builder: (context) {
+                  final on = active?.id == entry.id;
+                  return Offstage(
+                    offstage: !on,
+                    child: TickerMode(
+                      enabled: on,
+                      child: DashboardUiScale(
+                        manager: _m,
+                        dashboard: entry.dashboard,
+                        viewPath: entry.viewPath,
+                        child: NativeDashboardScreen(
+                          manager: _m,
+                          dashboard: entry.dashboard,
+                          viewPath: entry.viewPath,
+                          carousel: true,
+                          // As a Compass view it is left with a swipe. Another
+                          // one opened over that view blocks the swipe, so it
+                          // keeps its close button.
+                          onClose:
+                              on && entry.dashboard.path != _m.compassPath.value
+                              ? _m.close
+                              : null,
+                          editor: on ? _m.editor.value : null,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// The start dashboard, drawn where the page would be when the start URL is

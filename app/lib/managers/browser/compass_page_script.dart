@@ -27,10 +27,10 @@ const compassPageScript = r'''
 
   var BLOCK = /^(input|textarea|select|video|audio|canvas|iframe)$/;
 
-  function owns(n, sideways) {
+  function ownsControl(n) {
     var name = n.localName || '';
     var cls = n.getAttribute('class') || '';
-    if (BLOCK.test(name) ||
+    return (BLOCK.test(name) ||
         name.indexOf('slider') !== -1 ||
         cls.indexOf('slider') !== -1 ||
         n.getAttribute('role') === 'slider' ||
@@ -38,15 +38,7 @@ const compassPageScript = r'''
         name.indexOf('-map') !== -1 ||
         cls.indexOf('leaflet') !== -1 ||
         name.indexOf('swipe') !== -1 ||
-        cls.indexOf('swiper') !== -1) {
-      return true;
-    }
-    // A card that scrolls sideways on its own keeps a sideways swipe.
-    if (sideways && n.scrollWidth > n.clientWidth + 8) {
-      var ox = getComputedStyle(n).overflowX;
-      if (ox === 'auto' || ox === 'scroll') return true;
-    }
-    return false;
+        cls.indexOf('swiper') !== -1);
   }
 
   function report(e) {
@@ -57,9 +49,14 @@ const compassPageScript = r'''
     for (var i = 0; i < path.length; i++) {
       var n = path[i];
       if (!(n instanceof Element)) continue;
-      if (!h && owns(n, true)) h = true;
-      if (!v && owns(n, false)) v = true;
-      if (n.scrollHeight > n.clientHeight + 4) {
+      if ((!h || !v) && ownsControl(n)) {
+        h = true;
+        v = true;
+      } else if (!h && n.scrollWidth > n.clientWidth + 8) {
+        var ox = getComputedStyle(n).overflowX;
+        if (ox === 'auto' || ox === 'scroll') h = true;
+      }
+      if ((top || bottom) && n.scrollHeight > n.clientHeight + 4) {
         var oy = getComputedStyle(n).overflowY;
         if (oy === 'auto' || oy === 'scroll') {
           if (n.scrollTop > 4) top = false;

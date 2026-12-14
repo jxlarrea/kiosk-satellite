@@ -79,13 +79,41 @@ class CompassGestureLayer extends StatefulWidget {
     super.key,
     required this.controller,
     required this.child,
+    this.canAnimate,
   });
 
   final CompassController controller;
   final Widget child;
 
+  /// True when a live Activity window is attached so programmatic moves
+  /// (close, back, menu) can capture and animate.
+  final bool Function()? canAnimate;
+
   @override
   State<CompassGestureLayer> createState() => _CompassGestureLayerState();
+}
+
+class _SwipeMetrics {
+  _SwipeMetrics() {
+    clock.start();
+    SchedulerBinding.instance.addTimingsCallback(onTimings);
+  }
+
+  final Stopwatch clock = Stopwatch();
+  final List<FrameTiming> timings = [];
+  int captureMs = -1;
+  int landingMs = -1;
+  int motionFrom = 0;
+  int motionTo = 0;
+  bool _attached = true;
+
+  void onTimings(List<FrameTiming> batch) => timings.addAll(batch);
+
+  void detach() {
+    if (!_attached) return;
+    _attached = false;
+    SchedulerBinding.instance.removeTimingsCallback(onTimings);
+  }
 }
 
 class _CompassGestureLayerState extends State<CompassGestureLayer>
@@ -111,6 +139,24 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
     super.initState();
     _anim = AnimationController(vsync: this);
     _follow = createTicker(_onFollow);
+    _attachHooks(ctrl);
+  }
+
+  @override
+  void didUpdateWidget(CompassGestureLayer old) {
+    super.didUpdateWidget(old);
+    if (old.controller != ctrl) {
+      _detachHooks(old.controller);
+      _attachHooks(ctrl);
+    }
+  }
+
+  void _attachHooks(CompassController c) {
+    c.animateSlot = _animateTo;
+  }
+
+  void _detachHooks(CompassController c) {
+    if (c.animateSlot == _animateTo) c.animateSlot = null;
   }
 
   final Set<int> _down = {};
@@ -129,30 +175,30 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
   /// The swipe being dragged or settling, null while none is.
   CompassStageModel? _model;
   bool _settling = false;
+  bool _committing = false;
+  bool _showStarted = false;
+  Future<void>? _captureDone;
   double _extent = 1;
   Timer? _landingShot;
 
-  // Frame timings of the swipe in hand, logged when it ends: how long the
-  // snapshot took to arrive and how the frames held up while it moved.
-  final Stopwatch _clock = Stopwatch();
-  int _captureMs = -1;
-
-  /// How long the landing waited for the page to hold the target dashboard
-  /// view, -1 when it did not have to.
-  int _landingMs = -1;
-
-  /// The engine clock (microseconds) when the stage started and stopped
-  /// moving: frames between the two are the ones the eye follows.
-  int _motionFrom = 0;
-  int _motionTo = 0;
-  final List<FrameTiming> _timings = [];
-  void _onTimings(List<FrameTiming> timings) => _timings.addAll(timings);
+  // Per-swipe frame timings, isolated so chained swipes never overwrite or
+  // clear an earlier swipe's batch while waiting for engine delivery.
+  _SwipeMetrics? _metrics;
+  final Map<Timer, _SwipeMetrics> _pendingMetrics = {};
 
   @override
   void dispose() {
     _landingShot?.cancel();
+    _detachHooks(ctrl);
     _follow.dispose();
     _anim.dispose();
+    _metrics?.detach();
+    _metrics = null;
+    for (final entry in _pendingMetrics.entries) {
+      entry.key.cancel();
+      entry.value.detach();
+    }
+    _pendingMetrics.clear();
     _end();
     super.dispose();
   }
@@ -173,21 +219,40 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
 
   // ── Pointer stream ──────────────────────────────────────────────────
 
+  void _interruptCommit() {
+    final prev = _model;
+    if (prev == null || !_committing) return;
+    _anim.stop();
+    final switched = _showStarted;
+    final target = prev.target;
+    final part = prev.part;
+    _end();
+    if (!switched) {
+      unawaited(ctrl.show(target, part: part));
+    }
+  }
+
   void _onDown(PointerDownEvent e) {
     _down.add(e.pointer);
     if (_down.length > 1) {
       // A second finger is a pinch or a two-finger gesture, never a swipe.
       _gaveUp = true;
-      if (_model != null && !_settling) unawaited(_cancel());
+      if (_model != null && !_settling) unawaited(_cancel(0));
       return;
     }
     _pointer = null;
-    if (_model != null || !ctrl.enabled) return;
+    if (!ctrl.enabled) return;
+    // A committed swipe that is settling or fading out finishes right away
+    // so a rapid second swipe across the layout is not swallowed.
+    if (_model != null && _committing) {
+      _interruptCommit();
+    }
+    if (_model != null) return;
     // A plugin overlay took this touch: its slider or button, not a swipe.
     if (CompassTouchClaims.claimed(e.pointer)) return;
-    // Followed even when no swipe can start, so a swipe the kiosk turns
-    // down says why in the log.
-    _blocked = ctrl.swipeBlocker;
+    // Evaluated now only when nothing is mid-switch and re-checked in [_decide]
+    // once any interrupted switch has completed.
+    _blocked = null;
     _pointer = e.pointer;
     _start = e.position;
     _downAt = DateTime.now();
@@ -222,14 +287,14 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
         velocity.dy * -_moveVector(model.move).dy;
     final commit =
         _fingerP > _commitShare || (v > _flickSpeed && _fingerP > 0.04);
-    unawaited(commit ? _commit() : _cancel());
+    unawaited(commit ? _commit(v) : _cancel(-v));
   }
 
   void _onCancel(PointerCancelEvent e) {
     _down.remove(e.pointer);
     if (e.pointer != _pointer) return;
     _pointer = null;
-    if (_model != null && !_settling) unawaited(_cancel());
+    if (_model != null && !_settling) unawaited(_cancel(0));
   }
 
   /// A Flutter page under the finger moved its own scroll: that drag is
@@ -272,7 +337,7 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
       _gaveUp = true;
       return;
     }
-    final blocked = _blocked;
+    final blocked = _blocked ?? ctrl.swipeBlocker;
     if (blocked != null) {
       _refuse(move, blocked);
       return;
@@ -343,15 +408,12 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
     );
   }
 
-  void _claim(
-    CompassSlot from,
-    CompassMove move,
-    CompassSlot target,
-    bool sideways,
-    Offset at,
-  ) {
-    final size = MediaQuery.sizeOf(context);
-    _extent = sideways ? size.width : size.height;
+  CompassStageModel _buildStageModel({
+    required CompassSlot from,
+    required CompassMove move,
+    required CompassSlot target,
+    required String? part,
+  }) {
     final layout = ctrl.layout;
     final zoom = ctrl.zoom;
     final tiles = <CompassTile>[];
@@ -369,74 +431,171 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
     final here = ctrl.currentView;
     // The view in hand draws from the capture below, never a stale shot.
     tiles.add(tile(here, Offset.zero, shot: false));
-    // The whole cross where it really lies around the view in hand, not
-    // only its own neighbors: from the view below the center, the views
-    // either side of the center come into sight as well. A view that
-    // cannot show leaves its place empty. A slide draws the target alone.
     Offset place(CompassSlot slot) => Offset(
       (slot.grid.x - from.grid.x).toDouble(),
       (slot.grid.y - from.grid.y).toDouble(),
     );
+    final travel = place(target);
+    double minAxisDist(double c, double t) => t >= 0
+        ? (c < 0 ? -c : (c > t ? c - t : 0))
+        : (c > 0 ? c : (c < t ? t - c : 0));
     for (final slot in layout.slots) {
       if (slot == from) continue;
       final view = layout.viewAt(slot);
       if (view == null) continue;
       final isTarget = slot == target;
       if (!isTarget && (!zoom || !ctrl.available(view))) continue;
-      tiles.add(tile(view, place(slot)));
+      final at = place(slot);
+      // Skip views too far along an arm to ever overlap the viewport.
+      if (!isTarget &&
+          (minAxisDist(at.dx, travel.dx) > 1.05 ||
+              minAxisDist(at.dy, travel.dy) > 1.05)) {
+        continue;
+      }
+      tiles.add(tile(view, at));
     }
-    final landing = layout.viewAt(target);
-    final model = CompassStageModel(
+    return CompassStageModel(
       from: from,
       move: move,
       target: target,
-      travel: place(target),
+      travel: travel,
       tiles: tiles,
       zoom: zoom,
+      part: part,
+    );
+  }
+
+  void _markCaptured(
+    CompassStageModel model,
+    _SwipeMetrics metrics,
+    ui.Image image,
+  ) {
+    model.tiles.first.image = image;
+    metrics.captureMs = metrics.clock.elapsedMilliseconds;
+    // The first frame matches the live screen. The follow ticker then eases
+    // it out to the finger so the hand-off from the live view never jumps.
+    model.update(progress: 0, scale: 1);
+    model.markReady();
+    // The snapshot holds the plugin overlays drawn on top. The live ones
+    // step aside while it moves or they would show twice.
+    ctrl.overlaysHidden.value = true;
+    metrics.motionFrom = Timeline.now;
+    metrics.motionTo = 0;
+    _coverPlaneAfterPaint(model);
+  }
+
+  void _claim(
+    CompassSlot from,
+    CompassMove move,
+    CompassSlot target,
+    bool sideways,
+    Offset at,
+  ) {
+    final size = MediaQuery.sizeOf(context);
+    _extent = sideways ? size.width : size.height;
+    final landing = ctrl.layout.viewAt(target);
+    final here = ctrl.currentView;
+    final model = _buildStageModel(
+      from: from,
+      move: move,
+      target: target,
       part: landing == null ? null : ctrl.carouselEntry(landing, move),
     );
-    _model = model;
-    CompassSwipe.active = true;
-    ctrl.stage.value = model;
-    _clock
-      ..reset()
-      ..start();
-    _captureMs = -1;
-    _landingMs = -1;
-    _timings.clear();
-    SchedulerBinding.instance.addTimingsCallback(_onTimings);
+    _metrics?.detach();
+    final metrics = _SwipeMetrics();
+    _metrics = metrics;
     final ratio = MediaQuery.devicePixelRatioOf(context);
     final width = math.min(size.width * ratio, 1280).round();
-    unawaited(
-      ctrl.capture(here, width: width).then((image) {
-        if (_model != model || !mounted) {
-          image?.dispose();
-          return;
-        }
-        if (image == null) {
-          // No capture on this device: the swipe still switches views on
-          // release, it just has nothing to draw.
-          model.noSnapshot = true;
-          return;
-        }
-        model.tiles.first.image = image;
-        _captureMs = _clock.elapsedMilliseconds;
-        // The first frame matches the live screen exactly; the follow
-        // ticker then eases it out to the finger, so the hand-off from the
-        // live view to the stage never jumps.
-        model.update(progress: 0, scale: 1);
-        model.markReady();
-        // The snapshot holds the plugin overlays drawn on top. The live
-        // ones step aside while it moves, or they would show twice.
-        ctrl.overlaysHidden.value = true;
-        _motionFrom = Timeline.now;
-        _motionTo = 0;
-        _coverPlaneAfterPaint(model);
-      }),
-    );
+
+    _model = model;
+    _committing = false;
+    _showStarted = false;
+    CompassSwipe.active = true;
+    ctrl.stage.value = model;
+    final done = ctrl.capture(here, width: width).then((image) {
+      if (_model != model || !mounted) {
+        image?.dispose();
+        return;
+      }
+      if (image == null) {
+        // No capture on this device: the swipe still switches views on
+        // release, it just has nothing to draw.
+        model.noSnapshot = true;
+        return;
+      }
+      _markCaptured(model, metrics, image);
+    });
+    _captureDone = done;
+    unawaited(done);
     _drag(model, at);
     _lastTick = Duration.zero;
     if (!_follow.isActive) unawaited(_follow.start());
+  }
+
+  /// Animates a user-initiated close, back or menu jump across the stage
+  /// when a snapshot is available, falling back to an immediate switch in
+  /// headless tests or when capture is unavailable.
+  Future<void> _animateTo(CompassSlot target) async {
+    if (!mounted ||
+        !ctrl.enabled ||
+        target == ctrl.current.value ||
+        !(widget.canAnimate?.call() ?? true)) {
+      await ctrl.show(target);
+      return;
+    }
+    if (_model != null) {
+      if (_committing) {
+        _interruptCommit();
+      } else {
+        await ctrl.show(target);
+        return;
+      }
+    }
+    final size = MediaQuery.sizeOf(context);
+    final from = ctrl.current.value;
+    final dx = target.grid.x - from.grid.x;
+    final dy = target.grid.y - from.grid.y;
+    final sideways = dx.abs() >= dy.abs();
+    _extent = sideways ? size.width : size.height;
+    final move = sideways
+        ? (dx >= 0 ? CompassMove.right : CompassMove.left)
+        : (dy >= 0 ? CompassMove.down : CompassMove.up);
+    final here = ctrl.currentView;
+    final model = _buildStageModel(
+      from: from,
+      move: move,
+      target: target,
+      part: null,
+    );
+    _metrics?.detach();
+    final metrics = _SwipeMetrics();
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    final width = math.min(size.width * ratio, 1280).round();
+
+    final image = await ctrl
+        .capture(here, width: width)
+        .timeout(const Duration(milliseconds: 120), onTimeout: () => null);
+    if (!mounted || _model != null || image == null) {
+      image?.dispose();
+      metrics.detach();
+      for (final tile in model.tiles) {
+        tile.image?.dispose();
+        tile.image = null;
+      }
+      model.dispose();
+      await ctrl.show(target);
+      return;
+    }
+    _metrics = metrics;
+    _model = model;
+    _settling = true;
+    _committing = true;
+    _showStarted = false;
+    _captureDone = null;
+    CompassSwipe.active = true;
+    ctrl.stage.value = model;
+    _markCaptured(model, metrics, image);
+    await _finishCommit(model, _extent * 1.4);
   }
 
   void _drag(CompassStageModel model, Offset at) {
@@ -455,13 +614,12 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
     });
   }
 
-  /// The dashboard back in the frame before the stage lifts, given a
-  /// moment to draw again so the reveal never shows an empty frame.
+  /// The dashboard back in the frame before the stage lifts, given two
+  /// frames to draw again when the WebView plane actually re-enters.
   Future<void> _uncoverPlane() async {
     if (!ctrl.planeCovered.value) return;
     await ctrl.settlePlane();
-    // The view draws its first frame after it is shown again.
-    if (!ctrl.planeCovered.value) await _frames(3);
+    if (!ctrl.planeCovered.value) await _frames(2);
   }
 
   double _scaleFor(CompassStageModel model, double p) {
@@ -472,78 +630,162 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
 
   // ── Settling ────────────────────────────────────────────────────────
 
-  Future<void> _commit() async {
-    final model = _model;
-    if (model == null) return;
-    _settling = true;
-    _follow.stop();
-    if (!model.ready) {
-      // No snapshot to draw: switch straight away.
-      await ctrl.show(model.target, part: model.part);
-      _end();
-      return;
-    }
-    {
+  Future<void> _settleCommit(
+    CompassStageModel model,
+    double velocityPxPerSec,
+  ) async {
+    final p0 = model.progress.clamp(0.0, 1.0);
+    final s0 = model.scale;
+    final rem = (1.0 - p0).clamp(0.0, 1.0);
+    final vNorm = (_extent > 0 ? velocityPxPerSec / _extent : 0.0).clamp(
+      0.0,
+      8.0,
+    );
+    if (!model.zoom) {
+      final ms = ((110 + 150 * rem) / (1 + vNorm * 0.18))
+          .clamp(90.0, 240.0)
+          .round();
       await _tween(
         model,
         progress: 1,
-        scale: model.zoom ? _zoomScale : 1,
-        duration: Duration(milliseconds: model.zoom ? 260 : 240),
+        scale: 1,
+        duration: Duration(milliseconds: ms),
         curve: Curves.easeOutCubic,
       );
-      if (model.zoom) {
-        await _tween(
-          model,
-          progress: 1,
-          scale: 1,
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeInOutCubic,
-        );
-      }
+      return;
     }
-    _motionTo = Timeline.now;
+    // Single continuous Zoom arc: progress finishes gliding in while scale
+    // smoothly expands back to full screen over the second half, avoiding a
+    // mid-animation dead stop between sliding and zooming.
+    final totalMs = ((220 + 140 * rem) / (1 + vNorm * 0.14))
+        .clamp(200.0, 340.0)
+        .round();
+    final midScale = s0 > 0.88 ? 0.84 : math.min(s0, _zoomScale);
+    void tick() {
+      final u = _anim.value;
+      final slideT = (u / 0.76).clamp(0.0, 1.0);
+      final p = ui.lerpDouble(p0, 1.0, Curves.easeOutCubic.transform(slideT))!;
+      final double s;
+      if (u < 0.28) {
+        final dipT = Curves.easeOut.transform(u / 0.28);
+        s = ui.lerpDouble(s0, midScale, dipT)!;
+      } else {
+        final growT = Curves.easeInOutCubic.transform((u - 0.28) / 0.72);
+        s = ui.lerpDouble(midScale, 1.0, growT)!;
+      }
+      model.update(progress: p, scale: s);
+    }
+
+    _anim.duration = Duration(milliseconds: totalMs);
+    _anim.addListener(tick);
+    try {
+      await _anim.forward(from: 0).orCancel;
+    } on TickerCanceled {
+      // Interrupted or disposed.
+    } finally {
+      _anim.removeListener(tick);
+    }
+  }
+
+  Future<void> _commit(double velocityPxPerSec) async {
+    final model = _model;
+    if (model == null) return;
+    _settling = true;
+    _committing = true;
+    _showStarted = false;
+    _follow.stop();
+    // Wait briefly when a fast flick lifted before the snapshot completed so
+    // the swipe still animates instead of hard-cutting.
+    if (!model.ready && !model.noSnapshot) {
+      await _captureDone?.timeout(
+        const Duration(milliseconds: 180),
+        onTimeout: () {},
+      );
+    }
+    if (_model != model || !mounted) return;
+    if (!model.ready) {
+      _showStarted = true;
+      await ctrl.show(model.target, part: model.part);
+      if (_model == model) _end();
+      return;
+    }
+    await _finishCommit(model, velocityPxPerSec);
+  }
+
+  Future<void> _finishCommit(
+    CompassStageModel model,
+    double velocityPxPerSec,
+  ) async {
+    await _settleCommit(model, velocityPxPerSec);
+    if (_model != model || !mounted) return;
+    _metrics?.motionTo = Timeline.now;
+    _showStarted = true;
+    final targetView = ctrl.layout.viewAt(model.target);
+    final hadTargetShot =
+        targetView != null && ctrl.shotOf(targetView) != null;
     // Only now, under a still full-screen frame of the target: the view
     // building or the page moving mid-slide would cost the motion frames.
     await ctrl
         .show(model.target, part: model.part)
         .timeout(const Duration(seconds: 2), onTimeout: () {});
-    final dashboard = ctrl.layout.viewAt(model.target)?.isDashboard == true;
+    if (_model != model || !mounted) return;
+    final dashboard = targetView?.isDashboard == true;
     // A dashboard view the page had to move to: the snapshot stays up
-    // until the page holds that view, built.
+    // until the page holds that view, built and painted.
     if (dashboard) await ctrl.dashboardLanded();
-    _landingMs = dashboard ? ctrl.landingMs : -1;
+    if (_model != model || !mounted) return;
+    final landingMs = dashboard ? ctrl.landingMs : -1;
+    _metrics?.landingMs = landingMs;
     await _uncoverPlane();
-    // The view's first paint lands a beat after it is built.
-    if (dashboard) {
-      await Future<void>.delayed(const Duration(milliseconds: 120));
-    }
+    if (_model != model || !mounted) return;
     if (model.ready) {
       await _tween(
         model,
         opacity: 0,
-        duration: const Duration(milliseconds: 160),
+        duration: const Duration(milliseconds: 100),
         curve: Curves.easeOut,
       );
     }
+    if (_model != model || !mounted) return;
     _end();
-    _scheduleLandingShot(model.target);
+    _scheduleLandingShot(
+      model.target,
+      force: !hadTargetShot || landingMs >= 0,
+    );
   }
 
-  Future<void> _cancel() async {
+  Future<void> _cancel(double velocityPxPerSec) async {
     final model = _model;
     if (model == null) return;
     _settling = true;
+    _committing = false;
     _follow.stop();
+    if (!model.ready && !model.noSnapshot && model.progress > 0.02) {
+      await _captureDone?.timeout(
+        const Duration(milliseconds: 120),
+        onTimeout: () {},
+      );
+    }
+    if (_model != model || !mounted) return;
     if (model.ready) {
+      final vNorm = (_extent > 0 ? velocityPxPerSec / _extent : 0.0).clamp(
+        0.0,
+        6.0,
+      );
+      final ms = ((110 + 110 * model.progress) / (1 + vNorm * 0.18))
+          .clamp(90.0, 200.0)
+          .round();
       await _tween(
         model,
         progress: 0,
         scale: 1,
-        duration: const Duration(milliseconds: 200),
+        duration: Duration(milliseconds: ms),
         curve: Curves.easeOutCubic,
       );
-      _motionTo = Timeline.now;
+      if (_model != model || !mounted) return;
+      _metrics?.motionTo = Timeline.now;
       await _uncoverPlane();
+      if (_model != model || !mounted) return;
     }
     _end();
   }
@@ -588,12 +830,20 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
 
   void _end() {
     final model = _model;
+    final metrics = _metrics;
     _model = null;
+    _metrics = null;
     _settling = false;
+    _committing = false;
+    _showStarted = false;
+    _captureDone = null;
     CompassSwipe.active = false;
     ctrl.overlaysHidden.value = false;
-    if (model == null) return;
-    _report(model);
+    if (model == null) {
+      metrics?.detach();
+      return;
+    }
+    if (metrics != null) _report(model, metrics);
     _follow.stop();
     if (ctrl.stage.value == model) ctrl.stage.value = null;
     unawaited(ctrl.settlePlane());
@@ -605,21 +855,25 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
   }
 
   /// One log line per swipe: the snapshot's wait and the frames drawn
-  /// while it moved. Timings arrive in batches, so the line waits for the
-  /// last of them.
-  void _report(CompassStageModel model) {
-    final total = _clock.elapsedMilliseconds;
-    final capture = _captureMs;
-    final page = _landingMs < 0 ? '' : ', page ${_landingMs}ms';
-    Future<void>.delayed(const Duration(milliseconds: 400), () {
-      SchedulerBinding.instance.removeTimingsCallback(_onTimings);
-      final all = [..._timings];
-      _timings.clear();
-      final to = _motionTo == 0 ? 1 << 62 : _motionTo;
+  /// while it moved. Release builds batch FrameTiming deliveries once a
+  /// second, so each swipe holds its own listener past the 1s batch window.
+  void _report(CompassStageModel model, _SwipeMetrics metrics) {
+    final total = metrics.clock.elapsedMilliseconds;
+    final capture = metrics.captureMs;
+    final page = metrics.landingMs < 0 ? '' : ', page ${metrics.landingMs}ms';
+    final from = metrics.motionFrom;
+    final to = metrics.motionTo == 0 ? 1 << 62 : metrics.motionTo;
+    final slotFrom = model.from;
+    final slotTarget = model.target;
+    final landed = model.progress > 0.5;
+    late final Timer timer;
+    timer = Timer(const Duration(milliseconds: 1100), () {
+      _pendingMetrics.remove(timer);
+      metrics.detach();
+      final all = metrics.timings;
       final frames = [
         for (final f in all)
-          if (f.timestampInMicroseconds(ui.FramePhase.vsyncStart) >=
-                  _motionFrom &&
+          if (f.timestampInMicroseconds(ui.FramePhase.vsyncStart) >= from &&
               f.timestampInMicroseconds(ui.FramePhase.vsyncStart) <= to)
             f,
       ];
@@ -630,7 +884,7 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
         );
         return;
       }
-      final motionMs = (to == 1 << 62 ? 0 : to - _motionFrom) ~/ 1000;
+      final motionMs = (to == 1 << 62 ? 0 : to - from) ~/ 1000;
       double ms(Duration d) => d.inMicroseconds / 1000;
       final build = frames.map((f) => ms(f.buildDuration)).toList();
       final raster = frames.map((f) => ms(f.rasterDuration)).toList();
@@ -641,8 +895,8 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
       final slow = span.where((v) => v > 16.7).length;
       ctrl.c.log.info(
         'compass',
-        'swipe ${model.from}->${model.target} '
-            '${model.progress > 0.5 ? 'landed' : 'went back'} in ${total}ms, '
+        'swipe $slotFrom->$slotTarget '
+            '${landed ? 'landed' : 'went back'} in ${total}ms, '
             'snapshot ${capture}ms$page, moving ${motionMs}ms in ${frames.length} '
             'frames (${all.length} in all), '
             'build ${f1(avg(build))}/${f1(max(build))}ms, '
@@ -650,16 +904,19 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
             'over 16.7ms $slow',
       );
     });
+    _pendingMetrics[timer] = metrics;
   }
 
-  /// A fresh snapshot of the view just landed on, for the next swipe that
-  /// passes it, once it has settled and only while nobody is touching.
-  void _scheduleLandingShot(CompassSlot slot) {
+  /// A fresh snapshot of the view just landed on, for a later swipe that
+  /// shows it as a neighbor without starting on it. Skipped when the cache
+  /// already holds a shot of [slot] unless the page moved.
+  void _scheduleLandingShot(CompassSlot slot, {bool force = true}) {
     _landingShot?.cancel();
-    _landingShot = Timer(const Duration(milliseconds: 800), () {
+    _landingShot = Timer(const Duration(milliseconds: 500), () {
       if (!mounted || _down.isNotEmpty || _model != null) return;
       if (ctrl.current.value != slot || !ctrl.swipeReady) return;
       final view = ctrl.currentView;
+      if (!force && ctrl.shotOf(view) != null) return;
       final size = MediaQuery.sizeOf(context);
       final ratio = MediaQuery.devicePixelRatioOf(context);
       final width = math.min(size.width * ratio, 1280).round();
@@ -767,7 +1024,7 @@ class _StagePainter extends CustomPainter {
   final _StageColors colors;
   final TextDirection textDirection;
 
-  static final _labels = Expando<(TextPainter, TextPainter, double)>();
+  static final _labels = Expando<(TextPainter, TextPainter, double, int)>();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -808,37 +1065,41 @@ class _StagePainter extends CustomPainter {
       );
       if (!rect.overlaps(screen)) continue;
       final rrect = RRect.fromRectAndRadius(rect, Radius.circular(radius));
+      // The views around dim a little, so the one in hand reads first.
+      final isHere = tile.dx == 0 && tile.dy == 0;
+      final isTarget = tile.view.key == targetKey && !isHere;
+      final dim = model.zoom
+          ? (isHere
+                ? 0.28 * model.progress
+                : isTarget
+                ? 0.28 * (1 - model.progress)
+                : 0.28)
+          : 0.0;
       final image = tile.image;
       if (image != null) {
         if (radius > 0.5) {
           canvas.save();
           canvas.clipRRect(rrect);
         }
+        final shade = (1.0 - dim).clamp(0.0, 1.0);
+        final paint = Paint()..filterQuality = FilterQuality.low;
+        if (shade < 0.995 || alpha < 0.999) {
+          paint.colorFilter = ColorFilter.matrix(<double>[
+            shade, 0, 0, 0, 0, //
+            0, shade, 0, 0, 0,
+            0, 0, shade, 0, 0,
+            0, 0, 0, alpha, 0,
+          ]);
+        }
         canvas.drawImageRect(
           image,
           Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
           rect,
-          Paint()
-            ..filterQuality = FilterQuality.low
-            ..color = Color.fromRGBO(0, 0, 0, alpha),
+          paint,
         );
         if (radius > 0.5) canvas.restore();
       } else {
-        _placeholder(canvas, tile, rrect, alpha);
-      }
-      // The views around dim a little, so the one in hand reads first.
-      final isHere = tile.dx == 0 && tile.dy == 0;
-      final isTarget = tile.view.key == targetKey && !isHere;
-      final dim = isHere
-          ? 0.28 * model.progress
-          : isTarget
-          ? 0.28 * (1 - model.progress)
-          : 0.28;
-      if (dim > 0.01 && model.zoom) {
-        canvas.drawRRect(
-          rrect,
-          Paint()..color = Colors.black.withValues(alpha: dim * alpha),
-        );
+        _placeholder(canvas, tile, rrect, alpha, dim);
       }
     }
     if (showPosition && alpha > 0.5) _position(canvas, size, alpha);
@@ -846,17 +1107,31 @@ class _StagePainter extends CustomPainter {
 
   /// A view never seen yet: its glyph and name on a card, until a visit
   /// leaves a snapshot behind.
-  void _placeholder(Canvas canvas, CompassTile tile, RRect rrect, double a) {
-    canvas.drawRRect(rrect, Paint()..color = colors.card.withValues(alpha: a));
+  void _placeholder(
+    Canvas canvas,
+    CompassTile tile,
+    RRect rrect,
+    double a,
+    double dim,
+  ) {
+    final cardColor = dim > 0.01
+        ? Color.lerp(colors.card, Colors.black, dim)!
+        : colors.card;
+    canvas.drawRRect(rrect, Paint()..color = cardColor.withValues(alpha: a));
+    if (a <= 0.02) return;
     final rect = rrect.outerRect;
     final cached = _labels[tile];
     final unit = rect.shortestSide;
+    final bucket = (a * 20).round();
     final TextPainter icon;
     final TextPainter label;
-    if (cached != null && (cached.$3 - unit).abs() < 1) {
+    if (cached != null &&
+        (cached.$3 - unit).abs() < 1 &&
+        cached.$4 == bucket) {
       icon = cached.$1;
       label = cached.$2;
     } else {
+      final ink = colors.ink.withValues(alpha: bucket / 20);
       icon = TextPainter(
         text: TextSpan(
           text: String.fromCharCode(tile.icon.codePoint),
@@ -864,7 +1139,7 @@ class _StagePainter extends CustomPainter {
             fontFamily: tile.icon.fontFamily,
             package: tile.icon.fontPackage,
             fontSize: unit * 0.16,
-            color: colors.ink,
+            color: ink,
           ),
         ),
         textDirection: textDirection,
@@ -875,20 +1150,17 @@ class _StagePainter extends CustomPainter {
           style: TextStyle(
             fontSize: unit * 0.055,
             fontWeight: FontWeight.w600,
-            color: colors.ink,
+            color: ink,
           ),
         ),
         textDirection: textDirection,
         maxLines: 1,
         ellipsis: '…',
       )..layout(maxWidth: rect.width * 0.8);
-      _labels[tile] = (icon, label, unit);
+      _labels[tile] = (icon, label, unit, bucket);
     }
     final total = icon.height + unit * 0.03 + label.height;
     final top = rect.center.dy - total / 2;
-    // The glyph and name leave as the stage starts to fade, rather than
-    // fading through a layer of their own.
-    if (a < 0.99) return;
     icon.paint(canvas, Offset(rect.center.dx - icon.width / 2, top));
     label.paint(
       canvas,

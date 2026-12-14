@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show listEquals, visibleForTesting;
 import 'package:flutter/material.dart';
 
 import '../../app_container.dart';
@@ -61,28 +62,42 @@ class CompassController {
   /// tab going to the background.
   Future<void> coverPlane(bool covered) async {
     if (planeCovered.value == covered) return;
-    if (covered) unawaited(c.browser.runJs(maskVisibilityJs(true)));
+    if (covered && c.browser.hasWebView) {
+      unawaited(c.browser.runJs(maskVisibilityJs(true)));
+    }
     planeCovered.value = covered;
-    if (!covered) unawaited(c.browser.runJs(maskVisibilityJs(false)));
+    if (!covered && c.browser.hasWebView) {
+      unawaited(c.browser.runJs(maskVisibilityJs(false)));
+    }
   }
 
-  /// Whether [view] keeps the dashboard out of the frame on its own: the
-  /// Menu, the Music Library, the calendar and a full-screen Now Playing
-  /// freeze the page under them a second after they open
-  /// (BrowserManager.setCovered), which takes the plane offstage. A swipe that lands on one leaves the
-  /// plane out rather than bring it back for that second: each time the
-  /// plane enters or leaves the frame Flutter switches surfaces, and the
-  /// switch shows a black frame.
+  /// Whether [view] keeps the dashboard out of the frame on its own: every
+  /// opaque full-screen view freezes the page under it (BrowserManager
+  /// .setCovered), which takes the plane offstage. A swipe that lands on one
+  /// leaves the plane out and flushes the freeze right away rather than bring
+  /// the plane back for a second: each time the plane enters or leaves the
+  /// frame Flutter switches surfaces and the switch shows a black frame.
   bool keepsPlaneOut(CompassView view) => switch (view.kind) {
-    'music_library' || 'calendar' || 'menu' => true,
+    'music_library' ||
+    'calendar' ||
+    'menu' ||
+    'native_dashboard' ||
+    'alarms' ||
+    'timers' ||
+    'app_launcher' ||
+    'intercom' ||
+    'camera' => true,
     'now_playing' => c.screensaver.nowPlayingCovers.value,
     _ => false,
   };
 
   /// The plane in or out of the frame as the view on screen wants it,
   /// once no swipe is drawing. Completes when the change is made.
-  Future<void> settlePlane() =>
-      coverPlane(planeCovered.value && keepsPlaneOut(currentView));
+  Future<void> settlePlane() async {
+    final keep = planeCovered.value && keepsPlaneOut(currentView);
+    if (keep) c.browser.coverPainted();
+    await coverPlane(keep);
+  }
 
   CompassLayout _layout = const CompassLayout();
   CompassLayout get layout => _layout;
@@ -102,9 +117,20 @@ class CompassController {
   final Map<String, ui.Image> _shots = {};
   final List<String> _shotOrder = [];
 
-  /// Snapshots kept at most: one for every view a full layout holds, the
-  /// center and two on each side. A full snapshot is a few MB on a tablet.
+  /// Snapshots kept at most: one for every view a full layout holds on
+  /// larger tablets, capped to 5 on 1 GB panels where VRAM is tight.
   static const _shotLimit = 1 + 4 * compassSideLimit;
+  int get _effectiveShotLimit =>
+      c.nativeDashboards.smallDevice ? 5 : _shotLimit;
+
+  /// Optional stage-driven transition attached by [CompassGestureLayer],
+  /// used for user-driven close, back and menu moves when a snapshot can be
+  /// drawn. Null when no stage layer is mounted (unit tests).
+  Future<void> Function(CompassSlot slot)? animateSlot;
+
+  /// Stands in for [ScreenCapture.captureImage] in widget tests.
+  @visibleForTesting
+  Future<ui.Image?> Function({required int width})? captureOverride;
 
   StreamSubscription<SettingChanged>? _settingsSub;
   StreamSubscription<ActivityDetected>? _activitySub;
@@ -193,10 +219,16 @@ class CompassController {
     });
     current.addListener(_syncViewFlags);
     _syncViewFlags();
-    // The kiosk starts on the dashboard. A center that is not one opens
-    // once the screen is up.
+    // A native dashboard center needs no async command bus and can be in
+    // place from the very first frame. Command-backed centers follow right
+    // after startup.
+    if (enabled &&
+        currentView.isNative &&
+        c.nativeDashboards.byPath(currentView.path) != null) {
+      unawaited(_bringUp(gentle: true));
+    }
     _startTimer = Timer(
-      const Duration(seconds: 1),
+      const Duration(milliseconds: 50),
       () => unawaited(_bringUp(gentle: true)),
     );
     _activitySub = c.bus
@@ -244,6 +276,16 @@ class CompassController {
     c.nativeDashboards.compassPath.value = kind == 'native_dashboard'
         ? currentView.path
         : null;
+    final keptNatives = <String>[
+      if (enabled)
+        for (final slot in _layout.slots)
+          if (_layout.viewAt(slot) case final v? when v.isNative) v.path,
+    ];
+    if (!listEquals(c.nativeDashboards.compassKeptPaths.value, keptNatives)) {
+      c.nativeDashboards.compassKeptPaths.value = List.unmodifiable(
+        keptNatives,
+      );
+    }
     c.compassCenter.value = current.value.isCenter ? kind : '';
   }
 
@@ -262,7 +304,7 @@ class CompassController {
     if (_underScreensaver) return;
     final view = currentView;
     if (gentle &&
-        (view.isDashboard ||
+        ((view.isDashboard && view.path.isEmpty) ||
             _isUp(view) ||
             _anythingUp ||
             c.screensaver.isActive)) {
@@ -274,6 +316,9 @@ class CompassController {
   void dispose() {
     current.removeListener(_syncViewFlags);
     c.compassCenter.value = '';
+    c.nativeDashboards.compassKeptPaths.value = const [];
+    animateSlot = null;
+    captureOverride = null;
     if (c.compassCloseToCenter == closeToCenter) c.compassCloseToCenter = null;
     if (c.compassCloseOverlays == closeOverlays) c.compassCloseOverlays = null;
     if (c.compassShowView == showView) c.compassShowView = null;
@@ -527,9 +572,13 @@ class CompassController {
     });
   }
 
-  /// Straight to the center, no swipe drawn: back, the exit gesture's
-  /// counterpart and the return timer.
-  Future<void> goCenter() => show(CompassSlot.center);
+  /// To the center: animated when [animated] asks for it and a stage layer
+  /// is mounted (back and a side view's close button), direct for timers
+  /// and remote commands.
+  Future<void> goCenter({bool animated = false}) {
+    final run = animated ? animateSlot : null;
+    return run != null ? run(CompassSlot.center) : show(CompassSlot.center);
+  }
 
   /// Shows [view] wherever the layout holds it, read again first, as a
   /// layout just written may not have reached [start]'s listener yet.
@@ -557,7 +606,7 @@ class CompassController {
     final view = currentView;
     if (view.kind != kind || !_isUp(view)) return false;
     if (_anythingUpBut(view)) return false;
-    unawaited(goCenter());
+    unawaited(goCenter(animated: true));
     return true;
   }
 
@@ -591,7 +640,7 @@ class CompassController {
         other(menuVisible.value, 'menu');
   }
 
-  /// Straight to the Menu, [unlocked] for the full one on a locked kiosk.
+  /// To the Menu, [unlocked] for the full one on a locked kiosk.
   Future<void> goMenu({bool unlocked = false}) async {
     final slot = _layout.slotOf(CompassView.menu);
     if (slot == null) return;
@@ -599,7 +648,12 @@ class CompassController {
     // the exit gesture, which asks for [unlocked].
     if (!unlocked && !available(CompassView.menu)) return;
     menuUnlocked.value = unlocked;
-    await show(slot);
+    final run = animateSlot;
+    if (run != null) {
+      await run(slot);
+    } else {
+      await show(slot);
+    }
     // show() drops the unlock with the Menu it reopens from scratch.
     menuUnlocked.value = unlocked;
   }
@@ -762,11 +816,25 @@ class CompassController {
     final clock = Stopwatch()..start();
     var loaded = 0;
     while (clock.elapsed < _landingLimit) {
+      final remaining = _landingLimit - clock.elapsed;
+      if (c.browser.canCallAsync) {
+        try {
+          final res = await c.browser.callAsync(
+            _waitLandedAsyncJs(remaining.inMilliseconds),
+            timeout: remaining,
+          );
+          if ('$res' == 'ready' || '$res' == 'timeout') break;
+        } catch (_) {
+          // Document changed mid-navigation so retry on the new document.
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+        continue;
+      }
       var state = '';
       try {
         final result = await c.commands
             .execute('evalJs', const {'code': _landedJs})
-            .timeout(_landingLimit - clock.elapsed);
+            .timeout(remaining);
         if (result.ok) state = '${result.data}';
       } catch (_) {
         // The page did not answer in time, or is between two documents.
@@ -774,7 +842,7 @@ class CompassController {
       if (state == 'ready') break;
       loaded = state == 'none:complete' ? loaded + 1 : 0;
       if (loaded >= 5) break;
-      await Future<void>.delayed(const Duration(milliseconds: 70));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
     }
     landingMs = clock.elapsedMilliseconds;
   }
@@ -1181,11 +1249,14 @@ class CompassController {
 
   ui.Image? shotOf(CompassView view) => _shots[view.key];
 
-  /// The display as it is now, kept for [view]. Width capped: the swipe
-  /// draws it no larger than the screen, and a tablet panel's full width
-  /// is several times the memory for no visible gain once it shrinks.
+  /// The display as it is now, kept for [view]. Captured via hardware
+  /// PixelCopy on a dedicated native background thread so Flutter's UI and
+  /// raster threads never stall re-rendering the scene.
   Future<ui.Image?> capture(CompassView view, {required int width}) async {
-    final image = await ScreenCapture.captureImage(width: width);
+    final override = captureOverride;
+    final image = override != null
+        ? await override(width: width)
+        : await ScreenCapture.captureImage(width: width);
     if (image == null) return null;
     _keep(view.key, image.clone());
     return image;
@@ -1196,7 +1267,8 @@ class CompassController {
     _shotOrder.remove(key);
     _shots[key] = image;
     _shotOrder.add(key);
-    while (_shotOrder.length > _shotLimit) {
+    final limit = _effectiveShotLimit;
+    while (_shotOrder.length > limit) {
       _shots.remove(_shotOrder.removeAt(0))?.dispose();
     }
   }
@@ -1281,6 +1353,47 @@ const _landedJs =
     return 'ready';
   } catch (_) { return 'wait'; }
 })();
+''';
+
+/// In-page frame waiter for [CompassController.dashboardLanded]: watches
+/// per animation frame without Dart-to-WebView polling and resolves once the
+/// target view has built and painted two frames.
+String _waitLandedAsyncJs(int timeoutMs) =>
+    '''
+$_currentViewJs
+var deadline = Date.now() + $timeoutMs;
+return await new Promise(function (resolve) {
+  var noneCount = 0;
+  function check() {
+    if (Date.now() >= deadline) { resolve('timeout'); return; }
+    try {
+      var el = ksView();
+      if (el === 'none') {
+        if (document.readyState === 'complete' && ++noneCount >= 2) {
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () { resolve('ready'); });
+          });
+          return;
+        }
+      } else {
+        noneCount = 0;
+        if (el !== 'boot' && el !== window.__ksCompassPrev) {
+          var built = el.childElementCount > 0 ||
+            (el.shadowRoot && el.shadowRoot.childElementCount > 0);
+          if (built) {
+            window.__ksCompassPrev = null;
+            requestAnimationFrame(function () {
+              requestAnimationFrame(function () { resolve('ready'); });
+            });
+            return;
+          }
+        }
+      }
+    } catch (_) {}
+    requestAnimationFrame(check);
+  }
+  check();
+});
 ''';
 
 /// What the swipe draws, frame by frame. The painter listens to it; the

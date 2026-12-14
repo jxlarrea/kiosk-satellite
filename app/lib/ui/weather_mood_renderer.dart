@@ -262,7 +262,7 @@ class _WeatherMoodRendererState extends State<WeatherMoodRenderer> {
   void initState() {
     super.initState();
     _update(immediate: true);
-    SchedulerBinding.instance.addTimingsCallback(_timings);
+    _setListeningTimings(true);
     unawaited(_load());
   }
 
@@ -317,9 +317,20 @@ class _WeatherMoodRendererState extends State<WeatherMoodRenderer> {
   /// the screensaver): nothing renders, not even the one frame reduced
   /// motion draws, and the scene carries on from where it stopped.
   bool _paused = false;
+  bool _listeningTimings = false;
+
+  void _setListeningTimings(bool listen) {
+    if (listen == _listeningTimings) return;
+    _listeningTimings = listen;
+    if (listen) {
+      SchedulerBinding.instance.addTimingsCallback(_timings);
+    } else {
+      SchedulerBinding.instance.removeTimingsCallback(_timings);
+    }
+  }
 
   void _timings(List<FrameTiming> timings) {
-    if (!_animate || !_ready || _failed) return;
+    if (_paused || !_animate || !_ready || _failed) return;
     for (final timing in timings) {
       _quality.recordFrame(timing.rasterDuration);
     }
@@ -341,6 +352,7 @@ class _WeatherMoodRendererState extends State<WeatherMoodRenderer> {
     if (paused != _paused) {
       _paused = paused;
       _lastTime = null;
+      _setListeningTimings(!paused);
       if (paused) {
         _cancelLoop();
       } else {
@@ -767,7 +779,7 @@ class _WeatherMoodRendererState extends State<WeatherMoodRenderer> {
   @override
   void dispose() {
     _cancelLoop();
-    SchedulerBinding.instance.removeTimingsCallback(_timings);
+    _setListeningTimings(false);
     _clock.stop();
     _repaint.dispose();
     // A pending picture owns its shader until rasterization finishes.

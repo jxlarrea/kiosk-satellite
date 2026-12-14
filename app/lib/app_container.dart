@@ -386,8 +386,9 @@ class AppContainer {
       nowPlaying: sendspin.nowPlaying,
       playerArtwork: sendspin.loadArtwork,
     );
-    // The library is opaque and full screen too, and so are the calendar
-    // and Now Playing when it does not share the screen.
+    // The library is opaque and full screen too, as are the calendar,
+    // alarms, timers, app launcher, intercom roster and Now Playing when it
+    // does not share the screen.
     musicLibrary.visible.addListener(
       () => browser.setCovered(
         'music library',
@@ -396,6 +397,21 @@ class AppContainer {
     );
     calendar.visible.addListener(
       () => browser.setCovered('calendar', covered: calendar.visible.value),
+    );
+    alarms.visible.addListener(
+      () => browser.setCovered('alarms', covered: alarms.visible.value),
+    );
+    voiceTimers.visible.addListener(
+      () => browser.setCovered('timers', covered: voiceTimers.visible.value),
+    );
+    launcher.visible.addListener(
+      () => browser.setCovered('app launcher', covered: launcher.visible.value),
+    );
+    intercom.rosterVisible.addListener(
+      () => browser.setCovered(
+        'intercom',
+        covered: intercom.rosterVisible.value,
+      ),
     );
     // A native dashboard opened over the page hides it too. With the page
     // left drawing under it, Flutter composites through an image view on

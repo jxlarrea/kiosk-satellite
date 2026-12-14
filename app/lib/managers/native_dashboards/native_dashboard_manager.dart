@@ -287,6 +287,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// from the remote admin or a link, keeps its close button.
   final compassPath = ValueNotifier<String?>(null);
 
+  /// Paths of the native dashboards the active Compass layout holds, with
+  /// the center dashboard first when the center is one. Empty in Classic.
+  final compassKeptPaths = ValueNotifier<List<String>>(const []);
+
   /// Every stored dashboard, by id.
   final dashboards = ValueNotifier<Map<String, NativeDashboard>>(const {});
 
@@ -1165,8 +1169,12 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       if (view != null) _show(d, view, homeViewPath);
       return true;
     }
-    openedAt = Stopwatch()..start();
-    _firstStateLogged = false;
+    if (!_keptViews.containsKey(d.id)) {
+      openedAt = Stopwatch()..start();
+      _firstStateLogged = false;
+    } else {
+      openedAt = null;
+    }
     _show(d, view, viewPath);
     current.value = d;
     return true;
@@ -1706,6 +1714,16 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       for (final p in _keptViews[d.id] ?? const <String>{})
         ...d.view(p).entityIds,
     ],
+    // Dashboards kept warm offstage for Compass stay subscribed so a swipe
+    // back shows current states without re-subscribing or rewriting cache.
+    for (final MapEntry(key: id, value: paths) in _keptViews.entries)
+      if (id != current.value?.id &&
+          id != home.value?.id &&
+          dashboards.value[id] != null) ...[
+        ...dashboards.value[id]!.dockEntityIds,
+        ...dashboards.value[id]!.viewVisibilityEntityIds,
+        for (final p in paths) ...dashboards.value[id]!.view(p).entityIds,
+      ],
     // The dashboard the screensaver shows, while it shows.
     if (screensaver.value case final d?) ...[
       ...d.view(screensaverViewPath.value).entityIds,
@@ -1850,6 +1868,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       keepOpen:
           current.value != null ||
           home.value != null ||
+          _keptViews.isNotEmpty ||
           editor.value != null ||
           screensaver.value != null,
     );
@@ -3077,8 +3096,13 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   StreamSubscription<NetworkStateChanged>? _network;
 
   void _reachMoved() {
+    final onScreen =
+        current.value != null ||
+        home.value != null ||
+        editor.value != null ||
+        screensaver.value != null;
     // Connected, or with nothing on screen that wants a connection.
-    if (socket.connected.value || !socket.running) {
+    if (!onScreen || socket.connected.value || !socket.running) {
       _unreachableGrace?.cancel();
       _unreachableGrace = null;
       haUnreachable.value = false;
@@ -3568,6 +3592,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     preview.dispose();
     current.dispose();
     viewPath.dispose();
+    compassPath.dispose();
+    compassKeptPaths.dispose();
     home.dispose();
     homeViewPath.dispose();
     words.dispose();
