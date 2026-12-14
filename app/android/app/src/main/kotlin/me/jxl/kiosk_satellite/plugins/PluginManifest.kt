@@ -742,7 +742,7 @@ class PluginManifest(val json: JSONObject) {
         const val MAX_SETTINGS = 50
         const val MAX_BUTTONS = 20
         /** A list counts as one setting. These bound its rows. */
-        const val MAX_LIST_FIELDS = 16
+        const val MAX_LIST_FIELDS = 32
         const val MAX_LIST_ITEMS = 32
         const val MAX_LIST_CHARS = 32 * 1024
         /** An action holds a few IDs, or a service call with its data. */

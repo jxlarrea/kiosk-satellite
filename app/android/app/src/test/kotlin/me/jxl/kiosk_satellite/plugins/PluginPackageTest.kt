@@ -163,6 +163,12 @@ class PluginPackageTest {
         fun field(index: Int, change: (JSONObject) -> Unit) = withItems { change(it.getJSONArray("fields").getJSONObject(index)) }
         PluginManifest(listManifest())
         rejects { PluginManifest(withItems { it.put("fields", org.json.JSONArray()) }) }
+        fun withFields(count: Int) = withItems { fields ->
+            val list = fields.getJSONArray("fields")
+            while (list.length() < count) list.put(JSONObject().put("key", "extra${list.length()}").put("type", "boolean").put("title", "Extra"))
+        }
+        PluginManifest(withFields(PluginManifest.MAX_LIST_FIELDS))
+        rejects { PluginManifest(withFields(PluginManifest.MAX_LIST_FIELDS + 1)) }
         rejects { PluginManifest(withItems { it.put("maxItems", 33) }) }
         PluginManifest(withItems { it.put("duplicate", true) })
         rejects { PluginManifest(withItems { it.put("duplicate", "yes") }) }
