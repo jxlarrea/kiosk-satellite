@@ -14548,6 +14548,45 @@ const calendarClock24h = SettingDef<bool>(
 
 /// The weather entity whose daily forecast goes on each day's header.
 /// Picked from the list, never typed.
+const calendarWeatherEntity = SettingDef<String>(
+  key: 'calendar.weather_entity',
+  type: SettingType.string,
+  defaultValue: '',
+  title: 'Weather',
+  description: 'Adds the forecast to each day.',
+  category: 'Calendar',
+  section: 'Display',
+);
+
+/// New event, the empty-hour slot in Day and Edit on an event. Off keeps
+/// the calendar read only on the touch screen.
+const calendarAllowEdit = SettingDef<bool>(
+  key: 'calendar.allow_edit',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Allow adding and editing events',
+  description: 'Adds New event and Edit to the calendar.',
+  category: 'Calendar',
+  section: 'Editing',
+);
+
+/// Delete on an event, apart from [calendarAllowEdit] so a shared kiosk
+/// can take new events without losing any.
+const calendarAllowDelete = SettingDef<bool>(
+  key: 'calendar.allow_delete',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Allow deleting events',
+  description: 'Adds Delete to each event.',
+  category: 'Calendar',
+  section: 'Editing',
+);
+
+/// Calendar > Ground Control Vision Match: the calendars of the people
+/// Face Recognition names at the kiosk stand out. Their chips get a ring,
+/// their lanes come first in Day, Up next is the person at the kiosk's and
+/// New event starts on their calendar. Nothing is hidden or saved.
+const calendarFaceFocus = SettingDef<bool>(
   key: 'calendar.face_focus',
   type: SettingType.boolean,
   defaultValue: true,

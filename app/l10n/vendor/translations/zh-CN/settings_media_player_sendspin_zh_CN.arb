@@ -15,5 +15,11 @@
   "mediaSendspinHint": "将此设备设为同步的 Music Assistant 播放器",
   "mediaFlac": "FLAC（无损）",
   "mediaOpus": "Opus（高效）",
-  "mediaPcm": "PCM（未压缩）"
+  "mediaPcm": "PCM（未压缩）",
+  "settingSendspinRequirePairingTitle": "需要配对",
+  "settingSendspinRequirePairingDescription": "只有已配对的 Sendspin 服务器才能在此设备上播放。开启前请先在 Music Assistant 中完成播放器配对。",
+  "mediaSendspinPairingTokenTitle": "配对令牌",
+  "mediaSendspinPairingTokenHint": "粘贴到 Music Assistant 的 Reconfigure Player 中以配对此播放器。",
+  "mediaSendspinPairingTokenStored": "已配对。粘贴到 Music Assistant 的 Reconfigure Player 中以配对其他服务器。",
+  "mediaSendspinPairedServer": "已与 {server} 配对。"
 }

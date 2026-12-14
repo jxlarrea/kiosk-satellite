@@ -15,5 +15,11 @@
   "mediaSendspinHint": "Rendi questo dispositivo un lettore Music Assistant sincronizzato",
   "mediaFlac": "FLAC (senza perdita)",
   "mediaOpus": "Opus (efficiente)",
-  "mediaPcm": "PCM (non compresso)"
+  "mediaPcm": "PCM (non compresso)",
+  "settingSendspinRequirePairingTitle": "Richiedi associazione",
+  "settingSendspinRequirePairingDescription": "Solo i server Sendspin associati possono riprodurre su questo dispositivo. Associa il lettore in Music Assistant prima di attivare questa opzione.",
+  "mediaSendspinPairingTokenTitle": "Token di associazione",
+  "mediaSendspinPairingTokenHint": "Incolla questo token in Reconfigure Player in Music Assistant per associare questo lettore.",
+  "mediaSendspinPairingTokenStored": "Associato. Incolla questo token in Reconfigure Player in Music Assistant per associare un altro server.",
+  "mediaSendspinPairedServer": "Associato a {server}."
 }

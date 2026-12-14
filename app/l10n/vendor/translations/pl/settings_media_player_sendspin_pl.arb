@@ -15,5 +15,11 @@
   "mediaSendspinHint": "Zmień to urządzenie w zsynchronizowany odtwarzacz Music Assistant",
   "mediaFlac": "FLAC (bezstratny)",
   "mediaOpus": "Opus (wydajny)",
-  "mediaPcm": "PCM (bez kompresji)"
+  "mediaPcm": "PCM (bez kompresji)",
+  "settingSendspinRequirePairingTitle": "Wymagaj parowania",
+  "settingSendspinRequirePairingDescription": "Tylko sparowane serwery Sendspin mogą odtwarzać na tym urządzeniu. Sparuj odtwarzacz w Music Assistant przed włączeniem tej opcji.",
+  "mediaSendspinPairingTokenTitle": "Token parowania",
+  "mediaSendspinPairingTokenHint": "Wklej w Reconfigure Player w Music Assistant, aby sparować ten odtwarzacz.",
+  "mediaSendspinPairingTokenStored": "Sparowano. Wklej w Reconfigure Player w Music Assistant, aby sparować kolejny serwer.",
+  "mediaSendspinPairedServer": "Sparowano z {server}."
 }

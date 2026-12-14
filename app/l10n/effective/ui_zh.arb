@@ -41878,7 +41878,7 @@
       ]
     }
   },
-  "settingSendspinRequirePairingTitle": "Require pairing",
+  "settingSendspinRequirePairingTitle": "需要配对",
   "@settingSendspinRequirePairingTitle": {
     "context": "Settings > Media Player > Sendspin Player",
     "description": "Setting label.",
@@ -41891,7 +41891,7 @@
       ]
     }
   },
-  "settingSendspinRequirePairingDescription": "Only paired Sendspin servers can play on this device. Pair the player in Music Assistant before turning this on.",
+  "settingSendspinRequirePairingDescription": "只有已配对的 Sendspin 服务器才能在此设备上播放。开启前请先在 Music Assistant 中完成播放器配对。",
   "@settingSendspinRequirePairingDescription": {
     "context": "Settings > Media Player > Sendspin Player",
     "description": "Help below this setting.",
@@ -41904,7 +41904,7 @@
       ]
     }
   },
-  "mediaSendspinPairingTokenTitle": "Pairing token",
+  "mediaSendspinPairingTokenTitle": "配对令牌",
   "@mediaSendspinPairingTokenTitle": {
     "context": "Settings > Media Player > Sendspin Player",
     "description": "Label for the read-only copyable Sendspin pairing token.",
@@ -41917,7 +41917,7 @@
       ]
     }
   },
-  "mediaSendspinPairingTokenHint": "Paste into Reconfigure Player in Music Assistant to pair this player.",
+  "mediaSendspinPairingTokenHint": "粘贴到 Music Assistant 的 Reconfigure Player 中以配对此播放器。",
   "@mediaSendspinPairingTokenHint": {
     "context": "Settings > Media Player > Sendspin Player",
     "description": "Help below the Sendspin pairing token before any server is paired.",
@@ -41930,7 +41930,7 @@
       ]
     }
   },
-  "mediaSendspinPairingTokenStored": "Paired. Paste into Reconfigure Player in Music Assistant to pair another server.",
+  "mediaSendspinPairingTokenStored": "已配对。粘贴到 Music Assistant 的 Reconfigure Player 中以配对其他服务器。",
   "@mediaSendspinPairingTokenStored": {
     "context": "Settings > Media Player > Sendspin Player",
     "description": "Help below the Sendspin pairing token when a pairing record is stored.",
@@ -41943,7 +41943,7 @@
       ]
     }
   },
-  "mediaSendspinPairedServer": "Paired with {server}.",
+  "mediaSendspinPairedServer": "已与 {server} 配对。",
   "@mediaSendspinPairedServer": {
     "context": "Settings > Media Player > Sendspin Player",
     "description": "Status below the Sendspin pairing token when connected to a paired server.",

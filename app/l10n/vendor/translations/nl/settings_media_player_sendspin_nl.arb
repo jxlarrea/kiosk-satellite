@@ -15,5 +15,11 @@
   "mediaSendspinHint": "Maak van dit apparaat een gesynchroniseerde Music Assistant-speler",
   "mediaFlac": "FLAC (verliesloos)",
   "mediaOpus": "Opus (efficiënt)",
-  "mediaPcm": "PCM (niet gecomprimeerd)"
+  "mediaPcm": "PCM (niet gecomprimeerd)",
+  "settingSendspinRequirePairingTitle": "Koppeling vereisen",
+  "settingSendspinRequirePairingDescription": "Alleen gekoppelde Sendspin-servers kunnen op dit apparaat afspelen. Koppel de speler eerst in Music Assistant voordat je dit inschakelt.",
+  "mediaSendspinPairingTokenTitle": "Koppelingstoken",
+  "mediaSendspinPairingTokenHint": "Plak dit token bij Reconfigure Player in Music Assistant om deze speler te koppelen.",
+  "mediaSendspinPairingTokenStored": "Gekoppeld. Plak dit token bij Reconfigure Player in Music Assistant om nog een server te koppelen.",
+  "mediaSendspinPairedServer": "Gekoppeld met {server}."
 }

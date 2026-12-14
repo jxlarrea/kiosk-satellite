@@ -15,5 +15,11 @@
   "mediaSendspinHint": "Convierte este dispositivo en un reproductor sincronizado de Music Assistant",
   "mediaFlac": "FLAC (sin pérdida)",
   "mediaOpus": "Opus (eficiente)",
-  "mediaPcm": "PCM (sin compresión)"
+  "mediaPcm": "PCM (sin compresión)",
+  "settingSendspinRequirePairingTitle": "Requerir emparejamiento",
+  "settingSendspinRequirePairingDescription": "Solo los servidores Sendspin emparejados pueden reproducir en este dispositivo. Empareja primero el reproductor en Music Assistant antes de activar esta opción.",
+  "mediaSendspinPairingTokenTitle": "Token de emparejamiento",
+  "mediaSendspinPairingTokenHint": "Pega este token en Reconfigure Player en Music Assistant para emparejar este reproductor.",
+  "mediaSendspinPairingTokenStored": "Emparejado. Pega este token en Reconfigure Player en Music Assistant para emparejar otro servidor.",
+  "mediaSendspinPairedServer": "Emparejado con {server}."
 }

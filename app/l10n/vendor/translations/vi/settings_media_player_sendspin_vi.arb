@@ -15,5 +15,11 @@
   "mediaSendspinHint": "Biến thiết bị này thành trình phát Music Assistant đồng bộ",
   "mediaFlac": "FLAC (không suy hao)",
   "mediaOpus": "Opus (hiệu quả cao)",
-  "mediaPcm": "PCM (không nén)"
+  "mediaPcm": "PCM (không nén)",
+  "settingSendspinRequirePairingTitle": "Yêu cầu ghép nối",
+  "settingSendspinRequirePairingDescription": "Chỉ các máy chủ Sendspin đã ghép nối mới có thể phát trên thiết bị này. Hãy ghép nối trình phát trong Music Assistant trước khi bật tùy chọn này.",
+  "mediaSendspinPairingTokenTitle": "Mã thông báo ghép nối",
+  "mediaSendspinPairingTokenHint": "Dán vào Reconfigure Player trong Music Assistant để ghép nối trình phát này.",
+  "mediaSendspinPairingTokenStored": "Đã ghép nối. Dán vào Reconfigure Player trong Music Assistant để ghép nối máy chủ khác.",
+  "mediaSendspinPairedServer": "Đã ghép nối với {server}."
 }

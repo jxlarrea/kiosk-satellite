@@ -1,8 +1,8 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "fc229e4b19b2a5a7a54d6b9dbaaa527b4784bd60",
-  "workingTree": true,
+  "revision": "fd15c2bdbf9ea63fb6c64a633c2b92323d23044a",
+  "workingTree": false,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
     "about_localization_en.arb": "392f1bf170bf4813161cd780bf14e68fbd3caa79e16699f6c5a7891529fdbe6a",
@@ -141,7 +141,7 @@
     "settings_media_player_now_playing_interface_en.arb": "a6e086c0356d43641487cd7bdabeff1ef4c85dfb8b701e5c9fda77b82ae7184c",
     "settings_media_player_now_playing_screensaver_en.arb": "3344934b66fddfc144b5a154b183fe22660ef7e376d3fa081839fbc7336f0397",
     "settings_media_player_picker_en.arb": "42ec3e6f91bee4bd316a6e6ac1d56040a309c5edbf1ccac3c90e59af1d87dab3",
-    "settings_media_player_sendspin_en.arb": "bb179909cfd4142e937858ad633d282bf937dd0c33ab7e56c1138203ac5da73b",
+    "settings_media_player_sendspin_en.arb": "5b77774e4bdc0af258d34fe3a4ee6379ea7df62bbdc2c3cc6583be9de871f7b8",
     "settings_media_player_sonos_en.arb": "daf0a51ab1dc951f25e3091c6ce8125abb0f98b18787a659530e94a79f86b68c",
     "settings_menu_en.arb": "38edc050fb68458838d35967fcdfc5f7616522b8694e1e04d543b01d9f6f09d6",
     "settings_navigation_en.arb": "39604a290ee35beac8228fc9434036d92d3d23c436ead69b7782ddc6eb5e1cf2",

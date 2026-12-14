@@ -41878,7 +41878,7 @@
       ]
     }
   },
-  "settingSendspinRequirePairingTitle": "Require pairing",
+  "settingSendspinRequirePairingTitle": "Вимагати сполучення",
   "@settingSendspinRequirePairingTitle": {
     "context": "Settings > Media Player > Sendspin Player",
     "description": "Setting label.",
@@ -41891,7 +41891,7 @@
       ]
     }
   },
-  "settingSendspinRequirePairingDescription": "Only paired Sendspin servers can play on this device. Pair the player in Music Assistant before turning this on.",
+  "settingSendspinRequirePairingDescription": "Відтворювати на цьому пристрої можуть лише сполучені сервери Sendspin. Сполучіть плеєр у Music Assistant перед увімкненням цього параметра.",
   "@settingSendspinRequirePairingDescription": {
     "context": "Settings > Media Player > Sendspin Player",
     "description": "Help below this setting.",
@@ -41904,7 +41904,7 @@
       ]
     }
   },
-  "mediaSendspinPairingTokenTitle": "Pairing token",
+  "mediaSendspinPairingTokenTitle": "Токен сполучення",
   "@mediaSendspinPairingTokenTitle": {
     "context": "Settings > Media Player > Sendspin Player",
     "description": "Label for the read-only copyable Sendspin pairing token.",
@@ -41917,7 +41917,7 @@
       ]
     }
   },
-  "mediaSendspinPairingTokenHint": "Paste into Reconfigure Player in Music Assistant to pair this player.",
+  "mediaSendspinPairingTokenHint": "Вставте у Reconfigure Player у Music Assistant, щоб сполучити цей плеєр.",
   "@mediaSendspinPairingTokenHint": {
     "context": "Settings > Media Player > Sendspin Player",
     "description": "Help below the Sendspin pairing token before any server is paired.",
@@ -41930,7 +41930,7 @@
       ]
     }
   },
-  "mediaSendspinPairingTokenStored": "Paired. Paste into Reconfigure Player in Music Assistant to pair another server.",
+  "mediaSendspinPairingTokenStored": "Сполучено. Вставте у Reconfigure Player у Music Assistant, щоб сполучити інший сервер.",
   "@mediaSendspinPairingTokenStored": {
     "context": "Settings > Media Player > Sendspin Player",
     "description": "Help below the Sendspin pairing token when a pairing record is stored.",
@@ -41943,7 +41943,7 @@
       ]
     }
   },
-  "mediaSendspinPairedServer": "Paired with {server}.",
+  "mediaSendspinPairedServer": "Сполучено з {server}.",
   "@mediaSendspinPairedServer": {
     "context": "Settings > Media Player > Sendspin Player",
     "description": "Status below the Sendspin pairing token when connected to a paired server.",

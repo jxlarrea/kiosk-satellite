@@ -15,5 +15,11 @@
   "mediaSendspinHint": "Зробити цей пристрій синхронізованим плеєром Music Assistant",
   "mediaFlac": "FLAC (без втрат)",
   "mediaOpus": "Opus (економний)",
-  "mediaPcm": "PCM (без стиснення)"
+  "mediaPcm": "PCM (без стиснення)",
+  "settingSendspinRequirePairingTitle": "Вимагати сполучення",
+  "settingSendspinRequirePairingDescription": "Відтворювати на цьому пристрої можуть лише сполучені сервери Sendspin. Сполучіть плеєр у Music Assistant перед увімкненням цього параметра.",
+  "mediaSendspinPairingTokenTitle": "Токен сполучення",
+  "mediaSendspinPairingTokenHint": "Вставте у Reconfigure Player у Music Assistant, щоб сполучити цей плеєр.",
+  "mediaSendspinPairingTokenStored": "Сполучено. Вставте у Reconfigure Player у Music Assistant, щоб сполучити інший сервер.",
+  "mediaSendspinPairedServer": "Сполучено з {server}."
 }

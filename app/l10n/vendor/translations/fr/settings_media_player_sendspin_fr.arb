@@ -15,5 +15,11 @@
   "mediaSendspinHint": "Faire de cet appareil un lecteur Music Assistant synchronisé",
   "mediaFlac": "FLAC (sans perte)",
   "mediaOpus": "Opus (efficace)",
-  "mediaPcm": "PCM (non compressé)"
+  "mediaPcm": "PCM (non compressé)",
+  "settingSendspinRequirePairingTitle": "Exiger l'appairage",
+  "settingSendspinRequirePairingDescription": "Seuls les serveurs Sendspin appairés peuvent lire de l'audio sur cet appareil. Appairez le lecteur dans Music Assistant avant d'activer cette option.",
+  "mediaSendspinPairingTokenTitle": "Jeton d'appairage",
+  "mediaSendspinPairingTokenHint": "Collez ce jeton dans Reconfigure Player dans Music Assistant pour appairer ce lecteur.",
+  "mediaSendspinPairingTokenStored": "Appairé. Collez ce jeton dans Reconfigure Player dans Music Assistant pour appairer un autre serveur.",
+  "mediaSendspinPairedServer": "Appairé avec {server}."
 }

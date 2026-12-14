@@ -15,5 +15,11 @@
   "mediaSendspinHint": "Verwandelt dieses Gerät in einen synchronisierten Music-Assistant-Player",
   "mediaFlac": "FLAC (verlustfrei)",
   "mediaOpus": "Opus (effizient)",
-  "mediaPcm": "PCM (unkomprimiert)"
+  "mediaPcm": "PCM (unkomprimiert)",
+  "settingSendspinRequirePairingTitle": "Kopplung erfordern",
+  "settingSendspinRequirePairingDescription": "Nur gekoppelte Sendspin-Server können auf diesem Gerät wiedergeben. Kopple den Player in Music Assistant, bevor du diese Option aktivierst.",
+  "mediaSendspinPairingTokenTitle": "Kopplungs-Token",
+  "mediaSendspinPairingTokenHint": "In Reconfigure Player in Music Assistant einfügen, um diesen Player zu koppeln.",
+  "mediaSendspinPairingTokenStored": "Gekoppelt. In Reconfigure Player in Music Assistant einfügen, um einen weiteren Server zu koppeln.",
+  "mediaSendspinPairedServer": "Mit {server} gekoppelt."
 }
