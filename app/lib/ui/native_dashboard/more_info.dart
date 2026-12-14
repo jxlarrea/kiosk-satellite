@@ -1982,7 +1982,8 @@ class _Swatches extends StatelessWidget {
 
 /// A climate entity's target temperature with steps down and up, and the
 /// room's temperature under it. Taps gather for a moment and go to Home
-/// Assistant as one call.
+/// Assistant as one call. A thermostat that holds a range shows its low and
+/// its high target, and the steps move the one tapped last.
 class _Thermostat extends StatefulWidget {
   const _Thermostat({
     required this.manager,
@@ -2012,33 +2013,42 @@ class _ThermostatState extends State<_Thermostat> {
     super.dispose();
   }
 
+  /// The end of a range the steps move.
+  String _end = ClimateTargetDraft.low;
+
+  String get _key => ClimateTargetDraft.isRange(widget.state)
+      ? _end
+      : ClimateTargetDraft.single;
+
   String _shown(double v) => ClimateTargetDraft.shown(widget.state, v);
 
   void _step(double by) {
     final s = widget.state;
-    final target = _draft.target(s);
+    final target = _draft.target(s, _key);
     if (s == null || target == null) return;
     widget.manager.feedback(TouchFeedback.tap, sound: widget.theme.tapSound);
-    _draft.set(s, target + by);
+    _draft.set(s, target + by, key: _key);
+  }
+
+  void _pick(String end) {
+    widget.manager.feedback(TouchFeedback.tap, sound: widget.theme.tapSound);
+    setState(() => _end = end);
   }
 
   @override
   Widget build(BuildContext context) {
     final t = widget.theme;
     final m = widget.manager;
-    final target = _draft.target(widget.state);
+    final range = ClimateTargetDraft.isRange(widget.state);
+    final target = _draft.target(widget.state, _key);
     final current = ClimateTargetDraft.number(
       widget.state,
       'current_temperature',
     );
     final step = ClimateTargetDraft.step(widget.state);
     final off = widget.state == null || widget.state!.unavailable;
-    final setName = m.serviceName(
-      'climate',
-      'set_temperature',
-      'Target temperature',
-      field: 'temperature',
-    );
+    final setName = climateTargetName(m, _key);
+    final targetStyle = TextStyle(fontSize: 48, height: 1, color: t.text);
     Widget stepButton(IconData icon, double by) => Semantics(
       button: true,
       label: target == null ? setName : '$setName ${_shown(target + by)}',
@@ -2066,12 +2076,30 @@ class _ThermostatState extends State<_Thermostat> {
             mainAxisSize: MainAxisSize.min,
             children: [
               stepButton(Icons.remove, -step),
-              const SizedBox(width: 20),
-              Text(
-                target == null ? '' : _shown(target),
-                style: TextStyle(fontSize: 48, height: 1, color: t.text),
-              ),
-              const SizedBox(width: 20),
+              SizedBox(width: range ? 8 : 20),
+              if (range)
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: ClimateRangeTargets(
+                      manager: m,
+                      state: widget.state,
+                      low: _draft.target(widget.state, ClimateTargetDraft.low),
+                      high: _draft.target(
+                        widget.state,
+                        ClimateTargetDraft.high,
+                      ),
+                      picked: _end,
+                      onPick: off ? null : _pick,
+                      style: targetStyle,
+                      muted: t.muted,
+                      gap: 24,
+                    ),
+                  ),
+                )
+              else
+                Text(target == null ? '' : _shown(target), style: targetStyle),
+              SizedBox(width: range ? 8 : 20),
               stepButton(Icons.add, step),
             ],
           ),

@@ -8380,6 +8380,53 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a climate entity with a range steps the target picked', (
+      tester,
+    ) async {
+      manager.open('office');
+      manager.entities.applyCompressed({
+        'a': {
+          'climate.office': {
+            's': 'heat_cool',
+            'a': {
+              'friendly_name': 'Office',
+              'target_temp_low': 20.0,
+              'target_temp_high': 24.0,
+              'current_temperature': 22.5,
+              'target_temp_step': 0.5,
+              'hvac_modes': ['off', 'heat_cool'],
+            },
+          },
+        },
+      });
+      await pumpScreen(tester, const Size(1280, 800));
+      manager.showMoreInfo('climate.office');
+      await tester.pumpAndSettle();
+      expect(find.text('20.0°'), findsOneWidget);
+      expect(find.text('24.0°'), findsOneWidget);
+      expect(find.text('Lower target temperature'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pump();
+      expect(find.text('20.5°'), findsOneWidget);
+      // The high target takes the steps once tapped, and both ends go to
+      // Home Assistant in one call.
+      await tester.tap(find.text('24.0°'));
+      await tester.pump();
+      expect(find.text('Upper target temperature'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pump();
+      expect(find.text('25.0°'), findsOneWidget);
+      expect(socket.calls, isEmpty);
+      await tester.pump(const Duration(seconds: 1));
+      expect(socket.calls, [
+        'climate.set_temperature climate.office '
+            '{target_temp_low: 20.5, target_temp_high: 25.0}',
+      ]);
+      expect(tester.takeException(), isNull);
+    });
+
     for (final size in const [
       Size(787, 393),
       Size(390, 844),
@@ -8917,6 +8964,236 @@ void main() {
         expect(manager.haUnreachable.value, isTrue);
       },
     );
+
+    // A thermostat in heat and cool: no single target, a low and a high.
+    void seedRange() => manager.entities.applyCompressed({
+      'a': {
+        'climate.office': {
+          's': 'heat_cool',
+          'a': {
+            'friendly_name': 'Office',
+            'temperature': null,
+            'target_temp_low': 20.0,
+            'target_temp_high': 24.0,
+            'current_temperature': 22.5,
+            'target_temp_step': 0.5,
+            'min_temp': 7,
+            'max_temp': 35,
+            'hvac_action': 'idle',
+            'hvac_modes': ['off', 'heat', 'cool', 'heat_cool'],
+          },
+        },
+      },
+    });
+
+    testWidgets('the thermostat card holds a low and a high target', (
+      tester,
+    ) async {
+      await tester.runAsync(() => manager.put(dialsDoc()));
+      manager.open('dials');
+      seedDials();
+      seedRange();
+      await pumpScreen(tester, const Size(1280, 1000));
+      final card = find.byType(ThermostatCard);
+      Finder shown(String text) =>
+          find.descendant(of: card, matching: find.text(text));
+      final plus = find.descendant(of: card, matching: find.byIcon(Icons.add));
+      final minus = find.descendant(
+        of: card,
+        matching: find.byIcon(Icons.remove),
+      );
+      expect(shown('20.0°'), findsOneWidget);
+      expect(shown('24.0°'), findsOneWidget);
+      expect(shown('22.5°'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Lower target temperature 20.0°'),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel('Upper target temperature 24.0°'),
+        findsOneWidget,
+      );
+      // The steps move the low target to begin with, and both go to Home
+      // Assistant.
+      await tester.tap(plus);
+      await tester.pump();
+      expect(shown('20.5°'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
+      // A tap on the high target gives it the steps.
+      await tester.tap(shown('24.0°'));
+      await tester.pump();
+      await tester.tap(minus);
+      await tester.pump();
+      expect(shown('23.5°'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
+      expect(socket.calls, [
+        'climate.set_temperature climate.office '
+            '{target_temp_low: 20.5, target_temp_high: 24.0}',
+        'climate.set_temperature climate.office '
+            '{target_temp_low: 20.5, target_temp_high: 23.5}',
+      ]);
+      // The low target stops at the high one.
+      socket.calls.clear();
+      await tester.tap(shown('20.5°'));
+      await tester.pump();
+      for (var i = 0; i < 9; i++) {
+        await tester.tap(plus);
+        await tester.pump();
+      }
+      expect(shown('23.5°'), findsNWidgets(2));
+      await tester.pump(const Duration(seconds: 1));
+      expect(socket.calls, [
+        'climate.set_temperature climate.office '
+            '{target_temp_low: 23.5, target_temp_high: 23.5}',
+      ]);
+      // A touch on the ring moves the nearer target, here the high one to
+      // 28°, three quarters of the way from 7° to 35°.
+      socket.calls.clear();
+      final dial = tester.getRect(
+        find.descendant(
+          of: card,
+          matching: find.byWidgetPredicate(
+            (w) => w is CustomPaint && w.painter is DialPainter,
+          ),
+        ),
+      );
+      final angle = (135 + 270 * .75) * math.pi / 180;
+      await tester.tapAt(
+        dial.center +
+            Offset(math.cos(angle), math.sin(angle)) * (dial.width / 2 - 12),
+      );
+      await tester.pump(const Duration(milliseconds: 10));
+      expect(socket.calls, [
+        'climate.set_temperature climate.office '
+            '{target_temp_low: 23.5, target_temp_high: 28.0}',
+      ]);
+      expect(tester.takeException(), isNull);
+    });
+
+    // A compact card with no features is one row of the grid tall, and one
+    // with a dropdown has a taller row than one with buttons.
+    for (final size in const [Size(787, 393), Size(1280, 1000)]) {
+      for (final features in const [
+        <Map<String, Object?>>[],
+        [
+          {'type': 'climate-hvac-modes'},
+        ],
+        [
+          {'type': 'climate-hvac-modes'},
+          {'type': 'climate-fan-modes', 'style': 'icons'},
+        ],
+      ]) {
+        testWidgets(
+          'a compact thermostat with ${features.length} features fits at $size',
+          (tester) async {
+            final doc = (jsonDecode(jsonEncode(dialsDoc())) as Map)
+                .cast<String, Object?>();
+            final cards =
+                ((((doc['views'] as List).first as Map)['sections'] as List)
+                            .first
+                        as Map)['cards']
+                    as List;
+            cards[1] = <String, Object?>{
+              'type': 'thermostat',
+              'entity': 'climate.office',
+              'layout': 'compact',
+              'features': features,
+            };
+            await tester.runAsync(() => manager.put(doc));
+            manager.open('dials');
+            seedDials();
+            manager.entities.applyCompressed({
+              'a': {
+                'climate.office': {
+                  's': 'heat',
+                  'a': {
+                    'friendly_name': 'Office',
+                    'temperature': 21.0,
+                    'current_temperature': 19.5,
+                    'hvac_modes': ['off', 'heat'],
+                    'fan_modes': ['auto', 'low'],
+                    'fan_mode': 'auto',
+                  },
+                },
+              },
+            });
+            await pumpScreen(tester, size);
+            expect(tester.takeException(), isNull);
+            if (features.isEmpty) {
+              // Its one row sits in the middle of the card.
+              final card = tester.getRect(find.byType(ThermostatCard));
+              final minus = tester.getRect(
+                find.descendant(
+                  of: find.byType(ThermostatCard),
+                  matching: find.byIcon(Icons.remove),
+                ),
+              );
+              expect(minus.center.dy, closeTo(card.center.dy, .01));
+            }
+          },
+        );
+      }
+    }
+
+    testWidgets('a compact thermostat holds a low and a high target', (
+      tester,
+    ) async {
+      final doc = (jsonDecode(jsonEncode(dialsDoc())) as Map)
+          .cast<String, Object?>();
+      final cards =
+          ((((doc['views'] as List).first as Map)['sections'] as List).first
+                  as Map)['cards']
+              as List;
+      cards[1] = <String, Object?>{
+        'type': 'thermostat',
+        'entity': 'climate.office',
+        'layout': 'compact',
+        'features': [
+          {'type': 'climate-hvac-modes', 'style': 'icons'},
+        ],
+      };
+      await tester.runAsync(() => manager.put(doc));
+      manager.open('dials');
+      seedDials();
+      seedRange();
+      await pumpScreen(tester, const Size(1280, 1000));
+      final card = find.byType(ThermostatCard);
+      Finder shown(String text) =>
+          find.descendant(of: card, matching: find.text(text));
+      expect(shown('20.0°'), findsOneWidget);
+      expect(shown('24.0°'), findsOneWidget);
+      await tester.tap(shown('24.0°'));
+      await tester.pump();
+      await tester.tap(
+        find.descendant(of: card, matching: find.byIcon(Icons.add)),
+      );
+      await tester.pump();
+      expect(shown('24.5°'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
+      expect(socket.calls, [
+        'climate.set_temperature climate.office '
+            '{target_temp_low: 20.0, target_temp_high: 24.5}',
+      ]);
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final size in const [
+      Size(787, 393),
+      Size(390, 844),
+      Size(1280, 800),
+    ]) {
+      testWidgets('a thermostat with a range fits at $size', (tester) async {
+        await tester.runAsync(() => manager.put(dialsDoc()));
+        manager.open('dials');
+        seedDials();
+        seedRange();
+        await pumpScreen(tester, size);
+        expect(find.byType(ThermostatCard), findsOneWidget);
+        manager.showMoreInfo('climate.office');
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     for (final size in const [
       Size(787, 393),
