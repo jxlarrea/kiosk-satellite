@@ -127,6 +127,27 @@ abstract final class Woods {
   static WoodSpec card({required bool dark}) => dark ? cardDark : cardLight;
 }
 
+/// Whether a picture becomes an image at once, with `toImageSync`. Not on
+/// the legacy renderer: two such images drawn back to back as image
+/// shaders, as a panel's shadow and its wood are, crash the app there. The
+/// UI thread compares the two through the raster thread's resource cache
+/// while the raster thread uses it (flutter/flutter#195888). An image from
+/// `toImage` is safe there and comes a frame or two later, so the wood is
+/// its plain color and has no shadow until then.
+final bool _imagesAtOnce = ui.ImageFilter.isShaderFilterSupported;
+
+/// [picture] as an image of [width] by [height] pixels from `toImage`.
+/// Null when it could not be drawn. The picture is disposed.
+Future<ui.Image?> _imageLater(ui.Picture picture, int width, int height) async {
+  try {
+    return await picture.toImage(width, height);
+  } catch (_) {
+    return null;
+  } finally {
+    picture.dispose();
+  }
+}
+
 /// The boards the Wood skin draws with: each drawn once by the shader into
 /// a picture and kept, the page at the screen's size and the sheet its
 /// cards are cut from. Listeners hear when the shader has loaded, so what
@@ -135,6 +156,11 @@ class WoodBoards extends ChangeNotifier {
   ui.FragmentProgram? _program;
   bool _loading = false;
   final _boards = <(WoodSpec, int, int), ui.Image>{};
+
+  /// The boards on their way from `toImage`. [_forgotten] counts the runs
+  /// of [forget], so a board that arrives after one is let go.
+  final _drawing = <(WoodSpec, int, int)>{};
+  var _forgotten = 0;
 
   /// The boards kept, the newest last: a page and a sheet for the screen
   /// and for the remote admin's preview.
@@ -163,8 +189,9 @@ class WoodBoards extends ChangeNotifier {
     }());
   }
 
-  /// The board [spec] at [size] logical pixels, [ratio] pixels each, or
-  /// null until the shader has loaded.
+  /// The board [spec] at [size] logical pixels, [ratio] pixels each. Null
+  /// until the shader has loaded. On the legacy renderer also null until
+  /// the board is drawn.
   ui.Image? board(WoodSpec spec, Size size, double ratio) {
     final program = _program;
     if (program == null) {
@@ -176,6 +203,7 @@ class WoodBoards extends ChangeNotifier {
     final key = (spec, w, h);
     var image = _boards.remove(key);
     if (image == null) {
+      if (_drawing.contains(key)) return null;
       final shader = program.fragmentShader();
       var i = 0;
       void set(double v) => shader.setFloat(i++, v);
@@ -204,15 +232,41 @@ class WoodBoards extends ChangeNotifier {
         Paint()..shader = shader,
       );
       final picture = recorder.endRecording();
+      if (!_imagesAtOnce) {
+        _drawing.add(key);
+        final forgotten = _forgotten;
+        unawaited(() async {
+          final drawn = await _imageLater(picture, w, h);
+          _drawing.remove(key);
+          if (drawn == null) return;
+          if (forgotten == _forgotten) {
+            _keepBoard(key, drawn);
+          } else {
+            drawn.dispose();
+          }
+          notifyListeners();
+        }());
+        shader.dispose();
+        return null;
+      }
       image = picture.toImageSync(w, h);
       picture.dispose();
       shader.dispose();
-      while (_boards.length >= _keep) {
-        _boards.remove(_boards.keys.first)!.dispose();
-      }
+    }
+    return _keepBoard(key, image);
+  }
+
+  /// Keeps [image] as the newest board and lets the oldest go.
+  ui.Image _keepBoard((WoodSpec, int, int) key, ui.Image image) {
+    _boards.remove(key)?.dispose();
+    while (_boards.length >= _keep) {
+      _boards.remove(_boards.keys.first)!.dispose();
     }
     return _boards[key] = image;
   }
+
+  /// A shadow has arrived from `toImage`: the panels draw again.
+  void _shadowDrawn() => notifyListeners();
 
   /// Lets go of every board and shadow, as when the dashboards change
   /// skin.
@@ -221,6 +275,7 @@ class WoodBoards extends ChangeNotifier {
       image.dispose();
     }
     _boards.clear();
+    _forgotten++;
     _WoodShadow.forget();
   }
 }
@@ -399,49 +454,74 @@ class _WoodShadow {
 
   static final _kept = <(double, double, double), _WoodShadow>{};
 
+  /// The shadows on their way from `toImage`. [_forgotten] counts the
+  /// runs of [forget], so a shadow that arrives after one is let go.
+  static final _drawing = <(double, double, double)>{};
+  static var _forgotten = 0;
+
   static void forget() {
     for (final s in _kept.values) {
       s.image.dispose();
     }
     _kept.clear();
+    _forgotten++;
   }
 
   /// The shadow of a panel with corners of [radius], [raised] above the
   /// page: a tight one where it meets the page and a soft one that falls
-  /// down and to the right, away from the light.
-  static _WoodShadow of(double radius, double raised, double ratio) =>
-      _kept.putIfAbsent((radius, raised, ratio), () {
-        final blur = 10 * raised;
-        final offset = Offset(1.5 * raised, 4 * raised);
-        // CSS blurs by radius, Flutter by sigma.
-        double sigma(double blur) => blur * .57735 + .5;
-        final reach = (blur * 2 + offset.distance).ceilToDouble();
-        final inner = radius + (sigma(blur) * 2.5 + offset.dy).ceilToDouble();
-        final side = (reach + inner) * 2 + _flat;
-        final panel = RRect.fromRectAndRadius(
-          Rect.fromLTWH(reach, reach, inner * 2 + _flat, inner * 2 + _flat),
-          Radius.circular(radius),
-        );
-        final recorder = ui.PictureRecorder();
-        final canvas = Canvas(recorder)..scale(ratio);
-        canvas.drawRRect(
-          panel.shift(const Offset(0, 1)),
-          Paint()
-            ..color = const Color(0x59000000)
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma(2)),
-        );
-        canvas.drawRRect(
-          panel.shift(offset),
-          Paint()
-            ..color = const Color(0x4D000000)
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma(blur)),
-        );
-        final picture = recorder.endRecording();
-        final pixels = (side * ratio).ceil();
-        final image = picture.toImageSync(pixels, pixels);
-        picture.dispose();
-        return _WoodShadow._(image, ratio, reach, inner);
-      });
+  /// down and to the right, away from the light. Null on the legacy
+  /// renderer until it is drawn.
+  static _WoodShadow? of(double radius, double raised, double ratio) {
+    final key = (radius, raised, ratio);
+    final kept = _kept[key];
+    if (kept != null || _drawing.contains(key)) return kept;
+    final blur = 10 * raised;
+    final offset = Offset(1.5 * raised, 4 * raised);
+    // CSS blurs by radius, Flutter by sigma.
+    double sigma(double blur) => blur * .57735 + .5;
+    final reach = (blur * 2 + offset.distance).ceilToDouble();
+    final inner = radius + (sigma(blur) * 2.5 + offset.dy).ceilToDouble();
+    final side = (reach + inner) * 2 + _flat;
+    final panel = RRect.fromRectAndRadius(
+      Rect.fromLTWH(reach, reach, inner * 2 + _flat, inner * 2 + _flat),
+      Radius.circular(radius),
+    );
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder)..scale(ratio);
+    canvas.drawRRect(
+      panel.shift(const Offset(0, 1)),
+      Paint()
+        ..color = const Color(0x59000000)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma(2)),
+    );
+    canvas.drawRRect(
+      panel.shift(offset),
+      Paint()
+        ..color = const Color(0x4D000000)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma(blur)),
+    );
+    final picture = recorder.endRecording();
+    final pixels = (side * ratio).ceil();
+    if (_imagesAtOnce) {
+      final image = picture.toImageSync(pixels, pixels);
+      picture.dispose();
+      return _kept[key] = _WoodShadow._(image, ratio, reach, inner);
+    }
+    _drawing.add(key);
+    final forgotten = _forgotten;
+    unawaited(() async {
+      final drawn = await _imageLater(picture, pixels, pixels);
+      _drawing.remove(key);
+      if (drawn == null) return;
+      if (forgotten == _forgotten) {
+        _kept[key] = _WoodShadow._(drawn, ratio, reach, inner);
+      } else {
+        drawn.dispose();
+      }
+      woodBoards._shadowDrawn();
+    }());
+    return null;
+  }
 
   /// Draws the shadow around a panel of [size] at the canvas's origin, as
   /// one mesh of eight pieces: the corners as they are and the edges
@@ -560,7 +640,7 @@ class WoodPanelPainter extends CustomPainter {
         radius.bottomLeft.x,
         radius.bottomRight.x,
       ].reduce(math.max);
-      _WoodShadow.of(round, raised, ratio).paint(canvas, size);
+      _WoodShadow.of(round, raised, ratio)?.paint(canvas, size);
     }
     final own = stain;
     final wood = Paint();
