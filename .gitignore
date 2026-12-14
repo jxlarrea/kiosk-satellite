@@ -31,5 +31,5 @@ app/android/ground_control_client.properties
 .playwright-mcp/
 .internal/
 benchmarks/
-
+GEMINI.md
 AGENTS.md
