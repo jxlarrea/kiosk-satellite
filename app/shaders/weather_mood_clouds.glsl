@@ -16,6 +16,7 @@
       float end=2.54/ray.y;
       float stride=(end-start)/float(CLOUD_STEPS);
       cloudFootprint=stride*2.1;
+      float steps=cloudSteps();
       float lit=0.,height=0.;
       float fair=(1.-wet)*(1.-snowfall)*(1.-effects.w)*(1.-fog)*(1.-smoothstep(.20,.50,storm));
       float backlight=exp(-dot(toSun,toSun)/.34);
@@ -24,6 +25,7 @@
       float dither=fract(52.9829189*fract(dot(pixel,vec2(.06711056,.00583715))));
       if(weather.x>=.001) {
         for(int i=0;i<CLOUD_STEPS;i++) {
+          if(float(i)>=steps) break;
           float offset=fract(dither+float(i)*.618034);
 #ifndef CLOUD_LOW_NOISE
           // With closely spaced samples, less jitter keeps fine edges crisp.
@@ -35,7 +37,7 @@
             // Accumulate the visible height and sunlight with the same
             // weights as opacity. The colors only need mixing once per ray.
             float shade=density(p+sunDir*.16);
-            float alpha=1.-exp(-d*stride*3.2);
+            float alpha=cloudOpacity(d,stride,steps-float(i));
             float weight=transmission*alpha;
             height+=weight*(p.y-1.16);
             lit+=weight*exp(-shade*1.55);
@@ -49,6 +51,9 @@
       float cover=1.-transmission;
       vec3 base=mix(vec3(.27,.33,.41),vec3(.465,.54,.635),fair);
       base=mix(base,vec3(.39,.38,.49),twilight*fair);
+      // Keep the shaded side of thin daytime clouds cool across the whole sky.
+      float cloudyDay=thinClouds*(1.-weather.y)*(1.-twilight);
+      base=mix(base,vec3(.39,.447,.52),cloudyDay);
       vec3 ambient=base*cover+vec3(.23,.21,.18)*height;
       vec3 sunlight=mix(vec3(1.,.96,.88),vec3(1.,.57,.27),twilight);
       // The brightest edges are thin clouds close to the light source.

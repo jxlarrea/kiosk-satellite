@@ -108,6 +108,9 @@ class WeatherMoodScene {
   /// How far wind has carried each cumulus from its resting spot.
   final _carried = [0.0, 0.0, 0.0];
   double twilight = 0, _targetTwilight = 0;
+  // Fade the thinner layer with the weather. Inferring it from
+  // cloud cover would also thin the clouds on the way from clear to rain.
+  double thinClouds = 0, _targetThinClouds = 0;
   double _stormStart = 18, _strikeTime = 1.2, _nextStrike = 1.2;
   int _strikeId = -1;
 
@@ -131,10 +134,12 @@ class WeatherMoodScene {
     }
     _target = next;
     _targetTwilight = twilight.clamp(0.0, 1.0);
+    _targetThinClouds = this.condition == 'cloudy' ? 1 : 0;
     if (!lightning) values[7] = 0;
     if (immediate) {
       values = [...next];
       this.twilight = _targetTwilight;
+      thinClouds = _targetThinClouds;
       _carried.fillRange(0, _carried.length, 0);
     }
   }
@@ -144,6 +149,7 @@ class WeatherMoodScene {
     final easing = math.min(1, dt * 1.1);
     time += dt;
     twilight += (_targetTwilight - twilight) * easing;
+    thinClouds += (_targetThinClouds - thinClouds) * easing;
     for (var i = 0; i < values.length; i++) {
       values[i] += (_target[i] - values[i]) * easing;
     }

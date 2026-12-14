@@ -13,13 +13,15 @@ void main() {
   float start=1.16/ray.y;
   float stride=(2.54/ray.y-start)/float(CLOUD_STEPS);
   cloudFootprint=stride*2.1;
+  float steps=cloudSteps();
   float transmission=1.,weight=0.,height=0.;
   if(weather.x>=.001) {
     for(int i=0;i<CLOUD_STEPS;i++) {
+      if(float(i)>=steps) break;
       vec3 p=ray*(start+(float(i)+.5)*stride);
       float d=density(p);
       if(d>.005) {
-        float alpha=1.-exp(-d*stride*3.2);
+        float alpha=cloudOpacity(d,stride,steps-float(i));
         weight+=transmission*alpha;
         height+=transmission*alpha*p.y;
         transmission*=1.-alpha;

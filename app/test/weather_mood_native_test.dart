@@ -42,6 +42,7 @@ void main() {
         );
         expect(scene.values.length, 10);
         expect(scene.values[1], night ? 1 : 0);
+        expect(scene.thinClouds, condition == 'cloudy' ? 1 : 0);
         expect(
           scene.values.every((v) => v.isFinite && v >= 0 && v <= 1),
           isTrue,
@@ -63,6 +64,40 @@ void main() {
     expect(scene.condition, 'snowy');
     expect(scene.values[4], 1);
     expect(scene.values[1], 1);
+  });
+
+  test('the thinner cloud layer follows the forecast across day and night', () {
+    final scene = WeatherMoodScene();
+    void show(
+      String condition, {
+      double twilight = 0,
+      bool night = false,
+      bool snap = false,
+    }) => scene.update(
+      condition: condition,
+      night: night,
+      twilight: twilight,
+      lightning: false,
+      immediate: snap,
+    );
+
+    show('cloudy', twilight: 1, snap: true);
+    expect(scene.thinClouds, 1);
+    show('cloudy', night: true);
+    scene.advance(.1);
+    expect(scene.twilight, inExclusiveRange(0, 1));
+    expect(scene.thinClouds, 1);
+    show('cloudy', twilight: .25, snap: true);
+    expect(scene.thinClouds, 1);
+    show('partlycloudy');
+    scene.advance(.1);
+    expect(scene.thinClouds, inExclusiveRange(0, 1));
+    show('partlycloudy', snap: true);
+    show('rainy');
+    for (var i = 0; i < 25; i++) {
+      scene.advance(.1);
+      expect(scene.thinClouds, 0);
+    }
   });
 
   test('weather transitions gradually and lightning stops immediately', () {
@@ -479,9 +514,40 @@ void main() {
     final clouds = await render('cloudy', false, lowPower: false);
     expect(clouds, isNot(equals(clear)));
     expect(luminance(clouds, 320, 180), greaterThan(20));
+    // At the start of the animation, the upper sky gets brighter toward
+    // the sun on the right. A vignette would darken the middle instead.
+    for (final sky in [clouds, await render('cloudy', false)]) {
+      var totalLight = 0.0;
+      var samples = 0;
+      final upperSky = [0.0, 0.0, 0.0];
+      for (var y = 0; y < 360; y += 8) {
+        for (var x = 0; x < 640; x += 8) {
+          final i = (y * 640 + x) * 4;
+          final background = Color.fromARGB(
+            255,
+            sky[i],
+            sky[i + 1],
+            sky[i + 2],
+          );
+          final light = background.computeLuminance();
+          totalLight += light;
+          samples++;
+          if (y < 160 && x >= 8 && x < 632) {
+            upperSky[(x - 8) ~/ 208] += light;
+          }
+        }
+      }
+      expect(totalLight / samples, greaterThan(.34));
+      expect(upperSky[1], greaterThan(upperSky[0]));
+      expect(upperSky[2], greaterThan(upperSky[1]));
+    }
     for (final condition in weatherMoodConditions) {
       for (final isNight in [false, true]) {
         final pixels = await render(condition, isNight);
+        if (condition == 'cloudy' && isNight) {
+          // The moon shows through the thin layer but stays muted.
+          expect(luminance(pixels, 538, 86), inExclusiveRange(110, 280));
+        }
         expect(
           luminance(pixels, 320, 180),
           greaterThan(0),

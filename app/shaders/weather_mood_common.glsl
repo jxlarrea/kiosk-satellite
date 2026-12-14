@@ -6,8 +6,7 @@ uniform float snowfall;
 uniform vec4 effects;
 uniform float storm;
 uniform float windTime;
-uniform float flash;
-uniform vec2 flashPosition;
+uniform float thinClouds;
 uniform float twilight;
 // Offsets a band rendered on its own so it lines up with the full image.
 uniform vec2 tileOffset;
@@ -19,6 +18,17 @@ uniform vec4 cumulusCopy;
 uniform sampler2D noiseMap;
 out vec4 fragColor;
     float cloudFootprint;
+#ifdef CLOUD_STEPS
+    // The Cloudy layer is half as deep at all hours. Both passes keep
+    // their original sample spacing as the layer thins.
+    float cloudSteps() {
+      return float(CLOUD_STEPS)*(1.-.5*thinClouds);
+    }
+    // Fade the last sample during transitions to avoid visible jumps.
+    float cloudOpacity(float d,float stride,float remaining) {
+      return 1.-exp(-d*stride*3.2*min(1.,remaining));
+    }
+#endif
     vec2 weatherLightCenter(float aspect) {
       return vec2(.34*aspect,mix(.76,.28,twilight));
     }
@@ -104,5 +114,6 @@ out vec4 fragColor;
       float threshold=mix(.70,.38,weather.x);
       threshold+=.085*(1.-smoothstep(.10,.45,weather.x));
       float overcast=smoothstep(threshold,threshold+.118,shape)*band*mix(2.8,3.5,weather.x)*smoothstep(0.,.12,weather.x);
+      overcast*=1.-.625*thinClouds;
       return mix(sparse,overcast,smoothstep(.10,.40,weather.x));
     }

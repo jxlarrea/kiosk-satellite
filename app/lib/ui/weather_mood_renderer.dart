@@ -442,6 +442,7 @@ class _WeatherMoodRendererState extends State<WeatherMoodRenderer> {
       _scene.windTime,
       _scene.lightning,
       _scene.twilight,
+      _scene.thinClouds,
       _scene.cumulusUniforms,
     );
     try {
@@ -953,13 +954,14 @@ class _Frame {
     this.windTime,
     this.lightning,
     this.twilight,
+    this.thinClouds,
     this.cumulus,
   );
   final List<double> values;
 
   /// The cumulusSlide and cumulusCopy uniforms, padded to two vec4s.
   final List<double> cumulus;
-  final double time, windTime, twilight;
+  final double time, windTime, twilight, thinClouds;
   final WeatherMoodLightning lightning;
 
   /// Matches the sky shader's slow breathing of the sun's halo.
@@ -1005,16 +1007,13 @@ class _Frame {
       ..setFloat(11, values[8])
       ..setFloat(12, values[9])
       ..setFloat(13, windTime)
-      // The painter draws lightning over the cached clouds on every frame.
-      ..setFloat(14, 0)
-      ..setFloat(15, lightning.x)
-      ..setFloat(16, 1 - (lightning.y + .20))
-      ..setFloat(17, twilight)
-      ..setFloat(18, offset.dx)
-      ..setFloat(19, offset.dy);
+      ..setFloat(14, thinClouds)
+      ..setFloat(15, twilight)
+      ..setFloat(16, offset.dx)
+      ..setFloat(17, offset.dy);
     if (clouds) {
       for (var i = 0; i < cumulus.length; i++) {
-        shader.setFloat(20 + i, cumulus[i]);
+        shader.setFloat(18 + i, cumulus[i]);
       }
     }
   }
