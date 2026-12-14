@@ -87,7 +87,7 @@ A setting with a number has a minus and a plus button around it. Tap the number 
 | Group | Cards |
 | --- | --- |
 | Controls | Tile, Pill, Light, Thermostat, Cover, Button and Mini media player |
-| Information | Sensor, Statistic, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Calendar, Camera, Glance, Badges, Map and Template |
+| Information | Sensor, Statistic, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Calendar, Energy flow, Camera, Glance, Badges, Map and Template |
 | Layout | Heading, Separator, Navigation, Picture, Markdown, Stack, Grid, Swipe, Tabs and Popup |
 
 Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout.
@@ -288,6 +288,47 @@ A **Calendar** card, under **Information** in **Add card**, shows the coming eve
 
 In a dashboard's code the card is `type: calendar` with `layout` (`agenda`, `up-next`, `week` or `compact`), `calendars`, `days`, `events`, `show_location`, `title` and `calendar_view`.
 
+### Energy flow card
+
+An **Energy flow** card, under **Information** in **Add card**, shows live power between the grid, solar, a battery, your home and single devices. It reads power sensors in W or kW and needs at least one for the grid, solar or the battery. A part with no sensor is left out.
+
+**Layout** picks how the card shows:
+
+| Layout | What it shows |
+| --- | --- |
+| Flow | A diagram. Solar is on top, the grid on the left, home on the right and the battery under it. A dot moves along each line that carries power, faster as the power rises. Home's ring shows how much of its power comes from each source. |
+| List | The same readings as rows, for a narrow card. |
+| Compact | Home on one row, the size of a Tile card, with solar, the grid and the battery's charge beside it while they fit. |
+
+Each part has a group of its own in the card's settings:
+
+- **Grid** takes one **Power** sensor that reads above zero from the grid and below zero to it. A meter with a sensor for each direction takes the second under **Power to the grid**. **Flip direction** is for a sensor that reads the other way. An arrow in the circle points right while power comes from the grid and left while it goes to it. **Both directions** shows the two readings together.
+- **Outage sensor** under **Grid** shows the grid as out while that sensor has the state under **State in an outage**, which is `off` until set. The grid's icon changes, its ring turns red and its line stops.
+- **Solar** takes its **Power** sensor.
+- **Battery** takes one **Power** sensor that reads above zero while the battery discharges and below zero while it charges, or a second sensor under **Power while charging**. **Charge level** shows the charge in the circle and the icon follows it. An arrow points down while the battery charges and up while it discharges.
+- **Home** needs no sensor. It is the power that reaches it from the grid, solar and the battery. With a **Power** sensor of its own, home shows that reading.
+- **Low-carbon** takes a fossil fuel percentage sensor, such as the one the Electricity Maps integration adds, and shows how much of the grid's power is low-carbon. Turn on **Low-carbon percentage** for a sensor with the low-carbon share.
+- **Devices** lists up to 8 power sensors, such as an air conditioner or a car charger. A tap on a device opens its name, icon, color, **Hide at 0 W** and **Detail sensor**. The device using the most power comes first unless **Sort devices by power** is off.
+- A device whose sensor is not in watts, such as a gas meter in m³/h, shows its own number and unit.
+
+Every part takes a **Name** and an **Icon**. The grid, solar, the battery, low-carbon and each device take colors of their own. **Detail sensor** adds the state of a second sensor in small text in the circle, such as the energy made today.
+
+In Flow the first two devices stand over and under home. Each two more take a column to the right while the card is wide enough, each with a line of its own from home, and the rest are listed as chips under the diagram. A card too narrow for the diagram draws the list.
+
+**Display** has how the card draws:
+
+- **Moving dots** off stops the dots. They are drawn 30 times a second while power moves, so turning them off saves that work on a slow panel.
+- **Lines with no power** draws those lines **Dimmed**, **Shown** in their color or **Hidden**.
+- **Line width** and **Circle width** set how thick the lines and the rings of the circles are, from 1 to 8 px. They start at 2 and 3. Lines that run side by side keep further apart as they get thicker.
+- **Show kW from** sets the watts from which a reading is written in kW. It starts at 1000 W. **Decimals** sets the decimals of a reading in kW.
+- **Fastest dots at** sets the power at which a dot moves its fastest. It starts at 2 kW, as in power-flow-card-plus. Raise it where the lines often carry more, so the dots still tell a little power from a lot.
+
+Flow and List are as tall as what they show, and Compact is always one row. With solar, the battery and the grid, Flow is 6 rows of the grid tall. **Rows** under **Size** make the card taller and the circles spread to fill it. A sensor that is unavailable grays its circle and shows no number.
+
+A tap on a circle or a row opens more info for its sensor. A **Tap** action of the card's own under **Actions** runs on a tap anywhere on the card in its place, such as a link to a view with more energy cards.
+
+In a dashboard's code the card is `type: energy-flow` with `layout` (`flow`, `list` or `compact`), `title`, the objects `grid`, `solar`, `battery`, `home` and `low_carbon`, the list `devices`, and `dots`, `idle_lines`, `line_width`, `circle_width`, `sort_devices`, `kilo_from`, `kw_decimals` and `max_power`. Each part's sensor is its `entity`.
+
 ### Mini graphs
 
 A **Mini graph** draws the history of one or more sensors over **Hours to show**, all on one value scale. Two choices under **Show** add axes, both off by default:
@@ -372,7 +413,7 @@ Each card's **Tap** and **Hold** pick what it does:
 
 | Action | What it does |
 | --- | --- |
-| Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. A Clock and weather card opens its weather's more info. A Calendar card opens the calendar. |
+| Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. A Clock and weather card opens its weather's more info. A Calendar card opens the calendar. An Energy flow card opens more info for the sensor of the part tapped. |
 | Toggle | Turns the entity on or off. |
 | More info | Opens the entity's details, with its controls. |
 | Perform action | Runs a Home Assistant action, with its target and data. |

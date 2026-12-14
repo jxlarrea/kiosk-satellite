@@ -665,6 +665,71 @@ Takes any other key too, for its templates to read as `config`.
 | `tap_action` | an [action](#actions) |
 | `hold_action` | an [action](#actions) |
 
+### Energy flow
+
+`type: energy-flow`
+
+| Key | Value |
+| --- | --- |
+| `title` | text or number |
+| `layout` | `flow`, `list`, `compact` |
+| `grid` | object |
+| `grid.entity` | entity ID |
+| `grid.return_entity` | entity ID |
+| `grid.invert` | `true` or `false` |
+| `grid.name` | text or number |
+| `grid.icon` | icon |
+| `grid.color` | color |
+| `grid.return_color` | color |
+| `grid.both_directions` | `true` or `false` |
+| `grid.detail` | entity ID |
+| `grid.outage_entity` | entity ID |
+| `grid.outage_state` | text or number or `true` or `false` |
+| `solar` | object |
+| `solar.entity` | entity ID |
+| `solar.name` | text or number |
+| `solar.icon` | icon |
+| `solar.color` | color |
+| `solar.detail` | entity ID |
+| `battery` | object |
+| `battery.entity` | entity ID |
+| `battery.charging_entity` | entity ID |
+| `battery.level_entity` | entity ID |
+| `battery.invert` | `true` or `false` |
+| `battery.name` | text or number |
+| `battery.icon` | icon |
+| `battery.color` | color |
+| `battery.charging_color` | color |
+| `battery.detail` | entity ID |
+| `home` | object |
+| `home.entity` | entity ID |
+| `home.name` | text or number |
+| `home.icon` | icon |
+| `home.detail` | entity ID |
+| `low_carbon` | object |
+| `low_carbon.entity` | entity ID |
+| `low_carbon.invert` | `true` or `false` |
+| `low_carbon.name` | text or number |
+| `low_carbon.icon` | icon |
+| `low_carbon.color` | color |
+| `devices` | list of objects. Needs `entity`. |
+| `devices[].entity` | entity ID |
+| `devices[].name` | text or number |
+| `devices[].icon` | icon |
+| `devices[].color` | color |
+| `devices[].hide_at_zero` | `true` or `false` |
+| `devices[].detail` | entity ID |
+| `dots` | `true` or `false` |
+| `idle_lines` | `dim`, `show`, `hide` |
+| `sort_devices` | `true` or `false` |
+| `kilo_from` | number, 0 to 100000 |
+| `kw_decimals` | whole number, 0 to 3 |
+| `max_power` | number, 100 to 100000 |
+| `line_width` | number, 1 to 8 |
+| `circle_width` | number, 1 to 8 |
+| `tap_action` | an [action](#actions) |
+| `hold_action` | an [action](#actions) |
+
 ### Plugin cards
 
 `type: plugin:<plugin>/<card>`. A plugin's card takes `entity`, `forecast_entity`, `tap_action`, `hold_action` and the keys of its own settings.

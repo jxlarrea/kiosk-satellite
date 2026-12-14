@@ -17,6 +17,7 @@ library;
 import '../settings/definitions.dart'
     show isPluginDashboardSkin, nativeDashboardsTheme;
 import 'dashboard_editing.dart' show cardEntityDomains, cardNeedsEntity;
+import 'dashboard_energy.dart';
 import 'dashboard_model.dart';
 import 'dashboard_yaml.dart';
 import 'plugin_cards.dart';
@@ -824,6 +825,95 @@ final Map<String, Map<String, Field>> cardFields = {
     'events': Field('i', min: 1, max: 12),
     'show_location': _flag,
     'calendar_view': Field('s', values: ['day', 'week', 'month', 'schedule']),
+    ..._tapAndHold,
+  },
+  // Each part of the diagram is an object of its own, with its sensor
+  // under `entity`.
+  'energy-flow': const {
+    'title': _textOrNumber,
+    'layout': Field('s', values: energyLayouts),
+    'grid': Field(
+      'm',
+      shape: {
+        'entity': _entity,
+        'return_entity': _entity,
+        'invert': _flag,
+        'name': _textOrNumber,
+        'icon': _icon,
+        'color': _color,
+        'return_color': _color,
+        'both_directions': _flag,
+        'detail': _entity,
+        'outage_entity': _entity,
+        'outage_state': Field('snb'),
+      },
+    ),
+    'solar': Field(
+      'm',
+      shape: {
+        'entity': _entity,
+        'name': _textOrNumber,
+        'icon': _icon,
+        'color': _color,
+        'detail': _entity,
+      },
+    ),
+    'battery': Field(
+      'm',
+      shape: {
+        'entity': _entity,
+        'charging_entity': _entity,
+        'level_entity': _entity,
+        'invert': _flag,
+        'name': _textOrNumber,
+        'icon': _icon,
+        'color': _color,
+        'charging_color': _color,
+        'detail': _entity,
+      },
+    ),
+    'home': Field(
+      'm',
+      shape: {
+        'entity': _entity,
+        'name': _textOrNumber,
+        'icon': _icon,
+        'detail': _entity,
+      },
+    ),
+    'low_carbon': Field(
+      'm',
+      shape: {
+        'entity': _entity,
+        'invert': _flag,
+        'name': _textOrNumber,
+        'icon': _icon,
+        'color': _color,
+      },
+    ),
+    'devices': Field(
+      'l',
+      items: Field(
+        'm',
+        needs: ['entity'],
+        shape: {
+          'entity': _entity,
+          'name': _textOrNumber,
+          'icon': _icon,
+          'color': _color,
+          'hide_at_zero': _flag,
+          'detail': _entity,
+        },
+      ),
+    ),
+    'dots': _flag,
+    'idle_lines': Field('s', values: energyIdleLines),
+    'sort_devices': _flag,
+    'kilo_from': Field('n', min: 0, max: 100000),
+    'kw_decimals': Field('i', min: 0, max: 3),
+    'max_power': Field('n', min: 100, max: 100000),
+    'line_width': Field('n', min: 1, max: 8),
+    'circle_width': Field('n', min: 1, max: 8),
     ..._tapAndHold,
   },
 };

@@ -164,19 +164,18 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
           final holder = path.isEmpty
               ? null
               : cardInside(picked, path.sublist(0, path.length - 1))?['type'];
-          // One badge of a Badges card.
-          if (p['badge'] case final num badge when card['type'] == 'badges') {
-            return (
-              groups: badgeSettings(
-                context,
-                card,
-                badge.toInt(),
-                views: d.views,
-                manager: widget.manager,
-              ),
-              part: card,
-              title: l.nativeDashboardsBadge,
+          // One badge of a Badges card, or one device of an Energy flow
+          // card.
+          if (p['badge'] case final num badge) {
+            final row = rowSettings(
+              context,
+              card,
+              badge.toInt(),
+              views: d.views,
+              manager: widget.manager,
             );
+            if (row == null) throw RangeError('no such row of the card');
+            return (groups: row.groups, part: card, title: row.title);
           }
           return (
             groups: cardSettings(
@@ -713,7 +712,8 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
                 'the way down, as a number or a list of numbers',
             'badge':
                 "optional: one badge of a Badges card, by its place in the "
-                "card's entities",
+                "card's entities, or one device of an Energy flow card, by "
+                "its place in the card's devices",
             'view': 'a section or view: the view index',
             'section': 'a section: its index',
           },
@@ -742,7 +742,8 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
                 'the way down, as a number or a list of numbers',
             'badge':
                 "optional: one badge of a Badges card, by its place in the "
-                "card's entities",
+                "card's entities, or one device of an Energy flow card, by "
+                "its place in the card's devices",
             'row': 'the setting row id',
             'value': 'its new value',
           },

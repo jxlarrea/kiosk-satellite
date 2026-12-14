@@ -8,6 +8,7 @@ import '../../managers/camera/kiosk_cameras.dart';
 import '../../managers/native_dashboards/dashboard_calendar.dart';
 import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
+import '../../managers/native_dashboards/dashboard_energy.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
@@ -19,6 +20,7 @@ import 'dashboard_editor.dart' show cardTypeName;
 import 'dashboard_layout.dart';
 import 'dashboard_skins.dart';
 import 'dashboard_theme.dart';
+import 'energy_flow_settings.dart';
 import 'gauge_card.dart' show gaugeSegments, gaugeStyle;
 import 'holder_cards.dart' show tabLabel;
 import 'tile_features.dart' show alarmModesOf;
@@ -521,7 +523,8 @@ List<SettingGroup> cardSettings(
         type == 'map' ||
         type == 'timers' ||
         // One row for the next event has no room for a title.
-        (type == 'calendar' && calendarLayoutOf(card) != 'compact'))
+        (type == 'calendar' && calendarLayoutOf(card) != 'compact') ||
+        (type == 'energy-flow' && energyLayoutOf(card) != 'compact'))
       SettingRow(
         id: 'title',
         kind: 'text',
@@ -656,6 +659,7 @@ List<SettingGroup> cardSettings(
           'mini-media-player',
           'timers',
           'calendar',
+          'energy-flow',
           'markdown',
           'vertical-stack',
           'horizontal-stack',
@@ -690,6 +694,7 @@ List<SettingGroup> cardSettings(
           'mini-media-player',
           'timers',
           'calendar',
+          'energy-flow',
           'markdown',
           'template',
           'vertical-stack',
@@ -1484,6 +1489,20 @@ List<SettingGroup> cardSettings(
           store: (v) => v ? null : false,
         ),
       ],
+    ] else if (type == 'energy-flow') ...[
+      // The diagram, the same readings as rows, or one row of the grid.
+      SettingRow(
+        id: 'layout',
+        kind: 'select',
+        title: l.nativeDashboardsLayout,
+        value: energyLayoutOf(card),
+        options: [
+          ('flow', l.nativeDashboardsEnergyLayoutFlow),
+          ('list', l.nativeDashboardsEnergyLayoutList),
+          ('compact', l.mediaCompact),
+        ],
+        apply: (v) => set('layout', v == 'flow' ? null : v),
+      ),
     ] else if (type == 'thermostat') ...[
       // A row with the target between minus and plus, as Mushroom's
       // climate card, in place of the dial.
@@ -2687,6 +2706,7 @@ List<SettingGroup> cardSettings(
         'badges',
         'clock-weather',
         'calendar',
+        'energy-flow',
       }.contains(type);
   final parsed = DashboardCard.fromJson(card, '');
   final grid = parsed.grid;
@@ -2827,6 +2847,8 @@ List<SettingGroup> cardSettings(
     if (type == 'mini-graph')
       SettingGroup('graph', l.nativeDashboardsGraph, graph),
     if (type == 'map') SettingGroup('map', l.nativeDashboardsMap, map),
+    if (type == 'energy-flow')
+      ...energyFlowGroups(context, card, manager: manager),
     if (type == 'clock-weather')
       SettingGroup('forecast', l.screensaverOverlayForecast, forecast),
     if (features.isNotEmpty)
@@ -3952,6 +3974,44 @@ SettingRow colorRulesRow(
           },
   ]),
 );
+
+/// The settings a row of [card]'s list opens, one level down from the
+/// card: a badge of a Badges card or a device of an Energy flow card.
+/// With them come the panel's title and the group of the card's settings
+/// that Back opens on. Null for a card whose rows open none and for an
+/// [index] past its list.
+({List<SettingGroup> groups, String title, String back})? rowSettings(
+  BuildContext context,
+  Map<String, Object?> card,
+  int index, {
+  List<DashboardView> views = const [],
+  NativeDashboardManager? manager,
+}) {
+  final l = l10n(context);
+  final rows = switch (card['type']) {
+    'badges' => card['entities'],
+    'energy-flow' => card['devices'],
+    _ => null,
+  };
+  if (rows is! List || index < 0 || index >= rows.length) return null;
+  return card['type'] == 'badges'
+      ? (
+          groups: badgeSettings(
+            context,
+            card,
+            index,
+            views: views,
+            manager: manager,
+          ),
+          title: l.nativeDashboardsBadge,
+          back: 'entities',
+        )
+      : (
+          groups: energyDeviceSettings(context, card, index, manager: manager),
+          title: l.nativeDashboardsEnergyDevice,
+          back: 'devices',
+        );
+}
 
 /// The settings of the badge at [index] of the Badges card [card], one
 /// level down from the card's Entities: what it shows, what a tap and a

@@ -9,6 +9,7 @@
 library;
 
 import 'dashboard_conditions.dart';
+import 'dashboard_energy.dart';
 import 'plugin_cards.dart';
 
 /// The schema this app writes and reads. A newer schema is refused rather
@@ -38,6 +39,7 @@ const nativeCardTypes = {
   'mini-media-player',
   'timers',
   'calendar',
+  'energy-flow',
   'markdown',
   'template',
   'gauge',
@@ -752,6 +754,7 @@ class DashboardCard {
     'mini-media-player',
     'timers',
     'calendar',
+    'energy-flow',
     'markdown',
   };
 
@@ -811,6 +814,9 @@ class DashboardCard {
     // The kiosk's calendars across the section, as tall as the events
     // they list, or one row for the next event alone.
     'calendar' => (12, config['layout'] == 'compact' ? 1 : 3),
+    // Live power across the section, as tall as its diagram or its rows,
+    // or one row for the home alone.
+    'energy-flow' => (12, config['layout'] == 'compact' ? 1 : 6),
     // A picture across the section, as Home Assistant's.
     'picture-entity' => (12, 4),
     'cover' => (6, 2),
@@ -905,6 +911,8 @@ class DashboardCard {
     for (final row in _entityRows) row['entity'] as String,
     // A Map card with nothing to show centers on home.
     if (type == 'map') 'zone.home',
+    // An Energy flow card's sensors, each in its part's own settings.
+    if (type == 'energy-flow') ...energyEntityIds(config),
     for (final c in stackCards) ...c.entityIds,
     // A Pill card's sub-buttons.
     if (config['sub_button'] case final List list)
@@ -1026,6 +1034,8 @@ String? defaultTapKind(String type, String? entity) {
   if (type == 'badges') return 'more-info';
   // A Calendar card opens the Calendar view.
   if (type == 'calendar') return 'calendar';
+  // An Energy flow card opens more info for the sensor of what is tapped.
+  if (type == 'energy-flow') return 'more-info';
   // A plugin's card with a popup of its own opens it.
   if (dashboardPluginCards[type]?.popup != null) return 'popup';
   if (entity == null || entity.isEmpty) return null;

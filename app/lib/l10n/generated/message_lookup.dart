@@ -3861,6 +3861,63 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.nativeDashboardsCalendarWeekStrip,
   'nativeDashboardsCalendarDays': (s) => s.nativeDashboardsCalendarDays,
   'nativeDashboardsCalendarEvents': (s) => s.nativeDashboardsCalendarEvents,
+  'nativeDashboardsEnergyFlow': (s) => s.nativeDashboardsEnergyFlow,
+  'nativeDashboardsEnergyFlowHint': (s) => s.nativeDashboardsEnergyFlowHint,
+  'nativeDashboardsEnergyLayoutFlow': (s) => s.nativeDashboardsEnergyLayoutFlow,
+  'nativeDashboardsEnergyLayoutList': (s) => s.nativeDashboardsEnergyLayoutList,
+  'nativeDashboardsEnergyGrid': (s) => s.nativeDashboardsEnergyGrid,
+  'nativeDashboardsEnergyBattery': (s) => s.nativeDashboardsEnergyBattery,
+  'nativeDashboardsEnergySolar': (s) => s.nativeDashboardsEnergySolar,
+  'nativeDashboardsEnergyHome': (s) => s.nativeDashboardsEnergyHome,
+  'nativeDashboardsEnergyLowCarbon': (s) => s.nativeDashboardsEnergyLowCarbon,
+  'nativeDashboardsEnergyDevices': (s) => s.nativeDashboardsEnergyDevices,
+  'nativeDashboardsEnergyDevice': (s) => s.nativeDashboardsEnergyDevice,
+  'nativeDashboardsEnergyPower': (s) => s.nativeDashboardsEnergyPower,
+  'nativeDashboardsEnergyGridNote': (s) => s.nativeDashboardsEnergyGridNote,
+  'nativeDashboardsEnergyReturnPower': (s) =>
+      s.nativeDashboardsEnergyReturnPower,
+  'nativeDashboardsEnergyFlip': (s) => s.nativeDashboardsEnergyFlip,
+  'nativeDashboardsEnergyColorFromGrid': (s) =>
+      s.nativeDashboardsEnergyColorFromGrid,
+  'nativeDashboardsEnergyColorToGrid': (s) =>
+      s.nativeDashboardsEnergyColorToGrid,
+  'nativeDashboardsEnergyBothDirections': (s) =>
+      s.nativeDashboardsEnergyBothDirections,
+  'nativeDashboardsEnergyDetail': (s) => s.nativeDashboardsEnergyDetail,
+  'nativeDashboardsEnergyOutageSensor': (s) =>
+      s.nativeDashboardsEnergyOutageSensor,
+  'nativeDashboardsEnergyOutageState': (s) =>
+      s.nativeDashboardsEnergyOutageState,
+  'nativeDashboardsEnergyBatteryNote': (s) =>
+      s.nativeDashboardsEnergyBatteryNote,
+  'nativeDashboardsEnergyChargingPower': (s) =>
+      s.nativeDashboardsEnergyChargingPower,
+  'nativeDashboardsEnergyChargeLevel': (s) =>
+      s.nativeDashboardsEnergyChargeLevel,
+  'nativeDashboardsEnergyColorDischarging': (s) =>
+      s.nativeDashboardsEnergyColorDischarging,
+  'nativeDashboardsEnergyColorCharging': (s) =>
+      s.nativeDashboardsEnergyColorCharging,
+  'nativeDashboardsEnergyHomeNote': (s) => s.nativeDashboardsEnergyHomeNote,
+  'nativeDashboardsEnergyFossilSensor': (s) =>
+      s.nativeDashboardsEnergyFossilSensor,
+  'nativeDashboardsEnergyLowCarbonNote': (s) =>
+      s.nativeDashboardsEnergyLowCarbonNote,
+  'nativeDashboardsEnergyLowCarbonPercentage': (s) =>
+      s.nativeDashboardsEnergyLowCarbonPercentage,
+  'nativeDashboardsEnergyHideAtZero': (s) => s.nativeDashboardsEnergyHideAtZero,
+  'nativeDashboardsEnergyDots': (s) => s.nativeDashboardsEnergyDots,
+  'nativeDashboardsEnergyIdleLines': (s) => s.nativeDashboardsEnergyIdleLines,
+  'nativeDashboardsEnergyIdleShown': (s) => s.nativeDashboardsEnergyIdleShown,
+  'nativeDashboardsEnergyIdleDimmed': (s) => s.nativeDashboardsEnergyIdleDimmed,
+  'nativeDashboardsEnergyIdleHidden': (s) => s.nativeDashboardsEnergyIdleHidden,
+  'nativeDashboardsEnergySortDevices': (s) =>
+      s.nativeDashboardsEnergySortDevices,
+  'nativeDashboardsEnergyCircleWidth': (s) =>
+      s.nativeDashboardsEnergyCircleWidth,
+  'nativeDashboardsEnergyKiloFrom': (s) => s.nativeDashboardsEnergyKiloFrom,
+  'nativeDashboardsEnergyMaxPower': (s) => s.nativeDashboardsEnergyMaxPower,
+  'nativeDashboardsEnergySetup': (s) => s.nativeDashboardsEnergySetup,
   'nativeDashboardsQuickTimers': (s) => s.nativeDashboardsQuickTimers,
   'nativeDashboardsTimerInput': (s) => s.nativeDashboardsTimerInput,
   'nativeDashboardsTimerKeypad': (s) => s.nativeDashboardsTimerKeypad,

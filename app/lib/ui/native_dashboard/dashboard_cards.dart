@@ -30,6 +30,7 @@ import 'graph_cards.dart';
 import 'more_info.dart';
 import 'navigation_card.dart';
 import 'dial_cards.dart';
+import 'energy_flow_card.dart';
 import 'extra_cards.dart';
 import 'glass_material.dart';
 import 'light_card.dart';
@@ -303,6 +304,7 @@ class DashboardCardView extends StatelessWidget {
     'mini-media-player' => MiniMediaPlayerCard(card: card, scope: scope),
     'timers' => TimersCard(card: card, scope: scope),
     'calendar' => CalendarCard(card: card, scope: scope),
+    'energy-flow' => EnergyFlowCard(card: card, scope: scope),
     'markdown' => MarkdownCard(card: card, scope: scope),
     'template' => TemplateCard(card: card, scope: scope),
     _ => CardShell(

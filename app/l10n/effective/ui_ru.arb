@@ -47650,6 +47650,539 @@
       }
     }
   },
+  "nativeDashboardsEnergyFlow": "Поток энергии",
+  "@nativeDashboardsEnergyFlow": {
+    "context": "Native Dashboards:Editor",
+    "description": "Name of a native dashboard card, in the Add card picker and as the title of its settings. The Energy flow card of a native dashboard draws live electrical power in watts between the power grid, solar panels, a home battery, the home and single devices.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyFlowHint": "Текущая мощность между сетью, солнечными панелями, аккумулятором и вашим домом",
+  "@nativeDashboardsEnergyFlowHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Energy flow card shows, under its name in the Add card picker. The Energy flow card of a native dashboard draws live electrical power in watts between the power grid, solar panels, a home battery, the home and single devices.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyLayoutFlow": "Схема",
+  "@nativeDashboardsEnergyLayoutFlow": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Energy flow card's Layout setting: a diagram of circles joined by lines, with a dot moving along each line that carries power.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyLayoutList": "Список",
+  "@nativeDashboardsEnergyLayoutList": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Energy flow card's Layout setting: the same readings as rows, one under the other.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyGrid": "Сеть",
+  "@nativeDashboardsEnergyGrid": {
+    "context": "Native Dashboards:Editor",
+    "description": "The power grid, the utility's electricity network. Name of a circle on the Energy flow card and of the group of its settings. Not a layout grid.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyBattery": "Аккумулятор",
+  "@nativeDashboardsEnergyBattery": {
+    "context": "Native Dashboards:Editor",
+    "description": "A home battery that stores electricity. Name of a circle on the Energy flow card and of the group of its settings. Not the battery of a phone or tablet.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergySolar": "Солнце",
+  "@nativeDashboardsEnergySolar": {
+    "context": "Native Dashboards:Editor",
+    "description": "Solar panels. Name of a circle on the Energy flow card and of the group of its settings.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyHome": "Дом",
+  "@nativeDashboardsEnergyHome": {
+    "context": "Native Dashboards:Editor",
+    "description": "The home and the power it uses. Name of a circle on the Energy flow card and of the group of its settings.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyLowCarbon": "Низкоуглеродная",
+  "@nativeDashboardsEnergyLowCarbon": {
+    "context": "Native Dashboards:Editor",
+    "description": "The share of the grid's power that comes from low-carbon sources such as wind, solar, hydro and nuclear. Name of a circle on the Energy flow card and of the group of its settings.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyDevices": "Устройства",
+  "@nativeDashboardsEnergyDevices": {
+    "context": "Native Dashboards:Editor",
+    "description": "Group of Energy flow card settings: the appliances or circuits whose power the card shows, such as an air conditioner or a car charger.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyDevice": "Устройство",
+  "@nativeDashboardsEnergyDevice": {
+    "context": "Native Dashboards:Editor",
+    "description": "Title of the settings of one device of the Energy flow card: an appliance or a circuit whose power the card shows. Not the kiosk itself.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyPower": "Мощность",
+  "@nativeDashboardsEnergyPower": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of an Energy flow card setting that picks the sensor of electrical power, in watts, for the grid, solar, the battery, the home or a device.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyGridNote": "Мощность больше нуля, когда энергия поступает из сети, и меньше нуля, когда уходит в сеть. «Изменить направление» нужно для датчика, который показывает наоборот. Если у счётчика отдельный датчик для каждого направления, второй укажите в поле «Мощность в сеть».",
+  "@nativeDashboardsEnergyGridNote": {
+    "context": "Native Dashboards:Editor",
+    "description": "Note under the Grid settings of the Energy flow card. Power, Flip direction and Power to the grid are the names of settings in the same group, keep them as translated there.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyReturnPower": "Мощность в сеть",
+  "@nativeDashboardsEnergyReturnPower": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of an Energy flow card setting that picks a second sensor, for the power sent back to the grid, when the meter has one sensor for each direction.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyFlip": "Изменить направление",
+  "@nativeDashboardsEnergyFlip": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch of the Energy flow card for a grid or battery sensor that reads below zero where the card expects above zero.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyColorFromGrid": "Цвет из сети",
+  "@nativeDashboardsEnergyColorFromGrid": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of an Energy flow card setting: the color of the grid's circle and lines while power comes from the grid.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyColorToGrid": "Цвет в сеть",
+  "@nativeDashboardsEnergyColorToGrid": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of an Energy flow card setting: the color of the grid's circle and lines while power goes to the grid.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyBothDirections": "Оба направления",
+  "@nativeDashboardsEnergyBothDirections": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch of the Energy flow card: the grid's circle shows the power coming from the grid and the power going to it at the same time, in place of the larger of the two.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyDetail": "Дополнительный датчик",
+  "@nativeDashboardsEnergyDetail": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of an Energy flow card setting that picks a second sensor whose state shows in small text inside a circle, such as the energy made today.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyOutageSensor": "Датчик отключения",
+  "@nativeDashboardsEnergyOutageSensor": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of an Energy flow card setting that picks the sensor that tells a power outage of the grid.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyOutageState": "Состояние при отключении",
+  "@nativeDashboardsEnergyOutageState": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of an Energy flow card setting: the state the outage sensor has while the grid is out, such as off.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyBatteryNote": "Мощность больше нуля, когда аккумулятор разряжается, и меньше нуля, когда заряжается. «Изменить направление» нужно для датчика, который показывает наоборот. Если у аккумулятора отдельный датчик для каждого направления, второй укажите в поле «Мощность при зарядке».",
+  "@nativeDashboardsEnergyBatteryNote": {
+    "context": "Native Dashboards:Editor",
+    "description": "Note under the Battery settings of the Energy flow card. Power, Flip direction and Power while charging are the names of settings in the same group, keep them as translated there.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyChargingPower": "Мощность при зарядке",
+  "@nativeDashboardsEnergyChargingPower": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of an Energy flow card setting that picks a second sensor, for the power going into the battery, when the battery has one sensor for each direction.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyChargeLevel": "Уровень заряда",
+  "@nativeDashboardsEnergyChargeLevel": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of an Energy flow card setting that picks the sensor of the battery's state of charge, in percent.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyColorDischarging": "Цвет при разрядке",
+  "@nativeDashboardsEnergyColorDischarging": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of an Energy flow card setting: the color of the battery's circle and lines while the battery gives power.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyColorCharging": "Цвет при зарядке",
+  "@nativeDashboardsEnergyColorCharging": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of an Energy flow card setting: the color of the battery's circle and lines while the battery takes power.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyHomeNote": "Без датчика дом показывает мощность, которая поступает к нему из сети, от солнца и аккумулятора.",
+  "@nativeDashboardsEnergyHomeNote": {
+    "context": "Native Dashboards:Editor",
+    "description": "Note under the Home settings of the Energy flow card: a sensor for the home is optional, since the card can add up what the home uses.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyFossilSensor": "Доля ископаемого топлива",
+  "@nativeDashboardsEnergyFossilSensor": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of an Energy flow card setting that picks the sensor of how much of the grid's power comes from fossil fuels, in percent.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyLowCarbonNote": "Нужен датчик доли ископаемого топлива, например тот, что добавляет Electricity Maps. Включите «Низкоуглеродная доля» для датчика, который показывает низкоуглеродную долю.",
+  "@nativeDashboardsEnergyLowCarbonNote": {
+    "context": "Native Dashboards:Editor",
+    "description": "Note under the Low-carbon settings of the Energy flow card. Electricity Maps is the name of a Home Assistant integration, keep it. Low-carbon percentage is the name of the switch under it, keep it as translated there.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyLowCarbonPercentage": "Низкоуглеродная доля",
+  "@nativeDashboardsEnergyLowCarbonPercentage": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch of the Energy flow card: the sensor picked reads the low-carbon share of the grid's power, not the fossil fuel share.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyHideAtZero": "Скрывать при 0 W",
+  "@nativeDashboardsEnergyHideAtZero": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch of a device of the Energy flow card: the device is left off the card while it uses no power. W is watts.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyDots": "Движущиеся точки",
+  "@nativeDashboardsEnergyDots": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch of the Energy flow card: a dot moves along each line that carries power, faster as the power rises.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyIdleLines": "Линии без мощности",
+  "@nativeDashboardsEnergyIdleLines": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of an Energy flow card setting: how the lines of the diagram that carry no power right now are drawn. Its options are Shown, Dimmed and Hidden.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyIdleShown": "Показаны",
+  "@nativeDashboardsEnergyIdleShown": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Energy flow card's Lines with no power setting: those lines keep their color.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyIdleDimmed": "Приглушены",
+  "@nativeDashboardsEnergyIdleDimmed": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Energy flow card's Lines with no power setting: those lines are drawn faint and gray.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyIdleHidden": "Скрыты",
+  "@nativeDashboardsEnergyIdleHidden": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Energy flow card's Lines with no power setting: those lines are not drawn.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergySortDevices": "Сортировать устройства по мощности",
+  "@nativeDashboardsEnergySortDevices": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch of the Energy flow card: the device using the most power comes first, in place of the order of the list.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyCircleWidth": "Толщина круга",
+  "@nativeDashboardsEnergyCircleWidth": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of an Energy flow card setting: how thick the ring around each circle of the diagram is drawn, in pixels. It sits under Line width, which sets how thick the lines between the circles are.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyKiloFrom": "Показывать kW от",
+  "@nativeDashboardsEnergyKiloFrom": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of an Energy flow card setting: the power in watts from which a reading is written in kilowatts, such as 1.2 kW in place of 1200 W.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergyMaxPower": "Самые быстрые точки при",
+  "@nativeDashboardsEnergyMaxPower": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of an Energy flow card setting: the power at which the moving dot of a line reaches its fastest pace.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEnergySetup": "Добавьте датчик сети, солнца или аккумулятора",
+  "@nativeDashboardsEnergySetup": {
+    "context": "Native Dashboards:Editor",
+    "description": "Shown on an Energy flow card that has no sensor yet: it needs a power sensor for the grid, solar or the battery before it can draw.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsQuickTimers": "Быстрые таймеры",
   "@nativeDashboardsQuickTimers": {
     "context": "Native Dashboards:Editor",

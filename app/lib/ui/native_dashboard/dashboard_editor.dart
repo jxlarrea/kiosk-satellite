@@ -65,6 +65,7 @@ String cardTypeName(BuildContext context, String type) {
     'mini-media-player' => l.nativeDashboardsMiniMediaPlayer,
     'timers' => l.voiceTimers,
     'calendar' => l.calendarTitle,
+    'energy-flow' => l.nativeDashboardsEnergyFlow,
     'markdown' => l.nativeDashboardsMarkdown,
     'template' => l.nativeDashboardsTemplateCard,
     // A plugin's card by the name it gives.
@@ -104,6 +105,7 @@ String _cardTypeHint(BuildContext context, String type) {
     'mini-media-player' => l.nativeDashboardsMiniMediaPlayerHint,
     'timers' => l.nativeDashboardsTimersHint,
     'calendar' => l.nativeDashboardsCalendarHint,
+    'energy-flow' => l.nativeDashboardsEnergyFlowHint,
     'markdown' => l.nativeDashboardsMarkdownHint,
     'template' => l.nativeDashboardsTemplateCardHint,
     _ => dashboardPluginCards[type]?.description ?? '',
@@ -147,6 +149,7 @@ const _cardTypeIcons = {
   'mini-media-player': 'mdi:music-box-outline',
   'timers': 'mdi:timer-outline',
   'calendar': 'mdi:calendar',
+  'energy-flow': 'mdi:home-lightning-bolt-outline',
   'markdown': 'mdi:language-markdown-outline',
   'template': 'mdi:code-braces',
 };
@@ -172,6 +175,7 @@ const cardTypeGroups = {
     'clock-weather',
     'clock',
     'calendar',
+    'energy-flow',
     'picture-entity',
     'glance',
     'badges',
@@ -2869,9 +2873,25 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
   /// tab. Empty for the card itself.
   List<int> _path = const [];
 
-  /// The badge of a Badges card whose settings show, by its place in the
-  /// card's list. Null for the card.
+  /// The badge of a Badges card or the device of an Energy flow card
+  /// whose settings show, by its place in the card's list. Null for the
+  /// card.
   int? _badge;
+
+  /// The settings of that badge or device, or null for the card's own and
+  /// once the row is gone, as by Undo.
+  ({List<SettingGroup> groups, String title, String back})? _row(
+    BuildContext context,
+  ) => switch (_badge) {
+    final int badge => rowSettings(
+      context,
+      _card,
+      badge,
+      views: editor.dashboard.views,
+      manager: widget.scope.manager,
+    ),
+    null => null,
+  };
 
   DashboardEditor get editor => widget.editor;
   Map<String, Object?> get _picked => cardAt(editor.doc, widget.at);
@@ -2899,16 +2919,14 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
 
   @override
   Widget build(BuildContext context) => _PanelShell(
-    title: _badge != null
-        ? l10n(context).nativeDashboardsBadge
-        : cardTypeName(context, _type),
+    title: _row(context)?.title ?? cardTypeName(context, _type),
     onClose: widget.onClose,
     // Back from a badge to its card, and from a card inside to the card
     // that holds it.
     onBack: _badge != null
         ? () => setState(() {
+            _open = _row(context)?.back ?? 'entities';
             _badge = null;
-            _open = 'entities';
           })
         : _path.isEmpty
         ? null
@@ -2921,32 +2939,22 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
       builder: (context, _) {
         // The card inside was removed meanwhile, as by Undo.
         if (cardInside(_picked, _path) == null) _path = const [];
-        // The same for the badge.
-        final badge = _badge;
-        if (badge != null &&
-            (_type != 'badges' ||
-                badge >= ((_card['entities'] as List?)?.length ?? 0))) {
-          _badge = null;
-        }
-        final groups = _badge != null
-            ? badgeSettings(
-                context,
-                _card,
-                _badge!,
-                views: editor.dashboard.views,
-                manager: widget.scope.manager,
-              )
-            : cardSettings(
-                context,
-                _card,
-                h24: MediaQuery.alwaysUse24HourFormatOf(context),
-                textScale:
-                    heldTextScale(_picked, _path) ??
-                    (widget.scope.metrics.textScale * 100).round(),
-                views: editor.dashboard.views,
-                manager: widget.scope.manager,
-                holder: _holder,
-              );
+        // The same for the badge or the device.
+        final row = _row(context);
+        if (row == null) _badge = null;
+        final groups =
+            row?.groups ??
+            cardSettings(
+              context,
+              _card,
+              h24: MediaQuery.alwaysUse24HourFormatOf(context),
+              textScale:
+                  heldTextScale(_picked, _path) ??
+                  (widget.scope.metrics.textScale * 100).round(),
+              views: editor.dashboard.views,
+              manager: widget.scope.manager,
+              holder: _holder,
+            );
         // A card with no General group opens on its first.
         final open = _open == 'general' && groups.first.key != 'general'
             ? groups.first.key

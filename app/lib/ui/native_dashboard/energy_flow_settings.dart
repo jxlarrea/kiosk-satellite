@@ -1,0 +1,381 @@
+import 'package:flutter/widgets.dart';
+
+import '../../l10n/messages.dart';
+import '../../managers/native_dashboards/dashboard_editing.dart';
+import '../../managers/native_dashboards/dashboard_energy.dart';
+import '../../managers/native_dashboards/dashboard_model.dart';
+import '../../managers/native_dashboards/native_dashboard_manager.dart';
+import 'settings_schema.dart';
+
+/// The groups of an Energy flow card's settings after General: one for
+/// each part of the diagram, with its sensor first and its name, icon and
+/// colors once it has one, then the devices and how the card draws.
+List<SettingGroup> energyFlowGroups(
+  BuildContext context,
+  Map<String, Object?> card, {
+  NativeDashboardManager? manager,
+}) {
+  final l = l10n(context);
+  Map<String, Object?> part(String key) => energyPart(card, key);
+  // The card with [key] of [of] set. A part with nothing left is dropped.
+  Map<String, Object?> put(String of, String key, Object? value) =>
+      withField(card, of, switch (withField(part(of), key, value)) {
+        final next when next.isNotEmpty => next,
+        _ => null,
+      });
+  bool has(String of, String key) => switch (part(of)[key]) {
+    final String id => id.isNotEmpty,
+    _ => false,
+  };
+
+  SettingRow sensor(
+    String of,
+    String key,
+    String title, {
+    List<String>? domains = const ['sensor'],
+  }) => SettingRow(
+    id: '$of.$key',
+    kind: 'entity',
+    title: title,
+    value: textOf(part(of)[key]),
+    domains: domains,
+    placeholder: l.entityPickerChoose,
+    allowClear: true,
+    apply: (v) => put(of, key, v is String && v.isNotEmpty ? v : null),
+  );
+  SettingRow flag(String of, String key, String title) => SettingRow(
+    id: '$of.$key',
+    kind: 'switch',
+    title: title,
+    value: part(of)[key] == true,
+    apply: (v) => put(of, key, v == true ? true : null),
+  );
+  SettingRow color(String of, String key, String title) => SettingRow(
+    id: '$of.$key',
+    kind: 'color',
+    title: title,
+    value: textOf(part(of)[key]),
+    apply: (v) => put(of, key, v),
+  );
+  SettingRow note(String id, String text) =>
+      SettingRow(id: id, kind: 'note', title: text);
+  // What every part takes once it shows: a name and an icon of its own.
+  List<SettingRow> look(String of, String name) => [
+    SettingRow(
+      id: '$of.name',
+      kind: 'text',
+      title: l.calendarEditName,
+      value: '${part(of)['name'] ?? ''}',
+      placeholder: name,
+      merge: true,
+      apply: (v) => put(of, 'name', '${v ?? ''}'.trim()),
+    ),
+    SettingRow(
+      id: '$of.icon',
+      kind: 'icon',
+      title: l.intercomCallButtonIcon,
+      value: textOf(part(of)['icon']),
+      apply: (v) => put(of, 'icon', v),
+    ),
+  ];
+  SettingRow detail(String of) =>
+      sensor(of, 'detail', l.nativeDashboardsEnergyDetail, domains: null);
+
+  final hasGrid = has('grid', 'entity') || has('grid', 'return_entity');
+  final hasBattery =
+      has('battery', 'entity') || has('battery', 'charging_entity');
+  final devices = [
+    if (card['devices'] case final List list)
+      for (final d in list)
+        if (d is Map) d.cast<String, Object?>() else {'entity': '$d'},
+  ];
+  final kiloFrom = energyKiloFromOf(card);
+  final maxPower = energyMaxPowerOf(card);
+  String watts(int value) => switch (energyPower(value.toDouble())) {
+    (final number, final unit) => '$number $unit',
+  };
+
+  return [
+    SettingGroup('grid', l.nativeDashboardsEnergyGrid, [
+      sensor('grid', 'entity', l.nativeDashboardsEnergyPower),
+      sensor('grid', 'return_entity', l.nativeDashboardsEnergyReturnPower),
+      // One sensor for both ways can read either way around.
+      if (has('grid', 'entity') && !has('grid', 'return_entity'))
+        flag('grid', 'invert', l.nativeDashboardsEnergyFlip),
+      note('grid.note', l.nativeDashboardsEnergyGridNote),
+      if (hasGrid) ...[
+        ...look('grid', l.nativeDashboardsEnergyGrid),
+        color('grid', 'color', l.nativeDashboardsEnergyColorFromGrid),
+        color('grid', 'return_color', l.nativeDashboardsEnergyColorToGrid),
+        flag('grid', 'both_directions', l.nativeDashboardsEnergyBothDirections),
+        detail('grid'),
+        sensor(
+          'grid',
+          'outage_entity',
+          l.nativeDashboardsEnergyOutageSensor,
+          domains: null,
+        ),
+        if (has('grid', 'outage_entity'))
+          SettingRow(
+            id: 'grid.outage_state',
+            kind: 'text',
+            title: l.nativeDashboardsEnergyOutageState,
+            value: '${part('grid')['outage_state'] ?? ''}',
+            placeholder: 'off',
+            merge: true,
+            apply: (v) => put('grid', 'outage_state', '${v ?? ''}'.trim()),
+          ),
+      ],
+    ]),
+    SettingGroup('solar', l.nativeDashboardsEnergySolar, [
+      sensor('solar', 'entity', l.nativeDashboardsEnergyPower),
+      if (has('solar', 'entity')) ...[
+        ...look('solar', l.nativeDashboardsEnergySolar),
+        color('solar', 'color', l.calendarEditColor),
+        detail('solar'),
+      ],
+    ]),
+    SettingGroup('battery', l.nativeDashboardsEnergyBattery, [
+      sensor('battery', 'entity', l.nativeDashboardsEnergyPower),
+      sensor(
+        'battery',
+        'charging_entity',
+        l.nativeDashboardsEnergyChargingPower,
+      ),
+      if (has('battery', 'entity') && !has('battery', 'charging_entity'))
+        flag('battery', 'invert', l.nativeDashboardsEnergyFlip),
+      note('battery.note', l.nativeDashboardsEnergyBatteryNote),
+      if (hasBattery) ...[
+        sensor('battery', 'level_entity', l.nativeDashboardsEnergyChargeLevel),
+        ...look('battery', l.nativeDashboardsEnergyBattery),
+        color('battery', 'color', l.nativeDashboardsEnergyColorDischarging),
+        color(
+          'battery',
+          'charging_color',
+          l.nativeDashboardsEnergyColorCharging,
+        ),
+        detail('battery'),
+      ],
+    ]),
+    SettingGroup('home', l.nativeDashboardsEnergyHome, [
+      sensor('home', 'entity', l.nativeDashboardsEnergyPower),
+      note('home.note', l.nativeDashboardsEnergyHomeNote),
+      ...look('home', l.nativeDashboardsEnergyHome),
+      detail('home'),
+    ]),
+    SettingGroup('low_carbon', l.nativeDashboardsEnergyLowCarbon, [
+      sensor('low_carbon', 'entity', l.nativeDashboardsEnergyFossilSensor),
+      note('low_carbon.note', l.nativeDashboardsEnergyLowCarbonNote),
+      if (has('low_carbon', 'entity')) ...[
+        flag(
+          'low_carbon',
+          'invert',
+          l.nativeDashboardsEnergyLowCarbonPercentage,
+        ),
+        ...look('low_carbon', l.nativeDashboardsEnergyLowCarbon),
+        color('low_carbon', 'color', l.calendarEditColor),
+      ],
+    ]),
+    SettingGroup('devices', l.nativeDashboardsEnergyDevices, [
+      SettingRow(
+        id: 'devices',
+        kind: 'entities',
+        title: l.nativeDashboardsEnergyDevices,
+        value: devices,
+        domains: const ['sensor'],
+        // A device opens its own settings: its name, icon, color and the
+        // rest.
+        opens: true,
+        options: [
+          for (final d in devices)
+            if (d['entity'] case final String id)
+              (
+                id,
+                switch (textOf(d['name'])?.trim()) {
+                  final String name when name.isNotEmpty => name,
+                  _ => manager?.entities[id]?.friendlyName ?? id,
+                },
+              ),
+        ],
+        apply: (v) => withField(
+          card,
+          'devices',
+          v is List ? v.take(energyMaxDevices).toList() : null,
+        ),
+      ),
+      if (devices.length > 1)
+        SettingRow(
+          id: 'sort_devices',
+          kind: 'switch',
+          title: l.nativeDashboardsEnergySortDevices,
+          value: card['sort_devices'] != false,
+          apply: (v) =>
+              withField(card, 'sort_devices', v == true ? null : false),
+        ),
+    ]),
+    SettingGroup('display', l.settingsGroupDisplay, [
+      SettingRow(
+        id: 'dots',
+        kind: 'switch',
+        title: l.nativeDashboardsEnergyDots,
+        value: card['dots'] != false,
+        apply: (v) => withField(card, 'dots', v == true ? null : false),
+      ),
+      SettingRow(
+        id: 'idle_lines',
+        kind: 'select',
+        title: l.nativeDashboardsEnergyIdleLines,
+        value: energyIdleLinesOf(card),
+        options: [
+          ('show', l.nativeDashboardsEnergyIdleShown),
+          ('dim', l.nativeDashboardsEnergyIdleDimmed),
+          ('hide', l.nativeDashboardsEnergyIdleHidden),
+        ],
+        apply: (v) => withField(card, 'idle_lines', v == 'dim' ? null : v),
+      ),
+      SettingRow(
+        id: 'line_width',
+        kind: 'step',
+        title: l.nativeDashboardsLineWidth,
+        value: energyLineWidthOf(card).round(),
+        shown: '${energyLineWidthOf(card).round()} px',
+        min: 1,
+        max: 8,
+        apply: (v) =>
+            withField(card, 'line_width', v == energyLineWidth ? null : v),
+      ),
+      SettingRow(
+        id: 'circle_width',
+        kind: 'step',
+        title: l.nativeDashboardsEnergyCircleWidth,
+        value: energyCircleWidthOf(card).round(),
+        shown: '${energyCircleWidthOf(card).round()} px',
+        min: 1,
+        max: 8,
+        apply: (v) =>
+            withField(card, 'circle_width', v == energyCircleWidth ? null : v),
+      ),
+      SettingRow(
+        id: 'kilo_from',
+        kind: 'step',
+        title: l.nativeDashboardsEnergyKiloFrom,
+        value: kiloFrom,
+        shown: '$kiloFrom W',
+        min: 0,
+        max: 100000,
+        step: 100,
+        apply: (v) =>
+            withField(card, 'kilo_from', v == energyKiloFrom ? null : v),
+      ),
+      SettingRow(
+        id: 'kw_decimals',
+        kind: 'step',
+        title: l.nativeDashboardsDecimals,
+        value: energyKiloDecimalsOf(card),
+        min: 0,
+        max: 3,
+        apply: (v) => withField(card, 'kw_decimals', v == 1 ? null : v),
+      ),
+      if (card['dots'] != false)
+        SettingRow(
+          id: 'max_power',
+          kind: 'step',
+          title: l.nativeDashboardsEnergyMaxPower,
+          value: maxPower,
+          shown: watts(maxPower),
+          min: 100,
+          max: 100000,
+          step: 100,
+          apply: (v) =>
+              withField(card, 'max_power', v == energyMaxPower ? null : v),
+        ),
+    ]),
+  ];
+}
+
+/// The settings of the device at [index] of the Energy flow card [card],
+/// one level down from the card's Devices. Each row gives the card with
+/// the device changed.
+List<SettingGroup> energyDeviceSettings(
+  BuildContext context,
+  Map<String, Object?> card,
+  int index, {
+  NativeDashboardManager? manager,
+}) {
+  final l = l10n(context);
+  final list = [
+    for (final d in listOf(card['devices']))
+      if (d is Map) d.cast<String, Object?>() else {'entity': '$d'},
+  ];
+  if (index < 0 || index >= list.length) {
+    throw RangeError.index(index, list, 'device');
+  }
+  final device = list[index];
+  final entity = textOf(device['entity']) ?? '';
+  Map<String, Object?> put(String key, Object? value) => {
+    ...card,
+    'devices': [
+      for (final (i, d) in list.indexed)
+        i == index ? withField(device, key, value) : d,
+    ],
+  };
+  return [
+    SettingGroup('general', l.voiceGeneral, [
+      SettingRow(
+        id: 'entity',
+        kind: 'entity',
+        title: l.nativeDashboardsEnergyPower,
+        value: entity,
+        domains: const ['sensor'],
+        placeholder: l.entityPickerChoose,
+        // A device is its sensor: one cleared stays as it was.
+        apply: (v) => switch ('${v ?? ''}'.trim()) {
+          '' => card,
+          final id => put('entity', id),
+        },
+      ),
+      SettingRow(
+        id: 'name',
+        kind: 'text',
+        title: l.calendarEditName,
+        value: '${device['name'] ?? ''}',
+        placeholder:
+            manager?.entities[entity]?.friendlyName ??
+            l.nativeDashboardsFromEntity,
+        merge: true,
+        apply: (v) => put('name', '${v ?? ''}'.trim()),
+      ),
+      SettingRow(
+        id: 'icon',
+        kind: 'icon',
+        title: l.intercomCallButtonIcon,
+        value: textOf(device['icon']),
+        placeholder: l.nativeDashboardsFromEntity,
+        apply: (v) => put('icon', v),
+      ),
+      SettingRow(
+        id: 'color',
+        kind: 'color',
+        title: l.calendarEditColor,
+        value: textOf(device['color']),
+        apply: (v) => put('color', v),
+      ),
+      SettingRow(
+        id: 'hide_at_zero',
+        kind: 'switch',
+        title: l.nativeDashboardsEnergyHideAtZero,
+        value: device['hide_at_zero'] == true,
+        apply: (v) => put('hide_at_zero', v == true ? true : null),
+      ),
+      SettingRow(
+        id: 'detail',
+        kind: 'entity',
+        title: l.nativeDashboardsEnergyDetail,
+        value: textOf(device['detail']),
+        placeholder: l.entityPickerChoose,
+        allowClear: true,
+        apply: (v) => put('detail', v is String && v.isNotEmpty ? v : null),
+      ),
+    ]),
+  ];
+}

@@ -43,6 +43,7 @@ const _cardNames = {
   'mini-media-player': 'Mini media player',
   'timers': 'Timers',
   'calendar': 'Calendar',
+  'energy-flow': 'Energy flow',
 };
 
 const _kinds = {
