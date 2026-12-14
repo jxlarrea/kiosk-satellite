@@ -2918,6 +2918,22 @@ void main() {
       expect(intercom.cameraReady, false);
     });
 
+    test('a camera list that was empty before the Activity is read '
+        'again', () async {
+      // Issue #1933: a process that starts without an Activity has no
+      // camera list yet, and the video buttons stayed hidden for good.
+      cameraFacings = [];
+      await buildVideo();
+      await settle(10);
+      expect(intercom.cameraReady, false);
+      cameraFacings = ['front'];
+      bus.publish(const ActivityAttached());
+      await settle(10);
+      expect(intercom.cameraReady, true);
+      expect(states.last['cameraReady'], true);
+      expect(intercom.status()['canSwitchCamera'], false);
+    });
+
     test('it says so to other kiosks', () async {
       await buildVideo();
       final identity = await commands.execute('intercomIdentity', const {});

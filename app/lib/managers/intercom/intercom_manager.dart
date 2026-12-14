@@ -2363,14 +2363,24 @@ class IntercomManager extends Manager {
         _onCameraFailed();
       }),
     );
-    unawaited(() async {
-      final r = await commands.execute('getCameraFacings', const {});
-      if (r.ok && r.data is List) {
-        final facings = r.data as List;
-        _hasCamera = facings.isNotEmpty;
-        _bothCameras = facings.contains('front') && facings.contains('back');
-      }
-    }());
+    // The camera list comes from the Activity. A process that started
+    // without one (at boot, or behind another home app) gets an empty list,
+    // which hid the video buttons until the app was restarted (issue
+    // #1933), so the list is read again each time an Activity attaches.
+    _subs.add(bus.on<ActivityAttached>().listen((_) => _readCameras()));
+    unawaited(_readCameras());
+  }
+
+  Future<void> _readCameras() async {
+    final r = await commands.execute('getCameraFacings', const {});
+    if (!r.ok || r.data is! List) return;
+    final facings = r.data as List;
+    final has = facings.isNotEmpty;
+    final both = facings.contains('front') && facings.contains('back');
+    if (has == _hasCamera && both == _bothCameras) return;
+    _hasCamera = has;
+    _bothCameras = both;
+    _changed();
   }
 
   /// Opens the video socket to the kiosk called, and keeps trying for as
