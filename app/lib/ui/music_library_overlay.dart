@@ -171,7 +171,9 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
     _looks = c.bus.on<SettingChanged>().listen((e) {
       if (mounted &&
           (e.key == defs.librarySquareArtwork.key ||
+              e.key == defs.libraryProviderIcons.key ||
               e.key == defs.libraryGridDensity.key ||
+              e.key == defs.libraryListView.key ||
               e.key == defs.libraryNavigation.key ||
               e.key == defs.libraryTextScale.key ||
               e.key == defs.librarySourcePicker.key ||
@@ -2222,11 +2224,15 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
     List<LibraryItem> items,
     bool more,
   ) {
-    if (items.isNotEmpty &&
-        items.every(
-          (i) => i.kind == LibraryKind.track || i.kind == LibraryKind.episode,
-        )) {
-      return _rows(context, layout, pad, items);
+    // Tracks and episodes always list as rows, the rest with List view on
+    // (discussion #1935).
+    if (c.settings.get(defs.libraryListView) ||
+        (items.isNotEmpty &&
+            items.every(
+              (i) =>
+                  i.kind == LibraryKind.track || i.kind == LibraryKind.episode,
+            ))) {
+      return _rows(context, layout, pad, items, more: more);
     }
     final spacing = layout == LibraryLayout.short ? 14.0 : 18.0;
     // The widest a tile may be at Standard.
@@ -2287,6 +2293,7 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
     LibraryItem? within,
     bool numbered = false,
     bool kindLabels = false,
+    bool more = false,
     Widget? header,
   }) {
     final s = l10n(context);
@@ -2294,11 +2301,23 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
       child: ListView.builder(
         padding: pad,
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        itemCount: items.length + (header == null ? 0 : 1),
+        itemCount: items.length + (header == null ? 0 : 1) + (more ? 1 : 0),
         itemBuilder: (context, i) {
           if (header != null) {
             if (i == 0) return header;
             i--;
+          }
+          // The next page is on its way.
+          if (i >= items.length) {
+            return const Padding(
+              padding: EdgeInsets.symmetric(vertical: 16),
+              child: Center(
+                child: SizedBox.square(
+                  dimension: 28,
+                  child: CircularProgressIndicator(strokeWidth: 2.5),
+                ),
+              ),
+            );
           }
           final item = items[i];
           return _Row(
@@ -3079,12 +3098,30 @@ class _Card extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           LayoutBuilder(
-            builder: (context, box) => LibraryArt(
-              container: container,
-              item: item,
-              size: box.maxWidth,
-              radius: compact ? 10 : 12,
-            ),
+            builder: (context, box) {
+              final art = LibraryArt(
+                container: container,
+                item: item,
+                size: box.maxWidth,
+                radius: compact ? 10 : 12,
+              );
+              if (!LibraryProviders.shows(container, item)) return art;
+              return Stack(
+                children: [
+                  art,
+                  Positioned(
+                    right: compact ? 5 : 6,
+                    bottom: compact ? 5 : 6,
+                    child: LibraryProviders(
+                      container: container,
+                      item: item,
+                      size: compact ? 14 : 16,
+                      plate: true,
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
           SizedBox(height: compact ? 6 : 8),
           Text(
@@ -3311,6 +3348,15 @@ class _Row extends StatelessWidget {
                 ],
               ),
             ),
+            if (LibraryProviders.shows(container, item))
+              Padding(
+                padding: const EdgeInsets.only(left: 10),
+                child: LibraryProviders(
+                  container: container,
+                  item: item,
+                  size: dense ? 16 : 18,
+                ),
+              ),
             if (length.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(left: 8),
@@ -3407,6 +3453,144 @@ bool _isSvg(Uint8List bytes) {
   ).trimLeft();
   return head.startsWith('<svg') ||
       (head.startsWith('<?xml') && head.contains('<svg'));
+}
+
+/// The logos of the providers an entry comes from (discussion #1935),
+/// such as a music folder and Spotify: on a [plate] over a tile's cover
+/// and bare at the end of a row. Draws nothing until a logo has loaded
+/// and for a provider that has none.
+class LibraryProviders extends StatefulWidget {
+  const LibraryProviders({
+    super.key,
+    required this.container,
+    required this.item,
+    this.size = 18,
+    this.plate = false,
+  });
+
+  final AppContainer container;
+  final LibraryItem item;
+
+  /// The height of each logo.
+  final double size;
+
+  /// A rounded backing in the theme's surface, for sitting on a cover.
+  final bool plate;
+
+  /// The most logos shown for one entry.
+  static const most = 3;
+
+  /// Whether [item] gets its providers drawn: Provider icons is on and
+  /// the source names at least one.
+  static bool shows(AppContainer container, LibraryItem item) =>
+      item.providers.isNotEmpty &&
+      container.settings.get(defs.libraryProviderIcons);
+
+  @override
+  State<LibraryProviders> createState() => _LibraryProvidersState();
+}
+
+class _LibraryProvidersState extends State<LibraryProviders> {
+  /// What the logos on screen were loaded for: the providers and the
+  /// theme's brightness.
+  String _for = '';
+  List<Uint8List> _logos = const [];
+  int _load = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _resolve();
+  }
+
+  @override
+  void didUpdateWidget(LibraryProviders old) {
+    super.didUpdateWidget(old);
+    _resolve();
+  }
+
+  void _resolve() {
+    final library = widget.container.musicLibrary;
+    final source = library.source.value;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final providers = widget.item.providers.take(LibraryProviders.most);
+    final key = '${source?.key}:$dark:${providers.join(',')}';
+    if (key == _for) return;
+    _for = key;
+    final load = ++_load;
+    String? address(ProviderLogo logo) =>
+        (dark ? logo.dark : null) ?? logo.light;
+    // Everything already loaded draws in the first frame.
+    final ready = <Uint8List>[];
+    var waiting = false;
+    for (final provider in providers) {
+      final logo = source?.knownProviderLogo(provider);
+      if (logo == null) {
+        waiting = true;
+        continue;
+      }
+      final url = address(logo);
+      if (url == null) continue;
+      final bytes = library.cachedArt(url);
+      if (bytes == null) {
+        waiting = true;
+      } else {
+        ready.add(bytes);
+      }
+    }
+    _logos = ready;
+    if (!waiting || source == null) return;
+    unawaited(() async {
+      final loaded = await Future.wait([
+        for (final provider in providers)
+          source.providerLogo(provider).then((logo) async {
+            final url = address(logo);
+            return url == null ? null : await library.loadArt(url);
+          }),
+      ]);
+      if (!mounted || load != _load) return;
+      setState(() => _logos = loaded.nonNulls.toList());
+    }());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_logos.isEmpty) return const SizedBox.shrink();
+    final scheme = Theme.of(context).colorScheme;
+    final size = widget.size;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final logos = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (i, bytes) in _logos.indexed)
+          Padding(
+            padding: EdgeInsets.only(left: i == 0 ? 0 : size * 0.3),
+            child: SizedBox.square(
+              dimension: size,
+              child: _isSvg(bytes)
+                  ? SvgPicture.memory(bytes)
+                  : Image(
+                      image: resizedMemoryImage(
+                        bytes,
+                        width: (size * dpr).round().clamp(16, 256),
+                      ),
+                      fit: BoxFit.contain,
+                      gaplessPlayback: true,
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    ),
+            ),
+          ),
+      ],
+    );
+    if (!widget.plate) return logos;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(size),
+      ),
+      child: Padding(padding: EdgeInsets.all(size * 0.25), child: logos),
+    );
+  }
 }
 
 class LibraryArt extends StatefulWidget {

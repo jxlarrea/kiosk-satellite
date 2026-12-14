@@ -12582,6 +12582,32 @@
       ]
     }
   },
+  "settingLibraryProviderIconsTitle": "Icone dei provider",
+  "@settingLibraryProviderIconsTitle": {
+    "context": "Music Library",
+    "description": "Setting label: show the small logo of the music provider, such as Spotify or a music folder, on each entry of the library.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "settingLibraryProviderIconsDescription": "Mostra da quale provider proviene ogni album, artista, brano e playlist di Music Assistant.",
+  "@settingLibraryProviderIconsDescription": {
+    "context": "Music Library",
+    "description": "Setting description. A provider is a music service or a music folder set up in Music Assistant. Its logo shows on each entry.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
   "settingLibraryGridDensityTitle": "Densità della griglia",
   "@settingLibraryGridDensityTitle": {
     "context": "Music Library",
@@ -12599,6 +12625,32 @@
   "@settingLibraryGridDensityDescription": {
     "context": "Music Library",
     "description": "Setting description. Compact is one of the options.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "settingLibraryListViewTitle": "Vista a elenco",
+  "@settingLibraryListViewTitle": {
+    "context": "Music Library",
+    "description": "Setting label: show the library's lists as rows, one entry per line, instead of a grid of tiles.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "settingLibraryListViewDescription": "Mostra gli elenchi della libreria e i risultati della ricerca come righe invece che come riquadri.",
+  "@settingLibraryListViewDescription": {
+    "context": "Music Library",
+    "description": "Setting description. The library lists are Artists, Albums, Playlists and the like.",
     "x-locations": {
       "device": [
         "Settings > Media Player > Music Library"

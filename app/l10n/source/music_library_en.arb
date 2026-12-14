@@ -350,6 +350,32 @@
       ]
     }
   },
+  "settingLibraryProviderIconsTitle": "Provider icons",
+  "@settingLibraryProviderIconsTitle": {
+    "context": "Music Library",
+    "description": "Setting label: show the small logo of the music provider, such as Spotify or a music folder, on each entry of the library.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "settingLibraryProviderIconsDescription": "Show which provider each Music Assistant album, artist, track and playlist comes from.",
+  "@settingLibraryProviderIconsDescription": {
+    "context": "Music Library",
+    "description": "Setting description. A provider is a music service or a music folder set up in Music Assistant. Its logo shows on each entry.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
   "settingLibraryGridDensityTitle": "Grid density",
   "@settingLibraryGridDensityTitle": {
     "context": "Music Library",
@@ -367,6 +393,32 @@
   "@settingLibraryGridDensityDescription": {
     "context": "Music Library",
     "description": "Setting description. Compact is one of the options.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "settingLibraryListViewTitle": "List view",
+  "@settingLibraryListViewTitle": {
+    "context": "Music Library",
+    "description": "Setting label: show the library's lists as rows, one entry per line, instead of a grid of tiles.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "settingLibraryListViewDescription": "Show the library lists and search results as rows instead of tiles.",
+  "@settingLibraryListViewDescription": {
+    "context": "Music Library",
+    "description": "Setting description. The library lists are Artists, Albums, Playlists and the like.",
     "x-locations": {
       "device": [
         "Settings > Media Player > Music Library"

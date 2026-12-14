@@ -12685,6 +12685,23 @@ const librarySquareArtwork = SettingDef<bool>(
   section: 'User Interface',
 );
 
+/// The logo of each provider on what Music Assistant lists (discussion
+/// #1935): on the cover of a tile and at the end of a row, so the same
+/// album found in a music folder and on a streaming service can be told
+/// apart. Other sources name no providers.
+const libraryProviderIcons = SettingDef<bool>(
+  key: 'library.provider_icons',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Provider icons',
+  description:
+      'Show which provider each Music Assistant album, artist, track and '
+      'playlist comes from.',
+  category: 'Sendspin',
+  subpage: 'Music Library',
+  section: 'User Interface',
+);
+
 /// The size of the library's text, as a percentage of the device's own.
 const libraryTextScale = SettingDef<num>(
   key: 'library.text_scale',
@@ -12718,6 +12735,22 @@ const libraryGridDensity = SettingDef<String>(
     'standard': 'Standard',
     'compact': 'Compact',
   },
+);
+
+/// The library's lists as rows instead of a grid of tiles (discussion
+/// #1935): Artists, Albums and the rest under Library and the search
+/// results of one kind. Discover's shelves and the albums on an artist's
+/// page keep their tiles.
+const libraryListView = SettingDef<bool>(
+  key: 'library.list_view',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'List view',
+  description:
+      'Show the library lists and search results as rows instead of tiles.',
+  category: 'Sendspin',
+  subpage: 'Music Library',
+  section: 'User Interface',
 );
 
 /// How a tablet lists the library's places (issue #1710): the sidebar,
@@ -17463,7 +17496,9 @@ const List<SettingDef<Object>> allSettings = [
   libraryMenu,
   libraryTextScale,
   librarySquareArtwork,
+  libraryProviderIcons,
   libraryGridDensity,
+  libraryListView,
   libraryNavigation,
   librarySourcePicker,
   librarySpeakerPill,

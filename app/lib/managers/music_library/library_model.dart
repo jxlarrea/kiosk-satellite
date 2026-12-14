@@ -34,6 +34,7 @@ class LibraryItem {
     this.durationMs,
     this.favorite = false,
     this.inLibrary = false,
+    this.providers = const [],
     this.raw,
   });
 
@@ -67,11 +68,20 @@ class LibraryItem {
   /// spoken name most likely means.
   final bool inLibrary;
 
+  /// The services it comes from, as the source names them: a Music
+  /// Assistant provider's domain. [LibrarySource.providerLogo] has the
+  /// logo of each.
+  final List<String> providers;
+
   /// The source's own record, kept for playing and opening it.
   final Object? raw;
 
   bool get round => kind == LibraryKind.artist;
 }
+
+/// A provider's logo as art addresses: the default one and, where the
+/// provider has one, a version for dark backgrounds.
+typedef ProviderLogo = ({String? light, String? dark});
 
 /// A titled row of cards on Discover and in search results.
 class LibraryShelf {
@@ -256,6 +266,15 @@ abstract class LibrarySource {
   });
 
   Future<bool> setFavorite(LibraryItem item, bool favorite) async => false;
+
+  /// The logo of one of an entry's [LibraryItem.providers]. Both
+  /// addresses are null where the source has no logo for it.
+  Future<ProviderLogo> providerLogo(String provider) async =>
+      (light: null, dark: null);
+
+  /// [providerLogo] once it has answered, for drawing the logo in the
+  /// first frame.
+  ProviderLogo? knownProviderLogo(String provider) => null;
 
   /// A random playable entry of [category], for a random pick: one drawn
   /// from its first page here, from the whole list where the source can.

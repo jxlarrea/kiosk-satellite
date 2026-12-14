@@ -12582,6 +12582,32 @@
       ]
     }
   },
+  "settingLibraryProviderIconsTitle": "提供方图标",
+  "@settingLibraryProviderIconsTitle": {
+    "context": "Music Library",
+    "description": "Setting label: show the small logo of the music provider, such as Spotify or a music folder, on each entry of the library.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "settingLibraryProviderIconsDescription": "显示 Music Assistant 中每个专辑、艺人、曲目和播放列表来自哪个提供方。",
+  "@settingLibraryProviderIconsDescription": {
+    "context": "Music Library",
+    "description": "Setting description. A provider is a music service or a music folder set up in Music Assistant. Its logo shows on each entry.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
   "settingLibraryGridDensityTitle": "网格密度",
   "@settingLibraryGridDensityTitle": {
     "context": "Music Library",
@@ -12599,6 +12625,32 @@
   "@settingLibraryGridDensityDescription": {
     "context": "Music Library",
     "description": "Setting description. Compact is one of the options.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "settingLibraryListViewTitle": "列表视图",
+  "@settingLibraryListViewTitle": {
+    "context": "Music Library",
+    "description": "Setting label: show the library's lists as rows, one entry per line, instead of a grid of tiles.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "settingLibraryListViewDescription": "以行而不是卡片显示音乐库列表和搜索结果。",
+  "@settingLibraryListViewDescription": {
+    "context": "Music Library",
+    "description": "Setting description. The library lists are Artists, Albums, Playlists and the like.",
     "x-locations": {
       "device": [
         "Settings > Media Player > Music Library"

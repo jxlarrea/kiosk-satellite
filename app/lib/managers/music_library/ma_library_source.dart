@@ -430,13 +430,22 @@ class MaLibrarySource extends LibrarySource {
 
   /// Each provider's logo as data URIs: the default one and, where the
   /// provider has one, a version for dark backgrounds.
-  final _logos = <String, Future<({String? light, String? dark})>>{};
+  final _logos = <String, Future<ProviderLogo>>{};
+  final _knownLogos = <String, ProviderLogo>{};
   Future<Map<String, List<String>>>? _logoVariants;
 
-  Future<({String? light, String? dark})> _providerLogo(String domain) {
+  @override
+  Future<ProviderLogo> providerLogo(String provider) => _providerLogo(provider);
+
+  @override
+  ProviderLogo? knownProviderLogo(String provider) => _knownLogos[provider];
+
+  Future<ProviderLogo> _providerLogo(String domain) {
     if (domain.isEmpty) return Future.value((light: null, dark: null));
     return _logos.putIfAbsent(domain, () async {
       final variants = await (_logoVariants ??= _loadLogoVariants());
+      // Asked again later when the server did not answer this time.
+      var answered = _logoVariants != null;
       Future<String?> icon(String variant) async {
         if (!(variants[domain]?.contains(variant) ?? false)) return null;
         try {
@@ -446,12 +455,19 @@ class MaLibrarySource extends LibrarySource {
           });
           return uri is String && uri.startsWith('data:') ? uri : null;
         } on LibraryError {
+          answered = false;
           return null;
         }
       }
 
       final both = await Future.wait([icon('default'), icon('dark')]);
-      return (light: both[0], dark: both[1]);
+      final logo = (light: both[0], dark: both[1]);
+      if (answered) {
+        _knownLogos[domain] = logo;
+      } else {
+        unawaited(_logos.remove(domain));
+      }
+      return logo;
     });
   }
 
@@ -843,8 +859,31 @@ class MaLibrarySource extends LibrarySource {
           : null,
       favorite: m['favorite'] == true,
       inLibrary: '${m['provider'] ?? ''}' == 'library',
+      providers: kind == LibraryKind.folder || kind == LibraryKind.genre
+          ? const []
+          : _providers(m),
       raw: m,
     );
+  }
+
+  /// The domains of the providers an entry comes from, as Music
+  /// Assistant's own lists mark it: one for each provider it is mapped
+  /// to, such as a music folder and Spotify for an album in the library
+  /// that both have. An entry with no mappings names the provider it was
+  /// found on.
+  static List<String> _providers(Map m) {
+    final domains = <String>{};
+    for (final mapping
+        in (m['provider_mappings'] as List? ?? const []).whereType<Map>()) {
+      final domain = '${mapping['provider_domain'] ?? ''}';
+      if (domain.isNotEmpty) domains.add(domain);
+    }
+    if (domains.isEmpty) {
+      // An instance id is the domain, two dashes and a random tail.
+      final domain = '${m['provider'] ?? ''}'.split('--').first;
+      if (domain.isNotEmpty && domain != 'library') domains.add(domain);
+    }
+    return domains.toList();
   }
 
   String? _art(Map m) {

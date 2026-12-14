@@ -2860,9 +2860,17 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingLibrarySquareArtworkTitle",
     "description": "settingLibrarySquareArtworkDescription",
   },
+  "library.provider_icons": {
+    "title": "settingLibraryProviderIconsTitle",
+    "description": "settingLibraryProviderIconsDescription",
+  },
   "library.grid_density": {
     "title": "settingLibraryGridDensityTitle",
     "description": "settingLibraryGridDensityDescription",
+  },
+  "library.list_view": {
+    "title": "settingLibraryListViewTitle",
+    "description": "settingLibraryListViewDescription",
   },
   "library.navigation": {
     "title": "settingLibraryNavigationTitle",

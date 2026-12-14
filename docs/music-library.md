@@ -23,6 +23,10 @@ Discover shows the rows Music Assistant's own Discover page shows, in the same o
 
 Browse shows each music provider with its logo, as Music Assistant does.
 
+Music Assistant can list the same album or track more than once, for example once from a music folder and once from Spotify, with the same name and cover. To tell them apart, turn on **Provider icons** under [Settings](#settings). Each album, artist, track and playlist then shows the logo of the provider it comes from, in the corner of its cover on a tile and at the end of a row. An entry of your library that several providers have shows up to three logos.
+
+The library's lists and the search results of one kind show as tiles. To read them as rows with one entry per line, turn on **List view** under [Settings](#settings).
+
 The sort button next to the title of a Music Assistant list orders it **A to Z**, **Z to A**, **Recently played**, **Recently added** or **Most played**. Each list keeps its own order. On **Artists** the same menu has **Album artists only**, which leaves out artists who only appear on a few tracks, such as the contributors to a compilation. Home Assistant and Sonos lists keep the order the source gives them.
 
 Picture, camera and text-to-speech sources in Home Assistant's media are left out, since a speaker has nothing to play from them.
@@ -175,7 +179,9 @@ The **User Interface** group below them sets how the library looks:
 | --- | --- |
 | Text scale | The size of the text in the library, from 50% to 200%. Rows get taller with it, and the menus grow with it but keep their normal size below 100%. The title at the top, the navigation, the pickers and the player bar's track and times grow at a slower rate and keep their normal size below 100%. 100% by default. |
 | Square artwork | Shows artists in square tiles, like albums and playlists, instead of circles. Off by default. |
+| Provider icons | Shows the logo of the provider each Music Assistant album, artist, track and playlist comes from, such as Spotify or a music folder. Off by default. |
 | Grid density | The size of the tiles in the library's grids and rows. **Comfortable** makes them larger and **Compact** fits more in a row. **Standard** by default. |
+| List view | Shows the library's lists, such as **Artists** and **Albums**, and the search results of one kind as rows instead of tiles. Discover and the albums on an artist's page keep their tiles. Off by default. |
 | Show source selection | Shows the source picker in the library. Turn it off to keep the library on the **Source** set above, so nobody at the kiosk can switch it. The source can still be changed in Settings and in the remote admin. On by default. |
 | Show speaker selection pill | Shows the speaker pill at the top of the library, which opens the speaker picker. A play with no speaker picked still asks for one, and on a screen without room for the volume slider the player bar's volume button still opens the picker. On by default. |
 

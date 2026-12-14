@@ -1099,8 +1099,12 @@ class UiStrings {
   String get settingLibraryTextScaleDescription => _msg('settingLibraryTextScaleDescription');
   String get settingLibrarySquareArtworkTitle => _msg('settingLibrarySquareArtworkTitle');
   String get settingLibrarySquareArtworkDescription => _msg('settingLibrarySquareArtworkDescription');
+  String get settingLibraryProviderIconsTitle => _msg('settingLibraryProviderIconsTitle');
+  String get settingLibraryProviderIconsDescription => _msg('settingLibraryProviderIconsDescription');
   String get settingLibraryGridDensityTitle => _msg('settingLibraryGridDensityTitle');
   String get settingLibraryGridDensityDescription => _msg('settingLibraryGridDensityDescription');
+  String get settingLibraryListViewTitle => _msg('settingLibraryListViewTitle');
+  String get settingLibraryListViewDescription => _msg('settingLibraryListViewDescription');
   String get settingLibraryPlaylistOrderTitle => _msg('settingLibraryPlaylistOrderTitle');
   String get settingLibraryPlaylistOrderDescription => _msg('settingLibraryPlaylistOrderDescription');
   String get libraryPlaylistOrderPlaylist => _msg('libraryPlaylistOrderPlaylist');

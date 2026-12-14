@@ -873,9 +873,15 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingLibrarySquareArtworkTitle': (s) => s.settingLibrarySquareArtworkTitle,
   'settingLibrarySquareArtworkDescription': (s) =>
       s.settingLibrarySquareArtworkDescription,
+  'settingLibraryProviderIconsTitle': (s) => s.settingLibraryProviderIconsTitle,
+  'settingLibraryProviderIconsDescription': (s) =>
+      s.settingLibraryProviderIconsDescription,
   'settingLibraryGridDensityTitle': (s) => s.settingLibraryGridDensityTitle,
   'settingLibraryGridDensityDescription': (s) =>
       s.settingLibraryGridDensityDescription,
+  'settingLibraryListViewTitle': (s) => s.settingLibraryListViewTitle,
+  'settingLibraryListViewDescription': (s) =>
+      s.settingLibraryListViewDescription,
   'settingLibraryPlaylistOrderTitle': (s) => s.settingLibraryPlaylistOrderTitle,
   'settingLibraryPlaylistOrderDescription': (s) =>
       s.settingLibraryPlaylistOrderDescription,
