@@ -144,13 +144,25 @@ class SoundPlayer(context: Context, messenger: BinaryMessenger) {
         return PlaybackVolume.level(base, gain, 1f)
     }
 
-    private class PlaybackRequest(val output: AudioDeviceInfo?)
+    /** [alarm]: the sound plays on the alarm stream and holds its level
+     *  ([AlarmStream]) until it finishes. */
+    private class PlaybackRequest(val output: AudioDeviceInfo?, val alarm: Boolean)
     private val requests = java.util.concurrent.ConcurrentHashMap<String, PlaybackRequest>()
 
     /** Media, like everything the kiosk plays: Android puts the master on it. */
     private val mediaAttributes: AudioAttributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_MEDIA)
         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+        .build()
+
+    /**
+     * The alarm stream, for a notification sound set to ignore the master
+     * volume (issue #1929). Android keeps that stream's level apart from
+     * the media volume and plays it with the media stream muted.
+     */
+    private val alarmAttributes: AudioAttributes = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_ALARM)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
         .build()
 
     /** Per-sound level taps, feeding the page's reactive bar. */
@@ -212,6 +224,7 @@ class SoundPlayer(context: Context, messenger: BinaryMessenger) {
                         call.argument<String>("source") ?: "",
                         call.argument<Double>("volume") ?: 1.0,
                         call.argument<Boolean>("absolute") ?: false,
+                        call.method == "play" && (call.argument<Boolean>("alarm") ?: false),
                         if (call.method == "playDiagnostic")
                             call.argument<String>("exoDecoder") ?: "default" else null,
                     ),
@@ -269,6 +282,7 @@ class SoundPlayer(context: Context, messenger: BinaryMessenger) {
         source: String,
         volume: Double,
         absolute: Boolean = false,
+        alarmStream: Boolean = false,
         exoDecoder: String? = null,
     ): Boolean {
         if (id.isEmpty() || source.isEmpty()) return false
@@ -277,13 +291,20 @@ class SoundPlayer(context: Context, messenger: BinaryMessenger) {
         // one, not two overlapped copies.
         val target = AudioRouting.currentOutput()
         finish(id, null)
-        val request = PlaybackRequest(target)
-        requests[id] = request
         val callRouteWanted =
             target != null && target.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO
+        // The Bluetooth call route only carries communication audio, so a
+        // sound bound for it stays off the alarm stream. So does every
+        // sound on a device whose streams share one volume.
+        val alarm = alarmStream && !callRouteWanted && AlarmStream.apart(appContext)
+        val request = PlaybackRequest(target, alarm)
+        requests[id] = request
         val v = volume.toFloat().coerceIn(0f, 1f)
         baseVolumes[id] = v
-        if (absolute) absoluteVolumes.add(id) else absoluteVolumes.remove(id)
+        // On the alarm stream the volume is the caller's alone too: the
+        // assistant fader is a share of the media volume.
+        if (absolute || alarm) absoluteVolumes.add(id) else absoluteVolumes.remove(id)
+        if (alarm) AlarmStream.sound(appContext, id)
         if (exoDecoder != null) {
             if (callRouteWanted) {
                 finish(id, "ExoPlayer diagnostic replay is unavailable on the Bluetooth call route")
@@ -392,7 +413,7 @@ class SoundPlayer(context: Context, messenger: BinaryMessenger) {
         }
         val track = try {
             AudioTrack.Builder()
-                .setAudioAttributes(mediaAttributes)
+                .setAudioAttributes(if (request.alarm) alarmAttributes else mediaAttributes)
                 .setAudioFormat(
                     AudioFormat.Builder()
                         .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
@@ -557,10 +578,13 @@ class SoundPlayer(context: Context, messenger: BinaryMessenger) {
                 .setReleaseTimeoutMs(RELEASE_TIMEOUT_MS)
                 .build()
             exoPlayers[id] = player
+            val alarm = requests[id]?.alarm == true
             player.setAudioAttributes(
                 androidx.media3.common.AudioAttributes.Builder()
-                    .setUsage(C.USAGE_MEDIA)
-                    .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+                    .setUsage(if (alarm) C.USAGE_ALARM else C.USAGE_MEDIA)
+                    .setContentType(
+                        if (alarm) C.AUDIO_CONTENT_TYPE_SONIFICATION else C.AUDIO_CONTENT_TYPE_MUSIC,
+                    )
                     .build(),
                 /* handleAudioFocus = */ false,
             )
@@ -1084,6 +1108,7 @@ class SoundPlayer(context: Context, messenger: BinaryMessenger) {
         val beganNs = System.nanoTime()
         val request = synchronized(tracks) { requests.remove(id) } ?: return
         val track = synchronized(tracks) { tracks.remove(id) }
+        if (request.alarm) AlarmStream.soundEnded(appContext, id)
         clipTaps.remove(id)?.close()
         streamTaps.remove(id)?.close()
         visualizers.remove(id)?.let {

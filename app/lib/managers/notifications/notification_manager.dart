@@ -208,8 +208,9 @@ class NotificationManager extends Manager {
                 'plays the Settings one',
             'volume':
                 'how loud the sound plays, 0 to 1, apart from the media '
-                'and assistant volumes; 0, negative or omitted uses the '
-                'Notification volume setting',
+                'and assistant volumes and, with Ignore master volume on, '
+                'from the master volume too; 0, negative or omitted uses '
+                'the Notification volume setting',
             'image':
                 'a picture to show under the text: an http(s) URL, or a '
                 'path on the Home Assistant server (/local/door.jpg, '
@@ -463,6 +464,9 @@ class NotificationManager extends Manager {
       'source': askedPath ?? pickedPath ?? '',
       if (askedPath != null && pickedPath != null) 'fallback': pickedPath,
       'volume': _volume(p['volume']),
+      // On the alarm stream the master volume does not reach the sound
+      // (issue #1929), so the volume above is all of its loudness.
+      if (settings.get(notificationsAlarmStream)) 'alarmStream': true,
     };
   }
 

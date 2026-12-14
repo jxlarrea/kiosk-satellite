@@ -32186,6 +32186,32 @@
       ]
     }
   },
+  "settingNotificationsAlarmStreamTitle": "Hauptlautstärke ignorieren",
+  "@settingNotificationsAlarmStreamTitle": {
+    "context": "Settings > ESPHome > Notifications",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > Notifications"
+      ],
+      "remoteAdmin": [
+        "ESPHome > Notifications"
+      ]
+    }
+  },
+  "settingNotificationsAlarmStreamDescription": "Gibt den Benachrichtigungston über den Weckerkanal wieder. Die Hauptlautstärke wirkt sich dann nicht darauf aus.",
+  "@settingNotificationsAlarmStreamDescription": {
+    "context": "Settings > ESPHome > Notifications",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > Notifications"
+      ],
+      "remoteAdmin": [
+        "ESPHome > Notifications"
+      ]
+    }
+  },
   "esphomeNotifications": "Benachrichtigungen",
   "@esphomeNotifications": {
     "context": "Settings > ESPHome > Notifications",

@@ -32186,6 +32186,32 @@
       ]
     }
   },
+  "settingNotificationsAlarmStreamTitle": "忽略主音量",
+  "@settingNotificationsAlarmStreamTitle": {
+    "context": "Settings > ESPHome > Notifications",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > Notifications"
+      ],
+      "remoteAdmin": [
+        "ESPHome > Notifications"
+      ]
+    }
+  },
+  "settingNotificationsAlarmStreamDescription": "通过闹钟音频流播放通知声音。主音量不再影响它。",
+  "@settingNotificationsAlarmStreamDescription": {
+    "context": "Settings > ESPHome > Notifications",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > Notifications"
+      ],
+      "remoteAdmin": [
+        "ESPHome > Notifications"
+      ]
+    }
+  },
   "esphomeNotifications": "通知",
   "@esphomeNotifications": {
     "context": "Settings > ESPHome > Notifications",

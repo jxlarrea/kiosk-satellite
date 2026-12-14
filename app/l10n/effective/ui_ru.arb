@@ -32186,6 +32186,32 @@
       ]
     }
   },
+  "settingNotificationsAlarmStreamTitle": "Игнорировать общую громкость",
+  "@settingNotificationsAlarmStreamTitle": {
+    "context": "Settings > ESPHome > Notifications",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > Notifications"
+      ],
+      "remoteAdmin": [
+        "ESPHome > Notifications"
+      ]
+    }
+  },
+  "settingNotificationsAlarmStreamDescription": "Звук уведомления играет через поток будильника. Общая громкость тогда на него не влияет.",
+  "@settingNotificationsAlarmStreamDescription": {
+    "context": "Settings > ESPHome > Notifications",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > Notifications"
+      ],
+      "remoteAdmin": [
+        "ESPHome > Notifications"
+      ]
+    }
+  },
   "esphomeNotifications": "Уведомления",
   "@esphomeNotifications": {
     "context": "Settings > ESPHome > Notifications",

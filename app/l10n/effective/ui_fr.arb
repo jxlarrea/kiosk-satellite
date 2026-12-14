@@ -32186,6 +32186,32 @@
       ]
     }
   },
+  "settingNotificationsAlarmStreamTitle": "Ignorer le volume principal",
+  "@settingNotificationsAlarmStreamTitle": {
+    "context": "Settings > ESPHome > Notifications",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > Notifications"
+      ],
+      "remoteAdmin": [
+        "ESPHome > Notifications"
+      ]
+    }
+  },
+  "settingNotificationsAlarmStreamDescription": "Joue le son de notification sur le flux d'alarme. Le volume principal n'a alors aucun effet sur lui.",
+  "@settingNotificationsAlarmStreamDescription": {
+    "context": "Settings > ESPHome > Notifications",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > Notifications"
+      ],
+      "remoteAdmin": [
+        "ESPHome > Notifications"
+      ]
+    }
+  },
   "esphomeNotifications": "Notifications",
   "@esphomeNotifications": {
     "context": "Settings > ESPHome > Notifications",

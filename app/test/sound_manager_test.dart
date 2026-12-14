@@ -61,6 +61,29 @@ void main() {
       expect((args['volume'] as num).toDouble(), closeTo(0.4, 1e-9));
       // Outside the assistant fader: the notification has its own slider.
       expect(args['absolute'], isTrue);
+      // On the media stream unless the caller asks for the alarm stream.
+      expect(args.containsKey('alarm'), isFalse);
+    } finally {
+      await dir.delete(recursive: true);
+    }
+  });
+
+  test('the chime plays on the alarm stream when asked', () async {
+    await build();
+    final dir = await Directory.systemTemp.createTemp('ks_chime');
+    final file = File('${dir.path}/bell.ogg');
+    await file.writeAsBytes(const [0, 1, 2]);
+    try {
+      final r = await commands.execute('playChime', {
+        'source': file.path,
+        'volume': 0.4,
+        'alarmStream': true,
+      });
+      expect(r.ok, isTrue);
+      final args = sent.singleWhere((c) => c.method == 'play').arguments as Map;
+      expect(args['alarm'], isTrue);
+      expect(args['absolute'], isTrue);
+      expect((args['volume'] as num).toDouble(), closeTo(0.4, 1e-9));
     } finally {
       await dir.delete(recursive: true);
     }

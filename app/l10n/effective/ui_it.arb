@@ -32186,6 +32186,32 @@
       ]
     }
   },
+  "settingNotificationsAlarmStreamTitle": "Ignora il volume principale",
+  "@settingNotificationsAlarmStreamTitle": {
+    "context": "Settings > ESPHome > Notifications",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > Notifications"
+      ],
+      "remoteAdmin": [
+        "ESPHome > Notifications"
+      ]
+    }
+  },
+  "settingNotificationsAlarmStreamDescription": "Riproduce il suono di notifica sul flusso della sveglia. Il volume principale non ha più effetto su di esso.",
+  "@settingNotificationsAlarmStreamDescription": {
+    "context": "Settings > ESPHome > Notifications",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > Notifications"
+      ],
+      "remoteAdmin": [
+        "ESPHome > Notifications"
+      ]
+    }
+  },
   "esphomeNotifications": "Notifiche",
   "@esphomeNotifications": {
     "context": "Settings > ESPHome > Notifications",

@@ -36285,5 +36285,17 @@
     "translation": "91141a4d780b96f01c8d09b4d7340f000887c5951997be13e63c511b41ccea79",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "settingNotificationsAlarmStreamDescription": {
+    "source": "d4602f02112c6faf2de175a1bfc5e1c7587bac85a7d530d19cc33736f35c4ba1",
+    "translation": "060d629b9f6fca85196d8ab70b498fc5680274b03137880ba81e041d54c24b41",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingNotificationsAlarmStreamTitle": {
+    "source": "229c67e5efbf0a32b2143d175f87fd5c68daca78b79cf252e34bf522258022f2",
+    "translation": "162f73540eacfd314cf0e192ee4a6e913c50d0731c1b77874b62aa0b41820623",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

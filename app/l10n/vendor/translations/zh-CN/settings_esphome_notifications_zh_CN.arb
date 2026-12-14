@@ -8,6 +8,8 @@
   "settingNotificationsChimeFileDescription": "从设备上的 Android/data/me.jxl.kiosk_satellite/files/sounds 读取声音文件，也可通过文件管理器访问。",
   "settingNotificationsVolumeTitle": "通知音量",
   "settingNotificationsVolumeDescription": "通知声音的音量，独立于媒体和助手音量。",
+  "settingNotificationsAlarmStreamTitle": "忽略主音量",
+  "settingNotificationsAlarmStreamDescription": "通过闹钟音频流播放通知声音。主音量不再影响它。",
   "esphomeNotifications": "通知",
   "esphomeNotificationsHelp": "透明度、模糊、通知声音和测试通知",
   "esphomeAppearance": "外观",

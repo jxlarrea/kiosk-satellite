@@ -8,6 +8,8 @@
   "settingNotificationsChimeFileDescription": "Pliki dźwiękowe są odczytywane z katalogu Android/data/me.jxl.kiosk_satellite/files/sounds na urządzeniu, dostępnego też z menedżera plików.",
   "settingNotificationsVolumeTitle": "Głośność powiadomień",
   "settingNotificationsVolumeDescription": "Głośność dźwięku powiadomienia, niezależna od głośności multimediów i asystenta.",
+  "settingNotificationsAlarmStreamTitle": "Ignoruj głośność główną",
+  "settingNotificationsAlarmStreamDescription": "Odtwarza dźwięk powiadomienia w strumieniu budzika. Głośność główna nie ma wtedy na niego wpływu.",
   "esphomeNotifications": "Powiadomienia",
   "esphomeNotificationsHelp": "Przezroczystość, rozmycie, dźwięk powiadomienia, powiadomienie testowe",
   "esphomeAppearance": "Wygląd",

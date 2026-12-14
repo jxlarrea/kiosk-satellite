@@ -8,6 +8,8 @@
   "settingNotificationsChimeFileDescription": "Các tập tin âm thanh được đọc từ Android/data/me.jxl.kiosk_satellite/files/sounds trên thiết bị, cũng có thể truy cập từ Trình quản lý tập tin.",
   "settingNotificationsVolumeTitle": "Âm lượng thông báo",
   "settingNotificationsVolumeDescription": "Mức âm lượng phát âm thanh thông báo, tách biệt với âm lượng đa phương tiện và trợ lý.",
+  "settingNotificationsAlarmStreamTitle": "Bỏ qua âm lượng chính",
+  "settingNotificationsAlarmStreamDescription": "Phát âm thanh thông báo trên luồng báo thức. Khi đó âm lượng chính không ảnh hưởng đến âm thanh này.",
   "esphomeNotifications": "Thông báo",
   "esphomeNotificationsHelp": "Độ trong suốt, làm mờ, âm thanh thông báo, thông báo thử nghiệm",
   "esphomeAppearance": "Giao diện",

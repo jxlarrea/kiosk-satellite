@@ -30253,5 +30253,15 @@
     "source": "925c680fbee43eb054d64a6ed602ee152d639b1bc470160b3c358ab597bc274c",
     "translation": "3ccca0ac6ff2c1a93e11a6f394ff1e3df269158d856e0f94cfaf60d1842819cb",
     "author": "Xavier Larrea"
+  },
+  "settingNotificationsAlarmStreamDescription": {
+    "source": "d4602f02112c6faf2de175a1bfc5e1c7587bac85a7d530d19cc33736f35c4ba1",
+    "translation": "5a343b9253ac0a01218d811d09c48f2f832b0667209fcb415baac771dfc4655c",
+    "author": "Xavier Larrea"
+  },
+  "settingNotificationsAlarmStreamTitle": {
+    "source": "229c67e5efbf0a32b2143d175f87fd5c68daca78b79cf252e34bf522258022f2",
+    "translation": "8684fb158c7a898a058791d1b3fbefa84d493c034383ce7f52eff7ca60aa1625",
+    "author": "Xavier Larrea"
   }
 }

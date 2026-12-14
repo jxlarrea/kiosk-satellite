@@ -767,6 +767,14 @@ void main() {
       expect(find.text('Built-in chime'), findsOneWidget);
       expect(find.text(notificationsVolume.title), findsOneWidget);
       expect(find.text('70%'), findsOneWidget);
+      // The switch that takes the sound off the master volume, under it.
+      expect(find.text(notificationsAlarmStream.title), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text(notificationsVolume.title)).dy,
+        lessThan(
+          tester.getTopLeft(find.text(notificationsAlarmStream.title)).dy,
+        ),
+      );
       final intro = tester.getTopLeft(
         find.widgetWithText(FilledButton, 'Test'),
       );

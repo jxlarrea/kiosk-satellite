@@ -13326,6 +13326,26 @@ const notificationsVolume = SettingDef<num>(
   dependsOn: 'esphome.enabled',
 );
 
+/// The notification sound on Android's alarm stream (issue #1929): a
+/// bedside kiosk kept quiet for music at night still has to be heard when
+/// the doorbell rings. The master volume is the media stream's, so on the
+/// alarm stream it neither lowers the sound nor mutes it, and Notification
+/// volume or the action's `volume` is the whole of its loudness. Off by
+/// default: a kiosk turned down keeps its notifications turned down.
+const notificationsAlarmStream = SettingDef<bool>(
+  key: 'notifications.alarm_stream',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Ignore master volume',
+  description:
+      'Play the notification sound on the alarm stream. The master volume '
+      'then has no effect on it.',
+  category: 'ESPHome',
+  section: 'Sound',
+  subpage: 'Notifications',
+  dependsOn: 'esphome.enabled',
+);
+
 // ── Location ───────────────────────────────────────────────────────────
 // The device's GPS position as ESPHome sensors (issue #363: a tablet in an
 // RV is the one receiver that is always on and always in the vehicle).
@@ -17513,6 +17533,7 @@ const List<SettingDef<Object>> allSettings = [
   voiceChimeAnnounceVolume,
   notificationsChimeFile,
   notificationsVolume,
+  notificationsAlarmStream,
   announcementsEnabled,
   announcementsTtsEngine,
   announcementsTtsLanguage,

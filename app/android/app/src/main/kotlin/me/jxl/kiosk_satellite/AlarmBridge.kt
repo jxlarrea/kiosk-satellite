@@ -5,7 +5,6 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -69,7 +68,6 @@ class AlarmBridge(private val context: Context, messenger: BinaryMessenger) {
     private val main = Handler(Looper.getMainLooper())
     private var player: ExoPlayer? = null
     private var tap: SinkTap? = null
-    private var savedAlarmVolume: Int? = null
 
     /** The tone, and the spoken phrase that plays after every second pass
      *  of it once Dart has made it: the player's list is then tone, tone,
@@ -187,25 +185,15 @@ class AlarmBridge(private val context: Context, messenger: BinaryMessenger) {
     }
 
     /** Loop [path] on the alarm stream with that stream set to [volume]
-     *  of its range, restored when the ring stops. */
+     *  of its range, restored when the ring stops ([AlarmStream]). */
     private fun ring(path: String, volume: Double, loop: Boolean, easeMs: Long = 0): Boolean {
         stopRing()
         if (path.isEmpty()) return false
         // Media3 reports a bad file only once it tries it: a missing one
         // fails here, as it always has, so Dart knows nothing rang.
         if (!path.contains("://") && !File(path).canRead()) return false
-        val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         return try {
-            val max = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
-            savedAlarmVolume = audio.getStreamVolume(AudioManager.STREAM_ALARM)
-            val level = Math.round(volume.coerceIn(0.0, 1.0) * max).toInt().coerceIn(if (volume > 0) 1 else 0, max)
-            try {
-                audio.setStreamVolume(AudioManager.STREAM_ALARM, level, 0)
-            } catch (e: SecurityException) {
-                // Do Not Disturb policy access on some ROMs: ring at the
-                // stream's own level rather than not at all.
-                Log.w(TAG, "alarm volume not set: $e")
-            }
+            AlarmStream.ring(context, volume)
             val echoTap = SinkTap()
             val exo = try {
                 alarmPlayer(echoTap)
@@ -297,14 +285,7 @@ class AlarmBridge(private val context: Context, messenger: BinaryMessenger) {
         restoreVolume()
     }
 
-    private fun restoreVolume() {
-        val saved = savedAlarmVolume ?: return
-        savedAlarmVolume = null
-        try {
-            val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-            audio.setStreamVolume(AudioManager.STREAM_ALARM, saved, 0)
-        } catch (_: Exception) {}
-    }
+    private fun restoreVolume() = AlarmStream.ringEnded(context)
 }
 
 /**

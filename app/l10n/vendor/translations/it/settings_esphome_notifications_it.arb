@@ -8,6 +8,8 @@
   "settingNotificationsChimeFileDescription": "I file audio vengono letti da Android/data/me.jxl.kiosk_satellite/files/sounds sul dispositivo, cartella raggiungibile anche da Gestione file.",
   "settingNotificationsVolumeTitle": "Volume delle notifiche",
   "settingNotificationsVolumeDescription": "Il volume del suono di notifica, separato dal volume dei contenuti multimediali e da quello dell'assistente.",
+  "settingNotificationsAlarmStreamTitle": "Ignora il volume principale",
+  "settingNotificationsAlarmStreamDescription": "Riproduce il suono di notifica sul flusso della sveglia. Il volume principale non ha più effetto su di esso.",
   "esphomeNotifications": "Notifiche",
   "esphomeNotificationsHelp": "Trasparenza, sfocatura, suono di notifica, notifica di prova",
   "esphomeAppearance": "Aspetto",

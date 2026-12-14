@@ -1764,6 +1764,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingNotificationsVolumeTitle",
     "description": "settingNotificationsVolumeDescription",
   },
+  "notifications.alarm_stream": {
+    "title": "settingNotificationsAlarmStreamTitle",
+    "description": "settingNotificationsAlarmStreamDescription",
+  },
   "announcements.enabled": {
     "title": "settingAnnouncementsEnabledTitle",
     "description": "settingAnnouncementsEnabledDescription",

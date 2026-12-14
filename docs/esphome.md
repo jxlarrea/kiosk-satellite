@@ -216,7 +216,7 @@ Every argument in the data block is strictly required (the ESPHome protocol does
 | `icon` | Specify a Material Design Icon to override the type's default (e.g., `mdi:washing-machine`). The full set is bundled. The color will still match the `type`. Leave empty to use the default icon. |
 | `scale` | Adjusts the card size on a scale from `1` (normal) to `4` (decimals are allowed). The text type, icon size, padding, and total width all scale proportionally, so a `3` is highly readable from across a room. A `0` will default to normal scale. |
 | `chime_file` | Triggers a specific sound unique to this notification. This requires the exact file name (e.g., `leak.mp3`) located in the kiosk's sounds folder, not a full path or URL. Leave empty to play the standard notification sound set in settings. If you provide a name but the file is missing, it will play the default sound and log the error. |
-| `volume` | A value from `0` to `1`, operating independently from the media and assistant volumes (though the device's main system volume still applies). Setting it to `0` or a negative number defaults to the **Notification volume** specified in settings. For a completely silent notification, use `chime: false`. |
+| `volume` | A value from `0` to `1`, operating independently from the media and assistant volumes. The master volume still applies unless **Ignore master volume** is on (see [Sounds](#sounds)). Setting it to `0` or a negative number defaults to the **Notification volume** specified in settings. For a completely silent notification, use `chime: false`. |
 | `image` | Displays a picture directly under the text. You can use an `http(s)` URL reachable by the kiosk, or a local path on your Home Assistant server. For example, `/api/camera_proxy/camera.doorbell` will fetch a fresh frame as the card renders, while `/local/doorbell.jpg` pulls a static file from `/config/www`. Paths and URLs targeting the Home Assistant server authenticate automatically using the kiosk's own token. The text renders instantly, and the picture pops in once it arrives (it allows up to 10 seconds and 8 MB). If the picture fails to fetch, it logs the error and displays the card without it. Leave empty for no picture. |
 
 Behavior notes:
@@ -328,9 +328,38 @@ binary_sensor:
 | Formats | MP3, OGG (Vorbis), WAV, FLAC, M4A, and AAC are fully supported. Do not use video files or the Opus codec. |
 | **Notification sound** | Provides a dropdown menu mapping to the sounds folder, always listing **Built-in chime** first. Because it stores the file name itself, restoring a backup onto another kiosk will reference the exact same file. If the file is missing, it clearly indicates the missing status and falls back to the built in chime until the file is restored. |
 | **Notification volume** | Defaults to 70%, operating independently from the media and assistant volume sliders. |
+| **Ignore master volume** | Off by default. Turn it on to play the notification sound on the Android alarm stream, the way [alarms](alarms.md) ring. The master volume then has no effect on it. |
 | **Test** | Fires a live notification directly through this kiosk's action, allowing you to perfectly judge the sound and volume in place. |
 
 For best results, assign unique `chime_file` names within your automations for distinct alerts (like a leak, a delivery, or the laundry finishing) and rely on the default settings for everything else.
+
+#### Notifications on a quiet kiosk
+
+A kiosk turned down for the night plays its notification sound just as quietly, because the sound is a share of the master volume. If a doorbell or a leak alert must be heard there, turn on **Ignore master volume**. The sound then plays at **Notification volume** with the master volume low or muted.
+
+Every notification on that kiosk is affected, so use `volume` to tell them apart: a low value for the laundry and `1` for the doorbell.
+
+```yaml
+action: esphome.bedroom_display_notification
+data:
+  message: Someone is at the front door
+  title: Doorbell
+  duration: 30
+  type: warning
+  chime: true
+  scale: 1
+  icon: mdi:doorbell
+  chime_file: ""
+  volume: 1
+  image: ""
+```
+
+Good to know:
+
+- The Android alarm volume is raised to its top while the sound plays and put back when it ends.
+- A sound that starts while an alarm rings plays at the alarm's volume.
+- If the selected speaker is a Bluetooth call route, the sound stays under the master volume.
+- On Android TV, where one volume covers every sound, the switch changes nothing.
 
 
 ## Launch an app

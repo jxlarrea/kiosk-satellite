@@ -8,6 +8,8 @@
   "settingNotificationsChimeFileDescription": "Geluidsbestanden worden op het apparaat gelezen uit Android/data/me.jxl.kiosk_satellite/files/sounds. Deze map is ook bereikbaar via Bestandsbeheer.",
   "settingNotificationsVolumeTitle": "Meldingsvolume",
   "settingNotificationsVolumeDescription": "Bepaalt hoe luid het meldingsgeluid wordt afgespeeld, onafhankelijk van het media- en assistentvolume.",
+  "settingNotificationsAlarmStreamTitle": "Hoofdvolume negeren",
+  "settingNotificationsAlarmStreamDescription": "Speelt het meldingsgeluid af via de alarmstream. Het hoofdvolume heeft er dan geen invloed op.",
   "esphomeNotifications": "Meldingen",
   "esphomeNotificationsHelp": "Transparantie, vervaging, meldingsgeluid, testmelding",
   "esphomeAppearance": "Uiterlijk",

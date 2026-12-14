@@ -8,6 +8,8 @@
   "settingNotificationsChimeFileDescription": "Audiodateien werden aus Android/data/me.jxl.kiosk_satellite/files/sounds auf dem Gerät geladen. Auf diesen Ordner kann auch über den Dateimanager zugegriffen werden.",
   "settingNotificationsVolumeTitle": "Benachrichtigungslautstärke",
   "settingNotificationsVolumeDescription": "Lautstärke des Benachrichtigungstons, unabhängig von der Medien- und Assistentenlautstärke.",
+  "settingNotificationsAlarmStreamTitle": "Hauptlautstärke ignorieren",
+  "settingNotificationsAlarmStreamDescription": "Gibt den Benachrichtigungston über den Weckerkanal wieder. Die Hauptlautstärke wirkt sich dann nicht darauf aus.",
   "esphomeNotifications": "Benachrichtigungen",
   "esphomeNotificationsHelp": "Transparenz, Unschärfe, Ton und Testbenachrichtigung",
   "esphomeAppearance": "Darstellung",

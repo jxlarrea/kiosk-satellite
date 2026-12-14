@@ -205,8 +205,9 @@ name (`mdi:washing-machine`) in place of the one the type picks,
 `chime_file` names a file in the kiosk's sounds folder (`leak.mp3`, see
 [esphome.md](esphome.md#notifications)) to play in place of the one
 picked in the kiosk's settings, and `volume` sets how loud it plays, 0
-to 1, apart from the media and assistant volumes, with 0 or omitted
-meaning the Notification volume setting, and `image` puts a picture
+to 1, apart from the media and assistant volumes (and from the master
+volume with Ignore master volume on in the kiosk's settings), with 0 or
+omitted meaning the Notification volume setting, and `image` puts a picture
 under the text, an http(s) URL or a path on the Home Assistant server
 such as `/api/camera_proxy/camera.doorbell`, fetched with the kiosk's
 own Home Assistant token. `showNotification` answers

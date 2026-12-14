@@ -8,6 +8,8 @@
   "settingNotificationsChimeFileDescription": "Звукові файли зчитуються з Android/data/me.jxl.kiosk_satellite/files/sounds на пристрої, також доступні через файловий менеджер.",
   "settingNotificationsVolumeTitle": "Гучність сповіщень",
   "settingNotificationsVolumeDescription": "Гучність відтворення звуку сповіщень окремо від гучності медіа та асистента.",
+  "settingNotificationsAlarmStreamTitle": "Ігнорувати головну гучність",
+  "settingNotificationsAlarmStreamDescription": "Відтворює звук сповіщення через потік будильника. Головна гучність тоді на нього не впливає.",
   "esphomeNotifications": "Сповіщення",
   "esphomeNotificationsHelp": "Прозорість, розмиття, звук сповіщення, тестове сповіщення",
   "esphomeAppearance": "Зовнішній вигляд",

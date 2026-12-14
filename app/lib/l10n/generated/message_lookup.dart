@@ -2402,6 +2402,10 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingNotificationsVolumeTitle': (s) => s.settingNotificationsVolumeTitle,
   'settingNotificationsVolumeDescription': (s) =>
       s.settingNotificationsVolumeDescription,
+  'settingNotificationsAlarmStreamTitle': (s) =>
+      s.settingNotificationsAlarmStreamTitle,
+  'settingNotificationsAlarmStreamDescription': (s) =>
+      s.settingNotificationsAlarmStreamDescription,
   'esphomeNotifications': (s) => s.esphomeNotifications,
   'esphomeNotificationsHelp': (s) => s.esphomeNotificationsHelp,
   'esphomeAppearance': (s) => s.esphomeAppearance,

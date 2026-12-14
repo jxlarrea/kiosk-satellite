@@ -505,6 +505,9 @@ class SoundManager extends Manager {
                 'the bundled chime; empty or missing falls through',
             'fallback': 'a second such path, tried when the first is missing',
             'volume': '0..1, absolute (default 1)',
+            'alarmStream':
+                'true plays it on the alarm stream, where the master '
+                'volume does not change how loud it is (default false)',
             'id':
                 'a fixed id for stopSound; a chime still playing under it '
                 'is replaced (default: a fresh one)',
@@ -523,6 +526,7 @@ class SoundManager extends Manager {
               'source': source,
               'volume': (p['volume'] as num?)?.toDouble() ?? 1.0,
               'absolute': true,
+              if (p['alarmStream'] == true) 'alarm': true,
             });
             return ok == true
                 ? CommandResult.ok({'id': id})

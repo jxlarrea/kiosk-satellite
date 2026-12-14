@@ -2604,6 +2604,8 @@ class UiStrings {
   String get settingNotificationsChimeFileDescription => _msg('settingNotificationsChimeFileDescription');
   String get settingNotificationsVolumeTitle => _msg('settingNotificationsVolumeTitle');
   String get settingNotificationsVolumeDescription => _msg('settingNotificationsVolumeDescription');
+  String get settingNotificationsAlarmStreamTitle => _msg('settingNotificationsAlarmStreamTitle');
+  String get settingNotificationsAlarmStreamDescription => _msg('settingNotificationsAlarmStreamDescription');
   String get esphomeNotifications => _msg('esphomeNotifications');
   String get esphomeNotificationsHelp => _msg('esphomeNotificationsHelp');
   String get esphomeAppearance => _msg('esphomeAppearance');

@@ -569,6 +569,26 @@ void main() {
     // Nothing of the caller's to fall back from.
     expect(chime['fallback'], isNull);
     expect(chime['volume'], closeTo(0.4, 1e-9));
+    // On the media stream, under the master volume, unless asked.
+    expect(chime.containsKey('alarmStream'), isFalse);
+  });
+
+  test('Ignore master volume plays the chime on the alarm stream', () async {
+    await settings.set(notificationsAlarmStream, true);
+    await settings.set(notificationsVolume, 0.4);
+    await show({'message': 'Doorbell', 'duration': 0});
+    expect(executed.single.$2['alarmStream'], isTrue);
+    expect(executed.single.$2['volume'], closeTo(0.4, 1e-9));
+    // The action's own volume still picks the loudness of one notification.
+    executed.clear();
+    await show({'message': 'Laundry', 'duration': 0, 'volume': 0.2});
+    expect(executed.single.$2['alarmStream'], isTrue);
+    expect(executed.single.$2['volume'], closeTo(0.2, 1e-9));
+    // Off again: back under the master volume.
+    await settings.set(notificationsAlarmStream, false);
+    executed.clear();
+    await show({'message': 'Dryer', 'duration': 0});
+    expect(executed.single.$2.containsKey('alarmStream'), isFalse);
   });
 
   test(
