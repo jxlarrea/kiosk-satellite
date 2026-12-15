@@ -261,6 +261,16 @@ class DeviceDetails {
   int? get storageFree => (_map('storage')?['free'] as num?)?.toInt();
   int? get storageTotal => (_map('storage')?['total'] as num?)?.toInt();
 
+  /// The share of the eMMC's estimated lifetime used, in percent and in
+  /// steps of 10 (StorageHealth.kt). Null except on the Kiosk Satellite
+  /// Edition images for the Echo devices, and there on an eMMC that
+  /// reports none.
+  int? get storageWear => (_map('storage')?['wear'] as num?)?.toInt();
+
+  /// `Normal`, `Warning` or `Urgent`: how much of the eMMC's spare blocks
+  /// are left. Null wherever [storageWear] is.
+  String? get storageHealth => _map('storage')?['health'] as String?;
+
   int? get screenWidth => (_map('screen')?['width'] as num?)?.toInt();
   int? get screenHeight => (_map('screen')?['height'] as num?)?.toInt();
   double? get screenDensity => (_map('screen')?['density'] as num?)?.toDouble();
@@ -291,7 +301,12 @@ class DeviceDetails {
     'androidBuild': androidBuild,
     'fingerprint': fingerprint,
     'ram': {'free': ramFree, 'total': ramTotal, 'low': ramLow},
-    'storage': {'free': storageFree, 'total': storageTotal},
+    'storage': {
+      'free': storageFree,
+      'total': storageTotal,
+      'wear': storageWear,
+      'health': storageHealth,
+    },
     'screen': {
       'width': screenWidth,
       'height': screenHeight,

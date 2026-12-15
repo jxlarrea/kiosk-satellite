@@ -754,11 +754,16 @@ class DeviceDetails(
         null
     }
 
-    private fun storage(): Map<String, Any> {
+    /** `wear` and `health` are the eMMC's own estimate ([StorageHealth]),
+     *  null where it has none. */
+    private fun storage(): Map<String, Any?> {
         val stat = StatFs(Environment.getDataDirectory().path)
+        val health = StorageHealth.current
         return mapOf(
             "free" to stat.availableBytes,
             "total" to stat.totalBytes,
+            "wear" to health?.wear,
+            "health" to health?.health,
         )
     }
 

@@ -2092,6 +2092,41 @@ void main() {
     });
   });
 
+  // Issue #1947: only a Kiosk Satellite Edition image for an Echo device
+  // answers with a wear reading, and an eMMC older than 5.0 has none.
+  test('storage wear and health are listed only with a reading', () async {
+    var ids = {for (final d in await surface.build()) d['objectId']};
+    expect(ids, isNot(contains('storage_wear')));
+    expect(ids, isNot(contains('storage_health')));
+
+    storage = {...?storage, 'wear': null, 'health': null};
+    ids = {for (final d in await surface.build()) d['objectId']};
+    expect(ids, isNot(contains('storage_wear')));
+    expect(ids, isNot(contains('storage_health')));
+
+    storage = {...?storage, 'wear': 40, 'health': null};
+    ids = {for (final d in await surface.build()) d['objectId']};
+    expect(ids, contains('storage_wear'));
+    expect(ids, isNot(contains('storage_health')));
+  });
+
+  test('storage wear and health report once per connection', () async {
+    storage = {...?storage, 'wear': 40, 'health': 'Normal'};
+    final catalog = await surface.build();
+    final byId = {for (final d in catalog) d['objectId']: d};
+    expect(byId['storage_wear']!['type'], 'sensor');
+    expect(byId['storage_wear']!['unit'], '%');
+    expect(byId['storage_wear']!['stateClass'], 1);
+    expect(byId['storage_wear']!['category'], 2);
+    expect(byId['storage_health']!['type'], 'text_sensor');
+    expect(byId['storage_health']!['category'], 2);
+
+    await attach();
+    expect(pushed, contains(('storage_wear', 40)));
+    expect(pushed, contains(('storage_health', 'Normal')));
+    expect(pushed.where((p) => p.$1 == 'storage_wear'), hasLength(1));
+  });
+
   test('the admin URL follows an address that turns up after the start '
       '(issue #1251)', () {
     fakeAsync((async) {

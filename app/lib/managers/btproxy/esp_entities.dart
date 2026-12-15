@@ -638,6 +638,18 @@ class EspEntitySurface {
         stats.ok &&
         stats.data is Map &&
         (stats.data as Map)['batteryTemp'] != null;
+    // Storage wear and health exist where the eMMC's own estimate can be
+    // read (issue #1947): on the Kiosk Satellite Edition images for the
+    // Echo devices, with an eMMC 5.0 or newer. An Echo Dot (3rd gen) has
+    // eMMC 4.5 and gets neither.
+    final details = await commands.execute('getDeviceDetails', const {});
+    final storageDetails = details.ok && details.data is Map
+        ? (details.data as Map)['storage']
+        : null;
+    final storageWearPresent =
+        storageDetails is Map && storageDetails['wear'] is num;
+    final storageHealthPresent =
+        storageDetails is Map && storageDetails['health'] is String;
     // A device without a battery gets no Battery sensor (issue #367): the
     // one gate every consumer reads through answers null for a mains-
     // powered box, and an entity that could only ever show a sentinel is
@@ -1353,6 +1365,22 @@ class EspEntitySurface {
         deviceClass: 'data_size',
         unit: 'MiB',
       ),
+      // In steps of 10, as the eMMC reports it.
+      if (storageWearPresent)
+        diagnostic(
+          'storage_wear',
+          'Internal storage wear',
+          icon: 'mdi:harddisk',
+          unit: '%',
+          stateClass: 1,
+        ),
+      if (storageHealthPresent)
+        diagnostic(
+          'storage_health',
+          'Internal storage health',
+          icon: 'mdi:harddisk',
+          type: 'text_sensor',
+        ),
       diagnostic('url', 'Current page', icon: 'mdi:web', type: 'text_sensor'),
       diagnostic(
         'foreground_app',
@@ -3561,6 +3589,17 @@ class EspEntitySurface {
         ? '${(details.data as Map)['androidBuild'] ?? ''}'
         : '';
     if (build.isNotEmpty) await _send('android_build', build);
+    // The eMMC's estimate only moves when the device restarts
+    // (StorageHealth.kt), so once per connection is all it takes.
+    final storage = details.ok && details.data is Map
+        ? (details.data as Map)['storage']
+        : null;
+    if (storage is Map) {
+      final wear = storage['wear'];
+      if (wear is num) await _send('storage_wear', wear.toInt());
+      final health = storage['health'];
+      if (health is String) await _send('storage_health', health);
+    }
   }
 
   Future<void> _refreshCameraViews() async {
