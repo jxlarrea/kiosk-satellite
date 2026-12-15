@@ -18,7 +18,9 @@ import 'package:kiosk_satellite/managers/navigation/compass_layout.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/camera_peer.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/cover_card.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
+import 'package:kiosk_satellite/l10n/messages.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/confirm_dialog.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/dashboard_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
@@ -1055,6 +1057,18 @@ void main() {
       'yard',
       '',
     ]);
+    // A tap opens the camera full screen until the card sets its own.
+    expect(defaultTapKind('picture-entity', null), 'fullscreen');
+    expect(defaultTapKind('picture-entity', 'camera.porch'), 'fullscreen');
+    expect(
+      tapAction(DashboardCard.fromJson(card, ''), null),
+      isNull,
+      reason: 'the card opens full screen on its own',
+    );
+    expect(
+      row(card, 'tap_action').options.first.$2,
+      contains(l10n(context).nativeDashboardsFullScreen),
+    );
     // The full screen button is on until turned off.
     expect(row(card, 'show_fullscreen').value, isTrue);
     card = row(card, 'show_fullscreen').apply!(false);

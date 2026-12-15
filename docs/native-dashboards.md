@@ -459,7 +459,7 @@ Each card's **Tap** and **Hold** pick what it does:
 
 | Action | What it does |
 | --- | --- |
-| Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. A Clock and weather card opens its weather's more info. A Calendar card opens the calendar. An Energy flow card opens more info for the sensor of the part tapped. |
+| Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. A Clock and weather card opens its weather's more info. A Calendar card opens the calendar. A Camera card opens its camera full screen, so you can turn off **Show full screen button** on a small card. An Energy flow card opens more info for the sensor of the part tapped. |
 | Toggle | Turns the entity on or off. |
 | More info | Opens the entity's details, with its controls. |
 | Perform action | Runs a Home Assistant action, with its target and data. |

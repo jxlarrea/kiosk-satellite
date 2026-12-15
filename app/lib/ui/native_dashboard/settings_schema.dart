@@ -3856,6 +3856,7 @@ List<SettingRow> actionRows(
                 'more-info' => l.nativeDashboardsMoreInfo,
                 'popup' => l.nativeDashboardsPopup,
                 'calendar' => l.gestureOpenCalendar,
+                'fullscreen' => l.nativeDashboardsFullScreen,
                 _ => l.fleetNothing,
               }),
         ),

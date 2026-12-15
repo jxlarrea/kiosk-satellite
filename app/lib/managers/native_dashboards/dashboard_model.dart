@@ -1042,7 +1042,8 @@ bool fitsInside(String holder, String type) => switch (holder) {
 
 /// What a tap on a card runs when it sets no `tap_action`: `toggle`, `run`
 /// (a script or scene), `press` (a button), `more-info`, `calendar` (the
-/// Calendar view), or null for nothing. Light and Thermostat cards open more info, as their controls
+/// Calendar view), `fullscreen` (a Camera card's camera over the whole
+/// screen), or null for nothing. Light and Thermostat cards open more info, as their controls
 /// are on the card. The cards run it and the editor names it, so the two
 /// never part.
 String? defaultTapKind(String type, String? entity) {
@@ -1050,6 +1051,8 @@ String? defaultTapKind(String type, String? entity) {
   if (type == 'badges') return 'more-info';
   // A Calendar card opens the Calendar view.
   if (type == 'calendar') return 'calendar';
+  // A Camera card opens its camera full screen, a kiosk camera too.
+  if (type == 'picture-entity') return 'fullscreen';
   // An Energy flow card opens more info for the sensor of what is tapped.
   if (type == 'energy-flow') return 'more-info';
   // A plugin's card with a popup of its own opens it.
@@ -1078,8 +1081,6 @@ String? defaultTapKind(String type, String? entity) {
         'automation':
       return 'toggle';
   }
-  // A camera picture has no more info of its own yet.
-  if (type == 'picture-entity') return null;
   return 'more-info';
 }
 

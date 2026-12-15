@@ -7,6 +7,7 @@ import '../../l10n/messages.dart';
 import '../../managers/camera/kiosk_cameras.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
+import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../camera_player/camera_stream.dart';
 import '../camera_player/camera_stream_picture.dart';
 import '../video_surface.dart';
@@ -381,11 +382,8 @@ class _CameraCardState extends State<CameraCard> {
     // Full screen opens the camera view with this camera alone: with its
     // sound, pinch zoom and its full screen stream.
     final open = scope.manager.showCamera;
-    final VoidCallback? fullscreen =
-        config['show_fullscreen'] == false ||
-            open == null ||
-            _editing ||
-            (_kiosk ? cameraId == null : entity == null)
+    final VoidCallback? openFull =
+        open == null || _editing || (_kiosk ? cameraId == null : entity == null)
         ? null
         : () => unawaited(
             open(
@@ -398,6 +396,18 @@ class _CameraCardState extends State<CameraCard> {
                       : scope.nameOf(scope.manager.entities[entity])),
             ),
           );
+    final fullscreen = config['show_fullscreen'] == false ? null : openFull;
+    // A tap opens full screen unless the card sets a tap action of its
+    // own, with the button hidden too.
+    final own = config['tap_action'];
+    final VoidCallback? tap = own is Map
+        ? runCardAction(scope, tapAction(widget.card, entity), entity)
+        : openFull == null
+        ? null
+        : () {
+            scope.feedback(TouchFeedback.tap);
+            openFull();
+          };
     return CardShell(
       scope: scope,
       child: ClipRRect(
@@ -405,7 +415,7 @@ class _CameraCardState extends State<CameraCard> {
         child: Material(
           color: Colors.black,
           child: InkWell(
-            onTap: runCardAction(scope, tapAction(widget.card, entity), entity),
+            onTap: tap,
             onLongPress: runCardAction(
               scope,
               holdAction(widget.card, entity),

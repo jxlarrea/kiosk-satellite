@@ -665,12 +665,12 @@ String stateNumber(CardScope scope, EntityState s, {int? decimals}) {
 
 /// The action a tap runs: the card's `tap_action`, else a toggle for what
 /// can be toggled or run, the Calendar view for a Calendar card and more
-/// info for the rest.
+/// info for the rest. A Camera card opens full screen on its own.
 Map<String, Object?>? tapAction(DashboardCard card, String? entity) {
   final own = card.config['tap_action'];
   if (own is Map) return own.cast<String, Object?>();
   return switch (defaultTapKind(card.type, entity)) {
-    null => null,
+    null || 'fullscreen' => null,
     'more-info' => const {'action': 'more-info'},
     // The Calendar view, on the view the card names.
     'calendar' => {
