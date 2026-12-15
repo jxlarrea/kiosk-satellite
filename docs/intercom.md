@@ -2,13 +2,43 @@
 
 Kiosks on the same network can talk to each other. Pick a kiosk from the kiosk menu and it rings there, or announce to every kiosk at once. Each kiosk decides how it answers: ring, answer on its own after a chime, or not at all. Voice travels straight between the two kiosks through a dedicated intercom listener. Older kiosks use their remote admin port. No server and no Home Assistant sit in the path, and Home Assistant sees the state through ESPHome.
 
-Configure it under **Settings, Intercom** on the kiosk, or the **Intercom** tab in the remote admin. Every kiosk on the intercom needs **Remote management** and **Find other kiosks** on (under Settings, Device, Remote Administration). Kiosks find and reach each other through the remote admin, the same way [Fleet Management](fleet.md) does.
+Configure it under **Settings, Intercom** on the kiosk, or the **Intercom** tab in the remote admin.
+
+## Requirements
+
+The intercom does not need [Fleet Management](fleet.md). Kiosks that are not in a fleet can call each other. Every kiosk on the intercom needs these three settings under Settings, Device, Remote Administration:
+
+| Setting | Needed |
+| --- | --- |
+| **Remote management** | On. Calls and status checks between kiosks go through the remote admin. |
+| **Admin password** | Set. The remote admin does not serve without one. Each kiosk can have its own password. |
+| **Find other kiosks** | On, which is the default. If it is off the kiosk is not announced on the network, its **Kiosks** list stays empty and the Intercom entry leaves the kiosk menu. |
+
+If one of them is missing, the Intercom page shows **The intercom needs the remote admin** at the top.
+
+## How kiosks find each other
+
+The **Kiosks** list has two sources:
+
+| Source | How it works |
+| --- | --- |
+| Network discovery | Each kiosk announces itself over mDNS and listens for the others. Multicast has to pass between the kiosks, so they need to be on the same network segment or behind an mDNS reflector. See [Kiosk switcher](remote-api.md#kiosk-switcher) for the details. |
+| Saved fleet members | Kiosks in the same fleet keep each other's addresses. They stay listed and are probed even when their mDNS announcements do not get through. |
+
+If the three settings are on and some kiosks are still missing from the list, mDNS is not reaching them. Check that every access point and switch passes multicast between the kiosks. If the network cannot be fixed, put the kiosks in a fleet so they are listed by their saved addresses:
+
+1. On one kiosk open **Settings, Fleet Management** and select **Lead this fleet**.
+2. Tap **Add a kiosk**. If the other kiosk is not discovered, choose **Add by IP** and enter its IP address and remote admin port.
+3. Pick the **Updates only** profile so every kiosk keeps its own settings. Send the invitation and accept it on the other kiosk.
+4. Paste the same intercom key on every kiosk. The Updates only profile does not sync it.
+
+The kiosks still have to reach each other's remote admin port. A fleet does not relay calls.
 
 ## Setup
 
 1. Turn on **Enable intercom**. The kiosk makes an **Intercom key** the first time.
 2. Give every other kiosk the same key. In a fleet the leader syncs it as a credential and nothing needs typing. Outside a fleet, copy the key from the box and paste it on the other kiosk through **Change key**.
-3. The **Kiosks** list includes discovered kiosks and saved fleet members with a status word. A kiosk reads **Ready** once its admin endpoint answers with intercom on, the same key and matching encryption settings. Saved fleet members remain listed and are probed even when their mDNS advertisements are missing.
+3. The **Kiosks** list includes discovered kiosks and saved fleet members with a status word. A kiosk reads **Ready** once its admin endpoint answers with intercom on, the same key and matching encryption settings. If a kiosk is missing from the list, see [How kiosks find each other](#how-kiosks-find-each-other).
 
 | Status | Meaning |
 | --- | --- |
