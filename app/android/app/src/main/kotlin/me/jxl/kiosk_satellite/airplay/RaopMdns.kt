@@ -247,8 +247,9 @@ internal class RaopMdns(
 
     private fun receiveLoop(s: MulticastSocket, run: Long) {
         val buf = ByteArray(9000)
+        val packet = DatagramPacket(buf, buf.size)
         while (running && generation == run) {
-            val packet = DatagramPacket(buf, buf.size)
+            packet.setData(buf, 0, buf.size)
             try {
                 s.receive(packet)
             } catch (e: Exception) {

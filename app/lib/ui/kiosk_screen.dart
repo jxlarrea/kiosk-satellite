@@ -173,23 +173,19 @@ class _KioskScreenState extends State<KioskScreen>
   ]);
 
   /// The kiosk plane leaves the frame under something that hides the whole
-  /// screen, once the browser has frozen the page: the screensavers that
-  /// draw every frame and the Calendar one, a voice turn whose backdrop
-  /// hides the screen, the music library, the calendar, alarms, timers,
-  /// launcher, intercom, Now Playing on its own and an opened camera view.
-  /// A platform view anywhere in the frame keeps Flutter drawing through an
-  /// image view, which on an Echo Show costs a bitmap and a garbage
-  /// collection every few frames.
+  /// screen, once the browser has frozen the page: any opaque screensaver, a
+  /// voice turn whose backdrop hides the screen, the music library, the
+  /// calendar, alarms, timers, launcher, intercom, Now Playing on its own and
+  /// an opened camera view. A platform view anywhere in the frame keeps
+  /// Flutter drawing through an image view, which on an Echo Show costs a
+  /// bitmap and a garbage collection every few frames.
   bool get _planeHidden {
     // The Home Assistant Dashboard screensaver shows the page itself.
     if (c.screensaver.dashboardShowing.value) return false;
     // A Compass swipe's stage covers everything while it moves.
     if (_compass.planeCovered.value) return true;
     if (!c.browser.renderingFrozenState.value) return false;
-    final view = c.screensaver.activeView.value;
-    return view == 'weather_mood' ||
-        view == 'celestial' ||
-        view == 'calendar' ||
+    return screensaverHidesDashboard(c.screensaver.activeView.value) ||
         c.voice.covers.value ||
         c.musicLibrary.visible.value ||
         c.calendar.visible.value ||

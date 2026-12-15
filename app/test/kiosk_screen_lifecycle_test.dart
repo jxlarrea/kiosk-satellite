@@ -295,4 +295,140 @@ void main() {
     expect(tester.state(layer), same(state));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('the kiosk plane goes offstage with tickers stopped under all '
+      'opaque screensavers once frozen', (tester) async {
+    const freezeChannel = MethodChannel('kiosk_satellite/webview_freeze');
+    tester.view.physicalSize = const Size(960, 480);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({
+      'ks.browser.freeze_on_screensaver': true,
+    });
+    final container = AppContainer();
+    await container.settings.init();
+    await container.browser.init();
+    container.device.appVersion = 'test';
+    container.jsApi = JsApiManager(
+      container.bus,
+      container.commands,
+      container.log,
+      container.device.appVersion,
+    );
+    final activityAttached = Completer<bool>();
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      backgroundChannel,
+      (call) async =>
+          call.method == 'isActivityAttached' ? activityAttached.future : null,
+    );
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      lockChannel,
+      (call) async => null,
+    );
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      freezeChannel,
+      (call) async => 1,
+    );
+    addTearDown(() async {
+      container.screensaver.activeView.value = null;
+      container.screensaver.dashboardShowing.value = false;
+      container.bus.publish(const ScreensaverStateChanged(active: false));
+      await tester.pumpWidget(const SizedBox.shrink());
+      activityAttached.complete(true);
+      await tester.pump();
+      binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        backgroundChannel,
+        null,
+      );
+      binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        lockChannel,
+        null,
+      );
+      binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        freezeChannel,
+        null,
+      );
+      await container.browser.dispose();
+      await container.settings.dispose();
+      await container.bus.dispose();
+      await container.log.dispose();
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        navigatorObservers: [kioskRouteObserver],
+        home: KioskScreen(container: container),
+      ),
+    );
+    container.browser.onPageLoaded('http://ha.local:8123/lovelace/0');
+
+    bool planeOffstage() => tester
+        .widget<Offstage>(
+          find
+              .ancestor(
+                of: find.byType(SendspinPlayerOverlay, skipOffstage: false),
+                matching: find.byType(Offstage, skipOffstage: false),
+              )
+              .first,
+        )
+        .offstage;
+
+    bool planeTickersEnabled() => TickerMode.valuesOf(
+      tester.element(find.byType(SendspinPlayerOverlay, skipOffstage: false)),
+    ).enabled;
+
+    expect(planeOffstage(), isFalse);
+    expect(planeTickersEnabled(), isTrue);
+
+    // Before the 1-second freeze delay completes, the plane stays onstage so
+    // fade-in never reveals a hole.
+    container.screensaver.activeView.value = 'black';
+    container.bus.publish(const ScreensaverViewChanged(view: 'black'));
+    container.bus.publish(const ScreensaverStateChanged(active: true));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(container.browser.renderingFrozen, isFalse);
+    expect(planeOffstage(), isFalse);
+
+    // Once frozen, every opaque screensaver view takes the plane offstage and
+    // mutes its tickers. Use non-network views here so widget teardown needs
+    // no live timers or HTTP stubs.
+    await tester.pump(const Duration(milliseconds: 800));
+    expect(container.browser.renderingFrozen, isTrue);
+    for (final view in ['black', 'blank', 'clock', 'local', 'native_dashboard']) {
+      container.screensaver.activeView.value = view;
+      await tester.pump();
+      expect(planeOffstage(), isTrue, reason: 'offstage for $view');
+      expect(planeTickersEnabled(), isFalse, reason: 'tickers for $view');
+      // Return to black before checking the next view so ClockScreensaver's
+      // timers unmount cleanly inside the loop.
+      container.screensaver.activeView.value = 'black';
+      await tester.pump();
+    }
+
+    // Dim and Home Assistant Dashboard modes show the page itself, so the
+    // plane stays onstage even if another cover had frozen the browser.
+    container.browser.setCovered('test', covered: true);
+    await tester.pump(const Duration(seconds: 2));
+    expect(container.browser.renderingFrozen, isTrue);
+    for (final view in ['dim', 'dashboard']) {
+      container.screensaver.activeView.value = view;
+      container.screensaver.dashboardShowing.value = view == 'dashboard';
+      await tester.pump();
+      expect(planeOffstage(), isFalse, reason: 'onstage for $view');
+      expect(planeTickersEnabled(), isTrue, reason: 'tickers for $view');
+    }
+
+    // Thawing puts the plane right back onstage before fade-out.
+    container.screensaver.dashboardShowing.value = false;
+    container.screensaver.activeView.value = 'black';
+    container.browser.setCovered('test', covered: false);
+    container.bus.publish(const ScreensaverStateChanged(active: false));
+    await tester.pump();
+    expect(container.browser.renderingFrozen, isFalse);
+    expect(planeOffstage(), isFalse);
+    expect(planeTickersEnabled(), isTrue);
+    expect(tester.takeException(), isNull);
+    await container.browser.dispose();
+  });
 }

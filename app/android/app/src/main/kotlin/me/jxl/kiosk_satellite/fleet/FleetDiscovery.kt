@@ -216,7 +216,9 @@ class FleetDiscovery(
 
     /** The service's first label as it travels, for the raw-bytes check. */
     private val serviceNeedle = MdnsPackets.labelNeedle(SERVICE.substringBefore('.'))
-    /** The hostname's label the same way; empty for no hostname. */
+    /** The fleet host's label (`ks-<id>`) for the same raw-bytes check. */
+    @Volatile private var fleetHostNeedle = MdnsPackets.labelNeedle("ks-$id")
+    /** The hostname's label the same way, empty when no hostname is set. */
     @Volatile private var hostNeedle = ByteArray(0)
 
     private val instance get() = "ks-$id.$SERVICE"
@@ -257,6 +259,7 @@ class FleetDiscovery(
         // others drop the old one before they hear the new.
         if (running && newId != this.id && this.fleet) sendFleetGoodbye()
         this.id = newId
+        fleetHostNeedle = MdnsPackets.labelNeedle("ks-$newId")
         this.name = name.ifBlank { Build.MODEL ?: "Kiosk Satellite" }
         this.port = port
         this.tls = tls
@@ -470,8 +473,9 @@ class FleetDiscovery(
 
     private fun receiveLoop(s: MulticastSocket, run: Long) {
         val buf = ByteArray(9000)
+        val packet = DatagramPacket(buf, buf.size)
         while (running && generation == run) {
-            val packet = DatagramPacket(buf, buf.size)
+            packet.setData(buf, 0, buf.size)
             try {
                 s.receive(packet)
             } catch (e: Exception) {
@@ -487,13 +491,24 @@ class FleetDiscovery(
         }
     }
 
-    private fun handle(packet: DatagramPacket) {
-        val r = DnsReader(packet.data, packet.offset, packet.length)
-        val qid = r.u16()
-        val flags = r.u16()
-        val qd = r.u16(); val an = r.u16(); val ns = r.u16(); val ar = r.u16()
+    internal fun handle(packet: DatagramPacket) {
+        if (packet.length < 12) return
+        val data = packet.data
+        val off = packet.offset
+        val flags = ((data[off + 2].toInt() and 0xFF) shl 8) or (data[off + 3].toInt() and 0xFF)
         val isResponse = flags and 0x8000 != 0
         if (!isResponse) {
+            // Nearly every query on the network asks for another service or
+            // host. Check raw bytes first so unrelated queries skip parsing.
+            val relevant = (fleet && (
+                MdnsPackets.mentions(packet, serviceNeedle) ||
+                    MdnsPackets.mentions(packet, fleetHostNeedle)
+                )) || MdnsPackets.mentions(packet, hostNeedle)
+            if (!relevant) return
+            val r = DnsReader(data, off, packet.length)
+            val qid = r.u16()
+            r.u16()
+            val qd = r.u16(); r.u16(); r.u16(); r.u16()
             handleQuery(packet, r, qd, qid)
             return
         }
@@ -513,8 +528,11 @@ class FleetDiscovery(
             }
         }
         if (!fleet) return
-        // A kiosk's records all carry the service label; no label, no walk.
+        // A kiosk's records all carry the service label. Without it, skip parsing.
         if (!MdnsPackets.mentions(packet, serviceNeedle)) return
+        val r = DnsReader(data, off, packet.length)
+        r.u16(); r.u16()
+        val qd = r.u16(); val an = r.u16(); val ns = r.u16(); val ar = r.u16()
         repeat(qd) { r.name(); r.u16(); r.u16() }
         // One packet, every record it carries; a kiosk's announcement holds
         // its PTR, SRV, TXT and A together, so a single pass finds the set.

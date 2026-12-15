@@ -5,6 +5,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ## Unreleased
 
 ### Changed
+- **Lower CPU, GPU and memory churn on screensavers and mDNS discovery.** Once the dashboard WebView is paused, every opaque screensaver (`Clock`, photo slideshows, `Native Dashboard`, `Black`, `Blank` and plugin screensavers) now takes the kiosk plane offstage and stops its tickers so Flutter no longer composites frames through an Android image view, while `Dim` and `Home Assistant Dashboard` keep the page visible as before. The **Roller Clock** face steps its vertical drift one physical pixel at a time on a minute-aligned timer instead of repainting on every display refresh, pauses while covered and reuses its digit layers across ticks. Fleet discovery checks incoming mDNS queries on raw bytes for the service label, fleet host and device hostname before parsing and reuses its receive packet buffer alongside AirPlay mDNS, cutting continuous background CPU and garbage collection on busy networks.
 - **Notes and warnings in the docs.** The notes and warnings in the guides use GitHub's alert blocks, so they show as callouts on GitHub and in the docs on kiosksatellite.com.
 
 ## v2026.12.19 - 2026-12-14

@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// The non-digital clock screensaver faces (issue #56): the split-flap Flip
@@ -459,11 +461,11 @@ List<double> rollerProgress(DateTime now, bool use24h) {
 /// the bottom. Digit heights come from [rollerProgress], as on the Lenovo
 /// Smart Clock 2 face this mirrors.
 ///
-/// Self-ticking: the drift must glide, not step once a second, so the face
-/// runs its own repaint ticker and reads the wall clock every frame instead
-/// of leaning on [ClockScreensaver]'s coarser timer. Each glyph sits behind
-/// a RepaintBoundary, so the per-frame work is recompositing four cached
-/// layers at new offsets, not re-rasterising text.
+/// Self-ticking: the drift glides one physical pixel at a time on a timer,
+/// aligned to each minute boundary so digit rolls start right on the mark,
+/// and pauses while tickers are muted. Each glyph sits behind a
+/// RepaintBoundary, so each step only recomposites four cached layers at new
+/// offsets without re-rasterising text.
 class RollerClockFace extends StatefulWidget {
   const RollerClockFace({
     super.key,
@@ -490,27 +492,80 @@ class RollerClockFace extends StatefulWidget {
   State<RollerClockFace> createState() => _RollerClockFaceState();
 }
 
-class _RollerClockFaceState extends State<RollerClockFace>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ticker = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 1),
-  )..repeat();
+class _RollerClockFaceState extends State<RollerClockFace> {
+  Timer? _timer;
+  ValueListenable<TickerModeData>? _tickerMode;
+  double _height = 0;
+  double _dpr = 1;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final size = MediaQuery.sizeOf(context);
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final mode = TickerMode.getValuesNotifier(context);
+    var changed = false;
+    if (size.height != _height || dpr != _dpr) {
+      _height = size.height;
+      _dpr = dpr;
+      changed = true;
+    }
+    if (mode != _tickerMode) {
+      _tickerMode?.removeListener(_syncTimer);
+      _tickerMode = mode..addListener(_syncTimer);
+      changed = true;
+    }
+    if (changed) _syncTimer();
+  }
+
+  @override
+  void didUpdateWidget(RollerClockFace old) {
+    super.didUpdateWidget(old);
+    if (old.scale != widget.scale) _syncTimer();
+  }
 
   @override
   void dispose() {
-    _ticker.dispose();
+    _timer?.cancel();
+    _tickerMode?.removeListener(_syncTimer);
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    return AnimatedBuilder(
-      animation: _ticker,
-      builder: (context, _) => _build(context, size, DateTime.now()),
-    );
+  /// Microseconds for the minute-ones column to drift one physical pixel,
+  /// clamped between 33 ms and 1 s.
+  int _stepMicros() {
+    final colH = (_height * widget.scale).clamp(80.0, 4000.0);
+    final physicalTravel = colH * 0.38 * _dpr;
+    if (physicalTravel <= 0) return 1000000;
+    final us = (60 * 1000000 / physicalTravel).round();
+    return us.clamp(33000, 1000000);
   }
+
+  void _syncTimer() {
+    _timer?.cancel();
+    _timer = null;
+    if (!(_tickerMode?.value.enabled ?? true)) return;
+    _armNext();
+  }
+
+  void _armNext() {
+    final now = DateTime.now();
+    final intoMinuteUs =
+        now.second * 1000000 + now.millisecond * 1000 + now.microsecond;
+    // Land at least 1 ms past the minute mark so the digit roll triggers on
+    // the first wake rather than waking just shy of zero.
+    final toMinuteUs = max(1000, 60 * 1000000 - intoMinuteUs + 1000);
+    final delayUs = min(_stepMicros(), toMinuteUs);
+    _timer = Timer(Duration(microseconds: delayUs), () {
+      if (!mounted || !(_tickerMode?.value.enabled ?? true)) return;
+      setState(() {});
+      _armNext();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _build(context, MediaQuery.sizeOf(context), DateTime.now());
 
   Widget _build(BuildContext context, Size size, DateTime now) {
     final digits =
@@ -603,13 +658,28 @@ class _RollingDigitState extends State<_RollingDigit>
     duration: const Duration(milliseconds: 600),
   );
   String _previous = '';
+  late Widget _currentGlyph = _glyph(widget.digit);
+  Widget? _previousGlyph;
+
+  bool _styleChanged(_RollingDigit old) =>
+      old.fontSize != widget.fontSize ||
+      old.color != widget.color ||
+      old.fontFamily != widget.fontFamily ||
+      old.weight != widget.weight ||
+      old.opticalSize != widget.opticalSize;
 
   @override
   void didUpdateWidget(_RollingDigit old) {
     super.didUpdateWidget(old);
+    final restyled = _styleChanged(old);
     if (old.digit != widget.digit) {
       _previous = old.digit;
+      _previousGlyph = restyled ? _glyph(_previous) : _currentGlyph;
+      _currentGlyph = _glyph(widget.digit);
       _controller.forward(from: 0);
+    } else if (restyled) {
+      _currentGlyph = _glyph(widget.digit);
+      if (_previous.isNotEmpty) _previousGlyph = _glyph(_previous);
     }
   }
 
@@ -664,29 +734,30 @@ class _RollingDigitState extends State<_RollingDigit>
       child: ClipRect(
         child: AnimatedBuilder(
           animation: _controller,
-          builder: (context, _) {
+          child: Center(child: _currentGlyph),
+          builder: (context, resting) {
             final t = Curves.easeInOutCubic.transform(_controller.value);
             final rolling = _controller.isAnimating && _previous.isNotEmpty;
             if (!rolling) {
               return Transform.translate(
                 offset: Offset(0, widget.dy),
-                child: Center(child: _glyph(widget.digit)),
+                child: resting,
               );
             }
             return Stack(
               children: [
                 // The expiring digit exits upward from the top of its
-                // travel; the new one rises to the bottom of its own.
+                // travel and the new one rises to the bottom of its own.
                 Positioned.fill(
                   child: Transform.translate(
                     offset: Offset(0, widget.exitDy - widget.height * t),
-                    child: Center(child: _glyph(_previous)),
+                    child: Center(child: _previousGlyph ?? _glyph(_previous)),
                   ),
                 ),
                 Positioned.fill(
                   child: Transform.translate(
                     offset: Offset(0, widget.dy + widget.height * (1 - t)),
-                    child: Center(child: _glyph(widget.digit)),
+                    child: resting,
                   ),
                 ),
               ],

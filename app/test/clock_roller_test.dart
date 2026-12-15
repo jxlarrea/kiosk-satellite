@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/ui/clock_faces.dart';
@@ -63,6 +65,71 @@ void main() {
       // it is nowhere near a change.
       final q = rollerProgress(DateTime(2026, 7, 27, 23, 59, 0), false);
       expect(q[0], lessThan(0.9));
+    });
+  });
+
+  group('RollerClockFace drift timer', () {
+    testWidgets('steps per physical pixel rather than per frame and pauses '
+        'when TickerMode is muted', (tester) async {
+      tester.view.physicalSize = const Size(960, 480);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      var builds = 0;
+      final enabled = ValueNotifier<bool>(true);
+      addTearDown(enabled.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ValueListenableBuilder<bool>(
+            valueListenable: enabled,
+            builder: (context, on, _) => TickerMode(
+              enabled: on,
+              child: RollerClockFace(
+                use24h: true,
+                digitColor: Colors.white,
+                scale: 0.85,
+                fontFamily: 'Rubik',
+              ),
+            ),
+          ),
+        ),
+      );
+
+      // Count Transform.translate offset changes across 60Hz pumps. On a
+      // 480px panel at scale 0.85, travel is ~155px per 60s (~387ms per
+      // physical pixel), so pumping five 16ms frames inside the same second
+      // triggers zero extra drift rebuilds unless right on a minute edge.
+      List<Offset> offsets() => tester
+          .widgetList<Transform>(
+            find.descendant(
+              of: find.byType(RollerClockFace),
+              matching: find.byType(Transform),
+            ),
+          )
+          .map((t) => Offset(t.transform.storage[12], t.transform.storage[13]))
+          .toList();
+
+      final initial = offsets();
+      expect(initial, hasLength(4));
+
+      // Muting TickerMode cancels the drift timer completely.
+      enabled.value = false;
+      await tester.pump();
+      final mutedOffsets = offsets();
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(seconds: 1));
+        if (!listEquals(offsets(), mutedOffsets)) builds++;
+      }
+      expect(builds, 0);
+
+      // Re-enabling TickerMode resumes drift updates.
+      enabled.value = true;
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+      expect(offsets(), isNot(equals(mutedOffsets)));
+
+      await tester.pumpWidget(const SizedBox.shrink());
     });
   });
 }
