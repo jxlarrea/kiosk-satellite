@@ -23199,8 +23199,8 @@
       ]
     }
   },
-  "settingCameraRtspDateTimeDescription": "Pokazuj datę i godzinę urządzenia w lewym górnym rogu obrazu, zgodnie z jego formatem daty i ustawieniem zegara 12/24-godzinnego.",
-  "@settingCameraRtspDateTimeDescription": {
+  "settingCameraRtspDateTimeFormatDescription": "Pokazuj datę i godzinę urządzenia w lewym górnym rogu obrazu, zgodnie z jego formatem daty.",
+  "@settingCameraRtspDateTimeFormatDescription": {
     "context": "Settings > Camera > RTSP & ONVIF Streaming > Overlays",
     "description": "Help for the setting.",
     "x-locations": {

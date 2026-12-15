@@ -7562,7 +7562,7 @@ const cameraRtspDateTime = SettingDef<bool>(
   defaultValue: false,
   title: 'Show date and time',
   description:
-      'Show the device date and time in the upper-left corner of the video using its date format and 12/24-hour setting.',
+      'Show the device date and time in the upper-left corner of the video using its date format.',
   category: 'Camera',
   section: 'Overlays',
   subpage: 'RTSP & ONVIF Streaming',
@@ -7576,6 +7576,21 @@ const cameraRtspDateTimeBackground = SettingDef<bool>(
   title: 'Black background',
   description:
       'Add a black background behind the date and time for visibility.',
+  category: 'Camera',
+  section: 'Overlays',
+  subpage: 'RTSP & ONVIF Streaming',
+  dependsOn: 'camera.rtsp.datetime',
+);
+
+/// The stream's time in 24 hours or with AM/PM, apart from Android's clock
+/// (issue #1953). Seeded once from Android's clock (see
+/// SettingsManager.init) so an update keeps what the stream showed.
+const cameraRtspDateTime24h = SettingDef<bool>(
+  key: 'camera.rtsp.datetime_24h',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: '24-hour clock',
+  description: 'Show a 24-hour time instead of AM/PM.',
   category: 'Camera',
   section: 'Overlays',
   subpage: 'RTSP & ONVIF Streaming',
@@ -17570,6 +17585,7 @@ const List<SettingDef<Object>> allSettings = [
   cameraOnvifEventsEntity,
   cameraRtspDateTime,
   cameraRtspDateTimeBackground,
+  cameraRtspDateTime24h,
   cameraRtspTls,
   cameraFlashlight,
   screensaverScheduleEnabled,

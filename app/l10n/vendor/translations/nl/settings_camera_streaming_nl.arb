@@ -51,7 +51,7 @@
   "cameraOnvifEventsPersonSensorOff": "De persoonssensor staat uit. Schakel deze in bij Camera > Persoonssensor.",
   "cameraOverlaysHeading": "Beeldlagen",
   "settingCameraRtspDateTimeTitle": "Datum en tijd tonen",
-  "settingCameraRtspDateTimeDescription": "Toon de datum en tijd van het apparaat linksboven in de video volgens de ingestelde datumnotatie en 12- of 24-uursweergave.",
+  "settingCameraRtspDateTimeFormatDescription": "Toon de datum en tijd van het apparaat linksboven in de video volgens de ingestelde datumnotatie.",
   "settingCameraRtspDateTimeBackgroundTitle": "Zwarte achtergrond",
   "settingCameraRtspDateTimeBackgroundDescription": "Plaats een zwarte achtergrond achter de datum en tijd om deze beter leesbaar te maken.",
   "settingCameraRtspTlsTitle": "Stream versleutelen",

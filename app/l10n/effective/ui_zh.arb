@@ -23199,8 +23199,8 @@
       ]
     }
   },
-  "settingCameraRtspDateTimeDescription": "在视频左上角显示设备日期和时间，使用设备的日期格式及 12/24 小时制设置。",
-  "@settingCameraRtspDateTimeDescription": {
+  "settingCameraRtspDateTimeFormatDescription": "在视频左上角显示设备日期和时间，使用设备的日期格式。",
+  "@settingCameraRtspDateTimeFormatDescription": {
     "context": "Settings > Camera > RTSP & ONVIF Streaming > Overlays",
     "description": "Help for the setting.",
     "x-locations": {

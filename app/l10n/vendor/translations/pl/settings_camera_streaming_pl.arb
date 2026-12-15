@@ -51,7 +51,7 @@
   "cameraOnvifEventsPersonSensorOff": "Czujnik osób jest wyłączony. Włącz go w sekcji „Kamera” > „Czujnik osób”.",
   "cameraOverlaysHeading": "Nakładki",
   "settingCameraRtspDateTimeTitle": "Pokazuj datę i godzinę",
-  "settingCameraRtspDateTimeDescription": "Pokazuj datę i godzinę urządzenia w lewym górnym rogu obrazu, zgodnie z jego formatem daty i ustawieniem zegara 12/24-godzinnego.",
+  "settingCameraRtspDateTimeFormatDescription": "Pokazuj datę i godzinę urządzenia w lewym górnym rogu obrazu, zgodnie z jego formatem daty.",
   "settingCameraRtspDateTimeBackgroundTitle": "Czarne tło",
   "settingCameraRtspDateTimeBackgroundDescription": "Dodaj czarne tło pod datą i godziną, aby poprawić czytelność.",
   "settingCameraRtspTlsTitle": "Szyfruj strumień",

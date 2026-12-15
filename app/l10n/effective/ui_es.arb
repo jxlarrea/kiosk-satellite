@@ -23199,8 +23199,8 @@
       ]
     }
   },
-  "settingCameraRtspDateTimeDescription": "Muestra la fecha y hora del dispositivo en la esquina superior izquierda del video con su formato de fecha y de 12 o 24 horas.",
-  "@settingCameraRtspDateTimeDescription": {
+  "settingCameraRtspDateTimeFormatDescription": "Muestra la fecha y hora del dispositivo en la esquina superior izquierda del video con su formato de fecha.",
+  "@settingCameraRtspDateTimeFormatDescription": {
     "context": "Settings > Camera > RTSP & ONVIF Streaming > Overlays",
     "description": "Help for the setting.",
     "x-locations": {

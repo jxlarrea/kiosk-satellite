@@ -51,7 +51,7 @@
   "cameraOnvifEventsPersonSensorOff": "El sensor de personas está desactivado. Actívalo en Cámara > Sensor de personas.",
   "cameraOverlaysHeading": "Superposiciones",
   "settingCameraRtspDateTimeTitle": "Mostrar fecha y hora",
-  "settingCameraRtspDateTimeDescription": "Muestra la fecha y hora del dispositivo en la esquina superior izquierda del video con su formato de fecha y de 12 o 24 horas.",
+  "settingCameraRtspDateTimeFormatDescription": "Muestra la fecha y hora del dispositivo en la esquina superior izquierda del video con su formato de fecha.",
   "settingCameraRtspDateTimeBackgroundTitle": "Fondo negro",
   "settingCameraRtspDateTimeBackgroundDescription": "Agrega un fondo negro detrás de la fecha y hora para facilitar la lectura.",
   "settingCameraRtspTlsTitle": "Cifrar transmisión",

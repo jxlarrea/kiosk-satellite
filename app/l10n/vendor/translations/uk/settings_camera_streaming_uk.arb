@@ -51,7 +51,7 @@
   "cameraOnvifEventsPersonSensorOff": "Датчик людей вимкнено. Увімкніть його в розділі Камера планшета > Датчик людей.",
   "cameraOverlaysHeading": "Накладання",
   "settingCameraRtspDateTimeTitle": "Показувати дату й час",
-  "settingCameraRtspDateTimeDescription": "Показувати дату й час пристрою у верхньому лівому куті відео, використовуючи його формат дати та налаштування 12/24-годинного формату.",
+  "settingCameraRtspDateTimeFormatDescription": "Показувати дату й час пристрою у верхньому лівому куті відео, використовуючи його формат дати.",
   "settingCameraRtspDateTimeBackgroundTitle": "Чорний фон",
   "settingCameraRtspDateTimeBackgroundDescription": "Додати чорний фон за датою й часом для кращої видимості.",
   "settingCameraRtspTlsTitle": "Шифрувати потік",

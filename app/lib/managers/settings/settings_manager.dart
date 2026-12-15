@@ -569,10 +569,15 @@ class SettingsManager extends Manager {
         'Voice Satellite runtime set to ${assigned ? 'dashboard' : 'native'}',
       );
     }
-    // The calendar and alarms used to follow Android's clock. They keep
-    // what they showed and are the user's to change from here on. Written
-    // once, so a fresh install starts on the device's clock too.
-    for (final clock in [calendarClock24h, alarmsClock24h]) {
+    // The calendar, alarms and the camera stream's time used to follow
+    // Android's clock. They keep what they showed and are the user's to
+    // change from here on. Written once, so a fresh install starts on the
+    // device's clock too.
+    for (final clock in [
+      calendarClock24h,
+      alarmsClock24h,
+      cameraRtspDateTime24h,
+    ]) {
       if (_prefs.get(_prefix + clock.key) == null) {
         await _prefs.setBool(
           _prefix + clock.key,

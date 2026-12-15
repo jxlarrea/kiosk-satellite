@@ -238,6 +238,11 @@ void main() {
       await settle();
       expect(configurations.last['dateTimeBackground'], true);
       expect(identical(stream, activeStream), true);
+      final clock = settings.get(defs.cameraRtspDateTime24h);
+      await settings.set(defs.cameraRtspDateTime24h, !clock);
+      await settle();
+      expect(configurations.last['dateTime24h'], !clock);
+      expect(identical(stream, activeStream), true);
       await settings.set(defs.cameraRtspDateTime, false);
       await settle();
       expect(configurations.last['dateTime'], false);

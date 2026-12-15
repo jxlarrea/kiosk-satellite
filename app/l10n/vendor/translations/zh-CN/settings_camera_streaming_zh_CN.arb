@@ -51,7 +51,7 @@
   "cameraOnvifEventsPersonSensorOff": "人体传感器已关闭。请在“摄像头 > 人体传感器”中开启。",
   "cameraOverlaysHeading": "画面叠加信息",
   "settingCameraRtspDateTimeTitle": "显示日期和时间",
-  "settingCameraRtspDateTimeDescription": "在视频左上角显示设备日期和时间，使用设备的日期格式及 12/24 小时制设置。",
+  "settingCameraRtspDateTimeFormatDescription": "在视频左上角显示设备日期和时间，使用设备的日期格式。",
   "settingCameraRtspDateTimeBackgroundTitle": "黑色背景",
   "settingCameraRtspDateTimeBackgroundDescription": "为日期和时间添加黑色背景，使文字更清晰。",
   "settingCameraRtspTlsTitle": "加密视频流",

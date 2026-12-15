@@ -51,7 +51,7 @@
   "cameraOnvifEventsPersonSensorOff": "Датчик присутствия выключен. Включите его в разделе Камера > Датчик присутствия.",
   "cameraOverlaysHeading": "Наложения",
   "settingCameraRtspDateTimeTitle": "Показывать дату и время",
-  "settingCameraRtspDateTimeDescription": "Показывать дату и время устройства в левом верхнем углу видео в его формате даты и настройке 12/24 часов.",
+  "settingCameraRtspDateTimeFormatDescription": "Показывать дату и время устройства в левом верхнем углу видео в его формате даты.",
   "settingCameraRtspDateTimeBackgroundTitle": "Чёрный фон",
   "settingCameraRtspDateTimeBackgroundDescription": "Добавить чёрный фон за датой и временем для видимости.",
   "settingCameraRtspTlsTitle": "Шифровать поток",

@@ -119,15 +119,21 @@ void main() {
     // move the calendar.
     final android =
         WidgetsBinding.instance.platformDispatcher.alwaysUse24HourFormat;
-    for (final clock in [defs.calendarClock24h, defs.alarmsClock24h]) {
+    for (final clock in [
+      defs.calendarClock24h,
+      defs.alarmsClock24h,
+      defs.cameraRtspDateTime24h,
+    ]) {
       expect(prefs.containsKey('ks.${clock.key}'), isTrue, reason: clock.key);
       expect(fresh.settings.get(clock), android, reason: clock.key);
     }
     final chosen = await container({
       'ks.calendar.clock_24h': !android,
       'ks.alarms.clock_24h': !android,
+      'ks.camera.rtsp.datetime_24h': !android,
     });
     expect(chosen.settings.get(defs.calendarClock24h), !android);
     expect(chosen.settings.get(defs.alarmsClock24h), !android);
+    expect(chosen.settings.get(defs.cameraRtspDateTime24h), !android);
   });
 }

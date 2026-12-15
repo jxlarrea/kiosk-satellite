@@ -1858,11 +1858,15 @@ const settingMessageIds = <String, Map<String, String>>{
   },
   "camera.rtsp.datetime": {
     "title": "settingCameraRtspDateTimeTitle",
-    "description": "settingCameraRtspDateTimeDescription",
+    "description": "settingCameraRtspDateTimeFormatDescription",
   },
   "camera.rtsp.datetime_background": {
     "title": "settingCameraRtspDateTimeBackgroundTitle",
     "description": "settingCameraRtspDateTimeBackgroundDescription",
+  },
+  "camera.rtsp.datetime_24h": {
+    "title": "settingScreensaverClock24hTitle",
+    "description": "settingScreensaverClock24hDescription",
   },
   "screensaver.screen_off_black": {
     "title": "settingScreensaverScreenOffBlackTitle",

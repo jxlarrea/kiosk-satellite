@@ -23199,8 +23199,8 @@
       ]
     }
   },
-  "settingCameraRtspDateTimeDescription": "Toon de datum en tijd van het apparaat linksboven in de video volgens de ingestelde datumnotatie en 12- of 24-uursweergave.",
-  "@settingCameraRtspDateTimeDescription": {
+  "settingCameraRtspDateTimeFormatDescription": "Toon de datum en tijd van het apparaat linksboven in de video volgens de ingestelde datumnotatie.",
+  "@settingCameraRtspDateTimeFormatDescription": {
     "context": "Settings > Camera > RTSP & ONVIF Streaming > Overlays",
     "description": "Help for the setting.",
     "x-locations": {

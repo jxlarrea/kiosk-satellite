@@ -1704,8 +1704,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'cameraOnvifEventsPersonSensorOff': (s) => s.cameraOnvifEventsPersonSensorOff,
   'cameraOverlaysHeading': (s) => s.cameraOverlaysHeading,
   'settingCameraRtspDateTimeTitle': (s) => s.settingCameraRtspDateTimeTitle,
-  'settingCameraRtspDateTimeDescription': (s) =>
-      s.settingCameraRtspDateTimeDescription,
+  'settingCameraRtspDateTimeFormatDescription': (s) =>
+      s.settingCameraRtspDateTimeFormatDescription,
   'settingCameraRtspDateTimeBackgroundTitle': (s) =>
       s.settingCameraRtspDateTimeBackgroundTitle,
   'settingCameraRtspDateTimeBackgroundDescription': (s) =>

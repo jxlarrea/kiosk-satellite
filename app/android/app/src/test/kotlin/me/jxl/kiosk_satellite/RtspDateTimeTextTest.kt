@@ -37,24 +37,32 @@ class RtspDateTimeTextTest {
         return context.createConfigurationContext(configuration)
     }
 
-    @Test fun usesDeviceDateOrderAndClockPreference() {
-        val us = RtspDateTimeText(device("en-US")).at(noon)
-        val gb = RtspDateTimeText(device("en-GB")).at(noon)
+    @Test fun usesDeviceDateOrderAndTheClockSetting() {
+        val us = RtspDateTimeText(device("en-US"), use24Hour = true).at(noon)
+        val gb = RtspDateTimeText(device("en-GB"), use24Hour = true).at(noon)
         assertTrue(us, us.startsWith("9/18/26"))
         assertTrue(gb, gb.startsWith("18/09/2026"))
         assertTrue(us, us.endsWith("13:44:05"))
-        Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, "12")
         val twelve = RtspDateTimeText(device("en-US")).at(noon)
         assertTrue(twelve, twelve.contains("1:44:05"))
         assertTrue(twelve, twelve.endsWith("PM"))
     }
 
-    @Test fun refreshesSecondsClockPreferenceAndTimezoneDuringStreaming() {
-        val clock = RtspDateTimeText(device("en-US"))
+    @Test fun theClockSettingWinsOverAndroidsClock() {
+        Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, "12")
+        val twentyFour = RtspDateTimeText(device("en-US"), use24Hour = true).at(noon)
+        assertTrue(twentyFour, twentyFour.endsWith("13:44:05"))
+        Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, "24")
+        val twelve = RtspDateTimeText(device("en-US"), use24Hour = false).at(noon)
+        assertTrue(twelve, twelve.endsWith("PM"))
+    }
+
+    @Test fun refreshesSecondsClockSettingAndTimezoneDuringStreaming() {
+        val clock = RtspDateTimeText(device("en-US"), use24Hour = true)
         val first = clock.at(noon)
         assertSame(first, clock.at(noon + 500))
         assertTrue(clock.at(noon + 1000).endsWith("13:44:06"))
-        Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, "12")
+        clock.use24Hour = false
         assertTrue(clock.at(noon + 2000).endsWith("PM"))
         TimeZone.setDefault(TimeZone.getTimeZone("America/Guayaquil"))
         val local = clock.at(noon + 3000)

@@ -61,6 +61,7 @@ class CameraRtspEncoder(
     private val overlayContext: android.content.Context? = null,
     private val dateTime: Boolean = false,
     private val dateTimeBackground: Boolean = false,
+    private val dateTime24Hour: Boolean = false,
     private val onError: (String) -> Unit,
 ) {
     @Volatile private var running = true
@@ -116,7 +117,7 @@ class CameraRtspEncoder(
                 val bridge = CameraRtspGlBridge(output, inputSize, size, transform, fps, diagnosticSession, onError)
                     .also { attemptGraphics = it }
                 val cameraInput = bridge.surface()
-                bridge.updateOverlay(overlayContext, dateTime, dateTimeBackground)
+                bridge.updateOverlay(overlayContext, dateTime, dateTimeBackground, dateTime24Hour)
                 codec = encoder
                 input = output
                 graphics = bridge
@@ -144,8 +145,8 @@ class CameraRtspEncoder(
         throw IllegalStateException("No H.264 encoder could start at $picture and $fps fps", lastFailure)
     }
 
-    internal fun updateOverlay(enabled: Boolean, background: Boolean) {
-        graphics?.updateOverlay(overlayContext, enabled, background)
+    internal fun updateOverlay(enabled: Boolean, background: Boolean, use24Hour: Boolean) {
+        graphics?.updateOverlay(overlayContext, enabled, background, use24Hour)
     }
 
     internal fun updateTransform(transform: RtspVideoTransform) {

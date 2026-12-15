@@ -23199,8 +23199,8 @@
       ]
     }
   },
-  "settingCameraRtspDateTimeDescription": "Hiển thị ngày và giờ của thiết bị ở góc trên bên trái video theo định dạng ngày và cài đặt 12/24 giờ của thiết bị.",
-  "@settingCameraRtspDateTimeDescription": {
+  "settingCameraRtspDateTimeFormatDescription": "Hiển thị ngày và giờ của thiết bị ở góc trên bên trái video theo định dạng ngày của thiết bị.",
+  "@settingCameraRtspDateTimeFormatDescription": {
     "context": "Settings > Camera > RTSP & ONVIF Streaming > Overlays",
     "description": "Help for the setting.",
     "x-locations": {

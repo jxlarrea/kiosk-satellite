@@ -23199,8 +23199,8 @@
       ]
     }
   },
-  "settingCameraRtspDateTimeDescription": "Показувати дату й час пристрою у верхньому лівому куті відео, використовуючи його формат дати та налаштування 12/24-годинного формату.",
-  "@settingCameraRtspDateTimeDescription": {
+  "settingCameraRtspDateTimeFormatDescription": "Показувати дату й час пристрою у верхньому лівому куті відео, використовуючи його формат дати.",
+  "@settingCameraRtspDateTimeFormatDescription": {
     "context": "Settings > Camera > RTSP & ONVIF Streaming > Overlays",
     "description": "Help for the setting.",
     "x-locations": {

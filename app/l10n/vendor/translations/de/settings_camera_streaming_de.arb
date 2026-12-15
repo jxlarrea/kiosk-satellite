@@ -51,7 +51,7 @@
   "cameraOnvifEventsPersonSensorOff": "Der Personensensor ist aus. Aktiviere ihn unter Kamera > Personensensor.",
   "cameraOverlaysHeading": "Einblendungen",
   "settingCameraRtspDateTimeTitle": "Datum und Uhrzeit anzeigen",
-  "settingCameraRtspDateTimeDescription": "Zeigt Datum und Uhrzeit des Geräts in der oberen linken Ecke des Videos an, unter Verwendung des Geräte-Datumsformats sowie des 12- oder 24-Stunden-Formats.",
+  "settingCameraRtspDateTimeFormatDescription": "Zeigt Datum und Uhrzeit des Geräts in der oberen linken Ecke des Videos im Datumsformat des Geräts an.",
   "settingCameraRtspDateTimeBackgroundTitle": "Schwarzer Hintergrund",
   "settingCameraRtspDateTimeBackgroundDescription": "Fügt hinter Datum und Uhrzeit einen schwarzen Hintergrund ein, um die Lesbarkeit zu verbessern.",
   "settingCameraRtspTlsTitle": "Stream verschlüsseln",

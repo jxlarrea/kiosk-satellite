@@ -694,7 +694,8 @@ class CameraMotion(
         if (existing?.listening == true && sameRtspVideoConfiguration(rtspConfig, config)) {
             rtspConfig = config
             if (boundRtsp) boundVideoConfig = config
-            rtspEncoder?.updateOverlay(config["dateTime"] == true, config["dateTimeBackground"] == true)
+            rtspEncoder?.updateOverlay(config["dateTime"] == true, config["dateTimeBackground"] == true,
+                config["dateTime24h"] == true)
             result.success(rtspStatus())
             return
         }
@@ -1442,7 +1443,8 @@ class CameraMotion(
                                     diagnosticSession = diagnosticId,
                                     overlayContext = context.applicationContext,
                                     dateTime = videoServer != null && rtspConfig["dateTime"] == true,
-                                    dateTimeBackground = rtspConfig["dateTimeBackground"] == true) { message ->
+                                    dateTimeBackground = rtspConfig["dateTimeBackground"] == true,
+                                    dateTime24Hour = rtspConfig["dateTime24h"] == true) { message ->
                                     mainHandler.post { if (session == mySession) {
                                         videoServer?.fail(message)
                                         IntercomVideoHub.fail(message)

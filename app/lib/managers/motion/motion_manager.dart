@@ -128,6 +128,7 @@ class MotionManager extends Manager {
       'audio': _settings.get(defs.cameraRtspAudio),
       'dateTime': _settings.get(defs.cameraRtspDateTime),
       'dateTimeBackground': _settings.get(defs.cameraRtspDateTimeBackground),
+      'dateTime24h': _settings.get(defs.cameraRtspDateTime24h),
       'port': _settings
           .get(
             _settings.get(defs.cameraStreamingProtocol) == 'onvif'
@@ -151,10 +152,12 @@ class MotionManager extends Manager {
         mapEquals(
           Map.of(config)
             ..remove('dateTime')
-            ..remove('dateTimeBackground'),
+            ..remove('dateTimeBackground')
+            ..remove('dateTime24h'),
           Map.of(_lastRtspConfig!)
             ..remove('dateTime')
-            ..remove('dateTimeBackground'),
+            ..remove('dateTimeBackground')
+            ..remove('dateTime24h'),
         );
     _lastRtspConfig = config;
     if (!overlayOnly) {

@@ -51,7 +51,7 @@
   "cameraOnvifEventsPersonSensorOff": "Cảm biến người đang tắt. Hãy bật trong Camera > Cảm biến người.",
   "cameraOverlaysHeading": "Lớp phủ",
   "settingCameraRtspDateTimeTitle": "Hiển thị ngày và giờ",
-  "settingCameraRtspDateTimeDescription": "Hiển thị ngày và giờ của thiết bị ở góc trên bên trái video theo định dạng ngày và cài đặt 12/24 giờ của thiết bị.",
+  "settingCameraRtspDateTimeFormatDescription": "Hiển thị ngày và giờ của thiết bị ở góc trên bên trái video theo định dạng ngày của thiết bị.",
   "settingCameraRtspDateTimeBackgroundTitle": "Nền đen",
   "settingCameraRtspDateTimeBackgroundDescription": "Thêm nền đen phía sau ngày và giờ để dễ nhìn hơn.",
   "settingCameraRtspTlsTitle": "Mã hóa luồng",

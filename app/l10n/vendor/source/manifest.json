@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "d65fab6eb6b387d83026f7115c44e67659ae4d79",
+  "revision": "d813e723e60e217b3b3f85837c9fcd79e5a63730",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
@@ -80,7 +80,7 @@
     "settings_camera_person_en.arb": "b0299cd3595782796067d5dcbe53ef5504a53a71e1772e5bc5d10bb99df6823f",
     "settings_camera_snapshot_en.arb": "df01d8263c7598d75619263228b9259db6823d2d0f744bc1c392bdbc32b2972e",
     "settings_camera_status_en.arb": "a82c1661ece636cba1c7bfe091e73627932b2005ce1fd3401097441a88fdb6ef",
-    "settings_camera_streaming_en.arb": "79da37186df1297eb61c9c480e8ef935b94ec11a5bc5e71ca300c1783d713119",
+    "settings_camera_streaming_en.arb": "6e975611c1ee3c50d231d3b0bfa75eb0afe18dc190674f68932739cfa5c1e1d0",
     "settings_camera_streams_errors_en.arb": "aa23c9a8c37a6e0d6afb09ae3cda728797716bde4c349167cbfc63cc34398ed7",
     "settings_camera_streams_imports_en.arb": "cc2d60fc2fc24843121590e1a38a99f24c5f62c8cadb8328a9d4943243df8520",
     "settings_camera_streams_playback_en.arb": "f526d59a1b748b8661f7c1627619e975cd6183694daae79ad2450b4158f0f501",

@@ -4,12 +4,13 @@ import kotlin.math.abs
 
 /** Overlay changes can reuse both the encoder and connected viewers. */
 internal fun sameRtspVideoConfiguration(previous: Map<*, *>, next: Map<*, *>): Boolean =
-    previous.filterKeys { it != "dateTime" && it != "dateTimeBackground" } ==
-        next.filterKeys { it != "dateTime" && it != "dateTimeBackground" }
+    previous.filterKeys { it !in rtspOverlayKeys } == next.filterKeys { it !in rtspOverlayKeys }
+
+private val rtspOverlayKeys = setOf("dateTime", "dateTimeBackground", "dateTime24h")
 
 /** Video changes need new parameter sets but keep the same listening endpoint. */
 internal fun sameRtspEndpoint(previous: Map<*, *>, next: Map<*, *>): Boolean {
-    val videoKeys = setOf("width", "height", "fps", "bitrate", "camera", "analysis", "dateTime", "dateTimeBackground")
+    val videoKeys = setOf("width", "height", "fps", "bitrate", "camera", "analysis") + rtspOverlayKeys
     return previous.filterKeys { it !in videoKeys } == next.filterKeys { it !in videoKeys }
 }
 

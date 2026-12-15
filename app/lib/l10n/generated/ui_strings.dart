@@ -1923,7 +1923,7 @@ class UiStrings {
   String get cameraOnvifEventsPersonSensorOff => _msg('cameraOnvifEventsPersonSensorOff');
   String get cameraOverlaysHeading => _msg('cameraOverlaysHeading');
   String get settingCameraRtspDateTimeTitle => _msg('settingCameraRtspDateTimeTitle');
-  String get settingCameraRtspDateTimeDescription => _msg('settingCameraRtspDateTimeDescription');
+  String get settingCameraRtspDateTimeFormatDescription => _msg('settingCameraRtspDateTimeFormatDescription');
   String get settingCameraRtspDateTimeBackgroundTitle => _msg('settingCameraRtspDateTimeBackgroundTitle');
   String get settingCameraRtspDateTimeBackgroundDescription => _msg('settingCameraRtspDateTimeBackgroundDescription');
   String get settingCameraRtspTlsTitle => _msg('settingCameraRtspTlsTitle');

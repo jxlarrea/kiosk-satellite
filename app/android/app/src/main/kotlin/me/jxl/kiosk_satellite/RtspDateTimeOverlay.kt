@@ -18,8 +18,8 @@ import java.util.TimeZone
 import kotlin.math.ceil
 import kotlin.math.min
 
-/** Reads the app language and the device clock preferences once per displayed second. */
-internal class RtspDateTimeText(private val context: Context) {
+/** Reads the app language and the device date format once per displayed second. */
+internal class RtspDateTimeText(private val context: Context, var use24Hour: Boolean = false) {
     private var second = Long.MIN_VALUE
     private var preferences = ""
     private var dateFormat: java.text.DateFormat? = null
@@ -33,7 +33,6 @@ internal class RtspDateTimeText(private val context: Context) {
         second = currentSecond
         val locale = NativeMessages.formatLocale(context)
         val zone = TimeZone.getDefault()
-        val use24Hour = DateFormat.is24HourFormat(context)
         val datePreference = android.provider.Settings.System.getString(context.contentResolver, "date_format")
         val key = "$locale|${zone.id}|$use24Hour|$datePreference"
         if (key != preferences) {
@@ -53,6 +52,9 @@ internal class RtspDateTimeText(private val context: Context) {
 /** A small cached text texture composited directly onto the encoder surface. GL thread only. */
 internal class RtspDateTimeOverlay(context: Context, private val size: Size) {
     var background = false
+    var use24Hour: Boolean
+        get() = clock.use24Hour
+        set(value) { clock.use24Hour = value }
     private val clock = RtspDateTimeText(context)
     private val margin = (min(size.width, size.height) * 0.02f).coerceAtLeast(2f)
     private val fontSize = (min(size.width, size.height) * 0.035f).coerceAtLeast(8f)

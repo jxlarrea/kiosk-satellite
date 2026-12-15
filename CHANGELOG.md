@@ -4,6 +4,9 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 
 ## Unreleased
 
+### Added
+- **24-hour clock for the camera stream's date and time (#1953).** The date and time drawn on the RTSP and ONVIF stream only followed Android's 12/24-hour setting, so a stream with AM/PM could not show a 24-hour time without changing the clock of the whole device. A new **24-hour clock** switch under Settings > Camera > RTSP & ONVIF Streaming > Overlays picks the format for the stream alone and changes it without dropping connected viewers. It starts from Android's clock on the first start after the update, so existing streams keep the format they showed.
+
 ### Fixed
 - **Loading Home Assistant dashboards during setup (#1954).** Saving the Home Assistant URL and access token back to back in step 2 of the setup wizard started the shared `/api/websocket` sign-in on the URL change and then bumped the hub's connection generation on the token change without clearing the in-flight handshake. That dropped the incoming `auth_required` frame, timed out `listDashboards` after 10 seconds and left an unauthenticated socket stored so retries on step 3 timed out as well. The shared WebSocket hub now keeps each socket local until `auth_ok` completes, cancels superseded handshakes right away and keeps an active or in-flight connection when the URL and token have not changed.
 

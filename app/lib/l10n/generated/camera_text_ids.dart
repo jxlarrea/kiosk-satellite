@@ -163,8 +163,10 @@ const cameraTextMessageIds = <String, String>{
   "Motion analysis while streaming is off, so the camera cannot detect motion while a viewer is connected.": "cameraOnvifEventsAnalysisOff",
   "The person sensor is off. Turn it on in Camera > Person Sensor.": "cameraOnvifEventsPersonSensorOff",
   "Show date and time": "settingCameraRtspDateTimeTitle",
-  "Show the device date and time in the upper-left corner of the video using its date format and 12/24-hour setting.": "settingCameraRtspDateTimeDescription",
+  "Show the device date and time in the upper-left corner of the video using its date format.": "settingCameraRtspDateTimeFormatDescription",
   "Black background": "settingCameraRtspDateTimeBackgroundTitle",
   "Add a black background behind the date and time for visibility.": "settingCameraRtspDateTimeBackgroundDescription",
+  "24-hour clock": "settingScreensaverClock24hTitle",
+  "Show a 24-hour time instead of AM/PM.": "settingScreensaverClock24hDescription",
   "Flashlight": "cameraFlashlightHeading"
 };

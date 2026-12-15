@@ -15,7 +15,7 @@ class CameraCapturePolicyTest {
 
     @Test fun overlaysKeepTheEncoderButVideoAndEndpointChangesDoNot() {
         val config = mapOf("enabled" to true, "port" to 8554, "width" to 640, "audio" to true)
-        val overlay = config + mapOf("dateTime" to true, "dateTimeBackground" to true)
+        val overlay = config + mapOf("dateTime" to true, "dateTimeBackground" to true, "dateTime24h" to true)
         assertTrue(sameRtspVideoConfiguration(config, overlay))
         assertTrue(sameRtspEndpoint(config, overlay))
         for ((key, value) in mapOf("width" to 1280, "port" to 8080, "enabled" to false, "audio" to false)) {

@@ -191,12 +191,13 @@ internal class CameraRtspGlBridge(
             "cameraInput=SurfaceTexture, encoderInput=EGL, input=$inputSize, output=$size")
     }
 
-    fun updateOverlay(context: android.content.Context?, enabled: Boolean, background: Boolean) {
+    fun updateOverlay(context: android.content.Context?, enabled: Boolean, background: Boolean, use24Hour: Boolean) {
         if (!closing.get()) handler.post {
             if (closing.get() || failed) return@post
             if (enabled && context != null) {
                 if (overlay == null) overlay = RtspDateTimeOverlay(context, size)
                 overlay?.background = background
+                overlay?.use24Hour = use24Hour
             } else {
                 overlay?.close()
                 overlay = null

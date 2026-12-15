@@ -37020,5 +37020,11 @@
     "translation": "4a39acf221de6581b4be03cd4a53e96be1c830b62e68c11efcde33737cb83826",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "settingCameraRtspDateTimeFormatDescription": {
+    "source": "41490e47b203338fc8d9fa05bca07c3aab1552aeab70c31cd8898556e7d096f5",
+    "translation": "13a6e6229afb8942f7bbd98d5deefa8a554b84119ace40a08fe64cabd9c337c7",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }
