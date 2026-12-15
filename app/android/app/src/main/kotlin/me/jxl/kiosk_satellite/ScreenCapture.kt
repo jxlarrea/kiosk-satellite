@@ -14,6 +14,8 @@ import android.view.Surface
 import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
+import io.flutter.embedding.android.FlutterSurfaceView
+import io.flutter.embedding.android.FlutterView
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
@@ -152,6 +154,18 @@ class ScreenCapture(
             main.post { result.success(answer) }
         }
         try {
+            val sole = directFlutterSurface(view)?.holder?.surface?.takeIf { it.isValid }
+            if (sole != null) {
+                PixelCopy.request(sole, bitmap, { status ->
+                    if (status == PixelCopy.SUCCESS) {
+                        finish(bitmap)
+                    } else {
+                        bitmap.recycle()
+                        finish(null)
+                    }
+                }, handler)
+                return
+            }
             PixelCopy.request(window, bitmap, { status ->
                 if (status != PixelCopy.SUCCESS) {
                     bitmap.recycle()
@@ -241,6 +255,60 @@ internal fun surfaceLayers(root: View): List<SurfaceView> {
     }
     if (root.isShown) walk(root)
     return found
+}
+
+/**
+ * When Flutter renders straight into its own [FlutterSurfaceView] with no
+ * hybrid-composition image view, platform view or overlay view above it,
+ * copying the window first only reads a transparent frame before copying
+ * this surface anyway. Returns that sole full-frame surface when nothing
+ * else in [root] can draw over it or null when the window copy is needed.
+ */
+internal fun directFlutterSurface(root: View): SurfaceView? {
+    if (!root.isShown || root.width <= 0 || root.height <= 0) return null
+    var flutterSurface: SurfaceView? = null
+    var blocked = false
+    fun walk(view: View, insideFlutter: Boolean) {
+        if (blocked || view.visibility != View.VISIBLE || view.alpha <= 0f) return
+        if (view.width <= 0 || view.height <= 0) return
+        // Android's 1x1 autofill anchor next to FlutterView draws nothing.
+        if (!insideFlutter &&
+            view.javaClass == View::class.java &&
+            view.background == null &&
+            view.width <= 1 &&
+            view.height <= 1
+        ) {
+            return
+        }
+        if (view is FlutterSurfaceView) {
+            if (flutterSurface != null ||
+                view.width != root.width ||
+                view.height != root.height
+            ) {
+                blocked = true
+            } else {
+                flutterSurface = view
+            }
+            return
+        }
+        if (view is SurfaceView || view !is ViewGroup) {
+            blocked = true
+            return
+        }
+        if (insideFlutter) {
+            // Any visible ViewGroup child inside FlutterView is a platform
+            // view wrapper, which needs the window copy.
+            blocked = true
+            return
+        }
+        val nowInside = view is FlutterView
+        for (index in 0 until view.childCount) {
+            walk(view.getChildAt(index), nowInside)
+            if (blocked) return
+        }
+    }
+    walk(root, false)
+    return if (blocked) null else flutterSurface
 }
 
 /**

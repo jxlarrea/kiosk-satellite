@@ -1407,6 +1407,12 @@ class CompassStageModel extends ChangeNotifier {
     required this.tiles,
     required this.zoom,
     this.part,
+    this.bounce = false,
+    this.positionSlots = const [],
+    this.posMinX = 0,
+    this.posMaxX = 0,
+    this.posMinY = 0,
+    this.posMaxY = 0,
   });
 
   /// The slot the swipe started on.
@@ -1417,6 +1423,17 @@ class CompassStageModel extends ChangeNotifier {
   /// The view the native dashboard at [target] opens on, null for the one
   /// it starts on ([CompassController.carouselEntry]).
   final String? part;
+
+  /// True when the swipe is at the end of an arm and pulls back to [from].
+  final bool bounce;
+
+  /// Available slots and grid bounds precomputed once per swipe so the
+  /// position map never queries settings or allocates lists per frame.
+  final List<CompassSlot> positionSlots;
+  final int posMinX;
+  final int posMaxX;
+  final int posMinY;
+  final int posMaxY;
 
   /// Where [target] lies from [from], in view widths and heights.
   final Offset travel;

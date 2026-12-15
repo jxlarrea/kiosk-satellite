@@ -12,6 +12,8 @@ import io.flutter.embedding.android.FlutterView
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -93,5 +95,27 @@ class ScreenCaptureSourceTest {
         bitmap.eraseColor(Color.BLACK)
         bitmap.setPixel(31, 19, Color.TRANSPARENT)
         assertTrue(hasTransparency(bitmap))
+    }
+
+    @Test fun directFlutterSurfaceSkipsWindowWhenAloneAndStepsAsideForPlatformViews() {
+        // Ignore Android's 1x1 autofill stub beside FlutterView.
+        val stub = View(root.context)
+        root.addView(stub)
+        stub.layout(0, 0, 1, 1)
+        assertSame(surface, directFlutterSurface(root))
+
+        // A visible platform view wrapper needs the window copy.
+        val holder = FrameLayout(root.context)
+        flutter.addView(holder)
+        holder.layout(0, 0, 1280, 800)
+        assertNull(directFlutterSurface(root))
+
+        // Once offstage (GONE), direct surface capture is safe again.
+        holder.visibility = View.GONE
+        assertSame(surface, directFlutterSurface(root))
+
+        // Hybrid composition adds a visible FlutterImageView, requiring window copy.
+        flutter.convertToImageView()
+        assertNull(directFlutterSurface(root))
     }
 }

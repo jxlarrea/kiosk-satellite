@@ -21,10 +21,28 @@ const _hintWait = Duration(milliseconds: 180);
 /// The size the views shrink to while a Zoom swipe is in motion.
 const _zoomScale = 0.75;
 
-/// Past this share of the screen a release commits; a flick commits from
+/// Past this share of the screen a release commits. A flick commits from
 /// much less.
 const _commitShare = 0.3;
 const _flickSpeed = 500.0;
+
+/// The furthest share of the screen an edge bounce pulls and how much of
+/// the finger's travel it follows at the start before stiffening.
+const _bounceMax = 0.12;
+const _bounceSlope = 0.42;
+
+/// How much a view shrinks per unit of bounce progress while Zoom is on.
+const _bounceShrink = 0.45;
+
+/// Natural frequency (rad/s) of the critically damped spring that brings
+/// an edge bounce back to rest without overshooting past zero.
+const _bounceOmega = 24.0;
+
+double _bounceProgress(double raw) {
+  if (raw <= 0) return 0;
+  final pull = _bounceSlope * raw;
+  return (pull * _bounceMax) / (_bounceMax + pull);
+}
 
 /// The unit step on the grid each move goes.
 Offset _moveVector(CompassMove move) => switch (move) {
@@ -133,6 +151,7 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
 
   /// Where the finger has the swipe, 0 to 1. What is drawn follows it.
   double _fingerP = 0;
+  double _rawDrag = 0;
 
   @override
   void initState() {
@@ -237,15 +256,21 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
     if (_down.length > 1) {
       // A second finger is a pinch or a two-finger gesture, never a swipe.
       _gaveUp = true;
-      if (_model != null && !_settling) unawaited(_cancel(0));
+      if (_model != null && !_settling) {
+        unawaited(_model!.bounce ? _settleBounce(0) : _cancel(0));
+      }
       return;
     }
     _pointer = null;
     if (!ctrl.enabled) return;
     // A committed swipe that is settling or fading out finishes right away
-    // so a rapid second swipe across the layout is not swallowed.
+    // so a rapid second swipe across the layout is not swallowed. A bounce
+    // or canceled swipe that is returning to rest yields immediately too.
     if (_model != null && _committing) {
       _interruptCommit();
+    } else if (_model != null && _settling) {
+      _anim.stop();
+      _end();
     }
     if (_model != null) return;
     // A plugin overlay took this touch: its slider or button, not a swipe.
@@ -285,6 +310,10 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
     final v =
         velocity.dx * -_moveVector(model.move).dx +
         velocity.dy * -_moveVector(model.move).dy;
+    if (model.bounce) {
+      unawaited(_settleBounce(v));
+      return;
+    }
     final commit =
         _fingerP > _commitShare || (v > _flickSpeed && _fingerP > 0.04);
     unawaited(commit ? _commit(v) : _cancel(-v));
@@ -294,7 +323,9 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
     _down.remove(e.pointer);
     if (e.pointer != _pointer) return;
     _pointer = null;
-    if (_model != null && !_settling) unawaited(_cancel(0));
+    if (_model != null && !_settling) {
+      unawaited(_model!.bounce ? _settleBounce(0) : _cancel(0));
+    }
   }
 
   /// A Flutter page under the finger moved its own scroll: that drag is
@@ -384,14 +415,17 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
     final from = ctrl.current.value;
     final target = ctrl.layout.step(from, move, available: ctrl.available);
     if (target == null) {
-      final placed = ctrl.layout.step(from, move, available: (_) => true);
-      _refuse(
-        move,
-        placed == null
-            ? 'no view in the layout that way'
-            : 'the views that way cannot show now (locked kiosk or '
-                  'nothing to show)',
-      );
+      final outArm = switch (move) {
+        CompassMove.up => CompassArm.up,
+        CompassMove.right => CompassArm.right,
+        CompassMove.down => CompassArm.down,
+        CompassMove.left => CompassArm.left,
+      };
+      if (from.isCenter || from.arm == outArm) {
+        _claimBounce(from, move, sideways, at);
+        return;
+      }
+      _refuse(move, 'no view in the layout that way');
       return;
     }
     _claim(from, move, target, sideways, at);
@@ -406,6 +440,27 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
       'swipe toward ${move.name} from ${ctrl.current.value} '
           '(${ctrl.currentView}) skipped: $why',
     );
+  }
+
+  (List<CompassSlot>, int, int, int, int) _positionBounds() {
+    final slots = <CompassSlot>[];
+    var minX = 0, maxX = 0, minY = 0, maxY = 0;
+    for (final slot in ctrl.layout.slots) {
+      final view = ctrl.layout.viewAt(slot);
+      if (view == null || !ctrl.available(view)) continue;
+      final g = slot.grid;
+      if (slots.isEmpty) {
+        minX = maxX = g.x;
+        minY = maxY = g.y;
+      } else {
+        if (g.x < minX) minX = g.x;
+        if (g.x > maxX) maxX = g.x;
+        if (g.y < minY) minY = g.y;
+        if (g.y > maxY) maxY = g.y;
+      }
+      slots.add(slot);
+    }
+    return (slots, minX, maxX, minY, maxY);
   }
 
   CompassStageModel _buildStageModel({
@@ -454,6 +509,7 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
       }
       tiles.add(tile(view, at));
     }
+    final (posSlots, minX, maxX, minY, maxY) = _positionBounds();
     return CompassStageModel(
       from: from,
       move: move,
@@ -462,6 +518,11 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
       tiles: tiles,
       zoom: zoom,
       part: part,
+      positionSlots: posSlots,
+      posMinX: minX,
+      posMaxX: maxX,
+      posMinY: minY,
+      posMaxY: maxY,
     );
   }
 
@@ -510,6 +571,8 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
     _model = model;
     _committing = false;
     _showStarted = false;
+    _fingerP = 0;
+    _rawDrag = 0;
     CompassSwipe.active = true;
     ctrl.stage.value = model;
     final done = ctrl.capture(here, width: width).then((image) {
@@ -520,6 +583,71 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
       if (image == null) {
         // No capture on this device: the swipe still switches views on
         // release, it just has nothing to draw.
+        model.noSnapshot = true;
+        return;
+      }
+      _markCaptured(model, metrics, image);
+    });
+    _captureDone = done;
+    unawaited(done);
+    _drag(model, at);
+    _lastTick = Duration.zero;
+    if (!_follow.isActive) unawaited(_follow.start());
+  }
+
+  /// Claims a swipe past the end of an arm: pulls the current view against
+  /// elastic resistance and springs it back to rest on release.
+  void _claimBounce(
+    CompassSlot from,
+    CompassMove move,
+    bool sideways,
+    Offset at,
+  ) {
+    final size = MediaQuery.sizeOf(context);
+    _extent = sideways ? size.width : size.height;
+    final here = ctrl.currentView;
+    final (posSlots, minX, maxX, minY, maxY) = _positionBounds();
+    final model = CompassStageModel(
+      from: from,
+      move: move,
+      target: from,
+      travel: _moveVector(move),
+      tiles: [
+        CompassTile(
+          view: here,
+          dx: 0,
+          dy: 0,
+          label: compassViewLabel(context, ctrl.c, here),
+          icon: compassViewIcon(here),
+        ),
+      ],
+      zoom: ctrl.zoom,
+      bounce: true,
+      positionSlots: posSlots,
+      posMinX: minX,
+      posMaxX: maxX,
+      posMinY: minY,
+      posMaxY: maxY,
+    );
+    _metrics?.detach();
+    final metrics = _SwipeMetrics();
+    _metrics = metrics;
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    final width = math.min(size.width * ratio, 1280).round();
+
+    _model = model;
+    _committing = false;
+    _showStarted = false;
+    _fingerP = 0;
+    _rawDrag = 0;
+    CompassSwipe.active = true;
+    ctrl.stage.value = model;
+    final done = ctrl.capture(here, width: width).then((image) {
+      if (_model != model || !mounted) {
+        image?.dispose();
+        return;
+      }
+      if (image == null) {
         model.noSnapshot = true;
         return;
       }
@@ -546,6 +674,9 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
     if (_model != null) {
       if (_committing) {
         _interruptCommit();
+      } else if (_settling) {
+        _anim.stop();
+        _end();
       } else {
         await ctrl.show(target);
         return;
@@ -599,9 +730,12 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
   }
 
   void _drag(CompassStageModel model, Offset at) {
+    if (_extent <= 0) return;
     final d = at - _start;
     final v = _moveVector(model.move);
-    _fingerP = ((-d.dx * v.dx - d.dy * v.dy) / _extent).clamp(0.0, 1.0);
+    final raw = (-d.dx * v.dx - d.dy * v.dy) / _extent;
+    _rawDrag = math.max(0.0, raw);
+    _fingerP = model.bounce ? _bounceProgress(raw) : raw.clamp(0.0, 1.0);
   }
 
   /// Once the stage has painted over everything, the dashboard leaves the
@@ -624,6 +758,7 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
 
   double _scaleFor(CompassStageModel model, double p) {
     if (!model.zoom) return 1;
+    if (model.bounce) return 1 - p.clamp(0.0, _bounceMax) * _bounceShrink;
     final t = Curves.easeOut.transform((p / 0.2).clamp(0.0, 1.0));
     return ui.lerpDouble(1, _zoomScale, t)!;
   }
@@ -721,8 +856,7 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
     _metrics?.motionTo = Timeline.now;
     _showStarted = true;
     final targetView = ctrl.layout.viewAt(model.target);
-    final hadTargetShot =
-        targetView != null && ctrl.shotOf(targetView) != null;
+    final hadTargetShot = targetView != null && ctrl.shotOf(targetView) != null;
     // Only now, under a still full-screen frame of the target: the view
     // building or the page moving mid-slide would cost the motion frames.
     await ctrl
@@ -748,10 +882,7 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
     }
     if (_model != model || !mounted) return;
     _end();
-    _scheduleLandingShot(
-      model.target,
-      force: !hadTargetShot || landingMs >= 0,
-    );
+    _scheduleLandingShot(model.target, force: !hadTargetShot || landingMs >= 0);
   }
 
   Future<void> _cancel(double velocityPxPerSec) async {
@@ -787,6 +918,85 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
       await _uncoverPlane();
       if (_model != model || !mounted) return;
     }
+    _end();
+  }
+
+  Future<void> _settleBounce(double velocityPxPerSec) async {
+    final model = _model;
+    if (model == null) return;
+    _settling = true;
+    _committing = false;
+    _follow.stop();
+    if (!model.ready &&
+        !model.noSnapshot &&
+        (_fingerP > 0.004 || velocityPxPerSec > 120)) {
+      await _captureDone?.timeout(
+        const Duration(milliseconds: 140),
+        onTimeout: () {},
+      );
+    }
+    if (_model != model || !mounted) return;
+    if (!model.ready) {
+      _end();
+      return;
+    }
+    final x0 = model.progress.clamp(0.0, _bounceMax);
+    final vNorm = _extent > 0 ? velocityPxPerSec / _extent : 0.0;
+    final vOut = vNorm.clamp(0.0, 6.0);
+    final peak = math.max(_fingerP, _bounceProgress(_rawDrag + vOut * 0.07));
+    if (x0 < 0.0005 && peak < 0.002) {
+      await _uncoverPlane();
+      if (_model != model || !mounted) return;
+      _end();
+      return;
+    }
+    // Critically damped spring x(t) = (x0 + c1 * t) * exp(-w * t) with
+    // c1 >= 0 so x(t) returns smoothly to rest without crossing below zero.
+    const w = _bounceOmega;
+    double c1;
+    if (peak > x0 + 0.001) {
+      var lo = math.max(x0, 1e-6);
+      var hi = math.max(lo, math.e * peak);
+      for (var i = 0; i < 14; i++) {
+        final mid = (lo + hi) * 0.5;
+        if (mid * math.exp(x0 / mid - 1) < peak) {
+          lo = mid;
+        } else {
+          hi = mid;
+        }
+      }
+      c1 = w * (lo + hi) * 0.5;
+    } else {
+      final ratio = 1 - x0 / _bounceMax;
+      final slope = _bounceSlope * ratio * ratio;
+      final vInProgress = (vNorm * slope).clamp(-w * x0, 0.0);
+      c1 = math.max(0.0, vInProgress + w * x0);
+    }
+    final hasCrest = c1 > w * x0 + 0.01;
+    final totalSec = hasCrest ? 0.30 : 0.24;
+    final endVal = (x0 + c1 * totalSec) * math.exp(-w * totalSec);
+    void tick() {
+      final u = _anim.value;
+      final t = u * totalSec;
+      final rawP = (x0 + c1 * t) * math.exp(-w * t) - endVal * u;
+      final p = rawP.clamp(0.0, _bounceMax);
+      model.update(progress: p, scale: _scaleFor(model, p));
+    }
+
+    _anim.duration = Duration(milliseconds: (totalSec * 1000).round());
+    _anim.addListener(tick);
+    try {
+      await _anim.forward(from: 0).orCancel;
+    } on TickerCanceled {
+      // Interrupted or disposed.
+    } finally {
+      _anim.removeListener(tick);
+    }
+    if (_model != model || !mounted) return;
+    model.update(progress: 0, scale: 1);
+    _metrics?.motionTo = Timeline.now;
+    await _uncoverPlane();
+    if (_model != model || !mounted) return;
     _end();
   }
 
@@ -865,6 +1075,7 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
     final to = metrics.motionTo == 0 ? 1 << 62 : metrics.motionTo;
     final slotFrom = model.from;
     final slotTarget = model.target;
+    final bounceMove = model.bounce ? model.move : null;
     final landed = model.progress > 0.5;
     late final Timer timer;
     timer = Timer(const Duration(milliseconds: 1100), () {
@@ -893,10 +1104,12 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
       double max(List<double> v) => v.reduce(math.max);
       String f1(double v) => v.toStringAsFixed(1);
       final slow = span.where((v) => v > 16.7).length;
+      final summary = bounceMove != null
+          ? '$slotFrom bounced (${bounceMove.name})'
+          : '$slotFrom->$slotTarget ${landed ? 'landed' : 'went back'}';
       ctrl.c.log.info(
         'compass',
-        'swipe $slotFrom->$slotTarget '
-            '${landed ? 'landed' : 'went back'} in ${total}ms, '
+        'swipe $summary in ${total}ms, '
             'snapshot ${capture}ms$page, moving ${motionMs}ms in ${frames.length} '
             'frames (${all.length} in all), '
             'build ${f1(avg(build))}/${f1(max(build))}ms, '
@@ -963,7 +1176,6 @@ class CompassStageView extends StatelessWidget {
                   painter: _StagePainter(
                     model: model,
                     layout: controller.layout,
-                    available: controller.available,
                     showPosition: controller.showPosition,
                     colors: _StageColors(
                       ground: dark
@@ -1011,7 +1223,6 @@ class _StagePainter extends CustomPainter {
   _StagePainter({
     required this.model,
     required this.layout,
-    required this.available,
     required this.showPosition,
     required this.colors,
     required this.textDirection,
@@ -1019,12 +1230,16 @@ class _StagePainter extends CustomPainter {
 
   final CompassStageModel model;
   final CompassLayout layout;
-  final bool Function(CompassView view) available;
   final bool showPosition;
   final _StageColors colors;
   final TextDirection textDirection;
 
   static final _labels = Expando<(TextPainter, TextPainter, double, int)>();
+  final _fillPaint = Paint();
+  final _imagePaint = Paint()..filterQuality = FilterQuality.low;
+  final _ringPaint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1.5;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1047,14 +1262,22 @@ class _StagePainter extends CustomPainter {
     final settled =
         s > 0.999 && (model.progress < 0.001 || model.progress > 0.999);
     if (!settled) {
-      canvas.drawRect(
-        screen,
-        Paint()..color = colors.ground.withValues(alpha: alpha),
-      );
+      _fillPaint.color = colors.ground.withValues(alpha: alpha);
+      canvas.drawRect(screen, _fillPaint);
     }
-    final radius = model.zoom
-        ? size.shortestSide * 0.04 * ((1 - s) / (1 - _zoomScale)).clamp(0, 1)
-        : 0.0;
+    // Keep the corner radius snapped to integer pixels (and constant at the
+    // full card radius during a bounce) so Skia's OpenGL ES RRect mask cache
+    // reuses a single cached entry instead of rasterizing new masks mid-swipe.
+    final double radius;
+    if (!model.zoom || settled) {
+      radius = 0.0;
+    } else if (model.bounce) {
+      radius = (size.shortestSide * 0.04).roundToDouble();
+    } else {
+      radius =
+          (size.shortestSide * 0.04 * ((1 - s) / (1 - _zoomScale)).clamp(0, 1))
+              .roundToDouble();
+    }
     final targetKey = layout.viewAt(model.target)?.key;
     for (final tile in model.tiles) {
       final center = base + Offset(tile.dx * pitch.dx, tile.dy * pitch.dy);
@@ -1068,7 +1291,7 @@ class _StagePainter extends CustomPainter {
       // The views around dim a little, so the one in hand reads first.
       final isHere = tile.dx == 0 && tile.dy == 0;
       final isTarget = tile.view.key == targetKey && !isHere;
-      final dim = model.zoom
+      final dim = model.zoom && !model.bounce
           ? (isHere
                 ? 0.28 * model.progress
                 : isTarget
@@ -1082,27 +1305,33 @@ class _StagePainter extends CustomPainter {
           canvas.clipRRect(rrect);
         }
         final shade = (1.0 - dim).clamp(0.0, 1.0);
-        final paint = Paint()..filterQuality = FilterQuality.low;
         if (shade < 0.995 || alpha < 0.999) {
-          paint.colorFilter = ColorFilter.matrix(<double>[
+          _imagePaint.colorFilter = ColorFilter.matrix(<double>[
             shade, 0, 0, 0, 0, //
             0, shade, 0, 0, 0,
             0, 0, shade, 0, 0,
             0, 0, 0, alpha, 0,
           ]);
+        } else {
+          _imagePaint.colorFilter = null;
         }
         canvas.drawImageRect(
           image,
           Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
           rect,
-          paint,
+          _imagePaint,
         );
         if (radius > 0.5) canvas.restore();
       } else {
         _placeholder(canvas, tile, rrect, alpha, dim);
       }
     }
-    if (showPosition && alpha > 0.5) _position(canvas, size, alpha);
+    final mapAlpha = model.bounce
+        ? alpha * (model.progress / 0.035).clamp(0.0, 1.0)
+        : alpha;
+    if (showPosition && (model.bounce ? mapAlpha > 0.02 : alpha > 0.5)) {
+      _position(canvas, size, mapAlpha);
+    }
   }
 
   /// A view never seen yet: its glyph and name on a card, until a visit
@@ -1125,9 +1354,7 @@ class _StagePainter extends CustomPainter {
     final bucket = (a * 20).round();
     final TextPainter icon;
     final TextPainter label;
-    if (cached != null &&
-        (cached.$3 - unit).abs() < 1 &&
-        cached.$4 == bucket) {
+    if (cached != null && (cached.$3 - unit).abs() < 1 && cached.$4 == bucket) {
       icon = cached.$1;
       label = cached.$2;
     } else {
@@ -1171,15 +1398,10 @@ class _StagePainter extends CustomPainter {
   /// The little map in the corner: a dot per view that can show, the one
   /// in hand marked.
   void _position(Canvas canvas, Size size, double a) {
-    final slots = [
-      for (final slot in layout.slots)
-        if (layout.viewAt(slot) case final view? when available(view)) slot,
-    ];
+    final slots = model.positionSlots;
     if (slots.length < 2) return;
-    final xs = slots.map((s) => s.grid.x);
-    final ys = slots.map((s) => s.grid.y);
-    final minX = xs.reduce(math.min), maxX = xs.reduce(math.max);
-    final minY = ys.reduce(math.min), maxY = ys.reduce(math.max);
+    final minX = model.posMinX, maxX = model.posMaxX;
+    final minY = model.posMinY, maxY = model.posMaxY;
     final unit = (size.shortestSide * 0.014).clamp(5.0, 9.0);
     final step = unit * 1.7;
     final pad = unit * 1.3;
@@ -1187,9 +1409,10 @@ class _StagePainter extends CustomPainter {
     final h = (maxY - minY) * step + unit + pad * 2;
     final inset = size.shortestSide * 0.03;
     final box = Rect.fromLTWH(size.width - inset - w, inset, w, h);
+    _fillPaint.color = Colors.black.withValues(alpha: 0.55 * a);
     canvas.drawRRect(
       RRect.fromRectAndRadius(box, Radius.circular(pad + unit / 2)),
-      Paint()..color = Colors.black.withValues(alpha: 0.55 * a),
+      _fillPaint,
     );
     final here = model.progress < 0.5 ? model.from : model.target;
     for (final slot in slots) {
@@ -1198,20 +1421,11 @@ class _StagePainter extends CustomPainter {
         box.top + pad + unit / 2 + (slot.grid.y - minY) * step,
       );
       final on = slot == here;
-      canvas.drawCircle(
-        c,
-        unit / 2,
-        Paint()..color = (on ? colors.here : colors.dot).withValues(alpha: a),
-      );
+      _fillPaint.color = (on ? colors.here : colors.dot).withValues(alpha: a);
+      canvas.drawCircle(c, unit / 2, _fillPaint);
       if (on) {
-        canvas.drawCircle(
-          c,
-          unit / 2 + 1.5,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.5
-            ..color = colors.ring.withValues(alpha: a),
-        );
+        _ringPaint.color = colors.ring.withValues(alpha: a);
+        canvas.drawCircle(c, unit / 2 + 1.5, _ringPaint);
       }
     }
   }

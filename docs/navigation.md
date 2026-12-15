@@ -16,6 +16,7 @@ The center view is the one the kiosk rests on. Each side holds up to two views, 
 
 - Swipe left to show the view on the right, and swipe right to come back.
 - Swipe down to show the view above, and swipe up to come back.
+- Swiping past the last view on a side pulls the view slightly and springs it back.
 - A swipe across a side does nothing. From the view on the right, swipe right to go back toward the center first.
 
 The **Quick Controls** view holds the drawer menu's items: switches and one-tap actions as quick controls, then Settings and the pages they open as square cards. A new layout has it on the left of the center. It is optional and can go on any side. With remote admin off, a layout without Quick Controls gets it on the left anyway, so Settings can always be reached.
