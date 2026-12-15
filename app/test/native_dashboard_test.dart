@@ -3678,6 +3678,18 @@ void main() {
       await tester.pump();
       expect(find.text('Spotify'), findsNothing);
       expect(find.text('Nothing playing'), findsOneWidget);
+      // Idle with its track still there, as a Music Assistant player is a
+      // while after a pause, it keeps the track and play starts it again.
+      manager.entities.applyCompressed({
+        'a': {'media_player.den': den('idle')},
+      });
+      await tester.pump();
+      expect(find.text('Teardrop'), findsOneWidget);
+      expect(find.text('Nothing playing'), findsNothing);
+      socket.calls.clear();
+      await tester.tap(find.bySemanticsLabel('Play'));
+      await tester.pump();
+      expect(socket.calls, ['media_player.media_play media_player.den']);
       // Off, it says nothing plays.
       manager.entities.applyCompressed({
         'a': {

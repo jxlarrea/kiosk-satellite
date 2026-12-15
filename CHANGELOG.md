@@ -7,6 +7,9 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ### Added
 - **Open apps on a second display (#1942).** A device with a second screen, such as a tablet on HDMI or a remote with a keypad panel, opened every app over the kiosk on its main screen. **Settings > App Launcher** has a new **Open apps in this display** list with the built-in screen and each connected display, under the name the display reports. Apps opened from the launcher, a gesture, the ESPHome `launch_app` action and the remote API open on the display picked there, and the kiosk stays on its own screen. On a display in a desktop mode, such as Samsung DeX, the app opens in a window the size of the display. The new **Display per app** group lists the launcher's apps, each with a display of its own, where **Default** follows **Open apps in this display**. Both show only while more than one display is connected. If a saved display is unplugged, apps open on the kiosk display until it is connected again. The `launchApp` command of the remote API takes an optional `display` and the new `displays` command lists the displays. Mirrored in the remote admin. See [Kiosk Mode](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/kiosk.md#staying-in-front).
 
+### Fixed
+- **Idle Home Assistant media players on the Mini media player card (#1943).** A Mini media player card set to a Home Assistant media player showed **Nothing playing** as soon as the player went idle. A Music Assistant player goes idle about 30 seconds after a pause, so the card lost the track and its play button could not start the queue again. The card now keeps the track, the artwork and the controls while an idle player still reports its track, as it does for this kiosk's player. A player with nothing in its queue shows **Nothing playing** as before.
+
 ## v2026.12.18 - 2026-12-14
 
 ### Added

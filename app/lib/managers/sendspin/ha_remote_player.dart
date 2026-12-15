@@ -339,7 +339,8 @@ class HaRemotePlayer implements RemotePlayer {
   /// Playing and paused always show; an idle player that still carries
   /// its last track shows only after playback was seen (or a reveal), so
   /// stale metadata at startup does not conjure a card. A native
-  /// dashboard's Mini media player card reads its own entity with it too.
+  /// dashboard's Mini media player card reads its own entity with it too,
+  /// as one that saw playback, since it shows an idle player's track.
   static Map<String, Object?>? snapshotFrom({
     required String state,
     required Map<String, Object?> attributes,

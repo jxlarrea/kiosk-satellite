@@ -143,18 +143,25 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
   /// What [s] plays, read as the kiosk reads a Home Assistant media
   /// player it follows, with its artwork at its full address. A player
   /// that plays with no title, such as an Android TV app over ADB, goes by
-  /// the name of its app.
+  /// the name of its app. An idle player that still has its track, such as
+  /// a Music Assistant player a while after a pause, keeps showing it, so
+  /// play starts its queue again.
   Map<String, Object?>? _entityPlays(EntityState? s) {
     if (s == null || s.unavailable) return null;
     var attributes = s.attributes;
     final app = '${attributes['app_name'] ?? ''}'.trim();
-    if ('${attributes['media_title'] ?? ''}'.trim().isEmpty && app.isNotEmpty) {
+    final active = const {'playing', 'buffering', 'paused'}.contains(s.state);
+    if (active &&
+        '${attributes['media_title'] ?? ''}'.trim().isEmpty &&
+        app.isNotEmpty) {
       attributes = {...attributes, 'media_title': app};
     }
     final now = HaRemotePlayer.snapshotFrom(
       state: s.state,
       attributes: attributes,
       baseUrl: '',
+      // The card was given this player, so its last track is no surprise.
+      sawPlayback: true,
       showInputs: true,
     );
     if (now == null) return null;
