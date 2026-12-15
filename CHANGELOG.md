@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Fixed
+- **Loading Home Assistant dashboards during setup (#1954).** Saving the Home Assistant URL and access token back to back in step 2 of the setup wizard started the shared `/api/websocket` sign-in on the URL change and then bumped the hub's connection generation on the token change without clearing the in-flight handshake. That dropped the incoming `auth_required` frame, timed out `listDashboards` after 10 seconds and left an unauthenticated socket stored so retries on step 3 timed out as well. The shared WebSocket hub now keeps each socket local until `auth_ok` completes, cancels superseded handshakes right away and keeps an active or in-flight connection when the URL and token have not changed.
+
 ## v2026.12.20 - 2026-12-15
 
 ### Added

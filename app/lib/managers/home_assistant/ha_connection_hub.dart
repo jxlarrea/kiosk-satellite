@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:web_socket_channel/io.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../../core/json_worker.dart';
@@ -31,13 +32,15 @@ class HaConnectionHub {
 
   WebSocketChannel? _channel;
   StreamSubscription<Object?>? _sub;
-  Future<void>? _connecting;
+  Completer<void>? _connecting;
   Future<void>? _decoding;
   Timer? _heartbeat;
   Timer? _pongDeadline;
 
   String _connectedBase = '';
   String _connectedToken = '';
+  String _connectingBase = '';
+  String _connectingToken = '';
   int _generation = 0;
   int _nextId = 1;
   int connections = 0;
@@ -72,6 +75,9 @@ class HaConnectionHub {
     final base = _normalizedBase;
     final key = token();
     if (base.isEmpty || key.isEmpty) {
+      if (_channel != null || _connecting != null) {
+        _drop(StateError('Home Assistant not configured'));
+      }
       return Future<void>.error(StateError('Home Assistant not configured'));
     }
     if (_channel != null &&
@@ -80,81 +86,134 @@ class HaConnectionHub {
         key == _connectedToken) {
       return Future<void>.value();
     }
-    if (_channel != null &&
+    if (_connecting != null &&
+        (base != _connectingBase || key != _connectingToken)) {
+      _drop(StateError('Home Assistant settings changed'));
+    } else if (_channel != null &&
         (base != _connectedBase || key != _connectedToken)) {
       _drop(StateError('Home Assistant settings changed'));
     }
-    final wait = _connecting ??= _connect(base, key, timeout)
-        .whenComplete(() => _connecting = null);
+    var attempt = _connecting;
+    if (attempt == null) {
+      attempt = Completer<void>();
+      unawaited(attempt.future.catchError((Object _) {}));
+      _connecting = attempt;
+      _connectingBase = base;
+      _connectingToken = key;
+      unawaited(_connect(base, key, attempt));
+    }
+    final wait = attempt.future;
     return timeout != null ? wait.timeout(timeout) : wait;
   }
 
-  Future<void> _connect(String base, String key, Duration? timeout) async {
+  Future<void> _connect(
+    String base,
+    String key,
+    Completer<void> attempt,
+  ) async {
     final ws = base
         .replaceFirst('https://', 'wss://')
         .replaceFirst('http://', 'ws://');
     final generation = ++_generation;
-    final channel = WebSocketChannel.connect(Uri.parse('$ws/api/websocket'));
-    unawaited(channel.ready.catchError((Object _) {}));
-    await channel.ready.timeout(timeout ?? connectTimeout());
+    final configuredTimeout = connectTimeout();
+    final deadline = configuredTimeout < const Duration(seconds: 10)
+        ? configuredTimeout
+        : const Duration(seconds: 10);
+    WebSocketChannel? channel;
+    StreamSubscription<Object?>? sub;
     final authed = Completer<void>();
-    _channel = channel;
-    _connectedBase = base;
-    _connectedToken = key;
-    _sub = channel.stream.listen(
-      (raw) {
-        if (generation != _generation || raw is! String) return;
-        if (_decoding == null && raw.length < JsonWorker.offThreadFrom) {
-          Map<String, Object?> msg;
-          try {
-            msg = (jsonDecode(raw) as Map).cast<String, Object?>();
-          } catch (_) {
+    unawaited(authed.future.catchError((Object _) {}));
+
+    void abortLocal() {
+      if (sub != null) {
+        unawaited(sub.cancel().catchError((Object _) {}));
+      }
+      if (channel != null) {
+        unawaited(channel.sink.close().catchError((Object _) {}));
+      }
+    }
+
+    try {
+      channel = IOWebSocketChannel.connect(
+        Uri.parse('$ws/api/websocket'),
+        connectTimeout: deadline,
+      );
+      unawaited(channel.ready.catchError((Object _) {}));
+      final activeChannel = channel;
+      sub = activeChannel.stream.listen(
+        (raw) {
+          if (generation != _generation || raw is! String) return;
+          if (_decoding == null && raw.length < JsonWorker.offThreadFrom) {
+            Map<String, Object?> msg;
+            try {
+              msg = (jsonDecode(raw) as Map).cast<String, Object?>();
+            } catch (_) {
+              return;
+            }
+            _handleFrame(activeChannel, generation, authed, key, msg);
             return;
           }
-          _handleFrame(channel, generation, authed, key, msg);
-          return;
-        }
-        late final Future<void> mine;
-        mine = _decoding = (_decoding ?? Future<void>.value())
-            .then((_) async {
-              Object? decoded;
-              try {
-                decoded = await JsonWorker.decode(raw);
-              } catch (_) {
-                return;
-              }
-              if (generation != _generation || decoded is! Map) return;
-              _handleFrame(
-                channel,
-                generation,
-                authed,
-                key,
-                decoded.cast<String, Object?>(),
-              );
-            })
-            .whenComplete(() {
-              if (identical(_decoding, mine)) _decoding = null;
-            });
-      },
-      onError: (Object e) {
-        if (!authed.isCompleted) authed.completeError(e);
-        if (generation == _generation) _drop(e);
-      },
-      onDone: () {
-        final err = StateError('Home Assistant socket closed');
-        if (!authed.isCompleted) authed.completeError(err);
-        if (generation == _generation) _drop(err);
-      },
-      cancelOnError: true,
-    );
-    try {
-      await authed.future.timeout(timeout ?? connectTimeout());
+          late final Future<void> mine;
+          mine = _decoding = (_decoding ?? Future<void>.value())
+              .then((_) async {
+                Object? decoded;
+                try {
+                  decoded = await JsonWorker.decode(raw);
+                } catch (_) {
+                  return;
+                }
+                if (generation != _generation || decoded is! Map) return;
+                _handleFrame(
+                  activeChannel,
+                  generation,
+                  authed,
+                  key,
+                  decoded.cast<String, Object?>(),
+                );
+              })
+              .whenComplete(() {
+                if (identical(_decoding, mine)) _decoding = null;
+              });
+        },
+        onError: (Object e) {
+          if (!authed.isCompleted) authed.completeError(e);
+          if (generation == _generation) _drop(e);
+        },
+        onDone: () {
+          final err = StateError('Home Assistant socket closed');
+          if (!authed.isCompleted) authed.completeError(err);
+          if (generation == _generation) _drop(err);
+        },
+        cancelOnError: true,
+      );
+
+      await Future.any<void>([
+        activeChannel.ready.then((_) => authed.future),
+        attempt.future,
+      ]).timeout(deadline);
+
+      if (generation != _generation || attempt.isCompleted) {
+        abortLocal();
+        return;
+      }
+
+      _channel = activeChannel;
+      _sub = sub;
+      _connectedBase = base;
+      _connectedToken = key;
+      _connecting = null;
+      _connectingBase = '';
+      _connectingToken = '';
+      connections++;
+      _syncHeartbeat();
+      attempt.complete();
     } catch (e) {
-      if (generation == _generation) _drop(e);
-      rethrow;
+      abortLocal();
+      if (!attempt.isCompleted) attempt.completeError(e);
+      if (generation == _generation) {
+        _drop(e);
+      }
     }
-    connections++;
-    _syncHeartbeat();
   }
 
   void _handleFrame(
@@ -240,11 +299,15 @@ class HaConnectionHub {
     Set<int>? ownerPending,
   }) async {
     await ensure(timeout: timeout);
+    final channel = _channel;
+    if (channel == null) {
+      throw StateError('Home Assistant socket closed');
+    }
     final id = _nextId++;
     final done = Completer<Object?>();
     _pending[id] = done;
     ownerPending?.add(id);
-    _channel!.sink.add(jsonEncode({...command, 'id': id}));
+    channel.sink.add(jsonEncode({...command, 'id': id}));
     try {
       return await done.future.timeout(timeout);
     } finally {
@@ -254,7 +317,7 @@ class HaConnectionHub {
   }
 
   /// Subscribes to an event stream and returns its subscription ID alongside
-  /// an unsubscribe callback. If [waitForResult] is true, awaits confirmation.
+  /// an unsubscribe callback.
   Future<(int, void Function())> subscribeRaw(
     Map<String, Object?> command,
     void Function(Map<String, Object?> event) onEvent, {
@@ -263,13 +326,17 @@ class HaConnectionHub {
     Set<int>? ownerSubs,
   }) async {
     await ensure(timeout: timeout);
+    final channel = _channel;
+    if (channel == null) {
+      throw StateError('Home Assistant socket closed');
+    }
     final id = _nextId++;
     final done = Completer<Object?>();
     _pending[id] = done;
     _events[id] = onEvent;
     ownerPending?.add(id);
     ownerSubs?.add(id);
-    _channel!.sink.add(jsonEncode({...command, 'id': id}));
+    channel.sink.add(jsonEncode({...command, 'id': id}));
     try {
       await done.future.timeout(timeout);
     } catch (_) {
@@ -297,7 +364,7 @@ class HaConnectionHub {
     if (connected) {
       final unsubId = _nextId++;
       try {
-        _channel!.sink.add(
+        _channel?.sink.add(
           jsonEncode({
             'id': unsubId,
             'type': 'unsubscribe_events',
@@ -321,10 +388,22 @@ class HaConnectionHub {
     _pongDeadline?.cancel();
     _heartbeat = _pongDeadline = null;
     _decoding = null;
-    _sub?.cancel();
+    final connecting = _connecting;
+    _connecting = null;
+    _connectingBase = '';
+    _connectingToken = '';
+    if (connecting != null && !connecting.isCompleted) {
+      connecting.completeError(error);
+    }
+    final sub = _sub;
     _sub = null;
+    if (sub != null) {
+      unawaited(sub.cancel().catchError((Object _) {}));
+    }
     final channel = _channel;
     _channel = null;
+    _connectedBase = '';
+    _connectedToken = '';
     if (channel != null) {
       unawaited(channel.sink.close().catchError((Object _) {}));
     }
@@ -339,8 +418,29 @@ class HaConnectionHub {
     }
   }
 
-  Future<void> reset() async =>
-      _drop(StateError('Home Assistant settings changed'));
+  /// Drops the active or in-flight connection when credentials changed, or
+  /// unconditionally when [force] is true.
+  Future<void> reset({bool force = false}) async {
+    if (!force) {
+      if (_channel == null && _connecting == null) return;
+      final base = _normalizedBase;
+      final key = token();
+      if (base.isNotEmpty && key.isNotEmpty) {
+        if (_connecting != null &&
+            base == _connectingBase &&
+            key == _connectingToken) {
+          return;
+        }
+        if (_connecting == null &&
+            _channel != null &&
+            base == _connectedBase &&
+            key == _connectedToken) {
+          return;
+        }
+      }
+    }
+    _drop(StateError('Home Assistant settings changed'));
+  }
 
   Future<void> close() async {
     _dropListeners.clear();
