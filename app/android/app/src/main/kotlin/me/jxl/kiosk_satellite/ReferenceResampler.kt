@@ -48,35 +48,58 @@ internal class ReferenceResampler(private val from: Int, private val to: Int) {
     fun process(input: FloatArray): FloatArray {
         if (from == to) return input
         if (input.isEmpty()) return FloatArray(0)
-        val filtered = if (from > to) lowPass(input) else input
         val step = from.toDouble() / to
-        val out = FloatArray(((filtered.size - position) / step).toInt() + 2)
+        val out = FloatArray(((input.size - position) / step).toInt() + 2)
         var size = 0
-        while (position < filtered.size - 1) {
-            val i = floor(position).toInt()
-            val fraction = (position - i).toFloat()
-            val a = if (i < 0) last else filtered[i]
-            out[size++] = a + (filtered[i + 1] - a) * fraction
-            position += step
+        if (from <= to) {
+            while (position < input.size - 1) {
+                val i = floor(position).toInt()
+                val fraction = (position - i).toFloat()
+                val a = if (i < 0) last else input[i]
+                out[size++] = if (fraction == 0f) a else a + (input[i + 1] - a) * fraction
+                position += step
+            }
+            position -= input.size
+            last = input.last()
+            return out.copyOf(size)
         }
-        position -= filtered.size
-        last = filtered.last()
-        return out.copyOf(size)
-    }
-
-    private fun lowPass(input: FloatArray): FloatArray {
-        val out = FloatArray(input.size)
-        for (i in input.indices) {
-            history[historyAt] = input[i]
-            var at = historyAt
+        // Push every input sample into the delay line in order, while running
+        // the 63-tap FIR dot product only at the decimated indices read below.
+        var pushed = 0
+        var cachedIndex = -1
+        var cachedValue = 0f
+        fun sampleAt(index: Int): Float {
+            if (index == cachedIndex) return cachedValue
+            while (pushed <= index) {
+                history[historyAt] = input[pushed++]
+                if (++historyAt == history.size) historyAt = 0
+            }
+            var at = if (historyAt == 0) history.lastIndex else historyAt - 1
             var sum = 0f
             for (coefficient in coefficients) {
                 sum += coefficient * history[at]
                 if (--at < 0) at = history.lastIndex
             }
-            out[i] = sum
-            if (++historyAt == history.size) historyAt = 0
+            cachedIndex = index
+            cachedValue = sum
+            return sum
         }
-        return out
+        while (position < input.size - 1) {
+            val i = floor(position).toInt()
+            val fraction = (position - i).toFloat()
+            val a = if (i < 0) last else sampleAt(i)
+            out[size++] = if (fraction == 0f) a else a + (sampleAt(i + 1) - a) * fraction
+            position += step
+        }
+        position -= input.size
+        if (position < 0.0) {
+            last = sampleAt(input.lastIndex)
+        } else {
+            while (pushed < input.size) {
+                history[historyAt] = input[pushed++]
+                if (++historyAt == history.size) historyAt = 0
+            }
+        }
+        return out.copyOf(size)
     }
 }

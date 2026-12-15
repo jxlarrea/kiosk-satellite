@@ -437,6 +437,7 @@ object SoftwareEcho {
     }
 
     private val streams = HashMap<EchoReference.Source, Stream>()
+    private var streamsVersion = -1
 
     private val residualGate = ResidualEchoGate()
 
@@ -603,6 +604,7 @@ object SoftwareEcho {
                 handle = 0L
                 usesPrototype = false
                 streams.clear()
+                streamsVersion = -1
                 residualGate.reset()
                 updateFastSettle()
                 report("echo cancellation: ${if (wasVqe) "GTCRN" else "AEC3"} off")
@@ -612,6 +614,7 @@ object SoftwareEcho {
 
     /** Each frame's level after the canceller and before the gate, for [MicLevels]. */
     private var levels = DoubleArray(0)
+    private var idleHeard = IntArray(0)
 
     /** One capture chunk of 16 kHz mono PCM16 whose last frame was heard at [heardNs], cleaned in place. */
     fun process(chunk: ByteArray, heardNs: Long) {
@@ -641,13 +644,16 @@ object SoftwareEcho {
         run {
             val h = if (vqe != 0L) vqe else handle
             if (h == 0L) return false
-            val sources = EchoReference.sources()
+            val sources = EchoReference.snapshot()
+            val refVersion = EchoReference.version
             val frames = chunk.size / FRAME_BYTES
             val need = frames * FRAME
             var fresh = false
-            for (stream in streams.values) {
-                stream.took = false
-                stream.drained = false
+            if (streams.isNotEmpty()) {
+                for (stream in streams.values) {
+                    stream.took = false
+                    stream.drained = false
+                }
             }
             for (source in sources) {
                 val takenNs = System.nanoTime()
@@ -673,7 +679,13 @@ object SoftwareEcho {
                     fresh = true
                 }
             }
-            streams.keys.retainAll(sources.toSet())
+            if (streams.isNotEmpty() && refVersion != streamsVersion) {
+                val iter = streams.keys.iterator()
+                while (iter.hasNext()) {
+                    if (!sources.contains(iter.next())) iter.remove()
+                }
+            }
+            streamsVersion = refVersion
             if (!EchoReference.playedWithin(TAIL_MS) && !fresh) {
                 stopWorking()
                 // AEC3 takes over between sounds, so it starts at the beginning
@@ -682,7 +694,10 @@ object SoftwareEcho {
                 // and let the answer through.
                 if (aec3Pending && vqe != 0L) switchToAec3()
                 else if (vqe49kPending && vqe != 0L) switchTo49K()
-                if (vqe != 0L) idleThroughVqe(chunk)
+                if (vqe != 0L) {
+                    idleThroughVqe(chunk, frames)
+                    return true
+                }
                 return false
             }
             if (!working) {
@@ -834,16 +849,17 @@ object SoftwareEcho {
         return playedRing[idx]
     }
 
-    /** Nothing plays: the frames still pass LocalVQE's delay, as they are. */
-    private fun idleThroughVqe(chunk: ByteArray) {
-        var at = 0
-        while (at + FRAME_BYTES <= chunk.size) {
-            val level = meanAbs(chunk, at)
+    /** Nothing plays: pass the whole chunk through LocalVQE's delay in one JNI call. */
+    private fun idleThroughVqe(chunk: ByteArray, frames: Int) {
+        if (frames <= 0) return
+        if (idleHeard.size < frames) idleHeard = IntArray(frames)
+        if (levels.size < frames) levels = DoubleArray(frames)
+        nativeVqeIdleChunk(vqe, chunk, frames, idleHeard, levels)
+        for (f in 0 until frames) {
+            val level = idleHeard[f]
             rememberHeard(level)
             rememberPlayed(0)
             EchoCheck.idle(level)
-            nativeVqeCapture(vqe, chunk, at, false)
-            at += FRAME_BYTES
         }
     }
 
@@ -937,6 +953,7 @@ object SoftwareEcho {
     @JvmStatic private external fun nativeVqeBenchHopUs(handle: Long): Int
     @JvmStatic private external fun nativeVqeRender(handle: Long, pcm: ByteArray, offset: Int)
     @JvmStatic private external fun nativeVqeCapture(handle: Long, pcm: ByteArray, offset: Int, work: Boolean)
+    @JvmStatic private external fun nativeVqeIdleChunk(handle: Long, pcm: ByteArray, frames: Int, inMeanAbs: IntArray, outMeanSq: DoubleArray)
     @JvmStatic private external fun nativeVqeDelayMs(handle: Long): Double
     @JvmStatic private external fun nativeVqeDelayInfo(handle: Long, out: IntArray)
     @JvmStatic private external fun nativeVqeRelock(handle: Long)

@@ -69,9 +69,9 @@ class VswwEngine extends IsolateWakeEngine {
           'id': ref.id,
           'wakeWord': ref.wakeWord,
           'manifestJson': model.manifestJson,
-          'onnx': model.onnxBytes,
-          // The card resolved its Sensitivity setting into this multiplier; we
-          // only apply it.
+          'onnx': TransferableTypedData.fromList([model.onnxBytes]),
+          // The integration resolved its Sensitivity setting into this
+          // multiplier and hands us the final value.
           'confidenceScale': ref.confidenceScale,
           'playbackConfidenceScale': ?ref.playbackConfidenceScale,
         });
@@ -100,7 +100,7 @@ class VswwEngine extends IsolateWakeEngine {
           'id': stopRef.id,
           'wakeWord': stopRef.wakeWord,
           'manifestJson': model.manifestJson,
-          'onnx': model.onnxBytes,
+          'onnx': TransferableTypedData.fromList([model.onnxBytes]),
           'confidenceScale': stopRef.confidenceScale,
           'stop': true,
         });

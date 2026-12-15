@@ -32,22 +32,24 @@ class ReferenceResamplerTest {
     }
 
     @Test fun arbitraryChunkBoundariesMatchOneContinuousStream() {
-        val input = tone(44100, 1379)
-        val expected = ReferenceResampler(44100, 16000).process(input)
-        val converter = ReferenceResampler(44100, 16000)
-        val actual = ArrayList<Float>()
-        var at = 0
-        val sizes = intArrayOf(1, 37, 255, 480, 3, 997)
-        var chunk = 0
-        while (at < input.size) {
-            val end = minOf(input.size, at + sizes[chunk++ % sizes.size])
-            actual.addAll(converter.process(input.copyOfRange(at, end)).asList())
-            assertTrue(converter.process(FloatArray(0)).isEmpty())
-            at = end
+        for (rate in listOf(24000, 44100, 48000, 96000)) {
+            val input = tone(rate, 1379)
+            val expected = ReferenceResampler(rate, 16000).process(input)
+            val converter = ReferenceResampler(rate, 16000)
+            val actual = ArrayList<Float>()
+            var at = 0
+            val sizes = intArrayOf(1, 37, 255, 480, 3, 997)
+            var chunk = 0
+            while (at < input.size) {
+                val end = minOf(input.size, at + sizes[chunk++ % sizes.size])
+                actual.addAll(converter.process(input.copyOfRange(at, end)).asList())
+                assertTrue(converter.process(FloatArray(0)).isEmpty())
+                at = end
+            }
+            assertArrayEquals("$rate Hz chunked output", expected, actual.toFloatArray(), .00001f)
+            converter.reset()
+            assertArrayEquals("$rate Hz after reset", expected, converter.process(input), .00001f)
         }
-        assertArrayEquals(expected, actual.toFloatArray(), .00001f)
-        converter.reset()
-        assertArrayEquals(expected, converter.process(input), .00001f)
     }
 
     @Test fun nativeRatePassesThroughWithoutDelayOrFiltering() {

@@ -149,14 +149,18 @@ class AlarmManager extends Manager {
     this._settings, {
     DateTime Function()? clock,
     MethodChannel? channel,
+    HaSocket? haSocket,
     this._userName,
     this._tts,
   }) : _clock = clock ?? DateTime.now,
-       _channel = channel ?? const MethodChannel('kiosk_satellite/alarms');
+       _channel = channel ?? const MethodChannel('kiosk_satellite/alarms'),
+       // ignore: prefer_initializing_formals
+       _haSocket = haSocket;
 
   final SettingsManager _settings;
   final DateTime Function() _clock;
   final MethodChannel _channel;
+  final HaSocket? _haSocket;
   final Future<String> Function()? _userName;
 
   /// Speaks a message in place of Home Assistant, for tests: engine,
@@ -975,6 +979,11 @@ class AlarmManager extends Manager {
   /// A socket for this one question, so a kiosk that never says {name}
   /// holds no connection for it.
   Future<String> _haUserName() async {
+    final shared = _haSocket;
+    if (shared != null) {
+      final user = await shared.request({'type': 'auth/current_user'});
+      return user is Map ? '${user['name'] ?? ''}' : '';
+    }
     final socket = HaSocket(
       baseUrl: () => _settings.get(defs.haUrl),
       token: () => _settings.get(defs.haToken),

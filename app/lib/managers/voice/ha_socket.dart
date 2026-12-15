@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'package:web_socket_channel/io.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
+import '../../core/json_worker.dart';
+
 /// One authenticated Home Assistant websocket for the native voice
 /// satellite: registry lookups, the chat log, related searches, pipeline
 /// runs. Connected on first use and again after a drop; nothing reconnects
@@ -19,6 +21,7 @@ class HaSocket {
   WebSocketChannel? _channel;
   StreamSubscription<Object?>? _sub;
   Future<void>? _connecting;
+  Future<void>? _decoding;
   int _nextId = 1;
   final _pending = <int, Completer<Object?>>{};
   final _events = <int, void Function(Map<String, Object?> event)>{};
@@ -54,49 +57,71 @@ class HaSocket {
     _channel = channel;
     _sub = channel.stream.listen(
       (raw) {
-        final Map<String, Object?> msg;
-        try {
-          msg = (jsonDecode(raw as String) as Map).cast<String, Object?>();
-        } catch (_) {
+        if (raw is! String) return;
+        void handle(Map<String, Object?> msg) {
+          switch (msg['type']) {
+            case 'auth_required':
+              channel.sink.add(
+                jsonEncode({'type': 'auth', 'access_token': token()}),
+              );
+            case 'auth_ok':
+              if (!authed.isCompleted) authed.complete();
+            case 'auth_invalid':
+              if (!authed.isCompleted) {
+                authed.completeError(
+                  StateError('Home Assistant auth invalid'),
+                );
+              }
+            case 'result':
+              final id = msg['id'];
+              final done = id is int ? _pending.remove(id) : null;
+              if (done == null) return;
+              if (msg['success'] == true) {
+                done.complete(msg['result']);
+              } else {
+                _events.remove(id);
+                final error = msg['error'];
+                done.completeError(
+                  HaError(
+                    error is Map ? '${error['message'] ?? error}' : '$error',
+                    code: error is Map ? error['code']?.toString() : null,
+                    translationKey: error is Map
+                        ? error['translation_key']?.toString()
+                        : null,
+                    rawError: error,
+                  ),
+                );
+              }
+            case 'event':
+              final id = msg['id'];
+              final event = msg['event'];
+              if (id is int && event is Map) {
+                _events[id]?.call(event.cast<String, Object?>());
+              }
+          }
+        }
+
+        if (_decoding == null && raw.length < JsonWorker.offThreadFrom) {
+          try {
+            handle((jsonDecode(raw) as Map).cast<String, Object?>());
+          } catch (_) {}
           return;
         }
-        switch (msg['type']) {
-          case 'auth_required':
-            channel.sink.add(
-              jsonEncode({'type': 'auth', 'access_token': token()}),
-            );
-          case 'auth_ok':
-            if (!authed.isCompleted) authed.complete();
-          case 'auth_invalid':
-            if (!authed.isCompleted) {
-              authed.completeError(StateError('Home Assistant auth invalid'));
-            }
-          case 'result':
-            final id = msg['id'];
-            final done = id is int ? _pending.remove(id) : null;
-            if (done == null) return;
-            if (msg['success'] == true) {
-              done.complete(msg['result']);
-            } else {
-              _events.remove(id);
-              final error = msg['error'];
-              done.completeError(
-                HaError(
-                  error is Map ? '${error['message'] ?? error}' : '$error',
-                  code: error is Map ? error['code']?.toString() : null,
-                  translationKey: error is Map
-                      ? error['translation_key']?.toString()
-                      : null,
-                ),
-              );
-            }
-          case 'event':
-            final id = msg['id'];
-            final event = msg['event'];
-            if (id is int && event is Map) {
-              _events[id]?.call(event.cast<String, Object?>());
-            }
-        }
+        late final Future<void> mine;
+        mine = _decoding = (_decoding ?? Future<void>.value())
+            .then((_) async {
+              Object? decoded;
+              try {
+                decoded = await JsonWorker.decode(raw);
+              } catch (_) {
+                return;
+              }
+              if (!identical(_channel, channel) || decoded is! Map) return;
+              handle(decoded.cast<String, Object?>());
+            })
+            .whenComplete(() {
+              if (identical(_decoding, mine)) _decoding = null;
+            });
       },
       onError: (Object e) => _drop(e),
       onDone: () => _drop(StateError('Home Assistant socket closed')),
@@ -113,6 +138,7 @@ class HaSocket {
   }
 
   void _drop(Object error) {
+    _decoding = null;
     _sub?.cancel();
     _sub = null;
     final channel = _channel;
@@ -177,7 +203,7 @@ class HaSocket {
 /// Home Assistant's answer to a command that it ran and refused, as opposed
 /// to a command that never reached it.
 class HaError extends StateError {
-  HaError(super.message, {this.code, this.translationKey});
+  HaError(super.message, {this.code, this.translationKey, this.rawError});
 
   /// Home Assistant's error code, such as `service_validation_error`.
   final String? code;
@@ -185,4 +211,7 @@ class HaError extends StateError {
   /// What the error is about when Home Assistant names it, such as
   /// `timer_not_found`.
   final String? translationKey;
+
+  /// Raw error payload returned by Home Assistant.
+  final Object? rawError;
 }

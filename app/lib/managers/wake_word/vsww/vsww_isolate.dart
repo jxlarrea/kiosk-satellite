@@ -14,6 +14,7 @@ import 'ort_tensor_io.dart';
 import 'ort_float_runner.dart';
 import 'stream_matcher.dart';
 import 'window_level.dart';
+import '../oww/oww_session_loader.dart';
 import '../wake_msg.dart';
 import '../near_miss.dart';
 import '../pcm16.dart';
@@ -179,6 +180,10 @@ class _IsolateWorker {
         _sleepAfterChunks = (gate['sleepAfterChunks'] as num).toInt();
       }
       _nearMisses = msg['nearMisses'] == true;
+      final loader = OwwSessionLoader(
+        onFallback: (error) =>
+            _log('info', 'XNNPACK session unavailable, using CPU: $error'),
+      );
       for (final md in (msg['models'] as List)) {
         final manifest = VswwManifest.fromJson(
           jsonDecode(md['manifestJson'] as String) as Map<String, dynamic>,
@@ -193,15 +198,13 @@ class _IsolateWorker {
           );
           continue;
         }
-        final opts = OrtSessionOptions()
-          ..setIntraOpNumThreads(1)
-          ..setInterOpNumThreads(1);
-        final OrtSession session;
-        try {
-          session = OrtSession.fromBuffer(md['onnx'] as Uint8List, opts);
-        } finally {
-          opts.release();
-        }
+        final rawOnnx = md['onnx'];
+        final onnxBytes = switch (rawOnnx) {
+          TransferableTypedData t => t.materialize().asUint8List(),
+          Uint8List b => b,
+          _ => throw ArgumentError('Invalid ONNX buffer: ${rawOnnx.runtimeType}'),
+        };
+        final session = loader.load(onnxBytes);
         // The card's Sensitivity setting, already resolved to a multiplier.
         final scale = (md['confidenceScale'] as num?)?.toDouble() ?? 1.0;
         final decoder = CtcDecoder(manifest.ctc, confidenceScale: scale);

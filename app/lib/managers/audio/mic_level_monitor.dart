@@ -71,12 +71,20 @@ class MicLevelMonitor {
   static double rmsOf(Uint8List pcm) {
     final samples = pcm.lengthInBytes ~/ 2;
     if (samples == 0) return 0;
-    final data = ByteData.sublistView(pcm);
-    var sum = 0.0;
-    for (var i = 0; i < samples; i++) {
-      final s = data.getInt16(i * 2, Endian.little) / 32768.0;
-      sum += s * s;
+    var sumSq = 0;
+    if (Endian.host == Endian.little && pcm.offsetInBytes.isEven) {
+      final ints = Int16List.sublistView(pcm, 0, samples * 2);
+      for (var i = 0; i < samples; i++) {
+        final s = ints[i];
+        sumSq += s * s;
+      }
+    } else {
+      final data = ByteData.sublistView(pcm);
+      for (var i = 0; i < samples; i++) {
+        final s = data.getInt16(i * 2, Endian.little);
+        sumSq += s * s;
+      }
     }
-    return math.sqrt(sum / samples);
+    return math.sqrt(sumSq / (samples * 1073741824.0));
   }
 }

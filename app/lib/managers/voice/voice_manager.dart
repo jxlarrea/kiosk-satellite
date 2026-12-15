@@ -86,12 +86,14 @@ class VoiceManager extends Manager implements CompanionVoice {
     super.log,
     this._settings,
     this._esphome,
-    this._wakeWord,
-  );
+    this._wakeWord, {
+    HaSocket? haSocket,
+  }) : _haOverride = haSocket;
 
   final SettingsManager _settings;
   final BtProxyManager _esphome;
   final WakeWordManager _wakeWord;
+  final HaSocket? _haOverride;
 
   @override
   String get name => 'voice';
@@ -177,10 +179,12 @@ class VoiceManager extends Manager implements CompanionVoice {
 
   /// Ticks when a provider's status may read differently, for its row.
   final realtimeStatusRevision = ValueNotifier<int>(0);
-  late final HaSocket _ha = HaSocket(
-    baseUrl: () => _settings.get(defs.haUrl),
-    token: () => _settings.get(defs.haToken),
-  );
+  late final HaSocket _ha =
+      _haOverride ??
+      HaSocket(
+        baseUrl: () => _settings.get(defs.haUrl),
+        token: () => _settings.get(defs.haToken),
+      );
 
   final _subs = <StreamSubscription<Object?>>[];
 

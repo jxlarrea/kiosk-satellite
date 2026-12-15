@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
 import 'package:web_socket_channel/io.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
+import '../../core/json_worker.dart';
 import '../../core/logging.dart';
 import '../home_assistant/entity_list.dart';
 
@@ -125,10 +125,9 @@ class DashboardHaSocket {
   /// The large frame being decoded and the frames waiting behind it.
   Future<void>? _decoding;
 
-  // Apart from the listener, so the isolate is sent the text and nothing
-  // else of the socket.
+  // Shared warm isolate so large frames do not pay isolate spawn overhead.
   static Future<Object?> _decodeOffThread(String raw) =>
-      Isolate.run(() => jsonDecode(raw));
+      JsonWorker.decode(raw, threshold: 0);
 
   WebSocketChannel? _channel;
   StreamSubscription<Object?>? _listener;
@@ -384,6 +383,16 @@ class DashboardHaSocket {
         // isolate: here it would hold up the frame on screen. The frames
         // that come after it wait their turn, so all of them are still
         // handled in the order they came.
+        if (_decoding == null && raw.length < offThreadFrom) {
+          Object? decoded;
+          try {
+            decoded = jsonDecode(raw);
+          } catch (_) {
+            return;
+          }
+          if (generation == _generation) handle(decoded);
+          return;
+        }
         late final Future<void> mine;
         mine = _decoding = (_decoding ?? Future<void>.value())
             .then((_) async {

@@ -51,12 +51,14 @@ class VariableOpsXnnpackDelegate implements Delegate {
           >('TfLiteXNNPackDelegateCreate');
       // Start from the runtime's own defaults (QS8/QU8 and whatever else this
       // release turns on) rather than a hand-written set, and add only the
-      // variable-operator bit. The struct is padded well past the runtime's
-      // so a release that grows it still returns into owned memory.
+      // variable-operator bit with a single thread so up to three tiny
+      // streaming models run inline without pthreadpool wakeups. The struct is
+      // padded well past the runtime's so a release that grows it still
+      // returns into owned memory.
       final options = calloc<_XnnpackOptions>();
       final d = defaults();
       options.ref
-        ..numThreads = d.numThreads
+        ..numThreads = 1
         ..runtimeFlags = d.runtimeFlags
         ..flags = d.flags | _flagVariableOperators
         ..weightsCache = d.weightsCache

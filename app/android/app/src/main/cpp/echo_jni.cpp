@@ -392,6 +392,53 @@ Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeCapture(
     env->SetByteArrayRegion(pcm, offset, kFrame * 2, reinterpret_cast<const jbyte*>(block));
 }
 
+// Idle capture batch: shift [frames] 10 ms microphone frames through the
+// canceller's kLatency delay in one JNI call and one lock acquisition,
+// writing each incoming frame's mean |sample| into [inMeanAbs] and each
+// delayed outgoing frame's mean square (0..1) into [outMeanSq].
+extern "C" JNIEXPORT void JNICALL
+Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeIdleChunk(
+    JNIEnv* env, jclass, jlong handle, jbyteArray pcm, jint frames,
+    jintArray inMeanAbs, jdoubleArray outMeanSq) {
+    if (frames <= 0) return;
+    auto* v = vqe(handle);
+    constexpr int kBatch = 16;
+    int16_t buf[kBatch * kFrame];
+    jint absBuf[kBatch];
+    jdouble sqBuf[kBatch];
+    constexpr double kSqScale = 1.0 / (static_cast<double>(kFrame) * 32768.0 * 32768.0);
+    int done = 0;
+    while (done < frames) {
+        const int n = (frames - done < kBatch) ? (frames - done) : kBatch;
+        env->GetByteArrayRegion(
+            pcm, done * kFrame * 2, n * kFrame * 2, reinterpret_cast<jbyte*>(buf));
+        {
+            std::lock_guard<std::mutex> guard(v->lock);
+            for (int f = 0; f < n; ++f) {
+                int16_t* block = buf + f * kFrame;
+                int32_t sumAbs = 0;
+                for (int i = 0; i < kFrame; ++i) {
+                    const int32_t s = block[i];
+                    sumAbs += s < 0 ? -s : s;
+                }
+                absBuf[f] = sumAbs / kFrame;
+                vqeFrame(v, block, false);
+                int64_t sumSq = 0;
+                for (int i = 0; i < kFrame; ++i) {
+                    const int64_t s = block[i];
+                    sumSq += s * s;
+                }
+                sqBuf[f] = static_cast<double>(sumSq) * kSqScale;
+            }
+        }
+        env->SetByteArrayRegion(
+            pcm, done * kFrame * 2, n * kFrame * 2, reinterpret_cast<const jbyte*>(buf));
+        env->SetIntArrayRegion(inMeanAbs, done, n, absBuf);
+        env->SetDoubleArrayRegion(outMeanSq, done, n, sqBuf);
+        done += n;
+    }
+}
+
 // The echo delay the canceller found in ms, NaN while it has none.
 extern "C" JNIEXPORT jdouble JNICALL
 Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeDelayMs(JNIEnv*, jclass, jlong handle) {

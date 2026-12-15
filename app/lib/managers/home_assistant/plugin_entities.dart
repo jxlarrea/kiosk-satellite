@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:http/http.dart' as http;
 import 'package:web_socket_channel/web_socket_channel.dart';
+
+import '../../core/json_worker.dart';
 
 /// Selected entity states for plugins. Credentials stay inside the HA manager.
 class HaPluginEntities {
@@ -45,23 +48,109 @@ class HaPluginEntities {
   /// The same detached, bounded shape is used for reads and live events.
   static Map<String, Object?> snapshot(String id, Map raw) {
     final state = raw['state'];
+    final budget = _ByteBudget(30000);
+    final rawAttrs = raw['attributes'];
+    final clonedAttrs = rawAttrs is Map
+        ? _cloneMapBounded(rawAttrs, budget)
+        : <String, Object?>{};
+    if (clonedAttrs == null) return unavailable(id, 'too_large');
     final result = <String, Object?>{
       'entityId': id,
       'status': state == 'unknown' || state == 'unavailable'
           ? state
           : 'available',
       'state': state is String ? state : null,
-      'attributes': raw['attributes'] is Map
-          ? raw['attributes']
-          : <String, Object?>{},
+      'attributes': clonedAttrs,
       'lastChanged': raw['last_changed'] is String ? raw['last_changed'] : null,
       'lastUpdated': raw['last_updated'] is String ? raw['last_updated'] : null,
     };
-    final encoded = jsonEncode(result);
-    if (utf8.encode(encoded).length > 30000) {
+    if (!_countTopLevel(result, budget)) {
       return unavailable(id, 'too_large');
     }
-    return (jsonDecode(encoded) as Map).cast<String, Object?>();
+    return result;
+  }
+
+  static bool _countTopLevel(Map<String, Object?> top, _ByteBudget budget) {
+    // Braces, 5 commas and fixed keys: entityId, status, state, attributes,
+    // lastChanged, lastUpdated.
+    var extra = 2 + 5;
+    for (final entry in top.entries) {
+      extra += _jsonStringBytes(entry.key) + 1;
+      if (entry.key == 'attributes') continue;
+      final v = entry.value;
+      extra += v is String ? _jsonStringBytes(v) : 4;
+    }
+    return budget.take(extra);
+  }
+
+  static Map<String, Object?>? _cloneMapBounded(Map raw, _ByteBudget budget) {
+    if (!budget.take(2 + (raw.length > 1 ? raw.length - 1 : 0))) return null;
+    final out = <String, Object?>{};
+    for (final entry in raw.entries) {
+      final key = '${entry.key}';
+      if (!budget.take(_jsonStringBytes(key) + 1)) return null;
+      final cloned = _cloneValueBounded(entry.value, budget);
+      if (identical(cloned, _tooLarge)) return null;
+      out[key] = cloned;
+    }
+    return out;
+  }
+
+  static List<Object?>? _cloneListBounded(List raw, _ByteBudget budget) {
+    if (!budget.take(2 + (raw.length > 1 ? raw.length - 1 : 0))) return null;
+    final out = <Object?>[];
+    for (final item in raw) {
+      final cloned = _cloneValueBounded(item, budget);
+      if (identical(cloned, _tooLarge)) return null;
+      out.add(cloned);
+    }
+    return out;
+  }
+
+  static Object? _cloneValueBounded(Object? value, _ByteBudget budget) {
+    if (value == null) return budget.take(4) ? null : _tooLarge;
+    if (value is bool) return budget.take(value ? 4 : 5) ? value : _tooLarge;
+    if (value is num) {
+      if (!value.isFinite) throw UnsupportedError('Non-finite JSON number');
+      return budget.take('$value'.length) ? value : _tooLarge;
+    }
+    if (value is String) {
+      return budget.take(_jsonStringBytes(value)) ? value : _tooLarge;
+    }
+    if (value is List) return _cloneListBounded(value, budget) ?? _tooLarge;
+    if (value is Map) return _cloneMapBounded(value, budget) ?? _tooLarge;
+    final encoded = jsonEncode(value);
+    if (!budget.take(utf8.encode(encoded).length)) return _tooLarge;
+    return jsonDecode(encoded);
+  }
+
+  static int _jsonStringBytes(String s) {
+    var bytes = 2;
+    for (var i = 0; i < s.length; i++) {
+      final cu = s.codeUnitAt(i);
+      if (cu == 0x22 || cu == 0x5C) {
+        bytes += 2;
+      } else if (cu < 0x20) {
+        bytes += (cu == 0x08 || cu == 0x09 || cu == 0x0A || cu == 0x0C || cu == 0x0D)
+            ? 2
+            : 6;
+      } else if (cu < 0x80) {
+        bytes += 1;
+      } else if (cu < 0x800) {
+        bytes += 2;
+      } else if (cu >= 0xD800 && cu <= 0xDBFF && i + 1 < s.length) {
+        final next = s.codeUnitAt(i + 1);
+        if (next >= 0xDC00 && next <= 0xDFFF) {
+          bytes += 4;
+          i++;
+        } else {
+          bytes += 3;
+        }
+      } else {
+        bytes += 3;
+      }
+    }
+    return bytes;
   }
 
   Future<Map<String, Object?>> read(String id) async {
@@ -111,13 +200,14 @@ class HaPluginEntities {
   void unwatch(String owner, [String? id]) {
     final ids = _owners[owner];
     if (ids == null) return;
+    final before = _ids;
     if (id == null) {
       _owners.remove(owner);
     } else {
       ids.remove(id);
       if (ids.isEmpty) _owners.remove(owner);
     }
-    restart();
+    if (!setEquals(before, _ids)) restart();
   }
 
   void _publish(String id, Map<String, Object?> value) {
@@ -184,54 +274,81 @@ class HaPluginEntities {
           socket.sink.add(jsonEncode(value));
       _deadline = Timer(const Duration(seconds: 8), lost);
       var pingId = 2;
+      Future<void>? decoding;
       socket.stream.listen(
         (raw) {
-          if (_closed || generation != _generation) return;
-          try {
-            final frame = jsonDecode(raw as String) as Map;
-            switch (frame['type']) {
-              case 'auth_required':
-                send({'type': 'auth', 'access_token': token()});
-              case 'auth_ok':
-                send({
-                  'id': 1,
-                  'type': 'subscribe_entities',
-                  'entity_ids': ids.toList(),
-                });
-              case 'auth_invalid':
-                lost();
-              case 'result':
-                if (frame['id'] != 1) return;
-                if (frame['success'] != true) {
+          if (_closed || generation != _generation || raw is! String) return;
+          void handleFrame(Map frame) {
+            if (_closed || generation != _generation) return;
+            try {
+              switch (frame['type']) {
+                case 'auth_required':
+                  send({'type': 'auth', 'access_token': token()});
+                case 'auth_ok':
+                  send({
+                    'id': 1,
+                    'type': 'subscribe_entities',
+                    'entity_ids': ids.toList(),
+                  });
+                case 'auth_invalid':
                   lost();
+                case 'result':
+                  if (frame['id'] != 1) return;
+                  if (frame['success'] != true) {
+                    lost();
+                    return;
+                  }
+                  _deadline?.cancel();
+                  _ready = true;
+                  _retrySeconds = 1;
+                  _heartbeat = Timer.periodic(const Duration(seconds: 30), (_) {
+                    send({'id': pingId++, 'type': 'ping'});
+                    _deadline = Timer(const Duration(seconds: 10), lost);
+                  });
+                case 'pong':
+                  _deadline?.cancel();
+                case 'event':
+                  if (frame['id'] != 1 || frame['event'] is! Map) return;
+                  final event = frame['event'] as Map;
+                  final updates = applyEntityUpdates(_states, event, ids);
+                  for (final entry in updates.entries) {
+                    _publish(entry.key, entry.value);
+                  }
+                  if (_initial) {
+                    _initial = false;
+                    for (final id in ids.difference(updates.keys.toSet())) {
+                      _publish(id, unavailable(id, 'missing'));
+                    }
+                  }
+              }
+            } catch (_) {
+              lost();
+            }
+          }
+
+          if (decoding == null && raw.length < JsonWorker.offThreadFrom) {
+            try {
+              handleFrame(jsonDecode(raw) as Map);
+            } catch (_) {
+              lost();
+            }
+            return;
+          }
+          late final Future<void> mine;
+          mine = decoding = (decoding ?? Future<void>.value())
+              .then((_) async {
+                Object? parsed;
+                try {
+                  parsed = await JsonWorker.decode(raw);
+                } catch (_) {
+                  if (!_closed && generation == _generation) lost();
                   return;
                 }
-                _deadline?.cancel();
-                _ready = true;
-                _retrySeconds = 1;
-                _heartbeat = Timer.periodic(const Duration(seconds: 30), (_) {
-                  send({'id': pingId++, 'type': 'ping'});
-                  _deadline = Timer(const Duration(seconds: 10), lost);
-                });
-              case 'pong':
-                _deadline?.cancel();
-              case 'event':
-                if (frame['id'] != 1 || frame['event'] is! Map) return;
-                final event = frame['event'] as Map;
-                final updates = applyEntityUpdates(_states, event, ids);
-                for (final entry in updates.entries) {
-                  _publish(entry.key, entry.value);
-                }
-                if (_initial) {
-                  _initial = false;
-                  for (final id in ids.difference(updates.keys.toSet())) {
-                    _publish(id, unavailable(id, 'missing'));
-                  }
-                }
-            }
-          } catch (_) {
-            lost();
-          }
+                if (parsed is Map) handleFrame(parsed);
+              })
+              .whenComplete(() {
+                if (identical(decoding, mine)) decoding = null;
+              });
         },
         onError: (Object _) => lost(),
         onDone: lost,
@@ -308,10 +425,22 @@ Map<String, Map<String, Object?>> applyEntityUpdates(
     }
   }
   final removed = event['r'];
-  if (removed is List) {
-    for (final id in ids.intersection(removed.whereType<String>().toSet())) {
-      result[id] = HaPluginEntities.unavailable(id, 'missing');
+    if (removed is List) {
+      for (final id in ids.intersection(removed.whereType<String>().toSet())) {
+        result[id] = HaPluginEntities.unavailable(id, 'missing');
+      }
     }
+    return result;
   }
-  return result;
+
+const Object _tooLarge = Object();
+
+class _ByteBudget {
+  _ByteBudget(this._remaining);
+  int _remaining;
+
+  bool take(int bytes) {
+    _remaining -= bytes;
+    return _remaining >= 0;
+  }
 }

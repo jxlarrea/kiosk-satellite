@@ -241,7 +241,15 @@ class AppContainer {
     files = FilesManager(bus, commands, log);
     sound = SoundManager(bus, commands, log, settings: settings);
     voiceTimers = VoiceTimerManager(bus, commands, log, settings: settings);
-    voice = VoiceManager(bus, commands, log, settings, btProxy, wakeWord);
+    voice = VoiceManager(
+      bus,
+      commands,
+      log,
+      settings,
+      btProxy,
+      wakeWord,
+      haSocket: homeAssistant.createSocketClient(),
+    );
     notifications = NotificationManager(bus, commands, log, settings);
     update = UpdateManager(
       bus,
@@ -335,15 +343,28 @@ class AppContainer {
     companion = CompanionManager(bus, commands, log, settings, voice)
       ..ducks = (() => sendspin.duckTargets);
     sendspin.companionDucks = () => companion.activeDucks;
-    alarms = AlarmManager(bus, commands, log, settings)
-      ..screensaverModeOverride = (() => screensaver.modeOverride.value)
-      ..screensaverTakesAlarms = plugins.screensaverAlarms;
+    alarms =
+        AlarmManager(
+            bus,
+            commands,
+            log,
+            settings,
+            haSocket: homeAssistant.createSocketClient(),
+          )
+          ..screensaverModeOverride = (() => screensaver.modeOverride.value)
+          ..screensaverTakesAlarms = plugins.screensaverAlarms;
     // A plugin screensaver showing an alarm that goes away hands the alarm
     // back to its own view.
     plugins.screensavers.addListener(
       () => unawaited(alarms.screensaversChanged()),
     );
-    calendar = CalendarManager(bus, commands, log, settings);
+    calendar = CalendarManager(
+      bus,
+      commands,
+      log,
+      settings,
+      socket: homeAssistant.createSocketClient(),
+    );
     plugins.calendar = PluginCalendarFeed(
       calendars: calendar.calendars,
       hidden: calendar.hidden,
@@ -392,6 +413,7 @@ class AppContainer {
       commands,
       log,
       settings,
+      ha: homeAssistant.createSocketClient(),
       nowPlaying: sendspin.nowPlaying,
       playerArtwork: sendspin.loadArtwork,
     );
@@ -445,7 +467,13 @@ class AppContainer {
         covered: intercom.videoOnScreen.value,
       ),
     );
-    voiceRequests = VoiceRequestsManager(bus, commands, log, settings);
+    voiceRequests = VoiceRequestsManager(
+      bus,
+      commands,
+      log,
+      settings,
+      socket: homeAssistant.createSocketClient(),
+    );
     groundControl = GroundControlManager(bus, commands, log, settings);
     recognitionCards = RecognitionCards(bus, commands, log, settings);
     voiceRequests.speaking = () => groundControl.speaking;

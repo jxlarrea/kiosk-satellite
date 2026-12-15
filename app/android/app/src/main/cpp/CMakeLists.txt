@@ -103,7 +103,7 @@ add_library(kiosk_wake_fft SHARED
     wake_fft.cpp micro_fft.cpp log_mel.cpp micro_frontend.cpp)
 target_compile_features(kiosk_wake_fft PRIVATE cxx_std_17)
 target_compile_options(kiosk_wake_fft PRIVATE
-    -Wall -Wextra -fno-fast-math -ffp-contract=off)
+    -O3 -Wall -Wextra -fno-fast-math -ffp-contract=off)
 
 # QR and 1D/2D barcode reader (BarcodeScanner.kt) backed by zxing-cpp v2.3.0.
 # Writers stay available as static objects only for EXCLUDE_FROM_ALL tests.

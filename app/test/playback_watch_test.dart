@@ -73,4 +73,37 @@ void main() {
     expect(watch.playing, isFalse);
     expect(changes, [true], reason: 'the stopped engine forgot it on its own');
   });
+
+  test('event-driven watch sleeps at 0 Hz when quiet and wakes on audible', () async {
+    final evChanges = <bool>[];
+    var evPlayed = false;
+    final evWatch = PlaybackWatch(
+      onChanged: evChanges.add,
+      wanted: () => wanted,
+      played: () async => evPlayed,
+      eventDriven: true,
+    )..start();
+    addTearDown(evWatch.stop);
+
+    await Future<void>.delayed(Duration.zero);
+    expect(evWatch.running, isTrue);
+    expect(evWatch.timerActive, isFalse);
+
+    evPlayed = true;
+    PlaybackWatch.notifyAudible();
+    expect(evWatch.timerActive, isTrue);
+
+    for (var i = 0; i < PlaybackWatch.confirmPolls; i++) {
+      await evWatch.poll();
+    }
+    expect(evChanges, [true]);
+    expect(evWatch.timerActive, isTrue);
+
+    evPlayed = false;
+    for (var i = 0; i < PlaybackWatch.confirmPolls; i++) {
+      await evWatch.poll();
+    }
+    expect(evChanges, [true, false]);
+    expect(evWatch.timerActive, isFalse);
+  });
 }
