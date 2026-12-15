@@ -103,7 +103,7 @@ The kiosk also fires a [face event](events.md#face) in Home Assistant when someo
 
 ### Plugins and Pages
 
-Plugins that declare the `face.recognition` capability can read who is at the kiosk, everyone recognized in view and when someone arrives or leaves. See [Who is at the kiosk](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/ks-api.md#who-is-at-the-kiosk). Pages on Home Assistant and custom pages get the same through the [JavaScript API](js-api.md#face-recognition). Any other site loaded in the kiosk doesn't.
+Plugins that declare the `vision.match` capability can read who is at the kiosk, everyone recognized in view and when someone arrives or leaves. Each person comes with their Ground Control id, their Home Assistant person and user and the match score. See [Who is at the kiosk](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/ks-api.md#who-is-at-the-kiosk). Pages on Home Assistant and custom pages get the same through the [JavaScript API](js-api.md#vision-match-and-voice-match). Any other site loaded in the kiosk doesn't.
 
 ### Enrolling a Face
 

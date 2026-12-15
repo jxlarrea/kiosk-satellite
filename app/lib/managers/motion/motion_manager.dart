@@ -1629,6 +1629,11 @@ class MotionManager extends Manager {
         if (p['id'] is String && p['color'] is String)
           p['id'] as String: p['color'] as String,
     };
+    final scores = <String, double>{
+      for (final p in [...people, ?person])
+        if (p['id'] is String && p['score'] is num)
+          p['id'] as String: (p['score'] as num).toDouble(),
+    };
     final key = '$id|${everyone.map((p) => p.id).join(',')}';
     if (key == _inViewKey) return;
     _inViewKey = key;
@@ -1656,6 +1661,7 @@ class MotionManager extends Manager {
       color: person?['color'] as String?,
       people: everyone,
       colors: colors,
+      scores: scores,
     );
     atKiosk.value = id == null ? null : event;
     bus.publish(event);

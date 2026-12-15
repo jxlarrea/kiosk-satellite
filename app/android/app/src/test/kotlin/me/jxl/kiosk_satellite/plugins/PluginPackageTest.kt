@@ -555,12 +555,19 @@ class PluginPackageTest {
         rejects { PluginManifest(caps("host.control", "voice.text")) }
         for (event in listOf("voice.text", "voice.level", "voice.overlay", "voice.skin", "voice.appearance")) assertTrue(PluginHostPolicy.validEvent(event))
     }
-    @Test fun faceRecognitionIsAHostRead() {
+    @Test fun visionAndVoiceMatchAreHostReads() {
         fun caps(vararg names: String) = manifest().put("capabilities", org.json.JSONArray(names.toList()))
-        assertTrue("face.recognition" in PluginManifest(caps("host.read", "face.recognition")).capabilities)
-        rejects { PluginManifest(caps("face.recognition")) }
-        rejects { PluginManifest(caps("host.control", "face.recognition")) }
-        for (event in listOf("face.recognition", "face.arrival")) assertTrue(PluginHostPolicy.validEvent(event))
+        for (capability in listOf("vision.match", "voice.match")) {
+            assertTrue(capability in PluginManifest(caps("host.read", capability)).capabilities)
+            rejects { PluginManifest(caps(capability)) }
+            rejects { PluginManifest(caps("host.control", capability)) }
+        }
+        for (event in listOf("vision.match", "vision.arrival", "voice.match")) assertTrue(PluginHostPolicy.validEvent(event))
+    }
+    @Test fun faceRecognitionIsGone() {
+        fun caps(vararg names: String) = manifest().put("capabilities", org.json.JSONArray(names.toList()))
+        rejects { PluginManifest(caps("host.read", "face.recognition")) }
+        for (event in listOf("face.recognition", "face.arrival")) assertFalse(PluginHostPolicy.validEvent(event))
     }
     @Test fun screensaverModeStandsOnItsOwn() {
         fun caps(vararg names: String) = manifest().put("capabilities", org.json.JSONArray(names.toList()))

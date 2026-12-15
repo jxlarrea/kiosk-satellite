@@ -16,6 +16,10 @@ import 'client_key.dart';
 import 'ground_control_socket.dart';
 import 'mine.dart';
 
+/// What Home Assistant says of a person entity: its name, the Home
+/// Assistant user behind it and its picture's address.
+typedef HaPerson = ({String name, String? user, String? picture});
+
 /// Kiosk Satellite Ground Control: finds the service, keeps this kiosk's
 /// control connection to it and tells the rest of the app where it is.
 ///
@@ -80,49 +84,116 @@ class GroundControlManager extends Manager {
   String model = '';
   List<Map<String, Object?>> people = const [];
 
-  /// Ground Control person id to their Home Assistant picture's address,
-  /// or null for a person without one, looked up once.
-  final _pictures = <String, Future<String?>>{};
+  /// What Home Assistant says of the person entities Ground Control's
+  /// people are linked to (their Person under What's theirs), by entity id,
+  /// looked up once per people list. Null for an entity it doesn't have.
+  final _haPersons = <String, Future<HaPerson?>>{};
+
+  /// The lookups already answered, for the states read synchronously.
+  final _haPersonsKnown = <String, HaPerson>{};
+
+  /// Reads a person entity's state from Home Assistant. Tests replace it.
+  @visibleForTesting
+  late Future<Map<String, Object?>?> Function(String entity) haStateOf =
+      _fetchHaState;
 
   /// The picture of the Home Assistant person a Ground Control person is
-  /// linked to (their Person under What's theirs), as an address to load
-  /// with the Home Assistant token. Null when they have none.
-  Future<String?> pictureOf(String personId) =>
-      _pictures[personId] ??= _lookUpPicture(personId);
+  /// linked to, as an address to load with the Home Assistant token. Null
+  /// when they have none.
+  Future<String?> pictureOf(String personId) async {
+    final entity = thingsOf(personId, people)['person'];
+    if (entity == null || entity.isEmpty) return null;
+    return (await _haPerson(entity))?.picture;
+  }
 
-  Future<String?> _lookUpPicture(String personId) async {
-    final person = people.where((p) => p['id'] == personId).firstOrNull;
-    final things = person?['things'];
-    final entity = things is Map ? things['person'] : null;
-    final base = _settings
-        .get(defs.haUrl)
-        .trim()
-        .replaceFirst(RegExp(r'/+$'), '');
+  Future<HaPerson?> _haPerson(String entity) =>
+      _haPersons[entity] ??= _lookUpHaPerson(entity);
+
+  String get _haBase =>
+      _settings.get(defs.haUrl).trim().replaceFirst(RegExp(r'/+$'), '');
+
+  Future<Map<String, Object?>?> _fetchHaState(String entity) async {
+    final base = _haBase;
     final token = _settings.get(defs.haToken);
-    if (entity is! String || entity.isEmpty || base.isEmpty || token.isEmpty) {
-      return null;
-    }
+    if (base.isEmpty || token.isEmpty) return null;
+    final r = await http
+        .get(
+          Uri.parse('$base/api/states/$entity'),
+          headers: {'Authorization': 'Bearer $token'},
+        )
+        .timeout(const Duration(seconds: 10));
+    if (r.statusCode != 200) return null;
+    final state = jsonDecode(r.body);
+    return state is Map ? state.cast<String, Object?>() : null;
+  }
+
+  Future<HaPerson?> _lookUpHaPerson(String entity) async {
     try {
-      final r = await http
-          .get(
-            Uri.parse('$base/api/states/$entity'),
-            headers: {'Authorization': 'Bearer $token'},
-          )
-          .timeout(const Duration(seconds: 10));
-      if (r.statusCode != 200) return null;
-      final attrs = (jsonDecode(r.body) as Map)['attributes'];
-      final picture = attrs is Map ? attrs['entity_picture'] : null;
-      if (picture is! String || picture.isEmpty) return null;
-      if (picture.startsWith('http://') || picture.startsWith('https://')) {
-        return picture;
-      }
-      return '$base${picture.startsWith('/') ? '' : '/'}$picture';
+      final state = await haStateOf(entity);
+      final attrs = state?['attributes'];
+      if (attrs is! Map) return null;
+      String? text(Object? v) => v is String && v.isNotEmpty ? v : null;
+      final picture = text(attrs['entity_picture']);
+      final base = _haBase;
+      final person = (
+        name: text(attrs['friendly_name']) ?? '',
+        user: text(attrs['user_id']),
+        picture: picture == null
+            ? null
+            : picture.startsWith('http://') || picture.startsWith('https://')
+            ? picture
+            : base.isEmpty
+            ? null
+            : '$base${picture.startsWith('/') ? '' : '/'}$picture',
+      );
+      _haPersonsKnown[entity] = person;
+      _recognitionChanged();
+      return person;
     } on Object catch (e) {
-      log.debug(name, 'no picture for $entity: $e');
+      log.debug(name, 'no Home Assistant details for $entity: $e');
       // Try again next time: Home Assistant may have been away.
-      _pictures.remove(personId);
+      unawaited(Future(() => _haPersons.remove(entity)));
       return null;
     }
+  }
+
+  /// Looks up the Home Assistant person of everyone linked to one, so the
+  /// vision.match and voice.match states carry their name and user.
+  void _lookUpHaPersons() {
+    _haPersons.clear();
+    _haPersonsKnown.clear();
+    for (final p in people) {
+      final entity = thingsOf(p['id'] as String?, people)['person'];
+      if (entity != null && entity.isNotEmpty) unawaited(_haPerson(entity));
+    }
+  }
+
+  /// A person as the vision.match and voice.match states and
+  /// vision.arrival carry them: Ground Control's id, name and color, the
+  /// Home Assistant person they are linked to with its name and user, and
+  /// how close the match was (0 to 1). [id] null is someone nobody
+  /// enrolled.
+  Map<String, Object?> who(
+    String? id, {
+    String name = '',
+    String? color,
+    double? score,
+  }) {
+    final entity = thingsOf(id, people)['person'] ?? '';
+    final ha = entity.isEmpty ? null : _haPersonsKnown[entity];
+    final known = id == null
+        ? null
+        : people.where((p) => p['id'] == id).firstOrNull;
+    final fallback = known?['color'];
+    return {
+      'id': id,
+      'name': name,
+      'color': color ?? (fallback is String ? fallback : null),
+      'person': entity,
+      'personName': ha?.name ?? '',
+      'user': ha?.user,
+      'score': score == null ? null : (score * 1000).round() / 1000,
+    };
   }
 
   ({String? id, String name, String? by})? _speaking;
@@ -287,7 +358,11 @@ class GroundControlManager extends Manager {
   Future<void> init() async {
     _subs.add(
       bus.on<SettingChanged>().listen((e) {
-        if (_faceRecognitionKeys.contains(e.key)) _faceRecognitionChanged();
+        if (_faceRecognitionKeys.contains(e.key)) _recognitionChanged();
+        if (_voiceMatchKeys.contains(e.key)) _voiceMatchChanged();
+        if (e.key == defs.haUrl.key || e.key == defs.haToken.key) {
+          _lookUpHaPersons();
+        }
         if (_featureKeys.contains(e.key)) {
           _sendSettings();
           return;
@@ -306,6 +381,22 @@ class GroundControlManager extends Manager {
         _speaking = e.name.isEmpty ? null : (id: e.id, name: e.name, by: e.by);
         // A new turn clears the speaker: nothing was placed yet.
         if (e.name.isNotEmpty || e.score != null) _speakerEvent(e);
+        _voiceSpeaker = e;
+        _voicePhase = e.name.isNotEmpty
+            ? 'recognized'
+            : e.score != null
+            ? 'unknown'
+            : 'matching';
+        _voiceMatchChanged();
+      }),
+    );
+    _subs.add(
+      bus.on<VoiceSatelliteStateChanged>().listen((e) {
+        // A turn that ended before its voice was placed placed nobody.
+        if (e.state == 'idle' && _voicePhase == 'matching') {
+          _voicePhase = 'none';
+          _voiceMatchChanged();
+        }
       }),
     );
     _subs
@@ -318,13 +409,13 @@ class GroundControlManager extends Manager {
       ..add(
         bus.on<FaceInViewChanged>().listen((e) {
           _inView = e;
-          _faceRecognitionChanged();
+          _recognitionChanged();
         }),
       )
       ..add(
         bus.on<VisionPresenceChanged>().listen((e) {
           _presence = e;
-          _faceRecognitionChanged();
+          _recognitionChanged();
         }),
       )
       ..add(
@@ -358,6 +449,29 @@ class GroundControlManager extends Manager {
             'someone is in front of the kiosk and looking at it',
         quiet: true,
         handler: (_) async => CommandResult.ok(faceRecognitionState()),
+      ),
+    );
+    commands.register(
+      Command(
+        name: 'visionMatchState',
+        description:
+            'Kiosk Satellite Vision Match: who Face Recognition sees at the '
+            'kiosk with their Home Assistant person and user and match '
+            'score, everyone recognized in view and, with Presence sensors '
+            'on, whether someone is in front of the kiosk and looking at it',
+        quiet: true,
+        handler: (_) async => CommandResult.ok(visionMatchState()),
+      ),
+    );
+    commands.register(
+      Command(
+        name: 'voiceMatchState',
+        description:
+            'Kiosk Satellite Voice Match: who is speaking in this kiosk\'s '
+            'voice turn, with their Home Assistant person and user, the '
+            'match score and how the voice was placed',
+        quiet: true,
+        handler: (_) async => CommandResult.ok(voiceMatchState()),
       ),
     );
     commands.register(
@@ -437,14 +551,8 @@ class GroundControlManager extends Manager {
   /// is off. Ground Control's person ids stay private: the Home Assistant
   /// person is the key to act on.
   Map<String, Object?> faceRecognitionState() {
-    final s = _settings;
     final on = faceRecognition;
-    final sensors =
-        s.get(defs.groundControlEnabled) &&
-        s.get(defs.cameraEnabled) &&
-        s.get(defs.visionMatchEnabled) &&
-        s.get(defs.visionMatchFaceDetection) &&
-        s.get(defs.visionMatchPresenceSensors);
+    final sensors = _presenceSensors;
     final view = on ? _inView : const FaceInViewChanged();
     String person(String? id) => thingsOf(id, people)['person'] ?? '';
     final id = view.id;
@@ -462,13 +570,143 @@ class GroundControlManager extends Manager {
     };
   }
 
-  /// Publishes [FaceRecognitionChanged] when what it reports moved.
-  void _faceRecognitionChanged() {
-    final state = faceRecognitionState();
+  /// Vision Match > Presence sensors, with what it needs.
+  bool get _presenceSensors {
+    final s = _settings;
+    return s.get(defs.groundControlEnabled) &&
+        s.get(defs.cameraEnabled) &&
+        s.get(defs.visionMatchEnabled) &&
+        s.get(defs.visionMatchFaceDetection) &&
+        s.get(defs.visionMatchPresenceSensors);
+  }
+
+  /// The most people in view the vision.match state lists. Ground Control
+  /// names up to three faces at once, so this leaves room without letting
+  /// the list grow unbounded.
+  static const maxPeopleInView = 8;
+
+  /// What plugins with the vision.match capability and Home Assistant and
+  /// custom pages read of Vision Match: whether Face Recognition runs, the
+  /// person at the kiosk (null when nobody known is in view), everyone
+  /// recognized in view with the person at the kiosk first, each as [who]
+  /// gives them and the Presence and Looking at the kiosk sensors, null
+  /// while Presence sensors is off.
+  Map<String, Object?> visionMatchState() {
+    final on = faceRecognition;
+    final sensors = _presenceSensors;
+    final view = on ? _inView : const FaceInViewChanged();
+    final id = view.id;
+    return {
+      'enabled': on,
+      'atKiosk': id == null
+          ? null
+          : who(
+              id,
+              name: view.name,
+              color: view.color ?? view.colors[id],
+              score: view.score ?? view.scores[id],
+            ),
+      'people': [
+        for (final p in view.people.take(maxPeopleInView))
+          who(
+            p.id,
+            name: p.name,
+            color: view.colors[p.id],
+            score: p.id == id
+                ? view.score ?? view.scores[p.id]
+                : view.scores[p.id],
+          ),
+      ],
+      'present': sensors ? _presence?.present ?? false : null,
+      'looking': sensors ? _presence?.looking ?? false : null,
+    };
+  }
+
+  /// The latest voice Voice Match placed and where the turn is:
+  /// `none` (no turn yet or the turn ended with nobody placed),
+  /// `matching`, `recognized` or `unknown`.
+  VoiceSpeakerChanged? _voiceSpeaker;
+  String _voicePhase = 'none';
+  String? _voiceMatchSent;
+
+  /// The settings [voiceMatchState] follows.
+  static final _voiceMatchKeys = {
+    defs.groundControlEnabled.key,
+    defs.voiceEnabled.key,
+    defs.voiceCompanionMode.key,
+    defs.voiceMatchEnabled.key,
+    defs.voiceMatchShowSpeaker.key,
+  };
+
+  /// Voice Match runs on this kiosk's voice turns: it is on and Ground
+  /// Control is connected.
+  bool get _voiceMatchOn =>
+      _enabled &&
+      _settings.voiceSatelliteOn &&
+      _settings.get(defs.voiceMatchEnabled) &&
+      status == 'connected';
+
+  /// What plugins with the voice.match capability and Home Assistant and
+  /// custom pages read of Voice Match: whether it runs, the Show who is
+  /// talking setting, where the voice turn is and the speaker as [who]
+  /// gives them with how the voice was placed (`by`). The speaker stays
+  /// after the turn until the next one starts, like the Speaker sensor. A
+  /// voice nobody enrolled has only a score.
+  Map<String, Object?> voiceMatchState() {
+    final on = _voiceMatchOn;
+    final e = _voiceSpeaker;
+    final phase = on ? _voicePhase : 'none';
+    final placed = phase == 'recognized' || phase == 'unknown';
+    return {
+      'enabled': on,
+      'show': _settings.get(defs.voiceMatchShowSpeaker),
+      'state': phase,
+      'speaker': !placed || e == null
+          ? null
+          : {
+              ...who(
+                e.name.isEmpty ? null : e.id,
+                name: e.name,
+                color: e.color,
+                score: e.score,
+              ),
+              'by': e.name.isEmpty ? null : e.by ?? 'voice',
+            },
+    };
+  }
+
+  /// Publishes [FaceRecognitionChanged] and [VisionMatchChanged] when what
+  /// they report moved.
+  void _recognitionChanged() {
+    final face = faceRecognitionState();
+    final faceValue = jsonEncode(face);
+    if (faceValue != _faceRecognitionSent) {
+      _faceRecognitionSent = faceValue;
+      bus.publish(FaceRecognitionChanged(face));
+    }
+    final vision = visionMatchState();
+    final visionValue = jsonEncode(vision);
+    if (visionValue != _visionMatchSent) {
+      _visionMatchSent = visionValue;
+      bus.publish(VisionMatchChanged(vision));
+    }
+    // A Home Assistant person landed: the speaker carries it too.
+    _voiceMatchChanged();
+  }
+
+  String? _visionMatchSent;
+
+  /// Publishes [VoiceMatchChanged] when what it reports moved.
+  void _voiceMatchChanged() {
+    if (!_voiceMatchOn) {
+      _voiceSpeaker = null;
+      _voicePhase = 'none';
+    }
+    final state = voiceMatchState();
     final value = jsonEncode(state);
-    if (value == _faceRecognitionSent) return;
-    _faceRecognitionSent = value;
-    bus.publish(FaceRecognitionChanged(state));
+    if (value == _voiceMatchSent) return;
+    _voiceMatchSent = value;
+    bus.publish(VoiceMatchChanged(state));
   }
 
   /// Face Recognition on Home Assistant's bus as
@@ -492,7 +730,20 @@ class GroundControlManager extends Manager {
       }),
     );
     if (type == 'arrived' || type == 'left') {
-      bus.publish(FaceArrivalReported(type: type, name: who, person: person));
+      final view = _inView;
+      bus.publish(
+        FaceArrivalReported(
+          type: type,
+          name: who,
+          person: person,
+          who: this.who(
+            id,
+            name: who,
+            color: id == null ? null : view.colors[id],
+            score: id == null ? null : view.scores[id],
+          ),
+        ),
+      );
     }
   }
 
@@ -752,8 +1003,8 @@ class GroundControlManager extends Manager {
             if (p is Map) p.cast<String, Object?>(),
         ];
         // A person may have been linked to another Home Assistant person.
-        _pictures.clear();
-        _faceRecognitionChanged();
+        _lookUpHaPersons();
+        _recognitionChanged();
         version = '${msg['version'] ?? version}';
         model = '${msg['model'] ?? model}';
         final path = msg['app_path'];
@@ -892,6 +1143,7 @@ class GroundControlManager extends Manager {
     }
     // The status row on both settings surfaces.
     bus.publish(const RemoteStatusChanged('ground-control'));
+    _voiceMatchChanged();
   }
 
   @override

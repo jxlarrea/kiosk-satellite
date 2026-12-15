@@ -103,6 +103,50 @@ window.addEventListener('kiosksatellite:face-arrival', (e) => {
 });
 ```
 
+### Vision Match and Voice Match
+
+`getVisionMatch()` and `getVoiceMatch()` answer who [Vision Match](vision-match.md#face-recognition) sees at the kiosk and who [Voice Match](voice-match.md) heard in the last voice command. Each person comes with their Ground Control id, their Home Assistant person and user and the match score. Only pages on Home Assistant and [custom pages](custom-pages.md) get them. Any other site and any frame inside a page gets `null`.
+
+Both describe a person the same way:
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | `string \| null` | Their id in Ground Control. It stays the same when the person is renamed. `null` for a voice nobody enrolled. |
+| `name` | `string` | Their name in Ground Control. Empty for a voice nobody enrolled. |
+| `color` | `string \| null` | Their color in Ground Control as `#RRGGBB`. |
+| `person` | `string` | Their Home Assistant person, such as `person.ana`, set on Ground Control's People page. Empty when none is set. |
+| `personName` | `string` | That person's name in Home Assistant. Empty when none is set or Home Assistant can't be reached. |
+| `user` | `string \| null` | The id of the Home Assistant user that person belongs to. `null` when the person has no user. |
+| `score` | `number \| null` | How close the face or voice was to theirs when it was recognized, from 0 to 1. |
+
+`getVisionMatch()` answers:
+
+| Field | Type | Description |
+|---|---|---|
+| `enabled` | `boolean` | Face Recognition is on. Everything else is empty or `null` while it is off. |
+| `atKiosk` | person or `null` | The person at the kiosk. `null` when nobody known is in view. The same person as the **Face** sensor. |
+| `people` | `[person]` | Everyone recognized in view, the person at the kiosk first. |
+| `present` | `boolean \| null` | Someone is in front of the kiosk, looking at it or not. `null` while **Presence sensors** is off. |
+| `looking` | `boolean \| null` | A face looks at the screen. `null` while **Presence sensors** is off. |
+
+`getVoiceMatch()` answers:
+
+| Field | Type | Description |
+|---|---|---|
+| `enabled` | `boolean` | Voice Match is on and Ground Control is connected. |
+| `show` | `boolean` | **Show who is talking** is on. |
+| `state` | `string` | `none` before the first voice command and after one where nobody was recognized, `matching` while a command waits for its voice to be recognized, `recognized` for an enrolled voice and `unknown` for a voice nobody enrolled. |
+| `speaker` | person or `null` | Who is talking, with `by` added: `voice`, `wake_word`, `only_person` or `face`, how the voice was recognized. `null` while `state` is `none` or `matching`. A voice nobody enrolled has only a `score`. |
+
+The speaker stays after the command ends until the next one starts, like the **Speaker** sensor. `kiosksatellite:vision-match` and `kiosksatellite:voice-match` carry the same objects whenever they change. `kiosksatellite:vision-arrival` fires with `{event, who}` when someone recognized arrives at the kiosk (`arrived`) and when they leave (`left`), on the same rule as the [face event](events.md#face). All three reach only the pages that `getVisionMatch()` answers. A photo or a recording of an enrolled person can be recognized as them, so don't use these to unlock anything. See [Face Recognition Is Not Security](vision-match.md#face-recognition-is-not-security).
+
+```javascript
+window.addEventListener('kiosksatellite:voice-match', (e) => {
+  const speaker = e.detail.speaker;
+  if (e.detail.state === 'recognized') showBadge(speaker.name, speaker.color);
+});
+```
+
 ### Face Position
 
 `kiosksatellite:face-position` says where the largest face in view is, so a page can follow the person in front of the kiosk. It fires each time the camera looks for faces and finds one, and once with `{present: false}` when the face is gone. Looks happen about twice a second at most and slower on devices where a look takes longer, such as about once a second on an Echo Show 8. The camera looks for faces while **Dismiss on face** watches the screensaver, while **Postpone screensaver on face** runs, and while Face Recognition or Presence sensors is on. With [Vision Match](vision-match.md), Ground Control does the looking. Only pages on Home Assistant and [custom pages](custom-pages.md) get the event.
@@ -247,6 +291,9 @@ The API dispatches `CustomEvent`s directly on the `window` object:
 | `kiosksatellite:face-position` | `{present, x, y, width, height, frontal, score}` | The largest face in view moved, or left (`present` is `false`). Home Assistant and custom pages only. See [Face Position](#face-position). |
 | `kiosksatellite:face-recognition` | the `getFaceRecognition()` shape | Who Face Recognition sees at the kiosk changed. Home Assistant and custom pages only. See [Face Recognition](#face-recognition). |
 | `kiosksatellite:face-arrival` | `{event, name, person}` | Someone recognized arrived at the kiosk (`event` is `arrived`) or left it (`left`). Home Assistant and custom pages only. See [Face Recognition](#face-recognition). |
+| `kiosksatellite:vision-match` | the `getVisionMatch()` shape | Who Vision Match sees at the kiosk changed. Home Assistant and custom pages only. See [Vision Match and Voice Match](#vision-match-and-voice-match). |
+| `kiosksatellite:vision-arrival` | `{event, who}` | Someone recognized arrived at the kiosk (`event` is `arrived`) or left it (`left`). `who` is the person. Home Assistant and custom pages only. See [Vision Match and Voice Match](#vision-match-and-voice-match). |
+| `kiosksatellite:voice-match` | the `getVoiceMatch()` shape | A voice command started or its voice was recognized. Home Assistant and custom pages only. See [Vision Match and Voice Match](#vision-match-and-voice-match). |
 | `kiosksatellite:proximity` | `{held}` | An object came close to the proximity sensor while Dismiss on proximity had it watching. Repeats every 5 seconds while the object remains close. `held` is `true` on repeat events and `false` on the initial approach. |
 | `kiosksatellite:person` | `{held}` | Someone is visible to the device's own person sensor (currently supported on Meta Portals) while Enable person sensor or Dismiss on person is on. Repeats every 2 seconds while they remain in view. `held` is `true` on repeat events and `false` upon arrival. |
 | `kiosksatellite:screenon` / `:screenoff` | `{}` | The screen power state changed. |

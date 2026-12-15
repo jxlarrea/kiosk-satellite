@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
@@ -30,6 +32,7 @@ void main() {
     color: '#3366ff',
     people: [(id: 'a1', name: 'Ana'), (id: 'l1', name: 'Leo')],
     colors: {'a1': '#3366ff', 'l1': '#ff9900'},
+    scores: {'a1': 0.8, 'l1': 0.6},
   );
 
   Future<void> on({bool presence = false}) async {
@@ -138,6 +141,223 @@ void main() {
     );
   });
 
+  group('Vision Match', () {
+    late List<VisionMatchChanged> visions;
+    final looked = <String>[];
+
+    setUp(() async {
+      visions = [];
+      looked.clear();
+      bus.on<VisionMatchChanged>().listen(visions.add);
+      gc.haStateOf = (entity) async {
+        looked.add(entity);
+        return {
+          'entity_id': entity,
+          'attributes': {'friendly_name': 'Ana Larrea', 'user_id': 'u-ana'},
+        };
+      };
+      // A new Home Assistant address looks everyone's person up again.
+      await settings.set(defs.haUrl, 'http://ha.local:8123');
+      await pumpEventQueue();
+    });
+
+    test('off, nobody is reported', () async {
+      bus.publish(ana);
+      await pumpEventQueue();
+      expect(gc.visionMatchState(), {
+        'enabled': false,
+        'atKiosk': null,
+        'people': <Object?>[],
+        'present': null,
+        'looking': null,
+      });
+    });
+
+    test('everyone carries their id, Home Assistant person, name and user '
+        'and their score', () async {
+      await on();
+      bus.publish(ana);
+      await pumpEventQueue();
+      expect(looked, ['person.ana']);
+      const anaWho = {
+        'id': 'a1',
+        'name': 'Ana',
+        'color': '#3366ff',
+        'person': 'person.ana',
+        'personName': 'Ana Larrea',
+        'user': 'u-ana',
+        'score': 0.8,
+      };
+      final state = gc.visionMatchState();
+      expect(state, {
+        'enabled': true,
+        'atKiosk': anaWho,
+        'people': [
+          anaWho,
+          {
+            'id': 'l1',
+            'name': 'Leo',
+            'color': '#ff9900',
+            'person': '',
+            'personName': '',
+            'user': null,
+            'score': 0.6,
+          },
+        ],
+        'present': null,
+        'looking': null,
+      });
+      expect(visions.last.state, state);
+      final result = await commands.execute('visionMatchState', const {});
+      expect(result.data, state);
+    });
+
+    test('a Home Assistant person that lands later is published', () async {
+      final answer = Completer<Map<String, Object?>?>();
+      gc.haStateOf = (_) => answer.future;
+      await settings.set(defs.haUrl, 'http://other.local:8123');
+      await on();
+      bus.publish(ana);
+      await pumpEventQueue();
+      expect((gc.visionMatchState()['atKiosk'] as Map)['personName'], '');
+      answer.complete({
+        'attributes': {'friendly_name': 'Ana L', 'user_id': 'u-2'},
+      });
+      await pumpEventQueue();
+      final who = visions.last.state['atKiosk'] as Map;
+      expect(who['personName'], 'Ana L');
+      expect(who['user'], 'u-2');
+    });
+
+    test('arrivals carry the person', () async {
+      await on();
+      bus.publish(ana);
+      bus.publish(const FaceArrived(id: 'a1', name: 'Ana'));
+      await pumpEventQueue();
+      expect(arrivals.last.who, {
+        'id': 'a1',
+        'name': 'Ana',
+        'color': '#3366ff',
+        'person': 'person.ana',
+        'personName': 'Ana Larrea',
+        'user': 'u-ana',
+        'score': 0.8,
+      });
+    });
+  });
+
+  group('Voice Match', () {
+    late List<VoiceMatchChanged> voices;
+
+    setUp(() async {
+      voices = [];
+      bus.on<VoiceMatchChanged>().listen(voices.add);
+      gc.haStateOf = (_) async => {
+        'attributes': {'friendly_name': 'Ana Larrea', 'user_id': 'u-ana'},
+      };
+      await settings.set(defs.haUrl, 'http://ha.local:8123');
+      await settings.set(defs.groundControlEnabled, true);
+      await settings.set(defs.voiceEnabled, true);
+      await settings.set(defs.voiceMatchEnabled, true);
+      // Turning Ground Control on starts looking for it: connect after.
+      await pumpEventQueue();
+      gc.status = 'connected';
+    });
+
+    Map<String, Object?> state() => gc.voiceMatchState();
+
+    test('a turn goes from matching to the speaker, who stays after it '
+        'ends', () async {
+      expect(state(), {
+        'enabled': true,
+        'show': true,
+        'state': 'none',
+        'speaker': null,
+      });
+      bus.publish(const VoiceSpeakerChanged(''));
+      await pumpEventQueue();
+      expect(state()['state'], 'matching');
+      bus.publish(
+        const VoiceSpeakerChanged(
+          'Ana',
+          id: 'a1',
+          color: '#3366ff',
+          by: 'wake_word',
+          score: 0.91,
+        ),
+      );
+      bus.publish(const VoiceSatelliteStateChanged('idle'));
+      await pumpEventQueue();
+      final placed = {
+        'enabled': true,
+        'show': true,
+        'state': 'recognized',
+        'speaker': {
+          'id': 'a1',
+          'name': 'Ana',
+          'color': '#3366ff',
+          'person': 'person.ana',
+          'personName': 'Ana Larrea',
+          'user': 'u-ana',
+          'score': 0.91,
+          'by': 'wake_word',
+        },
+      };
+      expect(state(), placed);
+      expect(voices.last.state, placed);
+      final result = await commands.execute('voiceMatchState', const {});
+      expect(result.data, placed);
+    });
+
+    test('a voice nobody enrolled has only a score', () async {
+      bus.publish(const VoiceSpeakerChanged(''));
+      bus.publish(const VoiceSpeakerChanged('', score: 0.31, by: 'voice'));
+      await pumpEventQueue();
+      expect(state()['state'], 'unknown');
+      expect(state()['speaker'], {
+        'id': null,
+        'name': '',
+        'color': null,
+        'person': '',
+        'personName': '',
+        'user': null,
+        'score': 0.31,
+        'by': null,
+      });
+    });
+
+    test('a turn that ends with nobody placed goes back to none', () async {
+      bus.publish(const VoiceSpeakerChanged(''));
+      bus.publish(const VoiceSatelliteStateChanged('idle'));
+      await pumpEventQueue();
+      expect(state()['state'], 'none');
+    });
+
+    test('off, or Ground Control away, reports nobody', () async {
+      bus.publish(const VoiceSpeakerChanged('Ana', id: 'a1', score: 0.9));
+      await pumpEventQueue();
+      await settings.set(defs.voiceMatchEnabled, false);
+      await pumpEventQueue();
+      expect(state(), {
+        'enabled': false,
+        'show': true,
+        'state': 'none',
+        'speaker': null,
+      });
+      expect(voices.last.state['enabled'], false);
+      // Back on, the old speaker doesn't come back.
+      await settings.set(defs.voiceMatchEnabled, true);
+      await pumpEventQueue();
+      expect(state()['speaker'], isNull);
+    });
+
+    test('Show who is talking is passed on', () async {
+      await settings.set(defs.voiceMatchShowSpeaker, false);
+      await pumpEventQueue();
+      expect(voices.last.state['show'], false);
+    });
+  });
+
   group('JS API', () {
     late JsApiManager api;
 
@@ -173,6 +393,29 @@ void main() {
     test('without a source of origins no page reads it', () async {
       api.faceRecognitionOrigins = null;
       expect(await read('http://homeassistant.local:8123'), isNull);
+    });
+
+    test('Vision Match and Voice Match go to the same pages', () async {
+      for (final method in ['getVisionMatch', 'getVoiceMatch']) {
+        expect(
+          await api.handleCall([
+            method,
+          ], origin: 'http://homeassistant.local:8123'),
+          isA<Map<String, Object?>>(),
+        );
+        expect(
+          await api.handleCall([
+            method,
+          ], origin: 'https://elsewhere.example.com'),
+          isNull,
+        );
+      }
+      final vision =
+          await api.handleCall([
+                'getVisionMatch',
+              ], origin: 'https://pages.example.com')
+              as Map;
+      expect((vision['atKiosk'] as Map)['id'], 'a1');
     });
   });
 }

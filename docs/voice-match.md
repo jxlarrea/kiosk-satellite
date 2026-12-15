@@ -113,6 +113,10 @@ variables:
 
 **For LLM conversation agents**, expose each kiosk's Speaker sensor to Assist and add the instructions block from the Ground Control app's Settings page to the agent's instructions. The agent reads the sensor with GetLiveContext on each request, so it knows who is talking even when the conversation continues from an earlier command. The agent needs the Assist API.
 
+## Plugins and Pages
+
+Plugins that declare the `voice.match` capability can read who is talking as soon as the voice is recognized, with their Ground Control id, their Home Assistant person and user, the match score and how the voice was recognized. A voice skin can use it to show the speaker the way the voice overlay does. See [Who is talking](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/ks-api.md#who-is-talking). Pages on Home Assistant and custom pages get the same through the [JavaScript API](js-api.md#vision-match-and-voice-match). Any other site loaded in the kiosk doesn't.
+
 ## Personal Commands
 
 "Add milk to my list" goes on Ana's list when Ana says it and on Leo's list when Leo does. Set each person's to-do list, calendar and playlist on the People page of the Ground Control app. The kiosk gets them with the voices, so "my" is known on the kiosk with no extra trip to Ground Control. Anyone without a list of their own uses the shared list.

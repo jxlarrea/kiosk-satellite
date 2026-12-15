@@ -165,9 +165,21 @@ class JsApiManager extends Manager {
       (e) =>
           _dispatchToPage('face-position', e.toJson(), origins: _faceOrigins()),
     );
-    bus.on<FaceArrivalReported>().listen(
-      (e) =>
-          _dispatchToPage('face-arrival', e.toJson(), origins: _faceOrigins()),
+    bus.on<FaceArrivalReported>().listen((e) {
+      final origins = _faceOrigins();
+      _dispatchToPage('face-arrival', e.toJson(), origins: origins);
+      _dispatchToPage('vision-arrival', {
+        'event': e.type,
+        'who': e.who,
+      }, origins: origins);
+    });
+    // Vision Match and Voice Match with each person's Home Assistant
+    // person and user and the match scores, to the same pages.
+    bus.on<VisionMatchChanged>().listen(
+      (e) => _dispatchToPage('vision-match', e.state, origins: _faceOrigins()),
+    );
+    bus.on<VoiceMatchChanged>().listen(
+      (e) => _dispatchToPage('voice-match', e.state, origins: _faceOrigins()),
     );
   }
 
@@ -342,9 +354,15 @@ class JsApiManager extends Manager {
 
     // Who is at the kiosk, for Home Assistant and custom pages only. Any
     // other page, and any frame inside one, reads null.
-    if (method == 'getFaceRecognition') {
+    const recognition = {
+      'getFaceRecognition': 'faceRecognitionState',
+      'getVisionMatch': 'visionMatchState',
+      'getVoiceMatch': 'voiceMatchState',
+    };
+    final state = recognition[method];
+    if (state != null) {
       if (!_mayKnowFaces(origin)) return null;
-      final result = await commands.execute('faceRecognitionState', const {});
+      final result = await commands.execute(state, const {});
       return result.ok ? result.data : null;
     }
 

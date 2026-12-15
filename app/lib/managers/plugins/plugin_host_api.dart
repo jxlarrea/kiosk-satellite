@@ -280,11 +280,17 @@ class PluginHostApi {
   /// The longest command or answer a plugin gets, in characters.
   static const maxVoiceText = 16000;
 
-  /// Who Face Recognition sees at the kiosk, for sessions that also
-  /// declare the face.recognition capability: a plugin that learns who is
-  /// at the kiosk says so in its manifest.
-  static const faceCommandNames = ['getFaceRecognition'];
-  static const faceEventNames = ['face.recognition', 'face.arrival'];
+  /// Who Vision Match sees at the kiosk, for sessions that also declare
+  /// the vision.match capability: a plugin that learns who is at the kiosk
+  /// says so in its manifest.
+  static const visionMatchCommandNames = ['getVisionMatch'];
+  static const visionMatchEventNames = ['vision.match', 'vision.arrival'];
+
+  /// Who Voice Match placed in the voice turn, for sessions that also
+  /// declare the voice.match capability: a plugin that learns who is
+  /// speaking says so in its manifest.
+  static const voiceMatchCommandNames = ['getVoiceMatch'];
+  static const voiceMatchEventNames = ['voice.match'];
 
   /// Which screensaver shows, for sessions that declare the
   /// screensaver.mode capability. A plugin holds a mode in place of the
@@ -645,31 +651,48 @@ class PluginHostApi {
     };
   }
 
-  /// What plugins see of Face Recognition (the faceRecognitionState
-  /// command's answer): only these fields, as plain values, with at most
-  /// [maxFacesInView] people in view. Null for anything else.
-  static Map<String, Object?>? faceRecognition(Object? state) {
-    if (state is! Map) return null;
-    String text(Object? value) => value is String ? value : '';
-    String? color(Object? value) =>
-        value is String && RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(value)
+  /// A person as plugins see them in vision.match, vision.arrival and
+  /// voice.match (GroundControlManager.who): only these fields, as plain
+  /// values. Null for anything else.
+  static Map<String, Object?>? who(Object? raw) {
+    if (raw is! Map) return null;
+    String text(Object? value, [int max = 255]) => value is String
+        ? (value.length > max ? value.substring(0, max) : value)
+        : '';
+    String? id(Object? value) =>
+        value is String && value.isNotEmpty && value.length <= 128
         ? value
         : null;
+    final color = raw['color'];
+    final score = raw['score'];
+    return {
+      'id': id(raw['id']),
+      'name': text(raw['name']),
+      'color': color is String && RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(color)
+          ? color
+          : null,
+      'person': text(raw['person']),
+      'personName': text(raw['personName']),
+      'user': id(raw['user']),
+      'score': score is num && score.isFinite
+          ? score.clamp(0, 1).toDouble()
+          : null,
+    };
+  }
+
+  /// What plugins see of Vision Match (the visionMatchState command's
+  /// answer): only these fields, as plain values, with at most
+  /// [maxPeopleInView] people in view. Null for anything else.
+  static Map<String, Object?>? visionMatch(Object? state) {
+    if (state is! Map) return null;
     bool? flag(Object? value) => value is bool ? value : null;
     final people = state['people'];
     return {
       'enabled': state['enabled'] == true,
-      'name': text(state['name']),
-      'person': text(state['person']),
-      'color': color(state['color']),
+      'atKiosk': who(state['atKiosk']),
       'people': [
         if (people is List)
-          for (final p in people.whereType<Map>().take(maxFacesInView))
-            {
-              'name': text(p['name']),
-              'person': text(p['person']),
-              'color': color(p['color']),
-            },
+          for (final p in people.take(maxPeopleInView)) ?who(p),
       ],
       'present': flag(state['present']),
       'looking': flag(state['looking']),
@@ -678,7 +701,27 @@ class PluginHostApi {
 
   /// Ground Control names up to three faces at once. A few more leave room
   /// without letting the list grow unbounded.
-  static const maxFacesInView = 8;
+  static const maxPeopleInView = 8;
+
+  /// What plugins see of Voice Match (the voiceMatchState command's
+  /// answer): only these fields, as plain values. Null for anything else.
+  static Map<String, Object?>? voiceMatch(Object? state) {
+    if (state is! Map) return null;
+    const states = {'none', 'matching', 'recognized', 'unknown'};
+    const placedBy = {'voice', 'wake_word', 'only_person', 'face'};
+    final phase = state['state'];
+    final raw = state['speaker'];
+    final speaker = who(raw);
+    final by = raw is Map ? raw['by'] : null;
+    return {
+      'enabled': state['enabled'] == true,
+      'show': state['show'] == true,
+      'state': states.contains(phase) ? phase : 'none',
+      'speaker': speaker == null
+          ? null
+          : {...speaker, 'by': placedBy.contains(by) ? by : null},
+    };
+  }
 
   static const _fields = {
     'getLightLevel': ['present', 'lux', 'live', 'source'],
@@ -789,7 +832,8 @@ class PluginHostApi {
       canHa: capabilities.contains('ha'),
       canMa: capabilities.contains('ma'),
       canVoiceText: capabilities.contains('voice.text'),
-      canFaces: capabilities.contains('face.recognition'),
+      canVisionMatch: capabilities.contains('vision.match'),
+      canVoiceMatch: capabilities.contains('voice.match'),
       canScreensaverMode: capabilities.contains('screensaver.mode'),
       canScreensaver: capabilities.contains('screensaver'),
     );
@@ -838,7 +882,8 @@ class PluginHostApi {
         (!eventNames.contains(name) &&
             !(session.canNoise && noiseEventNames.contains(name)) &&
             !(session.canVoiceText && voiceTextEventNames.contains(name)) &&
-            !(session.canFaces && faceEventNames.contains(name)) &&
+            !(session.canVisionMatch && visionMatchEventNames.contains(name)) &&
+            !(session.canVoiceMatch && voiceMatchEventNames.contains(name)) &&
             entityEventId(name) == null)) {
       return;
     }
@@ -904,8 +949,11 @@ class PluginHostApi {
                 session.canVoiceText &&
                 voiceTextCommandNames.contains(name)) &&
             !(session.canRead &&
-                session.canFaces &&
-                faceCommandNames.contains(name)) &&
+                session.canVisionMatch &&
+                visionMatchCommandNames.contains(name)) &&
+            !(session.canRead &&
+                session.canVoiceMatch &&
+                voiceMatchCommandNames.contains(name)) &&
             !(session.canScreensaverMode &&
                 screensaverModeCommandNames.contains(name)) &&
             !(session.canScreensaver &&
@@ -945,7 +993,8 @@ class PluginHostApi {
           if (session.canHa && ha != null) 'ha',
           if (session.canMa && ma != null) 'ma',
           if (session.canRead && session.canVoiceText) 'voice.text',
-          if (session.canRead && session.canFaces) 'face.recognition',
+          if (session.canRead && session.canVisionMatch) 'vision.match',
+          if (session.canRead && session.canVoiceMatch) 'voice.match',
           if (session.canScreensaverMode && screensaverModes != null)
             'screensaver.mode',
         ],
@@ -955,7 +1004,10 @@ class PluginHostApi {
           if (session.canRead) ...playerCommandNames,
           if (session.canRead && session.canNoise) ...noiseCommandNames,
           if (session.canRead && session.canVoiceText) ...voiceTextCommandNames,
-          if (session.canRead && session.canFaces) ...faceCommandNames,
+          if (session.canRead && session.canVisionMatch)
+            ...visionMatchCommandNames,
+          if (session.canRead && session.canVoiceMatch)
+            ...voiceMatchCommandNames,
           if (session.canScreensaverMode && screensaverModes != null)
             ...screensaverModeCommandNames,
           if (session.canScreensaver && screensaver?.setTint != null)
@@ -967,7 +1019,9 @@ class PluginHostApi {
           if (session.canRead) ...eventNames,
           if (session.canRead && session.canNoise) ...noiseEventNames,
           if (session.canRead && session.canVoiceText) ...voiceTextEventNames,
-          if (session.canRead && session.canFaces) ...faceEventNames,
+          if (session.canRead && session.canVisionMatch)
+            ...visionMatchEventNames,
+          if (session.canRead && session.canVoiceMatch) ...voiceMatchEventNames,
         ],
       }).toJson();
     }
@@ -1056,17 +1110,22 @@ class PluginHostApi {
       modes.release(session.owner);
       return const CommandResult.ok().toJson();
     }
-    if (name == 'getFaceRecognition') {
+    if (name == 'getVisionMatch' || name == 'getVoiceMatch') {
+      final vision = name == 'getVisionMatch';
       try {
         final result = await commands
-            .execute('faceRecognitionState', const {})
+            .execute(vision ? 'visionMatchState' : 'voiceMatchState', const {})
             .timeout(const Duration(seconds: 8));
         if (_session(args) != session) {
           return const CommandResult.fail(
             'Plugin session is no longer active',
           ).toJson();
         }
-        final state = result.ok ? faceRecognition(result.data) : null;
+        final state = !result.ok
+            ? null
+            : vision
+            ? visionMatch(result.data)
+            : voiceMatch(result.data);
         return state == null
             ? const CommandResult.fail(
                 'KS could not complete this command. The feature may be unavailable.',
@@ -2136,15 +2195,19 @@ class PluginHostApi {
       _onVoiceSkin();
       return;
     }
-    if (event is FaceRecognitionChanged) {
-      final state = faceRecognition(event.state);
+    if (event is VisionMatchChanged || event is VoiceMatchChanged) {
+      final vision = event is VisionMatchChanged;
+      final state = event is VisionMatchChanged
+          ? visionMatch(event.state)
+          : voiceMatch((event as VoiceMatchChanged).state);
       if (state == null) return;
+      final name = vision ? 'vision.match' : 'voice.match';
       for (final session in _sessions.values) {
-        if (!session.canFaces ||
-            !session.subscriptions.contains('face.recognition')) {
+        if (!(vision ? session.canVisionMatch : session.canVoiceMatch) ||
+            !session.subscriptions.contains(name)) {
           continue;
         }
-        session.pending['face.recognition'] = {
+        session.pending[name] = {
           ...state,
           'time': DateTime.now().toUtc().toIso8601String(),
         };
@@ -2154,18 +2217,21 @@ class PluginHostApi {
     }
     // Each arrival and leave counts, so none is merged into the next.
     if (event is FaceArrivalReported) {
+      final person = who(event.who);
+      if (person == null) return;
       for (final session in _sessions.values) {
-        if (!session.canFaces ||
-            !session.subscriptions.contains('face.arrival')) {
+        if (!session.canVisionMatch ||
+            !session.subscriptions.contains('vision.arrival')) {
           continue;
         }
         if (session.ordered.length >= _HostSession.maxOrdered) {
-          session.orderedDropped['face.arrival'] =
-              (session.orderedDropped['face.arrival'] ?? 0) + 1;
+          session.orderedDropped['vision.arrival'] =
+              (session.orderedDropped['vision.arrival'] ?? 0) + 1;
         } else {
           session.ordered.add(
-            MapEntry('face.arrival', {
-              ...event.toJson(),
+            MapEntry('vision.arrival', {
+              'event': event.type,
+              'who': person,
               'time': DateTime.now().toUtc().toIso8601String(),
             }),
           );
@@ -2342,7 +2408,8 @@ class _HostSession {
     this.canHa = false,
     this.canMa = false,
     this.canVoiceText = false,
-    this.canFaces = false,
+    this.canVisionMatch = false,
+    this.canVoiceMatch = false,
     this.canScreensaverMode = false,
     this.canScreensaver = false,
   });
@@ -2358,8 +2425,11 @@ class _HostSession {
   final bool canMa;
   final bool canVoiceText;
 
-  /// face.recognition: who Face Recognition sees at the kiosk.
-  final bool canFaces;
+  /// vision.match: who Vision Match sees at the kiosk.
+  final bool canVisionMatch;
+
+  /// voice.match: who Voice Match placed in the voice turn.
+  final bool canVoiceMatch;
   final bool canScreensaverMode;
 
   /// The plugin publishes screensavers, so it may tint the widgets over
