@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.19 - 2026-12-14
 
 ### Added
 - **Battery Saver Mode (#1941).** Battery-powered tablets and handheld remotes kept Wi-Fi, multicast, audio and CPU wake locks held while the screen was off, preventing deep sleep. **Settings > Device > Battery Saver Mode** adds **Enable Battery Saver Mode** with individual switches under **Settings** for **Multicast lock**, **Wi-Fi lock**, **CPU wake lock**, **Audio lock**, **Bluetooth scanning**, **GPS location**, **Dashboard WebView**, **Camera detection** and **ESPHome connection**, plus a live status card and a link to the guide. **Disable when plugged in** and **Minimum battery level** pause Battery Saver Mode automatically while external power is connected at or above the chosen charge level. You can also turn Battery Saver Mode on or off from **Overview > Quick controls** in the remote admin (with a confirmation warning when **Wi-Fi lock** or **CPU wake lock** is enabled), from the Classic drawer or Compass Quick Controls through **Show in the kiosk menu** and **Drawer menu items** or from Home Assistant with the `esphome.<node name>_set_battery_saver` action. All Battery Saver Mode settings stay local to each device in Fleet Management. The new `getBatterySaverStatus` remote API command reports the active state. Mirrored in the remote admin. See [Battery Saver Mode](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/battery-saver.md).
