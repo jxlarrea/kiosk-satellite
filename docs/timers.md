@@ -90,6 +90,8 @@ Each kiosk has its own list. The bedroom kiosk can share with the office, the ki
 
 On the kiosks picked, the timer shows in the Timers view or as a pill, with the name of the kiosk it comes from. The countdown and the alert stay in step with the kiosk that owns the timer. Pause, Cancel and Dismiss work from any of them and apply everywhere. Mute timer alerts, Silence after, Speak when a timer ends, **Show timers as** and the pill settings are each kiosk's own. **Dismiss after** follows the kiosk that owns the timer: when it dismisses the timer, the alert closes on every kiosk.
 
+On a device with status lights, such as an Echo Dot, a shared timer shows on the lights like one of its own: they pulse while it rings and count it down with **Show the countdown** on. See [LED Control](led-control.md).
+
 The timer stays in Home Assistant as before. Voice commands, the `vs_` actions, the timer sensors and the `esphome.kiosk_satellite_timer` event work only on the kiosk that owns it.
 
 Requirements:

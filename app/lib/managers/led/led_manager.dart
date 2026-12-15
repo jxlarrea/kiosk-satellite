@@ -135,7 +135,7 @@ class LedManager extends Manager {
           _update();
         }),
       )
-      ..add(bus.on<VoiceTimersChanged>().listen((e) => _onTimers(e.timers)))
+      ..add(bus.on<TimersStateChanged>().listen((e) => _onTimers(e.status)))
       ..add(
         bus.on<AlarmStateChanged>().listen((e) {
           _alarmPhase = '${e.status['phase'] ?? 'idle'}';
@@ -270,17 +270,25 @@ class LedManager extends Manager {
     return null;
   }
 
-  void _onTimers(List<Map<String, Object?>> timers) {
+  /// Follows the timers this kiosk shows, its own and the ones another
+  /// kiosk shares, so the lights match the Timers view. A shared timer's
+  /// end is already on this kiosk's clock.
+  void _onTimers(Map<String, Object?> status) {
+    final timers = [
+      for (final t in status['timers'] as List? ?? const [])
+        if (t is Map) t,
+    ];
     _timerRinging = timers.any((t) => t['finished'] == true);
     DateTime? soonest;
     var total = 0;
     for (final t in timers) {
-      if (t['is_active'] != true) continue;
-      final ends = DateTime.tryParse('${t['ends_at'] ?? ''}');
-      if (ends == null) continue;
+      if (t['active'] != true || t['finished'] == true) continue;
+      final at = (t['endsAt'] as num?)?.toInt();
+      if (at == null) continue;
+      final ends = DateTime.fromMillisecondsSinceEpoch(at);
       if (soonest == null || ends.isBefore(soonest)) {
         soonest = ends;
-        total = (t['total_seconds'] as num?)?.toInt() ?? 0;
+        total = (t['duration'] as num?)?.toInt() ?? 0;
       }
     }
     _timerEndsAt = soonest;

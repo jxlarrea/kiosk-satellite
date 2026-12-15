@@ -80,7 +80,7 @@ These effects have colors of their own, so the **Color** setting has no effect o
 With **Animate effects** off, each one holds a single still frame.
 
 - **Voice Satellite** also has **Show when muted** and the **Muted color**.
-- **Timers** also has **Show the countdown**, off by default, as on an Echo Dot.
+- **Timers** also has **Show the countdown**, off by default, as on an Echo Dot. The lights show the timers another kiosk shares with this device the same way as its own. See [Shared timers](timers.md#shared-timers). With several timers running, the countdown is for the one that ends first.
 - **Media Player** is off by default, as on an Echo Dot, and its **Effect** is **Solid** or **Breathing**.
 
 ## Home Assistant
