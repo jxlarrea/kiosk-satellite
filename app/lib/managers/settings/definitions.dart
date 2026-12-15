@@ -1783,6 +1783,47 @@ const launcherApps = SettingDef<String>(
   dependsOn: 'launcher.enabled',
 );
 
+// Issue #1942: a kiosk with a second screen (a remote with a keypad panel,
+// a tablet on HDMI) opens its apps there and stays on its own. The value
+// is the display's name, because Android gives a display a new id each
+// time it is connected, and empty is the kiosk's own display. The choices
+// are the displays the device lists (AppLauncherManager), and the row is
+// left out while the device has only one.
+const launcherDisplay = SettingDef<String>(
+  key: 'launcher.display',
+  type: SettingType.select,
+  defaultValue: '',
+  options: [''],
+  // Android's own names, filled in live (SettingsManager.optionLabel).
+  optionLabels: {},
+  title: 'Open apps in this display',
+  description: 'The display where apps open.',
+  category: 'Launcher',
+  dependsOn: 'launcher.enabled',
+);
+
+/// What the row above says under its name while the saved display is not
+/// connected, in both settings UIs.
+const launcherDisplayMissingNotice =
+    'This display is not connected. Apps open on the kiosk display.';
+
+// The display of each launcher app that does not follow the one above: a
+// JSON map of package to the display's name, with an empty name for the
+// kiosk's own display. An app left out follows launcher.display. In a
+// setting of its own, like the kiosk's allowed apps, so the apps list and
+// its picker stay as they are. Hand-built on both UIs as a group of its
+// own, a row per launcher app, shown with a second display connected.
+const launcherAppDisplays = SettingDef<String>(
+  key: 'launcher.app_displays',
+  type: SettingType.string,
+  defaultValue: '{}',
+  title: 'Display per app',
+  description: 'Default follows the display picked above.',
+  category: 'Launcher',
+  dependsOn: 'launcher.enabled',
+  hidden: true,
+);
+
 // The way back without a gesture or a hand: after an app opened through
 // launchApp (the launcher, a gesture, an ESPHome button), an idle clock brings the
 // kiosk to the front again. Idle, not elapsed (issue #317): a touch
@@ -14876,6 +14917,7 @@ const fleetDefaultExcluded = {
   'screensaver.clock_background',
   'notifications.chime_file',
   'launcher.apps',
+  'launcher.display',
   // Camera and sensor tuning, for the camera and the room it faces.
   'motion.sensitivity',
   'motion.fps',
@@ -15443,6 +15485,61 @@ const fleetFormerDefaultExcluded = <Set<String>>[
     'dashboards.text_scale',
     'browser.render_scale',
   },
+  // Before the App Launcher's display joined (issue #1942).
+  {
+    'browser.zoom',
+    'screensaver.website_zoom',
+    'screensaver.clock_scale',
+    'screensaver.widget_scale',
+    'screensaver.immich_metadata_scale',
+    'screensaver.glance_scale',
+    'face.preview_scale',
+    'sendspin.player_size',
+    'screen.default_brightness',
+    'screen.adaptive_min_brightness',
+    'screen.adaptive_max_brightness',
+    'screen.adaptive_dark_lux',
+    'screen.adaptive_bright_lux',
+    'screen.adaptive_use_entity',
+    'screen.adaptive_light_entity',
+    'screensaver.brightness_level',
+    'screensaver.dim_level',
+    'audio.media_volume',
+    'audio.assistant_volume',
+    'notifications.volume',
+    'ha.tap_sound_volume',
+    'voice_chimes.wake_volume',
+    'voice_chimes.done_volume',
+    'voice_chimes.error_volume',
+    'voice_chimes.alert_volume',
+    'voice_chimes.announce_volume',
+    'audio.adaptive_volume_assistant',
+    'audio.adaptive_volume_media',
+    'audio.adaptive_volume_intercom',
+    'audio.adaptive_volume_curve',
+    'screensaver.gallery_items',
+    'screensaver.local_folder',
+    'screensaver.clock_background',
+    'notifications.chime_file',
+    'launcher.apps',
+    'motion.sensitivity',
+    'motion.fps',
+    'face.sensitivity',
+    'camera.snapshot_resolution',
+    'motion.use_entity',
+    'motion.entity',
+    'browser.cutout_mode',
+    'screen.orientation',
+    'intercom.volume',
+    'intercom.ring_volume',
+    'intercom.answer_mode',
+    'voice.mute',
+    'voice.tts_output',
+    'voice.tts_output_volume',
+    'dashboards.ui_scale',
+    'dashboards.text_scale',
+    'browser.render_scale',
+  },
 ];
 
 /// Hidden settings that travel in a fleet exactly when another one does:
@@ -15459,6 +15556,8 @@ const fleetFollowsKey = {
   // The kiosk's apps are picked out of the launcher's, which name this
   // device's own packages.
   'kiosk.allowed_apps': 'launcher.apps',
+  // Each app's display goes where the display of them all goes.
+  'launcher.app_displays': 'launcher.display',
 };
 
 /// What a new follower gets unless the leader says otherwise.
@@ -16887,6 +16986,8 @@ const List<SettingDef<Object>> allSettings = [
   launcherAutoReturn,
   launcherAutoReturnSeconds,
   launcherAutoReturnMedia,
+  launcherDisplay,
+  launcherAppDisplays,
   launcherMenu,
   // The Screen & Audio page: screen first, then the volume mixer, then the
   // hand-built device pickers, then capture tuning. Both UIs render this

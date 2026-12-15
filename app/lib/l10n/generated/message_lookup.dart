@@ -1471,6 +1471,13 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingLauncherEnabledDescription': (s) =>
       s.settingLauncherEnabledDescription,
   'settingLauncherAppsDescription': (s) => s.settingLauncherAppsDescription,
+  'settingLauncherDisplayTitle': (s) => s.settingLauncherDisplayTitle,
+  'settingLauncherDisplayDescription': (s) =>
+      s.settingLauncherDisplayDescription,
+  'launcherDisplayMissing': (s) => s.launcherDisplayMissing,
+  'launcherDisplayPerApp': (s) => s.launcherDisplayPerApp,
+  'launcherDisplayPerAppHint': (s) => s.launcherDisplayPerAppHint,
+  'launcherDisplayDefault': (s) => s.launcherDisplayDefault,
   'settingLauncherAutoReturnTitle': (s) => s.settingLauncherAutoReturnTitle,
   'settingLauncherAutoReturnDescription': (s) =>
       s.settingLauncherAutoReturnDescription,

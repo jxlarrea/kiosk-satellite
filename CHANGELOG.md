@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Added
+- **Open apps on a second display (#1942).** A device with a second screen, such as a tablet on HDMI or a remote with a keypad panel, opened every app over the kiosk on its main screen. **Settings > App Launcher** has a new **Open apps in this display** list with the built-in screen and each connected display, under the name the display reports. Apps opened from the launcher, a gesture, the ESPHome `launch_app` action and the remote API open on the display picked there, and the kiosk stays on its own screen. On a display in a desktop mode, such as Samsung DeX, the app opens in a window the size of the display. The new **Display per app** group lists the launcher's apps, each with a display of its own, where **Default** follows **Open apps in this display**. Both show only while more than one display is connected. If a saved display is unplugged, apps open on the kiosk display until it is connected again. The `launchApp` command of the remote API takes an optional `display` and the new `displays` command lists the displays. Mirrored in the remote admin. See [Kiosk Mode](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/kiosk.md#staying-in-front).
+
 ## v2026.12.18 - 2026-12-14
 
 ### Added

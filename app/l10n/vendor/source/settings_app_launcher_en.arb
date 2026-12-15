@@ -39,6 +39,84 @@
       ]
     }
   },
+  "settingLauncherDisplayTitle": "Open apps in this display",
+  "@settingLauncherDisplayTitle": {
+    "context": "Settings > App Launcher",
+    "description": "Setting label. A list of the screens connected to the device follows.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Open apps in this display"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Open apps in this display"
+      ]
+    }
+  },
+  "settingLauncherDisplayDescription": "The display where apps open.",
+  "@settingLauncherDisplayDescription": {
+    "context": "Settings > App Launcher",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Open apps in this display"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Open apps in this display"
+      ]
+    }
+  },
+  "launcherDisplayMissing": "This display is not connected. Apps open on the kiosk display.",
+  "@launcherDisplayMissing": {
+    "context": "Settings > App Launcher",
+    "description": "Shown below Open apps in this display while the screen saved there is unplugged.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Open apps in this display"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Open apps in this display"
+      ]
+    }
+  },
+  "launcherDisplayPerApp": "Display per app",
+  "@launcherDisplayPerApp": {
+    "context": "Settings > App Launcher",
+    "description": "Heading of the group that lists each launcher app with the screen it opens on.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Display per app"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Display per app"
+      ]
+    }
+  },
+  "launcherDisplayPerAppHint": "Default follows the display picked above.",
+  "@launcherDisplayPerAppHint": {
+    "context": "Settings > App Launcher > Display per app",
+    "description": "Hint at the top of the group. Default is the first choice of each app's list, and the display picked above is the Open apps in this display setting.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Display per app"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Display per app"
+      ]
+    }
+  },
+  "launcherDisplayDefault": "Default",
+  "@launcherDisplayDefault": {
+    "context": "Settings > App Launcher > Display per app",
+    "description": "First choice in an app's list of screens: the app opens on the screen picked in Open apps in this display.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Display per app"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Display per app"
+      ]
+    }
+  },
   "settingLauncherAutoReturnTitle": "Return automatically",
   "@settingLauncherAutoReturnTitle": {
     "context": "Settings > App Launcher",

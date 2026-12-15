@@ -58,6 +58,69 @@ Set<String> decodeKioskAllowedApps(String json) {
   }
 }
 
+/// Decode launcher.app_displays: the display each app opens on, by
+/// package. An empty name is the kiosk's own display, and an app left out
+/// follows launcher.display.
+Map<String, String> decodeLauncherAppDisplays(String json) {
+  try {
+    final raw = jsonDecode(json);
+    if (raw is! Map) return const {};
+    return {
+      for (final entry in raw.entries)
+        if (entry.key is String &&
+            (entry.key as String).trim().isNotEmpty &&
+            entry.value is String)
+          (entry.key as String).trim(): entry.value as String,
+    };
+  } catch (_) {
+    return const {};
+  }
+}
+
+/// A display apps can open on (issue #1942). [key] is what launcher.display
+/// stores: empty for the kiosk's own display, the display's name for any
+/// other.
+class LauncherDisplay {
+  const LauncherDisplay({
+    required this.key,
+    required this.name,
+    required this.id,
+    required this.width,
+    required this.height,
+  });
+
+  final String key;
+  final String name;
+
+  /// Android's id, which changes each time the display is connected.
+  final int id;
+  final int width;
+  final int height;
+
+  Map<String, Object?> toJson() => {
+    'key': key,
+    'name': name,
+    'id': id,
+    'width': width,
+    'height': height,
+    'default': key.isEmpty,
+  };
+}
+
+/// Decode the platform's display list, dropping anything malformed.
+List<LauncherDisplay> decodeLauncherDisplays(Object? raw) => [
+  if (raw is List)
+    for (final item in raw)
+      if (item is Map && item['key'] is String && item['name'] is String)
+        LauncherDisplay(
+          key: item['key'] as String,
+          name: item['name'] as String,
+          id: (item['id'] as num?)?.toInt() ?? 0,
+          width: (item['width'] as num?)?.toInt() ?? 0,
+          height: (item['height'] as num?)?.toInt() ?? 0,
+        ),
+];
+
 /// The minimal app launcher (issue #114): a whitelisted set of installed
 /// apps the kiosk can open, and the clock that brings the kiosk back.
 ///
@@ -92,6 +155,10 @@ class AppLauncherManager extends Manager with WidgetsBindingObserver {
   /// PNG bytes per package, null cached too (missing app, no icon). Cleared
   /// never: icons are stable and the set is bounded by the whitelist.
   final _icons = <String, Uint8List?>{};
+
+  /// The displays apps can open on, the kiosk's own first. One entry on
+  /// most kiosks, and empty where the platform cannot say.
+  List<LauncherDisplay> displays = const [];
 
   StreamSubscription<AppLaunched>? _launchSub;
   StreamSubscription<SettingChanged>? _settingSub;
@@ -184,6 +251,20 @@ class AppLauncherManager extends Manager with WidgetsBindingObserver {
           } on PlatformException catch (e) {
             return CommandResult.fail('could not list apps: $e');
           }
+        },
+      ),
+    );
+
+    commands.register(
+      Command(
+        name: 'displays',
+        description:
+            'The displays an app can open on, the kiosk\'s own first: '
+            '[{key, name, id, width, height, default}]. key is what '
+            'launcher.display and launchApp take.',
+        handler: (_) async {
+          await refreshDisplays();
+          return CommandResult.ok([for (final d in displays) d.toJson()]);
         },
       ),
     );
@@ -321,9 +402,10 @@ class AppLauncherManager extends Manager with WidgetsBindingObserver {
         return;
       }
       // A changed whitelist warms its icons right away, so the next open
-      // never waits on them.
+      // never waits on them, and an app taken off it gives up its display.
       if (e.key == defs.launcherApps.key) {
         warmIcons();
+        await _dropRemovedAppDisplays();
         return;
       }
       if (e.key != defs.launcherAutoReturn.key || e.value != true) return;
@@ -346,10 +428,71 @@ class AppLauncherManager extends Manager with WidgetsBindingObserver {
 
     if (Platform.isAndroid) WidgetsBinding.instance.addObserver(this);
     BackgroundListening.onTouchSeen = touchSeen;
+    BackgroundListening.onDisplaysChanged = () => unawaited(refreshDisplays());
+    await refreshDisplays();
 
     // The whitelist is small and icons are immutable: warm them at boot
     // so the launcher's very first open paints complete.
     if (_settings.get(defs.launcherEnabled)) warmIcons();
+  }
+
+  /// Read the displays again: at start, when one is plugged or unplugged
+  /// and whenever a settings UI asks for the list.
+  Future<void> refreshDisplays() async {
+    try {
+      displays = decodeLauncherDisplays(
+        await _channel.invokeMethod<Object?>('listDisplays'),
+      );
+    } on MissingPluginException {
+      displays = const [];
+    } on PlatformException catch (e) {
+      log.warn(name, 'listing displays failed: $e');
+    }
+    _settings.updateLauncherDisplays([
+      for (final d in displays) (key: d.key, name: d.name),
+    ]);
+    _showDisplayRow();
+  }
+
+  /// The Display row is left out of both settings UIs while the device
+  /// has one display, and so is the Display per app group under it.
+  void _showDisplayRow() {
+    final key = defs.launcherDisplay.key;
+    if (severalDisplays) {
+      defs.deviceHiddenKeys.remove(key);
+    } else {
+      defs.deviceHiddenKeys.add(key);
+    }
+  }
+
+  /// Whether there is a display to choose: a second one is connected.
+  bool get severalDisplays => displays.length > 1;
+
+  /// The display each app opens on, for the apps that do not follow
+  /// launcher.display.
+  Map<String, String> get appDisplays =>
+      decodeLauncherAppDisplays(_settings.get(defs.launcherAppDisplays));
+
+  /// Saves [display] as the display [package] opens on. Null goes back to
+  /// following launcher.display, and empty is the kiosk's own display.
+  Future<void> setAppDisplay(String package, String? display) async {
+    final next = {...appDisplays};
+    display == null ? next.remove(package) : next[package] = display;
+    await _settings.setFromJson(defs.launcherAppDisplays.key, jsonEncode(next));
+  }
+
+  /// An app taken off the launcher gives up the display picked for it.
+  Future<void> _dropRemovedAppDisplays() async {
+    final picks = appDisplays;
+    final kept = {for (final app in apps) app.package};
+    if (picks.keys.every(kept.contains)) return;
+    await _settings.setFromJson(
+      defs.launcherAppDisplays.key,
+      jsonEncode({
+        for (final entry in picks.entries)
+          if (kept.contains(entry.key)) entry.key: entry.value,
+      }),
+    );
   }
 
   final _returned = ReturnWatch();
@@ -548,6 +691,7 @@ class AppLauncherManager extends Manager with WidgetsBindingObserver {
   Future<void> dispose() async {
     if (Platform.isAndroid) WidgetsBinding.instance.removeObserver(this);
     BackgroundListening.onTouchSeen = null;
+    BackgroundListening.onDisplaysChanged = null;
     _disarm();
     await _launchSub?.cancel();
     await _settingSub?.cancel();

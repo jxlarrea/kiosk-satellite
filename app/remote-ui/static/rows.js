@@ -2256,6 +2256,12 @@ export function settingRow(s) {
       });
     };
     fill();
+    // An unplugged display says so in place of the description (issue
+    // #1942), mirroring the device's row.
+    if (s.key === 'launcher.display' && s.notice) {
+      const desc = info.querySelector('.desc');
+      if (desc) desc.textContent = launcherText(s.notice);
+    }
     sel.addEventListener('change', () => save(sel.value));
     row.appendChild(sel);
     bindUpdate(sel, () => { sel.value = s.value ?? ''; });

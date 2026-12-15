@@ -74,5 +74,9 @@
   "The grants Return automatically leans on.": "launcherPermissionsSearch",
   "Allows the process to run in the background without being paused or killed.": "deviceBatteryHeld",
   "listing apps is Android-only": "launcherErrorAndroidOnly",
-  "Search apps": "launcherSearchApps"
+  "Search apps": "launcherSearchApps",
+  "This display is not connected. Apps open on the kiosk display.": "launcherDisplayMissing",
+  "Display per app": "launcherDisplayPerApp",
+  "Default follows the display picked above.": "launcherDisplayPerAppHint",
+  "Default": "launcherDisplayDefault"
 }

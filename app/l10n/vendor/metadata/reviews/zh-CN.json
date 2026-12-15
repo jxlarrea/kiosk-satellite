@@ -36645,5 +36645,41 @@
     "translation": "d56220435194bc1e2cab3f9587ac456bc2046d94891461cc25fd513c11fb5c69",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "launcherDisplayMissing": {
+    "source": "d1f6ab002b4680b451c8867666bcf553e2f706915fac39f0de12fd1721d7fb86",
+    "translation": "20f40ed33946318f16c78444d71edefefe23058bbe2b68507b3f528d30432f9f",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingLauncherDisplayTitle": {
+    "source": "58b2f1329f0ed3006e1963d4eae0812cc91a7ddad41fe0007849bed9c4abcb50",
+    "translation": "344f170cf0cd9d68d8e5a351a93fae6d70654243cd0cd06af1423f021510f5cc",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingLauncherDisplayDescription": {
+    "source": "cecf9f39afdfe2d3958ec9893ff4f48b54d999b07e2d4a48950c564e7573a700",
+    "translation": "655da72da4b442541e3e57e7e7ff17789dbc7ce6a30fe3719fe06c61bafc876d",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "launcherDisplayPerAppHint": {
+    "source": "39644b2cae1bd03899c6c660cc7346c67d6d831e55cf94beb7d5af5fd3cadfeb",
+    "translation": "6ac5c60338d88d9a5794b8a702ae1256555a2eaace4d494f2189c3cda36e4601",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "launcherDisplayDefault": {
+    "source": "696a6abdf692c9de3c2a4e547ee7cda71ed5a0b701de9d39ee33d08843dc83cb",
+    "translation": "844b8cc8dff7c1d87b0f840c0a1271b227b332288a1a947f24fd376bfd12c1c9",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "launcherDisplayPerApp": {
+    "source": "9886a52ef3daac8db2d61e0c7b1e17f6d3fe9c0c6a1e4414ea83d4a97c3a31f9",
+    "translation": "5eafa7fef16e16dc704f18d997739af763081a93405052864de3246b10567372",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

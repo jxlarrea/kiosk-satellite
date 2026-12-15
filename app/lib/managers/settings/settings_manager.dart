@@ -73,6 +73,38 @@ class SettingsManager extends Manager {
     bus.publish(SettingOptionsChanged(cameraRtspResolution.key));
   }
 
+  /// The displays apps can open on (issue #1942): the kiosk's own first,
+  /// under the empty key, then each connected one under its name. Set by
+  /// AppLauncherManager at start and whenever one is plugged or unplugged.
+  List<({String key, String name})> _launcherDisplays = const [];
+
+  void updateLauncherDisplays(List<({String key, String name})> displays) {
+    final was = _launcherDisplays.map((d) => '${d.key}\n${d.name}').join('\n');
+    final now = displays.map((d) => '${d.key}\n${d.name}').join('\n');
+    _launcherDisplays = List.unmodifiable(displays);
+    if (was != now) bus.publish(SettingOptionsChanged(launcherDisplay.key));
+  }
+
+  /// Whether the display saved for the App Launcher is not connected, so
+  /// apps open on the kiosk's own.
+  bool get launcherDisplayMissing {
+    final current = get(launcherDisplay);
+    return current.isNotEmpty &&
+        !_launcherDisplays.any((d) => d.key == current);
+  }
+
+  /// The kiosk's own display, each connected one, and the one saved when
+  /// it is unplugged.
+  List<String> _launcherDisplayOptions() {
+    final current = get(launcherDisplay);
+    return [
+      '',
+      for (final display in _launcherDisplays)
+        if (display.key.isNotEmpty) display.key,
+      if (launcherDisplayMissing) current,
+    ];
+  }
+
   /// Each realtime provider's models and voices: fetched from it when the
   /// kiosk talks to it directly, else the ones built in (VoiceManager).
   final _realtimeCatalog =
@@ -147,6 +179,8 @@ class SettingsManager extends Manager {
       ? PryonCatalog.locales
       : def.key == micEchoCancellationMethod.key
       ? _echoMethodOptions()
+      : def.key == launcherDisplay.key
+      ? _launcherDisplayOptions()
       : _realtimeOptions(def) ??
             [
               for (final option in def.options ?? const <String>[])
@@ -182,6 +216,15 @@ class SettingsManager extends Manager {
       ? cameraResolutionLabel(value)
       : def.key == voiceAmazonLocale.key
       ? PryonCatalog.localeLabel(value)
+      // A display reads as Android names it, the kiosk's own included.
+      : def.key == launcherDisplay.key
+      ? (value.isNotEmpty
+            ? value
+            : _launcherDisplays
+                      .where((d) => d.key.isEmpty)
+                      .map((d) => d.name)
+                      .firstOrNull ??
+                  'Built-in Screen')
       // Model ids read as they are; voices are names.
       : _realtimeLists[def.key] != null && value.isNotEmpty
       ? (_realtimeLists[def.key]!.$2
@@ -1148,6 +1191,8 @@ class SettingsManager extends Manager {
               (optionsFor(def).contains(value) ||
                   (def.key == cameraRtspResolution.key &&
                       isCameraStreamResolution(value)) ||
+                  // A display by name, connected right now or not.
+                  def.key == launcherDisplay.key ||
                   (def.key == screensaverMode.key &&
                       isPluginScreensaver(value)) ||
                   (isVoiceSkinSetting(def.key) && isPluginVoiceSkin(value)) ||
@@ -1225,9 +1270,14 @@ class SettingsManager extends Manager {
         if (def.options != null) 'options': optionsFor(def),
         if (def.key == cameraRtspResolution.key)
           'notice': cameraResolutionNotice,
+        if (def.key == launcherDisplay.key && launcherDisplayMissing)
+          'notice': launcherDisplayMissingNotice,
         if (def.optionLabels != null)
           'optionLabels': {
             ...?def.optionLabels,
+            if (def.key == launcherDisplay.key)
+              for (final option in optionsFor(def))
+                option: optionLabel(def, option)!,
             if (def.key == cameraRtspResolution.key)
               for (final size in optionsFor(def))
                 size: cameraResolutionLabel(size),

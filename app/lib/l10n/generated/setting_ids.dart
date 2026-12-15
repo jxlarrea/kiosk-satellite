@@ -1656,6 +1656,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingKioskAllowAppsTitle",
     "description": "settingLauncherAppsDescription",
   },
+  "launcher.display": {
+    "title": "settingLauncherDisplayTitle",
+    "description": "settingLauncherDisplayDescription",
+  },
   "launcher.auto_return": {
     "title": "settingLauncherAutoReturnTitle",
     "description": "settingLauncherAutoReturnDescription",

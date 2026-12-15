@@ -12,6 +12,7 @@ import '../../core/events.dart';
 import '../../core/manager.dart';
 import '../files/files_manager.dart' show legacyStorage;
 import '../gestures/gesture_mappings.dart';
+import '../launcher/app_launcher_manager.dart' show decodeLauncherAppDisplays;
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
 import 'package:kiosk_satellite/core/lifecycle.dart';
@@ -377,19 +378,28 @@ class KioskManager extends Manager with WidgetsBindingObserver {
             'running behind it (issue #44). Unpins first when Disable home '
             'button holds; the kiosk re-pins when it returns (issue #250). '
             'Fails when the package is not installed or has nothing '
-            'launchable.',
+            'launchable. Opens on the display given, else on the one picked '
+            'for the app, else on the App Launcher\'s display (issue #1942). A display that is not '
+            'connected leaves the app on the kiosk\'s own.',
         params: const {
           'package': 'Android package, e.g. com.android.deskclock',
+          'display':
+              'Optional display to open on: a key from the displays '
+              'command, the name of the display. Empty is the kiosk\'s '
+              'own display.',
         },
         handler: (p) async {
           final package = '${p['package'] ?? ''}'.trim();
           if (package.isEmpty) {
             return const CommandResult.fail('package required');
           }
+          final display = launchDisplay(p['display'], package);
           return _openOverKiosk(
-            what: package,
+            what: display.isEmpty ? package : '$package on $display',
+            package: package,
             open: () => _backgroundChannel.invokeMethod<bool>('launchApp', {
               'package': package,
+              if (display.isNotEmpty) 'display': display,
             }),
             notOpened: '$package is not installed, or has no app to open',
             unavailable: 'opening apps is Android-only',
@@ -981,6 +991,19 @@ class KioskManager extends Manager with WidgetsBindingObserver {
   /// auto-return the way back and has the foreground app sensor re-read.
   /// [open] reports whether anything came up; [what] names it in the log
   /// and, unless [package] says otherwise, on the event.
+  /// The display [package] opens on: the one a command names, else the
+  /// one picked for the app, else the App Launcher's, the last two while
+  /// the launcher is on. Empty is the kiosk's own.
+  @visibleForTesting
+  String launchDisplay(Object? asked, String package) {
+    if (asked != null) return '$asked'.trim();
+    if (!_settings.get(defs.launcherEnabled)) return '';
+    final own = decodeLauncherAppDisplays(
+      _settings.get(defs.launcherAppDisplays),
+    )[package];
+    return own ?? _settings.get(defs.launcherDisplay);
+  }
+
   Future<CommandResult> _openOverKiosk({
     required String what,
     String? package,

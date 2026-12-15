@@ -195,6 +195,14 @@ class BackgroundListening {
     _installHandler();
   }
 
+  /// A display was plugged in or unplugged (issue #1942).
+  static void Function()? _onDisplaysChanged;
+
+  static set onDisplaysChanged(void Function()? handler) {
+    _onDisplaysChanged = handler;
+    _installHandler();
+  }
+
   /// One channel, one handler: every native push shares it, so it is
   /// (re)installed whenever any callback changes and removed only when they
   /// are all gone. Setting a handler directly on the channel from elsewhere
@@ -207,6 +215,7 @@ class BackgroundListening {
         _onAmbientDisplayChanged == null &&
         _onNetworkChanged == null &&
         _onTouchSeen == null &&
+        _onDisplaysChanged == null &&
         _onActivityAttached == null &&
         _onDeviceOwnerChanged == null) {
       _channel.setMethodCallHandler(null);
@@ -223,6 +232,7 @@ class BackgroundListening {
       }
       if (call.method == 'volumeChanged') _onVolumeChanged?.call();
       if (call.method == 'touchSeen') _onTouchSeen?.call();
+      if (call.method == 'displaysChanged') _onDisplaysChanged?.call();
       if (call.method == 'deviceOwnerChanged') _onDeviceOwnerChanged?.call();
       if (call.method == 'activityAttached') {
         _onActivityAttached?.call('${call.arguments ?? ''}');

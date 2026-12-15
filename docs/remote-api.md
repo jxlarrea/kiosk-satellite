@@ -180,7 +180,12 @@ focusedCameraId}`), `cameraGetConfig`, `restartApp`, `rebootDevice`
 (restart the whole device; only as device owner or through a granted
 Shizuku connection, which `getDeviceRebootSupport` reports as
 `{supported, route, reason}`), `tts {text}`,
-`launchApp {package}` (open another Android app over the kiosk),
+`launchApp {package, display}` (open another Android app over the kiosk;
+the optional `display` is a `key` from `displays`, the name of the display,
+and without it the app opens on the display picked for it under
+**Settings > App Launcher**), `displays` (the displays an app
+can open on as `[{key, name, id, width, height, default}]`, the kiosk's
+own first with an empty `key`),
 `showLinkPage {url, hold}` / `hideOverlayPage` (a web page with a close
 button over the dashboard, the surface a tapped dashboard link gets;
 `hold: true` turns hold mode on with the page and off when it goes; the

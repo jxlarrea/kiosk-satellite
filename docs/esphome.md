@@ -372,7 +372,7 @@ Good to know:
     package_name: com.android.deskclock
 ```
 
-Replace `kitchen_tablet` with your kiosk's node name, using underscores in place of hyphens. `package_name` is required and must identify an installed app with a launchable activity. An empty package name or a failed launch reports an action error to Home Assistant.
+Replace `kitchen_tablet` with your kiosk's node name, using underscores in place of hyphens. `package_name` is required and must identify an installed app with a launchable activity. While the App Launcher is on, the app opens on the display picked for it under **Settings > App Launcher**, in **Display per app** or **Open apps in this display**. An empty package name or a failed launch reports an action error to Home Assistant.
 
 The action uses the same launch behavior as the App launcher and gestures, including unpinning before launch and the configured auto-return behavior. On the [remote API](remote-api.md), the equivalent command is `launchApp` with a `package` argument.
 

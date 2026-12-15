@@ -971,7 +971,7 @@ void main() {
             'categories': [],
             'credentials': ['ha.token', 'bogus'],
           })!.describe(),
-          'Categories: 0 of 23. Credentials: 1 of 10. Excluded: 52.',
+          'Categories: 0 of 23. Credentials: 1 of 10. Excluded: 53.',
         );
         expect(
           withCreds['browser.start_url'],
@@ -2452,13 +2452,12 @@ void main() {
     // intercom's ring volume and the one before that the per-chime
     // volumes too (issue #998).
     // The native dashboards' sizing joined after it, the render scale
-    // after that (issue #1846) and the announcement volume last (issue
-    // #1882).
-    final formers = defs.fleetFormerDefaultExcluded;
-    expect(
-      formers.last,
-      defs.fleetDefaultExcluded.difference({'voice.tts_output_volume'}),
-    );
+    // after that (issue #1846), then the announcement volume (issue
+    // #1882) and the App Launcher's display last (issue #1942).
+    final all = defs.fleetFormerDefaultExcluded;
+    expect(all.last, defs.fleetDefaultExcluded.difference({'launcher.display'}));
+    final formers = all.sublist(0, all.length - 1);
+    expect(formers.last, all.last.difference({'voice.tts_output_volume'}));
     expect(
       formers[formers.length - 2],
       formers.last.difference({'browser.render_scale'}),

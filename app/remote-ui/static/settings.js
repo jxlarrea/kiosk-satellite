@@ -867,6 +867,114 @@ async function renderSettings({ cached = false } = {}) {
           + 'Enable Kiosk Satellite under Accessibility on the tablet.',
         'Open settings on device', openGuard, pollGuard),
     ]);
+    // ── Display per app (issue #1942) ───────────────────────────────────
+    // A row per launcher app with the display it opens on, in a card of
+    // its own under the tab's first, mirroring the device's group. Default
+    // follows Open apps in this display. There while a second display is
+    // connected, which the device is asked each time the settings render
+    // and each time the tab opens.
+    {
+      const tab = document.getElementById('tab-launcher');
+      const heading = document.createElement('h2');
+      heading.className = 'card-title';
+      const card = document.createElement('div');
+      card.className = 'card';
+      tab.append(heading, card);
+      const FOLLOW = 'follow';
+      const setting = (key) => (state.settings || []).find((s) => s.key === key);
+      const parsed = (key, empty) => {
+        try { return JSON.parse(setting(key)?.value || '') || empty; } catch (_) { return empty; }
+      };
+      let displays = [];
+      const paint = () => {
+        heading.textContent = launcherText('Display per app');
+        const apps = parsed('launcher.apps', [])
+          .filter((a) => a && typeof a.package === 'string' && a.package);
+        const picks = parsed('launcher.app_displays', {});
+        const show = setting('launcher.enabled')?.value === true
+          && displays.length > 1 && apps.length > 0;
+        heading.classList.toggle('hidden', !show);
+        card.classList.toggle('hidden', !show);
+        card.replaceChildren();
+        if (!show) return;
+        card.appendChild(hintRow(launcherText('Default follows the display picked above.')));
+        const own = displays.find((d) => d.key === '')?.name || 'Built-in Screen';
+        for (const app of apps) {
+          const pick = typeof picks[app.package] === 'string' ? picks[app.package] : null;
+          const missing = !!pick && !displays.some((d) => d.key === pick);
+          const row = document.createElement('div'); row.className = 'row';
+          const info = document.createElement('div'); info.className = 'info';
+          info.innerHTML = '<div class="name"></div><div class="desc"></div>';
+          info.querySelector('.name').textContent = app.label || app.package;
+          info.querySelector('.desc').textContent = missing
+            ? launcherText('This display is not connected. Apps open on the kiosk display.')
+            : app.package;
+          const sel = document.createElement('select');
+          const option = (value, label) => {
+            const opt = document.createElement('option');
+            opt.value = value; opt.textContent = label;
+            sel.appendChild(opt);
+          };
+          option(FOLLOW, launcherText('Default'));
+          option('d:', own);
+          displays.filter((d) => d.key).forEach((d) => option('d:' + d.key, d.key));
+          if (missing) option('d:' + pick, pick);
+          sel.value = pick === null ? FOLLOW : 'd:' + pick;
+          sel.setAttribute('aria-label', app.label || app.package);
+          sel.addEventListener('change', async () => {
+            const next = { ...parsed('launcher.app_displays', {}) };
+            if (sel.value === FOLLOW) delete next[app.package];
+            else next[app.package] = sel.value.slice(2);
+            const value = JSON.stringify(next);
+            try {
+              const res = await api('/api/settings', { method: 'PATCH',
+                body: JSON.stringify({ 'launcher.app_displays': value }) });
+              const out = await res.json().catch(() => null);
+              if (!res.ok || out?.ok !== true) throw new Error('refused');
+              const saved = setting('launcher.app_displays');
+              if (saved) saved.value = value;
+            } catch (_) {
+              showToast({ title: t('commonSaveFailed', {}, 'Could not save'), kind: 'error' });
+            }
+            paint();
+          });
+          row.append(info, sel);
+          card.appendChild(row);
+        }
+      };
+      const refresh = async () => {
+        try {
+          const r = await cmd('displays');
+          if (r.ok && Array.isArray(r.data)) displays = r.data;
+        } catch (_) { }
+        if (card.isConnected) paint();
+      };
+      // The master switch and the apps change in place, with no re-render.
+      const onSettings = () => {
+        if (!card.isConnected) {
+          document.removeEventListener('ks-settings', onSettings);
+          return;
+        }
+        paint();
+      };
+      document.addEventListener('ks-settings', onSettings);
+      tab.addEventListener('change', (e) => {
+        if (e.target.closest?.('[data-key]')?.dataset.key === 'launcher.enabled') {
+          setTimeout(paint, 50);
+        }
+      });
+      const onRoute = () => {
+        if (!card.isConnected) {
+          document.removeEventListener('ks-route', onRoute);
+          return;
+        }
+        if (tab.classList.contains('active')) refresh();
+      };
+      document.addEventListener('ks-route', onRoute);
+      paint();
+      refresh();
+    }
+
     // The App Launcher's group answers for Return automatically alone
     // (issue #317), so it shows only while that switch is on, following
     // the toggles in place rather than through a re-render, the same as

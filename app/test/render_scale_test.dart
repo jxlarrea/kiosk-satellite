@@ -74,7 +74,11 @@ void main() {
       // A profile still on the list from before the setting moves to the
       // list that added it, which is that list plus the setting.
       final formers = defs.fleetFormerDefaultExcluded;
-      expect(formers.last.difference(formers[formers.length - 2]), {
+      final joinedAt = formers.indexWhere(
+        (former) => former.contains(defs.browserRenderScale.key),
+      );
+      expect(joinedAt, greaterThan(0));
+      expect(formers[joinedAt].difference(formers[joinedAt - 1]), {
         defs.browserRenderScale.key,
       });
     });

@@ -1838,6 +1838,13 @@ class _CategoryContentState extends State<_CategoryContent> {
         (_) => _pollBtAdapter(),
       );
     }
+    // The display rows show with a second display connected, read again
+    // each time the page opens (issue #1942).
+    if (widget.category == 'Launcher') {
+      widget.container.launcher.refreshDisplays().then((_) {
+        if (mounted) setState(() {});
+      });
+    }
     // Remote saves, fleet updates and manager writes use the same event.
     // Listen while this pane is open, including cross-category dependencies.
     // Flutter combines events in the same frame into one rebuild.
@@ -2844,6 +2851,22 @@ class _CategoryContentState extends State<_CategoryContent> {
             child: SettingsCard(
               children: [_HomeRoleTile(container: container)],
             ),
+          ),
+        ],
+        // A display for each launcher app (issue #1942), while a second
+        // display is connected. Mirrored on the remote (settings.js).
+        if (widget.category == 'Launcher' &&
+            container.settings.get(launcherEnabled) &&
+            container.launcher.severalDisplays &&
+            container.launcher.apps.isNotEmpty) ...[
+          SectionHeading(launcherText(context, 'Display per app')),
+          SettingsCard(
+            children: [
+              _LauncherAppDisplays(
+                container: container,
+                onChanged: () => setState(() {}),
+              ),
+            ],
           ),
         ],
         // Return automatically's grants (issue #317), only while it is on:
@@ -5192,6 +5215,79 @@ class _HomeRoleTileState extends State<_HomeRoleTile>
               : kioskText(context, "Set as default"),
         ),
       ),
+    );
+  }
+}
+
+/// The App Launcher's Display per app group (issue #1942): a row per
+/// launcher app, in the launcher's order, with the display it opens on.
+/// Default follows Open apps in this display.
+class _LauncherAppDisplays extends StatelessWidget {
+  const _LauncherAppDisplays({
+    required this.container,
+    required this.onChanged,
+  });
+
+  final AppContainer container;
+  final VoidCallback onChanged;
+
+  /// The dropdown's value for an app that follows the setting. A display
+  /// is its key after `d:`, so no display's name can read as this.
+  static const _follow = 'follow';
+
+  @override
+  Widget build(BuildContext context) {
+    final launcher = container.launcher;
+    final picks = launcher.appDisplays;
+    final displays = launcher.displays;
+    final own =
+        displays.where((d) => d.key.isEmpty).map((d) => d.name).firstOrNull ??
+        'Built-in Screen';
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        HintRow(
+          launcherText(context, 'Default follows the display picked above.'),
+        ),
+        for (final app in launcher.apps)
+          _row(context, app, picks[app.package], own),
+      ],
+    );
+  }
+
+  Widget _row(
+    BuildContext context,
+    LauncherApp app,
+    String? pick,
+    String own,
+  ) {
+    final displays = container.launcher.displays;
+    final missing =
+        pick != null &&
+        pick.isNotEmpty &&
+        !displays.any((d) => d.key == pick);
+    return DropdownRow<String>(
+      title: app.label,
+      description: missing
+          ? launcherText(context, launcherDisplayMissingNotice)
+          : app.package,
+      value: pick == null ? _follow : 'd:$pick',
+      options: [
+        (_follow, launcherText(context, 'Default')),
+        ('d:', own),
+        for (final display in displays)
+          if (display.key.isNotEmpty) ('d:${display.key}', display.key),
+        if (missing) ('d:$pick', pick),
+      ],
+      onChanged: (value) async {
+        if (value == null) return;
+        await container.launcher.setAppDisplay(
+          app.package,
+          value == _follow ? null : value.substring(2),
+        );
+        onChanged();
+      },
     );
   }
 }
@@ -12091,7 +12187,13 @@ class SettingTile extends StatelessWidget {
         );
         return DropdownRow<String>(
           title: def.localizedTitle(context),
-          description: def.localizedDescription(context),
+          // An unplugged display says so in place of the description
+          // (issue #1942). Mirrored on the remote (rows.js).
+          description:
+              def.key == launcherDisplay.key &&
+                  c.settings.launcherDisplayMissing
+              ? launcherText(context, launcherDisplayMissingNotice)
+              : def.localizedDescription(context),
           value: options.contains(current) ? current : options.first,
           options: [for (final option in options) (option, label(option))],
           onChanged: (v) async {

@@ -1714,6 +1714,12 @@ class UiStrings {
   String get settingLauncherEnabledTitle => _msg('settingLauncherEnabledTitle');
   String get settingLauncherEnabledDescription => _msg('settingLauncherEnabledDescription');
   String get settingLauncherAppsDescription => _msg('settingLauncherAppsDescription');
+  String get settingLauncherDisplayTitle => _msg('settingLauncherDisplayTitle');
+  String get settingLauncherDisplayDescription => _msg('settingLauncherDisplayDescription');
+  String get launcherDisplayMissing => _msg('launcherDisplayMissing');
+  String get launcherDisplayPerApp => _msg('launcherDisplayPerApp');
+  String get launcherDisplayPerAppHint => _msg('launcherDisplayPerAppHint');
+  String get launcherDisplayDefault => _msg('launcherDisplayDefault');
   String get settingLauncherAutoReturnTitle => _msg('settingLauncherAutoReturnTitle');
   String get settingLauncherAutoReturnDescription => _msg('settingLauncherAutoReturnDescription');
   String get settingLauncherAutoReturnSecondsTitle => _msg('settingLauncherAutoReturnSecondsTitle');
