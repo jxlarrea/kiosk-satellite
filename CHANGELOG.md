@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Changed
+- **Notes and warnings in the docs.** The notes and warnings in the guides use GitHub's alert blocks, so they show as callouts on GitHub and in the docs on kiosksatellite.com.
+
 ## v2026.12.19 - 2026-12-14
 
 ### Added

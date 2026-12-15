@@ -98,7 +98,8 @@ Requirements:
 - **Show shared timers**, on by default, must be on for the kiosks picked. Shared timers are refused on a kiosk with it off.
 - The sharing kiosk runs Voice Satellite in the app. The kiosks picked do not need Voice Satellite.
 
-> **Note:** Shared timers need no password or key. Any device on the network can send a timer to a kiosk while **Show shared timers** is on. Turn it off for a kiosk on a network you do not trust.
+> [!NOTE]
+> Shared timers need no password or key. Any device on the network can send a timer to a kiosk while **Show shared timers** is on. Turn it off for a kiosk on a network you do not trust.
 
 The timer list is sent again every 30 seconds while timers run, which covers an update that got lost. Timers from a kiosk that sends nothing for 100 seconds are dropped.
 

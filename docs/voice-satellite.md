@@ -37,7 +37,8 @@ The **Status** row under the switch says where the satellite stands:
 
 The microphone permission is required. **Keep listening in the background** also needs a permanent notification and **Display over other apps**. The **Required system permissions** group on the page asks for each.
 
-> **Note:** Tool use lines and result panels (weather, stock, images, videos) come from Home Assistant's conversation log, which only an administrator's token can read. With a regular user's token, voice works and those parts do not show.
+> [!NOTE]
+> Tool use lines and result panels (weather, stock, images, videos) come from Home Assistant's conversation log, which only an administrator's token can read. With a regular user's token, voice works and those parts do not show.
 
 ## Migrate from the Voice Satellite integration
 
@@ -181,7 +182,8 @@ If a script declares a `ks_device_id` or `ks_device_name` field, the kiosk hides
 
 **Talk over sensitivity** sets how loud you have to be to interrupt an answer, from 0 to 100. If the model keeps talking when you interrupt it on a device with a quiet microphone, raise it a step at a time. Higher values can make the model interrupt itself with its own voice, and lowering it below the default of 50 helps a device that keeps doing that. Each device keeps its own value, since the right one depends on its microphone. The log says why each interruption was taken or ignored, with the level it was measured against.
 
-> **Note:** The model's voice always plays on the kiosk, even with **Play sounds on** set to a media player. Only the chimes follow that setting. Providers bill realtime models by the minute of audio, and a conversation ends after nine minutes at most.
+> [!NOTE]
+> The model's voice always plays on the kiosk, even with **Play sounds on** set to a media player. Only the chimes follow that setting. Providers bill realtime models by the minute of audio, and a conversation ends after nine minutes at most.
 
 ## Play sounds on a media player
 
@@ -210,7 +212,8 @@ actions:
 
 The speaker fetches the answer from Home Assistant and the chimes from the kiosk, over HTTP on port **2329**.
 
-> **Warning:** A speaker that cannot reach the kiosk on port 2329 plays the answers but stays silent for the chimes. Speakers on a separate VLAN need a firewall rule from the speaker to the kiosk on that port.
+> [!WARNING]
+> A speaker that cannot reach the kiosk on port 2329 plays the answers but stays silent for the chimes. Speakers on a separate VLAN need a firewall rule from the speaker to the kiosk on that port.
 
 ## Timers, announcements and conversations
 

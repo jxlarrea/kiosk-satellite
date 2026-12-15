@@ -117,7 +117,8 @@ variables:
 
 "Add milk to my list" goes on Ana's list when Ana says it and on Leo's list when Leo does. Set each person's to-do list, calendar and playlist on the People page of the Ground Control app. The kiosk gets them with the voices, so "my" is known on the kiosk with no extra trip to Ground Control. Anyone without a list of their own uses the shared list.
 
-> **Info:** These use the same events as the calendar and music blueprints, so the long-lived token under **Settings, Home Assistant** must belong to a Home Assistant administrator.
+> [!NOTE]
+> These use the same events as the calendar and music blueprints, so the long-lived token under **Settings, Home Assistant** must belong to a Home Assistant administrator.
 
 **For Home Assistant's own conversation agent**, the personal commands blueprint adds sentences in every language Kiosk Satellite supports. They also work with an LLM agent that has **Prefer handling commands locally** on.
 
