@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.20 - 2026-12-15
 
 ### Added
 - **Storage wear and health sensors on the Echo devices (#1947).** The eMMC of an Echo wears out with use and nothing in Home Assistant showed how far along it was. On the Kiosk Satellite Edition images for the Echo Dot (2nd gen), the Echo Show 5 (1st and 2nd gen) and the Echo Show 8 (1st and 2nd gen), the ESPHome device has two new diagnostic entities. **Internal storage wear** is how much of the eMMC's estimated lifetime is used, as a percentage in steps of 10. **Internal storage health** reads `Normal`, `Warning` or `Urgent` as the eMMC's spare blocks run out. Both come from the eMMC's own estimate and update when the device restarts. The Echo Dot (3rd gen) has an older eMMC with no such estimate, so it gets neither entity. `/api/health` has the same values as `storage.wear` and `storage.health`. See [ESPHome](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/esphome.md#diagnostics).
