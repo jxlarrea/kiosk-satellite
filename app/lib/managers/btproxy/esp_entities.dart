@@ -640,8 +640,8 @@ class EspEntitySurface {
         (stats.data as Map)['batteryTemp'] != null;
     // Storage wear and health exist where the eMMC's own estimate can be
     // read (issue #1947): on the Kiosk Satellite Edition images for the
-    // Echo devices, with an eMMC 5.0 or newer. An Echo Dot (3rd gen) has
-    // eMMC 4.5 and gets neither.
+    // Echo devices, with an eMMC 5.0 or newer. That goes by the chip and
+    // not by the model: units of the same Echo carry different ones.
     final details = await commands.execute('getDeviceDetails', const {});
     final storageDetails = details.ok && details.data is Map
         ? (details.data as Map)['storage']

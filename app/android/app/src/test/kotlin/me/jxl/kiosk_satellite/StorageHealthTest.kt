@@ -29,7 +29,7 @@ class StorageHealthTest {
         assertEquals(100, StorageHealth.parse("0x0b 0x0b", "03")?.wear)
     }
 
-    // The Echo Dot (3rd gen): an eMMC 4.5 chip, which has no such registers.
+    // An eMMC 4.5 chip, as in some Echo Dots, has no such registers.
     @Test
     fun notDefinedIsNoReading() {
         assertNull(StorageHealth.parse("0x00 0x00", "00"))

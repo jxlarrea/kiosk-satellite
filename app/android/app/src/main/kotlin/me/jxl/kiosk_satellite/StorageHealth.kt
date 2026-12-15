@@ -15,9 +15,10 @@ import java.io.File
  * from memory after that. A read sends nothing to the eMMC, and the value
  * only moves at the next restart of the device, so [current] reads it once.
  *
- * The registers exist from eMMC 5.0 on. An older chip, such as the eMMC 4.5
- * of the Echo Dot (3rd gen), reads 0 for all three, which means not defined
- * and is no reading at all.
+ * The registers exist from eMMC 5.0 on. An older chip reads 0 for all
+ * three, which means not defined and is no reading at all. That goes by the
+ * chip and not by the model: units of the same Echo carry different ones,
+ * so every Echo is read and some Echo Dots of either generation have none.
  */
 internal object StorageHealth {
     /**

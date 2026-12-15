@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Changed
+- **Storage wear and health depend on the eMMC, not on the Echo model (#1947).** The [ESPHome](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/esphome.md#diagnostics) guide said the Echo Dot (3rd gen) was the only Echo without **Internal storage wear** and **Internal storage health**. The entities need an eMMC 5.0 or newer and the eMMC varies between units of the same model, so an Echo Dot (2nd gen) can lack them too. Every Echo is checked the same way, the Echo Dot (3rd gen) included. The guide now says so and has the adb command that shows whether a device's eMMC has a wear estimate.
+
 ## v2026.12.21 - 2026-12-15
 
 ### Added
